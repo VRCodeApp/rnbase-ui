@@ -20,6 +20,7 @@ export function useNativeContextMenuTrigger(
   disabled: boolean,
 ) {
   const triggerRef = React.useRef<HTMLDivElement>(null);
+  const canceledTouch = React.useRef(false);
   const open = store.useState("open");
   const popupId = store.useState("popupId");
   const activate = useStableCallback(
@@ -51,7 +52,14 @@ export function useNativeContextMenuTrigger(
       "aria-controls": open ? popupId : undefined,
       "aria-disabled": disabled || undefined,
       delayLongPress: 500,
+      onTouchStart(event: GestureResponderEvent) {
+        canceledTouch.current = event.nativeEvent.touches.length > 1;
+      },
+      onTouchMove(event: GestureResponderEvent) {
+        if (event.nativeEvent.touches.length > 1) canceledTouch.current = true;
+      },
       onLongPress(event: GestureResponderEvent) {
+        if (canceledTouch.current || (event.nativeEvent.touches?.length ?? 0) > 1) return;
         const { pageX = 0, pageY = 0 } = event.nativeEvent;
         activate(event, pageX, pageY, 10);
       },

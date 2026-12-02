@@ -1060,6 +1060,7 @@ const dedicatedCases = {
       "<ContextMenu.Trigger /> › long press › should cancel long press when touch moves beyond threshold",
       "<ContextMenu.Trigger /> › long press › keeps a pending long press when touch movement stays within the threshold",
       "<ContextMenu.Trigger /> › long press › cancels a pending long press when the touch ends",
+      "<ContextMenu.Trigger /> › long press › cancels a pending long press when the gesture becomes multi-touch",
       "<ContextMenu.Trigger /> › should handle nested context menus correctly",
     ],
   },

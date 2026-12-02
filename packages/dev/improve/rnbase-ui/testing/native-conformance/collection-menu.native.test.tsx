@@ -154,6 +154,52 @@ describe("<ContextMenu.Trigger />", () => {
         jest.useRealTimers();
       }
     });
+
+    it("cancels a pending long press when the gesture becomes multi-touch", async () => {
+      jest.useFakeTimers();
+      try {
+        const { trigger, onOpenChange } = await renderContextGesture();
+        const first = responderTouch(trigger, 100, 100);
+        const second = {
+          ...responderTouch(trigger, 120, 100).nativeEvent.touches[0],
+          identifier: 1,
+        };
+        const both = {
+          ...first,
+          nativeEvent: { ...first.nativeEvent, touches: [first.nativeEvent.touches[0], second] },
+        };
+
+        await fireEvent(trigger, "touchStart", first);
+        await fireEvent(trigger, "responderGrant", first);
+        await fireEvent(trigger, "touchMove", both);
+        await fireEvent(trigger, "responderMove", both);
+        await fireEvent(trigger, "touchMove", first);
+        await fireEvent(trigger, "responderMove", first);
+        await act(() => jest.advanceTimersByTime(500));
+        expect(onOpenChange).not.toHaveBeenCalled();
+        expect(screen.queryByRole("menu")).toBeNull();
+
+        const end = { ...first, nativeEvent: { ...first.nativeEvent, touches: [] } };
+        await fireEvent(trigger, "touchEnd", end);
+        await fireEvent(trigger, "responderRelease", end);
+        await fireEvent(trigger, "touchStart", first);
+        await fireEvent(trigger, "responderGrant", first);
+        await fireEvent(trigger, "touchStart", both);
+        await act(() => jest.advanceTimersByTime(500));
+        expect(onOpenChange).not.toHaveBeenCalled();
+        expect(screen.queryByRole("menu")).toBeNull();
+
+        await fireEvent(trigger, "touchEnd", end);
+        await fireEvent(trigger, "responderRelease", end);
+        await fireEvent(trigger, "touchStart", first);
+        await fireEvent(trigger, "responderGrant", first);
+        await act(() => jest.advanceTimersByTime(500));
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole("menu")).toBeOnTheScreen();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
   });
 
   it("should handle nested context menus correctly", async () => {
