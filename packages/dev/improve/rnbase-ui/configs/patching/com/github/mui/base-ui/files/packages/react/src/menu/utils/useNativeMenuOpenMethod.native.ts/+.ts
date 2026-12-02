@@ -9,6 +9,12 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { isNativeKeyboardActivation } from "../../internals/nativeKeyboardEvent.native";
 import { useValueChanged } from "../../internals/useValueChanged";
 
+const touchPresses = new WeakSet<Event>();
+
+export function isNativeMenuTouchPress(event: Event | undefined): boolean {
+  return event != null && (touchPresses.has(event) || (event as PointerEvent).pointerType === "touch");
+}
+
 export function isNativeMenuKeyboardPress(event: Event | undefined): boolean {
   if (isNativeKeyboardActivation(event)) {
     return true;
@@ -34,6 +40,9 @@ export function useNativeMenuOpenMethod(open: boolean) {
     const native = event.nativeEvent;
     const pointer = (native as PointerEvent).pointerType || pointerType.current;
     pointerType.current = undefined;
+    if (pointer === "touch" || (!pointer && Array.isArray((native as unknown as TouchEvent).changedTouches))) {
+      touchPresses.add(native);
+    }
     if (!open) {
       setOpenMethod(
         isNativeMenuKeyboardPress(native)

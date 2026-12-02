@@ -153,7 +153,20 @@ const menuPositionerCases = [
 
 const menubar = "<Menubar /> › when using $name › ";
 const menubarKeys = `${menubar}keyboard interactions › `;
+const menubarDelayedTouchCases = [
+  "<Menubar /> › ignores a delayed touch click immediately after focus opens another menu",
+  "<Menubar /> › keeps a controlled menu open on a delayed touch click it ignores, until the cooldown ends",
+  "<Menubar /> › closes on a touch item click immediately after focus opens another menu",
+];
+const menubarNestedPointerCases = [
+  `${menubar}hover behavior › should open nested submenus on hover when parent menu is open`,
+  `${menubar}hover behavior › should open another menu on hover when a nested submenu is open`,
+  `${menubar}closeOnClick on nested items behavior › should respect closeOnClick on nested items when the menu was opened on click`,
+  `${menubar}closeOnClick on nested items behavior › should respect closeOnClick on nested items when the menu was opened on hover`,
+];
 const menubarKeyboardCases = [
+  ...menubarDelayedTouchCases,
+  ...menubarNestedPointerCases,
   `${menubarKeys}should navigate between menubar items with arrow keys`,
   `${menubarKeys}moves focus to the first and last triggers with Home and End`,
   `${menubarKeys}should open the menu with Space key`,
@@ -203,9 +216,12 @@ function menuKeyboardEdits(source, _path, wanted) {
     [
       0,
       0,
-      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
+      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, hoverMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
     ],
   ];
+  if (tests.some((test) => menubarNestedPointerCases.includes(testName(test)))) {
+    edits.push([0, 0, 'import { waitForNativeTimer } from "#collection-fixture";\n']);
+  }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
   const menuHosts = new Set([
@@ -315,7 +331,10 @@ function menuKeyboardEdits(source, _path, wanted) {
     for (const call of calls) {
       const name = callName(call.expression);
       const [arg] = call.arguments;
-      if (["render", "renderFakeTimers"].includes(name) && call.arguments.length === 1) {
+      if (
+        ["render", "renderFakeTimers", "vbrRender"].includes(name) &&
+        call.arguments.length === 1
+      ) {
         replace(call.expression, "renderMenuKeyboard");
         edits.push([arg.getStart(source), arg.getStart(source), `${name}, `]);
         if (title === collectionHighlightCase) {
@@ -325,6 +344,10 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, `(${text(arg)})()`);
       } else if (name === "waitSingleFrame") {
         replace(call.expression, "waitMenuFrame");
+      } else if (name === "wait" && menubarNestedPointerCases.includes(title)) {
+        replace(call.expression, "waitForNativeTimer");
+      } else if (name === "user.hover" && menubarNestedPointerCases.includes(title)) {
+        replace(call.expression, "hoverMenuPointer");
       } else if (name === "user.keyboard" || name === "userEvent.keyboard") {
         replace(call.expression, "pressMenuKeys");
         if (call === afterQuery) {
@@ -332,6 +355,16 @@ function menuKeyboardEdits(source, _path, wanted) {
         }
       } else if (name === "user.click" && pointerPressCases.has(title)) {
         replace(call.expression, "pressMenuPointer");
+      } else if (name === "fireEvent" && menubarDelayedTouchCases.includes(title)) {
+        const payload = call.arguments[1];
+        if (
+          !ts.isNewExpression(payload) ||
+          text(payload.expression) !== "PointerEvent" ||
+          payload.arguments[0]?.text !== "click"
+        ) {
+          throw new Error("Expected a delayed Menubar touch click");
+        }
+        replace(call, `await releaseMenuTouch(${text(arg)})`);
       } else if (name === "fireEvent.keyDown" || name === "fireEvent.keyUp") {
         const phase = name === "fireEvent.keyDown" ? "keyDown" : "keyUp";
         const awaitEvent = ts.isAwaitExpression(call.parent) ? "" : "await ";
@@ -451,6 +484,7 @@ module.exports = {
   menuListKeyboardCases,
   menuPositionerCases,
   menubarKeyboardCases,
+  menubarNestedPointerCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,
 };

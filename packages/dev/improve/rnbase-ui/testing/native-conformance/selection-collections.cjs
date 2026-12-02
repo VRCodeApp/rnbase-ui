@@ -23,6 +23,7 @@ const {
   menuListKeyboardCases,
   menuPositionerCases,
   menubarKeyboardCases,
+  menubarNestedPointerCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,
 } = require("#menu-keyboard-source");
@@ -541,7 +542,7 @@ const collectionCaseOptions = {
   "menubar/Menubar.test.tsx": {
     sourceEdits: withMenuKeyboard({
       nativeBrowserFixture: true,
-      nativeHover: true,
+      nativeHover: (test) => !menubarNestedPointerCases.includes(testName(test)),
       searchbox: true,
     }),
   },
@@ -1147,6 +1148,10 @@ const dedicatedCases = {
     ],
   },
   "context-menu/trigger/ContextMenuTrigger.test.tsx": {
+    "context-menu-gestures.native.test.tsx": [
+      "<ContextMenu.Trigger /> › keeps the menu open when the context-menu gesture ends inside its positioner",
+      "<ContextMenu.Trigger /> › keeps the root menu open when the context-menu gesture ends in a portaled submenu",
+    ],
     "collection-menu.native.test.tsx": [
       "<ContextMenu.Trigger /> › long press › should open menu on long press on touchscreen devices",
       "<ContextMenu.Trigger /> › long press › does not open on long press when disabled",
@@ -1154,7 +1159,18 @@ const dedicatedCases = {
       "<ContextMenu.Trigger /> › long press › keeps a pending long press when touch movement stays within the threshold",
       "<ContextMenu.Trigger /> › long press › cancels a pending long press when the touch ends",
       "<ContextMenu.Trigger /> › long press › cancels a pending long press when the gesture becomes multi-touch",
+      "<ContextMenu.Trigger /> › long press › delays outside-press dismissal after opening from a long press",
       "<ContextMenu.Trigger /> › should handle nested context menus correctly",
+    ],
+  },
+  "context-menu/root/ContextMenuRoot.non-mac.test.tsx": {
+    "context-menu-gestures.native.test.tsx": [
+      "<ContextMenu.Root /> (non-Mac) › interactions › ignores context menu mouseup on non-Mac platforms",
+    ],
+  },
+  "context-menu/root/ContextMenuRoot.test.tsx": {
+    "context-menu-gestures.native.test.tsx": [
+      "<ContextMenu.Root /> › prop: collisionAvoidance › flips to the opposite side when side: flip is set and there is no space",
     ],
   },
   "combobox/items/createItems.test.tsx": {

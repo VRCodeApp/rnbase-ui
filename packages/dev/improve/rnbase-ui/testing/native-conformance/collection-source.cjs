@@ -619,6 +619,7 @@ function collectionSourceEdits({
         "fireEvent.pointerMove": "pointerMove",
       };
       for (const test of wanted) {
+        if (typeof nativeHover === "function" && !nativeHover(test)) continue;
         for (const node of findAll(test, ts.isCallExpression)) {
           const name = callName(node.expression);
           const [target, fields] = node.arguments;

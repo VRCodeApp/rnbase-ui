@@ -3,19 +3,8 @@ import { definePatch } from "#patch";
 import { createMenusEdits } from "#menus";
 export default definePatch({
   native: (root, file) => {
-    const {
-      edits,
-      kind,
-      find,
-      replace,
-      importFrom,
-      removeImports,
-      after,
-      variable,
-      prop,
-      removeProperty,
-      method,
-    } = createMenusEdits(root, file);
+    const { edits, kind, find, replace, importFrom, removeImports, after, variable, prop, method } =
+      createMenusEdits(root, file);
     edits.push(
       importFrom("../../utils/popups/interactions/useOpenInteractionType").replace(
         "import { useNativeMenuOpenMethod as useOpenInteractionType } from '../utils/useNativeMenuOpenMethod.native';",
@@ -35,7 +24,8 @@ export default definePatch({
 import { refreshNativeListViewport } from '../../utils/popups/viewport/nativeListViewport.native';
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
 import { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
-import { isDisabledNativeMenuItem, isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';`,
+import { isDisabledNativeMenuItem, isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
+import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/useNativeContextMenuTrigger.native';`,
     );
     after(
       find("const activeIndex = store.useState('activeIndex');"),
@@ -130,7 +120,11 @@ import { isDisabledNativeMenuItem, isUnavailableNativeMenuItem, nativeMenuHardwa
       "import { EMPTY_OBJECT } from '@base-ui/utils/empty';",
     );
     const outside = method("outsidePress", "allowOutsidePressDismissalRef.current");
-    removeProperty(outside);
+    edits.push(
+      outside.replace(
+        "outsidePress() { return allowsNativeContextMenuOutsidePress(contextMenuContext); }",
+      ),
+    );
     replace("if (parent.type !== 'context-menu') { return; }");
     replace("if (!open) { allowOutsidePressDismissalTimeout.clear(); $$$BODY }");
     replace("allowOutsidePressDismissalTimeout.start(500, $CALLBACK);");

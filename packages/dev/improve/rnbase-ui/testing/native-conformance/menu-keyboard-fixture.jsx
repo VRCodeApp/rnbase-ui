@@ -213,7 +213,39 @@ export async function pressMenuPointer(element) {
     type: "pointerdown",
     nativeEvent: { pointerType: "mouse", detail: 0, button: -1, buttons: 0, target, timeStamp },
   });
-  // Fabric's mouse press reaches Pressability through the responder as well.
+  await releaseMenuPress(element, host, target, timeStamp);
+}
+
+export async function releaseMenuTouch(element) {
+  element = observedElement(element);
+  const host = hostOf(element);
+  await releaseMenuPress(element, host, findNodeHandle(host), Date.now());
+}
+
+export async function hoverMenuPointer(element) {
+  const target = observedElement(element);
+  const host = hostOf(target);
+  const fields = {
+    pointerType: "mouse",
+    button: -1,
+    buttons: 0,
+    clientX: 48,
+    clientY: 90,
+    target: host,
+    currentTarget: host,
+  };
+  const enter = collectionKeyEvent(fields);
+  enter.type = enter.nativeEvent.type = "pointerenter";
+  await fireEvent(target, "pointerEnter", enter);
+  const move = collectionKeyEvent(fields);
+  move.type = move.nativeEvent.type = "pointermove";
+  await dispatchMenuHostEvent(target, "pointerMove", move);
+  await current.layout();
+}
+
+async function releaseMenuPress(element, host, target, timeStamp) {
+  const event = collectionKeyEvent({ target: host, currentTarget: host });
+  // Fabric's Pressability release carries contact data and a tag, without a DOM click type.
   const touch = {
     identifier: 0,
     locationX: 25,

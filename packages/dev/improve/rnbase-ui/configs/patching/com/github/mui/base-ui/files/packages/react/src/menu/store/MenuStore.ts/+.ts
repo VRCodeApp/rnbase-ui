@@ -7,7 +7,11 @@ export default definePatch({
       createMenusEdits(root, file);
     after(
       importFrom("../../internals/reasons"),
-      "\nimport { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';\nimport { isNativeMenuKeyboardPress } from '../utils/useNativeMenuOpenMethod.native';",
+      "\nimport { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';\nimport { isNativeMenuKeyboardPress, isNativeMenuTouchPress } from '../utils/useNativeMenuOpenMethod.native';",
+    );
+    replace(
+      "!nextOpen && eventDetails.reason !== REASONS.itemPress && nativeEvent?.type === 'click' && (nativeEvent as PointerEvent).pointerType === 'touch' && !this.context.allowTouchToClose",
+      "!nextOpen && eventDetails.reason !== REASONS.itemPress && isNativeMenuTouchPress(nativeEvent) && !this.context.allowTouchToClose",
     );
     removeImports("../../utils/isKeyboardOpen");
     removeProperty(

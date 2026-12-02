@@ -59,6 +59,7 @@ async function renderContextGesture() {
     <ContextMenu.Root onOpenChange={onOpenChange}>
       <ContextMenu.Trigger testID="trigger">Long press me</ContextMenu.Trigger>
       <ContextMenu.Portal>
+        <ContextMenu.Backdrop testID="context-outside" />
         <ContextMenu.Positioner>
           <ContextMenu.Popup />
         </ContextMenu.Positioner>
@@ -196,6 +197,35 @@ describe("<ContextMenu.Trigger />", () => {
         await act(() => jest.advanceTimersByTime(500));
         expect(onOpenChange).toHaveBeenCalledTimes(1);
         expect(screen.queryByRole("menu")).toBeOnTheScreen();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("delays outside-press dismissal after opening from a long press", async () => {
+      jest.useFakeTimers();
+      try {
+        const { trigger } = await renderContextGesture();
+        const touch = responderTouch(trigger, 100, 100);
+        await fireEvent(trigger, "touchStart", touch);
+        await fireEvent(trigger, "responderGrant", touch);
+        await act(() => jest.advanceTimersByTime(500));
+
+        const outside = screen.getByTestId("context-outside", { includeHiddenElements: true });
+        async function pressOutside() {
+          const outsideTouch = responderTouch(outside, 16, 16);
+          await fireEvent(outside, "touchStart", outsideTouch);
+          await fireEvent.press(outside, {
+            ...outsideTouch,
+            nativeEvent: { ...outsideTouch.nativeEvent, touches: [] },
+          });
+        }
+        await pressOutside();
+        expect(screen.queryByRole("menu")).not.toBeNull();
+
+        await act(() => jest.advanceTimersByTime(500));
+        await pressOutside();
+        expect(screen.queryByRole("menu")).toBeNull();
       } finally {
         jest.useRealTimers();
       }
