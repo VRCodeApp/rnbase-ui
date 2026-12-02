@@ -89,11 +89,13 @@ The replacement Drawer keyboard fixture passed 4 of 11 tests on `344137de` and t
 
 ## Remaining coverage
 
+At commit `eef3674`, the generated native package passed all 7,130 conformance tests across 487 suites and all 212 family tests across 19 suites. The conformance audit matched 7,031 upstream runs and 99 native-only runs. Of the 6,254 mapped upstream declarations, 392 retain explicit gaps in their native assertions.
+
 The inventory classifies source cases and lists the operation dependencies of every unported behavior. For example, DOM focus assertions often need native focus and device accessibility verification, DOM geometry needs native layout measurements, and HTML form serialization needs assertions against the native form registry and submission payload. A declaration can have several dependencies. A case marked for native fixture review has no dependency the classifier recognized.
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |        1,780 |                   2,273 |
+| Unported public behavior                 |        1,535 |                   1,954 |
 | Browser-only                             |        1,303 |                   1,418 |
 | Internal                                 |          543 |                     707 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
