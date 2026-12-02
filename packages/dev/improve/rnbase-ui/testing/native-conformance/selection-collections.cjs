@@ -1024,6 +1024,11 @@ for (const [path, titles] of Object.entries(comboboxPortableCases)) {
 }
 
 const dedicatedCases = {
+  "combobox/chip/ComboboxChip.test.tsx": {
+    "combobox-chip-focus.native.test.tsx": [
+      "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
+    ],
+  },
   "menu/filter-root/MenuFilterRoot.scoping.test.tsx": {
     "menu-filter.native.test.tsx": [
       "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filters items by text and shows the empty state",
@@ -1137,6 +1142,10 @@ const dedicatedCases = {
     ],
   },
   "autocomplete/root/AutocompleteRoot.test.tsx": {
+    "autocomplete-viewport.native.test.tsx": [
+      "<Autocomplete.Root /> › scroll reset on input value change › resets the list scroll position to the top when typing",
+      '<Autocomplete.Root /> › scroll reset on input value change › mode="both": inline navigation does not reset the scroll to the top',
+    ],
     "collection-form.native.test.tsx": [
       "<Autocomplete.Root /> › Form › submits the typed input value when wrapped in Field.Root",
       "<Autocomplete.Root /> › Form › submits to an external form when `form` is provided",
@@ -1251,6 +1260,22 @@ const behaviorResiduals = [
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
 behaviorResiduals.push(...comboboxEditorResiduals);
+behaviorResiduals.push({
+  file: "src/combobox/chip/ComboboxChip.test.tsx",
+  title: "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
+  remaining:
+    "The renderer verifies the popup closes on the native chip focus event. Whether an imperative View focus request produces that event depends on platform support and still needs device verification.",
+});
+for (const title of dedicatedCases["autocomplete/root/AutocompleteRoot.test.tsx"][
+  "autocomplete-viewport.native.test.tsx"
+]) {
+  behaviorResiduals.push({
+    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer delivers measured viewport and editor events and verifies the real ScrollView command. The resulting physical scroll offset still needs device verification.",
+  });
+}
 behaviorResiduals.push({
   file: "src/select/filter-root/SelectFilterRoot.test.tsx",
   title:
