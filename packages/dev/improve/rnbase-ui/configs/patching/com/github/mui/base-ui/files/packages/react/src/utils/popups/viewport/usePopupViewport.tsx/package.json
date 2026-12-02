@@ -1,0 +1,16 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui.files.packages.react.src.utils.popups.viewport.usepopupviewport.tsx",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#overlays": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays",
+    "#patch": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch": "workspace:*"
+  }
+}

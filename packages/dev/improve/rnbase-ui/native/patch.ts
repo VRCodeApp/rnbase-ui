@@ -1,6 +1,6 @@
 import type { Transform } from "@codemod.com/jssg-types/main";
 import type TSX from "@codemod.com/jssg-types/langs/tsx";
-import type { Patch } from "@-/dev.improve.rnbase-ui.configs/patch";
+import type { Patch } from "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui";
 
 const transform: Transform<TSX> = async (source, { params, targetDir }) => {
   const directory = (params.dist ?? targetDir).replaceAll("\\", "/").replace(/\/$/, "");

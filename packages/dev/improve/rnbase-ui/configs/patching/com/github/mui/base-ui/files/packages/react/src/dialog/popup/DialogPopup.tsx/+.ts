@@ -1,0 +1,67 @@
+import { definePatch } from "#patch";
+
+import { createOverlaysEdits } from "#overlays";
+export default definePatch({
+  native: (root, file) => {
+    const { edits, one, replace, findKind, importFrom, addAfter, pair } = createOverlaysEdits(
+      root,
+      file,
+    );
+    addAfter(
+      importFrom("../../internals/useRenderElement"),
+      "\nimport { useRenderedId } from '../../internals/resolveRenderedId';",
+    );
+    addAfter(
+      one("const defaultPopupId = store.useState('defaultPopupId');"),
+      `
+  const setRenderedPopupId = store.useStateSetter('renderedPopupId');
+  const [id, registerIdRef] = useRenderedId({ id: idProp, render }, defaultPopupId, setRenderedPopupId);`,
+    );
+    edits.push(pair("id", "idProp ?? defaultPopupId").replace("id"));
+    replace(
+      "[forwardedRef, store.context.popupRef, setPopupElement]",
+      "[forwardedRef, store.context.popupRef, setPopupElement, registerIdRef]",
+    );
+    const key = file.startsWith("dialog/") ? "titleElementId" : "titleId";
+    edits.push(
+      pair("aria-labelledby", key).replace(
+        "'aria-modal': open && modal !== false, 'aria-labelledby': " + key,
+      ),
+    );
+    addAfter(
+      importFrom("../../utils/popups/focus/FloatingFocusManager"),
+      "\nimport type { NativeOverlayFocus } from '../../utils/popups/focus/FloatingFocusManager.native';",
+    );
+    for (const prop of ["initialFocus", "finalFocus"]) {
+      const typedProp = findKind(
+        "property_signature",
+        (node) => node.field("name")?.text() === prop,
+        prop,
+      );
+      edits.push(typedProp.replace(prop + "?: NativeOverlayFocus | undefined"));
+    }
+
+    addAfter(
+      one("const titleElementId = store.useState('titleElementId');"),
+      `
+  const nativeTitle = store.useState('nativeTitle');
+  const nativeDescription = store.useState('nativeDescription');
+  const labelledBy = Object.hasOwn(elementProps, 'aria-labelledby')
+    ? elementProps['aria-labelledby']
+    : titleElementId;
+  const describedBy = Object.hasOwn(elementProps, 'aria-describedby')
+    ? elementProps['aria-describedby']
+    : descriptionElementId;`,
+    );
+    edits.push(
+      pair("aria-describedby", "descriptionElementId").replace(
+        `'aria-describedby': descriptionElementId,
+        // iOS does not resolve the ID references. Label the container while leaving its children
+        // individually accessible.
+        accessibilityLabel: nativeTitle?.id === labelledBy ? nativeTitle?.text : undefined,
+        accessibilityHint: nativeDescription?.id === describedBy ? nativeDescription?.text : undefined`,
+      ),
+    );
+    return root.commitEdits(edits);
+  },
+});

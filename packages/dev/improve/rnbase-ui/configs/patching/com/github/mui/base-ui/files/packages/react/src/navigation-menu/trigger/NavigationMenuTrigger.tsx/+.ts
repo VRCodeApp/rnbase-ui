@@ -1,0 +1,246 @@
+import { definePatch, editStatements } from "#patch";
+
+export default definePatch({
+  native(root) {
+    return editStatements(root, (module) => {
+      module.replace(
+        "import from react-dom",
+        `import { useRenderElement } from "../../internals/useRenderElement";
+
+import { useCompositeItem } from "../../internals/composite/item/useCompositeItem";
+
+import { useButton } from "../../internals/use-button";
+
+import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
+
+import { REASONS } from "../../internals/reasons";
+
+import { pressableTriggerOpenStateMapping } from "../../utils/popups/popupStateMapping";`,
+      );
+      module.remove(
+        "import from @base-ui/utils/addEventListener",
+        "import from @base-ui/utils/useIsoLayoutEffect",
+        "import from @base-ui/utils/owner",
+        "import from @base-ui/utils/useStableCallback",
+        "import from @base-ui/utils/useTimeout",
+        "import from @base-ui/utils/useAnimationFrame",
+        "import from @base-ui/utils/useValueAsRef",
+        "import from @base-ui/utils/empty",
+        "import from @base-ui/utils/shadowDom",
+        "import from ../../utils/popups/interactions/safePolygon",
+        "import from ../../utils/popups/interactions/useClick",
+        "import from ../../utils/popups/floating-root/useFloatingRootStore",
+        "import from ../../utils/popups/tree/PopupTree",
+        "import from ../../utils/popups/interactions/useHoverTriggerInteraction",
+        "import from ../../utils/popups/interactions/hoverIntent",
+        "import from ../../utils/popups/focus/tabbable",
+        "import from ../../utils/popups/event",
+        "import from ../../utils/popups/interactions/useHoverShared",
+        "import from ../../internals/types",
+      );
+      module.replace(
+        "import from ../root/NavigationMenuRootContext",
+        'import { useNavigationMenuRootContext } from "../root/NavigationMenuRootContext";',
+      );
+      module.replace(
+        "import from ../../internals/createBaseUIEventDetails",
+        `import type {
+  NavigationMenuTriggerProps,
+  NavigationMenuTriggerState,
+} from "./NavigationMenuTrigger.tsx";
+
+export type {
+  NavigationMenuTriggerProps,
+  NavigationMenuTriggerState,
+} from "./NavigationMenuTrigger.tsx";`,
+      );
+      module.remove(
+        "import from ../../internals/reasons",
+        "import from ../../internals/constants",
+        "import from ../../utils/popups/focus/FocusGuard",
+        "import from ../../utils/popups/popupStateMapping",
+        "import from ../../internals/stateAttributesMapping",
+        "import from ../utils/isOutsideMenuEvent",
+        "import from ../../internals/composite/item/CompositeItem",
+        "import from ../../internals/use-button",
+        "import from ../../internals/useAnimationsFinished",
+        "import from ../../utils/getCssDimensions",
+        "import from ../root/NavigationMenuRoot",
+        "import from ../utils/constants",
+        "import from ../utils/setSharedFixedSize",
+        "import from ../list/NavigationMenuDismissContext",
+        "import from ../popup/NavigationMenuPopupCssVars",
+        "import from ../positioner/NavigationMenuPositionerCssVars",
+        "import from ../../merge-props",
+        "import from ../../internals/direction-context/DirectionContext",
+        "const DEFAULT_SIZE",
+      );
+      {
+        const body = module.body("export const NavigationMenuTrigger");
+        body.replace(
+          "const { render",
+          `const {
+    className: _className,
+    render: _render,
+    style: _style,
+    disabled = false,
+    nativeButton = true,
+    ...elementProps
+  } = componentProps;`,
+        );
+        body.remove("const { value ,");
+        body.replace(
+          "const nodeId",
+          `const {
+    value,
+    setValue,
+    contents,
+    popupId,
+    positionerElement,
+    registerTrigger,
+    requestHover,
+    cancelHover,
+    shouldKeepHoverOpen,
+  } = useNavigationMenuRootContext();
+
+const open = value === itemValue;
+
+const hovered = React.useRef(false);
+
+const pointerType = React.useRef<string | undefined>(undefined);
+
+const metadata = React.useMemo(
+    () => ({ active: open, disabled, focusableWhenDisabled: true }),
+    [open, disabled],
+  );
+
+const { compositeProps, compositeRef } = useCompositeItem({ metadata });
+
+const { buttonRef, getButtonProps } = useButton({
+    disabled,
+    native: nativeButton,
+    focusableWhenDisabled: true,
+  });
+
+const register = React.useCallback(
+    (node: HTMLElement | null) => registerTrigger(itemValue, node),
+    [itemValue, registerTrigger],
+  );
+
+const openContent = open
+    ? [...contents.values()].find((entry) => entry.value === itemValue)
+    : undefined;`,
+        );
+        body.remove(
+          "const tree",
+          "const dismissProps",
+          "const direction",
+          "const stickIfOpenTimeout",
+          "const mutationFrame",
+          "const resizeFrame",
+          "const sizeFrame",
+          "const [ triggerElement",
+          "const [ stickIfOpen",
+          "const [ pointerType",
+          "const triggerElementRef",
+          "const prevSizeRef",
+          "const skipAutoSizeSyncRef",
+          "const isActiveItem",
+          "const isActiveItemRef",
+          "const interactionsEnabled",
+          "const hoverPopupElement",
+          "const hoverInteractionsEnabled",
+          "const runOnceAnimationsFinish",
+          "const handleTriggerElement",
+          "const cancelAutoSizeReset",
+          "useIsoLayoutEffect ( ( ) => { if ( isActiveItem ) { return",
+          "function setAutoSizes",
+          "function clearFixedSizes",
+          "function scheduleAutoSizeReset",
+          "const handleValueChange",
+          "const handleInterruptedMutationResize",
+          "const syncCurrentSize",
+          "const getMutationBaseline",
+          "React . useEffect ( ( ) => { if ( ! open ) { stickIfOpenTimeout",
+          "React . useEffect ( ( ) => { if ( ! mounted",
+          "useIsoLayoutEffect ( ( ) => { if ( !",
+          "React . useEffect ( ( ) => { if ( ! open ||",
+          "React . useEffect ( ( ) => { const",
+          "useIsoLayoutEffect ( ( ) => { if ( isActiveItemRef",
+          "function handleOpenChange",
+          "const floatingRootStore",
+          "const hoverIntent",
+          "const shouldBlockSafePolygonPointerEvents",
+          "React . useEffect ( ( ) => { if ( ! open ) { floatingRootStore",
+          "const getInlineHandleCloseContext",
+          "function getScope",
+          "const hoverProps",
+          "const hover",
+          "const click",
+          "const referenceProps",
+          "useIsoLayoutEffect ( ( ) => { if ( isActiveItem ) { setFloatingRootStore",
+          "function handleActivation",
+          "const handleOpenEvent",
+          "const state",
+          "function handleSetPointerType",
+          "function handleTriggerPointerDown",
+          "const defaultProps",
+          "const { getButtonProps",
+          "const referenceElement",
+        );
+        body.replace(
+          "return",
+          `return useRenderElement("button", componentProps, {
+    state: { open, disabled },
+    ref: [forwardedRef, buttonRef, compositeRef, register],
+    props: [
+      compositeProps,
+      {
+        "aria-expanded": open,
+        "aria-controls": open ? (popupId ?? openContent?.id) : undefined,
+        onPointerDown(event: React.PointerEvent) {
+          pointerType.current = event.nativeEvent.pointerType;
+        },
+        onClick(event: React.MouseEvent) {
+          cancelHover();
+          const isTouch = pointerType.current === "touch";
+          pointerType.current = undefined;
+          if (
+            open &&
+            (!positionerElement || (!isTouch && hovered.current && shouldKeepHoverOpen(itemValue)))
+          ) {
+            return;
+          }
+          setValue(
+            open ? null : itemValue,
+            createChangeEventDetails(REASONS.triggerPress, event.nativeEvent),
+          );
+        },
+        onHoverIn(event: React.SyntheticEvent) {
+          if (!disabled) {
+            hovered.current = true;
+            requestHover(itemValue, event);
+          }
+        },
+        onHoverOut(event: React.SyntheticEvent) {
+          if (hovered.current) {
+            hovered.current = false;
+            requestHover(null, event);
+          }
+        },
+      },
+      elementProps,
+      getButtonProps,
+    ],
+    stateAttributesMapping: pressableTriggerOpenStateMapping,
+  });`,
+        );
+      }
+      module.remove(
+        "export interface NavigationMenuTriggerState",
+        "export interface NavigationMenuTriggerProps",
+      );
+      module.remove("function getPlacementFromElements", "function getHandleCloseContext");
+    });
+  },
+});

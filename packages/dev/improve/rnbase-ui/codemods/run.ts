@@ -14,7 +14,10 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { nativePatch } from "@-/dev.improve.rnbase-ui.native";
-import { patchFiles, type preparePatches } from "@-/dev.improve.rnbase-ui.configs";
+import {
+  patchFiles,
+  type preparePatches,
+} from "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui";
 
 const require = createRequire(import.meta.url);
 const codemod = require.resolve("codemod/codemod");

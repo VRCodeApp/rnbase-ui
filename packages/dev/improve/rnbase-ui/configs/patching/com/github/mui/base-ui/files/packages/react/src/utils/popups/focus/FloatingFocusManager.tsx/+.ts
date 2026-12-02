@@ -1,0 +1,664 @@
+import type { Edit } from "#patch";
+import type { Node } from "#patch";
+import { definePatch, editStatements } from "#patch";
+
+function patchPopoverKeyboardFocus(root: Node, file: string, edits: Edit[]) {
+  function requireOne(matches: Node[], description: string) {
+    const [match, duplicate] = matches;
+    if (!match || duplicate) {
+      throw new Error(`Popover keyboard focus patch drift in ${file}: expected one ${description}`);
+    }
+    return match;
+  }
+
+  function one(scope: Node, pattern: string, description: string) {
+    return requireOne(scope.findAll({ rule: { pattern } }), description);
+  }
+
+  function insert(position: number, insertedText: string) {
+    edits.push({ startPos: position, endPos: position, insertedText });
+  }
+
+  if (
+    root.find({
+      rule: {
+        pattern:
+          "const keyboardFocusTrigger = props.prioritizeKeyboardInitialFocus ? domReference : null;",
+      },
+    })
+  ) {
+    one(root, "openedByVirtualPress || keyboardTargetReady", "keyboard initial-focus option");
+    return;
+  }
+
+  const props = one(
+    root,
+    "interface FloatingFocusManagerProps { $$$PROPS }",
+    "focus manager props",
+  );
+  insert(
+    props.range().end.index - 1,
+    "  /** Settle initial focus from a keyboard trigger press before the next key. */\n  prioritizeKeyboardInitialFocus?: boolean | undefined;\n",
+  );
+  const anchor = one(
+    root,
+    "const domReference = store.useState('anchorElement');",
+    "focus manager anchor binding",
+  );
+  insert(
+    anchor.range().end.index,
+    "\n  const keyboardFocusTrigger = props.prioritizeKeyboardInitialFocus ? domReference : null;",
+  );
+  const effect = one(
+    root,
+    "useIsoLayoutEffect(() => { $$$BODY }, [disabled, open, floatingFocusElement, getTabbableContent, initialFocusRef, openInteractionTypeRef, openRef, storeContext])",
+    "initial focus layout effect",
+  );
+  const deps = effect
+    .field("arguments")
+    ?.children()
+    .find((node) => node.is("array"));
+  if (!deps)
+    throw new Error(
+      `Popover keyboard focus patch drift in ${file}: missing initial-focus dependencies`,
+    );
+  insert(deps.range().start.index + 1, "\n    keyboardFocusTrigger,");
+
+  const request = one(effect, "void enqueueFocus(elToFocus, $OPTIONS);", "initial focus request");
+  const options = request.getMatch("OPTIONS")!;
+  const sync = requireOne(
+    options.findAll({
+      rule: { pattern: { context: "({ sync: openedByVirtualPress });", selector: "pair" } },
+    }),
+    "virtual press option",
+  );
+  edits.push(sync.replace("sync: openedByVirtualPress || keyboardTargetReady"));
+  const openGuard = one(
+    options,
+    "if (!openRef.current) { return false; }",
+    "closed-popup focus guard",
+  );
+  const comment = request.prev();
+  if (!comment?.is("comment") || !comment.text().includes("rAF-cancel function")) {
+    throw new Error(
+      `Popover keyboard focus patch drift in ${file}: expected initial focus request comment`,
+    );
+  }
+  insert(
+    comment.range().start.index,
+    `// A ready target can receive initial focus now so the next key sees the popup.
+      const keyboardPress = keyboardFocusTrigger !== null && openEvent?.type === 'click';
+      const keyboardTriggerHadFocus = keyboardPress && previouslyFocusedElement === keyboardFocusTrigger;
+      const keyboardTargetReady =
+        keyboardTriggerHadFocus &&
+        activeElement(doc) === keyboardFocusTrigger &&
+        elToFocus != null &&
+        contains(floatingFocusElement, elToFocus) &&
+        isElementVisible(elToFocus) &&
+        !elToFocus.matches(':disabled') &&
+        !closest(elToFocus, '[inert]');
+
+      `,
+  );
+  insert(
+    openGuard.range().end.index,
+    `
+
+          // A caller or descendant may have taken focus during the opening commit.
+          if (keyboardTriggerHadFocus) {
+            const current = activeElement(doc);
+            if (current !== keyboardFocusTrigger && current !== doc.body) {
+              return false;
+            }
+          }`,
+  );
+}
+
+const focusManager = "utils/popups/focus/FloatingFocusManager.tsx";
+
+function patchFocusRemoval(root: Node, file: string, edits: Edit[]) {
+  if (file !== focusManager) return;
+
+  function select(scope: Node, pattern: string, description: string) {
+    const [match, duplicate] = scope.findAll({ rule: { pattern } });
+    if (!match || duplicate) {
+      throw new Error(`Focus restoration patch drift in ${file}: expected one ${description}`);
+    }
+    return match;
+  }
+
+  const handler = select(
+    root,
+    "function handleFocusOutside(event: FocusEvent) { $$$STATEMENTS }",
+    "focusout handler",
+  );
+  const body = handler.parent()!;
+  const effect = select(
+    root,
+    "React.useEffect(() => { $$$BEFORE function handleFocusOutside(event: FocusEvent) { $$$HANDLER } $$$AFTER }, [$$$DEPS])",
+    "focusout effect",
+  );
+  const focusin = select(
+    body,
+    "function handleFocusIn(event: FocusEvent) { $$$STATEMENTS }",
+    "focusin handler",
+  );
+
+  if (body.find({ rule: { pattern: "function restoreLostFocus() { $$$STATEMENTS }" } })) {
+    select(handler, "restoreLostFocus()", "focusout restoration call");
+    select(focusin, "watchFocusedChild(target)", "focusin observation call");
+    select(body, "watchFocusedChild(activeElement(doc))", "initial observation call");
+    return;
+  }
+
+  const restore = select(
+    handler,
+    `if (restoreFocus && currentTarget !== domReference &&
+         !isElementVisible(target) && activeElement(doc) === doc.body) { $$$RESTORE }`,
+    "focusout restoration block",
+  );
+  const restoration = restore.field("consequence")!;
+  const popup = select(
+    restoration,
+    "if (restoreFocus === 'popup') { $$$RESTORE_POPUP }",
+    "popup restoration branch",
+  );
+  const stop = select(popup, "return;", "popup restoration return");
+  const frame = select(
+    popup,
+    "if (currentActiveElement == null || currentActiveElement === doc.body) { $$$FOCUS }",
+    "deferred restoration guard",
+  ).field("condition")!;
+  const restoreStatements = restoration
+    .commitEdits([
+      stop.replace("return true;"),
+      frame.replace(`(
+                  store.select('open') &&
+                  floatingFocusElement.isConnected &&
+                  (currentActiveElement == null || currentActiveElement === doc.body)
+                )`),
+    ])
+    .slice(1, -1)
+    .trimEnd()
+    .replace(/^ {4}/gm, "");
+
+  // Preserve the original restoration and focusout close paths. Also handle a detached focused
+  // child when the browser did not dispatch focusout, observing only its direct ancestor chain.
+  const observation = `// Some browsers drop focus on removal without dispatching focusout.
+    let observedFocus: Element | null = null;
+    let disposed = false;
+    const removalObserver =
+      open && restoreFocus && floating
+        ? new (ownerWindow(floating).MutationObserver)(() => {
+            if (observedFocus && !observedFocus.isConnected) {
+              stopWatchingFocusedChild();
+              restoreLostFocus();
+            }
+          })
+        : null;
+
+    function stopWatchingFocusedChild() {
+      observedFocus = null;
+      removalObserver?.disconnect();
+    }
+
+    function watchFocusedChild(target: Element | null) {
+      stopWatchingFocusedChild();
+      if (!removalObserver || !target || target === floating || !contains(floating, target)) {
+        return;
+      }
+
+      observedFocus = target;
+      const { ShadowRoot } = ownerWindow(floating);
+      // Track removals along the focus path without observing the entire subtree.
+      for (
+        let node = target.parentNode;
+        node;
+        node = node.parentNode ?? (node instanceof ShadowRoot ? node.host : null)
+      ) {
+        removalObserver.observe(node, { childList: true });
+        if (node === floating) {
+          break;
+        }
+      }
+    }
+
+    function restoreLostFocus() {
+      if (
+        disposed ||
+        !store.select('open') ||
+        !floatingFocusElement?.isConnected ||
+        activeElement(doc) !== doc.body
+      ) {
+        return false;
+      }
+${restoreStatements}
+      return false;
+    }
+
+    `;
+  const start = focusin.range().start.index;
+  edits.push({ startPos: start, endPos: start, insertedText: observation });
+
+  const tabbable = select(
+    focusin,
+    "if (isTabbable(target)) { $$$STATEMENTS }",
+    "last focused tabbable tracking",
+  );
+  const afterTabbable = tabbable.range().end.index;
+  edits.push({
+    startPos: afterTabbable,
+    endPos: afterTabbable,
+    insertedText: "\n      watchFocusedChild(target);",
+  });
+
+  const target = select(
+    handler,
+    "const target = getTarget(event) as HTMLElement | null;",
+    "focusout target",
+  );
+  const afterTarget = target.range().end.index;
+  edits.push({
+    startPos: afterTarget,
+    endPos: afterTarget,
+    insertedText: `
+      if (target === observedFocus) {
+        stopWatchingFocusedChild();
+      }`,
+  });
+  edits.push(
+    restore.replace(`if (
+          restoreFocus &&
+          currentTarget !== domReference &&
+          !isElementVisible(target) &&
+          restoreLostFocus()
+        ) {
+          return;
+        }`),
+  );
+
+  const cleanup = select(body, "return mergeCleanups($$$CLEANUPS);", "focus listener cleanup");
+  const startCleanup = cleanup.range().start.index;
+  edits.push({
+    startPos: startCleanup,
+    endPos: startCleanup,
+    insertedText: "watchFocusedChild(activeElement(doc));\n\n    ",
+  });
+  const firstCleanup = select(
+    cleanup,
+    "anchorElement && addEventListener(anchorElement, 'focusout', handleFocusOutside)",
+    "anchor focusout listener",
+  );
+  const beforeCleanup = firstCleanup.range().start.index;
+  edits.push({
+    startPos: beforeCleanup,
+    endPos: beforeCleanup,
+    insertedText: `() => {
+        disposed = true;
+        stopWatchingFocusedChild();
+        restoreFocusFrame.cancel();
+      },
+      `,
+  });
+
+  const firstDependency = effect.getMultipleMatches("DEPS")[0];
+  if (firstDependency?.text() !== "disabled") {
+    throw new Error(`Focus restoration patch drift in ${file}: expected disabled dependency first`);
+  }
+  const beforeDependency = firstDependency.range().start.index;
+  edits.push({
+    startPos: beforeDependency,
+    endPos: beforeDependency,
+    insertedText: "open,\n    ",
+  });
+}
+
+export default definePatch({
+  shared(root, file, context) {
+    patchPopoverKeyboardFocus(root, file, context.edits);
+    patchFocusRemoval(root, file, context.edits);
+  },
+  native(root) {
+    return editStatements(root, (module) => {
+      module.replace(
+        "import from @floating-ui/utils/dom",
+        'import { AccessibilityInfo, TextInput } from "react-native";',
+      );
+      module.remove(
+        "import from @base-ui/utils/addEventListener",
+        "import from @base-ui/utils/mergeCleanups",
+        "import from @base-ui/utils/useMergedRefs",
+        "import from @base-ui/utils/useValueAsRef",
+      );
+      module.remove(
+        "import from @base-ui/utils/useIsoLayoutEffect",
+        "import from @base-ui/utils/useTimeout",
+        "import from @base-ui/utils/platform",
+      );
+      module.replace(
+        "import from @base-ui/utils/useAnimationFrame",
+        `import {
+  focusNativeHardwareMenuTarget,
+  hasNativeHardwareInput,
+  hasNativeHardwareMenuTarget,
+} from "../../../internals/NativeHardwareKeyScope.native";
+
+import { nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
+
+import { registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
+
+import type { FloatingFocusManagerProps as SharedFocusManagerProps } from "./FloatingFocusManager.tsx";
+
+import {
+  deferNativeOverlayFocus,
+  getNativeFocusTarget,
+  hasNativeOverlayFocusOwner,
+  NativeOverlayFocusContext,
+  type NativeFocusTarget,
+} from "./NativeOverlayFocusContext.native";
+
+export type NativeOverlayFocus =
+  | boolean
+  | React.RefObject<NativeFocusTarget | null>
+  | ((type: InteractionType) => NativeFocusTarget | boolean | null | void);
+
+export type FloatingFocusManagerProps = Omit<
+  SharedFocusManagerProps,
+  "initialFocus" | "returnFocus"
+> & {
+  initialFocus?: NativeOverlayFocus | undefined;
+  returnFocus?: NativeOverlayFocus | undefined;
+  restoreOnUnmount?: boolean | undefined;
+};
+
+function resolveFocus(
+  option: NativeOverlayFocus | undefined,
+  type: InteractionType,
+  fallback: unknown,
+) {
+  const target = typeof option === "function" ? option(type) : option;
+  const resolved =
+    target && typeof target === "object" && "current" in target ? target.current : target;
+  if (resolved === true || resolved === null || (resolved === undefined && option === undefined)) {
+    return fallback;
+  }
+  return resolved;
+}
+
+export function focusNativeOverlayTarget(node: unknown, accessibilityOnly = false) {
+  const target = getNativeFocusTarget(node);
+  if (target) {
+    if (!accessibilityOnly && !focusNativeHardwareMenuTarget(target)) {
+      target.focus();
+    }
+    AccessibilityInfo.sendAccessibilityEvent?.(target, "focus");
+  }
+}`,
+      );
+      module.remove(
+        "import from @base-ui/utils/owner",
+        "import from @base-ui/utils/shadowDom",
+        "import from ./FocusGuard",
+        "import from ../element",
+        "import from ../event",
+        'import { tabbable , focusable , isOutsideEvent , isTabbable , getNextTabbable , getPreviousTabbable , getTabbableNearElement , } from "./tabbable" ;',
+        'import type { FocusableElement } from "./tabbable" ;',
+        "import from ../../../internals/composite/listIndex",
+        "import from ../types",
+        "import from ../../../internals/createBaseUIEventDetails",
+        "import from ../../../internals/reasons",
+        "import from ../createAttribute",
+        "import from ./enqueueFocus",
+        "import from ./markOthers",
+        "import from ../portal/FloatingPortal",
+        "import from ../../../internals/constants",
+        "import from ../../../internals/types",
+        "import from ../../resolveRef",
+        "function getEventType",
+        "const LIST_LIMIT",
+        "let previouslyFocusedElements",
+        "function clearDisconnectedPreviouslyFocusedElements",
+        "function addPreviouslyFocusedElement",
+        "function getPreviouslyFocusedElement",
+        "function getFirstTabbableElement",
+        "function getLabels",
+        "function handleTabIndex",
+        "export interface FloatingFocusManagerProps",
+      );
+      module.signature(
+        "export function FloatingFocusManager",
+        `export function FloatingFocusManager({
+  store,
+  children,
+  disabled = false,
+  modal = true,
+  initialFocus,
+  returnFocus,
+  restoreOnUnmount = false,
+  openInteractionType,
+  previousFocusableElement,
+}: FloatingFocusManagerProps) `,
+      );
+      {
+        const body = module.body("export function FloatingFocusManager");
+        body.remove("const { store");
+        body.replace(
+          "const domReference",
+          `const anchor = store.useState("anchorElement");
+
+const element = store.useState("positionerElement");
+
+const focusScope = React.useContext(NativeOverlayFocusContext);
+
+const wasOpen = React.useRef(false);
+
+const previousFocus = React.useRef<NativeFocusTarget | null>(null);
+
+const returnTarget = React.useRef<Element | null>(null);
+
+const preferPreviousFocus = React.useRef(false);
+
+const wasModal = React.useRef(false);
+
+const focusCycle = React.useRef(0);
+
+const closeType = React.useRef<InteractionType>("touch");
+
+React.useLayoutEffect(() => {
+    const events = store.context.events;
+    function onChange(details: { open: boolean; reason: string }) {
+      if (!details.open) {
+        closeType.current = details.reason === "escape-key" ? "keyboard" : "touch";
+      }
+    }
+    events.on("openChange", onChange);
+    return () => events.off("openChange", onChange);
+  }, [store]);
+
+const runInitialFocus = useStableCallback(() => {
+    const target = resolveFocus(initialFocus, openInteractionType ?? "touch", element);
+    if (target) {
+      focusNativeOverlayTarget(target, target === element);
+    }
+  });
+
+const restore = useStableCallback(
+    (
+      cycle: number,
+      inputAtClose: NativeFocusTarget | null,
+      interactions: number | undefined,
+      hardwareReturnFocus?: { value: NativeOverlayFocus | undefined },
+    ) => {
+      const currentInput = TextInput.State.currentlyFocusedInput();
+      if (
+        store.select("open") ||
+        focusCycle.current !== cycle ||
+        focusScope?.current.interactions !== interactions ||
+        (currentInput && currentInput !== inputAtClose)
+      ) {
+        return;
+      }
+      const reference =
+        getNativeFocusTarget(
+          previousFocusableElement && "current" in previousFocusableElement
+            ? previousFocusableElement.current
+            : previousFocusableElement,
+        ) ?? getNativeFocusTarget(returnTarget.current);
+      const previous = getNativeFocusTarget(previousFocus.current);
+      const fallback = preferPreviousFocus.current
+        ? (previous ?? reference)
+        : (reference ?? previous);
+      const option = hardwareReturnFocus ? hardwareReturnFocus.value : returnFocus;
+      const target = resolveFocus(option, closeType.current, fallback);
+      if (target) {
+        focusNativeOverlayTarget(
+          target,
+          target === currentInput || target === focusScope?.current.focused,
+        );
+      } else if (option === true || option === undefined) {
+        if (currentInput && element?.contains?.(currentInput)) {
+          currentInput.blur();
+        }
+      }
+    },
+  );
+
+const restoreAfterClose = useStableCallback(
+    (unmounting = false, hardwareReturnFocus?: { value: NativeOverlayFocus | undefined }) => {
+      if (
+        !wasOpen.current ||
+        store.select("open") ||
+        (unmounting && !hasNativeOverlayFocusOwner(store))
+      ) {
+        return;
+      }
+      wasOpen.current = false;
+      const cycle = focusCycle.current;
+      const inputAtClose = TextInput.State.currentlyFocusedInput();
+      const interactions = focusScope?.current.interactions;
+      const run = () => restore(cycle, inputAtClose, interactions, hardwareReturnFocus);
+      if ((wasModal.current || restoreOnUnmount) && deferNativeOverlayFocus(store, run)) {
+        return;
+      }
+      if (!unmounting) {
+        queueMicrotask(run);
+      }
+    },
+  );
+
+const popupKeyDown = React.isValidElement<{ onKeyDown?: React.KeyboardEventHandler }>(children)
+    ? children.props.onKeyDown
+    : undefined;
+
+const onHardwareEscape = useStableCallback((event: React.KeyboardEvent) => {
+    const focusedInput = TextInput.State.currentlyFocusedInput() as unknown as Element | null;
+    popupKeyDown?.(
+      nativeKeyboardEvent(event, event.key, focusedInput ?? undefined, element ?? undefined),
+    );
+    // A hosted nonmodal menu may unmount in the close commit, before the
+    // focus manager can observe its closed state. Its trigger can also be
+    // cleared in that commit, so retain the return option from the open menu.
+    if (event.key === "Escape" && hasNativeHardwareMenuTarget(returnTarget.current)) {
+      restoreAfterClose(false, { value: returnFocus });
+    }
+  });
+
+React.useLayoutEffect(() => {
+    if (hasNativeHardwareInput && open && !disabled && popupKeyDown) {
+      return registerNativeHardwareEscape(store, onHardwareEscape);
+    }
+    return undefined;
+  }, [disabled, onHardwareEscape, open, popupKeyDown, store]);
+
+React.useLayoutEffect(() => {
+    // Some native modal closes remove the popup in the same commit that closes
+    // its store. Its persistent Root can still restore focus after dismissal.
+    return () => {
+      if (wasModal.current || restoreOnUnmount) {
+        queueMicrotask(() => restoreAfterClose(true));
+      }
+    };
+  }, [restoreAfterClose, restoreOnUnmount]);
+
+React.useLayoutEffect(() => {
+    if (!open || disabled) {
+      return;
+    }
+    const programmatic = openInteractionType === null;
+    const changedAnchor = returnTarget.current !== anchor;
+    if (!wasOpen.current || (programmatic && changedAnchor)) {
+      const active = getNativeFocusTarget(
+        focusScope?.current.focused ?? TextInput.State.currentlyFocusedInput(),
+      );
+      if (active && active !== element && !element?.contains?.(active)) {
+        previousFocus.current = active;
+      } else if (!wasOpen.current) {
+        previousFocus.current = null;
+      }
+    }
+    returnTarget.current = anchor;
+    preferPreviousFocus.current = programmatic;
+    wasModal.current = modal;
+  }, [anchor, disabled, element, focusScope, modal, open, openInteractionType]);
+
+React.useLayoutEffect(() => {
+    if (open && !disabled && !wasOpen.current) {
+      wasOpen.current = true;
+      focusCycle.current += 1;
+      closeType.current = "touch";
+      const frame = requestAnimationFrame(runInitialFocus);
+      return () => cancelAnimationFrame(frame);
+    }
+    if (!open) {
+      restoreAfterClose();
+    }
+    return undefined;
+  }, [disabled, open, restoreAfterClose, runInitialFocus]);`,
+        );
+        body.remove(
+          "const floating",
+          "const storeContext",
+          "const { events",
+          "const ignoreInitialFocus",
+          "const isUntrappedTypeableCombobox",
+          "const initialFocusRef",
+          "const returnFocusRef",
+          "const explicitReturnFocusRef",
+          "const openInteractionTypeRef",
+          "const openRef",
+          "const tree",
+          "const portalContext",
+          "const preventReturnFocusRef",
+          "const isPointerDownRef",
+          "const pointerDownOutsideRef",
+          "const lastFocusedTabbableRef",
+          "const closeTypeRef",
+          "const lastInteractionTypeRef",
+          "const beforeGuardRef",
+          "const afterGuardRef",
+          "const mergedBeforeGuardRef",
+          "const mergedAfterGuardRef",
+          "const blurTimeout",
+          "const pointerDownTimeout",
+          "const restoreFocusFrame",
+          "const isInsidePortal",
+          "const floatingFocusElement",
+          "const getTabbableContent",
+          "const getResolvedInsideElements",
+          "React . useEffect ( ( ) => { if ( disabled || ! modal",
+          "React . useEffect ( ( ) => { if ( disabled || ! open",
+          "React . useEffect ( ( ) => { if ( disabled || ! closeOnFocusOut",
+          "React . useEffect ( ( ) => { if ( disabled || ! floating",
+          "useIsoLayoutEffect ( ( ) => { if ( ! open",
+          "const pendingReturnFocusRef",
+          "useIsoLayoutEffect ( ( ) => { if ( disabled || ! floatingFocusElement ) { pendingReturnFocusRef",
+          "useIsoLayoutEffect ( ( ) => { if ( ! platform",
+          "useIsoLayoutEffect ( ( ) => { if ( disabled || ! portalContext",
+          "useIsoLayoutEffect ( ( ) => { if ( disabled || ! floatingFocusElement ) { return",
+          "const shouldRenderGuards",
+        );
+        body.replace("return", "return <>{children}</>;");
+      }
+    });
+  },
+});

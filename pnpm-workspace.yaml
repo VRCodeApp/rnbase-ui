@@ -2,7 +2,9 @@ packages:
   - apps/*
   - packages/*
   - packages/dev/improve/rnbase-ui/*
-  - packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/*/src/**
+  - packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui
+  - packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/_lib/*
+  - packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/*/src/**
   - npm/@rnbase-ui/react
   - npm/@rnbase-ui/utils
   - tools/*

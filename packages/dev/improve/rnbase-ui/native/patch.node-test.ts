@@ -6,7 +6,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { discoverPatches, generalNativePatch } from "@-/dev.improve.rnbase-ui.configs";
+import { stripVTControlCharacters } from "node:util";
+import {
+  discoverPatches,
+  generalNativePatch,
+} from "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui";
 
 import { nativePatch } from "#entry";
 const patches = await discoverPatches();
@@ -264,7 +268,9 @@ function stageFixture(
     );
     assert.ifError(result.error);
     assert.equal(result.status, expectedStatus, result.stdout + result.stderr);
-    verify(target, result.stdout + result.stderr);
+    // The CLI wraps diagnostics to the terminal width, including long source paths.
+    const diagnostics = stripVTControlCharacters(result.stdout + result.stderr);
+    verify(target, diagnostics.replace(/\n[ \t]*│[ \t]*/g, " "));
   } finally {
     rmSync(target, { recursive: true, force: true });
   }

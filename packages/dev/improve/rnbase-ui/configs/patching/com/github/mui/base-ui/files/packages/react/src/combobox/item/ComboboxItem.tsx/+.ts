@@ -1,0 +1,63 @@
+import { definePatch } from "#patch";
+
+import { createComboboxesEdits } from "#comboboxes";
+export default definePatch({
+  native: (root, file) => {
+    const { edits, one, find, replace, after, removeProperty, from, removeImports, method } =
+      createComboboxesEdits(root, file);
+    removeImports("react-dom");
+    after(
+      from("react"),
+      `
+import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
+import { nativeComboboxItemActivation } from '../utils/nativeCombobox.native';`,
+    );
+    replace(
+      "function commitSelection(nativeEvent: MouseEvent) { $$$BODY }",
+      `function commitSelection(event: React.MouseEvent) {
+    store.context.handleSelection(event.nativeEvent, itemValue);
+    if (store.state.submitOnItemClick) {
+      store.context.requestSubmit(event);
+    }
+  }`,
+    );
+    const click = method("onClick");
+    const clickCommit = one(
+      click.findAll({ rule: { pattern: "commitSelection(event.nativeEvent);" } }),
+      "item click selection",
+    );
+    edits.push(clickCommit.replace("commitSelection(event);"));
+    removeProperty(method("onPointerDownCapture"));
+    removeProperty(method("onMouseDown"));
+    removeProperty(method("onMouseUp"));
+    after(
+      find("const element = useRenderElement('div', componentProps, $PARAMS);"),
+      `
+  const { onClick, onPress } = element.props;
+  useIsoLayoutEffect(() => {
+    const node = itemRef.current;
+    if (!node) {
+      return undefined;
+    }
+    nativePopupItemMetadata.set(node, { id, disabled });
+    nativeComboboxItemActivation.set(node, { onClick, onPress });
+    return () => {
+      nativePopupItemMetadata.delete(node);
+      nativeComboboxItemActivation.delete(node);
+    };
+  }, [disabled, id, onClick, onPress]);
+  useIsoLayoutEffect(() => {
+    if (!highlighted || !id) {
+      return undefined;
+    }
+    store.set('activeItemId', id);
+    return () => {
+      if (store.state.activeItemId === id) {
+        store.set('activeItemId', undefined);
+      }
+    };
+  }, [highlighted, id, store]);`,
+    );
+    return root.commitEdits(edits);
+  },
+});

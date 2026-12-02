@@ -1,0 +1,50 @@
+import { definePatch } from "#patch";
+
+import { createMenusEdits } from "#menus";
+export default definePatch({
+  native: (root, file) => {
+    const { edits, find, replace, importFrom, removeImports, after } = createMenusEdits(root, file);
+    removeImports("@base-ui/utils/owner", "@base-ui/utils/shadowDom", "@floating-ui/utils/dom");
+    after(
+      importFrom("react"),
+      "\nimport { TextInput } from 'react-native';\nimport { normalizeMenuKeyEvent } from '../item/useNativeMenuItemProps.native';",
+    );
+    replace("activeElement(ownerDocument(trigger))", "trigger");
+    replace("const doc = ownerDocument(returnElement);");
+    replace(
+      "const activeEl = activeElement(doc);",
+      "const activeEl = TextInput.State.currentlyFocusedInput() as unknown as HTMLElement | null;",
+    );
+    replace(
+      "activeEl === doc.body || contains(store.select('popupElement'), activeEl)",
+      "activeEl == null || store.select('popupElement')?.contains?.(activeEl)",
+    );
+    replace(
+      "activeElement(ownerDocument(returnElement)) !== returnElement",
+      "TextInput.State.currentlyFocusedInput() as unknown !== returnElement",
+    );
+    for (const node of root.findAll({ rule: { pattern: "isHTMLElement($VALUE)" } })) {
+      edits.push(node.replace(`isMenuFocusTarget(${node.getMatch("VALUE")?.text()})`));
+    }
+    const trigger = find(
+      "const handleTriggerKeyDown = useStableCallback($CALLBACK);",
+    ).getMatch<"arrow_function">("CALLBACK")!;
+    const popup = find(
+      "const handlePopupKeyDown = useStableCallback($CALLBACK);",
+    ).getMatch<"arrow_function">("CALLBACK")!;
+    for (const handler of [trigger, popup]) {
+      after(
+        handler
+          .field("body")
+          .children()
+          .find((node) => node.is("{"))!,
+        "\n    event = normalizeMenuKeyEvent(event);",
+      );
+    }
+    after(
+      importFrom("../submenu-root/MenuSubmenuRootContext"),
+      "\n\nfunction isMenuFocusTarget(element: Element | null | undefined): element is HTMLElement {\n  return typeof (element as HTMLElement | null | undefined)?.focus === 'function';\n}",
+    );
+    return root.commitEdits(edits);
+  },
+});

@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@-/dev.improve.rnbase-ui.codemods": "workspace:*",
-    "@-/dev.improve.rnbase-ui.configs": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui": "workspace:*",
     "@-/dev.improve.rnbase-ui.host": "workspace:*",
     "@types/node": "catalog:",
     "typescript-js": "npm:typescript@5.9.3"

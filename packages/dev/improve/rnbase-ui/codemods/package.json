@@ -15,7 +15,7 @@
     "test": "node --test ./codemod.node-test.ts"
   },
   "dependencies": {
-    "@-/dev.improve.rnbase-ui.configs": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui": "workspace:*",
     "@-/dev.improve.rnbase-ui.native": "workspace:*",
     "@codemod.com/jssg-types": "1.6.3",
     "codemod": "1.18.7"

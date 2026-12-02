@@ -1,0 +1,20 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#discovery": "./discovery.ts",
+    "#general": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.general",
+    "#patch": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.general": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}

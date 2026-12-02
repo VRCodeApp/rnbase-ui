@@ -1,0 +1,16 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui.files.packages.react.src.combobox.chip-remove.comboboxchipremove.tsx",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#comboboxes": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.comboboxes",
+    "#patch": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.comboboxes": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch": "workspace:*"
+  }
+}

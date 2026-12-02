@@ -1,0 +1,140 @@
+import { requireNode, definePatch } from "#patch";
+
+import { createSelectsEdits } from "#selects";
+export default definePatch({
+  native: (root, file) => {
+    const {
+      edits,
+      one,
+      kind,
+      find,
+      replace,
+      from,
+      removeImports,
+      after,
+      property,
+      pair,
+      removeBinding,
+    } = createSelectsEdits(root, file);
+    removeImports(
+      "@base-ui/utils/visuallyHidden",
+      "@base-ui/utils/isElementDisabled",
+      "../../utils/scrollEdges",
+      "../../internals/getHiddenInputType",
+      "../../internals/handleHiddenInputInvalid",
+    );
+    after(
+      from("react"),
+      `
+import { useNativeValueForm } from '../../slider/root/useNativeValueForm.native';
+import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
+import { normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, useNativeSelectOpenMethod, useSettledNativeSelectHighlight } from '../utils/nativeSelect.native';`,
+    );
+    edits.push(from("../../utils/getHighlightReason").replace(""));
+    after(
+      find("const { store, open } = useSingleAnchorPopupRoot($$$ARGS);"),
+      `
+  useIsoLayoutEffect(() => {
+    if (open) {
+      store.set('forceMounted', true);
+    }
+  }, [open, store]);`,
+    );
+    replace("const ref = useMergedRefs(inputRef, validation.inputRef);");
+    replace("const hiddenInputName = multiple ? undefined : name;");
+    replace("const hiddenInputs = React.useMemo($FN, $DEPS);");
+    replace("const handleScrollArrowVisibility = useStableCallback($FN);");
+    replace(
+      "store.useContextCallback('handleScrollArrowVisibility', handleScrollArrowVisibility);",
+    );
+    replace(
+      "isElementDisabled(listRef.current[index])",
+      "selectItemDisabled(listRef.current[index])",
+    );
+    replace("getHighlightReason(event)", "selectHighlightReason(event)");
+    replace(
+      "highlightEventRef.current = event?.nativeEvent;",
+      "highlightEventRef.current = filterable && event?.nativeEvent === store.context.openEvent ? undefined : event?.nativeEvent;",
+    );
+    after(
+      kind(
+        "function_declaration",
+        (node) => node.field("name").text() === "syncHighlight",
+        "highlight synchronization",
+      ),
+      "\n  const syncNativeHighlight = useSettledNativeSelectHighlight(filterable, highlightEventRef, syncHighlight);",
+    );
+    replace(
+      "store.useContextCallback('syncHighlight', syncHighlight);",
+      "store.useContextCallback('syncHighlight', syncNativeHighlight);",
+    );
+    edits.push(
+      pair("disabledIndices", "EMPTY_ARRAY").replace(
+        "disabledIndices: filterable ? EMPTY_ARRAY : (index) => selectItemDisabled(listRef.current[index])",
+      ),
+    );
+    after(pair("focusItemOnHover", "highlightItemOnHover"), ",\n    closeOnTab: true");
+    removeImports("../../utils/popups/interactions/useOpenInteractionType");
+    replace("useOpenInteractionType(open)", "useNativeSelectOpenMethod(store, open)");
+    replace(
+      "const renderedOpenMethod = openMethod ?? previousOpenMethod;",
+      "const renderedOpenMethod = keyboardOpen ? 'keyboard' : openMethod ?? previousOpenMethod;",
+    );
+    after(
+      find("const hasSelectedValue = $COND;"),
+      `
+  const getRequiredError = () => required && !hasSelectedValue ? REQUIRED_CONSTRAINT : undefined;
+  useNativeValueForm({
+    controlRef, id: generatedId, form, name, value: fieldStringValue, disabled, getError: getRequiredError,
+  });
+  useNativeFieldConstraint(validation, controlRef, !disabled && required, getRequiredError);
+  const controlInputRef = useMergedRefs(inputRef, validation.inputRef);
+  useIsoLayoutEffect(() => {
+    controlInputRef?.(triggerElement as unknown as import('react-native').View | null);
+    return () => controlInputRef?.(null);
+  }, [controlInputRef, triggerElement]);`,
+    );
+    edits.push(
+      requireNode(property("inputRef").field("type"), "type").replace(
+        ": React.Ref<import('react-native').View> | undefined",
+      ),
+    );
+    removeBinding("setValidityData", "useFieldRootContext()");
+    removeBinding("autoComplete", "props");
+    edits.push(
+      from("../../internals/resolveValueLabel", "stringifyAsValue").replace(
+        "import { stringifyAsValue } from '../../internals/resolveValueLabel';",
+      ),
+    );
+    const input = kind(
+      "jsx_self_closing_element",
+      (node) =>
+        node.field("name")?.text() === "input" &&
+        node.find({ rule: { pattern: "validation.getValidationProps(disabled, $$$ARGS)" } }) !==
+          null,
+      "hidden form input",
+    );
+    edits.push(input.replace(""));
+    edits.push(
+      one(
+        root.findAll({
+          rule: {
+            pattern: { context: "<>{hiddenInputs}</>", selector: "jsx_expression" },
+          },
+        }),
+        "hidden inputs",
+      ).replace(""),
+    );
+    const initial = pair("highlightedItem", "undefined");
+    after(
+      initial,
+      ",\n          listId: undefined, popupNativeId: undefined, triggerId: undefined, nativeLabel: undefined",
+    );
+    for (const call of ["mergedTriggerProps", "popupProps"]) {
+      const declaration = find(`const ${call} = React.useMemo($FN, $DEPS);`);
+      const merge = declaration.find({ rule: { pattern: "mergeProps($$$PROPS)" } });
+      edits.push(merge!.replace(`normalizeSelectKeyEvent(${merge!.text()})`));
+    }
+    return root.commitEdits(edits);
+  },
+});

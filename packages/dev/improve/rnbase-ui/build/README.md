@@ -8,7 +8,7 @@ vp install
 vp run build:rn
 ```
 
-The builder reads the checked-in Git submodule pin and stages that commit's React and utility sources. The JSSG passes rewrite intrinsic JSX, the shared render path and Base UI module references. The builder stages the platform host adapters, applies the [general and file-specific JSSG rules](../configs/README.md), and emits web and native JavaScript and declarations.
+The builder reads the checked-in Git submodule pin and stages that commit's React and utility sources. The JSSG passes rewrite intrinsic JSX, the shared render path and Base UI module references. The builder stages the platform host adapters, applies the [general and file-specific JSSG rules](../configs/patching/com/github/mui/base-ui/README.md), and emits web and native JavaScript and declarations.
 
 The web build bundles the locked React Native Web `createElement` graph, with the stylesheet factory patched to preserve upstream stylesheet adoption. Its third-party notices ship alongside the generated module.
 

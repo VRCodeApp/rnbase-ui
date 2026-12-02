@@ -13,7 +13,7 @@
     "test": "node --test ./patch.node-test.ts"
   },
   "dependencies": {
-    "@-/dev.improve.rnbase-ui.configs": "workspace:*"
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui": "workspace:*"
   },
   "devDependencies": {
     "@codemod.com/jssg-types": "1.6.3",

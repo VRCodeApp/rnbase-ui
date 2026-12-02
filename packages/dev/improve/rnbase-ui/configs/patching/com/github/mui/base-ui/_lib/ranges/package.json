@@ -1,0 +1,20 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.ranges",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#implementation": "./edits.ts",
+    "#patch": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch",
+    "#property-name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.property-name"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.property-name": "workspace:*"
+  },
+  "devDependencies": {
+    "@codemod.com/jssg-types": "1.6.3"
+  }
+}

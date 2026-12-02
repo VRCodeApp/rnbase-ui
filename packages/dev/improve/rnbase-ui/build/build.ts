@@ -18,7 +18,7 @@ import {
   patchUtilityDeclarations,
 } from "@-/dev.improve.rnbase-ui.codemods";
 import { hostTemplates } from "@-/dev.improve.rnbase-ui.host";
-import { preparePatches } from "@-/dev.improve.rnbase-ui.configs";
+import { preparePatches } from "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui";
 import { bundleWebHost } from "#bundle-web-host";
 import { compile } from "#compile";
 import { copySources, relativeSpecifier } from "#files";

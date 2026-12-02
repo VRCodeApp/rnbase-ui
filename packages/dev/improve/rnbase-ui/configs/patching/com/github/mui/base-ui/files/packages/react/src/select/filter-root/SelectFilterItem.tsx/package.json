@@ -1,0 +1,16 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui.files.packages.react.src.select.filter-root.selectfilteritem.tsx",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#patch": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch",
+    "#selects": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.selects"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.selects": "workspace:*"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui.files.packages.react.src.internals.composite.list.compositelistmodel.ts",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#collections": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.collections",
+    "#patch": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.collections": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch": "workspace:*"
+  }
+}

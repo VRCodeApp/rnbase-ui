@@ -14,7 +14,7 @@ export default defineConfig({
       flatcap: {
         rootDir: ".",
         definitionPackagesDir:
-          "packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages",
+          "packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages",
       },
     },
     jsPlugins: [
@@ -31,7 +31,7 @@ export default defineConfig({
         // Their default export is executable JSSG configuration. Discovery verifies the
         // private package manifest and path together; the catalog has one authoring guide.
         files: [
-          "packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/*/src/**/+.ts",
+          "packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/*/src/**/+.ts",
         ],
         rules: {
           "flatcap/public-entrypoints": "off",

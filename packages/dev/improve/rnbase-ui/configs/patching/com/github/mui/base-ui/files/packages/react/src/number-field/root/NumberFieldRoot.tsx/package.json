@@ -1,0 +1,16 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui.files.packages.react.src.number-field.root.numberfieldroot.tsx",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#patch": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch",
+    "#ranges": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.ranges"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.ranges": "workspace:*"
+  }
+}

@@ -1,0 +1,135 @@
+import { createModule } from "#patch";
+
+export default createModule(
+  "Native forms must resolve, focus and submit registered controls through view refs.",
+  `import * as React from "react";
+import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { createGenericEventDetails } from "../internals/createBaseUIEventDetails";
+import { REASONS } from "../internals/reasons";
+import { nativeKeyboardEvent } from "../internals/nativeKeyboardEvent.native";
+import {
+  useNativeFormRegistration,
+  type NativeSubmitter,
+} from "../internals/form-context/NativeFormContext.native";
+import type { FormContext } from "../internals/form-context/FormContext";
+import type { FormProps } from "./Form.tsx";
+import { compareNativeOrder } from "../internals/composite/list/compareNativeOrder.native";
+
+type Fields = FormContext["formRef"]["current"]["fields"];
+
+function buttonSubmitEvent(
+  press: React.FormEvent<HTMLFormElement>,
+  form: HTMLFormElement | null,
+  submitter: HTMLElement,
+): React.FormEvent<HTMLFormElement> {
+  return {
+    ...press,
+    type: "submit",
+    target: form ?? press.target,
+    currentTarget: form ?? press.currentTarget,
+    nativeEvent: { ...press.nativeEvent, submitter } as Event,
+    get defaultPrevented() {
+      return press.defaultPrevented;
+    },
+    preventDefault: () => press.preventDefault(),
+    isDefaultPrevented: () => press.isDefaultPrevented?.() ?? press.defaultPrevented,
+    stopPropagation: () => press.stopPropagation?.(),
+    isPropagationStopped: () => press.isPropagationStopped?.() ?? false,
+    persist: () => press.persist?.(),
+  };
+}
+
+export function focusFirstInvalidNative(fields: Fields) {
+  let hasInvalid = false;
+  let firstControl: HTMLElement | null = null;
+  for (const field of fields.values()) {
+    if (field.validityData.state.valid === false) {
+      hasInvalid = true;
+      const control = field.controlRef.current;
+      if (control && (!firstControl || compareNativeOrder(control, firstControl) < 0)) {
+        firstControl = control;
+      }
+    }
+  }
+  firstControl?.focus?.();
+  return hasInvalid;
+}
+
+export function useNativeFormSubmit<Values extends Record<string, any>>({
+  id,
+  context,
+  submittedRef,
+  focusFirstInvalid,
+  onSubmit,
+  onFormSubmit,
+  onKeyDown,
+}: {
+  id?: string;
+  context: FormContext;
+  submittedRef: React.RefObject<boolean>;
+  focusFirstInvalid: () => boolean;
+  onSubmit: FormProps<Values>["onSubmit"];
+  onFormSubmit: FormProps<Values>["onFormSubmit"];
+  onKeyDown: FormProps<Values>["onKeyDown"];
+}) {
+  const { formRef, submitCountRef } = context;
+  const submit = useStableCallback((sourceEvent: unknown, submitter?: HTMLElement | null) => {
+    const source = sourceEvent as React.FormEvent<HTMLFormElement>;
+    const event = submitter
+      ? buttonSubmitEvent(source, context.elementRef.current, submitter)
+      : source;
+    submitCountRef.current += 1;
+    formRef.current.fields.forEach((field) => field.validate());
+
+    if (focusFirstInvalid()) {
+      event.preventDefault();
+      return;
+    }
+
+    submittedRef.current = true;
+    onSubmit?.(event);
+    if (onFormSubmit) {
+      event.preventDefault();
+      const values = Object.fromEntries(
+        Array.from(formRef.current.fields.values())
+          .filter((field) => field.name !== undefined)
+          .map((field) => [field.name, field.getValue()]),
+      ) as Values;
+      onFormSubmit(values, createGenericEventDetails(REASONS.none, event.nativeEvent));
+    }
+  });
+
+  const submitters = React.useRef(new Set<NativeSubmitter>());
+  const registerSubmitter = useStableCallback((submitter: NativeSubmitter) => {
+    submitters.current.add(submitter);
+    return () => {
+      submitters.current.delete(submitter);
+    };
+  });
+  const submitDefault = useStableCallback((event: React.KeyboardEvent) => {
+    let first: NativeSubmitter | undefined;
+    let firstHost: HTMLElement | null = null;
+    for (const submitter of submitters.current) {
+      const host = submitter.ref.current;
+      if (host && (!firstHost || compareNativeOrder(host, firstHost) < 0)) {
+        first = submitter;
+        firstHost = host;
+      }
+    }
+    first?.activate(event);
+  });
+  const relayKeyDown = useStableCallback((event: React.KeyboardEvent) => {
+    const form = context.elementRef.current;
+    if (form && !event.isPropagationStopped?.()) {
+      onKeyDown?.(nativeKeyboardEvent(event, event.key, undefined, form));
+    }
+  });
+  const nativeContext = React.useMemo(
+    () => ({ id, context, submit, registerSubmitter, submitDefault, relayKeyDown }),
+    [id, context, submit, registerSubmitter, submitDefault, relayKeyDown],
+  );
+  useNativeFormRegistration(nativeContext);
+  return nativeContext;
+}
+`,
+);

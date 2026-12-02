@@ -1,0 +1,27 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.general",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#collections": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.collections",
+    "#comboboxes": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.comboboxes",
+    "#forms": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.forms",
+    "#menus": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.menus",
+    "#overlays": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays",
+    "#patch": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch",
+    "#ranges": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.ranges",
+    "#rules": "./rules.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.collections": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.comboboxes": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.forms": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.menus": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.ranges": "workspace:*"
+  }
+}

@@ -1,0 +1,111 @@
+import { definePatch } from "#patch";
+
+import { createMenusEdits } from "#menus";
+export default definePatch({
+  native: (root, file) => {
+    const { edits, find, replace, importFrom, removeImports, after, prop } = createMenusEdits(
+      root,
+      file,
+    );
+    removeImports("@base-ui/utils/owner", "@base-ui/utils/shadowDom");
+    after(
+      importFrom("react"),
+      `
+import { TextInput } from 'react-native';
+import type { TextInputKeyPressEvent, TextInputSelectionChangeEvent, TextInputSubmitEditingEvent } from 'react-native';
+import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
+import { dispatchNativeHardwareEscape as dispatchNativePopupKey } from '../../utils/popups/portal/NativeOverlayLayer.native';
+import { NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
+import { useDirection } from '../../internals/direction-context/DirectionContext';
+import { nativeMenuItems } from '../item/useNativeMenuItemProps.native';
+import { nativeMenuInputKeys, nativeMenuInputSelections, nativeMenuKeyEvent } from './nativeMenuInput.native';`,
+    );
+    replace(
+      "activeElement(ownerDocument(input)) === input",
+      "TextInput.State.currentlyFocusedInput() as unknown === input",
+    );
+    replace("useMenuFilterKeyDown(value !== '')", "useMenuFilterKeyDown(value)");
+    replace(
+      "const { store } = useMenuRootContext();",
+      "const { store, orientation } = useMenuRootContext();",
+    );
+    replace(
+      "import { useFilterDropdownValueContext } from '../../filter-dropdown/root/FilterDropdownRootContext';",
+      "import { useFilterDropdownRootContext, useFilterDropdownValueContext } from '../../filter-dropdown/root/FilterDropdownRootContext';",
+    );
+    after(
+      find("const activeItemId = store.useState('highlightedItemId');"),
+      `
+  const { setKeyboardModality } = useFilterDropdownRootContext();
+  const open = store.useState('open');
+  const disabled = store.useState('disabled');
+  const activeItem = store.useState('highlightedItem');
+  const direction = useDirection();
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [selection, setSelection] = React.useState<{ start: number; end: number }>();
+  const caret = selection?.start === selection?.end ? selection?.start ?? value.length : null;
+  const hardwareKeys = open && !disabled && !componentProps.disabled && !componentProps.readOnly &&
+      componentProps.editable !== false
+    ? nativeMenuInputKeys({
+        orientation,
+        rtl: direction === 'rtl',
+        hasActiveItem: activeItem != null,
+        activeItemOpensSubmenu: (activeItem && nativeMenuItems.get(activeItem)?.opensSubmenu) === true,
+        hasValue: value !== '',
+        caretAtStart: caret === 0,
+        caretAtEnd: caret === value.length,
+      })
+    : [];`,
+    );
+    replace(
+      "useMergedRefs(forwardedRef, handleInputRef)",
+      "useMergedRefs(forwardedRef, handleInputRef, inputRef)",
+    );
+    replace(
+      "<FilterDropdownInput {...inputProps} activeItemId={activeItemId} navigationProps={navigationProps} ref={mergedRefs} />",
+      `<NativeHardwareInput
+      keys={hardwareKeys}
+      targetRef={inputRef}
+      onKeyDown={handleNativeKeyDown}
+    >
+      <FilterDropdownInput {...inputProps} activeItemId={activeItemId} navigationProps={navigationProps} ref={mergedRefs} />
+    </NativeHardwareInput>`,
+    );
+    after(
+      find("const inputProps = mergeProps<typeof FilterDropdownInput>($$$ARGS);"),
+      `
+
+  function handleNativeKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    setKeyboardModality(true);
+    inputProps.onKeyDown?.(event);
+    if (!isNativeEventPrevented(event) && !event.isPropagationStopped()) {
+      dispatchNativePopupKey(store, event);
+    }
+  }`,
+    );
+    after(
+      prop("onKeyDown", "handleKeyDown"),
+      `,
+      submitBehavior: 'submit',
+      onSelectionChange(event: TextInputSelectionChangeEvent) {
+        const input = store.context.virtualFocusRef?.current;
+        if (input) {
+          nativeMenuInputSelections.set(input, event.nativeEvent.selection);
+          setSelection(event.nativeEvent.selection);
+        }
+      },
+      onSubmitEditing(event: TextInputSubmitEditingEvent) {
+        handleNativeKeyDown(nativeMenuKeyEvent(event, 'Enter'));
+      },
+      onKeyPress(event: TextInputKeyPressEvent) {
+        const { key } = event.nativeEvent;
+        // The return key also emits submitEditing on the native input.
+        if (key === 'Enter') {
+          return;
+        }
+        handleNativeKeyDown(nativeMenuKeyEvent(event, key));
+      }`,
+    );
+    return root.commitEdits(edits);
+  },
+});

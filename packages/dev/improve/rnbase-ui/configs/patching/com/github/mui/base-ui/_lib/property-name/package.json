@@ -1,0 +1,14 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.property-name",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#implementation": "./edits.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "devDependencies": {
+    "@codemod.com/jssg-types": "1.6.3"
+  }
+}
