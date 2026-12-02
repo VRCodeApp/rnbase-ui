@@ -455,6 +455,13 @@ function drawerProviderSourceEdits(source) {
 
 function anchoredSourceEdits(source, path, wanted, { nativePointerEvents = false } = {}) {
   const edits = [];
+  if (path === "tooltip/provider/TooltipProvider.test.tsx") {
+    edits.push([
+      source.end,
+      source.end,
+      '\nimport { nativeClock as clock } from "#overlay-fixture";\n',
+    ]);
+  }
   for (const node of source.statements.filter(ts.isImportDeclaration)) {
     if (node.moduleSpecifier.text === "@base-ui/utils/useRefWithInit") {
       edits.push([
@@ -473,6 +480,18 @@ function anchoredSourceEdits(source, path, wanted, { nativePointerEvents = false
   for (const node of findAll(source, ts.isCallExpression)) {
     if (callName(node.expression) === "advanceReactClock") {
       edits.push([node.getStart(), node.getEnd(), "clock.tickAsync(ms)"]);
+    }
+    if (
+      path === "tooltip/provider/TooltipProvider.test.tsx" &&
+      callName(node.expression) === "clock.withFakeTimers"
+    ) {
+      // Keep native queued work outside Sinon 10's timer loop, which can run a timer
+      // after a fake microtask has already cleared it.
+      edits.push([
+        node.getStart(),
+        node.getEnd(),
+        'clock.withFakeTimers({ doNotFake: ["queueMicrotask"] })',
+      ]);
     }
   }
   for (const test of wanted) {
@@ -958,6 +977,7 @@ function overlayFixtureSourceEdits(source, path, wanted, { nativePointerEvents =
     "dialog/root/DialogRoot.test.tsx",
     "popover/root/PopoverRoot.test.tsx",
     "preview-card/root/PreviewCardRoot.test.tsx",
+    "tooltip/provider/TooltipProvider.test.tsx",
     "tooltip/root/TooltipRoot.test.tsx",
   ].includes(path);
   const existingToast =
@@ -1058,6 +1078,11 @@ function overlayFixtureSourceEdits(source, path, wanted, { nativePointerEvents =
   }
   for (const test of wanted) {
     let removedSkip = false;
+    if (path === "toast/content/ToastContent.test.tsx") {
+      fixtureImports.add("flushOverlayCloseFocus");
+      const end = test.arguments[1].body.getEnd() - 1;
+      edits.push([end, end, "\nawait flushOverlayCloseFocus();\n"]);
+    }
     for (const node of findAll(test, ts.isIfStatement)) {
       const expression = node.expression.getText();
       if (
@@ -1732,8 +1757,58 @@ function anchoredOverlayNativeSourceEdits(source, path, wanted) {
   ];
   let placesPopup = false;
   let pressesOutside = false;
+  if (path === "preview-card/root/PreviewCardRoot.detached-triggers.test.tsx") {
+    for (const query of findAll(source, ts.isCallExpression)) {
+      if (
+        callName(query.expression) === "screen.getByText" &&
+        /^Trigger [12]$/.test(query.arguments[0]?.text)
+      ) {
+        edits.push([
+          query.getStart(),
+          query.getEnd(),
+          `screen.getByRole("link", { name: ${query.arguments[0].getText()} })`,
+        ]);
+      }
+      if (callName(query.expression) === "randomStringValue") {
+        edits.push([query.getStart(), query.getEnd(), '"preview-card-popup"']);
+      }
+    }
+  }
   for (const test of wanted) {
     const title = test.arguments[0].text;
+    if (
+      path.startsWith("preview-card/") &&
+      title === "unmounts the preview card when the `unmount` method is called"
+    ) {
+      const unhover = findAll(test, ts.isExpressionStatement).find((statement) =>
+        statement.getText().startsWith("await user.unhover"),
+      );
+      edits.push([
+        unhover.getEnd(),
+        unhover.getEnd(),
+        '\nawait waitFor(() => expect(screen.getByTestId("popup")).toHaveAttribute("data-closed"));',
+      ]);
+    }
+    if (
+      path === "preview-card/root/PreviewCardRoot.detached-triggers.test.tsx" &&
+      title === "should open the preview card immediately when hovering another trigger"
+    ) {
+      for (const call of findAll(test, ts.isCallExpression)) {
+        if (callName(call.expression) === "user.hover") {
+          placesPopup = true;
+          edits.push([
+            call.parent.parent.getEnd(),
+            call.parent.parent.getEnd(),
+            `\nawait placeFixturePopup(${call.arguments[0].getText()}, screen.getByTestId("positioner"), screen.getByTestId(popupId));`,
+          ]);
+        }
+      }
+      for (const tag of findAll(test, ts.isJsxOpeningElement)) {
+        if (tag.tagName.getText() === "PreviewCard.Positioner") {
+          edits.push([tag.tagName.getEnd(), tag.tagName.getEnd(), ' testID="positioner"']);
+        }
+      }
+    }
     if (
       /^(?:tooltip|preview-card)\/root\/[^.]+\.test\.tsx$/.test(path) &&
       [
@@ -1891,6 +1966,17 @@ function popoverDetachedSourceEdits(source, path, wanted) {
 
 function tooltipNativeSourceEdits(source, path, wanted) {
   const edits = anchoredOverlayNativeSourceEdits(source, path, wanted);
+  for (const test of wanted) {
+    for (const call of findAll(test, ts.isCallExpression)) {
+      if (
+        callName(call.expression) === "expect.toBe" &&
+        call.expression.expression.arguments[0].getText().endsWith(".style.pointerEvents") &&
+        call.arguments[0]?.text === ""
+      ) {
+        edits.push([call.arguments[0].getStart(), call.arguments[0].getEnd(), '"box-none"']);
+      }
+    }
+  }
   const hoverCases = [...wanted].filter((test) => testName(test).includes(" › hoverable popup › "));
   if (!hoverCases.length) return edits;
 
@@ -2158,6 +2244,42 @@ function toastViewportSourceEdits(source, path, wanted) {
      const dispatchWindowEvent = (type) => changeAppState(type === "blur" ? "background" : "active");`,
   ]);
   for (const test of wanted) {
+    const observesViewportHover = [
+      "removes expanded on mouseleave when focus-visible not inside",
+      "pauses timers when hovering",
+      "resumes timers when not hovering",
+      "stays expanded on a touch inside the viewport",
+    ].includes(test.arguments[0].text);
+    if (observesViewportHover) {
+      for (const tag of findAll(test, ts.isJsxOpeningElement)) {
+        if (tag.getText() === "<Toast.Viewport>") {
+          edits.push([tag.tagName.getEnd(), tag.tagName.getEnd(), ' testID="viewport"']);
+        }
+      }
+      for (const edit of edits) {
+        if (edit[0] < test.getStart() || edit[1] > test.getEnd()) continue;
+        if (edit[2].startsWith("await nativePointer")) {
+          edit[2] = edit[2].replace(
+            /^await nativePointer\(.+, ("mouseEnter"|"mouseLeave")\)$/,
+            'await nativePointer(screen.getByTestId("viewport"), $1)',
+          );
+        }
+      }
+      for (const call of findAll(test, ts.isCallExpression)) {
+        if (
+          callName(call.expression) === "fireEvent.pointerDown" &&
+          call.arguments[0].getText() === "viewport"
+        ) {
+          const converted = edits.find(
+            ([start, end]) => start === call.getStart() && end === call.getEnd(),
+          );
+          converted[2] = `await fireEvent(viewport, "touchStart", {
+             nativeEvent: { touches: [{ identifier: 1, pageX: 20, pageY: 20 }] },
+           });
+           await nativePointer(viewport, "mouseLeave")`;
+        }
+      }
+    }
     for (const call of findAll(test, ts.isCallExpression)) {
       if (
         callName(call.expression) === "dispatchWindowEvent" &&
@@ -2172,6 +2294,108 @@ function toastViewportSourceEdits(source, path, wanted) {
     source.end,
     '\nimport { observeToastAppState } from "#overlay-fixture";\n',
   ]);
+  return edits;
+}
+
+function dialogPortalSourceEdits(source, path, wanted) {
+  const edits = overlayFixtureSourceEdits(source, path, wanted);
+  for (const attr of findAll(
+    source,
+    (node) => ts.isJsxAttribute(node) && node.name.text === "fallback",
+  )) {
+    edits.push([attr.getStart(), attr.getEnd(), "fallback={<Text>Loading…</Text>}"]);
+  }
+  return edits;
+}
+
+function popoverHoverFocusSourceEdits(source, _path, wanted) {
+  const edits = [];
+  const titles = [
+    "does not move focus to the popover when opened with hover",
+    "does not change focus when opened with hover and closed",
+  ];
+  for (const test of wanted) {
+    const title = test.arguments[0].text;
+    if (!titles.includes(title)) continue;
+    const closes = title === titles[1];
+    for (const statement of test.arguments[1].body.statements) {
+      const code = statement.getText();
+      if (code.startsWith("const style =")) {
+        edits.push([statement.getStart(), statement.getEnd(), ""]);
+      }
+      if (/^await user.hover\(toggle\)/.test(code)) {
+        edits.push([
+          statement.getEnd(),
+          statement.getEnd(),
+          `\nawait placeFixturePopup(
+            toggle, screen.getByTestId("positioner"), screen.getByTestId("popover-popup")
+          );`,
+        ]);
+      }
+      if (code.startsWith("await user.hover(firstInput)")) {
+        edits.push([
+          statement.getStart(),
+          statement.getStart(),
+          'await nativePointer(toggle, "mouseLeave", { relatedTarget: firstInput });\n',
+        ]);
+      }
+      if (code.includes(closes ? "lastInput.focus()" : "toggle.focus()")) {
+        edits.push([
+          statement.getStart(),
+          statement.getEnd(),
+          closes
+            ? `const blurInput = await focusFixtureInput(lastInput);
+               try {
+                 expect(nativeFocusObserved(lastInput)).toBe(true);`
+            : "await act(() => nativePublicHost(toggle).focus());",
+        ]);
+      }
+      if (code === "expect(lastInput).toHaveFocus();") {
+        edits.push([statement.getEnd(), statement.getEnd(), "\n} finally { await blurInput(); }"]);
+      }
+    }
+    for (const tag of findAll(test, ts.isJsxSelfClosingElement)) {
+      if (tag.tagName.getText() === "style") edits.push([tag.getStart(), tag.getEnd(), "{null}"]);
+    }
+    for (const attribute of findAll(test, ts.isPropertyAssignment)) {
+      if (attribute.name.getText() === "className") {
+        edits.push([attribute.getStart(), attribute.getEnd() + 1, ""]);
+      }
+    }
+  }
+  if (edits.length) {
+    edits.push([
+      source.end,
+      source.end,
+      '\nimport { focusFixtureInput, nativePublicHost, placeFixturePopup } from "#overlay-fixture";\n',
+    ]);
+  }
+  return edits;
+}
+
+function popoverTriggerSourceEdits(source, path, wanted) {
+  const edits = overlayFixtureSourceEdits(source, path, wanted);
+  for (const test of wanted) {
+    for (const call of findAll(test, ts.isCallExpression)) {
+      if (["trigger.click", "fireEvent.click"].includes(callName(call.expression))) {
+        const wrapped = callName(call.expression) === "trigger.click";
+        if (wrapped) {
+          const action = call.parent.parent.parent.parent;
+          edits.push([
+            action.getStart(),
+            action.getEnd(),
+            'fireEvent.press(trigger, { nativeEvent: { pointerType: "mouse" } })',
+          ]);
+        } else {
+          edits.push([
+            call.getStart(),
+            call.getEnd(),
+            'await fireEvent.press(trigger, { nativeEvent: { pointerType: "mouse" } })',
+          ]);
+        }
+      }
+    }
+  }
   return edits;
 }
 
@@ -2374,6 +2598,7 @@ module.exports = {
   anchoredOverlayNativeSourceEdits,
   anchoredSourceEdits,
   detachedDialogSourceEdits,
+  dialogPortalSourceEdits,
   dialogPopoverDismissalSourceEdits,
   dialogRootSourceEdits,
   drawerGestureSourceEdits,
@@ -2386,7 +2611,9 @@ module.exports = {
   overlaySourceEdits,
   overlayFixtureSourceEdits,
   popoverDetachedSourceEdits,
+  popoverHoverFocusSourceEdits,
   popoverPositionerSourceEdits,
+  popoverTriggerSourceEdits,
   toastSourceEdits,
   toastProviderSourceEdits,
   toastLabelSourceEdits,

@@ -9,12 +9,15 @@ const {
   drawerSnapPointSourceEdits,
   drawerSwipeSourceEdits,
   drawerViewportSourceEdits,
+  dialogPortalSourceEdits,
   dialogRootSourceEdits,
   dialogPopoverDismissalSourceEdits,
   overlaySourceEdits,
   overlayFixtureSourceEdits,
   popoverDetachedSourceEdits,
+  popoverHoverFocusSourceEdits,
   popoverPositionerSourceEdits,
+  popoverTriggerSourceEdits,
   toastProviderSourceEdits,
   toastLabelSourceEdits,
   toastNativeSourceEdits,
@@ -1148,6 +1151,49 @@ const dedicatedCases = {
       "omits the display name in production",
     ),
   },
+  "preview-card/root/PreviewCardRoot.test.tsx": {
+    "hover-overlay-close-ownership.native.test.tsx": cases(
+      "<PreviewCard.Root /> › close requests",
+      "reports the active trigger for an Escape close",
+    ),
+  },
+  "tooltip/root/TooltipRoot.test.tsx": {
+    "hover-overlay-close-ownership.native.test.tsx": cases(
+      "<Tooltip.Root /> › close requests",
+      "reports the active trigger for an Escape close",
+    ),
+  },
+  "dialog/root/DialogRoot.test.tsx": {
+    "dialog-touch-dismissal.native.test.tsx": cases(
+      "<Dialog.Root /> › touch outside press",
+      "closes a non-modal dialog without a backdrop",
+      "closes a trap-focus dialog without a backdrop",
+      "does not close when another touch is still active on touchend",
+      "does not close when two touches are lifted simultaneously on touchend",
+      "does not close when multiple touches move past the drag dismissal threshold",
+    ),
+  },
+  "drawer/popup/DrawerPopup.test.tsx": {
+    "drawer-responder.native.test.tsx": cases(
+      "<Drawer.Popup />",
+      "stops composite navigation keys from escaping the popup",
+    ),
+  },
+  "drawer/root/DrawerRoot.test.tsx": {
+    "drawer-responder.native.test.tsx": cases(
+      "<Drawer.Root />",
+      "uses a size-based swipe threshold",
+    ),
+  },
+  "drawer/swipe-area/DrawerSwipeArea.test.tsx": {
+    "drawer-responder.native.test.tsx": cases(
+      "<Drawer.SwipeArea />",
+      "opens on a quick flick that lands its whole travel in a single touch move",
+      "does not apply or close swipe state when a controlled parent rejects opening",
+      "cancels an active opening gesture when the swipe area becomes disabled",
+      "re-enables outside press dismissal for a touch outside press after opening by swipe",
+    ),
+  },
   "drawer/viewport/DrawerViewport.test.tsx": {
     "drawer-keyboard.native.test.tsx": cases(
       "<Drawer.Viewport />",
@@ -1173,6 +1219,21 @@ const dedicatedCases = {
   "toast/useToastManager.test.tsx": {
     "toast.native.test.tsx": [
       "useToast › add › keeps multiple providers isolated when one provider updates",
+    ],
+  },
+  "toast/viewport/ToastViewport.test.tsx": {
+    "toast-viewport-interactions.native.test.tsx": [
+      ...cases(
+        "<Toast.Viewport />",
+        "keeps expanded during an active touch swipe even if mouseleave fires",
+        "collapses after a touch swipe is canceled if mouseleave already fired",
+      ),
+      ...cases(
+        "<Toast.Viewport /> › timers",
+        "keeps timers paused while still %s after the other interaction ends",
+        "resumes timers when the window regains focus",
+        "keeps timers paused on mouseleave while the window is blurred",
+      ),
     ],
   },
 };
@@ -1566,6 +1627,206 @@ behaviorResiduals.push(
       "<Popover.Root /> › does not re-render inactive triggers › when the popup moves to another trigger",
     remaining:
       "The browser also expects no preceding focus guard next to the old trigger and two DOM focus guard siblings around the new trigger. Native has no DOM focus guards. Native preserves the trigger's expanded and pressed states, popup ownership, dismissal, and zero inactive-trigger rerenders.",
+  },
+);
+
+extendBehaviorCases(
+  {
+    "tooltip/provider/TooltipProvider.test.tsx": [
+      ...cases(
+        "<Tooltip.Provider /> › prop: delay",
+        "waits for the delay before showing the tooltip",
+        "respects delay=0",
+        "respects trigger delay prop over provider delay prop",
+      ),
+      ...cases(
+        "<Tooltip.Provider /> › prop: closeDelay",
+        "waits for the closeDelay before hiding the tooltip",
+        "uses the latest closeDelay after the prop updates",
+      ),
+      ...cases(
+        "<Tooltip.Provider /> › prop: timeout",
+        "opens an adjacent tooltip instantly while the group is active",
+        "respects a trigger delay over delay=0 outside the instant phase",
+        "requires the full delay again once the timeout elapses",
+      ),
+    ],
+    "tooltip/root/TooltipRoot.test.tsx": cases(
+      "<Tooltip.Root /> › when using $name",
+      "controlled open › should call onOpenChange when the open state changes",
+      "controlled open › does not call onOpenChange again when the trigger is re-hovered while open",
+      "prop: defaultOpen › closes when the trigger is unhovered after opening by default",
+      "prop: delay › should open after rest delay",
+      "prop: closeDelay › should close after delay",
+      "preventUnmountOnClose() › does not prevent unmounting on later closes",
+      "prop: actionsRef › unmounts the tooltip when the `unmount` method is called",
+      "prop: disableHoverablePopup › applies pointer-events: none to the positioner when `disableHoverablePopup = true`",
+      "prop: disableHoverablePopup › does not apply pointer-events: none to the positioner when `disableHoverablePopup = false`",
+      "prop: trackCursorAxis › keeps the positioner hoverable when tracking a single axis",
+      "dismissal › reopens on hover after the trigger is clicked closed",
+    ),
+    "preview-card/root/PreviewCardRoot.test.tsx": cases(
+      "<PreviewCard.Root /> › when using $name",
+      "prop: defaultOpen › closes when the trigger is unhovered after opening by default",
+      "prop: defaultOpen › does not close after hovering out of a popup opened without trigger hover",
+      "prop: delay › should open after delay with rest type by default",
+      "prop: closeDelay › should close after delay",
+      "prop: actionsRef › unmounts the preview card when the `unmount` method is called",
+    ),
+    "preview-card/root/PreviewCardRoot.detached-triggers.test.tsx": [
+      ...cases(
+        "<PreviewCard.Root /> › does not re-render inactive triggers",
+        "when opened and closed imperatively",
+        "when the popup moves to another trigger",
+        "when focus opens and closes the popup",
+        "when hover opens and closes the popup",
+      ),
+      ...cases(
+        "<PreviewCard.Root /> › multiple triggers within Root",
+        "should open the preview card immediately when hovering another trigger",
+        "should switch immediately when focusing another trigger while open",
+        "should close when the active trigger unmounts",
+        "should remain open when the active trigger unmount close is canceled",
+      ),
+      ...cases(
+        "<PreviewCard.Root /> › multiple detached triggers",
+        "should close when the active detached trigger unmounts",
+      ),
+    ],
+    "preview-card/backdrop/PreviewCardBackdrop.test.tsx": cases(
+      "<PreviewCard.Backdrop />",
+      "sets `pointer-events: none` style",
+    ),
+    "popover/backdrop/PopoverBackdrop.test.tsx": cases(
+      "<Popover.Backdrop />",
+      "sets `pointer-events: none` style on backdrop if opened by hover",
+    ),
+    "popover/root/PopoverRoot.test.tsx": cases(
+      "<Popover.Root /> › when using $name › focus management",
+      "does not move focus to the popover when opened with hover",
+      "does not change focus when opened with hover and closed",
+    ),
+    "popover/trigger/PopoverTrigger.test.tsx": [
+      ...cases("<Popover.Trigger /> › prop: disabled", "does not open on hover when disabled"),
+      ...cases(
+        "<Popover.Trigger /> › style hooks",
+        "should have the data-popup-open and data-pressed attributes when open by clicking",
+        "should have the data-popup-open but not the data-pressed attribute when open by hover",
+        "should not have the data-popup-open and data-pressed attributes when open by click when `openOnHover=true` and `delay=0`",
+        "should have the data-popup-open and data-pressed attributes when open by click when `openOnHover=true`",
+      ),
+      ...cases(
+        "<Popover.Trigger /> › impatient clicks with `openOnHover=true`",
+        "closes the popover if the user clicks patiently",
+        "sticks if the user clicks impatiently",
+        "sticks when clicked before the hover delay completes",
+        "should keep the popover open when re-hovered and clicked within the patient threshold",
+      ),
+    ],
+    "toast/content/ToastContent.test.tsx": cases(
+      "<Toast.Content />",
+      "reflects the expanded state when the viewport is hovered",
+    ),
+    "toast/viewport/ToastViewport.test.tsx": [
+      ...cases(
+        "<Toast.Viewport />",
+        "removes expanded on mouseleave when focus-visible not inside",
+      ),
+      ...cases(
+        "<Toast.Viewport /> › timers",
+        "pauses timers when hovering",
+        "resumes timers when not hovering",
+        "stays expanded on a touch inside the viewport",
+      ),
+    ],
+    "dialog/portal/DialogPortal.test.tsx": cases(
+      "<Dialog.Portal /> › Suspense integration",
+      'should not throw "Maximum update depth exceeded" when Suspense boundary is outside Portal',
+    ),
+  },
+  {
+    "tooltip/provider/TooltipProvider.test.tsx": {
+      ...anchorOptions,
+      omitSetup: ["beforeEach"],
+    },
+    "preview-card/root/PreviewCardRoot.detached-triggers.test.tsx": {
+      ...anchorOptions,
+      omitSetup: ["beforeEach", "detachedTriggersConformanceTests"],
+      omitDeclarations: ["CLOSE_TRANSITION_MS", "CLOSE_TRANSITION_TIMEOUT"],
+    },
+    "preview-card/backdrop/PreviewCardBackdrop.test.tsx": {
+      sourceEdits: overlayFixtureSourceEdits,
+    },
+    "toast/content/ToastContent.test.tsx": {
+      sourceEdits: (source, path, wanted) => [
+        ...toastSourceEdits(source, path, wanted),
+        ...overlayFixtureSourceEdits(source, path, wanted),
+      ],
+    },
+    "dialog/portal/DialogPortal.test.tsx": { sourceEdits: dialogPortalSourceEdits },
+    "popover/root/PopoverRoot.test.tsx": {
+      sourceEdits: (source, path, wanted) => [
+        ...anchoredOverlayNativeSourceEdits(source, path, wanted),
+        ...dialogPopoverDismissalSourceEdits(source, path, wanted),
+        ...popoverHoverFocusSourceEdits(source, path, wanted),
+      ],
+    },
+    "popover/trigger/PopoverTrigger.test.tsx": { sourceEdits: popoverTriggerSourceEdits },
+  },
+);
+
+behaviorResiduals.push(
+  ...Object.entries({
+    "does not move focus to the popover when opened with hover":
+      "Native verifies hover leaves the Close host unfocused across the three original trigger arrangements. Physical pointer delivery and OS focus remain unverified.",
+    "does not change focus when opened with hover and closed":
+      "Native verifies TextInput focus bookkeeping through hover open and close in all three original trigger arrangements. Physical pointer and OS focus retention and the browser CSS exit transition remain unverified.",
+  }).map(([title, remaining]) => ({
+    file: "src/popover/root/PopoverRoot.test.tsx",
+    title: `<Popover.Root /> › when using $name › focus management › ${title}`,
+    remaining,
+  })),
+  ...["PreviewCard", "Tooltip"].map((family) => ({
+    file:
+      family === "PreviewCard"
+        ? "src/preview-card/root/PreviewCardRoot.test.tsx"
+        : "src/tooltip/root/TooltipRoot.test.tsx",
+    title: `<${family}.Root /> › close requests › reports the active trigger for an Escape close`,
+    remaining:
+      "The native renderer invokes the registered BackHandler callback and verifies the reason and active host identity. Physical Escape delivery remains unverified.",
+  })),
+  {
+    file: "src/drawer/popup/DrawerPopup.test.tsx",
+    title: "<Drawer.Popup /> › stops composite navigation keys from escaping the popup",
+    remaining:
+      "Native replays the key event through the mounted field and popup and verifies propagation while preserving default handling. Physical hardware-key delivery to the focused field remains to verify on-device.",
+  },
+  {
+    file: "src/drawer/swipe-area/DrawerSwipeArea.test.tsx",
+    title:
+      "<Drawer.SwipeArea /> › cancels an active opening gesture when the swipe area becomes disabled",
+    remaining:
+      "Native immediately clears responder state on disable and ignores the old release. Since native requests open at release, the browser's interim popup and synchronous provider visual reset before passive effects are not exercised.",
+  },
+  {
+    file: "src/toast/viewport/ToastViewport.test.tsx",
+    title:
+      "<Toast.Viewport /> › timers › keeps timers paused while still %s after the other interaction ends",
+    remaining:
+      "Both native overlap combinations are exercised through public host focus and pointer events. Physical keyboard F6, focus transfer and platform delivery remain unverified.",
+  },
+  {
+    file: "src/toast/viewport/ToastViewport.test.tsx",
+    title: "<Toast.Viewport /> › timers › resumes timers when the window regains focus",
+    remaining:
+      "Native dispatches foreground and background AppState through the provider's registered listener and verifies the remaining timeout. OS lifecycle delivery and window-only focus changes remain unverified.",
+  },
+  {
+    file: "src/toast/viewport/ToastViewport.test.tsx",
+    title:
+      "<Toast.Viewport /> › timers › keeps timers paused on mouseleave while the window is blurred",
+    remaining:
+      "Native dispatches AppState while the viewport is hovered and verifies timers stay paused after pointer leave. OS lifecycle delivery and window-only focus changes remain unverified.",
   },
 );
 

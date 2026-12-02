@@ -16,6 +16,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import TextInputState from "react-native/Libraries/Components/TextInput/TextInputState";
 import { renderFixture } from "#fixture";
 
 export { isHiddenFromAccessibility };
@@ -43,6 +44,12 @@ export function nativeFocusObserved(node) {
   return (
     TextInput.State.currentlyFocusedInput() === host || (sent?.[0] === host && sent[1] === "focus")
   );
+}
+
+export async function focusFixtureInput(node) {
+  const host = nativePublicHost(node);
+  await act(() => TextInputState.focusInput(host));
+  return () => act(() => TextInputState.blurInput(host));
 }
 
 export function nativePublicHost(node) {
@@ -394,8 +401,8 @@ export async function nativePointer(target, type, fields = {}) {
 }
 
 export const nativeClock = {
-  withFakeTimers() {
-    beforeEach(() => jest.useFakeTimers());
+  withFakeTimers(options) {
+    beforeEach(() => jest.useFakeTimers(options));
     afterEach(() => jest.useRealTimers());
   },
   async tickAsync(ms) {
