@@ -1,0 +1,35 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.native-testing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#events": "./events.ts",
+    "#menu-layout": "./menu-layout.ts",
+    "#touch-dispatch": "./touch-dispatch.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "test": "jest --config ./jest.config.cjs --runInBand",
+    "typecheck": "node ./node_modules/typescript-js/bin/tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/plugin-transform-export-namespace-from": "^7.29.15",
+    "@babel/runtime": "7.29.16",
+    "@react-native/babel-preset": "0.88.1",
+    "@react-native/jest-preset": "0.88.1",
+    "@rnbase-ui/rn": "workspace:*",
+    "@testing-library/react-native": "14.1.1",
+    "@types/jest": "^29.5.14",
+    "@types/react": "catalog:",
+    "babel-jest": "29.7.0",
+    "jest": "29.7.0",
+    "react": "19.3.1",
+    "react-native": "0.88.1",
+    "test-renderer": "^1.0.0",
+    "typescript-js": "npm:typescript@5.9.3"
+  }
+}

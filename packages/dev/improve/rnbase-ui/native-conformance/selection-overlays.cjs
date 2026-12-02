@@ -1,0 +1,1510 @@
+const {
+  anchoredSourceEdits,
+  anchoredOverlayNativeSourceEdits,
+  detachedDialogSourceEdits,
+  drawerProviderSourceEdits,
+  drawerGestureSourceEdits,
+  drawerPopupNativeSourceEdits,
+  drawerRootNativeSourceEdits,
+  drawerSnapPointSourceEdits,
+  drawerSwipeSourceEdits,
+  drawerViewportSourceEdits,
+  dialogRootSourceEdits,
+  dialogPopoverDismissalSourceEdits,
+  overlaySourceEdits,
+  overlayFixtureSourceEdits,
+  popoverDetachedSourceEdits,
+  popoverPositionerSourceEdits,
+  toastProviderSourceEdits,
+  toastLabelSourceEdits,
+  toastNativeSourceEdits,
+  toastSourceEdits,
+  toastSwipeSourceEdits,
+  toastViewportSourceEdits,
+  tooltipNativeSourceEdits,
+} = require("#overlay-behavior");
+const { behaviorGaps } = require("#overlay-gaps");
+
+function cases(suite, ...titles) {
+  return titles.map((title) => `${suite} › ${title}`);
+}
+
+function toastCases(only) {
+  return { only, sourceEdits: toastSourceEdits, lowerBrowserGuards: true };
+}
+
+const behaviorCases = {
+  "drawer/content/DrawerContent.test.tsx": { portable: true },
+  "drawer/indent/DrawerIndent.test.tsx": { portable: true },
+  "drawer/indent-background/DrawerIndentBackground.test.tsx": { portable: true },
+  "tooltip/popup/TooltipPopup.test.tsx": [
+    "<Tooltip.Popup /> › should render the children",
+    "<Tooltip.Popup /> › throws a descriptive error when rendered outside <Tooltip.Positioner>",
+  ],
+  "alert-dialog/root/AlertDialogRoot.test.tsx": {
+    sourceEdits: overlaySourceEdits,
+    lowerBrowserGuards: true,
+    omitDeclarations: ["AlertDialogState"],
+    omitSetup: [
+      "popupConformanceTests",
+      "dialogRootSharedTests",
+      "detachedTriggersConformanceTests",
+    ],
+    only: [
+      "<AlertDialog.Root /> › prop: onOpenChange › keeps the trigger data-popup-open attribute and handle.isOpen when a controlled close is vetoed",
+      "<AlertDialog.Root /> › prop: onOpenChange › does not close when the backdrop is clicked",
+      "<AlertDialog.Root /> › ARIA attributes",
+      "<AlertDialog.Root /> › renders a viewport",
+      "<AlertDialog.Root /> › synchronizes trigger ARIA attributes when initially open with a handle",
+      "<AlertDialog.Root /> › synchronizes detached trigger ARIA attributes when initially open with a handle",
+      "<AlertDialog.Root /> › does not re-render inactive detached triggers when the popup opens and closes",
+      "<AlertDialog.Root /> › handle-backed roots › rewires the trigger and keeps pointer dismissal disabled after the root remounts while open",
+      "<AlertDialog.Root /> › modality › makes other interactive elements on the page inert when a modal dialog is open",
+    ],
+  },
+  "dialog/title/DialogTitle.test.tsx": [
+    "<Dialog.Title /> › prop: render › labels the popup with the id of the render element",
+    "<Dialog.Title /> › prop: render › does not reference a missing id when the render element removes it",
+    "<Dialog.Title /> › with two titles › does not let an older title without an id clear the newer title",
+    "<Dialog.Title /> › with two titles › does not let an older title that unmounts clear the newer title",
+  ],
+  "dialog/root/DialogRoot.detached-triggers.test.tsx": {
+    sourceEdits: overlaySourceEdits,
+    portable: true,
+    suites: ["<Dialog.Root /> › handle-backed root ownership"],
+    lowerBrowserGuards: true,
+    omitSetup: ["detachedTriggersConformanceTests"],
+    include: [
+      ...cases("<Dialog.Root /> › multiple triggers within Root", "keeps the payload reactive"),
+      ...cases(
+        "<Dialog.Root /> › multiple detached triggers",
+        "attaches fresh root state when the root remounts after being unmounted while open",
+        "resets stale payload when a handle-backed root remounts",
+        "notifies persistent detached triggers after attaching fresh root state on remount",
+        "resets stale controlled open state when a handle-backed root remounts uncontrolled",
+        "does not warn when a handle-backed root remounts controlled after being uncontrolled",
+        "keeps ARIA controls in sync when a detached handle is recreated while open",
+        "keeps the payload reactive",
+      ),
+      ...cases(
+        "<Dialog.Root /> › imperative actions on the handle",
+        "associates an imperative open-by-id with a persistent detached trigger after the root remounts",
+        "stops resolving a handle-A trigger after the root switches to handle B",
+        "does not associate the only rendered trigger when opened with a payload",
+        "does not let a trigger that mounts while open replace the programmatic payload",
+        "keeps the programmatic payload when a controlled dialog declines a close request",
+      ),
+    ],
+  },
+  "dialog/trigger/DialogTrigger.test.tsx": [
+    "<Dialog.Trigger /> › throws a descriptive error without a root or handle",
+  ],
+  "dialog/backdrop/DialogBackdrop.test.tsx": cases(
+    "<Dialog.Backdrop /> › prop: forceRender",
+    "renders only the root backdrop by default",
+    "always renders by default when not nested",
+    "renders only the root backdrop with multiple nesting levels",
+    "always renders when true",
+  ),
+  "dialog/close/DialogClose.test.tsx": {
+    sourceEdits: overlaySourceEdits,
+    only: [
+      ...cases("<Dialog.Close /> › prop: disabled", "disables the button", "custom element"),
+      ...cases(
+        "<Dialog.Close />",
+        "closes the dialog when undefined is passed to the `onClick` prop",
+        "does not close the dialog when the Base UI click handler is prevented",
+      ),
+    ],
+  },
+  "dialog/portal/DialogPortal.test.tsx": cases(
+    "<Dialog.Portal />",
+    "throws a descriptive error when a portaled part is rendered without <Dialog.Portal>",
+  ),
+  "dialog/popup/DialogPopup.test.tsx": {
+    sourceEdits: overlaySourceEdits,
+    omitSetup: ["popupFocusPropsTests"],
+    only: [
+      ...cases(
+        "<Dialog.Popup />",
+        "throws a descriptive error when rendered outside <Dialog.Root>",
+      ),
+      ...cases(
+        "<Dialog.Popup /> › prop: keepMounted",
+        "should keep the dialog mounted when keepMounted=true",
+        "should not keep the dialog mounted when keepMounted=$name",
+      ),
+      ...cases("<Dialog.Popup /> › prop: id", "keeps the generated id when undefined ($name)"),
+      ...cases(
+        "<Dialog.Popup /> › prop: initialFocus",
+        "focuses the popup itself rather than inner content when opened by touch",
+      ),
+      ...cases(
+        "<Dialog.Popup /> › prop: finalFocus",
+        "respects finalFocus when initialFocus points outside the popup",
+        "moves final focus to trigger if initialFocus points outside the popup and finalFocus is not specified",
+      ),
+    ],
+  },
+  "dialog/root/DialogRoot.test.tsx": {
+    sourceEdits: (source, path, wanted) => [
+      ...anchoredSourceEdits(source, path, wanted),
+      ...dialogRootSourceEdits(source, path, wanted),
+    ],
+    omitSetup: ["popupConformanceTests", "dialogRootSharedTests"],
+    only: [
+      ...cases(
+        "<Dialog.Root />",
+        "keeps trigger ownership when another trigger mounts while open",
+        "closes one sibling dialog per Escape press when several open together",
+      ),
+      ...cases(
+        "<Dialog.Root /> › when using $name",
+        "ARIA attributes",
+        "prop: onOpenChange › reports no trigger when closing with an initial trigger id that is not mounted",
+        "prop: onOpenChange › calls onOpenChange with the reason for change when user clicks backdrop while the modal dialog is open",
+      ),
+    ],
+  },
+  "dialog/viewport/DialogViewport.test.tsx": {
+    sourceEdits: overlaySourceEdits,
+    only: cases(
+      "<Dialog.Viewport />",
+      "renders only when the dialog is mounted by default",
+      "stays mounted when used within a keepMounted portal",
+    ),
+  },
+  "drawer/popup/DrawerPopup.test.tsx": {
+    sourceEdits: overlaySourceEdits,
+    omitSetup: ["popupFocusPropsTests"],
+    omitDeclarations: ["PopupHeightProbe"],
+    only: [
+      ...cases(
+        "<Drawer.Popup /> › prop: id",
+        "sets a custom id that the trigger controls",
+        "keeps the generated id when undefined",
+      ),
+      ...cases(
+        "<Drawer.Popup />",
+        "does not throw when a popup render function produces no element",
+        "applies a negative snap point offset to upward drawers",
+      ),
+    ],
+  },
+  "drawer/provider/DrawerProvider.test.tsx": {
+    sourceEdits: drawerProviderSourceEdits,
+    omitDeclarations: ["ProviderControls", "VisualStateCase"],
+    only: cases(
+      "<Drawer.Provider />",
+      "stays active until every open drawer is closed or removed",
+      "allows indent parts to render without a provider",
+    ),
+  },
+  "drawer/root/DrawerRoot.test.tsx": {
+    omitSetup: ["vi.mock"],
+    omitDeclarations: [
+      "useIdMockState",
+      "ActiveSnapPointDisplay",
+      "SnapPointResetCase",
+      "DefaultSnapPointResetCase",
+      "SnapPointChangeDetailsCase",
+      "CanceledCloseSnapPointResetCase",
+      "SnapPointContextControls",
+      "NestedSwipeProgressProbe",
+      "NestedSwipeProgressSubscriber",
+      "NestedSwipeProgressControls",
+      "MissingRootContextConsumer",
+    ],
+    only: cases(
+      "<Drawer.Root />",
+      "exposes the attributes rendered by borrowed trigger and close parts",
+      "supports detached triggers with handles",
+      "does not re-render inactive detached triggers when the popup opens and closes",
+      "supports imperative actions with handles",
+      "attaches fresh root state when a handle-backed root remounts",
+      "synchronizes trigger aria-controls with the popup id",
+    ),
+  },
+  "drawer/swipe-area/DrawerSwipeArea.test.tsx": {
+    sourceEdits: drawerSwipeSourceEdits,
+    omitSetup: ["vi.mock"],
+    omitDeclarations: [
+      "useIdMockState",
+      "eventUtilsMockState",
+      "StoreProbe",
+      "pressOutside",
+      "pressOutsideTouch",
+    ],
+    only: cases(
+      "<Drawer.SwipeArea />",
+      "opens the drawer when swiped in the open direction",
+      "does not open when the swipe direction never locks to the open direction",
+      "does not open the drawer when disabled",
+      "respects custom swipeDirection",
+      "opens the drawer when swiped with touch events",
+      "applies data-swiping during an active swipe gesture",
+    ),
+  },
+  "navigation-menu/root/NavigationMenuRoot.test.tsx": {
+    sourceEdits: overlaySourceEdits,
+    omitSetup: ["clock.withFakeTimers"],
+    only: [
+      ...cases(
+        "<NavigationMenu.Root /> › prop: onValueChange",
+        "should call onValueChange when value changes",
+        "does not open when onValueChange cancels the interaction",
+        "treats a falsy item value (%s) as a valid open value",
+      ),
+      ...cases(
+        "<NavigationMenu.Root /> › prop: disabled",
+        "does not open on click when the trigger is disabled",
+      ),
+      ...cases(
+        "<NavigationMenu.Root /> › prop: actionsRef",
+        "keeps the popup mounted until the unmount action completes closing",
+        "automatically unmounts with an actions ref and completes closing once",
+        "closes through the `close` action so `onValueChange` can opt out",
+        "keeps the opt-out when the `close` action is called again while closed",
+        "ignores `unmount` while the popup is open",
+        "still unmounts on a later close after `unmount` was called while open",
+      ),
+      ...cases(
+        "<NavigationMenu.Root /> › nested popups",
+        "keeps the menu open when interacting with a nested dialog",
+        "keeps the menu open when interacting with a nested popover",
+      ),
+      ...cases(
+        "<NavigationMenu.Root /> › nested menus",
+        "closes all levels when a deeply nested link with closeOnClick is clicked",
+      ),
+      ...cases(
+        "<NavigationMenu.Root /> › nested menus › inline nested viewport",
+        "handles click interactions on inline nested menu triggers",
+        "adds popup-open data attributes to the active icon",
+        "treats a falsy value (%s) as open for inline nested trigger interactions",
+        "propagates a nested close with a falsy open value to the parent root",
+      ),
+    ],
+  },
+  "popover/popup/PopoverPopup.test.tsx": {
+    omitSetup: ["popupFocusPropsTests"],
+    only: [
+      "<Popover.Popup /> › throws a descriptive error when rendered outside <Popover.Root>",
+      "<Popover.Popup /> › throws a descriptive error when rendered outside <Popover.Positioner>",
+      "<Popover.Popup /> › should render the children",
+    ],
+  },
+  "preview-card/popup/PreviewCardPopup.test.tsx": [
+    "<PreviewCard.Popup /> › throws a descriptive error when rendered outside <PreviewCard.Root>",
+    "<PreviewCard.Popup /> › throws a descriptive error when rendered outside <PreviewCard.Positioner>",
+    "<PreviewCard.Popup /> › should render the children",
+  ],
+  "popover/close/PopoverClose.test.tsx": cases(
+    "<Popover.Close />",
+    "renders when popover is closed",
+    "should close popover when clicked",
+    "reports no trigger when the active trigger id has no mounted trigger",
+  ),
+  "popover/positioner/PopoverPositioner.test.tsx": {
+    omitSetup: ["positionerConformanceTests"],
+    only: cases(
+      "<Popover.Positioner />",
+      "throws a descriptive error when rendered outside <Popover.Portal>",
+    ),
+  },
+  "popover/root/PopoverRoot.test.tsx": {
+    sourceEdits: anchoredSourceEdits,
+    lowerBrowserGuards: true,
+    omitSetup: ["popupConformanceTests"],
+    only: [
+      ...cases(
+        "<Popover.Root /> › closing before the popup attaches",
+        "unmounts the popup when a layout effect closes it on mount",
+        "unmounts the popup when a layout effect closes it right after a press opens it",
+      ),
+      ...cases(
+        "<Popover.Root /> › when using $name",
+        "should render the children",
+        "uncontrolled open › should close when the anchor is clicked twice",
+        "controlled open › should call onChange when the open state changes",
+        "controlled open › unmounts on a normal close after preventUnmountOnClose and external reopen",
+        "prop: defaultOpen › remains uncontrolled, so a trigger click closes it",
+        "BaseUIChangeEventDetails › onOpenChange cancel() prevents closing from a close press without changing the trigger",
+        "BaseUIChangeEventDetails › unmounts on a later normal close after a preventUnmountOnClose cycle and reopen",
+      ),
+      ...cases(
+        "<Popover.Root /> › when using $name › prop: actionsRef",
+        "unmounts the popover when the `unmount` method is called",
+        "does not repeat closing completion when `unmount` is called after the automatic unmount",
+        "keeps the opt-out when a controlled close is applied in a transition",
+        "ignores `unmount` while the popup is open",
+        "unmounts when `close` and `unmount` are called in one batch",
+        "unmounts when `close` and `unmount` are called in one batch while controlled",
+        "still unmounts on a later close after `unmount` was called while open",
+        "still unmounts on a later close after `unmount` and a reopen in one batch",
+        "completes closing once when `unmount` is called twice in one batch",
+      ),
+    ],
+  },
+  "preview-card/positioner/PreviewCardPositioner.test.tsx": {
+    omitSetup: ["positionerConformanceTests"],
+    only: cases(
+      "<PreviewCard.Positioner />",
+      "throws a descriptive error when rendered outside <PreviewCard.Portal>",
+    ),
+  },
+  "preview-card/root/PreviewCardRoot.test.tsx": {
+    sourceEdits: anchoredSourceEdits,
+    lowerBrowserGuards: true,
+    nativeTextFocus: true,
+    omitSetup: ["beforeEach", "popupConformanceTests"],
+    only: [
+      ...cases(
+        "<PreviewCard.Root />",
+        "keeps the payload while a controlled reopen moves to another trigger",
+        "data-instant › is focus when the card opens from trigger focus",
+      ),
+      ...cases(
+        "<PreviewCard.Root /> › when using $name › uncontrolled open",
+        "should open when the trigger is hovered",
+        "should close when the trigger is unhovered",
+        "should close when the trigger is blurred",
+      ),
+      ...cases(
+        "<PreviewCard.Root /> › when using $name › prop: onOpenChange",
+        "should call onOpenChange when the open state changes",
+        "does not close after hovering out of a popup opened externally",
+        "closes after hovering out of a popup opened by its trigger",
+        "does not call onOpenChange again when the trigger is re-hovered while open",
+      ),
+      ...cases(
+        "<PreviewCard.Root /> › when using $name › prop: actionsRef",
+        "closes the preview card when the `close` method is called",
+      ),
+    ],
+  },
+  "preview-card/trigger/PreviewCardTrigger.test.tsx": cases(
+    "<PreviewCard.Trigger />",
+    "throws without PreviewCard.Root or a handle",
+  ),
+  "preview-card/viewport/PreviewCardViewport.test.tsx": {
+    omitSetup: ["viewportConformanceTests"],
+    only: cases(
+      "<PreviewCard.Viewport />",
+      "throws a descriptive error when rendered outside <PreviewCard.Positioner>",
+    ),
+  },
+  "tooltip/portal/TooltipPortal.test.tsx": {
+    sourceEdits: overlaySourceEdits,
+    only: cases(
+      "<Tooltip.Portal /> › prop: keepMounted",
+      "renders the closed popup as hidden instead of unmounting it",
+      "unmounts the closed popup by default",
+    ),
+  },
+  "tooltip/positioner/TooltipPositioner.test.tsx": {
+    omitSetup: ["positionerConformanceTests"],
+    only: cases(
+      "<Tooltip.Positioner />",
+      "prop: side › uses the side prop over the default",
+      "throws a descriptive error when rendered outside <Tooltip.Root>",
+      "throws a descriptive error when rendered outside <Tooltip.Portal>",
+    ),
+  },
+  "tooltip/root/TooltipRoot.test.tsx": {
+    sourceEdits: anchoredSourceEdits,
+    lowerBrowserGuards: true,
+    omitSetup: ["beforeEach", "afterEach", "popupConformanceTests"],
+    only: [
+      ...cases(
+        "<Tooltip.Root />",
+        "keeps the payload while a controlled reopen moves to another trigger",
+        "preventUnmountOnClose() › unmounts on a normal close after a prevented close and initially open remount",
+      ),
+      ...cases(
+        "<Tooltip.Root /> › when using $name › prop: disabled",
+        "should close if open when becoming disabled",
+        "reopens when re-enabled if the disabled close was canceled",
+        "does not report the open completion again when it toggles on a kept-mounted open tooltip",
+        "does not throw error when combined with defaultOpen",
+        "marks the trigger as disabled when the root is disabled",
+      ),
+      ...cases(
+        "<Tooltip.Root /> › when using $name › prop: actionsRef",
+        "closes the tooltip when the `close` method is called",
+      ),
+    ],
+  },
+  "tooltip/trigger/TooltipTrigger.test.tsx": {
+    omitSetup: ["beforeEach"],
+    only: cases(
+      "<Tooltip.Trigger />",
+      "throws a descriptive error when rendered without a root or a handle",
+    ),
+  },
+  "toast/action/ToastAction.test.tsx": toastCases(
+    cases(
+      "<Toast.Action />",
+      "performs an action when clicked",
+      "forwards actionProps to the button",
+      "does not render if it has no children",
+      "renders content passed through the render prop",
+      "does not render a childless render prop when there is no action content",
+      "renders the toast action content through a childless render prop",
+    ),
+  ),
+  "toast/close/ToastClose.test.tsx": {
+    ...toastCases(cases("<Toast.Close />", "closes the toast when clicked")),
+    nativeTextFocus: true,
+  },
+  "toast/root/ToastRoot.test.tsx": {
+    lowerBrowserGuards: true,
+    sourceEdits: toastSwipeSourceEdits,
+    only: cases(
+      "<Toast.Root /> › swipe behavior",
+      "dismisses toast when swiped down with downward swipe direction",
+      "dismisses toast when swiped left with leftward swipe direction",
+      "dismisses toast when swiped right with rightward swipe direction",
+      "allows swiping in multiple directions when specified",
+      "does not dismiss when swiped in non-specified direction",
+      "does not dismiss when swipe distance is below threshold",
+    ),
+  },
+  "toast/createToastManager.test.tsx": toastCases([
+    ...cases(
+      "createToastManager › add",
+      "adds a toast",
+      "upserts a toast when adding with an existing id",
+    ),
+    ...cases(
+      "createToastManager › promise",
+      "adds a toast with the loading state that is updated with the success state",
+      "does not inherit a loading timeout when success does not specify one",
+      "adds a toast with the loading state that is updated with the error state",
+      "does not reopen a dismissed promise toast when it resolves",
+    ),
+    ...cases(
+      "createToastManager › update",
+      "updates a toast",
+      "derives the update from the current toast when given a function",
+      "resets the auto-dismiss timer when updating with the same timeout value",
+      "resets the auto-dismiss timer when updating from 0 to a timeout, then updating with the same timeout again",
+      "auto-dismisses when updating timeout from 0 to a positive value",
+      "schedules a timer when updating a loading toast to a non-loading type",
+      "does not clear the auto-dismiss timer when updated twice before a re-render",
+    ),
+    ...cases(
+      "createToastManager › close",
+      "closes a toast",
+      "closes all toasts",
+      "does not call onClose when closing toasts that are already ending",
+    ),
+  ]),
+  "toast/useToastManager.test.tsx": toastCases([
+    ...cases(
+      "useToast › add",
+      "adds a toast to the viewport that auto-dismisses after 5s by default",
+      "ignores transitionStatus when upserting an existing toast",
+      "increments updateKey when adding again with the same id",
+      "option: timeout › dismisses the toast after the specified timeout",
+      "option: title › renders the title",
+      "option: description › renders the description",
+      "option: type › renders the type",
+      "option: onClose › calls onClose when the toast is closed",
+      "option: onClose › calls onClose when the toast auto-dismisses",
+      "option: onRemove › calls onRemove when the toast is removed",
+    ),
+    ...cases(
+      "useToast › promise",
+      "displays success state as description after promise resolves",
+      "displays error state as description after promise rejects",
+      "passes data when success is a function",
+      "accepts a function that returns full options for the success state",
+      "passes data when error is a function",
+      "supports custom options",
+      "does not reopen a dismissed promise toast when it resolves",
+    ),
+    ...cases(
+      "useToast › promise › timeout handling",
+      "auto-dismisses success toast after default timeout when promise resolves",
+      "auto-dismisses error toast after default timeout when promise rejects",
+      "uses custom timeout from success options when promise resolves",
+      "uses custom timeout from error options when promise rejects",
+      "uses provider timeout when no custom timeout is specified",
+      "does not inherit a loading timeout when success does not specify one",
+      "does not auto-dismiss when timeout is set to 0",
+    ),
+    ...cases(
+      "useToast › update",
+      "updates the toast",
+      "increments updateKey when updating a toast",
+      "auto-dismisses when timeout changes from 0 to a positive value",
+      "schedules a timer when updating a loading toast to a non-loading type",
+    ),
+    ...cases("useToast › close", "closes a toast", "closes all toasts"),
+    ...cases("useToast › prop: timeout", "applies a changed timeout to toasts added afterwards"),
+    ...cases(
+      "useToast › prop: limit",
+      "marks toasts as limited when the limit is exceeded",
+      "unmarks toasts as limited when the limit is not exceeded",
+      "preserves limited state when upserting a limited toast",
+      "recomputes limited toasts when the limit prop changes",
+    ),
+  ]),
+};
+
+const additionalCases = {
+  "dialog/backdrop/DialogBackdrop.test.tsx": ['<Dialog.Backdrop /> › has role="presentation"'],
+  "dialog/description/DialogDescription.test.tsx": [
+    "<Dialog.Description /> › prop: render › describes the popup with the id of the render element",
+    "<Dialog.Description /> › prop: render › does not reference a missing id when the render element removes it",
+    "<Dialog.Description /> › with two descriptions › does not let an older description without an id clear the newer description",
+    "<Dialog.Description /> › with two descriptions › does not let an older description that unmounts clear the newer description",
+  ],
+  "dialog/popup/DialogPopup.test.tsx": [
+    "<Dialog.Popup /> › style hooks › adds the `nested` and `nested-dialog-open` style hooks if a dialog has a parent dialog",
+    "<Dialog.Popup /> › style hooks › adds the `nested` and `nested-dialog-open` style hooks if a dialog has a parent alert dialog",
+  ],
+  "dialog/root/DialogRoot.detached-triggers.test.tsx": [
+    "<Dialog.Root /> › handle-backed root ownership › multiple roots sharing one handle › does not warn when one root replaces another during a route transition",
+    "<Dialog.Root /> › handle-backed root ownership › multiple roots sharing one handle › keeps the newer root attached after the older root unmounts",
+    "<Dialog.Root /> › handle-backed root ownership › multiple roots sharing one handle › restores control to the previous root when a newer overlapping root detaches",
+    "<Dialog.Root /> › handle-backed root ownership › multiple roots sharing one handle › keeps the root attached through Strict Mode effect replay",
+  ],
+  "dialog/root/DialogRoot.test.tsx": [
+    "<Dialog.Root /> › reports nested drawer counts before passive effects",
+    "<Dialog.Root /> › when using $name › prop: modal › makes other interactive elements on the page inert when a modal dialog is open",
+    "<Dialog.Root /> › when using $name › prop: modal › does not make other interactive elements on the page inert when a non-modal dialog is open",
+    "<Dialog.Root /> › when using $name › prop: modal › should render an internal backdrop when `true`",
+    "<Dialog.Root /> › when using $name › prop: modal › should not render an internal backdrop when `false`",
+    "<Dialog.Root /> › when using $name › does not dismiss previous modal dialog when clicking new modal dialog",
+  ],
+  "drawer/popup/DrawerPopup.test.tsx": [
+    "<Drawer.Popup /> › defaults initial focus to the popup element",
+    "<Drawer.Popup /> › ignores a queued measurement after the popup unmounts",
+    "<Drawer.Popup /> › keeps the parent nested state when a closed handle-backed nested drawer mounts",
+    "<Drawer.Popup /> › does not treat dialogs inside nested drawers as nested drawers",
+    "<Drawer.Popup /> › does not treat alert dialogs inside nested drawers as nested drawers",
+    "<Drawer.Popup /> › clears parent nested drawer state as soon as a nested drawer closes",
+  ],
+  "drawer/root/DrawerRoot.test.tsx": [
+    "<Drawer.Root /> › resets the active snap point when closing",
+    "<Drawer.Root /> › resets to the default snap point when provided",
+    "<Drawer.Root /> › provides event details when snap point changes",
+    "<Drawer.Root /> › does not reset snap point when a close is canceled",
+    "<Drawer.Root /> › honors canceled snap point changes and falls back from invalid uncontrolled values",
+    "<Drawer.Root /> › normalizes invalid nested swipe progress without notifying for duplicate values",
+    "<Drawer.Root /> › throws a descriptive error when the root context is missing",
+    "<Drawer.Root /> › does not dismiss a controlled drawer via swipe when open is always true",
+    "<Drawer.Root /> › does not restore snap point when a controlled swipe close is accepted by the parent",
+    "<Drawer.Root /> › stays on the current snap point after repeated stationary samples",
+    "<Drawer.Root /> › keeps the drawer open on low-velocity swipes near a snap point",
+    "<Drawer.Root /> › keeps the drawer open when the release velocity reverses during an upward swipe",
+    "<Drawer.Root /> › chooses the nearest sequential snap point on a slow drag",
+    "<Drawer.Root /> › advances a sequential snap point toward dismissal",
+    "<Drawer.Root /> › dismisses past the final sequential snap point",
+    "<Drawer.Root /> › dismisses when a slow snap-point drag ends closer to closed",
+    "<Drawer.Root /> › dismisses from upward snap points using upward velocity",
+    "<Drawer.Root /> › keeps the first sequential snap point on a fast opening flick",
+    "<Drawer.Root /> › keeps the current snap point after a sub-threshold drag",
+    "<Drawer.Root /> › dismisses a non-sequential snap point when closed is nearest",
+    "<Drawer.Root /> › closes an uncontrolled drawer after a slow long drag",
+  ],
+  "drawer/root/DrawerSnapPoints.test.tsx": [
+    "Drawer snap point composition › resolves supported units, filters invalid values, clamps heights, and keeps the last duplicate",
+    "Drawer snap point composition › uses fractional and pixel snap points and resolves null or invalid active values as closed",
+    "Drawer snap point composition › produces no resolved snap point when the list is empty",
+    "Drawer snap point composition › resolves a single snap point without a deduplication pass",
+  ],
+  "drawer/root/useDrawerSnapPoints.test.ts": [
+    "getSnapPointSwipeMovement › returns the raw movement when the drag does not overshoot the open edge",
+    "getSnapPointSwipeMovement › returns the raw movement at the open edge (nextOffset === 0)",
+    "getSnapPointSwipeMovement › damps the movement with a square root once the drag overshoots the open edge",
+    "closestSnapPointIndex › returns the closest value and keeps the first value on ties",
+    "closestSnapPointIndex › returns -1 when there are no values",
+  ],
+  "navigation-menu/arrow/NavigationMenuArrow.test.tsx": [
+    "<NavigationMenu.Arrow /> › throws a descriptive error when rendered outside <NavigationMenu.Positioner>",
+  ],
+  "navigation-menu/icon/NavigationMenuIcon.test.tsx": [
+    "<NavigationMenu.Icon /> › throws a descriptive error when rendered outside <NavigationMenu.Item>",
+  ],
+  "navigation-menu/list/NavigationMenuList.test.tsx": [
+    "<NavigationMenu.List /> › throws a descriptive error when rendered outside <NavigationMenu.Root>",
+  ],
+  "navigation-menu/root/NavigationMenuRoot.test.tsx": [
+    "<NavigationMenu.Root /> › interactions › opens on click with mouse input",
+    "<NavigationMenu.Root /> › interactions › does not close menu when clicking a different trigger with mouse",
+  ],
+  "navigation-menu/trigger/NavigationMenuTrigger.test.tsx": [
+    "<NavigationMenu.Trigger /> › applies the data-disabled style hook only when disabled",
+  ],
+  "toast/arrow/ToastArrow.test.tsx": [
+    "<Toast.Arrow /> › throws a descriptive error when rendered outside <Toast.Positioner>",
+  ],
+  "toast/content/ToastContent.test.tsx": [
+    "<Toast.Content /> › marks content behind the frontmost toast with data-behind",
+  ],
+  "toast/positioner/ToastPositioner.test.tsx": [
+    "<Toast.Positioner /> › falls back to the viewport when no anchor is provided",
+    "<Toast.Positioner /> › lets positioner props override the ones carried on the toast",
+    "<Toast.Positioner /> › throws a descriptive error when rendered outside <Toast.Provider>",
+  ],
+  "toast/store.test.ts": [
+    "ToastStore › keeps toast metadata synchronized after mutations",
+    "ToastStore › ignores height recalculations while a toast is transitioning out",
+    "ToastStore › ignores mutations that target an unknown toast",
+    "ToastStore › replaces custom data wholesale when updating a toast",
+    "ToastStore › derives the update from the current toast when given a function",
+    "ToastStore › passes a toast without custom data to the updater",
+    "ToastStore › stores a function passed as custom data instead of calling it",
+    "ToastStore › does not call the updater for a missing or ending toast",
+    "ToastStore › keeps a toast added from inside an updater",
+    "ToastStore › keeps a toast closed from inside its updater closed",
+    "ToastStore › stores a function as the value when re-adding a toast under an existing id",
+    "ToastStore › replaces custom data when re-adding a toast under an existing id",
+    "ToastStore › uses the loading id to update an existing toast while the promise is pending",
+    "ToastStore › stores a function passed as custom data on a promise toast",
+    "ToastStore › does not invoke onRemove for a toast that is no longer in the store",
+    "ToastStore › limit › recomputes limited flags when the limit changes",
+    "ToastStore › timer pausing › re-pauses timers after all toasts are closed and a new one is added",
+    "ToastStore › timer pausing › re-pauses timers after the last active toast closes while ending toasts remain",
+    "ToastStore › timer pausing › re-pauses timers after the last timed toast closes while untimed toasts remain",
+    "ToastStore › timer pausing › keeps a rescheduled timer paused while expanded, and runs it once collapsed",
+    "ToastStore › timer pausing › does not extend the remaining time across repeated pause/resume cycles",
+    "ToastStore › timer pausing › restarts the full delay when the clock jumped past the timeout before pausing",
+    "ToastStore › timer pausing › re-pauses timers after the last timed toast becomes untimed",
+    "ToastStore › timer pausing › does not consume the remaining time twice when paused while the provider effect is torn down",
+    "ToastStore › timer pausing › accumulates active time across hover cycles so the toast still dismisses",
+  ],
+  "toast/useToastManager.test.tsx": [
+    "useToast › add › replaces a closing toast when adding again with the same id",
+    "useToast › in dialog › toasts in dialogs are accessible and not aria-hidden",
+  ],
+  "toast/utils/isRenderableNode.test.ts": [
+    "isRenderableNode › treats renderable primitives as content",
+    "isRenderableNode › treats non-rendering values as empty",
+    "isRenderableNode › recurses into arrays",
+    "hasRenderableChildren › requires an element whose children are renderable",
+  ],
+  "toast/viewport/ToastViewport.test.tsx": [
+    "<Toast.Viewport /> › throws a descriptive error when rendered outside <Toast.Provider>",
+  ],
+};
+
+function extendBehaviorCases(selections, options) {
+  for (const [path, only] of Object.entries(selections)) {
+    const previous = behaviorCases[path];
+    const selection = Array.isArray(previous) ? { only: previous } : (previous ?? {});
+    behaviorCases[path] = {
+      ...selection,
+      ...(selection.portable
+        ? { include: [...(selection.include ?? []), ...only] }
+        : { only: [...(selection.only ?? []), ...only] }),
+      ...options[path],
+    };
+  }
+}
+
+const additionalCasesOptions = {
+  "dialog/popup/DialogPopup.test.tsx": {
+    sourceEdits: (source, path, wanted) => [
+      ...overlayFixtureSourceEdits(source, path, wanted),
+      ...overlaySourceEdits(source, path, wanted),
+    ],
+  },
+  "dialog/root/DialogRoot.detached-triggers.test.tsx": {
+    sourceEdits: (source, path, wanted) => [
+      ...overlayFixtureSourceEdits(source, path, wanted),
+      ...overlaySourceEdits(source, path, wanted),
+    ],
+  },
+  "dialog/root/DialogRoot.test.tsx": {
+    sourceEdits: (source, path, wanted) => [
+      ...overlayFixtureSourceEdits(source, path, wanted, { nativePointerEvents: false }),
+      ...anchoredSourceEdits(source, path, wanted),
+      ...dialogRootSourceEdits(source, path, wanted),
+      ...dialogPopoverDismissalSourceEdits(source, path, wanted),
+    ],
+    lowerBrowserGuards: true,
+  },
+  "drawer/popup/DrawerPopup.test.tsx": {
+    sourceEdits: drawerPopupNativeSourceEdits,
+    nativeClicks: true,
+    nativeTextFocus: true,
+    lowerBrowserGuards: true,
+  },
+  "drawer/root/DrawerRoot.test.tsx": {
+    sourceEdits: drawerRootNativeSourceEdits,
+    omitDeclarations: ["useIdMockState"],
+    lowerBrowserGuards: true,
+  },
+  "drawer/root/DrawerSnapPoints.test.tsx": { sourceEdits: drawerSnapPointSourceEdits },
+  "drawer/root/useDrawerSnapPoints.test.ts": { sourceEdits: overlayFixtureSourceEdits },
+  "navigation-menu/root/NavigationMenuRoot.test.tsx": {
+    sourceEdits: (source, path, wanted) => [
+      ...overlayFixtureSourceEdits(source, path, wanted),
+      ...overlaySourceEdits(source, path, wanted),
+    ],
+  },
+  "navigation-menu/trigger/NavigationMenuTrigger.test.tsx": {
+    sourceEdits: overlayFixtureSourceEdits,
+  },
+  "toast/arrow/ToastArrow.test.tsx": {
+    sourceEdits: toastSourceEdits,
+    lowerBrowserGuards: true,
+  },
+  "toast/content/ToastContent.test.tsx": {
+    sourceEdits: toastSourceEdits,
+    lowerBrowserGuards: true,
+  },
+  "toast/positioner/ToastPositioner.test.tsx": {
+    sourceEdits: toastSourceEdits,
+    lowerBrowserGuards: true,
+  },
+  "toast/store.test.ts": { sourceEdits: overlayFixtureSourceEdits },
+  "toast/useToastManager.test.tsx": {
+    sourceEdits: (source, path, wanted) => [
+      ...overlayFixtureSourceEdits(source, path, wanted),
+      ...toastSourceEdits(source, path, wanted),
+    ],
+  },
+  "toast/utils/isRenderableNode.test.ts": { sourceEdits: overlayFixtureSourceEdits },
+  "toast/viewport/ToastViewport.test.tsx": { sourceEdits: toastSourceEdits },
+};
+
+extendBehaviorCases(additionalCases, additionalCasesOptions);
+
+const secondPassCases = {
+  "dialog/root/DialogRoot.test.tsx": [
+    "<Dialog.Root /> › when using $name › keeps accessible names and descriptions in sync when label parts change",
+  ],
+  "preview-card/root/PreviewCardRoot.test.tsx": [
+    "<PreviewCard.Root /> › data-instant › is dismiss when Escape closes the card",
+    "<PreviewCard.Root /> › when using $name › uncontrolled open › should open when the trigger is focused",
+    "<PreviewCard.Root /> › nested preview card interactions › keeps the parent preview card open when clicking nested trigger",
+    "<PreviewCard.Root /> › nested preview card interactions › keeps the parent preview card open when hovering nested trigger",
+  ],
+  "toast/provider/ToastProvider.test.tsx": [
+    "<Toast.Provider /> › syncs a changed timeout before descendant layout effects",
+    "<Toast.Provider /> › syncs a changed limit before descendant layout effects",
+    "<Toast.Provider /> › does not sync provider props from an abandoned render",
+    "<Toast.Provider /> › React.Activity › pauses the auto-dismiss timer while hidden and resumes it with the remaining time once revealed",
+    "<Toast.Provider /> › React.Activity › does not start the timer of a toast updated while hidden until it is revealed",
+  ],
+  "toast/utils/useToastLabelPart.test.tsx": [
+    "useToastLabelPart › <$name /> › throws a descriptive error when rendered outside <Toast.Root>",
+    "useToastLabelPart › <$name /> › renders a numeric zero child",
+    "useToastLabelPart › <$name /> › prop: render › renders content passed through the render prop",
+    "useToastLabelPart › <$name /> › prop: render › renders content passed through a render function",
+    "useToastLabelPart › <$name /> › prop: render › does not render a childless render prop when there is no content",
+    "useToastLabelPart › <$name /> › does not let an older part cleanup clear a newer part",
+    "useToastLabelPart › <$name /> › does not let an older part without an id clear a newer part",
+  ],
+  "toast/viewport/ToastViewport.test.tsx": [
+    "<Toast.Viewport /> › timers › keeps a toast added while the window is blurred paused until the window regains focus",
+    "<Toast.Viewport /> › timers › keeps timers paused when the window blurs again before its focus settles",
+    "<Toast.Viewport /> › timers › runs the timer of a toast added after the window regained focus while empty",
+  ],
+  "tooltip/root/TooltipRoot.detached-triggers.test.tsx": [
+    "<Tooltip.Root /> › does not re-render inactive triggers › when opened and closed imperatively",
+    "<Tooltip.Root /> › does not re-render inactive triggers › when the popup moves to another trigger",
+    "<Tooltip.Root /> › does not re-render inactive triggers › when focus opens and closes the popup",
+    "<Tooltip.Root /> › does not re-render inactive triggers › when hover opens and closes the popup",
+    "<Tooltip.Root /> › multiple triggers within Root › should close when the active trigger unmounts",
+    "<Tooltip.Root /> › multiple triggers within Root › should remain open when the active trigger unmount close is canceled",
+    "<Tooltip.Root /> › multiple detached triggers › should close when the active detached trigger unmounts",
+    "<Tooltip.Root /> › multiple detached triggers › should close when hovering a disabled trigger while another trigger is open",
+  ],
+  "tooltip/root/TooltipRoot.test.tsx": [
+    "<Tooltip.Root /> › marks the popup data-instant dismiss when Escape closes it",
+    "<Tooltip.Root /> › trigger unmount during the open delay › does not open once the hovered $name has unmounted",
+    "<Tooltip.Root /> › when using $name › uncontrolled open › should open when the trigger is hovered",
+    "<Tooltip.Root /> › when using $name › uncontrolled open › does not open when a touch pointer hovers the trigger",
+    "<Tooltip.Root /> › when using $name › prop: disabled › should not open when disabled",
+    "<Tooltip.Root /> › when using $name › prop: disabled › should not open on focus when the trigger is disabled",
+    "<Tooltip.Root /> › when using $name › prop: disabled › keeps the tooltip disabled when the root is disabled and the trigger opts back in",
+    "<Tooltip.Root /> › when using $name › prop: trackCursorAxis › makes the positioner inert when tracking both axes",
+    "<Tooltip.Root /> › when using $name › instant animations › marks the popup as instant when opened by focus, but not when opened by hover",
+    "<Tooltip.Root /> › when using $name › dismissal › should not open when the trigger was clicked before delay duration",
+    "<Tooltip.Root /> › when using $name › dismissal › should close when the trigger is clicked after delay duration",
+    "<Tooltip.Root /> › when using $name › dismissal › should not close when the trigger is clicked after delay duration and closeOnClick is false",
+    "<Tooltip.Root /> › closes a tooltip that is still open when another tooltip in the group opens",
+    "nested tooltips › should keep a focus-opened outer tooltip open when hovering over a nested trigger",
+    "nested tooltips › should keep a controlled-open outer tooltip open when hovering over a nested trigger",
+    "nested tooltips › should allow the parent tooltip to open when a nested trigger is disabled",
+    "<Tooltip.Root /> › when using $name › uncontrolled open › should open when the trigger is focused",
+  ],
+  "tooltip/trigger/TooltipTrigger.test.tsx": [
+    "<Tooltip.Trigger /> › opens when the rendered trigger element has its own id",
+  ],
+  "popover/positioner/PopoverPositioner.test.tsx": [
+    "<Popover.Positioner /> › remains anchored if keepMounted=false",
+    "<Popover.Positioner /> › remains anchored if keepMounted=true",
+  ],
+};
+
+const anchorOptions = {
+  sourceEdits: anchoredOverlayNativeSourceEdits,
+  nativeTextFocus: true,
+  nativeClicks: true,
+  lowerBrowserGuards: true,
+};
+
+const secondPassOptions = {
+  "popover/positioner/PopoverPositioner.test.tsx": {
+    sourceEdits: popoverPositionerSourceEdits,
+    lowerBrowserGuards: true,
+  },
+  "preview-card/root/PreviewCardRoot.test.tsx": anchorOptions,
+  "toast/provider/ToastProvider.test.tsx": { sourceEdits: toastProviderSourceEdits },
+  "toast/utils/useToastLabelPart.test.tsx": { sourceEdits: toastSourceEdits },
+  "toast/viewport/ToastViewport.test.tsx": {
+    sourceEdits: toastViewportSourceEdits,
+    lowerBrowserGuards: true,
+  },
+  "tooltip/root/TooltipRoot.detached-triggers.test.tsx": {
+    ...anchorOptions,
+    omitSetup: ["beforeEach", "detachedTriggersConformanceTests"],
+  },
+  "tooltip/root/TooltipRoot.test.tsx": anchorOptions,
+  "tooltip/trigger/TooltipTrigger.test.tsx": {
+    sourceEdits: overlayFixtureSourceEdits,
+    lowerBrowserGuards: true,
+  },
+};
+
+extendBehaviorCases(secondPassCases, secondPassOptions);
+
+const gestureAndLifecycleCases = {
+  "drawer/root/DrawerRoot.test.tsx": [
+    "<Drawer.Root /> › clears swipe-dismiss styles when swipe close is canceled",
+    "<Drawer.Root /> › restores snap point and swipe offsets when swipe close is canceled",
+    "<Drawer.Root /> › damps active snap point overshoot after the swipe direction is established",
+    "<Drawer.Root /> › allows dragging past a snap point when snapToSequentialPoints is enabled",
+    "<Drawer.Root /> › advances on a short flick with a trailing stationary sample: %s",
+    "<Drawer.Root /> › advances to the next snap point on fast flicks when snapToSequentialPoints is enabled",
+    "<Drawer.Root /> › opens from a controlled null snap point",
+    "<Drawer.Root /> › dismisses from a controlled null snap point",
+    "<Drawer.Root /> › finishes a controlled accepted dismissal while kept mounted",
+    "<Drawer.Root /> › restores a snap point when a controlled parent rejects dismissal",
+  ],
+  "drawer/swipe-area/DrawerSwipeArea.test.tsx": [
+    "<Drawer.SwipeArea /> › commits a released-move quick flick exactly once when a real pointerup trails it",
+    "<Drawer.SwipeArea /> › does not open on an in-place press-release without movement",
+  ],
+  "drawer/viewport/DrawerViewport.test.tsx": [
+    "<Drawer.Viewport /> › cancels pointer drags and ignores compatibility touch pointer cancellation",
+    "<Drawer.Viewport /> › ignores touchstart when there is no active touch",
+    "<Drawer.Viewport /> › ignores swipe input until a popup is mounted",
+    "<Drawer.Viewport /> › does not start pointer swipes while a closed drawer remains mounted",
+  ],
+  "popover/root/PopoverRoot.test.tsx": [
+    "<Popover.Root /> › when using $name › prop: actionsRef › completes closing once when a popup descendant calls `unmount` on a controlled close",
+    "<Popover.Root /> › when using $name › prop: actionsRef › completes closing once when a popup descendant calls `unmount` in the commit that applies a pending `unmount`",
+    "<Popover.Root /> › when using $name › prop: actionsRef › drops `unmount` when a controlled close is declined",
+    "<Popover.Root /> › when using $name › prop: actionsRef › closes the popover when the `close` method is called",
+    "<Popover.Root /> › when using $name › prop: actionsRef › clears the active trigger when `unmount` is called right after a controlled close",
+    "<Popover.Root /> › when using $name › prop: actionsRef › clears the active trigger when a popup part calls `unmount` as a controlled close renders",
+    "<Popover.Root /> › when using $name › prop: modal › should not render an internal backdrop when `false`",
+    "<Popover.Root /> › when using $name › nested popup interactions › should close child popover when clicking parent popover",
+    "<Popover.Root /> › preventUnmountOnClose() › does not leak from a canceled close into a synchronous second close",
+    "<Popover.Root /> › preventUnmountOnClose() › unmounts on a normal close after a prevented close and initially open remount",
+    "<Popover.Root /> › close requests › reports the active trigger for an outside press close",
+    "<Popover.Root /> › close requests › marks a close without a reason as a dismissal",
+  ],
+};
+
+extendBehaviorCases(gestureAndLifecycleCases, {
+  "drawer/swipe-area/DrawerSwipeArea.test.tsx": {
+    sourceEdits: (source, path, wanted) => [
+      ...drawerSwipeSourceEdits(source, path, wanted),
+      ...drawerGestureSourceEdits(source, path, wanted),
+    ],
+  },
+  "drawer/viewport/DrawerViewport.test.tsx": {
+    sourceEdits: drawerViewportSourceEdits,
+    nativeClicks: true,
+    lowerBrowserGuards: true,
+  },
+  "popover/root/PopoverRoot.test.tsx": {
+    ...anchorOptions,
+    sourceEdits: (source, path, wanted) => [
+      ...anchoredOverlayNativeSourceEdits(source, path, wanted),
+      ...dialogPopoverDismissalSourceEdits(source, path, wanted),
+    ],
+  },
+});
+
+extendBehaviorCases(
+  {
+    "alert-dialog/root/AlertDialogRoot.test.tsx": cases(
+      "<AlertDialog.Root /> › handle-backed roots",
+      "enforces alert dialog state for handle-backed roots",
+    ),
+    "drawer/popup/DrawerPopup.test.tsx": cases(
+      "<Drawer.Popup />",
+      "warns in development when not rendered within a viewport",
+      "warns without relying on React owner-stack support",
+    ),
+    "dialog/root/DialogRoot.detached-triggers.test.tsx": [
+      ...cases(
+        "<Dialog.Root /> › does not re-render inactive triggers",
+        "when the popup moves to another trigger",
+      ),
+      ...cases(
+        "<Dialog.Root />",
+        "resets nested state recorded while open when a handle-backed dialog closes",
+        "updates the parent nested state each time a handle-backed nested dialog opens and closes",
+        "keeps the parent nested state when a closed handle-backed nested dialog mounts",
+      ),
+    ],
+    "drawer/viewport/DrawerViewport.test.tsx": cases(
+      "<Drawer.Viewport />",
+      "cleans up when the popup unmounts during an active swipe",
+      "publishes and clears swipe progress through Drawer.Provider",
+      "publishes resting snap progress before descendant layout effects",
+    ),
+    "popover/backdrop/PopoverBackdrop.test.tsx": cases(
+      "<Popover.Backdrop />",
+      "does not start an entry phase when initially open (controlled=%s)",
+      "does not set `pointer-events: none` style on backdrop if opened by click",
+    ),
+    "popover/close/PopoverClose.test.tsx": cases(
+      "<Popover.Close />",
+      "keeps the trigger when closing with a tooltip trigger close button",
+      "falls back to the active trigger element when the active trigger id is unregistered",
+    ),
+    "popover/popup/PopoverPopup.test.tsx": cases(
+      "<Popover.Popup /> › prop: id",
+      "keeps the generated id when undefined",
+    ),
+    "popover/root/PopoverRoot.test.tsx": cases(
+      "<Popover.Root /> › when using $name › prop: modal",
+      "should render an internal backdrop when `true`",
+    ),
+    "popover/root/PopoverRoot.detached-triggers.test.tsx": [
+      ...cases(
+        "<Popover.Root />",
+        "opens by trigger from a descendant layout effect on initial mount",
+        "keeps registration on the attached store when a stale-ref component swaps its host node",
+        "does not detach the consumer ref when the handle attaches to a root",
+      ),
+      ...cases(
+        "<Popover.Root /> › does not re-render inactive triggers",
+        "when a click opens and closes the popup",
+        "when a touch press opens and closes the popup",
+        "when a modal popup closes from Popover.Close",
+        "when the popup moves to another trigger",
+      ),
+    ],
+    "popover/trigger/PopoverTrigger.test.tsx": cases(
+      "<Popover.Trigger />",
+      "throws a descriptive error when rendered without a root or a handle",
+    ),
+    "tooltip/root/TooltipRoot.test.tsx": cases(
+      "<Tooltip.Root /> › when using $name › uncontrolled open",
+      "should close when the trigger is blurred",
+    ),
+    "tooltip/arrow/TooltipArrow.test.tsx": cases(
+      "<Tooltip.Arrow />",
+      "is hidden from assistive technology and mirrors the resolved side",
+    ),
+    "toast/utils/useToastLabelPart.test.tsx": [
+      ...cases("useToastLabelPart › <$name />", "does not render if it has no children"),
+      ...cases(
+        "useToastLabelPart › <$name /> › prop: render",
+        "does not render when a render function returns no element",
+      ),
+    ],
+    "popover/title/PopoverTitle.test.tsx": [
+      ...cases("<Popover.Title />", "labels the popup element with its id"),
+      ...cases(
+        "<Popover.Title /> › prop: id",
+        "labels the popup element with a custom id",
+        "keeps the generated id when undefined",
+      ),
+      ...cases(
+        "<Popover.Title /> › prop: render",
+        "labels the popup with the id of the render element",
+        "does not reference a missing id when the render element removes it",
+      ),
+      ...cases(
+        "<Popover.Title /> › with two titles",
+        "does not let an older title without an id clear the newer title",
+        "does not let an older title that unmounts clear the newer title",
+      ),
+    ],
+    "popover/description/PopoverDescription.test.tsx": [
+      ...cases("<Popover.Description />", "describes the popup element with its id"),
+      ...cases(
+        "<Popover.Description /> › prop: id",
+        "describes the popup element with a custom id",
+        "keeps the generated id when undefined",
+      ),
+      ...cases(
+        "<Popover.Description /> › prop: render",
+        "describes the popup with the id of the render element",
+        "does not reference a missing id when the render element removes it",
+      ),
+      ...cases(
+        "<Popover.Description /> › with two descriptions",
+        "does not let an older description without an id clear the newer description",
+        "does not let an older description that unmounts clear the newer description",
+      ),
+    ],
+  },
+  {
+    "alert-dialog/root/AlertDialogRoot.test.tsx": {
+      omitDeclarations: [],
+      sourceEdits: (source, path, wanted) => [
+        ...overlayFixtureSourceEdits(source, path, wanted),
+        ...overlaySourceEdits(source, path, wanted),
+      ],
+    },
+    "dialog/root/DialogRoot.detached-triggers.test.tsx": {
+      sourceEdits: detachedDialogSourceEdits,
+    },
+    "popover/backdrop/PopoverBackdrop.test.tsx": { sourceEdits: overlayFixtureSourceEdits },
+    "popover/close/PopoverClose.test.tsx": { sourceEdits: overlayFixtureSourceEdits },
+    "popover/popup/PopoverPopup.test.tsx": { sourceEdits: overlayFixtureSourceEdits },
+    "popover/root/PopoverRoot.detached-triggers.test.tsx": {
+      ...anchorOptions,
+      sourceEdits: popoverDetachedSourceEdits,
+      omitSetup: ["beforeEach", "detachedTriggersConformanceTests"],
+    },
+    "popover/trigger/PopoverTrigger.test.tsx": { omitSetup: ["beforeEach"] },
+    "popover/title/PopoverTitle.test.tsx": { sourceEdits: overlayFixtureSourceEdits },
+    "popover/description/PopoverDescription.test.tsx": { sourceEdits: overlayFixtureSourceEdits },
+  },
+);
+
+const dedicatedCases = {
+  "drawer/viewport/DrawerViewport.test.tsx": {
+    "drawer-keyboard.native.test.tsx": cases(
+      "<Drawer.Viewport />",
+      "uses the event target for non-keyboard touch scroll arbitration",
+    ),
+  },
+  "drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx": {
+    "drawer-keyboard.native.test.tsx": cases(
+      "<Drawer.VirtualKeyboardProvider />",
+      "tops the scroll container padding up to the visibility margin below the overlap",
+      "does not add keyboard scroll slack by default",
+      "restores keyboard scroll slack when the drawer closes",
+      "keeps the keyboard inset when focus moves directly to another keyboard input",
+      "stops pending realignment once the user starts scrolling while geometry is changing",
+      "does not focus a keyboard input while a nested drawer is open",
+      "restores the previous scroll slack when focus moves to a different scroll container",
+      "clears inset and slack when the focused field is removed",
+    ),
+  },
+  "toast/createToastManager.test.tsx": {
+    "toast.native.test.tsx": ["createToastManager › add › returns a toast id"],
+  },
+  "toast/useToastManager.test.tsx": {
+    "toast.native.test.tsx": [
+      "useToast › add › keeps multiple providers isolated when one provider updates",
+    ],
+  },
+};
+
+const nativeContracts = {
+  "drawer-keyboard.native.test.tsx": {
+    "<Drawer.VirtualKeyboardProvider /> › keeps a field already revealed by the native window resize stationary": 1,
+    "<Drawer.VirtualKeyboardProvider /> › preserves the measurable host ref when a render callback spreads props onto ScrollView": 1,
+  },
+  "overlay-toast-activity.native.test.tsx": {
+    "resumes the remaining toast timeout when its hovered viewport is removed": 1,
+  },
+  "overlay-toast-exit.native.test.tsx": {
+    "ignores completion from a superseded native exit": 1,
+    "completes removal for a mounted toast outside the viewport": 1,
+  },
+  "overlay-tooltip-touch.native.test.tsx": {
+    "handles a press after a touch-opened tooltip (closeOnClick=%s)": 2,
+  },
+};
+
+const drawerBackFile = "drawer/root/DrawerRoot.test.tsx";
+const drawerBackCases = {
+  "closes when the watcher requests a close":
+    "The browser callback reports the CloseWatcher reason and the DOM watcher becomes inactive. The native modal request uses escape-key and tears down the native subscription.",
+  "keeps the same watcher active when a cancelable close request is canceled":
+    "The browser checks the CloseWatcher instance count and the identity and active flag of the original watcher. The native modal subscription stays registered across cancellation and is removed after the accepted request.",
+  "steps through content on back presses until one cannot be prevented (controlled: %s)":
+    "The browser tracks its watcher identity and forces dismissal on a noncancelable request. Native BackHandler keeps processing requests while the app consumes a step and closes when the app accepts the next request.",
+  "destroys the watcher on unmount":
+    "The browser checks the CloseWatcher active flag. The native subscription is removed once and its saved callback reports that no overlay consumed Back.",
+};
+extendBehaviorCases(
+  { [drawerBackFile]: cases("<Drawer.Root /> › CloseWatcher", ...Object.keys(drawerBackCases)) },
+  {},
+);
+const behaviorResiduals = Object.entries(drawerBackCases).map(([title, remaining]) => ({
+  file: `src/${drawerBackFile}`,
+  title: `<Drawer.Root /> › CloseWatcher › ${title}`,
+  remaining,
+}));
+
+const keyboardProviderFile =
+  "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx";
+const keyboardNativeResiduals = {
+  "tops the scroll container padding up to the visibility margin below the overlap":
+    "The browser asserts resolved CSS padding and scroll-padding. Native verifies a removable tail at the measured keyboard overlap, updates the real ScrollView's scroll target by the minimum required distance, and leaves caller padding intact.",
+  "restores keyboard scroll slack when the drawer closes":
+    "The browser asserts restoration of inline CSS, including overflow anchoring and scroll-padding. Native removes its temporary tail on close and keyboard dismissal.",
+  "keeps the keyboard inset when focus moves directly to another keyboard input":
+    "The browser reads a viewport CSS custom property. Native retains the same measured overlap during an input-to-input focus change, and verifies the newly covered field's scroll destination.",
+  "does not focus a keyboard input while a nested drawer is open":
+    "Browser tap recovery tries to synthesize focus through DOM hit testing. Native leaves focus to the system, disables parent alignment while the nested drawer is open, and verifies that the child scroller owns its focused field.",
+  "clears inset and slack when the focused field is removed":
+    "The browser clears the CSS viewport variable and restores the previous inline padding. Native removes its temporary tail after content/layout confirms that no owned field remains focused.",
+};
+behaviorResiduals.push({
+  file: "src/drawer/viewport/DrawerViewport.test.tsx",
+  title: "<Drawer.Viewport /> › uses the event target for non-keyboard touch scroll arbitration",
+  remaining:
+    "The browser deliberately gives elementFromPoint a different scroll target. Native delivers the event through the originating ScrollView and verifies that the unrelated scroller's nonzero offset does not claim this swipe.",
+});
+for (const [title, remaining] of Object.entries(keyboardNativeResiduals)) {
+  behaviorResiduals.push({
+    file: keyboardProviderFile,
+    title: `<Drawer.VirtualKeyboardProvider /> › ${title}`,
+    remaining,
+  });
+}
+
+const toastRootLifecycle = {
+  "recalculates height when content mutates":
+    "Browser wraps updated text and observes the resulting DOM height through --toast-height. Native verifies the rendered content update and commits the corresponding RN onLayout measurement into public render/style state. This Jest fixture does not run Yoga text wrapping.",
+  "clears the starting state and restores the height when re-adding an ending toast":
+    "The browser holds the element with a CSS opacity transition and serializes --toast-height. Native holds the same root through onExit and verifies its ending, starting, and measured numeric height state without a second layout event.",
+  "registers an active toast after its root remounts":
+    "The browser measures actual wrapping and traverses to the remounted toast with F6 then Tab. Native checks the remounted host and longer content, and publishes the new RN layout height. Browser keyboard traversal and actual text wrapping are outside the Jest fixture.",
+  "keeps stacking intact when re-adding an ending toast among other toasts":
+    "The browser holds exit with an opacity transition and serializes --toast-index and --toast-height. Native checks the same retained stack order, measured height and behind state with onExit and numeric render/style state.",
+  "clears swipe state when re-adding a swipe-dismissed toast":
+    "Browser PointerEvents and an opacity transition keep the root available for the CSS movement checks. Native uses real responder samples and onExit, verifies the same retained root and direction state, and observes zero native translation on both axes.",
+  "clears swipe state when a retained root is reused for another toast":
+    "The browser verifies movement CSS variables after the index-keyed host is assigned a different toast. Native verifies the same host and state reset with onExit and two numeric native translations.",
+};
+const toastSwipeResiduals = {
+  "locks to a single axis on the first move of a two-axis swipe":
+    "CSS movement variables are browser presentation. The native responder replay asserts exactly zero horizontal translation and nonzero vertical translation from the same diagonal samples.",
+  "cancels a vertical swipe when the pointer changes its mind":
+    "The final CSS Y movement value must serialize as 0px. Native observes zero translateY and preserves the previously armed direction, reversal and dismissal assertions.",
+  "cancels a horizontal swipe when the pointer changes its mind":
+    "The final CSS X movement value must serialize as 0px. Native observes zero translateX and preserves the previously armed direction, reversal and dismissal assertions.",
+  "applies [data-swiping] attribute when swiping":
+    "The browser styles on primary pointerdown before movement. Native keeps the root unclaimed on an initial touch for control and scroll arbitration, and applies data-swiping when movement obtains the responder.",
+};
+const toastInterruptResiduals = {
+  "resets drag state after releasing a far swipe even when the release lands on the document":
+    "Browser document release fallback, CSS transition and CSS variable serialization remain browser checks. The native owner receives release after the far opposite-direction sample and resets native translations and styling, and a new gesture dismisses.",
+  "resets drag state after a document pointercancel":
+    "Browser document-level pointercancel and CSS transition and variable serialization remain browser checks. Native responder termination returns both translations to rest, clears styling and leaves the same toast open.",
+};
+const toastRootFile = "toast/root/ToastRoot.test.tsx";
+const toastPositionerFile = "toast/positioner/ToastPositioner.test.tsx";
+const toastManagerFile = "toast/useToastManager.test.tsx";
+const toastPositionerIndexTitle =
+  "<Toast.Positioner /> › --toast-index › keeps the DOM index while a toast animates out";
+const toastObjectResiduals = {
+  "works correctly when toast objects are recreated (not referentially equal)":
+    "The browser serializes --toast-index. Native observes zero from the public numeric state for the recreated toast and presses the original Close part.",
+  "correctly calculates indices for multiple toasts with recreated objects":
+    "The browser serializes --toast-index. Native observes the original three recreated objects and their exact numeric order through render/style state.",
+};
+extendBehaviorCases(
+  {
+    [toastRootFile]: [
+      ...cases(
+        "<Toast.Root />",
+        "keeps dynamic title and description ids synchronized with mounted label parts",
+        ...Object.keys(toastRootLifecycle),
+      ),
+      ...cases(
+        "<Toast.Root /> › swipe behavior",
+        "dismisses with a real %s pointer swipe",
+        "closes toast when swiping in the specified direction beyond threshold",
+        "does not close toast when swiping in the specified direction below threshold",
+        "does not close toast when swiping in a non-specified direction",
+        "locks the gesture to the horizontal axis when it starts sideways",
+        "locks the gesture to the vertical axis when it starts upright",
+        "ignores swipe gestures when toast is anchored",
+        ...Object.keys(toastSwipeResiduals),
+      ),
+      ...cases(
+        "<Toast.Root /> › swipe behavior › supports multiple swipe directions",
+        "up + right",
+        "right + left",
+        "up + down",
+      ),
+      ...cases(
+        "<Toast.Root /> › drag behavior regression",
+        ...Object.keys(toastInterruptResiduals),
+      ),
+      ...cases("<Toast.Root /> › object identity", ...Object.keys(toastObjectResiduals)),
+    ],
+    [toastPositionerFile]: [
+      "<Toast.Positioner /> › positions an anchored toast against its anchor element",
+      toastPositionerIndexTitle,
+    ],
+    [toastManagerFile]: cases(
+      "useToast › add",
+      "does not call onRemove when replacing an ending toast",
+      "calls onRemove once after replacing an ending toast and later removing the replacement",
+    ),
+    "toast/utils/useToastLabelPart.test.tsx": [
+      ...cases(
+        "useToastLabelPart › <$name />",
+        "renders the toast $field by default",
+        "adds $attribute to the root element",
+        "clears $attribute from the root when the content is removed",
+      ),
+      ...cases(
+        "useToastLabelPart › <$name /> › prop: render",
+        "wires $attribute to a part rendered through the render prop",
+        "wires $attribute to the id of the render element",
+        "does not add $attribute when the render element removes the id",
+        "renders the toast $field through a childless render prop",
+      ),
+    ],
+  },
+  {
+    [toastPositionerFile]: {
+      sourceEdits: (source, path, wanted) => [
+        ...toastSourceEdits(source, path, wanted),
+        ...toastNativeSourceEdits(source, path, wanted),
+      ],
+    },
+    "toast/utils/useToastLabelPart.test.tsx": { sourceEdits: toastLabelSourceEdits },
+  },
+);
+for (const [suite, residuals] of [
+  ["<Toast.Root />", toastRootLifecycle],
+  ["<Toast.Root /> › swipe behavior", toastSwipeResiduals],
+  ["<Toast.Root /> › drag behavior regression", toastInterruptResiduals],
+  ["<Toast.Root /> › object identity", toastObjectResiduals],
+]) {
+  behaviorResiduals.push(
+    ...Object.entries(residuals).map(([title, remaining]) => ({
+      file: `src/${toastRootFile}`,
+      title: `${suite} › ${title}`,
+      remaining,
+    })),
+  );
+}
+behaviorResiduals.push({
+  file: `src/${toastPositionerFile}`,
+  title: toastPositionerIndexTitle,
+  remaining:
+    "The browser uses a CSS transition and --toast-index serialization. Native holds exit with onExit and verifies the same numeric ordering of both toasts.",
+});
+
+extendBehaviorCases(
+  {
+    "tooltip/root/TooltipRoot.test.tsx": [
+      ...cases(
+        "<Tooltip.Root /> › when using $name › uncontrolled open",
+        "should close when the trigger is unhovered",
+      ),
+      ...cases(
+        "<Tooltip.Root /> › when using $name › dismissal",
+        "should not open when the trigger receives pointerdown before delay duration",
+        "should open when the trigger was clicked before delay duration and closeOnClick is false",
+      ),
+      ...cases(
+        "<Tooltip.Root /> › hoverable popup",
+        "survives the trip from the trigger to the popup, then closes after leaving it",
+        "closes on that same trip when `disableHoverablePopup` is set",
+      ),
+    ],
+    "toast/provider/ToastProvider.test.tsx": cases(
+      "<Toast.Provider /> › React.Activity",
+      "keeps the timer paused after reveal while the viewport is still hovered",
+    ),
+    "drawer/viewport/DrawerViewport.test.tsx": cases(
+      "<Drawer.Viewport />",
+      "toggles data-swiping on the backdrop while swiping",
+    ),
+  },
+  {
+    "tooltip/root/TooltipRoot.test.tsx": { sourceEdits: tooltipNativeSourceEdits },
+  },
+);
+
+dedicatedCases["popover/trigger/PopoverTrigger.test.tsx"] = {
+  ...dedicatedCases["popover/trigger/PopoverTrigger.test.tsx"],
+  "popover-ownership.native.test.tsx": cases(
+    "<Popover.Trigger /> › openOnHover opened by touch",
+    "keeps ownership on the tapped trigger when a sibling trigger is hovered",
+    "hands ownership to a hovered sibling trigger when opened by mouse",
+  ),
+};
+
+extendBehaviorCases(
+  {
+    "dialog/root/DialogRoot.test.tsx": [
+      ...cases(
+        "<Dialog.Root /> › when using $name",
+        "rewires dismiss interactions after closing and reopening",
+        "prop: onOpenChange › calls onOpenChange with the reason for change when user clicks outside while the non-modal dialog is open",
+        "prop: onOpenChange › clicks on user backdrop › detects clicks on user backdrop",
+        "prop: onOpenChange › emits a single internal openchange when closing on Escape",
+        "prop: onOpenChange › does not emit internal openchange when an Escape close is canceled",
+        "prop: disablePointerDismissal › $outcome the dialog when clicking outside if disablePointerDismissal=$disablePointerDismissal",
+        "dismisses non-nested dialogs one by one",
+        "nested popups › should not dismiss the dialog when dismissing outside a nested select popup",
+      ),
+      ...cases(
+        "<Dialog.Root />",
+        "closes the newest sibling dialog on Escape after an older one remounts its popup",
+        "closes a popover opened during a nested dialog, not the parent, on Escape after the nested dialog closes",
+      ),
+    ],
+    "popover/root/PopoverRoot.test.tsx": [
+      ...cases(
+        "<Popover.Root />",
+        "keeps the popover open when Escape closes a nested dialog after a backdrop press",
+      ),
+      ...cases(
+        "<Popover.Root /> › when using $name",
+        "uncontrolled open › rewires dismiss interactions after closing and reopening",
+        "controlled open › does not close after hovering out of a popup opened externally",
+        "controlled open › closes after hovering out of a popup opened by its trigger",
+        "prop: defaultOpen › does not close after hovering out of a popup opened without trigger hover",
+        "prop: delay › should open after delay with rest type by default",
+        "prop: closeDelay › should close after delay",
+      ),
+      ...cases(
+        "<Popover.Root /> › after a close from a trigger",
+        "closes when that trigger is pressed after a controlled open without a trigger",
+      ),
+      ...cases(
+        "<Popover.Root /> › popup tree membership",
+        "knows its tree, node and parent from the first render, and registers its node under that id",
+        "closes on Escape and on an outside press while a kept-mounted popover nested in it is closed",
+        "closes on Escape after a nested popover closes once its portal unmounted while open",
+        "closes only a kept-mounted nested popover on Escape from the parent while it is open, then the parent",
+      ),
+    ],
+  },
+  {},
+);
+
+const popoverGeometryFile = "popover/positioner/PopoverPositioner.test.tsx";
+const popoverGeometry = {
+  "keeps the popup start edge as the origin with alignOffset":
+    "The origin must serialize as 0% 0px after the alignment offset.",
+  "does not let the virtual arrow displace the popup on a narrow anchor":
+    "The origin must serialize as 0% 0px while the popup stays aligned to the narrow anchor.",
+  "points to the flipped edge when the alignment flips":
+    "The origin must serialize as 100% 0px after collision flips the alignment.",
+  "keeps the popup start edge as the origin for a 1px cross-axis shift":
+    "The 1px shift must retain the serialized origin 0% 0px.",
+  "points to the anchor center when start alignment is shifted on the cross axis":
+    "The computed CSS x origin must equal anchor x plus half its width minus popup x. The y origin must serialize as 0px.",
+  "points to the anchor center when end alignment is shifted on the cross axis":
+    "The computed CSS x origin must equal anchor x plus half its width minus popup x. The y origin must serialize as 0px.",
+  "points to the anchor center when horizontal alignment is shifted on the cross axis":
+    "The x origin must serialize as 0px. The computed CSS y origin must equal anchor y plus half its height minus popup y.",
+  "points to the anchor center when the popup is shifted to overlap the anchor":
+    "The computed CSS origin must be half the popup width on x and the anchor center relative to the popup on y.",
+};
+extendBehaviorCases(
+  {
+    [popoverGeometryFile]: cases(
+      "<Popover.Positioner /> › transform origin",
+      ...Object.keys(popoverGeometry),
+    ),
+  },
+  {},
+);
+behaviorResiduals.push(
+  {
+    file: "src/popover/root/PopoverRoot.test.tsx",
+    title:
+      "<Popover.Root /> › keeps the popover open when Escape closes a nested dialog after a backdrop press",
+    remaining:
+      "The original asserts mouse-open focus moves to the nested input and a vetoed backdrop click moves focus to document.body. Native touch opens by requesting focus on the dialog popup, then replays BackHandler after the same veto. Mouse-open input focus and device focus after the backdrop press remain unverified.",
+  },
+  ...[
+    "closes the newest sibling dialog on Escape after an older one remounts its popup",
+    "closes a popover opened during a nested dialog, not the parent, on Escape after the nested dialog closes",
+  ].map((title) => ({
+    file: "src/dialog/root/DialogRoot.test.tsx",
+    title: `<Dialog.Root /> › ${title}`,
+    remaining:
+      "The original asserts document.body retains focus before Escape. Native replays the registered BackHandler without a focused overlay target. Device focus while reordering these overlays remains unverified.",
+  })),
+  ...[
+    "closes on Escape after a nested popover closes once its portal unmounted while open",
+    "closes only a kept-mounted nested popover on Escape from the parent while it is open, then the parent",
+  ].map((title) => ({
+    file: "src/popover/root/PopoverRoot.test.tsx",
+    title: `<Popover.Root /> › popup tree membership › ${title}`,
+    remaining:
+      "The browser moves DOM focus to the Inside parent button before Escape. The native fixture dispatches Escape from that control and checks which overlay closes. OS focus placement remains unverified.",
+  })),
+  ...Object.entries(popoverGeometry).map(([title, remaining]) => ({
+    file: `src/${popoverGeometryFile}`,
+    title: `<Popover.Positioner /> › transform origin › ${title}`,
+    remaining: `Browser CSS --transform-origin. ${remaining}`,
+  })),
+  {
+    file: "src/drawer/root/DrawerRoot.test.tsx",
+    title:
+      "<Drawer.Root /> › damps active snap point overshoot after the swipe direction is established",
+    remaining:
+      "The browser keeps the inline transform empty while publishing the damped movement through --drawer-swipe-movement-y. Native applies that same numeric displacement through translateY.",
+  },
+  {
+    file: "src/drawer/swipe-area/DrawerSwipeArea.test.tsx",
+    title:
+      "<Drawer.SwipeArea /> › commits a released-move quick flick exactly once when a real pointerup trails it",
+    remaining:
+      "The browser reports a released move with buttons: 0 before pointerup. The native replay delivers the equivalent end and a second notification to the actual responder release callback.",
+  },
+  {
+    file: "src/drawer/swipe-area/DrawerSwipeArea.test.tsx",
+    title: "<Drawer.SwipeArea /> › does not open on an in-place press-release without movement",
+    remaining:
+      "The browser reports a stationary released move with buttons: 0 followed by pointerup. The native touch samples stay stationary and never obtain the swipe responder.",
+  },
+  {
+    file: "src/drawer/viewport/DrawerViewport.test.tsx",
+    title:
+      "<Drawer.Viewport /> › cancels pointer drags and ignores compatibility touch pointer cancellation",
+    remaining:
+      "The browser has both mouse pointer cancellation and compatibility PointerEvents from a finger. Native uses responder termination for the claimed drag and ignores the separate unclaimed touch pointer cancellation notification.",
+  },
+  {
+    file: "src/drawer/viewport/DrawerViewport.test.tsx",
+    title: "<Drawer.Viewport /> › cleans up when the popup unmounts during an active swipe",
+    remaining:
+      "The browser asserts data-swiping stays present for the extra pointermove after Popup removal and clears on pointerup. Native releases the removed popup's ownership immediately and ignores the remaining drag without calling onOpenChange.",
+  },
+  {
+    file: "src/drawer/viewport/DrawerViewport.test.tsx",
+    title: "<Drawer.Viewport /> › publishes and clears swipe progress through Drawer.Provider",
+    remaining:
+      "The browser subtracts its first 1px sample and publishes 0.39 through --drawer-swipe-progress, plus a 100px CSS height. Native measures the full 40px travel from touch start over the same 100px popup and publishes 0.4 and 100. Both reset progress and remove the height when the gesture reverses.",
+  },
+  {
+    file: "src/popover/root/PopoverRoot.detached-triggers.test.tsx",
+    title:
+      "<Popover.Root /> › does not re-render inactive triggers › when the popup moves to another trigger",
+    remaining:
+      "The browser also expects no preceding focus guard next to the old trigger and two DOM focus guard siblings around the new trigger. Native has no DOM focus guards. Native preserves the trigger's expanded and pressed states, popup ownership, dismissal, and zero inactive-trigger rerenders.",
+  },
+);
+
+module.exports = {
+  behaviorCases,
+  behaviorGaps,
+  behaviorResiduals,
+  dedicatedCases,
+  nativeContracts,
+};

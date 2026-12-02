@@ -1,0 +1,43 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.version-matrix",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#compiler": "./compiler.mjs",
+    "#consumer": "./consumer.mjs",
+    "#outcome": "./outcome.mjs",
+    "#packed-consumer": "./packed-consumer.mjs",
+    "#projects": "./projects.mjs",
+    "#resolution": "./resolution.mjs",
+    "#runtime": "./runtime.mjs",
+    "#runner": "./__run.mjs",
+    "#stage": "./stage.mjs",
+    "#types": "./types.mjs",
+    "#upstream-compiler": "./upstream-compiler.mjs"
+  },
+  "exports": {
+    ".": "./+.mjs"
+  },
+  "scripts": {
+    "test": "node __verify.mjs",
+    "test:projects": "node __verify.mjs --projects-only",
+    "test:scope": "node --test project-scope.node-test.mjs",
+    "matrix": "node __run.mjs"
+  },
+  "devDependencies": {
+    "@-/dev.improve.rnbase-ui.build": "workspace:*",
+    "@-/dev.improve.rnbase-ui.integration-testing": "workspace:*",
+    "@-/dev.improve.rnbase-ui.web-testing": "workspace:*",
+    "@babel/core": "8.1.3",
+    "@rnbase-ui/rn": "workspace:*",
+    "babel-plugin-react-compiler": "1.0.0",
+    "chai": "^6.0.0",
+    "jsdom": "27.4.0",
+    "react": "catalog:",
+    "react-compiler-runtime": "1.0.0",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "5.1.0"
+  }
+}

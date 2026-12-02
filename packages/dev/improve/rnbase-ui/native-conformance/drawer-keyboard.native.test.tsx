@@ -1,0 +1,465 @@
+import * as React from "react";
+import {
+  Keyboard,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+  type KeyboardEventName,
+} from "react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Drawer } from "@rnbase-ui/rn/drawer";
+import { PortalHost } from "@rnbase-ui/rn/host";
+
+type Measure = (x: number, y: number, width: number, height: number) => void;
+type FocusedField = ReturnType<typeof TextInput.State.currentlyFocusedInput>;
+
+type NativeView = React.ComponentRef<typeof View>;
+type NativeScrollView = React.ComponentRef<typeof ScrollView>;
+
+const scrollViews = new Map<string, ReturnType<typeof scrollView>>();
+let field: FocusedField;
+let keyboard: ReturnType<typeof Keyboard.metrics>;
+const keyboardListeners = new Map<
+  string,
+  Set<(event: { endCoordinates: typeof keyboard }) => void>
+>();
+
+function scrollView(height = 500) {
+  const scroll = {
+    scrollTop: 0,
+    height,
+    measureInWindow: (callback: Measure) => callback(0, 200, 390, scroll.height),
+  };
+  return {
+    scroll,
+    instance: null as NativeScrollView | null,
+    inner: null as NativeView | null,
+    input: undefined as FocusedField,
+    scrollTo: jest.fn(({ y }: { y: number; animated?: boolean }) => {
+      scroll.scrollTop = y;
+    }),
+  };
+}
+
+function isScrollView(view: NativeView | null): view is NativeScrollView {
+  return !!view && "getNativeScrollRef" in view && typeof view.getNativeScrollRef === "function";
+}
+
+function recordScroll(id: string, instance: NativeScrollView | null) {
+  const view = scrollViews.get(id)!;
+  view.instance = instance;
+  if (!instance) return;
+  const scrollTo: NativeScrollView["scrollTo"] = (options) => {
+    if (options && typeof options === "object" && typeof options.y === "number") {
+      view.scrollTo({ y: options.y, animated: options.animated });
+    }
+  };
+  // The preset shares method mocks between hosts. Install measurements on just this instance.
+  Object.defineProperties(instance, {
+    scrollTop: { configurable: true, get: () => view.scroll.scrollTop },
+    getNativeScrollRef: { configurable: true, value: () => instance },
+    getInnerViewRef: { configurable: true, value: () => view.inner },
+    measureInWindow: { configurable: true, value: view.scroll.measureInWindow },
+    scrollTo: { configurable: true, value: scrollTo },
+  });
+}
+
+function focus(scroller: string, baseTop: number) {
+  const view = scrollViews.get(scroller)!;
+  const input = view.input;
+  if (!input) throw new Error(`ScrollView ${scroller} did not mount its editable field`);
+  Object.defineProperty(input, "measureInWindow", {
+    configurable: true,
+    value: (callback: Measure) => callback(16, baseTop - view.scroll.scrollTop, 358, 42),
+  });
+  field = input;
+}
+
+function focusHost(id = "scroll") {
+  return fireEvent(screen.getByTestId(id), "focus", { nativeEvent: { target: 1 } });
+}
+
+function setIme(
+  screenY?: number,
+  name: KeyboardEventName = screenY ? "keyboardDidShow" : "keyboardDidHide",
+) {
+  keyboard = screenY ? { screenY, screenX: 0, width: 390, height: 844 - screenY } : undefined;
+  for (const callback of keyboardListeners.get(name) ?? []) callback({ endCoordinates: keyboard });
+}
+
+async function frames() {
+  for (let n = 0; n < 6; n += 1) {
+    await act(() => {
+      jest.advanceTimersByTime(40);
+    });
+  }
+}
+
+function spacers(id = "scroll") {
+  const node = screen.getByTestId(id, { includeHiddenElements: true });
+  return node
+    .queryAll(
+      (child) =>
+        child.props.importantForAccessibility === "no" &&
+        typeof child.props.style?.height === "number",
+    )
+    .map((child) => child.props.style.height);
+}
+
+function Contents({
+  id,
+  shape,
+  forwardedRef,
+}: {
+  id: string;
+  shape: "element" | "default" | "callback";
+  forwardedRef?: React.RefCallback<NativeView>;
+}) {
+  const model = scrollViews.get(id)!;
+  const onScrollRef = React.useCallback(
+    (node: NativeScrollView | null) => recordScroll(id, node),
+    [id],
+  );
+  const onRenderRef = React.useCallback(
+    (host: NativeView | null) => {
+      if (isScrollView(host)) onScrollRef(host);
+      return forwardedRef?.(host);
+    },
+    [forwardedRef, onScrollRef],
+  );
+  const input = (
+    <View
+      ref={(view) => {
+        model.inner = view;
+        if (view) {
+          Object.defineProperty(view, "contains", {
+            configurable: true,
+            value: (target: FocusedField) => target === model.input,
+          });
+        }
+      }}
+    >
+      <TextInput
+        testID={`${id}-field`}
+        ref={(node) => {
+          model.input = node ?? undefined;
+        }}
+      />
+    </View>
+  );
+  if (shape === "default") {
+    return (
+      <Drawer.Content ref={forwardedRef}>
+        <View>
+          <ScrollView testID={id} ref={onScrollRef}>
+            {input}
+          </ScrollView>
+        </View>
+      </Drawer.Content>
+    );
+  }
+  if (shape === "callback") {
+    return (
+      <Drawer.Content ref={onRenderRef} render={(props) => <ScrollView {...props} testID={id} />}>
+        {input}
+      </Drawer.Content>
+    );
+  }
+  return (
+    <Drawer.Content ref={forwardedRef} render={<ScrollView testID={id} ref={onScrollRef} />}>
+      {input}
+    </Drawer.Content>
+  );
+}
+
+function Sheet({
+  open = true,
+  provider = true,
+  hosted = true,
+  shape = "element",
+  other = false,
+  nested = false,
+  contentRef,
+}: {
+  open?: boolean;
+  provider?: boolean;
+  hosted?: boolean;
+  shape?: "element" | "default" | "callback";
+  other?: boolean;
+  nested?: boolean;
+  contentRef?: React.RefCallback<NativeView>;
+}) {
+  const portal = (
+    <Drawer.Portal keepMounted={hosted}>
+      <Drawer.Viewport>
+        <Drawer.Popup initialFocus={false}>
+          <Contents id="scroll" shape={shape} forwardedRef={contentRef} />
+          {other && <Contents id="other" shape={shape} />}
+          {nested && (
+            <Drawer.Root open>
+              <Drawer.VirtualKeyboardProvider>
+                <Drawer.Portal>
+                  <Drawer.Viewport>
+                    <Drawer.Popup initialFocus={false}>
+                      <Contents id="nested" shape={shape} />
+                    </Drawer.Popup>
+                  </Drawer.Viewport>
+                </Drawer.Portal>
+              </Drawer.VirtualKeyboardProvider>
+            </Drawer.Root>
+          )}
+        </Drawer.Popup>
+      </Drawer.Viewport>
+    </Drawer.Portal>
+  );
+  const root = (
+    <Drawer.Root open={open}>
+      {provider ? (
+        <Drawer.VirtualKeyboardProvider>{portal}</Drawer.VirtualKeyboardProvider>
+      ) : (
+        portal
+      )}
+    </Drawer.Root>
+  );
+  return hosted ? <PortalHost>{root}</PortalHost> : root;
+}
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  scrollViews.clear();
+  scrollViews.set("scroll", scrollView());
+  scrollViews.set("other", scrollView());
+  scrollViews.set("nested", scrollView());
+  field = undefined;
+  keyboard = undefined;
+  keyboardListeners.clear();
+  jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation(() => field);
+  jest.spyOn(Keyboard, "metrics").mockImplementation(() => keyboard);
+  jest.spyOn(Keyboard, "isVisible").mockImplementation(() => !!keyboard);
+  jest.spyOn(Keyboard, "addListener").mockImplementation((name, callback) => {
+    let listeners = keyboardListeners.get(name);
+    if (!listeners) {
+      listeners = new Set();
+      keyboardListeners.set(name, listeners);
+    }
+    const receive = callback as (event: { endCoordinates: typeof keyboard }) => void;
+    listeners.add(receive);
+    return {
+      remove: () => {
+        listeners.delete(receive);
+      },
+    } as ReturnType<typeof Keyboard.addListener>;
+  });
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe("<Drawer.VirtualKeyboardProvider />", () => {
+  it("tops the scroll container padding up to the visibility margin below the overlap", async () => {
+    for (const shape of ["element", "default", "callback"] as const) {
+      for (const hosted of [true, false]) {
+        const view = await render(<Sheet shape={shape} hosted={hosted} />);
+        const scroller = scrollViews.get("scroll")!;
+        scroller.scroll.scrollTop = 0;
+        scroller.scrollTo.mockClear();
+        focus("scroll", 645);
+        await act(() => setIme(450));
+        await frames();
+        expect(spacers()).toEqual([258]);
+        expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+        expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 245, animated: false });
+        await view.unmount();
+        keyboard = undefined;
+      }
+    }
+  }, 90_000);
+
+  it("does not add keyboard scroll slack by default", async () => {
+    await render(<Sheet provider={false} />);
+    focus("scroll", 645);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([]);
+    expect(scrollViews.get("scroll")?.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("restores keyboard scroll slack when the drawer closes", async () => {
+    const view = await render(<Sheet />);
+    focus("scroll", 645);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+    await view.rerender(<Sheet open={false} />);
+    expect(spacers()).toEqual([]);
+    await view.rerender(<Sheet />);
+    expect(spacers()).toEqual([]);
+    await act(() => setIme());
+    await frames();
+    expect(spacers()).toEqual([]);
+  });
+
+  it("keeps the keyboard inset when focus moves directly to another keyboard input", async () => {
+    await render(<Sheet />);
+    focus("scroll", 310);
+    await act(() => setIme(450));
+    await frames();
+    const scroller = scrollViews.get("scroll")!;
+    expect(spacers()).toEqual([258]);
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+    focus("scroll", 645);
+    await focusHost();
+    await frames();
+    expect(spacers()).toEqual([258]);
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 245, animated: false });
+  });
+
+  it("stops pending realignment once the user starts scrolling while geometry is changing", async () => {
+    await render(<Sheet />);
+    focus("scroll", 330);
+    await act(() => setIme(450));
+    await frames();
+    const scroller = scrollViews.get("scroll")!;
+    await fireEvent(screen.getByTestId("scroll"), "scrollBeginDrag", { nativeEvent: {} });
+    await act(() => setIme(320, "keyboardDidChangeFrame"));
+    await frames();
+    expect(spacers()).toEqual([388]);
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+    await fireEvent(screen.getByTestId("scroll"), "scrollEndDrag", { nativeEvent: {} });
+    await frames();
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+    focus("scroll", 405);
+    await focusHost();
+    await frames();
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 135, animated: false });
+  });
+
+  it("does not focus a keyboard input while a nested drawer is open", async () => {
+    const view = await render(<Sheet />);
+    focus("scroll", 645);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+    const outer = scrollViews.get("scroll")!;
+    outer.scrollTo.mockClear();
+    await view.rerender(<Sheet nested />);
+    expect(spacers()).toEqual([]);
+    focus("nested", 645);
+    await focusHost("nested");
+    await frames();
+    expect(spacers("nested")).toEqual([258]);
+    expect(outer.scrollTo).not.toHaveBeenCalled();
+    expect(scrollViews.get("nested")?.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("restores the previous scroll slack when focus moves to a different scroll container", async () => {
+    await render(<Sheet other />);
+    focus("scroll", 645);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+    expect(spacers("other")).toEqual([]);
+    focus("other", 645);
+    await fireEvent(screen.getByTestId("scroll"), "blur", { nativeEvent: { target: 1 } });
+    await focusHost("other");
+    await frames();
+    expect(spacers()).toEqual([]);
+    expect(spacers("other")).toEqual([258]);
+  });
+
+  it("clears inset and slack when the focused field is removed", async () => {
+    await render(<Sheet />);
+    focus("scroll", 645);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+    field = undefined;
+    await fireEvent(screen.getByTestId("scroll"), "contentSizeChange", 390, 750);
+    await frames();
+    expect(spacers()).toEqual([]);
+  });
+
+  it("keeps a field already revealed by the native window resize stationary", async () => {
+    const scroller = scrollViews.get("scroll")!;
+    scroller.scroll.height = 250;
+    await render(<Sheet />);
+    focus("scroll", 350);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([]);
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("preserves the measurable host ref when a render callback spreads props onto ScrollView", async () => {
+    const ref = React.createRef<React.ComponentRef<typeof View>>();
+    const measure = jest.fn();
+    await render(
+      <Sheet
+        shape="callback"
+        contentRef={(host) => {
+          ref.current = host;
+        }}
+      />,
+    );
+    expect(ref.current).toBe(scrollViews.get("scroll")?.instance);
+    ref.current?.measureInWindow(measure);
+    expect(measure).toHaveBeenCalledWith(0, 200, 390, 500);
+  });
+});
+
+describe("<Drawer.Viewport />", () => {
+  it("uses the event target for non-keyboard touch scroll arbitration", async () => {
+    await render(
+      <Drawer.Root open modal={false}>
+        <Drawer.Portal>
+          <Drawer.Backdrop testID="backdrop" />
+          <Drawer.Viewport testID="viewport">
+            <Drawer.Popup testID="popup">
+              <Drawer.Content render={<ScrollView testID="scroll" />}>
+                <Pressable testID="button">
+                  <Text>Action</Text>
+                </Pressable>
+              </Drawer.Content>
+              <Drawer.Content render={<ScrollView testID="other" />} />
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>,
+    );
+    const scroll = screen.getByTestId("scroll");
+    const other = screen.getByTestId("other");
+    const viewport = screen.getByTestId("viewport");
+    const popup = screen.getByTestId("popup");
+    const button = screen.getByTestId("button");
+    await fireEvent.layout(popup, { x: 0, y: 0, width: 390, height: 300 });
+    for (const [scroller, y] of [
+      [scroll, 0],
+      [other, 40],
+    ] as const) {
+      await fireEvent.scroll(scroller, {
+        nativeEvent: {
+          contentOffset: { x: 0, y },
+          layoutMeasurement: { width: 390, height: 40 },
+          contentSize: { width: 390, height: 160 },
+        },
+      });
+    }
+    const start = { target: button, nativeEvent: { pageX: 20, pageY: 0, timestamp: 0 } };
+    const move = { ...start, nativeEvent: { pageX: 20, pageY: 40, timestamp: 30 } };
+    await fireEvent(scroll, "touchStart", start);
+    await fireEvent(popup, "touchStart", start);
+    await fireEvent(viewport, "touchStart", start);
+    expect(await fireEvent(viewport, "moveShouldSetResponder", move)).toBe(true);
+    await fireEvent(viewport, "responderGrant", move);
+    expect(screen.getByTestId("backdrop", { includeHiddenElements: true })).toHaveProp(
+      "data-swiping",
+      "",
+    );
+    await fireEvent(viewport, "responderTerminate", move);
+  });
+});

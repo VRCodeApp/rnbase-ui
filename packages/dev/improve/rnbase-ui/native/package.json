@@ -1,0 +1,27 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.native",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#overrides": "./overrides.ts",
+    "#collections": "./collections.ts",
+    "#comboboxes": "./comboboxes.ts",
+    "#menus": "./menus.ts",
+    "#overlays": "./overlays.ts",
+    "#property-name": "./property-name.ts",
+    "#ranges": "./ranges.ts",
+    "#selects": "./selects.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "test": "node --test ./patch.node-test.ts"
+  },
+  "devDependencies": {
+    "@codemod.com/jssg-types": "1.6.3",
+    "@types/node": "catalog:",
+    "codemod": "1.18.7"
+  }
+}

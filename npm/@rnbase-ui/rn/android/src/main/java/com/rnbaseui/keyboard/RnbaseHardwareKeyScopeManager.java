@@ -1,0 +1,75 @@
+package com.rnbaseui.keyboard;
+
+import com.facebook.react.bridge.ReadableArray;
+import com.facebook.react.common.MapBuilder;
+import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.annotations.ReactProp;
+import com.facebook.react.views.view.ReactViewGroup;
+import com.facebook.react.views.view.ReactViewManager;
+import java.util.Map;
+
+public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
+  @Override
+  public String getName() {
+    return "RnbaseHardwareKeyScope";
+  }
+
+  @Override
+  public ReactViewGroup createViewInstance(ThemedReactContext context) {
+    return new RnbaseHardwareKeyScope(context);
+  }
+
+  @ReactProp(name = "keyBindings")
+  public void setKeyBindings(ReactViewGroup view, ReadableArray keys) {
+    ((RnbaseHardwareKeyScope) view).setKeyBindings(keys);
+  }
+
+  @ReactProp(name = "inputTag")
+  public void setInputTag(ReactViewGroup view, int tag) {
+    ((RnbaseHardwareKeyScope) view).setInputTag(tag);
+  }
+
+  @ReactProp(name = "menuBindings")
+  public void setMenuBindings(ReactViewGroup view, ReadableArray targets) {
+    ((RnbaseHardwareKeyScope) view).setMenuBindings(targets);
+  }
+
+  @ReactProp(name = "menuTrigger")
+  public void setMenuTrigger(ReactViewGroup view, boolean trigger) {
+    ((RnbaseHardwareKeyScope) view).setMenuTrigger(trigger);
+  }
+
+  @ReactProp(name = "textInputMode")
+  public void setTextInputMode(ReactViewGroup view, String mode) {
+    ((RnbaseHardwareKeyScope) view).setTextInputMode(mode);
+  }
+
+  @ReactProp(name = "readOnlyText")
+  public void setReadOnlyText(ReactViewGroup view, String text) {
+    ((RnbaseHardwareKeyScope) view).setReadOnlyText(text);
+  }
+
+  @Override
+  protected void onAfterUpdateTransaction(ReactViewGroup view) {
+    super.onAfterUpdateTransaction(view);
+    ((RnbaseHardwareKeyScope) view).attachInput();
+  }
+
+  @Override
+  public void receiveCommand(ReactViewGroup view, String commandId, ReadableArray args) {
+    if ("focusReadOnlyInput".equals(commandId)) {
+      ((RnbaseHardwareKeyScope) view).focusReadOnlyInput();
+    } else if ("focusMenuTarget".equals(commandId) && args != null && args.size() == 1) {
+      ((RnbaseHardwareKeyScope) view).focusMenuTarget(args.getInt(0));
+    } else {
+      super.receiveCommand(view, commandId, args);
+    }
+  }
+
+  @Override
+  public Map<String, Object> getExportedCustomDirectEventTypeConstants() {
+    return MapBuilder.of(
+        RnbaseHardwareKeyScope.KEY_EVENT,
+        MapBuilder.of("registrationName", "onHardwareKey"));
+  }
+}

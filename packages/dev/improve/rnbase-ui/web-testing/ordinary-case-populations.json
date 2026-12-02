@@ -1,0 +1,17 @@
+{
+  "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "profiles": {
+    "jsdom": {
+      "count": 11445,
+      "sha256": "18c9ed1a85b75b490f453ef11cbe2807710400dd3ce811160a467e92300b1d2c"
+    },
+    "browser": {
+      "count": 11475,
+      "sha256": "41609ff09359460f4348afe0e32fcb8a14a8c7fb3d44b04b67859f0308c96c34"
+    },
+    "chromium": {
+      "count": 11475,
+      "sha256": "41609ff09359460f4348afe0e32fcb8a14a8c7fb3d44b04b67859f0308c96c34"
+    }
+  }
+}

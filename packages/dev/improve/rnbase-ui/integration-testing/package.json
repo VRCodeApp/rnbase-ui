@@ -1,0 +1,33 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.integration-testing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#benchmark": "./benchmark.mjs",
+    "#benchmark-build": "./benchmark-build.mjs",
+    "#consumer": "./consumer.mjs",
+    "#fixture-cases": "./fixture-cases.mjs",
+    "#fixture-runner": "./fixture-runner.mjs",
+    "#fixture-site": "./fixture-site.mjs",
+    "#screen-reader": "./screen-reader.mjs",
+    "#screen-reader-config": "./screen-reader.config.mjs",
+    "#screen-reader-report": "./screen-reader-report.mjs",
+    "#stage": "./stage.mjs",
+    "#upstream-lint-rules": "./upstream-lint-rules.mjs",
+    "#visual-diff": "./visual-diff.mjs",
+    "#vitest-lanes": "./vitest-lanes.mjs"
+  },
+  "exports": {
+    ".": "./+.mjs"
+  },
+  "scripts": {
+    "test": "node __test-integration.mjs"
+  },
+  "devDependencies": {
+    "@-/dev.improve.rnbase-ui.web-testing": "workspace:*",
+    "magic-string": "catalog:",
+    "pixelmatch": "catalog:",
+    "pngjs": "catalog:"
+  }
+}

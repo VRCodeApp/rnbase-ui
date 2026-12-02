@@ -1,0 +1,109 @@
+name: Packed RNBase UI Windows NVDA
+
+on:
+  workflow_dispatch:
+    inputs:
+      headed_nvda:
+        description: Run NVDA with foreground Chrome on the disposable Windows desktop
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: Build public npm archive
+    if: ${{ github.ref == 'refs/heads/trunk' && inputs.headed_nvda }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      archive-id: ${{ steps.upload.outputs.artifact-id }}
+      archive-sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23.5"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "12.25.1"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vp run build:rn
+      - name: Pack public package and record SHA-256
+        id: pack
+        shell: bash
+        run: |
+          destination="$RUNNER_TEMP/rnbase-public-package"
+          mkdir "$destination"
+          pnpm -C npm/@rnbase-ui/rn pack --ignore-scripts --pack-destination "$destination" --silent
+          cd "$destination"
+          shopt -s nullglob
+          archives=(*.tgz)
+          test "${#archives[@]}" -eq 1
+          sha256sum "${archives[0]}" | tee SHA256SUMS
+          read -r sha256 _ < SHA256SUMS
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        id: upload
+        with:
+          name: rnbase-public-package-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rnbase-public-package/
+          if-no-files-found: error
+          retention-days: 14
+
+  nvda:
+    name: Verify speech and focus in Chrome on Windows
+    needs: pack
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23.5"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "12.25.1"
+      - name: Install integration harness
+        run: pnpm --filter "@-/dev.improve.rnbase-ui.integration-testing..." install --frozen-lockfile --ignore-scripts
+      - name: Install pinned upstream fixtures and Guidepup
+        run: pnpm -C repos/com/github/mui/base-ui install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pack.outputs.archive-id }}
+          path: ${{ runner.temp }}/rnbase-public-package
+      # Guidepup sends desktop-level NVDA keys and needs foreground Chrome in this disposable VM.
+      - name: Run original Guidepup cases against the verified archive
+        id: speech
+        shell: pwsh
+        env:
+          RNBASE_UI_PACKED_SHA256: ${{ needs.pack.outputs.archive-sha256 }}
+          RNBASE_UI_INTEGRATION_OUTPUT: ${{ runner.temp }}/rnbase-nvda-${{ github.run_attempt }}
+        run: |
+          $transfer = Join-Path $env:RUNNER_TEMP 'rnbase-public-package'
+          $archives = @(Get-ChildItem -LiteralPath $transfer -File -Filter '*.tgz')
+          if ($archives.Count -ne 1 -or $env:RNBASE_UI_PACKED_SHA256 -cnotmatch '^[0-9a-f]{64}$') {
+            throw 'Expected one transferred npm archive and its SHA-256 from the build job.'
+          }
+          $env:RNBASE_UI_PACKED_ARCHIVE = $archives[0].FullName
+          node packages/dev/improve/rnbase-ui/integration-testing/__test-integration.mjs screen-reader
+      - name: Retain NVDA results
+        if: ${{ !cancelled() && (steps.speech.outcome == 'success' || steps.speech.outcome == 'failure') }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: rnbase-nvda-results-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/rnbase-nvda-${{ github.run_attempt }}/screen-reader.json
+            ${{ runner.temp }}/rnbase-nvda-${{ github.run_attempt }}/summary.json
+          if-no-files-found: error
+          retention-days: 14

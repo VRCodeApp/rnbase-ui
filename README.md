@@ -1,0 +1,117 @@
+# RNBase UI
+
+`@rnbase-ui/rn` builds Base UI from a pinned upstream commit for React Native and the web. Metro selects the native build. Browser bundlers and Node ESM select the web build, which uses React Native Web to render the generated components.
+
+## Build from source
+
+```sh
+git submodule update --init
+vp install
+vp run build:rn
+```
+
+Run `vp run pack:rn` to create the local npm tarball in `npm/@rnbase-ui/rn`. After installing that tarball in a React Native or React DOM app, import components from the package root or component subpaths.
+
+```tsx
+import { Button } from "@rnbase-ui/rn/button";
+
+export function SaveButton() {
+  return <Button>Save</Button>;
+}
+```
+
+React Native TypeScript projects can include `"react-native"` in `compilerOptions.customConditions` to select the native declarations.
+
+## Native overlay destinations
+
+Mount `PortalHost` outside scrolling or clipped views, typically once near the root of a screen. Native overlay portals use the nearest host. Its overlay surface leaves background controls available when a nonmodal popup is open. Use a host for modal `keepMounted` so the popup's children retain their state after closing.
+
+```tsx
+import * as React from "react";
+import { Text, View } from "react-native";
+import { PortalHost, portalContextBridge } from "@rnbase-ui/rn/host";
+import { Popover } from "@rnbase-ui/rn/popover";
+
+const SectionContext = React.createContext("Account");
+
+function SectionHelp() {
+  const section = React.useContext(SectionContext);
+
+  return (
+    <Popover.Root>
+      <Popover.Trigger>Help</Popover.Trigger>
+      <Popover.Portal
+        {...portalContextBridge((children) => (
+          <SectionContext.Provider value={section}>{children}</SectionContext.Provider>
+        ))}
+      >
+        <Popover.Positioner>
+          <Popover.Popup>
+            <SectionContext.Consumer>{(value) => <Text>{value}</Text>}</SectionContext.Consumer>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+export function Screen() {
+  return (
+    <PortalHost>
+      <View style={{ overflow: "hidden" }}>
+        <SectionContext.Provider value="Billing">
+          <SectionHelp />
+        </SectionContext.Provider>
+      </View>
+    </PortalHost>
+  );
+}
+```
+
+Pass a `React.RefObject<PortalHostHandle | null>` from another mounted `PortalHost` as the native portal's `container` to choose an explicit destination. Base UI popup context travels with the portal, and providers above the destination remain available. Use `portalContextBridge` for application contexts introduced between the source and its destination. React DOM already preserves source context through its portals.
+
+### Native popup viewport transitions
+
+`Menu.Viewport`, `Popover.Viewport`, `Tooltip.Viewport`, and `PreviewCard.Viewport` switch content immediately by default. Set `transitionDuration` in milliseconds to enable a native crossfade when switching between triggers while the popup is open. For example, use `<Popover.Viewport transitionDuration={300}>{content}</Popover.Viewport>`. A duration of `0` or the system reduced-motion preference makes the switch immediate.
+
+### Native Navigation Menu and Toast
+
+Both portals accept a `PortalHost` container or use the nearest host. `NavigationMenu.Content` moves into `NavigationMenu.Viewport`. Spread `portalContextBridge(...)` onto `NavigationMenu.Content` to carry application providers between the item and the viewport. If the portal itself crosses an application provider, apply the bridge to the portal as well.
+
+To animate a Navigation Menu exit, call `details.preventUnmountOnClose()` in `onValueChange`, then call `actionsRef.current?.unmount()` when the animation finishes. `onOpenChangeComplete(false)` runs when the retained content closes. Native `Toast.Root` accepts an `onExit(complete)` callback. Call `complete()` after the animation to remove the toast, and optionally return a cleanup function to stop the animation if the root unmounts or the toast is replaced.
+
+Navigation Menu handles touch presses, the backdrop, and Escape or native back events. Hover handoff uses native mouse and pen pointer events when the platform delivers them. Focus follows the platform's focus system. Toast swipes use native touch responders. Android uses accessibility live regions and iOS queues announcements for normal-priority toasts.
+
+On Android, a native app build autolinks hardware keyboard support from `@rnbase-ui/rn`. A focused Combobox or Autocomplete input uses the arrow keys to move through suggestions, and Escape dismisses the focused open popup. The app keeps ordinary text editing, Tab navigation, and native submission and activation. The native scope reserves its active widget action keys before Android moves focus. `preventDefault()`, `preventBaseUIHandler()`, and canceled change events suppress the corresponding Base UI action. JavaScript-only hosts such as Expo Go still use the stock React Native event handlers. Custom input renders get the same hardware support when they forward the ref to a stock `TextInput` and leave Android's native `OnKeyListener` slot available.
+
+An ordinary Android `Menu` moves keyboard focus through enabled items with its directional arrows, Home, and End. Enter activates the focused item, and Escape dismisses the focused menu. A nested menu returns focus to its submenu trigger on keyboard dismissal.
+
+The native media query hook reads window dimensions and scale, color scheme, and the system reduced-motion preference. A custom `matchMedia` can supply additional queries and change events. `defaultMatches` applies to unsupported native queries, and `ssrMatchMedia` and `noSsr` control the server snapshot when the hook runs under an SSR renderer.
+
+## Verification
+
+On a fresh checkout, install the workspace and the pinned upstream fixture dependencies before running full verification. Set up headless Camoufox Firefox and Chromium using the [web test setup](packages/dev/improve/rnbase-ui/web-testing/README.md) and [packed integration instructions](packages/dev/improve/rnbase-ui/integration-testing/README.md).
+
+```sh
+git submodule update --init
+vp install
+pnpm -C repos/com/github/mui/base-ui install --frozen-lockfile
+vp run ready
+```
+
+`vp run ready` checks the workspace, builds and tests the tarball, and runs full conformance. After building, `vp run test:rn:parity` runs the host and native runtime suites, Metro graph checks, declaration and export gates, and generated and upstream suites in jsdom, headless Camoufox Firefox, and headless Chromium. It writes separate Firefox and Chromium audits and checks each report's role, engine, and indexed upstream revision.
+
+| Command                                                     | Check                                                                              |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `vp run test:rn:ast`                                        | JSSG transformations and idempotence on the pinned upstream source                 |
+| `vp run test:rn:package`                                    | Offline tarball installation, Node ESM, browser bundling and strict consumer types |
+| `vp run test:rn:host`                                       | Platform host behavior                                                             |
+| `vp run test:rn:native`                                     | Generated React Native runtime                                                     |
+| `vp run test:rn:metro`                                      | Android and iOS Metro bundles and native dependency graphs                         |
+| `vp run test:rn:types`                                      | Upstream declaration specs and public TypeScript fixtures                          |
+| `vp run test:rn:exports`                                    | Public package export conditions                                                   |
+| `vp run test:rn:web`                                        | Upstream web runtime suite in jsdom                                                |
+| `vp run test:rn:browser`                                    | Upstream web runtime suite in headless Camoufox                                    |
+| `vp run @-/dev.improve.rnbase-ui.web-testing#test:chromium` | Upstream web runtime suite in headless Chromium                                    |
+
+See the [build notes](packages/dev/improve/rnbase-ui/build/README.md).

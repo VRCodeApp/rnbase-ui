@@ -1,0 +1,596 @@
+"use client";
+
+import * as React from "react";
+import {
+  codegenNativeCommands,
+  findNodeHandle,
+  Image,
+  Linking,
+  Platform,
+  Pressable,
+  requireNativeComponent,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  UIManager,
+  View,
+  type GestureResponderEvent,
+  type ImageProps,
+  type ImageStyle,
+  type PressableProps,
+  type Role,
+  type ScrollViewProps,
+  type StyleProp,
+  type TextInputProps,
+  type TextProps,
+  type TextStyle,
+  type ViewProps,
+  type ViewStyle,
+} from "react-native";
+
+type TextTag =
+  | "abbr"
+  | "b"
+  | "code"
+  | "em"
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "h5"
+  | "h6"
+  | "i"
+  | "kbd"
+  | "label"
+  | "output"
+  | "p"
+  | "small"
+  | "span"
+  | "strong"
+  | "time";
+
+type NativeProps<Tag> = Tag extends "input" | "textarea"
+  ? TextInputProps
+  : Tag extends "img"
+    ? ImageProps
+    : Tag extends "rn-scroll-view"
+      ? ScrollViewProps
+      : Tag extends TextTag
+        ? TextProps
+        : PressableProps;
+
+export type NativeHostStyle = StyleProp<ViewStyle | TextStyle | ImageStyle>;
+
+export type NativeHostRef<Tag> = Tag extends "input" | "textarea"
+  ? React.ComponentRef<typeof TextInput>
+  : Tag extends "img"
+    ? React.ComponentRef<typeof Image>
+    : Tag extends "rn-scroll-view"
+      ? React.ComponentRef<typeof ScrollView>
+      : Tag extends TextTag
+        ? React.ComponentRef<typeof Text>
+        : React.ComponentRef<typeof View>;
+
+type WebProps<Tag> = Tag extends keyof React.JSX.IntrinsicElements
+  ? React.JSX.IntrinsicElements[Tag]
+  : React.HTMLAttributes<HTMLElement>;
+
+export type NativeHostProps<Tag> = Omit<NativeProps<Tag>, keyof WebProps<Tag> | "style" | "ref">;
+
+type NativeRenderStyle<Tag> = Tag extends "input" | "textarea" | "img" | "rn-scroll-view" | TextTag
+  ? NativeProps<Tag>["style"]
+  : ViewProps["style"];
+
+export type NativeHostRenderProps<Tag> = Omit<
+  NativeProps<Tag>,
+  "children" | "onClick" | "ref" | "style"
+> & {
+  children?: React.ReactNode;
+  className?: string;
+  key?: React.Key | null;
+  ref?: React.Ref<NativeHostRef<Tag>>;
+  style?: NativeRenderStyle<Tag>;
+};
+
+type NativeAdapterProps<Tag> = Omit<WebProps<Tag>, keyof NativeProps<Tag> | "style" | "ref"> &
+  Omit<NativeProps<Tag>, "style" | "ref"> & {
+    style?: NativeHostStyle;
+    ref?: React.Ref<NativeHostRef<Tag>>;
+  };
+
+type NativeEventHandler = (event: GestureResponderEvent) => void;
+type HostProps = Record<string, any>;
+
+const textTags = new Set<string>([
+  "abbr",
+  "b",
+  "code",
+  "em",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "i",
+  "kbd",
+  "label",
+  "output",
+  "p",
+  "small",
+  "span",
+  "strong",
+  "time",
+] satisfies TextTag[]);
+
+const implicitRoles = new Map<string, Role>([
+  ["button", "button"],
+  ["dialog", "dialog"],
+  ["fieldset", "group"],
+  ["form", "form"],
+  ["img", "img"],
+  ["li", "listitem"],
+  ["nav", "navigation"],
+  ["ol", "list"],
+  ["output", "status"],
+  ["ul", "list"],
+]);
+
+const nativeRoles = new Map<string, Role>([
+  ["gridcell", "cell"],
+  ["listbox", "list"],
+  ["menuitemcheckbox", "checkbox"],
+  ["menuitemradio", "radio"],
+]);
+
+const hiddenStyle = { display: "none" } as const;
+const layoutControlRoles = new Set([
+  "button",
+  "checkbox",
+  "menuitem",
+  "option",
+  "radio",
+  "switch",
+  "tab",
+]);
+
+function booleanAttribute(value: unknown): boolean | undefined {
+  if (value === true || value === "true") {
+    return true;
+  }
+  if (value === false || value === "false") {
+    return false;
+  }
+  return undefined;
+}
+
+function checkedAttribute(value: unknown): boolean | "mixed" | undefined {
+  return value === "mixed" ? value : booleanAttribute(value);
+}
+
+function nativeChildren(children: React.ReactNode): React.ReactNode {
+  const nodes: React.ReactNode[] = [];
+  let text: string | undefined;
+
+  function flushText() {
+    if (text !== undefined) {
+      nodes.push(<Text key={`text-${nodes.length}`}>{text}</Text>);
+      text = undefined;
+    }
+  }
+
+  // Adjacent JSX primitives form one text label. RN otherwise inserts spaces when it
+  // derives the accessible name from separate sibling Text hosts.
+  for (const child of React.Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number" || typeof child === "bigint") {
+      text = (text ?? "") + String(child);
+      continue;
+    }
+    flushText();
+    if (
+      React.isValidElement<{ children?: React.ReactNode }>(child) &&
+      child.type === React.Fragment
+    ) {
+      nodes.push(React.cloneElement(child, {}, nativeChildren(child.props.children)));
+    } else {
+      nodes.push(child);
+    }
+  }
+  flushText();
+  return nodes;
+}
+
+function activationHandler(
+  onPress: NativeEventHandler | undefined,
+  onClick: NativeEventHandler | undefined,
+  href: string | undefined,
+): NativeEventHandler | undefined {
+  if (!onClick && !href) {
+    return onPress;
+  }
+  return (event) => {
+    onPress?.(event);
+    if (
+      !isDefaultPrevented(event) &&
+      !("baseUIHandlerPrevented" in event && event.baseUIHandlerPrevented)
+    ) {
+      onClick?.(event);
+    }
+    if (href && !isDefaultPrevented(event)) {
+      void Linking.openURL(href).catch(() => {});
+    }
+  };
+}
+
+function isDefaultPrevented(event: GestureResponderEvent) {
+  return event.defaultPrevented || event.isDefaultPrevented?.();
+}
+
+function resolveNativeHost(
+  tag: string,
+  props: HostProps,
+): { component: React.JSXElementConstructor<HostProps>; props: HostProps } {
+  const {
+    accessibilityElementsHidden,
+    accessibilityLabel,
+    accessibilityLabelledBy,
+    accessibilityLiveRegion,
+    accessibilityRole,
+    accessibilityState,
+    accessibilityValue,
+    accessibilityViewIsModal,
+    "aria-busy": busy,
+    "aria-checked": checked,
+    "aria-disabled": ariaDisabled,
+    "aria-expanded": expanded,
+    "aria-hidden": ariaHidden,
+    "aria-label": label,
+    "aria-labelledby": labelledBy,
+    "aria-live": live,
+    "aria-modal": modal,
+    "aria-pressed": pressed,
+    "aria-readonly": ariaReadOnly,
+    "aria-selected": selected,
+    "aria-valuemax": max,
+    "aria-valuemin": min,
+    "aria-valuenow": now,
+    "aria-valuetext": text,
+    accessible,
+    alt,
+    children,
+    defaultValue,
+    disabled,
+    editable,
+    focusable,
+    hidden,
+    href,
+    id,
+    importantForAccessibility,
+    nativeID,
+    onClick,
+    onPress,
+    readOnly,
+    role,
+    secureTextEntry,
+    source,
+    src,
+    style,
+    tabIndex,
+    type,
+    value,
+    "data-testid": dataTestID,
+    testID,
+    ...rest
+  } = props;
+
+  const isDisabled =
+    disabled === true
+      ? true
+      : (booleanAttribute(ariaDisabled) ?? accessibilityState?.disabled ?? disabled);
+  const isTextInput = tag === "input" || tag === "textarea";
+  const inputEditable = isDisabled || readOnly || booleanAttribute(ariaReadOnly) ? false : editable;
+  const hrefToOpen =
+    tag === "a" && typeof href === "string" && /^[a-z][a-z\d+.-]*:/i.test(href) ? href : undefined;
+  const handlePress = activationHandler(onPress, onClick, hrefToOpen);
+  const state = {
+    ...accessibilityState,
+    busy: booleanAttribute(busy) ?? accessibilityState?.busy,
+    checked: checkedAttribute(checked) ?? checkedAttribute(pressed) ?? accessibilityState?.checked,
+    // Android applies accessibilityState.disabled to View.enabled, which is also
+    // how TextInput applies editable. Keep the two native props in agreement.
+    disabled:
+      Platform.OS === "android" && isTextInput && inputEditable === false ? true : isDisabled,
+    expanded: booleanAttribute(expanded) ?? accessibilityState?.expanded,
+    selected: booleanAttribute(selected) ?? accessibilityState?.selected,
+  };
+  const range = {
+    ...accessibilityValue,
+    max: max ?? accessibilityValue?.max,
+    min: min ?? accessibilityValue?.min,
+    now: now ?? accessibilityValue?.now,
+    text: text ?? accessibilityValue?.text,
+  };
+  const mappedRole = nativeRoles.get(role) ?? role;
+  const defaultRole = /^h[1-6]$/.test(tag)
+    ? "heading"
+    : tag === "a" && href
+      ? "link"
+      : implicitRoles.get(tag);
+  const resolvedRole = mappedRole ?? (accessibilityRole == null ? defaultRole : undefined);
+  const isHidden = booleanAttribute(ariaHidden);
+  const nativeFocusable = tabIndex == null ? focusable : tabIndex >= 0;
+  const keepDisabledFocusable = isDisabled && disabled !== true && nativeFocusable === true;
+  const resolvedLabel = label ?? accessibilityLabel ?? (tag === "img" ? alt : undefined);
+
+  const common = {
+    ...rest,
+    children,
+    accessible:
+      accessible ??
+      (resolvedRole === "separator" || Boolean(tag === "img" && resolvedLabel) || undefined),
+    accessibilityElementsHidden: isHidden ?? accessibilityElementsHidden,
+    accessibilityLabel: resolvedLabel,
+    accessibilityLabelledBy:
+      typeof labelledBy === "string" ? labelledBy.trim().split(/\s+/) : accessibilityLabelledBy,
+    accessibilityLiveRegion: live === "off" ? "none" : (live ?? accessibilityLiveRegion),
+    accessibilityRole,
+    accessibilityState: Object.values(state).some((part) => part != null) ? state : undefined,
+    accessibilityValue: Object.values(range).some((part) => part != null) ? range : undefined,
+    accessibilityViewIsModal: booleanAttribute(modal) ?? accessibilityViewIsModal,
+    focusable: nativeFocusable,
+    importantForAccessibility: isHidden ? "no-hide-descendants" : importantForAccessibility,
+    nativeID: id ?? nativeID,
+    role: resolvedRole,
+    style: hidden ? [style, hiddenStyle] : style,
+    testID: testID ?? dataTestID,
+  };
+
+  if (isTextInput) {
+    return {
+      component: TextInput,
+      props: {
+        ...common,
+        ...(type === "hidden" && { type }),
+        defaultValue: defaultValue == null ? undefined : String(defaultValue),
+        editable: inputEditable,
+        multiline: rest.multiline ?? tag === "textarea",
+        onPress: isDisabled ? undefined : handlePress,
+        secureTextEntry: secureTextEntry ?? (type === "password" ? true : undefined),
+        value: value == null ? undefined : String(value),
+      },
+    };
+  }
+  if (tag === "img") {
+    return {
+      component: Image,
+      props: { ...common, source: source ?? (src == null ? undefined : { uri: src }) },
+    };
+  }
+  if (tag === "rn-scroll-view") {
+    return { component: ScrollView, props: common };
+  }
+  if (
+    textTags.has(tag) &&
+    !layoutControlRoles.has(mappedRole ?? accessibilityRole ?? defaultRole)
+  ) {
+    return {
+      component: Text,
+      props: { ...common, onPress: isDisabled ? undefined : handlePress },
+    };
+  }
+  if (tag === "button" || handlePress || rest.onLongPress || rest.onPressIn || rest.onPressOut) {
+    return {
+      component: Pressable,
+      props: {
+        ...common,
+        disabled: keepDisabledFocusable ? undefined : isDisabled,
+        onLongPress: isDisabled ? undefined : rest.onLongPress,
+        onPress: isDisabled ? undefined : handlePress,
+        onPressIn: isDisabled ? undefined : rest.onPressIn,
+        onPressMove: isDisabled ? undefined : rest.onPressMove,
+        onPressOut: isDisabled ? undefined : rest.onPressOut,
+      },
+    };
+  }
+  return { component: View, props: common };
+}
+
+/** Apply the host's native accessibility and event mappings before invoking a render callback. */
+export function prepareHostRenderProps(tag: string | undefined, props: HostProps): HostProps {
+  return resolveNativeHost(tag ?? "div", props).props;
+}
+
+const disabledFocusRegistrationName = "RnbaseDisabledFocusRegistration";
+const DisabledFocusRegistration =
+  Platform.OS === "android" && UIManager.hasViewManagerConfig?.(disabledFocusRegistrationName)
+    ? requireNativeComponent<ViewProps & { targetTag: number }>(disabledFocusRegistrationName)
+    : null;
+
+type RegistrationRef = React.ComponentRef<NonNullable<typeof DisabledFocusRegistration>>;
+const disabledFocusCommands = DisabledFocusRegistration
+  ? codegenNativeCommands<{ focusTarget: (ref: RegistrationRef) => void }>({
+      supportedCommands: ["focusTarget"],
+    })
+  : null;
+const disabledFocusStyle = StyleSheet.create({
+  registration: { position: "absolute", width: 0, height: 0 },
+});
+
+function RegisterDisabledFocus({
+  element,
+  forwardedRef,
+  focusableDisabled,
+  registration: Registration,
+}: {
+  element: React.ReactElement<{
+    accessibilityActions?: ViewProps["accessibilityActions"];
+    disabled?: boolean;
+    onAccessibilityAction?: ViewProps["onAccessibilityAction"];
+    ref?: React.Ref<React.ComponentRef<typeof View>>;
+  }>;
+  forwardedRef: React.ForwardedRef<React.ComponentRef<typeof View>>;
+  focusableDisabled: boolean;
+  registration: NonNullable<typeof DisabledFocusRegistration>;
+}) {
+  const hostRef = React.useRef<React.ComponentRef<typeof View>>(null);
+  const registrationRef = React.useRef<RegistrationRef>(null);
+  const pendingFocus = React.useRef(false);
+  const [tag, setTag] = React.useState<number | null>(null);
+
+  React.useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!focusableDisabled || !host) {
+      return;
+    }
+    setTag(findNodeHandle(host) ?? null);
+    const ownFocus = Object.getOwnPropertyDescriptor(host, "focus");
+    const focus = () => {
+      if (registrationRef.current) {
+        disabledFocusCommands?.focusTarget(registrationRef.current);
+      } else {
+        pendingFocus.current = true;
+      }
+    };
+    Object.defineProperty(host, "focus", { configurable: true, writable: true, value: focus });
+    return () => {
+      pendingFocus.current = false;
+      if (host.focus === focus) {
+        if (ownFocus) {
+          Object.defineProperty(host, "focus", ownFocus);
+        } else {
+          Reflect.deleteProperty(host, "focus");
+        }
+      }
+    };
+  }, [element.type, focusableDisabled]);
+
+  // The public ref still points to the actual RN host.
+  React.useImperativeHandle(forwardedRef, () => hostRef.current!, [element.type]);
+
+  const setRegistrationRef = React.useCallback((registration: RegistrationRef | null) => {
+    registrationRef.current = registration;
+    if (registration && pendingFocus.current) {
+      pendingFocus.current = false;
+      disabledFocusCommands?.focusTarget(registration);
+    }
+  }, []);
+
+  const { accessibilityActions, onAccessibilityAction } = element.props;
+  return (
+    <>
+      {React.cloneElement(element, {
+        ref: hostRef,
+        ...(focusableDisabled && {
+          ...(element.type === Pressable && { disabled: true }),
+          accessibilityActions:
+            accessibilityActions?.filter(({ name }) => name !== "activate") ?? [],
+          onAccessibilityAction: onAccessibilityAction
+            ? (event: Parameters<NonNullable<ViewProps["onAccessibilityAction"]>>[0]) => {
+                // RN's delegate can retain an activation ID from the enabled host.
+                if (event.nativeEvent.actionName !== "activate") {
+                  onAccessibilityAction(event);
+                }
+              }
+            : undefined,
+        }),
+      })}
+      {focusableDisabled && tag != null && (
+        <Registration
+          ref={setRegistrationRef}
+          targetTag={tag}
+          style={disabledFocusStyle.registration}
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+        />
+      )}
+    </>
+  );
+}
+
+function renderNativeHost(tag: string, props: HostProps, ref: React.ForwardedRef<any>) {
+  if (tag === "style" || tag === "script" || (tag === "input" && props.type === "hidden")) {
+    return null;
+  }
+  const { component, props: nativeProps } = resolveNativeHost(tag, props);
+  const { children } = nativeProps;
+  const wrapped = component === View || component === Pressable || component === ScrollView;
+  const element =
+    component === Pressable && typeof children === "function" ? (
+      <Pressable {...nativeProps} ref={ref}>
+        {(pressState) => nativeChildren(children(pressState))}
+      </Pressable>
+    ) : (
+      React.createElement(component, {
+        ...nativeProps,
+        ref,
+        children: wrapped ? nativeChildren(children) : children,
+      })
+    );
+  if (DisabledFocusRegistration && (component === Pressable || component === View)) {
+    return (
+      <RegisterDisabledFocus
+        element={element}
+        forwardedRef={ref}
+        focusableDisabled={
+          nativeProps.disabled !== true &&
+          nativeProps.focusable === true &&
+          nativeProps.accessibilityState?.disabled === true
+        }
+        registration={DisabledFocusRegistration}
+      />
+    );
+  }
+  return element;
+}
+
+const hosts = new Map<string, React.ForwardRefExoticComponent<any>>();
+
+export function host<Tag extends string>(
+  tag: Tag,
+): React.ForwardRefExoticComponent<NativeAdapterProps<Tag>> {
+  let component = hosts.get(tag);
+  if (!component) {
+    component = React.forwardRef((props: HostProps, ref) => renderNativeHost(tag, props, ref));
+    component.displayName = `BaseUIHost(${tag})`;
+    hosts.set(tag, component);
+  }
+  return component;
+}
+
+/** Route direct React Native render overrides through the same prop and event mapping. */
+export function adaptHostRender(element: React.ReactElement): React.ReactElement {
+  if (!React.isValidElement(element)) {
+    return element;
+  }
+  let tag: string;
+  switch (element.type) {
+    case Pressable:
+      tag = "button";
+      break;
+    case View:
+      tag = "div";
+      break;
+    case Text:
+      tag = "span";
+      break;
+    case TextInput:
+      tag = "input";
+      break;
+    case Image:
+      tag = "img";
+      break;
+    case ScrollView:
+      tag = "rn-scroll-view";
+      break;
+    default:
+      if (typeof element.type !== "string" || !/^[a-z]/.test(element.type)) {
+        return element;
+      }
+      tag = element.type;
+  }
+  return React.createElement(host(tag), {
+    ...(element.props as HostProps),
+    key: element.key ?? undefined,
+  });
+}

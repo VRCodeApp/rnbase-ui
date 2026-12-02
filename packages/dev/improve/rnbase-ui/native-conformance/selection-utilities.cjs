@@ -1,0 +1,1300 @@
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const ts = require("typescript-js");
+const { callName, findAll, testName, upstreamReact } = require("#upstream");
+const { temporalBehaviorCases } = require("#temporal-cases");
+
+const pinnedExports = JSON.parse(readFileSync(join(upstreamReact, "package.json"), "utf8")).exports;
+const nativeExports = JSON.parse(
+  readFileSync(require.resolve("@rnbase-ui/rn/package.json"), "utf8"),
+).exports;
+
+const composite = "internals/composite";
+const internalTest = (name) => `internals/${name}.test.ts`;
+const publicInternal = (entry, replacements = {}) => ({
+  importReplacements: { [`./${entry}`]: `@rnbase-ui/rn/internals/${entry}`, ...replacements },
+});
+
+function replace(node, text) {
+  return [node.getStart(), node.end, text];
+}
+
+function calls(source, name) {
+  return findAll(
+    source,
+    (node) =>
+      ts.isCallExpression(node) &&
+      !ts.isCallExpression(node.expression) &&
+      callName(node.expression) === name,
+  );
+}
+
+function unique(nodes, description) {
+  if (nodes.length !== 1)
+    throw new Error(`Expected one upstream ${description}, found ${nodes.length}`);
+  return nodes[0];
+}
+
+function awaitCall(node) {
+  const start = node.getStart();
+  return [start, start, "await "];
+}
+
+function lowerReact19Guard(source, call) {
+  const guard = unique(calls(source, `${call}.skipIf`), `${call} React version guard`);
+  const [condition] = guard.arguments;
+  if (
+    !ts.isBinaryExpression(condition) ||
+    callName(condition.left) !== "reactMajor" ||
+    condition.operatorToken.kind !== ts.SyntaxKind.LessThanToken ||
+    !ts.isNumericLiteral(condition.right) ||
+    condition.right.text !== "19"
+  ) {
+    throw new Error(`Review the React 19 guard in ${source.fileName}`);
+  }
+  return replace(guard, call);
+}
+
+function useValueChangedEdits(_source, _file, wanted) {
+  const test = unique([...wanted], "useValueChanged case");
+  const callback = test.arguments[1];
+  if (!ts.isArrowFunction(callback)) throw new Error("Review the useValueChanged callback");
+  const start = callback.getStart();
+  return [
+    [start, start, "async "],
+    ...[...calls(callback, "render"), ...calls(callback, "rerender")].map(awaitCall),
+  ];
+}
+
+function resolveRenderedIdEdits(source) {
+  const ids = findAll(
+    source,
+    (node) =>
+      ts.isJsxAttribute(node) &&
+      node.name.getText() === "id" &&
+      ts.isJsxSelfClosingElement(node.parent.parent) &&
+      node.parent.parent.tagName.getText() === "div" &&
+      node.initializer &&
+      (ts.isStringLiteral(node.initializer) ||
+        (ts.isJsxExpression(node.initializer) &&
+          node.initializer.expression &&
+          callName(node.initializer.expression) === "undefined")),
+  );
+  // The resolver reads the input React element's `id`, before host mapping to `nativeID`.
+  const preserveIds = ids.map((attribute) => {
+    const value = ts.isStringLiteral(attribute.initializer)
+      ? JSON.stringify(attribute.initializer.text)
+      : attribute.initializer.expression.getText();
+    return replace(attribute, `{...{ id: ${value} }}`);
+  });
+  return [lowerReact19Guard(source, "it"), ...preserveIds];
+}
+
+const buttonFocus = "param: focusableWhenDisabled";
+const buttonEvents = "event handlers";
+const nativeButtonBehaviorTitles = [
+  "non-native button › keyboard interactions › can be activated with $key key",
+  ...[
+    "allows disabled buttons to be focused",
+    "force overrides disabled attribute when put in a composite",
+    "prevents interactions except focus and blur",
+  ].map((title) => `${buttonFocus} › ${title}`),
+  ...[
+    "key: Space fires keyup then click on non-composite buttons",
+    "key: Space fires keydown then click on composite buttons",
+    "key: Space fires keydown then click on composite links",
+    "does not click composite links when Space is prevented for text navigation",
+    "does not click composite gridcells when Space is prevented",
+    "clicks composite switches when Space is prevented",
+    "key: Space fires keydown then click on native composite buttons",
+    "does not fire duplicate clicks for Space on native composite buttons",
+    "fires a single click for nested non-native composite buttons",
+    "does not click composite buttons when keydown calls preventBaseUIHandler",
+    "does not click non-composite buttons when keydown/keyup calls preventBaseUIHandler",
+    "key: Enter does not click non-native buttons when keydown calls preventDefault",
+    "key: Space does not click non-native buttons when keyup calls preventDefault",
+    "key: Space fires keydown then click when in composite root context",
+    "key: Space fires keydown then click on native buttons in composite root context",
+    "`composite=false` keeps keyup activation inside composite root context",
+    "key: Enter fires keydown then click on non-native buttons",
+  ].map((title) => `${buttonEvents} › ${title}`),
+];
+
+function useButtonEdits(_source, _file, wanted) {
+  const edits = [
+    [
+      0,
+      0,
+      'import { NativeButtonHost, nativeButtonFocus, nativeButtonBlur, nativeButtonKey, nativeButtonKeyGesture, hasButtonFixtureFocus } from "#utility-button-fixture";\n',
+    ],
+  ];
+  for (const test of wanted) {
+    if (nativeButtonBehaviorTitles.includes(testName(test).slice("useButton › ".length))) {
+      edits.push(...nativeButtonBehaviorEdits(test));
+    }
+    for (const call of calls(test, "expect.toHaveProperty")) {
+      if (call.arguments[0]?.text !== "tabIndex") continue;
+      edits.push(replace(call.expression.name, "toHaveProp"));
+    }
+    for (const call of calls(test, "expect.toHaveAttribute")) {
+      if (call.arguments[0]?.text !== "data-testid") continue;
+      edits.push(replace(call.expression.name, "toHaveProp"));
+    }
+    // The upstream fixture does not pass the merged ref to the host.
+    edits.push(...calls(test, "useMergedRefs").map((call) => replace(call.parent, "")));
+  }
+  return edits;
+}
+
+function nativeButtonBehaviorEdits(test) {
+  const edits = [];
+  for (const jsx of findAll(test, ts.isJsxSelfClosingElement)) {
+    const tag = callName(jsx.tagName);
+    if (["a", "button", "div", "span"].includes(tag)) {
+      edits.push(replace(jsx.tagName, `NativeButtonHost tag="${tag}"`));
+    }
+  }
+  for (const call of calls(test, "focusElement")) {
+    edits.push(replace(call.expression, "nativeButtonFocus"));
+  }
+  for (const call of calls(test, "expect.toHaveFocus")) {
+    const [target] = call.expression.expression.arguments;
+    edits.push(replace(call, `expect(hasButtonFixtureFocus(${target.getText()})).toBe(true)`));
+  }
+  for (const call of calls(test, "expect.not.toBe")) {
+    const [active] = call.expression.expression.expression.arguments;
+    if (callName(active) === "document.activeElement") {
+      edits.push(
+        replace(call, `expect(hasButtonFixtureFocus(${call.arguments[0].getText()})).toBe(false)`),
+      );
+    }
+  }
+  const keypresses = calls(test, "user.keyboard");
+  for (const [index, keyboard] of keypresses.entries()) {
+    const query = unique(calls(test, "screen.getByRole"), "keyboard target");
+    if (!ts.isVariableDeclaration(query.parent) || !ts.isIdentifier(query.parent.name)) {
+      throw new Error("Review the native keyboard target binding");
+    }
+    const target = query.parent.name.text;
+    const [gesture] = keyboard.arguments;
+    if (ts.isStringLiteral(gesture)) {
+      const key = /^\[(Tab|Enter|Space)\]$/.exec(gesture.text)?.[1];
+      if (!key) throw new Error("Review the upstream keyboard gesture");
+      if (key === "Tab") {
+        edits.push(
+          replace(keyboard, `${index === 0 ? "nativeButtonFocus" : "nativeButtonBlur"}(${target})`),
+        );
+      } else {
+        edits.push(replace(keyboard, `nativeButtonKeyGesture(${target}, "${key}")`));
+      }
+    } else if (
+      ts.isTemplateExpression(gesture) &&
+      gesture.templateSpans.length === 1 &&
+      gesture.head.text === "[" &&
+      gesture.templateSpans[0].literal.text === "]"
+    ) {
+      edits.push(
+        replace(
+          keyboard,
+          `nativeButtonKeyGesture(${target}, ${gesture.templateSpans[0].expression.getText()})`,
+        ),
+      );
+    } else {
+      throw new Error("Review the upstream keyboard gesture expression");
+    }
+  }
+  for (const phase of ["keyDown", "keyUp"]) {
+    for (const call of calls(test, `fireEvent.${phase}`)) {
+      const [element, fields] = call.arguments;
+      edits.push(
+        replace(
+          call,
+          `await nativeButtonKey(${element.getText()}, "${phase}", ${fields.getText()})`,
+        ),
+      );
+    }
+  }
+  for (const call of calls(test, "screen.getByRole")) {
+    if (call.arguments[0]?.text === "gridcell") edits.push(replace(call.arguments[0], '"cell"'));
+  }
+  if (testName(test).includes("force overrides disabled attribute")) {
+    const props = unique(calls(test, "getButtonProps"), "disabled composite props");
+    const returned = ts.findAncestor(props, ts.isReturnStatement);
+    if (!returned || !ts.isJsxSpreadAttribute(props.parent)) {
+      throw new Error("Review the upstream disabled composite fixture");
+    }
+    const start = returned.getStart();
+    edits.push(
+      [
+        start,
+        start,
+        `const buttonProps = ${props.getText()};\nexpect(buttonProps.disabled).toBe(false);\n`,
+      ],
+      replace(props, "buttonProps"),
+    );
+  }
+  if (
+    testName(test).includes("fires keydown then click") ||
+    testName(test).includes("fires keyup then click")
+  ) {
+    const callback = test.arguments[1];
+    if (!ts.isArrowFunction(callback) || !ts.isBlock(callback.body)) {
+      throw new Error("Review the upstream button order test");
+    }
+    const handler = testName(test).includes("fires keyup") ? "handleKeyUp" : "handleKeyDown";
+    const handlerDeclared = findAll(
+      callback,
+      (node) => ts.isVariableDeclaration(node) && callName(node.name) === handler,
+    ).length;
+    if (handlerDeclared) {
+      const end = callback.body.end - 1;
+      edits.push([
+        end,
+        end,
+        `expect(handleClick.mock.invocationCallOrder[0]).toBeGreaterThan(${handler}.mock.invocationCallOrder[0]);\n`,
+      ]);
+    }
+  }
+  return edits;
+}
+
+function useRenderElementEdits(source, _file, wanted) {
+  const component = unique(
+    findAll(source, (node) => ts.isFunctionExpression(node) && node.name?.text === "TestComponent"),
+    "render element fixture",
+  );
+  const style = unique(
+    findAll(
+      component,
+      (node) =>
+        ts.isPropertyAssignment(node) &&
+        node.name.getText() === "padding" &&
+        ts.isStringLiteral(node.initializer) &&
+        node.initializer.text === "10px",
+    ),
+    "fixture padding",
+  );
+  const empty = [
+    ...calls(source, "expect.toBeNull").filter(
+      (call) => assertionTarget(call) === "container.firstElementChild",
+    ),
+    ...calls(source, "expect.toBe").filter(
+      (call) => assertionTarget(call) === "container.innerHTML" && call.arguments[0]?.text === "",
+    ),
+  ];
+  const edits = [
+    [0, 0, 'import { fireEvent, screen } from "@testing-library/react-native";\n'],
+    replace(
+      unique(
+        source.statements.filter(
+          (node) =>
+            ts.isImportDeclaration(node) && node.moduleSpecifier.text === "@base-ui/utils/empty",
+        ),
+        "frozen empty state fixture",
+      ),
+      "const EMPTY_OBJECT = Object.freeze({});",
+    ),
+    lowerReact19Guard(source, "describe"),
+    lowerReact19Guard(source, "it"),
+    replace(style.initializer, "10"),
+    ...empty.map((call) => replace(call, "expect(container.children).toEqual([])")),
+  ];
+  const nativeStyleNames = { color: "opacity", fontSize: "marginTop" };
+  const nativeStyleValues = new Map([
+    ["10px", "10"],
+    ["16px", "16"],
+    ["rgb(255,0,0)", "0.75"],
+    ["rgb(0,255,0)", "0.25"],
+    ["rgb(255, 0, 0)", "0.75"],
+    ["rgb(0, 255, 0)", "0.25"],
+    ["rgb(0, 0, 0)", "0.25"],
+    ["red", "0.75"],
+  ]);
+  const eventProps = { onMouseDown: "onPointerDown", onContextMenu: "onAccessibilityEscape" };
+  for (const node of findAll(source, ts.isJsxAttribute)) {
+    if (Object.hasOwn(eventProps, node.name.getText())) {
+      edits.push(replace(node.name, eventProps[node.name.getText()]));
+    }
+  }
+  const rerenderId = unique(
+    findAll(
+      source,
+      (node) =>
+        ts.isPropertyAssignment(node) &&
+        node.name.getText() === "id" &&
+        ts.isStringLiteral(node.initializer) &&
+        node.initializer.text === "rerender-target",
+    ),
+    "rerender fixture id",
+  );
+  edits.push(replace(rerenderId.name, "testID"));
+  for (const test of wanted) {
+    for (const call of findAll(
+      test,
+      (node) =>
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        ["getAttribute", "toHaveAttribute"].includes(node.expression.name.text),
+    )) {
+      if (call.arguments[0]?.text === "data-testid") {
+        edits.push(replace(call.arguments[0], '"testID"'));
+      }
+    }
+    for (const call of calls(test, "document.getElementById")) {
+      edits.push(replace(call.expression, "screen.queryByTestId"));
+    }
+    const events = findAll(
+      test,
+      (node) =>
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === "dispatchEvent",
+    );
+    for (const event of events) {
+      const [payload] = event.arguments;
+      if (!ts.isNewExpression(payload) || !ts.isStringLiteral(payload.arguments[0])) {
+        throw new Error("Review the upstream render element event fixture");
+      }
+      const kind = { click: "press", mousedown: "pointerDown", contextmenu: "accessibilityEscape" }[
+        payload.arguments[0].text
+      ];
+      if (!kind) throw new Error("Review the upstream render element event type");
+      const host = event.expression.expression.getText();
+      const dispatch =
+        kind === "press"
+          ? `fireEvent.press(${host})`
+          : `fireEvent(${host}, "${kind}", { nativeEvent: {} })`;
+      if (ts.isArrowFunction(event.parent)) {
+        const expected = unique(calls(test, "expect.not.toThrow"), "preventable event assertion");
+        edits.push(replace(expected, `await expect(${dispatch}).resolves.toBeUndefined()`));
+      } else {
+        edits.push(replace(event, `await ${dispatch}`));
+      }
+    }
+    for (const call of [...calls(test, "expect.toBe"), ...calls(test, "expect.toContain")]) {
+      const [actual] = call.expression.expression.arguments;
+      const [expected] = call.arguments;
+      if (
+        ts.isCallExpression(actual) &&
+        callName(actual.expression)?.endsWith(".getAttribute") &&
+        actual.arguments[0]?.text === "style"
+      ) {
+        const host = actual.expression.expression.getText();
+        const style = expected.text.includes("color")
+          ? "{ padding: 10, opacity: 0.75 }"
+          : "{ padding: 10 }";
+        edits.push(replace(call, `expect(${host}).toHaveStyle(${style})`));
+      } else if (
+        ts.isPropertyAccessExpression(actual) &&
+        ts.isPropertyAccessExpression(actual.expression) &&
+        actual.expression.name.text === "style" &&
+        nativeStyleValues.has(expected.text)
+      ) {
+        const property = nativeStyleNames[actual.name.text] ?? actual.name.text;
+        edits.push(
+          replace(
+            call,
+            `expect(${actual.expression.expression.getText()}).toHaveStyle({ ${property}: ${nativeStyleValues.get(expected.text)} })`,
+          ),
+        );
+      } else if (ts.isPropertyAccessExpression(actual) && actual.name.text === "className") {
+        edits.push(replace(actual, `${actual.expression.getText()}.props.className`));
+      } else if (ts.isPropertyAccessExpression(actual) && actual.name.text === "tagName") {
+        edits.push(
+          replace(actual, `${actual.expression.getText()}.type`),
+          replace(expected, '"Text"'),
+        );
+      } else if (
+        ts.isPropertyAccessExpression(actual) &&
+        actual.name.text === "current" &&
+        ((ts.isIdentifier(expected) && /[Ee]lement$/.test(expected.text)) ||
+          (ts.isCallExpression(expected) &&
+            callName(expected.expression) === "document.getElementById"))
+      ) {
+        // RN's renderer exposes a native component ref and separate query instance.
+        const host = ts.isCallExpression(expected)
+          ? `screen.queryByTestId(${expected.arguments[0].getText()})`
+          : expected.getText();
+        edits.push(
+          replace(
+            call,
+            `expect(${actual.getText()}?.props).toEqual(expect.objectContaining(Object.fromEntries(Object.entries(${host}.props).filter(([, value]) => value !== undefined))))`,
+          ),
+        );
+      }
+    }
+    for (const call of calls(test, "expect.toBeInstanceOf")) {
+      if (call.arguments[0]?.text === "HTMLDivElement")
+        edits.push(replace(call.arguments[0], "View"));
+    }
+    for (const property of findAll(test, ts.isPropertyAssignment)) {
+      if (
+        ts.isConditionalExpression(property.initializer) &&
+        ts.isStringLiteral(property.initializer.whenTrue) &&
+        ts.isStringLiteral(property.initializer.whenFalse) &&
+        nativeStyleValues.has(property.initializer.whenTrue.text) &&
+        nativeStyleValues.has(property.initializer.whenFalse.text)
+      ) {
+        const { whenTrue, whenFalse } = property.initializer;
+        edits.push(
+          replace(property.name, nativeStyleNames[property.name.getText()]),
+          replace(whenTrue, nativeStyleValues.get(whenTrue.text)),
+          replace(whenFalse, nativeStyleValues.get(whenFalse.text)),
+        );
+        continue;
+      }
+      if (
+        !ts.isStringLiteral(property.initializer) ||
+        !nativeStyleValues.has(property.initializer.text)
+      )
+        continue;
+      const name = nativeStyleNames[property.name.getText()];
+      if (name) edits.push(replace(property.name, name));
+      edits.push(replace(property.initializer, nativeStyleValues.get(property.initializer.text)));
+    }
+    for (const property of findAll(test, ts.isPropertyAssignment)) {
+      if (
+        ts.isStringLiteral(property.name) &&
+        property.name.text === "data-testid" &&
+        property.initializer.text === "custom"
+      ) {
+        edits.push(replace(property.name, "testID"));
+      }
+    }
+  }
+  return edits;
+}
+
+function assertionTarget(call) {
+  const expectation = call.expression.expression;
+  if (ts.isCallExpression(expectation) && expectation.arguments[0]) {
+    return callName(expectation.arguments[0]);
+  }
+}
+
+function compositeListEdits(source, _file, wanted) {
+  const edits = [
+    [
+      0,
+      0,
+      'import { NativeListHost, nativeListRef, mergeFixtureRefs as mergeRefs } from "#utility-list-fixture";\n',
+    ],
+  ];
+  const registeredHosts = new Set(
+    findAll(
+      source,
+      (node) =>
+        (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+        ["div", "span", "button"].includes(callName(node.tagName)) &&
+        node.attributes.properties.some(
+          (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText() === "ref",
+        ),
+    ),
+  );
+  for (const host of registeredHosts) {
+    const kind = callName(host.tagName);
+    edits.push(replace(host.tagName, "NativeListHost"));
+    if (ts.isJsxOpeningElement(host)) {
+      edits.push(replace(host.parent.closingElement.tagName, "NativeListHost"));
+    }
+    if (kind === "span" || kind === "button") {
+      const type = host.attributes.properties.find(
+        (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText() === "type",
+      );
+      const value = `fixtureHost="${kind === "span" ? "text" : "button"}"`;
+      edits.push(
+        type ? replace(type, value) : [host.attributes.end, host.attributes.end, ` ${value}`],
+      );
+    }
+  }
+  for (const test of wanted) {
+    for (const query of calls(test, "screen.getByTestId")) {
+      edits.push(
+        [query.getStart(), query.getStart(), "nativeListRef("],
+        [query.end, query.end, ")"],
+      );
+    }
+    for (const call of calls(test, "expect.toHaveAttribute")) {
+      const [attribute, value] = call.arguments;
+      if (attribute.text === "data-inner-index" || attribute.text === "data-outer-index") {
+        edits.push(replace(value, `Number(${value.getText()})`));
+      }
+    }
+    for (const node of findAll(
+      test,
+      (part) =>
+        ts.isPropertyAccessExpression(part) &&
+        part.name.text === "initialIndex" &&
+        ts.isPropertyAccessExpression(part.expression) &&
+        part.expression.name.text === "dataset",
+    )) {
+      edits.push([node.expression.expression.end, node.end, '.props["data-initial-index"]']);
+    }
+    for (const click of calls(test, "screen.getByRole.click")) {
+      edits.push(replace(click, `await nativePress(${click.expression.expression.getText()})`));
+    }
+    for (const unmount of calls(test, "unmount")) {
+      if (ts.isArrowFunction(unmount.parent)) {
+        const assertion = unique(
+          calls(test, "expect.not.toThrow"),
+          "orphan item cleanup assertion",
+        );
+        edits.push(replace(assertion, "await expect(unmount()).resolves.toBeUndefined()"));
+      } else if (!ts.isAwaitExpression(unmount.parent)) {
+        edits.push(awaitCall(unmount));
+      }
+    }
+    for (const section of findAll(
+      test,
+      (node) =>
+        (ts.isJsxOpeningElement(node) || ts.isJsxClosingElement(node)) &&
+        callName(node.tagName) === "section",
+    )) {
+      edits.push(replace(section.tagName, "View"));
+    }
+    for (const render of calls(test, "render")) {
+      const [element, options] = render.arguments;
+      const strict =
+        options &&
+        ts.isObjectLiteralExpression(options) &&
+        options.properties.some(
+          (property) =>
+            ts.isPropertyAssignment(property) &&
+            property.name.getText() === "strict" &&
+            property.initializer.kind === ts.SyntaxKind.TrueKeyword,
+        );
+      if (strict || testName(test).endsWith("guessed index is already correct")) {
+        edits.push(
+          [element.getStart(), element.getStart(), "<React.StrictMode>"],
+          [element.end, element.end, "</React.StrictMode>"],
+        );
+      }
+    }
+    for (const call of calls(test, "document.createElement")) {
+      if (call.arguments[0]?.text === "div") edits.push(replace(call, "Object.freeze({})"));
+    }
+  }
+  return edits;
+}
+
+function compositeRootEdits(source, _file, wanted) {
+  const item = unique(
+    findAll(source, (node) => ts.isFunctionDeclaration(node) && node.name?.text === "IndexedItem"),
+    "IndexedItem fixture",
+  );
+  const registration = unique(calls(item, "useCompositeListItem"), "indexed item registration");
+  const [options] = registration.arguments;
+  if (!ts.isObjectLiteralExpression(options)) throw new Error("Review the indexed item options");
+  const properties = options.properties.map((node) => node.getText());
+  properties.push("metadata: props.active ? { active: true } : undefined");
+  const edits = [
+    [
+      0,
+      0,
+      'import { NativeCompositeItem, compositeKeyDown, hasCompositeFocus, nativeCompositeRef } from "#utility-composite-fixture";\n',
+    ],
+    replace(options, `{ ${properties.join(", ")} }`),
+  ];
+  for (const tag of findAll(
+    source,
+    (node) =>
+      (ts.isJsxOpeningElement(node) ||
+        ts.isJsxClosingElement(node) ||
+        ts.isJsxSelfClosingElement(node)) &&
+      callName(node.tagName) === "CompositeItem",
+  )) {
+    edits.push(replace(tag.tagName, "NativeCompositeItem"));
+    const attributes = tag.attributes?.properties;
+    if (!attributes) continue;
+    const metadata = attributes.filter(ts.isJsxAttribute).flatMap((attribute) => {
+      const name = attribute.name.getText();
+      if (name === "data-composite-item-active") return ["active: true"];
+      if (name === "aria-disabled" && attribute.initializer?.text === "true") {
+        return ["disabled: true"];
+      }
+      if (
+        name === "style" &&
+        ts.isJsxExpression(attribute.initializer) &&
+        ts.isObjectLiteralExpression(attribute.initializer.expression) &&
+        attribute.initializer.expression.properties.some(
+          (property) =>
+            ts.isPropertyAssignment(property) &&
+            property.name.getText() === "display" &&
+            ts.isStringLiteral(property.initializer) &&
+            property.initializer.text === "none",
+        )
+      ) {
+        return ["hidden: true"];
+      }
+      return [];
+    });
+    if (
+      metadata.length &&
+      !attributes.some((attribute) => attribute.name?.getText() === "metadata")
+    ) {
+      edits.push([
+        tag.attributes.end,
+        tag.attributes.end,
+        ` metadata={{ ${metadata.join(", ")} }}`,
+      ]);
+    }
+  }
+  for (const test of wanted) {
+    for (const call of calls(test, "fireEvent.keyDown")) {
+      edits.push(awaitCall(call), replace(call.expression, "compositeKeyDown"));
+    }
+    for (const call of calls(test, "act")) {
+      const callback = call.arguments[0];
+      if (!callback || !ts.isArrowFunction(callback)) continue;
+      const focusCalls = findAll(
+        callback,
+        (node) =>
+          ts.isCallExpression(node) &&
+          ts.isPropertyAccessExpression(node.expression) &&
+          node.expression.name.text === "focus" &&
+          node.arguments.length === 0,
+      );
+      if (!focusCalls.length) continue;
+      if (!ts.isAwaitExpression(call.parent)) edits.push(awaitCall(call));
+      for (const focus of focusCalls) {
+        const receiver = focus.expression.expression;
+        edits.push(replace(receiver, `nativeCompositeRef(${receiver.getText()})`));
+      }
+    }
+    for (const name of ["expect.toHaveFocus", "expect.not.toHaveFocus"]) {
+      for (const call of calls(test, name)) {
+        const negated = name.includes(".not.");
+        const matcher = call.expression.expression;
+        const expectation = negated ? matcher.expression : matcher;
+        const [node] = expectation.arguments;
+        edits.push(replace(call, `expect(hasCompositeFocus(${node.getText()})).toBe(${!negated})`));
+      }
+    }
+    for (const call of calls(test, "expect.toBe")) {
+      const [actual] = call.expression.expression.arguments;
+      if (
+        !ts.isElementAccessExpression(actual) ||
+        callName(actual.expression) !== "elementsRef.current"
+      )
+        continue;
+      const [expected] = call.arguments;
+      edits.push(replace(expected, `nativeCompositeRef(${expected.getText()})`));
+    }
+    for (const keyboard of calls(test, "user.keyboard")) {
+      const key = /^\{(Arrow\w+)\}$/.exec(keyboard.arguments[0]?.text)?.[1];
+      if (!key) throw new Error("Review the composite keyboard fixture");
+      edits.push(replace(keyboard, `compositeKeyDown(item1, { key: "${key}" })`));
+    }
+    if (testName(test).includes("only the inner item updates")) {
+      const get = unique(calls(test, "undefined.get"), "shared host map lookup");
+      edits.push(replace(get.arguments[0], "nativeCompositeRef(shared)"));
+    }
+    if (testName(test).startsWith("nested Composite items")) {
+      const render = unique(calls(test, "render"), "nested composite render");
+      const [element] = render.arguments;
+      edits.push(
+        [element.getStart(), element.getStart(), "(strict ? <React.StrictMode>"],
+        [
+          element.end,
+          element.end,
+          `</React.StrictMode> : ${element.getText().replaceAll("CompositeItem", "NativeCompositeItem")})`,
+        ],
+      );
+    }
+  }
+  return edits;
+}
+
+function useLabelEdits(source, _file, wanted) {
+  const fixtures = findAll(
+    source,
+    (node) => ts.isFunctionDeclaration(node) && node.name?.text === "TestControl",
+  );
+  const fixture = unique(fixtures, "public label fixture");
+  const triggers = findAll(
+    fixture,
+    (node) =>
+      ts.isJsxOpeningElement(node) &&
+      ["Combobox.Trigger", "Select.Trigger"].includes(callName(node.tagName)),
+  );
+  if (triggers.length !== 2) throw new Error("Review the public label triggers");
+  const edits = [
+    [fixture.parameters.pos, fixture.parameters.pos, "{ focus }: { focus: () => void }"],
+    ...triggers.map((tag) => [
+      tag.attributes.end,
+      tag.attributes.end,
+      ' testID="label-trigger" ref={(node) => { if (node) Object.defineProperty(node, "focus", { configurable: true, value: focus }); }}',
+    ]),
+  ];
+  const test = unique([...wanted], "public label focus case");
+  const rendered = unique(
+    findAll(
+      test,
+      (node) => ts.isJsxSelfClosingElement(node) && callName(node.tagName) === "TestControl",
+    ),
+    "public label fixture usage",
+  );
+  edits.push([rendered.attributes.end, rendered.attributes.end, " focus={focus}"]);
+  const render = unique(calls(test, "render"), "public label render");
+  const declaration = render.parent.parent.parent.parent;
+  if (!ts.isVariableStatement(declaration))
+    throw new Error("Review the public label render binding");
+  edits.push([declaration.getStart(), declaration.getStart(), "const focus = jest.fn();\n"]);
+  const role = unique(calls(test, "screen.getByRole"), "public label trigger query");
+  edits.push(replace(role, 'screen.getByTestId("label-trigger")'));
+  const focus = unique(calls(test, "expect.toHaveFocus"), "public label focus assertion");
+  edits.push(replace(focus, "expect(focus).toHaveBeenCalledTimes(1)"));
+  return edits;
+}
+
+const useRender = "use-render/useRender.test.tsx";
+const useButton = "internals/use-button/useButton.test.tsx";
+const useRenderElement = "internals/useRenderElement.test.tsx";
+const compositeRoot = "internals/composite/root/CompositeRoot.test.tsx";
+const compositeList = "internals/composite/list/CompositeList.test.tsx";
+const filterClear = "filter-dropdown/clear/FilterDropdownClear.test.tsx";
+const filterRoot = "filter-dropdown/root/FilterDropdownRoot.test.tsx";
+const useLabel = "internals/labelable-provider/useLabel.test.tsx";
+
+const behaviorCases = {
+  ...temporalBehaviorCases,
+  [internalTest("RequestQueue")]: {
+    ...publicInternal("RequestQueue"),
+    sourceEdits: (source) => [
+      [0, 0, 'import { waitFor } from "@testing-library/react-native";\n'],
+      replace(unique(calls(source, "vi.waitFor"), "queue waitFor").expression, "waitFor"),
+    ],
+  },
+  ...Object.fromEntries(
+    [
+      "TimeoutManager",
+      "filter",
+      "getStateAttributesProps",
+      "itemEquality",
+      "resolveValueLabel",
+    ].map((name) => [internalTest(name), publicInternal(name)]),
+  ),
+  [internalTest("stateAttributesMapping")]: publicInternal("stateAttributesMapping", {
+    "./field-constants/constants": "@rnbase-ui/rn/internals/field-constants",
+  }),
+  [useLabel]: {
+    only: ["useLabel › %s › focuses the trigger without opening the popup in the document"],
+    sourceEdits: useLabelEdits,
+  },
+  "internals/useValueChanged.test.tsx": {
+    ...publicInternal("useValueChanged", {
+      "@testing-library/react": "@testing-library/react-native",
+    }),
+    sourceEdits: useValueChangedEdits,
+  },
+  "internals/useTransitionStatus.test.tsx": {
+    ...publicInternal("useTransitionStatus"),
+    sourceEdits: (source) => {
+      const spies = calls(source, "vi.spyOn").filter(
+        ({ arguments: [object, property] }) =>
+          object &&
+          callName(object) === "AnimationFrame" &&
+          property &&
+          ts.isStringLiteral(property) &&
+          property.text === "request",
+      );
+      if (spies.length !== 3) throw new Error("Review the upstream animation frame spies");
+      return spies.map((spy) => replace(spy, 'vi.spyOn(globalThis, "requestAnimationFrame")'));
+    },
+  },
+  "internals/resolveRenderedId.test.tsx": {
+    ...publicInternal("resolveRenderedId", { "@mui/internal-test-utils": "react" }),
+    sourceEdits: resolveRenderedIdEdits,
+  },
+  [useRender]: {
+    only: [
+      "converts state to data attributes automatically",
+      "handles undefined values in state",
+      "props override state-based data attributes",
+      "converts boolean values in state to data attributes",
+      "converts number values in state to data attributes",
+      "supports custom stateAttributesMapping for kebab-case conversion",
+    ].map((title) => `useRender › state to data attributes › ${title}`),
+  },
+  [useButton]: {
+    only: [
+      "non-native button › keyboard interactions › does not set a type prop",
+      "param: tabIndex › returns tabIndex in getButtonProps when host component is BUTTON",
+      "param: tabIndex › returns tabIndex in getButtonProps when host component is not BUTTON",
+      "param: tabIndex › returns tabIndex in getButtonProps if it is explicitly provided",
+      "arbitrary props › are passed to the host component",
+      ...nativeButtonBehaviorTitles,
+    ].map((title) => `useButton › ${title}`),
+    importReplacements: {
+      "./useButton": "@rnbase-ui/rn/internals/use-button",
+      "../composite/root/CompositeRoot": "@rnbase-ui/rn/internals/composite",
+    },
+    omitDeclarations: ["focusElement"],
+    sourceEdits: useButtonEdits,
+  },
+  [useRenderElement]: {
+    ...publicInternal("useRenderElement", { "@mui/internal-test-utils": "react" }),
+    only: [
+      "does not resolve props when disabled",
+      "prop: render › warns when render is passed a function with an uppercase name",
+      "prop: render › warns when render is passed a function with an uppercase acronym prefix",
+      "prop: render › does not warn when render is passed a lowercase callback",
+      "prop: render › does not warn when render is passed a screaming snake case callback",
+      "prop: render › does not warn when render is passed a callback with an inferred useCallback name",
+      "prop: render › does not warn when render is passed as a React element",
+      "prop: render › lazy-wrapped render element (Flight shape) › does not unwrap a pending element when disabled",
+      "prop: render › lazy-wrapped render element (Flight shape) › reports a wrapper that unwraps to %s as an invalid render element",
+      "prop: render › throws error for invalid render element in development",
+      "accepts style as function",
+      "accepts style as function that returns undefined",
+      "makes single prop objects preventable",
+      "makes multi-prop arrays preventable when the event handler is first",
+      "makes obscure single-prop events preventable",
+      "makes obscure multi-prop array events preventable when the event handler is first",
+      "handles enabled toggles across rerenders",
+      "updates merged refs and event handlers when ref shape changes across rerenders",
+      "prop: render › accepts render as a function that receives props and state",
+      "prop: render › accepts render as a React element and clones it with merged props",
+      "prop: render › forwards ref to render element",
+      "prop: render › merges style from render element and component props",
+      "prop: render › merges style function with render element",
+      "prop: render › handles lazy elements",
+      "prop: render › lazy-wrapped render element (Flight shape) › merges props with the same precedence as a plain render element",
+      "prop: render › lazy-wrapped render element (Flight shape) › attaches the render element ref",
+      "prop: render › handles render element with existing ref",
+      "EMPTY_OBJECT mutation safety › does not throw when style is provided with minimal props",
+    ].map((title) => `useRenderElement › ${title}`),
+    sourceEdits: useRenderElementEdits,
+  },
+  [compositeList]: {
+    only: [
+      "prop: elementsRef › cleans up refs on unmount",
+      "prop: elementsRef › only publishes maps that are aligned with the element registry",
+      "prop: elementsRef › does not register negative explicit indexes",
+      "prop: elementsRef › keeps refs populated for items whose guessed index is already correct",
+      "prop: elementsRef › registers explicitly indexed items in their index-addressed slots",
+      "prop: elementsRef › gives every item sharing a node its index with $name",
+      "prop: elementsRef › reserves explicit slots when assigning automatic indexes",
+      "prop: elementsRef › does not consume an index guess for an explicitly indexed item",
+      "prop: elementsRef › syncs replacement refs without publishing an unchanged map",
+      "prop: elementsRef › registers a replacement render target",
+      "prop: elementsRef › updates refs when an item mounts from a nested state update",
+      "prop: elementsRef › updates refs when an item unmounts from a nested state update",
+      "prop: elementsRef › keeps syncing refs after replacing items under Strict Mode",
+      "prop: elementsRef › assigns correct guessed indexes during the first render",
+      "prop: elementsRef › re-registers an item when its explicit index changes or is removed",
+      "prop: elementsRef › resolves an automatic index when the equivalent explicit index is removed",
+      "prop: elementsRef › does not detach item refs when an index shifts",
+      "prop: elementsRef › updates the registry when a mounted item stops rendering an element",
+      "prop: elementsRef › does not re-render an item whose index is unchanged when it has pending work",
+      "prop: elementsRef › updates indexes when keyed groups reorder",
+      "prop: elementsRef › observes reorders after the list grows from one item",
+      "prop: labelsRef › drops label slots for items that unmount",
+      "prop: labelsRef › updates the label of a mounted item",
+      "prop: labelsRef › resolves each label source",
+      "prop: onMapChange › publishes item metadata alongside the index",
+      "Suspense integration › does not publish an empty registry when an outer boundary repeatedly suspends",
+      "useCompositeList › lets a consumer provide the context itself",
+      "subscribeMapChange › notifies subscribers before onMapChange",
+      "CompositeListModel › lets an owner drive the list and items register without a provider",
+      "CompositeListModel › publishes an empty list once and settles it on later flushes",
+      "CompositeListModel › empties a replacement ref that arrives with content while the list is empty",
+      "without a parent list › keeps items that are not wrapped in a list inert",
+    ].map((title) => `<CompositeList /> › ${title}`),
+    importReplacements: {
+      "@base-ui/utils/useRefWithInit": "#utility-list-fixture",
+      ...Object.fromEntries(
+        ["CompositeList", "CompositeListContext", "CompositeListModel", "useCompositeListItem"].map(
+          (name) => [`./${name}`, `@rnbase-ui/rn/${composite}`],
+        ),
+      ),
+    },
+    sourceEdits: compositeListEdits,
+  },
+  [compositeRoot]: {
+    only: [
+      "Composite › list › does not add aria-orientation when orientation is set",
+      "Composite › list › uses an active item explicit index as the initial highlighted index",
+      "Composite › list › controlled mode",
+      "Composite › list › uncontrolled mode",
+      "Composite › list › sets default prevention to $prevented for $key with $orientation orientation",
+      "Composite › list › Home and End keys › Home key moves focus to the first item",
+      "Composite › list › Home and End keys › End key moves focus to the last item",
+      "Composite › list › calls onLoop and uses its return value",
+      "Composite › list › does not loop or call onLoop when loopFocus is disabled",
+      "Composite › list › updates the order of items",
+      "Composite › list › rtl › horizontal orientation",
+      "Composite › list › rtl › both horizontal and vertical orientation",
+      "Composite › prop: disabledIndices › moves the initial tab stop to the first enabled item when the default item is disabled",
+      "Composite › prop: disabledIndices › keeps the initial tab stop when all items are disabled",
+      "Composite › prop: disabledIndices › disables navigating item when their index is included",
+      "Composite › item removal › keeps the tab stop on the highlighted item when an earlier item is removed",
+      "Composite › item removal › moves the tab stop back into range when the highlighted item is removed",
+      "Composite › item removal › moves the tab stop to the active item when the highlighted item is removed",
+      "Composite › item removal › skips items that cannot hold the tab stop",
+      "Composite › item removal › keeps the tab stop in range when no item can hold it",
+      "Composite › prop: modifierKeys › prevents arrow key navigation when any modifier key is pressed by default",
+      "Composite › prop: modifierKeys › specifies allowed modifier keys that do not prevent arrow key navigation when pressed",
+      "Composite › grid › prevents default for grid navigation outside the configured orientation",
+      "Composite › grid › uniform 1x1 items",
+      "Composite › grid › calls onLoop while navigating through grid cells",
+      "Composite › grid › calls onLoop when looping vertically between rows",
+      "Composite › grid › stays on the current item when onLoop returns prevIndex",
+      "Composite › grid › does not loop or call onLoop when loopFocus is disabled",
+      "Composite › grid › skips disabled indices",
+      "Composite › grid › packs items into earlier gaps when dense",
+      "Composite › grid › rtl › horizontal orientation",
+      "Composite › grid › rtl › both horizontal and vertical orientation",
+      "Composite › grid › rtl › uses the forward edge when navigating from a spanning item",
+      "nested Composite items (strict: %s) › keeps the outer registration when only the inner item updates",
+    ],
+    lowerBrowserGuards: true,
+    nativeTabStops: true,
+    importReplacements: {
+      "../../../direction-provider": "@rnbase-ui/rn/direction-provider",
+      ...Object.fromEntries(
+        [
+          "../item/CompositeItem",
+          "../list/useCompositeListItem",
+          "./CompositeRoot",
+          "./gridNavigation",
+        ].map((path) => [path, `@rnbase-ui/rn/${composite}`]),
+      ),
+    },
+    sourceEdits: compositeRootEdits,
+  },
+};
+
+const dedicatedCases = {
+  "index.test.tsx": {
+    "utility-exports.native.test.tsx": [
+      "@base-ui/react › should resolve internals and auxiliary exports",
+      "@base-ui/react › should have the correct root exports",
+    ],
+  },
+  [useRender]: {
+    "use-render.native.test.tsx": [
+      "useRender › refs are handled as expected",
+      "useRender › param: defaultTagName › renders div by default if no defaultTagName and no render params are provided",
+      "useRender › param: defaultTagName › renders the element with the default tag with no render prop",
+      "useRender › param: defaultTagName › is overwritten by the render prop",
+      "useRender › render props does not overwrite className in a render function when unspecified",
+      "useRender › state to data attributes › merges state-based data attributes with existing props",
+      "useRender › state to data attributes › handles empty state",
+      "useRender › state to data attributes › handles undefined state",
+    ],
+  },
+  [filterClear]: {
+    "utility-filter-dropdown.native.test.tsx": [
+      "does not render when the filter value is empty",
+      "clears the filter value and focuses the input when clicked",
+      "does nothing when disabled",
+      "ignores a click on a disabled non-native button",
+    ].map((title) => `<FilterDropdown.Clear /> › ${title}`),
+  },
+  [filterRoot]: {
+    "utility-filter-dropdown.native.test.tsx": [
+      "prop: filter with null › clears a stale highlight when the item set changes",
+      "prop: filter with null › keeps autoHighlight seeding the first item",
+      "clears a stale highlight when items change with an empty query",
+      "renders the expected markup and ARIA relationships",
+      "updates relationships when id props change",
+      "releases id overrides when their props are removed",
+      "keeps the live region in sync with a changing Empty message",
+    ].map((title) => `<FilterDropdown.Root /> › ${title}`),
+  },
+};
+
+const browserFiles = new Map([
+  [
+    "src/filter-dropdown/input/FilterDropdownInput.webkit.test.tsx",
+    "WebKit-specific popup focus handoff through browser keyboard events.",
+  ],
+  [
+    "src/internals/composite/composite.test.ts",
+    "CSS scroll margin, DOM offsets, and HTML element scrolling.",
+  ],
+  [
+    "src/internals/useAnimationsFinished.test.tsx",
+    "Web Animations API timelines, animation events, and document/shadow-root animation lookup.",
+  ],
+  [
+    "src/internals/useInitialLiveRegionTextMutation.test.tsx",
+    "HTML text-node mutations triggering live region announcements.",
+  ],
+  ["src/utils/getCssDimensions.test.ts", "Computed CSS dimensions."],
+  ["src/utils/getPseudoElementBounds.test.ts", "CSS pseudo-element layout and geometry."],
+  [
+    "src/utils/popups/focus/markOthers.test.ts",
+    "DOM aria-hidden and inert mutations across separate document/shadow roots.",
+  ],
+  ["src/utils/popups/focus/tabbable.test.ts", "Browser tab order and HTML visibility rules."],
+  [
+    "src/utils/popups/interactions/useListNavigation.webkit.test.tsx",
+    "WebKit keyboard and focus event behavior.",
+  ],
+  ["src/utils/useIsHydrating.test.tsx", "Server-rendered HTML hydration in the browser."],
+]);
+
+const filterEntries = ["@rnbase-ui/rn/menu", "@rnbase-ui/rn/select"];
+
+const filterRootGaps = new Map([
+  [
+    "keeps focus on the input when the list or popup background is clicked",
+    "The upstream click sends a cancelable mouse-down on an HTML list or dialog. Native layout views receive touch and responder events and the current fixture does not exercise their hardware focus retention.",
+  ],
+  [
+    "focuses the input when the pointer enters or the popup itself receives focus",
+    "The web handoff uses compatibility mouse events and a composed DOM path to find the nearest popup. Native pointer hover and fallback focus on the popup require attachment to a native focus tree.",
+  ],
+  [
+    "does not focus a parent input when the pointer enters a portalled nested popup",
+    "The upstream fixture uses ReactDOM.createPortal and composed mouse propagation. Native portal containment needs a separate hosted Menu submenu and pointer/focus handoff.",
+  ],
+  [
+    "does not focus a parent input when the pointer enters an inline nested popup",
+    "The assertion depends on relatedTarget, closest DOM popup detection and compatibility mouse bubbling. The current native fixture does not exercise the equivalent nested focus handoff.",
+  ],
+]);
+
+const compositeRootGaps = new Map([
+  [
+    "Composite › list › keeps native input behavior when the native target differs from the synthetic target",
+    {
+      status: "browser-only",
+      reason:
+        "The fixture creates HTML focus and keyboard events with a retargeted composedPath and verifies setSelectionRange on a disconnected input. The native grid contract separately exercises the item caret guard.",
+    },
+  ],
+  [
+    "Composite › list › updates the order of items when their containers are reordered",
+    {
+      status: "unported-behavior",
+      reason:
+        "The upstream case expects the new first item to inherit the tab stop before focus. Native tracks the highlighted host across reorder and uses Fabric host order. The direct-keyed reorder and list grouped reorder have native assertions.",
+    },
+  ],
+  [
+    "Composite › prop: disabledIndices › allows navigating items disabled in the DOM when their index is excluded",
+    {
+      status: "browser-only",
+      reason:
+        "The exact fixture distinguishes aria-disabled from an ineffective HTML disabled attribute on a span. Native grid coverage checks disabled and focusableWhenDisabled metadata.",
+    },
+  ],
+  [
+    "Composite › tab stop › keeps the tab stop on an item focused $name",
+    {
+      status: "unported-behavior",
+      reason:
+        "Needs an actual mount-time focus event before the item has its index and subsequent hardware Tab traversal. Jest's native host ref exposes a focus mock without that lifecycle.",
+    },
+  ],
+  [
+    "Composite › tab stop › moves the tab stop to an item that mounts later with autoFocus",
+    {
+      status: "unported-behavior",
+      reason:
+        "Needs autoFocus to move native focus on a newly mounted host followed by actual Tab traversal. Jest's native host ref does not model either behavior.",
+    },
+  ],
+  [
+    "nested Composite items (strict: %s) › keeps outer metadata and focus navigation when items share a DOM node",
+    {
+      status: "unported-behavior",
+      reason:
+        "The native adaptation with an explicit focus event passed with Strict Mode and timed out without it. Both variants are required for the declaration. The separate shared-host metadata update case runs in both modes.",
+    },
+  ],
+]);
+
+function utilityDisposition(file, title) {
+  const entry = file.replace(/^src\//, "").replace(/\.test\.[jt]sx?$/, "");
+  const subpath = Object.keys(pinnedExports)
+    .filter(
+      (path) => path !== "." && (entry === path.slice(2) || entry.startsWith(`${path.slice(2)}/`)),
+    )
+    .sort((a, b) => b.length - a.length)[0];
+  const publicEntry = subpath
+    ? `@rnbase-ui/rn/${subpath.slice(2)}`
+    : file === "src/index.test.tsx"
+      ? "@rnbase-ui/rn"
+      : undefined;
+  if (subpath && !nativeExports[subpath]?.["react-native"]) {
+    return {
+      family: subpath.slice(2),
+      publicEntry,
+      status: "unported-behavior",
+      reason: "The pinned package subpath has no React Native export condition.",
+    };
+  }
+  const classified = publicEntry
+    ? { family: subpath?.slice(2) ?? "package-exports", publicEntry }
+    : file.startsWith("src/filter-dropdown/")
+      ? { publicEntries: filterEntries }
+      : {};
+  const browserReason =
+    browserFiles.get(file) ??
+    (title.includes("shadow root") || title.includes("shadow boundary")
+      ? "Uses browser Shadow DOM and composed-tree events."
+      : undefined);
+  if (browserReason) return { ...classified, status: "browser-only", reason: browserReason };
+  if (file === `src/${filterClear}` || file === `src/${filterRoot}`) {
+    const nativeTitles =
+      dedicatedCases[file.slice("src/".length)]["utility-filter-dropdown.native.test.tsx"];
+    if (nativeTitles.includes(title)) return { ...classified, publicEntry: "@rnbase-ui/rn/menu" };
+    return {
+      ...classified,
+      status: "unported-behavior",
+      reason:
+        filterRootGaps.get(title.split(" › ").at(-1)) ??
+        "Requires a public Menu or Select FilterProvider fixture with equivalent native state and input observations.",
+    };
+  }
+  if (file === "src/filter-dropdown/utils/getFilterKeyAction.test.ts") {
+    return {
+      ...classified,
+      status: "unported-behavior",
+      reason:
+        "The helper is private. The native Select ArrowDown case verifies one public effect. Exact per-row results still require native delivery of modifier/IME keys, RTL caret and submenu state, horizontal menu entry, and observable edit/ignore/block decisions.",
+    };
+  }
+  if (
+    file === `src/${compositeList}` &&
+    /detached|outside React|observes each shared mutation root|keeps the observer|unrelated mutations|ignores mutations/.test(
+      title,
+    )
+  ) {
+    return {
+      ...classified,
+      status: "browser-only",
+      reason:
+        "Uses imperative DOM changes and MutationObserver to watch element order outside React.",
+    };
+  }
+  if (file === "src/internals/composite/listIndex.test.ts") {
+    if (title.startsWith("getNextListIndex")) {
+      return {
+        ...classified,
+        status: "unported-behavior",
+        reason:
+          "The step helper is private; equivalent index and wrap results need CompositeRoot navigation through real native hosts.",
+      };
+    }
+    if (title.includes("visibility")) {
+      return {
+        ...classified,
+        status: "browser-only",
+        reason: "Exercises HTML checkVisibility and computed CSS visibility.",
+      };
+    }
+    if (title.startsWith("always treats natively disabled elements")) {
+      return {
+        ...classified,
+        status: "browser-only",
+        reason:
+          "Distinguishes the HTML :disabled selector from aria-disabled. Native package navigation uses registered item metadata and explicit disabled indices.",
+      };
+    }
+  }
+  if (file === `src/${compositeRoot}` && compositeRootGaps.has(title)) {
+    return { ...classified, ...compositeRootGaps.get(title) };
+  }
+  if (file === `src/${useLabel}` && /detached React root|composed click/.test(title)) {
+    return {
+      ...classified,
+      status: "browser-only",
+      reason:
+        "Depends on a detached ReactDOM container or a composed click from a Shadow DOM descendant. The native Field/Select/Combobox label path uses registered control actions.",
+    };
+  }
+  if (
+    file === `src/${useButton}` &&
+    /native submit semantics|native reset semantics|dev warnings/.test(title)
+  ) {
+    return {
+      ...classified,
+      status: "browser-only",
+      reason:
+        "Tests browser form default actions or warnings about matching a real HTML button tag.",
+    };
+  }
+  if (
+    file === `src/${useButton}` &&
+    /key:|can be activated|focusableWhenDisabled|fires a single click|does not click|duplicate clicks|keyup activation/.test(
+      title,
+    )
+  ) {
+    return {
+      ...classified,
+      status: "unported-behavior",
+      reason:
+        "Requires native Pressable focus/blur and keyboard delivery. Upstream HTML tests also distinguish Space activation at keydown versus keyup, Enter's default click, and browser propagation and Tab behavior.",
+    };
+  }
+  if (file === "src/internals/useAnchorPositioning.test.tsx") {
+    if (title.includes("visual viewport") || title.includes("configured shift options")) {
+      return {
+        ...classified,
+        status: "browser-only",
+        reason:
+          "Spies on the browser Floating UI shift middleware and the visual viewport boundary.",
+      };
+    }
+    return {
+      ...classified,
+      status: "unported-behavior",
+      reason:
+        "Requires native anchor, popup, and arrow layout measurements with the original placement and resize sequence.",
+    };
+  }
+  if (file === "src/internals/useRenderElement.test.tsx" && /className|ClassName/.test(title)) {
+    return {
+      ...classified,
+      status: "browser-only",
+      reason: "The assertion reads the HTML class attribute or CSS class list.",
+    };
+  }
+  if (publicEntry) return classified;
+  const reason = file.startsWith("test/")
+    ? "Tests the upstream web harness itself."
+    : file.startsWith("src/utils/popups/")
+      ? "Private popup implementation. Its hook/state assertions have no exported subpath, and consumer conformance is tracked on the public overlay and collection fixtures."
+      : "Private implementation with no pinned package export for the unit under test.";
+  return { ...classified, status: "internal", reason };
+}
+
+const nativeContracts = {
+  "utility-composite-grid.native.test.tsx": {
+    "native CompositeRoot grid › advances from index 0 to index 3 on a native ArrowDown payload": 1,
+    "native CompositeRoot grid › skips hidden and disabled metadata while allowing focusable disabled items": 1,
+    "native CompositeRoot grid › advances down from the bottom edge of a multi-row and multi-column item": 1,
+    "native CompositeRoot grid › continues to honor an input's caret guard before grid navigation": 1,
+  },
+  "utility-exports.native.test.tsx": {
+    "serializeValue › preserves strings, serializes values, and falls back for circular objects": 1,
+  },
+  "utility-filter-dropdown.native.test.tsx": {
+    "native filter key delivery › moves a Select filter with a query onto the first matching item on ArrowDown": 1,
+  },
+};
+
+const behaviorResiduals = nativeButtonBehaviorTitles.map((title) => ({
+  file: `src/${useButton}`,
+  title: `useButton › ${title}`,
+  remaining:
+    title.includes("prevents interactions except focus and blur") ||
+    title.includes("can be activated with")
+      ? "The fixture requests native focus or blur and delivers the corresponding event. Actual system Tab traversal and hardware keyboard delivery remain unverified."
+      : title.includes("does not fire duplicate clicks")
+        ? "The fixture verifies the delivered keydown and keyup sequence. Native default click synthesis and real system focus require a hardware run."
+        : "The fixture exercises delivered key events using native host refs and simulated focus. Actual system focus and hardware key delivery remain unverified.",
+}));
+
+module.exports = {
+  behaviorCases,
+  behaviorResiduals,
+  dedicatedCases,
+  nativeContracts,
+  utilityDisposition,
+};

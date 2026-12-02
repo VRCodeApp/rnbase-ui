@@ -1,0 +1,3 @@
+[submodule "repos/com/github/mui/base-ui"]
+	path = repos/com/github/mui/base-ui
+	url = https://github.com/mui/base-ui.git

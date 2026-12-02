@@ -1,0 +1,288 @@
+import * as React from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Accordion } from "@rnbase-ui/rn";
+import { AlertDialog } from "@rnbase-ui/rn/alert-dialog";
+import { Autocomplete } from "@rnbase-ui/rn/autocomplete";
+import { Combobox } from "@rnbase-ui/rn/combobox";
+import { ContextMenu } from "@rnbase-ui/rn/context-menu";
+import { Dialog } from "@rnbase-ui/rn/dialog";
+import { Drawer } from "@rnbase-ui/rn/drawer";
+import { Field } from "@rnbase-ui/rn/field";
+import { Form } from "@rnbase-ui/rn/form";
+import { PortalHost, type PortalHostHandle } from "@rnbase-ui/rn/host";
+import { Input } from "@rnbase-ui/rn/input";
+import { Menu } from "@rnbase-ui/rn/menu";
+import { Meter } from "@rnbase-ui/rn/meter";
+import { NavigationMenu } from "@rnbase-ui/rn/navigation-menu";
+import { NumberField } from "@rnbase-ui/rn/number-field";
+import { OTPField } from "@rnbase-ui/rn/otp-field";
+import { Popover } from "@rnbase-ui/rn/popover";
+import { PreviewCard } from "@rnbase-ui/rn/preview-card";
+import { Progress } from "@rnbase-ui/rn/progress";
+import { ScrollArea } from "@rnbase-ui/rn/scroll-area";
+import { Select } from "@rnbase-ui/rn/select";
+import { Slider } from "@rnbase-ui/rn/slider";
+import { Tabs } from "@rnbase-ui/rn/tabs";
+import { Toast } from "@rnbase-ui/rn/toast";
+import { Toolbar } from "@rnbase-ui/rn/toolbar";
+import { Tooltip } from "@rnbase-ui/rn/tooltip";
+import { useMediaQuery } from "@rnbase-ui/rn/unstable-use-media-query";
+
+function recordPoint(event: { nativeEvent: { pageX: number; pageY: number } }) {
+  return [event.nativeEvent.pageX, event.nativeEvent.pageY];
+}
+
+export function NativeControls({ onText }: { onText: (text: string) => void }) {
+  const host = React.useRef<React.ComponentRef<typeof View>>(null);
+  const input = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  return (
+    <>
+      <Field.Root>
+        <Field.Control
+          ref={input}
+          onChangeText={onText}
+          render={(props, state) => <TextInput {...props} editable={!state.disabled} />}
+        />
+      </Field.Root>
+      <NumberField.Root
+        onValueChange={(value, details) => {
+          if (value === null) details.cancel();
+        }}
+      >
+        <NumberField.Group>
+          <NumberField.Input
+            ref={input}
+            onChangeText={onText}
+            render={(props) => <TextInput {...props} />}
+          />
+          <NumberField.Increment ref={host} onPress={recordPoint} />
+        </NumberField.Group>
+      </NumberField.Root>
+      <OTPField.Root length={1} onValueComplete={onText}>
+        <OTPField.Input ref={input} render={(props) => <TextInput {...props} />} />
+      </OTPField.Root>
+      <Slider.Root
+        defaultValue={[20, 80]}
+        onValueChange={(values, details) => {
+          if (values[0] > values[1]) details.cancel();
+        }}
+      >
+        <Slider.Control ref={host} render={(props) => <View {...props} />}>
+          <Slider.Thumb
+            ref={host}
+            inputRef={host}
+            tabIndex={1}
+            onKeyDown={(event) => onText(event.nativeEvent.key)}
+          />
+          <Slider.Thumb />
+        </Slider.Control>
+      </Slider.Root>
+      <ScrollArea.Root>
+        <ScrollArea.Viewport
+          ref={scroll}
+          onScroll={(event) => onText(String(event.nativeEvent.contentOffset.y))}
+          render={(props) => <ScrollView {...props} />}
+        />
+      </ScrollArea.Root>
+      <Progress.Root
+        ref={host}
+        value={30}
+        render={(props, state) => <View {...props} accessibilityLabel={state.status} />}
+      />
+      <Meter.Root ref={host} value={30} render={(props) => <View {...props} />} />
+    </>
+  );
+}
+
+export function NativeCollections({ onText }: { onText: (text: string) => void }) {
+  const host = React.useRef<React.ComponentRef<typeof View>>(null);
+  const input = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  return (
+    <>
+      <Accordion.Root
+        onValueChange={(value, details) => {
+          if (!value.length) details.cancel();
+        }}
+      >
+        <Accordion.Item value="one" disabled={false}>
+          <Accordion.Trigger
+            ref={host}
+            onPress={recordPoint}
+            render={(props) => <Pressable {...props} />}
+          />
+        </Accordion.Item>
+      </Accordion.Root>
+      <Tabs.Root>
+        <Tabs.List>
+          <Tabs.Tab
+            ref={host}
+            value="one"
+            onPress={recordPoint}
+            render={(props, state) => (
+              <Pressable {...props} accessibilityState={{ selected: state.active }} />
+            )}
+          />
+        </Tabs.List>
+      </Tabs.Root>
+      <Toolbar.Root>
+        <Toolbar.Button
+          ref={host}
+          onPress={recordPoint}
+          render={(props) => <Pressable {...props} />}
+        />
+        <Toolbar.Input ref={input} onChangeText={onText} />
+      </Toolbar.Root>
+      <Select.Root
+        value="one"
+        onValueChange={(value, details) => {
+          if (value === null) details.cancel();
+          else onText(value);
+        }}
+      >
+        <Select.Trigger
+          ref={host}
+          onPress={recordPoint}
+          render={(props) => <Pressable {...props} />}
+        />
+      </Select.Root>
+      <Combobox.Root items={["one"]}>
+        <Combobox.Input
+          ref={input}
+          onChangeText={onText}
+          render={(props) => <TextInput {...props} />}
+        />
+      </Combobox.Root>
+      <Autocomplete.Root
+        onValueChange={(value, details) => {
+          if (!value) details.cancel();
+          onText(value);
+        }}
+      >
+        <Autocomplete.Input ref={input} render={(props) => <TextInput {...props} />} />
+      </Autocomplete.Root>
+      <NavigationMenu.Root>
+        <NavigationMenu.List>
+          <NavigationMenu.Item value="one">
+            <NavigationMenu.Trigger
+              ref={host}
+              onPress={recordPoint}
+              render={(props) => <Pressable {...props} />}
+            />
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+      </NavigationMenu.Root>
+    </>
+  );
+}
+
+export function NativeOverlays() {
+  const host = React.useRef<React.ComponentRef<typeof View>>(null);
+  const title = React.useRef<React.ComponentRef<typeof Text>>(null);
+  const input = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  return (
+    <>
+      <Dialog.Root
+        onOpenChange={(open, details) => {
+          if (open) details.preventUnmountOnClose();
+          details.trigger?.measureInWindow((x) => x.toFixed());
+          if (details.reason === "trigger-press" && "pageX" in details.event) {
+            details.event.pageX.toFixed();
+          }
+        }}
+      >
+        <Dialog.Trigger ref={host} onPress={recordPoint} />
+        <Dialog.Portal>
+          <Dialog.Popup initialFocus={() => input.current} render={(props) => <View {...props} />}>
+            <Dialog.Title ref={title} render={(props) => <Text {...props} />} />
+            <TextInput ref={input} />
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <AlertDialog.Root>
+        <AlertDialog.Trigger ref={host} onPress={recordPoint} />
+      </AlertDialog.Root>
+      <Drawer.Root>
+        <Drawer.Trigger ref={host} onPress={recordPoint} />
+      </Drawer.Root>
+      <Popover.Root>
+        <Popover.Trigger ref={host} onPress={recordPoint} />
+        <Popover.Positioner
+          anchor={{ getBoundingClientRect: () => ({ x: 0, y: 0, width: 10, height: 10 }) }}
+          collisionBoundary={[host, { x: 0, y: 0, width: 200, height: 200 }]}
+        />
+        <Popover.Viewport ref={host} transitionDuration={300} />
+      </Popover.Root>
+      <Tooltip.Root>
+        <Tooltip.Trigger ref={host} render={(props) => <Pressable {...props} />} />
+        <Tooltip.Viewport ref={host} transitionDuration={0} />
+      </Tooltip.Root>
+      <PreviewCard.Root>
+        <PreviewCard.Trigger ref={host} render={(props) => <Pressable {...props} />} />
+        <PreviewCard.Viewport ref={host} transitionDuration={10_000} />
+      </PreviewCard.Root>
+      <Menu.Root>
+        <Menu.Trigger ref={host} onPress={recordPoint} />
+        <Menu.Viewport ref={host} transitionDuration={200} />
+      </Menu.Root>
+      <ContextMenu.Root>
+        <ContextMenu.Trigger
+          ref={host}
+          onLongPress={recordPoint}
+          render={(props) => <Pressable {...props} />}
+        />
+      </ContextMenu.Root>
+      <Toast.Provider>
+        <Toast.Viewport ref={host} render={(props) => <View {...props} />} />
+      </Toast.Provider>
+    </>
+  );
+}
+
+export function NativeFormsAndPortals() {
+  const portal = React.useRef<PortalHostHandle>(null);
+  const drawerPortal = React.useRef<React.ComponentRef<typeof View>>(null);
+  return (
+    <>
+      <PortalHost ref={portal} />
+      <NavigationMenu.Portal container={portal} keepMounted />
+      <Toast.Portal container={portal} />
+      <Drawer.Root>
+        <Drawer.Portal ref={drawerPortal} container={portal} keepMounted />
+      </Drawer.Root>
+      <Form<{ email: string }>
+        onFormSubmit={(values, details) => {
+          values.email.toLowerCase();
+          const reason: "none" = details.reason;
+          return reason;
+        }}
+      >
+        <Field.Root name="email">
+          <Input value={42} />
+          <Field.Error match="valueMissing" />
+        </Field.Root>
+      </Form>
+    </>
+  );
+}
+
+export function NativeMediaQuery() {
+  return useMediaQuery("(min-width: 320px)", {
+    matchMedia(query) {
+      return {
+        matches: query.length > 0,
+        addEventListener(_type, notify) {
+          notify();
+        },
+        removeEventListener() {},
+      };
+    },
+  });
+}
+
+// @ts-expect-error A native portal container must be a PortalHost handle or its ref.
+export const invalidPortal: Toast.Portal.Props = { container: {} };
+// @ts-expect-error The Drawer portal destination has a PortalHost handle, not View attributes.
+export const invalidDrawerPortal: Drawer.Portal.Props = { container: { testID: "view" } };
+// @ts-expect-error The field error only accepts flags present in the field validity state.
+export const invalidFieldError: Field.Error.Props = { match: "missing" };

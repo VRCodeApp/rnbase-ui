@@ -1,0 +1,44 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.host",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#templates": "./templates.ts",
+    "#web-host": "./rn-host.tsx",
+    "#native-host": "./rn-host.native.tsx",
+    "#patch-react-native-web-stylesheet": "./patch-react-native-web-stylesheet.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "test": "vp test run --config ./vite.config.ts && jest --config ./jest.config.cjs --runInBand && node --test ./stylesheet.node-test.mjs",
+    "test:generated": "vp test run --config ./vite.config.ts generated.web.test.tsx"
+  },
+  "dependencies": {
+    "typescript-js": "npm:typescript@5.9.3"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/plugin-transform-export-namespace-from": "^7.29.15",
+    "@babel/runtime": "7.29.16",
+    "@jest/globals": "29.7.0",
+    "@react-native/babel-preset": "0.88.1",
+    "@react-native/jest-preset": "0.88.1",
+    "@rnbase-ui/rn": "workspace:*",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/react-native": "14.1.1",
+    "@types/react": "19.3.3",
+    "@types/react-native-web": "^0.19.3",
+    "babel-jest": "29.7.0",
+    "jest": "29.7.0",
+    "jsdom": "27.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native": "0.88.1",
+    "react-native-web": "0.21.4",
+    "test-renderer": "^1.0.0",
+    "vite-plus": "catalog:"
+  }
+}

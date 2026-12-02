@@ -1,0 +1,53 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.build",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#build": "./build.ts",
+    "#bundle-web-host": "./-bundle-web-host.ts",
+    "#compile": "./-compile.ts",
+    "#files": "./-files.ts",
+    "#native-hosts": "./-native-hosts.ts",
+    "#native-types": "./-native-types.ts",
+    "#packed-consumer": "./-packed-consumer.ts",
+    "#types": "./-types.ts",
+    "#vendor-web-positioning": "./-vendor-web-positioning.ts",
+    "#verify-host-renderer": "./-verify-host-renderer.ts",
+    "#verify-upstream-types": "./-verify-upstream-types.ts",
+    "#verify-web": "./-verify-web.ts",
+    "#web-variant": "./web-variant.ts",
+    "#wrap-node-web": "./-wrap-node-web.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "build": "node ./__build.ts",
+    "test": "node --test ./package.node-test.ts",
+    "test:metro": "node --test ./metro.node-test.ts",
+    "verify": "node ./__verify.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.codemods": "workspace:*",
+    "@-/dev.improve.rnbase-ui.host": "workspace:*",
+    "@-/dev.improve.rnbase-ui.native": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript-js": "npm:typescript@5.9.3"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
+    "@babel/core": "catalog:",
+    "@react-native/metro-config": "0.88.1",
+    "@rnbase-ui/rn": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "metro": "0.87.3",
+    "publint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
+    "react-native-web": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

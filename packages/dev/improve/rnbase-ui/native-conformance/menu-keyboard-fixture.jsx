@@ -1,0 +1,338 @@
+import * as React from "react";
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import { findNodeHandle, TextInput } from "react-native";
+import { PortalHost } from "@rnbase-ui/rn/host";
+import {
+  collectionAnchor,
+  collectionKeyEvent,
+  renderMeasuredCollection,
+} from "#collection-fixture";
+
+// Supply the Android view manager boundary. The packed package still binds its real
+// hardware scopes, receives the native event and issues its normal focus command.
+jest.mock("react-native", () => {
+  const native = jest.requireActual("react-native");
+  const react = jest.requireActual("react");
+  const tags = new WeakMap();
+  const hosts = new Map();
+  let nextTag = 0;
+  const scopeName = "RnbaseHardwareKeyScope";
+  function Scope(props) {
+    return react.createElement(native.View, { ...props, "data-test-menu-key-scope": "" });
+  }
+  return new Proxy(native, {
+    get(target, property, receiver) {
+      if (property === "Platform") return { ...native.Platform, OS: "android" };
+      if (property === "UIManager") {
+        return {
+          ...native.UIManager,
+          hasViewManagerConfig: (name) =>
+            name === scopeName || native.UIManager.hasViewManagerConfig(name),
+          getViewManagerConfig: (name) =>
+            name === scopeName
+              ? { NativeProps: { menuBindings: "Array" } }
+              : native.UIManager.getViewManagerConfig(name),
+        };
+      }
+      if (property === "requireNativeComponent") {
+        return (name) => (name === scopeName ? Scope : native.requireNativeComponent(name));
+      }
+      if (property === "findNodeHandle") {
+        return (host) => {
+          if (!host) return null;
+          if (!tags.has(host)) {
+            const tag = ++nextTag;
+            tags.set(host, tag);
+            hosts.set(tag, new WeakRef(host));
+          }
+          return tags.get(host);
+        };
+      }
+      if (property === "codegenNativeCommands") {
+        return (options) =>
+          options.supportedCommands.includes("focusMenuTarget")
+            ? { focusMenuTarget: (_scope, tag) => hosts.get(tag)?.deref()?.focus() }
+            : native.codegenNativeCommands(options);
+      }
+      return Reflect.get(target, property, receiver);
+    },
+  });
+});
+
+let current;
+const refs = new Map();
+
+export function observeMenuHost(id, input) {
+  if (!refs.has(id)) {
+    refs.set(id, (host) => {
+      if (!host) {
+        current?.hosts.delete(id);
+        return;
+      }
+      const state = current;
+      if (!state || state.hosts.get(id)?.host === host) return;
+      state.hosts.set(id, { host, input });
+      // RN preset mocks these methods with function objects shared by distinct hosts.
+      Object.defineProperties(host, {
+        focus: { configurable: true, value: () => (state.focused = id) },
+        isFocused: { configurable: true, value: () => state.focused === id },
+        measureInWindow: {
+          configurable: true,
+          value: (receive) => collectionAnchor.measureInWindow(receive),
+        },
+      });
+    });
+  }
+  return refs.get(id);
+}
+
+function MenuFixture({ element, ...props }) {
+  return <PortalHost>{React.cloneElement(element, props)}</PortalHost>;
+}
+
+export async function renderMenuKeyboard(render, element) {
+  current = {
+    hosts: new Map(),
+    selections: new Map(),
+    focused: undefined,
+    delivered: undefined,
+    lastKeyPayload: undefined,
+    layout: undefined,
+  };
+  jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation(() => {
+    const target = current.hosts.get(current.focused);
+    return target?.input ? target.host : undefined;
+  });
+  const result = await renderMeasuredCollection(render, <MenuFixture element={element} />);
+  current.layout = result.layoutNewPositioners;
+  return {
+    ...result,
+    user: {
+      ...result.user,
+      async press(target, ...args) {
+        if (target.type === "TextInput") await focusMenuHost(target);
+        return result.user.press(target, ...args);
+      },
+    },
+  };
+}
+
+function idOf(element) {
+  return element.props["data-test-menu-host"];
+}
+
+function hostOf(element) {
+  const target = current.hosts.get(idOf(element))?.host;
+  if (!target) throw new Error(`Menu test did not observe the public host for ${idOf(element)}`);
+  return target;
+}
+
+export function expectMenuFocus(element, negated) {
+  hostOf(element);
+  expect(current.focused === idOf(element)).toBe(!negated);
+}
+
+export function expectMenuKeyboardPayload(event) {
+  expect(event === current.lastKeyPayload).toBe(true);
+}
+
+export function expectMenuCallbackHost(host, element) {
+  expect(host === hostOf(element)).toBe(true);
+}
+
+async function deliverFocus() {
+  if (current.delivered === current.focused) return;
+  const element = screen.container.queryAll(
+    (node) => idOf(node) !== undefined && idOf(node) === current.focused,
+    { includeHidden: true },
+  )[0];
+  if (element) {
+    current.delivered = current.focused;
+    const host = hostOf(element);
+    await dispatchMenuHostEvent(element, "focus", menuFocusEvent(host, "focus"));
+  }
+}
+
+export async function focusMenuHost(element) {
+  await deliverFocus();
+  requestMenuHostFocus(element);
+  await deliverFocus();
+}
+
+export function requestMenuHostFocus(element) {
+  hostOf(element).focus();
+}
+
+export async function pressMenuPointer(element) {
+  const host = hostOf(element);
+  const target = findNodeHandle(host);
+  const timeStamp = Date.now();
+  const event = collectionKeyEvent({ target: host, currentTarget: host });
+  await fireEvent(element, "pointerDown", {
+    ...event,
+    type: "pointerdown",
+    nativeEvent: { pointerType: "mouse", detail: 0, button: -1, buttons: 0, target, timeStamp },
+  });
+  // Fabric's mouse press reaches Pressability through the responder as well.
+  const touch = {
+    identifier: 0,
+    locationX: 25,
+    locationY: 12,
+    pageX: 25,
+    pageY: 12,
+    target,
+    timeStamp,
+    timestamp: timeStamp,
+  };
+  await fireEvent.press(element, {
+    ...event,
+    type: "responderRelease",
+    nativeEvent: { ...touch, touches: [], changedTouches: [touch] },
+  });
+  await current.layout();
+  await deliverFocus();
+}
+
+export async function blurMenuHost(element) {
+  if (current.focused === idOf(element)) current.focused = undefined;
+  current.delivered = undefined;
+  await dispatchMenuHostEvent(element, "blur", menuFocusEvent(hostOf(element), "blur"));
+}
+
+function menuFocusEvent(host, type) {
+  const event = collectionKeyEvent({ target: host, currentTarget: host });
+  return { ...event, type, nativeEvent: { type, target: findNodeHandle(host) } };
+}
+
+export function menuCaret(element, edge) {
+  return current.selections.get(hostOf(element))?.[edge] ?? element.props.value.length;
+}
+
+export async function selectMenuCaret(element, start, end) {
+  current.selections.set(hostOf(element), { start, end });
+  await fireEvent(element, "selectionChange", { nativeEvent: { selection: { start, end } } });
+}
+
+async function editorDefaultKey(input, key) {
+  const value = input.props.value;
+  const start = menuCaret(input, "start");
+  const end = menuCaret(input, "end");
+  const cursor = {
+    Home: 0,
+    End: value.length,
+    ArrowLeft: Math.max(0, start - 1),
+    ArrowRight: Math.min(value.length, end + 1),
+  }[key];
+  if (cursor !== undefined) {
+    await selectMenuCaret(input, cursor, cursor);
+  } else if (key.length === 1) {
+    // The renderer has no editor. Report the edit and selection a native text input delivers
+    // after a character key that the Menu handler leaves to the platform.
+    const nextValue = `${value.slice(0, start)}${key}${value.slice(end)}`;
+    await fireEvent(input, "change", { nativeEvent: { text: nextValue, eventCount: 1 } });
+    await selectMenuCaret(input, start + 1, start + 1);
+  }
+}
+
+function bindingsFor(node, tag, key) {
+  const { inputTag, menuBindings, keyBindings } = node.props;
+  if (inputTag === tag) return keyBindings.includes(key);
+  return menuBindings?.some((item) => item.tag === tag && item.keys.includes(key));
+}
+
+function findScope(tag, key, node) {
+  const scopes = screen.container.queryAll(
+    (child) => child.props["data-test-menu-key-scope"] === "",
+    {
+      includeHidden: true,
+    },
+  );
+  const bound = scopes.find((scope) => bindingsFor(scope, tag, key));
+  if (bound || key !== "Escape") return bound;
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (scopes.includes(parent) && parent.props.keyBindings.includes(key)) return parent;
+  }
+  return undefined;
+}
+
+async function dispatchMenuHostEvent(target, name, event) {
+  // The test renderer dispatches to one host per fireEvent call. Preserve the
+  // renderer event's target and bubble only through hosts React Native rendered.
+  const handler = `on${name[0].toUpperCase()}${name.slice(1)}`;
+  for (let node = target; node && !event.isPropagationStopped(); node = node.parent) {
+    if (node.props[handler]) {
+      event.currentTarget = idOf(node) ? hostOf(node) : node;
+      await fireEvent(node, name, event);
+    }
+  }
+}
+
+export async function pressMenuKeys(sequence, { requireEditorBinding = false } = {}) {
+  const tokens = [...sequence.matchAll(/\{(\w+)\}|\[(\w+)\]|([^{}[\]])/gu)];
+  if (!tokens.length || tokens.map(([token]) => token).join("") !== sequence) {
+    throw new Error(`Unsupported Menu keyboard sequence ${sequence}`);
+  }
+  for (const [, name, code, character] of tokens) {
+    await deliverFocus();
+    const target = screen.container.queryAll(
+      (node) => idOf(node) !== undefined && idOf(node) === current.focused,
+      { includeHidden: true },
+    )[0];
+    if (!target)
+      throw new Error(`Menu keyboard has no focused host for ${name ?? code ?? character}`);
+    const rawKey = name ?? code ?? character;
+    const key = rawKey === "Space" ? " " : rawKey;
+    const host = hostOf(target);
+    const tag = findNodeHandle(host);
+    const scope = findScope(tag, key, target);
+    if (requireEditorBinding && (target.type !== "TextInput" || scope?.props.inputTag !== tag)) {
+      throw new Error(`No Android editor binding for ${key} on the focused Menu.Input`);
+    }
+    const event = collectionKeyEvent({ key, focusedTag: tag, target: host, currentTarget: host });
+    current.lastKeyPayload = event.nativeEvent;
+    if (scope) {
+      await fireEvent(scope, "hardwareKey", event);
+    } else if (target.type === "TextInput") {
+      if (key === "Enter") {
+        const text = target.props.value;
+        const timeStamp = Date.now();
+        if (text) {
+          await fireEvent(target, "keyPress", {
+            ...collectionKeyEvent({ target: host, currentTarget: host }),
+            type: "keyPress",
+            nativeEvent: { key, target: tag, timeStamp },
+          });
+        }
+        await fireEvent(target, "submitEditing", {
+          ...collectionKeyEvent({ target: host, currentTarget: host }),
+          type: "submitEditing",
+          nativeEvent: { text, target: tag, timeStamp },
+        });
+      } else if (key.length === 1) {
+        await fireEvent(target, "keyPress", event);
+      } else {
+        await dispatchMenuHostEvent(target, "keyDown", event);
+      }
+      if (!event.isDefaultPrevented()) await editorDefaultKey(target, key);
+    } else if (key === "Enter" && target.props.onClick) {
+      // ReactViewManager's default click supplies an empty map, and Fabric
+      // adds the native target tag and timestamp before Pressability forwards it.
+      await fireEvent(target, "click", {
+        ...collectionKeyEvent({ target: host, currentTarget: host }),
+        type: "click",
+        nativeEvent: { target: tag, timeStamp: Date.now() },
+      });
+    } else {
+      await dispatchMenuHostEvent(target, "keyDown", event);
+      if (key === " " && target.props.onKeyUp) {
+        await fireEvent(target, "keyUp", {
+          ...collectionKeyEvent({ key, target: host, currentTarget: host }),
+          type: "keyup",
+        });
+      }
+    }
+    await current.layout();
+    await act(async () => {});
+    await deliverFocus();
+  }
+}

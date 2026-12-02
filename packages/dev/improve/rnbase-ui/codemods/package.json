@@ -1,0 +1,27 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.codemods",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#popover-keyboard-focus": "./popover-keyboard-focus.ts",
+    "#codemod": "./codemod.ts",
+    "#focus-removal": "./focus-removal.ts",
+    "#menu-trigger-release": "./menu-trigger-release.ts",
+    "#run": "./run.ts",
+    "#select-trigger-focus": "./select-trigger-focus.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "test": "node --test ./codemod.node-test.ts"
+  },
+  "dependencies": {
+    "@codemod.com/jssg-types": "1.6.3",
+    "codemod": "1.18.7"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}

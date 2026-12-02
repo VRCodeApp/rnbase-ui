@@ -1,0 +1,12 @@
+{
+  "extends": "../../../../../tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "customConditions": ["react-native"],
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "types": ["jest", "react"]
+  },
+  "include": ["*.native.test.tsx"]
+}

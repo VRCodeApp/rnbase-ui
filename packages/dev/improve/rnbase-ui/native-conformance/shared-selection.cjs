@@ -1,0 +1,384 @@
+const sharedCases = [];
+const sharedGaps = [];
+
+function addCases(registration, suite, titles, parameterRows) {
+  const { file, fixtureTitle } = registration;
+  for (const title of titles) {
+    const helperTitle = [suite, title].filter(Boolean).join(" › ");
+    sharedCases.push({
+      ...registration,
+      helperTitle,
+      nativeTitle: `${file} › ${fixtureTitle} › ${helperTitle}`,
+      ...(parameterRows === undefined ? {} : { parameterRows }),
+    });
+  }
+}
+
+function addGaps({ file, helper, fixtureTitle }, suite, titles, reason) {
+  for (const title of titles) {
+    sharedGaps.push({
+      file,
+      helper,
+      fixtureTitle,
+      helperTitle: `${suite} › ${title}`,
+      status: "browser-only",
+      reason,
+    });
+  }
+}
+
+const rootInvocations = {
+  AlertDialog: "src/alert-dialog/root/AlertDialogRoot.test.tsx",
+  Combobox: "src/combobox/root/ComboboxRoot.test.tsx",
+  Dialog: "src/dialog/root/DialogRoot.test.tsx",
+  Menu: "src/menu/root/MenuRoot.test.tsx",
+  Popover: "src/popover/root/PopoverRoot.test.tsx",
+  PreviewCard: "src/preview-card/root/PreviewCardRoot.test.tsx",
+  Select: "src/select/root/SelectRoot.test.tsx",
+  Tooltip: "src/tooltip/root/TooltipRoot.test.tsx",
+};
+
+function rootTitle(part) {
+  return `<${part}.Root />${part === "Select" ? " › conformance" : ""}`;
+}
+
+const detachedInvocations = {
+  AlertDialog: rootInvocations.AlertDialog,
+  Dialog: "src/dialog/root/DialogRoot.detached-triggers.test.tsx",
+  Menu: "src/menu/root/MenuRoot.detached-triggers.test.tsx",
+  Popover: "src/popover/root/PopoverRoot.detached-triggers.test.tsx",
+  PreviewCard: "src/preview-card/root/PreviewCardRoot.detached-triggers.test.tsx",
+  Tooltip: "src/tooltip/root/TooltipRoot.detached-triggers.test.tsx",
+};
+
+for (const [part, file] of Object.entries(detachedInvocations)) {
+  const registration = {
+    file,
+    helper: "detachedTriggersConformanceTests",
+    fixtureTitle: part === "Menu" ? "<MenuRoot />" : rootTitle(part),
+    nativeFile: "shared-detached.native.test.tsx",
+  };
+  const multiple = "detached triggers conformance › $mode triggers › multiple triggers";
+  addCases(registration, multiple, [
+    "sets the payload of the active trigger and renders content based on it",
+    "reports the trigger the popup was opened from for an Escape close",
+    "reports no trigger for a close once the trigger the popup was opened from has unmounted",
+    "reuses the popup DOM nodes when switching triggers",
+    "marks the trigger matching a controlled `triggerId` as active",
+    "opens initially with the payload of a non-first `defaultTriggerId`",
+    "keeps the trigger a controlled `triggerId` moved the popup to while it closes",
+  ]);
+  const externalFocusRemaining = ["AlertDialog", "Dialog", "Popover"].includes(part)
+    ? {
+        remaining:
+          "The original openTrigger2.toHaveFocus() checks DOM input focus. Stock React Native 0.88.1 Pressable touch does not acquire input focus in the plain or popup device probe. The native test observes the original opener activation and absence of input focus.",
+      }
+    : {};
+  addCases({ ...registration, ...externalFocusRemaining }, multiple, [
+    "allows controlling the open state and active trigger programmatically",
+  ]);
+  addCases(
+    registration,
+    multiple,
+    ["opens with any trigger on $interaction and marks only that trigger as active"],
+    part === "PreviewCard" || part === "Tooltip" ? 4 : 2,
+  );
+  const detached = "detached triggers conformance › detached triggers";
+  addCases(registration, `${detached} › imperative actions on the handle`, [
+    "opens by trigger id with its payload and closes",
+    part === "Dialog" || part === "AlertDialog"
+      ? "opens unassociated with a warning when opened with an unregistered trigger id"
+      : "throws when opened with an unregistered trigger id",
+  ]);
+  addCases(registration, `${detached} › root ownership`, [
+    "ignores imperative calls while no root is attached and follows the root across remounts",
+    "registers a detached trigger declared after the root",
+    "resolves a trigger still registered to the previous root during a transient overlap",
+  ]);
+  addCases(registration, `${detached} › reparenting`, ["keeps a detached trigger working $name"]);
+  if (part === "PreviewCard" || part === "Tooltip") {
+    addCases(registration, `${detached} › root ownership`, [
+      "drops a hover open pending when the root mounts and opens on the next hover",
+    ]);
+  }
+  if (part !== "AlertDialog" && part !== "Dialog") {
+    addGaps(
+      registration,
+      multiple,
+      ["does not leave an inline scale style on the popup after switching triggers"],
+      "Checks that an inline CSS scale does not override the browser's stylesheet transition.",
+    );
+  }
+}
+
+for (const part of ["AlertDialog", "Dialog"]) {
+  const registration = {
+    file: rootInvocations[part],
+    helper: "dialogRootSharedTests",
+    fixtureTitle: rootTitle(part),
+    nativeFile: "shared-dialog.native.test.tsx",
+  };
+  addCases(registration, "Dialog root shared behavior › prop: onOpenChange", [
+    "reports the trigger and reason when opened by a trigger and closed by a close button",
+    "reports the trigger the popup was opened from for an Escape close",
+  ]);
+  addCases(registration, "Dialog root shared behavior › prop: actionsRef", [
+    "unmounts the popup when the `unmount` method is called",
+    "clears manual unmount state after the `unmount` method is called",
+    "closes the popup when the `close` method is called",
+  ]);
+  addCases(registration, "Dialog root shared behavior › imperative actions on the handle", [
+    "opens with a payload set programmatically",
+  ]);
+}
+
+for (const [part, file] of Object.entries(rootInvocations)) {
+  const registration = {
+    file,
+    helper: "popupConformanceTests",
+    fixtureTitle: rootTitle(part),
+    nativeFile: "shared-popup.native.test.tsx",
+  };
+  const popup = "Popup conformance";
+  addCases(registration, `${popup} › controlled mode`, [
+    "opens the popup with the `open` prop",
+    "reports every close request while `open={true}` keeps the popup open",
+  ]);
+  addCases(registration, `${popup} › prop: defaultOpen`, [
+    "opens initially and remains uncontrolled",
+    "is ignored when `open={false}` is passed",
+    "is ignored when `open={true}` is passed, so Escape cannot close",
+  ]);
+  addCases(registration, `${popup} › prop: onOpenChange`, [
+    "is called with the new open state and the change details",
+    "keeps the popup closed when the open change is canceled",
+    "is not called when the `close` action is called while closed",
+    "is not called when the `close` action is called after the `open` prop opened and closed the popup",
+    "is called when the `close` action is called while open",
+    "closes normally after a canceled close that asked to keep the popup mounted",
+    "keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name",
+  ]);
+  if (part !== "PreviewCard" && part !== "Tooltip") {
+    addCases(registration, `${popup} › ARIA attributes`, [
+      "has the `aria-controls` attribute on the trigger",
+      "opens on trigger click and sets `aria-expanded` on the trigger",
+      "has the `aria-haspopup` attribute on the trigger",
+      "allows a custom `id` prop",
+    ]);
+  }
+  addCases(registration, `${popup} › prop: onOpenChangeComplete`, [
+    "is not called on mount when closed",
+    "is called on open when there is no enter animation",
+    "is called on close when there is no exit animation",
+  ]);
+  addGaps(
+    registration,
+    `${popup} › IME dismissal`,
+    [
+      "dismisses after a composition is dropped without compositionend",
+      "preserves the popup for an IME Escape identified by $name",
+    ],
+    "DOM composition lifecycle and keyboard composition flags have no equivalent RN event.",
+  );
+  if (part !== "Combobox") {
+    addGaps(
+      registration,
+      `${popup} › prop: onOpenChangeComplete`,
+      [
+        "is not called on close when onOpenChange prevents unmounting after an await",
+        "is called on open once the enter animation finishes",
+        "is called on close once the exit animation finishes",
+      ],
+      "Requires CSS keyframes and the Web Animations API.",
+    );
+  }
+  addGaps(
+    registration,
+    `${popup} › animations`,
+    ["hides the kept-mounted popup once the exit animation finishes"],
+    "Requires a CSS exit animation and its completion event.",
+  );
+}
+
+const focusInvocations = [
+  ["src/dialog/popup/DialogPopup.test.tsx", "<Dialog.Popup /> › modal"],
+  ["src/dialog/popup/DialogPopup.test.tsx", "<Dialog.Popup /> › non-modal"],
+  ["src/menu/popup/MenuPopup.test.tsx", "<Menu.Popup />"],
+  ["src/popover/popup/PopoverPopup.test.tsx", "<Popover.Popup />"],
+  ["src/select/popup/SelectPopup.test.tsx", "<Select.Popup />"],
+];
+
+for (const [file, fixtureTitle] of focusInvocations) {
+  const registration = {
+    file,
+    fixtureTitle,
+    helper: "popupFocusPropsTests",
+    nativeFile: "shared-focus.native.test.tsx",
+  };
+  if (file.includes("dialog") || file.includes("popover")) {
+    addCases(registration, "prop: initialFocus", ["focuses the element of a ref"]);
+  }
+  addCases(registration, "prop: finalFocus", ["focuses the element of a ref"]);
+}
+
+for (const part of ["Combobox", "Menu", "Select"]) {
+  const registration = {
+    file: rootInvocations[part],
+    fixtureTitle: rootTitle(part),
+    helper: "popupListConformanceTests",
+    nativeFile: "shared-list.native.test.tsx",
+  };
+  addCases(registration, "Popup list conformance › pointer", ["does not activate a disabled item"]);
+  addCases(registration, "Popup list conformance › opening", [
+    "opens on the first item with ArrowDown",
+    "opens on the last item with ArrowUp",
+  ]);
+  if (part !== "Menu")
+    addCases(registration, "Popup list conformance › opening", [
+      "marks only the selected item as selected",
+    ]);
+  if (part !== "Combobox")
+    addCases(registration, "Popup list conformance › dismissal", [
+      "closes when the trigger is clicked again",
+    ]);
+  addGaps(
+    registration,
+    "Popup list conformance › keyboard",
+    ["prevents the default scrolling of navigation keys"],
+    "Reads the browser scroll position after the browser's default keyboard behavior.",
+  );
+}
+
+for (const part of ["Menu", "Select"]) {
+  const folder = part.toLowerCase();
+  const registration = {
+    file: `src/${folder}/filter-root/${part}FilterRoot.test.tsx`,
+    fixtureTitle: `<${part}.FilterProvider><${part}.Root/></${part}.FilterProvider>`,
+    helper: "filterablePopupConformanceTests",
+    nativeFile: "shared-filterable.native.test.tsx",
+  };
+  addCases(registration, "filterable popup conformance › labels", [
+    "uses an explicit label from the $name",
+  ]);
+  addCases({ ...registration, implementation: "native" }, "filterable popup conformance", [
+    "does not submit a surrounding form with Enter while nothing is highlighted",
+    'names the input "search" and leaves it out of a surrounding form',
+  ]);
+}
+
+for (const part of ["Combobox", "Select"]) {
+  addCases(
+    {
+      file: rootInvocations[part],
+      fixtureTitle: `<${part}.Root />`,
+      helper: "hiddenInputTypeTests",
+      nativeFile: "shared-form.native.test.tsx",
+    },
+    "hidden input type",
+    ["stays focusable through inputRef"],
+  );
+}
+
+for (const [part, folder] of Object.entries({
+  Checkbox: "checkbox",
+  Combobox: "combobox",
+  NumberField: "number-field",
+  OTPField: "otp-field",
+  Radio: "radio",
+  Select: "select",
+  Switch: "switch",
+})) {
+  const fixtureTitle = part === "NumberField" ? "<NumberField />" : `<${part}.Root />`;
+  const file = `src/${folder}/root/${part}Root.test.tsx`;
+  addGaps(
+    { file, fixtureTitle, helper: "hiddenInputSizeTests" },
+    "hidden input size",
+    ["grows from zero size to an on-screen 1px box when reported invalid"],
+    "HTML constraint validation exposes a hidden input by resizing its CSS box.",
+  );
+  if (part === "Combobox" || part === "Select") {
+    addGaps(
+      { file, fixtureTitle, helper: "hiddenInputTypeTests" },
+      "hidden input type",
+      [
+        "is hidden when the control takes no part in a form",
+        "is a text input when $name is set",
+        "is a text input inside Field.Root",
+      ],
+      "Asserts HTML hidden-input type switching for browser form participation and autofill.",
+    );
+  }
+}
+
+const popupFamilies = {
+  Combobox: "combobox",
+  Menu: "menu",
+  Popover: "popover",
+  PreviewCard: "preview-card",
+  Select: "select",
+  Tooltip: "tooltip",
+};
+
+for (const part of ["Menu", "Popover", "PreviewCard", "Tooltip"]) {
+  const registration = {
+    file: `src/${popupFamilies[part]}/viewport/${part}Viewport.test.tsx`,
+    fixtureTitle: `<${part}.Viewport />`,
+    helper: "viewportConformanceTests",
+    nativeFile: "shared-viewport.native.test.tsx",
+  };
+  addCases(registration, "Viewport conformance", [
+    "renders children in the `current` container by default",
+    "remounts the `current` container when the active trigger changes",
+    "does not restart a transition when the active trigger remounts while closed and retained (strict: $strict)",
+  ]);
+  addCases(
+    { ...registration, implementation: "native" },
+    "Viewport conformance › morphing containers",
+    [
+      "creates morphing containers during transitions",
+      "keeps the latest transition active during rapid trigger changes",
+      "cleans up the transition when a lagging payload remounts the current container",
+    ],
+  );
+}
+
+for (const [part, folder] of Object.entries(popupFamilies)) {
+  const registration = {
+    file: `src/${folder}/positioner/${part}Positioner.test.tsx`,
+    fixtureTitle: `<${part}.Positioner />`,
+    helper: "positionerConformanceTests",
+    nativeFile: "shared-positioner.native.test.tsx",
+  };
+  addCases(registration, "Positioner conformance › prop: $prop", [
+    "offsets the positioner when a number is specified",
+    "offsets the positioner when a function is specified",
+    "reads $description inside the function",
+  ]);
+  addCases(registration, "Positioner conformance", [
+    "places the popup on the default side when it fits",
+  ]);
+  if (part !== "Combobox" && part !== "Select") {
+    addCases(registration, "Positioner conformance", [
+      "passes the same state object while nothing it holds changes",
+    ]);
+  }
+  addGaps(
+    registration,
+    "Positioner conformance",
+    ["uses transform positioning without Viewport"],
+    "Checks browser CSS transform positioning. Native Positioners use absolute coordinates.",
+  );
+  if (part !== "Combobox" && part !== "Select") {
+    addGaps(
+      registration,
+      "Positioner conformance",
+      [
+        "uses top/left positioning with Viewport",
+        "updates positioning when Viewport mounts and unmounts",
+      ],
+      "Asserts the browser's switching between CSS transforms and top/left positioning.",
+    );
+  }
+}
+
+module.exports = { sharedCases, sharedGaps };

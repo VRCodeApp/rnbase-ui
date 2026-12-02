@@ -1,0 +1,287 @@
+import * as React from "react";
+import { render, screen, fireEvent, userEvent } from "@testing-library/react-native";
+import { Button } from "@rnbase-ui/rn/button";
+import { Checkbox } from "@rnbase-ui/rn/checkbox";
+import { CheckboxGroup } from "@rnbase-ui/rn/checkbox-group";
+import { Field } from "@rnbase-ui/rn/field";
+import { Form } from "@rnbase-ui/rn/form";
+import { Switch } from "@rnbase-ui/rn/switch";
+
+function submitButton(name = "Submit") {
+  return screen.getByRole("button", { name });
+}
+
+function choiceCases(
+  Control: typeof Checkbox.Root | typeof Switch.Root,
+  role: "checkbox" | "switch",
+) {
+  return {
+    fieldName: async () => {
+      const name = `field-${role}`;
+      const submit = jest.fn();
+      await render(
+        <Form onFormSubmit={submit}>
+          <Field.Root name={name}>
+            <Control />
+          </Field.Root>
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      const control = screen.getByRole(role);
+      expect(control).not.toHaveProp("name");
+      const user = userEvent.setup();
+      await user.press(submitButton());
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit.mock.calls[0][0]).toEqual({ [name]: false });
+      await user.press(control);
+      await user.press(submitButton());
+      expect(submit.mock.calls[1][0]).toEqual({ [name]: true });
+    },
+    booleanRegistration: async () => {
+      const reference = jest.fn();
+      const custom = jest.fn();
+      await render(
+        <>
+          <Form onFormSubmit={reference}>
+            <Checkbox.Root name="native" testID="reference" />
+            <Button type="submit">Reference</Button>
+          </Form>
+          <Form onFormSubmit={custom}>
+            <Field.Root name="custom">
+              <Control testID="custom" />
+            </Field.Root>
+            <Button type="submit">Custom</Button>
+          </Form>
+        </>,
+      );
+      const user = userEvent.setup();
+      await user.press(submitButton("Reference"));
+      await user.press(submitButton("Custom"));
+      expect(reference.mock.calls[0][0]).toEqual({ native: false });
+      expect(custom.mock.calls[0][0]).toEqual({ custom: false });
+      await user.press(screen.getByTestId("reference"));
+      await user.press(screen.getByTestId("custom"));
+      await user.press(submitButton("Reference"));
+      await user.press(submitButton("Custom"));
+      expect(reference.mock.calls[1][0]).toEqual({ native: true });
+      expect(custom.mock.calls[1][0]).toEqual({ custom: true });
+    },
+    explicitName: async () => {
+      const submit = jest.fn();
+      const name = `${role}-name`;
+      await render(
+        <Form onFormSubmit={submit}>
+          <Control name={name} />
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      const control = screen.getByRole(role);
+      expect(control).not.toHaveProp("name");
+      await userEvent.setup().press(submitButton());
+      expect(submit.mock.lastCall?.[0]).toEqual({ [name]: false });
+    },
+  };
+}
+
+describe("<Checkbox.Root />", () => {
+  const Control = Checkbox.Root;
+  const role = "checkbox" as const;
+  const cases = choiceCases(Control, role);
+  describe("Field", () => {
+    it("should receive name prop from Field.Root", cases.fieldName);
+
+    it("[data-touched]", async () => {
+      await render(
+        <Field.Root testID="field">
+          <Checkbox.Root />
+        </Field.Root>,
+      );
+      const checkbox = screen.getByRole("checkbox");
+      expect(checkbox).not.toHaveProp("data-touched");
+      await fireEvent(checkbox, "focus", { nativeEvent: {} });
+      expect(screen.getByTestId("field")).toHaveProp("data-focused", "");
+      expect(checkbox).not.toHaveProp("data-touched");
+      await fireEvent(checkbox, "blur", { nativeEvent: {} });
+      expect(checkbox).toHaveProp("data-touched", "");
+      expect(screen.getByTestId("field")).not.toHaveProp("data-focused");
+    });
+    it("[data-valid]", async () => {
+      await render(
+        <Field.Root validationMode="onBlur">
+          <Checkbox.Root required />
+        </Field.Root>,
+      );
+      const checkbox = screen.getByRole("checkbox");
+      expect(checkbox).not.toHaveProp("data-valid");
+      expect(checkbox).not.toHaveProp("data-invalid");
+      await userEvent.setup().press(checkbox);
+      await fireEvent(checkbox, "focus", { nativeEvent: {} });
+      await fireEvent(checkbox, "blur", { nativeEvent: {} });
+      expect(checkbox).toHaveProp("data-valid", "");
+      expect(checkbox).not.toHaveProp("data-invalid");
+    });
+    it("prop: validationMode=onBlur", async () => {
+      const validate = jest.fn((value) => (value ? "error" : null));
+      await render(
+        <Field.Root validationMode="onBlur" validate={validate}>
+          <Checkbox.Root />
+          <Field.Error testID="error" />
+        </Field.Root>,
+      );
+      const checkbox = screen.getByRole("checkbox");
+      expect(checkbox).not.toHaveProp("aria-invalid");
+      await userEvent.setup().press(checkbox);
+      expect(checkbox).not.toHaveProp("aria-invalid");
+      await fireEvent(checkbox, "blur", { nativeEvent: {} });
+      expect(validate.mock.lastCall?.[0]).toBe(true);
+      expect(checkbox).toHaveProp("aria-invalid", true);
+      expect(screen.getByText("error")).toBeOnTheScreen();
+    });
+  });
+  describe("Form", () => {
+    it("matches native checkbox form submission behavior", cases.booleanRegistration);
+  });
+  it("should set the name attribute only on the input", cases.explicitName);
+});
+
+describe("<Switch.Root />", () => {
+  const Control = Switch.Root;
+  const role = "switch" as const;
+  const cases = choiceCases(Control, role);
+  describe("Field", () => {
+    it("should receive name prop from Field.Root", cases.fieldName);
+  });
+  describe("Form", () => {
+    it("matches native checkbox form submission behavior", cases.booleanRegistration);
+  });
+  it("should set the name attribute only on the input", cases.explicitName);
+
+  it("should not set the value attribute by default", async () => {
+    const submit = jest.fn();
+    await render(
+      <Form onFormSubmit={submit}>
+        <Switch.Root name="test-switch" />
+        <Button type="submit">Submit</Button>
+      </Form>,
+    );
+    expect(screen.getByRole("switch")).not.toHaveProp("value");
+    await userEvent.setup().press(submitButton());
+    expect(submit.mock.lastCall?.[0]).toEqual({ "test-switch": false });
+  });
+  it("should set the value attribute only on the input", async () => {
+    const submit = jest.fn();
+    await render(
+      <Form onFormSubmit={submit}>
+        <Switch.Root name="test-switch" value="1" />
+        <Button type="submit">Submit</Button>
+      </Form>,
+    );
+    const control = screen.getByRole("switch");
+    expect(control).not.toHaveProp("value");
+    const user = userEvent.setup();
+    await user.press(control);
+    await user.press(submitButton());
+    expect(submit.mock.lastCall?.[0]).toEqual({ "test-switch": true });
+  });
+  describe("prop: required", () => {
+    it("should have the `aria-required` attribute", async () => {
+      await render(<Switch.Root required />);
+      expect(screen.getByRole("switch")).toHaveProp("data-required", "");
+      expect(screen.getByRole("switch")).toHaveProp("aria-required", true);
+    });
+    it("should not have the aria attribute when `required` is not set", async () => {
+      await render(<Switch.Root />);
+      expect(screen.getByRole("switch")).not.toHaveProp("aria-required");
+    });
+  });
+});
+
+describe("<Checkbox.Root />", () => {
+  describe("Form", () => {
+    async function verifyValues(uncheckedValue: string, value?: string) {
+      const submit = jest.fn();
+      await render(
+        <Form onFormSubmit={submit}>
+          <Field.Root name="test-checkbox">
+            <Checkbox.Root value={value} uncheckedValue={uncheckedValue} />
+          </Field.Root>
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      const user = userEvent.setup();
+      const checkbox = screen.getByRole("checkbox");
+      expect(checkbox).not.toHaveProp("uncheckedValue");
+      await user.press(submitButton());
+      expect(submit.mock.calls[0][0]).toEqual({ "test-checkbox": false });
+      await user.press(checkbox);
+      await user.press(submitButton());
+      expect(submit.mock.calls[1][0]).toEqual({ "test-checkbox": true });
+      await user.press(checkbox);
+      await user.press(submitButton());
+      expect(submit.mock.calls[2][0]).toEqual({ "test-checkbox": false });
+      expect(submit).toHaveBeenCalledTimes(3);
+    }
+
+    it("should submit uncheckedValue when checkbox is unchecked and uncheckedValue is specified", async () => {
+      await verifyValues("off");
+    });
+
+    it("does not submit uncheckedValue when disabled", async () => {
+      const submit = jest.fn();
+      await render(
+        <Form onFormSubmit={submit}>
+          <Checkbox.Root name="test-checkbox" uncheckedValue="off" disabled />
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      await userEvent.setup().press(submitButton());
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit.mock.lastCall?.[0]).not.toHaveProperty("test-checkbox");
+    });
+
+    it("should submit custom uncheckedValue when checkbox is unchecked", async () => {
+      await verifyValues("false", "true");
+    });
+  });
+});
+
+describe("<CheckboxGroup />", () => {
+  describe("Field", () => {
+    it("clears custom validity from disabled registered inputs when the group becomes valid", async () => {
+      const validate = jest.fn((value: unknown) =>
+        (value as string[]).length < 2 ? "pick two" : null,
+      );
+      function Example() {
+        const [disabled, setDisabled] = React.useState(false);
+        const [value, setValue] = React.useState<string[]>([]);
+        return (
+          <Field.Root name="protocols" validationMode="onChange" validate={validate}>
+            <CheckboxGroup value={value} onValueChange={setValue}>
+              <Field.Item>
+                <Checkbox.Root value="http" testID="cb-http" disabled={disabled} />
+              </Field.Item>
+              <Field.Item>
+                <Checkbox.Root value="https" testID="cb-https" />
+              </Field.Item>
+            </CheckboxGroup>
+            <Field.Error />
+            <Button onClick={() => setDisabled(true)}>disable</Button>
+          </Field.Root>
+        );
+      }
+      await render(<Example />);
+      const user = userEvent.setup();
+      const http = screen.getByTestId("cb-http");
+      await user.press(http);
+      expect(validate.mock.lastCall?.[0]).toEqual(["http"]);
+      expect(http).toHaveProp("data-invalid", "");
+      expect(screen.getByText("pick two")).toBeOnTheScreen();
+      await user.press(screen.getByRole("button", { name: "disable" }));
+      expect(http).toBeDisabled();
+      await user.press(screen.getByTestId("cb-https"));
+      expect(validate.mock.lastCall?.[0]).toEqual(["http", "https"]);
+      expect(http).not.toHaveProp("data-invalid");
+      expect(screen.queryByText("pick two")).toBeNull();
+    });
+  });
+});

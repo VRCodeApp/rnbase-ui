@@ -1,0 +1,39 @@
+{
+  "name": "rnbase-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ready": "vp check && vp run check:rn:tooling && vp test run && vp run -r build && vp run test:rn:ast && vp run test:rn:package && vp run test:rn:parity",
+    "build:rn": "vp run --no-cache @-/dev.improve.rnbase-ui.build#build",
+    "check:rn:tooling": "vp lint --type-check packages/dev/improve/rnbase-ui/build packages/dev/improve/rnbase-ui/codemods",
+    "test:rn:ast": "vp run @-/dev.improve.rnbase-ui.codemods#test && vp run @-/dev.improve.rnbase-ui.native#test",
+    "test:rn:package": "vp run @-/dev.improve.rnbase-ui.build#test",
+    "test:rn:metro": "vp run @-/dev.improve.rnbase-ui.build#test:metro",
+    "test:rn:host": "vp run @-/dev.improve.rnbase-ui.host#test",
+    "test:rn:native": "vp run @-/dev.improve.rnbase-ui.native-testing#test",
+    "test:rn:native-conformance": "vp run @-/dev.improve.rnbase-ui.native-conformance#test",
+    "test:rn:web": "vp run @-/dev.improve.rnbase-ui.web-testing#test:jsdom",
+    "test:rn:browser": "vp run @-/dev.improve.rnbase-ui.web-testing#test:browser",
+    "test:rn:types": "vp run @-/dev.improve.rnbase-ui.web-testing#test:types",
+    "test:rn:exports": "vp run @-/dev.improve.rnbase-ui.web-testing#test:exports",
+    "test:rn:parity": "vp run @-/dev.improve.rnbase-ui.build#verify",
+    "pack:rn": "pnpm -C npm/@rnbase-ui/rn pack",
+    "dev": "vp run website#dev",
+    "prepare": "vp config"
+  },
+  "devDependencies": {
+    "eslint-plugin-flatcap": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.25.1",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

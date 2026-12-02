@@ -1,0 +1,51 @@
+diff --git a/packages/react/src/combobox/root/ComboboxRoot.test.tsx b/packages/react/src/combobox/root/ComboboxRoot.test.tsx
+index a630eae0c..d0d15c83c 100644
+--- a/packages/react/src/combobox/root/ComboboxRoot.test.tsx
++++ b/packages/react/src/combobox/root/ComboboxRoot.test.tsx
+@@ -9268,11 +9268,16 @@ describe('<Combobox.Root />', () => {
+         const dialog = screen.getByTestId('dialog');
+         const viewport = screen.getByTestId('viewport');
+         await user.click(input);
+-        dialog.scrollTop = 150;
++        dialog.scrollTop = 80;
+         viewport.scrollTop = 40;
+         const dialogScrollTop = dialog.scrollTop;
+         expect(dialog.scrollTop).toBeGreaterThan(0);
+         expect(viewport.scrollTop).toBeGreaterThan(0);
++        const dialogBox = dialog.getBoundingClientRect();
++        const scrollportTop = dialogBox.top + dialog.clientTop;
++        const inputBox = input.getBoundingClientRect();
++        expect(inputBox.top).toBeGreaterThanOrEqual(scrollportTop);
++        expect(inputBox.bottom).toBeLessThanOrEqual(scrollportTop + dialog.clientHeight);
+ 
+         await user.keyboard('item-1');
+ 
+diff --git a/packages/react/src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx b/packages/react/src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx
+index af3f8bff3..f657f36ea 100644
+--- a/packages/react/src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx
++++ b/packages/react/src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx
+@@ -2710,8 +2710,10 @@ describe('<Drawer.VirtualKeyboardProvider />', () => {
+               <Drawer.Viewport>
+                 <Drawer.Popup>
+                   <Drawer.Content data-testid="scroll" style={{ height: 420, overflowY: 'auto' }}>
+-                    <div style={{ height: 900 }} />
++                    {/* Match the stubbed 350 px input offset and leave room to scroll. */}
++                    <div style={{ height: 350 }} />
+                     <input data-testid="input" type="text" />
++                    <div style={{ height: 400 }} />
+                   </Drawer.Content>
+                 </Drawer.Popup>
+               </Drawer.Viewport>
+diff --git a/packages/react/src/navigation-menu/trigger/NavigationMenuTrigger.test.tsx b/packages/react/src/navigation-menu/trigger/NavigationMenuTrigger.test.tsx
+index 51cd0cf6e..40a9b7030 100644
+--- a/packages/react/src/navigation-menu/trigger/NavigationMenuTrigger.test.tsx
++++ b/packages/react/src/navigation-menu/trigger/NavigationMenuTrigger.test.tsx
+@@ -257,7 +257,7 @@ describe('<NavigationMenu.Trigger />', () => {
+         </NavigationMenu.List>
+         <NavigationMenu.Portal>
+           <NavigationMenu.Positioner data-testid="positioner">
+-            <NavigationMenu.Popup>
++            <NavigationMenu.Popup style={{ lineHeight: '18px' }}>
+               <NavigationMenu.Viewport />
+             </NavigationMenu.Popup>
+           </NavigationMenu.Positioner>

@@ -1,0 +1,650 @@
+const { join } = require("node:path");
+const React = require("react");
+const { Image, Pressable, StyleSheet, Text, TextInput, View } = require("react-native");
+const testing = require("@testing-library/react-native");
+const { act, fireEvent, waitFor } = testing;
+const ts = require("typescript-js");
+const {
+  flushMicrotasks,
+  nativeAttribute,
+  nativeAttributeValue,
+  nativeText,
+  queryNativeRole,
+  renderFixture,
+} = require("#fixture");
+const {
+  callName,
+  findAll,
+  isTest,
+  readSource,
+  suiteNames,
+  testName,
+  upstreamReact,
+} = require("#upstream");
+const { sharedCases } = require("#shared-selection");
+
+// The test renderer exposes host props separately from the RN preset's public ref.
+function hostInstance(node) {
+  const instance = node?.unstable_fiber?.return?.stateNode;
+  if (node && typeof instance?.focus !== "function") {
+    throw new Error(`Could not locate the public ref of ${node.type}`);
+  }
+  return instance;
+}
+
+function measuredRef(host) {
+  if (!host) return;
+  const index = Number(host.props.testID?.match(/[-]?(\d+)$/)?.[1] ?? 1);
+  const style = StyleSheet.flatten(host.props.style);
+  const x = typeof style?.left === "number" ? style.left : 24 + 86 * index;
+  const y = typeof style?.top === "number" ? style.top : 60;
+  Object.defineProperty(host, "measureInWindow", {
+    configurable: true,
+    value: (receive) => receive(x, y, 56, 36),
+  });
+}
+
+async function keyDown(target, key) {
+  const host = hostInstance(target);
+  const event = {
+    key,
+    type: "keydown",
+    nativeEvent: { key, type: "keydown" },
+    target: host,
+    currentTarget: host,
+    preventDefault() {},
+    stopPropagation() {},
+  };
+  if (target.type === "TextInput" && target.props.onKeyPress) {
+    await fireEvent(target, "keyPress", event);
+  } else {
+    await fireEvent(target, "keyDown", event);
+  }
+}
+
+async function pointer(target, event) {
+  const host = hostInstance(target);
+  const type = event.toLowerCase();
+  await fireEvent(target, event, {
+    type,
+    nativeEvent: { type, pointerType: "mouse" },
+    target: host,
+    currentTarget: host,
+    preventDefault() {},
+    stopPropagation() {},
+  });
+}
+
+function queryRole(method, role, { hidden, ...options } = {}) {
+  if (role === "button" || role === "menuitem" || role === "option") {
+    return testing.screen[method](role, { ...options, includeHiddenElements: hidden });
+  }
+  if (role === "searchbox") {
+    return queryNativeRole(method, "textbox", { ...options, includeHiddenElements: hidden });
+  }
+  return queryNativeRole(method, role === "listbox" ? "list" : role, {
+    ...options,
+    includeHiddenElements: hidden,
+  });
+}
+
+const nativeScreen = {
+  getByTestId: (id) => testing.screen.getByTestId(id, { includeHiddenElements: true }),
+  findByTestId: (id) => testing.screen.findByTestId(id, { includeHiddenElements: true }),
+  queryByTestId: (id) => testing.screen.queryByTestId(id, { includeHiddenElements: true }),
+  getByText: (...args) => testing.screen.getByText(...args),
+  queryByText: (...args) => testing.screen.queryByText(...args),
+  findByText: (...args) => testing.screen.findByText(...args),
+  getByRole: (...args) => queryRole("getByRole", ...args),
+  queryByRole: (...args) => queryRole("queryByRole", ...args),
+  findByRole: (...args) => queryRole("findByRole", ...args),
+  getAllByRole: (...args) => queryRole("getAllByRole", ...args),
+  queryAllByRole: (...args) => queryRole("queryAllByRole", ...args),
+};
+
+function attribute(node, name) {
+  if (!node) throw new Error(`Missing native host for ${name}`);
+  if (name === "role") return node.props.role ?? node.props.accessibilityRole;
+  return nativeAttribute(node, name);
+}
+
+async function nativeFocusEvent(target, event) {
+  const host = hostInstance(target);
+  if (event === "focus") host.focus();
+  else host.blur();
+  await fireEvent(target, event, { nativeEvent: {}, target: host, currentTarget: host });
+}
+
+async function pressNativeTarget(target, eventName) {
+  const host = hostInstance(target);
+  await fireEvent(target, eventName, {
+    nativeEvent: { type: eventName, pointerType: "touch" },
+    target: host,
+    currentTarget: host,
+    defaultPrevented: false,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    stopPropagation() {},
+  });
+}
+
+async function render(element, { strict, selectFixture } = {}) {
+  const wrap = (node) => (strict ? React.createElement(React.StrictMode, null, node) : node);
+  const result = await renderFixture(wrap(element));
+  const user = result.user;
+  return {
+    ...result,
+    rerender: (node) => result.rerender(wrap(node)),
+    setProps: (props) => result.rerender(wrap(React.cloneElement(element, props))),
+    user: {
+      click(node) {
+        if (node.type === "TextInput") return pressNativeTarget(node, "pressIn");
+        if (selectFixture && (node.props.role ?? node.props.accessibilityRole) === "combobox") {
+          return pressNativeTarget(node, "press");
+        }
+        return user.press(node);
+      },
+      hover: (node) => pointer(node, "pointerMove"),
+      async keyboard(sequence) {
+        const key = /^\{(\w+)\}$|^\[(\w+)\]$/.exec(sequence)?.slice(1).find(Boolean);
+        const trigger =
+          testing.screen.queryByTestId("trigger") ?? testing.screen.queryByTestId("trigger-1");
+        const popup =
+          testing.screen.queryByTestId("popup") ??
+          queryRole("queryByRole", "dialog") ??
+          queryRole("queryByRole", "alertdialog");
+        const target = trigger?.type === "TextInput" ? trigger : (popup ?? trigger);
+        if (!target || !key) throw new Error(`Unsupported native key sequence ${sequence}`);
+        await keyDown(target, key);
+      },
+    },
+  };
+}
+
+// Reuse the original suites and callbacks. Lower only explicit host differences used by these tests.
+function nativeSyntax(selected, helper) {
+  return (context) => {
+    const { factory } = context;
+    const call = (name, args) =>
+      factory.createCallExpression(factory.createIdentifier(name), undefined, args);
+    function visit(node) {
+      if (ts.isIfStatement(node)) {
+        const tests = findAll(node, isTest);
+        if (tests.length && !tests.some((child) => selected.has(testName(child)))) return undefined;
+      }
+      if (ts.isExpressionStatement(node) && ts.isCallExpression(node.expression)) {
+        const expression = node.expression;
+        const name = callName(expression.expression);
+        if (/^(it|test)(?:\.|$)/.test(name ?? "") && !selected.has(testNameIfTest(expression)))
+          return undefined;
+        if (
+          /^describe(?:\.|$)/.test(name ?? "") &&
+          !findAll(expression, (child) => selected.has(testNameIfTest(child))).length
+        ) {
+          return undefined;
+        }
+        if (name === "beforeEach" || name === "afterEach") return undefined;
+        if (helper === "viewportConformanceTests" && name === "setup") return undefined;
+        if (
+          helper === "positionerConformanceTests" &&
+          node.getText().startsWith("expect(positioner.style.transform)")
+        ) {
+          return undefined;
+        }
+      }
+      if (ts.isJsxAttribute(node) && node.name.getText() === "data-testid") {
+        return factory.updateJsxAttribute(
+          node,
+          factory.createIdentifier("testID"),
+          node.initializer,
+        );
+      }
+      if (
+        (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+        /(?:^|\.)(?:Trigger|Positioner)$|^Combobox\.Input$/.test(node.tagName.getText()) &&
+        !node.attributes.properties.some(
+          (prop) => ts.isJsxAttribute(prop) && prop.name.getText() === "ref",
+        )
+      ) {
+        const attributes = factory.createJsxAttributes([
+          ...ts.visitNodes(node.attributes.properties, visit),
+          factory.createJsxAttribute(
+            factory.createIdentifier("ref"),
+            factory.createJsxExpression(undefined, factory.createIdentifier("measuredRef")),
+          ),
+        ]);
+        return ts.isJsxSelfClosingElement(node)
+          ? factory.updateJsxSelfClosingElement(node, node.tagName, node.typeArguments, attributes)
+          : factory.updateJsxOpeningElement(node, node.tagName, node.typeArguments, attributes);
+      }
+      if (ts.isJsxElement(node) && node.openingElement.tagName.getText() === "button") {
+        const attributes = node.openingElement.attributes.properties.flatMap((prop) => {
+          if (!ts.isJsxAttribute(prop)) return [prop];
+          if (prop.name.getText() === "type") return [];
+          if (prop.name.getText() === "onClick") {
+            return [
+              factory.updateJsxAttribute(
+                prop,
+                factory.createIdentifier("onPress"),
+                prop.initializer,
+              ),
+            ];
+          }
+          return [ts.visitNode(prop, visit)];
+        });
+        const element = (tag, props, children) =>
+          factory.createJsxElement(
+            factory.createJsxOpeningElement(
+              factory.createIdentifier(tag),
+              undefined,
+              factory.createJsxAttributes(props),
+            ),
+            children,
+            factory.createJsxClosingElement(factory.createIdentifier(tag)),
+          );
+        return element(
+          "Pressable",
+          [
+            factory.createJsxAttribute(
+              factory.createIdentifier("accessibilityRole"),
+              factory.createStringLiteral("button"),
+            ),
+            ...attributes,
+          ],
+          [element("Text", [], node.children)],
+        );
+      }
+      if (ts.isJsxElement(node) && node.openingElement.tagName.getText() === "div") {
+        const children = ts.visitNodes(node.children, (child) => {
+          if (!ts.isJsxText(child) || !child.text.trim()) return ts.visitNode(child, visit);
+          const text = factory.createIdentifier("Text");
+          return factory.createJsxElement(
+            factory.createJsxOpeningElement(text, undefined, factory.createJsxAttributes([])),
+            [child],
+            factory.createJsxClosingElement(text),
+          );
+        });
+        return factory.updateJsxElement(
+          node,
+          ts.visitNode(node.openingElement, visit),
+          children,
+          ts.visitNode(node.closingElement, visit),
+        );
+      }
+      if (
+        (ts.isJsxOpeningElement(node) ||
+          ts.isJsxSelfClosingElement(node) ||
+          ts.isJsxClosingElement(node)) &&
+        ts.isIdentifier(node.tagName)
+      ) {
+        const mapped = { div: "View", span: "Text", input: "TextInput", img: "Image" }[
+          node.tagName.text
+        ];
+        if (mapped) {
+          const tag = factory.createIdentifier(mapped);
+          if (ts.isJsxClosingElement(node)) return factory.updateJsxClosingElement(node, tag);
+          const attributes = ts.visitNode(node.attributes, visit);
+          return ts.isJsxSelfClosingElement(node)
+            ? factory.updateJsxSelfClosingElement(node, tag, undefined, attributes)
+            : factory.updateJsxOpeningElement(node, tag, undefined, attributes);
+        }
+      }
+      if (ts.isPropertyAccessExpression(node)) {
+        if (node.name.text === "textContent")
+          return call("nativeText", [ts.visitNode(node.expression, visit)]);
+        if (node.name.text === "id")
+          return call("attribute", [
+            ts.visitNode(node.expression, visit),
+            factory.createStringLiteral("id"),
+          ]);
+      }
+      if (
+        ts.isShorthandPropertyAssignment(node) &&
+        node.name.text === "trigger" &&
+        ts.isCallExpression(node.parent.parent) &&
+        callName(node.parent.parent.expression) === "expect.objectContaining"
+      ) {
+        return factory.createPropertyAssignment("trigger", call("hostInstance", [node.name]));
+      }
+      if (
+        ts.isPropertyAssignment(node) &&
+        node.name.getText() === "trigger" &&
+        ts.isCallExpression(node.parent.parent) &&
+        callName(node.parent.parent.expression) === "expect.objectContaining"
+      ) {
+        return factory.updatePropertyAssignment(
+          node,
+          node.name,
+          call("hostInstance", [ts.visitNode(node.initializer, visit)]),
+        );
+      }
+      if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+        const { expression: receiver, name } = node.expression;
+        if (name.text === "skipIf") return ts.visitNode(receiver, visit);
+        if (name.text === "getAttribute")
+          return call("attribute", [ts.visitNode(receiver, visit), ...node.arguments]);
+        if (name.text === "getBoundingClientRect" && helper === "positionerConformanceTests") {
+          return call("nativePosition", [ts.visitNode(receiver, visit)]);
+        }
+        if (
+          name.text === "getBoundingClientRect" &&
+          helper === "detachedTriggersConformanceTests"
+        ) {
+          return call("nativeMeasuredRect", [ts.visitNode(receiver, visit)]);
+        }
+        if (name.text === "hasAttribute") {
+          return factory.createBinaryExpression(
+            call("attribute", [ts.visitNode(receiver, visit), ...node.arguments]),
+            ts.SyntaxKind.ExclamationEqualsEqualsToken,
+            factory.createIdentifier("undefined"),
+          );
+        }
+        if (name.text === "closest" && node.arguments[0]?.getText().includes("[data-current]")) {
+          return call("viewportCurrent", [ts.visitNode(receiver, visit)]);
+        }
+        if (
+          name.text === "querySelector" &&
+          receiver.getText() === "document" &&
+          node.arguments[0]?.getText().includes("[data-previous]")
+        ) {
+          return call("viewportPrevious", []);
+        }
+        if (name.text === "toHaveAttribute") {
+          const negated = ts.isPropertyAccessExpression(receiver) && receiver.name.text === "not";
+          const expectation = negated ? receiver.expression : receiver;
+          const [prop, expected] = node.arguments;
+          const observed = call("attribute", [ts.visitNode(expectation.arguments[0], visit), prop]);
+          const actual = call("expect", [observed]);
+          const matcher = factory.createPropertyAccessExpression(
+            expected && negated ? factory.createPropertyAccessExpression(actual, "not") : actual,
+            expected ? "toBe" : negated ? "toBeUndefined" : "toBeDefined",
+          );
+          const value =
+            expected && call("nativeAttributeValue", [prop, ts.visitNode(expected, visit)]);
+          return factory.createCallExpression(matcher, undefined, expected ? [value] : []);
+        }
+        if (name.text === "toBeInaccessible") {
+          return factory.createCallExpression(
+            factory.createPropertyAccessExpression(
+              call("expect", [
+                call("isHiddenFromAccessibility", [ts.visitNode(receiver.arguments[0], visit)]),
+              ]),
+              "toBe",
+            ),
+            undefined,
+            [factory.createTrue()],
+          );
+        }
+        if (name.text === "toHaveFocus") {
+          const negated = ts.isPropertyAccessExpression(receiver) && receiver.name.text === "not";
+          const expectation = negated ? receiver.expression : receiver;
+          return call("expectNativeFocus", [
+            ts.visitNode(expectation.arguments[0], visit),
+            negated ? factory.createFalse() : factory.createTrue(),
+          ]);
+        }
+        if (
+          (name.text === "focus" || name.text === "blur") &&
+          !receiver.getText().includes(".current")
+        ) {
+          const event = call("nativeFocusEvent", [
+            ts.visitNode(receiver, visit),
+            factory.createStringLiteral(name.text),
+          ]);
+          return ts.isExpressionStatement(node.parent)
+            ? factory.createAwaitExpression(event)
+            : event;
+        }
+        if (ts.isIdentifier(receiver) && receiver.text === "fireEvent") {
+          if (
+            name.text === "mouseEnter" ||
+            name.text === "mouseLeave" ||
+            name.text === "mouseMove"
+          ) {
+            return factory.createAwaitExpression(
+              call("pointer", [
+                ts.visitNode(node.arguments[0], visit),
+                factory.createStringLiteral(name.text.replace("mouse", "pointer")),
+              ]),
+            );
+          }
+        }
+      }
+      if (ts.isCallExpression(node) && callName(node.expression) === "getComputedStyle") {
+        return call("nativeStyles", ts.visitNodes(node.arguments, visit));
+      }
+      if (ts.isCallExpression(node) && callName(node.expression) === "enterWithMouse") {
+        return factory.createAwaitExpression(
+          call("enterWithMouse", ts.visitNodes(node.arguments, visit)),
+        );
+      }
+      return ts.visitEachChild(node, visit, context);
+    }
+    return (source) => ts.visitNode(source, visit);
+  };
+}
+
+function testNameIfTest(node) {
+  return isTest(node) ? testName(node) : undefined;
+}
+
+function loadSource(file, build, bindings, selected = new Set(), helper) {
+  const source = readSource(join(upstreamReact, file));
+  const input = build(source);
+  const parsed = ts.createSourceFile(file, input, ts.ScriptTarget.ES2022, true);
+  const lowered = ts.transform(parsed, [nativeSyntax(selected, helper)]);
+  const nativeInput = ts.createPrinter().printFile(lowered.transformed[0]);
+  lowered.dispose();
+  const { outputText, diagnostics } = ts.transpileModule(nativeInput, {
+    fileName: file,
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.React,
+      module: ts.ModuleKind.None,
+    },
+    reportDiagnostics: true,
+  });
+  if (diagnostics.length)
+    throw new Error(
+      ts.formatDiagnosticsWithColorAndContext(diagnostics, {
+        getCanonicalFileName: (name) => name,
+        getCurrentDirectory: () => upstreamReact,
+        getNewLine: () => "\n",
+      }),
+    );
+  // Evaluate only the pinned upstream source after lowering it in this Jest environment.
+  // oxlint-disable-next-line typescript/no-implied-eval
+  return new Function(...Object.keys(bindings), `${outputText}\n//# sourceURL=${file}`)(
+    ...Object.values(bindings),
+  );
+}
+
+function withoutExport(node, source) {
+  const modifier = ts
+    .getModifiers(node)
+    ?.find((token) => token.kind === ts.SyntaxKind.ExportKeyword);
+  if (!modifier) return node.getText(source);
+  return (
+    source.text.slice(node.getStart(source), modifier.getStart(source)) +
+    source.text.slice(modifier.getEnd(), node.getEnd())
+  );
+}
+
+const REASONS = loadSource(
+  "src/internals/reason-parts.ts",
+  (source) => {
+    const names = source.statements.flatMap((statement) => {
+      if (
+        !ts.isVariableStatement(statement) ||
+        !(statement.declarationList.flags & ts.NodeFlags.Const)
+      ) {
+        throw new Error(`Expected an upstream reason constant: ${statement.getText(source)}`);
+      }
+      return statement.declarationList.declarations.map(({ name }) => {
+        if (!ts.isIdentifier(name))
+          throw new Error(`Unexpected upstream reason name: ${name.getText(source)}`);
+        return name.text;
+      });
+    });
+    return `${source.statements.map((node) => withoutExport(node, source)).join("\n")}\nreturn { ${names.join(", ")} };`;
+  },
+  {},
+);
+
+function nativePosition(node) {
+  const { left: x, top: y } = StyleSheet.flatten(node.props.style);
+  return { x, y };
+}
+
+function nativeMeasuredRect(node) {
+  if (node.props.testID === "positioner") return { left: nativePosition(node).x };
+  let left;
+  hostInstance(node).measureInWindow((x) => {
+    left = x;
+  });
+  if (left === undefined) throw new Error("Expected a measured native trigger");
+  return { left };
+}
+
+// Feed window coordinates through the public anchor and local size through the RN layout event.
+function positionerConfig(config) {
+  let origin = { x: 0, y: 0 };
+  let size;
+  return {
+    ...config,
+    createComponent(options) {
+      const { width, height } = options.trigger.style;
+      size = { width: options.popup.style.width, height: options.popup.style.height };
+      return config.createComponent({
+        ...options,
+        positioner: {
+          ...options.positioner,
+          disableAnchorTracking: true,
+          anchor: { measureInWindow: (measure) => measure(origin.x, origin.y, width, height) },
+        },
+      });
+    },
+    async render(element) {
+      const style = element.type === View ? element.props.style : undefined;
+      origin = { x: style?.left ?? 0, y: style?.top ?? 0 };
+      const result = await render(element);
+      await fireEvent.layout(nativeScreen.getByTestId("positioner"), { x: 0, y: 0, ...size });
+      await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)));
+      await waitFor(() =>
+        expect(nativeScreen.getByTestId("positioner")).not.toHaveStyle({ opacity: 0 }),
+      );
+      return result;
+    },
+  };
+}
+
+function registerSharedHelper(file, helper, components, overrides = {}) {
+  const { fixtureTitle, registerNative, ...configOverrides } = overrides;
+  const mappings = sharedCases.filter(
+    (row) =>
+      row.file === file &&
+      row.helper === helper &&
+      row.implementation !== "native" &&
+      (fixtureTitle === undefined || fixtureTitle === row.fixtureTitle),
+  );
+  if (!mappings.length) return;
+  const selected = new Set(mappings.map(({ helperTitle }) => helperTitle));
+  const bindings = {
+    React,
+    View,
+    Text,
+    TextInput,
+    Image,
+    Pressable,
+    act,
+    fireEvent,
+    screen: nativeScreen,
+    waitFor,
+    flushMicrotasks,
+    nativePosition,
+    nativeMeasuredRect,
+    measuredRef,
+    expect,
+    vi: jest,
+    describe,
+    it,
+    render: (element, options) =>
+      render(element, { ...options, selectFixture: file.startsWith("src/select/") }),
+    REASONS,
+    attribute,
+    hostInstance,
+    nativeAttributeValue: (name, value) =>
+      name === "role" && value === "listbox" ? "list" : nativeAttributeValue(name, value),
+    isHiddenFromAccessibility: testing.isHiddenFromAccessibility,
+    nativeText,
+    pointer,
+    expectNativeFocus: (node, expected) => {
+      const host = hostInstance(node);
+      expect(
+        TextInput.State.currentlyFocusedInput() === host ||
+          host.focus.mock.contexts.at(-1) === host,
+      ).toBe(expected);
+    },
+    nativeStyles(node) {
+      for (let parent = node; parent; parent = parent.parent) {
+        if (parent.props.pointerEvents === "none") return { pointerEvents: "none" };
+      }
+      return { pointerEvents: "auto" };
+    },
+    nativeFocusEvent,
+    enterWithMouse: (target) => pointer(target, "pointerEnter"),
+    wait: (delay) => new Promise((resolve) => setTimeout(resolve, delay)),
+    waitSingleFrame: () => new Promise((resolve) => requestAnimationFrame(resolve)),
+    viewportCurrent(node) {
+      let parent = node.parent;
+      while (parent && parent.props["data-current"] === undefined) parent = parent.parent;
+      return parent;
+    },
+    viewportPrevious: () =>
+      testing.screen.container.queryAll((node) => node.props["data-previous"] !== undefined, {
+        includeHidden: true,
+      })[0] ?? null,
+    ...components,
+  };
+  const config = loadSource(
+    file,
+    (source) => {
+      const calls = findAll(
+        source,
+        (node) =>
+          ts.isCallExpression(node) &&
+          callName(node.expression) === helper &&
+          suiteNames(node).join(" › ") === mappings[0].fixtureTitle,
+      );
+      if (calls.length !== 1) throw new Error(`Expected one ${helper} invocation in ${file}`);
+      return `return (${calls[0].arguments[0].getText(source)});`;
+    },
+    bindings,
+    new Set(),
+    helper,
+  );
+  const run = loadSource(
+    `test/${helper}.tsx`,
+    (source) => {
+      const known = new Set(findAll(source, isTest).map(testName));
+      for (const title of selected)
+        if (!known.has(title)) throw new Error(`Missing upstream helper case ${title}`);
+      const declarations = source.statements.filter(
+        (statement) => ts.isFunctionDeclaration(statement) || ts.isVariableStatement(statement),
+      );
+      return `${declarations.map((node) => withoutExport(node, source)).join("\n")}\nreturn ${helper};`;
+    },
+    bindings,
+    selected,
+    helper,
+  );
+  const fixtureConfig = helper === "positionerConformanceTests" ? positionerConfig(config) : config;
+  describe(`${file} › ${mappings[0].fixtureTitle}`, () => {
+    beforeEach(() => expect.hasAssertions());
+    run({ ...fixtureConfig, ...configOverrides });
+    registerNative?.(fixtureConfig);
+  });
+}
+
+module.exports = { registerSharedHelper };

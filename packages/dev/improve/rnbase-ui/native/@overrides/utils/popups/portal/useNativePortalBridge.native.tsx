@@ -1,0 +1,51 @@
+"use client";
+
+import * as React from "react";
+import { DirectionContext } from "../../../internals/direction-context/DirectionContext";
+import { DialogRootContext } from "../../../dialog/root/DialogRootContext";
+import { DialogPortalContext } from "../../../dialog/portal/DialogPortalContext";
+import { DrawerRootContext } from "../../../drawer/root/DrawerRootContext";
+import { DrawerProviderContext } from "../../../drawer/provider/DrawerProviderContext";
+import { PopoverRootContext } from "../../../popover/root/PopoverRootContext";
+import { PopoverPortalContext } from "../../../popover/portal/PopoverPortalContext";
+import { PreviewCardRootContext } from "../../../preview-card/root/PreviewCardContext";
+import { PreviewCardPortalContext } from "../../../preview-card/portal/PreviewCardPortalContext";
+import { TooltipRootContext } from "../../../tooltip/root/TooltipRootContext";
+import { TooltipPortalContext } from "../../../tooltip/portal/TooltipPortalContext";
+import { TooltipProviderContext } from "../../../tooltip/provider/TooltipProviderContext";
+import { NativeOverlayFocusContext } from "../focus/NativeOverlayFocusContext.native";
+import { PopupTreeContext, PopupTreeNode, usePopupParentNodeId } from "../tree/PopupTree";
+
+const portalContexts = [
+  DirectionContext,
+  DialogRootContext,
+  DialogPortalContext,
+  DrawerRootContext,
+  DrawerProviderContext,
+  PopoverRootContext,
+  PopoverPortalContext,
+  PreviewCardRootContext,
+  PreviewCardPortalContext,
+  TooltipRootContext,
+  TooltipPortalContext,
+  TooltipProviderContext,
+  NativeOverlayFocusContext,
+  PopupTreeContext,
+] as React.Context<unknown>[];
+
+export function useNativePortalBridge() {
+  const values = portalContexts.map((context) => React.use(context));
+  const parentId = usePopupParentNodeId() ?? undefined;
+  return React.useCallback(
+    (children: React.ReactNode) => {
+      const node = <PopupTreeNode id={parentId}>{children}</PopupTreeNode>;
+      return portalContexts.reduceRight<React.ReactNode>(
+        (nested, Context, index) => (
+          <Context.Provider value={values[index]}>{nested}</Context.Provider>
+        ),
+        node,
+      );
+    },
+    [parentId, ...values],
+  );
+}

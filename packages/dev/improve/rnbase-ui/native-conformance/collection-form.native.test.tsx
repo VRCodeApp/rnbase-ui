@@ -1,0 +1,671 @@
+import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { Autocomplete } from "@rnbase-ui/rn/autocomplete";
+import { Button } from "@rnbase-ui/rn/button";
+import { Combobox } from "@rnbase-ui/rn/combobox";
+import { Field } from "@rnbase-ui/rn/field";
+import { Form } from "@rnbase-ui/rn/form";
+import { Select } from "@rnbase-ui/rn/select";
+import type { ReactNode } from "react";
+
+async function submitSelection(children: ReactNode) {
+  const onFormSubmit = jest.fn();
+  await render(
+    <Form onFormSubmit={onFormSubmit}>
+      {children}
+      <Button type="submit">Submit</Button>
+    </Form>,
+  );
+  await userEvent.setup().press(screen.getByRole("button", { name: "Submit" }));
+  expect(onFormSubmit).toHaveBeenCalledTimes(1);
+  return onFormSubmit.mock.calls[0][0];
+}
+
+async function submitExternalSelection(children: ReactNode) {
+  const onFormSubmit = jest.fn();
+  await render(
+    <>
+      <Form id="external-form" onFormSubmit={onFormSubmit}>
+        <Button type="submit">Submit</Button>
+      </Form>
+      {children}
+    </>,
+  );
+  await userEvent.setup().press(screen.getByRole("button", { name: "Submit" }));
+  expect(onFormSubmit).toHaveBeenCalledTimes(1);
+  return onFormSubmit.mock.calls[0][0];
+}
+
+const userItems = Combobox.createItems(
+  [
+    { id: 1, name: "Alice" },
+    { id: 2, name: "Bob" },
+    { id: 3, name: "Carol" },
+  ],
+  { getValue: (user) => user.id, getLabel: (user) => user.name },
+);
+
+describe("Combobox.createItems", () => {
+  describe("integration", () => {
+    it("serializes derived values in multiple mode", async () => {
+      expect(
+        await submitSelection(
+          <Combobox.Root items={userItems} multiple name="users" defaultValue={[1, 2]} />,
+        ),
+      ).toEqual({ users: ["1", "2"] });
+    });
+
+    it("serializes a derived value in single mode", async () => {
+      expect(
+        await submitSelection(<Combobox.Root items={userItems} name="user" defaultValue={2} />),
+      ).toEqual({ user: "2" });
+    });
+
+    it("serializes the derived value with itemToStringValue", async () => {
+      expect(
+        await submitSelection(
+          <Combobox.Root
+            items={userItems}
+            name="user"
+            defaultValue={2}
+            itemToStringValue={(id) => `user-${id}`}
+          />,
+        ),
+      ).toEqual({ user: "user-2" });
+    });
+  });
+});
+
+const countries = [
+  { country: "United States", code: "US" },
+  { country: "Canada", code: "CA" },
+  { country: "Australia", code: "AU" },
+];
+type Country = (typeof countries)[number];
+
+function CountryChoices() {
+  return (
+    <>
+      <Select.Trigger>
+        <Select.Value />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner>
+          <Select.Popup>
+            {countries.map((country) => (
+              <Select.Item key={country.code} value={country}>
+                {country.country}
+              </Select.Item>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </>
+  );
+}
+
+describe("<Select.Root />", () => {
+  describe("prop: itemToStringValue", () => {
+    it("uses itemToStringValue for form submission", async () => {
+      expect(
+        await submitSelection(
+          <Select.Root<Country>
+            name="country"
+            defaultValue={countries[0]}
+            itemToStringLabel={(item) => item.country}
+            itemToStringValue={(item) => item.code}
+          >
+            <CountryChoices />
+          </Select.Root>,
+        ),
+      ).toEqual({ country: "US" });
+    });
+
+    it("uses itemToStringValue for multiple selection form submission", async () => {
+      expect(
+        await submitSelection(
+          <Select.Root<Country, true>
+            name="countries"
+            multiple
+            defaultValue={[countries[0], countries[1]]}
+            itemToStringLabel={(item) => item.country}
+            itemToStringValue={(item) => item.code}
+          >
+            <CountryChoices />
+          </Select.Root>,
+        ),
+      ).toEqual({ countries: ["US", "CA"] });
+    });
+  });
+
+  describe("Form", () => {
+    it("submits stringified value to onFormSubmit when itemToStringValue is provided", async () => {
+      expect(
+        await submitSelection(
+          <Field.Root name="country">
+            <Select.Root<Country>
+              defaultValue={countries[0]}
+              itemToStringLabel={(item) => item.country}
+              itemToStringValue={(item) => item.code}
+            >
+              <CountryChoices />
+            </Select.Root>
+          </Field.Root>,
+        ),
+      ).toEqual({ country: "US" });
+    });
+
+    it("submits to an external form when `form` is provided", async () => {
+      expect(
+        await submitExternalSelection(
+          <Select.Root name="country" form="external-form" defaultValue="US">
+            <CodeChoices />
+          </Select.Root>,
+        ),
+      ).toEqual({ country: "US" });
+    });
+
+    it("submits multiple values to an external form when `form` is provided", async () => {
+      expect(
+        await submitExternalSelection(
+          <Select.Root multiple name="countries" form="external-form" value={["US", "CA"]}>
+            <CodeChoices />
+          </Select.Root>,
+        ),
+      ).toEqual({ countries: ["US", "CA"] });
+    });
+
+    it("triggers native HTML validation on submit", async () => {
+      await render(
+        <Form>
+          <Field.Root name="test">
+            <Select.Root required>
+              <Select.Trigger>Choose an option</Select.Trigger>
+            </Select.Root>
+            <Field.Error match="valueMissing" testID="error">
+              required
+            </Field.Error>
+          </Field.Root>
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      expect(screen.queryByTestId("error")).toBeNull();
+      await userEvent.setup().press(screen.getByRole("button", { name: "Submit" }));
+      expect(screen.getByTestId("error")).toHaveTextContent("required");
+    });
+  });
+
+  describe("prop: multiple", () => {
+    it("should serialize multiple values correctly for form submission", async () => {
+      expect(
+        await submitSelection(
+          <Select.Root multiple name="select" value={["a", "c"]}>
+            <LetterChoices />
+          </Select.Root>,
+        ),
+      ).toEqual({ select: ["a", "c"] });
+    });
+
+    it("does not submit multiple values when disabled", async () => {
+      expect(
+        await submitSelection(
+          <Select.Root multiple disabled name="select" value={["a", "c"]}>
+            <LetterChoices />
+          </Select.Root>,
+        ),
+      ).toEqual({});
+    });
+  });
+});
+
+function CodeChoices() {
+  return (
+    <>
+      <Select.Trigger>
+        <Select.Value />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner>
+          <Select.Popup>
+            {countries.map(({ code, country }) => (
+              <Select.Item key={code} value={code}>
+                {country}
+              </Select.Item>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </>
+  );
+}
+
+function LetterChoices() {
+  return (
+    <>
+      <Select.Trigger>
+        <Select.Value />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner>
+          <Select.Popup>
+            {["a", "b", "c"].map((value) => (
+              <Select.Item key={value} value={value}>
+                {value}
+              </Select.Item>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </>
+  );
+}
+
+describe("<Select.Value />", () => {
+  describe("prop: itemToStringLabel", () => {
+    it("falls back to label/value properties when functions are not provided", async () => {
+      const items = [
+        { label: "United States", value: "US" },
+        { label: "Canada", value: "CA" },
+      ];
+      const data = await submitSelection(
+        <Select.Root name="country" value={items[1]}>
+          <Select.Trigger>
+            <Select.Value testID="value" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup>
+                {items.map((item) => (
+                  <Select.Item key={item.value} value={item}>
+                    {item.label}
+                  </Select.Item>
+                ))}
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>,
+      );
+      expect(screen.getByTestId("value")).toHaveTextContent("Canada");
+      expect(data).toEqual({ country: "CA" });
+    });
+  });
+});
+
+function ComboboxCountryChoices({ items = countries }: { items?: Country[] }) {
+  return (
+    <>
+      <Combobox.Input />
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup>
+            <Combobox.List>
+              {items.map((item) => (
+                <Combobox.Item key={item.code} value={item}>
+                  {item.country}
+                </Combobox.Item>
+              ))}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </>
+  );
+}
+
+const countryLabel = (item: Country) => item.country;
+const countryCode = (item: Country) => item.code;
+
+describe("<Combobox.Root />", () => {
+  describe("prop: itemToStringValue", () => {
+    it("uses itemToStringValue for form submission", async () => {
+      expect(
+        await submitSelection(
+          <Combobox.Root<Country>
+            name="country"
+            items={countries}
+            defaultValue={countries[0]}
+            itemToStringLabel={countryLabel}
+            itemToStringValue={countryCode}
+          >
+            <ComboboxCountryChoices />
+          </Combobox.Root>,
+        ),
+      ).toEqual({ country: "US" });
+    });
+
+    it("uses itemToStringValue for multiple selection form submission", async () => {
+      expect(
+        await submitSelection(
+          <Combobox.Root<Country, true>
+            multiple
+            name="countries"
+            items={countries}
+            defaultValue={[countries[0], countries[1]]}
+            itemToStringLabel={countryLabel}
+            itemToStringValue={countryCode}
+          >
+            <ComboboxCountryChoices />
+          </Combobox.Root>,
+        ),
+      ).toEqual({ countries: ["US", "CA"] });
+    });
+  });
+
+  describe("Form", () => {
+    it("submits stringified value to onFormSubmit when itemToStringValue is provided", async () => {
+      const items = countries.slice(0, 2);
+      expect(
+        await submitSelection(
+          <Field.Root name="country">
+            <Combobox.Root<Country>
+              items={items}
+              defaultValue={items[0]}
+              itemToStringLabel={countryLabel}
+              itemToStringValue={countryCode}
+            >
+              <ComboboxCountryChoices items={items} />
+            </Combobox.Root>
+          </Field.Root>,
+        ),
+      ).toEqual({ country: "US" });
+    });
+
+    it("submits to an external form when `form` is provided", async () => {
+      const items = countries.slice(0, 2);
+      expect(
+        await submitExternalSelection(
+          <Combobox.Root<Country>
+            name="country"
+            form="external-form"
+            items={items}
+            defaultValue={items[0]}
+            itemToStringLabel={countryLabel}
+            itemToStringValue={countryCode}
+          >
+            <ComboboxCountryChoices items={items} />
+          </Combobox.Root>,
+        ),
+      ).toEqual({ country: "US" });
+    });
+
+    it("submits multiple values to an external form when `form` is provided", async () => {
+      expect(
+        await submitExternalSelection(
+          <Combobox.Root<Country, true>
+            multiple
+            name="countries"
+            form="external-form"
+            items={countries}
+            defaultValue={[countries[0], countries[2]]}
+            itemToStringLabel={countryLabel}
+            itemToStringValue={countryCode}
+          >
+            <ComboboxCountryChoices />
+          </Combobox.Root>,
+        ),
+      ).toEqual({ countries: ["US", "AU"] });
+    });
+
+    it("triggers native HTML validation on submit", async () => {
+      await render(
+        <Form>
+          <Field.Root name="test" testID="field">
+            <Combobox.Root required>
+              <Combobox.Input testID="input" />
+              <Combobox.Portal>
+                <Combobox.Positioner />
+              </Combobox.Portal>
+            </Combobox.Root>
+            <Field.Error match="valueMissing" testID="error">
+              required
+            </Field.Error>
+          </Field.Root>
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      expect(screen.queryByTestId("error")).toBeNull();
+      await userEvent.setup().press(screen.getByRole("button", { name: "Submit" }));
+      expect(screen.getByTestId("error")).toHaveTextContent("required");
+    });
+  });
+});
+
+function Suggestions({ items }: { items: string[] }) {
+  return (
+    <>
+      <Autocomplete.Input testID="input" />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner>
+          <Autocomplete.Popup>
+            <Autocomplete.List>
+              {items.map((item) => (
+                <Autocomplete.Item key={item} value={item}>
+                  {item}
+                </Autocomplete.Item>
+              ))}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </>
+  );
+}
+
+function submitEditing(input: ReturnType<typeof screen.getByTestId>, text: string) {
+  let prevented = false;
+  return fireEvent(input, "submitEditing", {
+    nativeEvent: { text },
+    preventDefault() {
+      prevented = true;
+    },
+    isDefaultPrevented() {
+      return prevented;
+    },
+    stopPropagation: jest.fn(),
+  });
+}
+
+describe("<Autocomplete.Root />", () => {
+  describe("Form", () => {
+    it("submits the typed input value when wrapped in Field.Root", async () => {
+      const onFormSubmit = jest.fn();
+      const user = userEvent.setup();
+      await render(
+        <Form onFormSubmit={onFormSubmit}>
+          <Field.Root name="search">
+            <Autocomplete.Root>
+              <Autocomplete.Input testID="input" />
+            </Autocomplete.Root>
+          </Field.Root>
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      await user.type(screen.getByTestId("input"), "hello world");
+      await user.press(screen.getByRole("button", { name: "Submit" }));
+      expect(onFormSubmit).toHaveBeenCalledTimes(1);
+      expect(onFormSubmit.mock.calls[0][0]).toEqual({ search: "hello world" });
+    });
+
+    it("submits to an external form when `form` is provided", async () => {
+      const submit = jest.fn();
+      const user = userEvent.setup();
+      await render(
+        <>
+          <Form id="external-form" onFormSubmit={submit}>
+            <Button type="submit">Submit</Button>
+          </Form>
+          <Autocomplete.Root name="query" form="external-form">
+            <Autocomplete.Input testID="input" />
+          </Autocomplete.Root>
+        </>,
+      );
+      await user.type(screen.getByTestId("input"), "base ui");
+      await user.press(screen.getByRole("button", { name: "Submit" }));
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit.mock.calls[0][0]).toEqual({ query: "base ui" });
+    });
+
+    it("triggers native validation when required and empty", async () => {
+      await render(
+        <Form>
+          <Field.Root name="auto" testID="field">
+            <Autocomplete.Root required>
+              <Autocomplete.Input testID="input" />
+            </Autocomplete.Root>
+            <Field.Error match="valueMissing" testID="error">
+              required
+            </Field.Error>
+          </Field.Root>
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      expect(screen.queryByTestId("error")).toBeNull();
+      await userEvent.setup().press(screen.getByRole("button", { name: "Submit" }));
+      expect(screen.getByTestId("error")).toHaveTextContent("required");
+    });
+
+    it("submits the input value directly (not selection value)", async () => {
+      const submit = jest.fn();
+      const user = userEvent.setup();
+      await render(
+        <Form onFormSubmit={submit}>
+          <Field.Root name="search">
+            <Autocomplete.Root>
+              <Suggestions items={["apple", "banana"]} />
+            </Autocomplete.Root>
+          </Field.Root>
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      await user.type(screen.getByTestId("input"), "appl");
+      await user.press(screen.getByRole("button", { name: "Submit" }));
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit.mock.calls[0][0]).toEqual({ search: "appl" });
+    });
+
+    it("Enter submits when no item is highlighted", async () => {
+      const submit = jest.fn();
+      const user = userEvent.setup();
+      await render(
+        <Form onFormSubmit={submit}>
+          <Field.Root name="search">
+            <Autocomplete.Root items={["alpha", "beta"]} openOnInputClick>
+              <Suggestions items={["alpha", "beta"]} />
+            </Autocomplete.Root>
+          </Field.Root>
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      const input = screen.getByTestId("input");
+      await user.press(input);
+      await submitEditing(input, "");
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it("pressing Enter in the Input submits the owning form when no item is highlighted", async () => {
+      const submit = jest.fn();
+      const user = userEvent.setup();
+      await render(
+        <Form onFormSubmit={submit}>
+          <Field.Root name="q">
+            <Autocomplete.Root items={["alpha", "alpine"]} submitOnItemClick>
+              <Suggestions items={["alpha", "alpine"]} />
+            </Autocomplete.Root>
+          </Field.Root>
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      const input = screen.getByTestId("input");
+      await user.type(input, "xyz", { skipBlur: true });
+      await submitEditing(input, "xyz");
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit.mock.calls[0][0]).toEqual({ q: "xyz" });
+    });
+  });
+
+  describe("prop: submitOnItemClick", () => {
+    it("prevents submit on Enter when an item is highlighted by default (false)", async () => {
+      const onFormSubmit = jest.fn();
+      const user = userEvent.setup();
+      await render(
+        <Form onFormSubmit={onFormSubmit}>
+          <Field.Root name="search">
+            <Autocomplete.Root items={["apple", "banana"]} autoHighlight>
+              <Suggestions items={["apple", "banana"]} />
+            </Autocomplete.Root>
+          </Field.Root>
+        </Form>,
+      );
+      const input = screen.getByTestId("input");
+      await user.type(input, "a", { skipBlur: true });
+      expect(screen.getByRole("option", { name: "apple" })).toHaveProp("data-highlighted", "");
+      await submitEditing(input, "a");
+      expect(input).toHaveDisplayValue("apple");
+      expect(onFormSubmit).not.toHaveBeenCalled();
+    });
+
+    it("when true, clicking with pointer submits the owning form", async () => {
+      const onFormSubmit = jest.fn();
+      const user = userEvent.setup();
+      await render(
+        <Form onFormSubmit={onFormSubmit}>
+          <Field.Root name="q">
+            <Autocomplete.Root items={["alpha", "alpine"]} submitOnItemClick>
+              <Suggestions items={["alpha", "alpine"]} />
+            </Autocomplete.Root>
+          </Field.Root>
+        </Form>,
+      );
+      await user.type(screen.getByTestId("input"), "al", { skipBlur: true });
+      await user.press(screen.getByRole("option", { name: "alpha" }));
+      expect(onFormSubmit).toHaveBeenCalledTimes(1);
+      expect(onFormSubmit.mock.calls[0][0]).toEqual({ q: "alpha" });
+    });
+
+    it("when true, clicking with pointer submits an associated external form when `form` is provided", async () => {
+      const submit = jest.fn();
+      const user = userEvent.setup();
+      await render(
+        <>
+          <Form id="external-form" onFormSubmit={submit} />
+          <Autocomplete.Root
+            items={["alpha", "alpine"]}
+            name="q"
+            form="external-form"
+            submitOnItemClick
+          >
+            <Suggestions items={["alpha", "alpine"]} />
+          </Autocomplete.Root>
+        </>,
+      );
+      await user.type(screen.getByTestId("input"), "al", { skipBlur: true });
+      await user.press(screen.getByRole("option", { name: "alpha" }));
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit.mock.calls[0][0]).toEqual({ q: "alpha" });
+    });
+
+    it("when true, pressing Enter in the Input submits the owning form when an item is highlighted", async () => {
+      const onFormSubmit = jest.fn();
+      const user = userEvent.setup();
+      await render(
+        <Form onFormSubmit={onFormSubmit}>
+          <Field.Root name="q">
+            <Autocomplete.Root items={["alpha", "alpine"]} submitOnItemClick>
+              <Suggestions items={["alpha", "alpine"]} />
+            </Autocomplete.Root>
+          </Field.Root>
+        </Form>,
+      );
+      const input = screen.getByTestId("input");
+      await user.type(input, "al", { skipBlur: true });
+      await fireEvent(input, "keyPress", {
+        nativeEvent: { key: "ArrowDown" },
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      });
+      expect(screen.getByRole("option", { name: "alpha" })).toHaveProp("data-highlighted", "");
+      await submitEditing(input, "al");
+      expect(onFormSubmit).toHaveBeenCalledTimes(1);
+      expect(onFormSubmit.mock.calls[0][0]).toEqual({ q: "alpha" });
+    });
+  });
+});

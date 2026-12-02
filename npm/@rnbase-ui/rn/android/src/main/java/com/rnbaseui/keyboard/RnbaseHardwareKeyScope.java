@@ -1,0 +1,372 @@
+package com.rnbaseui.keyboard;
+
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewParent;
+import android.view.ViewTreeObserver;
+import android.widget.EditText;
+import com.facebook.react.bridge.Arguments;
+import com.facebook.react.bridge.ReadableArray;
+import com.facebook.react.bridge.ReadableMap;
+import com.facebook.react.bridge.WritableMap;
+import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.UIManagerHelper;
+import com.facebook.react.uimanager.events.Event;
+import com.facebook.react.uimanager.events.EventCategoryDef;
+import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.views.textinput.ReactEditText;
+import com.facebook.react.views.view.ReactViewGroup;
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+final class RnbaseHardwareKeyScope extends ReactViewGroup {
+  static final String KEY_EVENT = "topHardwareKey";
+  // An input registration is a layout-neutral sibling of a stock RN EditText.
+  // Keep the lookup weak and use it only from Android's UI thread.
+  private static final Map<View, WeakReference<RnbaseHardwareKeyScope>> inputs = new WeakHashMap<>();
+  private static final Set<View> installed = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+  private static final OnKeyListener inputKeys = (view, code, event) -> {
+    RnbaseHardwareKeyScope owner = registeredInput(view);
+    return owner != null && owner.handle(event, view);
+  };
+
+  private final Set<String> bindings = new HashSet<>();
+  private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
+  private final Map<Long, Long> pressed = new HashMap<>();
+  private final ThemedReactContext reactContext;
+  private int inputTag;
+  private boolean menuTrigger;
+  private View input;
+  private ViewTreeObserver inputObserver;
+  private String textInputMode;
+  private String readOnlyText;
+  private RnbaseReadOnlyInput readOnlyInput;
+  private boolean pendingFocus;
+  private Runnable pendingMenuFocus;
+
+  RnbaseHardwareKeyScope(ThemedReactContext context) {
+    super(context);
+    reactContext = context;
+  }
+
+  void setKeyBindings(ReadableArray keys) {
+    bindings.clear();
+    if (keys != null) {
+      for (int i = 0; i < keys.size(); i++) {
+        bindings.add(keys.getString(i));
+      }
+    }
+  }
+
+  void setInputTag(int tag) {
+    inputTag = tag;
+  }
+
+  void setMenuTrigger(boolean trigger) {
+    menuTrigger = trigger;
+  }
+
+  void setMenuBindings(ReadableArray targets) {
+    menuBindings.clear();
+    if (targets == null) return;
+    for (int i = 0; i < targets.size(); i++) {
+      ReadableMap target = targets.getMap(i);
+      ReadableArray keys = target.getArray("keys");
+      Set<String> registered = new HashSet<>();
+      for (int j = 0; j < keys.size(); j++) registered.add(keys.getString(j));
+      menuBindings.put(target.getInt("tag"), registered);
+    }
+  }
+
+  void focusMenuTarget(int tag) {
+    cancelMenuFocus();
+    if (!isAttachedToWindow()) {
+      // View queues this callback until it is attached to the Fabric surface.
+      pendingMenuFocus = () -> focusMenuTarget(tag);
+      postOnAnimation(pendingMenuFocus);
+      return;
+    }
+    focusMenuTarget(tag, getRootView().findFocus(), 3);
+  }
+
+  private void focusMenuTarget(int tag, View previousFocus, int frames) {
+    pendingMenuFocus = null;
+    if (!isAttachedToWindow() || getRootView().findFocus() != previousFocus) return;
+
+    View target = menuTrigger && tag == inputTag ? input
+        : menuBindings.containsKey(tag) ? getRootView().findViewById(tag) : null;
+    if (target != null && target != this && target.isShown() && target.isFocusable()
+        && !(target instanceof EditText) && target.requestFocusFromTouch()) {
+      return;
+    }
+    // Fabric can dispatch a command one frame before the popup's target or bindings mount.
+    if (frames > 0) {
+      pendingMenuFocus = () -> focusMenuTarget(tag, previousFocus, frames - 1);
+      postOnAnimation(pendingMenuFocus);
+    }
+  }
+
+  private void cancelMenuFocus() {
+    if (pendingMenuFocus != null) {
+      removeCallbacks(pendingMenuFocus);
+      pendingMenuFocus = null;
+    }
+  }
+
+  void setTextInputMode(String mode) {
+    textInputMode = mode;
+    if (!"readonly".equals(mode)) {
+      pendingFocus = false;
+    }
+  }
+
+  void setReadOnlyText(String text) {
+    readOnlyText = text;
+  }
+
+  void focusReadOnlyInput() {
+    if (readOnlyInput != null) {
+      readOnlyInput.focus();
+    } else if ("readonly".equals(textInputMode)) {
+      pendingFocus = true;
+    }
+  }
+
+  @Override
+  protected void onAttachedToWindow() {
+    super.onAttachedToWindow();
+    attachInput();
+  }
+
+  @Override
+  protected void onDetachedFromWindow() {
+    stopLookingForInput();
+    detachInput();
+    pendingFocus = false;
+    cancelMenuFocus();
+    pressed.clear();
+    super.onDetachedFromWindow();
+  }
+
+  private final ViewTreeObserver.OnGlobalLayoutListener connectInput = this::connectInput;
+
+  private final OnAttachStateChangeListener inputAttachment = new OnAttachStateChangeListener() {
+    @Override public void onViewAttachedToWindow(View view) {}
+
+    @Override public void onViewDetachedFromWindow(View view) {
+      detachInput();
+      post(() -> {
+        if (isAttachedToWindow()) {
+          attachInput();
+        }
+      });
+    }
+  };
+
+  private void connectInput() {
+    if (input != null || !isAttachedToWindow() || inputTag <= 0 || !tracksInput()) {
+      return;
+    }
+    View view = getRootView().findViewById(inputTag);
+    if (view == null || !view.isAttachedToWindow() || registeredInput(view) != null) {
+      return;
+    }
+    stopLookingForInput();
+    // Android has one OnKeyListener slot. Register stock RN hosts, which leave it free.
+    Class<?> host = menuTrigger ? ReactViewGroup.class : ReactEditText.class;
+    if (view.getClass() == host) {
+      input = view;
+      inputs.put(view, new WeakReference<>(this));
+      view.addOnAttachStateChangeListener(inputAttachment);
+      if (installed.add(view)) {
+        view.setOnKeyListener(inputKeys);
+      }
+      updateInputMode();
+    }
+  }
+
+  private boolean tracksInput() {
+    return menuTrigger || textInputMode != null || !bindings.isEmpty();
+  }
+
+  void attachInput() {
+    stopLookingForInput();
+    if (input != null && input.getId() == inputTag && tracksInput()) {
+      updateInputMode();
+      return;
+    }
+    detachInput();
+    if (isAttachedToWindow() && inputTag > 0 && tracksInput()) {
+      inputObserver = getViewTreeObserver();
+      inputObserver.addOnGlobalLayoutListener(connectInput);
+      connectInput();
+    }
+  }
+
+  private void updateInputMode() {
+    if ("readonly".equals(textInputMode) && readOnlyText != null) {
+      if (readOnlyInput == null) {
+        readOnlyInput = new RnbaseReadOnlyInput((ReactEditText) input);
+      }
+      readOnlyInput.setValue(readOnlyText);
+      if (pendingFocus) {
+        pendingFocus = false;
+        readOnlyInput.focus();
+      }
+    } else if (readOnlyInput != null) {
+      readOnlyInput.release(textInputMode);
+      readOnlyInput = null;
+    }
+  }
+
+  private void stopLookingForInput() {
+    if (inputObserver != null && inputObserver.isAlive()) {
+      inputObserver.removeOnGlobalLayoutListener(connectInput);
+    }
+    inputObserver = null;
+  }
+
+  private void detachInput() {
+    if (readOnlyInput != null) {
+      readOnlyInput.release(null);
+      readOnlyInput = null;
+    }
+    if (registeredInput(input) == this) {
+      inputs.remove(input);
+      input.removeOnAttachStateChangeListener(inputAttachment);
+      // The shared listener has no owner now and delegates every key. Android has
+      // no public getter to tell whether application code replaced it, so do not clear it.
+    }
+    input = null;
+  }
+
+  private static RnbaseHardwareKeyScope registeredInput(View view) {
+    WeakReference<RnbaseHardwareKeyScope> ref = inputs.get(view);
+    return ref == null ? null : ref.get();
+  }
+
+  @Override
+  public boolean dispatchKeyEventPreIme(KeyEvent event) {
+    return dispatchToScope(event) || super.dispatchKeyEventPreIme(event);
+  }
+
+  @Override
+  public boolean dispatchKeyEvent(KeyEvent event) {
+    return dispatchToScope(event) || super.dispatchKeyEvent(event);
+  }
+
+  private boolean dispatchToScope(KeyEvent event) {
+    View focused = findFocus();
+    if (focused == null || focused == this || keyName(event) == null) {
+      return false;
+    }
+    // Start at the actual focused view so an inner popup or input can own its keys.
+    RnbaseHardwareKeyScope editor = registeredInput(focused);
+    if (editor != null && editor.handle(event, focused)) {
+      return true;
+    }
+    for (ViewParent parent = focused.getParent(); parent instanceof View; parent = parent.getParent()) {
+      if (parent instanceof RnbaseHardwareKeyScope
+          && ((RnbaseHardwareKeyScope) parent).handle(event, focused)) {
+        return true;
+      }
+      if (parent == this) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  private boolean handle(KeyEvent event, View focused) {
+    if (!focused.isFocused() || !focused.hasWindowFocus()) {
+      return false;
+    }
+    String key = keyName(event);
+    if (key == null) {
+      return false;
+    }
+    long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
+    boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
+    boolean escape = key.equals("Escape");
+    if (event.getAction() == KeyEvent.ACTION_UP) {
+      if (!tracked) {
+        return false;
+      }
+      pressed.remove(id);
+      // Wait for Escape release so it cannot reach Android's modal-close handler
+      // after React unmounts the inner owner in response to the same press.
+      if (escape && !event.isCanceled() && accepts(event, focused, key)) {
+        emit(event, focused, key);
+      }
+      return true;
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || (!tracked && !accepts(event, focused, key))) {
+      return false;
+    }
+    if (!escape && !emit(event, focused, key)) {
+      return false;
+    }
+    pressed.put(id, event.getDownTime());
+    return true;
+  }
+
+  private boolean accepts(KeyEvent event, View focused, String key) {
+    Set<String> menuKeys = focused instanceof EditText ? null : menuBindings.get(focused.getId());
+    return (event.hasNoModifiers() && (bindings.contains(key) || (menuKeys != null && menuKeys.contains(key))))
+        || ((event.hasModifiers(KeyEvent.META_CTRL_ON) || event.hasModifiers(KeyEvent.META_META_ON))
+            && bindings.contains("Mod+" + key));
+  }
+
+  private boolean emit(KeyEvent event, View focused, String key) {
+    EventDispatcher dispatcher = UIManagerHelper.getEventDispatcherForReactTag(reactContext, getId());
+    if (dispatcher == null) {
+      return false;
+    }
+    WritableMap data = Arguments.createMap();
+    data.putInt("focusedTag", focused.getId());
+    data.putString("key", key);
+    data.putBoolean("altKey", event.isAltPressed());
+    data.putBoolean("ctrlKey", event.isCtrlPressed());
+    data.putBoolean("metaKey", event.isMetaPressed());
+    data.putBoolean("shiftKey", event.isShiftPressed());
+    data.putBoolean("repeat", event.getRepeatCount() > 0);
+    dispatcher.dispatchEvent(new HardwareKeyEvent(UIManagerHelper.getSurfaceId(this), getId(), data));
+    return true;
+  }
+
+  private static String keyName(KeyEvent event) {
+    switch (event.getKeyCode()) {
+      case KeyEvent.KEYCODE_ENTER:
+      case KeyEvent.KEYCODE_NUMPAD_ENTER: return "Enter";
+      case KeyEvent.KEYCODE_SPACE: return " ";
+      case KeyEvent.KEYCODE_DPAD_UP: return "ArrowUp";
+      case KeyEvent.KEYCODE_DPAD_DOWN: return "ArrowDown";
+      case KeyEvent.KEYCODE_DPAD_LEFT: return "ArrowLeft";
+      case KeyEvent.KEYCODE_DPAD_RIGHT: return "ArrowRight";
+      case KeyEvent.KEYCODE_MOVE_HOME: return "Home";
+      case KeyEvent.KEYCODE_MOVE_END: return "End";
+      case KeyEvent.KEYCODE_ESCAPE: return "Escape";
+      case KeyEvent.KEYCODE_DEL: return "Backspace";
+      case KeyEvent.KEYCODE_FORWARD_DEL: return "Delete";
+      default: return null;
+    }
+  }
+
+  private static final class HardwareKeyEvent extends Event<HardwareKeyEvent> {
+    private final WritableMap data;
+
+    HardwareKeyEvent(int surfaceId, int viewTag, WritableMap data) {
+      super(surfaceId, viewTag);
+      this.data = data;
+    }
+
+    @Override public String getEventName() { return KEY_EVENT; }
+    @Override public boolean canCoalesce() { return false; }
+    @Override public int getEventCategory() { return EventCategoryDef.DISCRETE; }
+    @Override protected WritableMap getEventData() { return data; }
+  }
+}

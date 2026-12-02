@@ -1,0 +1,359 @@
+const checkbox = "checkbox/root/CheckboxRoot.test.tsx";
+const indicator = "checkbox/indicator/CheckboxIndicator.test.tsx";
+const group = "checkbox-group/CheckboxGroup.test.tsx";
+const parent = "checkbox-group/useCheckboxGroupParent.test.tsx";
+const radio = "radio/root/RadioRoot.test.tsx";
+const radioGroup = "radio-group/RadioGroup.test.tsx";
+const switchRoot = "switch/root/SwitchRoot.test.tsx";
+const interactions = "choice-interactions.native.test.tsx";
+const labels = "choice-labels.native.test.tsx";
+const field = "choice-field.native.test.tsx";
+
+const hidden =
+  "The native fixture exercises the exposed control and its state. A separate hidden HTML checkbox and its ID, checked state or click target are specific to the browser.";
+const labelFor =
+  "The native fixture verifies the label text, host IDs, accessibilityLabelledBy association and applicable activation. The HTML label for attribute and hidden input association remain browser-specific.";
+const required =
+  "The native fixture verifies the component's public required state. Browser accessibility tree interpretation of aria-required remains platform-specific.";
+const readOnly =
+  "The native fixture verifies the public readOnly state and actual activation behavior. React Native accessibilityState has no readOnly field for checkbox and switch hosts.";
+const disabled =
+  "The native fixture verifies accessibilityState.disabled and native activation eligibility. The HTML distinction between aria-disabled and the disabled attribute applies to the web host.";
+const ancestorClick =
+  "A native press dispatches the original root callback and changes the checked state once. DOM click bubbling through an ancestor is not represented by the React Native responder callback.";
+const stopPropagation =
+  "The native press supplies the consumer event and preserves stopPropagation plus the checked change. The DOM ancestor click assertion still needs browser event propagation.";
+const hardware =
+  "The public native key handlers preserve the asserted key and resulting checked value. The browser's Tab focus traversal is not simulated.";
+const modifier =
+  "The native key handler preserves the Shift modifier and checked-change payload on a supported keyboard activation. A browser click while Shift is held is a distinct DOM input route.";
+const ref =
+  "The forwarded and input refs resolve to the same native host, and focus and blur are callable during attachment. The HTML click method and hidden-input mount interval have no native equivalent.";
+const values =
+  "Native Form preserves the submission order, registration key and logical checked value. The source's uncheckedValue, value and default on strings describe HTML FormData tokens.";
+const name =
+  "The native Form submission proves registration under the original name without exposing it on the public host. A hidden HTML input name attribute is browser-only.";
+const ssr =
+  "The native fixture preserves the mounted control IDs and label or parent association for every original row. The pre-hydration HTML markup and browser hydration step remain browser-only.";
+const namePriority =
+  "The native fixture verifies explicit-name precedence over the actual Field.Label association, including render element labels. The paired wrapping HTML label row uses the browser's implicit label association.";
+const changingName =
+  "The original native and Field.Label rows preserve all name/registration transitions using a custom-rendered and default native Field.Label. Browser automatic association through HTML label for is separate.";
+const wrapped =
+  "The native fixture preserves control press and label activation behavior through Field.Label. A wrapping or sibling HTML label and its native input lookup are browser-specific.";
+const groupValidity =
+  "The native fixture verifies the original group value sequence and the disabled child's invalid state clearing. HTML input.validity.customError remains browser-specific.";
+const implicitEnter =
+  "The native fixture dispatches Enter on the focused public checkbox. Android Fabric hardware delivery is verified separately. iOS generic View hosts do not expose physical Enter to the component.";
+const implicitEnterValue =
+  implicitEnter +
+  " The unchecked field has logical value false in native Form. Unchecked HTML checkbox controls are absent from FormData.";
+const implicitEnterAncestor =
+  implicitEnter +
+  " The Android bridge relays the same cancellation state to the actual enclosing Form. Generic View ancestors are outside this transport.";
+const radioLabel =
+  "Native Field.Item and Field.Label provide the associated name. The browser's wrapping HTML label and its implicit association are platform-specific.";
+
+const activation = [
+  [
+    "prop: onClick › propagates a single click event to ancestors per user click (nativeButton=%s)",
+    ancestorClick,
+  ],
+  [
+    "prop: onClick › does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
+    stopPropagation,
+  ],
+  [
+    "interactions › tolerates imperative interaction in its ref callback before the hidden input mounts",
+    ref,
+  ],
+  ["prop: disabled › uses aria-disabled instead of HTML disabled", disabled],
+  ["prop: readOnly › should have the `aria-readonly` attribute", readOnly],
+  ["prop: readOnly › should not have the aria attribute when `readOnly` is not set", readOnly],
+  ["prop: readOnly › should not change its state when its label is clicked", wrapped],
+  "can render a native button",
+];
+const associations = [
+  ["sets `aria-labelledby` from a sibling label associated with the hidden input", labelFor],
+  ["updates fallback `aria-labelledby` when the hidden input id changes", labelFor],
+  ["prefers `aria-label` over an associated label", namePriority],
+  ["prefers a render element's `aria-label` over an associated label", namePriority],
+];
+const form = [
+  ["Field › should receive name prop from Field.Root", name],
+  ["should set the name attribute only on the input", name],
+  ["Form › matches native checkbox form submission behavior", values],
+];
+const originalCases = [
+  [
+    checkbox,
+    "<Checkbox.Root />",
+    interactions,
+    [
+      ...activation,
+      ["ARIA attributes › sets the correct aria attributes", required],
+      ["interactions › should change its state when clicked", hidden],
+      "interactions › should update its state when changed from outside",
+      "interactions › should call onCheckedChange when clicked",
+      [
+        "interactions › should report keyboard modifier event properties when calling onCheckedChange",
+        modifier,
+      ],
+      ["interactions › should update its state if the underlying input is toggled", hidden],
+      ["should update its state if the underlying input is toggled", hidden],
+      ["interactions › can be activated with Space key", hardware],
+      ["interactions › does not activate with Enter key", hardware],
+      "prop: disabled › should not change its state when clicked",
+      "prop: readOnly › should not change its state when clicked",
+      "prop: indeterminate › should not change its state when clicked",
+      "should place the style hooks on the root and the indicator",
+    ],
+  ],
+  [
+    indicator,
+    "<Checkbox.Indicator />",
+    interactions,
+    ["should remove the indicator when there is no exit animation defined"],
+  ],
+  [
+    switchRoot,
+    "<Switch.Root />",
+    interactions,
+    [
+      ...activation,
+      ["interactions › can be activated with $key key", hardware],
+      ["interactions › ignores a hidden input click canceled before React handles it", hidden],
+      [
+        "prop: onCheckedChange › should report keyboard modifier event properties when calling onCheckedChange",
+        modifier,
+      ],
+    ],
+  ],
+  [
+    checkbox,
+    "<Checkbox.Root />",
+    labels,
+    [
+      ...associations,
+      ["id › drops an explicit id when the prop is removed (nativeButton=%s)", labelFor],
+      [
+        "id › does not reuse an unmounted Checkbox id for a keyed id-less Checkbox (nativeButton=%s)",
+        labelFor,
+      ],
+      [
+        "with native <label> › should associate `id` with the native button when `nativeButton=true`",
+        labelFor,
+      ],
+      ["with native <label> › falls back to the Field control id when id is empty", labelFor],
+      [
+        "Field › Field.Label › explicit association › when label and checkbox are siblings",
+        labelFor,
+      ],
+      ["Field › Field.Label › implicit association › sets `for` on the label", labelFor],
+      "Field › Field.Description",
+      ["should change state when clicking the checkbox if it has a wrapping label", wrapped],
+      ["ignores a blank `aria-label` (%j)", namePriority],
+      [
+        "dynamic %s label › updates the accessible name when `aria-label` is added, cleared, or removed",
+        changingName,
+      ],
+      [
+        "dynamic %s label › updates the accessible name when the associated label mounts and unmounts",
+        changingName,
+      ],
+    ],
+  ],
+  [
+    switchRoot,
+    "<Switch.Root />",
+    labels,
+    [
+      ...associations.map(([title, remaining]) => ["extra props › " + title, remaining]),
+      [
+        "with native <label> › should associate `id` with the native button when `nativeButton=true`",
+        labelFor,
+      ],
+      ["Field › Field.Label › implicit › sets `for` on the label", labelFor],
+      [
+        "Field › Field.Label › explicit association › when the label is sibling to the switch",
+        labelFor,
+      ],
+      ["Field › Field.Label › explicit association › when rendering a non-native button", labelFor],
+      ["Field › Field.Label › explicit association › when rendering a non-native label", labelFor],
+    ],
+  ],
+  [
+    group,
+    "<CheckboxGroup />",
+    labels,
+    [
+      [
+        "Field.Label › keeps checkbox ids unique when the group shares one Field.Root (nativeButton=%s)",
+        labelFor,
+      ],
+      [
+        "Field.Label › keeps ids unique without allValues in a shared Field.Root (nativeButton=%s)",
+        labelFor,
+      ],
+      [
+        "Field.Label › labels the group rather than pointing Field.Label at one checkbox inside it",
+        ssr,
+      ],
+      [
+        "Field.Label › gives each checkbox in a shared Field.Root its own accessible name",
+        labelFor,
+      ],
+      [
+        "Field.Label › associates Field.Label with a grouped Checkbox during SSR (nativeButton=$nativeButton, parent=$parent)",
+        ssr,
+      ],
+      [
+        "Field.Label › points parent aria-controls at the children once they register (nativeButton=%s)",
+        ssr,
+      ],
+      ["Field.Label › implicit association", labelFor],
+      ["Field.Label › explicit association", labelFor],
+    ],
+  ],
+  [
+    parent,
+    "useCheckboxGroupParent",
+    labels,
+    [
+      "keeps a rendered child id in aria-controls (nativeButton=%s)",
+      ["references the exposed child rather than its custom-id input without nativeButton", hidden],
+    ],
+  ],
+  [
+    checkbox,
+    "<Checkbox.Root />",
+    field,
+    [
+      ...form,
+      [
+        "Form › should submit uncheckedValue when checkbox is unchecked and uncheckedValue is specified",
+        values,
+      ],
+      "Form › does not submit uncheckedValue when disabled",
+      ["Form › should submit custom uncheckedValue when checkbox is unchecked", values],
+      "Field › [data-touched]",
+      "Field › [data-valid]",
+      "Field › prop: validationMode=onBlur",
+    ],
+  ],
+  [
+    checkbox,
+    "<Checkbox.Root />",
+    "checkbox-enter.native.test.tsx",
+    [
+      ["Form › submits the form when Enter is pressed while focused", implicitEnterValue],
+      [
+        "Form › does not submit the form with Enter when the consumer prevents default",
+        implicitEnter,
+      ],
+      [
+        "Form › does not submit the form with Enter when an ancestor prevents default",
+        implicitEnterAncestor,
+      ],
+      ["Form › submits the form with Enter when readOnly", implicitEnter],
+      ["Form › submits the form once with Enter when rendered as a native button", implicitEnter],
+      ["Form › does not submit the form with Enter when there is no submit button", implicitEnter],
+      [
+        "Form › does not submit the form with Enter when the default button is disabled",
+        implicitEnter,
+      ],
+      ["Form › submits to an external form with Enter when `form` is provided", implicitEnter],
+    ],
+  ],
+  [
+    radio,
+    "<Radio.Root />",
+    "radio-native-labels.native.test.tsx",
+    [
+      ["prefers `aria-label` over an associated label", radioLabel],
+      ["prefers a render element's `aria-label` over an associated label", radioLabel],
+    ],
+  ],
+  [
+    radioGroup,
+    "<RadioGroup />",
+    "radio-native-labels.native.test.tsx",
+    [
+      "Fieldset › labels the radio group from the fieldset legend",
+      "Fieldset › updates label precedence without retaining replaced or unmounted IDs",
+    ],
+  ],
+  [
+    switchRoot,
+    "<Switch.Root />",
+    field,
+    [
+      ...form,
+      ["should not set the value attribute by default", values],
+      ["should set the value attribute only on the input", values],
+      ["prop: required › should have the `aria-required` attribute", required],
+      ["prop: required › should not have the aria attribute when `required` is not set", required],
+    ],
+  ],
+  [
+    group,
+    "<CheckboxGroup />",
+    field,
+    [
+      [
+        "Field › clears custom validity from disabled registered inputs when the group becomes valid",
+        groupValidity,
+      ],
+    ],
+  ],
+];
+
+const dedicatedCases = {};
+const behaviorResiduals = [];
+for (const [file, suite, testFile, rows] of originalCases) {
+  const titles = ((dedicatedCases[file] ??= {})[testFile] ??= []);
+  for (const row of rows) {
+    const [suffix, remaining] = typeof row === "string" ? [row] : row;
+    const title = suite + " › " + suffix;
+    titles.push(title);
+    if (remaining) behaviorResiduals.push({ file: "src/" + file, title, remaining });
+  }
+}
+
+function unportedCases(file, suite, titles, reason) {
+  return titles.map((title) => ({
+    file: "src/" + file,
+    title: suite + " › " + title,
+    status: "unported-behavior",
+    reason,
+  }));
+}
+
+const behaviorGaps = [
+  {
+    file: "src/" + indicator,
+    title: "<Checkbox.Indicator /> › should remove the indicator when the animation finishes",
+    status: "browser-only",
+    reason:
+      "The original test waits for a CSS keyframe animationend on the indicator, which React Native View does not emit.",
+  },
+  ...unportedCases(
+    "checkbox/root/CheckboxRoot.react17.test.tsx",
+    "<Checkbox.Root /> with the React 17 id fallback",
+    [
+      "drops an explicit id when the prop is removed (nativeButton=%s)",
+      "does not reuse an unmounted Checkbox id for a keyed id-less Checkbox (nativeButton=%s)",
+      "assigns the label association once the fallback ids arrive (nativeButton=%s)",
+      "wires parent aria-controls once the fallback ids are assigned (nativeButton=%s)",
+    ],
+    "The original removes React.useId in a React 17 compatibility fixture. The supported native runtime uses React 19 with useId, and explicit/generated native ID handoff is covered separately.",
+  ),
+  ...unportedCases(
+    checkbox,
+    "<Checkbox.Root /> › Field › [data-focused] without a blur event",
+    ["is kept when the checkbox is focused during mount in StrictMode"],
+    "The source imperatively moves focus during StrictMode mount. RNTL cannot deliver a native focus event from a generic View ref's focus call, so this exact mount-time lifecycle remains unverified.",
+  ),
+];
+
+module.exports = { behaviorGaps, behaviorResiduals, dedicatedCases };
