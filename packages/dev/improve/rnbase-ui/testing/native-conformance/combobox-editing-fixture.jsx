@@ -158,9 +158,12 @@ export async function comboboxKeyDown(target, fields, bubble = false) {
   return event;
 }
 
-export async function comboboxPointer(target, name = "pointerMove") {
+export async function comboboxPointer(target, name = "pointerMove", relatedTarget) {
   const host = fixture.refs.get(target.props.testID)?.host;
   if (!host) throw new Error("No registered Combobox host for the pointer target");
+  const relatedHost = relatedTarget && fixture.refs.get(relatedTarget.props.testID)?.host;
+  if (relatedTarget && !relatedHost)
+    throw new Error("No registered Combobox related pointer target");
   await fireEvent(
     target,
     name,
@@ -168,6 +171,7 @@ export async function comboboxPointer(target, name = "pointerMove") {
       target: host,
       currentTarget: host,
       pointerType: "mouse",
+      relatedTarget: relatedHost ?? null,
     }),
   );
   await notifyFocus();

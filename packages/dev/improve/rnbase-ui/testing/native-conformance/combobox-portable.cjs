@@ -1,4 +1,13 @@
 const comboboxPortableCases = {
+  "autocomplete/root/AutocompleteRoot.test.tsx": [
+    "<Autocomplete.Root /> › keyboard interactions › fills the input with the highlighted item on Space while the input is empty",
+    "<Autocomplete.Root /> › drops a pending inline completion when readOnly is turned on",
+    "<Autocomplete.Root /> › prop: autoHighlight › highlights the first item when opening via ArrowDown",
+    "<Autocomplete.Root /> › prop: keepHighlight › keeps the current highlight when the pointer leaves the list",
+    "<Autocomplete.Root /> › prop: keepHighlight › clears the highlight when the pointer leaves the list without keepHighlight",
+    "<Autocomplete.Root /> › prop: keepHighlight › continues keyboard navigation from the kept highlight after pointer leave",
+    '<Autocomplete.Root /> › prop: mode › mode="both": a completion queued after a pointer highlight does not replace an external controlled update',
+  ],
   "combobox/chip-remove/ComboboxChipRemove.test.tsx": [
     "<Combobox.ChipRemove /> › interaction behavior › should focus input after removing chip",
     "<Combobox.ChipRemove /> › interaction behavior › should keep the popup open while removing a chip",
@@ -8,6 +17,7 @@ const comboboxPortableCases = {
     "<Combobox.ChipRemove /> › interaction behavior › should handle keyboard activation",
   ],
   "combobox/chip/ComboboxChip.test.tsx": [
+    "<Combobox.Chip /> › interaction behavior › should focus input on mouse down when enabled",
     "<Combobox.Chip /> › prop: disabled › should prevent deletion when disabled",
     "<Combobox.Chip /> › prop: disabled › should prevent mouse interactions when disabled",
     "<Combobox.Chip /> › prop: disabled › should prevent focus when disabled",
@@ -67,6 +77,8 @@ const comboboxPortableCases = {
     "<Combobox.Popup /> › honors initialFocus={false}",
   ],
   "combobox/root/ComboboxRoot.test.tsx": [
+    "<Combobox.Root /> › coverage edge cases › clears a multiple inline query on close",
+    "<Combobox.Root /> › coverage edge cases › omits groups with no matching items",
     "<Combobox.Root /> › does not focus input when closing via trigger click (input inside popup)",
     "<Combobox.Root /> › IME composition › does not select the highlighted item with an Enter that commits IME text",
     "<Combobox.Root /> › calls onOpenChangeComplete after the closed popup resets the input",

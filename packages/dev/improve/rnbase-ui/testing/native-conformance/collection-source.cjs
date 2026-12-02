@@ -26,6 +26,7 @@ function collectionSourceEdits({
   comboboxCandidateOrder = false,
   comboboxItems = false,
   selectFilterFocus = false,
+  nativeTriggerFocusCases = [],
 } = {}) {
   return (source, _path, wanted) => {
     const edits = [];
@@ -45,6 +46,9 @@ function collectionSourceEdits({
         ({ arguments: [title] }) =>
           title.text === "reports the highlighted value and index with the reason for each change",
       );
+    const selectFilterListFocus =
+      selectFilterFocus &&
+      [...wanted].some((test) => testName(test).includes(" › screen reader focus on the list › "));
     const replace = (node, replacement) =>
       edits.push([node.getStart(source), node.end, replacement]);
     let selectHostCount = 0;
@@ -63,7 +67,12 @@ function collectionSourceEdits({
             ' anchor={collectionAnchor} data-test-collection-positioner=""',
           ]);
         }
-        if ((tag === "Select.Trigger" || tag === "Select.Input") && !has("ref")) {
+        if (
+          (tag === "Select.Trigger" ||
+            tag === "Select.Input" ||
+            (selectFilterListFocus && tag === "Select.List")) &&
+          !has("ref")
+        ) {
           const testId = has("data-testid") ?? has("testID");
           const id =
             testId?.initializer.getText(source) ?? `"select-filter-host-${++selectHostCount}"`;
@@ -318,7 +327,10 @@ function collectionSourceEdits({
     if (selectFilterFocus) {
       const fixtures = findAll(
         source,
-        (node) => ts.isFunctionDeclaration(node) && node.name?.text === "selectJapanWhileFiltering",
+        (node) =>
+          ts.isFunctionDeclaration(node) &&
+          (node.name?.text === "selectJapanWhileFiltering" ||
+            (selectFilterListFocus && node.name?.text === "focusList")),
       );
       for (const test of [...wanted, ...fixtures]) {
         for (const node of findAll(test, ts.isCallExpression)) {
@@ -371,13 +383,24 @@ function collectionSourceEdits({
             node.expression.name.text === "focus" &&
             node.arguments.length === 0
           ) {
-            helpers.add("focusSelectFilterHost");
-            replace(node, `focusSelectFilterHost(${node.expression.expression.getText(source)})`);
+            const helper =
+              ts.isFunctionDeclaration(test) && test.name?.text === "focusList"
+                ? "focusSelectFilterList"
+                : "focusSelectFilterHost";
+            helpers.add(helper);
+            replace(node, `${helper}(${node.expression.expression.getText(source)})`);
           }
         }
       }
     }
     for (const test of wanted) {
+      if (nativeTriggerFocusCases.includes(testName(test))) {
+        for (const call of findAll(test, ts.isCallExpression)) {
+          if (callName(call.expression) === "trigger.focus" && call.arguments.length === 0) {
+            replace(call, 'nativeFocusEvent(trigger, "focus")');
+          }
+        }
+      }
       if (comboboxItems) {
         const closedTypeahead =
           test.arguments[0].text === "uses derived labels for closed trigger typeahead";
@@ -694,4 +717,44 @@ function collectionSourceEdits({
   };
 }
 
-module.exports = { collectionSourceEdits };
+function collectionValueSourceEdits(source, _path, wanted) {
+  const labelStyles = new Map([
+    ["strong", '{ fontWeight: "bold" }'],
+    ["em", '{ fontStyle: "italic" }'],
+    ["span", undefined],
+  ]);
+  const edits = [[0, 0, 'import { within } from "@testing-library/react-native";\n']];
+  for (const test of wanted) {
+    for (const node of findAll(test, () => true)) {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxClosingElement(node)) {
+        const tag = node.tagName.getText(source);
+        if (!labelStyles.has(tag)) continue;
+        if (tag === "span" && node.parent.openingElement.attributes.properties.length) continue;
+        edits.push([node.tagName.getStart(source), node.tagName.end, "Text"]);
+        if (ts.isJsxOpeningElement(node)) {
+          const style = labelStyles.get(tag);
+          edits.push([
+            node.tagName.end,
+            node.tagName.end,
+            ` testID="value-label-${tag}"${style ? ` style={${style}}` : ""}`,
+          ]);
+        }
+      } else if (
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === "querySelector" &&
+        labelStyles.has(node.arguments[0]?.text)
+      ) {
+        const target = node.expression.expression.getText(source);
+        edits.push([
+          node.getStart(source),
+          node.end,
+          `within(${target}).getByTestId("value-label-${node.arguments[0].text}")`,
+        ]);
+      }
+    }
+  }
+  return edits;
+}
+
+module.exports = { collectionSourceEdits, collectionValueSourceEdits };

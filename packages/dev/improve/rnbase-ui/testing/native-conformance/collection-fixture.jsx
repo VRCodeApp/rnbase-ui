@@ -162,7 +162,13 @@ function SelectFilterPortal({ element, ...props }) {
 }
 
 export async function renderSelectFilterFixture(render, element) {
-  const state = { current: null, hosts: new Map(), layout: undefined, lastInput: undefined };
+  const state = {
+    current: null,
+    hosts: new Map(),
+    layout: undefined,
+    lastInput: undefined,
+    focusedList: undefined,
+  };
   selectFilterFocus = state;
   jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation(() => {
     const focused = state.hosts.get(state.current);
@@ -186,6 +192,19 @@ export async function renderSelectFilterFixture(render, element) {
 async function reportSelectFilterFocus() {
   const state = selectFilterFocus;
   const focus = state.hosts.get(state.current);
+  const list = state.focusedList;
+  if (list && focus?.host !== list.host) {
+    state.focusedList = undefined;
+    await fireEvent(
+      list.element,
+      "blur",
+      nativeInputEvent("blur", {
+        target: list.host,
+        currentTarget: list.host,
+        relatedTarget: focus?.host ?? null,
+      }),
+    );
+  }
   if (!focus?.input || focus.host === state.lastInput) return;
   const input = screen.queryByTestId(state.current, { includeHiddenElements: true });
   if (input) {
@@ -229,6 +248,32 @@ export function focusSelectFilterHost(element) {
   const host = selectFilterFocus.hosts.get(element.props.testID)?.host;
   if (!host) throw new Error(`No forwarded ref for ${element.props.testID}`);
   host.focus();
+}
+
+export async function focusSelectFilterList(element) {
+  const state = selectFilterFocus;
+  const previous = screen.queryByTestId(state.current, { includeHiddenElements: true });
+  const previousHost = state.hosts.get(state.current)?.host;
+  focusSelectFilterHost(element);
+  const { host } = state.hosts.get(element.props.testID);
+  if (previous) {
+    state.lastInput = undefined;
+    await fireEvent(
+      previous,
+      "blur",
+      nativeInputEvent("blur", {
+        target: previousHost,
+        currentTarget: previousHost,
+        relatedTarget: host,
+      }),
+    );
+  }
+  state.focusedList = { element, host };
+  await fireEvent(
+    element,
+    "focus",
+    nativeInputEvent("focus", { target: host, currentTarget: host, relatedTarget: previousHost }),
+  );
 }
 
 export function expectSelectFilterFocus(element) {

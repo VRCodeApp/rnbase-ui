@@ -5,6 +5,7 @@ const { collectionSourceEdits } = require("#collection-source");
 const focusHosts = new Set([
   "Autocomplete.Input",
   "Autocomplete.Clear",
+  "Autocomplete.Item",
   "Combobox.Input",
   "Combobox.Trigger",
   "Combobox.Chip",
@@ -42,6 +43,7 @@ function comboboxPortableSource(path) {
     valueTextHost: /\/(trigger|chip|clear|value)\//.test(path),
     nativeTimers: true,
     hostRoles: ["grid", "row", "rowgroup", "presentation", "dialog"],
+    groupLabels: path === "combobox/root/ComboboxRoot.test.tsx" ? ["fruit", "vegetables"] : [],
   });
   return (source, filename, wanted) => {
     const edits = adaptCollection(source, filename, wanted);
@@ -78,6 +80,16 @@ function comboboxPortableSource(path) {
       const touchPopup = title.endsWith(
         "focuses the popup instead of its input when opened by touch",
       );
+      const leavesSuggestionList = title.includes(" › prop: keepHighlight › ");
+      if (leavesSuggestionList) {
+        const [outside] = findAll(
+          fixture,
+          (node) =>
+            ts.isVariableStatement(node) &&
+            node.getText(source).startsWith("const outside = document.createElement"),
+        );
+        replace(outside, "");
+      }
       const bodyPress = findAll(
         fixture,
         (node) =>
@@ -168,7 +180,18 @@ function comboboxPortableSource(path) {
       }
       for (const call of findAll(fixture, ts.isCallExpression)) {
         const name = callName(call.expression);
-        if (name === "render" || name === "renderFakeTimers") {
+        if (leavesSuggestionList && name === "fireEvent.pointerLeave") {
+          helpers.add("comboboxPointer");
+          replace(
+            call,
+            `await comboboxPointer(${call.arguments[0].getText(source)}, "pointerLeave", input)`,
+          );
+        } else if (
+          leavesSuggestionList &&
+          ["document.body.appendChild", "outside.remove"].includes(name)
+        ) {
+          replace(call.parent, "");
+        } else if (name === "render" || name === "renderFakeTimers") {
           helpers.add("renderComboboxEditing");
           replace(call.expression, "renderComboboxEditing");
           const start = call.arguments[0].getStart(source);

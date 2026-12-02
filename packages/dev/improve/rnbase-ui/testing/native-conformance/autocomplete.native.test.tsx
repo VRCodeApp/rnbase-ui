@@ -5,6 +5,52 @@ import { Form } from "@rnbase-ui/react/form";
 import { PortalHost } from "@rnbase-ui/react/host";
 
 describe("<Autocomplete.Root />", () => {
+  describe("prop: value", () => {
+    it.each([{ mode: "none" }, { mode: "list" }, { mode: "inline" }, { mode: "both" }] as const)(
+      'delivers a burst of controlled input without exceeding the update depth (mode="$mode")',
+      async ({ mode }) => {
+        const handleValueChange = jest.fn();
+        function Controlled() {
+          const [value, setValue] = React.useState("");
+          return (
+            <Autocomplete.Root
+              mode={mode}
+              value={value}
+              onValueChange={(nextValue) => {
+                handleValueChange(nextValue);
+                setValue(nextValue);
+              }}
+            >
+              <Autocomplete.Input />
+            </Autocomplete.Root>
+          );
+        }
+
+        await render(<Controlled />);
+        const input = screen.getByRole("combobox");
+        const expected = Array.from({ length: 120 }, (_, index) => "x".repeat(index + 1));
+        const errors = jest.spyOn(console, "error");
+        const reactGlobals = globalThis as typeof globalThis & {
+          IS_REACT_ACT_ENVIRONMENT?: boolean;
+        };
+        const previous = reactGlobals.IS_REACT_ACT_ENVIRONMENT;
+        // Deliver the native event burst without an act scope around each update.
+        reactGlobals.IS_REACT_ACT_ENVIRONMENT = false;
+        try {
+          expected.forEach((text, index) => {
+            input.props.onChange({ nativeEvent: { text, eventCount: index + 1 } });
+          });
+          await waitFor(() => expect(input).toHaveDisplayValue(expected[expected.length - 1]));
+        } finally {
+          reactGlobals.IS_REACT_ACT_ENVIRONMENT = previous;
+        }
+
+        expect(errors).not.toHaveBeenCalled();
+        expect(handleValueChange.mock.calls.map(([value]) => value)).toEqual(expected);
+      },
+    );
+  });
+
   it("exposes the orientation attribute rendered by Separator", async () => {
     await render(<Autocomplete.Separator orientation="vertical" testID="separator" />);
     const separator = screen.getByTestId("separator");

@@ -1,7 +1,7 @@
 const { join } = require("node:path");
 const { selectedNames } = require("#behavior-planning");
 const { findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
-const { collectionSourceEdits } = require("#collection-source");
+const { collectionSourceEdits, collectionValueSourceEdits } = require("#collection-source");
 const { collectionBrowserGaps } = require("#collection-gaps");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const {
@@ -373,6 +373,31 @@ const selectDynamicItemCases = [
   "<Select.Root /> › dynamic items › resets via onValueChange and does not break in controlled mode when the selected item is removed",
   "<Select.Root /> › dynamic items › falls back to null when both selected and initial default are removed (uncontrolled)",
 ];
+const selectDefaultOpenCases = [
+  "<Select.Root /> › prop: defaultOpen › should open the select by default",
+  "<Select.Root /> › prop: defaultOpen › should select an item and close when clicked while opened by default",
+];
+const selectAutomaticUnmount =
+  "<Select.Root /> › manual unmount lifecycle › automatically unmounts with an actions ref and completes closing once";
+const selectClosedTypeaheadCases = [
+  "skips disabled items and commits the next match via typeahead on a closed trigger",
+  "commits typeahead on a closed trigger when items are provided",
+  "commits nothing when the only typeahead match is disabled (closed trigger)",
+  "does not let a disabled double-letter item block rapid cycling among enabled matches",
+  "starts from the first match after value reset (closed)",
+  "does not jump matches after a closed-state value reset",
+].map((title) => `<Select.Root /> › typeahead › ${title}`);
+const selectFilterListPath = "select/filter-root/SelectFilterRoot.test.tsx";
+const selectFilterListFocusCases = [
+  "moves the highlight in place and points the list at it",
+  "selects the highlighted option with Enter",
+  "jumps to the first and last options with Home and End",
+  "selects the highlighted option with Space",
+  "returns focus to the input when the highlight steps out past the first option",
+].map(
+  (title) =>
+    `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
+);
 const collectionCaseOptions = {
   "autocomplete/root/AutocompleteRoot.test.tsx": {
     omitSetup: ["beforeEach", "clock.withFakeTimers"],
@@ -517,7 +542,13 @@ const collectionCaseOptions = {
       nativeBackdropSiblings: true,
       nativeHover: true,
       hostRoles: ["presentation"],
-      measuredCases: selectDynamicItemCases,
+      measuredCases: [...selectDynamicItemCases, ...selectDefaultOpenCases],
+      nativeTriggerFocusCases: selectClosedTypeaheadCases,
+      keyboardTarget(test) {
+        const title = testName(test);
+        if (title === selectAutomaticUnmount) return 'queryNativeRole("getByRole", "list")';
+        return selectClosedTypeaheadCases.includes(title) ? "trigger" : null;
+      },
     }),
   },
 };
@@ -925,7 +956,8 @@ const additionalCollectionCases = {
     "<Menubar /> › when using $name › hover behavior › should open submenus on hover when another submenu is already open",
     "<Menubar /> › when using $name › correctly opens new menu on hover after clicking on its trigger and entering from hover (#2222)",
   ],
-  "select/filter-root/SelectFilterRoot.test.tsx": [
+  [selectFilterListPath]: [
+    ...selectFilterListFocusCases,
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › semantics › renders a combobox trigger that opens a dialog with a searchbox and a listbox",
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › semantics › leaves a plain select nested inside the popup unfiltered",
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › does not restore a toggled highlight once a controlled query that ignored the clear empties",
@@ -981,6 +1013,7 @@ const additionalCollectionCases = {
     "<Select.ItemText /> › throws a descriptive error when rendered outside <Select.Item>",
   ],
   "select/item/SelectItem.test.tsx": [
+    "<Select.Item /> › inherits the disabled state from the root",
     "<Select.Item /> › quick selection › calls onClick once for a click made after the opening delay",
     "<Select.Item /> › style hooks › should apply data-selected attribute when item is selected",
   ],
@@ -988,9 +1021,15 @@ const additionalCollectionCases = {
     "<Select.Label /> › prop: render › does not reference a missing id when the render element removes it",
   ],
   "select/popup/SelectPopup.test.tsx": [
+    "<Select.Popup /> › has aria attributes when no Select.List is present",
     "<Select.Popup /> › throws a descriptive error when rendered outside <Select.Positioner>",
   ],
   "select/root/SelectRoot.test.tsx": [
+    selectAutomaticUnmount,
+    "<Select.Root /> › prop: value › uses the current multiple setting when options and value change together",
+    ...selectDefaultOpenCases,
+    ...selectClosedTypeaheadCases,
+    "<Select.Root /> › Field › Field.Description",
     "<Select.Root /> › closing before the popup attaches › finishes closing when a layout effect closes it right after a press opens it",
     "<Select.Root /> › exposes the orientation attribute rendered by Separator",
     "<Select.Root /> › does not invoke isItemEqualToValue with the value array in multiple mode when empty",
@@ -1006,6 +1045,8 @@ const additionalCollectionCases = {
     "<Select.Root /> › closing › does not report a close after the parent canceled an open",
   ],
   "select/trigger/SelectTrigger.test.tsx": [
+    "<Select.Trigger /> › style hooks › should have the data-popup-open and data-pressed attributes when open",
+    "<Select.Trigger /> › prop: required › sets aria-required attribute when required",
     "<Select.Trigger /> › throws a descriptive error when rendered outside <Select.Root>",
     "<Select.Trigger /> › disabled state › is removed from the tab order when disabled and not rendered as a button",
   ],
@@ -1021,6 +1062,24 @@ for (const [path, titles] of Object.entries(comboboxPortableCases)) {
     isolateEarlierCaseEdits: true,
     sourceEdits: comboboxPortableSource(path),
   });
+}
+
+for (const [path, titles] of Object.entries({
+  "autocomplete/value/AutocompleteValue.test.tsx": [
+    "<Autocomplete.Value /> › prop: children › renders complex ReactNode children",
+  ],
+  "combobox/value/ComboboxValue.test.tsx": [
+    "<Combobox.Value /> › prop: children › renders complex ReactNode children",
+    "<Combobox.Value /> › items array format › supports ReactNode labels in items array",
+    "<Combobox.Value /> › multiple selection › supports ReactNode labels for multiple selections",
+  ],
+  "select/value/SelectValue.test.tsx": [
+    "<Select.Value /> › prop: items (object format) › supports ReactNode labels in items object",
+    "<Select.Value /> › prop: items (array format) › supports ReactNode labels in items array",
+    "<Select.Value /> › prop: multiple › supports ReactNode labels for multiple selections",
+  ],
+})) {
+  registerCollectionCases(path, titles, { sourceEdits: collectionValueSourceEdits });
 }
 
 const dedicatedCases = {
@@ -1161,6 +1220,7 @@ const dedicatedCases = {
     ],
     "autocomplete.native.test.tsx": [
       "<Autocomplete.Root /> › exposes the orientation attribute rendered by Separator",
+      '<Autocomplete.Root /> › prop: value › delivers a burst of controlled input without exceeding the update depth (mode="$mode")',
     ],
   },
 };
@@ -1260,6 +1320,20 @@ const behaviorResiduals = [
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
 behaviorResiduals.push(...comboboxEditorResiduals);
+behaviorResiduals.push({
+  file: "src/combobox/chip/ComboboxChip.test.tsx",
+  title: "<Combobox.Chip /> › interaction behavior › should focus input on mouse down when enabled",
+  remaining:
+    "A native press requests focus on the actual input ref in the renderer. Physical input focus after the press still needs device verification.",
+});
+behaviorResiduals.push(
+  ...selectFilterListFocusCases.map((title) => ({
+    file: `src/${selectFilterListPath}`,
+    title,
+    remaining:
+      "The renderer delivers native focus and keyboard events and verifies the resulting highlight, selection, or focus request. Physical screen-reader focus and key delivery still need device verification.",
+  })),
+);
 behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
   title: "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
