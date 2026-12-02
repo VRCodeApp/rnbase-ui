@@ -69,6 +69,9 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
   props: UseHoverTriggerInteractionProps & {
     longPress?: boolean;
     tooltip?: { closeOnClick: boolean };
+    closeOnInitialLeave?: boolean;
+    immediateHandoff?: boolean;
+    onHoverReenter?: () => void;
   } = {},
 ) `,
       );
@@ -84,6 +87,9 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
     shouldOpen,
     longPress,
     tooltip,
+    closeOnInitialLeave,
+    immediateHandoff,
+    onHoverReenter,
     handleClose,
   } = props;`,
         );
@@ -146,7 +152,15 @@ const open = useStableCallback((event: PointerEvent | GestureResponderEvent, wai
 
 const onPointerEnter = useStableCallback((event: PointerEvent) => {
     if (event.nativeEvent.pointerType !== "touch") {
-      open(event, (typeof restMs === "function" ? restMs() : restMs) || resolveDelay("open"));
+      if (
+        closeTimeout.isStarted() &&
+        store.select("open") &&
+        store.select("anchorElement") === triggerElementRef?.current
+      ) {
+        onHoverReenter?.();
+      }
+      const delay = (typeof restMs === "function" ? restMs() : restMs) || resolveDelay("open");
+      open(event, immediateHandoff && store.select("open") ? 0 : delay);
     }
   });
 
@@ -154,13 +168,13 @@ const onPointerLeave = useStableCallback((event: PointerEvent) => {
     openTimeout.clear();
     if (!tooltip) closeTimeout.clear();
     const openEvent = store.context.openEvent;
+    const initiallyOpen = closeOnInitialLeave && !openEvent;
     const trigger = triggerElementRef?.current;
     if (
       event.nativeEvent.pointerType === "touch" ||
       !store.select("open") ||
       store.select("anchorElement") !== trigger ||
-      !openEvent ||
-      (tooltip && !nativeHoverOpenEvents.has(openEvent))
+      (!initiallyOpen && (!openEvent || (tooltip && !nativeHoverOpenEvents.has(openEvent))))
     ) {
       return;
     }

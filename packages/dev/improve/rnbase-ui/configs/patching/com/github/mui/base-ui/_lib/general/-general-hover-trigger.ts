@@ -10,8 +10,8 @@ export default definePatch({
     addAfter(
       openBrace,
       file.startsWith("tooltip/")
-        ? " longPress: true, tooltip: { closeOnClick },"
-        : " longPress: true,",
+        ? " longPress: true, tooltip: { closeOnClick }, closeOnInitialLeave: true,"
+        : " longPress: true, closeOnInitialLeave: true, immediateHandoff: true,",
     );
     if (file.startsWith("tooltip/")) {
       removeImport("@floating-ui/utils/dom");

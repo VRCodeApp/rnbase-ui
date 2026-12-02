@@ -3,7 +3,23 @@ import { definePatch } from "#patch";
 import { createOverlaysEdits } from "#overlays";
 export default definePatch({
   native: (root, file) => {
-    const { edits, one, replace, removeImport, addAfter } = createOverlaysEdits(root, file);
+    const { edits, one, replace, removeImport, addAfter, callOptions, importFrom } =
+      createOverlaysEdits(root, file);
+    addAfter(
+      importFrom("../../internals/useRenderElement"),
+      "\nimport { PATIENT_CLICK_THRESHOLD } from '../../internals/constants';",
+    );
+    addAfter(
+      callOptions("hoverProps")
+        .children()
+        .find((node) => node.is("{"))!,
+      `\n    onHoverReenter() {
+      store.context.stickIfOpen = true;
+      store.context.stickIfOpenTimeout.start(PATIENT_CLICK_THRESHOLD, () => {
+        store.context.stickIfOpen = false;
+      });
+    },`,
+    );
     replace(
       "useClick(store, { stickIfOpen: getStickIfOpen })",
       "useClick(store, { stickIfOpen: getStickIfOpen, triggerElementRef })",

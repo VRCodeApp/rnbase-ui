@@ -38,7 +38,6 @@ import { useDialogPortalContext } from "../../dialog/portal/DialogPortalContext"
         "import from ./DrawerPopupDataAttributes",
         "import from ../../dialog/portal/DialogPortalContext",
         "import from ../../internals/useOpenChangeComplete",
-        "import from ../../internals/composite/composite",
       );
       module.remove('import type { DrawerSwipeDirection } from "../root/DrawerRootContext" ;');
       module.replace(
@@ -269,6 +268,11 @@ const fallbackSnap =
         "aria-modal": open && modal !== false,
         "aria-labelledby": titleId,
         "aria-describedby": descriptionId,
+        onKeyDown(event: React.KeyboardEvent) {
+          if (COMPOSITE_KEYS.has(event.key)) {
+            event.stopPropagation();
+          }
+        },
         hidden: !mounted,
         collapsable: false,
         id: popupId,

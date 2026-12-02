@@ -189,6 +189,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
     if (
       !start ||
       event.defaultPrevented ||
+      (nativeEvent.touches?.length ?? 0) !== 0 ||
+      (nativeEvent.changedTouches?.length ?? 1) !== 1 ||
       Math.hypot(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y) > 8 ||
       nativeEvent.timestamp - start.timestamp > 600
     ) {
