@@ -15,13 +15,19 @@ function contact(x = 0, count = 1) {
 
 async function renderScrubber({
   sensitivity,
+  onClick,
   ...rootProps
-}: NumberField.Root.Props & { sensitivity?: number } = {}) {
+}: NumberField.Root.Props & {
+  sensitivity?: number;
+  onClick?: NumberField.ScrubArea.Props["onClick"];
+} = {}) {
   function Fixture({ show = true }: { show?: boolean }) {
     return (
       <NumberField.Root defaultValue={0} {...rootProps} testID="root">
         <NumberField.Input testID="number" />
-        {show && <NumberField.ScrubArea testID="scrub" pixelSensitivity={sensitivity} />}
+        {show && (
+          <NumberField.ScrubArea testID="scrub" pixelSensitivity={sensitivity} onClick={onClick} />
+        )}
       </NumberField.Root>
     );
   }
@@ -134,6 +140,56 @@ describe("<NumberField.ScrubArea />", () => {
     expect(input).toHaveDisplayValue("10");
   });
 
+  describe("React.Activity", () => {
+    it("does not resume scrubbing when a hidden scrub area is revealed again", async () => {
+      const onValueChange = jest.fn();
+      const onValueCommitted = jest.fn();
+      function Example({ visible }: { visible: boolean }) {
+        return (
+          <React.Activity mode={visible ? "visible" : "hidden"}>
+            <NumberField.Root
+              defaultValue={0}
+              testID="root"
+              onValueChange={onValueChange}
+              onValueCommitted={onValueCommitted}
+            >
+              <NumberField.Input testID="number" />
+              <NumberField.ScrubArea testID="scrub" />
+            </NumberField.Root>
+          </React.Activity>
+        );
+      }
+      const { rerender } = await render(<Example visible />);
+      const scrub = screen.getByTestId("scrub");
+      await fireEvent(scrub, "responderGrant", contact());
+      await fireEvent(scrub, "responderMove", contact(10));
+      expect(screen.getByTestId("number")).toHaveDisplayValue("10");
+      expect(screen.getByTestId("root")).toHaveProp("data-scrubbing", "");
+
+      await rerender(<Example visible={false} />);
+      expect(screen.queryByTestId("scrub")).toBeNull();
+      await rerender(<Example visible />);
+      expect(screen.getByTestId("root")).not.toHaveProp("data-scrubbing");
+      await fireEvent(screen.getByTestId("scrub"), "responderMove", contact(20));
+      await fireEvent(screen.getByTestId("scrub"), "responderRelease", contact(20, 0));
+      expect(screen.getByTestId("number")).toHaveDisplayValue("10");
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueCommitted).not.toHaveBeenCalled();
+    });
+  });
+
+  it("should fire onClick once when clicked without scrubbing", async () => {
+    const onClick = jest.fn();
+    const onValueChange = jest.fn();
+    const { scrub, start, release } = await renderScrubber({ onClick, onValueChange });
+    await start();
+    expect(onClick).not.toHaveBeenCalled();
+    await release(0);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(scrub).not.toHaveProp("onClick");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   describe("prop: pixelSensitivity", () => {
     it("does not change the value for a zero-distance move when sensitivity is 0", async () => {
       const onValueChange = jest.fn();
@@ -167,5 +223,42 @@ describe("<NumberField.ScrubArea />", () => {
         expect(input).toHaveDisplayValue(expected);
       }
     });
+  });
+});
+
+describe("NumberField native scrub cancellation", () => {
+  it("commits the last accepted value when a later move is canceled", async () => {
+    const onValueChange = jest.fn((value, details: NumberField.Root.ChangeEventDetails) => {
+      if (value === 20) details.cancel();
+    });
+    const onValueCommitted = jest.fn();
+    const { input, start, move, release } = await renderScrubber({
+      onValueChange,
+      onValueCommitted,
+    });
+    await start();
+    await move(10);
+    expect(input).toHaveDisplayValue("10");
+    await move(20);
+    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([10, 20]);
+    expect(input).toHaveDisplayValue("10");
+    expect(onValueCommitted).not.toHaveBeenCalled();
+    await release(20);
+    expect(onValueCommitted).toHaveBeenCalledTimes(1);
+    expect(onValueCommitted).toHaveBeenCalledWith(10, expect.objectContaining({ reason: "scrub" }));
+  });
+
+  it("clears scrubbing on responder termination without a stale commit", async () => {
+    const onValueCommitted = jest.fn();
+    const { scrub, root, input, start, move, release } = await renderScrubber({ onValueCommitted });
+    await start();
+    await move(10);
+    expect(root).toHaveProp("data-scrubbing", "");
+    await fireEvent(scrub, "responderTerminate", contact(10, 0));
+    expect(root).not.toHaveProp("data-scrubbing");
+    await move(20);
+    await release(20);
+    expect(input).toHaveDisplayValue("10");
+    expect(onValueCommitted).not.toHaveBeenCalled();
   });
 });

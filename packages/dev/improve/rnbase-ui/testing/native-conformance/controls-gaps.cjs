@@ -47,7 +47,7 @@ const behaviorGaps = [
   ),
   ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
-    / › Form › .*autofill| › hidden input › .*autofill/,
+    / › hidden input › .*autofill/,
     "Native input edits deliver text without a distinct autofill event; numeric normalization, cancellation and validation from autofill still need a platform-level check.",
     "unported-behavior",
   ),
@@ -180,12 +180,6 @@ const behaviorGaps = [
     "Depends on browser Enter keydown and the HTML form's implicit-submission algorithm. Native TextInput submits through submitEditing and its owning Form.",
   ),
   ...gaps(
-    "number-field/root/NumberFieldRoot.test.tsx",
-    /keeps focus state in sync on a readOnly field/,
-    "The native renderer's focus dispatch omits the callback for the read-only TextInput, so focus state is unverified.",
-    "unported-behavior",
-  ),
-  ...gaps(
     "otp-field/root/OTPFieldRoot.test.tsx",
     /tracks focus state when a readonly slot receives focus/,
     "The native renderer's focus dispatch omits the callback for the read-only TextInput, so focus state is unverified.",
@@ -284,7 +278,7 @@ const behaviorGaps = [
   ),
   ...gaps(
     "number-field/utils/parse.test.ts",
-    /parses percentages by default|parses percentages with (Arabic|Han) numerals|parses scientific notation percentages|parses fullwidth digits and punctuation|parses Persian digits$|parses permille values|strips bidi\/control characters|parses scientific notation permille values|handles additional percent symbol variants|removes various Unicode space groupings|handles Swiss grouping apostrophe|parses typed negatives with a spaced prefix symbol|does not rescale a unit whose label contains a percent sign|treats bidi\/format controls as ignorable in the middle of input/,
+    /parses percentages by default|parses percentages with (Arabic|Han) numerals|parses scientific notation percentages|parses fullwidth digits and punctuation|parses Persian digits$|parses permille values|strips bidi\/control characters|parses scientific notation permille values|handles additional percent symbol variants|does not rescale a unit whose label contains a percent sign|treats bidi\/format controls as ignorable in the middle of input/,
     "One or more exact input strings are rejected by the public field's format-specific character filter before the private parser runs.",
     unported,
   ),

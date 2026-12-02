@@ -11,11 +11,12 @@ export default definePatch({
       `import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { getNativeHardwareTextInput, NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
 import { useNativeNumberFieldInput } from './useNativeNumberFieldInput.native';
-import { useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';`,
+import { useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
+import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     );
     replace(
       "const pendingCaretRef = React.useRef<number | null>(null);",
-      "const nativeInput = useNativeNumberFieldInput();",
+      "const nativeInput = useNativeNumberFieldInput(componentProps.form);",
     );
     replace("useIsoLayoutEffect(() => { if (pendingCaretRef.current != null) { $$$BODY } });");
     inputProps("...nativeInput.props");
@@ -28,6 +29,10 @@ import { useNativeFieldConstraint } from '../../field/root/useFieldValidation.na
     replace(
       "if (event.nativeEvent.defaultPrevented) { return; }",
       "if (isNativeEventPrevented(event) || disabled || readOnly) { return; }",
+    );
+    replace(
+      "allowedNonNumericKeys.has(ch)",
+      "(allowedNonNumericKeys.has(ch) || (allowedNonNumericKeys.has(' ') && SPACE_SEPARATOR_RE.test(ch)))",
     );
     method("onKeyDown", "onKeyPress: nativeInput.onKeyPress");
     method("onPaste", "onAccessibilityAction: nativeInput.onAccessibilityAction");

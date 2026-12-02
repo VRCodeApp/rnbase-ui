@@ -18,6 +18,13 @@ export default definePatch({
     );
     replace("useIsoLayoutEffect(function setDynamicInputModeForIOS() { $$$BODY }, $DEPS);");
     replace(
+      "addAll(Array.from(part.value));",
+      `addAll(Array.from(part.value));
+      if (part.type === 'group' && /['’]/.test(part.value)) {
+        addAll(["'", '’']);
+      }`,
+    );
+    replace(
       "const focusInput = useStableCallback(() => { $$$BODY });",
       "const focusInput = useStableCallback(() => focusNativeNumberInput(inputRef.current, inputValue.length));",
     );

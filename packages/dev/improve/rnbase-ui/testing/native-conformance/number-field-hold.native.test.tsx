@@ -1,5 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Button } from "@rnbase-ui/react/button";
 import { NumberField } from "@rnbase-ui/react/number-field";
 
 const settleDelay = 50;
@@ -17,6 +18,14 @@ function touch(x = 0, y = 0, released = false) {
   };
 }
 
+function compatibilityTouchClick(button: Awaited<ReturnType<typeof renderStepper>>["button"]) {
+  const release = touch(0, 0, true);
+  return fireEvent(button, "click", {
+    ...release,
+    nativeEvent: { ...release.nativeEvent, pointerType: "touch" },
+  });
+}
+
 async function tick(duration: number) {
   await act(async () => {
     jest.advanceTimersByTime(duration);
@@ -26,29 +35,35 @@ async function tick(duration: number) {
 async function renderStepper(
   role: "Increase" | "Decrease" = "Increase",
   cancel = false,
-  boundaries: { min?: number; max?: number } = {},
+  rootProps: NumberField.Root.Props = {},
+  buttonDisabled = false,
 ) {
   const onValueChange = jest.fn((_value, details: NumberField.Root.ChangeEventDetails) => {
     if (cancel) details.cancel();
   });
   const onValueCommitted = jest.fn();
-  await render(
-    <NumberField.Root
-      defaultValue={0}
-      {...boundaries}
-      onValueChange={onValueChange}
-      onValueCommitted={onValueCommitted}
-    >
-      <NumberField.Input testID="input" />
-      <NumberField.Increment />
-      <NumberField.Decrement />
-    </NumberField.Root>,
-  );
+  const Stepper = role === "Increase" ? NumberField.Increment : NumberField.Decrement;
+  function Example({ disabled }: { disabled?: boolean }) {
+    return (
+      <NumberField.Root
+        defaultValue={0}
+        {...rootProps}
+        disabled={disabled}
+        onValueChange={onValueChange}
+        onValueCommitted={onValueCommitted}
+      >
+        <NumberField.Input testID="input" />
+        <Stepper disabled={buttonDisabled} />
+      </NumberField.Root>
+    );
+  }
+  const { rerender } = await render(<Example />);
   return {
     button: screen.getByRole("button", { name: role }),
     input: screen.getByTestId("input"),
     onValueChange,
     onValueCommitted,
+    setDisabled: (disabled: boolean) => rerender(<Example disabled={disabled} />),
   };
 }
 
@@ -93,11 +108,7 @@ describe("<NumberField.Increment />", () => {
       expect(onValueCommitted).not.toHaveBeenCalled();
 
       await fireEvent(button, "responderRelease", touch(0, 0, true));
-      const release = touch(0, 0, true);
-      await fireEvent(button, "click", {
-        ...release,
-        nativeEvent: { ...release.nativeEvent, pointerType: "touch" },
-      });
+      await compatibilityTouchClick(button);
       await tick(repeatDelay);
       expect(input).toHaveDisplayValue("3");
       expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([1, 2, 3]);
@@ -166,23 +177,115 @@ describe("NumberField native responder release", () => {
 describe("useNumberFieldStepperButton", () => {
   const steppers = [
     {
-      name: "Increment",
+      name: "NumberField.Increment",
       role: "Increase",
-      boundary: 1,
-      props: { max: 1 },
+      Stepper: NumberField.Increment,
+      step: 1,
+      boundary: 10,
+      props: { defaultValue: 9, max: 10 },
       reason: "increment-press",
     },
     {
-      name: "Decrement",
+      name: "NumberField.Decrement",
       role: "Decrease",
-      boundary: -1,
-      props: { min: -1 },
+      Stepper: NumberField.Decrement,
+      step: -1,
+      boundary: -10,
+      props: { defaultValue: -9, min: -10 },
       reason: "decrement-press",
     },
   ] as const;
 
-  describe.each(steppers)("<$name />", ({ role, boundary, props, reason }) => {
+  describe.each(steppers)("<$name />", ({ role, Stepper, step, boundary, props, reason }) => {
+    describe("dirty input", () => {
+      it("steps when input is dirty but not blurred (pointerdown)", async () => {
+        const { button, input, onValueChange, onValueCommitted } = await renderStepper(role);
+        await fireEvent(input, "focus", { nativeEvent: {} });
+        await fireEvent(input, "change", { nativeEvent: { text: "100" } });
+        expect(input).toHaveDisplayValue("100");
+        onValueChange.mockClear();
+        await fireEvent(button, "responderGrant", touch());
+        await tick(settleDelay);
+        expect(input).toHaveDisplayValue(String(100 + step));
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(100 + step, expect.objectContaining({ reason }));
+        expect(onValueCommitted).not.toHaveBeenCalled();
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        expect(onValueCommitted).toHaveBeenCalledTimes(1);
+        expect(onValueCommitted).toHaveBeenCalledWith(
+          100 + step,
+          expect.objectContaining({ reason }),
+        );
+      });
+    });
+
+    describe("touch", () => {
+      it.each([
+        { order: "click before touchend", clickFirst: true },
+        { order: "touchend before click", clickFirst: false },
+      ])("always steps on quick touch ($order, before TOUCH_TIMEOUT)", async ({ clickFirst }) => {
+        const { button, input, onValueChange, onValueCommitted } = await renderStepper(role);
+        async function tap() {
+          await fireEvent(button, "responderGrant", touch());
+          if (clickFirst) await compatibilityTouchClick(button);
+          await fireEvent(button, "responderRelease", touch(0, 0, true));
+          if (!clickFirst) await compatibilityTouchClick(button);
+          await tick(settleDelay);
+        }
+        await tap();
+        expect(input).toHaveDisplayValue(String(step));
+        await tap();
+        expect(input).toHaveDisplayValue(String(step * 2));
+        expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([step, step * 2]);
+        expect(onValueCommitted.mock.calls.map(([value]) => value)).toEqual([step, step * 2]);
+      });
+
+      it("fires onValueCommitted once on first soft tap (touch)", async () => {
+        const { button, input, onValueCommitted } = await renderStepper(role);
+        await fireEvent(button, "responderGrant", touch());
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        await tick(300);
+        await compatibilityTouchClick(button);
+        expect(input).toHaveDisplayValue(String(step));
+        expect(onValueCommitted).toHaveBeenCalledTimes(1);
+        expect(onValueCommitted).toHaveBeenCalledWith(step, expect.objectContaining({ reason }));
+      });
+    });
+
     describe("press and hold", () => {
+      it("steps continuously when holding pointerdown", async () => {
+        const { button, input, onValueChange, onValueCommitted } = await renderStepper(role);
+        await fireEvent(button, "responderGrant", touch());
+        await tick(settleDelay);
+        expect(input).toHaveDisplayValue(String(step));
+        await tick(startDelay + repeatDelay * 3);
+        expect(input).toHaveDisplayValue(String(step * 4));
+        expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([
+          step,
+          step * 2,
+          step * 3,
+          step * 4,
+        ]);
+        expect(onValueCommitted).not.toHaveBeenCalled();
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        await tick(repeatDelay);
+        expect(input).toHaveDisplayValue(String(step * 4));
+        expect(onValueChange).toHaveBeenCalledTimes(4);
+        expect(onValueCommitted).toHaveBeenCalledTimes(1);
+      });
+
+      it("does not step twice with pointerdown and click", async () => {
+        const { button, input, onValueChange, onValueCommitted } = await renderStepper(role);
+        await fireEvent(button, "responderGrant", touch());
+        await tick(settleDelay);
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        await compatibilityTouchClick(button);
+        expect(input).toHaveDisplayValue(String(step));
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueCommitted).toHaveBeenCalledTimes(1);
+        expect(onValueCommitted).toHaveBeenCalledWith(step, expect.objectContaining({ reason }));
+      });
+
       async function holdToBoundary() {
         const stepper = await renderStepper(role, false, props);
         await fireEvent(stepper.button, "responderGrant", touch());
@@ -211,6 +314,87 @@ describe("useNumberFieldStepperButton", () => {
           boundary,
           expect.objectContaining({ reason }),
         );
+      });
+
+      it("does not commit a stale value when the first hold tick is canceled after dirty input", async () => {
+        let cancelStep = false;
+        const onValueCommitted = jest.fn();
+        const attempted = jest.fn();
+        function Controlled() {
+          const [value, setValue] = React.useState<number | null>(0);
+          return (
+            <NumberField.Root
+              value={value}
+              onValueCommitted={onValueCommitted}
+              onValueChange={(next, details) => {
+                attempted(next);
+                if (cancelStep) details.cancel();
+                else setValue(next);
+              }}
+            >
+              <NumberField.Input testID="input" />
+              <Stepper />
+              <Button onClick={() => setValue(10)}>External</Button>
+            </NumberField.Root>
+          );
+        }
+        await render(<Controlled />);
+        const input = screen.getByTestId("input");
+        const button = screen.getByRole("button", { name: role });
+        await fireEvent.press(button);
+        expect(onValueCommitted).toHaveBeenCalledWith(step, expect.objectContaining({ reason }));
+        await fireEvent.press(screen.getByRole("button", { name: "External" }));
+        expect(input).toHaveDisplayValue("10");
+        await fireEvent(input, "focus", { nativeEvent: {} });
+        await fireEvent(input, "change", { nativeEvent: { text: "-" } });
+        expect(input).toHaveDisplayValue("-");
+        cancelStep = true;
+        attempted.mockClear();
+        await fireEvent(button, "responderGrant", touch());
+        await tick(settleDelay + startDelay + repeatDelay);
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        expect(attempted.mock.calls).toEqual([[10 + step]]);
+        expect(onValueCommitted).toHaveBeenCalledTimes(1);
+        expect(input).toHaveDisplayValue("-");
+        expect(input).toHaveAccessibilityValue({ now: 10 });
+      });
+
+      it("cancels the compatibility click from a touch press when disabled", async () => {
+        const { button, input, onValueChange, onValueCommitted, setDisabled } =
+          await renderStepper(role);
+        await fireEvent(button, "responderGrant", touch());
+        await setDisabled(true);
+        await setDisabled(false);
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        await compatibilityTouchClick(button);
+        await tick(settleDelay + startDelay + repeatDelay);
+        expect(input).toHaveDisplayValue("0");
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(onValueCommitted).not.toHaveBeenCalled();
+
+        await fireEvent(button, "responderGrant", touch());
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        expect(input).toHaveDisplayValue(String(step));
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueCommitted).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe("disabled and read-only states", () => {
+      it("does not step when the button is disabled", async () => {
+        const { button, input, onValueChange, onValueCommitted } = await renderStepper(
+          role,
+          false,
+          {},
+          true,
+        );
+        expect(button).toBeDisabled();
+        expect(input).toHaveDisplayValue("0");
+        await fireEvent(button, "responderGrant", touch());
+        await tick(settleDelay + startDelay + repeatDelay);
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(onValueCommitted).not.toHaveBeenCalled();
+        expect(input).toHaveDisplayValue("0");
       });
     });
   });

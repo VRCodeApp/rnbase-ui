@@ -767,6 +767,7 @@ const behaviorCases = {
   },
   "number-field/utils/parse.test.ts": {
     sourceEdits: numberParseEdits,
+    lowerBrowserGuards: true,
     only: [
       "NumberField parse › parseNumber › parses a number",
       "NumberField parse › parseNumber › returns null for an invalid number",
@@ -787,6 +788,8 @@ const behaviorCases = {
       "NumberField parse › parseNumber › parses Persian digits with Arabic thousands and decimal characters",
       "NumberField parse › parseNumber › handles unicode minus and plus signs",
       "NumberField parse › parseNumber › parses french formatted numbers with narrow no-break space grouping",
+      "NumberField parse › parseNumber › removes various Unicode space groupings (fr-FR)",
+      "NumberField parse › parseNumber › handles Swiss grouping apostrophe",
       "NumberField parse › parseNumber › parses currency when options specify currency style",
       "NumberField parse › parseNumber › parses scientific notation with currency codes",
       "NumberField parse › parseNumber › parses localized scientific notation for %s",
@@ -804,6 +807,7 @@ const behaviorCases = {
       "NumberField parse › parseNumber › parses de-DE formatted numbers",
       "NumberField parse › parseNumber › parses currency prefix/suffix across locales",
       "NumberField parse › parseNumber › parses a prefix symbol followed by a space ($name)",
+      "NumberField parse › parseNumber › parses typed negatives with a spaced prefix symbol",
       "NumberField parse › parseNumber › parses typed values with a period in the unit label",
       "NumberField parse › parseNumber › parses ASCII digits in a locale with non-Latin digits",
       "NumberField parse › parseNumber › parses digits from the numberingSystem option",
@@ -822,6 +826,7 @@ const behaviorCases = {
       "NumberField parse › parseNumber › collapses multiple consecutive dots keeping only the last as decimal",
       "NumberField parse › parseNumber › maps the full Persian digit range",
       "NumberField parse › parseNumber › maps the full fullwidth digit range",
+      "NumberField parse › parseNumber › maps the full Arabic-Indic digit range",
       "NumberField parse › parseNumber › maps the full Han digit range",
       "NumberField parse › parseNumber › maps both Han zero forms to 0",
     ],
@@ -1105,6 +1110,14 @@ const behaviorCases = {
 const dedicatedCases = {
   ...choiceControls.dedicatedCases,
   "number-field/input/NumberFieldInput.test.tsx": {
+    "number-field-form.native.test.tsx": [
+      "<NumberField.Input /> › allows overriding the form provided by the root",
+    ],
+    "number-field-keys.native.test.tsx": [
+      "<NumberField.Input /> › allows unicode plus/minus, permille and fullwidth digits on keydown when formatted as percent",
+      "<NumberField.Input /> › blocks percent and permille symbols on keydown when not formatted as percent",
+      "<NumberField.Input /> › allows space key when locale uses space-like grouping (pl-PL)",
+    ],
     "number-field-input.native.test.tsx": [
       "<NumberField.Input /> › does not report a change when blurring a NaN value",
       "<NumberField.Input /> › consumer-prevented defaults › ignores a change whose native default was already prevented",
@@ -1112,6 +1125,14 @@ const dedicatedCases = {
   },
   "number-field/root/useNumberFieldStepperButton.test.tsx": {
     "number-field-hold.native.test.tsx": [
+      "useNumberFieldStepperButton › <$name /> › dirty input › steps when input is dirty but not blurred (pointerdown)",
+      "useNumberFieldStepperButton › <$name /> › touch › always steps on quick touch ($order, before TOUCH_TIMEOUT)",
+      "useNumberFieldStepperButton › <$name /> › touch › fires onValueCommitted once on first soft tap (touch)",
+      "useNumberFieldStepperButton › <$name /> › press and hold › steps continuously when holding pointerdown",
+      "useNumberFieldStepperButton › <$name /> › press and hold › does not step twice with pointerdown and click",
+      "useNumberFieldStepperButton › <$name /> › press and hold › does not commit a stale value when the first hold tick is canceled after dirty input",
+      "useNumberFieldStepperButton › <$name /> › press and hold › cancels the compatibility click from a touch press when disabled",
+      "useNumberFieldStepperButton › <$name /> › disabled and read-only states › does not step when the button is disabled",
       "useNumberFieldStepperButton › <$name /> › press and hold › stops calling onValueChange once the boundary is reached",
       "useNumberFieldStepperButton › <$name /> › press and hold › commits on release after a hold reaches the boundary",
     ],
@@ -1195,6 +1216,8 @@ const dedicatedCases = {
   },
   "number-field/scrub-area/NumberFieldScrubArea.test.tsx": {
     "number-field-scrub.native.test.tsx": [
+      "<NumberField.ScrubArea /> › React.Activity › does not resume scrubbing when a hidden scrub area is revealed again",
+      "<NumberField.ScrubArea /> › should fire onClick once when clicked without scrubbing",
       "<NumberField.ScrubArea /> › has presentation role",
       "<NumberField.ScrubArea /> › touch input › blocks scrolling for a single-touch scrub",
       "<NumberField.ScrubArea /> › touch input › leaves multi-touch gestures such as pinch-zoom to the browser",
@@ -1342,6 +1365,22 @@ const dedicatedCases = {
     ],
   },
   "number-field/root/NumberFieldRoot.test.tsx": {
+    "number-field-keys.native.test.tsx": [
+      "<NumberField /> › typing behavior (parseable changes) › allows typing a decimal while replacing a selection",
+      "<NumberField /> › typing behavior (parseable changes) › allows backspace to remove trailing currency symbol that follows a locale literal",
+      "<NumberField /> › prop: readOnly › keeps focus state in sync on a readOnly field",
+      "<NumberField /> › prop: readOnly › does not render aria-readonly on stepper buttons",
+      "<NumberField /> › should allow navigation keys and not prevent their default behavior",
+      "<NumberField /> › does not prevent native caret movement for Home/End without min/max",
+      "<NumberField /> › does not swallow non-printing keys it does not handle",
+      "<NumberField /> › prop: largeStep › should increment the value by the default `largeStep` prop of 10 while holding the shift key",
+      "<NumberField /> › prop: largeStep › should decrement the value by the default `largeStep` prop of 10 while holding the shift key",
+      "<NumberField /> › prop: largeStep › should use explicit `largeStep` value if provided while holding the shift key",
+      "<NumberField /> › prop: smallStep › should increment the value by the default `smallStep` prop of 0.1 while holding the alt key",
+      "<NumberField /> › prop: smallStep › should decrement the value by the default `smallStep` prop of 0.1 while holding the alt key",
+      "<NumberField /> › prop: smallStep › should use explicit `smallStep` value if provided while holding the alt key",
+      "<NumberField /> › prop: smallStep › should not use the `smallStep` prop if no longer holding the alt key",
+    ],
     "number-field-input.native.test.tsx": [
       "<NumberField /> › typing behavior (parseable changes) › does not fire onValueChange for non-numeric composition/partial input",
       "<NumberField /> › integration: exotic inputs and IME › pastes %s numerals through the input contract",
@@ -1351,6 +1390,11 @@ const dedicatedCases = {
       "<NumberField /> › pasting at the caret › does not paste into a readOnly field",
     ],
     "number-field-form.native.test.tsx": [
+      "<NumberField /> › Field › Field.Label",
+      "<NumberField /> › Form › should handle browser autofill",
+      "<NumberField /> › Form › validates the parsed number when handling browser autofill",
+      "<NumberField /> › Form › ignores hidden-input autofill when $lockState inside Field",
+      "<NumberField /> › Form › ignores hidden-input autofill when $lockState outside Field",
       "<NumberField /> › blocks submission when step mismatch occurs",
       "<NumberField /> › blocks submission when step mismatch occurs with default step",
       '<NumberField /> › does not block submission when step="any"',
@@ -1444,6 +1488,10 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "number-field-scrub.native.test.tsx": {
+    "NumberField native scrub cancellation › commits the last accepted value when a later move is canceled": 1,
+    "NumberField native scrub cancellation › clears scrubbing on responder termination without a stale commit": 1,
+  },
   "checkbox-submit-event.native.test.tsx": {
     "native submitter click event › ordinary press › keeps the activation separate from the key phase (%s)": 3,
     "native submitter click event › direct Enter › keeps the activation separate from the key phase (%s)": 3,
@@ -1500,6 +1548,133 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...[
+    "should handle browser autofill",
+    "validates the parsed number when handling browser autofill",
+    "ignores hidden-input autofill when $lockState inside Field",
+    "ignores hidden-input autofill when $lockState outside Field",
+  ].map((title) => ({
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title: "<NumberField /> › Form › " + title,
+    remaining:
+      "Checks the visible TextInput replacement payload and the field's callback, validation or locked state. OS autofill delivery and the browser hidden-input path remain unverified.",
+  })),
+  ...[
+    [
+      "allows unicode plus/minus, permille and fullwidth digits on keydown when formatted as percent",
+      "Checks the delivered native keys and the corresponding text edits, including the normalized permille value. Physical keyboard delivery remains unverified.",
+    ],
+    [
+      "blocks percent and permille symbols on keydown when not formatted as percent",
+      "Checks rejection of both symbols when TextInput delivers the resulting text. React Native has separate key notification and text edit events, so browser keydown cancellation remains unverified.",
+    ],
+    [
+      "allows space key when locale uses space-like grouping (pl-PL)",
+      "Checks the displayed plain space and the parsed Polish grouping value. Physical keyboard delivery remains unverified.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/number-field/input/NumberFieldInput.test.tsx",
+    title: "<NumberField.Input /> › " + title,
+    remaining,
+  })),
+  ...[
+    [
+      "typing behavior (parseable changes) › allows typing a decimal while replacing a selection",
+      "Checks the edit for the original selection and decimal character at the TextInput boundary. Physical selection replacement remains unverified.",
+    ],
+    [
+      "typing behavior (parseable changes) › allows backspace to remove trailing currency symbol that follows a locale literal",
+      "Checks the exact locale text after Backspace and its change callback before blur. Physical keyboard deletion remains unverified.",
+    ],
+    [
+      "prop: readOnly › keeps focus state in sync on a readOnly field",
+      "Checks NumberField state after focus and blur are delivered to the non-editable host. RNTL filters those events and device focus delivery remains unverified.",
+    ],
+    [
+      "should allow navigation keys and not prevent their default behavior",
+      "Checks that delivered native navigation keys reach the consumer without changing, committing, or canceling. Native navigation and key delivery remain unverified.",
+    ],
+    [
+      "does not prevent native caret movement for Home/End without min/max",
+      "Checks the delivered Home and End events with no bounds and no cancellation or change. Platform caret movement remains unverified.",
+    ],
+    [
+      "does not swallow non-printing keys it does not handle",
+      "Checks that the delivered native keys reach the consumer without being swallowed. Physical keyboard delivery remains unverified.",
+    ],
+    [
+      "prop: largeStep › should increment the value by the default `largeStep` prop of 10 while holding the shift key",
+      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
+    ],
+    [
+      "prop: largeStep › should decrement the value by the default `largeStep` prop of 10 while holding the shift key",
+      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
+    ],
+    [
+      "prop: largeStep › should use explicit `largeStep` value if provided while holding the shift key",
+      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
+    ],
+    [
+      "prop: smallStep › should increment the value by the default `smallStep` prop of 0.1 while holding the alt key",
+      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
+    ],
+    [
+      "prop: smallStep › should decrement the value by the default `smallStep` prop of 0.1 while holding the alt key",
+      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
+    ],
+    [
+      "prop: smallStep › should use explicit `smallStep` value if provided while holding the alt key",
+      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
+    ],
+    [
+      "prop: smallStep › should not use the `smallStep` prop if no longer holding the alt key",
+      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title: "<NumberField /> › " + title,
+    remaining,
+  })),
+  ...[
+    [
+      "dirty input › steps when input is dirty but not blurred (pointerdown)",
+      "Checks stepping from the original dirty value before blur through the native press delay. Browser pointerdown timing remains unverified.",
+    ],
+    [
+      "touch › always steps on quick touch ($order, before TOUCH_TIMEOUT)",
+      "Checks both original order rows through native responder release and a touch click payload. Physical compatibility-event ordering remains unverified.",
+    ],
+    [
+      "touch › fires onValueCommitted once on first soft tap (touch)",
+      "Checks one native commit across release and a delayed compatibility touch click. Physical compatibility-event ordering remains unverified.",
+    ],
+    [
+      "press and hold › steps continuously when holding pointerdown",
+      "Checks all four native values and release timing. Browser pointerdown timing remains unverified.",
+    ],
+    [
+      "press and hold › does not step twice with pointerdown and click",
+      "Checks one native step across a settled responder grant, release and touch click. Physical compatibility-event delivery remains unverified.",
+    ],
+    [
+      "press and hold › does not commit a stale value when the first hold tick is canceled after dirty input",
+      "Checks a canceled first tick after an external change and dirty text. Native cancellation produces no new commit, while the browser assertion expects a second callback with the external value.",
+    ],
+    [
+      "press and hold › cancels the compatibility click from a touch press when disabled",
+      "Checks rejection of the stale native touch release and acceptance of the next clean press after re-enabling. Physical compatibility-event delivery remains unverified.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/number-field/root/useNumberFieldStepperButton.test.tsx",
+    title: "useNumberFieldStepperButton › <$name /> › " + title,
+    remaining,
+  })),
+  {
+    file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+    title: "<NumberField.ScrubArea /> › should fire onClick once when clicked without scrubbing",
+    remaining:
+      "Checks one click from a native responder tap and the absence of a second View click handler. Physical mouse and compatibility click delivery remain unverified.",
+  },
   {
     file: "src/slider/root/SliderRoot.test.tsx",
     title:

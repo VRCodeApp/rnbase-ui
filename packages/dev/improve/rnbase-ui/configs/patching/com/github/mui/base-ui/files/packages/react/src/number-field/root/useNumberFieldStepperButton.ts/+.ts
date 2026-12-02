@@ -103,6 +103,7 @@ const press = React.useRef<{
   } | null>(null);
 
 const skipPress = React.useRef(false);
+const canceledContact = React.useRef<number | undefined>(undefined);
 
 const finish = useStableCallback((event?: Event) => {
     timer.clear();
@@ -131,7 +132,13 @@ const repeat: (delay?: number) => void = useStableCallback((delay = REPEAT_INTER
 
 React.useEffect(() => {
     // A value at the boundary blocks further steps while the active press waits for release.
-    if (disabledByProps || readOnly) finish();
+    if (disabledByProps || readOnly) {
+      if (press.current) {
+        canceledContact.current = press.current.event.identifier;
+        skipPress.current = false;
+      }
+      finish();
+    }
   }, [disabledByProps, readOnly, finish]);
 
 // An active Pressable must retain onPressOut until the responder releases.
@@ -154,6 +161,7 @@ const { getButtonProps, buttonRef } = useButton({
     onPressIn(event: GestureResponderEvent) {
       if (disabled || readOnly || isNativeEventPrevented(event)) return;
       skipPress.current = false;
+      canceledContact.current = undefined;
       const hold = { event: event.nativeEvent, changed: false, moves: 0 };
       press.current = hold;
       setPressed(true);
@@ -179,6 +187,14 @@ const { getButtonProps, buttonRef } = useButton({
       finish(event.nativeEvent as unknown as Event);
     },
     onClick(event: GestureResponderEvent) {
+      // Pressability can deliver a release after the stepper has already been re-enabled.
+      if (
+        canceledContact.current !== undefined &&
+        canceledContact.current === event.nativeEvent.identifier
+      ) {
+        canceledContact.current = undefined;
+        return;
+      }
       const nativeEvent = event.nativeEvent as unknown as Event;
       // Pressability can run onPress before the delayed onPressOut for quick taps.
       finish(nativeEvent);

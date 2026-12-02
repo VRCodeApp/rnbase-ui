@@ -12,6 +12,7 @@ import {
 } from "../../internals/labelable-provider/NativeLabelContext.native";
 import { REASONS } from "../../internals/reasons";
 import { REQUIRED_CONSTRAINT } from "../../field/root/useFieldValidation.native";
+import { useNativeForm } from "../../internals/form-context/NativeFormContext.native";
 import { useNumberFieldRootContext } from "../root/NumberFieldRootContext";
 import { useNativeValueForm } from "../../slider/root/useNativeValueForm.native";
 import {
@@ -19,7 +20,7 @@ import {
   useNativeNumberFieldStep,
 } from "../root/useNativeNumberFieldStep.native";
 
-export function useNativeNumberFieldInput() {
+export function useNativeNumberFieldInput(inputForm?: string) {
   const root = useNumberFieldRootContext();
   const { min, max, state, validationStep } = root;
   const { disabled, readOnly, required, value } = state;
@@ -70,7 +71,10 @@ export function useNativeNumberFieldInput() {
       disabled || readOnly ? [] : [{ name: "increment" }, { name: "decrement" }],
     accessibilityValue: { min, max, now: value ?? undefined, text: state.inputValue },
     onSubmitEditing(event) {
-      if (!disabled && !isNativeEventPrevented(event)) formOwner?.submit(event);
+      if (!disabled && !isNativeEventPrevented(event)) {
+        const owner = inputForm === undefined ? formOwner : inputFormOwner;
+        owner?.submit(event);
+      }
     },
   };
 
@@ -114,6 +118,7 @@ export function useNativeNumberFieldInput() {
     disabled,
     getError,
   });
+  const inputFormOwner = useNativeForm(inputForm, root.inputRef);
   return { attachInput: root.attachInput, props, onKeyPress, onAccessibilityAction, getError };
 }
 `,

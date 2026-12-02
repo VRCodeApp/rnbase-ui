@@ -123,6 +123,32 @@ describe("<NumberField />", () => {
   });
 
   describe("Field", () => {
+    it("Field.Label", async () => {
+      const focus = jest.fn();
+      await render(
+        <Field.Root>
+          <NumberField.Root>
+            <NumberField.Input
+              testID="number"
+              ref={(host) => {
+                if (host)
+                  Object.defineProperty(host, "focus", { configurable: true, value: focus });
+              }}
+            />
+          </NumberField.Root>
+          <Field.Label testID="label">Quantity</Field.Label>
+        </Field.Root>,
+      );
+      const label = screen.getByTestId("label");
+      const input = screen.getByTestId("number");
+      expect(label.props.nativeID).toEqual(expect.any(String));
+      expect(input).toHaveProp("accessibilityLabelledBy", [label.props.nativeID]);
+      expect(input).toHaveAccessibleName("Quantity");
+      expect(focus).not.toHaveBeenCalled();
+      await fireEvent.press(label);
+      expect(focus).toHaveBeenCalledTimes(1);
+    });
+
     it("prevents form submission when the value does not match the step", async () => {
       const onFormSubmit = jest.fn();
       await render(
@@ -223,5 +249,154 @@ describe("<NumberField />", () => {
       expect(screen.getByTestId("number")).toHaveProp("aria-invalid", true);
       expect(screen.getByTestId("error")).toHaveTextContent("server error");
     });
+
+    it("should handle browser autofill", async () => {
+      const onValueChange = jest.fn();
+      await render(
+        <Field.Root name="quantity">
+          <NumberField.Root onValueChange={onValueChange}>
+            <NumberField.Input testID="number" />
+          </NumberField.Root>
+        </Field.Root>,
+      );
+      const input = screen.getByTestId("number");
+      expect(input).not.toHaveProp("data-focused");
+      await typeNumber("42");
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        42,
+        expect.objectContaining({ reason: "input-change" }),
+      );
+      expect(input).toHaveDisplayValue("42");
+      expect(input).toHaveAccessibilityValue({ now: 42 });
+    });
+
+    it("validates the parsed number when handling browser autofill", async () => {
+      const validate = jest.fn((_value: unknown) => null);
+      await render(
+        <Field.Root name="quantity" validationMode="onChange" validate={validate}>
+          <NumberField.Root>
+            <NumberField.Input testID="number" />
+          </NumberField.Root>
+        </Field.Root>,
+      );
+      expect(validate).not.toHaveBeenCalled();
+      await typeNumber("42");
+      expect(validate).toHaveBeenCalled();
+      expect(validate.mock.calls.every(([value]) => value === 42)).toBe(true);
+      expect(validate.mock.lastCall?.[0]).toBe(42);
+    });
+
+    // Model the payload and event boundary the native TextInput exposes for bulk replacement.
+    async function deliverLockedReplacement() {
+      const input = screen.getByTestId("number");
+      expect(input).toHaveProp("editable", false);
+      await act(() => input.props.onChange({ nativeEvent: { text: "42", eventCount: 1 } }));
+    }
+
+    it.each([
+      { lockState: "readOnly", invalid: true },
+      { lockState: "disabled", invalid: undefined },
+    ] as const)(
+      "ignores hidden-input autofill when $lockState inside Field",
+      async ({ lockState, invalid }) => {
+        const onValueChange = jest.fn();
+        await render(
+          <Form errors={{ quantity: "test" }}>
+            <Field.Root name="quantity">
+              <NumberField.Root
+                defaultValue={1}
+                readOnly={lockState === "readOnly"}
+                disabled={lockState === "disabled"}
+                onValueChange={onValueChange}
+              >
+                <NumberField.Input testID="number" />
+              </NumberField.Root>
+              <Field.Error testID="error" />
+            </Field.Root>
+          </Form>,
+        );
+        await act(() => jest.advanceTimersByTime(16));
+        const input = screen.getByTestId("number");
+        expect(screen.getByTestId("error")).toHaveTextContent("test");
+        expect(input.props["aria-invalid"]).toBe(invalid);
+        await deliverLockedReplacement();
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(input).toHaveDisplayValue("1");
+        expect(screen.getByTestId("error")).toHaveTextContent("test");
+        expect(input.props["aria-invalid"]).toBe(invalid);
+      },
+    );
+
+    it.each([{ lockState: "readOnly" }, { lockState: "disabled" }] as const)(
+      "ignores hidden-input autofill when $lockState outside Field",
+      async ({ lockState }) => {
+        const onValueChange = jest.fn();
+        await render(
+          <NumberField.Root
+            name="quantity"
+            defaultValue={1}
+            readOnly={lockState === "readOnly"}
+            disabled={lockState === "disabled"}
+            onValueChange={onValueChange}
+          >
+            <NumberField.Input testID="number" />
+          </NumberField.Root>,
+        );
+        await deliverLockedReplacement();
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(screen.getByTestId("number")).toHaveDisplayValue("1");
+      },
+    );
+  });
+});
+
+describe("<NumberField.Input />", () => {
+  it("allows overriding the form provided by the root", async () => {
+    const rootSubmit = jest.fn();
+    const inputSubmit = jest.fn();
+    function Example({ form }: { form?: string }) {
+      return (
+        <>
+          <Form id="root-form" onFormSubmit={rootSubmit}>
+            <Button type="submit">Root form</Button>
+          </Form>
+          <Form id="input-form" onFormSubmit={inputSubmit}>
+            <Button type="submit">Input form</Button>
+          </Form>
+          <NumberField.Root form="root-form" name="quantity" defaultValue={5}>
+            <NumberField.Input form={form} testID="number" />
+          </NumberField.Root>
+        </>
+      );
+    }
+    const { rerender } = await render(<Example form="input-form" />);
+    const input = screen.getByTestId("number");
+    await typeNumber("12");
+    const submitEditing = () =>
+      fireEvent(input, "submitEditing", {
+        nativeEvent: { text: "12" },
+        preventDefault: jest.fn(),
+      });
+
+    await submitEditing();
+    expect(inputSubmit).toHaveBeenCalledTimes(1);
+    expect(inputSubmit).toHaveBeenLastCalledWith({}, expect.anything());
+    expect(rootSubmit).not.toHaveBeenCalled();
+    await submit("Root form");
+    expect(rootSubmit).toHaveBeenLastCalledWith({ quantity: 12 }, expect.anything());
+
+    rootSubmit.mockClear();
+    inputSubmit.mockClear();
+    await rerender(<Example form="missing-form" />);
+    await submitEditing();
+    expect(rootSubmit).not.toHaveBeenCalled();
+    expect(inputSubmit).not.toHaveBeenCalled();
+
+    await rerender(<Example />);
+    await submitEditing();
+    expect(rootSubmit).toHaveBeenCalledTimes(1);
+    expect(rootSubmit).toHaveBeenLastCalledWith({ quantity: 12 }, expect.anything());
+    expect(inputSubmit).not.toHaveBeenCalled();
   });
 });
