@@ -15,7 +15,13 @@ const {
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
   menuItemKeyboardCases,
+  menuCheckboxKeyboardCases,
+  menuRadioKeyboardCases,
   menuTriggerKeyboardCases,
+  menuInitialHighlightCases,
+  menuRovingCases,
+  menuListKeyboardCases,
+  menuPositionerCases,
   menubarKeyboardCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,
@@ -261,6 +267,9 @@ const behaviorCases = {
       searchbox: true,
       hiddenClear: true,
       fixtureRef: true,
+      nativeHover: true,
+      hostRoles: ["status"],
+      visibleGroupLabels: ["Empty section"],
       measuredCases: [
         "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › prop: keepMounted › resets the query and highlight across a close and reopen",
       ],
@@ -272,6 +281,7 @@ const behaviorCases = {
           : "input";
       },
     }),
+    nativeClicks: true,
   },
   "menu/root/MenuRoot.test.tsx": {
     portable: true,
@@ -462,7 +472,14 @@ const collectionCaseOptions = {
     }),
   },
   "combobox/status/ComboboxStatus.test.tsx": { omitSetup: ["clock.withFakeTimers"] },
-  "menu/checkbox-item/MenuCheckboxItem.test.tsx": { omitSetup: ["clock.withFakeTimers"] },
+  "menu/checkbox-item/MenuCheckboxItem.test.tsx": {
+    omitSetup: ["clock.withFakeTimers"],
+    sourceEdits: withMenuKeyboard({}),
+  },
+  "menu/radio-item/MenuRadioItem.test.tsx": {
+    omitSetup: ["clock.withFakeTimers"],
+    sourceEdits: withMenuKeyboard({}),
+  },
   "menu/filter-root/MenuFilterRoot.scoping.test.tsx": {
     omitSetup: ["beforeEach", "afterEach"],
     sourceEdits: withMenuKeyboard({
@@ -481,7 +498,12 @@ const collectionCaseOptions = {
   },
   "menu/list/MenuList.test.tsx": {
     omitSetup: ["beforeEach", "afterEach"],
-    sourceEdits: collectionSourceEdits({ fixtureRef: true }),
+    sourceEdits: withMenuKeyboard({ fixtureRef: true, searchbox: true }),
+  },
+  "menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx": {
+    omitSetup: ["beforeEach"],
+    omitDeclarations: ["pressLikeIOSVoiceOver"],
+    sourceEdits: withMenuKeyboard({ searchbox: true, nativeHover: true }),
   },
   "menu/portal/MenuPortal.test.tsx": {
     sourceEdits: collectionSourceEdits({ nativePortalContainers: ["container"] }),
@@ -490,6 +512,7 @@ const collectionCaseOptions = {
   "menu/positioner/MenuPositioner.test.tsx": {
     omitSetup: ["beforeEach", "afterEach", "vi.mock", "positionerConformanceTests"],
     omitDeclarations: ["useAnchorPositioningSpy"],
+    sourceEdits: withMenuKeyboard({ nativeBrowserFixture: true }),
   },
   "menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx": {
     omitSetup: ["beforeEach", "vi.mock"],
@@ -834,12 +857,14 @@ const additionalCollectionCases = {
     "<Menu.CheckboxItemIndicator /> › throws when rendered outside Menu.CheckboxItem",
   ],
   "menu/checkbox-item/MenuCheckboxItem.test.tsx": [
+    ...menuCheckboxKeyboardCases,
     "<Menu.CheckboxItem /> › state management › adds the state and ARIA attributes when checked=$checked",
   ],
   "menu/filter-root/MenuFilterParts.test.tsx": [
     "Menu filter parts conformance › throws when Trigger is rendered without a root or handle",
     "Menu filter parts conformance › throws when <Menu.%s> is rendered without a filter provider",
   ],
+  "menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx": menuInitialHighlightCases,
   "menu/filter-root/MenuFilterRoot.scoping.test.tsx": [
     ...menuScopingKeyboardCases,
     "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › supports a controlled query",
@@ -854,6 +879,7 @@ const additionalCollectionCases = {
   ],
   "menu/filter-root/MenuFilterRoot.test.tsx": [
     ...menuFilterKeyboardCases,
+    "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › keeps a group with no registered items visible while filtering",
     "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › prop: autoHighlight › restores the first item when an always-highlighted query is cleared",
     "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › prop: keepMounted › resets the query and highlight across a close and reopen",
     "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › prop: autoHighlight › updates the active descendant when filtering replaces a custom-id item",
@@ -902,6 +928,7 @@ const additionalCollectionCases = {
     "<Menu.Item /> › throws when rendered outside Menu.Root",
   ],
   "menu/list/MenuList.test.tsx": [
+    ...menuListKeyboardCases,
     "<Menu.List /> in a plain menu › takes the menu role and label from the popup",
     "<Menu.List /> in a plain menu › updates the trigger when the open list changes its id",
     "<Menu.List /> in a plain menu › renders the orientation on the list",
@@ -913,6 +940,7 @@ const additionalCollectionCases = {
     "<Menu.Popup /> › uses an aria-label instead of the trigger label",
   ],
   "menu/positioner/MenuPositioner.test.tsx": [
+    ...menuPositionerCases,
     "<Menu.Positioner /> › throws when rendered outside Menu.Portal",
     "<Menu.Positioner /> › prop: anchor › should accept a non-memoized function as an anchor",
     "<Menu.Positioner /> › Menubar parent › uses bottom as the default side when the menubar is horizontal",
@@ -925,6 +953,7 @@ const additionalCollectionCases = {
     "<Menu.RadioItemIndicator /> › throws when rendered outside Menu.RadioItem",
   ],
   "menu/radio-item/MenuRadioItem.test.tsx": [
+    ...menuRadioKeyboardCases,
     "<Menu.RadioItem /> › throws when rendered outside Menu.RadioGroup",
   ],
   "menu/root/MenuRoot.test.tsx": [
@@ -1320,6 +1349,21 @@ const behaviorResiduals = [
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
 behaviorResiduals.push(...comboboxEditorResiduals);
+behaviorResiduals.push(
+  ...menuRovingCases.map((title) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      "The public native hosts expose the roving item through data-highlighted. The browser's sequential tabindex contract has no direct React Native counterpart in this renderer.",
+  })),
+);
+behaviorResiduals.push({
+  file: "src/menu/trigger/MenuTrigger.test.tsx",
+  title:
+    "<Menu.Trigger /> › keyboard navigation › opens the menu when pressing $key on a $buttonType button",
+  remaining:
+    "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
+});
 behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
   title: "<Combobox.Chip /> › interaction behavior › should focus input on mouse down when enabled",

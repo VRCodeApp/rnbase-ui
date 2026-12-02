@@ -86,6 +86,25 @@ export function observeMenuHost(id, input) {
           value: (receive) => collectionAnchor.measureInWindow(receive),
         },
       });
+      if (state.observeOrder) {
+        // Fabric compares connected native hosts by tree order. The preset's refs have no
+        // traversal API, so read renderer order at comparison time, including after insertion.
+        Object.defineProperty(host, "compareDocumentPosition", {
+          configurable: true,
+          value(other) {
+            if (screen.isDetached || host === other) return 0;
+            const nodes = screen.container.queryAll((node) => state.hosts.has(idOf(node)), {
+              includeHidden: true,
+              deep: true,
+            });
+            const orderedHosts = nodes.map((node) => state.hosts.get(idOf(node)).host);
+            const from = orderedHosts.indexOf(host);
+            const to = orderedHosts.indexOf(other);
+            if (from < 0 || to < 0) return 0;
+            return from < to ? 4 : 2;
+          },
+        });
+      }
     });
   }
   return refs.get(id);
@@ -95,7 +114,7 @@ function MenuFixture({ element, ...props }) {
   return <PortalHost>{React.cloneElement(element, props)}</PortalHost>;
 }
 
-export async function renderMenuKeyboard(render, element) {
+export async function renderMenuKeyboard(render, element, { observeOrder = false } = {}) {
   current = {
     hosts: new Map(),
     selections: new Map(),
@@ -103,6 +122,7 @@ export async function renderMenuKeyboard(render, element) {
     delivered: undefined,
     lastKeyPayload: undefined,
     layout: undefined,
+    observeOrder,
   };
   jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation(() => {
     const target = current.hosts.get(current.focused);
@@ -141,6 +161,10 @@ function hostOf(element) {
 
 export function expectMenuFocus(element, negated) {
   expect(current.focused === idOf(observedElement(element))).toBe(!negated);
+}
+
+export function menuRovingPosition(element) {
+  return observedElement(element).props["data-highlighted"] === undefined ? -1 : 0;
 }
 
 export function expectMenuKeyboardPayload(event) {
@@ -276,12 +300,51 @@ async function dispatchMenuHostEvent(target, name, event) {
   // The test renderer dispatches to one host per fireEvent call. Preserve the
   // renderer event's target and bubble only through hosts React Native rendered.
   const handler = `on${name[0].toUpperCase()}${name.slice(1)}`;
-  for (let node = target; node && !event.isPropagationStopped(); node = node.parent) {
-    if (node.props[handler]) {
-      event.currentTarget = idOf(node) ? hostOf(node) : node;
-      await fireEvent(node, name, event);
+  await act(() => {
+    for (let node = target; node && !event.isPropagationStopped(); node = node.parent) {
+      if (node.props[handler]) {
+        event.currentTarget = idOf(node) ? hostOf(node) : node;
+        node.props[handler](event);
+      }
     }
+  });
+}
+
+export async function waitMenuFrame() {
+  await current.layout();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await deliverFocus();
+}
+
+export async function dispatchMenuHostKey(target, fields, phase) {
+  await deliverFocus();
+  const host = hostOf(target);
+  const key = fields.key === "Space" ? " " : fields.key;
+  const event = collectionKeyEvent({ ...fields, key, target: host, currentTarget: host });
+  event.type = event.nativeEvent.type = phase.toLowerCase();
+  await dispatchMenuHostEvent(target, phase, event);
+  if (
+    phase === "keyDown" &&
+    key === "Enter" &&
+    current.hosts.has(idOf(target)) &&
+    target.props.onClick &&
+    !target.props.accessibilityState?.disabled &&
+    !event.isDefaultPrevented()
+  ) {
+    await dispatchMenuDefaultClick(target, host, findNodeHandle(host));
   }
+  await current.layout();
+  await deliverFocus();
+  return !event.isDefaultPrevented();
+}
+
+function dispatchMenuDefaultClick(target, host, tag) {
+  // ReactViewManager's default click carries only the target tag and timestamp.
+  return fireEvent(target, "click", {
+    ...collectionKeyEvent({ target: host, currentTarget: host }),
+    type: "click",
+    nativeEvent: { target: tag, timeStamp: Date.now() },
+  });
 }
 
 export async function pressMenuKeys(sequence, { requireEditorBinding = false } = {}) {
@@ -331,14 +394,8 @@ export async function pressMenuKeys(sequence, { requireEditorBinding = false } =
         await dispatchMenuHostEvent(target, "keyDown", event);
       }
       if (!event.isDefaultPrevented()) await editorDefaultKey(target, key);
-    } else if (key === "Enter" && target.props.onClick) {
-      // ReactViewManager's default click supplies an empty map, and Fabric
-      // adds the native target tag and timestamp before Pressability forwards it.
-      await fireEvent(target, "click", {
-        ...collectionKeyEvent({ target: host, currentTarget: host }),
-        type: "click",
-        nativeEvent: { target: tag, timeStamp: Date.now() },
-      });
+    } else if (key === "Enter" && target.type !== "Text" && target.props.onClick) {
+      await dispatchMenuDefaultClick(target, host, tag);
     } else {
       await dispatchMenuHostEvent(target, "keyDown", event);
       if (key === " " && target.props.onKeyUp) {

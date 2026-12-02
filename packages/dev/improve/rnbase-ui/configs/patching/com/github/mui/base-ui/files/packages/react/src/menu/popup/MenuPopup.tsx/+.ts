@@ -20,6 +20,10 @@ export default definePatch({
       requireNode(manager.field("name"), "name"),
       "\n      restoreOnUnmount={hasNativeHardwareMenu && Boolean(store.context.virtualFocusRef)}",
     );
+    replace(
+      "finalFocus ?? dynamicReturnFocus ?? returnFocus",
+      "finalFocus ?? (lastOpenChangeReason === REASONS.siblingOpen ? false : dynamicReturnFocus ?? returnFocus)",
+    );
     after(
       find("const listElement = store.useState('listElement');"),
       "\n  useNativeMenuDefaultInitialFocus(store, initialFocusProp === undefined || initialFocusProp === true);",

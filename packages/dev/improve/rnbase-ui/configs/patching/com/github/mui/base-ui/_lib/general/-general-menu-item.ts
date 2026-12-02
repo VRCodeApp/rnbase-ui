@@ -3,7 +3,7 @@ import { definePatch } from "#patch";
 import { createMenusEdits } from "#menus";
 export default definePatch({
   native: (root, file) => {
-    const { edits, replace, importFrom, after } = createMenusEdits(root, file);
+    const { edits, find, replace, importFrom, after } = createMenusEdits(root, file);
     after(
       importFrom("../../internals/composite/list/useCompositeListItem"),
       "\nimport { nativeMenuLabel } from '../utils/nativeMenuLabel.native';",
@@ -27,6 +27,11 @@ export default definePatch({
     React.isValidElement<{ disabled?: boolean }>(componentProps.render) &&
     componentProps.render.props.disabled === true;
   const disabled = disabledProp || rootDisabled || renderedDisabled;`,
+      );
+      const options = find("useMenuItem($OPTIONS)").getMatch("OPTIONS")!;
+      after(
+        options.children().find((child) => child.is("{"))!,
+        "\n    nativeDisabled: renderedDisabled,",
       );
     }
     return root.commitEdits(edits);

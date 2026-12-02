@@ -11,6 +11,7 @@ import type { HTMLProps } from "../../internals/types";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 
 interface MenuItemRegistration {
+  nativeDisabled: boolean;
   opensSubmenu: boolean;
   activate(event: React.SyntheticEvent): void;
   keyDown(event: React.KeyboardEvent): boolean;
@@ -46,6 +47,7 @@ export function useNativeMenuItemProps(
   ref: React.RefObject<HTMLElement | null>,
   id: string | undefined,
   disabled: boolean,
+  nativeDisabled = false,
   opensSubmenu = false,
 ) {
   const latestProps = React.useRef<HTMLProps | undefined>(undefined);
@@ -79,6 +81,7 @@ export function useNativeMenuItemProps(
     }
     nativePopupItemMetadata.set(node, { id, disabled });
     nativeMenuItems.set(node, {
+      nativeDisabled,
       opensSubmenu,
       activate,
       keyDown(event) {

@@ -80,6 +80,11 @@ export function isDisabledNativeMenuItem(item: HTMLElement | null | undefined) {
   return metadata?.disabled === true || metadata?.hidden === true;
 }
 
+export function isUnavailableNativeMenuItem(item: HTMLElement | null | undefined) {
+  return !item || nativeMenuItems.get(item)?.nativeDisabled === true ||
+    nativePopupItemMetadata.get(item)?.hidden === true;
+}
+
 export function requestNativeMenuItemFocus(
   store: MenuStore<unknown>,
   index: number | null,
@@ -132,7 +137,7 @@ export function useNativeMenuPortalHardware(
     ];
     return store.context.itemDomElements.current.flatMap((element): NativeHardwareMenuTarget[] => {
       const item = element && nativeMenuItems.get(element);
-      if (!element || !item || isDisabledNativeMenuItem(element)) return [];
+      if (!element || !item || isUnavailableNativeMenuItem(element)) return [];
       const tag = nativeHardwareMenuTag(element);
       if (tag == null) return [];
       return [

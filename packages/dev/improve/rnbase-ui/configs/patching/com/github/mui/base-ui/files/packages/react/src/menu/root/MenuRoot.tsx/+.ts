@@ -35,7 +35,7 @@ export default definePatch({
 import { refreshNativeListViewport } from '../../utils/popups/viewport/nativeListViewport.native';
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
 import { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
-import { isDisabledNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';`,
+import { isDisabledNativeMenuItem, isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';`,
     );
     after(
       find("const activeIndex = store.useState('activeIndex');"),
@@ -63,10 +63,19 @@ import { isDisabledNativeMenuItem, nativeMenuHardwareState, requestNativeMenuIte
     );
     edits.push(
       prop("disabledIndices", "EMPTY_ARRAY")
-        .replace(`disabledIndices: hardwareMenu || (virtualFocus && hasNativeHardwareMenu)
+        .replace(`disabledIndices: virtualFocus && hasNativeHardwareMenu
       ? (index) => isDisabledNativeMenuItem(store.context.itemDomElements.current[index])
-      : EMPTY_ARRAY,
+      : (index) => isUnavailableNativeMenuItem(store.context.itemDomElements.current[index]),
     nativeInitialItem: hardwareMenu ? nativeMenuHardwareState(store) : undefined`),
+    );
+    after(
+      prop("elementsRef", "store.context.itemDomElements"),
+      ",\n    disabledIndices: (index) => isUnavailableNativeMenuItem(store.context.itemDomElements.current[index])",
+    );
+    edits.push(
+      prop("focusItemOnOpen", "virtualFocus ? keyboardOpen : undefined").replace(
+        "focusItemOnOpen: virtualFocus ? keyboardOpen : keyboardOpen || undefined",
+      ),
     );
     after(
       find("store.setActiveIndex(nextActiveIndex, getHighlightReason(event), event?.nativeEvent);"),
@@ -82,9 +91,21 @@ import { isDisabledNativeMenuItem, nativeMenuHardwareState, requestNativeMenuIte
     setNativeListPointerHighlight(store, highlightReason === REASONS.pointer ? item ?? null : null);
     refreshNativeListViewport(store);`,
     );
-    after(
-      variable("openTriggerProps"),
-      "\n  const triggerNavigationKeyDown = listNavigation.trigger?.onKeyDown;",
+    edits.push(
+      variable("openTriggerProps").replace(
+        "const triggerNavigationKeyDown = listNavigation.trigger?.onKeyDown;",
+      ),
+    );
+    edits.push(
+      kind(
+        "identifier",
+        (node) => node.text() === "openTriggerProps" && node.parent()?.is("arguments") === true,
+        "active trigger navigation props",
+      ).replace("{ onKeyDown: triggerNavigationKeyDown }"),
+    );
+    replace(
+      "[store, typeahead.reference, openTriggerProps, dismiss.reference, interactionTypeProps, open]",
+      "[store, typeahead.reference, triggerNavigationKeyDown, dismiss.reference, interactionTypeProps, open]",
     );
     replace(
       "mergeProps(listNavigation.trigger, dismiss.trigger, interactionTypeProps)",
@@ -104,6 +125,10 @@ import { isDisabledNativeMenuItem, nativeMenuHardwareState, requestNativeMenuIte
     replace("const allowOutsidePressDismissalRef = React.useRef(parent.type !== 'context-menu');");
     replace("const allowOutsidePressDismissalTimeout = useTimeout();");
     removeImports("@base-ui/utils/useTimeout");
+    replace(
+      "import { EMPTY_ARRAY, EMPTY_OBJECT } from '@base-ui/utils/empty';",
+      "import { EMPTY_OBJECT } from '@base-ui/utils/empty';",
+    );
     const outside = method("outsidePress", "allowOutsidePressDismissalRef.current");
     removeProperty(outside);
     replace("if (parent.type !== 'context-menu') { return; }");
