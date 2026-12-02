@@ -59,8 +59,11 @@ function cancellableEvent(nativeEvent) {
   };
 }
 
-export async function nativeFocusEvent(element, eventName) {
-  await fireEvent(element, eventName, cancellableEvent({ text: element.props.value }));
+export async function nativeFocusEvent(element, eventName, fields = {}) {
+  await fireEvent(element, eventName, {
+    ...cancellableEvent({ text: element.props.value, ...fields }),
+    ...fields,
+  });
 }
 
 export async function nativeKeyPress(element, fields) {

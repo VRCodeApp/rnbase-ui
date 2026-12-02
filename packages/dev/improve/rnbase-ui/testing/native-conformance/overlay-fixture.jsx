@@ -343,6 +343,26 @@ export async function nativeTouchPress(target) {
 }
 
 const hoverPointers = new WeakMap();
+const hoveredByUser = new WeakMap();
+
+export async function moveOverlayMouse(user, target) {
+  const previous = hoveredByUser.get(user);
+  if (previous === target) return;
+  if (previous) {
+    await nativePointer(previous, "pointerLeave", { pointerType: "mouse", relatedTarget: target });
+  }
+  if (target) {
+    await nativePointer(target, "pointerEnter", { pointerType: "mouse", relatedTarget: previous });
+    hoveredByUser.set(user, target);
+  } else {
+    hoveredByUser.delete(user);
+  }
+}
+
+export async function pressWithOverlayMouse(user, target) {
+  await moveOverlayMouse(user, target);
+  await user.press(target);
+}
 
 export async function nativePointer(target, type, fields = {}) {
   const previous = hoverPointers.get(target);

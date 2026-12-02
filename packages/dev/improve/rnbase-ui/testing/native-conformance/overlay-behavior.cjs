@@ -1128,6 +1128,36 @@ function overlayFixtureSourceEdits(source, path, wanted, { nativePointerEvents =
         edits.push([node.getStart(), node.expression.getEnd(), `${prefix}clock.tickAsync`]);
       }
       if (
+        path === "navigation-menu/content/NavigationMenuContent.test.tsx" &&
+        name === "user.keyboard" &&
+        node.arguments[0]?.text === "{Escape}"
+      ) {
+        fixtureImports.add("nativeEscape");
+        edits.push([node.getStart(), node.getEnd(), `${prefix}nativeEscape(viewport)`]);
+      }
+      if (path === "navigation-menu/root/NavigationMenuRoot.test.tsx") {
+        const target = node.arguments[0]?.getText();
+        if (name === "user.hover" || name === "user.unhover") {
+          fixtureImports.add("moveOverlayMouse");
+          edits.push([
+            node.getStart(),
+            node.getEnd(),
+            `${prefix}moveOverlayMouse(user, ${name === "user.hover" ? target : "null"})`,
+          ]);
+          continue;
+        }
+        if (name === "user.click" && target === "dialogTrigger") {
+          // A mouse click re-enters the dialog trigger after leaving its parent popup.
+          fixtureImports.add("pressWithOverlayMouse");
+          edits.push([
+            node.getStart(),
+            node.getEnd(),
+            `${prefix}pressWithOverlayMouse(user, ${target})`,
+          ]);
+          continue;
+        }
+      }
+      if (
         name === "fireEvent.keyDown" &&
         node.arguments[1]?.getText().match(/^\{\s*key:\s*['"]Escape['"]\s*\}$/)
       ) {

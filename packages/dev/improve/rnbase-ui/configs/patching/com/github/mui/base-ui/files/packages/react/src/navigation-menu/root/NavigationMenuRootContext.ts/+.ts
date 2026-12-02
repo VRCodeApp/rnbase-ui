@@ -63,7 +63,7 @@ export default definePatch({
   undefined,
 );`,
       );
-      module.replace(
+      module.after(
         "if ( process .",
         `export function useNavigationMenuRootContext<Value = any>(
   optional?: false,

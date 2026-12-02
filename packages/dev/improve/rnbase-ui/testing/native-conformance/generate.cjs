@@ -372,14 +372,21 @@ function rewriteNativeSyntax({
         receiverName === "fireEvent" &&
         ["focus", "blur"].includes(name.text)
       ) {
-        if (node.arguments.length !== 1) {
+        const [element, fields] = node.arguments;
+        const noRelatedTarget =
+          node.arguments.length === 2 &&
+          ts.isObjectLiteralExpression(fields) &&
+          fields.properties.length === 1 &&
+          initializer(fields, "relatedTarget")?.kind === ts.SyntaxKind.NullKeyword;
+        if (node.arguments.length !== 1 && !noRelatedTarget) {
           throw new Error(`Adapt the focus event explicitly: ${node.getText()}`);
         }
         return awaited(
           node,
           call("nativeFocusEvent", [
-            ts.visitNode(node.arguments[0], visit),
+            ts.visitNode(element, visit),
             factory.createStringLiteral(name.text),
+            ...(noRelatedTarget ? [fields] : []),
           ]),
         );
       }

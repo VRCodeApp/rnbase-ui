@@ -187,11 +187,6 @@ const behaviorGaps = [
     "The assertions compare the inline CSS transition property on Popup and Arrow before and after the first web animation frame.",
     "<NavigationMenu.Root /> › prop: defaultValue › disables popup and arrow transitions while a kept portal opens",
   ),
-  ...native(
-    "navigation-menu/root/NavigationMenuRootContext.test.ts",
-    "The native replacement context currently omits the upstream development displayName assignment. The production omission is separate from the development metadata behavior.",
-    "NavigationMenuRootContext › sets a development display name",
-  ),
   ...browser(
     "navigation-menu/positioner/NavigationMenuPositioner.test.tsx",
     "The assertion inspects the browser useAnchorPositioning shift middleware argument rootBoundary: layoutViewport. Native uses the window measurement and keyboard bounds in useNativeAnchoredLayout.",
@@ -207,11 +202,6 @@ const behaviorGaps = [
     "The native Navigation Menu does not publish data-activation-direction for trigger switches. The source checks both horizontal or vertical directions before asserting that the direction clears on an external controlled close.",
     "<NavigationMenu.Root /> › interactions › reports %s activation direction when switching in either direction",
     "<NavigationMenu.Root /> › prop: onValueChange › clears activation direction when controlled value closes externally after switching triggers",
-  ),
-  ...native(
-    "navigation-menu/content/NavigationMenuContent.test.tsx",
-    "The portable requirement is that the first content moves from List into Viewport and stays there when the second joins it. It still needs native host-tree containment assertions after both presses. The upstream fixture registers a skipped DOM conformance suite in the same file.",
-    "<NavigationMenu.Content /> › moves content into the popup and keeps it there when switching triggers",
   ),
   ...native(
     "navigation-menu/root/NavigationMenuRoot.test.tsx",

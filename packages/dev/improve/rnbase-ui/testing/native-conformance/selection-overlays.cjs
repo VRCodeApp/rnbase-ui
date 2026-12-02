@@ -245,19 +245,69 @@ const behaviorCases = {
       "applies data-swiping during an active swipe gesture",
     ),
   },
+  "navigation-menu/content/NavigationMenuContent.test.tsx": {
+    omitSetup: ["describeConformance.skip"],
+    sourceEdits: overlayFixtureSourceEdits,
+    only: cases(
+      "<NavigationMenu.Content />",
+      "moves content into the popup and keeps it there when switching triggers",
+      "keeps content mounted inside the popup when closed if the portal is kept mounted",
+    ),
+  },
+  "navigation-menu/link/NavigationMenuLink.test.tsx": {
+    nativeTextFocus: true,
+    lowerBrowserGuards: true,
+    only: [
+      ...cases(
+        "<NavigationMenu.Link /> › prop: closeOnClick",
+        "closes the menu when clicking a link when true",
+        "does not close the menu when clicking a link when false",
+      ),
+      ...cases(
+        "<NavigationMenu.Link /> › prop: active",
+        'when `true`, renders with aria-current="page"',
+        'when `false`, does not render with aria-current="page"',
+      ),
+      "<NavigationMenu.Link /> › keeps the menu open when a link loses focus without a related target",
+    ],
+  },
   "navigation-menu/root/NavigationMenuRoot.test.tsx": {
     sourceEdits: overlaySourceEdits,
-    omitSetup: ["clock.withFakeTimers"],
     only: [
+      ...cases(
+        "<NavigationMenu.Root />",
+        "does not apply aria-orientation to the top-level list or root element",
+        "does not apply aria-orientation to nested lists or root elements",
+      ),
+      ...cases(
+        "<NavigationMenu.Root /> › interactions",
+        "opens on hover with mouse input",
+        "does not open on hover with touch input",
+        "opens on click with touch input",
+        "does not close menu when clicking a different trigger on touch",
+        "restores hover open after a quick click then trigger switch",
+        "closes after pointerdown on a link in a hover-open popup when pointer leaves",
+      ),
+      ...cases(
+        "<NavigationMenu.Root /> › patient click threshold",
+        "stays open if hovered then clicked within the patient threshold",
+        "closes if hovered then clicked after the patient threshold",
+      ),
+      "<NavigationMenu.Root /> › prop: defaultValue › should respect defaultValue",
+      "<NavigationMenu.Root /> › prop: delay › respects custom delay value",
+      "<NavigationMenu.Root /> › prop: closeDelay › respects custom closeDelay value",
       ...cases(
         "<NavigationMenu.Root /> › prop: onValueChange",
         "should call onValueChange when value changes",
+        "should be controlled by value prop",
         "does not open when onValueChange cancels the interaction",
         "treats a falsy item value (%s) as a valid open value",
       ),
       ...cases(
         "<NavigationMenu.Root /> › prop: disabled",
         "does not open on click when the trigger is disabled",
+        "does not open on hover when the trigger is disabled",
+        "does not open on touch when the trigger is disabled",
       ),
       ...cases(
         "<NavigationMenu.Root /> › prop: actionsRef",
@@ -270,15 +320,26 @@ const behaviorCases = {
       ),
       ...cases(
         "<NavigationMenu.Root /> › nested popups",
+        "keeps a hover-open menu open when pointerdown happens on a nested dialog trigger",
         "keeps the menu open when interacting with a nested dialog",
         "keeps the menu open when interacting with a nested popover",
       ),
       ...cases(
         "<NavigationMenu.Root /> › nested menus",
+        "opens nested menu on hover and stays open when hovering over nested popup",
+        "handles inline nested menu without positioner/popup correctly",
+        "keeps parent menu open when hovering inline nested triggers without defaultValue",
+        "closes the parent menu after a nested submenu closes on delayed hover-out",
+        "closes the parent menu when a nested link with closeOnClick is clicked",
+        "calls onValueChange on the parent root when nested closeOnClick link is clicked",
         "closes all levels when a deeply nested link with closeOnClick is clicked",
       ),
       ...cases(
         "<NavigationMenu.Root /> › nested menus › inline nested viewport",
+        "renders viewport content correctly for inline nested menu",
+        "switches content in viewport when hovering different nested triggers",
+        "closes inline nested viewport when parent menu closes",
+        "maintains inline viewport state when hovering between triggers and content",
         "handles click interactions on inline nested menu triggers",
         "adds popup-open data attributes to the active icon",
         "treats a falsy value (%s) as open for inline nested trigger interactions",
@@ -1080,6 +1141,13 @@ extendBehaviorCases(
 );
 
 const dedicatedCases = {
+  "navigation-menu/root/NavigationMenuRootContext.test.ts": {
+    "navigation-menu-context.native.test.tsx": cases(
+      "NavigationMenuRootContext",
+      "sets a development display name",
+      "omits the display name in production",
+    ),
+  },
   "drawer/viewport/DrawerViewport.test.tsx": {
     "drawer-keyboard.native.test.tsx": cases(
       "<Drawer.Viewport />",

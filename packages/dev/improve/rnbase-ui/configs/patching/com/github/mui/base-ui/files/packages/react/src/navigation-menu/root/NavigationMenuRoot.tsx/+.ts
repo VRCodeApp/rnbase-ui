@@ -41,6 +41,7 @@ import { useTransitionStatus } from "../../internals/useTransitionStatus";`,
 import { focusNativeOverlayTarget } from "../../utils/popups/focus/FloatingFocusManager.native";
 
 import { useDismiss } from "../../utils/popups/interactions/useDismiss.native";
+import type { PopupInteractionStore } from "../../utils/popups/types";
 
 import { popupTransitionStateMapping } from "../../utils/popups/popupStateMapping";
 
@@ -75,17 +76,24 @@ export type {
   NavigationMenuRootState,
 } from "./NavigationMenuRoot.tsx";`,
       );
-      module.remove(
-        "import from ../utils/setSharedFixedSize",
-        "const blockedReturnFocusReasons",
-        "function getPositionerFixedSize",
-      );
+      module.remove("import from ../utils/setSharedFixedSize", "function getPositionerFixedSize");
       module.signature(
         "export const NavigationMenuRoot",
         `export const NavigationMenuRoot = React.forwardRef(function NavigationMenuRoot<Value>(
   componentProps: NavigationMenuRootProps<Value>,
   forwardedRef: React.ForwardedRef<HTMLElement>,
 ) `,
+      );
+      module.replace(
+        "const blockedReturnFocusReasons",
+        `const parentMenus = new WeakMap<PopupInteractionStore, PopupInteractionStore>();
+
+function ownsHoveredMenu(store: PopupInteractionStore) {
+  for (let current = getNativeDismissalStore(); current; current = parentMenus.get(current)) {
+    if (current === store) return true;
+  }
+  return false;
+}`,
       );
       module.ending(
         "export const NavigationMenuRoot",
@@ -291,6 +299,14 @@ const registerTrigger = useStableCallback((itemValue: unknown, node: HTMLElement
 
 const layer = React.useMemo(() => ({ ...parentLayer, store }), [parentLayer, store]);
 
+const parentMenuStore = parent?.store;
+React.useLayoutEffect(() => {
+  if (parentMenuStore && parentMenuStore === parentLayer.store) {
+    parentMenus.set(store, parentMenuStore);
+    return () => { parentMenus.delete(store); };
+  }
+}, [store, parentMenuStore, parentLayer.store]);
+
 const dismiss = useDismiss(store);
 
 const cancelHover = useStableCallback(() => {
@@ -305,8 +321,8 @@ const requestHover = useStableCallback<NavigationMenuRootContext<Value>["request
       }
       const details = createChangeEventDetails(REASONS.triggerHover, event.nativeEvent);
       hover.start(next == null ? closeDelay : open ? 0 : delay, () => {
-        // A nested popup has its own hover region and can live in a separate host.
-        if (next != null || getNativeDismissalStore() === store) {
+        // A child menu shares its ancestor's hover region even when portaled.
+        if (next != null || ownsHoveredMenu(store)) {
           setValue(next, details);
         }
       });

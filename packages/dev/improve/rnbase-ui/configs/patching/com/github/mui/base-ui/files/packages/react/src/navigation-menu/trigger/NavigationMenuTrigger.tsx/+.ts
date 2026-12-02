@@ -109,6 +109,14 @@ const hovered = React.useRef(false);
 
 const pointerType = React.useRef<string | undefined>(undefined);
 
+function updateHover(inside: boolean, event: React.SyntheticEvent) {
+  if (hovered.current === inside || (inside && disabled)) {
+    return;
+  }
+  hovered.current = inside;
+  requestHover(inside ? itemValue : null, event);
+}
+
 const metadata = React.useMemo(
     () => ({ active: open, disabled, focusableWhenDisabled: true }),
     [open, disabled],
@@ -216,17 +224,21 @@ const openContent = open
             createChangeEventDetails(REASONS.triggerPress, event.nativeEvent),
           );
         },
-        onHoverIn(event: React.SyntheticEvent) {
-          if (!disabled) {
-            hovered.current = true;
-            requestHover(itemValue, event);
+        onPointerEnter(event: React.PointerEvent) {
+          if (event.nativeEvent.pointerType === "mouse" || event.nativeEvent.pointerType === "pen") {
+            updateHover(true, event);
           }
         },
-        onHoverOut(event: React.SyntheticEvent) {
-          if (hovered.current) {
-            hovered.current = false;
-            requestHover(null, event);
+        onPointerLeave(event: React.PointerEvent) {
+          if (event.nativeEvent.pointerType === "mouse" || event.nativeEvent.pointerType === "pen") {
+            updateHover(false, event);
           }
+        },
+        onHoverIn(event: React.SyntheticEvent) {
+          updateHover(true, event);
+        },
+        onHoverOut(event: React.SyntheticEvent) {
+          updateHover(false, event);
         },
       },
       elementProps,
