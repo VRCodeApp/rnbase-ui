@@ -1,10 +1,10 @@
 import * as React from "react";
 import { Pressable, Text } from "react-native";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Checkbox } from "@rnbase-ui/rn/checkbox";
-import { Button } from "@rnbase-ui/rn/button";
-import { Field } from "@rnbase-ui/rn/field";
-import { Switch } from "@rnbase-ui/rn/switch";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Switch } from "@rnbase-ui/react/switch";
 
 function nativeEvent(details: Record<string, unknown>) {
   return {

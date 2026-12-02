@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { cloneElement, useState } from "react";
-import { PortalHost } from "@rnbase-ui/rn/host";
+import { PortalHost } from "@rnbase-ui/react/host";
 import {
   AccessibilityInfo,
   AppState,

@@ -2,7 +2,7 @@ const { readFileSync } = require("node:fs");
 const { fixtureName } = require("#upstream");
 
 const publicExports = JSON.parse(
-  readFileSync(require.resolve("@rnbase-ui/rn/package.json"), "utf8"),
+  readFileSync(require.resolve("@rnbase-ui/react/package.json"), "utf8"),
 ).exports;
 
 const browserFixtures = new Map([
@@ -18,7 +18,7 @@ function apiFixtureDisposition(file, source, node) {
     fixtureName(node, source) === "FilterDropdown.Clear" &&
     publicExports["./menu"]?.["react-native"]
   ) {
-    return { status: "generated-api", publicEntry: "@rnbase-ui/rn/menu" };
+    return { status: "generated-api", publicEntry: "@rnbase-ui/react/menu" };
   }
   const [, family] = /^src\/([^/]+)\//.exec(file) ?? [];
   if (!publicExports[`./${family}`]?.["react-native"]) return { status: "internal" };

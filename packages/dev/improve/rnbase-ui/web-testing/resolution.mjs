@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
-import { join, relative } from "node:path";
+import { createRequire } from "node:module";
+import { dirname, join, relative } from "node:path";
 import {
   findSource,
   harness,
@@ -18,7 +19,7 @@ import {
 } from "#paths";
 
 const barePackage = /^(?:@[^/]+\/)?[^/]+/;
-const componentPackage = /^(?:@base-ui\/react|@rnbase-ui\/rn)(?=\/|$)/;
+const componentPackage = /^(?:@base-ui\/react|@rnbase-ui\/react)(?=\/|$)/;
 const utilsExports = readManifest(upstreamUtilsPackage).exports;
 const testDependencies = new Set(Object.keys(readManifest(harness).devDependencies));
 const hostedDependencies = new Set(["react", "react-dom"]);
@@ -59,6 +60,11 @@ export function utilitySource(name, importer) {
 export function generatedWebResolution(artifact) {
   const manifest = readManifest(artifact);
   const compiled = join(artifact, "dist/web");
+  const utilities = dirname(
+    createRequire(join(artifact, "package.json")).resolve("@rnbase-ui/utils/package.json"),
+  );
+  const compiledUtilities = join(utilities, "dist/web");
+  const utilityManifest = readManifest(utilities);
   const positioning = join(compiled, "@floating-ui/react-dom.js");
   const conditions = new Set(["browser", "import"]);
   const webFile = (file, source) => requireWebFile(file, source, compiled);
@@ -93,10 +99,18 @@ export function generatedWebResolution(artifact) {
       if (id === "@floating-ui/react-dom" && existsSync(positioning)) {
         return positioning + query;
       }
+      if (id.startsWith("@rnbase-ui/utils/")) {
+        const name = id.slice("@rnbase-ui/utils".length);
+        const target = selectExport(utilityManifest.exports[`.${name}`], conditions);
+        if (target === "./package.json") return join(utilities, target) + query;
+        if (target)
+          return requireWebFile(join(utilities, target), source, compiledUtilities) + query;
+        throw new Error(`Missing generated utility export: ${source}`);
+      }
       const utility = utilitySource(id, from);
       if (utility) {
         const file = relative(upstreamUtils, utility).replace(/\.[cm]?[jt]sx?$/, ".js");
-        return webFile(join(compiled, "@base-ui-utils", file), source) + query;
+        return requireWebFile(join(compiledUtilities, file), source, compiledUtilities) + query;
       }
       if (!from) return undefined;
       const candidate = relativeImport(id, from);

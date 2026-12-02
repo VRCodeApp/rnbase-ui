@@ -1,12 +1,12 @@
 import * as React from "react";
 import { View } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Checkbox } from "@rnbase-ui/rn/checkbox";
-import { CheckboxGroup } from "@rnbase-ui/rn/checkbox-group";
-import { Field } from "@rnbase-ui/rn/field";
-import { Form } from "@rnbase-ui/rn/form";
-import { Select } from "@rnbase-ui/rn/select";
+import { Button } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { Select } from "@rnbase-ui/react/select";
 
 async function change(id: string, text: string) {
   await fireEvent(screen.getByTestId(id), "change", { nativeEvent: { text, eventCount: 1 } });

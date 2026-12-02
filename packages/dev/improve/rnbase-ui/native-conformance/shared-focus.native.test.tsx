@@ -1,7 +1,7 @@
-import { Dialog } from "@rnbase-ui/rn/dialog";
-import { Menu } from "@rnbase-ui/rn/menu";
-import { Popover } from "@rnbase-ui/rn/popover";
-import { Select } from "@rnbase-ui/rn/select";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { Select } from "@rnbase-ui/react/select";
 import { registerSharedHelper } from "#shared-upstream";
 
 for (const mode of ["modal", "non-modal"]) {

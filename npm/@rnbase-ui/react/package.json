@@ -1,8 +1,24 @@
 {
-  "name": "@rnbase-ui/rn",
+  "name": "@rnbase-ui/react",
   "version": "0.1.0",
   "description": "Base UI components for React Native and React DOM",
+  "keywords": [
+    "accessibility",
+    "components",
+    "headless",
+    "react",
+    "react-native"
+  ],
+  "homepage": "https://github.com/VRCodeApp/rnbase-ui#readme",
+  "bugs": {
+    "url": "https://github.com/VRCodeApp/rnbase-ui/issues"
+  },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VRCodeApp/rnbase-ui.git",
+    "directory": "npm/@rnbase-ui/react"
+  },
   "files": [
     "dist",
     "android/build.gradle",
@@ -2559,10 +2575,11 @@
     "@babel/runtime": "^7.29.7",
     "@floating-ui/core": "^1.8.0",
     "@floating-ui/utils": "^0.2.12",
-    "reselect": "^5.3.0",
+    "@rnbase-ui/utils": "workspace:*",
     "use-sync-external-store": "^1.7.0"
   },
   "devDependencies": {
+    "@babel/core": "catalog:",
     "@date-fns/tz": "1.5.0",
     "@floating-ui/react-dom": "2.1.9",
     "@types/luxon": "3.7.6",

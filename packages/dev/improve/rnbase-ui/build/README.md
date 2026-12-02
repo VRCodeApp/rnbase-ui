@@ -14,7 +14,7 @@ The web build bundles the locked React Native Web `createElement` graph, with th
 
 The build copies the pinned Floating UI React DOM and DOM runtime modules and declarations into the web output and ships their MIT notices with both web formats. The web modules resolve React and React DOM from the consumer. The native exports use the platform-neutral Floating UI utilities and core.
 
-Metro selects compiled modules under `dist/native` through the `react-native` export. The generated native entry modules forward to extensionless paths so Metro selects any matching native override. TypeScript selects the native declarations when the consumer includes `react-native` in `customConditions`. Browser bundlers and SSR bundlers that set the `module` condition use the ESM modules under `dist/web`. Node `require()` uses `dist/web-cjs`, and Node `import` forwards to the same CommonJS modules through ESM entry points under `dist/web-node`. This keeps the component instances and React contexts shared by both Node loaders and in Vite SSR when the package is externalized. Every build replaces `npm/@rnbase-ui/rn/dist` after compilation and export validation finish.
+Metro selects compiled modules under `dist/native` through the `react-native` export. The generated native entry modules forward to extensionless paths so Metro selects any matching native override. TypeScript selects the native declarations when the consumer includes `react-native` in `customConditions`. Browser bundlers and SSR bundlers that set the `module` condition use the ESM modules under `dist/web`. Node `require()` uses `dist/web-cjs`, and Node `import` forwards to the same CommonJS modules through ESM entry points under `dist/web-node`. Both Node loaders share component contexts and utility instances. The builder moves the compiled utilities into `npm/@rnbase-ui/utils/dist` and makes the generated components import them by public subpath. A successful build replaces both packages’ `dist` directories.
 
 Run the verification from the repository root.
 
@@ -29,7 +29,7 @@ vp run test:rn:metro
 - The package check also runs upstream `code-infra validate-built-types` with zero package diagnostics and checks the published browser, Node import, and Node require root declarations with the Base UI API Extractor config. It installs the tools from the Base UI lockfile at the gitlink in a temporary workspace. A fresh workspace only needs the usual `vp install` and the initialized submodule.
 - The Metro check bundles the same native entrypoints on Android and iOS from isolated packed installs. It checks their resolved graphs for React DOM and DOM positioning dependencies. Run `vp run build:rn` before this check.
 
-Set `RNBASE_UI_TEST_TARBALL` to an absolute tarball path to run `test:rn:package`, `test:rn:metro`, and `test:rn:exports` against the same packed artifact.
+Set `RNBASE_UI_TEST_TARBALL` and `RNBASE_UI_TEST_UTILS_TARBALL` to absolute tarball paths to run the package and Metro checks against specific artifacts. `test:rn:exports` uses the React archive.
 
 `vp run test:rn:parity` runs generated and upstream jsdom, Firefox, and Chromium against one frozen dependency graph. Both browser audits use the same jsdom reports. The readiness gate also runs the React version matrix.
 
@@ -45,4 +45,4 @@ In both modes each report must match its assigned role and engine, and its revis
 
 Parity records assertion-only failures from a complete upstream reference as baseline results. A failing reference must include the Vitest run outcome recorded by the web runner. Missing cases, unexpected exits, suite errors, and unhandled errors still fail parity, and every active generated case must pass. Direct reference commands continue to return their test exit status.
 
-`vp run pack:rn` creates the local npm tarball. Its prepack script builds from the pinned sources using the installed workspace toolchain.
+`vp run pack:rn` builds from the pinned sources and creates both npm tarballs. pnpm writes the resolved public `@rnbase-ui/utils` version into the React tarball.

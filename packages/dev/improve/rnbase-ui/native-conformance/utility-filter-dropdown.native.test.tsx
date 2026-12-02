@@ -1,7 +1,7 @@
 import * as React from "react";
-import { PortalHost } from "@rnbase-ui/rn/host";
-import { Menu } from "@rnbase-ui/rn/menu";
-import { Select } from "@rnbase-ui/rn/select";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Select } from "@rnbase-ui/react/select";
 import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { TextInput, View } from "react-native";
 

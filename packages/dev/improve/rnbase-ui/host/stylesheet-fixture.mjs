@@ -13,7 +13,7 @@ const styledProps = {
 
 if (mode === "server") {
   const [{ renderToString, renderToStaticMarkup }, { Button }, { AppRegistry }] = await Promise.all(
-    [import("react-dom/server"), import("@rnbase-ui/rn/button"), import("react-native-web")],
+    [import("react-dom/server"), import("@rnbase-ui/react/button"), import("react-native-web")],
   );
   const button = React.createElement(Button, styledProps, "Save");
   AppRegistry.registerComponent("HostFixture", () => () => button);
@@ -55,7 +55,7 @@ async function runClient() {
   const serverButton = document.querySelector("button");
   const container = document.querySelector("main");
   const [{ Button }, { createRoot, hydrateRoot }] = await Promise.all([
-    import("@rnbase-ui/rn/button"),
+    import("@rnbase-ui/react/button"),
     import("react-dom/client"),
   ]);
   const button = (props) => React.createElement(Button, props, "Save");
@@ -91,7 +91,7 @@ async function runClient() {
     const ownSheet = ownStyles[0].sheet;
     const ruleCount = ownSheet.cssRules.length;
     const bundle = new URL(
-      "../../../../../npm/@rnbase-ui/rn/dist/web/@react-native-web/createElement.js",
+      "../../../../../npm/@rnbase-ui/react/dist/web/@react-native-web/createElement.js",
       import.meta.url,
     );
     bundle.searchParams.set("instance", "second");

@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Platform, ScrollView, View } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { DirectionProvider } from "@rnbase-ui/rn/direction-provider";
-import { ScrollArea } from "@rnbase-ui/rn/scroll-area";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
 
 const hidden = { includeHiddenElements: true };
 const viewportSize = 200;

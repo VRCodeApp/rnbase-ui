@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render, screen } from "@testing-library/react-native";
-import { NumberField } from "@rnbase-ui/rn/number-field";
-import { OTPField } from "@rnbase-ui/rn/otp-field";
+import { NumberField } from "@rnbase-ui/react/number-field";
+import { OTPField } from "@rnbase-ui/react/otp-field";
 
 describe("<OTPField.Root />", () => {
   function Example({ length = 6, ...props }: Partial<OTPField.Root.Props>) {

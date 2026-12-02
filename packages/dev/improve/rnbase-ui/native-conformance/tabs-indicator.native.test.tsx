@@ -1,7 +1,7 @@
 import * as React from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Tabs } from "@rnbase-ui/rn/tabs";
+import { Tabs } from "@rnbase-ui/react/tabs";
 
 function rect(x: number, y: number, width: number, height: number) {
   return { x, y, width, height };

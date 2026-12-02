@@ -10,7 +10,8 @@ export const upstreamReact = join(upstream, "packages/react");
 export const upstreamSource = join(upstreamReact, "src");
 export const upstreamUtilsPackage = join(upstream, "packages/utils");
 export const upstreamUtils = join(upstreamUtilsPackage, "src");
-export const generated = join(workspace, "npm/@rnbase-ui/rn");
+export const generated = join(workspace, "npm/@rnbase-ui/react");
+export const generatedUtils = join(workspace, "npm/@rnbase-ui/utils");
 export const webDist = join(generated, "dist/web");
 export const webTypes = join(generated, "dist/types/web");
 

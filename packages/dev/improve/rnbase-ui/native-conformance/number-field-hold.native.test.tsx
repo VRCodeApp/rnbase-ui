@@ -1,6 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { NumberField } from "@rnbase-ui/rn/number-field";
+import { NumberField } from "@rnbase-ui/react/number-field";
 
 const settleDelay = 50;
 const startDelay = 400;

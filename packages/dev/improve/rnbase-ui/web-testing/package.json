@@ -33,7 +33,7 @@
     "test:exports": "node __test-exports.mjs"
   },
   "devDependencies": {
-    "@base-ui/react": "workspace:@rnbase-ui/rn@*",
+    "@base-ui/react": "workspace:@rnbase-ui/react@*",
     "@date-fns/tz": "1.5.0",
     "@emotion/cache": "^11.0.0",
     "@emotion/react": "^11.0.0",
@@ -41,7 +41,7 @@
     "@floating-ui/utils": "^0.2.12",
     "@mui/internal-test-utils": "2.1.1-canary.15",
     "@playwright/test": "1.62.0",
-    "@rnbase-ui/rn": "workspace:*",
+    "@rnbase-ui/react": "workspace:*",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

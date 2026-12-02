@@ -1,5 +1,5 @@
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Tooltip } from "@rnbase-ui/rn/tooltip";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
 
 it.each([true, false])(
   "handles a press after a touch-opened tooltip (closeOnClick=%s)",

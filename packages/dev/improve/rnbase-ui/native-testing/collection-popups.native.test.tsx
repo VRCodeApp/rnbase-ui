@@ -1,9 +1,9 @@
 import * as React from "react";
 import { AppState, Text } from "react-native";
 import { act, fireEvent, render, screen, userEvent, within } from "@testing-library/react-native";
-import { Menubar } from "@rnbase-ui/rn/menubar";
-import { NavigationMenu } from "@rnbase-ui/rn/navigation-menu";
-import { Toast } from "@rnbase-ui/rn/toast";
+import { Menubar } from "@rnbase-ui/react/menubar";
+import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
+import { Toast } from "@rnbase-ui/react/toast";
 import { cancellablePressEvent } from "#events";
 
 describe("native navigation menu", () => {

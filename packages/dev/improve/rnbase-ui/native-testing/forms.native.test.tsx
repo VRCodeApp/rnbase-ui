@@ -19,7 +19,7 @@ import {
   Radio,
   RadioGroup,
   Switch,
-} from "@rnbase-ui/rn";
+} from "@rnbase-ui/react";
 import { cancellablePressEvent } from "#events";
 
 describe("Form and Input on React Native", () => {

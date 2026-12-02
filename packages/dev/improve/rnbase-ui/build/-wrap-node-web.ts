@@ -10,22 +10,6 @@ export function wrapNodeWeb(dist: string, entries: string[]) {
   cpSync(join(dist, "types/web"), commonjsTypes, { recursive: true });
   writeFileSync(join(commonjsTypes, "package.json"), '{"type":"commonjs"}\n');
 
-  const bundledHost = "@react-native-web/createElement.js";
-  const commonjsHost = join(commonjs, bundledHost.replace(/\.js$/, ".cjs"));
-  mkdirSync(dirname(commonjsHost), { recursive: true });
-  const host = ts.transpileModule(readFileSync(join(web, bundledHost), "utf8"), {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      esModuleInterop: true,
-    },
-  });
-  writeFileSync(commonjsHost, host.outputText);
-  cpSync(
-    join(web, "@react-native-web/THIRD-PARTY-NOTICES.txt"),
-    join(commonjs, "@react-native-web/THIRD-PARTY-NOTICES.txt"),
-  );
-
   // Read the emitted ESM graph to get the exact value exports, including
   // transitive star exports and namespaces, without loading optional peers.
   const program = ts.createProgram(
@@ -87,4 +71,22 @@ export function wrapNodeWeb(dist: string, entries: string[]) {
           : ""),
     );
   }
+}
+
+export function wrapBundledWebHost(dist: string) {
+  const subpath = "@react-native-web/createElement";
+  const commonjsHost = join(dist, "web-cjs", `${subpath}.cjs`);
+  mkdirSync(dirname(commonjsHost), { recursive: true });
+  const host = ts.transpileModule(readFileSync(join(dist, "web", `${subpath}.js`), "utf8"), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+    },
+  });
+  writeFileSync(commonjsHost, host.outputText);
+  cpSync(
+    join(dist, "web/@react-native-web/THIRD-PARTY-NOTICES.txt"),
+    join(dist, "web-cjs/@react-native-web/THIRD-PARTY-NOTICES.txt"),
+  );
 }

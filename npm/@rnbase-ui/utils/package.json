@@ -1,0 +1,1558 @@
+{
+  "name": "@rnbase-ui/utils",
+  "version": "0.1.0",
+  "description": "Shared RNBase UI hooks, stores, and platform utilities",
+  "keywords": [
+    "hooks",
+    "react",
+    "react-native",
+    "rnbase-ui"
+  ],
+  "homepage": "https://github.com/VRCodeApp/rnbase-ui#readme",
+  "bugs": {
+    "url": "https://github.com/VRCodeApp/rnbase-ui/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VRCodeApp/rnbase-ui.git",
+    "directory": "npm/@rnbase-ui/utils"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "typesVersions": {
+    "*": {
+      "addEventListener": [
+        "dist/types/web-cjs/addEventListener.d.ts"
+      ],
+      "areArraysEqual": [
+        "dist/types/web-cjs/areArraysEqual.d.ts"
+      ],
+      "clamp": [
+        "dist/types/web-cjs/clamp.d.ts"
+      ],
+      "createLogOnce": [
+        "dist/types/web-cjs/createLogOnce.d.ts"
+      ],
+      "empty": [
+        "dist/types/web-cjs/empty.d.ts"
+      ],
+      "error": [
+        "dist/types/web-cjs/error.d.ts"
+      ],
+      "fastHooks": [
+        "dist/types/web-cjs/fastHooks.d.ts"
+      ],
+      "fastObjectShallowCompare": [
+        "dist/types/web-cjs/fastObjectShallowCompare.d.ts"
+      ],
+      "formatErrorMessage": [
+        "dist/types/web-cjs/formatErrorMessage.d.ts"
+      ],
+      "formatNumber": [
+        "dist/types/web-cjs/formatNumber.d.ts"
+      ],
+      "generateId": [
+        "dist/types/web-cjs/generateId.d.ts"
+      ],
+      "getDefaultFormSubmitter": [
+        "dist/types/web-cjs/getDefaultFormSubmitter.d.ts"
+      ],
+      "getReactElementRef": [
+        "dist/types/web-cjs/getReactElementRef.d.ts"
+      ],
+      "hydration": [
+        "dist/types/web-cjs/hydration.d.ts"
+      ],
+      "inertValue": [
+        "dist/types/web-cjs/inertValue.d.ts"
+      ],
+      "isElementDisabled": [
+        "dist/types/web-cjs/isElementDisabled.d.ts"
+      ],
+      "isHTMLElement": [
+        "dist/types/web-cjs/isHTMLElement.d.ts"
+      ],
+      "isMouseWithinBounds": [
+        "dist/types/web-cjs/isMouseWithinBounds.d.ts"
+      ],
+      "lruMemoize": [
+        "dist/types/web-cjs/lruMemoize.d.ts"
+      ],
+      "mergeCleanups": [
+        "dist/types/web-cjs/mergeCleanups.d.ts"
+      ],
+      "mergeObjects": [
+        "dist/types/web-cjs/mergeObjects.d.ts"
+      ],
+      "owner": [
+        "dist/types/web-cjs/owner.d.ts"
+      ],
+      "platform": [
+        "dist/types/web-cjs/platform/index.d.ts"
+      ],
+      "reactVersion": [
+        "dist/types/web-cjs/reactVersion.d.ts"
+      ],
+      "safeReact": [
+        "dist/types/web-cjs/safeReact.d.ts"
+      ],
+      "shadowDom": [
+        "dist/types/web-cjs/shadowDom.d.ts"
+      ],
+      "store": [
+        "dist/types/web-cjs/store/index.d.ts"
+      ],
+      "stringifyLocale": [
+        "dist/types/web-cjs/stringifyLocale.d.ts"
+      ],
+      "testUtils": [
+        "dist/types/web-cjs/testUtils.d.ts"
+      ],
+      "useAnimationFrame": [
+        "dist/types/web-cjs/useAnimationFrame.d.ts"
+      ],
+      "useControlled": [
+        "dist/types/web-cjs/useControlled.d.ts"
+      ],
+      "useEnhancedClickHandler": [
+        "dist/types/web-cjs/useEnhancedClickHandler.d.ts"
+      ],
+      "useForcedRerendering": [
+        "dist/types/web-cjs/useForcedRerendering.d.ts"
+      ],
+      "useId": [
+        "dist/types/web-cjs/useId.d.ts"
+      ],
+      "useIdleCallback": [
+        "dist/types/web-cjs/useIdleCallback.d.ts"
+      ],
+      "useInterval": [
+        "dist/types/web-cjs/useInterval.d.ts"
+      ],
+      "useIsoLayoutEffect": [
+        "dist/types/web-cjs/useIsoLayoutEffect.d.ts"
+      ],
+      "useMergedRefs": [
+        "dist/types/web-cjs/useMergedRefs.d.ts"
+      ],
+      "useOnFirstRender": [
+        "dist/types/web-cjs/useOnFirstRender.d.ts"
+      ],
+      "useOnMount": [
+        "dist/types/web-cjs/useOnMount.d.ts"
+      ],
+      "usePreviousValue": [
+        "dist/types/web-cjs/usePreviousValue.d.ts"
+      ],
+      "useRefWithInit": [
+        "dist/types/web-cjs/useRefWithInit.d.ts"
+      ],
+      "useScrollLock": [
+        "dist/types/web-cjs/useScrollLock.d.ts"
+      ],
+      "useStableCallback": [
+        "dist/types/web-cjs/useStableCallback.d.ts"
+      ],
+      "useTimeout": [
+        "dist/types/web-cjs/useTimeout.d.ts"
+      ],
+      "useValueAsRef": [
+        "dist/types/web-cjs/useValueAsRef.d.ts"
+      ],
+      "visuallyHidden": [
+        "dist/types/web-cjs/visuallyHidden.d.ts"
+      ],
+      "warn": [
+        "dist/types/web-cjs/warn.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./addEventListener": {
+      "react-native": {
+        "types": "./dist/types/native/addEventListener.d.ts",
+        "default": "./dist/native/addEventListener.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/addEventListener.d.ts",
+          "default": "./dist/web/addEventListener.js"
+        },
+        "module": {
+          "types": "./dist/types/web/addEventListener.d.ts",
+          "default": "./dist/web/addEventListener.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/addEventListener.d.ts",
+          "default": "./dist/web-node/addEventListener.js"
+        },
+        "types": "./dist/types/web/addEventListener.d.ts",
+        "default": "./dist/web/addEventListener.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/addEventListener.d.ts",
+        "default": "./dist/web-cjs/addEventListener.cjs"
+      },
+      "types": "./dist/types/web/addEventListener.d.ts",
+      "default": "./dist/web/addEventListener.js"
+    },
+    "./areArraysEqual": {
+      "react-native": {
+        "types": "./dist/types/native/areArraysEqual.d.ts",
+        "default": "./dist/native/areArraysEqual.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/areArraysEqual.d.ts",
+          "default": "./dist/web/areArraysEqual.js"
+        },
+        "module": {
+          "types": "./dist/types/web/areArraysEqual.d.ts",
+          "default": "./dist/web/areArraysEqual.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/areArraysEqual.d.ts",
+          "default": "./dist/web-node/areArraysEqual.js"
+        },
+        "types": "./dist/types/web/areArraysEqual.d.ts",
+        "default": "./dist/web/areArraysEqual.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/areArraysEqual.d.ts",
+        "default": "./dist/web-cjs/areArraysEqual.cjs"
+      },
+      "types": "./dist/types/web/areArraysEqual.d.ts",
+      "default": "./dist/web/areArraysEqual.js"
+    },
+    "./clamp": {
+      "react-native": {
+        "types": "./dist/types/native/clamp.d.ts",
+        "default": "./dist/native/clamp.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/clamp.d.ts",
+          "default": "./dist/web/clamp.js"
+        },
+        "module": {
+          "types": "./dist/types/web/clamp.d.ts",
+          "default": "./dist/web/clamp.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/clamp.d.ts",
+          "default": "./dist/web-node/clamp.js"
+        },
+        "types": "./dist/types/web/clamp.d.ts",
+        "default": "./dist/web/clamp.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/clamp.d.ts",
+        "default": "./dist/web-cjs/clamp.cjs"
+      },
+      "types": "./dist/types/web/clamp.d.ts",
+      "default": "./dist/web/clamp.js"
+    },
+    "./createLogOnce": {
+      "react-native": {
+        "types": "./dist/types/native/createLogOnce.d.ts",
+        "default": "./dist/native/createLogOnce.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/createLogOnce.d.ts",
+          "default": "./dist/web/createLogOnce.js"
+        },
+        "module": {
+          "types": "./dist/types/web/createLogOnce.d.ts",
+          "default": "./dist/web/createLogOnce.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/createLogOnce.d.ts",
+          "default": "./dist/web-node/createLogOnce.js"
+        },
+        "types": "./dist/types/web/createLogOnce.d.ts",
+        "default": "./dist/web/createLogOnce.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/createLogOnce.d.ts",
+        "default": "./dist/web-cjs/createLogOnce.cjs"
+      },
+      "types": "./dist/types/web/createLogOnce.d.ts",
+      "default": "./dist/web/createLogOnce.js"
+    },
+    "./empty": {
+      "react-native": {
+        "types": "./dist/types/native/empty.d.ts",
+        "default": "./dist/native/empty.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/empty.d.ts",
+          "default": "./dist/web/empty.js"
+        },
+        "module": {
+          "types": "./dist/types/web/empty.d.ts",
+          "default": "./dist/web/empty.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/empty.d.ts",
+          "default": "./dist/web-node/empty.js"
+        },
+        "types": "./dist/types/web/empty.d.ts",
+        "default": "./dist/web/empty.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/empty.d.ts",
+        "default": "./dist/web-cjs/empty.cjs"
+      },
+      "types": "./dist/types/web/empty.d.ts",
+      "default": "./dist/web/empty.js"
+    },
+    "./error": {
+      "react-native": {
+        "types": "./dist/types/native/error.d.ts",
+        "default": "./dist/native/error.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/error.d.ts",
+          "default": "./dist/web/error.js"
+        },
+        "module": {
+          "types": "./dist/types/web/error.d.ts",
+          "default": "./dist/web/error.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/error.d.ts",
+          "default": "./dist/web-node/error.js"
+        },
+        "types": "./dist/types/web/error.d.ts",
+        "default": "./dist/web/error.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/error.d.ts",
+        "default": "./dist/web-cjs/error.cjs"
+      },
+      "types": "./dist/types/web/error.d.ts",
+      "default": "./dist/web/error.js"
+    },
+    "./fastHooks": {
+      "react-native": {
+        "types": "./dist/types/native/fastHooks.d.ts",
+        "default": "./dist/native/fastHooks.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/fastHooks.d.ts",
+          "default": "./dist/web/fastHooks.js"
+        },
+        "module": {
+          "types": "./dist/types/web/fastHooks.d.ts",
+          "default": "./dist/web/fastHooks.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/fastHooks.d.ts",
+          "default": "./dist/web-node/fastHooks.js"
+        },
+        "types": "./dist/types/web/fastHooks.d.ts",
+        "default": "./dist/web/fastHooks.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/fastHooks.d.ts",
+        "default": "./dist/web-cjs/fastHooks.cjs"
+      },
+      "types": "./dist/types/web/fastHooks.d.ts",
+      "default": "./dist/web/fastHooks.js"
+    },
+    "./fastObjectShallowCompare": {
+      "react-native": {
+        "types": "./dist/types/native/fastObjectShallowCompare.d.ts",
+        "default": "./dist/native/fastObjectShallowCompare.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/fastObjectShallowCompare.d.ts",
+          "default": "./dist/web/fastObjectShallowCompare.js"
+        },
+        "module": {
+          "types": "./dist/types/web/fastObjectShallowCompare.d.ts",
+          "default": "./dist/web/fastObjectShallowCompare.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/fastObjectShallowCompare.d.ts",
+          "default": "./dist/web-node/fastObjectShallowCompare.js"
+        },
+        "types": "./dist/types/web/fastObjectShallowCompare.d.ts",
+        "default": "./dist/web/fastObjectShallowCompare.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/fastObjectShallowCompare.d.ts",
+        "default": "./dist/web-cjs/fastObjectShallowCompare.cjs"
+      },
+      "types": "./dist/types/web/fastObjectShallowCompare.d.ts",
+      "default": "./dist/web/fastObjectShallowCompare.js"
+    },
+    "./formatErrorMessage": {
+      "react-native": {
+        "types": "./dist/types/native/formatErrorMessage.d.ts",
+        "default": "./dist/native/formatErrorMessage.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/formatErrorMessage.d.ts",
+          "default": "./dist/web/formatErrorMessage.js"
+        },
+        "module": {
+          "types": "./dist/types/web/formatErrorMessage.d.ts",
+          "default": "./dist/web/formatErrorMessage.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/formatErrorMessage.d.ts",
+          "default": "./dist/web-node/formatErrorMessage.js"
+        },
+        "types": "./dist/types/web/formatErrorMessage.d.ts",
+        "default": "./dist/web/formatErrorMessage.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/formatErrorMessage.d.ts",
+        "default": "./dist/web-cjs/formatErrorMessage.cjs"
+      },
+      "types": "./dist/types/web/formatErrorMessage.d.ts",
+      "default": "./dist/web/formatErrorMessage.js"
+    },
+    "./formatNumber": {
+      "react-native": {
+        "types": "./dist/types/native/formatNumber.d.ts",
+        "default": "./dist/native/formatNumber.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/formatNumber.d.ts",
+          "default": "./dist/web/formatNumber.js"
+        },
+        "module": {
+          "types": "./dist/types/web/formatNumber.d.ts",
+          "default": "./dist/web/formatNumber.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/formatNumber.d.ts",
+          "default": "./dist/web-node/formatNumber.js"
+        },
+        "types": "./dist/types/web/formatNumber.d.ts",
+        "default": "./dist/web/formatNumber.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/formatNumber.d.ts",
+        "default": "./dist/web-cjs/formatNumber.cjs"
+      },
+      "types": "./dist/types/web/formatNumber.d.ts",
+      "default": "./dist/web/formatNumber.js"
+    },
+    "./generateId": {
+      "react-native": {
+        "types": "./dist/types/native/generateId.d.ts",
+        "default": "./dist/native/generateId.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/generateId.d.ts",
+          "default": "./dist/web/generateId.js"
+        },
+        "module": {
+          "types": "./dist/types/web/generateId.d.ts",
+          "default": "./dist/web/generateId.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/generateId.d.ts",
+          "default": "./dist/web-node/generateId.js"
+        },
+        "types": "./dist/types/web/generateId.d.ts",
+        "default": "./dist/web/generateId.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/generateId.d.ts",
+        "default": "./dist/web-cjs/generateId.cjs"
+      },
+      "types": "./dist/types/web/generateId.d.ts",
+      "default": "./dist/web/generateId.js"
+    },
+    "./getDefaultFormSubmitter": {
+      "react-native": {
+        "types": "./dist/types/native/getDefaultFormSubmitter.d.ts",
+        "default": "./dist/native/getDefaultFormSubmitter.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/getDefaultFormSubmitter.d.ts",
+          "default": "./dist/web/getDefaultFormSubmitter.js"
+        },
+        "module": {
+          "types": "./dist/types/web/getDefaultFormSubmitter.d.ts",
+          "default": "./dist/web/getDefaultFormSubmitter.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/getDefaultFormSubmitter.d.ts",
+          "default": "./dist/web-node/getDefaultFormSubmitter.js"
+        },
+        "types": "./dist/types/web/getDefaultFormSubmitter.d.ts",
+        "default": "./dist/web/getDefaultFormSubmitter.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/getDefaultFormSubmitter.d.ts",
+        "default": "./dist/web-cjs/getDefaultFormSubmitter.cjs"
+      },
+      "types": "./dist/types/web/getDefaultFormSubmitter.d.ts",
+      "default": "./dist/web/getDefaultFormSubmitter.js"
+    },
+    "./getReactElementRef": {
+      "react-native": {
+        "types": "./dist/types/native/getReactElementRef.d.ts",
+        "default": "./dist/native/getReactElementRef.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/getReactElementRef.d.ts",
+          "default": "./dist/web/getReactElementRef.js"
+        },
+        "module": {
+          "types": "./dist/types/web/getReactElementRef.d.ts",
+          "default": "./dist/web/getReactElementRef.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/getReactElementRef.d.ts",
+          "default": "./dist/web-node/getReactElementRef.js"
+        },
+        "types": "./dist/types/web/getReactElementRef.d.ts",
+        "default": "./dist/web/getReactElementRef.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/getReactElementRef.d.ts",
+        "default": "./dist/web-cjs/getReactElementRef.cjs"
+      },
+      "types": "./dist/types/web/getReactElementRef.d.ts",
+      "default": "./dist/web/getReactElementRef.js"
+    },
+    "./hydration": {
+      "react-native": {
+        "types": "./dist/types/native/hydration.d.ts",
+        "default": "./dist/native/hydration.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/hydration.d.ts",
+          "default": "./dist/web/hydration.js"
+        },
+        "module": {
+          "types": "./dist/types/web/hydration.d.ts",
+          "default": "./dist/web/hydration.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/hydration.d.ts",
+          "default": "./dist/web-node/hydration.js"
+        },
+        "types": "./dist/types/web/hydration.d.ts",
+        "default": "./dist/web/hydration.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/hydration.d.ts",
+        "default": "./dist/web-cjs/hydration.cjs"
+      },
+      "types": "./dist/types/web/hydration.d.ts",
+      "default": "./dist/web/hydration.js"
+    },
+    "./inertValue": {
+      "react-native": {
+        "types": "./dist/types/native/inertValue.d.ts",
+        "default": "./dist/native/inertValue.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/inertValue.d.ts",
+          "default": "./dist/web/inertValue.js"
+        },
+        "module": {
+          "types": "./dist/types/web/inertValue.d.ts",
+          "default": "./dist/web/inertValue.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/inertValue.d.ts",
+          "default": "./dist/web-node/inertValue.js"
+        },
+        "types": "./dist/types/web/inertValue.d.ts",
+        "default": "./dist/web/inertValue.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/inertValue.d.ts",
+        "default": "./dist/web-cjs/inertValue.cjs"
+      },
+      "types": "./dist/types/web/inertValue.d.ts",
+      "default": "./dist/web/inertValue.js"
+    },
+    "./isElementDisabled": {
+      "react-native": {
+        "types": "./dist/types/native/isElementDisabled.d.ts",
+        "default": "./dist/native/isElementDisabled.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/isElementDisabled.d.ts",
+          "default": "./dist/web/isElementDisabled.js"
+        },
+        "module": {
+          "types": "./dist/types/web/isElementDisabled.d.ts",
+          "default": "./dist/web/isElementDisabled.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/isElementDisabled.d.ts",
+          "default": "./dist/web-node/isElementDisabled.js"
+        },
+        "types": "./dist/types/web/isElementDisabled.d.ts",
+        "default": "./dist/web/isElementDisabled.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/isElementDisabled.d.ts",
+        "default": "./dist/web-cjs/isElementDisabled.cjs"
+      },
+      "types": "./dist/types/web/isElementDisabled.d.ts",
+      "default": "./dist/web/isElementDisabled.js"
+    },
+    "./isHTMLElement": {
+      "react-native": {
+        "types": "./dist/types/native/isHTMLElement.d.ts",
+        "default": "./dist/native/isHTMLElement.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/isHTMLElement.d.ts",
+          "default": "./dist/web/isHTMLElement.js"
+        },
+        "module": {
+          "types": "./dist/types/web/isHTMLElement.d.ts",
+          "default": "./dist/web/isHTMLElement.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/isHTMLElement.d.ts",
+          "default": "./dist/web-node/isHTMLElement.js"
+        },
+        "types": "./dist/types/web/isHTMLElement.d.ts",
+        "default": "./dist/web/isHTMLElement.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/isHTMLElement.d.ts",
+        "default": "./dist/web-cjs/isHTMLElement.cjs"
+      },
+      "types": "./dist/types/web/isHTMLElement.d.ts",
+      "default": "./dist/web/isHTMLElement.js"
+    },
+    "./isMouseWithinBounds": {
+      "react-native": {
+        "types": "./dist/types/native/isMouseWithinBounds.d.ts",
+        "default": "./dist/native/isMouseWithinBounds.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/isMouseWithinBounds.d.ts",
+          "default": "./dist/web/isMouseWithinBounds.js"
+        },
+        "module": {
+          "types": "./dist/types/web/isMouseWithinBounds.d.ts",
+          "default": "./dist/web/isMouseWithinBounds.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/isMouseWithinBounds.d.ts",
+          "default": "./dist/web-node/isMouseWithinBounds.js"
+        },
+        "types": "./dist/types/web/isMouseWithinBounds.d.ts",
+        "default": "./dist/web/isMouseWithinBounds.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/isMouseWithinBounds.d.ts",
+        "default": "./dist/web-cjs/isMouseWithinBounds.cjs"
+      },
+      "types": "./dist/types/web/isMouseWithinBounds.d.ts",
+      "default": "./dist/web/isMouseWithinBounds.js"
+    },
+    "./lruMemoize": {
+      "react-native": {
+        "types": "./dist/types/native/lruMemoize.d.ts",
+        "default": "./dist/native/lruMemoize.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/lruMemoize.d.ts",
+          "default": "./dist/web/lruMemoize.js"
+        },
+        "module": {
+          "types": "./dist/types/web/lruMemoize.d.ts",
+          "default": "./dist/web/lruMemoize.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/lruMemoize.d.ts",
+          "default": "./dist/web-node/lruMemoize.js"
+        },
+        "types": "./dist/types/web/lruMemoize.d.ts",
+        "default": "./dist/web/lruMemoize.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/lruMemoize.d.ts",
+        "default": "./dist/web-cjs/lruMemoize.cjs"
+      },
+      "types": "./dist/types/web/lruMemoize.d.ts",
+      "default": "./dist/web/lruMemoize.js"
+    },
+    "./mergeCleanups": {
+      "react-native": {
+        "types": "./dist/types/native/mergeCleanups.d.ts",
+        "default": "./dist/native/mergeCleanups.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/mergeCleanups.d.ts",
+          "default": "./dist/web/mergeCleanups.js"
+        },
+        "module": {
+          "types": "./dist/types/web/mergeCleanups.d.ts",
+          "default": "./dist/web/mergeCleanups.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/mergeCleanups.d.ts",
+          "default": "./dist/web-node/mergeCleanups.js"
+        },
+        "types": "./dist/types/web/mergeCleanups.d.ts",
+        "default": "./dist/web/mergeCleanups.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/mergeCleanups.d.ts",
+        "default": "./dist/web-cjs/mergeCleanups.cjs"
+      },
+      "types": "./dist/types/web/mergeCleanups.d.ts",
+      "default": "./dist/web/mergeCleanups.js"
+    },
+    "./mergeObjects": {
+      "react-native": {
+        "types": "./dist/types/native/mergeObjects.d.ts",
+        "default": "./dist/native/mergeObjects.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/mergeObjects.d.ts",
+          "default": "./dist/web/mergeObjects.js"
+        },
+        "module": {
+          "types": "./dist/types/web/mergeObjects.d.ts",
+          "default": "./dist/web/mergeObjects.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/mergeObjects.d.ts",
+          "default": "./dist/web-node/mergeObjects.js"
+        },
+        "types": "./dist/types/web/mergeObjects.d.ts",
+        "default": "./dist/web/mergeObjects.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/mergeObjects.d.ts",
+        "default": "./dist/web-cjs/mergeObjects.cjs"
+      },
+      "types": "./dist/types/web/mergeObjects.d.ts",
+      "default": "./dist/web/mergeObjects.js"
+    },
+    "./owner": {
+      "react-native": {
+        "types": "./dist/types/native/owner.d.ts",
+        "default": "./dist/native/owner.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/owner.d.ts",
+          "default": "./dist/web/owner.js"
+        },
+        "module": {
+          "types": "./dist/types/web/owner.d.ts",
+          "default": "./dist/web/owner.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/owner.d.ts",
+          "default": "./dist/web-node/owner.js"
+        },
+        "types": "./dist/types/web/owner.d.ts",
+        "default": "./dist/web/owner.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/owner.d.ts",
+        "default": "./dist/web-cjs/owner.cjs"
+      },
+      "types": "./dist/types/web/owner.d.ts",
+      "default": "./dist/web/owner.js"
+    },
+    "./platform": {
+      "react-native": {
+        "types": "./dist/types/native/platform/index.d.ts",
+        "default": "./dist/native/platform/index.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/platform/index.d.ts",
+          "default": "./dist/web/platform/index.js"
+        },
+        "module": {
+          "types": "./dist/types/web/platform/index.d.ts",
+          "default": "./dist/web/platform/index.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/platform/index.d.ts",
+          "default": "./dist/web-node/platform/index.js"
+        },
+        "types": "./dist/types/web/platform/index.d.ts",
+        "default": "./dist/web/platform/index.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/platform/index.d.ts",
+        "default": "./dist/web-cjs/platform/index.cjs"
+      },
+      "types": "./dist/types/web/platform/index.d.ts",
+      "default": "./dist/web/platform/index.js"
+    },
+    "./reactVersion": {
+      "react-native": {
+        "types": "./dist/types/native/reactVersion.d.ts",
+        "default": "./dist/native/reactVersion.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/reactVersion.d.ts",
+          "default": "./dist/web/reactVersion.js"
+        },
+        "module": {
+          "types": "./dist/types/web/reactVersion.d.ts",
+          "default": "./dist/web/reactVersion.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/reactVersion.d.ts",
+          "default": "./dist/web-node/reactVersion.js"
+        },
+        "types": "./dist/types/web/reactVersion.d.ts",
+        "default": "./dist/web/reactVersion.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/reactVersion.d.ts",
+        "default": "./dist/web-cjs/reactVersion.cjs"
+      },
+      "types": "./dist/types/web/reactVersion.d.ts",
+      "default": "./dist/web/reactVersion.js"
+    },
+    "./safeReact": {
+      "react-native": {
+        "types": "./dist/types/native/safeReact.d.ts",
+        "default": "./dist/native/safeReact.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/safeReact.d.ts",
+          "default": "./dist/web/safeReact.js"
+        },
+        "module": {
+          "types": "./dist/types/web/safeReact.d.ts",
+          "default": "./dist/web/safeReact.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/safeReact.d.ts",
+          "default": "./dist/web-node/safeReact.js"
+        },
+        "types": "./dist/types/web/safeReact.d.ts",
+        "default": "./dist/web/safeReact.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/safeReact.d.ts",
+        "default": "./dist/web-cjs/safeReact.cjs"
+      },
+      "types": "./dist/types/web/safeReact.d.ts",
+      "default": "./dist/web/safeReact.js"
+    },
+    "./shadowDom": {
+      "react-native": {
+        "types": "./dist/types/native/shadowDom.d.ts",
+        "default": "./dist/native/shadowDom.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/shadowDom.d.ts",
+          "default": "./dist/web/shadowDom.js"
+        },
+        "module": {
+          "types": "./dist/types/web/shadowDom.d.ts",
+          "default": "./dist/web/shadowDom.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/shadowDom.d.ts",
+          "default": "./dist/web-node/shadowDom.js"
+        },
+        "types": "./dist/types/web/shadowDom.d.ts",
+        "default": "./dist/web/shadowDom.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/shadowDom.d.ts",
+        "default": "./dist/web-cjs/shadowDom.cjs"
+      },
+      "types": "./dist/types/web/shadowDom.d.ts",
+      "default": "./dist/web/shadowDom.js"
+    },
+    "./store": {
+      "react-native": {
+        "types": "./dist/types/native/store/index.d.ts",
+        "default": "./dist/native/store/index.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/store/index.d.ts",
+          "default": "./dist/web/store/index.js"
+        },
+        "module": {
+          "types": "./dist/types/web/store/index.d.ts",
+          "default": "./dist/web/store/index.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/store/index.d.ts",
+          "default": "./dist/web-node/store/index.js"
+        },
+        "types": "./dist/types/web/store/index.d.ts",
+        "default": "./dist/web/store/index.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/store/index.d.ts",
+        "default": "./dist/web-cjs/store/index.cjs"
+      },
+      "types": "./dist/types/web/store/index.d.ts",
+      "default": "./dist/web/store/index.js"
+    },
+    "./stringifyLocale": {
+      "react-native": {
+        "types": "./dist/types/native/stringifyLocale.d.ts",
+        "default": "./dist/native/stringifyLocale.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/stringifyLocale.d.ts",
+          "default": "./dist/web/stringifyLocale.js"
+        },
+        "module": {
+          "types": "./dist/types/web/stringifyLocale.d.ts",
+          "default": "./dist/web/stringifyLocale.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/stringifyLocale.d.ts",
+          "default": "./dist/web-node/stringifyLocale.js"
+        },
+        "types": "./dist/types/web/stringifyLocale.d.ts",
+        "default": "./dist/web/stringifyLocale.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/stringifyLocale.d.ts",
+        "default": "./dist/web-cjs/stringifyLocale.cjs"
+      },
+      "types": "./dist/types/web/stringifyLocale.d.ts",
+      "default": "./dist/web/stringifyLocale.js"
+    },
+    "./testUtils": {
+      "react-native": {
+        "types": "./dist/types/native/testUtils.d.ts",
+        "default": "./dist/native/testUtils.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/testUtils.d.ts",
+          "default": "./dist/web/testUtils.js"
+        },
+        "module": {
+          "types": "./dist/types/web/testUtils.d.ts",
+          "default": "./dist/web/testUtils.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/testUtils.d.ts",
+          "default": "./dist/web-node/testUtils.js"
+        },
+        "types": "./dist/types/web/testUtils.d.ts",
+        "default": "./dist/web/testUtils.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/testUtils.d.ts",
+        "default": "./dist/web-cjs/testUtils.cjs"
+      },
+      "types": "./dist/types/web/testUtils.d.ts",
+      "default": "./dist/web/testUtils.js"
+    },
+    "./useAnimationFrame": {
+      "react-native": {
+        "types": "./dist/types/native/useAnimationFrame.native.d.ts",
+        "default": "./dist/native/useAnimationFrame.native.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useAnimationFrame.d.ts",
+          "default": "./dist/web/useAnimationFrame.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useAnimationFrame.d.ts",
+          "default": "./dist/web/useAnimationFrame.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useAnimationFrame.d.ts",
+          "default": "./dist/web-node/useAnimationFrame.js"
+        },
+        "types": "./dist/types/web/useAnimationFrame.d.ts",
+        "default": "./dist/web/useAnimationFrame.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useAnimationFrame.d.ts",
+        "default": "./dist/web-cjs/useAnimationFrame.cjs"
+      },
+      "types": "./dist/types/web/useAnimationFrame.d.ts",
+      "default": "./dist/web/useAnimationFrame.js"
+    },
+    "./useControlled": {
+      "react-native": {
+        "types": "./dist/types/native/useControlled.d.ts",
+        "default": "./dist/native/useControlled.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useControlled.d.ts",
+          "default": "./dist/web/useControlled.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useControlled.d.ts",
+          "default": "./dist/web/useControlled.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useControlled.d.ts",
+          "default": "./dist/web-node/useControlled.js"
+        },
+        "types": "./dist/types/web/useControlled.d.ts",
+        "default": "./dist/web/useControlled.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useControlled.d.ts",
+        "default": "./dist/web-cjs/useControlled.cjs"
+      },
+      "types": "./dist/types/web/useControlled.d.ts",
+      "default": "./dist/web/useControlled.js"
+    },
+    "./useEnhancedClickHandler": {
+      "react-native": {
+        "types": "./dist/types/native/useEnhancedClickHandler.d.ts",
+        "default": "./dist/native/useEnhancedClickHandler.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useEnhancedClickHandler.d.ts",
+          "default": "./dist/web/useEnhancedClickHandler.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useEnhancedClickHandler.d.ts",
+          "default": "./dist/web/useEnhancedClickHandler.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useEnhancedClickHandler.d.ts",
+          "default": "./dist/web-node/useEnhancedClickHandler.js"
+        },
+        "types": "./dist/types/web/useEnhancedClickHandler.d.ts",
+        "default": "./dist/web/useEnhancedClickHandler.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useEnhancedClickHandler.d.ts",
+        "default": "./dist/web-cjs/useEnhancedClickHandler.cjs"
+      },
+      "types": "./dist/types/web/useEnhancedClickHandler.d.ts",
+      "default": "./dist/web/useEnhancedClickHandler.js"
+    },
+    "./useForcedRerendering": {
+      "react-native": {
+        "types": "./dist/types/native/useForcedRerendering.d.ts",
+        "default": "./dist/native/useForcedRerendering.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useForcedRerendering.d.ts",
+          "default": "./dist/web/useForcedRerendering.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useForcedRerendering.d.ts",
+          "default": "./dist/web/useForcedRerendering.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useForcedRerendering.d.ts",
+          "default": "./dist/web-node/useForcedRerendering.js"
+        },
+        "types": "./dist/types/web/useForcedRerendering.d.ts",
+        "default": "./dist/web/useForcedRerendering.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useForcedRerendering.d.ts",
+        "default": "./dist/web-cjs/useForcedRerendering.cjs"
+      },
+      "types": "./dist/types/web/useForcedRerendering.d.ts",
+      "default": "./dist/web/useForcedRerendering.js"
+    },
+    "./useId": {
+      "react-native": {
+        "types": "./dist/types/native/useId.d.ts",
+        "default": "./dist/native/useId.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useId.d.ts",
+          "default": "./dist/web/useId.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useId.d.ts",
+          "default": "./dist/web/useId.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useId.d.ts",
+          "default": "./dist/web-node/useId.js"
+        },
+        "types": "./dist/types/web/useId.d.ts",
+        "default": "./dist/web/useId.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useId.d.ts",
+        "default": "./dist/web-cjs/useId.cjs"
+      },
+      "types": "./dist/types/web/useId.d.ts",
+      "default": "./dist/web/useId.js"
+    },
+    "./useIdleCallback": {
+      "react-native": {
+        "types": "./dist/types/native/useIdleCallback.d.ts",
+        "default": "./dist/native/useIdleCallback.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useIdleCallback.d.ts",
+          "default": "./dist/web/useIdleCallback.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useIdleCallback.d.ts",
+          "default": "./dist/web/useIdleCallback.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useIdleCallback.d.ts",
+          "default": "./dist/web-node/useIdleCallback.js"
+        },
+        "types": "./dist/types/web/useIdleCallback.d.ts",
+        "default": "./dist/web/useIdleCallback.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useIdleCallback.d.ts",
+        "default": "./dist/web-cjs/useIdleCallback.cjs"
+      },
+      "types": "./dist/types/web/useIdleCallback.d.ts",
+      "default": "./dist/web/useIdleCallback.js"
+    },
+    "./useInterval": {
+      "react-native": {
+        "types": "./dist/types/native/useInterval.d.ts",
+        "default": "./dist/native/useInterval.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useInterval.d.ts",
+          "default": "./dist/web/useInterval.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useInterval.d.ts",
+          "default": "./dist/web/useInterval.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useInterval.d.ts",
+          "default": "./dist/web-node/useInterval.js"
+        },
+        "types": "./dist/types/web/useInterval.d.ts",
+        "default": "./dist/web/useInterval.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useInterval.d.ts",
+        "default": "./dist/web-cjs/useInterval.cjs"
+      },
+      "types": "./dist/types/web/useInterval.d.ts",
+      "default": "./dist/web/useInterval.js"
+    },
+    "./useIsoLayoutEffect": {
+      "react-native": {
+        "types": "./dist/types/native/useIsoLayoutEffect.native.d.ts",
+        "default": "./dist/native/useIsoLayoutEffect.native.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useIsoLayoutEffect.d.ts",
+          "default": "./dist/web/useIsoLayoutEffect.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useIsoLayoutEffect.d.ts",
+          "default": "./dist/web/useIsoLayoutEffect.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useIsoLayoutEffect.d.ts",
+          "default": "./dist/web-node/useIsoLayoutEffect.js"
+        },
+        "types": "./dist/types/web/useIsoLayoutEffect.d.ts",
+        "default": "./dist/web/useIsoLayoutEffect.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useIsoLayoutEffect.d.ts",
+        "default": "./dist/web-cjs/useIsoLayoutEffect.cjs"
+      },
+      "types": "./dist/types/web/useIsoLayoutEffect.d.ts",
+      "default": "./dist/web/useIsoLayoutEffect.js"
+    },
+    "./useMergedRefs": {
+      "react-native": {
+        "types": "./dist/types/native/useMergedRefs.d.ts",
+        "default": "./dist/native/useMergedRefs.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useMergedRefs.d.ts",
+          "default": "./dist/web/useMergedRefs.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useMergedRefs.d.ts",
+          "default": "./dist/web/useMergedRefs.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useMergedRefs.d.ts",
+          "default": "./dist/web-node/useMergedRefs.js"
+        },
+        "types": "./dist/types/web/useMergedRefs.d.ts",
+        "default": "./dist/web/useMergedRefs.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useMergedRefs.d.ts",
+        "default": "./dist/web-cjs/useMergedRefs.cjs"
+      },
+      "types": "./dist/types/web/useMergedRefs.d.ts",
+      "default": "./dist/web/useMergedRefs.js"
+    },
+    "./useOnFirstRender": {
+      "react-native": {
+        "types": "./dist/types/native/useOnFirstRender.d.ts",
+        "default": "./dist/native/useOnFirstRender.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useOnFirstRender.d.ts",
+          "default": "./dist/web/useOnFirstRender.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useOnFirstRender.d.ts",
+          "default": "./dist/web/useOnFirstRender.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useOnFirstRender.d.ts",
+          "default": "./dist/web-node/useOnFirstRender.js"
+        },
+        "types": "./dist/types/web/useOnFirstRender.d.ts",
+        "default": "./dist/web/useOnFirstRender.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useOnFirstRender.d.ts",
+        "default": "./dist/web-cjs/useOnFirstRender.cjs"
+      },
+      "types": "./dist/types/web/useOnFirstRender.d.ts",
+      "default": "./dist/web/useOnFirstRender.js"
+    },
+    "./useOnMount": {
+      "react-native": {
+        "types": "./dist/types/native/useOnMount.d.ts",
+        "default": "./dist/native/useOnMount.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useOnMount.d.ts",
+          "default": "./dist/web/useOnMount.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useOnMount.d.ts",
+          "default": "./dist/web/useOnMount.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useOnMount.d.ts",
+          "default": "./dist/web-node/useOnMount.js"
+        },
+        "types": "./dist/types/web/useOnMount.d.ts",
+        "default": "./dist/web/useOnMount.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useOnMount.d.ts",
+        "default": "./dist/web-cjs/useOnMount.cjs"
+      },
+      "types": "./dist/types/web/useOnMount.d.ts",
+      "default": "./dist/web/useOnMount.js"
+    },
+    "./usePreviousValue": {
+      "react-native": {
+        "types": "./dist/types/native/usePreviousValue.d.ts",
+        "default": "./dist/native/usePreviousValue.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/usePreviousValue.d.ts",
+          "default": "./dist/web/usePreviousValue.js"
+        },
+        "module": {
+          "types": "./dist/types/web/usePreviousValue.d.ts",
+          "default": "./dist/web/usePreviousValue.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/usePreviousValue.d.ts",
+          "default": "./dist/web-node/usePreviousValue.js"
+        },
+        "types": "./dist/types/web/usePreviousValue.d.ts",
+        "default": "./dist/web/usePreviousValue.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/usePreviousValue.d.ts",
+        "default": "./dist/web-cjs/usePreviousValue.cjs"
+      },
+      "types": "./dist/types/web/usePreviousValue.d.ts",
+      "default": "./dist/web/usePreviousValue.js"
+    },
+    "./useRefWithInit": {
+      "react-native": {
+        "types": "./dist/types/native/useRefWithInit.d.ts",
+        "default": "./dist/native/useRefWithInit.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useRefWithInit.d.ts",
+          "default": "./dist/web/useRefWithInit.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useRefWithInit.d.ts",
+          "default": "./dist/web/useRefWithInit.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useRefWithInit.d.ts",
+          "default": "./dist/web-node/useRefWithInit.js"
+        },
+        "types": "./dist/types/web/useRefWithInit.d.ts",
+        "default": "./dist/web/useRefWithInit.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useRefWithInit.d.ts",
+        "default": "./dist/web-cjs/useRefWithInit.cjs"
+      },
+      "types": "./dist/types/web/useRefWithInit.d.ts",
+      "default": "./dist/web/useRefWithInit.js"
+    },
+    "./useScrollLock": {
+      "react-native": {
+        "types": "./dist/types/native/useScrollLock.d.ts",
+        "default": "./dist/native/useScrollLock.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useScrollLock.d.ts",
+          "default": "./dist/web/useScrollLock.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useScrollLock.d.ts",
+          "default": "./dist/web/useScrollLock.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useScrollLock.d.ts",
+          "default": "./dist/web-node/useScrollLock.js"
+        },
+        "types": "./dist/types/web/useScrollLock.d.ts",
+        "default": "./dist/web/useScrollLock.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useScrollLock.d.ts",
+        "default": "./dist/web-cjs/useScrollLock.cjs"
+      },
+      "types": "./dist/types/web/useScrollLock.d.ts",
+      "default": "./dist/web/useScrollLock.js"
+    },
+    "./useStableCallback": {
+      "react-native": {
+        "types": "./dist/types/native/useStableCallback.d.ts",
+        "default": "./dist/native/useStableCallback.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useStableCallback.d.ts",
+          "default": "./dist/web/useStableCallback.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useStableCallback.d.ts",
+          "default": "./dist/web/useStableCallback.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useStableCallback.d.ts",
+          "default": "./dist/web-node/useStableCallback.js"
+        },
+        "types": "./dist/types/web/useStableCallback.d.ts",
+        "default": "./dist/web/useStableCallback.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useStableCallback.d.ts",
+        "default": "./dist/web-cjs/useStableCallback.cjs"
+      },
+      "types": "./dist/types/web/useStableCallback.d.ts",
+      "default": "./dist/web/useStableCallback.js"
+    },
+    "./useTimeout": {
+      "react-native": {
+        "types": "./dist/types/native/useTimeout.d.ts",
+        "default": "./dist/native/useTimeout.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useTimeout.d.ts",
+          "default": "./dist/web/useTimeout.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useTimeout.d.ts",
+          "default": "./dist/web/useTimeout.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useTimeout.d.ts",
+          "default": "./dist/web-node/useTimeout.js"
+        },
+        "types": "./dist/types/web/useTimeout.d.ts",
+        "default": "./dist/web/useTimeout.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useTimeout.d.ts",
+        "default": "./dist/web-cjs/useTimeout.cjs"
+      },
+      "types": "./dist/types/web/useTimeout.d.ts",
+      "default": "./dist/web/useTimeout.js"
+    },
+    "./useValueAsRef": {
+      "react-native": {
+        "types": "./dist/types/native/useValueAsRef.d.ts",
+        "default": "./dist/native/useValueAsRef.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/useValueAsRef.d.ts",
+          "default": "./dist/web/useValueAsRef.js"
+        },
+        "module": {
+          "types": "./dist/types/web/useValueAsRef.d.ts",
+          "default": "./dist/web/useValueAsRef.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/useValueAsRef.d.ts",
+          "default": "./dist/web-node/useValueAsRef.js"
+        },
+        "types": "./dist/types/web/useValueAsRef.d.ts",
+        "default": "./dist/web/useValueAsRef.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/useValueAsRef.d.ts",
+        "default": "./dist/web-cjs/useValueAsRef.cjs"
+      },
+      "types": "./dist/types/web/useValueAsRef.d.ts",
+      "default": "./dist/web/useValueAsRef.js"
+    },
+    "./visuallyHidden": {
+      "react-native": {
+        "types": "./dist/types/native/visuallyHidden.d.ts",
+        "default": "./dist/native/visuallyHidden.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/visuallyHidden.d.ts",
+          "default": "./dist/web/visuallyHidden.js"
+        },
+        "module": {
+          "types": "./dist/types/web/visuallyHidden.d.ts",
+          "default": "./dist/web/visuallyHidden.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/visuallyHidden.d.ts",
+          "default": "./dist/web-node/visuallyHidden.js"
+        },
+        "types": "./dist/types/web/visuallyHidden.d.ts",
+        "default": "./dist/web/visuallyHidden.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/visuallyHidden.d.ts",
+        "default": "./dist/web-cjs/visuallyHidden.cjs"
+      },
+      "types": "./dist/types/web/visuallyHidden.d.ts",
+      "default": "./dist/web/visuallyHidden.js"
+    },
+    "./warn": {
+      "react-native": {
+        "types": "./dist/types/native/warn.d.ts",
+        "default": "./dist/native/warn.js"
+      },
+      "import": {
+        "browser": {
+          "types": "./dist/types/web/warn.d.ts",
+          "default": "./dist/web/warn.js"
+        },
+        "module": {
+          "types": "./dist/types/web/warn.d.ts",
+          "default": "./dist/web/warn.js"
+        },
+        "node": {
+          "types": "./dist/types/web-node/warn.d.ts",
+          "default": "./dist/web-node/warn.js"
+        },
+        "types": "./dist/types/web/warn.d.ts",
+        "default": "./dist/web/warn.js"
+      },
+      "require": {
+        "types": "./dist/types/web-cjs/warn.d.ts",
+        "default": "./dist/web-cjs/warn.cjs"
+      },
+      "types": "./dist/types/web/warn.d.ts",
+      "default": "./dist/web/warn.js"
+    },
+    "./*.spec": null,
+    "./*.test": null
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepack": "pnpm -w run build:rn"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7",
+    "@floating-ui/utils": "^0.2.12",
+    "reselect": "^5.3.0",
+    "use-sync-external-store": "^1.7.0"
+  },
+  "devDependencies": {
+    "@babel/core": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:"
+  },
+  "peerDependencies": {
+    "@types/react": "^18.2.72 || ^19.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "react-native": ">=0.88.0 <1"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  }
+}

@@ -42,7 +42,7 @@ const temporalBehaviorCases = Object.fromEntries(
     path,
     {
       importReplacements: {
-        [`./${name}`]: `@rnbase-ui/rn/${entry}`,
+        [`./${name}`]: `@rnbase-ui/react/${entry}`,
         "#test-utils": "./temporal-describeGregorianAdapter.jsx",
         vitest: "./temporal-jest.jsx",
         "../../../test/describeGregorianAdapter/describeGregorianAdapter.utils":
@@ -141,7 +141,7 @@ function temporalRows() {
           line: lineOf(registration, source),
           title,
           family: adapter.entry,
-          publicEntry: `@rnbase-ui/rn/${adapter.entry}`,
+          publicEntry: `@rnbase-ui/react/${adapter.entry}`,
           helper,
           helperLine: line,
           parameterRows: 1,

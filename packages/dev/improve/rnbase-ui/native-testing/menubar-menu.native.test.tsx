@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Menubar } from "@rnbase-ui/rn/menubar";
-import { Menu } from "@rnbase-ui/rn/menu";
+import { Menubar } from "@rnbase-ui/react/menubar";
+import { Menu } from "@rnbase-ui/react/menu";
 import { createRef, type ComponentRef } from "react";
 import type { View } from "react-native";
 import { layoutMenu, measureMenuTrigger } from "#menu-layout";

@@ -22,9 +22,9 @@ Object.assign(globalThis, {
   ShadowRoot: window.ShadowRoot,
   IS_REACT_ACT_ENVIRONMENT: true,
 });
-const { Button } = await import("@rnbase-ui/rn/button");
-const { host } = await import("@rnbase-ui/rn/host");
-const components = await import("@rnbase-ui/rn");
+const { Button } = await import("@rnbase-ui/react/button");
+const { host } = await import("@rnbase-ui/react/host");
+const components = await import("@rnbase-ui/react");
 assert.equal(Button, components.Button);
 const ref = React.createRef();
 const callbackRef = [];

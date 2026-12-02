@@ -12,9 +12,10 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, dirname, join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import {
   generated,
+  generatedUtils,
   readManifest,
   upstream,
   webDist,
@@ -47,21 +48,8 @@ export function pinnedRevision() {
   return revision;
 }
 
-function npm(cwd, args) {
-  const bin = dirname(process.execPath);
-  const npmCli = [
-    join(bin, "node_modules/npm/bin/npm-cli.js"),
-    join(bin, "../lib/node_modules/npm/bin/npm-cli.js"),
-  ].find(existsSync);
-  if (npmCli) {
-    execFileSync(process.execPath, [npmCli, ...args], { cwd, stdio: "inherit" });
-  } else {
-    execFileSync("npm", args, { cwd, stdio: "inherit" });
-  }
-}
-
 function pnpm(cwd, args) {
-  execFileSync("pnpm", args, { cwd, stdio: "inherit" });
+  execFileSync("pnpm", args, { cwd, stdio: "inherit", shell: process.platform === "win32" });
 }
 
 export function webDigest(dir) {
@@ -79,46 +67,42 @@ export function webDigest(dir) {
 export function stageConsumer(directory) {
   const source = process.env.RNBASE_UI_PACKED_ARCHIVE;
   const expectedSha256 = process.env.RNBASE_UI_PACKED_SHA256;
-  if (Boolean(source) !== Boolean(expectedSha256)) {
-    throw new Error("Set both RNBASE_UI_PACKED_ARCHIVE and RNBASE_UI_PACKED_SHA256.");
+  const utilitySource = process.env.RNBASE_UI_PACKED_UTILS_ARCHIVE;
+  const utilitySha256 = process.env.RNBASE_UI_PACKED_UTILS_SHA256;
+  const transfer = [source, expectedSha256, utilitySource, utilitySha256];
+  if (transfer.some(Boolean) && !transfer.every(Boolean)) {
+    throw new Error("Set the supplied React and utils archive paths and their SHA-256 digests.");
   }
-  let builtWebDigest;
-  if (source) {
-    if (!source.endsWith(".tgz") || !/^[0-9a-f]{64}$/.test(expectedSha256)) {
-      throw new Error("The transferred package requires a .tgz archive and a SHA-256 hex digest.");
-    }
-    copyFileSync(source, join(directory, basename(source)));
-  } else {
-    if (!existsSync(join(webDist, "index.js"))) {
-      throw new Error("Run vp run build:rn before starting the integration suite.");
-    }
-    builtWebDigest = webDigest(webDist);
-    if (process.platform === "win32") {
-      npm(generated, [
-        "pack",
-        "--ignore-scripts",
-        "--loglevel=error",
-        "--pack-destination",
-        directory,
-      ]);
+  const builtWebDigest = source ? undefined : webDigest(webDist);
+  function stageArchive(name, packageRoot, input, expected) {
+    const archive = join(directory, `rnbase-ui-${name}.tgz`);
+    if (input) {
+      if (!input.endsWith(".tgz") || !/^[0-9a-f]{64}$/.test(expected)) {
+        throw new Error(`The transferred ${name} package requires a .tgz and a SHA-256 digest.`);
+      }
+      copyFileSync(input, archive);
     } else {
-      pnpm(generated, ["pack", "--ignore-scripts", "--pack-destination", directory, "--silent"]);
+      pnpm(packageRoot, ["pack", "--ignore-scripts", "--out", archive, "--silent"]);
     }
+    const digest = createHash("sha256").update(readFileSync(archive)).digest("hex");
+    if (expected && digest !== expected) {
+      throw new Error(
+        `${name} archive SHA-256 mismatch: expected ${expected}, received ${digest}.`,
+      );
+    }
+    return digest;
   }
-  const archives = globSync("*.tgz", { cwd: directory });
-  if (archives.length !== 1) throw new Error(`Expected one archive, found ${archives.length}.`);
-  const archive = join(directory, archives[0]);
-  const archiveDigest = createHash("sha256").update(readFileSync(archive)).digest("hex");
-  if (expectedSha256 && archiveDigest !== expectedSha256) {
-    throw new Error(
-      `Archive SHA-256 mismatch: expected ${expectedSha256}, received ${archiveDigest}.`,
-    );
+  if (!source && !existsSync(join(webDist, "index.js"))) {
+    throw new Error("Run vp run build:rn before starting the integration suite.");
   }
+  const archiveDigest = stageArchive("react", generated, source, expectedSha256);
+  const utilsArchiveDigest = stageArchive("utils", generatedUtils, utilitySource, utilitySha256);
   const upstreamManifest = readManifest(upstream);
   const docsManifest = readManifest(join(upstream, "docs"));
   const reactManifest = readManifest(join(upstream, "packages/react"));
   const dependencies = {
-    "@rnbase-ui/rn": `file:./${archives[0]}`,
+    "@rnbase-ui/react": "file:./rnbase-ui-react.tgz",
+    "@rnbase-ui/utils": "file:./rnbase-ui-utils.tgz",
     react: upstreamManifest.devDependencies.react,
     "react-dom": upstreamManifest.devDependencies["react-dom"],
     "@types/react": upstreamManifest.devDependencies["@types/react"],
@@ -129,35 +113,31 @@ export function stageConsumer(directory) {
     luxon: reactManifest.devDependencies.luxon,
   };
   writeFileSync(join(directory, "package.json"), JSON.stringify({ private: true, dependencies }));
-  if (process.platform === "win32") {
-    npm(directory, ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--prefer-offline"]);
-  } else {
-    pnpm(directory, [
-      "install",
-      "--ignore-workspace",
-      "--no-frozen-lockfile",
-      "--ignore-scripts",
-      "--prefer-offline",
-    ]);
-  }
-  const artifact = realpathSync(join(directory, "node_modules/@rnbase-ui/rn"));
+  writeFileSync(
+    join(directory, "pnpm-workspace.yaml"),
+    'overrides:\n  "@rnbase-ui/utils": file:./rnbase-ui-utils.tgz\n',
+  );
+  pnpm(directory, ["install", "--no-frozen-lockfile", "--ignore-scripts", "--prefer-offline"]);
+  const artifact = realpathSync(join(directory, "node_modules/@rnbase-ui/react"));
   const installedWeb = join(artifact, "dist/web");
   const { name, publishConfig } = readManifest(artifact);
   if (
-    name !== "@rnbase-ui/rn" ||
+    name !== "@rnbase-ui/react" ||
     publishConfig?.access !== "public" ||
     !existsSync(join(installedWeb, "index.js"))
   ) {
     throw new Error(
-      "The installed archive must be the public @rnbase-ui/rn package with its web build.",
+      "The installed archive must be the public @rnbase-ui/react package with its web build.",
     );
   }
   const digest = webDigest(installedWeb);
   if (builtWebDigest && digest !== builtWebDigest) {
     throw new Error("The packed web modules differ from the build at the start of the run.");
   }
-  console.log(`Installed archive SHA-256: ${archiveDigest}\nWeb artifact SHA-256: ${digest}`);
-  return { artifact, archiveDigest, webDigest: digest };
+  console.log(
+    `React archive SHA-256: ${archiveDigest}\nUtils archive SHA-256: ${utilsArchiveDigest}\nWeb artifact SHA-256: ${digest}`,
+  );
+  return { artifact, archiveDigest, utilsArchiveDigest, webDigest: digest };
 }
 
 export function stageRuntime(run, name) {

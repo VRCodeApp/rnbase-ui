@@ -1,10 +1,10 @@
 import * as React from "react";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Checkbox } from "@rnbase-ui/rn/checkbox";
-import { Field } from "@rnbase-ui/rn/field";
-import { Form } from "@rnbase-ui/rn/form";
-import { Switch } from "@rnbase-ui/rn/switch";
+import { Button } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { Switch } from "@rnbase-ui/react/switch";
 
 async function expectCanceledPress(role: "checkbox" | "switch") {
   const Control = role === "checkbox" ? Checkbox.Root : Switch.Root;

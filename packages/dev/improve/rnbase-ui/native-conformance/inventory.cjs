@@ -37,7 +37,7 @@ const {
 } = require("#upstream");
 
 const families = new Set(
-  Object.keys(JSON.parse(readFileSync(require.resolve("@rnbase-ui/rn/package.json"))).exports)
+  Object.keys(JSON.parse(readFileSync(require.resolve("@rnbase-ui/react/package.json"))).exports)
     .filter((path) => /^\.\/[^/]+$/.test(path))
     .map((path) => path.slice(2)),
 );

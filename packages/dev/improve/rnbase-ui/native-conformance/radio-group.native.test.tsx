@@ -1,10 +1,10 @@
 import * as React from "react";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Field } from "@rnbase-ui/rn/field";
-import { Form } from "@rnbase-ui/rn/form";
-import { Radio } from "@rnbase-ui/rn/radio";
-import { RadioGroup } from "@rnbase-ui/rn/radio-group";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
 
 type RadioHost =
   NonNullable<React.ComponentProps<typeof Radio.Root>["inputRef"]> extends React.Ref<infer Host>

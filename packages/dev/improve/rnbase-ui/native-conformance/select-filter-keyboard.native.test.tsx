@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { PortalHost } from "@rnbase-ui/rn/host";
-import { Select } from "@rnbase-ui/rn/select";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
 import { Pressable } from "react-native";
 
 const anchor = {

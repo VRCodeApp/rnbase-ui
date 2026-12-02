@@ -1,11 +1,11 @@
 import * as React from "react";
 import { Pressable, Text, View } from "react-native";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Field } from "@rnbase-ui/rn/field";
-import { Fieldset } from "@rnbase-ui/rn/fieldset";
-import { Radio } from "@rnbase-ui/rn/radio";
-import { RadioGroup } from "@rnbase-ui/rn/radio-group";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Fieldset } from "@rnbase-ui/react/fieldset";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
 
 function radio(label?: string, renderLabel?: string) {
   return (

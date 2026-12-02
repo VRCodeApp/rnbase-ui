@@ -1,7 +1,7 @@
 import * as React from "react";
 import { StyleSheet, View } from "react-native";
 import { render, screen } from "@testing-library/react-native";
-import { Progress } from "@rnbase-ui/rn/progress";
+import { Progress } from "@rnbase-ui/react/progress";
 
 describe("<Progress.Indicator />", () => {
   describe("internal styles", () => {

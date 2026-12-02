@@ -35,8 +35,8 @@ await test("the private runtime survives relinking and removing the live depende
     fixture(harness, "runtime-harness", "", {
       vitest: "workspace:*",
       "@mui/internal-test-utils": "workspace:*",
-      "@rnbase-ui/rn": "workspace:*",
-      "@base-ui/react": "workspace:@rnbase-ui/rn@*",
+      "@rnbase-ui/react": "workspace:*",
+      "@base-ui/react": "workspace:@rnbase-ui/react@*",
     });
     writeFileSync(
       join(workspace, "pnpm-workspace.yaml"),
@@ -56,8 +56,8 @@ await test("the private runtime survives relinking and removing the live depende
         vitest: "workspace:*",
       },
     );
-    fixture(join(workspace, "product"), "@rnbase-ui/rn", "", { vitest: "workspace:*" });
-    fixture(artifact, "@rnbase-ui/rn", 'export { marker } from "vitest";');
+    fixture(join(workspace, "product"), "@rnbase-ui/react", "", { vitest: "workspace:*" });
+    fixture(artifact, "@rnbase-ui/react", 'export { marker } from "vitest";');
     execFileSync("pnpm", ["install", "--lockfile-only", "--offline", "--ignore-scripts"], {
       cwd: workspace,
     });
@@ -75,7 +75,7 @@ await test("the private runtime survives relinking and removing the live depende
     rmSync(workspace, { force: true, recursive: true });
 
     const nextArtifact = join(runDirectory, "next-package");
-    fixture(nextArtifact, "@rnbase-ui/rn", 'export { marker } from "vitest";');
+    fixture(nextArtifact, "@rnbase-ui/react", 'export { marker } from "vitest";');
     const reused = freezeWebRuntime({
       workspace,
       harness,

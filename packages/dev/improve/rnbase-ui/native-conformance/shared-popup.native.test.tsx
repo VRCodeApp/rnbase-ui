@@ -1,11 +1,11 @@
-import { AlertDialog } from "@rnbase-ui/rn/alert-dialog";
-import { Combobox } from "@rnbase-ui/rn/combobox";
-import { Dialog } from "@rnbase-ui/rn/dialog";
-import { Menu } from "@rnbase-ui/rn/menu";
-import { Popover } from "@rnbase-ui/rn/popover";
-import { PreviewCard } from "@rnbase-ui/rn/preview-card";
-import { Select } from "@rnbase-ui/rn/select";
-import { Tooltip } from "@rnbase-ui/rn/tooltip";
+import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Select } from "@rnbase-ui/react/select";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { registerSharedHelper } from "#shared-upstream";
 
 registerSharedHelper("src/alert-dialog/root/AlertDialogRoot.test.tsx", "popupConformanceTests", {

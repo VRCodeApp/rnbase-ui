@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { jest } from "@jest/globals";
-import * as BaseUI from "@rnbase-ui/rn";
-import { serializeValue } from "@rnbase-ui/rn/internals/serializeValue";
+import * as BaseUI from "@rnbase-ui/react";
+import { serializeValue } from "@rnbase-ui/react/internals/serializeValue";
 
 const { upstreamReact } = jest.requireActual<{ upstreamReact: string }>("#upstream");
 const { exports: pinnedExports }: { exports: Record<string, unknown> } = JSON.parse(
@@ -14,7 +14,7 @@ describe("@base-ui/react", () => {
     const internalKeys = Object.keys(pinnedExports).filter((key) => key.startsWith("./internals/"));
 
     for (const subpath of internalKeys) {
-      expect(jest.requireActual(`@rnbase-ui/rn/${subpath.slice(2)}`)).toBeDefined();
+      expect(jest.requireActual(`@rnbase-ui/react/${subpath.slice(2)}`)).toBeDefined();
     }
   });
 
@@ -27,7 +27,7 @@ describe("@base-ui/react", () => {
     );
 
     for (const subpath of publicKeys) {
-      const module = jest.requireActual<object>(`@rnbase-ui/rn/${subpath.slice(2)}`);
+      const module = jest.requireActual<object>(`@rnbase-ui/react/${subpath.slice(2)}`);
       for (const key of Object.keys(module)) {
         expect((BaseUI as Record<string, unknown>)[key]).not.toBeUndefined();
       }

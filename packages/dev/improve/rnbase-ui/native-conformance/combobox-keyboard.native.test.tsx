@@ -1,8 +1,8 @@
 import * as React from "react";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Autocomplete } from "@rnbase-ui/rn/autocomplete";
-import { Combobox } from "@rnbase-ui/rn/combobox";
-import { Form } from "@rnbase-ui/rn/form";
+import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Form } from "@rnbase-ui/react/form";
 
 class FabricEvent {
   #defaultPrevented = false;

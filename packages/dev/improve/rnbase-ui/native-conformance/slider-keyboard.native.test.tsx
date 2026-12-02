@@ -1,8 +1,8 @@
 import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
-import { DirectionProvider } from "@rnbase-ui/rn/direction-provider";
-import { Slider } from "@rnbase-ui/rn/slider";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Slider } from "@rnbase-ui/react/slider";
 
 type Thumb = ReturnType<typeof screen.getByRole>;
 type Direction = React.ComponentProps<typeof DirectionProvider>["direction"];

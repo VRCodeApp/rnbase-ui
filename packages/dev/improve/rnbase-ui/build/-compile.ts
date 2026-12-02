@@ -1,5 +1,5 @@
 import { cpSync, existsSync } from "node:fs";
-import { dirname, join, normalize, resolve, sep } from "node:path";
+import { dirname, join, normalize, relative, resolve, sep } from "node:path";
 import ts from "typescript-js";
 import { relativeSpecifier, sourceFiles } from "#files";
 import { lowerNativeHostFactories } from "#native-hosts";
@@ -17,10 +17,12 @@ const platformBuilds = ["web", "native", "web-cjs"] as const;
 export function compile(
   dist: string,
   platforms: readonly (typeof platformBuilds)[number][] = platformBuilds,
+  utilityExports?: ReadonlyMap<string, string>,
 ) {
   const sources = sourceFiles(dist);
   const sourceSet = new Set(sources);
   const nativeEntries = join(dist, "@exports") + sep;
+  const utilities = join(dist, "@base-ui-utils") + sep;
   const webSources = sources.filter(
     (file) => !/\.native\.[jt]sx?$/.test(file) && !file.startsWith(nativeEntries),
   );
@@ -203,6 +205,16 @@ export function compile(
           return specifier;
         }
         const target = resolve(dirname(file), id);
+        if (utilityExports && target.startsWith(utilities) && !file.startsWith(utilities)) {
+          const module = relative(utilities, target)
+            .replaceAll(sep, "/")
+            .replace(sourceExtensions, "");
+          const subpath = utilityExports.get(module);
+          if (!subpath) {
+            throw new Error(`Missing public utility export for ${id} in ${relative(dist, file)}`);
+          }
+          return factory.createStringLiteral(`@rnbase-ui/utils${subpath.slice(1)}`);
+        }
         const explicitExtension = sourceExtensions.test(target);
         // Metro chooses the platform suffix for an extensionless import at runtime.
         if (native && runtime && !explicitExtension) {

@@ -1,8 +1,8 @@
 import * as React from "react";
 import { View } from "react-native";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Checkbox } from "@rnbase-ui/rn/checkbox";
-import { Toggle } from "@rnbase-ui/rn/toggle";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { Toggle } from "@rnbase-ui/react/toggle";
 
 describe("<Toggle />", () => {
   describe("pressed state", () => {

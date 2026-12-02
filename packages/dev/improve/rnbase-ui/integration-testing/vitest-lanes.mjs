@@ -26,7 +26,7 @@ const { createVitest, startVitest } = await import(
 );
 const matchTests = "**/*.test.{js,mjs,ts,tsx,mts,cts}";
 // Run installed code through the resolver so React peers share the test renderer's instance.
-const packedModules = { deps: { inline: [/\/node_modules\/@rnbase-ui\/rn\//] } };
+const packedModules = { deps: { inline: [/\/node_modules\/@rnbase-ui\/(?:react|utils)\//] } };
 
 function utilityResolution(artifact) {
   const plugin = generatedWebResolution(artifact);
@@ -79,7 +79,7 @@ export async function runRuntime(lane, run, { auditOnly = false, originalOnly = 
     const config = await viteOptions(docs ? "docs" : "utils", tests, referenceResolution());
     config.cacheDir = join(run.directory, `${lane}-vite-cache`);
     // Preserve the module boundaries required by upstream's React 17 fixture.
-    config.optimizeDeps = { exclude: ["@base-ui/utils", "@rnbase-ui/rn"] };
+    config.optimizeDeps = { exclude: ["@base-ui/utils", "@rnbase-ui/react", "@rnbase-ui/utils"] };
     if (browserLane === "browser") {
       // Match the Playwright provider preference when connecting to a Camoufox server.
       config.test.browser.importMapMocks = true;

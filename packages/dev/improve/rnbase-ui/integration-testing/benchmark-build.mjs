@@ -202,7 +202,7 @@ export async function buildBenchmark(run) {
     throw new Error(`Expected one upstream smoke fixture, found ${fixtures.length}.`);
   const cases = registeredCases(join(harness, "src", fixtures[0].file));
   const variants = [
-    ["current", run.directory, "@rnbase-ui/rn", [join(run.artifact, "dist/web")]],
+    ["current", run.directory, "@rnbase-ui/react", [join(run.artifact, "dist/web")]],
     [
       "baseline",
       baseline,

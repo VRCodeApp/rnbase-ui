@@ -1,11 +1,11 @@
 import * as React from "react";
 import { Pressable, TextInput } from "react-native";
-import { AlertDialog } from "@rnbase-ui/rn/alert-dialog";
-import { Dialog } from "@rnbase-ui/rn/dialog";
-import { Menu } from "@rnbase-ui/rn/menu";
-import { Popover } from "@rnbase-ui/rn/popover";
-import { PreviewCard } from "@rnbase-ui/rn/preview-card";
-import { Tooltip } from "@rnbase-ui/rn/tooltip";
+import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { registerSharedHelper } from "#shared-upstream";
 
 type ButtonHost = React.ComponentRef<typeof Pressable>;

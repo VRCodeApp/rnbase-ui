@@ -36,7 +36,7 @@ export function verifyConsumer({ directory, artifact }) {
     const entries = subpaths.map((subpath) => {
       const entry = selectExport(manifest.exports[subpath], active);
       if (!entry) throw new Error(`Missing packed export ${subpath} (${conditions.join(", ")}).`);
-      return [`@rnbase-ui/rn${subpath.slice(1)}`, join(artifact, entry)];
+      return [`@rnbase-ui/react${subpath.slice(1)}`, join(artifact, entry)];
     });
     const probe = `
       import assert from 'node:assert/strict';

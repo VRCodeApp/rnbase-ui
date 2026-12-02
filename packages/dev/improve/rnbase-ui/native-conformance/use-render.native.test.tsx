@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Pressable, Text, View } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { useRender } from "@rnbase-ui/rn/use-render";
+import { Button } from "@rnbase-ui/react/button";
+import { useRender } from "@rnbase-ui/react/use-render";
 
 describe("useRender", () => {
   it("render props does not overwrite className in a render function when unspecified", async () => {

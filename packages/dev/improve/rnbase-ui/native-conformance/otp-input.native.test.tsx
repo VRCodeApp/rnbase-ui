@@ -1,10 +1,10 @@
 import * as React from "react";
 import { findNodeHandle, type TextInput } from "react-native";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { DirectionProvider } from "@rnbase-ui/rn/direction-provider";
-import { Field } from "@rnbase-ui/rn/field";
-import { Form } from "@rnbase-ui/rn/form";
-import { OTPField } from "@rnbase-ui/rn/otp-field";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { OTPField } from "@rnbase-ui/react/otp-field";
 
 // Replace the Android view manager boundary. The widget still uses its real scope and TextInputs.
 jest.mock("react-native", () => {

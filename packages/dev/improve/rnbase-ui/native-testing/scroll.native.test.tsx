@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Text } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { ScrollArea } from "@rnbase-ui/rn/scroll-area";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
 
 function scroll(offset: number, axis: "x" | "y" = "y") {
   return {

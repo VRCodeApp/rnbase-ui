@@ -27,7 +27,7 @@ const { createApiFixtureCompiler } = require("#api-registration");
 const { adaptApiFixtureSource } = require("#api-fixture-source");
 
 const publicExports = Object.keys(
-  JSON.parse(readFileSync(require.resolve("@rnbase-ui/rn/package.json"), "utf8")).exports,
+  JSON.parse(readFileSync(require.resolve("@rnbase-ui/react/package.json"), "utf8")).exports,
 );
 const rnTags = new Map([
   ["div", "View"],
@@ -81,7 +81,7 @@ function nativeImport(statement) {
   if (!publicExports.includes(subpath)) {
     return undefined;
   }
-  return replaceModule(statement, `@rnbase-ui/rn${path.slice(root.length)}`);
+  return replaceModule(statement, `@rnbase-ui/react${path.slice(root.length)}`);
 }
 
 function initializer(expression, name) {
@@ -971,13 +971,13 @@ function generateBehavior(directory, path, selection) {
     } else if (path === "#test-utils") {
       replacement = 'import { renderFixture } from "#fixture";';
     } else if (path === "../toggle-group/ToggleGroup") {
-      replacement = replaceModule(statement, "@rnbase-ui/rn/toggle-group");
+      replacement = replaceModule(statement, "@rnbase-ui/react/toggle-group");
     } else if (path === "@base-ui/utils/useIsoLayoutEffect") {
       replacement = 'import { useLayoutEffect as useIsoLayoutEffect } from "react";';
     } else if (path === "@base-ui/utils/safeReact") {
       replacement = 'import * as SafeReact from "react";';
     } else if (path === "../../internals/reasons") {
-      replacement = replaceModule(statement, "@rnbase-ui/rn/internals/reasons");
+      replacement = replaceModule(statement, "@rnbase-ui/react/internals/reasons");
     }
     if (replacement !== undefined) {
       edits.push([statement.getStart(), statement.getEnd(), replacement]);

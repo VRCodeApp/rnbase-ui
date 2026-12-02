@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { PortalHost } from "@rnbase-ui/rn/host";
-import { Menu } from "@rnbase-ui/rn/menu";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
 import { type ComponentRef, type ReactNode } from "react";
 import { findNodeHandle, Platform, TextInput, View } from "react-native";
 

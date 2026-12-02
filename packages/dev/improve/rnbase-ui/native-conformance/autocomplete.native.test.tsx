@@ -1,8 +1,8 @@
 import * as React from "react";
 import { render, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { Autocomplete, AutocompleteSeparatorDataAttributes } from "@rnbase-ui/rn/autocomplete";
-import { Form } from "@rnbase-ui/rn/form";
-import { PortalHost } from "@rnbase-ui/rn/host";
+import { Autocomplete, AutocompleteSeparatorDataAttributes } from "@rnbase-ui/react/autocomplete";
+import { Form } from "@rnbase-ui/react/form";
+import { PortalHost } from "@rnbase-ui/react/host";
 
 describe("<Autocomplete.Root />", () => {
   it("exposes the orientation attribute rendered by Separator", async () => {

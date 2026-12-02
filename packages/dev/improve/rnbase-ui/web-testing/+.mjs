@@ -12,6 +12,7 @@ export { launchChromium } from "#chromium";
 export {
   files,
   generated,
+  generatedUtils,
   harness,
   isInside,
   isTestSource,

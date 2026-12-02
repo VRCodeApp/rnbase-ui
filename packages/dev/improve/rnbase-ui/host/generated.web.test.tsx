@@ -1,6 +1,6 @@
 import * as React from "react";
-import { Button } from "@rnbase-ui/rn/button";
-import { Input } from "@rnbase-ui/rn/input";
+import { Button } from "@rnbase-ui/react/button";
+import { Input } from "@rnbase-ui/react/input";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 

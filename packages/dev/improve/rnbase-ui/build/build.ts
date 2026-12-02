@@ -18,14 +18,16 @@ import { nativeOverrides, nativePatch, nativePatchTargets } from "@-/dev.improve
 import { bundleWebHost } from "#bundle-web-host";
 import { compile } from "#compile";
 import { copySources, relativeSpecifier } from "#files";
+import { prepareUtilities, splitUtilities } from "#split-utils";
 import { vendorWebPositioning } from "#vendor-web-positioning";
 import { verifyHostRenderer } from "#verify-host-renderer";
 import { verifyWebImports } from "#verify-web";
-import { wrapNodeWeb } from "#wrap-node-web";
+import { wrapBundledWebHost, wrapNodeWeb } from "#wrap-node-web";
 
 const workspace = fileURLToPath(new URL("../../../../../", import.meta.url));
 const upstream = "repos/com/github/mui/base-ui";
-const publicPackage = join(workspace, "npm/@rnbase-ui/rn");
+const publicPackage = join(workspace, "npm/@rnbase-ui/react");
+const utilityPackage = join(workspace, "npm/@rnbase-ui/utils");
 
 type ExportTarget = { types: string; default: string };
 type PublicManifest = {
@@ -37,6 +39,7 @@ type PublicManifest = {
         require: ExportTarget;
       })
     | string
+    | null
   >;
 };
 
@@ -53,6 +56,7 @@ export async function buildPackage(output = join(publicPackage, "dist")) {
   const stage = mkdtempSync(join(publicPackage, ".build-"));
   const sources = mkdtempSync(join(tmpdir(), "rnbase-ui-sources-"));
   const dist = join(stage, "dist");
+  const utilityDist = join(stage, "utils");
   const snapshot = join(stage, "upstream");
   try {
     mkdirSync(snapshot);
@@ -64,7 +68,7 @@ export async function buildPackage(output = join(publicPackage, "dist")) {
         "archive",
         revision,
         "packages/react",
-        "packages/utils/src",
+        "packages/utils",
         "LICENSE",
       ],
       { maxBuffer: 64 * 1024 * 1024 },
@@ -72,17 +76,19 @@ export async function buildPackage(output = join(publicPackage, "dist")) {
     execFileSync("tar", ["-xf", "-", "-C", snapshot], { input: archive });
 
     const react = join(snapshot, "packages/react");
+    const utils = join(snapshot, "packages/utils");
     const reactManifest: { exports: Record<string, string> } = JSON.parse(
       readFileSync(join(react, "package.json"), "utf8"),
     );
-    if (
-      !readFileSync(join(snapshot, "LICENSE")).equals(readFileSync(join(publicPackage, "LICENSE")))
-    ) {
-      throw new Error("Update the public package LICENSE from the pinned upstream revision");
+    const license = readFileSync(join(snapshot, "LICENSE"));
+    for (const dir of [publicPackage, utilityPackage]) {
+      if (!license.equals(readFileSync(join(dir, "LICENSE")))) {
+        throw new Error(`Update ${dir}/LICENSE from the pinned upstream revision`);
+      }
     }
 
     copySources(join(react, "src"), sources);
-    copySources(join(snapshot, "packages/utils/src"), join(sources, "@base-ui-utils"));
+    copySources(join(utils, "src"), join(sources, "@base-ui-utils"));
     for (const template of hostTemplates) {
       cpSync(template, join(sources, basename(fileURLToPath(template))));
     }
@@ -131,48 +137,83 @@ export async function buildPackage(output = join(publicPackage, "dist")) {
         `export * from ${JSON.stringify(relativeSpecifier(entry, join(dist, module)))};\n`,
       );
     }
-    compile(dist);
+    const utilities = prepareUtilities(dist, utils);
+    compile(dist, undefined, utilities.references);
+    splitUtilities(dist, utilityDist);
     await bundleWebHost(dist);
     const manifestPath = join(publicPackage, "package.json");
     vendorWebPositioning(dist, manifestPath);
     const manifest: PublicManifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const utilsManifest: PublicManifest = JSON.parse(
+      readFileSync(join(utilityPackage, "package.json"), "utf8"),
+    );
+    wrapBundledWebHost(dist);
     wrapNodeWeb(
       dist,
       modules.map((module) => `${module}.js`),
     );
+    wrapNodeWeb(
+      utilityDist,
+      [...utilities.entries.values()].map((module) => `${module}.js`),
+    );
     verifyWebImports(join(dist, "web"));
-    validateExports(dist, manifest.exports, packageEntries);
-    const previous = join(stage, "previous");
-    if (existsSync(output)) {
-      renameSync(output, previous);
-    }
-    try {
-      renameSync(dist, output);
-    } catch (error) {
-      if (!existsSync(output) && existsSync(previous)) {
-        renameSync(previous, output);
+    verifyWebImports(join(utilityDist, "web"));
+    validateExports(dist, manifest.exports, Object.keys(packageEntries), "@rnbase-ui/react");
+    validateExports(
+      utilityDist,
+      utilsManifest.exports,
+      [...utilities.entries.keys()],
+      "@rnbase-ui/utils",
+    );
+    for (const [name, target] of Object.entries(utilsManifest.exports)) {
+      if (target && name !== "./package.json" && !utilities.entries.has(name)) {
+        throw new Error(`Unexpected utility export ${name}`);
       }
-      throw error;
     }
-    console.log(`Generated @rnbase-ui/rn from Base UI ${revision}`);
+    installBuilds(stage, [
+      [dist, output],
+      [utilityDist, join(utilityPackage, "dist")],
+    ]);
+    console.log(`Generated @rnbase-ui/react and @rnbase-ui/utils from Base UI ${revision}`);
   } finally {
     rmSync(sources, { force: true, recursive: true });
     rmSync(stage, { force: true, recursive: true });
   }
 }
 
+function installBuilds(stage: string, builds: [string, string][]) {
+  const restore: [string, string][] = [];
+  const installed: string[] = [];
+  try {
+    for (const [index, [source, destination]] of builds.entries()) {
+      if (existsSync(destination)) {
+        const previous = join(stage, `previous-${index}`);
+        renameSync(destination, previous);
+        restore.push([previous, destination]);
+      }
+      renameSync(source, destination);
+      installed.push(destination);
+    }
+  } catch (error) {
+    for (const destination of installed) rmSync(destination, { force: true, recursive: true });
+    for (const [previous, destination] of restore) renameSync(previous, destination);
+    throw error;
+  }
+}
+
 function validateExports(
   dist: string,
   exports: PublicManifest["exports"],
-  upstreamExports: Record<string, string>,
+  upstreamExports: string[],
+  name: string,
 ) {
-  for (const name of Object.keys(upstreamExports)) {
-    if (!exports[name]) {
-      throw new Error(`Missing upstream export ${name} in @rnbase-ui/rn`);
+  for (const entry of upstreamExports) {
+    if (!exports[entry]) {
+      throw new Error(`Missing upstream export ${entry} in ${name}`);
     }
   }
-  for (const [name, entry] of Object.entries(exports)) {
-    if (typeof entry === "string") {
+  for (const [subpath, entry] of Object.entries(exports)) {
+    if (!entry || typeof entry === "string") {
       continue;
     }
     for (const branch of [
@@ -189,7 +230,7 @@ function validateExports(
           !target.startsWith("./dist/") ||
           !existsSync(join(dist, target.slice("./dist/".length)))
         ) {
-          throw new Error(`Invalid target ${target} for @rnbase-ui/rn export ${name}`);
+          throw new Error(`Invalid target ${target} for ${name} export ${subpath}`);
         }
       }
     }

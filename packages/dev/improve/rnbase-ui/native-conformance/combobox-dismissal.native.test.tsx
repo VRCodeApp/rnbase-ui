@@ -1,4 +1,4 @@
-import { Combobox } from "@rnbase-ui/rn/combobox";
+import { Combobox } from "@rnbase-ui/react/combobox";
 import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { createRef, useState, type ComponentRef } from "react";
 import { Text, TextInput } from "react-native";

@@ -928,12 +928,13 @@ function toastNativeSourceEdits(source, path, wanted, { swipe = false } = {}) {
 }
 
 function generatedNativeModule(module) {
-  return `../../../../../../npm/@rnbase-ui/rn/dist/native/${module}`;
+  if (module.startsWith("@rnbase-ui/utils/")) return module;
+  return `../../../../../../npm/@rnbase-ui/react/dist/native/${module}`;
 }
 
 const overlayInternalModules = new Map([
-  ["@base-ui-utils/platform", "@base-ui-utils/platform/index.js"],
-  ["@base-ui-utils/useTimeout", "@base-ui-utils/useTimeout.js"],
+  ["@base-ui-utils/platform", "@rnbase-ui/utils/platform"],
+  ["@base-ui-utils/useTimeout", "@rnbase-ui/utils/useTimeout"],
   ["dialog/root/DialogRootContext", "dialog/root/DialogRootContext.js"],
   ["dialog/root/useDialogRoot", "dialog/root/useDialogRoot.native.js"],
   ["dialog/store/DialogStore", "dialog/store/DialogStore.native.js"],
@@ -1583,7 +1584,7 @@ function drawerPopupNativeSourceEdits(source, path, wanted) {
   edits.push([
     safeReact.getStart(),
     safeReact.getEnd(),
-    `import { SafeReact } from "${generatedNativeModule("@base-ui-utils/safeReact.js")}";`,
+    'import { SafeReact } from "@rnbase-ui/utils/safeReact";',
   ]);
   let usesCounts = false;
   for (const test of wanted) {

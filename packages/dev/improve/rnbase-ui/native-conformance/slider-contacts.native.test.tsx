@@ -1,7 +1,7 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Text, View, type ViewProps } from "react-native";
-import { Slider } from "@rnbase-ui/rn/slider";
+import { Slider } from "@rnbase-ui/react/slider";
 
 const { dirname, join } = jest.requireActual<{
   dirname: (path: string) => string;

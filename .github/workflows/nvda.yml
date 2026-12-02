@@ -21,6 +21,7 @@ jobs:
     outputs:
       archive-id: ${{ steps.upload.outputs.artifact-id }}
       archive-sha256: ${{ steps.pack.outputs.sha256 }}
+      utils-archive-sha256: ${{ steps.pack.outputs.utils-sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,14 +42,12 @@ jobs:
         run: |
           destination="$RUNNER_TEMP/rnbase-public-package"
           mkdir "$destination"
-          pnpm -C npm/@rnbase-ui/rn pack --ignore-scripts --pack-destination "$destination" --silent
+          pnpm -C npm/@rnbase-ui/react pack --ignore-scripts --out "$destination/rnbase-ui-react.tgz" --silent
+          pnpm -C npm/@rnbase-ui/utils pack --ignore-scripts --out "$destination/rnbase-ui-utils.tgz" --silent
           cd "$destination"
-          shopt -s nullglob
-          archives=(*.tgz)
-          test "${#archives[@]}" -eq 1
-          sha256sum "${archives[0]}" | tee SHA256SUMS
-          read -r sha256 _ < SHA256SUMS
-          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+          sha256sum rnbase-ui-react.tgz rnbase-ui-utils.tgz | tee SHA256SUMS
+          echo "sha256=$(awk 'NR==1 {print $1}' SHA256SUMS)" >> "$GITHUB_OUTPUT"
+          echo "utils-sha256=$(awk 'NR==2 {print $1}' SHA256SUMS)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         id: upload
         with:
@@ -88,14 +87,12 @@ jobs:
         shell: pwsh
         env:
           RNBASE_UI_PACKED_SHA256: ${{ needs.pack.outputs.archive-sha256 }}
+          RNBASE_UI_PACKED_UTILS_SHA256: ${{ needs.pack.outputs.utils-archive-sha256 }}
           RNBASE_UI_INTEGRATION_OUTPUT: ${{ runner.temp }}/rnbase-nvda-${{ github.run_attempt }}
         run: |
           $transfer = Join-Path $env:RUNNER_TEMP 'rnbase-public-package'
-          $archives = @(Get-ChildItem -LiteralPath $transfer -File -Filter '*.tgz')
-          if ($archives.Count -ne 1 -or $env:RNBASE_UI_PACKED_SHA256 -cnotmatch '^[0-9a-f]{64}$') {
-            throw 'Expected one transferred npm archive and its SHA-256 from the build job.'
-          }
-          $env:RNBASE_UI_PACKED_ARCHIVE = $archives[0].FullName
+          $env:RNBASE_UI_PACKED_ARCHIVE = Join-Path $transfer 'rnbase-ui-react.tgz'
+          $env:RNBASE_UI_PACKED_UTILS_ARCHIVE = Join-Path $transfer 'rnbase-ui-utils.tgz'
           node packages/dev/improve/rnbase-ui/integration-testing/__test-integration.mjs screen-reader
       - name: Retain NVDA results
         if: ${{ !cancelled() && (steps.speech.outcome == 'success' || steps.speech.outcome == 'failure') }}

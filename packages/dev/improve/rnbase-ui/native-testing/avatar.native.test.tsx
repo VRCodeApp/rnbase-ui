@@ -1,6 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Avatar } from "@rnbase-ui/rn/avatar";
+import { Avatar } from "@rnbase-ui/react/avatar";
 
 const load = { nativeEvent: { source: { width: 20, height: 20, uri: "avatar.png" } } };
 const error = { nativeEvent: { error: "Image could not be loaded" } };

@@ -3,7 +3,7 @@ import {
   CompositeRoot,
   gridNavigation,
   type CompositeGridNavigator,
-} from "@rnbase-ui/rn/internals/composite";
+} from "@rnbase-ui/react/internals/composite";
 import { act, render, screen } from "@testing-library/react-native";
 import {
   NativeCompositeItem,

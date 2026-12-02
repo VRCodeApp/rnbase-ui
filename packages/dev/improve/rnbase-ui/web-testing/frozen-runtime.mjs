@@ -54,7 +54,7 @@ export function freezeWebRuntime({ workspace, harness, runDirectory, artifact, e
   }
 
   if (artifact) {
-    const installedPackage = require.resolve("@rnbase-ui/rn/package.json");
+    const installedPackage = require.resolve("@rnbase-ui/react/package.json");
     if (require.resolve("@base-ui/react/package.json") !== installedPackage) {
       throw new Error("The frozen Base UI alias does not resolve to the generated package.");
     }

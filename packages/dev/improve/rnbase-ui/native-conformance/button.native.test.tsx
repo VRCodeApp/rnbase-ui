@@ -1,6 +1,6 @@
 import * as React from "react";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
+import { Button } from "@rnbase-ui/react/button";
 
 describe("<Button />", () => {
   describe("prop: focusableWhenDisabled", () => {

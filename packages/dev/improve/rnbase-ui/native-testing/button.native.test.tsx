@@ -1,10 +1,10 @@
 import * as React from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { host } from "@rnbase-ui/rn/host";
-import { CompositeItem, CompositeRoot } from "@rnbase-ui/rn/internals/composite";
-import { useButton } from "@rnbase-ui/rn/internals/use-button";
+import { Button } from "@rnbase-ui/react/button";
+import { host } from "@rnbase-ui/react/host";
+import { CompositeItem, CompositeRoot } from "@rnbase-ui/react/internals/composite";
+import { useButton } from "@rnbase-ui/react/internals/use-button";
 import { cancellablePressEvent, nativeKeyEvent } from "#events";
 
 describe("Button on React Native", () => {

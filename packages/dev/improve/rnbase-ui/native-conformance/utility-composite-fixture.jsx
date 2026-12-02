@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CompositeItem } from "@rnbase-ui/rn/internals/composite";
+import { CompositeItem } from "@rnbase-ui/react/internals/composite";
 import { fireEvent, screen } from "@testing-library/react-native";
 import { compareFixtureHostOrder } from "#utility-list-fixture";
 

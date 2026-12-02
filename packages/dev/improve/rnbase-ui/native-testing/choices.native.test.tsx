@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Text, View } from "react-native";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Checkbox, CheckboxGroup, Field, Radio, RadioGroup, Switch } from "@rnbase-ui/rn";
+import { Checkbox, CheckboxGroup, Field, Radio, RadioGroup, Switch } from "@rnbase-ui/react";
 import { cancellablePressEvent, nativeKeyEvent } from "#events";
 
 describe("Checkbox and Switch on React Native", () => {

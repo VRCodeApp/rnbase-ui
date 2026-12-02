@@ -9,7 +9,7 @@ import { getDefaultConfig } from "@react-native/metro-config";
 import Metro from "metro";
 import { compile } from "#compile";
 import { findNativeIntrinsicHosts } from "#native-hosts";
-import { isOptionalAdapter, packArtifact, prepareConsumer } from "#packed-consumer";
+import { isOptionalAdapter, packArtifacts, prepareConsumer } from "#packed-consumer";
 
 const tooling = fileURLToPath(new URL("./", import.meta.url));
 
@@ -73,7 +73,7 @@ export function shadowed(h) { return h("li"); }
 await test("Metro bundles the packed native exports without DOM dependencies", async () => {
   const scratch = realpathSync(mkdtempSync(join(tmpdir(), "rnbase-metro-")));
   try {
-    const archive = packArtifact(scratch);
+    const archive = packArtifacts(scratch);
     for (const profile of ["native", "native-adapters"] as const) {
       const consumer = prepareConsumer(scratch, archive, profile);
       await verifyNativeGraph(consumer, profile === "native-adapters");
@@ -85,24 +85,26 @@ await test("Metro bundles the packed native exports without DOM dependencies", a
 
 async function verifyNativeGraph(consumer: string, adapters: boolean) {
   const resolve = createRequire(join(consumer, "package.json")).resolve;
-  const manifest = resolve("@rnbase-ui/rn/package.json");
-  const installed = dirname(manifest);
+  const installed = dirname(resolve("@rnbase-ui/react/package.json"));
   const entry = join(consumer, "index.js");
-  const { exports }: { exports: Record<string, unknown> } = JSON.parse(
-    readFileSync(manifest, "utf8"),
-  );
-  const entrypoints = Object.keys(exports).filter(
-    (name) => name !== "./package.json" && isOptionalAdapter(name) === adapters,
-  );
-  writeFileSync(
-    entry,
-    entrypoints
-      .map(
-        (name) =>
-          `import ${JSON.stringify(name === "." ? "@rnbase-ui/rn" : `@rnbase-ui/rn/${name.slice(2)}`)};`,
-      )
-      .join("\n"),
-  );
+  const entrypoints = ["react", "utils"].flatMap((pkg) => {
+    const manifest = resolve(`@rnbase-ui/${pkg}/package.json`);
+    const {
+      exports,
+    }: { exports: Record<string, null | string | { "react-native": { default: string } }> } =
+      JSON.parse(readFileSync(manifest, "utf8"));
+    return Object.entries(exports).flatMap(([name, branch]) =>
+      !branch || typeof branch === "string" || isOptionalAdapter(name) !== adapters
+        ? []
+        : [
+            {
+              name: `@rnbase-ui/${pkg}${name.slice(1)}`,
+              target: join(dirname(manifest), branch["react-native"].default),
+            },
+          ],
+    );
+  });
+  writeFileSync(entry, entrypoints.map(({ name }) => `import ${JSON.stringify(name)};`).join("\n"));
 
   const defaults = getDefaultConfig(consumer);
   const reactNative = createRequire(resolve("react-native/package.json"));
@@ -142,13 +144,8 @@ async function verifyNativeGraph(consumer: string, adapters: boolean) {
     assert.ok(code.length > 0, `Metro built ${platform}`);
   }
   const graph = [...edges.keys()].map((file) => file.replaceAll("\\", "/"));
-  for (const name of entrypoints) {
-    const {
-      "react-native": { default: target },
-    } = exports[name] as {
-      "react-native": { default: string };
-    };
-    assert.ok(edges.has(join(installed, target)), `Metro selected the native target for ${name}`);
+  for (const { name, target } of entrypoints) {
+    assert.ok(edges.has(target), `Metro selected the native target for ${name}`);
   }
   if (!adapters) {
     assert.ok(
@@ -157,7 +154,7 @@ async function verifyNativeGraph(consumer: string, adapters: boolean) {
     );
   }
   assert.ok(
-    !graph.some((file) => /\/rnbase-ui\/rn\/dist\/web(?:-cjs|-node)?\//.test(file)),
+    !graph.some((file) => /\/@rnbase-ui\/(?:react|utils)\/dist\/web(?:-cjs|-node)?\//.test(file)),
     "Native excludes the browser and Node web builds",
   );
   const nativeRoot = join(installed, "dist/native") + sep;

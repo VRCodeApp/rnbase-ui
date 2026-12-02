@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { useRender } from "@rnbase-ui/rn/use-render";
+import { useRender } from "@rnbase-ui/react/use-render";
 
 export const ARROW_UP = "ArrowUp";
 export const ARROW_DOWN = "ArrowDown";

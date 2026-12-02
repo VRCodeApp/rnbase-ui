@@ -1,9 +1,9 @@
 import * as React from "react";
 import { Text, View } from "react-native";
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Slider } from "@rnbase-ui/rn/slider";
-import { NumberField } from "@rnbase-ui/rn/number-field";
-import { Form } from "@rnbase-ui/rn/form";
+import { Slider } from "@rnbase-ui/react/slider";
+import { NumberField } from "@rnbase-ui/react/number-field";
+import { Form } from "@rnbase-ui/react/form";
 
 function layout(width: number, height: number) {
   return { nativeEvent: { layout: { x: 0, y: 0, width, height } } };

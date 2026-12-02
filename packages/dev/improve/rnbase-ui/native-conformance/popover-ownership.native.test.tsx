@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Popover } from "@rnbase-ui/rn/popover";
+import { Popover } from "@rnbase-ui/react/popover";
 
 describe("<Popover.Trigger />", () => {
   describe("openOnHover opened by touch", () => {

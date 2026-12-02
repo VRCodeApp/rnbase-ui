@@ -125,7 +125,7 @@ export async function runBenchmark(run) {
         launchArgs: browser.capabilities.effectiveBenchmarkArgs,
       },
       builds: {
-        current: { label: `Packed @rnbase-ui/rn (${run.webDigest.slice(0, 8)})` },
+        current: { label: `Packed @rnbase-ui/react (${run.webDigest.slice(0, 8)})` },
         baseline: { sha: run.revision, label: "Pinned, packed @base-ui/react" },
       },
       metrics,

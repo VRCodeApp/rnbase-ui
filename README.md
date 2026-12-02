@@ -1,6 +1,36 @@
 # RNBase UI
 
-`@rnbase-ui/rn` builds Base UI from a pinned upstream commit for React Native and the web. Metro selects the native build. Browser bundlers and Node ESM select the web build, which uses React Native Web to render the generated components.
+RNBase UI provides unstyled Base UI components for React Native and the web. Metro selects the native build. Web bundlers and Node select the React DOM build.
+
+## Install
+
+```sh
+npm install @rnbase-ui/react
+```
+
+Import components from the package root or a component subpath.
+
+```tsx
+import { Button } from "@rnbase-ui/react/button";
+
+export function SaveButton() {
+  return <Button>Save</Button>;
+}
+```
+
+The web build supports React and React DOM 18 and 19. For React Native, use React Native 0.88 or later and its matching React version. Add `"react-native"` to `compilerOptions.customConditions` in a React Native TypeScript project to select native declarations.
+
+Install `@rnbase-ui/utils` directly when your app imports hooks or helpers from its subpaths.
+
+```sh
+npm install @rnbase-ui/utils
+```
+
+```ts
+import { clamp } from "@rnbase-ui/utils/clamp";
+
+const progress = clamp(0.75, 0, 1);
+```
 
 ## Build from source
 
@@ -10,17 +40,7 @@ vp install
 vp run build:rn
 ```
 
-Run `vp run pack:rn` to create the local npm tarball in `npm/@rnbase-ui/rn`. After installing that tarball in a React Native or React DOM app, import components from the package root or component subpaths.
-
-```tsx
-import { Button } from "@rnbase-ui/rn/button";
-
-export function SaveButton() {
-  return <Button>Save</Button>;
-}
-```
-
-React Native TypeScript projects can include `"react-native"` in `compilerOptions.customConditions` to select the native declarations.
+Run `vp run pack:rn` to pack both packages in `npm/@rnbase-ui/react` and `npm/@rnbase-ui/utils`.
 
 ## Native overlay destinations
 
@@ -29,8 +49,8 @@ Mount `PortalHost` outside scrolling or clipped views, typically once near the r
 ```tsx
 import * as React from "react";
 import { Text, View } from "react-native";
-import { PortalHost, portalContextBridge } from "@rnbase-ui/rn/host";
-import { Popover } from "@rnbase-ui/rn/popover";
+import { PortalHost, portalContextBridge } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
 
 const SectionContext = React.createContext("Account");
 
@@ -82,7 +102,7 @@ To animate a Navigation Menu exit, call `details.preventUnmountOnClose()` in `on
 
 Navigation Menu handles touch presses, the backdrop, and Escape or native back events. Hover handoff uses native mouse and pen pointer events when the platform delivers them. Focus follows the platform's focus system. Toast swipes use native touch responders. Android uses accessibility live regions and iOS queues announcements for normal-priority toasts.
 
-On Android, a native app build autolinks hardware keyboard support from `@rnbase-ui/rn`. A focused Combobox or Autocomplete input uses the arrow keys to move through suggestions, and Escape dismisses the focused open popup. The app keeps ordinary text editing, Tab navigation, and native submission and activation. The native scope reserves its active widget action keys before Android moves focus. `preventDefault()`, `preventBaseUIHandler()`, and canceled change events suppress the corresponding Base UI action. JavaScript-only hosts such as Expo Go still use the stock React Native event handlers. Custom input renders get the same hardware support when they forward the ref to a stock `TextInput` and leave Android's native `OnKeyListener` slot available.
+On Android, a native app build autolinks hardware keyboard support from `@rnbase-ui/react`. A focused Combobox or Autocomplete input uses the arrow keys to move through suggestions, and Escape dismisses the focused open popup. The app keeps ordinary text editing, Tab navigation, and native submission and activation. The native scope reserves its active widget action keys before Android moves focus. `preventDefault()`, `preventBaseUIHandler()`, and canceled change events suppress the corresponding Base UI action. JavaScript-only hosts such as Expo Go still use the stock React Native event handlers. Custom input renders get the same hardware support when they forward the ref to a stock `TextInput` and leave Android's native `OnKeyListener` slot available.
 
 An ordinary Android `Menu` moves keyboard focus through enabled items with its directional arrows, Home, and End. Enter activates the focused item, and Escape dismisses the focused menu. A nested menu returns focus to its submenu trigger on keyboard dismissal.
 

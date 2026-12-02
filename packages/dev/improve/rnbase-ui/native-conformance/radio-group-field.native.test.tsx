@@ -1,9 +1,9 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Field } from "@rnbase-ui/rn/field";
-import { Radio } from "@rnbase-ui/rn/radio";
-import { RadioGroup } from "@rnbase-ui/rn/radio-group";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
 
 type RadioHost = React.ComponentRef<typeof Radio.Root>;
 

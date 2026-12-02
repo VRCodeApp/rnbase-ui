@@ -1,8 +1,8 @@
 import * as React from "react";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Form } from "@rnbase-ui/rn/form";
-import { OTPField } from "@rnbase-ui/rn/otp-field";
+import { Button } from "@rnbase-ui/react/button";
+import { Form } from "@rnbase-ui/react/form";
+import { OTPField } from "@rnbase-ui/react/otp-field";
 
 function Example(props: Partial<OTPField.Root.Props>) {
   return (

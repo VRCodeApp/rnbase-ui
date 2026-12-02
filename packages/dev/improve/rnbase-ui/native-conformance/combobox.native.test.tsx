@@ -1,8 +1,8 @@
 import * as React from "react";
 import { View } from "react-native";
 import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { Combobox } from "@rnbase-ui/rn/combobox";
-import { PortalHost } from "@rnbase-ui/rn/host";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
 
 const fruit = [
   { id: 1, label: "Apple" },

@@ -1,5 +1,5 @@
 import { act, render, screen } from "@testing-library/react-native";
-import { Toast } from "@rnbase-ui/rn/toast";
+import { Toast } from "@rnbase-ui/react/toast";
 
 it("ignores completion from a superseded native exit", async () => {
   const manager = Toast.createToastManager();

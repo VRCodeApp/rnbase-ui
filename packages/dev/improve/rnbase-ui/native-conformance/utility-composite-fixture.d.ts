@@ -1,5 +1,5 @@
 import type * as React from "react";
-import type { CompositeItem } from "@rnbase-ui/rn/internals/composite";
+import type { CompositeItem } from "@rnbase-ui/react/internals/composite";
 import type { screen } from "@testing-library/react-native";
 import type { View } from "react-native";
 

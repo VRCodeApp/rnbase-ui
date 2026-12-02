@@ -1,6 +1,6 @@
-import { Menu } from "@rnbase-ui/rn/menu";
-import { Select } from "@rnbase-ui/rn/select";
-import { Toolbar } from "@rnbase-ui/rn/toolbar";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Select } from "@rnbase-ui/react/select";
+import { Toolbar } from "@rnbase-ui/react/toolbar";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { createRef, type ComponentRef } from "react";
 

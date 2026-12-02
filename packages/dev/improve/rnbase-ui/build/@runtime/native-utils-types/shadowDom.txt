@@ -1,0 +1,14 @@
+import type { NativeHostRef } from './nativeHostTypes.js';
+
+type Host = NativeHostRef<'div'>;
+
+export declare function activeElement(doc: Document): Host | null;
+export declare function contains(parent?: Host | null, child?: Host | null): boolean;
+export declare function closest<Element extends Host = Host>(
+  node: Host | null | undefined,
+  selector: string,
+): Element | null;
+export declare function getTarget<Target>(event: {
+  target: Target | null;
+  composedPath?(): (Target | null)[];
+}): Target | null;

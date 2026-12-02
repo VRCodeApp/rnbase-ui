@@ -1,11 +1,11 @@
 import * as React from "react";
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { act, fireEvent, render, screen, userEvent, within } from "@testing-library/react-native";
-import { Dialog } from "@rnbase-ui/rn/dialog";
-import { PortalHost, portalContextBridge, type PortalHostHandle } from "@rnbase-ui/rn/host";
-import { NavigationMenu } from "@rnbase-ui/rn/navigation-menu";
-import { Popover } from "@rnbase-ui/rn/popover";
-import { Toast } from "@rnbase-ui/rn/toast";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost, portalContextBridge, type PortalHostHandle } from "@rnbase-ui/react/host";
+import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { Toast } from "@rnbase-ui/react/toast";
 import { cancellablePressEvent, nativeKeyEvent } from "#events";
 import { createNativeTouchDispatcher } from "#touch-dispatch";
 

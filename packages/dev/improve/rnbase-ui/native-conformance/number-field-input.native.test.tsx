@@ -1,6 +1,6 @@
 import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { NumberField } from "@rnbase-ui/rn/number-field";
+import { NumberField } from "@rnbase-ui/react/number-field";
 
 function textEdit(text: string) {
   return { nativeEvent: { eventCount: 1, target: 1, text } };

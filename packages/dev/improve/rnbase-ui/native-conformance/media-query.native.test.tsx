@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Text } from "react-native";
 import { render } from "@testing-library/react-native";
-import { useMediaQuery } from "@rnbase-ui/rn/unstable-use-media-query";
+import { useMediaQuery } from "@rnbase-ui/react/unstable-use-media-query";
 
 describe("useMediaQuery", () => {
   it("returns defaultMatches when matchMedia is unavailable", async () => {

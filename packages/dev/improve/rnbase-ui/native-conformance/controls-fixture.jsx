@@ -1,9 +1,9 @@
 import * as React from "react";
 import { StyleSheet } from "react-native";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
-import { NumberField } from "@rnbase-ui/rn/number-field";
-import { OTPField } from "@rnbase-ui/rn/otp-field";
-import { Slider } from "@rnbase-ui/rn/slider";
+import { NumberField } from "@rnbase-ui/react/number-field";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+import { Slider } from "@rnbase-ui/react/slider";
 import { nativeChangeText, nativeKeyPress } from "#fixture";
 
 export async function readNumberFieldValue(text, locale, format) {

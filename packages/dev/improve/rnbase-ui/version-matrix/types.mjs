@@ -30,14 +30,14 @@ export function verifyTypes(directory, state, lane = "all") {
   const compiler = readManifest(typescript);
   const moduleRoot = join(stage, "node_modules");
   mkdirSync(moduleRoot);
-  const packageRoot = join(moduleRoot, "@rnbase-ui/rn");
+  const packageRoot = join(moduleRoot, "@rnbase-ui/react");
   const typesRoot = join(packageRoot, "dist/types");
   const source = join(typesRoot, "src");
   const publicSource = join(upstream, "test/public-types");
   const fixtures = join(stage, "public-types");
 
   for (const name of Object.keys(state.versions)) {
-    if (name === "@rnbase-ui/rn") continue;
+    if (name === "@rnbase-ui/react") continue;
     const link = join(moduleRoot, name);
     mkdirSync(dirname(link), { recursive: true });
     symlinkSync(join(directory, "node_modules", name), link, "junction");
@@ -98,7 +98,7 @@ export function verifyTypes(directory, state, lane = "all") {
       imports: { ...manifest.imports, "#test-utils": "./dist/types/test/index.ts" },
     }),
   );
-  const utils = join(source, "@base-ui-utils");
+  const utils = join(packageRoot, "node_modules/@rnbase-ui/utils/dist/types/web");
   compile(
     "colocated",
     {

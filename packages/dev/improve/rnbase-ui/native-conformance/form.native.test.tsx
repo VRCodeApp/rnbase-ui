@@ -1,10 +1,10 @@
 import * as React from "react";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Checkbox } from "@rnbase-ui/rn/checkbox";
-import { Field } from "@rnbase-ui/rn/field";
-import { Fieldset } from "@rnbase-ui/rn/fieldset";
-import { Form } from "@rnbase-ui/rn/form";
+import { Button } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { Field } from "@rnbase-ui/react/field";
+import { Fieldset } from "@rnbase-ui/react/fieldset";
+import { Form } from "@rnbase-ui/react/form";
 
 describe("<Form />", () => {
   it("renders multiple validation errors as native list items", async () => {

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Slider } from "@rnbase-ui/rn/slider";
+import { Slider } from "@rnbase-ui/react/slider";
 
 function touch(x: number) {
   return { nativeEvent: { locationX: x, locationY: 0, pageX: x, pageY: 0, identifier: 1 } };

@@ -9,8 +9,8 @@ import {
   type KeyboardEventName,
 } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Drawer } from "@rnbase-ui/rn/drawer";
-import { PortalHost } from "@rnbase-ui/rn/host";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { PortalHost } from "@rnbase-ui/react/host";
 
 type Measure = (x: number, y: number, width: number, height: number) => void;
 type FocusedField = ReturnType<typeof TextInput.State.currentlyFocusedInput>;

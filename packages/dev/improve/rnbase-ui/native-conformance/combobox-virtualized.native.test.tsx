@@ -1,6 +1,6 @@
-import { Combobox } from "@rnbase-ui/rn/combobox";
-import { Button } from "@rnbase-ui/rn/button";
-import { Form } from "@rnbase-ui/rn/form";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Button } from "@rnbase-ui/react/button";
+import { Form } from "@rnbase-ui/react/form";
 import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { createRef, useEffect, useState, type ComponentRef, type RefObject } from "react";
 import { dirname, resolve } from "node:path";
@@ -20,7 +20,7 @@ const {
   useComboboxRootContext: () => { context: { listRef: RefObject<Array<ItemHost | null>> } };
 } = require(
   resolve(
-    dirname(require.resolve("@rnbase-ui/rn/combobox")),
+    dirname(require.resolve("@rnbase-ui/react/combobox")),
     "../../combobox/root/ComboboxRootContext.js",
   ),
 );

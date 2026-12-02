@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { ContextMenu } from "@rnbase-ui/rn/context-menu";
-import { DirectionProvider } from "@rnbase-ui/rn/direction-provider";
-import { PortalHost } from "@rnbase-ui/rn/host";
-import { Menu } from "@rnbase-ui/rn/menu";
+import { ContextMenu } from "@rnbase-ui/react/context-menu";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
 import { useState, type ComponentRef, type Ref } from "react";
 import { TextInput } from "react-native";
 

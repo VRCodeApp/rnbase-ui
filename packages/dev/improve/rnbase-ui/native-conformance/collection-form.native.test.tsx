@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Autocomplete } from "@rnbase-ui/rn/autocomplete";
-import { Button } from "@rnbase-ui/rn/button";
-import { Combobox } from "@rnbase-ui/rn/combobox";
-import { Field } from "@rnbase-ui/rn/field";
-import { Form } from "@rnbase-ui/rn/form";
-import { Select } from "@rnbase-ui/rn/select";
+import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Button } from "@rnbase-ui/react/button";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { Select } from "@rnbase-ui/react/select";
 import type { ReactNode } from "react";
 
 async function submitSelection(children: ReactNode) {

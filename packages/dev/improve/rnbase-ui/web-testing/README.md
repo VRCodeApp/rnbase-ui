@@ -30,7 +30,7 @@ The declaration lane uses TypeScript 7 with the upstream compiler settings. It p
 
 The harness keeps the upstream test and helper identities. It resolves their component imports through the generated exports or the matching compiled file for relative source imports. Utility imports, mocks and reset hooks share the generated utility modules. The browser lane uses upstream environment guards and the Playwright provider with the installed Camoufox binary. On a CI host, install the same Camoufox Python distribution and fetch its browser. Set `CAMOUFOX_PYTHON` if that Python interpreter is outside the standard uv tool directory.
 
-The fixture dependency named `@base-ui/react` declares a workspace alias to `@rnbase-ui/rn`. The generated runtime resolver validates that alias against the published export map and rejects original Base UI imports originating inside the compiled artifact.
+The fixture dependency named `@base-ui/react` declares a workspace alias to `@rnbase-ui/react`. The generated runtime resolver validates that alias against the published export map and rejects original Base UI imports originating inside the compiled artifact.
 
 These are web conformance checks. The packed export check also verifies native file and declaration resolution. Runtime native conformance belongs to the native testing package.
 

@@ -1,9 +1,9 @@
 import * as React from "react";
 import { findNodeHandle, type GestureResponderEvent } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Checkbox } from "@rnbase-ui/rn/checkbox";
-import { Form } from "@rnbase-ui/rn/form";
+import { Button } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { Form } from "@rnbase-ui/react/form";
 
 // Replace the view manager boundary. The package mounts and dispatches its real key scope.
 jest.mock("react-native", () => {

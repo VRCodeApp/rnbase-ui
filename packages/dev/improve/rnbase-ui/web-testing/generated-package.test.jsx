@@ -2,7 +2,7 @@ import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import { Button } from "@base-ui/react";
 import { Button as ButtonSubpath } from "@base-ui/react/button";
-import { Button as PublishedButton } from "@rnbase-ui/rn/button";
+import { Button as PublishedButton } from "@rnbase-ui/react/button";
 it("resolves component exports to one generated component and renders it through React Native Web", () => {
   expect(Button).toBe(PublishedButton);
   expect(ButtonSubpath).toBe(PublishedButton);

@@ -1,10 +1,10 @@
 import * as React from "react";
 import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Field } from "@rnbase-ui/rn/field";
-import { Form } from "@rnbase-ui/rn/form";
-import { Menu } from "@rnbase-ui/rn/menu";
-import { Select } from "@rnbase-ui/rn/select";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Select } from "@rnbase-ui/react/select";
 import { registerSharedHelper } from "#shared-upstream";
 
 registerSharedHelper(

@@ -1,8 +1,8 @@
 import * as React from "react";
 import { expect, jest, test } from "@jest/globals";
 import { Pressable, TextInput, View } from "react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Input } from "@rnbase-ui/rn/input";
+import { Button } from "@rnbase-ui/react/button";
+import { Input } from "@rnbase-ui/react/input";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 
 jest.unmock("react-native/Libraries/Components/TextInput/TextInput");

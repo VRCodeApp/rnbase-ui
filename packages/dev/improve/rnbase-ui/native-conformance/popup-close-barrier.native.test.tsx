@@ -1,8 +1,8 @@
 import * as React from "react";
 import { View } from "react-native";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { PreviewCard } from "@rnbase-ui/rn/preview-card";
-import { Select } from "@rnbase-ui/rn/select";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Select } from "@rnbase-ui/react/select";
 
 type Host = React.ComponentRef<typeof View>;
 

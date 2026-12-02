@@ -676,7 +676,7 @@ function collectionSourceEdits({
       edits.push([
         0,
         0,
-        'import { PortalHost as CollectionPortalHost } from "@rnbase-ui/rn/host";\n',
+        'import { PortalHost as CollectionPortalHost } from "@rnbase-ui/react/host";\n',
       ]);
       for (const test of wanted) {
         if (!test.arguments[0].text.includes("inside an ancestor ref when opening")) continue;

@@ -1,9 +1,9 @@
 import * as React from "react";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { NumberField } from "@rnbase-ui/rn/number-field";
-import { Radio } from "@rnbase-ui/rn/radio";
-import { RadioGroup } from "@rnbase-ui/rn/radio-group";
+import { Button } from "@rnbase-ui/react/button";
+import { NumberField } from "@rnbase-ui/react/number-field";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
 
 function touch(pageX: number, pageY = 0) {
   return { nativeEvent: { identifier: 1, pageX, pageY } };

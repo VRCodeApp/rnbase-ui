@@ -113,7 +113,7 @@ function packedCases(packageRoot) {
     const nativeOverride = findSource(join(packageRoot, "dist", `${stem}.native`));
     const nativeStem = nativeOverride || subpath === "./host" ? `${stem}.native` : stem;
     return {
-      specifier: `@rnbase-ui/rn${subpath.slice(1)}`,
+      specifier: `@rnbase-ui/react${subpath.slice(1)}`,
       web: `dist/web/${stem}.js`,
       node: `dist/web-node/${stem}.js`,
       commonjs: `dist/web-cjs/${stem}.cjs`,
@@ -127,7 +127,7 @@ function packedCases(packageRoot) {
     };
   });
   cases.push({
-    specifier: "@rnbase-ui/rn/package.json",
+    specifier: "@rnbase-ui/react/package.json",
     web: "package.json",
     node: "package.json",
     commonjs: "package.json",

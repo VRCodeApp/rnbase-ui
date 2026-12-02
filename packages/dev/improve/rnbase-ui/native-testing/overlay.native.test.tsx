@@ -18,14 +18,14 @@ import {
   waitFor,
   within,
 } from "@testing-library/react-native";
-import { AlertDialog } from "@rnbase-ui/rn/alert-dialog";
-import { Dialog } from "@rnbase-ui/rn/dialog";
-import { DirectionProvider } from "@rnbase-ui/rn/direction-provider";
-import { Drawer } from "@rnbase-ui/rn/drawer";
-import { PortalHost, portalContextBridge, type PortalHostHandle } from "@rnbase-ui/rn/host";
-import { Popover } from "@rnbase-ui/rn/popover";
-import { PreviewCard } from "@rnbase-ui/rn/preview-card";
-import { Tooltip } from "@rnbase-ui/rn/tooltip";
+import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { PortalHost, portalContextBridge, type PortalHostHandle } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { cancellablePressEvent, nativeKeyEvent } from "#events";
 
 afterEach(() => jest.restoreAllMocks());

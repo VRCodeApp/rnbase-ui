@@ -1,6 +1,6 @@
 import * as React from "react";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Accordion } from "@rnbase-ui/rn/accordion";
+import { Accordion } from "@rnbase-ui/react/accordion";
 
 describe("<Accordion.Root />", () => {
   describe("BaseUIChangeEventDetails", () => {

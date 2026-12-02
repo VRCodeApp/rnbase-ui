@@ -39,7 +39,7 @@ The normal verification gate runs the smoke benchmarks. To reserve a quiet measu
 vp run --no-cache @-/dev.improve.rnbase-ui.integration-testing#test benchmark
 ```
 
-Set `RNBASE_UI_PACKED_ARCHIVE` and `RNBASE_UI_PACKED_SHA256` to measure a specific tarball. The comparison builds and packs `@base-ui/react` and `@base-ui/utils` from the unchanged upstream checkout. Both production pages use the pinned benchmark toolkit, React profiling build, and original `smoke` file. The toolkit interleaves the variants in the same browser tab with its original per-case sampling, mount and update work, paint tracking, and interactions.
+Set `RNBASE_UI_PACKED_ARCHIVE` and `RNBASE_UI_PACKED_SHA256` for the React tarball and `RNBASE_UI_PACKED_UTILS_ARCHIVE` and `RNBASE_UI_PACKED_UTILS_SHA256` for its utils tarball. The comparison builds and packs `@base-ui/react` and `@base-ui/utils` from the unchanged upstream checkout. Both production pages use the pinned benchmark toolkit, React profiling build, and original `smoke` file. The toolkit interleaves the variants in the same browser tab with its original per-case sampling, mount and update work, paint tracking, and interactions.
 
 For separate build and measurement windows, run the same command with `benchmark-build` and save the printed artifact directory. Then use its recorded `run.json`.
 
@@ -64,11 +64,11 @@ gh workflow run nvda.yml --repo VRCodeApp/rnbase-ui --ref trunk -f headed_nvda=t
 gh run list --repo VRCodeApp/rnbase-ui --workflow nvda.yml --branch trunk --limit 1
 ```
 
-The Ubuntu job builds from the pinned submodule and packs the public `@rnbase-ui/rn` package once with pnpm. It uploads the original npm tarball and its `SHA256SUMS` in `rnbase-public-package-<attempt>`. Windows verifies the tarball against the build job’s SHA-256 before installing it and serves the E2E fixtures with that package. For acceptance, use the uploaded tarball from a passing run and compare its SHA-256 with the `archiveDigest` in the Windows reports.
+The Ubuntu job builds from the pinned submodule and packs both public packages with pnpm. It uploads both npm tarballs and their `SHA256SUMS` in `rnbase-public-package-<attempt>`. Windows verifies both hashes before installing and serving the E2E fixtures. The reports record the React and utils hashes as `archiveDigest` and `utilsArchiveDigest`.
 
 Guidepup requires a foreground Chrome window on an interactive Windows desktop to drive NVDA’s keyboard navigation and capture its speech. The hosted lane uses the runner’s Chrome channel in its disposable `windows-2025` desktop and a fresh Playwright browser session. The lane runs the two unchanged upstream specs with one worker. Together they cover the radio name, six filterable menu openings and one filterable submenu. The `rnbase-nvda-results-<attempt>` artifact contains `screen-reader.json` and `summary.json`. The speech gate requires every named case to pass on its first attempt. Collection, skips, missing cases and flaky results fail the gate.
 
-To run against an existing public tarball on another disposable Windows desktop, install the workspace and pinned upstream dependencies, set `RNBASE_UI_PACKED_ARCHIVE` to its absolute path and `RNBASE_UI_PACKED_SHA256` to its expected lowercase digest. Set `RNBASE_UI_DISPOSABLE_NVDA_DESKTOP=1` to opt in and `CI=true` to select the same Chrome channel, then run:
+To run against existing public tarballs on another disposable Windows desktop, install the workspace and pinned upstream dependencies. Set the four archive and digest variables as in the benchmark instructions, using absolute paths and lowercase digests. Set `RNBASE_UI_DISPOSABLE_NVDA_DESKTOP=1` to opt in and `CI=true` to select the same Chrome channel, then run the following command.
 
 ```powershell
 node packages/dev/improve/rnbase-ui/integration-testing/__test-integration.mjs screen-reader

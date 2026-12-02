@@ -1,5 +1,5 @@
-import { Combobox } from "@rnbase-ui/rn/combobox";
-import { Menu } from "@rnbase-ui/rn/menu";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Menu } from "@rnbase-ui/react/menu";
 import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { useState, type ComponentRef, type ReactNode } from "react";
 import { ScrollView, Text, UIManager, View } from "react-native";

@@ -43,7 +43,7 @@ const behaviorCases = {
         [
           statement.getStart(source),
           statement.end,
-          'import { Combobox } from "@rnbase-ui/rn/combobox";\nconst useComboboxFilter = Combobox.useFilter;',
+          'import { Combobox } from "@rnbase-ui/react/combobox";\nconst useComboboxFilter = Combobox.useFilter;',
         ],
       ];
     },

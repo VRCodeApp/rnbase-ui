@@ -6,13 +6,13 @@ const { temporalBehaviorCases } = require("#temporal-cases");
 
 const pinnedExports = JSON.parse(readFileSync(join(upstreamReact, "package.json"), "utf8")).exports;
 const nativeExports = JSON.parse(
-  readFileSync(require.resolve("@rnbase-ui/rn/package.json"), "utf8"),
+  readFileSync(require.resolve("@rnbase-ui/react/package.json"), "utf8"),
 ).exports;
 
 const composite = "internals/composite";
 const internalTest = (name) => `internals/${name}.test.ts`;
 const publicInternal = (entry, replacements = {}) => ({
-  importReplacements: { [`./${entry}`]: `@rnbase-ui/rn/internals/${entry}`, ...replacements },
+  importReplacements: { [`./${entry}`]: `@rnbase-ui/react/internals/${entry}`, ...replacements },
 });
 
 function replace(node, text) {
@@ -775,7 +775,7 @@ const behaviorCases = {
     ].map((name) => [internalTest(name), publicInternal(name)]),
   ),
   [internalTest("stateAttributesMapping")]: publicInternal("stateAttributesMapping", {
-    "./field-constants/constants": "@rnbase-ui/rn/internals/field-constants",
+    "./field-constants/constants": "@rnbase-ui/react/internals/field-constants",
   }),
   [useLabel]: {
     only: ["useLabel › %s › focuses the trigger without opening the popup in the document"],
@@ -826,8 +826,8 @@ const behaviorCases = {
       ...nativeButtonBehaviorTitles,
     ].map((title) => `useButton › ${title}`),
     importReplacements: {
-      "./useButton": "@rnbase-ui/rn/internals/use-button",
-      "../composite/root/CompositeRoot": "@rnbase-ui/rn/internals/composite",
+      "./useButton": "@rnbase-ui/react/internals/use-button",
+      "../composite/root/CompositeRoot": "@rnbase-ui/react/internals/composite",
     },
     omitDeclarations: ["focusElement"],
     sourceEdits: useButtonEdits,
@@ -905,7 +905,7 @@ const behaviorCases = {
       "@base-ui/utils/useRefWithInit": "#utility-list-fixture",
       ...Object.fromEntries(
         ["CompositeList", "CompositeListContext", "CompositeListModel", "useCompositeListItem"].map(
-          (name) => [`./${name}`, `@rnbase-ui/rn/${composite}`],
+          (name) => [`./${name}`, `@rnbase-ui/react/${composite}`],
         ),
       ),
     },
@@ -951,14 +951,14 @@ const behaviorCases = {
     lowerBrowserGuards: true,
     nativeTabStops: true,
     importReplacements: {
-      "../../../direction-provider": "@rnbase-ui/rn/direction-provider",
+      "../../../direction-provider": "@rnbase-ui/react/direction-provider",
       ...Object.fromEntries(
         [
           "../item/CompositeItem",
           "../list/useCompositeListItem",
           "./CompositeRoot",
           "./gridNavigation",
-        ].map((path) => [path, `@rnbase-ui/rn/${composite}`]),
+        ].map((path) => [path, `@rnbase-ui/react/${composite}`]),
       ),
     },
     sourceEdits: compositeRootEdits,
@@ -1036,7 +1036,7 @@ const browserFiles = new Map([
   ["src/utils/useIsHydrating.test.tsx", "Server-rendered HTML hydration in the browser."],
 ]);
 
-const filterEntries = ["@rnbase-ui/rn/menu", "@rnbase-ui/rn/select"];
+const filterEntries = ["@rnbase-ui/react/menu", "@rnbase-ui/react/select"];
 
 const filterRootGaps = new Map([
   [
@@ -1116,9 +1116,9 @@ function utilityDisposition(file, title) {
     )
     .sort((a, b) => b.length - a.length)[0];
   const publicEntry = subpath
-    ? `@rnbase-ui/rn/${subpath.slice(2)}`
+    ? `@rnbase-ui/react/${subpath.slice(2)}`
     : file === "src/index.test.tsx"
-      ? "@rnbase-ui/rn"
+      ? "@rnbase-ui/react"
       : undefined;
   if (subpath && !nativeExports[subpath]?.["react-native"]) {
     return {
@@ -1142,7 +1142,8 @@ function utilityDisposition(file, title) {
   if (file === `src/${filterClear}` || file === `src/${filterRoot}`) {
     const nativeTitles =
       dedicatedCases[file.slice("src/".length)]["utility-filter-dropdown.native.test.tsx"];
-    if (nativeTitles.includes(title)) return { ...classified, publicEntry: "@rnbase-ui/rn/menu" };
+    if (nativeTitles.includes(title))
+      return { ...classified, publicEntry: "@rnbase-ui/react/menu" };
     return {
       ...classified,
       status: "unported-behavior",

@@ -91,20 +91,29 @@ function verifyRepack(archive: string, repacked: string, original: string, unpac
   }
 }
 
-function verifyWithCodeInfra(scratch: string, tools: string, archive: string) {
+function verifyWithCodeInfra(
+  scratch: string,
+  tools: string,
+  archives: { react: string; utils: string },
+) {
   const stage = join(scratch, "code-infra-workspace");
-  const packed = join(stage, "packed");
   const temporary = join(scratch, "code-infra-temp");
-  extract(archive, packed);
+  for (const name of ["react", "utils"] as const) {
+    const packed = join(stage, name);
+    extract(archives[name], packed);
+    symlinkSync(
+      join(workspace, `npm/@rnbase-ui/${name}/node_modules`),
+      join(packed, "node_modules"),
+      "junction",
+    );
+  }
   mkdirSync(temporary);
   writeJson(join(stage, "package.json"), { private: true });
-  writeFileSync(join(stage, "pnpm-workspace.yaml"), "packages:\n  - packed\nignoreScripts: true\n");
-  symlinkSync(join(tools, "node_modules"), join(stage, "node_modules"), "junction");
-  symlinkSync(
-    join(workspace, "npm/@rnbase-ui/rn/node_modules"),
-    join(packed, "node_modules"),
-    "junction",
+  writeFileSync(
+    join(stage, "pnpm-workspace.yaml"),
+    "packages:\n  - react\n  - utils\nignoreScripts: true\n",
   );
+  symlinkSync(join(tools, "node_modules"), join(stage, "node_modules"), "junction");
 
   const env = { ...process.env, TMPDIR: temporary, TMP: temporary, TEMP: temporary };
   const output = command(
@@ -117,12 +126,14 @@ function verifyWithCodeInfra(scratch: string, tools: string, archive: string) {
     name.startsWith("code-infra-built-types-"),
   );
   assert.ok(result, "code-infra retained its consumer workspace");
-  verifyRepack(
-    archive,
-    join(temporary, result, "tarballs/rnbase-ui+rn.tgz"),
-    packed,
-    join(scratch, "code-infra-repacked"),
-  );
+  for (const name of ["react", "utils"] as const) {
+    verifyRepack(
+      archives[name],
+      join(temporary, result, `tarballs/rnbase-ui+${name}.tgz`),
+      join(stage, name),
+      join(scratch, `code-infra-repacked-${name}`),
+    );
+  }
   console.log(output.trim());
 }
 
@@ -135,7 +146,7 @@ function verifyWithApiExtractor(scratch: string, tools: string, consumer: string
   }
   symlinkSync(join(tools, "node_modules"), join(project, "node_modules"), "junction");
 
-  const root = join(consumer, "node_modules/@rnbase-ui/rn");
+  const root = join(consumer, "node_modules/@rnbase-ui/react");
   const manifest = readJson<{
     name: string;
     version: string;
@@ -182,8 +193,12 @@ function verifyWithApiExtractor(scratch: string, tools: string, consumer: string
   }
 }
 
-export function verifyUpstreamTypes(scratch: string, archive: string, webConsumer: string) {
+export function verifyUpstreamTypes(
+  scratch: string,
+  archives: { react: string; utils: string },
+  webConsumer: string,
+) {
   const tools = preparePinnedTools(scratch);
-  verifyWithCodeInfra(scratch, tools, archive);
+  verifyWithCodeInfra(scratch, tools, archives);
   verifyWithApiExtractor(scratch, tools, webConsumer);
 }

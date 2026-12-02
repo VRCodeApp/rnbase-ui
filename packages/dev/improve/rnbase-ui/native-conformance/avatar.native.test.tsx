@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Image, Pressable, Text } from "react-native";
 import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { Avatar } from "@rnbase-ui/rn/avatar";
+import { Avatar } from "@rnbase-ui/react/avatar";
 
 const source = { uri: "https://example.test/avatar.png" };
 

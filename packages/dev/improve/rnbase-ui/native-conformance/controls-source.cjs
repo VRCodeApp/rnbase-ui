@@ -400,7 +400,7 @@ function formButtonEdits(source) {
     ? [
         importFixture(
           source,
-          'import { Button as NativeSubmitButton } from "@rnbase-ui/rn/button";',
+          'import { Button as NativeSubmitButton } from "@rnbase-ui/react/button";',
         ),
         ...edits,
       ]
@@ -939,7 +939,10 @@ function controlFormEdits(source, file, wanted) {
     edits.push(importFixture(source, 'import { Modal as NativeModal } from "react-native";'));
   if (usesFieldset)
     edits.push(
-      importFixture(source, 'import { Fieldset as NativeFieldset } from "@rnbase-ui/rn/fieldset";'),
+      importFixture(
+        source,
+        'import { Fieldset as NativeFieldset } from "@rnbase-ui/react/fieldset";',
+      ),
     );
   if (usesLayoutSubmit)
     edits.push(

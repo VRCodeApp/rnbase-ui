@@ -1,6 +1,6 @@
-import { Combobox } from "@rnbase-ui/rn/combobox";
-import { Menu } from "@rnbase-ui/rn/menu";
-import { Select } from "@rnbase-ui/rn/select";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Select } from "@rnbase-ui/react/select";
 import { registerSharedHelper } from "#shared-upstream";
 
 registerSharedHelper("src/combobox/root/ComboboxRoot.test.tsx", "popupListConformanceTests", {

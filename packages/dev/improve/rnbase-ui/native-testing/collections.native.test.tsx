@@ -1,16 +1,16 @@
 import * as React from "react";
 import { Dimensions, StyleSheet, Text, View } from "react-native";
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { Accordion } from "@rnbase-ui/rn/accordion";
-import { Collapsible } from "@rnbase-ui/rn/collapsible";
-import { DirectionProvider, useDirection } from "@rnbase-ui/rn/direction-provider";
-import { CSPProvider } from "@rnbase-ui/rn/csp-provider";
-import { Tabs } from "@rnbase-ui/rn/tabs";
-import { Toggle } from "@rnbase-ui/rn/toggle";
-import { ToggleGroup } from "@rnbase-ui/rn/toggle-group";
-import { Toolbar } from "@rnbase-ui/rn/toolbar";
-import { useMediaQuery } from "@rnbase-ui/rn/unstable-use-media-query";
-import { useRender } from "@rnbase-ui/rn/use-render";
+import { Accordion } from "@rnbase-ui/react/accordion";
+import { Collapsible } from "@rnbase-ui/react/collapsible";
+import { DirectionProvider, useDirection } from "@rnbase-ui/react/direction-provider";
+import { CSPProvider } from "@rnbase-ui/react/csp-provider";
+import { Tabs } from "@rnbase-ui/react/tabs";
+import { Toggle } from "@rnbase-ui/react/toggle";
+import { ToggleGroup } from "@rnbase-ui/react/toggle-group";
+import { Toolbar } from "@rnbase-ui/react/toolbar";
+import { useMediaQuery } from "@rnbase-ui/react/unstable-use-media-query";
+import { useRender } from "@rnbase-ui/react/use-render";
 import { cancellablePressEvent } from "#events";
 
 const keyEvent = (key: string) => ({

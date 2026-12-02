@@ -13,6 +13,7 @@ dist-ssr
 *.local
 *.tgz
 npm/@rnbase-ui/rn/.build-*
+npm/@rnbase-ui/react/.build-*
 packages/dev/improve/rnbase-ui/build/rnbase-metro-*
 
 # dotenv environment variable files

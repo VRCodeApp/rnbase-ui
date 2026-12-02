@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Toast } from "@rnbase-ui/rn/toast";
+import { Button } from "@rnbase-ui/react/button";
+import { Toast } from "@rnbase-ui/react/toast";
 
 describe("createToastManager", () => {
   describe("add", () => {

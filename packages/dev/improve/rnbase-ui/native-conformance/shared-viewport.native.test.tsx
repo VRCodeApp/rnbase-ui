@@ -7,10 +7,10 @@ import {
   render,
   screen,
 } from "@testing-library/react-native";
-import { Menu } from "@rnbase-ui/rn/menu";
-import { Popover } from "@rnbase-ui/rn/popover";
-import { PreviewCard } from "@rnbase-ui/rn/preview-card";
-import { Tooltip } from "@rnbase-ui/rn/tooltip";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { registerSharedHelper } from "#shared-upstream";
 
 type ViewportFixture = {

@@ -1,5 +1,5 @@
 import { act, render } from "@testing-library/react-native";
-import { Drawer } from "@rnbase-ui/rn/drawer";
+import { Drawer } from "@rnbase-ui/react/drawer";
 import { ScrollView, TextInput } from "react-native";
 
 function ScrollDrawer({ modal = true }: { modal?: boolean }) {

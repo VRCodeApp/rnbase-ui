@@ -1,7 +1,7 @@
 import * as React from "react";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Form } from "@rnbase-ui/rn/form";
+import { Button } from "@rnbase-ui/react/button";
+import { Form } from "@rnbase-ui/react/form";
 import { nativeChangeText } from "#fixture";
 
 export async function editNativeNumberFieldText(input, start, end, keys) {

@@ -1,9 +1,9 @@
 import * as React from "react";
 import { Platform } from "react-native";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Field } from "@rnbase-ui/rn/field";
-import { Input } from "@rnbase-ui/rn/input";
-import { NumberField } from "@rnbase-ui/rn/number-field";
+import { Field } from "@rnbase-ui/react/field";
+import { Input } from "@rnbase-ui/react/input";
+import { NumberField } from "@rnbase-ui/react/number-field";
 
 it("keeps public Android text fields non-editable when accessibilityState declares them enabled", async () => {
   const platform = jest.replaceProperty(Platform, "OS", "android");

@@ -28,7 +28,7 @@ export function matrixResolution(artifact, generated, importer, versions, upstre
       const resolved = await resolution.resolveId.call(context, id, from, options);
       if (resolved) return resolved;
       const name = id.match(/^(?:@[^/]+\/)?[^/]+/)?.[0];
-      if (name !== "@rnbase-ui/rn" && Object.hasOwn(versions, name)) {
+      if (name !== "@rnbase-ui/react" && Object.hasOwn(versions, name)) {
         return this.resolve(id, importer, { ...options, skipSelf: true });
       }
       return undefined;

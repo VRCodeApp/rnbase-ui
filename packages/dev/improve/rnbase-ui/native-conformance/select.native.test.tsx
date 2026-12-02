@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { Select } from "@rnbase-ui/rn/select";
+import { Select } from "@rnbase-ui/react/select";
 
 describe("<Select.Item />", () => {
   it("should not select disabled item", async () => {

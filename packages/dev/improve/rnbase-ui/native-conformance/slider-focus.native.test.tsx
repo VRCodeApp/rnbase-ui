@@ -1,10 +1,10 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { View } from "react-native";
-import { Button } from "@rnbase-ui/rn/button";
-import { Field } from "@rnbase-ui/rn/field";
-import { Form } from "@rnbase-ui/rn/form";
-import { Slider } from "@rnbase-ui/rn/slider";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { Slider } from "@rnbase-ui/react/slider";
 
 function command(name: "focus" | "blur") {
   const call = jest.fn();

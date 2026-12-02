@@ -1,7 +1,13 @@
-import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { compile } from "#compile";
 import { sourceFiles } from "#files";
+import { utilityEntries } from "#split-utils";
+import { fileURLToPath } from "node:url";
+
+const upstreamUtils = fileURLToPath(
+  new URL("../../../../../repos/com/github/mui/base-ui/packages/utils", import.meta.url),
+);
 
 export function compileWebVariant(
   artifact: string,
@@ -29,7 +35,10 @@ export function compileWebVariant(
     writeFileSync(filename, result);
     transformed.push(module);
   }
-  compile(dist, ["web"]);
+  compile(dist, ["web"], utilityEntries(upstreamUtils).references);
+  for (const lane of ["web", "types/web"]) {
+    rmSync(join(dist, lane, "@base-ui-utils"), { recursive: true, force: true });
+  }
   for (const dependency of ["@react-native-web", "@floating-ui"]) {
     cpSync(join(packedWeb, dependency), join(dist, "web", dependency), { recursive: true });
   }

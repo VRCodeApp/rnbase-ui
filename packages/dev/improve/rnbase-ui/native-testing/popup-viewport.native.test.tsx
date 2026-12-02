@@ -1,11 +1,11 @@
 import * as React from "react";
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { DirectionProvider } from "@rnbase-ui/rn/direction-provider";
-import { Menu } from "@rnbase-ui/rn/menu";
-import { Popover } from "@rnbase-ui/rn/popover";
-import { PreviewCard } from "@rnbase-ui/rn/preview-card";
-import { Tooltip } from "@rnbase-ui/rn/tooltip";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { cancellablePressEvent } from "#events";
 
 const parts = { Menu, Popover, PreviewCard, Tooltip };

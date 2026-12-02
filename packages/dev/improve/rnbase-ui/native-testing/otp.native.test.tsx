@@ -1,8 +1,8 @@
 import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { OTPField } from "@rnbase-ui/rn/otp-field";
-import { Field } from "@rnbase-ui/rn/field";
-import { Form } from "@rnbase-ui/rn/form";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
 
 function Slots() {
   return [0, 1, 2, 3].map((index) => <OTPField.Input key={index} testID={`slot-${index}`} />);

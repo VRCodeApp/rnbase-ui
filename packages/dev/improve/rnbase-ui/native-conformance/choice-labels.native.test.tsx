@@ -1,10 +1,10 @@
 import * as React from "react";
 import { Pressable } from "react-native";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { Checkbox } from "@rnbase-ui/rn/checkbox";
-import { CheckboxGroup } from "@rnbase-ui/rn/checkbox-group";
-import { Field } from "@rnbase-ui/rn/field";
-import { Switch } from "@rnbase-ui/rn/switch";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
+import { Field } from "@rnbase-ui/react/field";
+import { Switch } from "@rnbase-ui/react/switch";
 
 type Host = ReturnType<typeof screen.getByTestId>;
 

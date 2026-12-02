@@ -1,8 +1,8 @@
 import * as React from "react";
 import { StyleSheet, View } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { DirectionProvider } from "@rnbase-ui/rn/direction-provider";
-import { ScrollArea } from "@rnbase-ui/rn/scroll-area";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
 
 const viewportSize = 200;
 const contentSize = 1000;

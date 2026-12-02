@@ -96,12 +96,12 @@ try {
   );
   link(join(generated, "node_modules"), join(packageRoot, "node_modules"));
   link(packageRoot, join(nodeModules, "@base-ui/react"));
-  link(packageRoot, join(nodeModules, "@rnbase-ui/rn"));
+  link(packageRoot, join(nodeModules, "@rnbase-ui/react"));
   for (const dependency of Object.keys(readManifest(harness).devDependencies)) {
-    if (dependency === "@base-ui/react" || dependency === "@rnbase-ui/rn") continue;
+    if (dependency === "@base-ui/react" || dependency === "@rnbase-ui/react") continue;
     link(join(harness, "node_modules", dependency), join(nodeModules, dependency));
   }
-  const utilities = join(source, "@base-ui-utils");
+  const utilities = join(generated, "../utils/dist/types/web");
   const paths = {
     "@base-ui/utils/platform": [join(utilities, "platform/index.d.ts")],
     "@base-ui/utils/store": [join(utilities, "store/index.d.ts")],

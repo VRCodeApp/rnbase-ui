@@ -15,7 +15,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import ts from "typescript-js";
 import { build, createServer } from "vite-plus";
-import { command, isOptionalAdapter, packArtifact, prepareConsumer } from "#packed-consumer";
+import { command, isOptionalAdapter, packArtifacts, prepareConsumer } from "#packed-consumer";
 import { adaptPlatformTypes } from "#types";
 import { localizeDomImports } from "#vendor-web-positioning";
 import { verifyHostRenderer } from "#verify-host-renderer";
@@ -164,9 +164,11 @@ await test("rejects broken or native imports in every generated web module", () 
 await test("the packed artifact supports Node, Vite, and React Native consumers", async () => {
   const scratch = mkdtempSync(join(tmpdir(), "rnbase-ui-consumer-"));
   try {
-    const archive = packArtifact(scratch);
-    const tarball = join(scratch, archive);
-    const files = command("tar", ["-tzf", archive], scratch);
+    const archive = packArtifacts(scratch);
+    const tarball = join(scratch, archive.react);
+    const files = command("tar", ["-tzf", archive.react], scratch);
+    const utilsTarball = join(scratch, archive.utils);
+    const utilsFiles = command("tar", ["-tzf", archive.utils], scratch);
     assert.match(files, /package\/LICENSE\n/);
     assert.match(files, /package\/dist\/rn-host\.native\.tsx\n/);
     assert.match(files, /package\/dist\/native\/index\.js\n/);
@@ -178,22 +180,32 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
     assert.match(files, /package\/dist\/web\/@floating-ui\/THIRD-PARTY-NOTICES\.txt\n/);
     assert.match(files, /package\/dist\/web-cjs\/@floating-ui\/THIRD-PARTY-NOTICES\.txt\n/);
     assert.doesNotMatch(files, /(?:node_modules\/|\.(?:spec|test)\.[jt]sx?|\.build-|@overrides\/)/);
+    assert.doesNotMatch(files, /package\/dist\/(?:native|web[^/]*|types\/[^/]+)\/@base-ui-utils\//);
+    assert.match(utilsFiles, /package\/LICENSE\n/);
+    assert.match(utilsFiles, /package\/dist\/native\/store\/StoreInspector\.native\.js\n/);
+    assert.doesNotMatch(
+      utilsFiles,
+      /(?:package\/android\/|node_modules\/|\.(?:spec|test)\.[jt]sx?|rn-host)/,
+    );
 
     const webRuntime = prepareConsumer(scratch, archive, "web-runtime");
     const web = prepareConsumer(scratch, archive, "web");
     const native = prepareConsumer(scratch, archive, "native");
     const nativeAdapters = prepareConsumer(scratch, archive, "native-adapters");
-    verifyWebImports(join(web, "node_modules/@rnbase-ui/rn/dist/web"));
+    verifyWebImports(join(web, "node_modules/@rnbase-ui/react/dist/web"));
     writeFileSync(
       join(web, "node.mjs"),
       `
       import assert from 'node:assert/strict';
       import React from 'react';
       import { renderToStaticMarkup } from 'react-dom/server';
-      import { Button as RootButton } from '@rnbase-ui/rn';
-      import { Button } from '@rnbase-ui/rn/button';
-      import { mergeProps } from '@rnbase-ui/rn/merge-props';
+      import { Button as RootButton } from '@rnbase-ui/react';
+      import { Button } from '@rnbase-ui/react/button';
+      import { Dialog } from '@rnbase-ui/react/dialog';
+      import { mergeProps } from '@rnbase-ui/react/merge-props';
+      import { Store } from '@rnbase-ui/utils/store';
       assert.equal(Button, RootButton);
+      assert.ok(Dialog.createHandle().store instanceof Store);
       const markup = renderToStaticMarkup(React.createElement(Button, { className: 'ready' }, 'Button'));
       assert.match(markup, /^<button\\b[^>]*type="button"/);
       assert.match(markup, /class="ready"/);
@@ -220,31 +232,38 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
       const { dirname } = require('node:path');
       const { createElement } = require('react');
       const { renderToStaticMarkup } = require('react-dom/server');
-      const { exports: entries } = require('@rnbase-ui/rn/package.json');
-      const root = require('@rnbase-ui/rn');
-      const { Button } = require('@rnbase-ui/rn/button');
-      const { CSPProvider } = require('@rnbase-ui/rn/csp-provider');
-      const { DirectionProvider } = require('@rnbase-ui/rn/direction-provider');
-      const { Tabs } = require('@rnbase-ui/rn/tabs');
-      const { Slider } = require('@rnbase-ui/rn/slider');
+      const root = require('@rnbase-ui/react');
+      const { Button } = require('@rnbase-ui/react/button');
+      const { CSPProvider } = require('@rnbase-ui/react/csp-provider');
+      const { DirectionProvider } = require('@rnbase-ui/react/direction-provider');
+      const { Tabs } = require('@rnbase-ui/react/tabs');
+      const { Slider } = require('@rnbase-ui/react/slider');
       const browser = process.argv.includes('--browser');
 
       async function check() {
-        assert.match(require.resolve('@rnbase-ui/rn'), /dist\\/web-cjs\\/index\\.cjs$/);
-        assert.equal(require(dirname(require.resolve('@rnbase-ui/rn/package.json'))), root);
+        assert.match(require.resolve('@rnbase-ui/react'), /dist\\/web-cjs\\/index\\.cjs$/);
+        assert.equal(require(dirname(require.resolve('@rnbase-ui/react/package.json'))), root);
         assert.equal(root.Button, Button);
         assert.match(renderToStaticMarkup(createElement(Button, {}, 'Ready')), /Ready<\\/button>/);
 
         if (!browser) {
-          for (const [subpath, entry] of Object.entries(entries)) {
-            if (typeof entry === 'string') continue;
-            const specifier = '@rnbase-ui/rn' + subpath.slice(1);
-            const cjs = require(specifier);
-            const esm = await import(specifier);
-            assert.deepEqual(Object.keys(esm).sort(), Object.keys(cjs).sort(), specifier);
-            for (const name of Object.keys(esm)) assert.equal(esm[name], cjs[name], specifier + ':' + name);
+          for (const pkg of ['@rnbase-ui/react', '@rnbase-ui/utils']) {
+            for (const [subpath, entry] of Object.entries(require(pkg + '/package.json').exports)) {
+              if (!entry || typeof entry === 'string') continue;
+              const specifier = pkg + subpath.slice(1);
+              const cjs = require(specifier);
+              const esm = await import(specifier);
+              assert.deepEqual(Object.keys(esm).sort(), Object.keys(cjs).sort(), specifier);
+              for (const name of Object.keys(esm)) assert.equal(esm[name], cjs[name], specifier + ':' + name);
+            }
           }
-          const { useDirection } = await import('@rnbase-ui/rn/internals/direction-context');
+          const { Store } = require('@rnbase-ui/utils/store');
+          const { Dialog } = await import('@rnbase-ui/react/dialog');
+          assert.ok(Dialog.createHandle().store instanceof Store);
+          for (const specifier of ['@rnbase-ui/utils', '@rnbase-ui/utils/store/Store', '@rnbase-ui/utils/useId.test', '@rnbase-ui/rn']) {
+            assert.throws(() => require(specifier), { code: specifier.endsWith('/rn') ? 'MODULE_NOT_FOUND' : 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
+          }
+          const { useDirection } = await import('@rnbase-ui/react/internals/direction-context');
           function ReadDirection() {
             return useDirection();
           }
@@ -252,7 +271,7 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
           assert.equal(direction, 'rtl');
         }
 
-        const tabs = browser ? Tabs : (await import('@rnbase-ui/rn/tabs')).Tabs;
+        const tabs = browser ? Tabs : (await import('@rnbase-ui/react/tabs')).Tabs;
         const markup = renderToStaticMarkup(createElement(CSPProvider, { nonce: 'packed-nonce' },
           createElement(Tabs.Root, { value: 'one' },
             createElement(tabs.List, {},
@@ -283,15 +302,15 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
         "--conditions=react-native",
         "--input-type=module",
         "-e",
-        "if (!import.meta.resolve('@rnbase-ui/rn/button').endsWith('/dist/native/@exports/button/index.js')) process.exit(1)",
+        "if (!import.meta.resolve('@rnbase-ui/react/button').endsWith('/dist/native/@exports/button/index.js')) process.exit(1)",
       ],
       native,
     );
     writeFileSync(
       join(web, "app.tsx"),
       `
-      import { Button as RootButton } from '@rnbase-ui/rn';
-      import { Button } from '@rnbase-ui/rn/button';
+      import { Button as RootButton } from '@rnbase-ui/react';
+      import { Button } from '@rnbase-ui/react/button';
       import { createRef } from 'react';
       const state: Button.State = { disabled: false };
       const ref = createRef<HTMLElement>();
@@ -303,10 +322,10 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
     writeFileSync(
       join(native, "app.tsx"),
       `
-      import { Button as RootButton, useRender } from '@rnbase-ui/rn';
-      import { Button } from '@rnbase-ui/rn/button';
-      import { Input } from '@rnbase-ui/rn/input';
-      import { mergeProps } from '@rnbase-ui/rn/merge-props';
+      import { Button as RootButton, useRender } from '@rnbase-ui/react';
+      import { Button } from '@rnbase-ui/react/button';
+      import { Input } from '@rnbase-ui/react/input';
+      import { mergeProps } from '@rnbase-ui/react/merge-props';
       import { createRef, type ElementRef } from 'react';
       import { Pressable, TextInput, View } from 'react-native';
       const ref = createRef<ElementRef<typeof View>>();
@@ -337,10 +356,10 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
     writeFileSync(
       join(web, "commonjs.cts"),
       `
-      import root = require('@rnbase-ui/rn');
-      import button = require('@rnbase-ui/rn/button');
-      import tabs = require('@rnbase-ui/rn/tabs');
-      import queue = require('@rnbase-ui/rn/internals/RequestQueue');
+      import root = require('@rnbase-ui/react');
+      import button = require('@rnbase-ui/react/button');
+      import tabs = require('@rnbase-ui/react/tabs');
+      import queue = require('@rnbase-ui/react/internals/RequestQueue');
       import { createElement, createRef } from 'react';
 
       const props: button.Button.Props = { ref: createRef<HTMLButtonElement>(), style: { display: 'grid' } };
@@ -348,7 +367,7 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
       const tabProps: tabs.Tabs.Root.Props = { defaultValue: 'first' };
       // @ts-expect-error A DOM ref must retain its element type in the require branch.
       const badProps: root.Button.Props = { ref: createRef<number>() };
-      type EsmQueue = typeof import('@rnbase-ui/rn/internals/RequestQueue', { with: { 'resolution-mode': 'import' } });
+      type EsmQueue = typeof import('@rnbase-ui/react/internals/RequestQueue', { with: { 'resolution-mode': 'import' } });
       const sameQueue: InstanceType<EsmQueue['RequestQueue']> = new queue.RequestQueue({ fetchFn: async () => {} });
       export const app = createElement(tabs.Tabs.Root, tabProps, createElement(root.Button, rootProps));
       export { badProps, sameQueue };
@@ -358,11 +377,30 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
       new URL("../native-conformance/public-types.tsx", import.meta.url),
       join(native, "public-types.tsx"),
     );
+    const utilities = publicNativeEntries(web, "utils");
+    const utilityTypeImports = utilities
+      .map(
+        ({ specifier }, index) =>
+          `export type Utility${index} = typeof import(${JSON.stringify(specifier)});`,
+      )
+      .join("\n");
+    writeFileSync(join(web, "utils.mts"), utilityTypeImports);
+    writeFileSync(join(web, "utils.cts"), utilityTypeImports);
     for (const [consumer, module, fixtures, flags] of [
-      [web, "commonjs", ["app.tsx"], ["--target", "es2022", "--moduleResolution", "node10"]],
-      [web, "node16", ["commonjs.cts"], []],
-      [web, "nodenext", ["app.tsx", "commonjs.cts"], []],
-      [web, "preserve", ["app.tsx"], ["--target", "es2022", "--moduleResolution", "bundler"]],
+      [
+        web,
+        "commonjs",
+        ["app.tsx", "utils.cts"],
+        ["--target", "es2022", "--moduleResolution", "node10"],
+      ],
+      [web, "node16", ["commonjs.cts", "utils.cts"], []],
+      [web, "nodenext", ["app.tsx", "commonjs.cts", "utils.mts", "utils.cts"], []],
+      [
+        web,
+        "preserve",
+        ["app.tsx", "utils.mts"],
+        ["--target", "es2022", "--moduleResolution", "bundler"],
+      ],
     ] as const) {
       command(
         process.execPath,
@@ -382,7 +420,7 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
     }
     verifyNativeDeclarations(native);
     verifyNativeDeclarations(nativeAdapters, true);
-    verifyUpstreamTypes(scratch, tarball, web);
+    verifyUpstreamTypes(scratch, { react: tarball, utils: utilsTarball }, web);
     await verifyViteSsr(web);
     await build({
       configFile: false,
@@ -390,22 +428,26 @@ await test("the packed artifact supports Node, Vite, and React Native consumers"
       logLevel: "error",
       build: { write: false, rollupOptions: { input: join(web, "app.tsx") } },
     });
-    console.log(command("pnpm", ["exec", "publint", "--strict", tarball], buildPackage).trim());
-    console.log(
-      command(
-        "pnpm",
-        [
-          "exec",
-          "attw",
-          tarball,
-          "--exclude-entrypoints",
-          "package.json",
-          "--format",
-          "table-flipped",
-        ],
-        buildPackage,
-      ).trim(),
-    );
+    for (const packageTarball of [tarball, utilsTarball]) {
+      console.log(
+        command("pnpm", ["exec", "publint", "--strict", packageTarball], buildPackage).trim(),
+      );
+      console.log(
+        command(
+          "pnpm",
+          [
+            "exec",
+            "attw",
+            packageTarball,
+            "--exclude-entrypoints",
+            "package.json",
+            "--format",
+            "table-flipped",
+          ],
+          buildPackage,
+        ).trim(),
+      );
+    }
   } finally {
     rmSync(scratch, { force: true, recursive: true });
   }
@@ -417,9 +459,9 @@ async function verifyViteSsr(consumer: string) {
     `
     import { createElement, Fragment } from 'react';
     import { renderToStaticMarkup } from 'react-dom/server';
-    import { Button as RootButton, Input as RootInput } from '@rnbase-ui/rn';
-    import { Button } from '@rnbase-ui/rn/button';
-    import { Input } from '@rnbase-ui/rn/input';
+    import { Button as RootButton, Input as RootInput } from '@rnbase-ui/react';
+    import { Button } from '@rnbase-ui/react/button';
+    import { Input } from '@rnbase-ui/react/input';
 
     export { Button, Input, RootButton, RootInput };
     export const markup = renderToStaticMarkup(createElement(Fragment, null,
@@ -429,15 +471,15 @@ async function verifyViteSsr(consumer: string) {
   `,
   );
   const requirePacked = createRequire(join(consumer, "package.json"));
-  const commonJsButton = requirePacked("@rnbase-ui/rn/button").Button;
-  const commonJsInput = requirePacked("@rnbase-ui/rn/input").Input;
+  const commonJsButton = requirePacked("@rnbase-ui/react/button").Button;
+  const commonJsInput = requirePacked("@rnbase-ui/react/input").Input;
   for (const externalized of [true, false]) {
     const server = await createServer({
       configFile: false,
       root: consumer,
       logLevel: "error",
       server: { middlewareMode: true, ws: false },
-      ssr: externalized ? undefined : { noExternal: ["@rnbase-ui/rn"] },
+      ssr: externalized ? undefined : { noExternal: ["@rnbase-ui/react"] },
     });
     try {
       const { Button, Input, RootButton, RootInput, markup } =
@@ -454,21 +496,29 @@ async function verifyViteSsr(consumer: string) {
   }
 }
 
-function verifyNativeDeclarations(consumer: string, adapters = false) {
-  const installed = realpathSync(join(consumer, "node_modules/@rnbase-ui/rn"));
+function publicNativeEntries(consumer: string, pkg: "react" | "utils", adapters = false) {
+  const installed = realpathSync(join(consumer, "node_modules/@rnbase-ui", pkg));
   const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8")) as {
-    exports: Record<string, string | { "react-native": { types: string } }>;
+    exports: Record<string, string | null | { "react-native": { types: string } }>;
   };
-  const entries = Object.entries(manifest.exports).flatMap(([subpath, entry]) =>
-    typeof entry === "string" || isOptionalAdapter(subpath) !== adapters
+  return Object.entries(manifest.exports).flatMap(([subpath, entry]) =>
+    !entry || typeof entry === "string" || isOptionalAdapter(subpath) !== adapters
       ? []
       : [
           {
-            specifier: `@rnbase-ui/rn${subpath.slice(1)}`,
+            specifier: `@rnbase-ui/${pkg}${subpath.slice(1)}`,
             types: join(installed, entry["react-native"].types),
           },
         ],
   );
+}
+
+function verifyNativeDeclarations(consumer: string, adapters = false) {
+  const installed = realpathSync(join(consumer, "node_modules/@rnbase-ui/react"));
+  const entries = [
+    ...publicNativeEntries(consumer, "react", adapters),
+    ...publicNativeEntries(consumer, "utils", adapters),
+  ];
   const baseline = join(consumer, "native-baseline.ts");
   const exports = join(consumer, "native-exports.ts");
   writeFileSync(baseline, 'export type { ViewProps, TextInputProps } from "react-native";\n');

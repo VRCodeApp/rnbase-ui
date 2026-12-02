@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { PortalHost } from "@rnbase-ui/rn/host";
+import { PortalHost } from "@rnbase-ui/react/host";
 import { cloneElement, useRef } from "react";
 import { StyleSheet, TextInput } from "react-native";
 

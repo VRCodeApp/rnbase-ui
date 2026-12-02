@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render, screen } from "@testing-library/react-native";
-import { Meter } from "@rnbase-ui/rn/meter";
-import { Progress } from "@rnbase-ui/rn/progress";
+import { Meter } from "@rnbase-ui/react/meter";
+import { Progress } from "@rnbase-ui/react/progress";
 
 describe("Native Meter and Progress range presentation", () => {
   // MeterRoot.test.tsx and MeterIndicator.test.tsx — localized value, updates and bounds.

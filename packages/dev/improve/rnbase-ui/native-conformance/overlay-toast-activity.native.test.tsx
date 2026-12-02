@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState } from "react-native";
-import { Toast } from "@rnbase-ui/rn/toast";
+import { Toast } from "@rnbase-ui/react/toast";
 
 it("resumes the remaining toast timeout when its hovered viewport is removed", async () => {
   const previousAppState = AppState.currentState;

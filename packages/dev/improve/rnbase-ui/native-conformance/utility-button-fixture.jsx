@@ -1,6 +1,6 @@
 import * as React from "react";
 import { fireEvent } from "@testing-library/react-native";
-import { host } from "@rnbase-ui/rn/host";
+import { host } from "@rnbase-ui/react/host";
 import { mergeFixtureRefs } from "#utility-list-fixture";
 
 const hosts = {

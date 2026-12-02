@@ -106,7 +106,7 @@ export function prepareDocsFixture(directory, source, state) {
   }
   const fixture = {
     ...state,
-    artifact: dirname(require.resolve("@rnbase-ui/rn/package.json")),
+    artifact: dirname(require.resolve("@rnbase-ui/react/package.json")),
     versions,
     dependencyLockDigest: fileDigest(join(directory, "pnpm-lock.yaml")),
   };

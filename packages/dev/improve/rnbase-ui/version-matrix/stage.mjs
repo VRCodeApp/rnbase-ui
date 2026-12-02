@@ -18,6 +18,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { pinnedRevision, webDigest } from "@-/dev.improve.rnbase-ui.integration-testing";
 import {
   generated,
+  generatedUtils,
   harness,
   isInside,
   readManifest,
@@ -35,7 +36,13 @@ export function cloneFixture(directory, destination, state) {
     verbatimSymlinks: true,
     mode: constants.COPYFILE_FICLONE,
   });
-  for (const file of ["package.json", "pnpm-lock.yaml", "rnbase-ui.tgz"]) {
+  for (const file of [
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "rnbase-ui.tgz",
+    "rnbase-ui-utils.tgz",
+  ]) {
     cpSync(join(directory, file), join(destination, file));
   }
   const root = realpathSync(destination);
@@ -48,7 +55,7 @@ export function cloneFixture(directory, destination, state) {
     assert.ok(isInside(realpathSync(path), root), `Fixture link escapes its clone: ${path}`);
   }
   const require = createRequire(join(root, "package.json"));
-  const artifact = dirname(require.resolve("@rnbase-ui/rn/package.json"));
+  const artifact = dirname(require.resolve("@rnbase-ui/react/package.json"));
   assert.equal(artifact, join(root, relative(directory, state.artifact)));
   const vitest = require.resolve("vitest/package.json");
   for (const name of ["@mui/internal-test-utils", "@vitest/browser-playwright"]) {
@@ -102,18 +109,24 @@ export function prepare(profile, input) {
   const run = (command, args, cwd = directory) =>
     execFileSync(command, args, { cwd, stdio: "inherit" });
   const archive = join(directory, "rnbase-ui.tgz");
+  const utilsArchive = join(directory, "rnbase-ui-utils.tgz");
   const sourceDigest = input ? undefined : webDigest(webDist);
   if (input) {
     cpSync(resolve(input), archive);
   } else {
     run("pnpm", ["pack", "--ignore-scripts", "--out", archive, "--silent"], generated);
   }
+  if (process.env.RNBASE_UI_TEST_UTILS_TARBALL) {
+    cpSync(resolve(process.env.RNBASE_UI_TEST_UTILS_TARBALL), utilsArchive);
+  } else {
+    run("pnpm", ["pack", "--ignore-scripts", "--out", utilsArchive, "--silent"], generatedUtils);
+  }
 
   const dependencies = { ...readManifest(harness).devDependencies };
   delete dependencies["@base-ui/react"];
   const harnessRequire = createRequire(join(harness, "package.json"));
   for (const name of Object.keys(dependencies)) {
-    if (name === "@rnbase-ui/rn") continue;
+    if (name === "@rnbase-ui/react") continue;
     let file;
     try {
       file = harnessRequire.resolve(`${name}/package.json`);
@@ -122,27 +135,24 @@ export function prepare(profile, input) {
     }
     dependencies[name] = JSON.parse(readFileSync(file, "utf8")).version;
   }
-  dependencies["@rnbase-ui/rn"] = "file:./rnbase-ui.tgz";
+  dependencies["@rnbase-ui/react"] = "file:./rnbase-ui.tgz";
+  dependencies["@rnbase-ui/utils"] = "file:./rnbase-ui-utils.tgz";
+  const overrides = { "@rnbase-ui/utils": dependencies["@rnbase-ui/utils"] };
   const vitestRequire = createRequire(harnessRequire.resolve("vitest/package.json"));
   const vite = readManifest(dirname(vitestRequire.resolve("vite/package.json")));
   dependencies.vite = vite.name === "vite" ? vite.version : `npm:${vite.name}@${vite.version}`;
   if (profile.startsWith("react18")) {
     // The upstream override changes React, React DOM, React Is, and Scheduler.
     // Its TypeScript job keeps the locked React 19 declaration packages.
-    const overrides = {
+    const react18 = {
       react: "18.3.1",
       "react-dom": "18.3.1",
       "react-is": "18.3.1",
       scheduler: "0.23.2",
       "react-router": "7.18.7",
     };
-    Object.assign(dependencies, overrides);
-    writeFileSync(
-      join(directory, "pnpm-workspace.yaml"),
-      `overrides:\n${Object.entries(overrides)
-        .map(([name, version]) => `  ${name}: ${version}`)
-        .join("\n")}\n`,
-    );
+    Object.assign(dependencies, react18);
+    Object.assign(overrides, react18);
     if (profile === "react18") {
       Object.assign(dependencies, { "@types/react": "18.3.32", "@types/react-dom": "18.3.7" });
     } else {
@@ -160,6 +170,12 @@ export function prepare(profile, input) {
   }
 
   writeFileSync(
+    join(directory, "pnpm-workspace.yaml"),
+    `overrides:\n${Object.entries(overrides)
+      .map(([name, version]) => `  ${JSON.stringify(name)}: ${JSON.stringify(version)}`)
+      .join("\n")}\n`,
+  );
+  writeFileSync(
     join(directory, "package.json"),
     JSON.stringify({ private: true, type: "module", dependencies }),
   );
@@ -171,7 +187,7 @@ export function prepare(profile, input) {
     "--strict-peer-dependencies",
   ]);
   const consumerRequire = createRequire(join(directory, "package.json"));
-  const artifact = dirname(consumerRequire.resolve("@rnbase-ui/rn/package.json"));
+  const artifact = dirname(consumerRequire.resolve("@rnbase-ui/react/package.json"));
   const artifactRequire = createRequire(join(artifact, "package.json"));
   for (const name of ["react", "react-dom", "@types/react"]) {
     const specifier = `${name}/package.json`;
@@ -194,6 +210,7 @@ export function prepare(profile, input) {
     revision,
     artifact,
     archiveDigest: fileDigest(archive),
+    utilsArchiveDigest: fileDigest(utilsArchive),
     dependencyLockDigest: fileDigest(join(directory, "pnpm-lock.yaml")),
     webDigest: digest,
     versions: dependencies,
@@ -208,6 +225,11 @@ export function readStage(directory) {
   assert.equal(state.revision, pinnedRevision(), "The upstream pin changed since staging.");
   const archiveDigest = fileDigest(join(directory, "rnbase-ui.tgz"));
   assert.equal(archiveDigest, state.archiveDigest, "The packed archive changed since staging.");
+  assert.equal(
+    fileDigest(join(directory, "rnbase-ui-utils.tgz")),
+    state.utilsArchiveDigest,
+    "The packed utils archive changed since staging.",
+  );
   assert.equal(
     webDigest(join(state.artifact, "dist/web")),
     state.webDigest,

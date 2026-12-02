@@ -1,7 +1,7 @@
 import * as React from "react";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { findNodeHandle, TextInput } from "react-native";
-import { PortalHost } from "@rnbase-ui/rn/host";
+import { PortalHost } from "@rnbase-ui/react/host";
 import {
   collectionAnchor,
   collectionKeyEvent,

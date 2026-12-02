@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { ContextMenu } from "@rnbase-ui/rn/context-menu";
-import { PortalHost } from "@rnbase-ui/rn/host";
-import { Menu } from "@rnbase-ui/rn/menu";
+import { ContextMenu } from "@rnbase-ui/react/context-menu";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
 import { createRef, type ComponentRef } from "react";
 import { Text, View } from "react-native";
 import { layoutMenu, measureMenuTrigger } from "#menu-layout";

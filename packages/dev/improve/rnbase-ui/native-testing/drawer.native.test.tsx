@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Drawer } from "@rnbase-ui/rn/drawer";
-import { PortalHost } from "@rnbase-ui/rn/host";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { PortalHost } from "@rnbase-ui/react/host";
 
 it.each([false, true])(
   "keeps the modal child and settles its swipe with a PortalHost: %s",

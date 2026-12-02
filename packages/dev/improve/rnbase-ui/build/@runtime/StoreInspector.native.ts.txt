@@ -1,0 +1,10 @@
+'use client';
+import type {
+  StoreInspector as WebStoreInspector,
+  StoreInspectorPanel as WebStoreInspectorPanel,
+} from './StoreInspector.js';
+
+export type { StoreInspectorProps, StoreOwner } from './StoreInspector.js';
+
+export const StoreInspector: typeof WebStoreInspector = () => null;
+export const StoreInspectorPanel: typeof WebStoreInspectorPanel = () => null;

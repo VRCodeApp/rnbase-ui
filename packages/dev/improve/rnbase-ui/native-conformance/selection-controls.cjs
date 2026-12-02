@@ -189,7 +189,7 @@ const behaviorCases = {
   },
   "number-field/root/useNumberFieldStepperButton.test.tsx": {
     sourceEdits: numberFieldTextEdits,
-    importReplacements: { "../utils/constants": "@rnbase-ui/rn/number-field/utils/constants" },
+    importReplacements: { "../utils/constants": "@rnbase-ui/react/number-field/utils/constants" },
     preserveTypingFocus: true,
     nativeTextFocus: true,
     only: [
@@ -572,7 +572,7 @@ const behaviorCases = {
   },
   "number-field/increment/NumberFieldIncrement.test.tsx": {
     importReplacements: {
-      "../utils/constants": "@rnbase-ui/rn/number-field/utils/constants",
+      "../utils/constants": "@rnbase-ui/react/number-field/utils/constants",
     },
     only: [
       "<NumberField.Increment /> › prop: snapOnStep › should increment by exact step without rounding when snapOnStep is false",

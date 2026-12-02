@@ -9,12 +9,12 @@ import {
   waitFor,
   within,
 } from "@testing-library/react-native";
-import { Form } from "@rnbase-ui/rn/form";
-import { Button } from "@rnbase-ui/rn/button";
-import { Combobox } from "@rnbase-ui/rn/combobox";
-import { PortalHost } from "@rnbase-ui/rn/host";
-import { Select } from "@rnbase-ui/rn/select";
-import { Menu } from "@rnbase-ui/rn/menu";
+import { Form } from "@rnbase-ui/react/form";
+import { Button } from "@rnbase-ui/react/button";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
+import { Menu } from "@rnbase-ui/react/menu";
 import { cancellablePressEvent, nativeKeyEvent } from "#events";
 
 const options = [

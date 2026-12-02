@@ -1,3 +1,10 @@
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { Store } from "@rnbase-ui/utils/store";
+
+it("uses the public Store class for native popup handles", () => {
+  expect(Dialog.createHandle().store).toBeInstanceOf(Store);
+});
+
 interface PlatformFlags {
   os: {
     ios: boolean;
@@ -30,13 +37,9 @@ it.each(["ios", "android"] as const)(
       jest.isolateModules(() => {
         jest.doMock("react-native", () => ({ Platform: { OS: os } }));
         // Resolve from the public native entry so Metro-style suffix selection is exercised.
-        const { resolve } = require as typeof require & { resolve: (specifier: string) => string };
-        const nativeOutput = resolve("@rnbase-ui/rn/select").replace(
-          /[/\\]@exports[/\\]select[/\\]index\.js$/,
-          "",
+        const { platform } = jest.requireActual<{ platform: PlatformFlags }>(
+          "@rnbase-ui/utils/platform",
         );
-        const entry = `${nativeOutput}/@base-ui-utils/platform/index.js`;
-        const { platform } = jest.requireActual<{ platform: PlatformFlags }>(entry);
         const ios = os === "ios";
         expect(platform.os).toEqual({
           ios,
