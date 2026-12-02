@@ -1,7 +1,9 @@
 import * as React from "react";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { Pressable, Text, View } from "react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Field } from "@rnbase-ui/react/field";
+import { Fieldset } from "@rnbase-ui/react/fieldset";
 import { Form } from "@rnbase-ui/react/form";
 import { Radio } from "@rnbase-ui/react/radio";
 import { RadioGroup } from "@rnbase-ui/react/radio-group";
@@ -12,6 +14,239 @@ type RadioHost =
     : never;
 
 describe("<RadioGroup />", () => {
+  it("points inputRef to the first radio input when nativeButton wraps a button", async () => {
+    const group = React.createRef<RadioHost>();
+    const first = React.createRef<RadioHost>();
+    const second = React.createRef<RadioHost>();
+    await render(
+      <RadioGroup inputRef={group}>
+        {(
+          [
+            [first, "a"],
+            [second, "b"],
+          ] as const
+        ).map(([ref, value]) => (
+          <Radio.Root
+            key={value}
+            nativeButton
+            ref={ref}
+            value={value}
+            render={(props) => (
+              <View>
+                <Pressable {...props} />
+                <Text>{value}</Text>
+              </View>
+            )}
+          />
+        ))}
+      </RadioGroup>,
+    );
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    expect(first.current).not.toBeNull();
+    expect(second.current).not.toBeNull();
+    expect(group.current === first.current).toBe(true);
+    expect(group.current === second.current).toBe(false);
+  });
+
+  it("should return null when no radio is selected (matching native behavior)", async () => {
+    const submit = jest.fn();
+    await render(
+      <Form onFormSubmit={submit}>
+        <RadioGroup name="test-group">
+          <Radio.Root value="option-a" />
+          <Radio.Root value="option-b" />
+        </RadioGroup>
+        <Button type="submit">Submit</Button>
+      </Form>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Submit" }));
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit).toHaveBeenCalledWith({ "test-group": null }, expect.anything());
+  });
+
+  it("should return null in form data when no radio is selected", async () => {
+    const submit = jest.fn();
+    await render(
+      <Form onFormSubmit={submit}>
+        <RadioGroup name="group" value={null}>
+          {["a", "b", "c"].map((value) => (
+            <Radio.Root key={value} value={value} />
+          ))}
+        </RadioGroup>
+        <Button type="submit">Submit</Button>
+      </Form>,
+    );
+    for (const radio of screen.getAllByRole("radio")) expect(radio).not.toBeChecked();
+    await fireEvent.press(screen.getByRole("button", { name: "Submit" }));
+    expect(submit).toHaveBeenCalledWith({ group: null }, expect.anything());
+  });
+
+  it("should include selected radio value in form data", async () => {
+    const submit = jest.fn();
+    await render(
+      <Form onFormSubmit={submit}>
+        <RadioGroup name="group">
+          <Radio.Root value="a" aria-label="Option A" />
+          <Radio.Root value="b" aria-label="Option B" />
+          <Radio.Root value="c" aria-label="Option C" />
+        </RadioGroup>
+        <Button type="submit">Submit</Button>
+      </Form>,
+    );
+    const radio = screen.getByRole("radio", { name: "Option A" });
+    await fireEvent.press(radio);
+    expect(radio).toBeChecked();
+    await fireEvent.press(screen.getByRole("button", { name: "Submit" }));
+    expect(submit).toHaveBeenCalledWith({ group: "a" }, expect.anything());
+  });
+
+  it("does not forward `value` prop", async () => {
+    await render(
+      <RadioGroup value="b" testID="group">
+        <Radio.Root value="a" aria-label="Option A" />
+        <Radio.Root value="b" aria-label="Option B" />
+      </RadioGroup>,
+    );
+    expect(screen.getByTestId("group")).not.toHaveProp("value");
+    expect(screen.getByRole("radio", { name: "Option B" })).toBeChecked();
+  });
+
+  describe("Fieldset", () => {
+    it("keeps inputRef available after an ancestor fieldset is enabled", async () => {
+      const group = React.createRef<RadioHost>();
+      const radio = React.createRef<RadioHost>();
+      function Example({ disabled }: { disabled: boolean }) {
+        return (
+          <Fieldset.Root disabled={disabled}>
+            <RadioGroup inputRef={group}>
+              <Radio.Root value="a" ref={radio} />
+            </RadioGroup>
+          </Fieldset.Root>
+        );
+      }
+      const { rerender } = await render(<Example disabled />);
+      expect(group.current).toBeNull();
+      expect(radio.current).not.toBeNull();
+      const host = radio.current;
+      await rerender(<Example disabled={false} />);
+      expect(group.current === host).toBe(true);
+      expect(radio.current === host).toBe(true);
+    });
+  });
+
+  describe("Form", () => {
+    it("submits to an external form when `form` is provided", async () => {
+      const submit = jest.fn();
+      await render(
+        <>
+          <Form id="external-form" onFormSubmit={submit}>
+            <Button type="submit">Submit</Button>
+          </Form>
+          <RadioGroup name="group" form="external-form" defaultValue="b">
+            <Radio.Root value="a" />
+            <Radio.Root value="b" />
+          </RadioGroup>
+        </>,
+      );
+      await fireEvent.press(screen.getByRole("button", { name: "Submit" }));
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit).toHaveBeenCalledWith({ group: "b" }, expect.anything());
+    });
+
+    it("omits a radio associated to another form via the `form` prop", async () => {
+      const submit = jest.fn();
+      const external = jest.fn();
+      await render(
+        <>
+          <Form id="external-form" onFormSubmit={external}>
+            <Button type="submit">External</Button>
+          </Form>
+          <Form onFormSubmit={submit}>
+            <Field.Root name="choice">
+              <RadioGroup form="external-form" defaultValue="a">
+                <Radio.Root value="a" />
+                <Radio.Root value="b" />
+              </RadioGroup>
+            </Field.Root>
+            <Button type="submit">Submit</Button>
+          </Form>
+        </>,
+      );
+      await fireEvent.press(screen.getByRole("button", { name: "Submit" }));
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit.mock.lastCall?.[0]).toEqual({});
+      await fireEvent.press(screen.getByRole("button", { name: "External" }));
+      expect(external).toHaveBeenCalledWith({ choice: "a" }, expect.anything());
+    });
+
+    function testReEnabledRadios(ancestor: boolean) {
+      const focus = jest.fn();
+      const secondFocus = jest.fn();
+      const onFormSubmit = jest.fn();
+      function Example({ disabled }: { disabled: boolean }) {
+        const subject = (
+          <Field.Root name="group">
+            <RadioGroup required>
+              <Radio.Root
+                value="a"
+                testID="first"
+                disabled={!ancestor && disabled}
+                ref={(host) => {
+                  if (host)
+                    Object.defineProperty(host, "focus", { configurable: true, value: focus });
+                }}
+              />
+              <Radio.Root
+                value="b"
+                disabled={!ancestor && disabled}
+                ref={(host) => {
+                  if (host)
+                    Object.defineProperty(host, "focus", {
+                      configurable: true,
+                      value: secondFocus,
+                    });
+                }}
+              />
+            </RadioGroup>
+            <Field.Error match="valueMissing">Required</Field.Error>
+          </Field.Root>
+        );
+        return (
+          <Form onFormSubmit={onFormSubmit}>
+            {ancestor ? <Fieldset.Root disabled={disabled}>{subject}</Fieldset.Root> : subject}
+            <Button type="submit">Submit</Button>
+          </Form>
+        );
+      }
+      return async () => {
+        jest.useFakeTimers();
+        try {
+          const { rerender } = await render(<Example disabled />);
+          expect(screen.getByTestId("first")).toBeDisabled();
+          await rerender(<Example disabled={false} />);
+          expect(screen.getByTestId("first")).toBeEnabled();
+          await fireEvent.press(screen.getByRole("button", { name: "Submit" }));
+          await act(() => jest.advanceTimersByTime(16));
+          expect(focus).toHaveBeenCalledTimes(1);
+          expect(secondFocus).not.toHaveBeenCalled();
+          expect(screen.getByText("Required")).toBeOnTheScreen();
+          expect(onFormSubmit).not.toHaveBeenCalled();
+        } finally {
+          jest.useRealTimers();
+        }
+      };
+    }
+
+    it(
+      "focuses the first enabled radio when all radios start disabled",
+      testReEnabledRadios(false),
+    );
+    it(
+      "validates and focuses the first radio after its ancestor fieldset is enabled",
+      testReEnabledRadios(true),
+    );
+  });
+
   it("allows reading inputRef.current in an effect", async () => {
     const first = React.createRef<RadioHost>();
     const observed: Array<{ group: RadioHost | null; first: RadioHost | null }> = [];

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Field } from "@rnbase-ui/react/field";
 import { Slider } from "@rnbase-ui/react/slider";
 
 function touch(x: number) {
@@ -7,13 +8,16 @@ function touch(x: number) {
 }
 
 async function renderSlider(props: Slider.Root.Props) {
+  const currentValue = props.value ?? props.defaultValue;
   await render(
-    <Slider.Root {...props}>
-      <Slider.Control testID="control">
-        <Slider.Thumb index={0} />
-        {Array.isArray(props.defaultValue) && <Slider.Thumb index={1} />}
-      </Slider.Control>
-    </Slider.Root>,
+    <Field.Root>
+      <Slider.Root {...props}>
+        <Slider.Control testID="control">
+          <Slider.Thumb index={0} testID="first-thumb" />
+          {Array.isArray(currentValue) && <Slider.Thumb index={1} testID="second-thumb" />}
+        </Slider.Control>
+      </Slider.Root>
+    </Field.Root>,
   );
   const control = screen.getByTestId("control");
   await fireEvent(control, "layout", {
@@ -23,6 +27,94 @@ async function renderSlider(props: Slider.Root.Props) {
 }
 
 describe("<Slider.Root />", () => {
+  describe("prop: onValueChange", () => {
+    it.each(["thumb drag", "track press"] as const)(
+      "keeps focus and the active index on the logical thumb after a swap from a %s",
+      async (interaction) => {
+        const onValueChange = jest.fn();
+        const onValueCommitted = jest.fn();
+        const control = await renderSlider({
+          defaultValue: [20, 40],
+          thumbCollisionBehavior: "swap",
+          onValueChange,
+          onValueCommitted,
+        });
+        const first = screen.getByTestId("first-thumb");
+        const second = screen.getByTestId("second-thumb");
+        if (interaction === "thumb drag") {
+          await fireEvent(first, "layout", {
+            nativeEvent: { layout: { x: 15, y: 0, width: 10, height: 10 } },
+          });
+        }
+        await fireEvent(first, "focus", { nativeEvent: {} });
+        expect(first).toHaveProp("data-focused", "");
+        await fireEvent(control, "responderGrant", touch(20));
+        await fireEvent(control, "responderMove", touch(70));
+        expect(onValueChange).toHaveBeenLastCalledWith(
+          [40, 70],
+          expect.objectContaining({ reason: "drag", activeThumbIndex: 1 }),
+        );
+        expect(first).not.toHaveProp("data-focused");
+        expect(second).toHaveProp("data-focused", "");
+        expect(first).toHaveAccessibilityValue({ now: 40 });
+        expect(second).toHaveAccessibilityValue({ now: 70 });
+        await fireEvent(control, "responderRelease", touch(70));
+        expect(onValueCommitted).toHaveBeenCalledTimes(1);
+        expect(onValueCommitted).toHaveBeenCalledWith(
+          [40, 70],
+          expect.objectContaining({ reason: "drag" }),
+        );
+      },
+    );
+
+    it('should pass "name" and "value" as part of the event.target for onValueChange', async () => {
+      const change = jest.fn();
+      await renderSlider({ name: "change-testing", value: 3, onValueChange: change });
+      await fireEvent(screen.getByRole("adjustable"), "accessibilityAction", {
+        nativeEvent: { actionName: "increment", target: 42 },
+      });
+      expect(change).toHaveBeenCalledTimes(1);
+      expect(change).toHaveBeenCalledWith(
+        4,
+        expect.objectContaining({
+          event: expect.objectContaining({ target: { name: "change-testing", value: 4 } }),
+        }),
+      );
+    });
+
+    it("should not rely on the global event when cloning change events", async () => {
+      const descriptor = Object.getOwnPropertyDescriptor(globalThis, "event");
+      const fakeEvent = {
+        type: "click",
+        constructor: class {
+          constructor() {
+            throw new Error("Should not construct global event");
+          }
+        },
+      };
+      const change = jest.fn();
+      await renderSlider({ name: "change-testing", value: 3, onValueChange: change });
+      Object.defineProperty(globalThis, "event", {
+        configurable: true,
+        get: () => fakeEvent,
+        set() {},
+      });
+      try {
+        await fireEvent(screen.getByRole("adjustable"), "accessibilityAction", {
+          nativeEvent: { actionName: "increment", target: 42 },
+        });
+        expect(change).toHaveBeenCalledTimes(1);
+        expect(change.mock.lastCall?.[1].event).toMatchObject({
+          actionName: "increment",
+          target: { name: "change-testing", value: 4 },
+        });
+      } finally {
+        if (descriptor) Object.defineProperty(globalThis, "event", descriptor);
+        else Reflect.deleteProperty(globalThis, "event");
+      }
+    });
+  });
+
   describe("prop: onValueCommitted", () => {
     async function canceledGesture(drag: boolean) {
       let cancel = false;

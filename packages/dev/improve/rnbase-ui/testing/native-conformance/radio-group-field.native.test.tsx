@@ -10,6 +10,9 @@ type RadioHost = React.ComponentRef<typeof Radio.Root>;
 const { collectionKeyEvent } = jest.requireActual<{
   collectionKeyEvent: (fields: {
     key: string;
+    altKey?: boolean;
+    ctrlKey?: boolean;
+    metaKey?: boolean;
   }) => Pick<
     React.KeyboardEvent,
     "defaultPrevented" | "isDefaultPrevented" | "isPropagationStopped"
@@ -90,6 +93,104 @@ function Radios({
 }
 
 describe("<RadioGroup />", () => {
+  async function prepareNavigation(onValueChange: jest.Mock, secondDisabled = false) {
+    const hosts = observeHosts();
+    await render(
+      <Field.Root>
+        <RadioGroup testID="group" onValueChange={onValueChange}>
+          <Radio.Root value="a" {...hosts.first} />
+          <Radio.Root value="b" {...hosts.second} disabled={secondDisabled} />
+        </RadioGroup>
+        <Button {...hosts.outside}>Outside</Button>
+      </Field.Root>,
+    );
+    const first = hosts.first.ref.current!;
+    const second = hosts.second.ref.current!;
+    const firstRequest = jest.fn();
+    const secondRequest = jest.fn();
+    Object.defineProperty(first, "focus", { configurable: true, value: firstRequest });
+    Object.defineProperty(second, "focus", { configurable: true, value: secondRequest });
+    await dispatchFocus(hosts.first, "focus");
+    const firstNode = screen.getByTestId(hosts.first.testID);
+    return {
+      hosts,
+      firstNode,
+      secondNode: screen.getByTestId(hosts.second.testID),
+      group: screen.getByTestId("group"),
+      firstRequest,
+      secondRequest,
+      arrow: async (modifiers: { altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } = {}) => {
+        const event = Object.assign(collectionKeyEvent({ key: "ArrowDown", ...modifiers }), {
+          target: first,
+          currentTarget: first,
+        });
+        await fireEvent(firstNode, "keyDown", event);
+        return event;
+      },
+    };
+  }
+
+  it("should automatically select radio upon navigation", async () => {
+    const onValueChange = jest.fn();
+    const { arrow, firstNode, secondNode, secondRequest, group } =
+      await prepareNavigation(onValueChange);
+    expect(group).not.toHaveProp("data-touched");
+    expect(firstNode).not.toBeChecked();
+    expect((await arrow()).isDefaultPrevented()).toBe(true);
+    expect(secondRequest).toHaveBeenCalledTimes(1);
+    expect(firstNode).not.toBeChecked();
+    expect(secondNode).toBeChecked();
+    expect(group).toHaveProp("data-touched", "");
+    expect(onValueChange).toHaveBeenCalledWith("b", expect.anything());
+  });
+
+  describe("prop: onValueChange", () => {
+    it("does not change state when canceled via arrow key navigation", async () => {
+      const onValueChange = jest.fn((_, details: RadioGroup.ChangeEventDetails) =>
+        details.cancel(),
+      );
+      const { arrow, firstNode, secondNode, secondRequest, group } =
+        await prepareNavigation(onValueChange);
+      expect((await arrow()).isDefaultPrevented()).toBe(true);
+      expect(secondRequest).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        "b",
+        expect.objectContaining({ isCanceled: true }),
+      );
+      expect(firstNode).not.toBeChecked();
+      expect(secondNode).not.toBeChecked();
+      expect(group).not.toHaveProp("data-touched");
+      expect(group).not.toHaveProp("data-dirty");
+      expect(group).not.toHaveProp("data-filled");
+    });
+  });
+
+  describe("should manage arrow key navigation", () => {
+    it.each(["metaKey", "ctrlKey", "altKey", "single"] as const)(
+      "does not select on refocus after an ignored arrow (%s)",
+      async (scenario) => {
+        const onValueChange = jest.fn();
+        const { arrow, firstNode, secondRequest, firstRequest, hosts } = await prepareNavigation(
+          onValueChange,
+          scenario === "single",
+        );
+        expect(
+          (await arrow(scenario === "single" ? {} : { [scenario]: true })).isDefaultPrevented(),
+        ).toBe(false);
+        expect(firstRequest).not.toHaveBeenCalled();
+        expect(secondRequest).not.toHaveBeenCalled();
+        expect(firstNode).not.toBeChecked();
+        await dispatchFocus(hosts.first, "blur");
+        await dispatchFocus(hosts.outside, "focus");
+        await dispatchFocus(hosts.outside, "blur");
+        await dispatchFocus(hosts.first, "focus");
+        expect(firstNode).not.toBeChecked();
+        expect(onValueChange).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   describe("Field", () => {
     describe("[data-focused] without a blur event", () => {
       it("is kept when a previously focused radio unmounts after focus moves to a sibling", async () => {

@@ -277,6 +277,96 @@ describe("<Slider.Control />", () => {
   });
 });
 
+describe("<Slider.Root />", () => {
+  describe("prop: onValueCommitted", () => {
+    it("commits a real touch track tap", async () => {
+      const { control, dispatch, target, onValueChange, onValueCommitted } =
+        await renderCancelTestSlider();
+      const contact = touch(target, 1, 50);
+      await dispatch("topTouchStart", target, [contact]);
+      expect(onValueCommitted).not.toHaveBeenCalled();
+      expect(control).not.toHaveProp("data-dragging");
+      await dispatch("topTouchEnd", target, [contact], []);
+      expect(onValueChange).toHaveBeenCalledWith(
+        50,
+        expect.objectContaining({ reason: "track-press" }),
+      );
+      expect(onValueCommitted).toHaveBeenCalledTimes(1);
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        50,
+        expect.objectContaining({ reason: "track-press" }),
+      );
+    });
+
+    it("keeps tracking a touch drag with touch listeners after the browser cancels the pointer", async () => {
+      const { dispatch, target, elsewhere, onValueChange, onValueCommitted } =
+        await renderCancelTestSlider();
+      await dispatch("topPointerDown", target, [], [], "touch");
+      await dispatch("topTouchStart", target, [touch(target, 1, 50)]);
+      await dispatch("topPointerCancel", target, [], [], "touch");
+      expect(onValueCommitted).not.toHaveBeenCalled();
+      const moved = touch(target, 1, 70);
+      await dispatch("topTouchMove", elsewhere, [moved]);
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        70,
+        expect.objectContaining({ reason: "drag" }),
+      );
+      await dispatch("topTouchEnd", elsewhere, [moved], []);
+      expect(onValueCommitted).toHaveBeenCalledTimes(1);
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        70,
+        expect.objectContaining({ reason: "drag" }),
+      );
+    });
+  });
+
+  describe("events", () => {
+    it("does not call onValueCommitted on outside taps after a touch interaction", async () => {
+      const { dispatch, target, elsewhere, onValueCommitted } = await renderCancelTestSlider();
+      await dispatch("topTouchStart", target, [touch(target, 1, 5)]);
+      await dispatch("topTouchMove", elsewhere, [touch(target, 1, 10)]);
+      await dispatch("topTouchEnd", elsewhere, [touch(target, 1, 20)], []);
+      expect(onValueCommitted).toHaveBeenCalledTimes(1);
+      expect(onValueCommitted).toHaveBeenCalledWith(
+        10,
+        expect.objectContaining({ reason: "drag" }),
+      );
+
+      const tap = touch(elsewhere, 2, 80);
+      await dispatch("topTouchStart", elsewhere, [tap]);
+      await dispatch("topTouchEnd", elsewhere, [tap], []);
+      expect(onValueCommitted).toHaveBeenCalledTimes(1);
+    });
+
+    it("should not override the event.target on touch events", async () => {
+      const capture = jest.fn(() => false);
+      const { dispatch, target, onValueChange } = await renderCancelTestSlider({
+        parentProps: { onStartShouldSetResponderCapture: capture },
+      });
+      const unchanged = touch(target, 1, 20);
+      await dispatch("topTouchStart", target, [unchanged]);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(capture).toHaveBeenCalledTimes(1);
+      expect(capture.mock.lastCall).toEqual([
+        expect.objectContaining({ nativeEvent: expect.objectContaining({ target: target.tag }) }),
+      ]);
+      await dispatch("topTouchEnd", target, [unchanged], []);
+
+      const changed = touch(target, 2, 50);
+      await dispatch("topTouchStart", target, [changed]);
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange.mock.lastCall?.[1].event.target).toEqual({
+        name: undefined,
+        value: 50,
+      });
+      expect(capture.mock.lastCall).toEqual([
+        expect.objectContaining({ nativeEvent: expect.objectContaining({ target: target.tag }) }),
+      ]);
+      await dispatch("topTouchEnd", target, [changed], []);
+    });
+  });
+});
+
 describe("Slider native touch ownership", () => {
   it("updates from the owning member of a batched move and ignores unrelated movement", async () => {
     const { control, dispatch, target, elsewhere, onValueChange, onValueCommitted } =

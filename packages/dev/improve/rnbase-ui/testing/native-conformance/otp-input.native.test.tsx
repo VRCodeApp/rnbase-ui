@@ -1,6 +1,7 @@
 import * as React from "react";
 import { findNodeHandle, type TextInput } from "react-native";
-import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { Button } from "@rnbase-ui/react/button";
 import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
@@ -69,7 +70,7 @@ async function renderOTP({
   ...props
 }: Omit<OTPField.Root.Props, "length"> & {
   direction?: "ltr" | "rtl";
-  wrap?: (children: React.ReactElement) => React.ReactElement;
+  wrap?: (children: React.ReactElement<OTPField.Root.Props>) => React.ReactElement;
 } = {}) {
   const user = userEvent.setup();
   const hosts: Array<InputHost | null> = [];
@@ -78,10 +79,10 @@ async function renderOTP({
   let pendingFocus: number | undefined;
   let focused: number | undefined;
 
-  const field = await render(
+  const element = (nextProps: Partial<OTPField.Root.Props> = {}) => (
     <DirectionProvider direction={direction}>
       {wrap(
-        <OTPField.Root testID="otp" length={6} {...props}>
+        <OTPField.Root testID="otp" length={6} {...props} {...nextProps}>
           {Array.from({ length: 6 }, (_, index) => (
             <OTPField.Input
               key={index}
@@ -114,8 +115,9 @@ async function renderOTP({
           ))}
         </OTPField.Root>,
       )}
-    </DirectionProvider>,
+    </DirectionProvider>
   );
+  const field = await render(element());
 
   async function settleFocus() {
     const visited = new Set<number>();
@@ -152,7 +154,19 @@ async function renderOTP({
       expect(hosts[index]?.isFocused()).toBe(true);
       expect(hosts.filter((host) => host?.isFocused())).toHaveLength(1);
     },
+    expectFocusOutside() {
+      expect(hosts.some((host) => host?.isFocused())).toBe(false);
+    },
     selection: (index: number) => selections[index],
+    settleFocus,
+    async update(props: Partial<OTPField.Root.Props>) {
+      await field.rerender(element(props));
+      await settleFocus();
+    },
+    async change(index: number, text: string) {
+      await fireEvent(slot(index), "change", { nativeEvent: { text, eventCount: 1 } });
+      await settleFocus();
+    },
     async select(index: number, start: number, end: number) {
       selections[index] = { start, end };
       await fireEvent(slot(index), "selectionChange", {
@@ -444,6 +458,198 @@ describe("<OTPField.Input />", () => {
 });
 
 describe("<OTPField.Root />", () => {
+  describe("value handling", () => {
+    describe("prop: normalizeValue", () => {
+      it("composes with built-in validation and advances focus", async () => {
+        const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+        try {
+          const otp = await renderOTP({
+            validationType: "alphanumeric",
+            normalizeValue: (value) => value.toUpperCase(),
+          });
+          await otp.focus(0);
+          await otp.change(0, "a!");
+          expect(otp.values()).toEqual(["A", "", "", "", "", ""]);
+          otp.expectFocus(1);
+          expect(warn).not.toHaveBeenCalled();
+        } finally {
+          warn.mockRestore();
+        }
+      });
+
+      it("composes built-in validation and custom normalization from a non-first slot", async () => {
+        const otp = await renderOTP({
+          defaultValue: "12",
+          validationType: "alphanumeric",
+          normalizeValue: (value) => value.toUpperCase(),
+        });
+        await otp.focus(2);
+        await otp.change(2, "a!");
+        expect(otp.values()).toEqual(["1", "2", "A", "", "", ""]);
+        otp.expectFocus(3);
+      });
+    });
+
+    describe("prop: onValueComplete", () => {
+      it("does not fire when a completion-making paste is canceled", async () => {
+        const onValueChange = jest.fn((_, details: OTPField.Root.ChangeEventDetails) => {
+          details.cancel();
+        });
+        const onValueComplete = jest.fn();
+        const otp = await renderOTP({ onValueChange, onValueComplete });
+        await otp.focus(0);
+        await otp.paste(0, "123456");
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(
+          "123456",
+          expect.objectContaining({ reason: "input-change", isCanceled: true }),
+        );
+        expect(onValueComplete).not.toHaveBeenCalled();
+        expect(otp.values()).toEqual(["", "", "", "", "", ""]);
+        otp.expectFocus(0);
+      });
+    });
+  });
+
+  describe("interactions", () => {
+    describe("pasting", () => {
+      it("fills consecutive slots when pasting a code", async () => {
+        const onValueChange = jest.fn();
+        const otp = await renderOTP({ onValueChange });
+        await otp.focus(0);
+        await otp.paste(0, "123456");
+        expect(otp.values()).toEqual(["1", "2", "3", "4", "5", "6"]);
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(
+          "123456",
+          expect.objectContaining({ reason: "input-change" }),
+        );
+      });
+    });
+
+    describe("external value changes", () => {
+      it.each([
+        { name: "cleared", value: "", index: 0 },
+        { name: "shortened", value: "12", index: 2 },
+      ])(
+        "moves focus to the first empty slot when a controlled value is $name while focused",
+        async ({ value, index }) => {
+          const onValueChange = jest.fn();
+          const otp = await renderOTP({ value: "111111", onValueChange });
+          await otp.focus(5);
+          otp.expectFocus(5);
+          await otp.update({ value });
+          otp.expectFocus(index);
+          expect(otp.values().join("")).toBe(value);
+          expect(onValueChange).not.toHaveBeenCalled();
+        },
+      );
+
+      it("keeps focus on a slot that is still reachable after a controlled value shrinks", async () => {
+        const otp = await renderOTP({ value: "123456" });
+        await otp.focus(1);
+        await otp.update({ value: "123" });
+        otp.expectFocus(1);
+      });
+
+      it("does not move focus into the field when the value is cleared while focus is outside", async () => {
+        const onFocus = jest.fn();
+        const otp = await renderOTP({
+          value: "123456",
+          wrap: (child) => (
+            <>
+              {child}
+              <Button testID="outside" onFocus={onFocus}>
+                Outside
+              </Button>
+            </>
+          ),
+        });
+        await otp.focus(5);
+        await otp.blur();
+        await fireEvent(screen.getByTestId("outside"), "focus", { nativeEvent: {} });
+        await otp.update({ value: "" });
+        expect(onFocus).toHaveBeenCalledTimes(1);
+        expect(otp.values().join("")).toBe("");
+        otp.expectFocusOutside();
+        expect(screen.getByTestId("otp")).not.toHaveProp("data-focused");
+      });
+    });
+
+    describe("keyboard", () => {
+      it("removes a character and moves focus to the previous slot with backspace", async () => {
+        const onValueChange = jest.fn();
+        const otp = await renderOTP({ defaultValue: "1234", onValueChange });
+        await otp.focus(1);
+        await otp.key(1, "Backspace");
+        expect(otp.values()).toEqual(["1", "3", "4", "", "", ""]);
+        otp.expectFocus(0);
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(
+          "134",
+          expect.objectContaining({ reason: "keyboard" }),
+        );
+      });
+
+      it("does not fire `onValueChange` for Delete on an empty slot", async () => {
+        const onValueChange = jest.fn();
+        const otp = await renderOTP({ defaultValue: "1", onValueChange });
+        await otp.focus(1);
+        await otp.key(1, "Delete");
+        expect(otp.values()).toEqual(["1", "", "", "", "", ""]);
+        expect(onValueChange).not.toHaveBeenCalled();
+      });
+
+      it("does not fire `onValueChange` for Backspace on an already-empty first slot", async () => {
+        const onValueChange = jest.fn();
+        const otp = await renderOTP({ onValueChange });
+        await otp.focus(0);
+        await otp.key(0, "Backspace");
+        expect(otp.values()).toEqual(["", "", "", "", "", ""]);
+        otp.expectFocus(0);
+        expect(onValueChange).not.toHaveBeenCalled();
+      });
+
+      it("does not move focus later for a stale controlled change", async () => {
+        const onValueChange = jest.fn();
+        const otp = await renderOTP({ value: "", onValueChange });
+        await otp.focus(0);
+        await otp.change(0, "1");
+        expect(onValueChange.mock.lastCall?.[0]).toBe("1");
+        otp.expectFocus(0);
+        await otp.update({ value: "9" });
+        expect(otp.values()).toEqual(["9", "", "", "", "", ""]);
+        otp.expectFocus(0);
+      });
+
+      it("moves focus after an asynchronously accepted controlled change", async () => {
+        jest.useFakeTimers();
+        try {
+          function Controlled(props: { children: React.ReactElement<OTPField.Root.Props> }) {
+            const [value, setValue] = React.useState("");
+            return React.cloneElement(props.children, {
+              value,
+              onValueChange: (nextValue) => setTimeout(() => setValue(nextValue), 10),
+            });
+          }
+          const otp = await renderOTP({
+            wrap: (child) => <Controlled>{child}</Controlled>,
+          });
+          await otp.focus(0);
+          await otp.change(0, "1");
+          otp.expectFocus(0);
+          expect(otp.values()).toEqual(["", "", "", "", "", ""]);
+          await act(() => jest.advanceTimersByTime(10));
+          await otp.settleFocus();
+          expect(otp.values()).toEqual(["1", "", "", "", "", ""]);
+          otp.expectFocus(1);
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+    });
+  });
+
   describe("Field", () => {
     it("validates the latest value only after focus leaves the OTP field in onBlur mode", async () => {
       const validate = jest.fn(() => null);

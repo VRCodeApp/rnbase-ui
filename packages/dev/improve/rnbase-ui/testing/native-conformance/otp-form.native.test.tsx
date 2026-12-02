@@ -1,12 +1,15 @@
 import * as React from "react";
-import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { View } from "react-native";
 import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
+import { Input } from "@rnbase-ui/react/input";
 import { OTPField } from "@rnbase-ui/react/otp-field";
 
 function Example(props: Partial<OTPField.Root.Props>) {
   return (
-    <OTPField.Root length={6} {...props}>
+    <OTPField.Root length={6} testID="otp" {...props}>
       {Array.from({ length: 6 }, (_, index) => (
         <OTPField.Input key={index} testID={`slot-${index}`} />
       ))}
@@ -23,6 +26,58 @@ async function enterCode(text: string) {
 }
 
 describe("<OTPField.Root />", () => {
+  describe("value handling", () => {
+    it("clamps an overlong default value to the rendered slot count", async () => {
+      const submit = jest.fn();
+      await render(
+        <Form onFormSubmit={submit}>
+          <Example defaultValue="12a34b56c7" name="otp" />
+          <Button type="submit">Submit</Button>
+        </Form>,
+      );
+      expect(slots().map((slot) => slot.props.value)).toEqual(["1", "2", "3", "4", "5", "6"]);
+      await fireEvent.press(screen.getByRole("button", { name: "Submit" }));
+      expect(submit).toHaveBeenCalledWith({ otp: "123456" }, expect.anything());
+    });
+  });
+
+  describe("accessibility", () => {
+    it("forwards root `aria-describedby` to the group", async () => {
+      await render(<Example aria-describedby="description-id" />);
+      const group = screen.getByTestId("otp");
+      expect(group).toHaveProp("role", "group");
+      expect(group).toHaveProp("aria-describedby", "description-id");
+    });
+
+    describe("prop: autoComplete", () => {
+      it("allows overriding the autocomplete attribute", async () => {
+        const { rerender } = await render(<Example name="otp" />);
+        expect(slots()[0]).toHaveProp("autoComplete", "one-time-code");
+        await rerender(<Example autoComplete="off" name="otp" />);
+        for (const slot of slots()) expect(slot).toHaveProp("autoComplete", "off");
+      });
+    });
+  });
+
+  describe("Field", () => {
+    it("applies the Field description to the group", async () => {
+      await render(
+        <Field.Root>
+          <Field.Label testID="label">Verification code</Field.Label>
+          <Field.Description testID="description">Enter the code.</Field.Description>
+          <Example aria-describedby="external-description" />
+        </Field.Root>,
+      );
+      const group = screen.getByTestId("otp");
+      const labelID: unknown = screen.getByTestId("label").props.nativeID;
+      const descriptionID: unknown = screen.getByTestId("description").props.nativeID;
+      expect(typeof labelID).toBe("string");
+      expect(typeof descriptionID).toBe("string");
+      expect(group).toHaveProp("accessibilityLabelledBy", [labelID]);
+      expect(group).toHaveProp("aria-describedby", `external-description ${String(descriptionID)}`);
+    });
+  });
+
   describe("prop: mask", () => {
     describe("native masking", () => {
       it("renders password slot inputs when enabled", async () => {
@@ -64,6 +119,63 @@ describe("<OTPField.Root />", () => {
     });
 
     describe("prop: autoSubmit", () => {
+      it("submits its own form when an unscoped control in another form mounts later", async () => {
+        const submit = jest.fn();
+        const otherSubmit = jest.fn();
+        await render(
+          <>
+            <Form onFormSubmit={submit}>
+              <Example autoSubmit />
+            </Form>
+            <Form onFormSubmit={otherSubmit}>
+              <Input aria-label="Unrelated input" />
+            </Form>
+          </>,
+        );
+        await enterCode("123456");
+        expect(submit).toHaveBeenCalledTimes(1);
+        expect(otherSubmit).not.toHaveBeenCalled();
+      });
+
+      it("keeps focus on the first invalid field when auto-submit is blocked", async () => {
+        jest.useFakeTimers();
+        try {
+          const emailFocus = jest.fn();
+          const submit = jest.fn();
+          await render(
+            <Form onFormSubmit={submit}>
+              <Field.Root name="email" validate={() => "Required"}>
+                <Field.Label>Email</Field.Label>
+                <Field.Control
+                  testID="email"
+                  ref={(host) => {
+                    if (host) {
+                      Object.defineProperty(host, "focus", {
+                        configurable: true,
+                        value: emailFocus,
+                      });
+                    }
+                  }}
+                />
+                <Field.Error />
+              </Field.Root>
+              <Field.Root name="otp">
+                <Example autoSubmit />
+              </Field.Root>
+            </Form>,
+          );
+          expect(emailFocus).not.toHaveBeenCalled();
+          await enterCode("123456");
+          await act(() => jest.advanceTimersByTime(16));
+          expect(screen.getByTestId("email")).toHaveProp("aria-invalid", true);
+          expect(screen.getByText("Required")).toBeOnTheScreen();
+          expect(emailFocus).toHaveBeenCalledTimes(1);
+          expect(submit).not.toHaveBeenCalled();
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+
       it("does not auto-submit the owning form when the OTP becomes complete by default", async () => {
         const submit = jest.fn();
         await render(
@@ -111,6 +223,49 @@ describe("<OTPField.Root />", () => {
             .map((slot) => slot.props.value)
             .join(""),
         ).toBe("12345");
+        expect(submit).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("prop: form", () => {
+      it("submits an associated external form when used with `autoSubmit`", async () => {
+        const submit = jest.fn();
+        const parent = jest.fn();
+        await render(
+          <>
+            <Form id="verification-form" onFormSubmit={submit} />
+            <Form onFormSubmit={parent}>
+              <Example form="verification-form" name="otp" autoSubmit />
+            </Form>
+          </>,
+        );
+        await enterCode("123456");
+        expect(
+          slots()
+            .map((slot) => slot.props.value)
+            .join(""),
+        ).toBe("123456");
+        expect(submit).toHaveBeenCalledTimes(1);
+        expect(submit).toHaveBeenCalledWith({ otp: "123456" }, expect.anything());
+        expect(parent).not.toHaveBeenCalled();
+      });
+
+      it("does not submit an ancestor form when the explicit form id is not a form", async () => {
+        const submit = jest.fn();
+        await render(
+          <>
+            <View nativeID="verification-form" />
+            <Form onFormSubmit={submit}>
+              <Example form="verification-form" name="otp" autoSubmit />
+            </Form>
+          </>,
+        );
+        await enterCode("123456");
+        expect(
+          slots()
+            .map((slot) => slot.props.value)
+            .join(""),
+        ).toBe("123456");
         expect(submit).not.toHaveBeenCalled();
       });
     });

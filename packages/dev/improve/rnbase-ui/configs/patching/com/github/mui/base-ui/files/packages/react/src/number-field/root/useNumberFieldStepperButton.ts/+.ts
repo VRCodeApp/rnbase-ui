@@ -79,9 +79,9 @@ const { value, readOnly } = state;`,
         );
         body.replace(
           "const disabled",
-          `const disabled =
-    disabledProp ||
-    state.disabled ||
+          `const disabledByProps = disabledProp || state.disabled;
+const disabled =
+    disabledByProps ||
     (value != null && (isIncrement ? value >= maxWithDefault : value <= minWithDefault));`,
         );
         body.replace(
@@ -94,6 +94,8 @@ const step = useNativeNumberFieldStep(true);
 
 const timer = useTimeout();
 
+const [pressed, setPressed] = React.useState(false);
+
 const press = React.useRef<{
     event: GestureResponderEvent["nativeEvent"];
     changed: boolean;
@@ -105,8 +107,10 @@ const skipPress = React.useRef(false);
 const finish = useStableCallback((event?: Event) => {
     timer.clear();
     const hold = press.current;
+    if (!hold) return;
     press.current = null;
-    if (hold?.changed)
+    setPressed(false);
+    if (hold.changed)
       commitNativeNumberFieldStep(root, reason, event ?? (hold.event as unknown as Event));
   });
 
@@ -126,11 +130,15 @@ const repeat: (delay?: number) => void = useStableCallback((delay = REPEAT_INTER
   });
 
 React.useEffect(() => {
-    if (disabled || readOnly) finish();
-  }, [disabled, readOnly, finish]);
+    // A value at the boundary blocks further steps while the active press waits for release.
+    if (disabledByProps || readOnly) finish();
+  }, [disabledByProps, readOnly, finish]);
+
+// An active Pressable must retain onPressOut until the responder releases.
+const hostDisabled = disabledByProps || readOnly || (disabled && !pressed);
 
 const { getButtonProps, buttonRef } = useButton({
-    disabled: disabled || readOnly,
+    disabled: hostDisabled,
     native: nativeButton,
     focusableWhenDisabled: true,
   });`,
@@ -139,7 +147,7 @@ const { getButtonProps, buttonRef } = useButton({
         body.replace(
           "const props",
           `const props = {
-    disabled,
+    disabled: hostDisabled,
     "aria-label": isIncrement ? "Increase" : "Decrease",
     "aria-controls": id,
     tabIndex: -1,
@@ -148,6 +156,7 @@ const { getButtonProps, buttonRef } = useButton({
       skipPress.current = false;
       const hold = { event: event.nativeEvent, changed: false, moves: 0 };
       press.current = hold;
+      setPressed(true);
       timer.start(TOUCH_DELAY, () => {
         if (hold.moves < MAX_SETTLE_MOVES) repeat(HOLD_DELAY + REPEAT_INTERVAL);
       });

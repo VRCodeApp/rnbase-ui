@@ -149,7 +149,7 @@ const behaviorGaps = [
   ),
   ...gaps(
     "otp-field/root/OTPFieldRoot.test.tsx",
-    /fires `input-paste`|completion-making paste is canceled/,
+    /fires `input-paste`/,
     "The native TextInput change event supplies text without paste provenance, so the input-paste reason is unavailable.",
     "unported-behavior",
   ),

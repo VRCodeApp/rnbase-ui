@@ -1,6 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import type { View } from "react-native";
+import { StyleSheet, type View } from "react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
@@ -17,8 +17,16 @@ function command(name: "focus" | "blur") {
   };
 }
 
-async function sendFocus(event: "focus" | "blur", testID: string) {
-  await fireEvent(screen.getByTestId(testID), event, { nativeEvent: {} });
+async function sendFocus(
+  event: "focus" | "blur",
+  testID: string,
+  host?: React.ComponentRef<typeof View> | null,
+) {
+  await fireEvent(screen.getByTestId(testID), event, {
+    nativeEvent: {},
+    target: host,
+    currentTarget: host,
+  });
 }
 
 async function advanceFrame() {
@@ -83,6 +91,64 @@ describe("<Slider.Thumb />", () => {
       beforeEach(() => jest.useFakeTimers());
       afterEach(() => jest.useRealTimers());
 
+      it("single thumb", async () => {
+        const ref = React.createRef<React.ComponentRef<typeof View>>();
+        const focusAndBlur = jest.fn((event: { target: unknown }) => event.target);
+        await render(
+          <Slider.Root defaultValue={50}>
+            <Slider.Control>
+              <Slider.Thumb
+                testID="thumb"
+                inputRef={ref}
+                onFocus={focusAndBlur}
+                onBlur={focusAndBlur}
+              />
+            </Slider.Control>
+          </Slider.Root>,
+        );
+        expect(ref.current).not.toBeNull();
+        expect(screen.getAllByRole("adjustable")).toHaveLength(1);
+        expect(screen.getByRole("adjustable")).toHaveProp("focusable", true);
+        expect(focusAndBlur).not.toHaveBeenCalled();
+        await sendFocus("focus", "thumb", ref.current);
+        expect(focusAndBlur).toHaveBeenCalledTimes(1);
+        expect(focusAndBlur.mock.results[0]?.value === ref.current).toBe(true);
+        await sendFocus("blur", "thumb", ref.current);
+        expect(focusAndBlur).toHaveBeenCalledTimes(2);
+        expect(focusAndBlur.mock.results[1]?.value === ref.current).toBe(true);
+      });
+
+      it("multiple thumbs", async () => {
+        const first = React.createRef<React.ComponentRef<typeof View>>();
+        const second = React.createRef<React.ComponentRef<typeof View>>();
+        const focus = jest.fn((event: { target: unknown }) => event.target);
+        const blur = jest.fn((event: { target: unknown }) => event.target);
+        await render(
+          <Slider.Root defaultValue={[50, 70]}>
+            <Slider.Control>
+              <Slider.Thumb testID="first" inputRef={first} onFocus={focus} onBlur={blur} />
+              <Slider.Thumb testID="second" inputRef={second} onFocus={focus} onBlur={blur} />
+            </Slider.Control>
+          </Slider.Root>,
+        );
+        expect(first.current).not.toBeNull();
+        expect(second.current).not.toBeNull();
+        expect(first.current === second.current).toBe(false);
+        for (const thumb of screen.getAllByRole("adjustable")) {
+          expect(thumb).toHaveProp("focusable", true);
+        }
+        await sendFocus("focus", "first", first.current);
+        await sendFocus("blur", "first", first.current);
+        await sendFocus("focus", "second", second.current);
+        await sendFocus("blur", "second", second.current);
+        expect(focus).toHaveBeenCalledTimes(2);
+        expect(blur).toHaveBeenCalledTimes(2);
+        for (const observe of [focus, blur]) {
+          expect(observe.mock.results[0]?.value === first.current).toBe(true);
+          expect(observe.mock.results[1]?.value === second.current).toBe(true);
+        }
+      });
+
       async function renderRange(validate: jest.Mock, child?: React.ReactNode) {
         await render(
           <>
@@ -139,6 +205,29 @@ describe("<Slider.Thumb />", () => {
         await advanceFrame();
         expect(validate).toHaveBeenCalledTimes(1);
       });
+    });
+  });
+
+  describe("stacking order", () => {
+    it("keeps the most recently active thumb on top after focus moves away", async () => {
+      await render(
+        <Slider.Root defaultValue={[20, 20]}>
+          <Slider.Control>
+            <Slider.Thumb testID="first" />
+            <Slider.Thumb testID="second" />
+          </Slider.Control>
+        </Slider.Root>,
+      );
+      const zIndex = (testID: string) =>
+        StyleSheet.flatten(screen.getByTestId(testID).props.style)?.zIndex;
+      await sendFocus("focus", "first");
+      expect(zIndex("first")).toBeGreaterThan(zIndex("second") ?? 0);
+      await sendFocus("blur", "first");
+      await sendFocus("focus", "second");
+      expect(zIndex("second")).toBeGreaterThan(zIndex("first") ?? 0);
+      await sendFocus("blur", "second");
+      expect(zIndex("second")).toBe(1);
+      expect(zIndex("first")).toBeUndefined();
     });
   });
 });

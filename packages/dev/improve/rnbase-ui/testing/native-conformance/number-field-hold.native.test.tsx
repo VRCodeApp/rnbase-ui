@@ -23,7 +23,11 @@ async function tick(duration: number) {
   });
 }
 
-async function renderStepper(role: "Increase" | "Decrease" = "Increase", cancel = false) {
+async function renderStepper(
+  role: "Increase" | "Decrease" = "Increase",
+  cancel = false,
+  boundaries: { min?: number; max?: number } = {},
+) {
   const onValueChange = jest.fn((_value, details: NumberField.Root.ChangeEventDetails) => {
     if (cancel) details.cancel();
   });
@@ -31,6 +35,7 @@ async function renderStepper(role: "Increase" | "Decrease" = "Increase", cancel 
   await render(
     <NumberField.Root
       defaultValue={0}
+      {...boundaries}
       onValueChange={onValueChange}
       onValueCommitted={onValueCommitted}
     >
@@ -155,5 +160,58 @@ describe("NumberField native responder release", () => {
     expect(input).toHaveDisplayValue("0");
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueCommitted).not.toHaveBeenCalled();
+  });
+});
+
+describe("useNumberFieldStepperButton", () => {
+  const steppers = [
+    {
+      name: "Increment",
+      role: "Increase",
+      boundary: 1,
+      props: { max: 1 },
+      reason: "increment-press",
+    },
+    {
+      name: "Decrement",
+      role: "Decrease",
+      boundary: -1,
+      props: { min: -1 },
+      reason: "decrement-press",
+    },
+  ] as const;
+
+  describe.each(steppers)("<$name />", ({ role, boundary, props, reason }) => {
+    describe("press and hold", () => {
+      async function holdToBoundary() {
+        const stepper = await renderStepper(role, false, props);
+        await fireEvent(stepper.button, "responderGrant", touch());
+        await tick(settleDelay);
+        expect(stepper.input).toHaveDisplayValue(String(boundary));
+        expect(stepper.onValueChange).toHaveBeenCalledTimes(1);
+        await tick(startDelay + repeatDelay * 3);
+        return stepper;
+      }
+
+      it("stops calling onValueChange once the boundary is reached", async () => {
+        const { button, input, onValueChange } = await holdToBoundary();
+        expect(input).toHaveDisplayValue(String(boundary));
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        expect(button).toBeDisabled();
+      });
+
+      it("commits on release after a hold reaches the boundary", async () => {
+        const { button, onValueCommitted } = await holdToBoundary();
+        expect(onValueCommitted).not.toHaveBeenCalled();
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        expect(button).toBeDisabled();
+        expect(onValueCommitted).toHaveBeenCalledTimes(1);
+        expect(onValueCommitted).toHaveBeenCalledWith(
+          boundary,
+          expect.objectContaining({ reason }),
+        );
+      });
+    });
   });
 });

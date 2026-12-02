@@ -348,6 +348,7 @@ const behaviorCases = {
     preserveTypingFocus: true,
     textInputValueNames: ["input"],
     only: [
+      "<Field.Control /> › renders once per keystroke for controlled input changes",
       "<Field.Control /> › validates when Enter is pressed outside a form",
 
       "<Field.Control /> › validates once when changed by the user",
@@ -373,11 +374,14 @@ const behaviorCases = {
     ],
   },
   "field/description/FieldDescription.test.tsx": {
+    sourceEdits: renderedLabelEdits,
     only: [
       "<Field.Description /> › should set aria-describedby on the control automatically",
       "<Field.Description /> › should preserve user aria-describedby values on the control",
       "<Field.Description /> › does not register an empty description id",
       "<Field.Description /> › reflects the disabled state from Field.Item",
+      "<Field.Description /> › prop: render › describes the control with the id of the render element",
+      "<Field.Description /> › prop: render › does not reference a missing id when the render element removes it",
     ],
   },
   "field/error/FieldError.test.tsx": {
@@ -413,9 +417,12 @@ const behaviorCases = {
     ],
   },
   "field/label/FieldLabel.test.tsx": {
+    sourceEdits: renderedLabelEdits,
     only: [
       "<Field.Label /> › reflects the disabled state from Field.Item",
       "<Field.Label /> › prop: id › labels the control with the new id when the id changes",
+      "<Field.Label /> › prop: render › labels the control with the id of the render element",
+      "<Field.Label /> › prop: render › does not reference a missing id when the render element removes it",
     ],
   },
   "field/root/FieldRoot.test.tsx": {
@@ -1097,6 +1104,18 @@ const behaviorCases = {
 
 const dedicatedCases = {
   ...choiceControls.dedicatedCases,
+  "number-field/input/NumberFieldInput.test.tsx": {
+    "number-field-input.native.test.tsx": [
+      "<NumberField.Input /> › does not report a change when blurring a NaN value",
+      "<NumberField.Input /> › consumer-prevented defaults › ignores a change whose native default was already prevented",
+    ],
+  },
+  "number-field/root/useNumberFieldStepperButton.test.tsx": {
+    "number-field-hold.native.test.tsx": [
+      "useNumberFieldStepperButton › <$name /> › press and hold › stops calling onValueChange once the boundary is reached",
+      "useNumberFieldStepperButton › <$name /> › press and hold › commits on release after a hold reaches the boundary",
+    ],
+  },
   "field/control/FieldControl.test.tsx": {
     "field-validation.native.test.tsx": [
       "<Field.Control /> › does not clear errors or validate when change is prevented",
@@ -1226,6 +1245,9 @@ const dedicatedCases = {
   "radio-group/RadioGroup.test.tsx": {
     ...choiceControls.dedicatedCases["radio-group/RadioGroup.test.tsx"],
     "radio-group-field.native.test.tsx": [
+      "<RadioGroup /> › prop: onValueChange › does not change state when canceled via arrow key navigation",
+      "<RadioGroup /> › should automatically select radio upon navigation",
+      "<RadioGroup /> › should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
       "<RadioGroup /> › Field › [data-focused] without a blur event › is kept when a previously focused radio unmounts after focus moves to a sibling",
       "<RadioGroup /> › Field › [data-focused] without a blur event › is not acquired when focus lands on a disabled radio",
       "<RadioGroup /> › Field › [data-focused] without a blur event › is not reacquired when a radio disabled while focused is refocused",
@@ -1234,6 +1256,16 @@ const dedicatedCases = {
       "<RadioGroup /> › Field › prop: validationMode › onBlur validates only when focus leaves the group",
     ],
     "radio-group.native.test.tsx": [
+      "<RadioGroup /> › points inputRef to the first radio input when nativeButton wraps a button",
+      "<RadioGroup /> › should return null when no radio is selected (matching native behavior)",
+      "<RadioGroup /> › should return null in form data when no radio is selected",
+      "<RadioGroup /> › should include selected radio value in form data",
+      "<RadioGroup /> › does not forward `value` prop",
+      "<RadioGroup /> › Fieldset › keeps inputRef available after an ancestor fieldset is enabled",
+      "<RadioGroup /> › Form › submits to an external form when `form` is provided",
+      "<RadioGroup /> › Form › omits a radio associated to another form via the `form` prop",
+      "<RadioGroup /> › Form › focuses the first enabled radio when all radios start disabled",
+      "<RadioGroup /> › Form › validates and focuses the first radio after its ancestor fieldset is enabled",
       "<RadioGroup /> › allows reading inputRef.current in an effect",
       "<RadioGroup /> › keeps inputRef pointing to the first radio when the value is cleared",
       "<RadioGroup /> › detaches inputRef when its current radio unmounts",
@@ -1274,6 +1306,18 @@ const dedicatedCases = {
   "otp-field/root/OTPFieldRoot.test.tsx": {
     "otp-input.native.test.tsx": [
       "<OTPField.Root /> › Field › validates the latest value only after focus leaves the OTP field in onBlur mode",
+      "<OTPField.Root /> › value handling › prop: normalizeValue › composes with built-in validation and advances focus",
+      "<OTPField.Root /> › value handling › prop: normalizeValue › composes built-in validation and custom normalization from a non-first slot",
+      "<OTPField.Root /> › value handling › prop: onValueComplete › does not fire when a completion-making paste is canceled",
+      "<OTPField.Root /> › interactions › pasting › fills consecutive slots when pasting a code",
+      "<OTPField.Root /> › interactions › external value changes › moves focus to the first empty slot when a controlled value is $name while focused",
+      "<OTPField.Root /> › interactions › external value changes › keeps focus on a slot that is still reachable after a controlled value shrinks",
+      "<OTPField.Root /> › interactions › external value changes › does not move focus into the field when the value is cleared while focus is outside",
+      "<OTPField.Root /> › interactions › keyboard › removes a character and moves focus to the previous slot with backspace",
+      "<OTPField.Root /> › interactions › keyboard › does not fire `onValueChange` for Delete on an empty slot",
+      "<OTPField.Root /> › interactions › keyboard › does not fire `onValueChange` for Backspace on an already-empty first slot",
+      "<OTPField.Root /> › interactions › keyboard › does not move focus later for a stale controlled change",
+      "<OTPField.Root /> › interactions › keyboard › moves focus after an asynchronously accepted controlled change",
     ],
     "ranges.native.test.tsx": [
       "<OTPField.Root /> › value handling › splits the default value across inputs",
@@ -1281,15 +1325,31 @@ const dedicatedCases = {
       "<OTPField.Root /> › value handling › updates the rendered value in controlled mode",
     ],
     "otp-form.native.test.tsx": [
+      "<OTPField.Root /> › value handling › clamps an overlong default value to the rendered slot count",
+      "<OTPField.Root /> › Field › applies the Field description to the group",
+      "<OTPField.Root /> › accessibility › forwards root `aria-describedby` to the group",
+      "<OTPField.Root /> › accessibility › prop: autoComplete › allows overriding the autocomplete attribute",
       "<OTPField.Root /> › prop: mask › native masking › renders password slot inputs when enabled",
       "<OTPField.Root /> › Form › blocks form submission while the code is incomplete",
       "<OTPField.Root /> › Form › allows form submission when the code is complete",
       "<OTPField.Root /> › Form › prop: autoSubmit › does not auto-submit the owning form when the OTP becomes complete by default",
       "<OTPField.Root /> › Form › prop: autoSubmit › submits the completed named OTP value from the owning form when enabled",
       "<OTPField.Root /> › Form › prop: autoSubmit › does not submit the owning form before the OTP becomes complete when enabled",
+      "<OTPField.Root /> › Form › prop: autoSubmit › submits its own form when an unscoped control in another form mounts later",
+      "<OTPField.Root /> › Form › prop: autoSubmit › keeps focus on the first invalid field when auto-submit is blocked",
+      "<OTPField.Root /> › Form › prop: form › submits an associated external form when used with `autoSubmit`",
+      "<OTPField.Root /> › Form › prop: form › does not submit an ancestor form when the explicit form id is not a form",
     ],
   },
   "number-field/root/NumberFieldRoot.test.tsx": {
+    "number-field-input.native.test.tsx": [
+      "<NumberField /> › typing behavior (parseable changes) › does not fire onValueChange for non-numeric composition/partial input",
+      "<NumberField /> › integration: exotic inputs and IME › pastes %s numerals through the input contract",
+      "<NumberField /> › pasting › should allow pasting a valid number",
+      "<NumberField /> › pasting › should not allow pasting an invalid number",
+      "<NumberField /> › pasting at the caret › ignores a paste that does not parse to a number",
+      "<NumberField /> › pasting at the caret › does not paste into a readOnly field",
+    ],
     "number-field-form.native.test.tsx": [
       "<NumberField /> › blocks submission when step mismatch occurs",
       "<NumberField /> › blocks submission when step mismatch occurs with default step",
@@ -1310,6 +1370,9 @@ const dedicatedCases = {
   },
   "slider/root/SliderRoot.test.tsx": {
     "slider-drag.native.test.tsx": [
+      "<Slider.Root /> › prop: onValueChange › keeps focus and the active index on the logical thumb after a swap from a %s",
+      '<Slider.Root /> › prop: onValueChange › should pass "name" and "value" as part of the event.target for onValueChange',
+      "<Slider.Root /> › prop: onValueChange › should not rely on the global event when cloning change events",
       "<Slider.Root /> › prop: onValueCommitted › does not commit a canceled track press",
       "<Slider.Root /> › prop: onValueCommitted › does not commit a canceled drag",
       "<Slider.Root /> › prop: onValueCommitted › commits the last applied value when a later move is canceled",
@@ -1437,6 +1500,109 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: "src/slider/root/SliderRoot.test.tsx",
+    title:
+      "<Slider.Root /> › prop: onValueChange › keeps focus and the active index on the logical thumb after a swap from a %s",
+    remaining:
+      "Checks the logical thumb's focus styling and active index for both starting points, plus the committed range. Physical focus transfer between native thumbs is unverified.",
+  },
+  {
+    file: "src/number-field/input/NumberFieldInput.test.tsx",
+    title: "<NumberField.Input /> › does not report a change when blurring a NaN value",
+    remaining:
+      "Checks callback suppression for NaN on native TextInput blur. The React DOM NaN attribute diagnostic applies to the web host.",
+  },
+  ...[
+    [
+      "typing behavior (parseable changes) › does not fire onValueChange for non-numeric composition/partial input",
+      "Checks change and commit ordering for the same native text sequence. React Native TextInput does not expose the composition-start/end phase.",
+    ],
+    [
+      "integration: exotic inputs and IME › pastes %s numerals through the input contract",
+      "Checks the original text while focused and all four parsed results. React Native supplies input-change without clipboard provenance.",
+    ],
+    [
+      "pasting › should allow pasting a valid number",
+      "Checks acceptance at the TextInput edit boundary. Physical clipboard delivery needs device verification.",
+    ],
+    [
+      "pasting › should not allow pasting an invalid number",
+      "Checks rejection at the TextInput edit boundary and on blur. Physical clipboard delivery needs device verification.",
+    ],
+    [
+      "pasting at the caret › ignores a paste that does not parse to a number",
+      "Checks invalid replacement text through the native edit event. Physical selection and clipboard delivery need device verification.",
+    ],
+    [
+      "pasting at the caret › does not paste into a readOnly field",
+      "Checks editability and rejected paste in the native renderer. Physical focus and clipboard interactions with the read-only TextInput need device verification.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title: "<NumberField /> › " + title,
+    remaining,
+  })),
+  ...[
+    [
+      "prop: onValueChange › does not change state when canceled via arrow key navigation",
+      "Checks cancellation, checked state and the next radio's focus command. Hardware dispatch and native focus transfer are unverified.",
+    ],
+    [
+      "should automatically select radio upon navigation",
+      "Checks selection, touched state and the next radio's focus command. Hardware dispatch and native focus transfer are unverified.",
+    ],
+    [
+      "should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
+      "Checks ignored arrows and delivered focus transitions for all four scenarios. Actual Tab and Shift+Tab traversal needs device verification.",
+    ],
+    [
+      "Form › omits a radio associated to another form via the `form` prop",
+      "The selected radio is submitted only by the external native Form. The parent returns an empty payload instead of an HTML Form callback containing choice: null.",
+    ],
+    [
+      "Form › focuses the first enabled radio when all radios start disabled",
+      "The invalid-submit focus command targets the first enabled host. Physical focus needs device verification.",
+    ],
+    [
+      "Form › validates and focuses the first radio after its ancestor fieldset is enabled",
+      "Required validation and the first radio's focus command are observed. Physical focus needs device verification.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/radio-group/RadioGroup.test.tsx",
+    title: "<RadioGroup /> › " + title,
+    remaining,
+  })),
+  ...[
+    [
+      "value handling › clamps an overlong default value to the rendered slot count",
+      "Checks all six slots and registered submission. Per-slot browser maxlength and the hidden input have no native counterpart.",
+    ],
+    [
+      "accessibility › prop: autoComplete › allows overriding the autocomplete attribute",
+      "Checks the first TextInput hint override and the later slots. The browser hidden-input attribute and OS autofill delivery remain unverified.",
+    ],
+    [
+      "value handling › prop: onValueComplete › does not fire when a completion-making paste is canceled",
+      "Checks cancellation through TextInput replacement text. React Native does not identify clipboard provenance in the change event.",
+    ],
+    [
+      "interactions › pasting › fills consecutive slots when pasting a code",
+      "Checks the consecutive value and callback count. React Native reports input-change and supplies no input-paste provenance.",
+    ],
+    [
+      "interactions › external value changes › moves focus to the first empty slot when a controlled value is $name while focused",
+      "Checks the focus command and delivered host events for both rows. Native TextInput lacks the browser tabIndex contract.",
+    ],
+    [
+      "Form › prop: autoSubmit › keeps focus on the first invalid field when auto-submit is blocked",
+      "Checks the invalid state and per-host focus command. Physical focus needs device verification.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/otp-field/root/OTPFieldRoot.test.tsx",
+    title: "<OTPField.Root /> › " + title,
+    remaining,
+  })),
   {
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title: "<NumberField /> › Form › focuses the input when the field receives an error from Form",

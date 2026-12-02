@@ -534,6 +534,13 @@ function fieldValidityEdits(source, _file, wanted) {
 function fieldControlEdits(_source, _file, wanted) {
   const edits = [];
   for (const test of wanted) {
+    if (test.arguments[0].text === "renders once per keystroke for controlled input changes") {
+      for (const element of findAll(test, ts.isJsxSelfClosingElement)) {
+        if (element.tagName.getText() === "input") {
+          edits.push(replace(element.tagName, "TextInput"));
+        }
+      }
+    }
     if (test.arguments[0].text !== "validates when Enter is pressed outside a form") continue;
     for (const call of findAll(test, ts.isCallExpression)) {
       if (callName(call.expression) !== "fireEvent.keyDown") continue;
@@ -1314,6 +1321,10 @@ function sliderAccessibilityEdits(source, _file, wanted) {
 function renderedLabelEdits(_source, _file, wanted) {
   const edits = [];
   for (const test of wanted) {
+    for (const element of findAll(test, ts.isJsxSelfClosingElement)) {
+      if (element.tagName.getText() === "p") edits.push(replace(element.tagName, "Text"));
+      if (element.tagName.getText() === "label") edits.push(replace(element.tagName, "Pressable"));
+    }
     if (!test.arguments[0].text.endsWith("with the id of the render element")) continue;
     for (const node of findAll(test, ts.isCallExpression)) {
       const [id, value] = node.arguments;

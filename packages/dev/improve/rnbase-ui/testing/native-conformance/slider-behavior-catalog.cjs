@@ -123,9 +123,31 @@ const thumbFocus = inSuite(path(thumb, "events", "focus and blur"), [
   "does not commit field validation when moving focus between range thumbs",
   "commits field validation when focus moves from a thumb to an arbitrary Control child",
 ]);
+const thumbFocusCallbacks = inSuite(path(thumb, "events", "focus and blur"), [
+  "single thumb",
+  "multiple thumbs",
+]);
+const thumbStacking = path(
+  thumb,
+  "stacking order",
+  "keeps the most recently active thumb on top after focus moves away",
+);
 
 const dedicatedCases = {
   [rootPath]: {
+    "slider-contacts.native.test.tsx": [
+      path(commit, "commits a real touch track tap"),
+      path(
+        commit,
+        "keeps tracking a touch drag with touch listeners after the browser cancels the pointer",
+      ),
+      path(
+        root,
+        "events",
+        "does not call onValueCommitted on outside taps after a touch interaction",
+      ),
+      path(root, "events", "should not override the event.target on touch events"),
+    ],
     [focusFixture]: rootFocus,
     [keyboardFixture]: [...keyboardTitles, ...fixedKeyTitles],
     [behaviorFixture]: [
@@ -172,7 +194,7 @@ const dedicatedCases = {
     ],
   },
   [thumbPath]: {
-    [focusFixture]: thumbFocus,
+    [focusFixture]: [...thumbFocus, ...thumbFocusCallbacks, thumbStacking],
     [keyboardFixture]: inSuite(path(thumb, "prop: onKeyDown"), [
       "forwards key events that the slider does not handle",
       "forwards handled $key key events",
@@ -241,6 +263,16 @@ const validationState =
 const behaviorResiduals = [
   ...residual(
     rootPath,
+    [path(commit, "commits a real touch track tap")],
+    "The fixture sends a tap through React Native's responder dispatcher. Device touch delivery and browser compatibility event ordering remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [path(root, "events", "should not override the event.target on touch events")],
+    "Checks the original native target observed by an ancestor capture responder and the cloned target sent to onValueChange. DOM document and React touch-listener propagation are browser-specific.",
+  ),
+  ...residual(
+    rootPath,
     rootFocus,
     "The renderer spies on the actual adjustable host's focus and blur commands. Browser document.activeElement and device focus delivery remain platform checks.",
   ),
@@ -248,6 +280,16 @@ const behaviorResiduals = [
     thumbPath,
     thumbFocus,
     "Native focus notifications preserve the Field focus, touched, and validation assertions across a thumb handoff and exit. The original browser Tab order and physical focus navigation remain platform checks.",
+  ),
+  ...residual(
+    thumbPath,
+    thumbFocusCallbacks,
+    "Native focus notifications exercise the adjustable hosts and their callbacks. Browser Tab order and physical focus navigation remain platform checks.",
+  ),
+  ...residual(
+    thumbPath,
+    [thumbStacking],
+    "Checks relative native stacking during focus and the retained zIndex after blur. Browser-specific z-index values and Tab traversal remain platform checks.",
   ),
   ...residual(rootPath, [...keyboardTitles, ...fixedKeyTitles], renderKeyFocus),
   ...residual(

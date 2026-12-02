@@ -1,10 +1,167 @@
 import * as React from "react";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { NumberField } from "@rnbase-ui/react/number-field";
 
 function textEdit(text: string) {
   return { nativeEvent: { eventCount: 1, target: 1, text } };
 }
+
+describe("<NumberField.Input />", () => {
+  it("does not report a change when blurring a NaN value", async () => {
+    const onValueChange = jest.fn();
+    const onValueCommitted = jest.fn();
+    await render(
+      <NumberField.Root
+        value={NaN}
+        onValueChange={onValueChange}
+        onValueCommitted={onValueCommitted}
+      >
+        <NumberField.Input testID="number" />
+      </NumberField.Root>,
+    );
+    const input = screen.getByTestId("number");
+    await fireEvent(input, "focus", textEdit("NaN"));
+    await fireEvent(input, "blur", textEdit("NaN"));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onValueCommitted).not.toHaveBeenCalled();
+  });
+
+  describe("consumer-prevented defaults", () => {
+    it("ignores a change whose native default was already prevented", async () => {
+      const onValueChange = jest.fn();
+      const onChange = jest.fn(
+        (event: Parameters<NonNullable<NumberField.Input.Props["onChange"]>>[0]) =>
+          event.preventDefault(),
+      );
+      await render(
+        <NumberField.Root defaultValue={5} onValueChange={onValueChange}>
+          <NumberField.Input testID="number" onChange={onChange} />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      const event = {
+        ...textEdit("9"),
+        defaultPrevented: false,
+        preventDefault() {
+          this.defaultPrevented = true;
+        },
+      };
+      await fireEvent(input, "focus", textEdit("5"));
+      await fireEvent(input, "change", event);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(event.defaultPrevented).toBe(true);
+      expect(input).toHaveDisplayValue("5");
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe("<NumberField />", () => {
+  describe("typing behavior (parseable changes)", () => {
+    it("does not fire onValueChange for non-numeric composition/partial input", async () => {
+      const onValueChange = jest.fn();
+      const onValueCommitted = jest.fn();
+      await render(
+        <NumberField.Root onValueChange={onValueChange} onValueCommitted={onValueCommitted}>
+          <NumberField.Input testID="number" />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      await fireEvent(input, "focus", textEdit(""));
+      await fireEvent(input, "change", textEdit("n"));
+      await fireEvent(input, "change", textEdit("ni"));
+      expect(onValueChange).not.toHaveBeenCalled();
+      await fireEvent(input, "change", textEdit("一"));
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange.mock.lastCall?.[0]).toBe(1);
+      expect(onValueCommitted).not.toHaveBeenCalled();
+      await fireEvent(input, "blur", textEdit("一"));
+      expect(onValueCommitted).toHaveBeenCalledTimes(1);
+      expect(onValueCommitted.mock.lastCall?.[0]).toBe(1);
+    });
+  });
+
+  describe("integration: exotic inputs and IME", () => {
+    it.each([
+      ["Persian", "۱۲۳"],
+      ["Arabic-Indic", "١٢٣"],
+      ["fullwidth", "１２３"],
+      ["Han", "一二三"],
+    ] as const)("pastes %s numerals through the input contract", async (_, text) => {
+      const onValueChange = jest.fn();
+      const textBeforeBlur = jest.fn(() => screen.getByTestId("number").props.value);
+      await render(
+        <NumberField.Root defaultValue={0} onValueChange={onValueChange}>
+          <NumberField.Input testID="number" onBlur={textBeforeBlur} />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      await userEvent.setup().paste(input, text);
+      expect(textBeforeBlur).toHaveReturnedWith(text);
+      expect(input).toHaveDisplayValue("123");
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        123,
+        expect.objectContaining({ reason: "input-change" }),
+      );
+    });
+  });
+
+  describe("pasting", () => {
+    it("should allow pasting a valid number", async () => {
+      await render(
+        <NumberField.Root>
+          <NumberField.Input testID="number" />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      await userEvent.setup().paste(input, "123");
+      expect(input).toHaveDisplayValue("123");
+    });
+
+    it("should not allow pasting an invalid number", async () => {
+      await render(
+        <NumberField.Root>
+          <NumberField.Input testID="number" />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      await userEvent.setup().paste(input, "abc");
+      expect(input).toHaveDisplayValue("");
+      await fireEvent(input, "blur", textEdit(""));
+      expect(input).toHaveDisplayValue("");
+    });
+  });
+
+  describe("pasting at the caret", () => {
+    it("ignores a paste that does not parse to a number", async () => {
+      const onValueChange = jest.fn();
+      await render(
+        <NumberField.Root defaultValue={1} onValueChange={onValueChange}>
+          <NumberField.Input testID="number" />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      await userEvent.setup().paste(input, "abc");
+      expect(input).toHaveDisplayValue("1");
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("does not paste into a readOnly field", async () => {
+      const onValueChange = jest.fn();
+      await render(
+        <NumberField.Root defaultValue={1} readOnly onValueChange={onValueChange}>
+          <NumberField.Input testID="number" />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      expect(input).toHaveProp("editable", false);
+      await userEvent.setup().paste(input, "9");
+      expect(input).toHaveDisplayValue("1");
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+  });
+});
 
 describe("NumberField native localized input", () => {
   it("commits edits in pt-BR accounting currency and cancels the next edit", async () => {
