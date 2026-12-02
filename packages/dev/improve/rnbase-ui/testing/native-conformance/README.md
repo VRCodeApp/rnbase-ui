@@ -21,6 +21,8 @@ The native adapters use actual press, text-change, focus, blur, and image events
 
 The unfiltered gate compares actual Jest results with every harness mapping. Missing, extra, duplicate, skipped, and pending cases fail the audit. Test failures keep their original Jest diagnostics. Each run uses its own temporary generation directory. Jest starts in UTC to match upstream's unit command for the date-fns and Luxon fixtures.
 
+The [iOS collection replay](../device/collections/README.md) checks native Autocomplete scroll offsets and Combobox chip focus on an iOS simulator using the built public packages.
+
 ## Coverage at the upstream revision
 
 The inventory covers 360 test files at `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. Each mapped row records its exact upstream file, line, and suite and case title, plus the native file, title, and expected parameter count. A result report adds each executed Jest title and outcome. The table reports the unfiltered run of package `b48fe74b` and its authenticated fixtures.

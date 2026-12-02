@@ -1,0 +1,21 @@
+{
+  "name": "rnbase-collection-device",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "start": "react-native start"
+  },
+  "dependencies": {
+    "@rnbase-ui/react": "file:rnbase-ui-react-0.1.0.tgz",
+    "@rnbase-ui/utils": "file:rnbase-ui-utils-0.1.0.tgz",
+    "react": "19.3.1",
+    "react-native": "0.88.1"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.16",
+    "@react-native-community/cli": "20.2.0",
+    "@react-native-community/cli-platform-ios": "20.2.0",
+    "@react-native/babel-preset": "0.88.1",
+    "@react-native/metro-config": "0.88.1"
+  }
+}

@@ -1382,18 +1382,26 @@ behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
   title: "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
   remaining:
-    "The renderer verifies the popup closes on the native chip focus event. Whether an imperative View focus request produces that event depends on platform support and still needs device verification.",
+    "The iOS collection replay verifies native focus transfer and popup dismissal with a TextInput-rendered chip. On iOS 27.2 with React Native 0.88.1 Fabric, a stock chip View focus request leaves the editor focused and the popup open.",
 });
-for (const title of dedicatedCases["autocomplete/root/AutocompleteRoot.test.tsx"][
-  "autocomplete-viewport.native.test.tsx"
-]) {
-  behaviorResiduals.push({
+const [typingScrollCase, inlineScrollCase] =
+  dedicatedCases["autocomplete/root/AutocompleteRoot.test.tsx"][
+    "autocomplete-viewport.native.test.tsx"
+  ];
+behaviorResiduals.push(
+  {
     file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
-    title,
+    title: typingScrollCase,
     remaining:
-      "The renderer delivers measured viewport and editor events and verifies the real ScrollView command. The resulting physical scroll offset still needs device verification.",
-  });
-}
+      "The renderer asserts the ScrollView command. The separate iOS collection replay verifies the physical reset to zero after native text entry, with the outer scroll position and editor focus preserved.",
+  },
+  {
+    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+    title: inlineScrollCase,
+    remaining:
+      "The iOS collection replay verifies the native scroll offsets after twenty ArrowDown events delivered to the mounted editor handler. iOS hardware ArrowDown delivery remains unverified.",
+  },
+);
 behaviorResiduals.push({
   file: "src/select/filter-root/SelectFilterRoot.test.tsx",
   title:
