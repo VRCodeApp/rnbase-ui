@@ -95,12 +95,20 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
   },
   "avatar/image/AvatarImage.test.tsx": {
     "avatar.native.test.tsx": [
+      "<Avatar.Image /> › passes native image props to the rendered image",
       "<Avatar.Image /> › shows the image when only srcSet is provided",
+      "<Avatar.Image /> › passes responsive image props to the loading probe",
       "<Avatar.Image /> › prop: onLoadingStatusChange › fires when the image loads",
       "<Avatar.Image /> › prop: onLoadingStatusChange › fires when the image errors",
       "<Avatar.Image /> › prop: keepMounted › resets the status when a rendered image changes source",
       "<Avatar.Image /> › prop: keepMounted › preserves loaded status when the render element changes",
       "<Avatar.Image /> › prop: keepMounted › keeps the status reported by an element that does not forward a ref",
+      "<Avatar.Image /> › prop: keepMounted › mounts the image while loading without preloading it",
+      "<Avatar.Image /> › prop: keepMounted › loads the image without a detached preload",
+      "<Avatar.Image /> › prop: keepMounted › does not override source props in a render callback",
+      "<Avatar.Image /> › prop: keepMounted › resets the status when the source changes to an unloaded one",
+      "<Avatar.Image /> › animations › does not apply the not-loaded state attributes without keepMounted",
+      "<Avatar.Image /> › animations › does not apply data-ending-style with keepMounted",
     ],
   },
   "avatar/fallback/AvatarFallback.test.tsx": {
@@ -108,6 +116,8 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
       "<Avatar.Fallback /> › should not render the children if the image loaded",
       "<Avatar.Fallback /> › should render the fallback if the image fails to load",
       "<Avatar.Fallback /> › shows the fallback when a loaded image is unmounted",
+      "<Avatar.Fallback /> › keeps fallback mounted and image unmounted while the image is loading",
+      "<Avatar.Fallback /> › regression › keeps only one of image or fallback mounted when switching to image",
       "<Avatar.Fallback /> › prop: delay › shows the fallback when the delay has elapsed",
       "<Avatar.Fallback /> › prop: delay › shows the fallback immediately when delay is 0",
       "<Avatar.Fallback /> › prop: delay › shows the fallback when delay changes to 0",
@@ -181,6 +191,11 @@ const familyCases = [
 ];
 
 const nativeContracts = mergeCatalog("nativeContracts", {
+  "media-query.native.test.tsx": {
+    "React Native media queries › updates %s when window dimensions change": 3,
+    "React Native media queries › updates for changes in the native color scheme and unsubscribes": 1,
+    "React Native media queries › keeps the newest reduced-motion setting when the initial read finishes late": 1,
+  },
   "popup-close-barrier.native.test.tsx": {
     "native controlled popup close › reports both Escape requests while the first %s close waits": 2,
   },
@@ -189,20 +204,46 @@ const nativeContracts = mergeCatalog("nativeContracts", {
   },
 });
 
+const avatarResiduals = {
+  "image/AvatarImage.test.tsx": {
+    "passes native image props to the rendered image":
+      "Native Image takes density candidates via srcSet and request options via crossOrigin and referrerPolicy. It has no HTML sizes-based resource selection. The renderer checks props; a device is needed to verify the selected request and delivery.",
+    "passes responsive image props to the loading probe":
+      "Native uses the eventual Image host as its hidden loading probe. Its srcSet and fallback source are forwarded; Native Image has no HTML sizes-based resource selection.",
+    "prop: keepMounted › loads the image without a detached preload":
+      "The same Image handles load, becomes accessible, and clears the fallback without invoking Image.prefetch or Image.getSize. Physical device testing is needed to observe actual decode and native loader requests.",
+    "prop: keepMounted › does not override source props in a render callback":
+      "The source and srcSet survive the render prop spread and load on the same host. Native Image does not implement HTML sizes.",
+    "prop: keepMounted › resets the status when the source changes to an unloaded one":
+      "The renderer verifies the complete native load-to-error status sequence, including fallback visibility during the new request. It cannot resolve a warm cache at first paint or reproduce synchronous HTMLImageElement.complete.",
+    "animations › does not apply the not-loaded state attributes without keepMounted":
+      "The renderer checks that the loading probe and loaded Image have neither keepMounted-only attribute. Native currently removes the Image immediately on error, leaving no exit phase to inspect.",
+    "animations › does not apply data-ending-style with keepMounted":
+      "The replacement Image has loading state and no exit phase. Source changes remount the native request host; this does not exercise browser same-element CSS animation behavior.",
+  },
+  "fallback/AvatarFallback.test.tsx": {
+    "keeps fallback mounted and image unmounted while the image is loading":
+      "The same fallback is visible and the one-point Image probe is hidden. React Native keeps that probe mounted to receive the load event.",
+    "regression › keeps only one of image or fallback mounted when switching to image":
+      "The renderer verifies the hidden probe becomes the visible Image and the fallback unmounts after load. It does not exercise a competing CSS fallback exit animation.",
+  },
+};
+
 module.exports = {
   behaviorCases,
   dedicatedCases,
   familyCases: [...familyCases, ...lanes.flatMap((lane) => lane.familyCases ?? [])],
-  behaviorResiduals: lanes.flatMap((lane) => lane.behaviorResiduals ?? []),
+  behaviorResiduals: [
+    ...Object.entries(avatarResiduals).flatMap(([file, titles]) =>
+      Object.entries(titles).map(([title, remaining]) => ({
+        file: `src/avatar/${file}`,
+        title: `<Avatar.${file.startsWith("image/") ? "Image" : "Fallback"} /> › ${title}`,
+        remaining,
+      })),
+    ),
+    ...lanes.flatMap((lane) => lane.behaviorResiduals ?? []),
+  ],
   behaviorGaps: [
-    {
-      file: "src/avatar/fallback/AvatarFallback.test.tsx",
-      title:
-        "<Avatar.Fallback /> › keeps fallback mounted and image unmounted while the image is loading",
-      status: "unported-behavior",
-      reason:
-        "The native image stays mounted as a hidden one-pixel probe to receive the load event.",
-    },
     {
       file: "src/avatar/image/AvatarImage.test.tsx",
       title:
@@ -211,7 +252,6 @@ module.exports = {
       reason: "The fixture relies on a synchronously complete HTML image with zero natural width.",
     },
     ...[
-      "<Avatar.Image /> › passes responsive image props to the loading probe",
       "<Avatar.Image /> › prop: keepMounted › applies the source props after the ones configuring the request",
       "<Avatar.Image /> › prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration",
       "<Avatar.Image /> › animations › does not replay the enter animation for a cached image on hydration",
@@ -222,6 +262,16 @@ module.exports = {
       status: "browser-only",
       reason:
         "The browser fixture checks responsive HTML image request configuration or cached HTML image hydration.",
+    })),
+    ...[
+      "useMediaQuery › uses ssrMatchMedia for the server snapshot",
+      "useMediaQuery › uses the client matchMedia result as the server snapshot when noSsr is set",
+    ].map((title) => ({
+      file: "src/unstable-use-media-query/index.test.tsx",
+      title,
+      status: "unported-behavior",
+      reason:
+        "React Native mounts directly into its native host. The React Native renderer does not render and hydrate a server snapshot.",
     })),
     ...lanes.flatMap((lane) => lane.behaviorGaps ?? []),
   ],

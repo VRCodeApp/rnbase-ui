@@ -98,18 +98,19 @@ React.useEffect(() => {
     if (!wantsMotion) {
       return undefined;
     }
-    let canceled = false;
+    let live = true;
+    let receivedChange = false;
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => {
+      receivedChange = true;
+      setReducedMotion(enabled);
+    });
     void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (!canceled) {
+      if (live && !receivedChange) {
         setReducedMotion(enabled);
       }
     });
-    const subscription = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReducedMotion,
-    );
     return () => {
-      canceled = true;
+      live = false;
       subscription.remove();
     };
   }, [wantsMotion]);

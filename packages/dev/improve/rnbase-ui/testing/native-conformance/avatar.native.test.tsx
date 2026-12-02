@@ -25,6 +25,45 @@ function DelayedFallback({ delay }: { delay?: number }) {
 }
 
 describe("<Avatar.Image />", () => {
+  it("passes native image props to the rendered image", async () => {
+    const srcSet = `${source.uri} 1x, https://example.test/avatar@2x.png 2x`;
+    await render(
+      <Avatar.Root>
+        <Avatar.Image
+          crossOrigin="anonymous"
+          referrerPolicy="no-referrer"
+          testID="image"
+          src={source.uri}
+          srcSet={srcSet}
+        />
+      </Avatar.Root>,
+    );
+
+    await deliverImageEvent("load");
+    expect(screen.getByTestId("image").props).toMatchObject({
+      crossOrigin: "anonymous",
+      referrerPolicy: "no-referrer",
+      srcSet,
+      source,
+    });
+  });
+
+  it("passes responsive image props to the loading probe", async () => {
+    const fallback = { uri: "https://example.test/fallback.png" };
+    const srcSet = `${source.uri} 1x, https://example.test/avatar@2x.png 2x`;
+    await render(
+      <Avatar.Root>
+        <Avatar.Image src={fallback.uri} srcSet={srcSet} testID="image" />
+        <Avatar.Fallback>JD</Avatar.Fallback>
+      </Avatar.Root>,
+    );
+
+    const probe = screen.getByTestId("image", { includeHiddenElements: true });
+    expect(probe).not.toBeVisible();
+    expect(probe.props).toMatchObject({ source: fallback, srcSet });
+    expect(screen.getByText("JD")).toBeVisible();
+  });
+
   it("shows the image when only srcSet is provided", async () => {
     const srcSet = `${source.uri} 1x`;
     await render(
@@ -73,6 +112,106 @@ describe("<Avatar.Image />", () => {
   });
 
   describe("prop: keepMounted", () => {
+    it("mounts the image while loading without preloading it", async () => {
+      const prefetch = jest.spyOn(Image, "prefetch");
+      const getSize = jest.spyOn(Image, "getSize");
+      await render(
+        <Avatar.Root>
+          <Avatar.Image keepMounted source={source} testID="image" />
+          <Avatar.Fallback>JD</Avatar.Fallback>
+        </Avatar.Root>,
+      );
+
+      const image = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(image).toHaveProp("source", source);
+      expect(image).toHaveProp("data-loading", "");
+      expect(screen.getByText("JD")).toBeVisible();
+      expect(prefetch).not.toHaveBeenCalled();
+      expect(getSize).not.toHaveBeenCalled();
+    });
+
+    it("loads the image without a detached preload", async () => {
+      const prefetch = jest.spyOn(Image, "prefetch");
+      const getSize = jest.spyOn(Image, "getSize");
+      const onLoad = jest.fn();
+      await render(
+        <Avatar.Root>
+          <Avatar.Image keepMounted source={source} testID="image" alt="Jane Doe" onLoad={onLoad} />
+          <Avatar.Fallback>JD</Avatar.Fallback>
+        </Avatar.Root>,
+      );
+
+      const image = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(image).toHaveProp("source", source);
+      await deliverImageEvent("load");
+      expect(screen.getByRole("img", { name: "Jane Doe" })).toBe(image);
+      expect(screen.queryByText("JD")).toBeNull();
+      expect(onLoad).toHaveBeenCalledTimes(1);
+      expect(prefetch).not.toHaveBeenCalled();
+      expect(getSize).not.toHaveBeenCalled();
+    });
+
+    it("does not override source props in a render callback", async () => {
+      const srcSet = `${source.uri} 1x`;
+      await render(
+        <Avatar.Root>
+          <Avatar.Image
+            keepMounted
+            render={({ children: _children, ...props }) => (
+              <Image alt="" testID="image" source={source} srcSet={srcSet} {...props} />
+            )}
+          />
+          <Avatar.Fallback>JD</Avatar.Fallback>
+        </Avatar.Root>,
+      );
+
+      const image = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(image).toHaveProp("source", source);
+      expect(image).toHaveProp("srcSet", srcSet);
+      await deliverImageEvent("load");
+      expect(screen.getByTestId("image")).toBe(image);
+      expect(screen.queryByText("JD")).toBeNull();
+    });
+
+    it("resets the status when the source changes to an unloaded one", async () => {
+      const onLoadingStatusChange = jest.fn();
+      const missing = { uri: "https://example.test/missing-avatar.png" };
+      function Test({ imageSource }: { imageSource: typeof source }) {
+        return (
+          <Avatar.Root>
+            <Avatar.Image
+              keepMounted
+              source={imageSource}
+              testID="image"
+              onLoadingStatusChange={onLoadingStatusChange}
+            />
+            <Avatar.Fallback>JD</Avatar.Fallback>
+          </Avatar.Root>
+        );
+      }
+      const { rerender } = await render(<Test imageSource={source} />);
+      await deliverImageEvent("load");
+      expect(screen.queryByText("JD")).toBeNull();
+
+      await rerender(<Test imageSource={missing} />);
+      expect(screen.getByTestId("image", { includeHiddenElements: true })).toHaveProp(
+        "data-loading",
+        "",
+      );
+      expect(screen.getByText("JD")).toBeVisible();
+      await deliverImageEvent("error");
+      expect(screen.getByTestId("image", { includeHiddenElements: true })).toHaveProp(
+        "data-error",
+        "",
+      );
+      expect(onLoadingStatusChange.mock.calls.map(([status]) => status)).toEqual([
+        "loading",
+        "loaded",
+        "loading",
+        "error",
+      ]);
+    });
+
     it("resets the status when a rendered image changes source", async () => {
       const onLoadingStatusChange = jest.fn();
       const nextSource = { uri: "https://example.test/avatar-next.png" };
@@ -150,9 +289,109 @@ describe("<Avatar.Image />", () => {
       await expectLoadedStatusAfterRenderChange(DetachedRefImage);
     });
   });
+
+  describe("animations", () => {
+    it("does not apply the not-loaded state attributes without keepMounted", async () => {
+      const onLoadingStatusChange = jest.fn();
+      await render(
+        <Avatar.Root>
+          <Avatar.Image
+            source={source}
+            testID="image"
+            onLoadingStatusChange={onLoadingStatusChange}
+          />
+          <Avatar.Fallback>JD</Avatar.Fallback>
+        </Avatar.Root>,
+      );
+
+      const image = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(image).not.toHaveProp("data-loading");
+      expect(image).not.toHaveProp("data-error");
+      await deliverImageEvent("load");
+      expect(image).toBeVisible();
+      expect(image).not.toHaveProp("data-loading");
+      expect(image).not.toHaveProp("data-error");
+      await deliverImageEvent("error");
+      expect(screen.queryByTestId("image", { includeHiddenElements: true })).toBeNull();
+      expect(screen.getByText("JD")).toBeVisible();
+      expect(onLoadingStatusChange.mock.calls.map(([status]) => status)).toEqual([
+        "loading",
+        "loaded",
+        "error",
+      ]);
+    });
+
+    it("does not apply data-ending-style with keepMounted", async () => {
+      const nextSource = { uri: "https://example.test/avatar-next.png" };
+      function Test({ imageSource }: { imageSource: typeof source }) {
+        return (
+          <Avatar.Root>
+            <Avatar.Image keepMounted source={imageSource} testID="image" />
+            <Avatar.Fallback>JD</Avatar.Fallback>
+          </Avatar.Root>
+        );
+      }
+      const { rerender } = await render(<Test imageSource={source} />);
+      await deliverImageEvent("load");
+      expect(screen.getByTestId("image")).not.toHaveProp("data-loading");
+
+      await rerender(<Test imageSource={nextSource} />);
+      const nextImage = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(nextImage).toHaveProp("source", nextSource);
+      expect(nextImage).not.toHaveProp("data-ending-style");
+      expect(nextImage).toHaveProp("data-loading", "");
+    });
+  });
 });
 
 describe("<Avatar.Fallback />", () => {
+  function ToggleImage() {
+    const [showImage, setShowImage] = React.useState(false);
+    return (
+      <>
+        <Pressable role="button" onPress={() => setShowImage(true)}>
+          <Text>Show image</Text>
+        </Pressable>
+        <Avatar.Root>
+          <Avatar.Image source={showImage ? source : undefined} testID="image" />
+          <Avatar.Fallback testID="fallback">AC</Avatar.Fallback>
+        </Avatar.Root>
+      </>
+    );
+  }
+
+  it("keeps fallback mounted and image unmounted while the image is loading", async () => {
+    await render(<ToggleImage />);
+    expect(screen.queryByTestId("image", { includeHiddenElements: true })).toBeNull();
+    const fallback = screen.getByTestId("fallback");
+    expect(fallback).toBeVisible();
+
+    await userEvent.setup().press(screen.getByRole("button", { name: "Show image" }));
+    expect(screen.getByTestId("fallback")).toBe(fallback);
+    expect(fallback).toBeVisible();
+    const probe = screen.getByTestId("image", { includeHiddenElements: true });
+    expect(probe).toHaveStyle({ position: "absolute", opacity: 0, width: 1, height: 1 });
+    expect(probe).not.toBeVisible();
+  });
+
+  describe("regression", () => {
+    it("keeps only one of image or fallback mounted when switching to image", async () => {
+      await render(<ToggleImage />);
+      expect(screen.queryByTestId("image", { includeHiddenElements: true })).toBeNull();
+      expect(screen.getByTestId("fallback")).toBeVisible();
+
+      await userEvent.setup().press(screen.getByRole("button", { name: "Show image" }));
+      const probe = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(probe).not.toBeVisible();
+      expect(screen.getByTestId("fallback")).toBeVisible();
+
+      await deliverImageEvent("load");
+      expect(screen.getByTestId("image")).toBe(probe);
+      expect(probe).toBeVisible();
+      expect(screen.queryByTestId("fallback", { includeHiddenElements: true })).toBeNull();
+    });
+  });
+
   it("should not render the children if the image loaded", async () => {
     await render(
       <Avatar.Root>

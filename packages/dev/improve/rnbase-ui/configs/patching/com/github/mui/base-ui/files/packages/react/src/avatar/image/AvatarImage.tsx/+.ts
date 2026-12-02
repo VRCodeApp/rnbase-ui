@@ -149,9 +149,19 @@ const probeStyle = { position: "absolute", width: 1, height: 1, opacity: 0 } as 
         );
         body.replace(
           "return",
-          `return useRenderElement(
+          `const renderImage: typeof render = typeof render === "function"
+    ? (props, state) => {
+        // Omitted host props should not erase values supplied by the render callback.
+        const definedProps = Object.fromEntries(
+          Object.entries(props).filter(([, value]) => value !== undefined),
+        ) as typeof props;
+        return render(definedProps, state);
+      }
+    : render;
+
+  const element = useRenderElement(
     "img",
-    hiddenProbe ? { ...componentProps, style: probeStyle } : componentProps,
+    { className, render: renderImage, style: hiddenProbe ? probeStyle : style },
     {
       ref: forwardedRef,
       state,
@@ -171,11 +181,14 @@ const probeStyle = { position: "absolute", width: 1, height: 1, opacity: 0 } as 
           },
         },
         elementProps,
-        { key: sourceKey, ...(hiddenProbe && { "aria-hidden": true }) },
+        hiddenProbe ? { "aria-hidden": true } : undefined,
       ],
       stateAttributesMapping: avatarStateAttributesMapping,
     },
-  );`,
+  );
+
+  // Keep request identity out of the callback props while replacing stale native Image hosts.
+  return element && <React.Fragment key={sourceKey}>{element}</React.Fragment>;`,
         );
       }
       module.remove("export interface AvatarImageState", "export interface AvatarImageProps");
