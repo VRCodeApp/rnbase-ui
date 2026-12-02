@@ -37,6 +37,7 @@
     "#selection-collections": "./selection-collections.cjs",
     "#selection-controls": "./selection-controls.cjs",
     "#selection-overlays": "./selection-overlays.cjs",
+    "#selection-popup-utilities": "./selection-popup-utilities.cjs",
     "#selection-utilities": "./selection-utilities.cjs",
     "#shared-selection": "./shared-selection.cjs",
     "#shared-upstream": "./shared-upstream.cjs",

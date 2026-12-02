@@ -201,18 +201,18 @@ function behaviorRows(file, source) {
       ...utility,
     };
     if (selected.has(title)) {
-      const variants = nativeTitleVariants(
-        node,
-        title,
-        source,
-        behaviorCases[path]?.lowerBrowserGuards,
-      );
+      const selection = behaviorCases[path];
+      const exactTitles = selection.exactParameterTitles?.(node, title, source);
+      const variants =
+        exactTitles ?? nativeTitleVariants(node, title, source, selection.lowerBrowserGuards);
       return {
         ...row,
         status: "generated-behavior",
         nativeTitle: title,
         nativeFile: generatedName(path, "behavior"),
+        ...(selection.coverageScope ? { coverageScope: selection.coverageScope } : {}),
         ...(variants ? { nativeTitleVariants: variants } : {}),
+        ...(exactTitles ? { exactNativeTitles: true } : {}),
       };
     }
     if (dedicated.has(title))
@@ -541,10 +541,13 @@ function attachNativeResults(report, results) {
   for (const row of report.cases) {
     if (!row.nativeFile) continue;
     const suite = byFile.get(row.nativeFile);
-    const patterns = (row.nativeTitleVariants ?? [row.nativeTitle]).map(titlePattern);
+    const variants = row.nativeTitleVariants ?? [row.nativeTitle];
+    const patterns = row.exactNativeTitles ? [] : variants.map(titlePattern);
     const titles = (suite?.assertionResults ?? []).filter((test) => {
       const name = [...test.ancestorTitles, test.title].join(" › ");
-      return patterns.some((pattern) => pattern.test(name));
+      return row.exactNativeTitles
+        ? variants.includes(name)
+        : patterns.some((pattern) => pattern.test(name));
     });
     for (const test of titles) {
       if (matchedTests.has(test)) duplicateMappings++;
@@ -555,10 +558,21 @@ function attachNativeResults(report, results) {
       status,
       ...(status === "failed" ? { error: failureMessages[0]?.split("\n")[0] } : {}),
     }));
-    if (!titles.length || (row.parameterRows !== null && titles.length !== row.parameterRows)) {
+    const missingVariants = row.exactNativeTitles
+      ? variants.filter(
+          (title) =>
+            !titles.some((test) => [...test.ancestorTitles, test.title].join(" › ") === title),
+        )
+      : [];
+    if (
+      !titles.length ||
+      missingVariants.length ||
+      (row.parameterRows !== null && titles.length !== row.parameterRows)
+    ) {
       row.runMismatch = {
         expected: row.parameterRows,
         observed: titles.length,
+        ...(missingVariants.length ? { missingVariants } : {}),
         ...(suite?.message && titles.length === 0
           ? { loadError: suite.message.split("\n").slice(0, 8).join("\n") }
           : {}),

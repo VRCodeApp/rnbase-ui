@@ -4,6 +4,7 @@ const lanes = [
   require("#selection-controls"),
   require("#selection-overlays"),
   require("#selection-utilities"),
+  require("#selection-popup-utilities"),
 ];
 
 function mergeCatalog(name, core) {
