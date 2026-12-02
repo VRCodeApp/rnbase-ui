@@ -238,13 +238,16 @@ catalogs:
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8000
 
+patchedDependencies:
+  eslint-plugin-flatcap@0.1.0: b3cce63215a35b588af7864f6e8ab4054d60772c9598ea672c181e9dfe1d177d
+
 importers:
 
   .:
     devDependencies:
       eslint-plugin-flatcap:
         specifier: 'catalog:'
-        version: 0.1.0
+        version: 0.1.0(patch_hash=b3cce63215a35b588af7864f6e8ab4054d60772c9598ea672c181e9dfe1d177d)
       vite-plus:
         specifier: 'catalog:'
         version: 1.7.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.0)(@vitest/browser-preview@5.1.0)(@vitest/ui@5.1.0)(@voidzero-dev/vite-plus-core@8.3.8000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2))(jsdom@27.4.0(supports-color@8.1.1))(playwright@1.62.0)(publint@0.3.25)(terser@5.51.4)(typescript@7.0.2)(vitest@5.1.0)
@@ -349,12 +352,12 @@ importers:
       '@-/dev.improve.rnbase-ui.codemods':
         specifier: workspace:*
         version: link:../codemods
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../configs
       '@-/dev.improve.rnbase-ui.host':
         specifier: workspace:*
         version: link:../host
-      '@-/dev.improve.rnbase-ui.native':
-        specifier: workspace:*
-        version: link:../native
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -407,6 +410,12 @@ importers:
 
   packages/dev/improve/rnbase-ui/codemods:
     dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../configs
+      '@-/dev.improve.rnbase-ui.native':
+        specifier: workspace:*
+        version: link:../native
       '@codemod.com/jssg-types':
         specifier: 1.6.3
         version: 1.6.3
@@ -417,6 +426,1587 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+
+  packages/dev/improve/rnbase-ui/configs:
+    devDependencies:
+      '@codemod.com/jssg-types':
+        specifier: 1.6.3
+        version: 1.6.3
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/autocomplete/root/AutocompleteRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/avatar/image/AvatarImage.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/avatar/root/AvatarRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/button/Button.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/checkbox-group/CheckboxGroup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/checkbox/root/CheckboxRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/collapsible/panel/useCollapsiblePanel.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/collapsible/root/useCollapsibleRoot.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/collapsible/root/useNativeCollapsibleTransition.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/backdrop/ComboboxBackdrop.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/chip-remove/ComboboxChipRemove.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/chip/ComboboxChip.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/clear/ComboboxClear.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/empty/ComboboxEmpty.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/input/ComboboxInput.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/input/nativeComboboxInputProps.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/item/ComboboxItem.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/label/ComboboxLabel.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/list/ComboboxList.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/popup/ComboboxPopup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/portal/ComboboxPortal.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/portal/useNativeComboboxPortalBridge.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/root/AriaCombobox.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/status/ComboboxStatus.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/store.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/trigger/ComboboxTrigger.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/utils/ComboboxInternalDismissButton.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/utils/handleInputPress.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/utils/nativeCombobox.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/combobox/utils/parts.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/context-menu/root/ContextMenuRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/context-menu/trigger/ContextMenuTrigger.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/context-menu/trigger/useNativeContextMenuTrigger.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/dialog/popup/DialogPopup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/dialog/root/useDialogRoot.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/dialog/store/DialogStore.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/dialog/trigger/DialogTrigger.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/dialog/utils/useNativeDialogLabel.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/backdrop/DrawerBackdrop.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/content/DrawerContent.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/content/NativeDrawerKeyboardScrollView.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/content/useNativeDrawerKeyboardScroll.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/content/useNativeDrawerScrollGesture.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/indent/DrawerIndent.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/popup/DrawerPopup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/portal/DrawerPortal.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/root/DrawerRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/root/useDrawerSnapPoints.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/swipe-area/DrawerSwipeArea.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/viewport/DrawerViewport.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/viewport/nativeDrawerBackdropState.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/viewport/resolveNativeDrawerSnap.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/viewport/useNativeDrawerPan.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/drawer/virtual-keyboard-provider/nativeDrawerKeyboardScope.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/field/control/FieldControl.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/field/label/FieldLabel.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/field/root/FieldRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/field/root/NativeStandaloneField.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/field/root/useFieldValidation.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/filter-dropdown/empty/FilterDropdownEmpty.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/filter-dropdown/input/FilterDropdownInput.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/filter-dropdown/item/useFilterDropdownItem.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/filter-dropdown/list/FilterDropdownList.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/filter-dropdown/popup/useFilterDropdownPopup.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/form/Form.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/form/useNativeFormSubmit.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/host/index.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/host/index.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/input/Input.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/NativeHardwareKeyScope.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/composite/item/useCompositeItem.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/composite/list/CompositeList.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/composite/list/CompositeListModel.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/composite/list/compareNativeOrder.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/composite/listIndex.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/composite/root/useCompositeRoot.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/field-register-control/useFieldControlRegistration.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/field-root-context/useNativeCheckField.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/field-root-context/useSetFieldFocused.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/form-context/NativeFieldFormProvider.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/form-context/NativeFormContext.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/labelable-provider/LabelableProvider.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/labelable-provider/NativeLabelContext.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/labelable-provider/resolveNativeChoiceLabel.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/nativeEventPrevented.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/nativeEventTypes.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/nativeKeyboardEvent.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/resolveNativeHostType.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/use-button/useButton.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/useAnchorPositioning.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/useNativeAnchoredLayout.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/useNativeLiveRegionAnnouncement.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/useRenderElement.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/internals/useValueChanged.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/backdrop/MenuBackdrop.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/filter-root/MenuFilterContext.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/filter-root/MenuFilterDropdown.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/filter-root/MenuFilterList.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/filter-root/nativeFilteredMenuOrder.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/filter-root/useMenuFilterKeyDown.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/filter-root/useVirtualFocusParentHandoff.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/filter-submenu-root/MenuFilterSubmenuRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/input/MenuInput.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/input/nativeMenuInput.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/item/useMenuItem.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/item/useMenuItemCommonProps.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/item/useNativeMenuItemProps.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/link-item/MenuLinkItem.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/list/MenuList.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/popup/MenuPopup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/portal/MenuPortal.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/portal/useNativeMenuPortalBridge.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/positioner/MenuPositioner.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/root/MenuRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/store/MenuStore.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/submenu-trigger/MenuSubmenuTrigger.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/trigger/MenuTrigger.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/utils/nativeMenuAnchor.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/utils/nativeMenuHardware.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/utils/nativeMenuLabel.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/utils/useNativeMenuOpenMethod.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/menu/utils/useSettledNativeMenuHighlight.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/backdrop/NavigationMenuBackdrop.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/content/NavigationMenuContent.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/link/NavigationMenuLink.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/list/NavigationMenuList.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/popup/NavigationMenuPopup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/portal/NavigationMenuPortal.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/positioner/NavigationMenuPositioner.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/positioner/NavigationMenuPositionerContext.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/root/NavigationMenuRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/root/NavigationMenuRootContext.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/trigger/NavigationMenuTrigger.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/navigation-menu/viewport/NavigationMenuViewport.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/number-field/input/NumberFieldInput.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/number-field/input/useNativeNumberFieldInput.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/number-field/root/NumberFieldRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/number-field/root/NumberFieldRootContext.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/number-field/root/nativeNumberInput.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/number-field/root/useNativeNumberFieldStep.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/number-field/root/useNumberFieldStepperButton.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/number-field/scrub-area/NumberFieldScrubArea.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/otp-field/input/OTPFieldInput.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/otp-field/root/OTPFieldRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/otp-field/root/nativeOTPFocus.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/otp-field/root/useNativeOTPForm.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/popover/popup/PopoverPopup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/popover/trigger/PopoverTrigger.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/radio-group/RadioGroup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/radio-group/RadioGroupContext.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/radio/root/RadioRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/rn-platform.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/rn-platform.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/rn-react-dom.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/rn-react-dom.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/scroll-area/content/ScrollAreaContent.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/scroll-area/corner/ScrollAreaCorner.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/scroll-area/root/ScrollAreaRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/scroll-area/root/ScrollAreaRootContext.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/scroll-area/scrollbar/ScrollAreaScrollbar.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/scroll-area/scrollbar/ScrollAreaScrollbarContext.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/scroll-area/thumb/ScrollAreaThumb.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/scroll-area/viewport/ScrollAreaViewport.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/scroll-area/viewport/ScrollAreaViewportContext.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/backdrop/SelectBackdrop.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/filter-root/SelectFilterDropdown.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/filter-root/SelectFilterItem.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/filter-root/SelectFilterList.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/filter-root/SelectFilterPopup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/filter-root/useSelectFilterKeyDown.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/filter-root/useSelectFilterTriggerProps.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/input/SelectInput.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/item/SelectItem.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/label/SelectLabel.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/list/SelectList.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/popup/SelectPopup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/portal/SelectPortal.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/portal/useNativeSelectPortalBridge.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/positioner/SelectPositioner.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/root/SelectRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/scroll-arrow/SelectScrollArrow.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/store.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/trigger/SelectTrigger.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/utils/nativeSelect.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/utils/useNativeSelectAlignment.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/select/utils/useNativeSelectScroll.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/slider/control/SliderControl.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/slider/indicator/SliderIndicator.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/slider/label/SliderLabel.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/slider/root/NativeSliderContext.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/slider/root/SliderRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/slider/root/useNativeSliderFocus.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/slider/root/useNativeValueForm.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/slider/thumb/SliderThumb.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/switch/root/SwitchRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/tabs/indicator/TabsIndicator.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/tabs/indicator/tabsLayoutMeasurements.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/tabs/indicator/useTabsIndicatorLayout.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/tabs/list/TabsList.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/tabs/list/TabsListContext.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/tabs/panel/TabsPanel.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/tabs/root/TabsRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/tabs/tab/TabsTab.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/portal/ToastPortal.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/positioner/ToastPositioner.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/provider/ToastNativeLifecycle.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/provider/ToastProvider.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/root/ToastRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/root/useToastSwipe.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/store.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/useToastManager.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/utils/ToastNativeParts.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/utils/useToastLabelPart.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toast/viewport/ToastViewport.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toolbar/button/ToolbarButton.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toolbar/input/ToolbarInput.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/toolbar/input/useToolbarInputNavigation.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/tooltip/trigger/nativeTooltipTargets.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/unstable-use-media-query/index.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/InternalBackdrop.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/focus/FloatingFocusManager.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/focus/NativeOverlayFocusContext.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/nativePopupItemMetadata.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/useClick.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/useClientPoint.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/useDismiss.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/useFocus.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/useHoverPopupInteraction.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/useHoverTriggerInteraction.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/useListNavigation.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/useOpenInteractionType.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/interactions/useTypeahead.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/popupHandle.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/popupPositioner.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/popupRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/portal/FloatingPortal.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/portal/FloatingPortalLite.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/portal/NativeOverlayLayer.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/portal/NativePortalHost.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/portal/useNativePortalBridge.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/positioning/floatingTypes.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/positioning/useFloating.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/store.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/useAnchoredPopupScrollLock.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/viewport/nativeListViewport.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/viewport/useNativeListHighlightScroll.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/viewport/useNativePopupViewport.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/popups/viewport/usePopupViewport.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/react/src/utils/useSwipeDismiss.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/addEventListener.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/isHTMLElement.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/nativeHostTypes.d.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/owner.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/platform/parts.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/shadowDom.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/store/StoreInspector.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/store/useStore.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/testUtils.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/useAnimationFrame.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
+
+  packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/utils/src/useIsoLayoutEffect.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../../../../../../..
 
   packages/dev/improve/rnbase-ui/host:
     dependencies:
@@ -501,6 +2091,10 @@ importers:
         version: 7.0.0
 
   packages/dev/improve/rnbase-ui/native:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs':
+        specifier: workspace:*
+        version: link:../configs
     devDependencies:
       '@codemod.com/jssg-types':
         specifier: 1.6.3
@@ -6762,7 +8356,7 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  eslint-plugin-flatcap@0.1.0: {}
+  eslint-plugin-flatcap@0.1.0(patch_hash=b3cce63215a35b588af7864f6e8ab4054d60772c9598ea672c181e9dfe1d177d): {}
 
   esprima@4.0.1: {}
 

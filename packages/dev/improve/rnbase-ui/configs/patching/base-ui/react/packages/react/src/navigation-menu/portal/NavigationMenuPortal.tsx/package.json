@@ -1,0 +1,12 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.base-ui.react.packages.react.src.navigation-menu.portal.navigationmenuportal.tsx",
+  "private": true,
+  "type": "module",
+  "imports": {},
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs": "workspace:*"
+  }
+}

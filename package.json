@@ -6,7 +6,7 @@
   "scripts": {
     "ready": "vp check && vp run check:rn:tooling && vp test run && vp run -r build && vp run test:rn:ast && vp run test:rn:package && vp run test:rn:parity",
     "build:rn": "vp run --no-cache @-/dev.improve.rnbase-ui.build#build",
-    "check:rn:tooling": "vp lint --type-check packages/dev/improve/rnbase-ui/build packages/dev/improve/rnbase-ui/codemods",
+    "check:rn:tooling": "vp lint --type-check packages/dev/improve/rnbase-ui/build packages/dev/improve/rnbase-ui/codemods packages/dev/improve/rnbase-ui/configs packages/dev/improve/rnbase-ui/native",
     "test:rn:ast": "vp run @-/dev.improve.rnbase-ui.codemods#test && vp run @-/dev.improve.rnbase-ui.native#test",
     "test:rn:package": "vp run @-/dev.improve.rnbase-ui.build#test",
     "test:rn:metro": "vp run @-/dev.improve.rnbase-ui.build#test:metro",

@@ -432,3 +432,48 @@ export function release(thumb, event) {
     rmSync(stage, { recursive: true, force: true });
   }
 });
+
+await test("a component patch runs after its family rule and must contribute a further edit", () => {
+  const directory = mkdtempSync(join(tmpdir(), "rnbase-ui-rule-order-"));
+  try {
+    const stage = join(directory, "sources");
+    mkdirSync(stage);
+    const file = "Part.native.tsx";
+    const general = join(directory, "family.mjs");
+    const specific = join(directory, "component.mjs");
+    const fixture = "export const opacity = 1;\nexport const part = <div />;\n";
+    const writeRule = (path: string, before: string, after: string) =>
+      writeFileSync(
+        path,
+        `export default { native(root) {
+        const match = root.find({ rule: { pattern: ${JSON.stringify(before)} } });
+        return match && root.commitEdits([match.replace(${JSON.stringify(after)})]);
+      } };`,
+      );
+    const plan = {
+      nativeRuntime: {},
+      general: { [file]: general },
+      native: { [file]: specific },
+      shared: {},
+      preserveHostImports: [],
+      utilityDeclarations: {},
+      createdDeclarations: [],
+    };
+    writeRule(general, "const opacity = 1;", "const opacity = 0.5;");
+    writeRule(specific, "const opacity = 0.5;", "const opacity = 0.25;");
+    writeFileSync(join(stage, file), fixture);
+    patchSources(stage, {}, plan);
+    const result = readFileSync(join(stage, file), "utf8");
+    assert.match(result, /export const opacity = 0\.25/);
+    assert.match(result, /<RNHost_div/);
+
+    writeRule(specific, "const opacity = 1;", "const opacity = 0.5;");
+    writeFileSync(join(stage, file), fixture);
+    assert.throws(
+      () => patchSources(stage, {}, plan),
+      /native JSSG pass did not change Part.native.tsx/,
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

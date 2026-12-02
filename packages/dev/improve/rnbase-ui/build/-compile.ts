@@ -106,9 +106,6 @@ export function compile(
         return root;
       }
       const file = normalize(root.fileName);
-      const nativeRenderer =
-        native && runtime && file === join(dist, "internals/useRenderElement.tsx");
-      let preparedRenderCallback = false;
       const visit: ts.Visitor = (node) => {
         if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
           return factory.updateImportDeclaration(
@@ -156,36 +153,8 @@ export function compile(
             ]);
           }
         }
-        if (
-          nativeRenderer &&
-          ts.isFunctionDeclaration(node) &&
-          node.name?.text === "evaluateRenderProp"
-        ) {
-          return ts.visitEachChild(node, visitNativeRender, context);
-        }
         return ts.visitEachChild(node, visit, context);
       };
-
-      function visitNativeRender(node: ts.Node): ts.VisitResult<ts.Node> {
-        if (
-          ts.isCallExpression(node) &&
-          ts.isIdentifier(node.expression) &&
-          node.expression.text === "render" &&
-          node.arguments.length === 2
-        ) {
-          preparedRenderCallback = true;
-          const [props, state] = node.arguments;
-          return factory.updateCallExpression(node, node.expression, node.typeArguments, [
-            factory.createCallExpression(
-              factory.createIdentifier("prepareHostRenderProps"),
-              undefined,
-              [factory.createIdentifier("element"), props],
-            ),
-            state,
-          ]);
-        }
-        return ts.visitEachChild(node, visitNativeRender, context);
-      }
 
       function rewrite(specifier: ts.StringLiteral) {
         const id = specifier.text;
@@ -243,29 +212,6 @@ export function compile(
       }
 
       const rewritten = ts.visitEachChild(root, visit, context);
-      if (nativeRenderer) {
-        if (!preparedRenderCallback) {
-          throw new Error(
-            `Cannot find the render callback invocation in ${file.slice(dist.length + 1)}`,
-          );
-        }
-        const prepareRender = factory.createImportDeclaration(
-          undefined,
-          factory.createImportClause(
-            false,
-            undefined,
-            factory.createNamedImports([
-              factory.createImportSpecifier(
-                false,
-                undefined,
-                factory.createIdentifier("prepareHostRenderProps"),
-              ),
-            ]),
-          ),
-          factory.createStringLiteral(relativeSpecifier(file, join(dist, "rn-host"))),
-        );
-        return factory.updateSourceFile(rewritten, [prepareRender, ...rewritten.statements]) as T;
-      }
       return (runtime ? rewritten : adaptPlatformTypes(context, rewritten, dist, native)) as T;
     };
   }

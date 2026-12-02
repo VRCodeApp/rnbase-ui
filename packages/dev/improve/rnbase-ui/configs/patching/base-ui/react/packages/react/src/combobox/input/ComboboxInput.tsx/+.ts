@@ -1,0 +1,163 @@
+import { definePatch } from "@-/dev.improve.rnbase-ui.configs/patch";
+
+import { createComboboxesEdits } from "@-/dev.improve.rnbase-ui.configs/edits";
+export default definePatch({
+  native: (root, file) => {
+    const {
+      edits,
+      kind,
+      find,
+      replace,
+      after,
+      removeProperty,
+      from,
+      removeImports,
+      method,
+      pair,
+      highlightReason,
+    } = createComboboxesEdits(root, file);
+    removeImports("@base-ui/utils/platform");
+    highlightReason();
+    after(
+      from("react"),
+      `
+import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
+import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
+import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
+import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
+import { nativeComboboxBoundaryProps, setNativeComboboxInputFocused } from '../utils/nativeCombobox.native';
+import { nativeComboboxInputProps } from './nativeComboboxInputProps.native';`,
+    );
+    after(
+      find("const inputOwnsFormValue = selectionMode === 'none' && !hasPositionerParent;"),
+      "\n  const registeredInsidePopup = React.useRef(false);",
+    );
+    replace(
+      "if (nextIsInsidePopup && !store.state.hasInputValue) { $$$BODY }",
+      `if (element) {
+      if (nextIsInsidePopup && !registeredInsidePopup.current && !store.state.hasInputValue) {
+        store.context.setInputValue('', createChangeEventDetails(REASONS.none));
+      }
+      registeredInsidePopup.current = nextIsInsidePopup;
+    }`,
+    );
+    replace("const [composingValue, setComposingValue] = React.useState<string | null>(null);");
+    replace(
+      "const isComposingRef = React.useRef(false);",
+      "const selectionStartRef = React.useRef<number | undefined>(undefined);",
+    );
+    edits.push(pair("value", "composingValue ?? inputValue").field("value").replace("inputValue"));
+    replace(
+      "(event.currentTarget.selectionStart ?? 0) === 0",
+      "(selectionStartRef.current ?? String(inputValue).length) === 0",
+    );
+    after(
+      find("const id = useBaseUiId(idProp ?? (!isInsidePopup ? rootId : undefined));"),
+      `
+  const focusInput = useStableCallback(() => store.context.inputRef.current?.focus());
+  const accessibilityLabel = useNativeLabelAction(id, !disabled && !hasPositionerParent, focusInput, store.context.inputRef);`,
+    );
+    after(
+      pair("aria-labelledby", "fieldLabelId"),
+      ",\n        ...nativeComboboxBoundaryProps(store),\n        'aria-label': hasPositionerParent ? undefined : accessibilityLabel",
+    );
+    removeProperty(method("onCompositionStart"));
+    removeProperty(method("onCompositionEnd"));
+    replace(
+      "const inputType = (nativeEvent as InputEvent).inputType;",
+      "const text = (nativeEvent as Event & { text?: string }).text;\n          if (text === undefined || disabled || readOnly || isNativeEventPrevented(event)) { return; }",
+    );
+    replace("const autofillLikeInput = !inputType || inputType === 'insertReplacementText';");
+    replace("const shouldOpenOnInput = isComposingRef.current || !autofillLikeInput;");
+    replace("readOnly || disabled || !trimmed || !shouldOpenOnInput", "!trimmed");
+    replace("if (isComposingRef.current) { $$$BODY }");
+    const inputValues = root
+      .findAll({ rule: { pattern: "event.currentTarget.value" } })
+      .filter(
+        (node) =>
+          node.range().start.index >
+          find(
+            "const inputChangeDetails = createChangeEventDetails(REASONS.inputChange, nativeEvent);",
+          ).range().end.index,
+      );
+    for (const node of inputValues) {
+      edits.push(node.replace("text"));
+    }
+    replace("const input = event.currentTarget;");
+    replace("const scrollAmount = input.scrollWidth - input.clientWidth;");
+    replace("const isRTL = direction === 'rtl';");
+    replace(
+      "if (event.key === 'Home') { $$$BODY }",
+      "if (event.key === 'Home' || event.key === 'End') { event.preventBaseUIHandler(); return; }",
+    );
+    replace("if (event.key === 'End') { $$$BODY }");
+    for (const node of root.findAll({ rule: { pattern: "input.value === ''" } })) {
+      edits.push(node.replace("inputValue === ''"));
+    }
+    replace(
+      "clickHighlightedItem(store, store.state.activeIndex, event.nativeEvent);",
+      "clickHighlightedItem(store, store.state.activeIndex, event);",
+    );
+    replace(
+      "clickHighlightedItem(store, activeIndex, nativeEvent);",
+      "clickHighlightedItem(store, activeIndex, event);",
+    );
+    replace(
+      "comboboxChipsContext?.chipsRef.current[nextIndex]?.focus();",
+      "focusNativeOverlayTarget(comboboxChipsContext?.chipsRef.current[nextIndex]);",
+    );
+    after(
+      find("setFocused(true);"),
+      "\n          setNativeComboboxInputFocused(store.context.inputRef.current, true);",
+    );
+    after(
+      find("setFocused(false);"),
+      "\n          setNativeComboboxInputFocused(store.context.inputRef.current, false);",
+    );
+    const validationProps = kind(
+      "identifier",
+      (node) => node.text() === "validationProps" && node.parent()?.is("array") === true,
+      "validation props array entry",
+    );
+    after(
+      validationProps,
+      ",\n      (props) => nativeComboboxInputProps(props, selectionStartRef, store.context.requestSubmit, disabled, readOnly)",
+    );
+    after(
+      find("const mounted = store.useState('mounted');"),
+      "\n  const grid = store.useState('grid');\n  const activeIndex = store.useState('activeIndex');",
+    );
+    const renderedInput = find("const renderedInput = $INPUT;");
+    after(
+      renderedInput,
+      `
+  const hardwareKeys: NativeHardwareKey[] = [];
+  if (!disabled && !readOnly) {
+    if (!grid) {
+      hardwareKeys.push('ArrowUp', 'ArrowDown');
+    } else if (open && activeIndex != null) {
+      hardwareKeys.push('ArrowLeft', 'ArrowRight');
+    }
+    if (open) {
+      hardwareKeys.push('Escape');
+    }
+  }
+  const hardwareKeyDown = (element?.props as React.ComponentPropsWithoutRef<'input'> | undefined)?.onKeyDown;`,
+    );
+    const renderedInputChild = kind(
+      "jsx_expression",
+      (node) => node.text() === "{renderedInput}",
+      "rendered input child",
+    );
+    edits.push(
+      renderedInputChild.replace(`<NativeHardwareInput
+        targetRef={store.context.inputRef}
+        keys={hardwareKeys}
+        onKeyDown={hardwareKeyDown}
+      >
+        {renderedInput}
+      </NativeHardwareInput>`),
+    );
+    return root.commitEdits(edits);
+  },
+});

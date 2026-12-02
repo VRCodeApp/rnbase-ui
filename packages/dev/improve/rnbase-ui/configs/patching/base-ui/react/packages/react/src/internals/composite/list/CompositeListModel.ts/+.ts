@@ -1,0 +1,50 @@
+import { definePatch } from "@-/dev.improve.rnbase-ui.configs/patch";
+
+import { createCollectionsEdits } from "@-/dev.improve.rnbase-ui.configs/edits";
+export default definePatch({
+  native: (root, file) => {
+    const { edits, one, importFrom } = createCollectionsEdits(root, file);
+    const connectionChecks = root.findAll({ rule: { pattern: "!node.isConnected" } });
+    if (connectionChecks.length !== 2) {
+      throw new Error(
+        `Native collection patch drift in ${file}: expected two connection predicates`,
+      );
+    }
+    connectionChecks.forEach((check) => edits.push(check.replace("node.isConnected === false")));
+    edits.push(
+      one("a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1").replace(
+        "compareNativeOrder(a, b)",
+      ),
+    );
+    const anchor = importFrom("./CompositeListContext");
+    edits.push(
+      anchor.replace(
+        `${anchor.text()}\nimport { compareNativeOrder } from './compareNativeOrder.native';`,
+      ),
+    );
+    edits.push(
+      one("textRef?.current?.textContent ?? item.element.textContent").replace(
+        "textRef?.current?.textContent ?? item.element.textContent ?? null",
+      ),
+    );
+    const flushMethods = root
+      .findAll<"method_definition">({
+        rule: { kind: "method_definition" },
+      })
+      .filter((node) => node.field("name")?.text() === "flush");
+    if (flushMethods.length !== 1) {
+      throw new Error(`Native collection patch drift in ${file}: expected one flush method`);
+    }
+    const [flush] = flushMethods;
+    edits.push({
+      startPos: flush.range().start.index,
+      endPos: flush.range().start.index,
+      insertedText: `hasNativeReorder() {
+    return !isInDocumentOrder(this.#observedNodes);
+  }
+
+  `,
+    });
+    return root.commitEdits(edits);
+  },
+});

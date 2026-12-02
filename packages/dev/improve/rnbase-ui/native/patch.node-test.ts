@@ -6,8 +6,59 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { collectionPatchTargets, formPatchTargets, nativePatch } from "#overrides";
-import { comboboxPatchTargets } from "#comboboxes";
+import { discoverPatches, generalNativePatch } from "@-/dev.improve.rnbase-ui.configs";
+
+import { nativePatch } from "#entry";
+const patches = await discoverPatches();
+const formPatchTargets = [
+  "checkbox-group/CheckboxGroup.tsx",
+  "field/description/FieldDescription.tsx",
+  "field/error/FieldError.tsx",
+  "field/root/FieldRoot.tsx",
+  "form/Form.tsx",
+  "internals/field-register-control/useFieldControlRegistration.ts",
+  "internals/labelable-provider/LabelableProvider.tsx",
+];
+const collectionPatchTargets = [
+  "accordion/panel/AccordionPanel.tsx",
+  "collapsible/panel/CollapsiblePanel.tsx",
+  "collapsible/root/useCollapsibleRoot.ts",
+  "internals/composite/list/CompositeList.tsx",
+  "internals/composite/list/CompositeListModel.ts",
+  "tabs/root/TabsRoot.tsx",
+  "tabs/panel/TabsPanel.tsx",
+  "toolbar/button/ToolbarButton.tsx",
+  "toolbar/input/ToolbarInput.tsx",
+  "toast/action/ToastAction.tsx",
+  "toast/close/ToastClose.tsx",
+  "toast/provider/ToastProvider.tsx",
+  "toast/store.ts",
+  "toast/useToastManager.ts",
+  "toast/utils/useToastLabelPart.ts",
+];
+const comboboxPatchTargets = [
+  "autocomplete/root/AutocompleteRoot.tsx",
+  "combobox/backdrop/ComboboxBackdrop.tsx",
+  "combobox/chip/ComboboxChip.tsx",
+  "combobox/chip-remove/ComboboxChipRemove.tsx",
+  "combobox/chips/ComboboxChips.tsx",
+  "combobox/clear/ComboboxClear.tsx",
+  "combobox/empty/ComboboxEmpty.tsx",
+  "combobox/input/ComboboxInput.tsx",
+  "combobox/input-group/ComboboxInputGroup.tsx",
+  "combobox/item/ComboboxItem.tsx",
+  "combobox/label/ComboboxLabel.tsx",
+  "combobox/list/ComboboxList.tsx",
+  "combobox/popup/ComboboxPopup.tsx",
+  "combobox/portal/ComboboxPortal.tsx",
+  "combobox/root/AriaCombobox.tsx",
+  "combobox/status/ComboboxStatus.tsx",
+  "combobox/store.ts",
+  "combobox/trigger/ComboboxTrigger.tsx",
+  "combobox/utils/ComboboxInternalDismissButton.tsx",
+  "combobox/utils/handleInputPress.ts",
+  "combobox/utils/parts.ts",
+];
 
 const codemod = createRequire(import.meta.url).resolve("codemod/codemod");
 const upstream = new URL(
@@ -183,6 +234,14 @@ function stageFixture(
       writeFileSync(file, transform(relative, readFileSync(source, "utf8")));
     }
 
+    const registry = join(target, "native-plan.mjs");
+    const native = Object.fromEntries(
+      targets.map((file) => [
+        file.replace(/\.tsx?$/, ".native$&"),
+        generalNativePatch(file) ?? patches.get(file)!.path,
+      ]),
+    );
+    writeFileSync(registry, "export default " + JSON.stringify({ native }));
     const result = spawnSync(
       codemod,
       [
@@ -194,6 +253,8 @@ function stageFixture(
         target,
         "--param",
         `dist=${target}`,
+        "--param",
+        `registry=${registry}`,
         "--allow-dirty",
         "--no-interactive",
         "--disable-analytics",
@@ -301,5 +362,43 @@ void test("native collection patches preserve the upstream list model and state 
       assert.match(toastManager, /actionProps\?: .*NativeHostProps<'button'>/);
     },
     collectionPatchTargets,
+  );
+});
+
+void test("shared rules handle ordinary components without a file-specific package", () => {
+  const header = "accordion/header/AccordionHeader.tsx";
+  assert.equal(patches.has(header), false);
+  assert.equal(generalNativePatch(header), undefined);
+  const meter = "meter/indicator/MeterIndicator.tsx";
+  const progress = "progress/indicator/ProgressIndicator.tsx";
+  assert.ok(generalNativePatch(meter));
+  assert.equal(generalNativePatch(meter), generalNativePatch(progress));
+  assert.equal(patches.has(meter) || patches.has(progress), false);
+});
+
+void test("a former override preserves independent upstream exports and existing hook bodies", () => {
+  const context = "navigation-menu/positioner/NavigationMenuPositionerContext.ts";
+  stageFixture(
+    (_path, source) =>
+      source.replace("return context;", "trackConsumer(context);\n  return context;") +
+      "\nexport const additionalContext = React.createContext(null);\n",
+    (target) => {
+      const source = readFileSync(join(target, context.replace(".ts", ".native.ts")), "utf8");
+      assert.match(source, /trackConsumer\(context\);\s*return context;/);
+      assert.match(source, /export const additionalContext = React.createContext\(null\)/);
+      assert.match(source, /arrowStyles\?: ViewStyle/);
+    },
+    [context],
+  );
+  stageFixture(
+    (_path, source) =>
+      source + "\nimport type { Side } from '../../internals/useAnchorPositioning';\n",
+    (_target, diagnostics) =>
+      assert.match(
+        diagnostics,
+        /expected one statement matching .*useAnchorPositioning.*, found 2/,
+      ),
+    [context],
+    1,
   );
 });

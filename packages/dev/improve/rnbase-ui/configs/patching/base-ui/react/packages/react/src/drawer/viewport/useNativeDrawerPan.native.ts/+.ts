@@ -1,0 +1,193 @@
+import { createModule } from "@-/dev.improve.rnbase-ui.configs/patch";
+
+export default createModule(
+  "Translate responder displacement into drawer transforms and snap decisions.",
+  `"use client";
+
+import * as React from "react";
+import type { GestureResponderEvent } from "react-native";
+import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import type { DrawerSwipeDirection } from "../root/DrawerRootContext";
+
+export const oppositeDrawerDirection = {
+  up: "down",
+  down: "up",
+  left: "right",
+  right: "left",
+} as const;
+
+export function isHorizontalDrawer(direction: DrawerSwipeDirection) {
+  return direction === "left" || direction === "right";
+}
+
+export function drawerTransform(direction: DrawerSwipeDirection, distance: number) {
+  const sign = direction === "left" || direction === "up" ? -1 : 1;
+  return isHorizontalDrawer(direction)
+    ? [{ translateX: distance * sign }]
+    : [{ translateY: distance * sign }];
+}
+
+const MIN_SAMPLE_DISTANCE = 1;
+const MIN_SAMPLE_DURATION = 4;
+const MAX_SAMPLE_AGE = 80;
+
+type Gesture = { primary: number; cross: number; time: number };
+type Release = {
+  distance: number;
+  velocity: number;
+  releaseVelocity: number;
+  event: GestureResponderEvent;
+};
+type Drag = {
+  origin: Gesture;
+  sample: Gesture;
+  velocity: number;
+  stationary: boolean;
+  scroll: ScrollGesture | undefined;
+};
+type ScrollGesture = {
+  canStart(distance: number): boolean;
+  onClaim(): void;
+  onEnd(): void;
+};
+
+// Drawer.Content supplies the current scroll bounds from its native render target.
+export const scrollGesture = new WeakMap<GestureResponderEvent["nativeEvent"], ScrollGesture>();
+
+export function useNativeDrawerPan({
+  direction,
+  enabled,
+  allowReverse = false,
+  canStart,
+  onMove,
+  onRelease,
+  onFinish,
+}: {
+  direction: DrawerSwipeDirection;
+  enabled: boolean;
+  allowReverse?: boolean | undefined;
+  canStart?: ((event: GestureResponderEvent) => boolean) | undefined;
+  onMove: (distance: number) => void;
+  onRelease: (release: Release) => void;
+  onFinish: () => void;
+}) {
+  const drag = React.useRef<Drag | null>(null);
+  const sign = direction === "left" || direction === "up" ? -1 : 1;
+  const horizontal = isHorizontalDrawer(direction);
+
+  function point(event: GestureResponderEvent): Gesture {
+    const { pageX, pageY, timestamp } = event.nativeEvent;
+    return {
+      primary: (horizontal ? pageX : pageY) * sign,
+      cross: horizontal ? pageY : pageX,
+      time: timestamp ?? Date.now(),
+    };
+  }
+
+  function recordSample(gesture: Drag, next: Gesture) {
+    const sample = gesture.sample;
+    if (next.time <= sample.time) {
+      return;
+    }
+    const distance = next.primary - sample.primary;
+    const stationary =
+      Math.abs(distance) < MIN_SAMPLE_DISTANCE &&
+      Math.abs(next.cross - sample.cross) < MIN_SAMPLE_DISTANCE;
+    // Ignore one stationary sample immediately before release, as emitted by Android.
+    const skip = stationary && !gesture.stationary;
+    gesture.stationary = stationary;
+    if (!skip) {
+      gesture.velocity = distance / Math.max(next.time - sample.time, MIN_SAMPLE_DURATION);
+      gesture.sample = next;
+    }
+  }
+
+  const finish = useStableCallback(() => {
+    if (drag.current) {
+      drag.current.scroll?.onEnd();
+      drag.current = null;
+      onFinish();
+    }
+  });
+  React.useLayoutEffect(() => {
+    if (!enabled) {
+      finish();
+    }
+  }, [enabled, finish]);
+  const onTouchStart = useStableCallback((event: GestureResponderEvent) => {
+    finish();
+    if (enabled && (event.nativeEvent.touches?.length ?? 1) === 1 && canStart?.(event) !== false) {
+      const origin = point(event);
+      drag.current = {
+        origin,
+        sample: origin,
+        velocity: 0,
+        stationary: false,
+        scroll: scrollGesture.get(event.nativeEvent),
+      };
+    }
+  });
+  const onMoveShouldSetResponder = useStableCallback((event: GestureResponderEvent) => {
+    const gesture = drag.current;
+    if (!gesture || !enabled || (event.nativeEvent.touches?.length ?? 1) > 1) {
+      return false;
+    }
+    const next = point(event);
+    const { origin } = gesture;
+    const distance = next.primary - origin.primary;
+    recordSample(gesture, next);
+    return (
+      (allowReverse ? Math.abs(distance) : distance) >= 8 &&
+      Math.abs(distance) > Math.abs(next.cross - origin.cross) &&
+      gesture.scroll?.canStart(distance) !== false
+    );
+  });
+  const onResponderMove = useStableCallback((event: GestureResponderEvent) => {
+    const gesture = drag.current;
+    if ((event.nativeEvent.touches?.length ?? 1) > 1) {
+      finish();
+    } else if (gesture && enabled) {
+      const next = point(event);
+      recordSample(gesture, next);
+      onMove(next.primary - gesture.origin.primary);
+    }
+  });
+  const onResponderRelease = useStableCallback((event: GestureResponderEvent) => {
+    const gesture = drag.current;
+    if (gesture && enabled) {
+      const next = point(event);
+      const distance = next.primary - gesture.origin.primary;
+      const duration = next.time - gesture.origin.time;
+      const sampleDistance = next.primary - gesture.sample.primary;
+      const sampleAge = next.time - gesture.sample.time;
+      let releaseVelocity = gesture.velocity;
+      if (sampleAge > MAX_SAMPLE_AGE) {
+        releaseVelocity = 0;
+      } else if (Math.abs(sampleDistance) >= MIN_SAMPLE_DISTANCE) {
+        releaseVelocity = sampleDistance / Math.max(sampleAge, MIN_SAMPLE_DURATION);
+      }
+      onRelease({
+        distance,
+        velocity: duration > 0 ? distance / Math.max(duration, 50) : 0,
+        releaseVelocity,
+        event,
+      });
+    }
+    finish();
+  });
+
+  return {
+    onTouchStart,
+    onTouchCancel: finish,
+    onMoveShouldSetResponder,
+    onResponderGrant(event: GestureResponderEvent) {
+      drag.current?.scroll?.onClaim();
+      onResponderMove(event);
+    },
+    onResponderMove,
+    onResponderRelease,
+    onResponderTerminate: finish,
+  };
+}
+`,
+);

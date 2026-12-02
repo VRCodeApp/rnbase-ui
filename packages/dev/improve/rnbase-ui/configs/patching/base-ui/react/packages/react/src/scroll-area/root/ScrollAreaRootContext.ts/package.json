@@ -1,0 +1,12 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.base-ui.react.packages.react.src.scroll-area.root.scrollarearootcontext.ts",
+  "private": true,
+  "type": "module",
+  "imports": {},
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs": "workspace:*"
+  }
+}

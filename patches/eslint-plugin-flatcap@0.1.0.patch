@@ -1,0 +1,63 @@
+diff --git a/src/rules.js b/src/rules.js
+index 9b08972ab248d01324324bd8fa08da7d6109787f..a742b7bb420b7ddbcec033918a73e48b4ddf7465 100644
+--- a/src/rules.js
++++ b/src/rules.js
+@@ -58,17 +58,20 @@ function manifestProblems(env, info) {
+   const main = exportEntry(manifest, ".");
+   if (!main.found || !main.targets.length)
+     problems.push('exports must expose a root entrypoint "."');
+-  const readme = path.join(info.dir, "README.md");
+-  try {
+-    if (
+-      fs
+-        .readFileSync(readme, "utf8")
+-        .replace(/^\uFEFF/, "")
+-        .split(/\r?\n/)[0] !== `# ${info.name}`
+-    )
+-      problems.push("README.md title must be the package name");
+-  } catch {
+-    problems.push("missing README.md");
++  // Private executable definitions share their catalog's documentation.
++  if (!env.definitionPackage(info.dir)) {
++    const readme = path.join(info.dir, "README.md");
++    try {
++      if (
++        fs
++          .readFileSync(readme, "utf8")
++          .replace(/^\uFEFF/, "")
++          .split(/\r?\n/)[0] !== `# ${info.name}`
++      )
++        problems.push("README.md title must be the package name");
++    } catch {
++      problems.push("missing README.md");
++    }
+   }
+   for (const field of dependencyFields) {
+     if (manifest[field] !== undefined && !isObject(manifest[field])) {
+diff --git a/src/workspace.js b/src/workspace.js
+index 5daaa85ad4b098c54a4937cc14e1a6b8f567a789..ab69797a652bd3227deea3e9b2839de96a912150 100644
+--- a/src/workspace.js
++++ b/src/workspace.js
+@@ -79,9 +79,13 @@ export function environment(context) {
+     owner && inside(path.resolve(packages, settings.wrappersDir ?? "com/npmjs"), owner.dir);
+   const detached =
+     managed && segments(path.relative(packages, owner.dir)).some((s) => s.startsWith("+"));
++  function definitionPackage(dir) {
++    return settings.definitionPackagesDir && inside(path.resolve(root, settings.definitionPackagesDir), dir) &&
++      info(dir).manifest?.private === true;
++  }
+   function expectedName(dir) {
+     return `${scope}/${segments(path.relative(packages, dir))
+-      .map((s) => s.replace(/^[+@]/, ""))
++      .map((s) => (definitionPackage(dir) ? s.toLowerCase() : s).replace(/^[+@]/, ""))
+       .join(".")}`;
+   }
+   function resolvePackage(name) {
+@@ -146,6 +150,7 @@ export function environment(context) {
+     detached,
+     info,
+     expectedName,
++    definitionPackage,
+     resolvePackage,
+     allPackages,
+   };

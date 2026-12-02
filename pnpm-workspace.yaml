@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - packages/dev/improve/rnbase-ui/*
+  - packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/*/src/**
   - npm/@rnbase-ui/react
   - npm/@rnbase-ui/utils
   - tools/*
@@ -32,3 +33,5 @@ allowBuilds:
   hermes-compiler: true
 minimumReleaseAgeExclude:
   - "@testing-library/react-native@14.1.1"
+patchedDependencies:
+  eslint-plugin-flatcap@0.1.0: patches/eslint-plugin-flatcap@0.1.0.patch

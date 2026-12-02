@@ -1,1 +1,1 @@
-export { nativeOverrides, nativePatch, nativePatchTargets } from "#overrides";
+export { nativePatch } from "#entry";

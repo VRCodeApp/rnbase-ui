@@ -98,7 +98,7 @@ export function createDeclarationTypeImports(factory: ts.NodeFactory, source: ts
   };
 }
 
-// Native overlays can reuse types from upstream sources with explicit extensions. Adapt those
+// Native variants can reuse types from upstream sources with explicit extensions. Adapt those
 // declarations in the native tree too, since a type-only import still pulls in the whole module.
 export function adaptNativeDeclarations(
   context: ts.TransformationContext,

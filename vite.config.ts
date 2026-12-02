@@ -10,6 +10,13 @@ export default defineConfig({
   fmt: { ignorePatterns: generated },
   lint: {
     ignorePatterns: generated,
+    settings: {
+      flatcap: {
+        rootDir: ".",
+        definitionPackagesDir:
+          "packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages",
+      },
+    },
     jsPlugins: [
       ...flatcap.configs.oxlint.jsPlugins,
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
@@ -18,6 +25,17 @@ export default defineConfig({
       {
         files: ["vite.config.ts", "packages/dev/improve/rnbase-ui/**"],
         rules: flatcap.configs.oxlint.rules,
+      },
+      {
+        // Patch subpackages mirror case-sensitive upstream filenames, including extensions.
+        // Their default export is executable JSSG configuration. Discovery verifies the
+        // private package manifest and path together; the catalog has one authoring guide.
+        files: [
+          "packages/dev/improve/rnbase-ui/configs/patching/base-ui/react/packages/*/src/**/+.ts",
+        ],
+        rules: {
+          "flatcap/public-entrypoints": "off",
+        },
       },
     ],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },

@@ -1,2 +1,0 @@
-export declare function ownerWindow(node: object | null): typeof globalThis;
-export declare function ownerDocument(node: object | null): Document;

@@ -4,20 +4,16 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#overrides": "./overrides.ts",
-    "#collections": "./collections.ts",
-    "#comboboxes": "./comboboxes.ts",
-    "#menus": "./menus.ts",
-    "#overlays": "./overlays.ts",
-    "#property-name": "./property-name.ts",
-    "#ranges": "./ranges.ts",
-    "#selects": "./selects.ts"
+    "#entry": "./entry.ts"
   },
   "exports": {
     ".": "./+.ts"
   },
   "scripts": {
     "test": "node --test ./patch.node-test.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs": "workspace:*"
   },
   "devDependencies": {
     "@codemod.com/jssg-types": "1.6.3",

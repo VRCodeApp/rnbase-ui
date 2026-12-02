@@ -1,0 +1,255 @@
+import { definePatch } from "@-/dev.improve.rnbase-ui.configs/patch";
+
+import { createComboboxesEdits } from "@-/dev.improve.rnbase-ui.configs/edits";
+export default definePatch({
+  native: (root, file) => {
+    const {
+      edits,
+      one,
+      kind,
+      find,
+      replace,
+      after,
+      from,
+      removeImports,
+      property,
+      pair,
+      highlightReason,
+    } = createComboboxesEdits(root, file);
+    removeImports(
+      "@base-ui/utils/visuallyHidden",
+      "@floating-ui/utils/dom",
+      "@floating-ui/react-dom",
+      "../../utils/scrollable",
+      "../../internals/getHiddenInputType",
+      "../../internals/handleHiddenInputInvalid",
+    );
+    edits.push(
+      from("@base-ui/utils/shadowDom").replace(
+        "import { getTarget } from '@base-ui/utils/shadowDom';",
+      ),
+    );
+    highlightReason();
+    after(
+      from("react"),
+      `
+import { useNativeValueForm } from '../../slider/root/useNativeValueForm.native';
+import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
+import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
+import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
+import { isNativeComboboxInputFocused, nativeComboboxContains } from '../utils/nativeCombobox.native';`,
+    );
+    edits.push(
+      pair("disabledIndices", "EMPTY_ARRAY").replace(`disabledIndices(index) {
+      const item = listRef.current[index];
+      return item == null ? !virtualized || grid : nativePopupItemMetadata.get(item)?.disabled === true;
+    },
+    navigateUnmounted: virtualized && !grid`),
+    );
+    replace("const hiddenInputElementRef = React.useRef<HTMLInputElement | null>(null);");
+    replace("const positionerElement = store.useState('positionerElement');");
+    replace("const inputOwnsFormValue = store.useState('inputOwnsFormValue');");
+    after(
+      find("const triggerRef = useValueAsRef(triggerElement);"),
+      `
+  const currentInputValue = useValueAsRef(String(inputValue));
+  const controlRef = inputInsidePopup ? triggerRef : inputRef;
+  const getRequiredError = () =>
+    required && (fieldRawValue == null || fieldRawValue === '' ||
+      (Array.isArray(fieldRawValue) && fieldRawValue.length === 0)) ? REQUIRED_CONSTRAINT : undefined;
+  const nativeForm = useNativeValueForm({
+    controlRef, id, form, name, value: fieldStringValue, disabled, getError: getRequiredError,
+  });
+  useNativeFieldConstraint(validation, controlRef, !disabled && required, getRequiredError);
+  const mergedInputRef = useMergedRefs(inputRefProp, setValidityData === NOOP ? undefined : validation.inputRef);
+  useIsoLayoutEffect(() => mergedInputRef?.(inputElement), [inputElement, mergedInputRef]);`,
+    );
+    replace(
+      "const { openMethod, triggerProps } = useOpenInteractionType(open);",
+      `const { openMethod: pressMethod, triggerProps } = useOpenInteractionType(open, true);
+  const openChangeReason = store.useState('openChangeReason');
+  const openMethod = open && openChangeReason === REASONS.listNavigation ? 'keyboard' : pressMethod;`,
+    );
+    replace("const isTypedInput = $TYPE;", "");
+    replace("const event = eventDetails.event as Event;");
+    replace("const inputType = (event as InputEvent).inputType;");
+    const typed = find("if (isTypedInput) { $$$BODY }");
+    const body = typed.field("consequence")!;
+    const browserStatements = [
+      "const list = store.state.listElement;",
+      "if (!store.state.virtualized && list) { $$$BODY }",
+    ].map((pattern) => one(body.findAll({ rule: { pattern } }), pattern));
+    const removed = new Set<number>();
+    for (const statement of browserStatements) {
+      removed.add(statement.id());
+      for (let comment = statement.prev(); comment?.is("comment"); comment = comment.prev()) {
+        removed.add(comment.id());
+      }
+    }
+    const typedBody = body.children().filter((node) => node.isNamed() && !removed.has(node.id()));
+    edits.push(
+      typed.replace(`viewportQuery.current = { previous: String(inputValue), value: next };
+        ${typedBody.map((node) => node.text()).join("\n        ")}`),
+    );
+    replace("const targetEl = getTarget(event) as HTMLElement | null;");
+    replace("const href = closest(targetEl, 'a')?.getAttribute('href');");
+    replace("if (href) { $$$BODY }");
+    replace("setSelectedValueUnwrapped(nextValue);");
+    const shouldFillInput = find("if (shouldFillInput) { $$$BODY }");
+    edits.push(
+      shouldFillInput.replace(`if (shouldFillInput) {
+        const inputDetails = createChangeEventDetails(eventDetails.reason, eventDetails.event);
+        setInputValue(stringifyValueLabel(nextValue), inputDetails);
+        if (selectionMode === 'none' && inputDetails.isCanceled) {
+          eventDetails.cancel();
+          return;
+        }
+      }
+      setSelectedValueUnwrapped(nextValue);`),
+    );
+    replace(
+      "inputRef.current ? inputRef.current.value.trim() !== '' : false",
+      "inputRef.current != null && String(inputValue).trim() !== ''",
+    );
+    replace(
+      "const requestSubmit = useStableCallback(() => { $$$BODY });",
+      `const [submitRequest, setSubmitRequest] = React.useState<React.SyntheticEvent>();
+  const requestSubmit = useStableCallback((event: React.SyntheticEvent) => {
+    if (nativeForm) {
+      event.persist?.();
+      setSubmitRequest(event);
+    }
+  });
+  const submit = useStableCallback((event: React.SyntheticEvent) => nativeForm?.submit(event));
+  React.useEffect(() => {
+    if (submitRequest) {
+      setSubmitRequest(undefined);
+      submit(submitRequest);
+    }
+  }, [submit, submitRequest]);`,
+    );
+    for (const [right, expected] of [
+      ["''", 2],
+      ["stringVal", 1],
+    ] as const) {
+      const expression = `inputRef.current.value !== ${right}`;
+      const nodes = root.findAll<"binary_expression">({ rule: { pattern: expression } });
+      if (nodes.length !== expected) {
+        throw new Error(
+          `Native combobox patch drift in ${file}: expected ${expected} ${expression}`,
+        );
+      }
+      for (const node of nodes) {
+        edits.push(node.field("left").replace("String(inputValue)"));
+      }
+    }
+    replace(
+      "inputRef.current && inputRef.current.value.trim() !== ''",
+      "currentInputValue.current.trim() !== ''",
+    );
+    const restoredIndex = find(
+      "store.set('activeIndex', toggledIndex !== -1 ? toggledIndex : findSelectionIndex($$$ARGS));",
+    );
+    const restoredSelection = restoredIndex.find({
+      rule: { pattern: "toggledIndex !== -1 ? toggledIndex : findSelectionIndex($$$ARGS)" },
+    })!;
+    edits.push(restoredIndex.replace(`setIndices({ activeIndex: ${restoredSelection.text()} });`));
+    const clearRestore = kind(
+      "expression_statement",
+      (node) => node.text().startsWith("queueMicrotask(") && node.text().includes("toggledIndex"),
+      "async query-clear highlight restoration",
+    );
+    after(clearRestore, "\n        if (!hasItems && !hasFilteredItemsProp) return;");
+    replace(
+      "const resolvedPopupRef: React.RefObject<HTMLElement | null> = React.useMemo($FACTORY, $DEPS);",
+      "const resolvedPopupRef = popupRef;",
+    );
+    replace("activeElement(input.ownerDocument) !== input", "!isNativeComboboxInputFocused(input)");
+    replace(
+      "const listElement = store.useState('listElement');",
+      "const listId = store.useState('listId');",
+    );
+    replace(
+      "const ariaControls = expanded ? listElement?.id : undefined;",
+      "const ariaControls = expanded ? listId : undefined;",
+    );
+    after(
+      pair("listElement", "null"),
+      ",\n          listId: undefined,\n          activeItemId: undefined",
+    );
+    after(pair("labelId", "undefined"), ",\n          nativeLabel: undefined");
+    after(
+      find("const activeIndex = store.useState('activeIndex');"),
+      "\n  const activeItemId = store.useState('activeItemId');",
+    );
+    after(
+      find("const inline = store.useState('inline');"),
+      `
+  const viewportQuery = React.useRef<{previous: string; value: string} | null>(null);
+  const resetViewport = useNativeListHighlightScroll(store, (open || inline) && !virtualized, activeIndex, () => ({
+    list: store.state.listElement,
+    boundary: popupRef.current,
+    input: inputRef.current,
+    item: listRef.current[store.state.activeIndex ?? -1] ?? null,
+  }));
+  useIsoLayoutEffect(() => {
+    const request = viewportQuery.current;
+    if (!request) return;
+    const value = String(inputValue);
+    if (value === request.value) {
+      viewportQuery.current = null;
+      if (value !== request.previous) resetViewport();
+    } else if (value !== request.previous || (!open && !inline)) {
+      viewportQuery.current = null;
+    }
+  }, [inline, inputValue, open, resetViewport]);`,
+    );
+    replace(
+      "if (options.activeIndex !== undefined) { update.activeIndex = options.activeIndex; }",
+      `if (options.activeIndex !== undefined) {
+        update.activeIndex = options.activeIndex;
+        setNativeListPointerHighlight(store, options.type === REASONS.pointer
+          ? listRef.current[options.activeIndex ?? -1] ?? null : null);
+      }`,
+    );
+    replace("const ariaExpanded = expanded ? 'true' : 'false';");
+    replace(
+      "const role: ElementProps = React.useMemo($FACTORY, $DEPS);",
+      `const role: ElementProps = React.useMemo(() => ({
+    reference: {
+      autoComplete: formAutoComplete ?? 'off',
+      spellCheck: false,
+      autoCorrect: false,
+      autoCapitalize: 'none',
+      role: 'combobox',
+      'aria-expanded': expanded,
+      'aria-haspopup': ariaHasPopup,
+      'aria-controls': ariaControls,
+      'aria-activedescendant': expanded ? activeItemId : undefined,
+      'aria-autocomplete': readOnly ? 'none' : autoComplete,
+    },
+    floating: { role: 'presentation' },
+  }), [activeItemId, ariaControls, ariaHasPopup, autoComplete, expanded, formAutoComplete, readOnly]);`,
+    );
+    edits.push(pair("touchOpenDelay", "inputInsidePopup ? 0 : 100").field("value").replace("0"));
+    for (const element of [
+      "triggerElement",
+      "clearRef.current",
+      "chipsContainerRef.current",
+      "inputGroupElement",
+    ]) {
+      replace(`contains(${element}, target)`, `nativeComboboxContains(${element}, target)`);
+    }
+    replace(
+      "const hiddenInputRef = useMergedRefs(inputRefProp, validation.inputRef, hiddenInputElementRef);",
+    );
+    replace("const serializedValue = React.useMemo($CALLBACK, $DEPS);");
+    replace("const hasMultipleSelection = $VALUE;");
+    replace("const hiddenInputName = $VALUE;");
+    replace("const hiddenInputs = React.useMemo($CALLBACK, $DEPS);");
+    replace("const children = $FRAGMENT;", "const children = props.children;");
+    const inputRefType = property("inputRef").field("type")!;
+    edits.push(inputRefType.replace(": React.Ref<import('react-native').TextInput> | undefined"));
+    return root.commitEdits(edits);
+  },
+});

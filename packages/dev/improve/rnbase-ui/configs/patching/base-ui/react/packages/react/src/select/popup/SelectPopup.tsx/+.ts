@@ -1,0 +1,219 @@
+import { definePatch, editStatements } from "@-/dev.improve.rnbase-ui.configs/patch";
+
+export default definePatch({
+  native(root) {
+    return editStatements(root, (module) => {
+      module.replace(
+        "import from @floating-ui/utils",
+        `import { useWindowDimensions } from "react-native";
+
+import { useOpenChangeComplete } from "../../internals/useOpenChangeComplete";
+
+import { resolveRenderedId } from "../../internals/resolveRenderedId";
+
+import { useRenderElement } from "../../internals/useRenderElement";
+
+import {
+  FloatingFocusManager,
+  type NativeOverlayFocus,
+} from "../../utils/popups/focus/FloatingFocusManager.native";
+
+import { popupTransitionStateMapping } from "../../utils/popups/popupStateMapping";
+
+import { useSelectFilterImpl } from "../filter-root/SelectFilterContext";
+
+import { useSelectPositionerContext } from "../positioner/SelectPositionerContext";`,
+      );
+      module.remove(
+        "import from @base-ui/utils/addEventListener",
+        "import from @base-ui/utils/platform",
+        "import from @base-ui/utils/useStableCallback",
+        "import from @base-ui/utils/owner",
+        "import from @base-ui/utils/useIsoLayoutEffect",
+        "import from @base-ui/utils/useAnimationFrame",
+        "import from @base-ui/utils/useEnhancedClickHandler",
+        "import from @base-ui/utils/clamp",
+        'import { platform as floatingPlatform } from "@floating-ui/react-dom" ;',
+        'import type { ClientRectObject } from "@floating-ui/react-dom" ;',
+        'import { FloatingFocusManager } from "../../utils/popups/focus/FloatingFocusManager" ;',
+        'import type { FloatingFocusManagerProps } from "../../utils/popups/focus/FloatingFocusManager" ;',
+        "import from ../../internals/types",
+      );
+      module.replace(
+        "import from ../../utils/popups/popupStateMapping",
+        `import { useNativeSelectScroll } from "../utils/useNativeSelectScroll.native";
+
+import type { SelectPopupProps as WebPopupProps, SelectPopupState } from "./SelectPopup.tsx";
+
+export type { SelectPopupState } from "./SelectPopup.tsx";
+
+export interface SelectPopupProps extends Omit<WebPopupProps, "finalFocus"> {
+  finalFocus?: NativeOverlayFocus | undefined;
+}`,
+      );
+      module.remove(
+        "import from ../../internals/useAnchorPositioning",
+        "import from ../../internals/useTransitionStatus",
+        "import from ../positioner/SelectPositionerContext",
+        "import from ../../utils/styles",
+        "import from ../../internals/useOpenChangeComplete",
+        "import from ../../internals/useRenderElement",
+        "import from ./utils",
+        "import from ../../internals/createBaseUIEventDetails",
+        "import from ../../internals/reasons",
+        "import from ../../toolbar/root/ToolbarRootContext",
+        "import from ../../internals/composite/composite",
+        "import from ../../internals/getDisabledMountTransitionStyles",
+        "import from ../../utils/scrollEdges",
+        "import from ../../internals/csp-context/CSPContext",
+        "import from ../../internals/direction-context/DirectionContext",
+        "import from ../positioner/SelectPositionerCssVars",
+        "import from ../filter-root/SelectFilterContext",
+      );
+      module.replace(
+        "interface SelectPopupPlainProps",
+        `interface SelectPopupPlainProps extends SelectPopupProps {
+  initialFocus?: NativeOverlayFocus | undefined;
+}`,
+      );
+      {
+        const body = module.body("export const SelectPopupPlain");
+        body.replace(
+          "const { render",
+          `const {
+    render: _render,
+    className: _className,
+    style: _style,
+    finalFocus,
+    initialFocus,
+    ...elementProps
+  } = componentProps;`,
+        );
+        body.before(
+          "const multiple",
+          `const { side, align } = useSelectPositionerContext();
+
+const open = store.useState("open");
+
+const mounted = store.useState("mounted");
+
+const id = store.useState("id");
+
+const labelId = store.useState("labelId");
+
+const nativeLabel = store.useState("nativeLabel");`,
+        );
+        body.remove(
+          "const highlightItemOnHover",
+          "const { side",
+          "const insideToolbar",
+          "const direction",
+          "const { nonce",
+          "const id",
+          "const open",
+        );
+        body.replace("const instantType", 'const instant = store.useState("instantType");');
+        body.remove("const mounted");
+        body.remove("const triggerElement", "const positionerElement");
+        body.replace(
+          "const reachedMaxHeightRef",
+          `const setPopupElement = store.useStateSetter("popupElement");
+
+const setPopupId = store.useStateSetter("popupNativeId");
+
+const state: SelectPopupState = { open, side, align, transitionStatus, instant };
+
+const scroll = useNativeSelectScroll(store, listElement == null);
+
+const { height } = useWindowDimensions();
+
+const popupId = resolveRenderedId(componentProps, id ? \`\${id}-list\` : undefined);
+
+const ref = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      scroll.ref(node);
+      setPopupElement(node);
+      setPopupId(node ? popupId : undefined);
+    },
+    [popupId, scroll.ref, setPopupElement, setPopupId],
+  );`,
+        );
+        body.remove(
+          "const initialPlacedRef",
+          "const originalPositionerStylesRef",
+          "const scrollArrowFrame",
+          "const handleScroll",
+          "React . useImperativeHandle",
+        );
+        body.replace(
+          "useOpenChangeComplete ( { open",
+          `useOpenChangeComplete({
+    open,
+    ref: store.context.popupRef,
+    onComplete() {
+      if (open) store.context.onOpenChangeComplete?.(true);
+    },
+  });`,
+        );
+        body.remove(
+          "const state",
+          "useIsoLayoutEffect ( ( ) => { if ( !",
+          "useIsoLayoutEffect ( ( ) => { if ( open",
+          "useIsoLayoutEffect ( ( ) => { const",
+          "React . useEffect ( ( ) => {",
+          "const defaultProps",
+        );
+        body.replace(
+          "const element",
+          `const element = useRenderElement("rn-scroll-view" as "div", componentProps, {
+    ref: [forwardedRef, store.context.popupRef, ref],
+    state,
+    stateAttributesMapping: popupTransitionStateMapping,
+    props: [
+      popupProps,
+      listElement
+        ? { role: "presentation" }
+        : {
+            role: "listbox",
+            "aria-multiselectable": multiple || undefined,
+            "aria-readonly": readOnly || undefined,
+            "aria-labelledby": labelId,
+            "aria-label": nativeLabel,
+          },
+      { id: popupId, style: { maxHeight: height * 0.75 } },
+      scroll.props,
+      elementProps,
+    ],
+  });`,
+        );
+        body.replace(
+          "return",
+          `return (
+    <FloatingFocusManager
+      store={store}
+      modal={false}
+      disabled={!mounted}
+      openInteractionType={openMethod}
+      initialFocus={initialFocus}
+      returnFocus={finalFocus}
+      restoreFocus
+    >
+      {element}
+    </FloatingFocusManager>
+  );`,
+        );
+      }
+      module.remove("export interface SelectPopupProps", "export interface SelectPopupState");
+      module.remove(
+        "function getMaxPopupHeight",
+        "function getMaxScrollTop",
+        "function getScale",
+        "function normalizeSize",
+        "function normalizeRect",
+        "const TRANSFORM_STYLE_RESETS",
+        "type TransformStyleProperty",
+        "function unsetTransformStyles",
+      );
+    });
+  },
+});

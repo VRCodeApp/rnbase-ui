@@ -12,13 +12,17 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { patchSources } from "@-/dev.improve.rnbase-ui.codemods";
+import {
+  patchNativeRuntime,
+  patchSources,
+  patchUtilityDeclarations,
+} from "@-/dev.improve.rnbase-ui.codemods";
 import { hostTemplates } from "@-/dev.improve.rnbase-ui.host";
-import { nativeOverrides, nativePatch, nativePatchTargets } from "@-/dev.improve.rnbase-ui.native";
+import { preparePatches } from "@-/dev.improve.rnbase-ui.configs";
 import { bundleWebHost } from "#bundle-web-host";
 import { compile } from "#compile";
 import { copySources, relativeSpecifier } from "#files";
-import { prepareUtilities, splitUtilities } from "#split-utils";
+import { utilityEntries, splitUtilities } from "#split-utils";
 import { vendorWebPositioning } from "#vendor-web-positioning";
 import { verifyHostRenderer } from "#verify-host-renderer";
 import { verifyWebImports } from "#verify-web";
@@ -92,39 +96,11 @@ export async function buildPackage(output = join(publicPackage, "dist")) {
     for (const template of hostTemplates) {
       cpSync(template, join(sources, basename(fileURLToPath(template))));
     }
-    const native = fileURLToPath(nativeOverrides);
-    if (existsSync(native)) {
-      copySources(native, sources);
-    }
-    for (const target of ["tabs/indicator", "slider/thumb"]) {
-      writeFileSync(
-        join(sources, target, "prehydrationScript.min.native.ts"),
-        'export const script = "";\n',
-      );
-    }
-
-    const patchedTargets = nativePatchTargets.map((file) => {
-      const override = file.replace(/\.tsx?$/, ".native$&");
-      const destination = join(sources, override);
-      if (existsSync(destination)) {
-        throw new Error(`Native JSSG target already has an authored overlay: ${override}`);
-      }
-      cpSync(join(sources, file), destination);
-      return override;
-    });
-    patchSources(sources, reactManifest.exports, { script: nativePatch, targets: patchedTargets });
+    const patches = await preparePatches(sources);
+    patchSources(sources, reactManifest.exports, patches);
     const renderer = readFileSync(join(sources, "internals", "useRenderElement.tsx"), "utf8");
     verifyHostRenderer(renderer);
     cpSync(sources, dist, { recursive: true });
-    for (const file of [
-      "rn-platform.ts",
-      "rn-platform.native.ts",
-      "rn-react-dom.ts",
-      "rn-react-dom.native.ts",
-      "@base-ui-utils/useIsoLayoutEffect.native.ts",
-    ]) {
-      cpSync(new URL(`./@runtime/${file}.txt`, import.meta.url), join(dist, file));
-    }
     const packageEntries = { ...reactManifest.exports, "./host": "./src/host/index.tsx" };
     const modules = Object.values(packageEntries).map((target) =>
       target.replace(/^\.\/src\//, "").replace(/\.tsx?$/, ""),
@@ -137,9 +113,11 @@ export async function buildPackage(output = join(publicPackage, "dist")) {
         `export * from ${JSON.stringify(relativeSpecifier(entry, join(dist, module)))};\n`,
       );
     }
-    const utilities = prepareUtilities(dist, utils);
+    const utilities = utilityEntries(utils);
     compile(dist, undefined, utilities.references);
+    patchNativeRuntime(join(dist, "native"), patches.nativeRuntime);
     splitUtilities(dist, utilityDist);
+    patchUtilityDeclarations(join(utilityDist, "types/native"), patches);
     await bundleWebHost(dist);
     const manifestPath = join(publicPackage, "package.json");
     vendorWebPositioning(dist, manifestPath);

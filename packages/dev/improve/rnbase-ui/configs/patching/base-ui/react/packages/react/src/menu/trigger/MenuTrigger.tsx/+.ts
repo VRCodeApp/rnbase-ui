@@ -1,0 +1,218 @@
+import type { Edit } from "@-/dev.improve.rnbase-ui.configs/patch";
+import type { Node } from "@-/dev.improve.rnbase-ui.configs/patch";
+import { definePatch } from "@-/dev.improve.rnbase-ui.configs/patch";
+
+import { createMenusEdits } from "@-/dev.improve.rnbase-ui.configs/edits";
+const menuTrigger = "menu/trigger/MenuTrigger.tsx";
+const boundsCheck = "isMouseWithinBounds(mouseEvent, triggerRef.current)";
+const releaseCheck = `(press &&
+      mouseEvent.button === 0 &&
+      mouseEvent.clientX === press.x &&
+      mouseEvent.clientY === press.y) ||
+      ${boundsCheck}`;
+const originalListener = "doc.addEventListener('mouseup', handleDocumentMouseUp, { once: true })";
+const pressListener = `doc.addEventListener(
+          'mouseup',
+          (mouseEvent) => handleDocumentMouseUp(mouseEvent, press),
+          { once: true },
+        )`;
+
+function patchMenuTriggerRelease(root: Node, file: string, edits: Edit[]) {
+  if (file !== menuTrigger) return;
+
+  function select(scope: Node, pattern: string, description: string) {
+    const [match, duplicate] = scope.findAll({ rule: { pattern } });
+    if (!match || duplicate) {
+      throw new Error(`Menu release patch drift in ${file}: expected one ${description}`);
+    }
+    return match;
+  }
+
+  const handler = select(
+    root,
+    "const handleDocumentMouseUp = useStableCallback(($$$PARAMETERS) => { $$$STATEMENTS });",
+    "mouseup handler",
+  );
+  const callback = select(handler, "($$$PARAMETERS) => { $$$STATEMENTS }", "mouseup callback");
+  const press = select(
+    root,
+    "(event: React.MouseEvent) => { $$$BEFORE const doc = ownerDocument(event.currentTarget); $$$AFTER }",
+    "mousedown handler",
+  );
+
+  if (press.find({ rule: { pattern: pressListener } })) {
+    select(handler, `if (${releaseCheck}) { return; }`, "stationary release guard");
+    return;
+  }
+
+  const bounds = select(handler, `if (${boundsCheck}) { return; }`, "current trigger bounds check");
+  const listener = select(press, originalListener, "mousedown mouseup listener");
+  const parameters = callback.field("parameters");
+  if (
+    !parameters ||
+    !callback.matches({ rule: { pattern: "(mouseEvent: MouseEvent) => { $$$STATEMENTS }" } })
+  ) {
+    throw new Error(`Menu release patch drift in ${file}: expected the mouseup event parameter`);
+  }
+
+  // Opening can move the trigger below a stationary pointer. Cancel only a real drag
+  // away from the trigger; a mouseup after hover opening still uses the original bounds.
+  const condition = bounds.field("condition");
+  if (!condition) {
+    throw new Error(`Menu release patch drift in ${file}: expected the mouseup bounds condition`);
+  }
+  edits.push(
+    parameters.replace("(mouseEvent: MouseEvent, press?: { x: number; y: number })"),
+    condition.replace(`(${releaseCheck})`),
+    listener.replace(
+      `const press = { x: event.clientX, y: event.clientY };\n        ${pressListener}`,
+    ),
+  );
+}
+export default definePatch({
+  shared(root, file, context) {
+    patchMenuTriggerRelease(root, file, context.edits);
+  },
+  native: (root, file) => {
+    const {
+      edits,
+      kind,
+      find,
+      replace,
+      importFrom,
+      removeImports,
+      after,
+      effect,
+      variable,
+      prop,
+      removeProperty,
+    } = createMenusEdits(root, file);
+    after(
+      importFrom("../../internals/useRenderElement"),
+      `
+import { NativeHardwareMenuTrigger } from '../../internals/NativeHardwareKeyScope.native';
+import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';`,
+    );
+    replace(
+      "return <React.Fragment key={thisTriggerId}>{element}</React.Fragment>;",
+      `return <NativeHardwareMenuTrigger
+    key={thisTriggerId}
+    targetRef={triggerElementRef}
+    keys={disabled ? [] : store.context.virtualFocusRef
+      ? isOpenedByThisTrigger ? ['Escape'] : []
+      : menuOpeningKeys(rootContext?.orientation ?? 'vertical')}
+    onKeyDown={(element?.props as React.HTMLAttributes<HTMLElement> | undefined)?.onKeyDown}
+  >{element}</NativeHardwareMenuTrigger>;`,
+    );
+    removeImports(
+      "@base-ui/utils/owner",
+      "@base-ui/utils/shadowDom",
+      "@base-ui/utils/useStableCallback",
+      "../../utils/popups/interactions/safePolygon",
+      "../../utils/getPseudoElementBounds",
+      "../utils/findRootOwnerId",
+      "../../utils/popups/useTriggerFocusGuards",
+      "./useMixedToggleClickHandler",
+      "../../utils/popups/focus/FocusGuard",
+      "../utils/menuTreeEvents",
+    );
+    edits.push(variable("handleDocumentMouseUp").replace(""));
+    edits.push(effect("React.useEffect", "doc.addEventListener('mouseup', $$$ARGS)").replace(""));
+    replace("const allowMouseUpTriggerTimeout = useTimeout();");
+    replace("const triggerRef = React.useRef<HTMLElement | null>(null);");
+    after(
+      importFrom("../../internals/reasons"),
+      "\nimport { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';\nimport { resolveRenderedId } from '../../internals/resolveRenderedId';",
+    );
+    after(
+      variable("thisTriggerId"),
+      `
+  const renderedTriggerId = resolveRenderedId(componentProps, thisTriggerId);
+  const nativeTriggerLabel = React.useMemo(
+    () => ({ owner: thisTriggerId, id: renderedTriggerId }),
+    [thisTriggerId, renderedTriggerId],
+  );`,
+    );
+    const forwardedData = find("useTriggerDataForwarding($ID, $REF, $STORE, $DATA)").getMatch(
+      "DATA",
+    )!;
+    after(
+      forwardedData.children().find((child) => child.is("{"))!,
+      "\n      nativeTriggerLabel,",
+    );
+    replace(
+      "[triggerRef, forwardedRef, buttonRef, registerTrigger, triggerElementRef]",
+      "[forwardedRef, buttonRef, registerTrigger, triggerElementRef]",
+    );
+    replace(
+      "const { handlePreFocusGuardFocus, handleFocusTargetFocus } = useTriggerFocusGuards($$$ARGS);",
+    );
+    edits.push(variable("mixedToggleHandlers").replace(""));
+    const mixed = kind(
+      "identifier",
+      (node) => node.text() === "mixedToggleHandlers" && node.parent()?.is("array") === true,
+      "mixed toggle props",
+    );
+    removeProperty(mixed);
+    removeProperty(
+      kind(
+        "pair",
+        (node) =>
+          node.field("key").text() === "onMouseDown" &&
+          node
+            .field("value")
+            .find({ rule: { pattern: "allowMouseUpTriggerTimeout.start($$$ARGS)" } }) !== null,
+        "mouseup timeout handler",
+      ),
+    );
+    removeProperty(prop("handleClose", "safePolygon($$$ARGS)"));
+    after(
+      prop("stickIfOpen", "parent.type === undefined ? stickIfOpen : false"),
+      ", triggerElementRef",
+    );
+    replace(
+      "useFocus(store, { enabled: !disabled && parentMenubarHasSubmenuOpen })",
+      "useFocus(store, { enabled: !disabled && parentMenubarHasSubmenuOpen, triggerElementRef })",
+    );
+    const triggerProps = find("const props = [$$$PROPS];").find({
+      rule: { kind: "array" },
+    })!;
+    for (const part of triggerProps.children()) {
+      if (["rootTriggerProps", "filterTriggerProps"].includes(part.text())) {
+        const name = part.text();
+        edits.push(
+          part.replace(
+            `disabled ? { ...${name}, onKeyDown: undefined, onKeyUp: undefined } : ${name}`,
+          ),
+        );
+      }
+    }
+    const composite = kind(
+      "jsx_self_closing_element",
+      (node) => node.field("name")?.text() === "CompositeItem",
+      "menubar trigger item",
+    );
+    after(
+      composite.field("name")!,
+      ` metadata={{
+          disabled,
+          active: isOpenedByThisTrigger,
+          onNavigationFocus: (event: React.KeyboardEvent) => {
+            const trigger = triggerElementRef.current;
+            if (parent.context.hasSubmenuOpen && trigger && !disabled && !isOpenedByThisTrigger) {
+              store.setOpen(true, createChangeEventDetails(REASONS.triggerFocus, event.nativeEvent, trigger));
+            }
+          },
+        }}`,
+    );
+    const focusGuards = kind(
+      "if_statement",
+      (node) =>
+        node.field("condition").matches({ rule: { pattern: "(isOpenedByThisTrigger)" } }) &&
+        node.field("consequence").find({ rule: { pattern: "<FocusGuard $$$ATTRS />" } }) !== null,
+      "trigger focus guards",
+    );
+    edits.push(focusGuards.replace(""));
+    return root.commitEdits(edits);
+  },
+});

@@ -1,0 +1,446 @@
+import { createModule } from "@-/dev.improve.rnbase-ui.configs/patch";
+
+export default createModule(
+  "Measure anchor and popup views in window coordinates for native positioning.",
+  `"use client";
+import * as React from "react";
+import { Keyboard, useWindowDimensions } from "react-native";
+import type { LayoutChangeEvent, LayoutRectangle, View, ViewStyle } from "react-native";
+import { arrow, computePosition, flip, hide, limitShift, offset, shift } from "@floating-ui/core";
+import type {
+  ComputePositionReturn,
+  Middleware,
+  Placement,
+  Side as PhysicalSide,
+} from "@floating-ui/core";
+import { getAlignment, getSide } from "@floating-ui/utils";
+import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { useDirection } from "./direction-context/DirectionContext";
+import type { Align, Side } from "./useAnchorPositioning";
+import type { UseAnchorPositioningSharedParameters } from "./useAnchorPositioning.native";
+
+export type NativeRect = Pick<LayoutRectangle, "x" | "y" | "width" | "height">;
+type NativePositionerRef = React.ComponentRef<typeof View>;
+type NativeAnchor = {
+  getBoundingClientRect?: () => NativeRect;
+  measureInWindow?: (
+    onMeasure: (x: number, y: number, width: number, height: number) => void,
+  ) => void;
+};
+export type NativeAnchorTarget = NativePositionerRef | NativeAnchor;
+export type NativePositionerAnchor =
+  | NativeAnchorTarget
+  | React.RefObject<NativeAnchorTarget | null>
+  | (() => NativeAnchorTarget | null)
+  | null;
+
+export function measureNativeRect(element: unknown, publish: (rect: NativeRect | null) => void) {
+  const target = element as NativeAnchor | null;
+  if (target?.measureInWindow) {
+    target.measureInWindow((x, y, width, height) => {
+      publish([x, y, width, height].every(Number.isFinite) ? { x, y, width, height } : null);
+    });
+  } else {
+    publish(target?.getBoundingClientRect?.() ?? null);
+  }
+}
+
+function measure(element: unknown) {
+  return new Promise<NativeRect | null>((resolve) => measureNativeRect(element, resolve));
+}
+
+function getAnchor(input: UseAnchorPositioningSharedParameters["anchor"]): NativeAnchor | null {
+  const anchor = typeof input === "function" ? input() : input;
+  return anchor && "current" in anchor ? anchor.current : (anchor ?? null);
+}
+
+function sameRect(previous: NativeRect | null, next: NativeRect | null) {
+  return (
+    previous === next ||
+    Boolean(
+      previous &&
+      next &&
+      previous.x === next.x &&
+      previous.y === next.y &&
+      previous.width === next.width &&
+      previous.height === next.height,
+    )
+  );
+}
+
+function useMeasuredRect() {
+  const [rect, setRect] = React.useState<NativeRect | null>(null);
+  const latest = React.useRef(rect);
+  const publish = React.useCallback((next: NativeRect | null, onlyIfEmpty = false) => {
+    if ((!onlyIfEmpty || latest.current === null) && !sameRect(latest.current, next)) {
+      latest.current = next;
+      setRect(next);
+    }
+  }, []);
+  return [rect, publish] as const;
+}
+
+function isRect(value: unknown): value is NativeRect {
+  return (
+    value != null &&
+    typeof value === "object" &&
+    "x" in value &&
+    "y" in value &&
+    "width" in value &&
+    "height" in value
+  );
+}
+
+function intersect(a: NativeRect, b: NativeRect): NativeRect {
+  const x = Math.max(a.x, b.x);
+  const y = Math.max(a.y, b.y);
+  return {
+    x,
+    y,
+    width: Math.max(0, Math.min(a.x + a.width, b.x + b.width) - x),
+    height: Math.max(0, Math.min(a.y + a.height, b.y + b.height) - y),
+  };
+}
+
+const emptyRect = { x: 0, y: 0, width: 0, height: 0 };
+const layoutElement = {};
+
+interface NativeAnchoredLayout {
+  ref: React.RefObject<NativePositionerRef | null>;
+  onLayout: (event: LayoutChangeEvent) => void;
+  update: () => void;
+  style: ViewStyle | undefined;
+  arrowRef: React.RefCallback<NativePositionerRef>;
+  arrowStyle: ViewStyle | undefined;
+  arrowUncentered: boolean;
+  side: Side;
+  align: Align;
+  physicalSide: PhysicalSide;
+  anchor: NativeRect | null;
+  anchorHidden: boolean;
+}
+
+export function useNativeAnchoredLayout({
+  anchor,
+  side,
+  align,
+  sideOffset = 0,
+  alignOffset = 0,
+  collisionBoundary = "clipping-ancestors",
+  collisionPadding = 5,
+  collisionAvoidance,
+  positionMethod = "absolute",
+  sticky = false,
+  disableAnchorTracking,
+  arrowPadding = 5,
+  active = true,
+}: UseAnchorPositioningSharedParameters & {
+  side: Side;
+  align: Align;
+  active?: boolean;
+}): NativeAnchoredLayout {
+  const { width, height: windowHeight } = useWindowDimensions();
+  const [keyboardTop, setKeyboardTop] = React.useState(() => Keyboard.metrics()?.screenY);
+  const height = Math.min(windowHeight, keyboardTop ?? windowHeight);
+  const rtl = useDirection() === "rtl";
+  const ref = React.useRef<NativePositionerRef | null>(null);
+  const [arrowElement, setArrow] = React.useState<NativePositionerRef | null>(null);
+  const [arrowRect, setArrowRect] = useMeasuredRect();
+  const [reference, setReference] = useMeasuredRect();
+  const [floating, setFloating] = useMeasuredRect();
+  const [origin, setOrigin] = useMeasuredRect();
+  const [boundary, setBoundary] = useMeasuredRect();
+  const [result, setResult] = React.useState<ComputePositionReturn | null>(null);
+  const generation = React.useRef(0);
+  const measuringAnchor = React.useRef<NativeAnchor | null>(null);
+
+  const resolveAnchor = useStableCallback(() => getAnchor(anchor));
+  const update = useStableCallback(() => {
+    if (!active) {
+      return;
+    }
+    const current = generation.current;
+    const target = resolveAnchor();
+    measuringAnchor.current = target;
+    measureNativeRect(target, (next) => {
+      if (current === generation.current && target === measuringAnchor.current) {
+        setReference(next);
+      }
+    });
+    const node = ref.current;
+    measureNativeRect(node?.parentElement, (next) => {
+      if (current === generation.current && node === ref.current) {
+        setOrigin(next);
+      }
+    });
+    if (!floating && node) {
+      measureNativeRect(node, (next) => {
+        if (current === generation.current && node === ref.current && next) {
+          setFloating({ ...emptyRect, width: next.width, height: next.height }, true);
+        }
+      });
+    }
+    if (arrowElement) {
+      measureNativeRect(arrowElement, (next) => {
+        if (current === generation.current) {
+          setArrowRect(next && { ...emptyRect, width: next.width, height: next.height });
+        }
+      });
+    }
+    const viewport = { x: 0, y: 0, width, height };
+    const boundaries =
+      collisionBoundary === "clipping-ancestors"
+        ? []
+        : Array.isArray(collisionBoundary)
+          ? collisionBoundary
+          : [collisionBoundary];
+    if (!boundaries.length) {
+      setBoundary(viewport);
+      return;
+    }
+    void Promise.all(
+      boundaries.map((part) =>
+        isRect(part) ? part : measure("current" in part ? part.current : part),
+      ),
+    ).then((rects) => {
+      if (current === generation.current) {
+        const next = rects.reduce<NativeRect>(
+          (clip, rect) => (rect ? intersect(clip, rect) : clip),
+          viewport,
+        );
+        setBoundary(next);
+      }
+    });
+  });
+
+  const onLayout = useStableCallback((event: LayoutChangeEvent) => {
+    const { width: w, height: h } = event.nativeEvent.layout;
+    setFloating({ ...emptyRect, width: w, height: h });
+    update();
+  });
+
+  React.useLayoutEffect(() => {
+    if (!active) {
+      setReference(null);
+      setResult(null);
+      return undefined;
+    }
+    update();
+    const frame = requestAnimationFrame(update);
+    // Scrolling an ancestor moves the measured window rectangle without emitting child onLayout.
+    const tracking = disableAnchorTracking ? undefined : setInterval(update, 64);
+    return () => {
+      generation.current += 1;
+      cancelAnimationFrame(frame);
+      clearInterval(tracking);
+    };
+  }, [
+    active,
+    arrowElement,
+    typeof anchor === "function" ? resolveAnchor : anchor,
+    collisionBoundary,
+    disableAnchorTracking,
+    height,
+    setReference,
+    update,
+    width,
+  ]);
+
+  React.useEffect(() => {
+    if (!active) {
+      return undefined;
+    }
+    setKeyboardTop(Keyboard.metrics()?.screenY);
+    const show = Keyboard.addListener("keyboardDidShow", (event) =>
+      setKeyboardTop(event.endCoordinates.screenY),
+    );
+    const hideKeyboard = Keyboard.addListener("keyboardDidHide", () => setKeyboardTop(undefined));
+    return () => {
+      show.remove();
+      hideKeyboard.remove();
+    };
+  }, [active]);
+
+  const physicalSide =
+    side === "inline-start"
+      ? rtl
+        ? "right"
+        : "left"
+      : side === "inline-end"
+        ? rtl
+          ? "left"
+          : "right"
+        : side;
+  const getLogicalSide = React.useCallback(
+    (resolved: typeof physicalSide): Side => {
+      if (
+        (side === "inline-start" || side === "inline-end") &&
+        (resolved === "left" || resolved === "right")
+      ) {
+        return (resolved === "left") === !rtl ? "inline-start" : "inline-end";
+      }
+      return resolved;
+    },
+    [rtl, side],
+  );
+  const sideMode = collisionAvoidance?.side ?? "flip";
+  const alignMode = collisionAvoidance?.align ?? "flip";
+  const fallbackAxisSide = collisionAvoidance?.fallbackAxisSide ?? "end";
+  const placement = (align === "center" ? physicalSide : physicalSide + "-" + align) as Placement;
+
+  React.useLayoutEffect(() => {
+    if (!active || !reference || !boundary) {
+      return undefined;
+    }
+    let current = true;
+    const middleware: Middleware[] = [
+      offset((state) => {
+        const sides = getSide(state.placement);
+        const data = {
+          anchor: state.rects.reference,
+          positioner: state.rects.floating,
+          side: getLogicalSide(sides),
+          align: getAlignment(state.placement) ?? "center",
+        };
+        const crossOffset = typeof alignOffset === "function" ? alignOffset(data) : alignOffset;
+        return {
+          mainAxis: typeof sideOffset === "function" ? sideOffset(data) : sideOffset,
+          crossAxis: crossOffset,
+          alignmentAxis: crossOffset,
+        };
+      }),
+    ];
+    const flipMiddleware =
+      sideMode !== "none" &&
+      flip({
+        padding: collisionPadding,
+        mainAxis: sideMode === "flip",
+        crossAxis: alignMode === "flip" ? "alignment" : false,
+        fallbackAxisSideDirection: fallbackAxisSide,
+      });
+    const shiftMiddleware =
+      (alignMode !== "none" || sideMode === "shift") &&
+      shift({
+        padding: collisionPadding,
+        mainAxis: alignMode !== "none",
+        crossAxis: sticky || sideMode === "shift",
+        limiter: sticky ? undefined : limitShift(),
+      });
+    if (align === "center" || alignMode === "shift" || sideMode === "shift") {
+      if (shiftMiddleware) {
+        middleware.push(shiftMiddleware);
+      }
+      if (flipMiddleware) {
+        middleware.push(flipMiddleware);
+      }
+    } else {
+      if (flipMiddleware) {
+        middleware.push(flipMiddleware);
+      }
+      if (shiftMiddleware) {
+        middleware.push(shiftMiddleware);
+      }
+    }
+    if (arrowElement && arrowRect) {
+      middleware.push(arrow({ element: arrowElement, padding: arrowPadding }));
+    }
+    middleware.push(hide({ padding: collisionPadding }));
+
+    // Layout can publish before a positioner ref is committed. The native platform reads the
+    // captured rectangles, so the provisional element only gives the collision middleware a
+    // valid opaque handle until the host instance becomes available.
+    void computePosition(resolveAnchor() ?? layoutElement, ref.current ?? layoutElement, {
+      placement,
+      strategy: positionMethod,
+      middleware,
+      platform: {
+        getElementRects: () => ({ reference, floating: floating ?? emptyRect }),
+        getClippingRect: () => boundary,
+        getDimensions: (element) => (element === arrowElement ? arrowRect : floating) ?? emptyRect,
+        isRTL: () => rtl,
+        isElement: (element) => Boolean(element?.measureInWindow),
+      },
+    }).then((next) => {
+      if (!current) {
+        return;
+      }
+      setResult((previous) => {
+        const prevArrow = previous?.middlewareData.arrow;
+        const nextArrow = next.middlewareData.arrow;
+        const prevHide = previous?.middlewareData.hide;
+        const nextHide = next.middlewareData.hide;
+        return previous &&
+          previous.x === next.x &&
+          previous.y === next.y &&
+          previous.placement === next.placement &&
+          prevArrow?.x === nextArrow?.x &&
+          prevArrow?.y === nextArrow?.y &&
+          prevArrow?.centerOffset === nextArrow?.centerOffset &&
+          prevHide?.referenceHidden === nextHide?.referenceHidden
+          ? previous
+          : next;
+      });
+    });
+    return () => {
+      current = false;
+    };
+  }, [
+    active,
+    align,
+    alignMode,
+    alignOffset,
+    arrowElement,
+    arrowRect,
+    arrowPadding,
+    boundary,
+    collisionPadding,
+    fallbackAxisSide,
+    floating,
+    getLogicalSide,
+    placement,
+    positionMethod,
+    reference,
+    resolveAnchor,
+    rtl,
+    sideMode,
+    sideOffset,
+    sticky,
+  ]);
+
+  const resolvedSide = result ? getSide(result.placement) : physicalSide;
+  const resolvedAlign = result ? (getAlignment(result.placement) ?? "center") : align;
+  const arrowData = result?.middlewareData.arrow;
+  let style: ViewStyle | undefined;
+  let arrowStyle: ViewStyle | undefined;
+  if (active && reference && result) {
+    style = {
+      position: "absolute",
+      left: result.x - (origin?.x ?? 0),
+      top: result.y - (origin?.y ?? 0),
+    };
+    if (arrowData) {
+      const dimension = { top: "bottom", bottom: "top", left: "right", right: "left" } as const;
+      arrowStyle = {
+        position: "absolute",
+        ...(arrowData.x == null ? { top: arrowData.y } : { left: arrowData.x }),
+        [dimension[resolvedSide]]: 0,
+      };
+    }
+  }
+  return {
+    ref,
+    onLayout,
+    update,
+    style,
+    arrowRef: setArrow,
+    arrowStyle,
+    arrowUncentered: (arrowData?.centerOffset ?? 0) !== 0,
+    side: getLogicalSide(resolvedSide),
+    align: resolvedAlign,
+    physicalSide: resolvedSide,
+    anchor: reference,
+    anchorHidden: Boolean(anchor && (!reference || result?.middlewareData.hide?.referenceHidden)),
+  };
+}
+`,
+);

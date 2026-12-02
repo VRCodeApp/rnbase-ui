@@ -1,1 +1,1 @@
-export { patchSources } from "#run";
+export { patchNativeRuntime, patchSources, patchUtilityDeclarations } from "#run";

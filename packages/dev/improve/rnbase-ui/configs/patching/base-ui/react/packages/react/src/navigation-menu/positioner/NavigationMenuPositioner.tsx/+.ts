@@ -1,0 +1,166 @@
+import { definePatch, editStatements } from "@-/dev.improve.rnbase-ui.configs/patch";
+
+export default definePatch({
+  native(root) {
+    return editStatements(root, (module) => {
+      module.replace(
+        "import from react-dom",
+        `import { useRenderElement } from "../../internals/useRenderElement";
+
+import { useNativeAnchoredLayout } from "../../internals/useNativeAnchoredLayout.native";
+
+import type { NativePositionerAnchor } from "../../internals/useNativeAnchoredLayout.native";
+
+import { popupTransitionStateMapping } from "../../utils/popups/popupStateMapping";`,
+      );
+      module.remove(
+        "import from @base-ui/utils/addEventListener",
+        "import from @base-ui/utils/mergeCleanups",
+        "import from @base-ui/utils/owner",
+        "import from @base-ui/utils/useTimeout",
+        "import from ../../utils/popups/focus/tabbable",
+        "import from ../../internals/types",
+      );
+      module.replace(
+        "import from ../root/NavigationMenuRootContext",
+        'import { useNavigationMenuRootContext } from "../root/NavigationMenuRootContext";',
+      );
+      module.remove(
+        "import from ../portal/NavigationMenuPortalContext",
+        'import type { Align , Side , UseAnchorPositioningSharedParameters , } from "../../internals/useAnchorPositioning" ;',
+        'import { useAnchorPositioning } from "../../internals/useAnchorPositioning" ;',
+        "import from ../../utils/popups/floating-root/useFloatingRootStore",
+      );
+      module.replace(
+        "import from ../../internals/constants",
+        `import type {
+  NavigationMenuPositionerProps as SharedNavigationMenuPositionerProps,
+  NavigationMenuPositionerState,
+} from "./NavigationMenuPositioner.tsx";
+
+export type { NavigationMenuPositionerState } from "./NavigationMenuPositioner.tsx";
+
+export interface NavigationMenuPositionerProps extends Omit<
+  SharedNavigationMenuPositionerProps,
+  "anchor"
+> {
+  anchor?: NativePositionerAnchor | undefined;
+}`,
+      );
+      module.remove(
+        "import from ../../utils/popups/positioning/adaptiveOriginMiddleware",
+        "import from ../../utils/popups/positioning/usePositioner",
+      );
+      {
+        const body = module.body("export const NavigationMenuPositioner");
+        body.before(
+          "const { open",
+          `const {
+    className: _className,
+    render: _render,
+    style: _style,
+    anchor,
+    side = "bottom",
+    align = "center",
+    positionMethod,
+    sideOffset,
+    alignOffset,
+    collisionBoundary,
+    collisionPadding,
+    collisionAvoidance,
+    arrowPadding,
+    sticky,
+    disableAnchorTracking,
+    ...elementProps
+  } = componentProps;`,
+        );
+        body.replace(
+          "const { open",
+          "const { open, activeTrigger, mounted, setPositionerElement } = useNavigationMenuRootContext();",
+        );
+        body.replace(
+          "const { className",
+          `const layout = useNativeAnchoredLayout({
+    anchor: anchor ?? activeTrigger,
+    side,
+    align,
+    sideOffset,
+    alignOffset,
+    positionMethod,
+    collisionBoundary,
+    collisionPadding,
+    collisionAvoidance,
+    arrowPadding,
+    sticky,
+    disableAnchorTracking,
+    active: mounted,
+  });`,
+        );
+        body.remove(
+          "const keepMounted",
+          "const nodeId",
+          "const initialInstantTimeout",
+          "const resizeTimeout",
+          "const [ instant",
+          "const needsInitialInstantResetRef",
+          "React . useEffect ( ( ) => { if ( ! positionerElement",
+          "const fallbackRootStore",
+          "const interactionStore",
+          "const domReference",
+          "const positioning",
+        );
+        body.replace(
+          "const state",
+          `const state: NavigationMenuPositionerState = {
+    open,
+    side: layout.side,
+    align: layout.align,
+    anchorHidden: layout.anchorHidden,
+    instant: false,
+  };`,
+        );
+        body.remove("React . useEffect ( ( ) => { if ( ! open");
+        body.replace(
+          "const element",
+          `const element = useRenderElement("div", componentProps, {
+    state,
+    ref: [forwardedRef, layout.ref, setPositionerElement],
+    props: [
+      {
+        style: layout.style,
+        onLayout: layout.onLayout,
+        hidden: !mounted,
+        "aria-hidden": !mounted || undefined,
+      },
+      elementProps,
+    ],
+    stateAttributesMapping: popupTransitionStateMapping,
+  });`,
+        );
+        body.before(
+          "return",
+          `const context = {
+    side: layout.side,
+    align: layout.align,
+    anchorHidden: layout.anchorHidden,
+    arrowRef: layout.arrowRef,
+    arrowUncentered: layout.arrowUncentered,
+    arrowStyles: layout.arrowStyle,
+  };`,
+        );
+        body.replace(
+          "return",
+          `return (
+    <NavigationMenuPositionerContext.Provider value={context}>
+      {element}
+    </NavigationMenuPositionerContext.Provider>
+  );`,
+        );
+      }
+      module.remove(
+        "export interface NavigationMenuPositionerState",
+        "export interface NavigationMenuPositionerProps",
+      );
+    });
+  },
+});

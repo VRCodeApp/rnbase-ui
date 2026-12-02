@@ -1,3 +1,0 @@
-import type { NativeHostRef } from './nativeHostTypes.js';
-
-export declare function isHTMLElement(value: unknown): value is NativeHostRef<'div'>;
