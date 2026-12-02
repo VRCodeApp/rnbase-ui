@@ -1175,6 +1175,19 @@ const dedicatedCases = {
     ],
   },
   "number-field/scrub-area/NumberFieldScrubArea.test.tsx": {
+    "number-field-scrub.native.test.tsx": [
+      "<NumberField.ScrubArea /> › has presentation role",
+      "<NumberField.ScrubArea /> › touch input › blocks scrolling for a single-touch scrub",
+      "<NumberField.ScrubArea /> › touch input › leaves multi-touch gestures such as pinch-zoom to the browser",
+      "<NumberField.ScrubArea /> › pointerdown guards › does not start scrubbing when the field is read-only",
+      "<NumberField.ScrubArea /> › should increment or decrement the value when scrubbing with the pointer",
+      "<NumberField.ScrubArea /> › clears the root scrubbing state when the scrub area unmounts mid-scrub",
+      "<NumberField.ScrubArea /> › syncs the visible input value when scrubbing after pasting",
+      "<NumberField.ScrubArea /> › calls onValueChange while scrubbing and onValueCommitted on pointerup",
+      "<NumberField.ScrubArea /> › ignores pointer movement once the scrub has ended",
+      "<NumberField.ScrubArea /> › prop: pixelSensitivity › does not change the value for a zero-distance move when sensitivity is 0",
+      "<NumberField.ScrubArea /> › prop: pixelSensitivity › should only increment if the pointer movement was greater than or equal to the value",
+    ],
     "controls-lifecycle.native.test.tsx": [
       "<NumberField.ScrubArea /> › prop: direction › scrubs on vertical movement when direction is vertical",
       "<NumberField.ScrubArea /> › prop: direction › should only scrub if the pointer moved in the given direction",
@@ -1277,6 +1290,18 @@ const dedicatedCases = {
     ],
   },
   "number-field/root/NumberFieldRoot.test.tsx": {
+    "number-field-form.native.test.tsx": [
+      "<NumberField /> › blocks submission when step mismatch occurs",
+      "<NumberField /> › blocks submission when step mismatch occurs with default step",
+      '<NumberField /> › does not block submission when step="any"',
+      "<NumberField /> › prop: allowOutOfRange › allows typing a negative value via keyboard when min is 0",
+      "<NumberField /> › prop: allowOutOfRange › allows range overflow validation when true",
+      "<NumberField /> › prop: allowOutOfRange › still clamps step interactions when true",
+      "<NumberField /> › prop: allowOutOfRange › clamps to range when false",
+      "<NumberField /> › Field › prevents form submission when the value does not match the step",
+      "<NumberField /> › Form › updates both input form owners when `form` changes or is removed",
+      "<NumberField /> › Form › focuses the input when the field receives an error from Form",
+    ],
     "ranges.native.test.tsx": [
       "<NumberField /> › prop: defaultValue › should accept a number value",
       "<NumberField /> › prop: value › should accept a number value that can change over time",
@@ -1412,6 +1437,37 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title: "<NumberField /> › Form › focuses the input when the field receives an error from Form",
+    remaining:
+      "The TextInput focus command is observed. Physical focus after a server error needs device verification.",
+  },
+  {
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title:
+      "<NumberField /> › prop: allowOutOfRange › allows typing a negative value via keyboard when min is 0",
+    remaining:
+      "The native text edit accepts a minus sign and a negative value. Physical keyboard entry is unverified.",
+  },
+  ...[
+    [
+      "touch input › blocks scrolling for a single-touch scrub",
+      "Renderer verifies responder acquisition and retention. Actual scrolling arbitration needs a device gesture.",
+    ],
+    [
+      "touch input › leaves multi-touch gestures such as pinch-zoom to the browser",
+      "Renderer verifies declining and releasing the responder for two contacts. Actual pinch-zoom needs a device gesture.",
+    ],
+    [
+      "syncs the visible input value when scrubbing after pasting",
+      "The renderer delivers replacement text through TextInput. Device clipboard delivery and selection replacement are unverified.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+    title: "<NumberField.ScrubArea /> › " + title,
+    remaining,
+  })),
   {
     file: "src/radio-group/RadioGroup.test.tsx",
     title:
