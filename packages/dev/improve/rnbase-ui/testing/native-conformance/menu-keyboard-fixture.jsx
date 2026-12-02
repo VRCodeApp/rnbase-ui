@@ -62,6 +62,11 @@ jest.mock("react-native", () => {
 let current;
 const refs = new Map();
 
+afterEach(() => {
+  current = undefined;
+  refs.clear();
+});
+
 export function observeMenuHost(id, input) {
   if (!refs.has(id)) {
     refs.set(id, (host) => {
@@ -121,15 +126,21 @@ function idOf(element) {
   return element.props["data-test-menu-host"];
 }
 
+function observedElement(element) {
+  let node = element;
+  while (node && idOf(node) === undefined && node.type === "Text") node = node.parent;
+  if (!node || !current.hosts.has(idOf(node))) {
+    throw new Error(`Menu test did not observe the public host for ${element.type}`);
+  }
+  return node;
+}
+
 function hostOf(element) {
-  const target = current.hosts.get(idOf(element))?.host;
-  if (!target) throw new Error(`Menu test did not observe the public host for ${idOf(element)}`);
-  return target;
+  return current.hosts.get(idOf(observedElement(element))).host;
 }
 
 export function expectMenuFocus(element, negated) {
-  hostOf(element);
-  expect(current.focused === idOf(element)).toBe(!negated);
+  expect(current.focused === idOf(observedElement(element))).toBe(!negated);
 }
 
 export function expectMenuKeyboardPayload(event) {
@@ -138,6 +149,10 @@ export function expectMenuKeyboardPayload(event) {
 
 export function expectMenuCallbackHost(host, element) {
   expect(host === hostOf(element)).toBe(true);
+}
+
+export function menuCallbackHost(element) {
+  return hostOf(element);
 }
 
 async function deliverFocus() {
@@ -164,6 +179,7 @@ export function requestMenuHostFocus(element) {
 }
 
 export async function pressMenuPointer(element) {
+  element = observedElement(element);
   const host = hostOf(element);
   const target = findNodeHandle(host);
   const timeStamp = Date.now();
@@ -194,6 +210,7 @@ export async function pressMenuPointer(element) {
 }
 
 export async function blurMenuHost(element) {
+  element = observedElement(element);
   if (current.focused === idOf(element)) current.focused = undefined;
   current.delivered = undefined;
   await dispatchMenuHostEvent(element, "blur", menuFocusEvent(hostOf(element), "blur"));

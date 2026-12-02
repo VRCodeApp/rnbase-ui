@@ -16,6 +16,7 @@ const {
   menuSubmenuKeyboardCases,
   menuItemKeyboardCases,
   menuTriggerKeyboardCases,
+  menubarKeyboardCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,
 } = require("#menu-keyboard-source");
@@ -136,7 +137,8 @@ const behaviorCases = {
     sourceEdits: collectionSourceEdits({
       fixtureRef: true,
       hostRoles: ["menubar"],
-      keyboardTarget: "firstTrigger",
+      keyboardTarget: (test) =>
+        menuNativeKeyboardCases.has(testName(test)) ? undefined : "firstTrigger",
     }),
     include: [
       "<Menubar /> › when using $name › role › sets aria-orientation on the root element",
@@ -481,6 +483,7 @@ const collectionCaseOptions = {
     sourceEdits: withMenuKeyboard({}),
   },
   "menu/root/MenuRoot.test.tsx": {
+    omitSetup: ["clock.withFakeTimers"],
     sourceEdits: withMenuKeyboard({ nativeBackdropSiblings: true }),
   },
   "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx": {
@@ -488,7 +491,11 @@ const collectionCaseOptions = {
     sourceEdits: collectionSourceEdits({ nativeHover: true }),
   },
   "menubar/Menubar.test.tsx": {
-    sourceEdits: collectionSourceEdits({ nativeBrowserFixture: true, nativeHover: true }),
+    sourceEdits: withMenuKeyboard({
+      nativeBrowserFixture: true,
+      nativeHover: true,
+      searchbox: true,
+    }),
   },
   "select/group/SelectGroup.test.tsx": {
     sourceEdits: collectionSourceEdits({
@@ -912,6 +919,7 @@ const additionalCollectionCases = {
     "<Menu.Trigger /> › has a role prop inside a Popover when not a native button",
   ],
   "menubar/Menubar.test.tsx": [
+    ...menubarKeyboardCases,
     "<Menubar /> › when using $name › click interactions › should open the menu after clicking on its trigger and close it when clicking again",
     "<Menubar /> › when using $name › hover behavior › should not open submenus on hover when no submenu is already open",
     "<Menubar /> › when using $name › hover behavior › should open submenus on hover when another submenu is already open",

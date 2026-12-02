@@ -4,7 +4,9 @@ const { callName, findAll, testName } = require("#upstream");
 const root = "<Menu.Root /> › when using $name › ";
 const keyboard = `${root}keyboard navigation › `;
 const typeahead = `${keyboard}text navigation › `;
+const focusManagement = `${root}focus management › `;
 const menuKeyboardCases = [
+  "<Menu.Root /> › opening › highlights the first item when the items render a microtask after a keyboard opening",
   `${keyboard}navigates across grouped items with arrow keys and text`,
   `${keyboard}changes the highlighted item using the Home and End keys`,
   `${typeahead}does not trigger the onClick event when Space is pressed during text navigation`,
@@ -13,8 +15,14 @@ const menuKeyboardCases = [
   `${typeahead}matches "Item 2" after "Item " currently matches "Item 1"`,
   `${typeahead}matches a submenu trigger label after a space + numeric suffix`,
   `${root}nested menus › opens a nested menu of a $orientation $direction menu with $openKey key and closes it with $closeKey`,
+  `${focusManagement}focuses the trigger after the menu is closed`,
+  `${focusManagement}focuses the trigger after the menu is closed but not unmounted`,
+  `${root}prop: actionsRef › unmounts the menu when the \`unmount\` method is called`,
+  "<Menu.Root /> › prop: disabled › does not highlight items with text navigation when controlled open",
+  "<Menu.Root /> › dynamic items › skips null items when navigating",
   "<Menu.Root /> › prop: onItemHighlighted › passes the keydown event for keyboard highlights",
   "<Menu.Root /> › prop: onItemHighlighted › passes the keydown event for typeahead highlights",
+  "<Menu.Root /> › prop: onItemHighlighted › reporting after the callback or the list changes › reports highlights correctly after onItemHighlighted is removed and added back",
   "<Menu.Root /> › data-instant with a controlled `open` prop › keeps the instant type of a close request the parent accepts",
   "<Menu.Root /> › data-instant with a controlled `open` prop › drops the instant type of the open request when the prop closes the popup",
   "<Menu.Root /> › data-instant with a controlled `open` prop › drops the instant type of a dismissal when the prop reopens the popup",
@@ -61,6 +69,22 @@ const menuTriggerKeyboardCases = [
   "<Menu.Trigger /> › preventBaseUIHandler › prevents opening the menu with keyboard when `preventBaseUIHandler` is called in onClick",
 ];
 
+const menubar = "<Menubar /> › when using $name › ";
+const menubarKeys = `${menubar}keyboard interactions › `;
+const menubarKeyboardCases = [
+  `${menubarKeys}should navigate between menubar items with arrow keys`,
+  `${menubarKeys}moves focus to the first and last triggers with Home and End`,
+  `${menubarKeys}should open the menu with Space key`,
+  `${menubarKeys}should close the menu with Escape key`,
+  `${menubarKeys}should navigate between menus using left/right arrow keys when menus are open`,
+  `${menubar}prop: loopFocus › when loopFocus == true › should loop around to the first item after the last one`,
+  `${menubar}prop: loopFocus › when loopFocus == true › should loop around to the last item after the first one`,
+  `${menubar}prop: loopFocus › when loopFocus == false › should stay on the last item when navigating beyond it`,
+  `${menubar}prop: loopFocus › when loopFocus == false › should stay on the first item when navigating before it`,
+  `${menubar}role › moves between triggers with the main-axis arrow keys when vertical`,
+  "filterable menubar menus › preserves %s trigger navigation",
+];
+
 const menuNativeKeyboardCases = new Set([
   ...menuKeyboardCases,
   ...menuFilterKeyboardCases,
@@ -68,6 +92,13 @@ const menuNativeKeyboardCases = new Set([
   ...menuSubmenuKeyboardCases,
   ...menuItemKeyboardCases,
   ...menuTriggerKeyboardCases,
+  ...menubarKeyboardCases,
+]);
+
+const pointerPressCases = new Set([
+  menuItemKeyboardCases[0],
+  `${focusManagement}focuses the trigger after the menu is closed`,
+  `${focusManagement}focuses the trigger after the menu is closed but not unmounted`,
 ]);
 
 function menuKeyboardEdits(source, _path, wanted) {
@@ -77,7 +108,7 @@ function menuKeyboardEdits(source, _path, wanted) {
     [
       0,
       0,
-      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
+      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
     ],
   ];
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
@@ -107,7 +138,7 @@ function menuKeyboardEdits(source, _path, wanted) {
           (prop) => ts.isJsxAttribute(prop) && text(prop.name) === name,
         );
       if (attribute("ref")) continue;
-      const key = attribute("key")?.initializer;
+      const key = (attribute("data-testid") ?? attribute("key"))?.initializer;
       const id = `"menu-host-${node.getStart(source)}"${
         key && ts.isJsxExpression(key) ? ` + ":" + (${text(key.expression)})` : ""
       }`;
@@ -130,6 +161,12 @@ function menuKeyboardEdits(source, _path, wanted) {
       ["openWithKeyboard", "renderControlled"].includes(node.name?.text),
   );
   for (const test of [...tests, ...keyboardHelpers]) {
+    const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    if (pointerPressCases.has(title)) {
+      for (const node of findAll(test, ts.isJsxSelfClosingElement)) {
+        if (text(node.tagName) === "input") replace(node, "<TextInput />");
+      }
+    }
     for (const node of findAll(test, ts.isPropertyAccessExpression)) {
       if (node.name.text === "selectionStart" || node.name.text === "selectionEnd") {
         replace(
@@ -149,22 +186,30 @@ function menuKeyboardEdits(source, _path, wanted) {
     const calls = findAll(test, ts.isCallExpression);
     // The post-query ArrowDown must have a real editor binding on Android.
     const afterQuery =
-      ts.isCallExpression(test) && testName(test) === filterQueryNavigation
+      title === filterQueryNavigation
         ? calls.findLast((call) => callName(call.expression) === "user.keyboard")
         : undefined;
     for (const call of calls) {
       const name = callName(call.expression);
       const [arg] = call.arguments;
-      if (name === "render" && call.arguments.length === 1) {
+      if (["render", "renderFakeTimers"].includes(name) && call.arguments.length === 1) {
         replace(call.expression, "renderMenuKeyboard");
-        edits.push([arg.getStart(source), arg.getStart(source), "render, "]);
+        edits.push([arg.getStart(source), arg.getStart(source), `${name}, `]);
+      } else if (name === "ReactDOM.flushSync" && call.arguments.length === 1) {
+        replace(call, `(${text(arg)})()`);
       } else if (name === "user.keyboard" || name === "userEvent.keyboard") {
         replace(call.expression, "pressMenuKeys");
         if (call === afterQuery) {
           edits.push([arg.end, arg.end, ", { requireEditorBinding: true }"]);
         }
-      } else if (name === "user.click" && testName(test) === menuItemKeyboardCases[0]) {
+      } else if (name === "user.click" && pointerPressCases.has(title)) {
         replace(call.expression, "pressMenuPointer");
+      } else if (
+        name === "expect.toHaveBeenLastCalledWith" &&
+        text(call.expression.expression.arguments[0]) === "onItemHighlighted" &&
+        text(arg) === "one"
+      ) {
+        replace(arg, "menuCallbackHost(one)");
       } else if (name === "isHiddenFromAssistiveTechnology") {
         replace(call.expression, "isHiddenFromAccessibility");
       } else if (name?.endsWith(".setSelectionRange")) {
@@ -226,6 +271,7 @@ module.exports = {
   menuSubmenuKeyboardCases,
   menuItemKeyboardCases,
   menuTriggerKeyboardCases,
+  menubarKeyboardCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,
 };
