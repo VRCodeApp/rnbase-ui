@@ -1,0 +1,20 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.testing.ast",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {},
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "test": "node --test ./codemod.node-test.ts ./patch.node-test.ts"
+  },
+  "devDependencies": {
+    "@-/dev.improve.rnbase-ui.codemods": "workspace:*",
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui": "workspace:*",
+    "@-/dev.improve.rnbase-ui.native": "workspace:*",
+    "@types/node": "catalog:",
+    "codemod": "1.18.7"
+  }
+}

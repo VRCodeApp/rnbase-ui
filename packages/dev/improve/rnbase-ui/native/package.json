@@ -9,15 +9,11 @@
   "exports": {
     ".": "./+.ts"
   },
-  "scripts": {
-    "test": "node --test ./patch.node-test.ts"
-  },
   "dependencies": {
     "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui": "workspace:*"
   },
   "devDependencies": {
     "@codemod.com/jssg-types": "1.6.3",
-    "@types/node": "catalog:",
-    "codemod": "1.18.7"
+    "@types/node": "catalog:"
   }
 }

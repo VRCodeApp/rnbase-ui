@@ -1,0 +1,36 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.testing.package",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#packed-consumer": "./-packed-consumer.ts",
+    "#verify-upstream-types": "./-verify-upstream-types.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "test": "node --test ./package.node-test.ts",
+    "test:metro": "node --test ./metro.node-test.ts"
+  },
+  "devDependencies": {
+    "@-/dev.improve.rnbase-ui.build": "workspace:*",
+    "@arethetypeswrong/cli": "catalog:",
+    "@babel/core": "catalog:",
+    "@react-native/metro-config": "0.88.1",
+    "@rnbase-ui/react": "workspace:*",
+    "@rnbase-ui/utils": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "metro": "0.87.3",
+    "publint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
+    "react-native-web": "catalog:",
+    "typescript-js": "npm:typescript@5.9.3",
+    "vite-plus": "catalog:"
+  }
+}

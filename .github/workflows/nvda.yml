@@ -74,7 +74,7 @@ jobs:
         with:
           version: "12.25.1"
       - name: Install integration harness
-        run: pnpm --filter "@-/dev.improve.rnbase-ui.integration-testing..." install --frozen-lockfile --ignore-scripts
+        run: pnpm --filter "@-/dev.improve.rnbase-ui.testing.integration..." install --frozen-lockfile --ignore-scripts
       - name: Install pinned upstream fixtures and Guidepup
         run: pnpm -C repos/com/github/mui/base-ui install --frozen-lockfile
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -93,7 +93,7 @@ jobs:
           $transfer = Join-Path $env:RUNNER_TEMP 'rnbase-public-package'
           $env:RNBASE_UI_PACKED_ARCHIVE = Join-Path $transfer 'rnbase-ui-react.tgz'
           $env:RNBASE_UI_PACKED_UTILS_ARCHIVE = Join-Path $transfer 'rnbase-ui-utils.tgz'
-          node packages/dev/improve/rnbase-ui/integration-testing/__test-integration.mjs screen-reader
+          node packages/dev/improve/rnbase-ui/testing/integration/__test-integration.mjs screen-reader
       - name: Retain NVDA results
         if: ${{ !cancelled() && (steps.speech.outcome == 'success' || steps.speech.outcome == 'failure') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

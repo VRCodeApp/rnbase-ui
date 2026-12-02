@@ -6,28 +6,24 @@
   "imports": {
     "#build": "./build.ts",
     "#bundle-web-host": "./-bundle-web-host.ts",
-    "#compile": "./-compile.ts",
+    "#compile": "./compile.ts",
     "#files": "./-files.ts",
-    "#native-hosts": "./-native-hosts.ts",
+    "#native-hosts": "./native-hosts.ts",
     "#native-types": "./-native-types.ts",
-    "#packed-consumer": "./-packed-consumer.ts",
     "#split-utils": "./-split-utils.ts",
-    "#types": "./-types.ts",
-    "#vendor-web-positioning": "./-vendor-web-positioning.ts",
-    "#verify-host-renderer": "./-verify-host-renderer.ts",
-    "#verify-upstream-types": "./-verify-upstream-types.ts",
-    "#verify-web": "./-verify-web.ts",
+    "#types": "./types.ts",
+    "#vendor-web-positioning": "./vendor-web-positioning.ts",
+    "#verify-host-renderer": "./verify-host-renderer.ts",
+    "#verify-web": "./verify-web.ts",
     "#web-variant": "./web-variant.ts",
     "#wrap-node-web": "./-wrap-node-web.ts"
   },
   "exports": {
-    ".": "./+.ts"
+    ".": "./+.ts",
+    "./_testing": "./+_testing.ts"
   },
   "scripts": {
-    "build": "node ./__build.ts",
-    "test": "node --test ./package.node-test.ts",
-    "test:metro": "node --test ./metro.node-test.ts",
-    "verify": "node ./__verify.ts"
+    "build": "node ./__build.ts"
   },
   "dependencies": {
     "@-/dev.improve.rnbase-ui.codemods": "workspace:*",
@@ -37,15 +33,11 @@
     "typescript-js": "npm:typescript@5.9.3"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "catalog:",
     "@babel/core": "catalog:",
-    "@react-native/metro-config": "0.88.1",
     "@rnbase-ui/react": "workspace:*",
     "@rnbase-ui/utils": "workspace:*",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "metro": "0.87.3",
-    "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native": "catalog:",

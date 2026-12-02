@@ -1,0 +1,105 @@
+# @-/dev.improve.rnbase-ui.testing.native-conformance
+
+Build the public package with `vp run build:rn`, then run `vp run test:rn:native-conformance` from the workspace root. The parity gate runs this suite and both strict native consumer type checks. Jest uses the React Native preset, React Native Testing Library, and the public package's `react-native` export condition.
+
+```sh
+vp run test:rn:native-conformance -- --testPathPattern 'behavior--(tabs--root|checkbox-group)'
+vp run @-/dev.improve.rnbase-ui.testing.native#typecheck
+vp run @-/dev.improve.rnbase-ui.testing.native-conformance#typecheck
+vp run @-/dev.improve.rnbase-ui.testing.native-conformance#inventory
+RNBASE_CONFORMANCE_REPORT_FILE=/tmp/rnbase-native-jest.json vp run --no-cache test:rn:native-conformance
+vp run @-/dev.improve.rnbase-ui.testing.native-conformance#inventory -- --results /tmp/rnbase-native-jest.json
+```
+
+## Upstream mapping
+
+The generator lowers tests from the pinned Base UI checkout. It preserves upstream fixture names, case bodies, and parameter tables. [`selection.cjs`](selection.cjs) identifies reviewed files and suites, deliberate exceptions, and cases that require a different native tree or action. [`behavior-planning.cjs`](behavior-planning.cjs) selects portable cases in reviewed suites from their operations and local fixture dependencies. [`shared-selection.cjs`](shared-selection.cjs) maps each shared helper case to the specific upstream invocation and native case.
+
+The collections, controls, overlay, and utility selection modules use the same mapping. `behaviorCases` and `dedicatedCases` use source paths relative to upstream `packages/react/src`. A dedicated mapping adds the native fixture filename and the exact full upstream title. `behaviorGaps` records a `src/` path, full title, classification, and reason. A case declared both executable and a gap fails the audit. `behaviorResiduals` and a shared mapping's `remaining` field record the upstream assertions still to verify alongside the audited native case.
+
+The native adapters use actual press, text-change, focus, blur, and image events. Accessibility assertions read native state and value props. Textbox queries locate actual TextInput hosts and preserve the label constraint. Structural role queries check the native layout host, visibility, and accessible label so actionable descendants can stay independently accessible. Separator uses the React Native Testing Library role query.
+
+The unfiltered gate compares actual Jest results with every harness mapping. Missing, extra, duplicate, skipped, and pending cases fail the audit. Test failures keep their original Jest diagnostics. Each run uses its own temporary generation directory. Jest starts in UTC to match upstream's unit command for the date-fns and Luxon fixtures.
+
+## Coverage at the upstream revision
+
+The inventory covers 360 test files at `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. Each mapped row records its exact upstream file, line, and suite and case title, plus the native file, title, and expected parameter count. A result report adds each executed Jest title and outcome. The table reports the unfiltered run of package `b48fe74b` and its authenticated fixtures.
+
+| Mapped in this harness                             | Upstream declarations | Observed native runs |
+| -------------------------------------------------- | --------------------: | -------------------: |
+| Generated public part API across 215 registrations |                 2,285 |                2,285 |
+| Generated behavior                                 |                 2,758 |                3,127 |
+| Generated behavior with residual assertions        |                   160 |                  216 |
+| Dedicated behavior                                 |                   296 |                  305 |
+| Dedicated behavior with residual assertions        |                   181 |                  294 |
+| Shared helper behavior                             |                   326 |                  479 |
+| Shared helper behavior with residual assertions    |                     3 |                    6 |
+| **Upstream total**                                 |             **6,009** |            **6,712** |
+| Supplemental native contracts                      |                     — |                   99 |
+
+The audit counts 68 exact observed Slider runs from eight pinned parameter tables in the dedicated behavior row with residual assertions. The mappings include 5,665 complete native declarations and 344 with residual assertions. The inventory records residuals for browser Tab order, HTML form value serialization, CSS transitions, Drawer CloseWatcher, and physical opener focus.
+
+## Full packed verification
+
+Package SHA-256 `b48fe74bc06b4163b1caaecd032cc6ffd2fc9d11ea70500e1d8911da3a940d0b` passed all 6,811 conformance tests across 473 suites, all 211 family tests across 19 suites, and both strict native consumer type checks. The audit matched all 6,712 upstream runs and 99 supplemental runs with zero missing, duplicate, unmatched, skipped, or pending cases.
+
+[The RadioGroup Field fixture](radio-group-field.native.test.tsx) adds six upstream declarations and three supplemental cases. It checks focus restoration on the same host after re-enabling, focus ownership after replacement or detachment, and validation when focus leaves an enabled group. It also checks the focus request for ArrowDown and cancellation of pending validation on a move to a sibling. Five upstream mappings retain residual assertions for platform focus retention, disabled-host focus, or physical key delivery.
+
+The first unfiltered run of package SHA-256 `25e18fc583bd5a47557120710e121afa378ee8ad25e3f850c787d75d59ef962c` passed all 6,802 conformance tests across 472 suites, all 211 family tests across 19 suites, and both strict native consumer typechecks. Every process exited zero. The run used the authenticated authored source and fixtures from manifest SHA-256 `2951f9ea0b3b54086c4aeeb3f05770c0cfdbedb7e331242c38534d07ef8327ca`. The strict audit found zero missing, duplicate, unmatched, skipped, or pending cases.
+
+The integrated run preserved all 6,264 conformance and 209 family case identities from the controlled `c05f16e4` replay. It added 538 conformance cases and two Drawer lifecycle cases. The original six `b9a0c16c` failures and the FilterDropdown markup and ARIA case all passed. The Drawer cases verified cancellation of the exact pending frame on unmount and continued delivery when a second root still needed the shared frame. The full family process completed without the earlier post-teardown error.
+
+The integrated catalog classifies the pinned Menu keyboard-activation assertion for DOM click `detail === 0` as browser-only. The `c05f16e4` inventory listed it as unported. The other verified Menu additions passed in the integrated run.
+
+The single-worker replay of package SHA-256 `c05f16e4ab2ec35878272d055af584d952b13b9027abfcd8b2f1aaec2858f69f` passed all 6,264 conformance tests across 461 suites and both strict native consumer type checks. The strict audit matched every result, with zero missing, duplicate, unmatched, skipped, or pending cases.
+
+The replay uses the canonical source manifest SHA-256 `4482dc4ee6558379a188dbf7200c668db7d44c71a00bbf049bb7a2f0afec9a80` and these three external fixture inputs.
+
+| Fixture file                                 | SHA-256                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------ |
+| `selection-collection-controls.cjs`          | `1c3cb1db52cf9f154069ec3318dcdf015680fddccc554f09a71795fe5ffe51b5` |
+| `toolbar-trigger-activation.native.test.tsx` | `fc7cdc2460db3ed6596b80d185dfd45cf79365f5e93da2dbe2d82d945301970d` |
+| `utility-filter-dropdown.native.test.tsx`    | `6e3f233d836cda3de19d3f61e6ea86015bfca99141b84a60ae483b120ecff070` |
+
+The first run on the same archive with the two Toolbar files passed 6,263 of 6,264 conformance tests and all 209 family tests. The controlled replay preserved every suite and case identity. Its sole conformance status change was the original FilterDropdown markup and ARIA test, which passed with native Boolean `spellCheck={false}` and `autoCorrect={false}` assertions. All six earlier `b9a0c16c` failures passed in both `c05f16e4` runs.
+
+All 209 native family assertions passed across 18 suites on the replay. The family command exited 1 because a scheduled React Native Jest preset animation frame accessed the test environment after `overlay.native.test.tsx` teardown.
+
+Package SHA-256 `b9a0c16c9c8e575c9035b882a6c43a2afe88166b0912a1858e2a9d05048d61f2` passed 6,215 of 6,221 conformance tests across 458 suites, all 209 family tests, and both strict native consumer type checks. Jest reported zero suite load errors and zero skipped or pending cases. The metadata-only audit registered the existing Combobox touch-focus result against its exact upstream declaration at line 219. The audit preserves all six failures and accounts for every executed test without duplicate mappings.
+
+The failures cover Combobox touch-focus observation and derived-label typeahead, the initial Select auto-highlight reason, and disabled Toolbar compositions with Menu, Select, and Toggle. Both Combobox assertions passed with separately verified fixture updates on the same archive. The first run preserves the original fixture outcomes. The frozen ScrollArea fixtures passed all 133 conformance tests and four family tests.
+
+Package SHA-256 `fc6ad4d455e9d522053336afa0607a8956cf16839c25bcf52f0063e7f8bb59cb` passed all 5,659 tests across 439 conformance suites, all 198 family tests, and both strict native consumer type checks. The Toast activity fixture kept its original source and test title. Its catalog was corrected to record one supplemental run. The strict audit then found zero missing, duplicate, pending, or unmatched runs.
+
+All 26 cases that failed on `46ded245` passed on `fc6ad4d4`. They cover Composite grid navigation, Menu IDs and rendering, NumberField cancellation, Slider thumb collision, and overlay opener focus. The six opener focus runs remain partial across AlertDialog, Dialog, and Popover. Device tests confirmed that touching a stock React Native Pressable leaves input focus unchanged. The native fixture checks the overlay state and opener activation. The original desktop focus assertion remains in the inventory.
+
+The OTP fixtures keep read-only native inputs non-editable. The inventory retains three gaps for focused navigation, Delete and Backspace, and paste on those inputs. The non-editability assertion is a supplemental native contract. Nine subsequent source mappings for Avatar, Button, Progress, and Toggle passed focused runs against the same archive.
+
+The newer `22620efc` snapshot maps 5,376 upstream declarations to 5,871 runs and includes 38 supplemental runs. It passed 5,839 of 5,909 conformance tests and 202 of 203 family tests. The catalog reconciliation accounted for every result and preserved all 70 conformance failures. The five strict conformance type errors came from the viewport fixture's ref types. This snapshot has 2,515 unported public behavior declarations and 1,198 browser-only declarations.
+
+Two controlled popup tests in the full `22620efc` run observed one Escape callback during a 50 ms close delay. The original PreviewCard and Select cases passed a focused replay on both packages. A separate Promise-controlled probe on both packages observed two Escape callbacks before releasing the close and verified that the popup remained mounted afterward.
+
+Android device verification on `e0ba9b59` covers five read-only cases from the inventory. It verifies OTP arrow and Home/End navigation, Delete and Backspace, paste, OTP focus state, and NumberField focus and blur. The evidence covers the Android hardware key scope. Renderer and iOS coverage remain open for these cases.
+
+Package SHA-256 `344137dec07f4af8f5c4973a1d6faefd970865ddfb5b864094a8d05662e90f16` passed 6,064 of 6,076 tests across 455 suites. The 12 failures were nine Drawer keyboard fixture failures, two ScrollArea assertions, and Menu filter Escape focus restoration. Its native family consumer types passed. Strict conformance types reported nine errors in the Drawer and ScrollArea fixtures. The catalog reconciliation used the original Jest output, matched all four parameterized Tabs declarations to disjoint sets of three runs, and accounted for four ScrollArea cases. The audit has zero missing, duplicate, pending, or unmatched runs. All 26 earlier failure identities still pass, including the six partial opener focus runs.
+
+The family gate on the same archive passed 185 of 206 cases and recorded 17 timeouts. A separate packed execution passed 204 of 206 and reproduced both ScrollArea failures. The failures concern the overflow state and measured corner dimensions.
+
+The replacement Drawer keyboard fixture passed 4 of 11 tests on `344137de` and the same 11 of 11 on `7e3029f3`, including viewport restoration and native responder behavior. The ScrollArea successor `9a408888` passed the original scroll timer and Thumb error assertions along with the rest of its 133 scoped tests after a timeout replay. The Menu filter Escape focus return remains open on `344137de`.
+
+## Remaining coverage
+
+The inventory classifies source cases and lists the operation dependencies of every unported behavior. For example, DOM focus assertions often need native focus and device accessibility verification, DOM geometry needs native layout measurements, and HTML form serialization needs assertions against the native form registry and submission payload. A declaration can have several dependencies. A case marked for native fixture review has no dependency the classifier recognized.
+
+| Remaining in the source inventory        | Declarations | Statically counted runs |
+| ---------------------------------------- | -----------: | ----------------------: |
+| Unported public behavior                 |        1,780 |                   2,273 |
+| Browser-only                             |        1,303 |                   1,418 |
+| Internal                                 |          543 |                     707 |
+| Upstream adapter guard excludes the case |            3 |                       3 |
+
+The browser-only cases include DOM class names, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. One browser-only declaration has a dynamic parameter table. Parameterized titles retain their original template expressions in the inventory. The audit expands supported parameter tables with the corresponding concrete suite and case titles. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
+
+The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Unported areas include collection reorder, keyboard and accessibility activation, field validation and error handoff, range gestures, and viewport measurements.
+
+Generated web results measure fidelity on web. Native Jest results cover the public native exports, and device verification covers physical input and screen-reader behavior. Root `vp test` runs the source-level web host tests in jsdom before the generated package exists.

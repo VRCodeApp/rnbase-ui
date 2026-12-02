@@ -11,9 +11,6 @@
   "exports": {
     ".": "./+.ts"
   },
-  "scripts": {
-    "test": "node --test ./codemod.node-test.ts"
-  },
   "dependencies": {
     "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui": "workspace:*",
     "@-/dev.improve.rnbase-ui.native": "workspace:*",

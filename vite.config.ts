@@ -45,10 +45,10 @@ export default defineConfig({
     exclude: [
       ...configDefaults.exclude,
       ...generated,
-      "packages/dev/improve/rnbase-ui/{native-testing,web-testing}/**",
-      "packages/dev/improve/rnbase-ui/host/*.native.test.{jsx,ts,tsx}",
-      "packages/dev/improve/rnbase-ui/host/generated.web.test.tsx",
-      "packages/dev/improve/rnbase-ui/native-conformance/**/*.native.test.{jsx,ts,tsx}",
+      "packages/dev/improve/rnbase-ui/testing/{native,web}/**",
+      "packages/dev/improve/rnbase-ui/testing/host/*.native.test.{jsx,ts,tsx}",
+      "packages/dev/improve/rnbase-ui/testing/host/generated.web.test.tsx",
+      "packages/dev/improve/rnbase-ui/testing/native-conformance/**/*.native.test.{jsx,ts,tsx}",
     ],
   },
   run: {

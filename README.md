@@ -110,7 +110,7 @@ The native media query hook reads window dimensions and scale, color scheme, and
 
 ## Verification
 
-On a fresh checkout, install the workspace and the pinned upstream fixture dependencies before running full verification. Set up headless Camoufox Firefox and Chromium using the [web test setup](packages/dev/improve/rnbase-ui/web-testing/README.md) and [packed integration instructions](packages/dev/improve/rnbase-ui/integration-testing/README.md).
+On a fresh checkout, install the workspace and the pinned upstream fixture dependencies before running full verification. Set up headless Camoufox Firefox and Chromium using the [web test setup](packages/dev/improve/rnbase-ui/testing/web/README.md) and [packed integration instructions](packages/dev/improve/rnbase-ui/testing/integration/README.md).
 
 ```sh
 git submodule update --init
@@ -132,6 +132,6 @@ vp run ready
 | `vp run test:rn:exports`                                    | Public package export conditions                                                   |
 | `vp run test:rn:web`                                        | Upstream web runtime suite in jsdom                                                |
 | `vp run test:rn:browser`                                    | Upstream web runtime suite in headless Camoufox                                    |
-| `vp run @-/dev.improve.rnbase-ui.web-testing#test:chromium` | Upstream web runtime suite in headless Chromium                                    |
+| `vp run @-/dev.improve.rnbase-ui.testing.web#test:chromium` | Upstream web runtime suite in headless Chromium                                    |
 
-See the [build notes](packages/dev/improve/rnbase-ui/build/README.md).
+See the [testing guide](packages/dev/improve/rnbase-ui/testing/README.md) and [build notes](packages/dev/improve/rnbase-ui/build/README.md).

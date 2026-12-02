@@ -1,0 +1,13 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.testing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {},
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "verify": "node ./__verify.ts"
+  }
+}
