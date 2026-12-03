@@ -4,6 +4,7 @@ const jsdom = "JSDOM-only coverage › ";
 const lifecycle = "floating-focus-lifecycle.native.test.tsx";
 const boundaries = "floating-focus-boundaries.native.test.tsx";
 const hover = "floating-focus-hover.native.test.tsx";
+const fallbacks = "floating-focus-fallbacks.native.test.tsx";
 const focusOut = prefix + "prop: closeOnFocusOut › focus leaving the reference $name";
 
 const hostFocus =
@@ -69,6 +70,31 @@ record(lifecycle, "prop: restoreFocus › ", [
   ],
   ["popup: keeps focus that moved elsewhere before the deferred re-focus", restoresPopup],
   ["popup: re-focuses the popup when focus is still lost on the next frame", restoresPopup],
+]);
+
+record(fallbacks, jsdom + "prop: returnFocus › ", [
+  [
+    "return to the first focusable descendent of the reference, if the reference is not focusable",
+    "Delivered native keyboard activation and Escape close the private popup and request the first registered eligible child of the mounted nonfocusable reference. OS Enter, Escape and focus delivery remain device assertions.",
+  ],
+]);
+
+record(fallbacks, jsdom + "prop: modal › ", [
+  [
+    "closeOnFocusOut: false keeps a non-modal element open when focus leaves",
+    "The private manager keeps the nonmodal popup open after three delivered native Tab routes and accepted focus on the outside editor. The enabled control closes with the same focus event. Physical Tab traversal remains a device assertion.",
+  ],
+]);
+
+record(fallbacks, "prop: restoreFocus › ", [
+  [
+    "true: restores focus to nearest tabbable element if currently focused element is removed",
+    "Detaching the accepted focused native editor requests the next eligible mounted sibling after a frame. Reverse sibling fallback and preservation of newly accepted outside focus are tested separately. Actual OS focus application remains a device assertion.",
+  ],
+  [
+    "restores focus to the nearest tabbable element when the focused element becomes hidden",
+    "A connected native editor with display none loses its accepted focus and requests the next eligible sibling. Native display and delivered blur model the original CSS visibility and document body focus. OS focus-loss and restoration timing remain device assertions.",
+  ],
 ]);
 
 record(boundaries, jsdom + "prop: modal › ", [
@@ -158,26 +184,10 @@ const gaps = new Map(
       ],
     ],
     [
-      jsdom +
-        "prop: returnFocus › return to the first focusable descendent of the reference, if the reference is not focusable",
-      [
-        "unported-behavior",
-        "The native manager resolves an explicit host, remembered host, or anchor. It has no descendant enumeration for a nonfocusable anchor. Native keyboard activation and focus delivery remain unverified for this case.",
-      ],
-    ],
-    [
       jsdom + "prop: modal › wraps focus within the same frame as the Tab",
       [
         "unported-behavior",
         "The native modal exposes its accessible subtree through PortalHost. Zero-frame hardware Tab and Shift+Tab wrap require platform traversal evidence.",
-      ],
-    ],
-    [
-      jsdom +
-        "prop: modal › closeOnFocusOut: false keeps a non-modal element open when focus leaves",
-      [
-        "unported-behavior",
-        "The private native manager has no closeOnFocusOut gate. Android Popover implements underlay focus dismissal separately. This specific option's negative and enabled control remain open.",
       ],
     ],
     [
@@ -201,20 +211,6 @@ const gaps = new Map(
       [
         "unported-behavior",
         "All four exact rows depend on a browser compatibility click with empty pointerType and pointerdown history. The native focus manager does not classify that trigger-close shape into keyboard, touch, pen, and mouse.",
-      ],
-    ],
-    [
-      "prop: restoreFocus › true: restores focus to nearest tabbable element if currently focused element is removed",
-      [
-        "unported-behavior",
-        "The native focused-child removal hook can request the popup after a pointer-triggered detach. Nearest eligible sibling selection and delivered device focus remain open.",
-      ],
-    ],
-    [
-      "prop: restoreFocus › restores focus to the nearest tabbable element when the focused element becomes hidden",
-      [
-        "unported-behavior",
-        "The native popup restoration hook checks disconnection after a pointer route. It does not traverse siblings after a connected child becomes hidden. CSS visibility and document.body focus are browser behavior.",
       ],
     ],
   ].map(([title, value]) => [prefix + title, value]),
@@ -249,6 +245,13 @@ function disposition(title) {
 }
 
 const nativeContracts = {
+  [fallbacks]: {
+    "native focus fallback controls › chooses the first eligible reference child after activation from a later child": 1,
+    "native focus fallback controls › closes an opted-in nonmodal popup with the outside native focus event": 1,
+    "native focus fallback controls › keeps the popup and outside focus when focus-out dismissal is canceled": 1,
+    "native focus fallback controls › falls back to the preceding host when the next host is disabled": 1,
+    "native focus fallback controls › keeps accepted outside focus after removing the focused child": 1,
+  },
   [lifecycle]: {
     "native radio initial focus › keeps a preceding control ahead of the checked radio": 1,
     "native radio initial focus › keeps an eligible radio ahead of the checked selection in another group": 1,

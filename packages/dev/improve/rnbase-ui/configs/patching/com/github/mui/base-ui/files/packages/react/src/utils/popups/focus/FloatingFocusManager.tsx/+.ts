@@ -347,6 +347,8 @@ export default definePatch({
 import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
 import { getNativeDismissalStore, registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
+import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
+import { REASONS } from "../../../internals/reasons";
 
 import { useAnimationFrame } from "@base-ui/utils/useAnimationFrame";
 
@@ -361,9 +363,13 @@ import {
   getClosedNativeOverlayTrigger,
   getNativeParentModalFocus,
   getNativeFocusTarget,
+  getNativeReferenceFocusTarget,
+  getNativeTabbableChildren,
   hasNativeOverlayFocusOwner,
   NativeOverlayFocusContext,
   recordNativeItemClose,
+  subscribeNativeOverlayFocus,
+  type NativeOverlayFocusScope,
   type NativeFocusTarget,
 } from "./NativeOverlayFocusContext.native";
 import { nativePopupItemPressType } from "../interactions/nativePopupItemMetadata.native";
@@ -429,6 +435,71 @@ export function useRestoreNativePopupFocusOnRemoval(store: PopupInteractionStore
       }
     });
   });
+}
+
+function useNativeFocusBoundary(
+  store: PopupInteractionStore,
+  scope: NativeOverlayFocusScope | undefined,
+  popup: NativeFocusTarget | null,
+  anchor: NativeFocusTarget | null,
+  closeOnFocusOut: boolean,
+  restoreFocus: boolean,
+) {
+  const frame = useAnimationFrame();
+  React.useLayoutEffect(() => {
+    if (!scope || !popup || (!closeOnFocusOut && !restoreFocus)) return;
+    let subscribed = true;
+    let lastTabbable: NativeFocusTarget | null = null;
+    let order: NativeFocusTarget[] = [];
+
+    function contains(root: NativeFocusTarget | null, host: NativeFocusTarget | undefined) {
+      return !!root && !!host && (root === host || root.contains?.(host));
+    }
+
+    function isInside(target: NativeFocusTarget | undefined) {
+      return contains(popup, target) || contains(anchor, target) ||
+        store.context.triggerElements.hasMatchingElement((trigger) => contains(getNativeFocusTarget(trigger), target));
+    }
+
+    const record = (target: NativeFocusTarget | null) => {
+      order = target && restoreFocus ? getNativeTabbableChildren(scope, popup) : [];
+      lastTabbable = target && order.includes(target) ? target : null;
+    };
+
+    record(scope.focused);
+    const stop = subscribeNativeOverlayFocus(scope, (change) => {
+      if (change.kind === "focus") {
+        frame.cancel();
+        record(change.target);
+        const { previous, target, nativeEvent } = change;
+        if (!closeOnFocusOut || !isInside(previous) || isInside(target)) return;
+        queueMicrotask(() => {
+          const owner = getNativeDismissalStore();
+          if (subscribed && store.select("open") && scope.focused === target && (!owner || owner === store)) {
+            store.setOpen(false, createChangeEventDetails(REASONS.focusOut, nativeEvent as FocusEvent));
+          }
+        });
+      } else if (change.target === lastTabbable) {
+        const lost = change.target;
+        const index = order.indexOf(lost);
+        frame.request(() => {
+          const editor = getNativeFocusTarget(TextInput.State.currentlyFocusedInput());
+          const current = getNativeFocusTarget(scope.focused);
+          const eligible = getNativeTabbableChildren(scope, popup);
+          const owner = getNativeDismissalStore();
+          if (!store.select("open") || editor || current || eligible.includes(lost) || (owner && owner !== store)) return;
+          const following = order.slice(index + 1).find((target) => eligible.includes(target));
+          const target = following ?? order.slice(0, index).reverse().find((item) => eligible.includes(item));
+          focusNativeOverlayTarget(target ?? eligible[0] ?? popup);
+        });
+      }
+    });
+    return () => {
+      subscribed = false;
+      stop();
+      frame.cancel();
+    };
+  }, [anchor, closeOnFocusOut, frame, popup, restoreFocus, scope, store]);
 }`,
       );
       module.remove(
@@ -468,9 +539,11 @@ export function useRestoreNativePopupFocusOnRemoval(store: PopupInteractionStore
   children,
   disabled = false,
   modal = true,
+  closeOnFocusOut,
   initialFocus,
   initialFocusCandidates,
   returnFocus,
+  restoreFocus,
   restoreOnUnmount = false,
   restorePreviousTrigger = false,
   restoreItemTrigger = false,
@@ -489,6 +562,15 @@ export function useRestoreNativePopupFocusOnRemoval(store: PopupInteractionStore
 const element = store.useState("positionerElement");
 
 const focusScope = React.useContext(NativeOverlayFocusContext);
+
+useNativeFocusBoundary(
+  store,
+  open && !disabled ? focusScope?.current : undefined,
+  getNativeFocusTarget(element),
+  getNativeFocusTarget(anchor),
+  !modal && closeOnFocusOut === true,
+  restoreFocus === true,
+);
 
 const wasOpen = React.useRef(false);
 
@@ -580,7 +662,7 @@ const restore = useStableCallback(
           previousFocusableElement && "current" in previousFocusableElement
             ? previousFocusableElement.current
             : previousFocusableElement,
-        ) ?? getNativeFocusTarget(returnTarget.current);
+        ) ?? getNativeReferenceFocusTarget(focusScope?.current, returnTarget.current);
       const previous =
         getClosedNativeOverlayTrigger(previousFocus.current) ?? getNativeFocusTarget(previousFocus.current);
       const rememberedTrigger = restorePreviousTrigger
@@ -618,7 +700,7 @@ const restoreAfterClose = useStableCallback(
         return;
       }
       wasOpen.current = false;
-      if (preserveFocusOnFocusOut && closedFromFocusOut.current) {
+      if ((preserveFocusOnFocusOut || (!modal && closeOnFocusOut === true)) && closedFromFocusOut.current) {
         return;
       }
       const cycle = focusCycle.current;
