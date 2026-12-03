@@ -1291,7 +1291,47 @@ const comboboxTriggerAnchorCases = {
   },
 };
 
+const menuPopupEntryFile = "menu/popup/MenuPopupEnterTransition.test.tsx";
+const menuPopupEntryCases = [
+  "plays the enter transition for a submenu that is open when its parent opens",
+  "plays the enter transition for a controlled-open submenu when its parent opens",
+  "does not play the enter transition for a menu that is open on the first render",
+  "does not play the enter transition for a submenu inside a menu that is open on the first render",
+  "does not play the enter transition for a submenu when the parent popup is kept mounted",
+  "plays the enter transition for a submenu opened by the user",
+  "plays the enter transition for a submenu whose parent opened instantly",
+  "marks an initially open submenu as instant when its parent opened instantly",
+  "marks a submenu that mounts with `open` set as instant when its parent opened instantly",
+  "clears the inherited instant type after the initial open",
+  "clears the inherited instant type when a controlled close interrupts the entry",
+  "clears the inherited instant type when the popup is not initially rendered",
+  "does not mark a closed submenu as instant when it is later opened programmatically",
+].map((title) => "Menu enter transition › " + title);
+
+const menuIndicatorEntries = ["Checkbox", "Radio"].map((kind) => ({
+  file: `menu/${kind.toLowerCase()}-item-indicator/Menu${kind}ItemIndicator.test.tsx`,
+  suite: `<Menu.${kind}ItemIndicator />`,
+}));
+const menuIndicatorExitCases = [
+  "should remove the indicator when there is no exit animation defined",
+  "should remove the indicator when the animation finishes",
+  "keeps the indicator mounted to play its exit animation when unchecked without keepMounted",
+];
+const menuIndicatorInterruption =
+  "cancels an interrupted indicator exit and ignores its obsolete completion";
+
 const dedicatedCases = {
+  [menuPopupEntryFile]: { "menu-popup-entry.native.test.tsx": menuPopupEntryCases },
+  ...Object.fromEntries(
+    menuIndicatorEntries.map(({ file, suite }) => [
+      file,
+      {
+        "menu-indicator-exit.native.test.tsx": menuIndicatorExitCases.map(
+          (title) => `${suite} › ${title}`,
+        ),
+      },
+    ]),
+  ),
   "combobox/chip-remove/ComboboxChipRemove.test.tsx": {
     "combobox-chip-activation.native.test.tsx": [inactiveNonNativeChipTitle],
   },
@@ -1515,6 +1555,9 @@ for (const [path, fixtures] of Object.entries(selectFollowup.dedicatedCases)) {
 }
 
 const nativeContracts = {
+  "menu-indicator-exit.native.test.tsx": Object.fromEntries(
+    menuIndicatorEntries.map(({ suite }) => [`${suite} › ${menuIndicatorInterruption}`, 1]),
+  ),
   "combobox-chip-activation.native.test.tsx": {
     "does not carry a canceled chip focus request into an external reopen": 1,
   },
@@ -1844,6 +1887,27 @@ behaviorResiduals.push({
   remaining:
     "The nested native modal hides the enclosing options and filter input from accessibility. The test dispatches the original query change to the retained input host and checks that it removes France while the visible nested option stays.",
 });
+
+for (const title of menuPopupEntryCases) {
+  const remaining = title.includes("controlled close interrupts")
+    ? "The close interrupts a registered 300 ms RN Animated entry in progress and ignores its completion. The original CSS transition discovery and native device paint frames are outside the renderer."
+    : title.includes("instantly") || title.includes("instant type") || title.includes("as instant")
+      ? "The native renderer checks committed starting and instant state through the original sequence. Enter uses the Android host activation fixture and registered RN Animated entry. OS key delivery, device paint frames and CSS selector effects are outside the renderer."
+      : "The renderer checks committed starting state and whether the registered RN Animated entry runs. Browser selector polling, CSS styling and device paint frames are outside the renderer.";
+  behaviorResiduals.push({ file: `src/${menuPopupEntryFile}`, title, remaining });
+}
+for (const { file, suite } of menuIndicatorEntries) {
+  for (const [index, title] of menuIndicatorExitCases.entries()) {
+    behaviorResiduals.push({
+      file: `src/${file}`,
+      title: `${suite} › ${title}`,
+      remaining:
+        index === 0
+          ? "The renderer flushes scheduled frames and checks host removal with no native exit registration. The browser's mocked window frame queue is specific to the DOM."
+          : "The renderer supplies a 1 ms RN Animated opacity exit via onExit and observes its completion. CSS keyframe discovery, the DOM animationend event and device paint frames are outside the renderer.",
+    });
+  }
+}
 
 module.exports = {
   behaviorCases,

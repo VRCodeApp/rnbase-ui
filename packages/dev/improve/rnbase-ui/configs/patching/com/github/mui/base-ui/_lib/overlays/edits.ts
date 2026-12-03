@@ -135,52 +135,10 @@ export function addNativePopupEnter({
   importFrom,
   replace,
 }: ReturnType<typeof createOverlaysEdits>) {
-  addAfter(
-    importFrom("../../internals/useOpenChangeComplete"),
-    "\nimport { useStableCallback } from '@base-ui/utils/useStableCallback';",
-  );
-  addAfter(
-    importFrom("../../utils/popups/popupStoreUtils"),
-    `
-
-type NativePopupEnter = (complete: () => void) => void | (() => void);
-
-function useNativePopupEnter(
-  open: boolean,
-  ref: React.RefObject<HTMLElement | null>,
-  enter: NativePopupEnter | undefined,
-  onComplete: () => void,
-) {
-  const completed = React.useRef(false);
-  const complete = useStableCallback(() => {
-    if (open && !completed.current) {
-      completed.current = true;
-      onComplete();
-    }
-  });
-
-  useOpenChangeComplete({ enabled: enter == null, open, ref, onComplete: complete });
-
-  React.useLayoutEffect(() => {
-    if (!open) {
-      completed.current = false;
-      return undefined;
-    }
-    if (!enter || completed.current) {
-      return undefined;
-    }
-
-    let active = true;
-    const stop = enter(() => {
-      if (active) complete();
-    });
-    return () => {
-      active = false;
-      if (!completed.current) stop?.();
-    };
-  }, [complete, enter, open]);
-}
-`,
+  edits.push(
+    importFrom("../../internals/useOpenChangeComplete").replace(
+      "import { useNativePopupEnter, type NativeAnimation } from '../../internals/useNativeAnimation.native';",
+    ),
   );
   const spread = findKind(
     "rest_pattern",
@@ -204,6 +162,6 @@ function useNativePopupEnter(
    * A different function restarts an unfinished entry. Return a cleanup to
    * stop the animation if the popup closes or its entry is replaced.
    */
-  onEnter?: NativePopupEnter | undefined`,
+  onEnter?: NativeAnimation | undefined`,
   );
 }

@@ -39,9 +39,9 @@ export function nativeDrawerSteps(
   steps: { type: DrawerPhase; x: number; y: number; time: number }[],
 ): Promise<void>;
 export function nativeOutsidePress(target: Node): Promise<void>;
-export function renderUnderPortalHost(
-  element: React.ReactElement,
-): Promise<Awaited<ReturnType<typeof render>>>;
+export function renderUnderPortalHost<Props extends object>(
+  element: React.ReactElement<Props>,
+): Promise<Awaited<ReturnType<typeof render>> & { setProps(props: Partial<Props>): Promise<void> }>;
 export function pointerHover(target: Node, entering: boolean): Promise<void>;
 export function toastPointer(
   target: Node,

@@ -43,7 +43,18 @@ export default definePatch({
   listNativeId: string | undefined;
   nativeTriggerLabel: { owner: string | undefined; id: string | undefined } | undefined`,
     );
-    after(prop("listElement", "null"), ", listNativeId: undefined, nativeTriggerLabel: undefined");
+    after(
+      kind(
+        "property_signature",
+        (node) => node.field("name").text() === "instantType",
+        "instant type state",
+      ),
+      ";\n  nativeEntryPending: boolean",
+    );
+    after(
+      prop("listElement", "null"),
+      ", listNativeId: undefined, nativeTriggerLabel: undefined, nativeEntryPending: false",
+    );
     after(
       prop("listElement", "(state: State<unknown>) => state.listElement"),
       `,
@@ -56,7 +67,7 @@ export default definePatch({
     replace("state.listElement?.id || popupId", "state.listNativeId || popupId");
     after(
       prop("highlightedItemId", "$SELECTOR"),
-      ",\n  highlightedItem: (state: State<unknown>) => state.highlightedItem",
+      ",\n  highlightedItem: (state: State<unknown>) => state.highlightedItem,\n  nativeEntryPending: (state: State<unknown>) => state.nativeEntryPending",
     );
     replace(
       "state.highlightedItem?.id || undefined",

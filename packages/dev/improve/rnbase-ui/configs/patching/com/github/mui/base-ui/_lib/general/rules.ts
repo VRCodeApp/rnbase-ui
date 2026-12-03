@@ -18,6 +18,10 @@ export const nativeRules = [
     patch: new URL("./-general-menu-item.ts", import.meta.url),
   },
   {
+    matches: /^menu\/(?:checkbox|radio)-item-indicator\/Menu(?:Checkbox|Radio)ItemIndicator\.tsx$/,
+    patch: new URL("./-general-menu-item-indicator.ts", import.meta.url),
+  },
+  {
     matches: /^(?:dialog|popover|preview-card|tooltip)\/portal\/\w+Portal\.tsx$/,
     patch: new URL("./-general-floating-portal.ts", import.meta.url),
   },

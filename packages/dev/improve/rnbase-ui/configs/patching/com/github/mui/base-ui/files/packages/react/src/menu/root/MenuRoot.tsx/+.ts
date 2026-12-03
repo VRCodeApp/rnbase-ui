@@ -14,6 +14,18 @@ export default definePatch({
       importFrom("../../utils/popups/interactions/useOpenInteractionType"),
       "\nimport { useSettledNativeMenuHighlight } from '../utils/useSettledNativeMenuHighlight.native';",
     );
+    after(
+      variable("runOnceAnimationsFinish"),
+      "\n  const nativeEntryPending = store.useState('nativeEntryPending');",
+    );
+    replace(
+      "if (transitionStatus !== undefined) { return undefined; }",
+      "if (transitionStatus !== undefined || nativeEntryPending) { return undefined; }",
+    );
+    replace(
+      "[seededInstantType, open, transitionStatus, runOnceAnimationsFinish, store]",
+      "[seededInstantType, open, transitionStatus, nativeEntryPending, runOnceAnimationsFinish, store]",
+    );
     replace(
       "getHighlightReason(event)",
       "typeof event?.type === 'string' ? getHighlightReason(event) : REASONS.none",

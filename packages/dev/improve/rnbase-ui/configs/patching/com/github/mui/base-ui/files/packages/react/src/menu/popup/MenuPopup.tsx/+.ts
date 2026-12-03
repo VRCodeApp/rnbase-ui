@@ -9,6 +9,42 @@ export default definePatch({
       importFrom("../../internals/useRenderElement"),
       "\nimport { useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';",
     );
+    edits.push(
+      importFrom("../../internals/useOpenChangeComplete").replace(
+        "import { useNativePopupEnter, type NativeAnimation } from '../../internals/useNativeAnimation.native';",
+      ),
+    );
+    const rest = kind("rest_pattern", (node) => node.text() === "...elementProps", "popup props");
+    edits.push(rest.replace("onEnter, ...elementProps"));
+    replace(
+      "useOpenChangeComplete($OPTIONS);",
+      `// Latch the starting phase for this opening so the registered animation
+  // can outlive the one-frame style hook.
+  const [animateEntry, setAnimateEntry] = React.useState(false);
+  if (!open && animateEntry) setAnimateEntry(false);
+  if (open && transitionStatus === 'starting' && !animateEntry) setAnimateEntry(true);
+  useNativePopupEnter(
+    open,
+    store.context.popupRef,
+    onEnter,
+    () => store.context.onOpenChangeComplete?.(true),
+    animateEntry,
+    store.useStateSetter('nativeEntryPending'),
+  );`,
+    );
+    after(
+      kind(
+        "property_signature",
+        (node) => node.field("name")?.text() === "finalFocus",
+        "finalFocus",
+      ),
+      `;
+  /**
+   * Runs an entry animation when this popup opens. Call complete when it finishes,
+   * and return a cleanup to stop it if the popup closes or the callback changes.
+   */
+  onEnter?: NativeAnimation | undefined`,
+    );
     const manager = kind(
       "jsx_opening_element",
       (node) => node.field("name")?.text() === "FloatingFocusManager",
