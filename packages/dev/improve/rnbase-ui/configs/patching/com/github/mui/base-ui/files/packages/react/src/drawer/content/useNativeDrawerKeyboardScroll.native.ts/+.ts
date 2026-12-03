@@ -177,16 +177,18 @@ export function useNativeDrawerKeyboardScroll(
     }
     const host = ref.current?.getNativeScrollRef();
     if (host) scrollHosts.add(host);
-    keyboard.current = Keyboard.metrics() ?? undefined;
     const update = (coordinates?: KeyboardMetrics) => {
-      if (coordinates && !keyboard.current) {
+      // Android can report a visible, undocked IME whose inset minus the navigation bar
+      // has zero or negative height. Its screenY does not describe a covered scroll area.
+      const next = coordinates && coordinates.height > 0 ? coordinates : undefined;
+      if (next && !keyboard.current) {
         // A new keyboard session can reveal the focused field again. Let any
         // active drag finish before moving its ScrollView.
         manual.current = dragging.current;
         alignAfterDrag.current = dragging.current;
       }
-      keyboard.current = coordinates;
-      if (!coordinates) setSlack(0);
+      keyboard.current = next;
+      if (!next) setSlack(0);
       schedule();
     };
     const show = Keyboard.addListener("keyboardDidShow", (event) => update(event.endCoordinates));
@@ -197,7 +199,7 @@ export function useNativeDrawerKeyboardScroll(
             if (Keyboard.isVisible()) update(event.endCoordinates);
           })
         : null;
-    schedule();
+    update(Keyboard.metrics());
     return () => {
       cancel();
       show.remove();

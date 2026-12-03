@@ -105,8 +105,11 @@ function focusHost(id = "scroll") {
 function setIme(
   screenY?: number,
   name: KeyboardEventName = screenY ? "keyboardDidShow" : "keyboardDidHide",
+  screenHeight = 844,
 ) {
-  keyboard = screenY ? { screenY, screenX: 0, width: 390, height: 844 - screenY } : undefined;
+  keyboard = screenY
+    ? { screenY, screenX: 0, width: 390, height: screenHeight - screenY }
+    : undefined;
   for (const callback of keyboardListeners.get(name) ?? []) callback({ endCoordinates: keyboard });
 }
 
@@ -384,6 +387,280 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     await fireEvent(screen.getByTestId(testId), "focus", { nativeEvent: { target: 1 } });
     await focusHost();
   }
+
+  it("leaves a focused field without a scroll target to its native window", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const ref = React.createRef<React.ComponentRef<typeof TextInput>>();
+    const onFocus = jest.fn();
+    const onBlur = jest.fn();
+    await render(
+      <Sheet showBody={false} modal={false}>
+        <View>
+          <TextInput testID="direct" ref={ref} onFocus={onFocus} onBlur={onBlur} />
+        </View>
+      </Sheet>,
+    );
+    const input = ref.current!;
+    const requestFocus = jest.spyOn(input, "focus");
+    const requestBlur = jest.spyOn(input, "blur");
+    const direct = screen.getByTestId("direct");
+    const viewport = screen.getByTestId("viewport");
+    const popup = screen.getByTestId("popup");
+    await fireEvent.layout(viewport, { x: 0, y: 0, width: 390, height: 800 });
+    nativeFocus.focusInput(input);
+    await fireEvent(direct, "focus", { nativeEvent: { target: 1 } });
+    await act(() => setIme(500, "keyboardDidShow", 800));
+    await fireEvent.layout(viewport, { x: 0, y: 0, width: 390, height: 500 });
+    await frames();
+
+    expect(Keyboard.metrics()?.height).toBe(300);
+    expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(popup).toHaveStyle({ bottom: 0 });
+    expect(screen.queryByTestId("scroll")).toBeNull();
+
+    nativeFocus.blurInput(input);
+    await fireEvent(direct, "blur", { nativeEvent: { target: 1 } });
+    await frames();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(TextInput.State.currentlyFocusedInput()).toBeNull();
+    expect(Keyboard.metrics()?.height).toBe(300);
+    expect(popup).toHaveStyle({ bottom: 0 });
+    expect(requestFocus).not.toHaveBeenCalled();
+    expect(requestBlur).not.toHaveBeenCalled();
+  });
+
+  it("preserves each direct field focus transfer with the keyboard already open", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const refs = [0, 1, 2].map(() => React.createRef<React.ComponentRef<typeof TextInput>>());
+    const events: string[] = [];
+    const style = { opacity: 0.75, transform: [{ scale: 1 }] };
+    await render(
+      <Sheet showBody={false} modal={false}>
+        {refs.map((ref, index) => (
+          <TextInput
+            key={index}
+            testID={`direct-${index}`}
+            ref={ref}
+            style={style}
+            onFocus={() => events.push(`focus:${index}`)}
+            onBlur={() => events.push(`blur:${index}`)}
+          />
+        ))}
+      </Sheet>,
+    );
+    const hosts = refs.map((ref) => ref.current!);
+    const focusRequests = hosts.map((host) => jest.spyOn(host, "focus"));
+    const blurRequests = hosts.map((host) => jest.spyOn(host, "blur"));
+    for (const [index, host] of hosts.entries()) {
+      const previous = hosts[index - 1];
+      if (previous) {
+        nativeFocus.blurInput(previous);
+        await fireEvent(screen.getByTestId(`direct-${index - 1}`), "blur", {
+          nativeEvent: { target: index },
+        });
+      }
+      nativeFocus.focusInput(host);
+      const input = screen.getByTestId(`direct-${index}`);
+      await fireEvent(input, "focus", { nativeEvent: { target: index + 1 } });
+      if (index === 0) await act(() => setIme(500, "keyboardDidShow", 800));
+      await frames();
+      expect(TextInput.State.currentlyFocusedInput()).toBe(host);
+      expect(Keyboard.metrics()?.screenY).toBe(500);
+      expect(input).toHaveStyle(style);
+    }
+    expect(events).toEqual(["focus:0", "blur:0", "focus:1", "blur:1", "focus:2"]);
+    for (const request of [...focusRequests, ...blurRequests])
+      expect(request).not.toHaveBeenCalled();
+    nativeFocus.blurInput(hosts[2]);
+  });
+
+  describe("native window and keyboard layout", () => {
+    function geometry(top: number, height: number) {
+      const model = scrollViews.get("scroll")!;
+      const bounds = { top, height };
+      model.scroll.measureInWindow = (receive) => receive(0, bounds.top, 320, bounds.height);
+      return { model, bounds };
+    }
+
+    async function resizeWindow(height: number, bounds: { top: number; height: number }) {
+      await fireEvent.layout(screen.getByTestId("viewport"), { x: 0, y: 0, width: 320, height });
+      await fireEvent.layout(screen.getByTestId("scroll"), {
+        x: 0,
+        y: bounds.top,
+        width: 320,
+        height: bounds.height,
+      });
+      await frames();
+    }
+
+    async function revealWithKeyboard() {
+      await act(() => setIme(500, "keyboardDidShow", 800));
+      await frames();
+    }
+
+    async function expectPlainResize(
+      height: number,
+      top: number,
+      hostHeight: number,
+      offset: number,
+      slack: number[],
+    ) {
+      jest.replaceProperty(Platform, "OS", "android");
+      const { model, bounds } = geometry(top, hostHeight);
+      await render(<Sheet paddingBottom={20} body={<View style={{ height: 1100 }} />} />);
+      focus("scroll", 650, false, 40);
+      await fireEvent(screen.getByTestId("scroll"), "contentSizeChange", 320, 1200);
+      await resizeWindow(800, bounds);
+      await focusHost();
+      await frames();
+      await resizeWindow(height, bounds);
+
+      expect(Keyboard.metrics()).toBeUndefined();
+      expect(TextInput.State.currentlyFocusedInput()).toBe(model.input);
+      expect(screen.getByTestId("scroll")).toHaveProp("contentContainerStyle", {
+        paddingBottom: 20,
+      });
+      expect(spacers()).toEqual([]);
+      expect(model.scrollTo).not.toHaveBeenCalled();
+
+      await revealWithKeyboard();
+      expect(spacers()).toEqual(slack);
+      expect(model.scrollTo.mock.calls).toEqual([[{ y: offset, animated: false }]]);
+    }
+
+    it("keeps the focused field stationary through a 50-point window reduction without an IME frame", async () => {
+      await expectPlainResize(750, 300, 420, 198, [220]);
+    });
+
+    it("keeps the focused field stationary through a 300-point window reduction without an IME frame", async () => {
+      await expectPlainResize(500, 100, 380, 218, []);
+    });
+
+    it("reveals a field beyond a settled scroll body after its window catches up", async () => {
+      const { model, bounds } = geometry(100, 380);
+      await render(<Sheet paddingBottom={20} />);
+      focus("scroll", 650, false, 40);
+      await fireEvent(screen.getByTestId("scroll"), "contentSizeChange", 320, 1200);
+      await resizeWindow(800, bounds);
+      await focusHost();
+      await act(() => setIme(500, "keyboardDidShow", 800));
+      await resizeWindow(500, bounds);
+
+      expect(Keyboard.metrics()?.screenY).toBe(500);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(model.input);
+      expect(model.scrollTo.mock.calls).toEqual([[{ y: 218, animated: false }]]);
+      expect(690 - model.scroll.scrollTop).toBe(472);
+      expect(spacers()).toEqual([]);
+      expect(screen.getByTestId("scroll")).toHaveProp("contentContainerStyle", {
+        paddingBottom: 20,
+      });
+    });
+
+    it("uses the measured scroll body while the window catches up in steps", async () => {
+      const { model, bounds } = geometry(100, 380);
+      await render(<Sheet paddingBottom={20} />);
+      focus("scroll", 650, false, 40);
+      await resizeWindow(800, bounds);
+      await focusHost();
+      await revealWithKeyboard();
+      expect(model.scrollTo.mock.calls).toEqual([[{ y: 218, animated: false }]]);
+
+      for (const height of [700, 600, 500]) {
+        await resizeWindow(height, bounds);
+        expect(model.scrollTo).toHaveBeenCalledTimes(1);
+        expect(spacers()).toEqual([]);
+      }
+      expect(TextInput.State.currentlyFocusedInput()).toBe(model.input);
+    });
+
+    it("keeps the revealed field steady as a shorter keyboard and the window grow apart and meet", async () => {
+      jest.replaceProperty(Platform, "OS", "android");
+      const { model, bounds } = geometry(100, 380);
+      await render(<Sheet paddingBottom={20} secondField />);
+      focus("scroll", 650, false, 40);
+      await revealWithKeyboard();
+      await resizeWindow(500, bounds);
+      expect(model.scrollTo.mock.calls).toEqual([[{ y: 218, animated: false }]]);
+
+      await act(() => setIme(540, "keyboardDidShow", 800));
+      await frames();
+      expect(model.scrollTo).toHaveBeenCalledTimes(1);
+      bounds.height = 420;
+      await resizeWindow(540, bounds);
+      expect(model.scrollTo).toHaveBeenCalledTimes(1);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(model.input);
+
+      focus("scroll", 720, true, 40);
+      await focusHost();
+      await frames();
+      expect(model.scrollTo.mock.calls).toEqual([
+        [{ y: 218, animated: false }],
+        [{ y: 248, animated: false }],
+      ]);
+      expect(Keyboard.metrics()?.height).toBe(260);
+      expect(760 - model.scroll.scrollTop).toBe(512);
+      expect(spacers()).toEqual([]);
+    });
+
+    it("removes 220 points of scroll slack when a later layout clears the same IME frame", async () => {
+      const { model, bounds } = geometry(300, 420);
+      await render(<Sheet paddingBottom={20} />);
+      focus("scroll", 350, false, 40);
+      await resizeWindow(800, bounds);
+      await revealWithKeyboard();
+      expect(spacers()).toEqual([220]);
+      expect(model.scrollTo).not.toHaveBeenCalled();
+
+      bounds.top = 60;
+      await resizeWindow(500, bounds);
+      expect(spacers()).toEqual([]);
+      expect(Keyboard.metrics()?.height).toBe(300);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(model.input);
+      expect(model.scrollTo).not.toHaveBeenCalled();
+      expect(screen.getByTestId("scroll")).toHaveProp("contentContainerStyle", {
+        paddingBottom: 20,
+      });
+    });
+
+    it("ignores a visible Android IME report with no docked occlusion", async () => {
+      jest.replaceProperty(Platform, "OS", "android");
+      const { model, bounds } = geometry(292, 611);
+      await render(<Sheet paddingBottom={20} />);
+      focus("scroll", 310, false, 40);
+      await act(() => setIme(890, "keyboardDidShow", 866));
+      await resizeWindow(914, bounds);
+      expect(Keyboard.metrics()?.height).toBe(-24);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(model.input);
+      expect(spacers()).toEqual([]);
+      expect(model.scrollTo).not.toHaveBeenCalled();
+
+      await act(() => setIme(578, "keyboardDidShow", 890));
+      await frames();
+      expect(spacers()).toEqual([325]);
+      expect(model.scrollTo).not.toHaveBeenCalled();
+
+      await act(() => setIme(890, "keyboardDidShow", 866));
+      await frames();
+      expect(spacers()).toEqual([]);
+      expect(model.scrollTo).not.toHaveBeenCalled();
+    });
+
+    it("ignores a nonpositive Android IME frame already present at provider mount", async () => {
+      jest.replaceProperty(Platform, "OS", "android");
+      const { model } = geometry(292, 611);
+      await act(() => setIme(890, "keyboardDidShow", 890));
+      await render(<Sheet paddingBottom={20} />);
+      focus("scroll", 895, false, 40);
+      await focusHost();
+      await frames();
+      expect(Keyboard.metrics()?.height).toBe(0);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(model.input);
+      expect(spacers()).toEqual([]);
+      expect(model.scrollTo).not.toHaveBeenCalled();
+    });
+  });
 
   it("focuses an unfocused keyboard input on touchend without page scroll", async () => {
     jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();

@@ -75,9 +75,7 @@ const behaviorGaps = [
     "Reads VisualViewport scale, offset and resize heuristics or the browser CSS custom property. React Native receives a keyboard frame from the platform.",
     ...inSuite(
       "<Drawer.VirtualKeyboardProvider />",
-      "sets the keyboard inset CSS variable for a focused input without a scroll target",
       "does not add keyboard scroll slack while pinch-zoomed",
-      "does not treat a small visual viewport reduction as the software keyboard",
       "computes the keyboard inset from a non-zero visual viewport offset",
       "preserves native taps on keyboard inputs while pinch-zoomed",
       "does not align inputs when visualViewport is unavailable",
@@ -88,7 +86,6 @@ const behaviorGaps = [
     "Uses DOM document scroll offsets and HTML focus or hit-testing behavior specific to the browser.",
     ...inSuite(
       "<Drawer.VirtualKeyboardProvider />",
-      "overrides the incoming field geometry when focus moves without a tap while the keyboard is open",
       "restores the page scroll position when a modal drawer page scrolls while the keyboard is open",
       "does not restore the page scroll position for a non-modal drawer",
       "preserves preventScroll after activating an %s label with no input focused",
@@ -105,11 +102,6 @@ const behaviorGaps = [
     ...inSuite(
       "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS)",
       "applies no keyboard inset or slack when the small viewport follows the keyboard",
-      "aligns the focused field once the layout viewport has shrunk to the visual viewport",
-      "scrolls the focused field once the layout viewport reaches the visual viewport",
-      "waits for the layout viewport to grow to a shorter keyboard before scrolling",
-      "does not treat a plain resize of both viewports as the software keyboard",
-      "clears the keyboard inset and slack once the layout viewport catches up with the visual viewport",
       "preserves native taps while the keyboard is open and refocuses once it closes",
     ),
   ),

@@ -396,6 +396,67 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
         "Both supplied native overlaps check the actual spacer. Browser scroll padding and VisualViewport inference, plus physical fractional layout delivery, remain open.",
     },
   ];
+  const keyboardSuite = "<Drawer.VirtualKeyboardProvider /> › ";
+  const nativeWindowSuite = `${keyboardSuite}native window and keyboard layout › `;
+  const chromeLayoutSuite = `${keyboardSuite}layout viewport resized for the keyboard (Chrome on iOS) › `;
+  const keyboardWindowCases = [
+    {
+      line: 654,
+      title: `${keyboardSuite}sets the keyboard inset CSS variable for a focused input without a scroll target`,
+      nativeTitle: `${keyboardSuite}leaves a focused field without a scroll target to its native window`,
+      remaining:
+        "Native verifies that a direct TextInput preserves focus through a 300-point IME frame and layout update and receives one blur without a provider refocus or extra translation. Browser inheritance and clearing of the viewport CSS variable remain open.",
+    },
+    {
+      line: 2008,
+      title: `${keyboardSuite}overrides the incoming field geometry when focus moves without a tap while the keyboard is open`,
+      nativeTitle: `${keyboardSuite}preserves each direct field focus transfer with the keyboard already open`,
+      remaining:
+        "Native delivers both direct field transfers with one focus per field and preserves caller opacity and transform. The browser capture-phase override and the iOS keyboard preventScroll focus request remain open.",
+    },
+    {
+      line: 3140,
+      title: `${keyboardSuite}does not treat a small visual viewport reduction as the software keyboard`,
+      nativeTitle: `${nativeWindowSuite}keeps the focused field stationary through a 50-point window reduction without an IME frame`,
+      remaining:
+        "A 50-point renderer window reduction keeps native padding and offset intact without an IME frame. A real-shaped frame over the same host gives 220 points of slack. The browser's 60-pixel VisualViewport threshold, CSS overflow anchoring and scroll padding remain open.",
+    },
+    {
+      line: 4304,
+      title: `${chromeLayoutSuite}aligns the focused field once the layout viewport has shrunk to the visual viewport`,
+      nativeTitle: `${nativeWindowSuite}reveals a field beyond a settled scroll body after its window catches up`,
+      remaining:
+        "The renderer uses the pinned 100–480-point settled host and 650–690-point field. One native command brings the field bottom to 472 with zero slack and 20 points of caller padding. Chrome's layout/visual viewport sequence, CSS inset and field midpoint of 290 remain open.",
+    },
+    {
+      line: 4349,
+      title: `${chromeLayoutSuite}scrolls the focused field once the layout viewport reaches the visual viewport`,
+      nativeTitle: `${nativeWindowSuite}uses the measured scroll body while the window catches up in steps`,
+      remaining:
+        "Native reveals the covered field as soon as its measured 100–480-point host is available and makes one command across the 700, 600 and 500-point layouts. The browser defers its command until the viewport heights match after the 100svh change.",
+    },
+    {
+      line: 4400,
+      title: `${chromeLayoutSuite}waits for the layout viewport to grow to a shorter keyboard before scrolling`,
+      nativeTitle: `${nativeWindowSuite}keeps the revealed field steady as a shorter keyboard and the window grow apart and meet`,
+      remaining:
+        "A shorter native keyboard frame preserves the revealed field during the later layout, then a new covered field is revealed using the updated frame. The original browser waits for innerHeight to reach the 100svh and VisualViewport height before reissuing its unexecuted scroll command.",
+    },
+    {
+      line: 4455,
+      title: `${chromeLayoutSuite}does not treat a plain resize of both viewports as the software keyboard`,
+      nativeTitle: `${nativeWindowSuite}keeps the focused field stationary through a 300-point window reduction without an IME frame`,
+      remaining:
+        "A 300-point renderer window reduction leaves the same focused field, caller padding and offset intact without an IME frame. A frame over that host reveals the covered field. Simultaneous browser visual and layout viewport updates and the browser CSS assertions remain open.",
+    },
+    {
+      line: 4495,
+      title: `${chromeLayoutSuite}clears the keyboard inset and slack once the layout viewport catches up with the visual viewport`,
+      nativeTitle: `${nativeWindowSuite}removes 220 points of scroll slack when a later layout clears the same IME frame`,
+      remaining:
+        "Native adds 220 points of slack for the pinned host at 300–720 and removes it when that host reaches 60–480, with the same IME frame, focus and 20-point caller padding. Chrome's delayed innerHeight update and keyboard inset CSS property remain open.",
+    },
+  ];
   const scrollOwnershipResiduals = {
     "starts a swipe away from the page scroll edge when the body is a scroll container":
       "A native background ScrollView reports overflow at offset zero while the portaled Drawer starts a reverse snap drag. Browser body overflow and device scroll routing remain open.",
@@ -663,6 +724,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
         title: alignmentTableTitle,
         nativeTitle,
       })),
+      ...keyboardWindowCases.map(({ line, title, nativeTitle }) => ({ line, title, nativeTitle })),
     ],
   };
   nativeContracts["drawer-scroll-gestures.native.test.tsx"] = {
@@ -685,6 +747,8 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
   nativeContracts[keyboardFixture] = {
     ...nativeContracts[keyboardFixture],
+    [`${nativeWindowSuite}ignores a visible Android IME report with no docked occlusion`]: 1,
+    [`${nativeWindowSuite}ignores a nonpositive Android IME frame already present at provider mount`]: 1,
     "<Drawer.VirtualKeyboardProvider /> › reveals a newly focused field when the active native scroll drag ends": 1,
     "<Drawer.VirtualKeyboardProvider /> › recalculates host overlap after successive layouts while the keyboard stays open": 1,
     "<Drawer.VirtualKeyboardProvider /> › reveals a still-focused field when the keyboard reopens after manual scrolling": 1,
@@ -711,6 +775,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
 
   behaviorResiduals.push(
+    ...keyboardWindowCases.map(({ line, title, remaining }) => ({
+      file: `src/${keyboardProvider}`,
+      title,
+      line,
+      remaining,
+    })),
     ...alignmentTables.map(({ line, remaining }) => ({
       file: `src/${keyboardProvider}`,
       title: alignmentTableTitle,
