@@ -580,8 +580,7 @@ function menuKeyboardEdits(source, _path, wanted) {
   if (
     tests.some(
       (test) =>
-        menubarNestedPointerCases.includes(testName(test)) ||
-        [nestedSingleClose, menubarTabFocus].includes(testName(test)),
+        menubarNestedPointerCases.includes(testName(test)) || testName(test) === menubarTabFocus,
     )
   ) {
     edits.push([0, 0, 'import { waitForNativeTimer } from "#collection-fixture";\n']);
@@ -1429,8 +1428,17 @@ function menuKeyboardEdits(source, _path, wanted) {
       ) {
         const target = text(call.expression.expression.arguments[0]);
         replace(call, `expect(${target}.props.focusable).toBe(${call.arguments[1].text === "0"})`);
+      } else if (title === nestedSingleClose && name === "fireEvent.mouseLeave") {
+        // The original delivers leave and click together before the 50 ms hover timeout.
+        // Native renderer delivery is asynchronous, so control that timer through both events.
+        replace(
+          call,
+          `vi.useFakeTimers(); try { await sendMenuPointer(${text(arg)}, "pointerLeave")`,
+        );
       } else if (title === nestedSingleClose && name === "wait") {
-        replace(call.expression, "waitForNativeTimer");
+        replace(call, `act(() => vi.advanceTimersByTime(${text(arg)}))`);
+        const end = call.parent.parent.end;
+        edits.push([end, end, "} finally { vi.useRealTimers(); }"]);
       } else if (title === nestedSingleClose && name === "user.hover") {
         replace(call.expression, "hoverMenuPointer");
       } else if (menuBackdropCases.includes(title) && ["user.hover", "user.click"].includes(name)) {
