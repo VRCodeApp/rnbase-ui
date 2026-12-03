@@ -53,7 +53,9 @@ export default definePatch({
     replace("const KeyboardEventConstructor = ownerWindow(activeItem).KeyboardEvent;");
     replace(
       "activeItem!.dispatchEvent(new KeyboardEventConstructor(event.type, event.nativeEvent));",
-      "item?.keyDown(event);",
+      `if (!item?.keyDown(event)) {
+          submenuContext?.onPopupKeyDown?.(event);
+        }`,
     );
     replace("dispatchClickWithModifiers(activeItem!, event);", "item?.activate(event);");
     replace(

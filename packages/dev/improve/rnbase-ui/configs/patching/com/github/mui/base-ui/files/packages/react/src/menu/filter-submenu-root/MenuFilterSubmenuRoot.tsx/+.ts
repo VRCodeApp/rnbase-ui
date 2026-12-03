@@ -16,13 +16,18 @@ export default definePatch({
     );
     after(
       importFrom("react"),
-      "\nimport { TextInput } from 'react-native';\nimport { normalizeMenuKeyEvent } from '../item/useNativeMenuItemProps.native';",
+      "\nimport { TextInput } from 'react-native';\nimport { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';\nimport { normalizeMenuKeyEvent } from '../item/useNativeMenuItemProps.native';",
+    );
+    after(
+      find("const { store, orientation } = useMenuRootContext();"),
+      "\n  const focusScope = React.useContext(NativeOverlayFocusContext);",
     );
     replace("activeElement(ownerDocument(trigger))", "trigger");
     replace("const doc = ownerDocument(returnElement);");
     replace(
       "const activeEl = activeElement(doc);",
-      "const activeEl = TextInput.State.currentlyFocusedInput() as unknown as HTMLElement | null;",
+      `const activeEl = (getNativeFocusTarget(focusScope?.current.focused) ??
+      TextInput.State.currentlyFocusedInput()) as unknown as HTMLElement | null;`,
     );
     replace(
       "activeEl === doc.body || contains(store.select('popupElement'), activeEl)",

@@ -21,6 +21,9 @@ const {
   menuPopupFinalFocus,
   menuFilterKeyboardCases,
   filterPointerSubmenuCases,
+  filterRestoreMatrix,
+  filterSubmenuTriggerKeepsFocus,
+  menuFilterSubmenuTriggerCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
   menuItemKeyboardCases,
@@ -519,6 +522,10 @@ const collectionCaseOptions = {
     omitSetup: ["beforeEach", "afterEach"],
     sourceEdits: withMenuKeyboard({ searchbox: true }),
   },
+  "menu/filter-root/useMenuFilterSubmenuTrigger.test.tsx": {
+    omitSetup: ["beforeEach"],
+    sourceEdits: withMenuKeyboard({ searchbox: true }),
+  },
   "menu/group/MenuGroup.test.tsx": {
     sourceEdits: collectionSourceEdits({ hostRoles: ["group"] }),
   },
@@ -960,6 +967,7 @@ const additionalCollectionCases = {
     "filtered Menu items › item text resolution › matches the updated text of an item rendered through its render element",
     "filtered Menu items › item text resolution › matches a render element whose text changed while the item was filtered out",
   ],
+  "menu/filter-root/useMenuFilterSubmenuTrigger.test.tsx": menuFilterSubmenuTriggerCases,
   "menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx": [
     ...menuSubmenuKeyboardCases,
     "<Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › prop: value › keeps the uncontrolled query when the change is canceled",
@@ -1638,6 +1646,20 @@ const behaviorResiduals = [
 }));
 behaviorResiduals.push(...comboboxEditorResiduals);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
+behaviorResiduals.push(
+  {
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title: filterRestoreMatrix,
+    remaining:
+      "The renderer delivers the Shift+Tab rows to the focused public popup or editor handler. Physical Tab key delivery and sequential focus remain platform evidence gaps.",
+  },
+  {
+    file: "src/menu/filter-root/useMenuFilterSubmenuTrigger.test.tsx",
+    title: filterSubmenuTriggerKeepsFocus,
+    remaining:
+      "The renderer verifies the native trigger is not focusable and checks the input handoff. Browser tabindex and physical Tab traversal have separate platform behavior.",
+  },
+);
 behaviorResiduals.push(
   ...menuRovingCases.map((title) => ({
     file: "src/menu/root/MenuRoot.test.tsx",

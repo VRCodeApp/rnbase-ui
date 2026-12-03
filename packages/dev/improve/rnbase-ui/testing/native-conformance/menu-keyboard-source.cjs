@@ -147,6 +147,20 @@ const filterHighlightReport = `${filter}prop: onItemHighlighted › `;
 const filterHighlightByOrientation = `${filterHighlightReport}passes the keydown event to onItemHighlighted in a %s menu`;
 const filterHighlightSubmenu = `${filterHighlightReport}passes the keydown events when entering and leaving a filterable submenu`;
 const filterRestoreAfterEscape = `${filtering}returns virtual focus to the parent input on Escape and resumes filtering`;
+const filterRtlSubmenu = `${filtering}uses RTL cross-axis keys to enter and leave a filterable submenu`;
+const filterMoreLevels = `${filtering}opens a submenu from a filterable submenu input`;
+const filterControlledOutsideFocus = `${filtering}does not reclaim focus when a controlled submenu closes after focus moves outside`;
+const filterRestoreMatrix =
+  "filterable menu navigation regressions › with a filtered submenu: %s › restores input focus after opening with %s and closing with %s";
+const filterInputId = `${filter}uses the id passed to Menu.Input`;
+const filterSubmenuTriggerKeepsFocus =
+  "<Menu.SubmenuTrigger /> › keeps real focus on the parent input until the submenu opens";
+const menuFilterSubmenuTriggerCases = [
+  filterSubmenuTriggerKeepsFocus,
+  "<Menu.SubmenuTrigger /> › accessible semantics of a plain submenu › reports a menu popup on a trigger whose submenu has no filter",
+  "<Menu.SubmenuTrigger /> › accessible semantics of a plain submenu › lets a consumer override aria-haspopup",
+  "<Menu.SubmenuTrigger /> › accessible semantics of a plain submenu › lets a consumer override aria-haspopup on the root trigger",
+];
 const filterHiddenComponentText = `${filter}keeps component-rendered item text after the item is filtered out`;
 const filterHiddenComponentNavigation =
   "filterable menu navigation regressions › does not repeat matching when navigating past hidden component labels";
@@ -193,6 +207,12 @@ const menuFilterKeyboardCases = [
   `${filterHighlightReport}reports no keyboard reason when Enter opens a filterable submenu`,
   `${filtering}opens a virtually focused submenu with Enter from the input`,
   filterRestoreAfterEscape,
+  filterRtlSubmenu,
+  filterMoreLevels,
+  filterControlledOutsideFocus,
+  filterRestoreMatrix,
+  filterInputId,
+  `${filtering}does not reopen a stale submenu with a cross-axis key`,
   filterHiddenComponentText,
   filterHiddenComponentNavigation,
   ...filterPointerSubmenuCases,
@@ -385,6 +405,7 @@ const menubarKeyboardCases = [
 const menuNativeKeyboardCases = new Set([
   ...menuKeyboardCases,
   ...menuFilterKeyboardCases,
+  ...menuFilterSubmenuTriggerCases,
   ...menuFilteredItemCases,
   ...menuDetachedCases,
   ...menuSubmenuTriggerCases,
@@ -417,6 +438,7 @@ const pointerPressCases = new Set([
   mouseDetachedKeyboard,
   menuPopupFinalFocus,
   filterClickFocus,
+  filterSubmenuTriggerKeepsFocus,
   filterRefocusTrigger,
   filterRefocusDetachedTrigger,
   filterSelectOnInput,
@@ -603,6 +625,29 @@ function menuKeyboardEdits(source, _path, wanted) {
       );
       const returnedText = component.body.statements.find(ts.isReturnStatement).expression;
       replace(returnedText, `<Text>{${text(returnedText)}}</Text>`);
+    }
+    if (title === filterControlledOutsideFocus) {
+      const outside = findAll(test, ts.isJsxElement).find(
+        (node) => text(node.openingElement.tagName) === "button",
+      );
+      replace(
+        outside,
+        '<Pressable accessibilityRole="button" focusable data-test-menu-host="filter-outside" ref={observeMenuHost("filter-outside", false)}><Text>Outside</Text></Pressable>',
+      );
+    }
+    if (title === filterInputId) {
+      const label = findAll(test, ts.isJsxElement).find(
+        (node) => text(node.openingElement.tagName) === "label",
+      );
+      replace(label, '<Text nativeID="action-filter-label">Filter actions</Text>');
+      const input = findAll(test, ts.isJsxSelfClosingElement).find(
+        (node) => text(node.tagName) === "Menu.Input",
+      );
+      edits.push([
+        input.tagName.end,
+        input.tagName.end,
+        ' accessibilityLabelledBy="action-filter-label"',
+      ]);
     }
     const itemRerenders = title?.endsWith("perf: does not rerender menu items unnecessarily");
     if (itemRerenders) {
@@ -796,7 +841,11 @@ function menuKeyboardEdits(source, _path, wanted) {
         edits.push([arg.getStart(source), arg.getStart(source), `${name}, `]);
         if (title === collectionHighlightCase || title === insertedHighlight) {
           edits.push([arg.end, arg.end, ", { observeOrder: true }"]);
-        } else if (filterPointerFocusCases.includes(title)) {
+        } else if (
+          [...filterPointerFocusCases, filterControlledOutsideFocus, filterRestoreMatrix].includes(
+            title,
+          )
+        ) {
           edits.push([
             arg.end,
             arg.end,
@@ -833,7 +882,12 @@ function menuKeyboardEdits(source, _path, wanted) {
         const move = title === rapidMoveClick ? "hoverMenuPointer" : "moveMenuPointer";
         replace(call, `await ${move}(${call.arguments.map(text).join(", ")})`);
       } else if (
-        [filterRestoreAfterEscape, ...filterPointerSubmenuCases].includes(title) &&
+        [
+          filterRestoreAfterEscape,
+          filterRtlSubmenu,
+          filterMoreLevels,
+          ...filterPointerSubmenuCases,
+        ].includes(title) &&
         name === "fireEvent.mouseMove"
       ) {
         if (title === filterPointerEntersSubmenu) {
@@ -846,6 +900,21 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, `await moveMenuPointer(${text(arg)})`);
       } else if (filterPointerSubmenuCases.includes(title) && name === "user.hover") {
         replace(call.expression, "hoverMenuPointer");
+      } else if (
+        title === filterSubmenuTriggerKeepsFocus &&
+        name === "expect.toHaveAttribute" &&
+        arg.text === "tabindex"
+      ) {
+        replace(call, 'expect(submenuTrigger).toHaveProp("focusable", false)');
+      } else if (
+        title === filterRestoreMatrix &&
+        name === "user.keyboard" &&
+        text(arg) === "closeKey"
+      ) {
+        replace(
+          call,
+          '(closeKey.includes("Tab") ? dispatchMenuHostKey(child, { key: "Tab", shiftKey: true }, "keyDown") : pressMenuKeys(closeKey))',
+        );
       } else if (
         pointerTiming &&
         (name === "fireEvent.mouseEnter" ||
@@ -1254,6 +1323,9 @@ module.exports = {
   menuPopupFinalFocus,
   menuFilterKeyboardCases,
   filterPointerSubmenuCases,
+  filterRestoreMatrix,
+  filterSubmenuTriggerKeepsFocus,
+  menuFilterSubmenuTriggerCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
   menuItemKeyboardCases,

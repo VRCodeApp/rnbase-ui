@@ -60,7 +60,24 @@ export default definePatch({
     );
     replace(
       "finalFocus ?? dynamicReturnFocus ?? returnFocus",
-      "finalFocus ?? (lastOpenChangeReason === REASONS.siblingOpen ? false : dynamicReturnFocus ?? returnFocus)",
+      "finalFocus ?? (lastOpenChangeReason === REASONS.siblingOpen ? false : nativeReturnFocus ?? returnFocus)",
+    );
+    after(
+      find(
+        "const dynamicReturnFocus = submenuRootContext?.getReturnElement ?? parentVirtualFocusRef;",
+      ),
+      `
+  const nativeReturnFocus = virtualFocus && submenuRootContext?.getReturnElement
+    ? () => {
+        const target = submenuRootContext.getReturnElement?.();
+        const focused = currentNativeFocus();
+        const popup = store.context.popupRef.current;
+        if (focused && focused !== target && focused !== popup && !popup?.contains?.(focused)) {
+          return false;
+        }
+        return target;
+      }
+    : dynamicReturnFocus;`,
     );
     after(
       find("const isContextMenu = parent.type === 'context-menu';"),
@@ -98,7 +115,7 @@ export default definePatch({
       `
 import { TextInput } from 'react-native';
 import { refocusOwner } from '../../filter-dropdown/utils/refocusOwner';
-import { NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
+import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
     );
     after(
       find("const listElement = store.useState('listElement');"),
@@ -107,6 +124,11 @@ import { NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverla
     after(
       find("const isContextMenu = parent.type === 'context-menu';"),
       `
+  function currentNativeFocus() {
+    return (getNativeFocusTarget(focusScope?.current.focused) ??
+      TextInput.State.currentlyFocusedInput()) as unknown as HTMLElement | null;
+  }
+
   function focusHoveredFilterInput(event: React.PointerEvent<HTMLDivElement>) {
     if (!open || !virtualFocus || parent.type !== 'menu' ||
         lastOpenChangeReason !== REASONS.triggerHover || event.nativeEvent.pointerType !== 'mouse') {
@@ -119,8 +141,7 @@ import { NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverla
         (target !== popup && (typeof target !== 'object' || !popup.contains?.(target)))) {
       return;
     }
-    const focused = focusScope?.current.focused ??
-      (TextInput.State.currentlyFocusedInput() as unknown as HTMLElement | null);
+    const focused = currentNativeFocus();
     if (focused !== input && !popup.contains?.(focused)) {
       refocusOwner(input);
     }

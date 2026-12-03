@@ -113,9 +113,15 @@ export function observeMenuHost(id, input) {
         });
       }
       if (state.observeContainment) {
-        Object.defineProperty(host, "contains", {
-          configurable: true,
-          value: (descendant) => containsRendererHost(host, descendant),
+        Object.defineProperties(host, {
+          contains: {
+            configurable: true,
+            value: (descendant) => containsRendererHost(host, descendant),
+          },
+          isConnected: {
+            configurable: true,
+            get: () => state.hosts.get(id)?.host === host,
+          },
         });
       }
       if (state.observeOrder) {
