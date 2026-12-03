@@ -15,6 +15,9 @@ const cancellation = `${thumb} › prop: thumbAlignment › disconnects its Resi
 const sliderValue = "slider/value/SliderValue.test.tsx";
 const sliderThumb = "slider/thumb/SliderThumb.test.tsx";
 const fieldRoot = "field/root/FieldRoot.test.tsx";
+const fieldControl = "field/control/FieldControl.test.tsx";
+const fieldAutofocus =
+  "<Field.Control /> › should sync focused state when autoFocus is used with SSR";
 const checkboxRoot = "checkbox/root/CheckboxRoot.test.tsx";
 const fieldLabelCases = [
   "<Field.Root /> › does not set `aria-labelledby` during SSR when Field.Label is absent",
@@ -44,6 +47,7 @@ module.exports = {
       ],
     },
     [fieldRoot]: { [fieldCheckboxFixture]: fieldLabelCases },
+    [fieldControl]: { "field-server-autofocus.native.test.tsx": [fieldAutofocus] },
     [checkboxRoot]: { [fieldCheckboxFixture]: [checkboxLabel] },
   },
   behaviorGaps: [
@@ -61,6 +65,12 @@ module.exports = {
     },
   ],
   behaviorResiduals: [
+    {
+      file: `src/${fieldControl}`,
+      title: fieldAutofocus,
+      remaining:
+        "React server rendering exposes the native autoFocus prop. A fresh native mount covers focus state from initial TextInput registration and from a delivered focus event. The HTML autofocus attribute, browser focus before hydration, and hydration of the same focused DOM node remain browser-specific.",
+    },
     ...fieldLabelCases.slice(1).map((title) => ({
       file: `src/${fieldRoot}`,
       title,

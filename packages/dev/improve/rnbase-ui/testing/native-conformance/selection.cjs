@@ -261,6 +261,12 @@ const nativeContracts = mergeCatalog("nativeContracts", {
   "button-hardware.native.test.tsx": {
     "<Button /> › lets %s veto the native click command": 2,
   },
+  "field-server-autofocus.native.test.tsx": {
+    "<Field.Control /> › syncs an editor already reported focused by TextInput when Field registers it": 1,
+    "<Field.Control /> › keeps a disabled autofocus editor from publishing focused state": 1,
+    "<Field.Control /> › focuses an ordinary editor after its label is pressed and clears on blur": 1,
+    "<Field.Control /> › keeps the newer focus owner when a previous editor blurs or unmounts": 1,
+  },
   "media-query.native.test.tsx": {
     "React Native media queries › updates %s when window dimensions change": 3,
     "React Native media queries › updates for changes in the native color scheme and unsubscribes": 1,

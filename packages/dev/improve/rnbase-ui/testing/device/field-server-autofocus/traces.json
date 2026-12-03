@@ -1,0 +1,316 @@
+{
+  "autofocused": {
+    "stamp": "field-server-autofocus-v1",
+    "mode": "auto",
+    "renderer": "Fabric",
+    "bundle": "http://127.0.0.1:18263/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "focused": {
+      "root": true,
+      "label": true,
+      "control": true
+    },
+    "editorFocused": true,
+    "events": [
+      {
+        "event": "initial-layout",
+        "detail": false
+      },
+      {
+        "event": "focus",
+        "detail": true
+      },
+      {
+        "event": "root",
+        "detail": true
+      },
+      {
+        "event": "label",
+        "detail": true
+      },
+      {
+        "event": "control",
+        "detail": true
+      }
+    ],
+    "value": "",
+    "nativeEditor": {
+      "type": "TextField",
+      "role": "RCTUITextField",
+      "name": "Name",
+      "focused": true,
+      "value": ""
+    }
+  },
+  "auto-typed": {
+    "stamp": "field-server-autofocus-v1",
+    "mode": "auto",
+    "renderer": "Fabric",
+    "bundle": "http://127.0.0.1:18263/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "focused": {
+      "root": true,
+      "label": true,
+      "control": true
+    },
+    "editorFocused": true,
+    "events": [
+      {
+        "event": "initial-layout",
+        "detail": false
+      },
+      {
+        "event": "focus",
+        "detail": true
+      },
+      {
+        "event": "root",
+        "detail": true
+      },
+      {
+        "event": "label",
+        "detail": true
+      },
+      {
+        "event": "control",
+        "detail": true
+      }
+    ],
+    "value": "auto",
+    "nativeEditor": {
+      "type": "TextField",
+      "role": "RCTUITextField",
+      "name": "Name",
+      "focused": true,
+      "value": "auto"
+    }
+  },
+  "blurred": {
+    "stamp": "field-server-autofocus-v1",
+    "mode": "auto",
+    "renderer": "Fabric",
+    "bundle": "http://127.0.0.1:18263/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "focused": {
+      "root": false,
+      "label": false,
+      "control": false
+    },
+    "editorFocused": false,
+    "events": [
+      {
+        "event": "initial-layout",
+        "detail": false
+      },
+      {
+        "event": "focus",
+        "detail": true
+      },
+      {
+        "event": "root",
+        "detail": true
+      },
+      {
+        "event": "label",
+        "detail": true
+      },
+      {
+        "event": "control",
+        "detail": true
+      },
+      {
+        "event": "blur",
+        "detail": false
+      },
+      {
+        "event": "root",
+        "detail": false
+      },
+      {
+        "event": "label",
+        "detail": false
+      },
+      {
+        "event": "control",
+        "detail": false
+      }
+    ],
+    "value": "auto",
+    "nativeEditor": {
+      "type": "TextField",
+      "role": "RCTUITextField",
+      "name": "Name",
+      "focused": false,
+      "value": "auto"
+    }
+  },
+  "label-focused": {
+    "stamp": "field-server-autofocus-v1",
+    "mode": "auto",
+    "renderer": "Fabric",
+    "bundle": "http://127.0.0.1:18263/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "focused": {
+      "root": true,
+      "label": true,
+      "control": true
+    },
+    "editorFocused": true,
+    "events": [
+      {
+        "event": "initial-layout",
+        "detail": false
+      },
+      {
+        "event": "focus",
+        "detail": true
+      },
+      {
+        "event": "root",
+        "detail": true
+      },
+      {
+        "event": "label",
+        "detail": true
+      },
+      {
+        "event": "control",
+        "detail": true
+      },
+      {
+        "event": "blur",
+        "detail": false
+      },
+      {
+        "event": "root",
+        "detail": false
+      },
+      {
+        "event": "label",
+        "detail": false
+      },
+      {
+        "event": "control",
+        "detail": false
+      },
+      {
+        "event": "focus",
+        "detail": true
+      },
+      {
+        "event": "root",
+        "detail": true
+      },
+      {
+        "event": "label",
+        "detail": true
+      },
+      {
+        "event": "control",
+        "detail": true
+      }
+    ],
+    "value": "autolabel",
+    "nativeEditor": {
+      "type": "TextField",
+      "role": "RCTUITextField",
+      "name": "Name",
+      "focused": true,
+      "value": "autolabel"
+    }
+  },
+  "plain": {
+    "stamp": "field-server-autofocus-v1",
+    "mode": "plain",
+    "renderer": "Fabric",
+    "bundle": "http://127.0.0.1:18263/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "focused": {
+      "root": false,
+      "label": false,
+      "control": false
+    },
+    "editorFocused": false,
+    "events": [
+      {
+        "event": "initial-layout",
+        "detail": false
+      }
+    ],
+    "value": "",
+    "nativeEditor": {
+      "type": "TextField",
+      "role": "RCTUITextField",
+      "name": "Name",
+      "focused": false,
+      "value": ""
+    }
+  },
+  "early": {
+    "stamp": "field-server-autofocus-v1",
+    "mode": "early",
+    "renderer": "Fabric",
+    "bundle": "http://127.0.0.1:18263/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "focused": {
+      "root": true,
+      "label": true,
+      "control": true
+    },
+    "editorFocused": true,
+    "events": [
+      {
+        "event": "ref-focus",
+        "detail": [false, true]
+      },
+      {
+        "event": "initial-layout",
+        "detail": true
+      },
+      {
+        "event": "root",
+        "detail": true
+      },
+      {
+        "event": "label",
+        "detail": true
+      },
+      {
+        "event": "control",
+        "detail": true
+      },
+      {
+        "event": "focus",
+        "detail": true
+      }
+    ],
+    "value": "early",
+    "nativeEditor": {
+      "type": "TextField",
+      "role": "RCTUITextField",
+      "name": "Name",
+      "focused": true,
+      "value": "early"
+    }
+  },
+  "disabled": {
+    "stamp": "field-server-autofocus-v1",
+    "mode": "disabled",
+    "renderer": "Fabric",
+    "bundle": "http://127.0.0.1:18263/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "focused": {
+      "root": false,
+      "label": false,
+      "control": false
+    },
+    "editorFocused": false,
+    "events": [
+      {
+        "event": "initial-layout",
+        "detail": false
+      }
+    ],
+    "value": "",
+    "nativeEditor": {
+      "type": "TextField",
+      "role": "RCTUITextField",
+      "name": "Name",
+      "focused": false,
+      "value": ""
+    }
+  }
+}

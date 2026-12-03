@@ -1,0 +1,44 @@
+const { appendFileSync } = require("node:fs");
+const { join } = require("node:path");
+const base = require("./packed-native.metro.cjs");
+
+const target = /^\/combobox-item-url\/([a-z0-9-]+)\/(touch|keyboard)$/;
+
+module.exports = {
+  ...base,
+  server: {
+    ...base.server,
+    enhanceMiddleware(middleware) {
+      return (request, response, next) => {
+        const url = new URL(request.url, `http://${request.headers.host}`);
+        const match = target.exec(url.pathname);
+        if (!match) return middleware(request, response, next);
+
+        if (request.method !== "GET") {
+          response.writeHead(405).end();
+          return;
+        }
+        const [, run, name] = match;
+        appendFileSync(
+          join(__dirname, "destination.ndjson"),
+          JSON.stringify({
+            time: Date.now(),
+            run,
+            name,
+            method: request.method,
+            url: url.href,
+            userAgent: request.headers["user-agent"],
+          }) + "\n",
+        );
+        const title = `Combobox URL arrived ${name} ${run}`;
+        response.writeHead(200, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+        });
+        response.end(
+          `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><h1>${title}</h1></html>`,
+        );
+      };
+    },
+  },
+};
