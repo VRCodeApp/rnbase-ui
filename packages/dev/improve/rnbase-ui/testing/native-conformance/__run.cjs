@@ -9,7 +9,8 @@ const directory = mkdtempSync(join(__dirname, ".generated-"));
 const args = process.argv.slice(process.argv[2] === "--" ? 3 : 2);
 const report = join(directory, "jest.json");
 const requestedReport = process.env.RNBASE_CONFORMANCE_REPORT_FILE;
-const audit = args.length === 0;
+// A custom resolver changes module loading while preserving the full test population.
+const audit = args.length === 0 || (args.length === 2 && args[0] === "--resolver");
 try {
   const patterns = args.flatMap((arg, index) =>
     arg === "--testPathPattern"

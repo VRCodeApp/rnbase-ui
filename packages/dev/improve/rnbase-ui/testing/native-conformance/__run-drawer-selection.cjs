@@ -207,14 +207,32 @@ try {
   };
   let report = platform;
   if (combined) {
-    execFileSync(process.execPath, [join(__dirname, "__run.cjs")], {
-      cwd: __dirname,
-      stdio,
-      env: { ...process.env, RNBASE_CONFORMANCE_REPORT_FILE: join(run, "renderer-jest.json") },
-    });
+    const rendererReport = join(run, "renderer-jest.json");
+    execFileSync(
+      process.execPath,
+      [
+        join(__dirname, "__run.cjs"),
+        "--resolver",
+        join(__dirname, "select-aligned-packed-resolver.cjs"),
+      ],
+      {
+        cwd: __dirname,
+        stdio,
+        env: {
+          ...process.env,
+          RNBASE_CONFORMANCE_REPORT_FILE: rendererReport,
+          SELECT_PACKAGE_STAGE: run,
+          SELECT_PACKAGE_RESOLUTION: join(run, "renderer-modules.ndjson"),
+          SELECT_PEER_ROOT: join(root, "npm", "@rnbase-ui"),
+        },
+      },
+    );
     assertClean(root, fixtureRevision);
     assertClean(upstream, upstreamCommit);
     report = combinedInventory(platform, readRunFile("renderer-jest.json"));
+    if (process.env.RNBASE_CONFORMANCE_REPORT_FILE) {
+      copyFileSync(rendererReport, process.env.RNBASE_CONFORMANCE_REPORT_FILE);
+    }
   }
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 } finally {
