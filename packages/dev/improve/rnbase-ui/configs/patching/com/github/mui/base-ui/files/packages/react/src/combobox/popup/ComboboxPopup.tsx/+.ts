@@ -16,6 +16,13 @@ import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { nativeComboboxContains } from '../utils/nativeCombobox.native';`,
     );
     after(
+      from("react"),
+      `
+import { findNodeHandle, type TextInput } from 'react-native';
+import { NativeComboboxTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';
+import { NativeInitialFocusContext, firstNativeInitialFocus, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
+    );
+    after(
       find("const inputElement = store.useState('inputElement');"),
       `
   const blurFrame = useAnimationFrame();
@@ -29,6 +36,33 @@ import { nativeComboboxContains } from '../utils/nativeCombobox.native';`,
     replace(
       "interactionType === 'touch' ? store.context.popupRef.current : inputElement",
       "interactionType === 'touch' ? store.context.popupRef.current : (inputElement ?? store.context.popupRef.current)",
+    );
+    after(
+      find("const modal = store.useState('modal');"),
+      `
+  const popupElement = store.useState('popupElement');
+  const registerTab = React.useContext(NativeComboboxTabContext);
+  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());
+  // An external editor keeps ordinary Tab unless the popup explicitly manages initial focus.
+  store.useSyncedValue('nativePopupFocusManaged', initialFocus != null && initialFocus !== false);
+  useIsoLayoutEffect(() => {
+    if (!registerTab || !open || modal || inputInsidePopup || !inputElement) return;
+    const inputTag = findNodeHandle(inputElement as unknown as React.ComponentRef<typeof TextInput>);
+    const popupTag = nativeHardwareMenuTag(popupElement);
+    if (inputTag != null && popupTag != null) return registerTab({ inputTag, popupTag });
+  }, [registerTab, open, modal, inputInsidePopup, inputElement, popupElement]);`,
+    );
+    replace(
+      "const resolvedInitialFocus = initialFocus === undefined ? computedDefaultInitialFocus : initialFocus;",
+      `const resolvedInitialFocus = initialFocus === undefined ? computedDefaultInitialFocus
+    : initialFocus === false || typeof initialFocus === 'object' ? initialFocus
+    : (type: InteractionType) => {
+        const target = typeof initialFocus === 'function' ? initialFocus(type) : initialFocus;
+        if (target !== true) return target;
+        const popup = store.context.popupRef.current;
+        const first = firstNativeInitialFocus(focusCandidates, popup) as unknown as HTMLElement | null;
+        return first ?? popup;
+      };`,
     );
     edits.push(
       method("onFocus").replace(`onFocus() {
@@ -64,8 +98,23 @@ import { nativeComboboxContains } from '../utils/nativeCombobox.native';`,
         (node) => node.text() === "returnFocus={resolvedFinalFocus}",
         "popup return-focus prop",
       ),
-      "\n      preserveFocusOnFocusOut={finalFocus == null}",
+      "\n      preserveFocusOnFocusOut={finalFocus == null}\n      hiddenFocusPopup={popupElement}",
     );
+    const manager = kind(
+      "jsx_element",
+      (node) => node.text().startsWith("<FloatingFocusManager"),
+      "popup focus manager",
+    );
+    edits.push({
+      startPos: manager.range().start.index,
+      endPos: manager.range().start.index,
+      insertedText: "<NativeInitialFocusContext.Provider value={focusCandidates}>\n",
+    });
+    edits.push({
+      startPos: manager.range().end.index,
+      endPos: manager.range().end.index,
+      insertedText: "\n</NativeInitialFocusContext.Provider>",
+    });
     return root.commitEdits(edits);
   },
 });

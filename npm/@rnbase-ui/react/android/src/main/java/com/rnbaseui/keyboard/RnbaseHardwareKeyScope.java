@@ -49,6 +49,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       view -> view instanceof RnbaseHardwareKeyScope
           && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary());
   final RnbasePopoverKeyboard popoverKeyboard = new RnbasePopoverKeyboard();
+  final RnbaseComboboxKeyboard comboboxKeyboard = new RnbaseComboboxKeyboard();
   private int inputTag;
   private boolean menuTrigger;
   private boolean buttonActivation;
@@ -200,6 +201,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     dialogKeyboard.reset();
     menuKeyboard.reset();
     popoverKeyboard.reset();
+    comboboxKeyboard.reset();
     stopLookingForInput();
     detachInput();
     pendingFocus = false;
@@ -330,18 +332,18 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   @Override
   public boolean dispatchKeyEventPreIme(KeyEvent event) {
-    return popoverKeyboard.consumeContinuation(event) || dispatchToScope(event)
+    return comboboxKeyboard.consumeContinuation(event) || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event)
         || super.dispatchKeyEventPreIme(event);
   }
 
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
-    return popoverKeyboard.consumeContinuation(event) || dispatchToScope(event)
+    return comboboxKeyboard.consumeContinuation(event) || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event)
         || dialogKeyboard.consumeContinuation(event) || super.dispatchKeyEvent(event)
-        || dialogKeyboard.handleTab(event) || handlePopoverTab(event);
+        || dialogKeyboard.handleTab(event) || handlePortalTab(event);
   }
 
-  private boolean handlePopoverTab(KeyEvent event) {
+  private boolean handlePortalTab(KeyEvent event) {
     if (event.getKeyCode() != KeyEvent.KEYCODE_TAB) return false;
     View focused = findFocus();
     if (focused == null || focused == this) return false;
@@ -352,6 +354,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       }
       if (parent == this) break;
     }
+    if (comboboxKeyboard.handleTab(event, this, focused)) return true;
     return popoverKeyboard.handleTab(event, focused, (key, source, binding) -> {
       WritableMap data = keyboardPayload(key, source, "Tab");
       data.putInt("popoverTabBinding", binding);

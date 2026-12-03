@@ -641,7 +641,8 @@ const runInitialFocus = useStableCallback(() => {
     const type = openInteractionType ??
       (previousItemClose.current?.interactionType === "keyboard" ? "keyboard" : "touch");
     const resolved = resolveFocus(initialFocus, type, null);
-    let target = resolved === null ? element : resolved;
+    const popup = getNativeFocusTarget(hiddenFocusPopup) ?? element;
+    let target = resolved === null ? popup : resolved;
     const selectInitial = selectInitiallyOpenFocus && openInteractionType === null;
     if (initialFocusCandidates && (selectInitial || (resolved === null && type !== "touch"))) {
       const owner = getNativeDismissalStore();
@@ -652,12 +653,12 @@ const runInitialFocus = useStableCallback(() => {
       if (current && (initialFocusCandidates.has(current) || element?.contains?.(current))) {
         return;
       }
-      target = firstNativeInitialFocus(initialFocusCandidates, element) ?? element;
+      target = firstNativeInitialFocus(initialFocusCandidates, element) ?? popup;
     }
     if (target) {
       const owner = getNativeDismissalStore();
       const keyboardFocused = (!owner || owner === store) &&
-        focusNativeDialogTarget(store, target as HTMLElement, element);
+        focusNativeDialogTarget(store, target as HTMLElement, popup);
       focusNativeOverlayTarget(target, keyboardFocused || target === element);
     }
   });
