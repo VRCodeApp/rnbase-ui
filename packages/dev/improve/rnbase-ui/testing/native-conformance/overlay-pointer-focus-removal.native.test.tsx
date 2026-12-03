@@ -147,13 +147,11 @@ async function removalCase(name: Arrangement, kind: "dialog" | "popover") {
   expect(onClose).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "outside-press" }));
 }
 
-const title =
-  "moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses";
-
 describe("<Dialog.Root />", () => {
   describe.each(arrangements)("when using $name", ({ name }) => {
     describe("pointerdown removal", () => {
-      it(title, async () => removalCase(name, "dialog"));
+      it("moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses", async () =>
+        removalCase(name, "dialog"));
     });
   });
 });
@@ -161,7 +159,8 @@ describe("<Dialog.Root />", () => {
 describe("<Popover.Root />", () => {
   describe.each(arrangements)("when using $name", ({ name }) => {
     describe("pointerdown removal", () => {
-      it(title, async () => removalCase(name, "popover"));
+      it("moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses", async () =>
+        removalCase(name, "popover"));
     });
   });
 });
