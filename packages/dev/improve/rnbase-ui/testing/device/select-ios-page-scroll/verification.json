@@ -1,0 +1,52 @@
+{
+  "focusedPackedNative": {
+    "suites": 7,
+    "passed": 186,
+    "failed": 0,
+    "pending": 0,
+    "pathPattern": "behavior--select--root|/select(-trigger-release|-popup-lifecycle|-focus-routing|-alignment|-viewport)?\\.native\\.test"
+  },
+  "rootCheck": "vp check passed",
+  "fixtureTypecheck": "TypeScript strict native-consumer check passed",
+  "rootTests": {
+    "command": "vp test run",
+    "passed": 2
+  },
+  "stimErrors": 0,
+  "inventory": [
+    {
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 2344,
+      "title": "<Select.Root /> › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup covers the viewport width",
+      "family": "select",
+      "parameterRows": 1,
+      "status": "browser-only",
+      "dependencies": [
+        {
+          "kind": "browser gesture or key input",
+          "operations": ["pressWithTouch"]
+        }
+      ],
+      "reason": "Document scroll lock measured on the browser viewport"
+    },
+    {
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 2369,
+      "title": "<Select.Root /> › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup is narrower than the viewport",
+      "family": "select",
+      "parameterRows": 1,
+      "status": "browser-only",
+      "dependencies": [
+        {
+          "kind": "browser gesture or key input",
+          "operations": ["pressWithTouch"]
+        },
+        {
+          "kind": "browser API",
+          "operations": ["requestAnimationFrame"]
+        }
+      ],
+      "reason": "Document scroll lock measured on the browser viewport"
+    }
+  ]
+}
