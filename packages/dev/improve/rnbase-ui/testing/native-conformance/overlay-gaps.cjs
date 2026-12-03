@@ -102,11 +102,6 @@ const behaviorGaps = [
     "<NavigationMenu.Positioner /> › throws a descriptive error when rendered outside <NavigationMenu.Portal>",
   ),
   ...browser(
-    "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "Manually focuses a generated DOM focus guard. The native viewport has no corresponding guard host.",
-    "<NavigationMenu.Root /> › tabbing › returns focus to the trigger when no viewport focus guard is rendered",
-  ),
-  ...browser(
     "tooltip/root/TooltipRoot.test.tsx",
     "Asserts DOM hit testing and event retargeting for a tooltip trigger within a ShadowRoot.",
     "nested tooltips › should not open the outer tooltip when hovering over a nested trigger inside a shadow root",
