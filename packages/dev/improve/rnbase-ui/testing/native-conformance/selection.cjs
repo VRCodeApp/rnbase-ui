@@ -20,6 +20,25 @@ function mergeCatalog(name, core) {
   return merged;
 }
 
+const rangeCases = {
+  "progress/root/ProgressRoot.test.tsx": [
+    "<Progress.Root /> › server-side rendering › formats with en-US until hydrated, then with the runtime locale",
+  ],
+  "meter/root/MeterRoot.test.tsx": [
+    "<Meter.Root /> › server-side rendering › formats with en-US until hydrated, then with the runtime locale",
+  ],
+  "progress/value/ProgressValue.test.tsx": [
+    "<Progress.Value /> › server-side rendering › hydrates $name without a mismatch, then uses the runtime locale",
+  ],
+  "meter/value/MeterValue.test.tsx": [
+    "<Meter.Value /> › server-side rendering › hydrates $name without a mismatch, then uses the runtime locale",
+  ],
+  "meter/indicator/MeterIndicator.test.tsx": [
+    "<Meter.Indicator /> › internal styles › sets positioning styles",
+    "<Meter.Indicator /> › internal styles › sets zero width when value is 0",
+  ],
+};
+
 const behaviorCases = mergeCatalog("behaviorCases", {
   "merge-props/mergeProps.test.ts": "all",
   "direction-provider/DirectionProvider.test.tsx": "all",
@@ -37,34 +56,11 @@ const behaviorCases = mergeCatalog("behaviorCases", {
     "useMediaQuery › subscribes to the provided matchMedia and updates on change",
   ],
   "separator/Separator.test.tsx": ["<Separator /> › renders a div with the `separator` role"],
-  "progress/root/ProgressRoot.test.tsx": {
-    except: [
-      "<Progress.Root /> › server-side rendering › formats with en-US until hydrated, then with the runtime locale",
-    ],
-  },
-  "meter/root/MeterRoot.test.tsx": {
-    except: [
-      "<Meter.Root /> › server-side rendering › formats with en-US until hydrated, then with the runtime locale",
-    ],
-  },
-  "progress/value/ProgressValue.test.tsx": {
-    except: [
-      "<Progress.Value /> › server-side rendering › hydrates $name without a mismatch, then uses the runtime locale",
-    ],
-  },
+  ...Object.fromEntries(
+    Object.entries(rangeCases).map(([file, titles]) => [file, { except: titles }]),
+  ),
   "progress/label/ProgressLabel.test.tsx": "all",
   "meter/label/MeterLabel.test.tsx": "all",
-  "meter/value/MeterValue.test.tsx": {
-    except: [
-      "<Meter.Value /> › server-side rendering › hydrates $name without a mismatch, then uses the runtime locale",
-    ],
-  },
-  "meter/indicator/MeterIndicator.test.tsx": {
-    except: [
-      "<Meter.Indicator /> › internal styles › sets positioning styles",
-      "<Meter.Indicator /> › internal styles › sets zero width when value is 0",
-    ],
-  },
   "toggle/Toggle.test.tsx": {
     portable: true,
     nativeClicks: true,
@@ -102,6 +98,12 @@ const buttonHardwareResiduals = {
 };
 
 const dedicatedCases = mergeCatalog("dedicatedCases", {
+  ...Object.fromEntries(
+    Object.entries(rangeCases).map(([file, titles]) => [
+      file,
+      { "range-locales-and-layout.native.test.tsx": titles },
+    ]),
+  ),
   "button/Button.test.tsx": {
     "button.native.test.tsx": [
       ...Object.keys(buttonResiduals).map((title) => `<Button /> › ${title}`),
@@ -273,6 +275,15 @@ module.exports = {
   dedicatedCases,
   familyCases: [...familyCases, ...lanes.flatMap((lane) => lane.familyCases ?? [])],
   behaviorResiduals: [
+    ...Object.entries(rangeCases).flatMap(([file, titles]) =>
+      titles.map((title) => ({
+        file: `src/${file}`,
+        title,
+        remaining: file.includes("/indicator/")
+          ? "The native host has a zero logical inset and the expected percentage width. The renderer does not measure the resolved position or width."
+          : "The native server render uses en-US and a fresh native mount uses the runtime locale. The original also hydrates the same server tree.",
+      })),
+    ),
     ...Object.entries({ ...buttonResiduals, ...buttonHardwareResiduals }).map(
       ([title, remaining]) => ({
         file: "src/button/Button.test.tsx",

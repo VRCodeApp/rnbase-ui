@@ -114,7 +114,9 @@ The replacement Drawer keyboard fixture passed 4 of 11 tests on `344137de` and t
 
 At source commit `608a401`, 8,990 native conformance tests passed across 592 suites. Four passing native regressions initially had no catalog entry. After registering the two Avatar exit cases, CheckboxGroup child ID, and Field mount validation, the audit of the same run matched 8,814 upstream test executions and 176 native-only executions. It found zero missing, duplicate, pending or unmatched cases. The run preserved every previously mapped declaration and every test from the 8,742-test suite. All 215 native family tests and both strict consumer type checks passed.
 
-The inventory maps 7,669 upstream declarations, including 7,344 public cases and 325 private implementation cases. Of these, 1,129 have one or more native assertions still open. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
+The inventory maps 7,675 upstream declarations, including 7,350 public cases and 325 private implementation cases. Of these, 1,135 have one or more native assertions still open. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
+
+The [Meter and Progress tests](range-locales-and-layout.native.test.tsx) check the English server value and German runtime value on a fresh native mount, both directly under the root and inside Suspense. They also check the native leading inset and percentage width of the Meter indicator at zero and 33. Same-tree hydration and measured indicator geometry remain open.
 
 The [Android NumberField replay](../device/number-field/README.md) covers hardware key delivery and committed text. The [Slider and OTPField replay](../device/slider-otp/README.md) checks thumb focus, range changes and OTP input focus on Android. It also records the secondary mouse input that Fabric delivered as a touch without button metadata.
 
@@ -124,7 +126,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public behavior                 |          459 |                     571 |
 | Reviewed, unported private behavior      |           61 |                      76 |
-| Browser-only                             |        1,348 |                   1,519 |
+| Browser-only                             |        1,342 |                   1,511 |
 | Other internal declarations              |           98 |                     130 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
