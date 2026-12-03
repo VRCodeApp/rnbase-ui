@@ -1,0 +1,417 @@
+import * as React from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View, findNodeHandle } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Tabs } from "@rnbase-ui/react/tabs";
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingTop: 64, paddingHorizontal: 18, gap: 8 },
+  controls: { flexDirection: "row", flexWrap: "wrap", gap: 5 },
+  command: { backgroundColor: "#dce9fa", padding: 7, borderRadius: 4 },
+  list: { position: "relative", borderWidth: 4, borderColor: "#4e5f75" },
+  track: { gap: 8, padding: 7, alignItems: "flex-start" },
+  tab: { flexShrink: 0, backgroundColor: "#cfece6", justifyContent: "center" },
+  indicator: { borderWidth: 2, borderColor: "#6032c4" },
+  status: { fontSize: 13 },
+});
+
+const transforms = [
+  ["none", []],
+  ["rotate", [{ rotate: "26deg" }]],
+  ["flip", [{ scaleX: -1 }]],
+  ["perspective", [{ perspective: 600 }, { rotateY: "35deg" }]],
+  ["collapsed", [{ scale: 0 }]],
+];
+
+function Command({ name, children, onPress }) {
+  return (
+    <Button testID={name} onPress={onPress} style={styles.command}>
+      {children}
+    </Button>
+  );
+}
+
+function SampleStatus({ ref }) {
+  const [sample, setSample] = React.useState(null);
+  React.useImperativeHandle(ref, () => ({ setSample }), []);
+  return (
+    <Text style={styles.status} testID="tabs-sample" accessibilityLabel={JSON.stringify(sample)}>
+      {sample ? `Sample ${sample.sequence}` : "Waiting for sample"}
+    </Text>
+  );
+}
+
+function box(element) {
+  const rect = element?.getBoundingClientRect?.();
+  if (!rect) return null;
+  const { x, y, width, height } = rect;
+  return { x, y, width, height };
+}
+
+function FirstTabHost(props) {
+  return <Pressable {...props} />;
+}
+
+function SecondTabHost(props) {
+  return <Pressable {...props} />;
+}
+
+function ResizablePerfTab({ ref, tabRef, ...props }) {
+  const [width, resize] = React.useReducer((size) => size + 24, 54);
+  React.useImperativeHandle(ref, () => ({ resize }), []);
+  return (
+    <Tabs.Tab {...props} ref={tabRef} style={[styles.tab, { width, height: 35 }]}>
+      <Text>b</Text>
+    </Tabs.Tab>
+  );
+}
+
+function Probe({ mode, orientation, direction }) {
+  const vertical = orientation === "vertical";
+  const [value, setValue] = React.useState("c");
+  const [listSize, resizeList] = React.useReducer((size) => size + 36, 242);
+  const [siblingSize, resizeSibling] = React.useReducer((size) => size + 24, 54);
+  const [inserted, insert] = React.useState(false);
+  const [insertedSize, resizeInserted] = React.useReducer((size) => size + 18, 26);
+  const [alternateHost, replaceHost] = React.useReducer((state) => !state, false);
+  const [translation, nextTranslation] = React.useReducer((index) => (index + 1) % 3, 0);
+  const [transform, nextTransform] = React.useReducer(
+    (index) => (index + 1) % transforms.length,
+    0,
+  );
+  const [staticList, toggleStaticList] = React.useReducer((state) => !state, false);
+  const listRef = React.useRef(null);
+  const scrollRef = React.useRef(null);
+  const tabRefs = React.useRef({});
+  const indicatorRefs = React.useRef([]);
+  const indicatorStates = React.useRef([]);
+  const layouts = React.useRef({});
+  const renderCounts = React.useRef([0, 0]);
+  const offset = React.useRef({ x: 0, y: 0 });
+  const changes = React.useRef([]);
+  const status = React.useRef(null);
+  const perfSibling = React.useRef(null);
+  const sequence = React.useRef(0);
+
+  const axisSize = vertical ? { height: listSize, width: 148 } : { width: listSize, height: 75 };
+  const flow = { flexDirection: vertical ? "column" : "row", direction };
+  const [transformName, activeTransform] = transforms[transform];
+  const recordScroll = (event) => {
+    offset.current = event.nativeEvent.contentOffset;
+  };
+  const recordLayout = (name) => (event) => {
+    layouts.current[name] = event.nativeEvent.layout;
+  };
+  const tabs =
+    mode === "perf"
+      ? Array.from({ length: 100 }, (_, index) =>
+          index === 0 ? ["b", siblingSize] : index === 49 ? ["c", 58] : [`tab-${index}`, 38],
+        )
+      : mode === "plain"
+        ? [
+            ["a", 42],
+            ["b", siblingSize],
+            ...(inserted ? [["inserted", insertedSize]] : []),
+            ["c", 58],
+          ]
+        : [
+            ["a", 64],
+            ["b", 65],
+            ["c", 60],
+            ["d", 71],
+            ["e", 75],
+          ];
+
+  function sample() {
+    const list = listRef.current?.getNativeScrollRef?.() ?? listRef.current;
+    const tab = tabRefs.current[value];
+    const indicator = indicatorRefs.current[0];
+    const result = {
+      sequence: ++sequence.current,
+      mode,
+      orientation,
+      direction,
+      value,
+      transform: transformName,
+      translation,
+      changes: changes.current,
+      list: box(list),
+      listMetrics: list && {
+        borderX: list.clientLeft,
+        borderY: list.clientTop,
+        contentWidth: list.scrollWidth,
+        contentHeight: list.scrollHeight,
+      },
+      tab: box(tab),
+      inactive: box(tabRefs.current.a),
+      indicators: indicatorRefs.current.map(box),
+      states: indicatorStates.current,
+      layouts: layouts.current,
+      tag: tab ? findNodeHandle(tab) : null,
+      siblingTag: tabRefs.current.b ? findNodeHandle(tabRefs.current.b) : null,
+      containingBlockIsList: indicator?.offsetParent === list,
+      scroll: offset.current,
+      renderCounts: [...renderCounts.current],
+    };
+    console.info(`[tabs-geometry] ${JSON.stringify(result)}`);
+    status.current.setSample(result);
+  }
+
+  function scrollProps() {
+    return {
+      horizontal: !vertical,
+      scrollEventThrottle: 16,
+      showsHorizontalScrollIndicator: false,
+      showsVerticalScrollIndicator: false,
+      onScroll: recordScroll,
+      contentContainerStyle: [styles.track, flow],
+    };
+  }
+
+  const tabElements = tabs.map(([id, size]) => {
+    if (mode === "perf" && id === "b") {
+      return (
+        <ResizablePerfTab
+          key={id}
+          ref={perfSibling}
+          value={id}
+          testID="tab-b"
+          tabRef={(node) => {
+            tabRefs.current.b = node;
+          }}
+          onLayout={recordLayout("b")}
+        />
+      );
+    }
+    const shift =
+      id === "c" &&
+      (translation === 1
+        ? [{ translateX: 12 }, { translateY: 4 }]
+        : translation === 2
+          ? [{ translateX: "50%" }, { translateY: "25%" }]
+          : undefined);
+    const Host = alternateHost ? SecondTabHost : FirstTabHost;
+    return (
+      <Tabs.Tab
+        key={id}
+        value={id}
+        testID={`tab-${id}`}
+        ref={(node) => {
+          tabRefs.current[id] = node;
+        }}
+        onLayout={recordLayout(id)}
+        render={mode === "plain" && id === "b" ? (props) => <Host {...props} /> : undefined}
+        style={[
+          styles.tab,
+          vertical ? { height: size, width: 92 } : { width: size, height: 35 },
+          mode === "plain" && id === "c" && { flexGrow: 1 },
+          id === "c" && { transform: shift || [] },
+        ]}
+      >
+        <Text>{id}</Text>
+      </Tabs.Tab>
+    );
+  });
+  const indicators = [0, 1].map((index) => (
+    <Tabs.Indicator
+      key={index}
+      ref={(node) => {
+        indicatorRefs.current[index] = node;
+      }}
+      testID={`indicator-${index}`}
+      pointerEvents="none"
+      style={(state) => {
+        indicatorStates.current[index] = {
+          position: state.activeTabPosition,
+          size: state.activeTabSize,
+          direction: state.tabActivationDirection,
+        };
+        renderCounts.current[index] += 1;
+        return styles.indicator;
+      }}
+    />
+  ));
+
+  return (
+    <>
+      <View style={styles.controls}>
+        <Command name="sample" onPress={sample}>
+          Sample
+        </Command>
+        {mode === "perf" && (
+          <Command name="resize-sibling" onPress={() => perfSibling.current?.resize()}>
+            Resize B
+          </Command>
+        )}
+        {mode === "plain" && (
+          <>
+            <Command name="resize-list" onPress={resizeList}>
+              Resize list
+            </Command>
+            <Command name="resize-sibling" onPress={resizeSibling}>
+              Resize B
+            </Command>
+            <Command name="replace-host" onPress={replaceHost}>
+              Replace B
+            </Command>
+            <Command name="insert-tab" onPress={() => insert(true)}>
+              Insert
+            </Command>
+            <Command name="resize-inserted" onPress={resizeInserted}>
+              Resize insert
+            </Command>
+            <Command name="translate" onPress={nextTranslation}>
+              Translate
+            </Command>
+            <Command name="transform" onPress={nextTransform}>
+              Transform
+            </Command>
+            <Command name="static-list" onPress={toggleStaticList}>
+              Static list
+            </Command>
+            <Command name="clear-selection" onPress={() => setValue("missing")}>
+              Clear
+            </Command>
+            <Command name="select-c" onPress={() => setValue("c")}>
+              Select C
+            </Command>
+          </>
+        )}
+        {mode.endsWith("scroll") && (
+          <Command
+            name="scroll"
+            onPress={() =>
+              (mode === "list-scroll" ? listRef : scrollRef).current?.scrollTo({
+                [vertical ? "y" : "x"]: 78,
+                animated: false,
+              })
+            }
+          >
+            Scroll 78
+          </Command>
+        )}
+      </View>
+      <SampleStatus ref={status} />
+      <View
+        style={{
+          position: "relative",
+          padding: 11,
+          transform: mode === "list-scroll" ? [{ scale: 1.12 }] : activeTransform,
+        }}
+      >
+        <DirectionProvider direction={direction}>
+          <Tabs.Root
+            orientation={orientation}
+            value={value}
+            onValueChange={(next, details) => {
+              changes.current.push({ value: next, direction: details.activationDirection });
+              setValue(next);
+            }}
+          >
+            <Tabs.List
+              ref={listRef}
+              testID="tab-list"
+              onLayout={recordLayout("list")}
+              style={[
+                styles.list,
+                axisSize,
+                mode === "plain" && [styles.track, flow, { justifyContent: "center" }],
+                mode === "perf" && [styles.track, flow, { overflow: "hidden" }],
+                staticList && { position: "static", marginLeft: 22, marginTop: 13 },
+              ]}
+              render={
+                mode === "list-scroll"
+                  ? (props) => <ScrollView {...props} {...scrollProps()} />
+                  : undefined
+              }
+            >
+              {mode === "nested-scroll" ? (
+                <ScrollView
+                  ref={scrollRef}
+                  testID="nested-scroll"
+                  style={{ flex: 1 }}
+                  {...scrollProps()}
+                >
+                  {tabElements}
+                </ScrollView>
+              ) : (
+                tabElements
+              )}
+              {indicators}
+            </Tabs.List>
+          </Tabs.Root>
+        </DirectionProvider>
+      </View>
+    </>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState("plain");
+  const [orientation, flipAxis] = React.useReducer(
+    (axis) => (axis === "horizontal" ? "vertical" : "horizontal"),
+    "horizontal",
+  );
+  const [direction, flipDirection] = React.useReducer(
+    (value) => (value === "ltr" ? "rtl" : "ltr"),
+    "ltr",
+  );
+  const [revision, reset] = React.useReducer((index) => index + 1, 0);
+  return (
+    <View style={styles.screen}>
+      <Text testID="tabs-ready">Tabs geometry probe</Text>
+      <View style={styles.controls}>
+        <Command
+          name="plain"
+          onPress={() => {
+            setMode("plain");
+            reset();
+          }}
+        >
+          Plain
+        </Command>
+        <Command
+          name="perf"
+          onPress={() => {
+            setMode("perf");
+            reset();
+          }}
+        >
+          Perf
+        </Command>
+        <Command
+          name="nested"
+          onPress={() => {
+            setMode("nested-scroll");
+            reset();
+          }}
+        >
+          Nested scroll
+        </Command>
+        <Command
+          name="list-scroll"
+          onPress={() => {
+            setMode("list-scroll");
+            reset();
+          }}
+        >
+          List scroll
+        </Command>
+        <Command name="axis" onPress={flipAxis}>
+          {orientation}
+        </Command>
+        <Command name="direction" onPress={flipDirection}>
+          {direction}
+        </Command>
+      </View>
+      <React.StrictMode>
+        <Probe
+          key={[mode, orientation, direction, revision].join(":")}
+          mode={mode}
+          orientation={orientation}
+          direction={direction}
+        />
+      </React.StrictMode>
+    </View>
+  );
+}

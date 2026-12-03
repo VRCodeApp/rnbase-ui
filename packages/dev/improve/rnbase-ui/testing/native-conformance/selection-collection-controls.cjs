@@ -396,6 +396,33 @@ const indicatorMeasurementCases = [
   "overlays the active tab when an ancestor has a 3D rotation (#4837)",
   "falls back to offset positions when the tab list is scaled to zero",
 ];
+// Native device checkpoints and the exact upstream declarations are paired in testing/device/tabs.
+const indicatorResiduals = {
+  "should set CSS variables corresponding to the active tab":
+    "The iPhone Fabric replay verifies all four offsets, both dimensions and the rendered indicator frames in horizontal and vertical lists. Computed CSS custom properties remain browser-only.",
+  "should update the position and movement variables when the active tab changes":
+    "iPhone touch and controlled value changes move both indicator frames. The fixture checks physical direction in both axes and horizontal RTL. Computed CSS custom properties remain browser-only.",
+  "should update the position variables when the tab list is resized":
+    "Resizing the public list changes the active tab's measured dimensions on each axis and both indicators follow. Computed CSS custom properties remain browser-only.",
+  "should account for scroll and border when the tab list is transformed":
+    "The bordered native ScrollView list under an ancestor scale scrolls on both axes. Its indicator overlaps the selected tab and retains all four content-relative offsets. Computed CSS custom properties remain browser-only.",
+  "sets transformed offsets relative to the tab list when the list is not the offset parent":
+    "The device fixture measures a rotated, offset static list and a distinct indicator containing block. Computed CSS custom properties remain browser-only.",
+  "follows the active tab when the translate longhand uses percentages":
+    "Fabric resolves 50% horizontal and 25% vertical translations against the tab dimensions and both indicator frames follow. CSS percentage translate longhand remains browser-only.",
+  "updates position when a different tab resizes":
+    "On both axes the selected tab and both indicators move after an inactive sibling resizes. Computed CSS custom properties remain browser-only.",
+  "keeps observing a tab whose rendered element type changes":
+    "The device replay confirms a different inactive native host and observes its later resize moving both indicators. The exact HTML anchor tag and computed CSS custom properties remain browser-only.",
+  "falls back to offset positions when the tab list is scaled to zero":
+    "The Fabric replay confirms collapsed viewport frames with the original finite native offsets and dimensions. Computed CSS custom properties and the HTML hidden attribute remain browser-only.",
+  "updates position when a new tab is inserted and then resized":
+    "Physical native layout changes after insertion and again after resizing the inserted tab on each axis. Computed CSS custom properties remain browser-only.",
+  "updates all indicators when a different tab resizes":
+    "The two measured Fabric indicator frames match the active tab after an inactive sibling resizes on each axis. Computed CSS custom properties remain browser-only.",
+  "perf: single tab resize does not fan out excessive indicator rerenders":
+    "The 100-tab native replay checks indicator render counts and frame alignment after resizing one inactive tab. Computed CSS custom properties remain browser-only.",
+};
 const toolbarInteractionCases = {
   "toolbar/button/ToolbarButton.test.tsx": [
     "<Toolbar.Button /> › prop: nativeButton › custom element: dispatches real clicks from Space keyboard activation",
@@ -574,6 +601,11 @@ module.exports = {
   behaviorCases,
   dedicatedCases,
   nativeContracts: {
+    "tabs-indicator.native.test.tsx": {
+      [indicatorTitle(
+        "refreshes the opposite edge when clearing a translation shrinks the native overflow",
+      )]: 1,
+    },
     "toolbar-trigger-activation.native.test.tsx": {
       "opens an enabled %s Menu trigger on ArrowDown": 2,
       "opens an enabled %s Select trigger on ArrowDown": 2,
@@ -618,18 +650,10 @@ module.exports = {
         remaining ? [{ file: `src/${file}`, title, remaining }] : [],
       ),
     ),
-    ...indicatorNativeCases.map((title) => ({
+    ...Object.entries(indicatorResiduals).map(([title, remaining]) => ({
       file: `src/${indicatorFile}`,
       title: indicatorTitle(title),
-      remaining: title.includes("translate longhand")
-        ? "CSS percentage translate longhand and styling variables. Native transform percentages and public position and size are exercised."
-        : "Computed CSS custom properties. Native runs assert the same position and dimensions through indicator state and layout props.",
-    })),
-    ...indicatorMeasurementCases.map((title) => ({
-      file: `src/${indicatorFile}`,
-      title: indicatorTitle(title),
-      remaining:
-        "Observes resolved indicator size and offsets through the Fabric host measurement contract. Actual transformed layout, scrolling and visual overlap need a device run.",
+      remaining,
     })),
   ],
   behaviorGaps: [

@@ -213,6 +213,14 @@ export function useTabsIndicatorLayout(
     invalidateRef.current?.();
   }, [tabLayout, listLayout, layouts, translation, placed]);
 
+  React.useLayoutEffect(() => {
+    if (!invalidateRef.current) return undefined;
+    // A transform can change the list's overflow without a layout event.
+    // Measure again after Fabric publishes the new scroll extent.
+    const frame = requestAnimationFrame(() => invalidateRef.current?.());
+    return () => cancelAnimationFrame(frame);
+  }, [tab, translation]);
+
   const list = listRef.current?.getNativeScrollRef?.() ?? listRef.current;
   if (tab?.measureLayout && tab.getBoundingClientRect && list?.getBoundingClientRect) {
     return measured?.tab === tab ? measured.layout : null;
