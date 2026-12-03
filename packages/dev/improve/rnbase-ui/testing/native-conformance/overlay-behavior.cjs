@@ -1823,6 +1823,30 @@ function anchoredOverlayNativeSourceEdits(source, path, wanted) {
   for (const test of wanted) {
     const title = test.arguments[0].text;
     if (
+      path === "tooltip/root/TooltipRoot.test.tsx" &&
+      title === "unmounts the tooltip when the `unmount` method is called"
+    ) {
+      const body = test.arguments[1].body;
+      const leave = body.statements.find((statement) =>
+        statement.getText().startsWith("await user.unhover("),
+      );
+      if (!leave) throw new Error("Missing Tooltip actionsRef hover exit");
+      // Let waitFor drive the default hover delay independently of renderer load.
+      edits.push(
+        [
+          body.getStart() + 1,
+          body.getStart() + 1,
+          '\njest.useFakeTimers({ doNotFake: ["queueMicrotask", "setImmediate"] });\ntry {\n',
+        ],
+        [
+          leave.getEnd(),
+          leave.getEnd(),
+          '\nawait waitFor(() => expect(trigger).not.toHaveAttribute("data-popup-open"));',
+        ],
+        [body.getEnd() - 1, body.getEnd() - 1, "\n} finally { jest.useRealTimers(); }\n"],
+      );
+    }
+    if (
       path.startsWith("preview-card/") &&
       title === "unmounts the preview card when the `unmount` method is called"
     ) {
