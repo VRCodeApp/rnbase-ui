@@ -55,6 +55,162 @@ function lowerReact19Guard(source, call) {
   return replace(guard, call);
 }
 
+function lazyLabelResolverEdits(source) {
+  const versionImport = unique(
+    source.statements.filter(
+      (statement) =>
+        ts.isImportDeclaration(statement) &&
+        statement.moduleSpecifier.text === "@mui/internal-test-utils",
+    ),
+    "label resolver React version import",
+  );
+  return [lowerReact19Guard(source, "it"), replace(versionImport, "")];
+}
+
+function registeredLabelEdits(source) {
+  const attributes = (name) =>
+    findAll(source, (node) => ts.isJsxAttribute(node) && node.name.getText() === name);
+  const labels = attributes("aria-labelledby");
+  const absentIds = attributes("id").filter(
+    (node) =>
+      node.initializer &&
+      ts.isJsxExpression(node.initializer) &&
+      node.initializer.expression?.getText() === "undefined",
+  );
+  if (labels.length !== 2 || absentIds.length !== 2) {
+    throw new Error("Review the registered label host and render inputs");
+  }
+  return [
+    ...labels.map((label) => replace(label.name, "accessibilityLabelledBy")),
+    // The hook reads the own id of an unmounted render element before native host translation.
+    ...absentIds.map((id) => replace(id, "{...{ id: undefined }}")),
+  ];
+}
+
+function itemRegistryEdits(source) {
+  const test = unique(
+    calls(source, "it").filter(
+      ({ arguments: [title] }) =>
+        title &&
+        ts.isStringLiteral(title) &&
+        title.text === "publishes every registration under StrictMode double effects",
+    ),
+    "StrictMode registry case",
+  );
+  const render = unique(calls(test, "render"), "StrictMode registry render");
+  const update = unique(calls(test, "setProps"), "StrictMode registry update");
+  const binding = unique(
+    findAll(test, (node) => ts.isBindingElement(node) && node.name.getText() === "setProps"),
+    "StrictMode registry update binding",
+  );
+  const effect = unique(calls(test, "useIsoLayoutEffect"), "StrictMode registry layout effect");
+  const callback = effect.arguments[0];
+  const body = test.arguments[1].body;
+  const setup = binding.parent.parent.parent.parent;
+  if (
+    !ts.isArrowFunction(callback) ||
+    !ts.isCallExpression(callback.body) ||
+    !ts.isBlock(body) ||
+    !ts.isVariableStatement(setup)
+  ) {
+    throw new Error("Review the StrictMode registry effect fixture");
+  }
+  return [
+    replace(
+      render.arguments[0],
+      `<React.StrictMode>${render.arguments[0].getText()}</React.StrictMode>`,
+    ),
+    replace(binding.name, "rerender"),
+    replace(
+      update,
+      `rerender(<React.StrictMode><App {...${update.arguments[0].getText()}} /></React.StrictMode>)`,
+    ),
+    [body.getStart() + 1, body.getStart() + 1, "\nconst firstItemEffects = [];\n"],
+    replace(
+      callback,
+      `() => {
+      if (id === 'a') firstItemEffects.push('register');
+      const unregister = ${callback.body.getText()};
+      return () => {
+        if (id === 'a') firstItemEffects.push('unregister');
+        unregister();
+      };
+    }`,
+    ),
+    [
+      setup.end,
+      setup.end,
+      "\nexpect(firstItemEffects).toEqual(['register', 'unregister', 'register']);",
+    ],
+  ];
+}
+
+const nativeUtility = (path) => `../node_modules/@rnbase-ui/react/dist/native/${path}`;
+const formatLocaleFile = "utils/useFormatLocale.test.tsx";
+const formatLocaleClient =
+  "useFormatLocale › returns the runtime locale on the first client-only render";
+const listboxSeparatorFile = "utils/listbox-separator/ListboxSeparator.test.tsx";
+const separatorTitles = {
+  "<ListboxSeparator /> › prop: orientation › sets data-orientation to $orientation": [
+    "horizontal",
+    "vertical",
+  ].map(
+    (orientation) =>
+      `<ListboxSeparator /> › prop: orientation › sets data-orientation to ${orientation}`,
+  ),
+  "<ListboxSeparator /> › %s › exposes the listbox separator behavior": [
+    "Autocomplete",
+    "Combobox",
+    "Select",
+  ].map(
+    (name) => `<ListboxSeparator /> › ${name}.Separator › exposes the listbox separator behavior`,
+  ),
+};
+
+const nativePrivateCases = {
+  "utils/scrollEdges.test.ts": {
+    importReplacements: { "./scrollEdges": nativeUtility("utils/scrollEdges.js") },
+  },
+  "internals/resolveRenderedAriaLabel.test.tsx": {
+    importReplacements: {
+      "./resolveRenderedAriaLabel": nativeUtility("internals/resolveRenderedAriaLabel.js"),
+    },
+    sourceEdits: lazyLabelResolverEdits,
+  },
+  "internals/resolvePopupLabel.test.tsx": {
+    importReplacements: { "./resolvePopupLabel": nativeUtility("internals/resolvePopupLabel.js") },
+    sourceEdits: lazyLabelResolverEdits,
+  },
+  "internals/useItemRegistry.test.tsx": {
+    importReplacements: {
+      "./useItemRegistry": nativeUtility("internals/useItemRegistry.js"),
+      "@base-ui/utils/useIsoLayoutEffect": "@rnbase-ui/utils/useIsoLayoutEffect",
+    },
+    sourceEdits: itemRegistryEdits,
+  },
+  "utils/useRegisteredLabelId.test.tsx": {
+    importReplacements: {
+      "./useRegisteredLabelId": nativeUtility("utils/useRegisteredLabelId.js"),
+    },
+    sourceEdits: registeredLabelEdits,
+  },
+  [formatLocaleFile]: {
+    only: [formatLocaleClient],
+    importReplacements: { "./useFormatLocale": nativeUtility("utils/useFormatLocale.js") },
+  },
+  [listboxSeparatorFile]: {
+    importReplacements: {
+      "./ListboxSeparator": nativeUtility("utils/listbox-separator/ListboxSeparator.js"),
+    },
+    exactParameterTitles: (_node, title) => separatorTitles[title] ?? [title],
+  },
+};
+
+for (const selection of Object.values(nativePrivateCases)) {
+  selection.coverageScope = "native-internal";
+  selection.exactParameterTitles ??= (_node, title) => [title];
+}
+
 function useValueChangedEdits(_source, _file, wanted) {
   const test = unique([...wanted], "useValueChanged case");
   const callback = test.arguments[1];
@@ -781,6 +937,7 @@ const filterRootFocusCases = [
 
 const behaviorCases = {
   ...temporalBehaviorCases,
+  ...nativePrivateCases,
   "filter-dropdown/utils/getFilterKeyAction.test.ts": {
     importReplacements: {
       "./getFilterKeyAction":
@@ -1123,6 +1280,15 @@ const compositeRootGaps = new Map([
 ]);
 
 function utilityDisposition(file, title) {
+  const path = file.replace(/^src\//, "");
+  if (path === formatLocaleFile && title !== formatLocaleClient) {
+    return {
+      status: "browser-only",
+      reason:
+        "Requires ReactDOM server rendering and hydration. The native locale hook handles client rendering.",
+    };
+  }
+  if (Object.hasOwn(nativePrivateCases, path)) return { coverageScope: "native-internal" };
   const entry = file.replace(/^src\//, "").replace(/\.test\.[jt]sx?$/, "");
   const subpath = Object.keys(pinnedExports)
     .filter(
