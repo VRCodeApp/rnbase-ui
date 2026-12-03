@@ -715,7 +715,11 @@ function toastSwipeSourceEdits(source, path, wanted) {
     (node) => ts.isFunctionDeclaration(node) && node.name?.text === "simulateSwipe",
   );
   if (!swipe) throw new Error("The upstream Toast swipe fixture is missing");
-  const edits = [...toastSourceEdits(source, path, wanted), [swipe.getStart(), swipe.getEnd(), ""]];
+  const edits = [
+    ...overlayImportEdits(source, path),
+    ...toastSourceEdits(source, path, wanted),
+    [swipe.getStart(), swipe.getEnd(), ""],
+  ];
   return [...edits, ...toastNativeSourceEdits(source, path, wanted, { swipe: true })];
 }
 
@@ -1007,19 +1011,8 @@ const overlayInternalModules = new Map([
   ["toast/utils/isRenderableNode", "toast/utils/isRenderableNode.js"],
 ]);
 
-function overlayFixtureSourceEdits(source, path, wanted, { nativePointerEvents = true } = {}) {
+function overlayImportEdits(source, path) {
   const edits = [];
-  const fixtureImports = new Set();
-  const existingAnchored = [
-    "dialog/root/DialogRoot.test.tsx",
-    "popover/root/PopoverRoot.test.tsx",
-    "preview-card/root/PreviewCardRoot.test.tsx",
-    "tooltip/provider/TooltipProvider.test.tsx",
-    "tooltip/root/TooltipRoot.test.tsx",
-  ].includes(path);
-  const existingToast =
-    /^toast\/(?:action|close|root|createToastManager|useToastManager)\b/.test(path) &&
-    path !== "toast/store.test.ts";
   for (const node of source.statements.filter(ts.isImportDeclaration)) {
     const specifier = node.moduleSpecifier.text;
     if (node.importClause?.isTypeOnly) continue;
@@ -1045,6 +1038,22 @@ function overlayFixtureSourceEdits(source, path, wanted, { nativePointerEvents =
       JSON.stringify(importPath),
     ]);
   }
+  return edits;
+}
+
+function overlayFixtureSourceEdits(source, path, wanted, { nativePointerEvents = true } = {}) {
+  const edits = overlayImportEdits(source, path);
+  const fixtureImports = new Set();
+  const existingAnchored = [
+    "dialog/root/DialogRoot.test.tsx",
+    "popover/root/PopoverRoot.test.tsx",
+    "preview-card/root/PreviewCardRoot.test.tsx",
+    "tooltip/provider/TooltipProvider.test.tsx",
+    "tooltip/root/TooltipRoot.test.tsx",
+  ].includes(path);
+  const existingToast =
+    /^toast\/(?:action|close|root|createToastManager|useToastManager)\b/.test(path) &&
+    path !== "toast/store.test.ts";
   for (const node of findAll(
     source,
     (node) =>

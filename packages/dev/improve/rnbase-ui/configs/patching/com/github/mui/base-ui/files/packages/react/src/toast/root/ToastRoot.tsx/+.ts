@@ -72,15 +72,12 @@ export type { ToastRootToastObject } from "./ToastRoot.tsx";`,
       module.remove(
         "import from ../../internals/useTransitionStatus",
         "import from ../provider/ToastProviderContext",
-        "import from ../../internals/getStateAttributesProps",
         "import from ../../internals/useRenderElement",
         "import from ../../internals/useOpenChangeComplete",
         "import from ../../internals/constants",
         "import from ../../utils/useSwipeDismiss",
         "import from ../../utils/getElementTransform",
         "import from ./ToastRootCssVars",
-        "import from ./ToastRootDataAttributes",
-        "export const toastRootStateAttributesMapping",
         "const SWIPE_THRESHOLD",
         "const MIN_DRAG_THRESHOLD",
         "const TOAST_SWIPE_IGNORE_SELECTOR",
@@ -92,6 +89,8 @@ export type { ToastRootToastObject } from "./ToastRoot.tsx";`,
         `export interface ToastRootState extends SharedToastRootState {
   /** The stack index, including the retained position of an exiting toast. */
   index: number;
+  /** The combined height of the preceding toasts, in native layout points. */
+  offsetY: number;
   /** The measured height of an active toast, in native layout points. */
   height: number | undefined;
 }`,
@@ -114,11 +113,8 @@ const escapeKey = ["Escape"] as const;
 const noKeys = [] as const;
 
 const stateAttributesMapping = {
-  ...transitionStatusMapping,
+  ...toastRootStateAttributesMapping,
   type: (type: string | undefined) => ({ "data-type": type }),
-  swipeDirection: (direction: ToastRootState["swipeDirection"]) => ({
-    "data-swipe-direction": direction,
-  }),
 };
 
 export const ToastRoot = React.forwardRef(function ToastRoot(
@@ -138,6 +134,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
   const visibleIndex = store.useState("toastVisibleIndex", toast.id);
   const expanded = store.useState("expanded");
   const index = useToastIndex(store, toast, visibleIndex);
+  const offsetY = store.useState("toastOffsetY", toast.id);
   const [titleId, setTitleId] = React.useState<string>();
   const [descriptionId, setDescriptionId] = React.useState<string>();
   const ending = toast.transitionStatus === "ending";
@@ -219,6 +216,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
     swiping: !ending && swipe.offset !== null,
     swipeDirection: swipe.direction,
     index,
+    offsetY,
     height: ending ? undefined : toast.height || undefined,
   };
   const element = useRenderElement("div", componentProps, {

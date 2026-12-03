@@ -28,6 +28,57 @@ function requestEscape(target: ReturnType<typeof screen.getByTestId>) {
 }
 
 describe("<Toast.Root />", () => {
+  it("sets the vertical offset CSS variable", async () => {
+    function Stack() {
+      const { add, toasts } = Toast.useToastManager();
+      return (
+        <>
+          <Toast.Viewport>
+            {toasts.map((toast) => (
+              <Toast.Root
+                key={toast.id}
+                toast={toast}
+                testID={toast.id}
+                style={({ offsetY }) => ({ top: offsetY })}
+              >
+                <Toast.Title />
+                <Toast.Close accessibilityLabel={`Close ${toast.id}`} />
+              </Toast.Root>
+            ))}
+          </Toast.Viewport>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              const id = toasts.length ? "second" : "first";
+              add({ id, title: id, timeout: 0 });
+            }}
+          >
+            <Text>add</Text>
+          </Pressable>
+        </>
+      );
+    }
+
+    await render(
+      <Toast.Provider>
+        <Stack />
+      </Toast.Provider>,
+    );
+    const add = screen.getByRole("button", { name: "add" });
+    await fireEvent.press(add);
+    const first = screen.getByTestId("first");
+    expect(first).toHaveStyle({ top: 0 });
+    await fireEvent.press(add);
+    const second = screen.getByTestId("second");
+    await fireEvent.layout(second, { x: 0, y: 0, width: 100, height: 32 });
+    expect(second).toHaveStyle({ top: 0 });
+    expect(first).toHaveStyle({ top: 32 });
+    await fireEvent.layout(second, { x: 0, y: 0, width: 100, height: 48 });
+    expect(first).toHaveStyle({ top: 48 });
+    await fireEvent.press(screen.getByLabelText("Close second"));
+    expect(first).toHaveStyle({ top: 0 });
+  });
+
   it("closes when pressing escape", async () => {
     const manager = Toast.createToastManager();
     const onClose = jest.fn();

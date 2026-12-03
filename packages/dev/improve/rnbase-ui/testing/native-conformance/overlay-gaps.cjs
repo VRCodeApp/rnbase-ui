@@ -200,16 +200,6 @@ const behaviorGaps = [
       "real browser input › leaves F6 to the browser when its origin becomes $name",
     ),
   ),
-  ...browser(
-    "toast/root/ToastRoot.test.tsx",
-    "The sole assertion reads the --toast-offset-y CSS variable. Native stack layout is managed by Yoga, and the native ToastStore offset calculations have their own executed cases.",
-    "<Toast.Root /> › sets the vertical offset CSS variable",
-  ),
-  ...browser(
-    "toast/root/ToastRoot.test.tsx",
-    "Imports the browser swipe-direction data attribute mapper directly. Public native responder cases assert the direction during the real gesture.",
-    "<Toast.Root /> › maps the active swipe direction to its data attribute",
-  ),
 ];
 
 module.exports = { behaviorGaps };

@@ -1309,6 +1309,7 @@ const dedicatedCases = {
       "<Toast.Root />",
       "closes when pressing escape",
       "ignores Escape when focus is in portaled content",
+      "sets the vertical offset CSS variable",
     ),
   },
   "tooltip/root/TooltipRoot.test.tsx": {
@@ -1663,6 +1664,12 @@ const toastSecondaryPointer = `${toastPointerSuite} › does not start a swipe f
 dedicatedCases[toastRootFile]["toast-pointer-swipe.native.test.tsx"] = [toastSecondaryPointer];
 behaviorResiduals.push({
   file: `src/${toastRootFile}`,
+  title: "<Toast.Root /> › sets the vertical offset CSS variable",
+  remaining:
+    "The public native style callback exposes the vertical stack offset in layout points on add, measurement, resize and removal. The original reads a CSS custom property from a DOM element.",
+});
+behaviorResiduals.push({
+  file: `src/${toastRootFile}`,
   title: toastSecondaryPointer,
   remaining:
     "The renderer delivers a secondary mouse down, 100-point move, and up to the mounted native Toast. It verifies no swipe state, translation, or close. A primary mouse control dismisses and stock PanResponder is exercised with compatibility touches. Browser DOM event delivery and physical native mouse routing and capture remain open.",
@@ -1691,6 +1698,7 @@ extendBehaviorCases(
       ...cases(
         "<Toast.Root />",
         "keeps dynamic title and description ids synchronized with mounted label parts",
+        "maps the active swipe direction to its data attribute",
         ...Object.keys(toastRootLifecycle),
       ),
       ...cases(
