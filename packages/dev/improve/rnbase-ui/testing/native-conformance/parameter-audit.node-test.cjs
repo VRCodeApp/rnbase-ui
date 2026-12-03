@@ -1,6 +1,14 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { attachNativeResults, inventory } = require("#inventory");
+const { attachNativeResults, inventory, titlePattern } = require("#inventory");
+
+void test("matches empty string parameters within the same test title segment", () => {
+  const pattern = titlePattern('dialog › query="%s"');
+  assert.match('dialog › query=""', pattern);
+  assert.match('dialog › query="Ba"', pattern);
+  assert.doesNotMatch('dialog › query="Ba › nested"', pattern);
+  assert.doesNotMatch("items › count=", titlePattern("items › count=%d"));
+});
 
 void test("audits exact Slider and Menu parameter rows from the pinned declarations", () => {
   const { cases } = inventory();
