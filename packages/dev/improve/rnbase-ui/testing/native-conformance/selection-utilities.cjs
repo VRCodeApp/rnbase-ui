@@ -680,14 +680,29 @@ function compositeRootEdits(source, _file, wanted) {
       const [expected] = call.arguments;
       edits.push(replace(expected, `nativeCompositeRef(${expected.getText()})`));
     }
-    for (const keyboard of calls(test, "user.keyboard")) {
+    const sharedHostNavigation = testName(test).endsWith(
+      "keeps outer metadata and focus navigation when items share a DOM node",
+    );
+    const groupedReorder = testName(test).endsWith(
+      "updates the order of items when their containers are reordered",
+    );
+    for (const [index, keyboard] of calls(test, "user.keyboard").entries()) {
       const key = /^\{(Arrow\w+)\}$/.exec(keyboard.arguments[0]?.text)?.[1];
       if (!key) throw new Error("Review the composite keyboard fixture");
-      edits.push(replace(keyboard, `compositeKeyDown(item1, { key: "${key}" })`));
+      const from = sharedHostNavigation
+        ? ["first", "second"][index]
+        : groupedReorder
+          ? "itemB"
+          : "item1";
+      edits.push(replace(keyboard, `compositeKeyDown(${from}, { key: "${key}" })`));
     }
     if (testName(test).includes("only the inner item updates")) {
       const get = unique(calls(test, "undefined.get"), "shared host map lookup");
       edits.push(replace(get.arguments[0], "nativeCompositeRef(shared)"));
+    }
+    if (sharedHostNavigation) {
+      const entry = unique(calls(test, "user.tab"), "shared host entry");
+      edits.push(replace(entry, "act(() => nativeCompositeRef(first).focus())"));
     }
     if (testName(test).startsWith("nested Composite items")) {
       const render = unique(calls(test, "render"), "nested composite render");
@@ -752,6 +767,7 @@ const useButton = "internals/use-button/useButton.test.tsx";
 const useRenderElement = "internals/useRenderElement.test.tsx";
 const compositeRoot = "internals/composite/root/CompositeRoot.test.tsx";
 const compositeList = "internals/composite/list/CompositeList.test.tsx";
+const compositeListIndex = "internals/composite/listIndex.test.ts";
 const filterClear = "filter-dropdown/clear/FilterDropdownClear.test.tsx";
 const filterRoot = "filter-dropdown/root/FilterDropdownRoot.test.tsx";
 const useLabel = "internals/labelable-provider/useLabel.test.tsx";
@@ -936,6 +952,7 @@ const behaviorCases = {
       "Composite › list › calls onLoop and uses its return value",
       "Composite › list › does not loop or call onLoop when loopFocus is disabled",
       "Composite › list › updates the order of items",
+      "Composite › list › updates the order of items when their containers are reordered",
       "Composite › list › rtl › horizontal orientation",
       "Composite › list › rtl › both horizontal and vertical orientation",
       "Composite › prop: disabledIndices › moves the initial tab stop to the first enabled item when the default item is disabled",
@@ -960,6 +977,7 @@ const behaviorCases = {
       "Composite › grid › rtl › both horizontal and vertical orientation",
       "Composite › grid › rtl › uses the forward edge when navigating from a spanning item",
       "nested Composite items (strict: %s) › keeps the outer registration when only the inner item updates",
+      "nested Composite items (strict: %s) › keeps outer metadata and focus navigation when items share a DOM node",
     ],
     lowerBrowserGuards: true,
     nativeTabStops: true,
@@ -979,6 +997,22 @@ const behaviorCases = {
 };
 
 const dedicatedCases = {
+  [compositeRoot]: {
+    "utility-composite-mount-focus.native.test.tsx": [
+      "Composite › tab stop › keeps the tab stop on an item focused $name",
+      "Composite › tab stop › moves the tab stop to an item that mounts later with autoFocus",
+    ],
+  },
+  [compositeListIndex]: {
+    "utility-composite-list-index.native.test.tsx": [
+      "steps to the adjacent index",
+      "wraps at either end when looping",
+      "stays at either end without looping",
+      "leaves the list at either end when escaping is allowed",
+      "enters the list at the far end from outside it",
+      "skips disabled indices",
+    ].map((title) => `getNextListIndex › ${title}`),
+  },
   "index.test.tsx": {
     "utility-exports.native.test.tsx": [
       "@base-ui/react › should resolve internals and auxiliary exports",
@@ -1062,43 +1096,11 @@ const compositeRootGaps = new Map([
     },
   ],
   [
-    "Composite › list › updates the order of items when their containers are reordered",
-    {
-      status: "unported-behavior",
-      reason:
-        "The upstream case expects the new first item to inherit the tab stop before focus. Native tracks the highlighted host across reorder and uses Fabric host order. The direct-keyed reorder and list grouped reorder have native assertions.",
-    },
-  ],
-  [
     "Composite › prop: disabledIndices › allows navigating items disabled in the DOM when their index is excluded",
     {
       status: "browser-only",
       reason:
         "The exact fixture distinguishes aria-disabled from an ineffective HTML disabled attribute on a span. Native grid coverage checks disabled and focusableWhenDisabled metadata.",
-    },
-  ],
-  [
-    "Composite › tab stop › keeps the tab stop on an item focused $name",
-    {
-      status: "unported-behavior",
-      reason:
-        "Needs an actual mount-time focus event before the item has its index and subsequent hardware Tab traversal. Jest's native host ref exposes a focus mock without that lifecycle.",
-    },
-  ],
-  [
-    "Composite › tab stop › moves the tab stop to an item that mounts later with autoFocus",
-    {
-      status: "unported-behavior",
-      reason:
-        "Needs autoFocus to move native focus on a newly mounted host followed by actual Tab traversal. Jest's native host ref does not model either behavior.",
-    },
-  ],
-  [
-    "nested Composite items (strict: %s) › keeps outer metadata and focus navigation when items share a DOM node",
-    {
-      status: "unported-behavior",
-      reason:
-        "The native adaptation with an explicit focus event passed with Strict Mode and timed out without it. Both variants are required for the declaration. The separate shared-host metadata update case runs in both modes.",
     },
   ],
 ]);
@@ -1162,15 +1164,7 @@ function utilityDisposition(file, title) {
         "Uses imperative DOM changes and MutationObserver to watch element order outside React.",
     };
   }
-  if (file === "src/internals/composite/listIndex.test.ts") {
-    if (title.startsWith("getNextListIndex")) {
-      return {
-        ...classified,
-        status: "unported-behavior",
-        reason:
-          "The step helper is private; equivalent index and wrap results need CompositeRoot navigation through real native hosts.",
-      };
-    }
+  if (file === `src/${compositeListIndex}`) {
     if (title.includes("visibility")) {
       return {
         ...classified,
@@ -1269,17 +1263,47 @@ const nativeContracts = {
   },
 };
 
-const behaviorResiduals = nativeButtonBehaviorTitles.map((title) => ({
-  file: `src/${useButton}`,
-  title: `useButton › ${title}`,
-  remaining:
-    title.includes("prevents interactions except focus and blur") ||
-    title.includes("can be activated with")
-      ? "The fixture requests native focus or blur and delivers the corresponding event. Actual system Tab traversal and hardware keyboard delivery remain unverified."
-      : title.includes("does not fire duplicate clicks")
-        ? "The fixture verifies the delivered keydown and keyup sequence. Native default click synthesis and real system focus require a hardware run."
-        : "The fixture exercises delivered key events using native host refs and simulated focus. Actual system focus and hardware key delivery remain unverified.",
-}));
+const behaviorResiduals = [
+  ...nativeButtonBehaviorTitles.map((title) => ({
+    file: `src/${useButton}`,
+    title: `useButton › ${title}`,
+    remaining:
+      title.includes("prevents interactions except focus and blur") ||
+      title.includes("can be activated with")
+        ? "The fixture requests native focus or blur and delivers the corresponding event. Actual system Tab traversal and hardware keyboard delivery remain unverified."
+        : title.includes("does not fire duplicate clicks")
+          ? "The fixture verifies the delivered keydown and keyup sequence. Native default click synthesis and real system focus require a hardware run."
+          : "The fixture exercises delivered key events using native host refs and simulated focus. Actual system focus and hardware key delivery remain unverified.",
+  })),
+  ...["steps to the adjacent index", "wraps at either end when looping"].map((title) => ({
+    file: `src/${compositeListIndex}`,
+    title: `getNextListIndex › ${title}`,
+    remaining:
+      "The native Combobox uses the helper's index for its active descendant. The helper's separate wrapped flag is private and its native caller only reads index.",
+  })),
+  {
+    file: `src/${compositeRoot}`,
+    title: "Composite › list › updates the order of items when their containers are reordered",
+    remaining:
+      "The renderer supplies the Fabric document-order comparison from the committed host tree and observes focus requests. The actual Fabric ordering and system focus need a device run.",
+  },
+  {
+    file: `src/${compositeRoot}`,
+    title:
+      "nested Composite items (strict: %s) › keeps outer metadata and focus navigation when items share a DOM node",
+    remaining:
+      "Both Strict Mode variants observe the outer registration's eligibility and focus requests. Initial OS Tab traversal and native focus delivery require a device.",
+  },
+  ...[
+    "Composite › tab stop › keeps the tab stop on an item focused $name",
+    "Composite › tab stop › moves the tab stop to an item that mounts later with autoFocus",
+  ].map((title) => ({
+    file: `src/${compositeRoot}`,
+    title,
+    remaining:
+      "The native TextInput fixture delivers mount-time focus before registration and checks the surviving tab stop. Native autoFocus and then Tab re-entry require system focus delivery on a device.",
+  })),
+];
 
 behaviorResiduals.push(
   ...filterRootFocusCases.map((title) => ({

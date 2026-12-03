@@ -38,7 +38,16 @@ export default definePatch({
 
 const enabled = params.enabled ?? true;
 
-const compositeRef = useMergedRefs(enabled ? ref : undefined, itemRef);`,
+const compositeRef = useMergedRefs(enabled ? ref : undefined, itemRef);
+
+const pendingFocus = React.useRef(false);
+
+React.useLayoutEffect(() => {
+    if (enabled && index >= 0 && pendingFocus.current) {
+      pendingFocus.current = false;
+      context?.onHighlightedIndexChange(index);
+    }
+  }, [context, enabled, index]);`,
         );
         body.replace(
           "const isHighlighted",
@@ -58,9 +67,16 @@ const compositeRef = useMergedRefs(enabled ? ref : undefined, itemRef);`,
       !metadata?.hidden && (!metadata?.disabled || metadata.focusableWhenDisabled === true),
     "data-composite-highlighted": isHighlighted ? "" : undefined,
     onFocus(event: React.FocusEvent) {
-      if (index >= 0 && (event.target === event.currentTarget || event.target == null)) {
-        context?.onHighlightedIndexChange(index);
+      if (event.target === event.currentTarget || event.target == null) {
+        if (index >= 0) {
+          context?.onHighlightedIndexChange(index);
+        } else {
+          pendingFocus.current = true;
+        }
       }
+    },
+    onBlur() {
+      pendingFocus.current = false;
     },
     onPointerMove(event: React.PointerEvent) {
       if (

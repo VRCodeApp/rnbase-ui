@@ -133,7 +133,14 @@ const ref = useMergedRefs(rootRef);`,
         replacement === -1
           ? elementsRef.current.findIndex((element, index) => canNavigate(element, index))
           : replacement;
-      onHighlightedIndexChange(active?.index ?? Math.max(fallback, 0));
+      const next = active?.index ?? Math.max(fallback, 0);
+      if (active || highlightedElement.current) {
+        onHighlightedIndexChange(next);
+      } else if (next !== highlightedIndex) {
+        // Track a host only after explicit focus/navigation or an active item.
+        // Before then the default entry index can follow a reordered list.
+        (setExternalIndex ?? setInternalIndex)(next);
+      }
     },
   );`,
         );
