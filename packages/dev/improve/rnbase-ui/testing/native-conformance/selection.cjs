@@ -29,7 +29,6 @@ const behaviorCases = mergeCatalog("behaviorCases", {
     omitDeclarations: ["mockImageLoading", "installImageMock"],
     except: [
       "<Avatar.Image /> › prop: keepMounted › resets the status when the source changes to an unloaded one",
-      "<Avatar.Image /> › animations › triggers enter animation via data-starting-style when mounting",
     ],
   },
   "unstable-use-media-query/index.test.tsx": [
@@ -108,6 +107,7 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
       "<Avatar.Image /> › prop: keepMounted › loads the image without a detached preload",
       "<Avatar.Image /> › prop: keepMounted › does not override source props in a render callback",
       "<Avatar.Image /> › prop: keepMounted › resets the status when the source changes to an unloaded one",
+      "<Avatar.Image /> › animations › triggers enter animation via data-starting-style when mounting",
       "<Avatar.Image /> › animations › does not apply the not-loaded state attributes without keepMounted",
       "<Avatar.Image /> › animations › does not apply data-ending-style with keepMounted",
     ],
