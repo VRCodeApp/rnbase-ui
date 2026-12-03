@@ -99,6 +99,12 @@ export function requestNativeMenuItemFocus(
   if (index == null || (!event && !state.initial) || (event && event.type !== "keydown")) {
     return;
   }
+  // Dispatch while handling the key if the target is already bound. A delayed command can
+  // overwrite a later focus move to another control inside the popup.
+  if (event && focusNativeHardwareMenuTarget(store.context.itemDomElements.current[index])) {
+    state.requested = null;
+    return;
+  }
   state.requested = index;
   state.refresh();
 }

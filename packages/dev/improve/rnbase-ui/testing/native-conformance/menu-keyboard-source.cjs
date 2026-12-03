@@ -204,8 +204,10 @@ const menuPopupToolbarCase =
   "<Menu.Popup /> › stops toolbar navigation keys without blocking ordinary key events";
 const menuPopupFinalFocus =
   "<Menu.Popup /> › prop: finalFocus › receives the interaction type of the item press that closed the menu";
+const menuPopupCustomBoundary =
+  "<Menu.Popup /> › enters the items at the list boundary when an arrow key leaves custom popup content";
 const menuPopupBoundaryCases = [
-  "<Menu.Popup /> › enters the items at the list boundary when an arrow key leaves custom popup content",
+  menuPopupCustomBoundary,
   "<Menu.Popup /> › moves focus into the items when the boundary item is already highlighted",
   "<Menu.Popup /> › moves focus into the items when the last item is already highlighted",
 ];
@@ -632,11 +634,15 @@ function menuKeyboardEdits(source, _path, wanted) {
   const tests = [...wanted].filter((node) => menuNativeKeyboardCases.has(testName(node)));
   const hasTriggerlessCases = tests.some((test) => menuTriggerlessCases.includes(testName(test)));
   if (!tests.length) return [];
+  const frameControlImport = tests.some((test) => testName(test) === menuPopupCustomBoundary)
+    ? 'import { holdFrames } from "#floating-focus-replay-fixture";\n'
+    : "";
   const edits = [
     [
       0,
       0,
-      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, pressOutsideMenu, hoverMenuPointer, moveMenuPointer, sendMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
+      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, pressOutsideMenu, hoverMenuPointer, moveMenuPointer, sendMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n' +
+        frameControlImport,
     ],
   ];
   if (
@@ -1424,6 +1430,16 @@ function menuKeyboardEdits(source, _path, wanted) {
       }
     }
     const calls = findAll(test, ts.isCallExpression);
+    if (title === menuPopupCustomBoundary) {
+      const [firstArrow, secondArrow] = calls.filter(
+        (call) => text(call.expression) === "user.keyboard",
+      );
+      const beforeFirstArrow = firstArrow.parent.getStart(source);
+      const beforeSecondArrow = secondArrow.parent.getStart(source);
+      // The first command's late frame must not undo the accepted focus on Custom.
+      edits.push([beforeFirstArrow, beforeFirstArrow, "const frames = holdFrames();\n"]);
+      edits.push([beforeSecondArrow, beforeSecondArrow, "await frames.next();\n"]);
+    }
     if (menuBackdropCases.includes(title)) {
       for (const node of findAll(test, ts.isPropertyAccessExpression)) {
         if (node.name.text === "style" && node.parent?.name?.text === "pointerEvents") {
