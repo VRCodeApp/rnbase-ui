@@ -55,6 +55,19 @@ export default definePatch({
       "\nimport { useRenderedId } from '../../internals/resolveRenderedId';",
     );
     addAfter(
+      importFrom("../../internals/composite/composite"),
+      "\nimport { CompositeRootContext } from '../../internals/composite/root/CompositeRootContext';",
+    );
+    replace(
+      "<ClosePartContext.Provider value={closePartContext}>{element}</ClosePartContext.Provider>",
+      `<ClosePartContext.Provider value={closePartContext}>
+        {insideToolbar ? (
+          // A native Button can relay navigation directly through context before bubbling.
+          <CompositeRootContext.Provider value={undefined}>{element}</CompositeRootContext.Provider>
+        ) : element}
+      </ClosePartContext.Provider>`,
+    );
+    addAfter(
       one("const defaultPopupId = store.useState('defaultPopupId');"),
       `
   const setRenderedPopupId = store.useStateSetter('renderedPopupId');

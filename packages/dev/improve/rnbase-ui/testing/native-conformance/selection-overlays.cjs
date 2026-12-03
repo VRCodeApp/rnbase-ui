@@ -2873,6 +2873,25 @@ behaviorResiduals.push({
     "All three trigger arrangements deliver the inside start and outside release through the native popup and internal backdrop, followed by a new backdrop press. Native has no document-target click. Verify that the native responder does not activate the backdrop on a real cross-boundary release.",
 });
 
+const toolbarPopupKeys = "<Popover.Popup /> › inside a toolbar";
+const toolbarPopupKeyChecks = {
+  "does not relay composite keys from the popup to the toolbar":
+    "The renderer delivers native key events to mounted hosts and observes the real focus commands. It focuses First explicitly and passes an initialFocus ref for Inside. Verify OS Tab entry, default initial focus and hardware key delivery on device.",
+  "keeps composite keys working inside the popup content":
+    "The focused native TextInput starts with selection at zero. Its ArrowRight reaches the popup content, stays unprevented, and never asks the outer Toolbar to focus Last. Verify the OS caret advances to one with a physical keyboard.",
+};
+dedicatedCases["popover/popup/PopoverPopup.test.tsx"]["popover-toolbar.native.test.tsx"] = cases(
+  toolbarPopupKeys,
+  ...Object.keys(toolbarPopupKeyChecks),
+);
+for (const [title, remaining] of Object.entries(toolbarPopupKeyChecks)) {
+  behaviorResiduals.push({
+    file: "src/popover/popup/PopoverPopup.test.tsx",
+    title: `${toolbarPopupKeys} › ${title}`,
+    remaining,
+  });
+}
+
 module.exports = {
   behaviorCases,
   behaviorGaps,
