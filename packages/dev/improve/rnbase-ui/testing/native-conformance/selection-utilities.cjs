@@ -1151,6 +1151,9 @@ const behaviorCases = {
 };
 
 const anchorPositioningFile = "internals/useAnchorPositioning.test.tsx";
+const anchorShiftDefault = "useAnchorPositioning › uses the visual viewport for shift by default";
+const anchorShiftConfigured = "useAnchorPositioning › uses the configured shift options";
+const anchorShiftCases = [anchorShiftDefault, anchorShiftConfigured];
 const anchorGeometryCases = [
   "locks a flipped alignment after the popup shrinks",
   "locks a flipped side after the popup shrinks",
@@ -1172,10 +1175,17 @@ const dedicatedCases = {
   },
   [anchorPositioningFile]: {
     "anchor-positioning.native.test.tsx": [
-      ...anchorGeometryCases,
-      "leaves the alignment free when lazy flipping is side-only",
-      "flips back to the preferred side without lazy flipping",
-    ].map((title) => `useAnchorPositioning › ${title}`),
+      anchorShiftDefault,
+      {
+        title: anchorShiftConfigured,
+        nativeTitle: `${anchorShiftConfigured} (crossAxis $crossAxis)`,
+      },
+      ...[
+        ...anchorGeometryCases,
+        "leaves the alignment free when lazy flipping is side-only",
+        "flips back to the preferred side without lazy flipping",
+      ].map((title) => `useAnchorPositioning › ${title}`),
+    ],
   },
   [compositeRoot]: {
     "utility-composite-mount-focus.native.test.tsx": [
@@ -1419,6 +1429,16 @@ function utilityDisposition(file, title) {
     };
   }
   if (file === `src/${anchorPositioningFile}`) {
+    if (anchorShiftCases.includes(title)) {
+      return {
+        coverageScope: "native-internal",
+        exactNativeTitles: true,
+        nativeTitleVariants:
+          title === anchorShiftConfigured
+            ? [`${title} (crossAxis false)`, `${title} (crossAxis true)`]
+            : [title],
+      };
+    }
     if (
       dedicatedCases[anchorPositioningFile]["anchor-positioning.native.test.tsx"].includes(title)
     ) {
@@ -1426,14 +1446,6 @@ function utilityDisposition(file, title) {
         ...classified,
         reason:
           "The native renderer checks placement updates. The iOS Fabric replay measures the corresponding anchor, popup and arrow positions. See testing/device/anchor/README.md.",
-      };
-    }
-    if (title.includes("visual viewport") || title.includes("configured shift options")) {
-      return {
-        ...classified,
-        status: "browser-only",
-        reason:
-          "Spies on the browser Floating UI shift middleware and the visual viewport boundary.",
       };
     }
     return {
@@ -1460,6 +1472,7 @@ const nativeContracts = {
     "native Progress label registration › associates the generated label ID after a native mount": 1,
   },
   "anchor-positioning.native.test.tsx": {
+    "native point anchors › keeps a ContextMenu secondary press at the window origin anchored": 1,
     "useAnchorPositioning › resets its flipped placement when the positioner reopens": 1,
     "useAnchorPositioning › uses the new host layout after unmounting a flipped positioner": 1,
   },
@@ -1478,6 +1491,18 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: `src/${anchorPositioningFile}`,
+    title: anchorShiftDefault,
+    remaining:
+      "The native positioner shifts to avoid delivered keyboard occlusion while retaining its placement. The browser visual viewport and the Floating UI React DOM shift argument spy remain browser-specific.",
+  },
+  {
+    file: `src/${anchorPositioningFile}`,
+    title: anchorShiftConfigured,
+    remaining:
+      "Both original layoutViewport option rows assert the measured native window instead of the keyboard-clipped viewport. The cross-axis row also changes the horizontal position. The original spies on React DOM middleware arguments.",
+  },
   ...renderElementClassCases.map((title) => ({
     file: `src/${useRenderElement}`,
     title,

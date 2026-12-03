@@ -322,11 +322,14 @@ for (const selection of Object.values(behaviorCases)) {
   selection.exactParameterTitles = exactParameterTitles;
 }
 
+const hidePath = "positioning/hideMiddleware.test.ts";
+const hideThresholds = "hideMiddleware › matches Floating UI hide() for reference overflow %#";
+const hideUnmeasured = "hideMiddleware › treats an all-zero reference rect as hidden";
+const hideCases = [hideThresholds, hideUnmeasured];
+
 const browserOnlySuites = {
   "element.test.ts":
     "Checks composed paths and Shadow DOM in isEventTargetWithin. Native dismissal uses the native overlay ownership and responder path.",
-  "positioning/hideMiddleware.test.ts":
-    "The native layout engine does not execute the browser Floating UI hide middleware.",
   "useTriggerFocusGuards.test.tsx":
     "Checks document Tab guards and browser focus traversal. Native portals use native focus and host ancestry.",
 };
@@ -415,6 +418,9 @@ const registryRemoval = "PopupTreeRegistry › leaves a removed node out of its 
 const dedicatedCases = {
   ...focusDismiss.dedicatedCases,
   ...tabbable.dedicatedCases,
+  [`${pathPrefix}${hidePath}`]: {
+    "anchor-positioning.native.test.tsx": hideCases,
+  },
   [`${pathPrefix}${delayGroupPath}`]: {
     "private-floating-delay-group.native.test.tsx": delayGroupCases,
   },
@@ -433,6 +439,18 @@ const dedicatedCases = {
 const behaviorResiduals = [
   ...focusDismiss.behaviorResiduals,
   ...tabbable.behaviorResiduals,
+  {
+    file: `src/${pathPrefix}${hidePath}`,
+    title: hideThresholds,
+    remaining:
+      "All five original overflow vectors run through the packed native positioning engine and its referenceHidden result. The original compares the two browser middleware results and asserts both detectOverflow calls and their reference context argument.",
+  },
+  {
+    file: `src/${pathPrefix}${hidePath}`,
+    title: hideUnmeasured,
+    remaining:
+      "With the original all-zero window measurement and four overflows of −1, the native positioner marks the missing host anchor hidden. An explicit virtual origin remains a valid point. The direct comparison of Floating UI React DOM hide with the upstream custom middleware remains browser-specific.",
+  },
   {
     file: `src/${pathPrefix}${delayGroupPath}`,
     title: "FloatingDelayGroup › does not re-render unrelated consumers",
@@ -491,6 +509,16 @@ function popupUtilityDisposition(file, title) {
   const scopedResult = focusDismiss.disposition(file, title) ?? tabbable.disposition(file, title);
   if (scopedResult) return scopedResult;
   const path = file.slice(`src/${pathPrefix}`.length);
+  if (path === hidePath && hideCases.includes(title)) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants:
+        title === hideThresholds
+          ? [0, 1, 2, 3, 4].map((index) => title.replace("%#", String(index)))
+          : [title],
+    };
+  }
   if (
     (path === delayGroupPath && delayGroupCases.includes(title)) ||
     (path === registryPath && title === registryRemoval)

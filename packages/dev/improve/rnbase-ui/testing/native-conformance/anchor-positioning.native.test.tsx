@@ -1,6 +1,8 @@
 import * as React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { ContextMenu } from "@rnbase-ui/react/context-menu";
+import { PortalHost } from "@rnbase-ui/react/host";
 import {
   useAnchorPositioning,
   useFloatingRootStore,
@@ -8,6 +10,8 @@ import {
 } from "@rnbase-ui/react/internals/useAnchorPositioning";
 
 const boundary = { x: 0, y: 0, width: 320, height: 300 };
+const origin = { x: 0, y: 0, width: 0, height: 0 };
+const reference = { x: 1, y: 2, width: 10, height: 20 };
 
 function measuredAnchor(x: number, y: number, width: number, height: number) {
   return {
@@ -21,8 +25,17 @@ const centeredAnchor = measuredAnchor(100, 100, 40, 20);
 const outsideAnchor = measuredAnchor(100, -1000, 40, 20);
 const edgeAnchor = measuredAnchor(-35, 100, 40, 20);
 
-type PositionerProps = Pick<UseAnchorPositioningParameters, "side" | "align" | "lazyFlip"> & {
-  anchor?: ReturnType<typeof measuredAnchor>;
+type PositionerProps = Pick<
+  UseAnchorPositioningParameters,
+  | "side"
+  | "align"
+  | "lazyFlip"
+  | "anchor"
+  | "collisionBoundary"
+  | "collisionPadding"
+  | "collisionAvoidance"
+  | "shift"
+> & {
   arrow?: boolean;
   mounted?: boolean;
   keepFloatingMounted?: boolean;
@@ -33,6 +46,10 @@ function Positioner({
   align,
   lazyFlip,
   anchor = lowerAnchor,
+  collisionBoundary = boundary,
+  collisionPadding = 5,
+  collisionAvoidance = { fallbackAxisSide: "none" },
+  shift,
   arrow,
   mounted = true,
   keepFloatingMounted = true,
@@ -46,10 +63,11 @@ function Positioner({
     interactionStore,
     lazyFlip,
     positionMethod: "fixed",
-    collisionBoundary: boundary,
-    collisionPadding: 5,
+    collisionBoundary,
+    collisionPadding,
     disableAnchorTracking: true,
-    collisionAvoidance: { fallbackAxisSide: "none" },
+    collisionAvoidance,
+    shift,
   });
   const { refs } = result;
   const registerFloating = React.useCallback(
@@ -81,6 +99,7 @@ function Positioner({
         </View>
       )}
       <Text>{result.isPositioned ? result.side + "/" + result.align : "pending"}</Text>
+      <Text testID="anchor-visibility">{result.anchorHidden ? "hidden" : "visible"}</Text>
     </View>
   );
 }
@@ -89,11 +108,157 @@ function position(id = "floating") {
   return StyleSheet.flatten(screen.getByTestId(id).props.style);
 }
 
-async function resize(width: number, height: number) {
-  await fireEvent.layout(screen.getByTestId("floating"), { x: 0, y: 0, width, height });
+async function resize(width: number, height: number, id = "floating") {
+  await fireEvent.layout(screen.getByTestId(id), { x: 0, y: 0, width, height });
+}
+
+const unshifted = { side: "none", align: "none" } as const;
+const measuredOrigin = {
+  side: "bottom",
+  align: "center",
+  collisionBoundary: origin,
+  collisionPadding: -1,
+  collisionAvoidance: unshifted,
+} as const;
+const anchorVisibility = () => screen.getByTestId("anchor-visibility");
+
+describe("hideMiddleware", () => {
+  it.each([
+    [{ top: 19, right: 9, bottom: 19, left: 9 }, false],
+    [{ top: 20, right: 9, bottom: 19, left: 9 }, true],
+    [{ top: 19, right: 10, bottom: 19, left: 9 }, true],
+    [{ top: 19, right: 9, bottom: 20, left: 9 }, true],
+    [{ top: 19, right: 9, bottom: 19, left: 10 }, true],
+  ] as const)(
+    "matches Floating UI hide() for reference overflow %#",
+    async (overflow, expected) => {
+      await render(
+        <Positioner
+          side="bottom"
+          align="center"
+          anchor={measuredAnchor(reference.x, reference.y, reference.width, reference.height)}
+          collisionBoundary={reference}
+          collisionPadding={overflow}
+          collisionAvoidance={unshifted}
+        />,
+      );
+      // The clipping rectangle matches the reference, so padding is the exact overflow vector.
+      await resize(5, 5);
+      expect(await screen.findByText("bottom/center")).toBeOnTheScreen();
+      expect(anchorVisibility()).toHaveTextContent(expected ? "hidden" : "visible");
+    },
+  );
+
+  it("treats an all-zero reference rect as hidden", async () => {
+    let rect = reference;
+    const anchor = {
+      measureInWindow: (receive: (x: number, y: number, w: number, h: number) => void) =>
+        receive(rect.x, rect.y, rect.width, rect.height),
+    };
+    const { rerender } = await render(
+      <Positioner {...measuredOrigin} anchor={anchor} collisionBoundary={boundary} />,
+    );
+    await resize(5, 5);
+    expect(await screen.findByText("bottom/center")).toBeOnTheScreen();
+    expect(anchorVisibility()).toHaveTextContent("visible");
+
+    // With an empty clipping rect at the origin and padding -1, each overflow is -1.
+    rect = origin;
+    await rerender(<Positioner {...measuredOrigin} anchor={anchor} />);
+    await resize(5, 5);
+    await waitFor(() => expect(anchorVisibility()).toHaveTextContent("hidden"));
+    await rerender(
+      <Positioner {...measuredOrigin} anchor={{ getBoundingClientRect: () => origin }} />,
+    );
+    await waitFor(() => {
+      expect(anchorVisibility()).toHaveTextContent("visible");
+      expect(position()).toMatchObject({ left: -2.5, top: 0 });
+    });
+    expect(screen.getByText("bottom/center")).toBeOnTheScreen();
+  });
+});
+
+describe("native point anchors", () => {
+  it("keeps a ContextMenu secondary press at the window origin anchored", async () => {
+    const onOpenChange = jest.fn();
+    await render(
+      <PortalHost>
+        <ContextMenu.Root onOpenChange={onOpenChange}>
+          <ContextMenu.Trigger testID="surface">Area</ContextMenu.Trigger>
+          <ContextMenu.Portal>
+            <ContextMenu.Positioner
+              testID="context-positioner"
+              side="right"
+              align="start"
+              sideOffset={0}
+              alignOffset={0}
+              collisionPadding={-1}
+              collisionAvoidance={unshifted}
+            >
+              <ContextMenu.Popup>
+                <ContextMenu.Item>Action</ContextMenu.Item>
+              </ContextMenu.Popup>
+            </ContextMenu.Positioner>
+          </ContextMenu.Portal>
+        </ContextMenu.Root>
+      </PortalHost>,
+    );
+    await fireEvent(screen.getByTestId("surface"), "pointerDown", {
+      nativeEvent: { pointerType: "mouse", button: 2, buttons: 2, clientX: 0, clientY: 0 },
+      preventDefault() {},
+      stopPropagation() {},
+    });
+    await resize(50, 20, "context-positioner");
+    await waitFor(() => {
+      const positioner = screen.getByTestId("context-positioner");
+      expect(positioner).toHaveStyle({ left: 0, top: 0 });
+      expect(positioner).not.toHaveProp("data-anchor-hidden");
+    });
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: "trigger-press" }),
+    );
+  });
+});
+
+const shiftFixture = {
+  side: "right",
+  align: "center",
+  anchor: measuredAnchor(270, 190, 20, 20),
+  collisionAvoidance: { side: "none", align: "shift" },
+} as const;
+
+function coverWindowWithKeyboard() {
+  jest
+    .spyOn(Keyboard, "metrics")
+    .mockReturnValue({ screenX: 0, screenY: 210, width: 320, height: 90 });
 }
 
 describe("useAnchorPositioning", () => {
+  it("uses the visual viewport for shift by default", async () => {
+    coverWindowWithKeyboard();
+    await render(<Positioner {...shiftFixture} />);
+    await resize(70, 40);
+    await waitFor(() => expect(position()).toMatchObject({ left: 290, top: 165 }));
+    expect(screen.getByText("right/center")).toBeOnTheScreen();
+  });
+
+  it.each([
+    { shift: { rootBoundary: "layoutViewport" } as const, crossAxis: false, left: 290 },
+    {
+      shift: { crossAxis: true, rootBoundary: "layoutViewport" } as const,
+      crossAxis: true,
+      left: 245,
+    },
+  ])("uses the configured shift options (crossAxis $crossAxis)", async ({ shift, left }) => {
+    coverWindowWithKeyboard();
+    await render(<Positioner {...shiftFixture} shift={shift} />);
+    await resize(70, 40);
+    await waitFor(() => expect(position()).toMatchObject({ left, top: 180 }));
+    expect(screen.getByText("right/center")).toBeOnTheScreen();
+  });
+
   it("locks a flipped alignment after the popup shrinks", async () => {
     await render(<Positioner side="right" align="start" lazyFlip="placement" />);
     await resize(100, 100);

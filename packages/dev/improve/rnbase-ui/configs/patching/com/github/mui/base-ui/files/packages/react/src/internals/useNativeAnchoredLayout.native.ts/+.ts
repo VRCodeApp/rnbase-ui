@@ -172,7 +172,9 @@ export function useNativeAnchoredLayout({
     measuringAnchor.current = target;
     measureNativeRect(target, (next) => {
       if (current === generation.current && target === measuringAnchor.current) {
-        setReference(next);
+        // An all-zero window measurement supplies no host anchor. A virtual anchor
+        // can intentionally describe a point at the window origin.
+        setReference(target?.measureInWindow && sameRect(next, emptyRect) ? null : next);
       }
     });
     const node = ref.current;
