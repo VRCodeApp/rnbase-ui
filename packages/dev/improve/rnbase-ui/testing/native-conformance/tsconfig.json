@@ -11,6 +11,7 @@
   },
   "include": [
     "*.native.test.tsx",
+    "e2e-*.test.tsx",
     "drawer-device-fixture.tsx",
     "drawer-android-device-fixture.tsx",
     "public-types.tsx"

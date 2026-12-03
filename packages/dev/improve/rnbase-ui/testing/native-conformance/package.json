@@ -24,6 +24,7 @@
     "#controls-source": "./controls-source.cjs",
     "#drawer-coverage": "./drawer-coverage.cjs",
     "#drawer-platform-gaps": "./drawer-platform-gaps.cjs",
+    "#e2e-scenarios": "./e2e-scenarios.cjs",
     "#fixture": "./fixture.jsx",
     "#generate": "./generate.cjs",
     "#inventory": "./inventory.cjs",
@@ -84,6 +85,7 @@
   },
   "scripts": {
     "test": "node ./__run.cjs",
+    "test:e2e": "node ./__e2e.cjs",
     "inventory": "node ./__inventory.cjs",
     "typecheck": "node ./node_modules/typescript-js/bin/tsc -p tsconfig.json",
     "test:utils": "node ./__run-utils.cjs",
