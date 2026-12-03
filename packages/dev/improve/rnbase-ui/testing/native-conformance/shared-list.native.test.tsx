@@ -1,3 +1,4 @@
+import { Dialog } from "@rnbase-ui/react/dialog";
 import { Button } from "@rnbase-ui/react/button";
 import { Form } from "@rnbase-ui/react/form";
 import { Combobox } from "@rnbase-ui/react/combobox";
@@ -10,6 +11,7 @@ registerSharedHelper(
   "popupListConformanceTests",
   {
     Combobox,
+    Dialog,
     Button,
     Form,
   },
@@ -17,11 +19,13 @@ registerSharedHelper(
 );
 registerSharedHelper("src/menu/root/MenuRoot.test.tsx", "popupListConformanceTests", {
   Menu,
+  Dialog,
   Button,
   Form,
 });
 registerSharedHelper("src/select/root/SelectRoot.test.tsx", "popupListConformanceTests", {
   Select,
+  Dialog,
   Button,
   Form,
 });

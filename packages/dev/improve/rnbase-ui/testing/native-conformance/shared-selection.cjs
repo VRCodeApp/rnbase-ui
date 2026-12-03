@@ -537,6 +537,15 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   addCases(activation, "Popup list conformance › dismissal", [
     "closes on Escape without committing, and keeps focus on the trigger",
   ]);
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The first delivered Escape closes the child and leaves the mounted Dialog visible. The second closes the Dialog. OS delivery and focus remain unverified.",
+    },
+    "Popup list conformance › dismissal",
+    ["closes only itself on Escape inside a dialog"],
+  );
   if (part !== "Menu") {
     addCases(registration, "Popup list conformance › opening", [
       "marks only the selected item as selected",
