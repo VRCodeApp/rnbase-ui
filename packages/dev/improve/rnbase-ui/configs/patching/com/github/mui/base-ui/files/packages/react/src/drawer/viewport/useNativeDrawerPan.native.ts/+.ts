@@ -7,6 +7,7 @@ export default createModule(
 import * as React from "react";
 import type { GestureResponderEvent } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import type { DrawerSwipeDirection } from "../root/DrawerRootContext";
 
 export const oppositeDrawerDirection = {
@@ -129,7 +130,12 @@ export function useNativeDrawerPan({
   }, [enabled, finish]);
   const onTouchStart = useStableCallback((event: GestureResponderEvent) => {
     finish();
-    if (enabled && (event.nativeEvent.touches?.length ?? 1) === 1 && canStart?.(event) !== false) {
+    if (
+      enabled &&
+      !isNativeEventPrevented(event) &&
+      (event.nativeEvent.touches?.length ?? 1) === 1 &&
+      canStart?.(event) !== false
+    ) {
       const origin = point(event);
       drag.current = {
         origin,
