@@ -5,6 +5,8 @@ const { join } = require("node:path");
 const { audit, plan } = require("#utils-runtime");
 const baseConfig = require("#jest-config");
 
+const requested = process.env.RNBASE_UTILS_RUNTIME_REPORT_FILE;
+
 const args = process.argv.slice(process.argv[2] === "--" ? 3 : 2);
 if (args.length === 1 && args[0] === "--inventory") {
   process.stdout.write(JSON.stringify(plan(), null, 2) + "\n");
@@ -21,21 +23,20 @@ if (args.length === 1 && args[0] === "--inventory") {
         "--config",
         JSON.stringify(config),
         "--runInBand",
-        "--json",
-        "--outputFile",
-        reportPath,
+        ...(requested || args.length === 0 ? ["--json", "--outputFile", reportPath] : []),
         ...args,
       ],
       { cwd: __dirname, env: { ...process.env, TZ: "UTC" }, stdio: "inherit" },
     );
     if (result.error) throw result.error;
-    const results = JSON.parse(readFileSync(reportPath, "utf8"));
-    const requested = process.env.RNBASE_UTILS_RUNTIME_REPORT_FILE;
-    try {
-      if (args.length === 0) audit(report, results);
-    } finally {
-      if (requested)
-        writeFileSync(requested, JSON.stringify({ ...report, results }, null, 2) + "\n");
+    if (requested || args.length === 0) {
+      const results = JSON.parse(readFileSync(reportPath, "utf8"));
+      try {
+        if (args.length === 0) audit(report, results);
+      } finally {
+        if (requested)
+          writeFileSync(requested, JSON.stringify({ ...report, results }, null, 2) + "\n");
+      }
     }
     process.exitCode = result.status ?? 1;
   } finally {

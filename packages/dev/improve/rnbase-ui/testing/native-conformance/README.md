@@ -22,6 +22,10 @@ RNBASE_UTILS_RUNTIME_REPORT_FILE=/tmp/rnbase-utils-jest.json vp run --no-cache t
 
 The utility inventory covers 183 original rows in 27 files. Each row records the pinned declaration and its exact test title, including parameter expansions. The result report adds the native test outcome. Utility counts are independent of the React inventory below.
 
+The audited replay passes 153 rows across 23 suites, including three partial replays. The other 30 rows retain their original titles and open reasons. The three partial replays check IDs on native mounts. The corresponding upstream cases also hydrate server HTML. Six server-only rows remain open, alongside the HTML form, Shadow DOM, browser geometry and focus, and web StoreInspector cases.
+
+The React fixtures keep the original synchronous `act` batching, Strict Mode warning counts, and cleanup assertions. ID associations use rendered `nativeID` and `accessibilityLabelledBy` props. The legacy ID and hydration cases simulate React 17 capabilities under the installed React version. The animation frame fixture checks that canceling twice still delivers the second callback exactly once. It also checks native cancellation of the released frame and ignores its stale delivery.
+
 ## Upstream mapping
 
 The generator lowers tests from the pinned Base UI checkout. It preserves upstream fixture names, case bodies, and parameter tables. [`selection.cjs`](selection.cjs) identifies reviewed files and suites, deliberate exceptions, and cases that require a different native tree or action. [`behavior-planning.cjs`](behavior-planning.cjs) selects portable cases in reviewed suites from their operations and local fixture dependencies. [`shared-selection.cjs`](shared-selection.cjs) maps each shared helper case to the specific upstream invocation and native case.

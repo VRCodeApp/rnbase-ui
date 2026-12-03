@@ -86,7 +86,7 @@ export type NativeHostRenderProps<Tag> = Omit<
   NativeProps<Tag>,
   "children" | "onClick" | "ref" | "style"
 > & {
-  children?: React.ReactNode;
+  children?: Tag extends "img" ? ImageProps["children"] : React.ReactNode;
   className?: string;
   key?: React.Key | null;
   ref?: React.Ref<NativeHostRef<Tag>>;

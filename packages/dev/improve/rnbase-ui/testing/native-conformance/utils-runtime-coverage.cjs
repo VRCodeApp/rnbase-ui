@@ -12,6 +12,11 @@ const replay = [
   "store/createSelector.test.ts",
   "store/createSelectorMemoized.test.ts",
   "stringifyLocale.test.ts",
+  "useIdleCallback.test.tsx",
+  "useIdleCallback.fallback.test.ts",
+  "useId.test.tsx",
+  "useId.react17.test.tsx",
+  "hydration.test.tsx",
   "useAnimationFrame.test.ts",
   "usePreviousValue.test.tsx",
   "useMergedRefs.test.tsx",
@@ -21,22 +26,45 @@ const replay = [
 
 const open = {
   "getDefaultFormSubmitter.test.ts":
-    "Requires a document, native HTML form ownership and submit controls.",
-  "hydration.test.tsx":
-    "Requires a native hook fixture and separate accounting for DOM hydration assertions.",
+    "Requires DOM form ownership, form.elements ordering and HTML submit controls.",
   "shadowDom.test.ts":
     "Requires DOM ancestry, composed event paths, selector validation and ShadowRoot slotting.",
-  "store/StoreInspector.test.tsx": "Requires a native fixture for rendering the store inspector.",
-  "useId.react17.test.tsx":
-    "Requires the React 17 fallback fixture and separate accounting for server-rendered HTML.",
-  "useId.test.tsx":
-    "Requires a native React fixture for generated identifiers and duplicate detection.",
-  "useIdleCallback.fallback.test.ts":
-    "Requires isolated import with the idle scheduler unavailable.",
-  "useIdleCallback.test.tsx":
-    "Requires an idle scheduler fixture and a native React mount and unmount.",
+  "store/StoreInspector.test.tsx":
+    "The installed native StoreInspector is a null component. The circular-reference label is rendered by the web inspector.",
   "visuallyHidden.test.tsx":
-    "Requires browser scroll geometry, CSS layout and hidden HTML input focus.",
+    "Requires CSS scrollWidth/clientWidth, page scrollY after HTML input focus, or getBoundingClientRect at the viewport edge.",
 };
 
-module.exports = { open, replay };
+const domServer =
+  "Requires rendering HTML on the server. The native renderer mounts React Native hosts.";
+const domHydration =
+  "Requires hydrating server-rendered DOM markup. The identifier assertions run on a fresh native mount.";
+
+const exceptions = {
+  "hydration.test.tsx": {
+    "hydration › useIsHydrated › does not report hydrated while rendering on the server": {
+      open: domServer,
+    },
+    "hydration › useIsHydrating › reports hydrating while rendering on the server": {
+      open: domServer,
+    },
+    "hydration › React 17 paths › never reports hydrated on the server": { open: domServer },
+    "hydration › React 17 paths › reports hydrating while rendering on the server": {
+      open: domServer,
+    },
+  },
+  "useId.test.tsx": {
+    "useId › returns the provided ID": { partial: domHydration },
+    "useId › generates an ID if one isn't provided": { partial: domHydration },
+    "useId › provides an ID on server in React 18": { open: domServer },
+  },
+  "useId.react17.test.tsx": {
+    "useId with the React 17 id fallback › matches the server markup on the first client render": {
+      partial:
+        "Asserts the first native render has no fallback ID and the mounted host receives the fallback ID. Comparison with server HTML remains open.",
+    },
+    "useId with the React 17 id fallback › returns undefined on the server": { open: domServer },
+  },
+};
+
+module.exports = { exceptions, open, replay };

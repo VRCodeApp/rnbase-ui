@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "imports": {
+    "#native-react-type-platform": "./-native-react-type-platform.ts",
+    "#native-react-type-specs": "./-native-react-type-specs.ts",
+    "#native-utility-specs": "./-native-utility-specs.ts",
     "#packed-consumer": "./-packed-consumer.ts",
     "#verify-upstream-types": "./-verify-upstream-types.ts"
   },
@@ -12,6 +15,7 @@
   },
   "scripts": {
     "test": "node --test ./package.node-test.ts",
+    "test:native-react-types": "node ./__test-native-react-types.ts",
     "test:metro": "node --test ./metro.node-test.ts"
   },
   "devDependencies": {
@@ -30,6 +34,7 @@
     "react-dom": "catalog:",
     "react-native": "catalog:",
     "react-native-web": "catalog:",
+    "typescript": "catalog:",
     "typescript-js": "npm:typescript@5.9.3",
     "vite-plus": "catalog:"
   }

@@ -70,6 +70,7 @@ if (mode) {
     "@-/dev.improve.rnbase-ui.testing.native-conformance#typecheck",
     "test:rn:metro",
     "test:rn:types",
+    "test:rn:native-react-types",
     "test:rn:exports",
     "@-/dev.improve.rnbase-ui.testing.integration#test",
   ]) {

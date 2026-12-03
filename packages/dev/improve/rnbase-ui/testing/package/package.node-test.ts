@@ -15,6 +15,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import ts from "typescript-js";
 import { build, createServer } from "vite-plus";
+import { stageNativeUtilitySpecs, verifyUtilitySpecResolution } from "#native-utility-specs";
 import { command, isOptionalAdapter, packArtifacts, prepareConsumer } from "#packed-consumer";
 import {
   adaptPlatformTypes,
@@ -514,7 +515,10 @@ function publicNativeEntries(consumer: string, pkg: "react" | "utils", adapters 
 }
 
 function verifyNativeDeclarations(consumer: string, adapters = false) {
-  const installed = realpathSync(join(consumer, "node_modules/@rnbase-ui/react"));
+  const installed = ["react", "utils"].map((pkg) =>
+    realpathSync(join(consumer, "node_modules/@rnbase-ui", pkg)),
+  );
+  const utilitySpecs = adapters ? [] : stageNativeUtilitySpecs(consumer);
   const entries = [
     ...publicNativeEntries(consumer, "react", adapters),
     ...publicNativeEntries(consumer, "utils", adapters),
@@ -564,7 +568,7 @@ function verifyNativeDeclarations(consumer: string, adapters = false) {
     const packedProgram = ts.createProgram(
       adapters
         ? [exports, baseline]
-        : [exports, join(consumer, "app.tsx"), join(consumer, "public-types.tsx")],
+        : [exports, join(consumer, "app.tsx"), join(consumer, "public-types.tsx"), ...utilitySpecs],
       options,
       host,
     );
@@ -589,17 +593,19 @@ function verifyNativeDeclarations(consumer: string, adapters = false) {
         `${specifier} selected its native declarations`,
       );
     }
+    verifyUtilitySpecResolution(packedProgram, utilitySpecs, entries);
     for (const { fileName } of packedProgram.getSourceFiles()) {
       assert.doesNotMatch(
         fileName,
         /\/lib\.dom(?:\.|$)|\/node_modules\/(?:@floating-ui\/(?:dom|react-dom)\/|@types\/react-dom\/)|\/floating-ui\.utils\.dom\.d\./,
       );
-      if (fileName.startsWith(installed)) {
-        assert.match(relative(installed, fileName), /^dist\/types\/native\//);
+      const packageRoot = installed.find((root) => fileName.startsWith(`${root}/`));
+      if (packageRoot) {
+        assert.match(relative(packageRoot, fileName), /^dist\/types\/native\//);
       }
     }
     console.log(
-      `Native declarations (${ts.ModuleResolutionKind[moduleResolution]}): ${entries.length} packed entry points, ${baselineDiagnostics.length} React Native baseline diagnostics.`,
+      `Native declarations (${ts.ModuleResolutionKind[moduleResolution]}): ${entries.length} packed entry points, ${utilitySpecs.length} pinned utility specs, ${baselineDiagnostics.length} React Native baseline diagnostics.`,
     );
   }
 }
