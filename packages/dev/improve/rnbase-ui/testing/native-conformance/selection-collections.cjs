@@ -59,6 +59,7 @@ function withMenuKeyboard(options) {
 const behaviorCases = {
   "menu/store/MenuStore.test.ts": { sourceEdits: menuStoreSourceEdits },
   "menu/utils/menuTreeEvents.test.ts": { sourceEdits: menuStoreSourceEdits },
+  "select/store.test.tsx": selectFollowup.storeBehavior,
   "combobox/items/createItems.test.tsx": {
     portable: true,
     preserveTypingFocus: true,

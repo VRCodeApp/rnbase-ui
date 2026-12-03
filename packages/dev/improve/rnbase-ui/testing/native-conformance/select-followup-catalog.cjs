@@ -1,3 +1,6 @@
+const ts = require("typescript-js");
+const { callName, findAll } = require("#upstream");
+
 const popupPath = "select/popup/SelectPopup.test.tsx";
 const triggerPath = "select/trigger/SelectTrigger.test.tsx";
 const rootPath = "select/root/SelectRoot.test.tsx";
@@ -5,6 +8,83 @@ const itemPath = "select/item/SelectItem.test.tsx";
 const alignmentFixture = "select-alignment.native.test.tsx";
 const highlightFixture = "select-highlight.native.test.tsx";
 const focusRoutingFixture = "select-focus-routing.native.test.tsx";
+
+// Generated tests sit one directory below this catalog and use the same packed modules as Select.
+const nativeModule = (path) => `../../../../../../../npm/@rnbase-ui/react/dist/native/${path}`;
+const storeBehavior = {
+  coverageScope: "native-internal",
+  only: [
+    "publishes synchronized values in a single store transaction",
+    "provides setOpen to a descendant ref callback on the first commit",
+    "synchronizes an updated disabled prop after descendant ref callbacks",
+  ].map((title) => `select store synchronization › ${title}`),
+  importReplacements: {
+    "./root/SelectRootContext": nativeModule("select/root/SelectRootContext.js"),
+    "./store": nativeModule("select/store.native.js"),
+    "../internals/createBaseUIEventDetails": nativeModule("internals/createBaseUIEventDetails.js"),
+    "../internals/reasons": nativeModule("internals/reasons.js"),
+  },
+  sourceEdits(source) {
+    const edit = (node, replacement) => [node.getStart(source), node.end, replacement];
+    const [hover, click] = ["user.hover", "element.click"].map((name) => {
+      const matches = findAll(
+        source,
+        (node) => ts.isCallExpression(node) && callName(node.expression) === name,
+      );
+      if (matches.length !== 1) throw new Error(`Review the Select store fixture's ${name}`);
+      return matches[0];
+    });
+    const [clicked] = findAll(source, (node) => {
+      return (
+        ts.isVariableStatement(node) &&
+        node.declarationList.declarations[0]?.name.getText(source) === "clicked"
+      );
+    });
+    const [item] = clicked
+      ? findAll(clicked.parent, (node) => {
+          return ts.isJsxOpeningElement(node) && node.tagName.getText(source) === "Select.Item";
+        })
+      : [];
+    const itemRef = item?.attributes.properties.find((prop) => prop.name?.text === "ref")
+      ?.initializer?.expression;
+    const firstRefStatement = itemRef?.body?.statements?.[0];
+    if (!firstRefStatement) throw new Error("Review the Select store ref fixture");
+    return [
+      [
+        0,
+        0,
+        'import { fireEvent } from "@testing-library/react-native";\nimport { collectionKeyEvent } from "#collection-fixture";\n',
+      ],
+      [clicked.end, clicked.end, "\n    let pressItem;\n    let itemHost;"],
+      [
+        item.tagName.end,
+        item.tagName.end,
+        `
+                  render={(props) => {
+                    pressItem = props.onPress;
+                    return <Pressable {...props} />;
+                  }}`,
+      ],
+      [
+        firstRefStatement.getStart(source),
+        firstRefStatement.getStart(source),
+        "itemHost = element;\n",
+      ],
+      edit(
+        click,
+        'pressItem(collectionKeyEvent({ pointerType: "mouse", target: element, currentTarget: element }))',
+      ),
+      edit(
+        hover.parent.parent,
+        `const item = ${hover.arguments[0].getText(source)};
+    await fireEvent(item, "pointerMove", collectionKeyEvent({
+      pointerType: "mouse", movementX: 1, target: itemHost, currentTarget: itemHost,
+    }));
+    expect(item).toHaveProp("data-highlighted", "");`,
+      ),
+    ];
+  },
+};
 
 const popupAlignment = [
   "aligns the selected item with the trigger inline start in ltr",
@@ -57,6 +137,7 @@ const formFixture = "select-form-state.native.test.tsx";
 const embeddedFixture = "select-embedded.native.test.tsx";
 const selectionsFixture = "select-selection.native.test.tsx";
 const exitFixture = "select-exit.native.test.tsx";
+const lifecycleFixture = "select-popup-lifecycle.native.test.tsx";
 const exits =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › query lifecycle › keeps externally filtered options while the popup animates out";
 const interruptedExit =
@@ -181,6 +262,10 @@ const dedicatedCases = {
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
     [highlightFixture]: rootHighlight,
     [focusRoutingFixture]: fieldFocus,
+    [lifecycleFixture]: [
+      "<Select.Root /> › prop: actionsRef › unmounts the select when the `unmount` method is called",
+      "<Select.Root /> › closing › does not notify the interactions of a close that onOpenChange cancels",
+    ],
   },
   [labelPath]: {
     [formFixture]: [
@@ -371,4 +456,4 @@ for (const [file, titles] of Object.entries(keyboardCases)) {
   );
 }
 
-module.exports = { dedicatedCases, behaviorResiduals, keyboardCases };
+module.exports = { dedicatedCases, behaviorResiduals, keyboardCases, storeBehavior };

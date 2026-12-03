@@ -1,3 +1,4 @@
+import { dirname, join } from "node:path";
 import { Select } from "@rnbase-ui/react/select";
 import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as React from "react";
@@ -11,7 +12,13 @@ const {
   selectKeyboardPointer,
   selectKeyboardRef,
 } = require("#select-keyboard-fixture");
-const { renderFixture } = require("#fixture");
+const { queryNativeRole, renderFixture } = require("#fixture");
+const { useSelectRootContext } = require(
+  join(
+    dirname(require.resolve("@rnbase-ui/react/package.json")),
+    "dist/native/select/root/SelectRootContext.js",
+  ),
+);
 
 type Close = Select.Root.Props<string>["onOpenChange"];
 
@@ -97,6 +104,101 @@ async function openWithMouse(user: ReturnType<typeof userEvent.setup>) {
   expect(popup()).toHaveProp("data-open", "");
   expect(popup()).not.toHaveProp("data-instant");
 }
+
+describe("<Select.Root />", () => {
+  describe("prop: actionsRef", () => {
+    it("unmounts the select when the `unmount` method is called", async () => {
+      const actionsRef = { current: { unmount: jest.fn(), close: jest.fn() } };
+      const onOpenChange = jest.fn<void, Parameters<NonNullable<Close>>>((_open, details) =>
+        details.preventUnmountOnClose(),
+      );
+      await renderSelectKeyboardFixture(
+        renderFixture,
+        <Select.Root actionsRef={actionsRef} onOpenChange={onOpenChange}>
+          <Select.Trigger testID="trigger" ref={selectKeyboardRef("trigger")}>
+            Open
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup testID="popup">
+                <Select.Item>1</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>,
+      );
+
+      await selectKeyboardPointer(trigger(), "press", { pointerType: "touch" });
+      const list = queryNativeRole("getByRole", "list");
+      expect(list).toHaveProp("data-open", "");
+
+      await selectKeyboardPointer(trigger(), "press", { pointerType: "touch" });
+      expect(onOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+        [true, "trigger-press"],
+        [false, "trigger-press"],
+      ]);
+      expect(queryNativeRole("getByRole", "list", { includeHiddenElements: true })).toBe(list);
+      expect(list).toHaveProp("data-closed", "");
+
+      await act(async () => {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        actionsRef.current.unmount();
+      });
+      await waitFor(() => {
+        expect(queryNativeRole("queryByRole", "list", { includeHiddenElements: true })).toBeNull();
+      });
+    });
+  });
+
+  describe("closing", () => {
+    it("does not notify the interactions of a close that onOpenChange cancels", async () => {
+      let cancelClose = true;
+      const onOpenChange = jest.fn((open: boolean, details: Select.Root.ChangeEventDetails) => {
+        if (!open && cancelClose) details.cancel();
+      });
+      const handleInteractionOpenChange = jest.fn();
+
+      function InteractionOpenChangeListener() {
+        const store = useSelectRootContext();
+        React.useEffect(() => {
+          store.context.events.on("openChange", handleInteractionOpenChange);
+          return () => store.context.events.off("openChange", handleInteractionOpenChange);
+        }, [store]);
+        return null;
+      }
+
+      await renderSelectKeyboardFixture(
+        renderFixture,
+        <Select.Root defaultOpen onOpenChange={onOpenChange}>
+          <InteractionOpenChangeListener />
+          <Select.Trigger testID="trigger" ref={selectKeyboardRef("trigger")}>
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup testID="popup" ref={selectKeyboardRef("popup")}>
+                <Select.Item value="a">a</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>,
+      );
+
+      expect(await queryNativeRole("findByRole", "list")).toBe(popup());
+      await selectKeyboard("{Escape}", popup);
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
+      expect(queryNativeRole("getByRole", "list")).toHaveProp("data-open", "");
+      expect(handleInteractionOpenChange).not.toHaveBeenCalled();
+
+      cancelClose = false;
+      await selectKeyboard("{Escape}", popup);
+      expect(handleInteractionOpenChange).toHaveBeenCalledTimes(1);
+      expect(handleInteractionOpenChange).toHaveBeenCalledWith(
+        expect.objectContaining({ open: false, reason: "escape-key" }),
+      );
+    });
+  });
+});
 
 describe("<Select.Popup />", () => {
   describe("data-instant", () => {
