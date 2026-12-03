@@ -8,7 +8,8 @@ export default definePatch({
     nativeRenderProps("TextInput");
     importAfter(
       "../utils/otp",
-      `import { getNativeOTPKeys, isNativeOTPSlotSelected, recordNativeOTPSelection, selectNativeOTPSlot } from '../root/nativeOTPFocus.native';
+      `import { Platform } from 'react-native';
+import { getNativeOTPKeys, isNativeOTPSlotSelected, recordNativeOTPSelection, selectNativeOTPSlot } from '../root/nativeOTPFocus.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
@@ -136,9 +137,31 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
   const focusFirst = useStableCallback(() => focusInput(0));
   const fieldLabel = useNativeLabelAction(getInputId(index), index === 0 && !disabled, focusFirst);`,
     );
-    prop(
-      "aria-label",
-      "'aria-label': ariaLabel, accessibilityLabel: index === 0 ? fieldLabel : undefined",
+    prop("aria-label", "'aria-label': ariaLabel, accessibilityLabel: inheritedFieldLabel");
+    replace(
+      "const ariaLabel = index === 0 ? undefined : slotAriaLabel;",
+      `const ariaLabel = index === 0 ? undefined : slotAriaLabel;
+  // iOS TextInput needs label text because it cannot resolve accessibilityLabelledBy.
+  const usesFieldLabel = Platform.OS === 'ios' && inputAriaLabelledBy != null &&
+    ariaLabel == null && externalAriaLabelledBy == null && elementProps.accessibilityLabelledBy == null;
+  const inheritedFieldLabel = index === 0 || usesFieldLabel ? fieldLabel : undefined;
+  const hasFieldLabel = fieldLabel != null || inputAriaLabelledBy != null;
+  const readHasFieldLabel = useStableCallback(() => hasFieldLabel);`,
+    );
+    replace(
+      "React.useEffect(() => { $$$CHECKS }, [index, slotAriaLabel]);",
+      `React.useEffect(() => {
+      if (index !== 0 || slotAriaLabel == null || hasFieldLabel) return undefined;
+      const ownerStackMessage = SafeReact.captureOwnerStack?.() || '';
+      let canceled = false;
+      // Field.Label registers in a layout effect. Read the committed association after it settles.
+      queueMicrotask(() => {
+        if (!canceled && !readHasFieldLabel()) {
+          warn('<OTPField.Input> ignores \`aria-label\` on the first input. Use \`<Field.Label>\` to label the OTP field.', ownerStackMessage);
+        }
+      });
+      return () => { canceled = true; };
+    }, [index, slotAriaLabel, hasFieldLabel, readHasFieldLabel]);`,
     );
     replace(
       "[inputProps, elementProps]",

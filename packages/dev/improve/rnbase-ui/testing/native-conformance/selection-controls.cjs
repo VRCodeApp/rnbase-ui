@@ -1455,6 +1455,9 @@ const dedicatedCases = {
     "otp-composition.native.test.tsx": [
       "<OTPField.Input /> › commits an IME composition once on compositionend instead of per intermediate change",
     ],
+    "otp-slot-names.native.test.tsx": [
+      "<OTPField.Input /> › keeps the shared label on the first slot even if an aria-label is provided",
+    ],
     "otp-input.native.test.tsx": [
       "<OTPField.Input /> › ignores keyboard commands while a composition is buffered",
       "<OTPField.Input /> › reports characters rejected from a committed IME composition",
@@ -1845,6 +1848,9 @@ const nativeContracts = {
     "native OTP composition bridge › discards a composition whose final text change was prevented": 1,
     "native OTP composition bridge › discards pending text when the field becomes %s": 2,
   },
+  "otp-slot-names.native.test.tsx": {
+    "<OTPField.Input /> › preserves explicit slot references and group-only references": 1,
+  },
   "radio-group-field.native.test.tsx": {
     "<RadioGroup /> › Field › [data-focused] without a blur event › clears the previous focus when the focused radio is replaced": 1,
     "<RadioGroup /> › Field › [data-focused] without a blur event › keeps the destination after a disabled radio blurs to the %s": 2,
@@ -1988,6 +1994,10 @@ const behaviorResiduals = [
     [
       "applies the Field label to every slot",
       "Checks every slot's native label IDs and the group description split. Assistive technology announcements remain a device check.",
+    ],
+    [
+      "keeps the shared label on the first slot even if an aria-label is provided",
+      "Field.Label supplies the shared name to stock iOS TextInputs. Slot one keeps it, slot two keeps its override, and both follow their respective owners across rerenders. The HTML label/for association, VoiceOver speech and other native delivery remain outside this replay.",
     ],
   ].map(([title, remaining]) => ({
     file: "src/otp-field/input/OTPFieldInput.test.tsx",

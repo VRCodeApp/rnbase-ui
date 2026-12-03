@@ -1,0 +1,91 @@
+import * as React from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Field } from "@rnbase-ui/react/field";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+
+const cases = [
+  { title: "Shared", label: "Verification code", labelID: "verification" },
+  {
+    title: "Competing",
+    label: "Verification code",
+    labelID: "verification",
+    first: "Character 1 of 6",
+    second: "Character 2 of 6",
+    third: "Native third digit",
+  },
+  {
+    title: "Renamed",
+    label: "Recovery code",
+    labelID: "recovery",
+    first: "Changed first override",
+    second: "Changed second override",
+    third: "Native third digit",
+  },
+  {
+    title: "Label removed",
+    first: "Changed first override",
+    second: "Changed second override",
+    third: "Native third digit",
+  },
+  { title: "Label restored", label: "Sign-in code", labelID: "sign-in" },
+  {
+    title: "Direct first label",
+    label: "Sign-in code",
+    labelID: "sign-in",
+    firstNative: "Native first digit",
+  },
+];
+
+export default function App() {
+  const [step, setStep] = React.useState(0);
+  const current = cases[step];
+  return (
+    <View style={styles.page}>
+      <Text testID="case">{current.title}</Text>
+      <Field.Root>
+        {current.label && (
+          <Field.Label id={current.labelID} testID="shared-label">
+            {current.label}
+          </Field.Label>
+        )}
+        <OTPField.Root id="otp" length={6} style={styles.row}>
+          <OTPField.Input
+            testID="otp-0"
+            aria-label={current.first}
+            {...(current.firstNative && { accessibilityLabel: current.firstNative })}
+            style={styles.slot}
+          />
+          <OTPField.Input testID="otp-1" aria-label={current.second} style={styles.slot} />
+          <OTPField.Input
+            testID="otp-2"
+            {...(current.third && { accessibilityLabel: current.third })}
+            style={styles.slot}
+          />
+          <OTPField.Input testID="otp-3" style={styles.slot} />
+          <OTPField.Input testID="otp-4" style={styles.slot} />
+          <OTPField.Input testID="otp-5" style={styles.slot} />
+        </OTPField.Root>
+      </Field.Root>
+      <Text nativeID="raw-label">Reference text</Text>
+      <View style={styles.row}>
+        <TextInput testID="raw-reference" accessibilityLabelledBy="raw-label" style={styles.slot} />
+        <TextInput testID="raw-direct" accessibilityLabel="Direct text" style={styles.slot} />
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        testID="next-case"
+        onPress={() => setStep((value) => (value + 1) % cases.length)}
+        style={styles.next}
+      >
+        <Text>Next naming case</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, paddingTop: 98, paddingHorizontal: 20, gap: 12, backgroundColor: "white" },
+  row: { flexDirection: "row", gap: 5 },
+  slot: { width: 42, height: 44, borderWidth: 1, borderColor: "black" },
+  next: { minHeight: 44, justifyContent: "center" },
+});

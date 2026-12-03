@@ -143,7 +143,7 @@ const behaviorGaps = [
   ),
   ...gaps(
     "otp-field/input/OTPFieldInput.test.tsx",
-    /applies a native label|when a native label is associated|keeps the shared label on the first slot even if an aria-label is provided/,
+    /applies a native label to every slot|when a native label is associated/,
     nativeLabel,
   ),
   ...gaps(

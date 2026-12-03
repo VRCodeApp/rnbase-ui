@@ -1,0 +1,270 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "baselineSourceCommit": "8cf564b5530e37b514c535f73faf6e00a52936d9",
+  "candidatePatchSha256": "9153be12bd928d67c6fe9b29184c6772c86f133e2deb278c3533a59685abd848",
+  "fixtureSha256": "11340dbf424d2643ff47a8ece84b9fdad63e4b34db942488eb56d63a79f0c3b7",
+  "device": {
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "bundleId": "dev.improve.rnbase.fabric21dff9",
+    "reactNativeVersion": "0.88.1",
+    "accessibilityElementType": "TextField"
+  },
+  "baseline": {
+    "metroPort": 18167,
+    "archivesSha256": {
+      "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "react": "5f35efbef32c6cf863a7133d792d14df7b42cd7431209e794d47d5841cbc9e3c"
+    },
+    "verifiedMetroModules": 114,
+    "selectedMetroModuleSha256": {
+      "dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+      "dist/native/@exports/otp-field/index.js": "e28b349373ac1b3d5374dcf607d235ffde79536a818fe5656a82426782b3e3c3",
+      "dist/native/field/label/FieldLabel.native.js": "e0fea840f88da5b415b4830e6622ef4fe050839678c798b20e7244b159dde710",
+      "dist/native/otp-field/input/OTPFieldInput.native.js": "694588d9816b1545063ee436a49f67749b6c70c9dffe779fb53ac0b2fa91dbd2"
+    },
+    "nativeLabels": {
+      "Shared": {
+        "slots": ["Verification code", "", "", "", "", ""],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Competing": {
+        "slots": ["Verification code", "Character 2 of 6", "Native third digit", "", "", ""],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Renamed": {
+        "slots": ["Recovery code", "Changed second override", "Native third digit", "", "", ""],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Label removed": {
+        "slots": ["", "Changed second override", "Native third digit", "", "", ""],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Label restored": {
+        "slots": ["Sign-in code", "", "", "", "", ""],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Direct first label": {
+        "slots": ["Native first digit", "", "", "", "", ""],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      }
+    },
+    "snapshotSha256": [
+      "19e90c7b68c412589d91e1ed85ee409adde08d152f97f3d7891b27207b478412",
+      "2097ee0def7c405f9c58e7cefe485133afe49fa57f850e3d51feb6718973af21",
+      "8b4c14705ee814248a30fd703247e5537aad78f3b053dd038da322c69ca93834",
+      "b90b3f3aec1b536f29d36b6b0e0c109d859c7499c3e69c1e0a6a6b5fb698a868",
+      "196a76b0d299328b76cc0a643982b1e14ad2f6bab62c30ba260cfec2b6331743",
+      "9527e6ac0c799ebf4c8c09087a1075d0c3030fc8a2f293d2688957c58cabd791"
+    ]
+  },
+  "candidate": {
+    "metroPort": 18168,
+    "archivesSha256": {
+      "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "react": "0de9be7fde05d195009102c3329c3a14a8cc6480b072c6eee777c5e785d2da2a"
+    },
+    "verifiedMetroModules": 114,
+    "selectedMetroModuleSha256": {
+      "dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+      "dist/native/@exports/otp-field/index.js": "e28b349373ac1b3d5374dcf607d235ffde79536a818fe5656a82426782b3e3c3",
+      "dist/native/field/label/FieldLabel.native.js": "e0fea840f88da5b415b4830e6622ef4fe050839678c798b20e7244b159dde710",
+      "dist/native/otp-field/input/OTPFieldInput.native.js": "5cd8ac708c6d4ec9ca22fe64be87bf60f40a19b3dc116fe7aadd847a21201631"
+    },
+    "nativeLabels": {
+      "Shared": {
+        "slots": [
+          "Verification code",
+          "Verification code",
+          "Verification code",
+          "Verification code",
+          "Verification code",
+          "Verification code"
+        ],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Competing": {
+        "slots": [
+          "Verification code",
+          "Character 2 of 6",
+          "Native third digit",
+          "Verification code",
+          "Verification code",
+          "Verification code"
+        ],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Renamed": {
+        "slots": [
+          "Recovery code",
+          "Changed second override",
+          "Native third digit",
+          "Recovery code",
+          "Recovery code",
+          "Recovery code"
+        ],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Label removed": {
+        "slots": ["", "Changed second override", "Native third digit", "", "", ""],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Label restored": {
+        "slots": [
+          "Sign-in code",
+          "Sign-in code",
+          "Sign-in code",
+          "Sign-in code",
+          "Sign-in code",
+          "Sign-in code"
+        ],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      },
+      "Direct first label": {
+        "slots": [
+          "Native first digit",
+          "Sign-in code",
+          "Sign-in code",
+          "Sign-in code",
+          "Sign-in code",
+          "Sign-in code"
+        ],
+        "rawReference": "",
+        "rawDirect": "Direct text"
+      }
+    },
+    "snapshotSha256": [
+      "be6bbcab038dfd8ea4f9daed2918ea6cc30e8fce93203a168c43df2e0d4cdc74",
+      "465edff2622f4833633e930be7fba42d76ac749abd8f06f8bb83feab2bb236f5",
+      "92a3c24866f92e27e729d0b596c6340603dae6528614ce8033783ae97182b2c0",
+      "9c4e8679876dea06a865422eb9cc79bfee045f6ce4a081ad5d1f40d796feb713",
+      "622892100f4077ca9601ff3dd2d075b0c617d0ec2d176153c2c4c1492e7bfa9f",
+      "d5b6c9e8e96de855a9ec0ab17ab0836264ec415ee66e27361289fcd372f5b7a1"
+    ]
+  },
+  "sourceAudit": [
+    {
+      "line": 852,
+      "title": "<OTPField.Input /> \u203a applies the Field label to every slot",
+      "status": "dedicated-partial",
+      "nativeFile": "otp-input.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Input /> applies the Field label to every slot",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "line": 871,
+      "title": "<OTPField.Input /> \u203a applies a native label to every slot",
+      "status": "browser-only"
+    },
+    {
+      "line": 893,
+      "title": "<OTPField.Input /> \u203a keeps the shared label on the first slot even if an aria-label is provided",
+      "status": "dedicated-partial",
+      "nativeFile": "otp-slot-names.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Input /> keeps the shared label on the first slot even if an aria-label is provided",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "line": 915,
+      "title": "<OTPField.Input /> \u203a warns when aria-label is provided on the first slot without an associated label",
+      "status": "generated-behavior",
+      "nativeFile": "behavior--otp-field--input--OTPFieldInput.native.test.jsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Input /> warns when aria-label is provided on the first slot without an associated label",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "line": 944,
+      "title": "<OTPField.Input /> \u203a does not warn for a first-slot aria-label when a native label is associated",
+      "status": "browser-only"
+    },
+    {
+      "line": 968,
+      "title": "<OTPField.Input /> \u203a does not warn for a first-slot aria-label when Field.Label is associated",
+      "status": "generated-behavior",
+      "nativeFile": "behavior--otp-field--input--OTPFieldInput.native.test.jsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Input /> does not warn for a first-slot aria-label when Field.Label is associated",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "packedChecks": {
+    "changedReactArchiveMembers": [
+      "dist/native/otp-field/input/OTPFieldInput.native.js",
+      "dist/otp-field/input/OTPFieldInput.native.tsx"
+    ],
+    "changedUtilsArchiveMembers": [],
+    "adjacentSuites": {
+      "passed": 201,
+      "failed": 0,
+      "pending": 0
+    },
+    "isolatedFieldLabelWarningBaseline": {
+      "passed": 0,
+      "failed": 1,
+      "pending": 5
+    },
+    "isolatedFieldLabelWarningCandidate": {
+      "passed": 1,
+      "failed": 0,
+      "pending": 5
+    },
+    "olderPackageNegativeControl": {
+      "passed": 1,
+      "failed": 1,
+      "pending": 0
+    },
+    "firstSlotAriaLabelWinsMutant": {
+      "passed": 1,
+      "failed": 1,
+      "pending": 0
+    },
+    "mappedUpstreamRuns": 188,
+    "mappedNativeContracts": 13,
+    "duplicateOrUnmappedRuns": 0,
+    "strictNativeTypeChecks": ["native", "native-conformance", "packed-native-react-types"],
+    "packageTestsPassed": 5,
+    "astTestsPassed": 18,
+    "viteTestsPassed": 2
+  },
+  "restoration": {
+    "deviceState": "Shutdown",
+    "preferencesMatchedByteForByte": true,
+    "binarySha256": {
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "Frameworks/React.framework/React": "fcac69f536be1f7a30ee2e4e4983f4bedfbf41ecb734ff655f3234dc6c1379a7",
+      "Frameworks/ReactNativeDependencies.framework/ReactNativeDependencies": "69a77fdc156c187217e08aef4641fe6ea847ecda8235d3e2845f7bd0685320b6",
+      "Frameworks/hermesvm.framework/hermesvm": "f5b8cd13afe201a7ecd26c1fc9708ca7b4fc926459d3a1d4b2356f5c09884696"
+    },
+    "metroPortsReleased": [18167, 18168],
+    "stimErrors": 0
+  }
+}
