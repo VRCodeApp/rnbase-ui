@@ -58,3 +58,14 @@ The renderer supplies the Android View click, accessibility action and editor ha
 The Actions controls verify initial focus on Filter actions and New file's native ID, ArrowUp clearing the active ID, ArrowUp assigning Keep available offline's ID, ArrowDown clearing the ID, the exact Save value with New file hidden, ArrowDown assigning Save's ID, and Escape closing the popup and returning focus to Actions.
 
 RN 0.88.1 exposes the filter's highlight at the React host prop boundary. Its stock native accessibility APIs lack an `aria-activedescendant` mapping. The test therefore records renderer active IDs and OS accessibility observations separately. The Menu spec's Windows guard, zero retries, and the exact positive and negative NVDA phrase matches remain in the original Guidepup lane. The Radio spec has no explicit Windows guard.
+
+## Packed build controls
+
+The fixture controls and four adjacent Menu and Radio suites passed 53 tests on the built `c595a4f` workspace exports and again on the extracted `d54ec5b` tarballs. The scoped inventory links all eight controls as native contracts. The packed `d54ec5b` fixture resolved 27 native module specifiers and returned HTTP 200 from Android Metro.
+
+| Package or fixture     | SHA-256                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| React from `c595a4f`   | `2cfb40f99b2a245378a55113145327b2d666198631c40b5b5b1e82b150f38b4d` |
+| React from `d54ec5b`   | `8d74afbff2c7cbb8fcebb178c7b0cf587fc0e658e816d7e35c035598f6cd2083` |
+| Utils from both builds | `983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3` |
+| Staged fixture         | `d22c3d504678f88692f8bf217e269f0f44ae64c70241a42fc7530d3b62d06451` |
