@@ -1287,6 +1287,40 @@ const inactiveNonNativeChipTitle =
 const conditionalChipEditorTitle =
   "<Combobox.Chip /> › interaction behavior › focuses a conditional input when reopening from a chip with %s";
 
+const comboboxEditorBoundaryCases = {
+  "combobox/input/ComboboxInput.test.tsx": {
+    "<Combobox.Input /> › prop: readOnly › should open popup when readOnly":
+      "The readonly native editor opens the list on press. The list's browser aria-readonly attribute has no native equivalent.",
+    ...Object.fromEntries(
+      [
+        "closes the popup when tabbing out",
+        "removes the last chip after leaving a chip and tabbing back to the input",
+        "removes the last chip after tabbing from a chip back to the input",
+        "focuses the last chip with ArrowLeft after tabbing from a chip back to the input",
+      ].map((title) => [
+        `<Combobox.Input /> › interaction behavior › ${title}`,
+        "The renderer delivers the key, models focus traversal, and observes native focus and selection or dismissal effects. Physical Tab delivery and traversal remain unverified.",
+      ]),
+    ),
+  },
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › prop: readOnly › should not submit the form with Enter on a highlighted item when readOnly":
+      "The renderer delivers Enter and submitEditing to the native editor and observes the Form callback. Physical Enter delivery remains unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › should handle readOnly state with chips":
+      "The renderer verifies the native non-editable input and inert removal control. The DOM chip aria-readonly attribute has no stock Native View equivalent.",
+    ...Object.fromEntries(
+      [
+        "bubbles Escape key when rendered inline without Positioner/Popup",
+        "bubbles Escape key when list is empty and popup hidden with CSS",
+        "does not bubble Escape key when Empty component is present",
+      ].map((title) => [
+        `<Combobox.Root /> › keyboard interaction › ${title}`,
+        "The renderer delivers Escape through the mounted native key handlers and observes actual propagation and dismissal. Physical key delivery remains unverified.",
+      ]),
+    ),
+  },
+};
+
 const comboboxTriggerAnchorCases = {
   "combobox/positioner/ComboboxPositioner.test.tsx": {
     "<Combobox.Positioner /> › default anchor › uses the input when input group is absent":
@@ -1353,6 +1387,11 @@ const dedicatedCases = {
       },
     ]),
   ),
+  "combobox/input/ComboboxInput.test.tsx": {
+    "combobox-editor-boundaries.native.test.tsx": Object.keys(
+      comboboxEditorBoundaryCases["combobox/input/ComboboxInput.test.tsx"],
+    ),
+  },
   "combobox/chip-remove/ComboboxChipRemove.test.tsx": {
     "combobox-chip-activation.native.test.tsx": [inactiveNonNativeChipTitle],
   },
@@ -1453,6 +1492,9 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-editor-boundaries.native.test.tsx": Object.keys(
+      comboboxEditorBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -1703,6 +1745,11 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...Object.entries(comboboxEditorBoundaryCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
 behaviorResiduals.push({
   file: "src/combobox/chip-remove/ComboboxChipRemove.test.tsx",
   title: inactiveNonNativeChipTitle,
