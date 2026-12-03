@@ -127,11 +127,14 @@ vp run ready
 | `vp run test:rn:package`                                    | Offline tarball installation, Node ESM, browser bundling and strict consumer types |
 | `vp run test:rn:host`                                       | Platform host behavior                                                             |
 | `vp run test:rn:native`                                     | Generated React Native runtime                                                     |
+| `vp run test:rn:native-conformance`                         | Native upstream mappings, dedicated fixtures, and test result audit                |
 | `vp run test:rn:metro`                                      | Android and iOS Metro bundles and native dependency graphs                         |
 | `vp run test:rn:types`                                      | Upstream declaration specs and public TypeScript fixtures                          |
 | `vp run test:rn:exports`                                    | Public package export conditions                                                   |
 | `vp run test:rn:web`                                        | Upstream web runtime suite in jsdom                                                |
 | `vp run test:rn:browser`                                    | Upstream web runtime suite in headless Camoufox                                    |
 | `vp run @-/dev.improve.rnbase-ui.testing.web#test:chromium` | Upstream web runtime suite in headless Chromium                                    |
+
+The [native conformance guide](packages/dev/improve/rnbase-ui/testing/native-conformance/README.md) links the source mappings and explains how to run one family. The runner generates the mapped upstream cases from the pinned submodule for each run. Dedicated native fixtures are checked in alongside the generator.
 
 See the [testing guide](packages/dev/improve/rnbase-ui/testing/README.md) and [build notes](packages/dev/improve/rnbase-ui/build/README.md).
