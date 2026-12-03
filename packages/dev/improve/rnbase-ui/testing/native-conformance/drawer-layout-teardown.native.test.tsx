@@ -18,6 +18,14 @@ const { useDrawerProviderContext } = jest.requireActual<{
     visualStateStore: Observable<Pick<Drawer.Indent.State, "swipeProgress" | "frontmostHeight">>;
   };
 }>("../../../../../../npm/@rnbase-ui/react/dist/native/drawer/provider/DrawerProviderContext.js");
+const { useDialogRootContext } = jest.requireActual<{
+  useDialogRootContext: () => object;
+}>("../../../../../../npm/@rnbase-ui/react/dist/native/dialog/root/DialogRootContext.js");
+const { getNativeDrawerBackdropState } = jest.requireActual<{
+  getNativeDrawerBackdropState: (dialog: object) => Observable<{ swiping: boolean }>;
+}>(
+  "../../../../../../npm/@rnbase-ui/react/dist/native/drawer/viewport/nativeDrawerBackdropState.native.js",
+);
 
 const retained = { includeHiddenElements: true };
 
@@ -32,6 +40,37 @@ async function halfSwipe(popupId: string, viewportId: string) {
 }
 
 describe("<Drawer.Viewport />", () => {
+  it("clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe", async () => {
+    let read: (() => { swiping: boolean }) | undefined;
+    function BackdropProbe() {
+      const dialog = useDialogRootContext();
+      React.useLayoutEffect(() => {
+        const state = getNativeDrawerBackdropState(dialog);
+        read = () => state.getSnapshot();
+      }, [dialog]);
+      return null;
+    }
+    const drawer = await render(
+      <Drawer.Root open modal={false}>
+        <Drawer.Portal>
+          <Drawer.Backdrop testID="backdrop" />
+          <Drawer.Viewport testID="viewport">
+            <Drawer.Popup testID="popup">
+              <BackdropProbe />
+              <Text>Drawer</Text>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>,
+    );
+    await halfSwipe("popup", "viewport");
+    expect(screen.getByTestId("backdrop", retained)).toHaveProp("data-swiping", "");
+    expect(read?.().swiping).toBe(true);
+    await drawer.unmount();
+    expect(screen.queryByTestId("backdrop", retained)).toBeNull();
+    expect(read?.().swiping).toBe(false);
+  });
+
   it("clears nested progress before descendant layout effects when the child closes", async () => {
     let passiveCleanup = false;
     const phase: boolean[] = [];

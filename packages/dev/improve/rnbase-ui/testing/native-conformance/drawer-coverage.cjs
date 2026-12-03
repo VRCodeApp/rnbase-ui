@@ -373,6 +373,14 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const androidRetryTitle =
     "alignment on Android › re-issues a canceled alignment scroll within a few frames";
   const scrollOwnershipResiduals = {
+    "does not hijack cross-axis gestures from mixed-axis scroll containers":
+      "Nested native vertical and horizontal ScrollViews retain the cross-dominant drag without a Drawer swipe or snap request. Browser dual-axis overflow and device scroll movement remain open.",
+    "leaves pinch-zoom touchmove to the browser":
+      "The native Drawer declines two-contact movement and still accepts a later single-contact drag. The retained Fabric iPhone replay also kept both nested sheets open during a pinch. Browser zoom and Android delivery remain open.",
+    "prevents touchmove when there is no scroll container":
+      "An ordinary native popup surface grants and maintains a swipe when no ScrollView competes for the touch. The iPhone replay saw the same translation and release ownership on plain surfaces. DOM default prevention remains open.",
+    "falls back to the viewport when a touch event has no element target":
+      "A native viewport contact without a host target can still acquire the gesture and translate the popup. The browser composed-path fallback and device delivery of a targetless sample remain open.",
     "scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content":
       "A real native descendant host bubbles the move into its ScrollView while the Drawer declines ownership. Browser SVG hit testing and native device scroll movement remain open.",
     "dismisses with a touch swipe down that starts on an SVG inside a top-edge scroll container":
@@ -389,8 +397,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "The horizontal native scroller keeps a reverse drag at the far edge without starting a swipe or requesting a close. Device scroll arbitration remains open.",
   };
   const layoutTeardownResiduals = {
+    "clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe":
+      "The native backdrop publishes swiping during a real renderer gesture, and its store clears when the complete Drawer unmounts. A detached DOM element's retained attributes are outside the native host.",
     "clears nested progress before descendant layout effects when the child closes":
-      "A real nested responder swipe updates the parent's public opacity and swipe state, and its store clears before descendant passive cleanup. Browser imperative style delivery and device animation remain open.",
+      "A nested responder swipe updates the parent's public opacity and swipe state, and the renderer store clears before descendant passive cleanup. The Fabric iPhone confirmed positive nested progress and reset after release and child dismissal. Browser imperative style delivery remains open.",
     "clears provider and backdrop swipe state during layout teardown":
       "The provider store clears before passive cleanup of a swiping viewport and the retained native backdrop loses swipe state and height. Browser detached style handling and physical responder teardown remain open.",
   };
@@ -495,6 +505,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   nativeContracts["drawer-swipe-size.native.test.tsx"] = {
     "<Drawer.SwipeArea /> › uses measured width for a slow %s drawer opening": 2,
   };
+  nativeContracts["drawer-nested-ownership.native.test.tsx"] = {
+    ...nativeContracts["drawer-nested-ownership.native.test.tsx"],
+    "<Drawer.Viewport /> › keeps the parent still until a measured child swipe dismisses the child": 1,
+  };
 
   behaviorResiduals.push(
     ...[...viewportTitles, ...scrollTitles, ...nestedViewportTitles].map((title) => ({
@@ -532,7 +546,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       file: `src/${swipeArea}`,
       title: `<Drawer.SwipeArea /> › ${measuredSwipeTitle}`,
       remaining:
-        "A measured 200pt retained popup rejects a 70pt opening gesture and accepts a 120pt gesture. The browser's during-drag popup mount and native device geometry remain open.",
+        "The renderer and Fabric iPhone replay reject a 70pt opening gesture and accept a 120pt gesture on a measured 200pt retained popup. The browser's during-drag popup mount and Android geometry remain open.",
     },
     {
       file: `src/${viewport}`,

@@ -50,6 +50,82 @@ async function nestedGesture() {
 }
 
 describe("<Drawer.Viewport />", () => {
+  it("keeps the parent still until a measured child swipe dismisses the child", async () => {
+    const parentChange = jest.fn();
+    const childChange = jest.fn();
+    await render(
+      <Drawer.Root defaultOpen modal={false} onOpenChange={parentChange}>
+        <Drawer.Portal keepMounted>
+          <Drawer.Viewport testID="parent-viewport">
+            <Drawer.Popup
+              testID="parent-popup"
+              style={({ swipeProgress }) => ({ opacity: 1 - swipeProgress })}
+            >
+              <Drawer.Root defaultOpen modal={false} onOpenChange={childChange}>
+                <Drawer.Portal keepMounted>
+                  <Drawer.Viewport testID="child-viewport">
+                    <Drawer.Popup testID="child-popup">Child drawer</Drawer.Popup>
+                  </Drawer.Viewport>
+                </Drawer.Portal>
+              </Drawer.Root>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>,
+    );
+    const parent = screen.getByTestId("parent-popup", retained);
+    const child = screen.getByTestId("child-popup");
+    const parentViewport = screen.getByTestId("parent-viewport", retained);
+    const childViewport = screen.getByTestId("child-viewport");
+    await layoutDrawer(parent, parentViewport);
+    await layoutDrawer(child, childViewport);
+    await layout(parent, 390, 480);
+    await layout(child, 390, 300);
+    expect(parent).toHaveProp("data-nested-drawer-open", "");
+
+    async function moveWithRelease(viewport: Host, y: number, distance: number, start: number) {
+      await nativeDrawerPointer(viewport, "down", { clientX: 350, clientY: y, timeStamp: start });
+      await nativeDrawerPointer(viewport, "move", {
+        clientX: 350,
+        clientY: y + distance,
+        timeStamp: start + 790,
+      });
+      return () =>
+        nativeDrawerPointer(viewport, "up", {
+          clientX: 350,
+          clientY: y + distance,
+          timeStamp: start + 950,
+        });
+    }
+    const releaseBlockedParent = await moveWithRelease(parentViewport, 399, 260, 1000);
+    expect(parent).not.toHaveProp("data-swiping");
+    await releaseBlockedParent();
+    expect(parentChange).not.toHaveBeenCalled();
+    expect(childChange).not.toHaveBeenCalled();
+
+    const releaseShortChild = await moveWithRelease(childViewport, 575, 75, 2000);
+    expect(child).toHaveProp("data-swiping", "");
+    expect(parent).toHaveStyle({ opacity: 0.75 });
+    await releaseShortChild();
+    expect(childChange).not.toHaveBeenCalled();
+    expect(parent).toHaveStyle({ opacity: 1 });
+
+    const releaseChild = await moveWithRelease(childViewport, 575, 180, 3000);
+    await releaseChild();
+    expect(childChange).toHaveBeenCalledTimes(1);
+    expect(childChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "swipe" }));
+    expect(parentChange).not.toHaveBeenCalled();
+    expect(parent).toHaveProp("data-open", "");
+    expect(parent).not.toHaveProp("data-nested-drawer-open");
+    expect(parent).toHaveStyle({ opacity: 1 });
+
+    const releaseParent = await moveWithRelease(parentViewport, 399, 260, 4000);
+    expect(parent).toHaveProp("data-swiping", "");
+    await releaseParent();
+    expect(parentChange).toHaveBeenCalledTimes(1);
+    expect(parentChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "swipe" }));
+  });
+
   it("does not mark nested drawers as swiping until movement passes the threshold", async () => {
     const { parentPopup, childPopup, childViewport, start, move, progress } = await nestedGesture();
     await start();

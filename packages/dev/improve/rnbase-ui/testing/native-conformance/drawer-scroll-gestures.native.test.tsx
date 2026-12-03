@@ -6,6 +6,7 @@ import {
   layoutDrawer,
   nativeBubble,
   nativeDrawerPointer,
+  nativePublicHost,
 } from "#overlay-fixture";
 
 type Direction = Drawer.Root.Props["swipeDirection"];
@@ -165,6 +166,136 @@ it.each([
 );
 
 describe("<Drawer.Viewport />", () => {
+  async function plainViewport(onOpenChange?: Drawer.Root.Props["onOpenChange"]) {
+    await render(
+      <Drawer.Root open modal={false} swipeDirection="down" onOpenChange={onOpenChange}>
+        <Drawer.Portal>
+          <Drawer.Backdrop testID="backdrop" />
+          <Drawer.Viewport testID="viewport">
+            <Drawer.Popup testID="popup">
+              <Drawer.Content>Drawer</Drawer.Content>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>,
+    );
+    const popup = screen.getByTestId("popup");
+    const viewport = screen.getByTestId("viewport");
+    const backdrop = screen.getByTestId("backdrop", { includeHiddenElements: true });
+    await layoutDrawer(popup, viewport);
+    return { popup, viewport, backdrop };
+  }
+
+  it("prevents touchmove when there is no scroll container", async () => {
+    const { popup, viewport, backdrop } = await plainViewport();
+    await nativeDrawerPointer(viewport, "down", { clientX: 0, clientY: 0 });
+    expect(backdrop).not.toHaveProp("data-swiping");
+    await nativeDrawerPointer(viewport, "move", { clientX: 0, clientY: 10 });
+    expect(backdrop).toHaveProp("data-swiping", "");
+    expect(popup).toHaveStyle({ transform: [{ translateY: 10 }] });
+    await nativeDrawerPointer(viewport, "cancel", { clientX: 0, clientY: 10 });
+    expect(backdrop).not.toHaveProp("data-swiping");
+  });
+
+  it("falls back to the viewport when a touch event has no element target", async () => {
+    const { popup, viewport, backdrop } = await plainViewport();
+    const start = { pageX: 0, pageY: 100, identifier: 1, timestamp: 1 };
+    const point = { ...start, pageY: 140, timestamp: 17 };
+    await fireEvent(viewport, "touchStart", {
+      target: null,
+      nativeEvent: { ...start, touches: [start] },
+    });
+    const move = { nativeEvent: { ...point, touches: [point] } };
+    expect(await fireEvent(viewport, "moveShouldSetResponder", move)).toBe(true);
+    await fireEvent(viewport, "responderGrant", move);
+    expect(backdrop).toHaveProp("data-swiping", "");
+    expect(popup).toHaveStyle({ transform: [{ translateY: 40 }] });
+    await fireEvent(viewport, "responderTerminate", move);
+  });
+
+  it("does not hijack cross-axis gestures from mixed-axis scroll containers", async () => {
+    const onSnapPointChange = jest.fn();
+    const crossMove = jest.fn();
+    await render(
+      <Drawer.Root
+        open
+        modal={false}
+        snapPoints={["100px", "200px"]}
+        onSnapPointChange={onSnapPointChange}
+      >
+        <Drawer.Portal>
+          <Drawer.Backdrop testID="backdrop" />
+          <Drawer.Viewport testID="viewport">
+            <Drawer.Popup testID="popup">
+              <Drawer.Content render={<ScrollView testID="vertical" style={{ height: 40 }} />}>
+                <ScrollView
+                  horizontal
+                  testID="horizontal"
+                  onTouchMove={crossMove}
+                  style={{ width: 40, height: 40 }}
+                >
+                  <View testID="leaf" style={{ width: 120, height: 40 }} />
+                </ScrollView>
+                <View style={{ height: 80 }} />
+              </Drawer.Content>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>,
+    );
+    const leaf = screen.getByTestId("leaf");
+    const viewport = screen.getByTestId("viewport");
+    const backdrop = screen.getByTestId("backdrop", { includeHiddenElements: true });
+    await layoutDrawer(leaf, viewport);
+    await fireEvent.layout(screen.getByTestId("popup"), { x: 0, y: 0, width: 320, height: 200 });
+    await fireEvent.scroll(screen.getByTestId("vertical"), {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 0 },
+        contentSize: { width: 40, height: 120 },
+        layoutMeasurement: { width: 40, height: 40 },
+      },
+    });
+    await fireEvent.scroll(screen.getByTestId("horizontal"), {
+      nativeEvent: {
+        contentOffset: { x: 40, y: 0 },
+        contentSize: { width: 120, height: 40 },
+        layoutMeasurement: { width: 40, height: 40 },
+      },
+    });
+    await nativeDrawerPointer(viewport, "down", { clientX: 40, clientY: 0 });
+    await nativeDrawerPointer(viewport, "move", { clientX: 10, clientY: 20 });
+    const point = { pageX: 10, pageY: 20 };
+    const moved = await nativeBubble(leaf, "onTouchMove", {
+      nativeEvent: { ...point, touches: [point] },
+    });
+    expect(moved.defaultPrevented).toBe(false);
+    expect(crossMove).toHaveBeenCalledTimes(1);
+    expect(backdrop).not.toHaveProp("data-swiping");
+    await nativeDrawerPointer(viewport, "up", { clientX: 10, clientY: 20 });
+    expect(onSnapPointChange).not.toHaveBeenCalled();
+  });
+
+  it("leaves pinch-zoom touchmove to the browser", async () => {
+    const handle = jest.fn();
+    const { popup, viewport, backdrop } = await plainViewport(handle);
+    await nativeDrawerPointer(viewport, "down", { clientX: 0, clientY: 100 });
+    const target = nativePublicHost(popup)._nativeTag;
+    for (const y of [80, 142]) {
+      const first = { pageX: 0, pageY: y, identifier: 1, target };
+      const second = { pageX: 20, pageY: y, identifier: 2, target };
+      const nativeEvent = { ...first, touches: [first, second] };
+      const move = await nativeBubble(popup, "onTouchMove", { nativeEvent });
+      expect(move.defaultPrevented).toBe(false);
+      expect(await fireEvent(viewport, "moveShouldSetResponder", { nativeEvent })).toBe(false);
+      expect(backdrop).not.toHaveProp("data-swiping");
+    }
+    expect(handle).not.toHaveBeenCalled();
+    await nativeDrawerPointer(viewport, "down", { clientX: 0, clientY: 100 });
+    await nativeDrawerPointer(viewport, "move", { clientX: 0, clientY: 142 });
+    expect(backdrop).toHaveProp("data-swiping", "");
+    await nativeDrawerPointer(viewport, "cancel", { clientX: 0, clientY: 142 });
+  });
+
   it("scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content", async () => {
     const { start, move, expectSwiping, onTouchMove } = await drawer(
       "down",

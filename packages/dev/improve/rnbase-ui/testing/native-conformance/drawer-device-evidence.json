@@ -1,0 +1,395 @@
+{
+  "sourceCommit": "81f56125479872f7eb3f78806dc05997a6c418ab",
+  "packageSha256": {
+    "react": "ecded11415d483364857b8bcb7bc1764dfff61e5c4063f515e8f98254c35d910",
+    "utils": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+  },
+  "fixtureSha256": "5b89f62437482e3aa55d1eeb574440bb27c09e23dab351d623bf24058e984448",
+  "environment": {
+    "model": "iPhone 17e",
+    "kind": "simulator",
+    "osVersion": "27.2",
+    "bundleId": "dev.improve.rnbase.fabric21dff9",
+    "fabric": true
+  },
+  "publicExports": {
+    "@rnbase-ui/react/drawer": "node_modules/@rnbase-ui/react/dist/native/@exports/drawer/index.js",
+    "@rnbase-ui/react/host": "node_modules/@rnbase-ui/react/dist/native/@exports/host/index.js"
+  },
+  "nested": {
+    "layouts": {
+      "parent": {
+        "x": 0,
+        "y": 364,
+        "width": 390,
+        "height": 480
+      },
+      "child": {
+        "x": 0,
+        "y": 544,
+        "width": 390,
+        "height": 300
+      }
+    },
+    "initialParentTouches": 1,
+    "steps": {
+      "nested-parent-blocked": {
+        "gesture": {
+          "kind": "pan",
+          "pointerCount": 1,
+          "from": {
+            "x": 355,
+            "y": 399
+          },
+          "to": {
+            "x": 355,
+            "y": 659
+          },
+          "durationMs": 950
+        },
+        "parent": {
+          "open": true,
+          "swiping": false,
+          "nestedOpen": true,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0,
+          "touches": 1
+        },
+        "child": {
+          "open": true,
+          "swiping": false,
+          "nestedOpen": false,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0,
+          "touches": 2
+        },
+        "requests": []
+      },
+      "nested-pinch": {
+        "gesture": {
+          "kind": "pinch",
+          "pointerCount": 2,
+          "from": {
+            "x": 276,
+            "y": 577
+          },
+          "to": {
+            "x": 276,
+            "y": 577
+          },
+          "durationMs": 300
+        },
+        "parent": {
+          "open": true,
+          "swiping": false,
+          "nestedOpen": true,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0,
+          "touches": 1
+        },
+        "child": {
+          "open": true,
+          "swiping": false,
+          "nestedOpen": false,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0,
+          "touches": 3
+        },
+        "requests": []
+      },
+      "nested-child-short": {
+        "gesture": {
+          "kind": "pan",
+          "pointerCount": 1,
+          "from": {
+            "x": 355,
+            "y": 575
+          },
+          "to": {
+            "x": 355,
+            "y": 650
+          },
+          "durationMs": 950
+        },
+        "parent": {
+          "open": true,
+          "swiping": false,
+          "nestedOpen": true,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0.2477777777777775,
+          "touches": 1
+        },
+        "child": {
+          "open": true,
+          "swiping": false,
+          "nestedOpen": false,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0,
+          "touches": 5,
+          "peakTranslation": 74.33333333333326
+        },
+        "requests": []
+      },
+      "nested-child-dismiss": {
+        "gesture": {
+          "kind": "pan",
+          "pointerCount": 1,
+          "from": {
+            "x": 355,
+            "y": 575
+          },
+          "to": {
+            "x": 355,
+            "y": 755
+          },
+          "durationMs": 950
+        },
+        "parent": {
+          "open": true,
+          "swiping": false,
+          "nestedOpen": false,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0.5944444444444442,
+          "touches": 2
+        },
+        "child": {
+          "open": false,
+          "swiping": false,
+          "nestedOpen": false,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0,
+          "touches": 6,
+          "peakTranslation": 178.33333333333326
+        },
+        "requests": [
+          {
+            "owner": "child",
+            "open": false,
+            "reason": "swipe"
+          }
+        ]
+      },
+      "nested-parent-dismiss": {
+        "gesture": {
+          "kind": "pan",
+          "pointerCount": 1,
+          "from": {
+            "x": 355,
+            "y": 399
+          },
+          "to": {
+            "x": 355,
+            "y": 659
+          },
+          "durationMs": 950
+        },
+        "parent": {
+          "open": false,
+          "swiping": false,
+          "nestedOpen": false,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0.5944444444444442,
+          "touches": 3,
+          "peakTranslation": 257.66666666666663
+        },
+        "child": {
+          "open": false,
+          "swiping": false,
+          "nestedOpen": false,
+          "swipeProgress": 0,
+          "peakNestedProgress": 0,
+          "touches": 6,
+          "peakTranslation": 178.33333333333326
+        },
+        "requests": [
+          {
+            "owner": "child",
+            "open": false,
+            "reason": "swipe"
+          },
+          {
+            "owner": "parent",
+            "open": false,
+            "reason": "swipe"
+          }
+        ]
+      }
+    }
+  },
+  "threshold": {
+    "layout": {
+      "x": 0,
+      "y": 644,
+      "width": 390,
+      "height": 200
+    },
+    "steps": {
+      "threshold-open-short": {
+        "gesture": {
+          "kind": "pan",
+          "pointerCount": 1,
+          "from": {
+            "x": 250,
+            "y": 343
+          },
+          "to": {
+            "x": 250,
+            "y": 273
+          },
+          "durationMs": 950
+        },
+        "open": false,
+        "peakTranslation": 0,
+        "requests": [
+          {
+            "owner": "parent",
+            "open": false,
+            "reason": "close-press"
+          }
+        ]
+      },
+      "threshold-open-long": {
+        "gesture": {
+          "kind": "pan",
+          "pointerCount": 1,
+          "from": {
+            "x": 250,
+            "y": 343
+          },
+          "to": {
+            "x": 250,
+            "y": 223
+          },
+          "durationMs": 950
+        },
+        "open": true,
+        "peakTranslation": 0,
+        "requests": [
+          {
+            "owner": "parent",
+            "open": false,
+            "reason": "close-press"
+          },
+          {
+            "owner": "parent",
+            "open": true,
+            "reason": "swipe"
+          }
+        ]
+      },
+      "threshold-dismiss-short": {
+        "gesture": {
+          "kind": "pan",
+          "pointerCount": 1,
+          "from": {
+            "x": 355,
+            "y": 674
+          },
+          "to": {
+            "x": 355,
+            "y": 744
+          },
+          "durationMs": 950
+        },
+        "open": true,
+        "peakTranslation": 69.33333333333326,
+        "requests": [
+          {
+            "owner": "parent",
+            "open": false,
+            "reason": "close-press"
+          },
+          {
+            "owner": "parent",
+            "open": true,
+            "reason": "swipe"
+          }
+        ]
+      },
+      "threshold-dismiss-long": {
+        "gesture": {
+          "kind": "pan",
+          "pointerCount": 1,
+          "from": {
+            "x": 355,
+            "y": 674
+          },
+          "to": {
+            "x": 355,
+            "y": 794
+          },
+          "durationMs": 950
+        },
+        "open": false,
+        "peakTranslation": 119,
+        "requests": [
+          {
+            "owner": "parent",
+            "open": false,
+            "reason": "close-press"
+          },
+          {
+            "owner": "parent",
+            "open": true,
+            "reason": "swipe"
+          },
+          {
+            "owner": "parent",
+            "open": false,
+            "reason": "swipe"
+          }
+        ]
+      }
+    }
+  },
+  "ime": {
+    "softwareKeyboardShown": false,
+    "steps": {
+      "ime-first": {
+        "label": "measure",
+        "active": "first",
+        "keyboardY": null,
+        "container": [0, 289, 390, 555],
+        "field": [10, 289, 370, 48],
+        "offset": 0,
+        "contentHeight": 512,
+        "osKeyboardVisible": false,
+        "keyboardEvents": ["keyboardWillHide:844", "keyboardDidHide:844"],
+        "typed": "Drawer probe"
+      },
+      "ime-lower": {
+        "label": "measure",
+        "active": "second",
+        "keyboardY": null,
+        "container": [0, 289, 390, 555],
+        "field": [10, 657, 370, 48],
+        "offset": 0,
+        "contentHeight": 512,
+        "osKeyboardVisible": false,
+        "keyboardEvents": ["keyboardWillHide:844", "keyboardDidHide:844"],
+        "typed": "Lower probe"
+      },
+      "ime-after-dismiss": {
+        "label": "measure",
+        "active": "none",
+        "keyboardY": null,
+        "container": [0, 289, 390, 555],
+        "field": null,
+        "offset": 0,
+        "contentHeight": 512,
+        "osKeyboardVisible": false,
+        "keyboardEvents": [
+          "keyboardWillHide:844",
+          "keyboardDidHide:844",
+          "keyboardWillHide:844",
+          "keyboardDidHide:844"
+        ]
+      }
+    }
+  },
+  "resources": {
+    "deviceShutdown": true,
+    "metroFreed": 8085,
+    "stimErrors": 0
+  }
+}

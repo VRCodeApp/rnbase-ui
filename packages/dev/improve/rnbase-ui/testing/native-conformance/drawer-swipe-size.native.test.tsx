@@ -1,6 +1,6 @@
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { flushOverlayCloseFocus, nativeDrawerSteps } from "#overlay-fixture";
+import { flushOverlayCloseFocus, layoutDrawer, nativeDrawerSteps } from "#overlay-fixture";
 
 const retained = { includeHiddenElements: true };
 
@@ -14,7 +14,7 @@ async function measuredSwipeArea(
     <Drawer.Root modal={false} swipeDirection={direction} onOpenChange={onOpenChange}>
       <Drawer.SwipeArea testID="swipe-area" />
       <Drawer.Portal keepMounted>
-        <Drawer.Viewport>
+        <Drawer.Viewport testID="viewport">
           <Drawer.Popup testID="popup" style={{ width, height }}>
             Drawer
           </Drawer.Popup>
@@ -55,6 +55,26 @@ describe("<Drawer.SwipeArea />", () => {
     expect(popup).toHaveProp("data-open", "");
     expect(onOpenChange).toHaveBeenCalledTimes(1);
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: "swipe" }));
+    const viewport = screen.getByTestId("viewport");
+    await layoutDrawer(popup, viewport);
+    async function slowDismiss(distance: number, start: number) {
+      await nativeDrawerSteps(viewport, [
+        { type: "down", x: 355, y: 674, time: start },
+        { type: "move", x: 355, y: 674 + distance, time: start + 790 },
+        { type: "up", x: 355, y: 674 + distance, time: start + 950 },
+      ]);
+      await flushOverlayCloseFocus();
+    }
+    await slowDismiss(70, 3000);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(popup).toHaveProp("data-open", "");
+    await slowDismiss(120, 4000);
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
+    expect(onOpenChange).toHaveBeenLastCalledWith(
+      false,
+      expect.objectContaining({ reason: "swipe" }),
+    );
+    expect(popup).toHaveProp("data-closed", "");
   });
 
   it.each(["left", "right"] as const)(
