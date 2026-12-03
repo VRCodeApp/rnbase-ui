@@ -230,6 +230,16 @@ function isDefaultPrevented(event: GestureResponderEvent) {
   return event.defaultPrevented || event.isDefaultPrevented?.();
 }
 
+function getDisabled(
+  disabled: boolean | undefined,
+  ariaDisabled: unknown,
+  accessibilityDisabled: boolean | undefined,
+) {
+  return disabled === true
+    ? true
+    : (booleanAttribute(ariaDisabled) ?? accessibilityDisabled ?? disabled);
+}
+
 function resolveNativeHost(
   tag: string,
   props: HostProps,
@@ -287,10 +297,7 @@ function resolveNativeHost(
     ...rest
   } = props;
 
-  const isDisabled =
-    disabled === true
-      ? true
-      : (booleanAttribute(ariaDisabled) ?? accessibilityState?.disabled ?? disabled);
+  const isDisabled = getDisabled(disabled, ariaDisabled, accessibilityState?.disabled);
   const isTextInput = tag === "input" || tag === "textarea";
   const inputEditable = isDisabled || readOnly || booleanAttribute(ariaReadOnly) ? false : editable;
   const hrefToOpen =
@@ -581,6 +588,11 @@ function renderNativeHost(
 
 const hosts = new Map<string, React.ForwardRefExoticComponent<any>>();
 const popupTriggerHosts = new WeakSet<object>();
+const disabledHosts = new WeakMap<object, "native" | "accessibility">();
+
+export function getNativeHostDisabledState(host: object) {
+  return disabledHosts.get(host);
+}
 
 export function isNativePopupTriggerHost(target: unknown): boolean {
   for (
@@ -600,26 +612,38 @@ export function host<Tag extends string>(
   if (!component) {
     component = React.forwardRef(function NativeHost(props: HostProps, ref) {
       const ancestorHidden = React.useContext(NativeFocusHiddenContext);
-      const trackPopupTrigger = React.useCallback(
+      const hasPopup = props["aria-haspopup"];
+      const popupTrigger = Boolean(hasPopup && hasPopup !== "false");
+      // Fabric exposes both forms through accessibilityState, so keep the
+      // distinction from the adapter's inputs on the actual committed ref.
+      const isDisabled = getDisabled(
+        props.disabled,
+        props["aria-disabled"],
+        props.accessibilityState?.disabled,
+      );
+      const disabledState =
+        props.disabled === true ? "native" : isDisabled ? "accessibility" : undefined;
+      const trackHost = React.useCallback(
         (node: React.ComponentRef<typeof View> | null) => {
           if (!node) return;
-          popupTriggerHosts.add(node);
+          if (popupTrigger) popupTriggerHosts.add(node);
+          if (disabledState) disabledHosts.set(node, disabledState);
           const cleanup = typeof ref === "function" ? ref(node) : undefined;
           if (ref && typeof ref !== "function") ref.current = node;
           return () => {
-            popupTriggerHosts.delete(node);
+            if (popupTrigger) popupTriggerHosts.delete(node);
+            if (disabledState) disabledHosts.delete(node);
             if (typeof cleanup === "function") cleanup();
             else if (typeof ref === "function") ref(null);
             else if (ref) ref.current = null;
           };
         },
-        [ref],
+        [disabledState, popupTrigger, ref],
       );
-      const hasPopup = props["aria-haspopup"];
       return renderNativeHost(
         tag,
         props,
-        hasPopup && hasPopup !== "false" ? trackPopupTrigger : ref,
+        disabledState || popupTrigger ? trackHost : ref,
         ancestorHidden,
       );
     });

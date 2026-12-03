@@ -6,14 +6,21 @@ export default definePatch({
     const { edits, kind, replace, importFrom, removeImports, after } = createMenusEdits(root, file);
     after(
       importFrom("../../utils/popups/event"),
-      "\nimport { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';",
+      `\nimport { getNativeHostDisabledState } from '../../rn-host.native';
+import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';`,
     );
-    replace("element.matches(':disabled')", "element.matches?.(':disabled')");
+    replace(
+      "if (element.matches(':disabled')) { return true; }",
+      `const hostDisabled = getNativeHostDisabledState(element);
+  if (hostDisabled === 'native' || element.matches?.(':disabled')) {
+    return true;
+  }`,
+    );
     replace("let currentRowEl: Element | null = null;", "let currentRowEl: object | null = null;");
     replace("closest(el, '[role=\"row\"]')", "nativePopupItemMetadata.get(el)?.row ?? null");
     replace(
       "!disabledIndices && isElementDisabled(element)",
-      "!disabledIndices && (nativePopupItemMetadata.get(element)?.disabled ?? false)",
+      "!disabledIndices && (hostDisabled === 'accessibility' || nativePopupItemMetadata.get(element)?.disabled === true)",
     );
     edits.push(
       kind(

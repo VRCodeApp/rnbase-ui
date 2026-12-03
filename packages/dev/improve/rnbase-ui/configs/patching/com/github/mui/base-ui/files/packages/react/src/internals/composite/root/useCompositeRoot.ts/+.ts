@@ -9,7 +9,8 @@ export default definePatch({
       );
       module.replace(
         "import from @base-ui/utils/useMergedRefs",
-        `import { isNativeEventPrevented } from "../../nativeEventPrevented.native";
+        `import { getNativeHostDisabledState } from "../../../rn-host.native";
+import { isNativeEventPrevented } from "../../nativeEventPrevented.native";
 
 import type { HTMLProps } from "../../types";
 
@@ -105,13 +106,16 @@ const ref = useMergedRefs(rootRef);`,
           "const onMapChange",
           `function canNavigate(element: HTMLElement | null | undefined, index: number, entering = false) {
     const item = element && items.current.get(element);
+    const hostDisabled = element && getNativeHostDisabledState(element);
     return Boolean(
       element &&
+      hostDisabled !== "native" &&
       !item?.hidden &&
       !disabledIndices?.includes(index) &&
-      (!item?.disabled ||
-        (entering && item.active && item.focusableWhenActive) ||
-        (item.focusableWhenDisabled && (!entering || disabledIndices?.length === 0))),
+      (item?.disabled
+        ? (entering && item.active && item.focusableWhenActive) ||
+          (item.focusableWhenDisabled && (!entering || disabledIndices?.length === 0))
+        : hostDisabled !== "accessibility" || disabledIndices != null),
     );
   }`,
         );

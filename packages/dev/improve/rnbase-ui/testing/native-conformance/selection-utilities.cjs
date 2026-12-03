@@ -943,6 +943,11 @@ const compositeListMountedCases = new Map(
   ].map(([title, remaining]) => [`<CompositeList /> › prop: elementsRef › ${title}`, remaining]),
 );
 const compositeListIndex = "internals/composite/listIndex.test.ts";
+const compositeDisabledSuite = "utility-composite-disabled-indices.native.test.tsx";
+const compositeNativeDisabled =
+  "always treats natively disabled elements as disabled, unlike aria-disabled ones";
+const compositeAllowsDisabled =
+  "Composite › prop: disabledIndices › allows navigating items disabled in the DOM when their index is excluded";
 const filterClear = "filter-dropdown/clear/FilterDropdownClear.test.tsx";
 const filterRoot = "filter-dropdown/root/FilterDropdownRoot.test.tsx";
 const useLabel = "internals/labelable-provider/useLabel.test.tsx";
@@ -1391,12 +1396,14 @@ const dedicatedCases = {
     ],
   },
   [compositeRoot]: {
+    [compositeDisabledSuite]: [compositeAllowsDisabled],
     "utility-composite-mount-focus.native.test.tsx": [
       "Composite › tab stop › keeps the tab stop on an item focused $name",
       "Composite › tab stop › moves the tab stop to an item that mounts later with autoFocus",
     ],
   },
   [compositeListIndex]: {
+    [compositeDisabledSuite]: [compositeNativeDisabled],
     "utility-composite-list-index.native.test.tsx": [
       "steps to the adjacent index",
       "wraps at either end when looping",
@@ -1618,14 +1625,6 @@ const compositeRootGaps = new Map([
         "The fixture creates HTML focus and keyboard events with a retargeted composedPath and verifies setSelectionRange on a disconnected input. The native grid contract separately exercises the item caret guard.",
     },
   ],
-  [
-    "Composite › prop: disabledIndices › allows navigating items disabled in the DOM when their index is excluded",
-    {
-      status: "browser-only",
-      reason:
-        "The exact fixture distinguishes aria-disabled from an ineffective HTML disabled attribute on a span. Native grid coverage checks disabled and focusableWhenDisabled metadata.",
-    },
-  ],
 ]);
 
 function utilityDisposition(file, title) {
@@ -1703,6 +1702,12 @@ function utilityDisposition(file, title) {
     : file.startsWith("src/filter-dropdown/")
       ? { publicEntries: filterEntries }
       : {};
+  if (
+    (path === compositeListIndex && title === compositeNativeDisabled) ||
+    (path === compositeRoot && title === compositeAllowsDisabled)
+  ) {
+    return { ...classified, coverageScope: "native-internal", exactNativeTitles: true };
+  }
   if (path === compositeList) {
     if (title === compositeListServer || compositeListMountedCases.has(title)) {
       return { ...classified, exactNativeTitles: true };
@@ -1747,14 +1752,6 @@ function utilityDisposition(file, title) {
         ...classified,
         status: "browser-only",
         reason: "Exercises HTML checkVisibility and computed CSS visibility.",
-      };
-    }
-    if (title.startsWith("always treats natively disabled elements")) {
-      return {
-        ...classified,
-        status: "browser-only",
-        reason:
-          "Distinguishes the HTML :disabled selector from aria-disabled. Native package navigation uses registered item metadata and explicit disabled indices.",
       };
     }
   }
@@ -1836,6 +1833,10 @@ const nativeContracts = {
     "lets consumers cancel composite keyboard activation and the submit action": 1,
     "activates a reset-typed Button without a native Form reset route": 1,
   },
+  [compositeDisabledSuite]: {
+    "updates disabled eligibility on the same host and clears registration on removal": 1,
+    "Composite › prop: disabledIndices › skips a natively disabled stock control even when every index is allowed": 1,
+  },
   "modal-sibling-fabric.native.test.tsx": {
     "commits managed modal hiding and preserves the caller's independent Fabric prop": 1,
   },
@@ -1869,6 +1870,13 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: `src/${compositeRoot}`,
+    line: 996,
+    title: compositeAllowsDisabled,
+    remaining:
+      "The Fabric renderer checks each highlighted index and host focus command, then delivers the matching focus event. The HTML span attribute and tabindex, OS focus traversal, and physical key delivery remain unverified.",
+  },
   {
     file: `src/${driftFile}`,
     title: driftTitle,
