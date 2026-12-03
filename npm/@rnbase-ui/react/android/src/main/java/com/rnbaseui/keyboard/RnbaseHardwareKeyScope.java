@@ -1,5 +1,6 @@
 package com.rnbaseui.keyboard;
 
+import android.util.SparseLongArray;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewParent;
@@ -35,12 +36,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       java.util.Collections.newSetFromMap(new WeakHashMap<>());
   private static final OnKeyListener inputKeys = (view, code, event) -> {
     RnbaseHardwareKeyScope owner = registeredInput(view);
-    return owner != null && owner.handle(event, view);
+    return owner != null && owner.handle(event, view, false);
   };
 
   private final Set<String> bindings = new HashSet<>();
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
   int retainedExitTabAnchor;
+  private final SparseLongArray composingEscapes = new SparseLongArray();
   private final Map<Long, Long> pressed = new HashMap<>();
   private final ThemedReactContext reactContext;
   final RnbaseToastKeyboard toastKeyboard = new RnbaseToastKeyboard(this);
@@ -254,6 +256,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     detachInput();
     pendingFocus = false;
     cancelMenuFocus();
+    composingEscapes.clear();
     pressed.clear();
     super.onDetachedFromWindow();
   }
@@ -392,13 +395,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   @Override
   public boolean dispatchKeyEventPreIme(KeyEvent event) {
-    return comboboxKeyboard.consumeContinuation(event) || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event)
+    return comboboxKeyboard.consumeContinuation(event) || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event, true)
         || super.dispatchKeyEventPreIme(event);
   }
 
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
-    return comboboxKeyboard.consumeContinuation(event) || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event)
+    return comboboxKeyboard.consumeContinuation(event) || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event, false)
         || dialogKeyboard.consumeContinuation(event) || super.dispatchKeyEvent(event)
         || dialogKeyboard.handleTab(event) || handlePortalTab(event);
   }
@@ -435,14 +438,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     });
   }
 
-  private boolean dispatchToScope(KeyEvent event) {
+  private boolean dispatchToScope(KeyEvent event, boolean preIme) {
     View focused = findFocus();
     if (focused == null || focused == this) {
       return false;
     }
     // Start at the actual focused view so an inner popup or input can own its keys.
     RnbaseHardwareKeyScope owner = registeredInput(focused);
-    if (owner != null && owner.handle(event, focused)) {
+    if (owner != null && owner.handle(event, focused, preIme)) {
       return true;
     }
     if (keyName(event) == null && event.getKeyCode() != KeyEvent.KEYCODE_F6
@@ -464,7 +467,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
             return scope.menuKeyboard.handleTab(event, focused, menuItem, scope::emitMenuTab);
           }
         }
-        if (scope.handle(event, focused) || scope.toastKeyboard.handle(event, focused)) {
+        if (scope.handle(event, focused, preIme) || scope.toastKeyboard.handle(event, focused)) {
           return true;
         }
       }
@@ -475,12 +478,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return false;
   }
 
-  private boolean handle(KeyEvent event, View focused) {
+  private boolean handle(KeyEvent event, View focused, boolean preIme) {
     if (!focused.isFocused() || !focused.hasWindowFocus()) {
-      return false;
-    }
-    if (focused == input && event.getAction() == KeyEvent.ACTION_DOWN
-        && otpComposition != null && otpComposition.hasActiveMark()) {
       return false;
     }
     String key = sliderThumb ? sliderKeyName(event) : keyName(event);
@@ -493,6 +492,24 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       return handleSliderKey(event, focused, key, id, tracked);
     }
     boolean escape = key.equals("Escape");
+    if (escape && focused instanceof EditText && (tracked || accepts(event, focused, key))) {
+      // The IME can drop its mark between pre-IME and normal dispatch of the same down,
+      // or before a repeat or release. That entire press belongs to the editor.
+      int device = event.getDeviceId();
+      if (RnbaseOtpComposition.hasMark(((EditText) focused).getText())) {
+        composingEscapes.put(device, event.getDownTime());
+        if (tracked) pressed.remove(id);
+      }
+      if (composingEscapes.get(device, -1) == event.getDownTime()) {
+        // Give the IME first refusal. If it passes Escape back, TextView would clear
+        // focus on down. Keep the open popup and its editor intact for this press.
+        return !preIme;
+      }
+    }
+    if (focused == input && event.getAction() == KeyEvent.ACTION_DOWN
+        && otpComposition != null && otpComposition.hasActiveMark()) {
+      return false;
+    }
     if (event.getAction() == KeyEvent.ACTION_UP) {
       if (!tracked) {
         return false;
