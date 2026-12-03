@@ -502,6 +502,15 @@ function inventory() {
     }).trim(),
     files: files.length,
     byStatus: countBy(rows, "status"),
+    unportedBehaviorByScope: countBy(
+      rows
+        .filter((row) => row.status === "unported-behavior")
+        .map((row) => ({
+          scope: row.coverageScope ?? "public",
+          parameterRows: row.parameterRows,
+        })),
+      "scope",
+    ),
     unportedBehaviorDependencies: countBy(
       rows.flatMap((row) =>
         row.status === "unported-behavior"
