@@ -1,0 +1,155 @@
+import * as React from "react";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+
+const source = "__RNBASE_SOURCE__";
+const stops = Array.from({ length: 9 }, (_, index) => index * 200);
+const overrideStops = [0, 300, 600, 1200];
+
+function trace(kind, data) {
+  console.log("SCROLL_AREA_SNAP", JSON.stringify({ source, kind, at: performance.now(), ...data }));
+}
+
+function contact(mode, scope, phase, event) {
+  const { pageX, pageY, locationX, locationY, identifier, target, touches } = event.nativeEvent;
+  trace("touch", { mode, scope, phase, pageX, pageY, locationX, locationY, identifier, target, touches: touches?.length });
+}
+
+function MeasuredViewport({ mode, scope, ...host }) {
+  const { pagingEnabled, snapToInterval, snapToOffsets } = host;
+  React.useEffect(() => {
+    trace("policy", {
+      mode,
+      scope,
+      pagingEnabled: pagingEnabled ?? null,
+      snapToInterval: snapToInterval ?? null,
+      snapToOffsets: snapToOffsets ?? null,
+    });
+  }, [mode, scope, pagingEnabled, snapToInterval, snapToOffsets]);
+  return <ScrollView {...host} />;
+}
+
+function Area({ mode, scope, horizontal, width, height, policy }) {
+  const [offset, setOffset] = React.useState(0);
+  const [ready, setReady] = React.useState(false);
+  const trackRef = React.useRef(null);
+  const thumbRef = React.useRef(null);
+  const measure = React.useCallback(() => {
+    trackRef.current?.measureInWindow((x, y, w, h) => {
+      thumbRef.current?.measureInWindow((tx, ty, tw, th) => {
+        if (w && h && tw && th) {
+          trace("bounds", { mode, scope, track: [x, y, w, h], thumb: [tx, ty, tw, th] });
+          setReady(true);
+        }
+      });
+    });
+  }, [mode, scope]);
+  const position = React.useCallback((kind, event) => {
+    const { contentOffset, layoutMeasurement, contentSize, responderIgnoreScroll } = event.nativeEvent;
+    trace(kind, { mode, scope, contentOffset, layoutMeasurement, contentSize, responderIgnoreScroll });
+    if (kind === "scroll") setOffset(horizontal ? contentOffset.x : contentOffset.y);
+  }, [mode, scope, horizontal]);
+
+  return (
+    <View>
+      <ScrollArea.Root style={{ width, height }}>
+        <ScrollArea.Viewport
+          testID={scope + "-viewport"}
+          horizontal={horizontal}
+          {...policy}
+          style={{ width, height, backgroundColor: "#e2ecf5" }}
+          onScroll={(event) => position("scroll", event)}
+          onScrollBeginDrag={(event) => position("viewport-begin", event)}
+          onScrollEndDrag={(event) => position("viewport-end", event)}
+          onMomentumScrollEnd={(event) => position("momentum-end", event)}
+          render={(host) => (
+            <MeasuredViewport {...host} mode={mode} scope={scope}
+              {...(mode === "override" && scope === "primary" ? { snapToOffsets: overrideStops } : {})}
+            />
+          )}
+        >
+          <View style={{ flexDirection: horizontal ? "row" : "column" }}>
+            {Array.from({ length: 10 }, (_, index) => (
+              <View key={index}
+                style={{
+                  flexShrink: 0, width: horizontal ? 200 : width,
+                  height: 100,
+                  backgroundColor: index % 2 ? "#b6ccd9" : "#dbe9f2",
+                  padding: 8,
+                }}
+              >
+                <Text>{index}</Text>
+              </View>
+            ))}
+          </View>
+        </ScrollArea.Viewport>
+        <ScrollArea.Scrollbar
+          ref={trackRef}
+          testID={scope + "-track"}
+          orientation={horizontal ? "horizontal" : "vertical"}
+          keepMounted
+          style={{ ...(horizontal ? { height: 28 } : { width: 28 }), backgroundColor: "#647c83" }}
+          onLayout={measure}
+          render={(host) => <View {...host} collapsable={false}
+            onResponderGrant={(event) => {
+              contact(mode, scope, "grant", event);
+              if (mode === "cancel" && scope === "primary") {
+                setTimeout(() => {
+                  trace("interrupt", { mode, scope, mechanism: "UIKit alert" });
+                  Alert.alert("Interrupt thumb contact", "A native alert interrupted the held touch.", [
+                    { text: "Resume" },
+                  ]);
+                }, 200);
+              }
+              return host.onResponderGrant?.(event);
+            }}
+            onResponderMove={(event) => {
+              contact(mode, scope, "move", event);
+              host.onResponderMove?.(event);
+            }}
+            onResponderRelease={(event) => {
+              contact(mode, scope, "release", event);
+              host.onResponderRelease?.(event);
+            }}
+            onResponderTerminate={(event) => {
+              contact(mode, scope, "terminate", event);
+              host.onResponderTerminate?.(event);
+            }}
+            onTouchCancel={(event) => contact(mode, scope, "touch-cancel", event)}
+          />}
+        >
+          <ScrollArea.Thumb ref={thumbRef} testID={scope + "-thumb"} onLayout={measure}
+            render={(host) => <View {...host} collapsable={false}
+              style={[host.style, { backgroundColor: "#103c51" }]}
+            />}
+          />
+        </ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+      <Text testID={scope + "-reading"}>{scope + " " + mode + (ready ? " ready " : " waiting ") + offset.toFixed(2)}</Text>
+    </View>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState("snap");
+  React.useEffect(() => trace("mounted", { mode, fabric: !!global.nativeFabricUIManager }), [mode]);
+  const horizontal = mode !== "thumb" && mode !== "cancel";
+  return (
+    <View style={{ flex: 1, paddingTop: 85, paddingHorizontal: 0, backgroundColor: "white" }}>
+      <Text testID="source">{source}</Text>
+      <View style={{ flexDirection: "row", gap: 12, paddingVertical: 14 }}>
+        {["snap", "plain", "thumb", "viewport", "override", "cancel"].map((name) => (
+          <Pressable key={name} accessibilityRole="button" testID={"case-" + name}
+            style={{ padding: 5, backgroundColor: "#daedf2" }} onPress={() => setMode(name)}>
+            <Text>{name}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Area key={mode} mode={mode} scope="primary" horizontal={horizontal} width={horizontal ? 400 : 200} height={200}
+        policy={mode === "plain" ? {} : horizontal ? { snapToOffsets: stops } : { snapToInterval: 100 }}
+      />
+      <View style={{ height: 22 }} />
+      <Area mode={mode} scope="peer" horizontal width={200} height={105} policy={{ snapToInterval: 200 }} />
+    </View>
+  );
+}

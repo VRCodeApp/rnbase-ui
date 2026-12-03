@@ -1,0 +1,31 @@
+const { createHash } = require("node:crypto");
+const { appendFileSync, readFileSync } = require("node:fs");
+const { join, relative, sep } = require("node:path");
+const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
+
+const scope = join(__dirname, "node_modules", "@rnbase-ui");
+const recorded = new Set();
+module.exports = mergeConfig(getDefaultConfig(__dirname), {
+  maxWorkers: 2,
+  resolver: {
+    useWatchman: false,
+    resolveRequest(context, name, platform) {
+      const result = context.resolveRequest(context, name, platform);
+      const path = result.type === "sourceFile" ? result.filePath : null;
+      const pkg = /^@rnbase-ui\/(react|utils)(?:\/|$)/.exec(name)?.[1];
+      if (pkg && !path?.startsWith(join(scope, pkg, "dist", "native") + sep)) {
+        throw new Error(`Expected a native export for ${name}: ${JSON.stringify(result)}`);
+      }
+      if (!path?.startsWith(scope + sep) || recorded.has(path)) return result;
+      recorded.add(path);
+      appendFileSync(
+        join(__dirname, "resolution.ndjson"),
+        JSON.stringify({
+          name, platform, path: relative(__dirname, path),
+          sha256: createHash("sha256").update(readFileSync(path)).digest("hex"),
+        }) + "\n",
+      );
+      return result;
+    },
+  },
+});

@@ -1,0 +1,29 @@
+[
+  {
+    "file": "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+    "line": 599,
+    "title": "<ScrollArea.Scrollbar /> › scroll snap on track press › does not snap the initial jump-to-click position",
+    "status": "dedicated-partial",
+    "device": "ios-fabric-verified",
+    "deviceSteps": ["snap", "plain", "override", "viewport"],
+    "remaining": "Chromium CSS scroll-snap and DOM pointer dispatch. The Android outcome has renderer coverage for offset conversion and remains unmeasured on-device."
+  },
+  {
+    "file": "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    "line": 489,
+    "title": "<ScrollArea.Thumb /> › scroll snap › disables viewport scroll snap while dragging and restores it on release",
+    "status": "dedicated-partial",
+    "device": "ios-fabric-verified",
+    "deviceSteps": ["thumb"],
+    "remaining": "Browser CSS scroll-snap and pointer capture. The simulator replay covers iOS stock interval snapping."
+  },
+  {
+    "file": "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    "line": 503,
+    "title": "<ScrollArea.Thumb /> › scroll snap › restores viewport scroll snap on pointer cancel",
+    "status": "dedicated-partial",
+    "device": "ios-termination-unverified",
+    "deviceSteps": ["cancel", "home-interruption"],
+    "remaining": "UIKit alert and Home trials delivered ordinary release. The renderer verifies native responder termination independently. DOM pointer cancel and CSS restoration remain browser assertions."
+  }
+]

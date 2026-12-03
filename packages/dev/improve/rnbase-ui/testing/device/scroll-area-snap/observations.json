@@ -1,0 +1,1798 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "device": {
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "name": "iPhone 17e",
+    "platform": "iOS 27.2",
+    "app": "dev.improve.rnbase.fabric21dff9",
+    "reactNative": "0.88.1",
+    "renderer": "Fabric",
+    "executableSha256BeforeAndAfter": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322"
+  },
+  "runs": {
+    "baseline": {
+      "source": "b287613b1714baa31b26ac0fcf3a5a5d786773e6",
+      "appFixture": "b4bdcfdb8066b53988eabbd3a0117ea631d2d8a1441d8ce8d6fb34006f34c3d7",
+      "fingerprint": "b287613b-6fc629d5187c",
+      "packages": {
+        "react": {
+          "sha256": "6fc629d5187c62f65dab79a3e67e5545b418f5d9b98200e217b0355ce456ee20",
+          "files": 7515
+        },
+        "utils": {
+          "sha256": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+          "files": 476
+        }
+      },
+      "bundleSha256": "f47c4cadef874618da2dd3e2fecb048f9ba33d9c1aa5f7c5784e698a86154cc6",
+      "nativeModules": [
+        {
+          "name": "@rnbase-ui/react/scroll-area",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/@exports/scroll-area/index.js",
+          "sha256": "6c3ab90ef60f0e25d1e08360cf09aecd214fd0e527befe95b0c546c3c48ae601"
+        },
+        {
+          "name": "./root/ScrollAreaRoot",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/root/ScrollAreaRoot.native.js",
+          "sha256": "d05b444be1e189aacd77911d7845d4d55a483da28ab24036c322836dee32458e"
+        },
+        {
+          "name": "./scrollbar/ScrollAreaScrollbar",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/scrollbar/ScrollAreaScrollbar.native.js",
+          "sha256": "c0581cfef0829bd855cf1a8a54dec7e5f97a3571d7b5e11574f56d6e580dbfb3"
+        },
+        {
+          "name": "./thumb/ScrollAreaThumb",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/thumb/ScrollAreaThumb.native.js",
+          "sha256": "ee438250d21ef14c707ef4d9b3bdf7cadf640f97c292af6981ec1962f357dd34"
+        },
+        {
+          "name": "./viewport/ScrollAreaViewport",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/viewport/ScrollAreaViewport.native.js",
+          "sha256": "80309c2f53302a79d24912feccb96bbfeee23c1b19bd8cf0907211b1a1d4126c"
+        }
+      ],
+      "modes": {
+        "snap": {
+          "bounds": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "bounds",
+            "at": 60918096.426416,
+            "mode": "snap",
+            "scope": "primary",
+            "track": [0, 329, 400, 28],
+            "thumb": [0, 329, 80, 28]
+          },
+          "grant": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60922418.572333,
+            "mode": "snap",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 112,
+            "touches": 1
+          },
+          "release": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60923368.839208,
+            "mode": "snap",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 112,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "b287613b-6fc629d5187c",
+              "kind": "policy",
+              "at": 60918071.089041,
+              "mode": "snap",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600]
+            }
+          ],
+          "during": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "scroll",
+            "at": 60922424.277916,
+            "mode": "snap",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 900,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "policy",
+            "at": 60918072.035541,
+            "mode": "snap",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary snap ready 900.00"
+        },
+        "plain": {
+          "bounds": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "bounds",
+            "at": 60925971.626791,
+            "mode": "plain",
+            "scope": "primary",
+            "track": [0, 329, 400, 28],
+            "thumb": [0, 329, 80, 28]
+          },
+          "grant": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60927151.393708,
+            "mode": "plain",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 286,
+            "touches": 1
+          },
+          "release": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60928107.421666,
+            "mode": "plain",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 286,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "b287613b-6fc629d5187c",
+              "kind": "policy",
+              "at": 60925967.491083,
+              "mode": "plain",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            }
+          ],
+          "during": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "scroll",
+            "at": 60927155.218083,
+            "mode": "plain",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 900,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "policy",
+            "at": 60925968.306958,
+            "mode": "plain",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary plain ready 900.00"
+        },
+        "thumb": {
+          "bounds": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "bounds",
+            "at": 60931037.509166,
+            "mode": "thumb",
+            "scope": "primary",
+            "track": [172, 157, 28, 200],
+            "thumb": [172, 157, 28, 40]
+          },
+          "grant": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60932675.581458,
+            "mode": "thumb",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 186,
+            "pageY": 177,
+            "locationX": 14,
+            "locationY": 20,
+            "identifier": 0,
+            "target": 368,
+            "touches": 1
+          },
+          "release": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60933684.958208,
+            "mode": "thumb",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 186,
+            "pageY": 211,
+            "locationX": 14,
+            "locationY": 20.333332061767578,
+            "identifier": 0,
+            "target": 368,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "b287613b-6fc629d5187c",
+              "kind": "policy",
+              "at": 60931031.510041,
+              "mode": "thumb",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            }
+          ],
+          "during": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "scroll",
+            "at": 60933670.738375,
+            "mode": "thumb",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 0,
+              "y": 168.33333333333334
+            },
+            "layoutMeasurement": {
+              "width": 200,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 200,
+              "height": 1000
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "policy",
+            "at": 60931032.329333,
+            "mode": "thumb",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary thumb ready 168.33"
+        },
+        "viewport": {
+          "final": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "scroll",
+            "at": 60940484.729708,
+            "mode": "viewport",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 400,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": false
+          },
+          "policy": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "policy",
+            "at": 60936498.059708,
+            "mode": "viewport",
+            "scope": "primary",
+            "pagingEnabled": null,
+            "snapToInterval": null,
+            "snapToOffsets": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600]
+          },
+          "peerPolicy": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "policy",
+            "at": 60936498.916333,
+            "mode": "viewport",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          }
+        },
+        "override": {
+          "bounds": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "bounds",
+            "at": 60941637.320125,
+            "mode": "override",
+            "scope": "primary",
+            "track": [0, 329, 400, 28],
+            "thumb": [0, 329, 80, 28]
+          },
+          "grant": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60943120.962291,
+            "mode": "override",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 890,
+            "touches": 1
+          },
+          "release": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60944085.1625,
+            "mode": "override",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 890,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "b287613b-6fc629d5187c",
+              "kind": "policy",
+              "at": 60941631.624375,
+              "mode": "override",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 300, 600, 1200]
+            }
+          ],
+          "during": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "scroll",
+            "at": 60943124.873083,
+            "mode": "override",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 900,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "policy",
+            "at": 60941632.512708,
+            "mode": "override",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary override ready 900.00"
+        },
+        "cancel": {
+          "grant": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60948611.54425,
+            "mode": "cancel",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 186,
+            "pageY": 177,
+            "locationX": 14,
+            "locationY": 20,
+            "identifier": 0,
+            "target": 972,
+            "touches": 1
+          },
+          "interrupt": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "interrupt",
+            "at": 60948817.539208,
+            "mode": "cancel",
+            "scope": "primary",
+            "mechanism": "UIKit alert"
+          },
+          "release": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "touch",
+            "at": 60949768.55375,
+            "mode": "cancel",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 186,
+            "pageY": 177,
+            "locationX": 14,
+            "locationY": 20,
+            "identifier": 0,
+            "target": 972,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "b287613b-6fc629d5187c",
+              "kind": "policy",
+              "at": 60946997.139833,
+              "mode": "cancel",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            }
+          ],
+          "peerPolicy": {
+            "source": "b287613b-6fc629d5187c",
+            "kind": "policy",
+            "at": 60946997.971166,
+            "mode": "cancel",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          }
+        }
+      }
+    },
+    "candidate": {
+      "source": "87834421f640ff9407d6189553cf93120d0834e0",
+      "appFixture": "3f658f89ef9719b86e08d151bccc18f8523869a65c1893155ff5872bbdf0bd45",
+      "fingerprint": "87834421-3b0cb6511bf8",
+      "packages": {
+        "react": {
+          "sha256": "3b0cb6511bf8dfa4ca8b385264cd7d91422c6f5ad18633ea3480e363b8efacdc",
+          "files": 7515
+        },
+        "utils": {
+          "sha256": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+          "files": 476
+        }
+      },
+      "bundleSha256": "849bca4201120939031adcd7f99afc6f480734ebc42170f3798312f6ebdeb679",
+      "nativeModules": [
+        {
+          "name": "@rnbase-ui/react/scroll-area",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/@exports/scroll-area/index.js",
+          "sha256": "6c3ab90ef60f0e25d1e08360cf09aecd214fd0e527befe95b0c546c3c48ae601"
+        },
+        {
+          "name": "./root/ScrollAreaRoot",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/root/ScrollAreaRoot.native.js",
+          "sha256": "5fcbe91c1cb208956e7db882ac6b8eb6e4a655efdf3e4ee0d91b6a14f174ac8c"
+        },
+        {
+          "name": "./scrollbar/ScrollAreaScrollbar",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/scrollbar/ScrollAreaScrollbar.native.js",
+          "sha256": "d61a47539467effc084d4dede3f6a4cc4a5fb8755223bade0f1bad85217c7429"
+        },
+        {
+          "name": "./thumb/ScrollAreaThumb",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/thumb/ScrollAreaThumb.native.js",
+          "sha256": "ee438250d21ef14c707ef4d9b3bdf7cadf640f97c292af6981ec1962f357dd34"
+        },
+        {
+          "name": "./viewport/ScrollAreaViewport",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/viewport/ScrollAreaViewport.native.js",
+          "sha256": "dd0fe84618c772bd3d081ba96ead25b1fd519dfcb9f7b2555f9ebf5cf1433325"
+        }
+      ],
+      "modes": {
+        "snap": {
+          "bounds": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "bounds",
+            "at": 60960283.809583,
+            "mode": "snap",
+            "scope": "primary",
+            "track": [0, 329, 400, 28],
+            "thumb": [0, 329, 80, 28]
+          },
+          "grant": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 60965330.376791,
+            "mode": "snap",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 112,
+            "touches": 1
+          },
+          "release": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 60966285.988083,
+            "mode": "snap",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 112,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60960262.284166,
+              "mode": "snap",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600]
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60965334.917125,
+              "mode": "snap",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60966293.338541,
+              "mode": "snap",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600]
+            }
+          ],
+          "during": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "scroll",
+            "at": 60965336.589583,
+            "mode": "snap",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 900,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "policy",
+            "at": 60960263.231541,
+            "mode": "snap",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary snap ready 900.00"
+        },
+        "plain": {
+          "bounds": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "bounds",
+            "at": 60969274.295458,
+            "mode": "plain",
+            "scope": "primary",
+            "track": [0, 329, 400, 28],
+            "thumb": [0, 329, 80, 28]
+          },
+          "grant": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 60970991.530958,
+            "mode": "plain",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 286,
+            "touches": 1
+          },
+          "release": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 60971951.308083,
+            "mode": "plain",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 286,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60969269.312458,
+              "mode": "plain",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60970994.344166,
+              "mode": "plain",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60971954.127625,
+              "mode": "plain",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            }
+          ],
+          "during": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "scroll",
+            "at": 60970995.389125,
+            "mode": "plain",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 900,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "policy",
+            "at": 60969270.180333,
+            "mode": "plain",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary plain ready 900.00"
+        },
+        "thumb": {
+          "bounds": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "bounds",
+            "at": 60982070.030875,
+            "mode": "thumb",
+            "scope": "primary",
+            "track": [172, 157, 28, 200],
+            "thumb": [172, 157, 28, 40]
+          },
+          "grant": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 60983744.913791,
+            "mode": "thumb",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 186,
+            "pageY": 177,
+            "locationX": 14,
+            "locationY": 20,
+            "identifier": 0,
+            "target": 368,
+            "touches": 1
+          },
+          "release": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 60984751.6865,
+            "mode": "thumb",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 186,
+            "pageY": 211,
+            "locationX": 14,
+            "locationY": 20.333332061767578,
+            "identifier": 0,
+            "target": 368,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60982064.352,
+              "mode": "thumb",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60983747.635458,
+              "mode": "thumb",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60984754.353875,
+              "mode": "thumb",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            }
+          ],
+          "during": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "scroll",
+            "at": 60984737.366916,
+            "mode": "thumb",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 0,
+              "y": 168.33333333333334
+            },
+            "layoutMeasurement": {
+              "width": 200,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 200,
+              "height": 1000
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "policy",
+            "at": 60982065.201916,
+            "mode": "thumb",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary thumb ready 168.33"
+        },
+        "viewport": {
+          "final": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "scroll",
+            "at": 60992069.316166,
+            "mode": "viewport",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 400,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": false
+          },
+          "policy": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "policy",
+            "at": 60988064.786083,
+            "mode": "viewport",
+            "scope": "primary",
+            "pagingEnabled": null,
+            "snapToInterval": null,
+            "snapToOffsets": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600]
+          },
+          "peerPolicy": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "policy",
+            "at": 60988065.639666,
+            "mode": "viewport",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          }
+        },
+        "override": {
+          "bounds": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "bounds",
+            "at": 60993352.72675,
+            "mode": "override",
+            "scope": "primary",
+            "track": [0, 329, 400, 28],
+            "thumb": [0, 329, 80, 28]
+          },
+          "grant": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 60995001.373833,
+            "mode": "override",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 884,
+            "touches": 1
+          },
+          "release": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 60995956.038375,
+            "mode": "override",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 884,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60993347.075083,
+              "mode": "override",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 300, 600, 1200]
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60995004.281,
+              "mode": "override",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 300, 600, 1200]
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60995961.235791,
+              "mode": "override",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 300, 600, 1200]
+            }
+          ],
+          "during": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "scroll",
+            "at": 60995005.342916,
+            "mode": "override",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 900,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "policy",
+            "at": 60993347.960083,
+            "mode": "override",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary override ready 900.00"
+        },
+        "cancel": {
+          "grant": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 61000096.107458,
+            "mode": "cancel",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 186,
+            "pageY": 177,
+            "locationX": 14,
+            "locationY": 20,
+            "identifier": 0,
+            "target": 966,
+            "touches": 1
+          },
+          "interrupt": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "interrupt",
+            "at": 61000300.95625,
+            "mode": "cancel",
+            "scope": "primary",
+            "mechanism": "UIKit alert"
+          },
+          "release": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "touch",
+            "at": 61001251.916041,
+            "mode": "cancel",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 186,
+            "pageY": 177,
+            "locationX": 14,
+            "locationY": 20,
+            "identifier": 0,
+            "target": 966,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 60998714.504125,
+              "mode": "cancel",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 61000098.745,
+              "mode": "cancel",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "87834421-3b0cb6511bf8",
+              "kind": "policy",
+              "at": 61001257.853541,
+              "mode": "cancel",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            }
+          ],
+          "peerPolicy": {
+            "source": "87834421-3b0cb6511bf8",
+            "kind": "policy",
+            "at": 60998715.356708,
+            "mode": "cancel",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          }
+        }
+      }
+    },
+    "fixed": {
+      "source": "74f2d6a40cc8431c528108f23495f9b34f292152",
+      "appFixture": "288be2f557ec0f6df77199c7279b0e71baa003eff8479328edbc2884176d3be0",
+      "fingerprint": "74f2d6a4-77820d0e8421",
+      "packages": {
+        "react": {
+          "sha256": "77820d0e842188fa5d8943155bbe2075dadea0796dce58a597b29bc948ff5f97",
+          "files": 7515
+        },
+        "utils": {
+          "sha256": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+          "files": 476
+        }
+      },
+      "bundleSha256": "744b60676d31db7e716d0bbfbcfb8b4e0dfe1d712a06958914cf88d963ef49c6",
+      "nativeModules": [
+        {
+          "name": "@rnbase-ui/react/scroll-area",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/@exports/scroll-area/index.js",
+          "sha256": "6c3ab90ef60f0e25d1e08360cf09aecd214fd0e527befe95b0c546c3c48ae601"
+        },
+        {
+          "name": "./root/ScrollAreaRoot",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/root/ScrollAreaRoot.native.js",
+          "sha256": "9f9a8fd2af6abbda711351787d1b0381406875f989ce768d913776a1179fb0ed"
+        },
+        {
+          "name": "./scrollbar/ScrollAreaScrollbar",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/scrollbar/ScrollAreaScrollbar.native.js",
+          "sha256": "64b938f7d45c7888e8dec5c3fe8fb8c2d4b5fe29bb8b4aef075b8767f68c9c3d"
+        },
+        {
+          "name": "./thumb/ScrollAreaThumb",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/thumb/ScrollAreaThumb.native.js",
+          "sha256": "ee438250d21ef14c707ef4d9b3bdf7cadf640f97c292af6981ec1962f357dd34"
+        },
+        {
+          "name": "./viewport/ScrollAreaViewport",
+          "platform": "ios",
+          "path": "node_modules/@rnbase-ui/react/dist/native/scroll-area/viewport/ScrollAreaViewport.native.js",
+          "sha256": "02f80cf298ff4028320864228cf9e68773332a46300c74de69fbb4a35942fdd3"
+        }
+      ],
+      "modes": {
+        "snap": {
+          "bounds": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "bounds",
+            "at": 60844852.781291,
+            "mode": "snap",
+            "scope": "primary",
+            "track": [0, 329, 400, 28],
+            "thumb": [0, 329, 80, 28]
+          },
+          "grant": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60848378.547083,
+            "mode": "snap",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 112,
+            "touches": 1
+          },
+          "release": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60849335.697375,
+            "mode": "snap",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 112,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60844830.220291,
+              "mode": "snap",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600]
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60848383.208458,
+              "mode": "snap",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60849343.586708,
+              "mode": "snap",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600]
+            }
+          ],
+          "during": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "scroll",
+            "at": 60848385.011333,
+            "mode": "snap",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 900,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "scroll",
+            "at": 60849345.495791,
+            "mode": "snap",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 1000,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "peerPolicy": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "policy",
+            "at": 60844831.096916,
+            "mode": "snap",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary snap ready 1000.00"
+        },
+        "plain": {
+          "bounds": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "bounds",
+            "at": 60852290.398333,
+            "mode": "plain",
+            "scope": "primary",
+            "track": [0, 329, 400, 28],
+            "thumb": [0, 329, 80, 28]
+          },
+          "grant": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60853707.769916,
+            "mode": "plain",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 288,
+            "touches": 1
+          },
+          "release": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60854668.514375,
+            "mode": "plain",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 288,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60852284.895583,
+              "mode": "plain",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60853710.473458,
+              "mode": "plain",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60854673.775583,
+              "mode": "plain",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            }
+          ],
+          "during": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "scroll",
+            "at": 60853711.43875,
+            "mode": "plain",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 900,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "policy",
+            "at": 60852285.743458,
+            "mode": "plain",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary plain ready 900.00"
+        },
+        "thumb": {
+          "bounds": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "bounds",
+            "at": 60857319.896166,
+            "mode": "thumb",
+            "scope": "primary",
+            "track": [172, 157, 28, 200],
+            "thumb": [172, 157, 28, 40]
+          },
+          "grant": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60858645.96575,
+            "mode": "thumb",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 186,
+            "pageY": 177,
+            "locationX": 14,
+            "locationY": 20,
+            "identifier": 0,
+            "target": 370,
+            "touches": 1
+          },
+          "release": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60859651.610541,
+            "mode": "thumb",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 186,
+            "pageY": 211,
+            "locationX": 14,
+            "locationY": 20.333332061767578,
+            "identifier": 0,
+            "target": 370,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60857314.716833,
+              "mode": "thumb",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60858648.70475,
+              "mode": "thumb",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60859654.359416,
+              "mode": "thumb",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            }
+          ],
+          "during": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "scroll",
+            "at": 60859637.141541,
+            "mode": "thumb",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 0,
+              "y": 168.33333333333334
+            },
+            "layoutMeasurement": {
+              "width": 200,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 200,
+              "height": 1000
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "scroll",
+            "at": 60859655.381833,
+            "mode": "thumb",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 0,
+              "y": 200
+            },
+            "layoutMeasurement": {
+              "width": 200,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 200,
+              "height": 1000
+            },
+            "responderIgnoreScroll": true
+          },
+          "peerPolicy": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "policy",
+            "at": 60857315.583958,
+            "mode": "thumb",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary thumb ready 200.00"
+        },
+        "viewport": {
+          "final": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "scroll",
+            "at": 60866367.740625,
+            "mode": "viewport",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 400,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": false
+          },
+          "policy": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "policy",
+            "at": 60862414.7985,
+            "mode": "viewport",
+            "scope": "primary",
+            "pagingEnabled": null,
+            "snapToInterval": null,
+            "snapToOffsets": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600]
+          },
+          "peerPolicy": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "policy",
+            "at": 60862415.703625,
+            "mode": "viewport",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          }
+        },
+        "override": {
+          "bounds": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "bounds",
+            "at": 60867103.068708,
+            "mode": "override",
+            "scope": "primary",
+            "track": [0, 329, 400, 28],
+            "thumb": [0, 329, 80, 28]
+          },
+          "grant": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60868455.371291,
+            "mode": "override",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 870,
+            "touches": 1
+          },
+          "release": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60869417.898875,
+            "mode": "override",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 220,
+            "pageY": 343,
+            "locationX": 220,
+            "locationY": 14,
+            "identifier": 0,
+            "target": 870,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60867097.916208,
+              "mode": "override",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 300, 600, 1200]
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60868458.131041,
+              "mode": "override",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 300, 600, 1200]
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60869420.238625,
+              "mode": "override",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": null,
+              "snapToOffsets": [0, 300, 600, 1200]
+            }
+          ],
+          "during": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "scroll",
+            "at": 60868459.215125,
+            "mode": "override",
+            "scope": "primary",
+            "contentOffset": {
+              "x": 900,
+              "y": 0
+            },
+            "layoutMeasurement": {
+              "width": 400,
+              "height": 200
+            },
+            "contentSize": {
+              "width": 2000,
+              "height": 200
+            },
+            "responderIgnoreScroll": true
+          },
+          "after": null,
+          "peerPolicy": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "policy",
+            "at": 60867098.772541,
+            "mode": "override",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          },
+          "reading": "primary override ready 900.00"
+        },
+        "cancel": {
+          "grant": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60872993.630041,
+            "mode": "cancel",
+            "scope": "primary",
+            "phase": "grant",
+            "pageX": 186,
+            "pageY": 177,
+            "locationX": 14,
+            "locationY": 20,
+            "identifier": 0,
+            "target": 952,
+            "touches": 1
+          },
+          "interrupt": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "interrupt",
+            "at": 60873200.907833,
+            "mode": "cancel",
+            "scope": "primary",
+            "mechanism": "UIKit alert"
+          },
+          "release": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "touch",
+            "at": 60874151.874458,
+            "mode": "cancel",
+            "scope": "primary",
+            "phase": "release",
+            "pageX": 186,
+            "pageY": 177,
+            "locationX": 14,
+            "locationY": 20,
+            "identifier": 0,
+            "target": 952,
+            "touches": 0
+          },
+          "policy": [
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60871797.27825,
+              "mode": "cancel",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60872996.42925,
+              "mode": "cancel",
+              "scope": "primary",
+              "pagingEnabled": false,
+              "snapToInterval": null,
+              "snapToOffsets": null
+            },
+            {
+              "source": "74f2d6a4-77820d0e8421",
+              "kind": "policy",
+              "at": 60874157.671166,
+              "mode": "cancel",
+              "scope": "primary",
+              "pagingEnabled": null,
+              "snapToInterval": 100,
+              "snapToOffsets": null
+            }
+          ],
+          "peerPolicy": {
+            "source": "74f2d6a4-77820d0e8421",
+            "kind": "policy",
+            "at": 60871798.69575,
+            "mode": "cancel",
+            "scope": "peer",
+            "pagingEnabled": null,
+            "snapToInterval": 200,
+            "snapToOffsets": null
+          }
+        }
+      }
+    }
+  },
+  "homeInterruption": {
+    "input": "agent-device home dispatched while a 4000 ms long press was in flight",
+    "result": "The contact produced normal release and no native responder termination.",
+    "trace": [
+      {
+        "source": "74f2d6a4-77820d0e8421",
+        "kind": "touch",
+        "at": 61026528.855583,
+        "mode": "thumb",
+        "scope": "primary",
+        "phase": "grant",
+        "pageX": 186,
+        "pageY": 177,
+        "locationX": 14,
+        "locationY": 20,
+        "identifier": 0,
+        "target": 282,
+        "touches": 1
+      },
+      {
+        "source": "74f2d6a4-77820d0e8421",
+        "kind": "policy",
+        "at": 61026532.12025,
+        "mode": "thumb",
+        "scope": "primary",
+        "pagingEnabled": false,
+        "snapToInterval": null,
+        "snapToOffsets": null
+      },
+      {
+        "source": "74f2d6a4-77820d0e8421",
+        "kind": "touch",
+        "at": 61030534.856375,
+        "mode": "thumb",
+        "scope": "primary",
+        "phase": "release",
+        "pageX": 186,
+        "pageY": 177,
+        "locationX": 14,
+        "locationY": 20,
+        "identifier": 0,
+        "target": 282,
+        "touches": 0
+      },
+      {
+        "source": "74f2d6a4-77820d0e8421",
+        "kind": "policy",
+        "at": 61030537.750375,
+        "mode": "thumb",
+        "scope": "primary",
+        "pagingEnabled": null,
+        "snapToInterval": 100,
+        "snapToOffsets": null
+      }
+    ],
+    "homeReceipt": "Home"
+  },
+  "restoration": {
+    "simulatorState": "Shutdown",
+    "appPreferencesRestored": true,
+    "packagesInstalled": false,
+    "closedMetroPorts": [8084, 8085, 8087],
+    "handoffReceipt": "msg_137528e4d8d5"
+  }
+}
