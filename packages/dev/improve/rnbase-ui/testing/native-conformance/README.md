@@ -159,9 +159,13 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packages tested at `a58f55c4` passed all 10,902 renderer tests across 721 suites. The audit matched 10,456 upstream product executions, 438 supplemental native runs and eight infrastructure checks to their expected titles.
+The packages rebuilt at `be43076f` passed 10,919 renderer tests across 724 suites. The 722-suite run and the two additional Checkbox and filtered Menu suites used byte-identical packages. The audit matched 10,469 upstream product executions, 442 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,121 upstream declarations, including 8,611 public and 510 private cases. Of these, 6,659 have complete native equivalents and 2,462 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,132 upstream declarations, including 8,622 public and 510 private cases. Of these, 6,659 have complete native equivalents and 2,473 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+A native NavigationMenu retains its selected content while a controlled close animation runs. Calling the public unmount action during exit removes the popup and completes the close once. On iPhone a tap on the translated ScrollArea thumb kept the editor focused and the viewport stationary. Dragging the thumb or tapping the track moved the viewport. [NavigationMenu exit](navigation-menu-exit.native.test.tsx) · [ScrollArea contact tests](scroll-area-thumb-contacts.native.test.tsx)
+
+Three native Checkbox cases verify mixed accessibility state alongside the underlying Form value. Two filtered Menu cases verify parent and submenu ID relationships when the fallback ID hook runs on a fresh native mount after server rendering. [Checkbox tests](checkbox-indeterminate.native.test.tsx) · [Menu ID tests](menu-filter-fallback-ids.native.test.tsx)
 
 A Form now validates required checkboxes in separate native portal destinations and requests focus in registration order. With newline Return on Android, the Field validates the latest controlled text even when the Form clears it without submitting. [Form portal replay](form.native.test.tsx) · [Android Field replay](../device/field-editor-enter/README.md)
 
@@ -229,10 +233,10 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            3 |                       3 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          502 |                     646 |
+| Browser-only                             |          491 |                     633 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
-Two of the three public declarations without a renderer replay have Android device evidence. DrawerViewport lines 204 and 2150 retained the selected word during a swipe start and let the native selection handle extend the range with zero Drawer movement. The third declaration, AvatarImage line 1133, has raw-cache counterexamples on both platforms. A previous confirmed iPhone Avatar load did show the image in the first sampled frame on remount. The inventory checks the exact source and device receipts for all three cases. [Drawer selection replay](../device/drawer-android-selection/README.md)
+Two of the three public declarations without a renderer replay have Android device evidence. On the Android replay at `cec2d652`, the held contact preserved offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The third declaration, AvatarImage line 1133, has raw-cache counterexamples on both platforms. A previous confirmed iPhone Avatar load did show the image in the first sampled frame on remount. The inventory checks the exact source and device receipts for all three cases. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
 
