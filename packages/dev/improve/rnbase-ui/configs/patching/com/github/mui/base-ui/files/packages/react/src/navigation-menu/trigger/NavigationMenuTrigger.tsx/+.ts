@@ -103,6 +103,7 @@ export type {
     registerTrigger,
     requestHover,
     cancelHover,
+    cancelHoverPath,
     shouldKeepHoverOpen,
   } = useNavigationMenuRootContext();
 
@@ -118,8 +119,8 @@ function updateHover(inside: boolean, event: React.SyntheticEvent) {
   if (hovered.current === inside || (inside && disabled)) {
     return;
   }
-  hovered.current = inside;
-  requestHover(inside ? itemValue : null, event);
+  const accepted = requestHover(inside ? itemValue : null, event);
+  hovered.current = inside && accepted;
 }
 
 const metadata = React.useMemo(
@@ -225,6 +226,7 @@ const openContent = open
           }
         },
         onPointerDown(event: React.PointerEvent) {
+          cancelHoverPath();
           pointerType.current = event.nativeEvent.pointerType;
         },
         onClick(event: React.MouseEvent) {
@@ -250,6 +252,11 @@ const openContent = open
         onPointerLeave(event: React.PointerEvent) {
           if (event.nativeEvent.pointerType === "mouse" || event.nativeEvent.pointerType === "pen") {
             updateHover(false, event);
+          }
+        },
+        onPointerMove(event: React.PointerEvent) {
+          if (event.nativeEvent.pointerType === "mouse" || event.nativeEvent.pointerType === "pen") {
+            updateHover(true, event);
           }
         },
         onHoverIn(event: React.SyntheticEvent) {

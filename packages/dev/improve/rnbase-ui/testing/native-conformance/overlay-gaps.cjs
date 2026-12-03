@@ -199,19 +199,6 @@ const behaviorGaps = [
   ),
   ...browser(
     "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "Asserts explicit pointer-events CSS mutations and computed hit testing for a DOM list, its siblings or the document body during a top-level safe polygon traversal.",
-    ...inSuite(
-      "<NavigationMenu.Root /> › interactions",
-      "blocks pointer events on the list while traversing from a top-level trigger to the popup",
-      "reapplies top-level safePolygon pointer events after returning from the popup and switching triggers",
-      "keeps top-level safePolygon pointer events active when switching directly to a different trigger",
-      "clears top-level safePolygon pointer events on trigger pointerdown",
-      "scopes safePolygon pointer events to the document for a custom list element",
-      "blocks pointer events on sibling top-level triggers when opened through real hover",
-    ),
-  ),
-  ...browser(
-    "navigation-menu/root/NavigationMenuRoot.test.tsx",
     "Manually focuses a generated DOM focus guard. The native viewport has no corresponding guard host.",
     "<NavigationMenu.Root /> › tabbing › returns focus to the trigger when no viewport focus guard is rendered",
   ),

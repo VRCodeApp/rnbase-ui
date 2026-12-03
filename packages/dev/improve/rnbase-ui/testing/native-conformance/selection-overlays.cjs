@@ -1188,6 +1188,15 @@ const navigationHoverPathCases = cases(
   "clears inline safePolygon pointer events when the pointer leaves the traversal path",
   "keeps inline safePolygon pointer events when returning to the original trigger before traversing again",
 );
+const navigationTopLevelHoverPathCases = cases(
+  "<NavigationMenu.Root /> › interactions",
+  "blocks pointer events on the list while traversing from a top-level trigger to the popup",
+  "reapplies top-level safePolygon pointer events after returning from the popup and switching triggers",
+  "keeps top-level safePolygon pointer events active when switching directly to a different trigger",
+  "clears top-level safePolygon pointer events on trigger pointerdown",
+  "scopes safePolygon pointer events to the document for a custom list element",
+  "blocks pointer events on sibling top-level triggers when opened through real hover",
+);
 const navigationTriggerHoverCases = cases(
   "<NavigationMenu.Trigger />",
   "releases the pointer-events lock on the list when the open trigger unmounts",
@@ -1254,7 +1263,10 @@ const dedicatedCases = {
       ),
       "initial open › suppresses the positioner transition for the first frame while initially open",
     ],
-    "navigation-menu-hover-requests.native.test.tsx": navigationHoverPathCases,
+    "navigation-menu-hover-requests.native.test.tsx": [
+      ...navigationHoverPathCases,
+      ...navigationTopLevelHoverPathCases,
+    ],
   },
   "navigation-menu/root/NavigationMenuRootContext.test.ts": {
     "navigation-menu-context.native.test.tsx": cases(
@@ -1398,6 +1410,9 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "navigation-menu-placement.native.test.tsx": {
+    "native inline NavigationMenu.Positioner › positions a popup under the Root without a Portal": 1,
+  },
   "navigation-menu-hover-requests.native.test.tsx": {
     "native hover request ownership › cancels an unopened trigger's request when the trigger unmounts": 1,
   },
@@ -1521,6 +1536,12 @@ for (const { file, titles, remaining } of [
     titles: navigationHoverPathCases,
     remaining:
       "Native verifies measured pointer travel within the inline menu and timed dismissal. DOM pointer-event locks and physical pointer routing remain outside this renderer fixture.",
+  },
+  {
+    file: "root/NavigationMenuRoot.test.tsx",
+    titles: navigationTopLevelHoverPathCases,
+    remaining:
+      "The native renderer supplies measured trigger and popup coordinates and delivers mouse events through public native hosts. It checks sibling activation, path reset, and caller-owned pointer props. CSS list and body locks, computed hit testing, and physical mouse delivery remain browser assertions or device residuals.",
   },
   {
     file: "trigger/NavigationMenuTrigger.test.tsx",

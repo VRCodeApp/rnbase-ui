@@ -114,13 +114,13 @@ function pointerPosition(event: React.PointerEvent) {
   return { x: clientX ?? pageX, y: clientY ?? pageY };
 }
 
-function getInlineHoverPath(
+function getHoverPath(
   trigger: HTMLElement,
-  viewport: HTMLElement,
+  popup: HTMLElement,
   event: React.PointerEvent,
 ) {
   const from = trigger.getBoundingClientRect?.();
-  const to = viewport.getBoundingClientRect?.();
+  const to = popup.getBoundingClientRect?.();
   if (!from?.width || !from.height || !to?.width || !to.height) {
     return undefined;
   }
@@ -212,10 +212,17 @@ const parentLayer = React.useContext(NativeOverlayContext);`,
           "const closeReasonRef",
           `const hover = useTimeout();
 
-const moveThroughInlineGap = React.useRef<React.PointerEventHandler | null>(null);
+const hoverPath = React.useRef<{
+  contains: (event: React.PointerEvent) => boolean;
+  move: React.PointerEventHandler;
+} | null>(null);
+
+const cancelHoverPath = useStableCallback(() => {
+  hoverPath.current = null;
+});
 
 function clearHover() {
-  moveThroughInlineGap.current = null;
+  cancelHoverPath();
   hover.clear();
 }
 
@@ -418,6 +425,12 @@ const cancelHover = useStableCallback(() => {
 
 const requestHover = useStableCallback<NavigationMenuRootContext<Value>["requestHover"]>(
     (next, event, leavePortal = false) => {
+      const path = hoverPath.current;
+      const pointer = event as React.PointerEvent;
+      if (next != null && next !== value && path?.contains(pointer)) {
+        path.move(pointer);
+        return false;
+      }
       clearHover();
       if (next != null) {
         parent?.cancelHover();
@@ -425,7 +438,7 @@ const requestHover = useStableCallback<NavigationMenuRootContext<Value>["request
       const details = createChangeEventDetails(REASONS.triggerHover, event.nativeEvent);
       const trigger = currentTrigger(next);
       const complete = () => {
-        moveThroughInlineGap.current = null;
+        cancelHoverPath();
         // A child menu shares its ancestor's hover region even when portaled.
         if (next == null ? ownsHoveredMenu(store) : trigger && currentTrigger(next) === trigger) {
           setValue(next, details);
@@ -433,27 +446,32 @@ const requestHover = useStableCallback<NavigationMenuRootContext<Value>["request
       };
       hover.start(next == null ? closeDelay : open ? 0 : delay, complete);
 
-      if (next == null && sharesParentFocusScope && activeTrigger && viewport &&
+      const destination = positionerElement ?? viewport;
+      if (next == null && activeTrigger && destination &&
           event.currentTarget === activeTrigger) {
-        const bridge = getInlineHoverPath(activeTrigger, viewport, event as React.PointerEvent);
+        const bridge = getHoverPath(activeTrigger, destination, pointer);
         if (bridge) {
-          moveThroughInlineGap.current = (move) => {
-            if (move.nativeEvent.pointerType !== "mouse" && move.nativeEvent.pointerType !== "pen") {
-              return;
-            }
-            const stillCrossing = bridge(move);
-            if (!stillCrossing) {
-              moveThroughInlineGap.current = null;
-            }
-            // A cursor still crossing the gap gets the upstream safe polygon's
-            // 40 ms idle window in addition to the menu's usual close delay.
-            hover.start(closeDelay + (stillCrossing ? 40 : 0), complete);
+          hoverPath.current = {
+            contains: bridge,
+            move(move) {
+              if (move.nativeEvent.pointerType !== "mouse" && move.nativeEvent.pointerType !== "pen") {
+                return;
+              }
+              const stillCrossing = bridge(move);
+              if (!stillCrossing) {
+                cancelHoverPath();
+              }
+              // A cursor still crossing the gap gets the upstream safe polygon's
+              // 40 ms idle window in addition to the menu's usual close delay.
+              hover.start(closeDelay + (stillCrossing ? 40 : 0), complete);
+            },
           };
         }
       }
       if (next == null && leavePortal) {
         parent?.requestHover(null, event, true);
       }
+      return true;
     },
   );
 
@@ -578,6 +596,7 @@ React.useLayoutEffect(() => {
     rootRef,
     requestHover,
     cancelHover,
+    cancelHoverPath,
     shouldKeepHoverOpen,
     hoverProps,
     popupFocusProps,
@@ -597,7 +616,7 @@ const element = useRenderElement("nav", componentProps, {
         },
         onBlur: handleBlur,
         onPointerMove(event: React.PointerEvent) {
-          moveThroughInlineGap.current?.(event);
+          hoverPath.current?.move(event);
         },
         onTouchStart: markTouch,
         onTouchEnd: markTouch,

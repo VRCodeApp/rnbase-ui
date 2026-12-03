@@ -50,8 +50,9 @@ export default definePatch({
     value: NavigationMenuRoot.Value<Value>,
     event: React.SyntheticEvent,
     leavePortal?: boolean,
-  ) => void;
+  ) => boolean;
   cancelHover: () => void;
+  cancelHoverPath: () => void;
   shouldKeepHoverOpen: (value: NavigationMenuRoot.Value<Value>) => boolean;
   hoverProps: Pick<React.HTMLAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave">;
   popupFocusProps: Pick<React.HTMLAttributes<HTMLElement>, "onKeyDown" | "onFocus" | "onBlur">;

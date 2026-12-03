@@ -1,7 +1,9 @@
 import * as React from "react";
+import { Button } from "@rnbase-ui/react/button";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
-import { act, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { View } from "react-native";
 import { nativeBubble, nativePointer, nativePublicHost } from "#overlay-fixture";
 
 type Node = ReturnType<typeof screen.getByTestId>;
@@ -11,9 +13,11 @@ type Point = { clientX: number; clientY: number };
 function TestActiveItemDropsTrigger({
   registerNavigate,
   onValueChange,
+  onOutsidePress,
 }: {
   registerNavigate: (navigate: () => void) => void;
   onValueChange?: NavigationMenu.Root.Props["onValueChange"];
+  onOutsidePress?: () => void;
 }) {
   const [value, setValue] = React.useState<string | null>(null);
   const [aIsActive, setAIsActive] = React.useState(false);
@@ -27,6 +31,7 @@ function TestActiveItemDropsTrigger({
 
   return (
     <PortalHost>
+      {onOutsidePress && <Button onClick={onOutsidePress}>Outside</Button>}
       <NavigationMenu.Root<string>
         value={value}
         onValueChange={(next, details) => {
@@ -34,7 +39,10 @@ function TestActiveItemDropsTrigger({
           setValue(next);
         }}
       >
-        <NavigationMenu.List testID="list">
+        <NavigationMenu.List
+          testID="list"
+          render={onOutsidePress ? <View pointerEvents="box-none" /> : undefined}
+        >
           <NavigationMenu.Item value="a">
             {aIsActive ? (
               <NavigationMenu.Link href="#a">A active</NavigationMenu.Link>
@@ -55,7 +63,7 @@ function TestActiveItemDropsTrigger({
           </NavigationMenu.Item>
         </NavigationMenu.List>
         <NavigationMenu.Portal keepMounted>
-          <NavigationMenu.Positioner>
+          <NavigationMenu.Positioner testID="top-level-positioner">
             <NavigationMenu.Popup>
               <NavigationMenu.Viewport />
             </NavigationMenu.Popup>
@@ -83,13 +91,17 @@ function rect(node: Node, { x, y, width, height }: Rect) {
   });
 }
 
-function mousePosition(node: Node, event: "onPointerLeave" | "onPointerMove", point: Point) {
+function mousePosition(
+  node: Node,
+  event: "onPointerEnter" | "onPointerLeave" | "onPointerMove",
+  point: Point,
+) {
   const nativeEvent = { pointerType: "mouse", ...point };
   if (event === "onPointerMove") {
     return nativeBubble(node, event, { nativeEvent });
   }
   const host = nativePublicHost(node);
-  return act(() => node.props.onPointerLeave({ target: host, currentTarget: host, nativeEvent }));
+  return act(() => node.props[event]({ target: host, currentTarget: host, nativeEvent }));
 }
 
 function InlineMenu({ nestedDefaultValue = "one" }: { nestedDefaultValue?: string | null }) {
@@ -146,6 +158,33 @@ async function tick(ms: number) {
   await act(async () => jest.advanceTimersByTimeAsync(ms));
 }
 
+async function openTopLevelMenu(onOutsidePress?: () => void) {
+  const onValueChange = jest.fn();
+  await render(
+    <TestActiveItemDropsTrigger
+      registerNavigate={() => {}}
+      onValueChange={onValueChange}
+      onOutsidePress={onOutsidePress}
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: "A" });
+  const sibling = screen.getByRole("button", { name: "B" });
+  const positioner = screen.getByTestId("top-level-positioner", { includeHiddenElements: true });
+  rect(trigger, { x: 0, y: 40, width: 100, height: 40 });
+  rect(sibling, { x: 96, y: 95, width: 76, height: 38 });
+  rect(positioner, { x: 180, y: 100, width: 100, height: 100 });
+  await hover("A");
+  await tick(50);
+  expect(trigger).toBeExpanded();
+  return { trigger, sibling, positioner, onValueChange };
+}
+
+async function crossSibling(trigger: Node, sibling: Node) {
+  await mousePosition(trigger, "onPointerLeave", { clientX: 99, clientY: 77 });
+  await mousePosition(sibling, "onPointerEnter", { clientX: 125, clientY: 103 });
+  await mousePosition(sibling, "onPointerMove", { clientX: 130, clientY: 104 });
+}
+
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
@@ -191,6 +230,118 @@ describe("<NavigationMenu.Trigger />", () => {
 });
 
 describe("<NavigationMenu.Root />", () => {
+  describe("interactions", () => {
+    it("blocks pointer events on the list while traversing from a top-level trigger to the popup", async () => {
+      const { trigger, sibling, positioner } = await openTopLevelMenu();
+      await crossSibling(trigger, sibling);
+      await tick(50);
+      expect(screen.getByRole("link", { name: "A link" })).toBeVisible();
+      expect(sibling).toBeCollapsed();
+
+      await nativePointer(positioner, "pointerEnter", { pointerType: "mouse" });
+      await tick(100);
+      expect(trigger).toBeExpanded();
+      expect(screen.getByRole("link", { name: "A link" })).toBeVisible();
+    });
+
+    it("reapplies top-level safePolygon pointer events after returning from the popup and switching triggers", async () => {
+      const { trigger, sibling, positioner, onValueChange } = await openTopLevelMenu();
+      await crossSibling(trigger, sibling);
+      await nativePointer(positioner, "pointerEnter", { pointerType: "mouse" });
+      await nativePointer(positioner, "pointerLeave", {
+        pointerType: "mouse",
+        relatedTarget: trigger,
+      });
+      await hover("A");
+
+      await crossSibling(trigger, sibling);
+      await tick(50);
+      expect(trigger).toBeExpanded();
+      expect(sibling).toBeCollapsed();
+      await nativePointer(positioner, "pointerEnter", { pointerType: "mouse" });
+      await nativePointer(positioner, "pointerLeave", {
+        pointerType: "mouse",
+        relatedTarget: sibling,
+      });
+      await hover("B");
+      await tick(0);
+
+      expect(sibling).toBeExpanded();
+      expect(screen.getByRole("link", { name: "B link" })).toBeVisible();
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["a", "b"]);
+    });
+
+    it("clears top-level safePolygon pointer events on trigger pointerdown", async () => {
+      const { trigger, sibling } = await openTopLevelMenu();
+      await crossSibling(trigger, sibling);
+      expect(sibling).toBeCollapsed();
+
+      await nativePointer(sibling, "pointerDown", { pointerType: "mouse" });
+      await mousePosition(sibling, "onPointerMove", { clientX: 130, clientY: 104 });
+      await tick(0);
+      expect(trigger).toBeCollapsed();
+      expect(sibling).toBeExpanded();
+    });
+
+    it("keeps top-level safePolygon pointer events active when switching directly to a different trigger", async () => {
+      const { trigger, sibling, positioner, onValueChange } = await openTopLevelMenu();
+      await hover("B");
+      await tick(0);
+      expect(trigger).toBeCollapsed();
+      expect(sibling).toBeExpanded();
+      expect(screen.getByRole("link", { name: "B link" })).toBeVisible();
+
+      await mousePosition(sibling, "onPointerLeave", { clientX: 171, clientY: 120 });
+      await mousePosition(screen.getByTestId("list"), "onPointerMove", {
+        clientX: 176,
+        clientY: 124,
+      });
+      await tick(50);
+      expect(sibling).toBeExpanded();
+      await nativePointer(positioner, "pointerEnter", { pointerType: "mouse" });
+      await tick(100);
+      expect(sibling).toBeExpanded();
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["a", "b"]);
+    });
+
+    it("scopes safePolygon pointer events to the document for a custom list element", async () => {
+      const onOutsidePress = jest.fn();
+      const { trigger, sibling, onValueChange } = await openTopLevelMenu(onOutsidePress);
+      const list = screen.getByTestId("list");
+      await crossSibling(trigger, sibling);
+      await tick(50);
+      expect(list).toHaveProp("pointerEvents", "box-none");
+      expect(trigger).toBeExpanded();
+      expect(sibling).toBeCollapsed();
+      await fireEvent.press(screen.getByRole("button", { name: "Outside" }));
+      expect(onOutsidePress).toHaveBeenCalledTimes(1);
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["a"]);
+
+      await nativePointer(sibling, "pointerDown", { pointerType: "mouse" });
+      await mousePosition(sibling, "onPointerMove", { clientX: 130, clientY: 104 });
+      await tick(0);
+      expect(sibling).toBeExpanded();
+      expect(list).toHaveProp("pointerEvents", "box-none");
+    });
+
+    it("blocks pointer events on sibling top-level triggers when opened through real hover", async () => {
+      const { trigger, sibling, onValueChange } = await openTopLevelMenu();
+      await crossSibling(trigger, sibling);
+      await tick(50);
+      expect(trigger).toBeExpanded();
+      expect(sibling).toBeCollapsed();
+      expect(screen.getByRole("link", { name: "A link" })).toBeVisible();
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["a"]);
+
+      await mousePosition(sibling, "onPointerMove", { clientX: 110, clientY: 125 });
+      await tick(0);
+      expect(trigger).toBeCollapsed();
+      expect(sibling).toBeExpanded();
+      expect(screen.getByRole("link", { name: "B link" })).toBeVisible();
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["a", "b"]);
+    });
+  });
+
   describe("nested menus", () => {
     describe("inline nested viewport", () => {
       it.each([

@@ -23,6 +23,8 @@ The unfiltered gate compares actual Jest results with every harness mapping. Mis
 
 The [collection device replay](../device/collections/README.md) checks native Autocomplete scroll offsets and Combobox chip focus on Android and iOS using the built public packages. The [Android Button replay](../device/button/README.md) checks hardware activation, native click propagation, link navigation, and disabled focus behavior.
 
+The pinned [NavigationMenu Positioner test](../../../../../../repos/com/github/mui/base-ui/packages/react/src/navigation-menu/positioner/NavigationMenuPositioner.test.tsx) requires a Portal on the web. The [native placement fixture](navigation-menu-placement.native.test.tsx) verifies that an inline Positioner under Root measures its trigger, positions the popup, and renders the active viewport content. The [native hover fixture](navigation-menu-hover-requests.native.test.tsx) supplies measured rectangles and mouse events to verify that a sibling activates when the cursor leaves the path toward the popup. The pinned assertions about document and list CSS pointer-event locks remain browser coverage.
+
 ## Coverage at the upstream revision
 
 The inventory covers 360 test files at `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. Each mapped row records its exact upstream file, line, and suite and case title, plus the native file, title, and expected parameter count. A result report adds each executed Jest title and outcome. The table reports the unfiltered run of package `b48fe74b` and its authenticated fixtures.

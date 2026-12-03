@@ -833,3 +833,31 @@ describe("initial open", () => {
     }
   });
 });
+
+describe("native inline NavigationMenu.Positioner", () => {
+  it("positions a popup under the Root without a Portal", async () => {
+    await render(
+      <NavigationMenu.Root defaultValue="test">
+        <NavigationMenu.List>
+          <NavigationMenu.Item value="test">
+            <NavigationMenu.Trigger testID="inline-trigger">Inline</NavigationMenu.Trigger>
+            <NavigationMenu.Content>
+              <NavigationMenu.Link href="#inline">Inline link</NavigationMenu.Link>
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+        <NavigationMenu.Positioner testID="positioner" align="start">
+          <NavigationMenu.Popup testID="inline-popup">
+            <NavigationMenu.Viewport />
+          </NavigationMenu.Popup>
+        </NavigationMenu.Positioner>
+      </NavigationMenu.Root>,
+    );
+    measureTrigger(screen.getByTestId("inline-trigger"), 100, 60);
+    await layoutPositioner(110, 48);
+    await waitFor(() => expect(position()).toMatchObject({ left: 100, top: 92 }));
+    expect(screen.getByTestId("inline-popup")).toContainElement(
+      screen.getByRole("link", { name: "Inline link" }),
+    );
+  });
+});
