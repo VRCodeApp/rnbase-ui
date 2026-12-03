@@ -1253,6 +1253,19 @@ const comboboxInlineRegistrationCases = [
   "does not restore the initial highlight after pointer navigation is cleared (items prop)",
 ].map((title) => `<Combobox.Root /> › selection behavior › single › ${title}`);
 
+const comboboxRootRegistrationCases = [
+  "selection behavior › single › clears selectedIndex when the value is cleared externally while closed (no items prop)",
+  "selection behavior › single › clears selectedIndex when the value is set to an unmatched value while closed (no items prop)",
+  "selection behavior › single › does not highlight the previous item after the value changes while open (no items prop)",
+  "prop: limit › keeps the selected index unset when the selected item is outside the rendered limit",
+  "prop: open › keeps filtered content stable when a controlled close is deferred",
+].map((title) => `<Combobox.Root /> › ${title}`);
+
+const inactiveNonNativeChipTitle =
+  "<Combobox.ChipRemove /> › interaction behavior › ignores click and keyboard activation on a non-native button: %o";
+const conditionalChipEditorTitle =
+  "<Combobox.Chip /> › interaction behavior › focuses a conditional input when reopening from a chip with %s";
+
 const comboboxTriggerAnchorCases = {
   "combobox/positioner/ComboboxPositioner.test.tsx": {
     "<Combobox.Positioner /> › default anchor › uses the input when input group is absent":
@@ -1279,6 +1292,9 @@ const comboboxTriggerAnchorCases = {
 };
 
 const dedicatedCases = {
+  "combobox/chip-remove/ComboboxChipRemove.test.tsx": {
+    "combobox-chip-activation.native.test.tsx": [inactiveNonNativeChipTitle],
+  },
   "combobox/positioner/ComboboxPositioner.test.tsx": {
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/positioner/ComboboxPositioner.test.tsx"],
@@ -1296,6 +1312,7 @@ const dedicatedCases = {
     "select-popup-lifecycle.native.test.tsx": selectPopupInstantCases,
   },
   "combobox/chip/ComboboxChip.test.tsx": {
+    "combobox-chip-activation.native.test.tsx": [conditionalChipEditorTitle],
     "combobox-chip-focus.native.test.tsx": [
       "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
     ],
@@ -1378,6 +1395,7 @@ const dedicatedCases = {
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
+    "combobox-root-registration.native.test.tsx": comboboxRootRegistrationCases,
     "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
     "combobox-virtualized.native.test.tsx": [
       "<Combobox.Root /> › selection behavior › single › restores the selected item through an externally virtualized list",
@@ -1497,6 +1515,9 @@ for (const [path, fixtures] of Object.entries(selectFollowup.dedicatedCases)) {
 }
 
 const nativeContracts = {
+  "combobox-chip-activation.native.test.tsx": {
+    "does not carry a canceled chip focus request into an external reopen": 1,
+  },
   "select-popup-lifecycle.native.test.tsx": {
     "commits one value request and one close request from an externally opened controlled Select": 1,
   },
@@ -1601,6 +1622,27 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push({
+  file: "src/combobox/chip-remove/ComboboxChipRemove.test.tsx",
+  title: inactiveNonNativeChipTitle,
+  remaining:
+    "Both original rows deliver a press to a native host without an enabled press handler and route Enter to its mounted keyboard handler. Physical event delivery remains unverified.",
+});
+behaviorResiduals.push({
+  file: "src/combobox/chip/ComboboxChip.test.tsx",
+  title: conditionalChipEditorTitle,
+  remaining:
+    "Both original arrow keys verify the native editor focus command after the conditional editor mounts. Physical keyboard and focus delivery remain unverified.",
+});
+behaviorResiduals.push(
+  ...comboboxRootRegistrationCases.map((title) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title,
+    remaining: title.includes("controlled close is deferred")
+      ? "The native close event retains the ending phase while the parent defers the controlled update. Browser animation timing remains unverified."
+      : "The renderer verifies mounted options, active-descendant relations, and emitted highlight indices. The original also observes the internal selectedIndex while the popup is closed or transitioning.",
+  })),
+);
 behaviorResiduals.push(
   ...Object.entries(comboboxTriggerAnchorCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
