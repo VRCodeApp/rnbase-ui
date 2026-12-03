@@ -22,6 +22,10 @@ import { popupTransitionStateMapping } from "../../utils/popups/popupStateMappin
 
 import { useSelectFilterImpl } from "../filter-root/SelectFilterContext";
 
+import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
+
+import { selectContains, selectItemDisabled } from "../utils/nativeSelect.native";
+
 import { useSelectPositionerContext } from "../positioner/SelectPositionerContext";`,
       );
       module.remove(
@@ -59,10 +63,10 @@ export interface SelectPopupProps extends Omit<WebPopupProps, "finalFocus"> {
         "import from ../../internals/useOpenChangeComplete",
         "import from ../../internals/useRenderElement",
         "import from ./utils",
-        "import from ../../internals/createBaseUIEventDetails",
-        "import from ../../internals/reasons",
         "import from ../../toolbar/root/ToolbarRootContext",
         "import from ../../internals/composite/composite",
+        "import from ../../internals/createBaseUIEventDetails",
+        "import from ../../internals/reasons",
         "import from ../../internals/getDisabledMountTransitionStyles",
         "import from ../../utils/scrollEdges",
         "import from ../../internals/csp-context/CSPContext",
@@ -127,7 +131,27 @@ const scroll = useNativeSelectScroll(store, "popup", listElement == null);
 
 const { height } = useWindowDimensions();
 
-const popupId = resolveRenderedId(componentProps, id ? \`\${id}-list\` : undefined);
+const popupId = resolveRenderedId(componentProps, id ? id + (listElement ? "-popup" : "-list") : undefined);
+
+const keyRouting = {
+  onKeyDown(event: React.KeyboardEvent) {
+    const key = event.key ?? event.nativeEvent.key;
+    if (!open || isNativeEventPrevented(event) || (key !== "ArrowDown" && key !== "ArrowUp")) return;
+    const target = event.target;
+    if (!target || typeof target !== "object" || target === event.currentTarget) return;
+
+    const items = store.context.listRef.current;
+    const active = items[store.state.activeIndex ?? -1];
+    const boundary = key === "ArrowDown"
+      ? items.find((item) => !selectItemDisabled(item))
+      : items.findLast((item) => !selectItemDisabled(item));
+    if (active && active === boundary && !items.some((item) => item && selectContains(item, target))) {
+      active.focus?.();
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  },
+};
 
 const ref = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -181,6 +205,7 @@ const ref = React.useCallback(
             "aria-label": nativeLabel,
           },
       { id: popupId, style: { maxHeight: height * 0.75 } },
+      keyRouting,
       scroll.props,
       elementProps,
     ],

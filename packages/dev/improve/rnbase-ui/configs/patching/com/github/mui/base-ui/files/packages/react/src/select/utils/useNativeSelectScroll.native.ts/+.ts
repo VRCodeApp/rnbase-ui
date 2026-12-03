@@ -14,7 +14,6 @@ import type { SelectStore } from "../store";
 
 type Viewport = {
   scrollBy: (direction: "up" | "down") => void;
-  reveal: (item: HTMLElement) => void;
 };
 
 type ViewportPart = "list" | "popup";
@@ -36,14 +35,22 @@ export function scrollNativeSelect(store: SelectStore, direction: "up" | "down")
 
 export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, enabled: boolean) {
   const activeIndex = store.useState("activeIndex");
+  const selectedIndex = store.useState("selectedIndex");
   const open = store.useState("open");
-  const { ref, props, viewport, publish } = useNativeListViewport(store, enabled, (metrics) => {
+  const mounted = store.useState("mounted");
+  const initialReveal = React.useRef(false);
+  const needsReveal = React.useRef(false);
+  const geometry = React.useRef<{ height: number; content: number } | null>(null);
+  const { ref, props, viewport, publish, reset } = useNativeListViewport(store, enabled, (metrics) => {
     if (!store.select("open")) return;
     const { offset, height, content } = metrics;
     if (!height) return;
+    const geometryChanged = geometry.current?.height !== height || geometry.current?.content !== content;
+    if (geometryChanged) geometry.current = { height, content };
     const max = getMaxScrollOffset(content, height);
     const position = normalizeScrollOffset(offset, max);
     store.update({ scrollUpArrowVisible: position > 0, scrollDownArrowVisible: position < max });
+    if (geometryChanged && needsReveal.current) revealCurrentItem();
   });
 
   const scrollBy = useStableCallback(async (direction: "up" | "down") => {
@@ -84,21 +91,33 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     viewport.scrollTo(offset + delta);
   });
 
-  const reveal = useStableCallback((item: HTMLElement) => {
+  const revealCurrentItem = useStableCallback(() => {
+    if (!enabled || !store.select("open")) return;
+    const activePart = viewports.get(store)?.list ? "list" : "popup";
+    if (part !== activePart) return;
+    const currentItem = () => {
+      const index = store.state.activeIndex ?? (initialReveal.current ? null : store.state.selectedIndex);
+      return store.context.listRef.current[index ?? -1];
+    };
+    const item = currentItem();
+    needsReveal.current = Boolean(item);
+    const { height, content } = viewport.metrics();
+    if (!item || !height || !content) return;
     const node = viewport.node;
     revealNativeListItem(
       viewport,
       item,
-      () =>
-        node === viewport.node &&
-        store.select("open") &&
-        store.context.listRef.current[store.state.activeIndex ?? -1] === item,
+      () => node === viewport.node && store.select("open") && currentItem() === item,
+      () => {
+        initialReveal.current = true;
+        needsReveal.current = false;
+      },
     );
   });
 
   React.useLayoutEffect(() => {
     if (!enabled) return undefined;
-    const viewport = { scrollBy, reveal };
+    const viewport = { scrollBy };
     const mounted = viewports.get(store) ?? {};
     mounted[part] = viewport;
     viewports.set(store, mounted);
@@ -106,14 +125,27 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     return () => {
       if (mounted[part] === viewport) delete mounted[part];
     };
-  }, [enabled, part, publish, reveal, scrollBy, store]);
+  }, [enabled, part, publish, scrollBy, store]);
 
   React.useLayoutEffect(() => {
-    if (!enabled || !open) return;
-    publish();
-    const item = store.context.listRef.current[activeIndex ?? -1];
-    if (item) activeViewport(store)?.reveal(item);
-  }, [activeIndex, enabled, open, publish, store]);
+    if (!mounted && !open) {
+      reset();
+      if (enabled) store.update({ scrollUpArrowVisible: false, scrollDownArrowVisible: false });
+    }
+  }, [enabled, mounted, open, reset, store]);
+
+  React.useLayoutEffect(() => {
+    if (!open) {
+      initialReveal.current = false;
+      needsReveal.current = false;
+      geometry.current = null;
+      return;
+    }
+    if (enabled) {
+      publish();
+      revealCurrentItem();
+    }
+  }, [activeIndex, enabled, open, publish, revealCurrentItem, selectedIndex]);
 
   return { ref, props: { ...props, scrollEnabled: enabled } };
 }

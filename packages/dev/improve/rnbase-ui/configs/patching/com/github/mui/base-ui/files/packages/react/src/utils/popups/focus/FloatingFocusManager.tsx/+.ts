@@ -466,9 +466,12 @@ const closeType = React.useRef<InteractionType>("touch");
 
 React.useLayoutEffect(() => {
     const events = store.context.events;
-    function onChange(details: { open: boolean; reason: string }) {
+    function onChange(details: { open: boolean; reason: string; nativeEvent?: Event }) {
       if (!details.open) {
-        closeType.current = details.reason === "escape-key" ? "keyboard" : "touch";
+        const event = details.nativeEvent;
+        const keyboard = details.reason === "escape-key" ||
+          (details.reason === "item-press" && event != null && ("key" in event || event.type?.startsWith("key")));
+        closeType.current = keyboard ? "keyboard" : "touch";
       }
     }
     events.on("openChange", onChange);

@@ -5,6 +5,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { StyleSheet, View } from "react-native";
 
 const {
+  focusSelectKeyboardHost,
   renderSelectKeyboardFixture,
   selectKeyboard,
   selectKeyboardPointer,
@@ -43,7 +44,9 @@ function measuredHost<T extends object>(
 function Dimensions({
   geometry,
   defaultValue,
+  defaultOpen,
   open,
+  onOpenChange,
   direction = "ltr",
   valuePlaceholder,
   withList = false,
@@ -54,7 +57,9 @@ function Dimensions({
 }: {
   geometry: Geometry;
   defaultValue?: string;
+  defaultOpen?: boolean;
   open?: boolean;
+  onOpenChange?: Select.Root.Props<string>["onOpenChange"];
   direction?: "ltr" | "rtl";
   valuePlaceholder?: string;
   withList?: boolean;
@@ -81,7 +86,12 @@ function Dimensions({
   ));
   return (
     <DirectionProvider direction={direction}>
-      <Select.Root open={open} defaultValue={defaultValue}>
+      <Select.Root
+        open={open}
+        defaultOpen={defaultOpen}
+        defaultValue={defaultValue}
+        onOpenChange={onOpenChange}
+      >
         <Select.Trigger
           testID="trigger"
           ref={(host) => {
@@ -245,6 +255,52 @@ describe("<Select.Popup />", () => {
 });
 
 describe("<Select.Trigger />", () => {
+  it("closes an aligned popup when focus lands on the trigger so it is not obscured", async () => {
+    const onOpenChange = jest.fn();
+    const geometry = {
+      ...inlineGeometry("ltr"),
+      options: [
+        { value: "a", label: "a", text: [124, 149, 18, 16] as const },
+        { value: "b", label: "b", text: [124, 176, 18, 16] as const },
+      ],
+    };
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions
+        geometry={geometry}
+        defaultValue="a"
+        defaultOpen
+        noItemText
+        onOpenChange={onOpenChange}
+      />,
+    );
+    await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "none"));
+    await focusSelectKeyboardHost(node("trigger"));
+    expect(node("trigger").props.accessibilityState).toMatchObject({ expanded: false });
+    expect(onOpenChange.mock.calls).toEqual([[false, expect.objectContaining({ reason: "none" })]]);
+  });
+
+  it("keeps a non-aligned popup open when focus lands on the trigger", async () => {
+    const onOpenChange = jest.fn();
+    const geometry = {
+      ...inlineGeometry("ltr"),
+      options: [{ value: "a", label: "a", text: [124, 149, 18, 16] as const }],
+    };
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions
+        geometry={geometry}
+        defaultOpen
+        noItemText
+        align={false}
+        onOpenChange={onOpenChange}
+      />,
+    );
+    await focusSelectKeyboardHost(node("trigger"));
+    expect(node("trigger").props.accessibilityState).toMatchObject({ expanded: true });
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   describe("style hooks", () => {
     it("sets data-popup-side to the current popup side", async () => {
       const geometry = inlineGeometry("ltr");
@@ -270,6 +326,27 @@ describe("<Select.Trigger />", () => {
       await openWithMouse(user);
       await assertAligned(geometry, "with-longer-label", "left");
       expect(node("trigger")).toHaveProp("data-popup-side", "bottom");
+    });
+  });
+});
+
+describe("<Select.Positioner />", () => {
+  describe("kept-mounted positioner", () => {
+    it("does not retain stale coordinates while closed", async () => {
+      const geometry = inlineGeometry("ltr");
+      await renderSelectKeyboardFixture(
+        renderFixture,
+        <Dimensions geometry={geometry} defaultOpen align={false} />,
+      );
+      await waitFor(() => {
+        const positioned = StyleSheet.flatten(node("positioner").props.style);
+        expect(positioned.top).toBeGreaterThan(0);
+      });
+      await selectKeyboard("{Escape}", () => node("popup"));
+      await waitFor(() => expect(node("positioner")).not.toBeVisible());
+      const closed = StyleSheet.flatten(node("positioner").props.style);
+      expect(closed).toMatchObject({ position: "absolute", top: 0, left: 0, opacity: 0 });
+      expect(closed.transform).toBeUndefined();
     });
   });
 });

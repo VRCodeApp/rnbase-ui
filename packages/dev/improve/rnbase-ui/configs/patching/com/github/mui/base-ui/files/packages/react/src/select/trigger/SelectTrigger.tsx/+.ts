@@ -92,8 +92,6 @@ export default definePatch({
       "@base-ui/utils/shadowDom",
       "../../utils/getPseudoElementBounds",
       "../../utils/popups/element",
-      "../../internals/createBaseUIEventDetails",
-      "../../internals/reasons",
     );
     after(
       from("react"),
@@ -140,8 +138,11 @@ import { nativeSelectInputMethod, selectContains } from '../utils/nativeSelect.n
       ",\n      'aria-label': nativeLabel ?? fieldLabel",
     );
     edits.push(
-      method("onFocus").replace(`onFocus() {
+      method("onFocus").replace(`onFocus(event) {
         setFocused(true);
+        if (open && store.context.alignItemWithTriggerActiveRef.current) {
+          store.setOpen(false, createChangeEventDetails(REASONS.none, event.nativeEvent));
+        }
         store.set('forceMounted', true);
       }`),
     );

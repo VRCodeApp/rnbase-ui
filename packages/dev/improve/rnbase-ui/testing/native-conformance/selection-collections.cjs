@@ -1177,7 +1177,7 @@ const selectKeyboardCases = {
 };
 
 for (const [path, titles] of Object.entries(selectKeyboardCases)) {
-  registerCollectionCases(path, titles, {
+  registerCollectionCases(path, [...titles, ...(selectFollowup.keyboardCases[path] ?? [])], {
     isolateEarlierCaseEdits: true,
     sourceEdits: selectKeyboardSource,
   });

@@ -27,10 +27,12 @@ import { useNativeSelectAlignment } from '../utils/useNativeSelectAlignment.nati
       ),
     );
     replace("useAnchoredPopupScrollLock($$$ARGS);");
+    replace("React.useImperativeHandle(store.context.alignItemWithTriggerActiveRef, $CREATE);");
     replace("disableAnchorTracking ?? alignItemWithTriggerActive", "disableAnchorTracking");
     replace(
       "const renderedSide = alignItemWithTriggerActive ? 'none' : positioning.side;",
       `const nativeAlignment = useNativeSelectAlignment(store, alignItemWithTriggerActive, positionerElement, triggerElement, positioning.positionerStyles);
+  React.useImperativeHandle(store.context.alignItemWithTriggerActiveRef, () => nativeAlignment !== null);
   const renderedSide = nativeAlignment ? 'none' : positioning.side;`,
     );
     replace(

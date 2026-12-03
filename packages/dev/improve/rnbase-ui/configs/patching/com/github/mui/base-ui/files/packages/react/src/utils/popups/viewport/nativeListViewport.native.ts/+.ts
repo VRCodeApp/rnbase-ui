@@ -49,6 +49,12 @@ export function useNativeListViewport(
   const reportedSize = React.useRef({ height: false, content: false });
   const requestedOffset = React.useRef<number | null>(null);
   const retriedOffset = React.useRef<number | null>(null);
+  const reset = React.useCallback(() => {
+    metrics.current = { x: 0, offset: 0, height: 0, content: 0 };
+    reportedSize.current = { height: false, content: false };
+    requestedOffset.current = null;
+    retriedOffset.current = null;
+  }, []);
   const publish = useStableCallback(() => {
     if (enabled) onMetrics?.(metrics.current);
   });
@@ -87,10 +93,7 @@ export function useNativeListViewport(
       // A render override can replace its ref callback while the measured host stays mounted.
       if (host.current && measuredHost.current !== host.current) {
         measuredHost.current = host.current;
-        metrics.current = { x: 0, offset: 0, height: 0, content: 0 };
-        reportedSize.current = { height: false, content: false };
-        requestedOffset.current = null;
-        retriedOffset.current = null;
+        reset();
       }
       if (enabled && node?.scrollTo) {
         const entry = { owner, viewport };
@@ -100,11 +103,12 @@ export function useNativeListViewport(
         pending.get(owner)?.();
       }
     },
-    [enabled, owner, viewport],
+    [enabled, owner, reset, viewport],
   );
 
   return {
     ref,
+    reset,
     viewport,
     publish,
     props: {

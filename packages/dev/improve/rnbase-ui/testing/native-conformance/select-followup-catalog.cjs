@@ -1,5 +1,6 @@
 const popupPath = "select/popup/SelectPopup.test.tsx";
 const triggerPath = "select/trigger/SelectTrigger.test.tsx";
+const rootPath = "select/root/SelectRoot.test.tsx";
 const alignmentFixture = "select-alignment.native.test.tsx";
 
 const popupAlignment = [
@@ -14,26 +15,173 @@ const triggerSides = [
   "sets data-popup-side to the resolved side when alignItemWithTrigger is active",
 ].map((title) => `<Select.Trigger /> › style hooks › ${title}`);
 
-const dedicatedCases = {
-  [popupPath]: { [alignmentFixture]: popupAlignment },
-  [triggerPath]: { [alignmentFixture]: triggerSides },
+const keyboardCases = {
+  [rootPath]: ["<Select.Root /> › dynamic items › skips null items when navigating"],
 };
 
+const filterPath = "select/filter-root/SelectFilterRoot.test.tsx";
+const labelPath = "select/label/SelectLabel.test.tsx";
+const positionerPath = "select/positioner/SelectPositioner.test.tsx";
+const earlyScroll =
+  "<Select.Popup /> › does not resize the positioner when the list scrolls before the popup is placed";
+const closedCoordinates =
+  "<Select.Positioner /> › kept-mounted positioner › does not retain stale coordinates while closed";
+const viewportFixture = "select-viewport.native.test.tsx";
+const formFixture = "select-form-state.native.test.tsx";
+const embeddedFixture = "select-embedded.native.test.tsx";
+const triggerFocus = [
+  "closes an aligned popup when focus lands on the trigger so it is not obscured",
+  "keeps a non-aligned popup open when focus lands on the trigger",
+].map((title) => `<Select.Trigger /> › ${title}`);
+const filterViewport = [
+  "keyboard › scrolls the selected option into view on open",
+  "scroll arrows › hides the down arrow once the filtered list no longer scrolls",
+].map((title) => `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › ${title}`);
+const filteredForm =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › forms › serializes the value through itemToStringValue while the selected option is filtered out";
+const rootViewport = [
+  "prop: multiple › scrolls the first selected item into view on open",
+  "scroll arrows › normalizes overlapping fractional scroll ranges when toggling scroll arrow visibility",
+  "prop: actionsRef › clears scroll arrow visibility when manually unmounted (strict: %s)",
+].map((title) => `<Select.Root /> › ${title}`);
+const rootEmbedded = [
+  "does not dismiss when pressing portalled content inside the popup but outside the list",
+  "select inside popover › keeps a modal popover open when choosing a non-modal aligned select item",
+  "select inside popover › does not bubble Escape from a non-modal select to the popover",
+].map((title) => `<Select.Root /> › ${title}`);
+const popupEmbedded = [
+  "moves focus into the items when the boundary item is already highlighted",
+  "passes the keyboard close type of an item press to a finalFocus function",
+].map((title) => `<Select.Popup /> › ${title}`);
+
+const rootForm = [
+  "prop: disabled › sets the disabled state",
+  "prop: disabled › updates the disabled state when the disabled prop changes",
+  "prop: readOnly › sets the readOnly state",
+  "prop: readOnly › opens the popup when clicked",
+  "prop: readOnly › marks the listbox as readonly when rendered with Select.List",
+  "prop: itemToStringValue › does not invoke itemToStringValue with the value array in multiple mode",
+  "with Field.Root parent › should receive name prop from Field.Root",
+  "with Field.Root parent › applies the root id to the trigger",
+  "Form › revalidates immediately after form submission errors",
+  "Field › [data-dirty]",
+  "Field › [data-filled] › adds [data-filled] attribute when filled",
+  "Field › Select.Label focuses trigger without opening",
+  "Field › Field.Label links to trigger and focuses it",
+  "Field › Field.Label links to trigger when trigger has an explicit id",
+  "prop: multiple › does not mark the hidden input as required when selection exists",
+].map((title) => `<Select.Root /> › ${title}`);
+
+const dedicatedCases = {
+  [popupPath]: {
+    [alignmentFixture]: popupAlignment,
+    [embeddedFixture]: popupEmbedded,
+    [viewportFixture]: [earlyScroll],
+    [formFixture]: [
+      "<Select.Popup /> › places aria attributes on Select.List instead if it is present",
+    ],
+  },
+  [positionerPath]: { [alignmentFixture]: [closedCoordinates] },
+  [triggerPath]: { [alignmentFixture]: [...triggerSides, ...triggerFocus] },
+  [filterPath]: { [viewportFixture]: filterViewport, [formFixture]: [filteredForm] },
+  [rootPath]: {
+    [viewportFixture]: rootViewport,
+    [embeddedFixture]: rootEmbedded,
+    [formFixture]: rootForm,
+  },
+  [labelPath]: {
+    [formFixture]: [
+      "<Select.Label /> › prop: render › labels the trigger with the id of the render element",
+    ],
+  },
+};
+
+const residual = (file, titles, remaining) =>
+  titles.map((title) => ({ file: `src/${file}`, title, remaining }));
+const rendererFocus =
+  "Checks focus commands and delivered notifications at the native host. Physical focus, keyboard delivery and actual Tab traversal remain unverified.";
+const viewportLayout =
+  "Checks native ScrollView layout and scroll events and the resulting scroll command or arrow state. Physical offsets and native scroll delivery remain unverified.";
+const formData =
+  "Checks serialized values in the native Form callback. The hidden HTML input and direct DOM serialization remain browser-specific.";
+const readOnly =
+  "Checks read-only state or refused selection through the public native hosts. The original aria-readonly attribute has no React Native projection.";
+const labelFocus =
+  "Checks the native label association and the trigger focus request. HTML label default activation and physical focus remain unverified.";
+
 const behaviorResiduals = [
-  ...popupAlignment.map((title) => ({
-    file: `src/${popupPath}`,
-    title,
-    remaining:
-      "The public positioner uses delivered native reference measurements and the test computes the relative text or popup edges from the applied style. Device layout, browser CSS and actual pointer delivery remain unverified.",
-  })),
-  ...triggerSides.map((title, index) => ({
-    file: `src/${triggerPath}`,
-    title,
-    remaining:
-      index === 0
-        ? "Checks side resolution with native measurements and clears it using the native outside-press backdrop. Browser document and physical outside-hit delivery remain unverified."
-        : "Checks the fallback side and overlapping alignment against delivered native measurements. Native layout and physical mouse delivery remain unverified.",
-  })),
+  ...residual(
+    popupPath,
+    popupAlignment.filter((_, index) => index !== 2),
+    "The public positioner uses delivered native reference measurements and the test computes the relative text or popup edges from the applied style. Device layout, browser CSS and actual pointer delivery remain unverified.",
+  ),
+  ...residual(
+    popupPath,
+    [popupAlignment[2]],
+    "The renderer checks unequal measured widths. An iOS controlled-open replay verified exact right-edge alignment with equal-width text; differing device widths and browser CSS remain unverified.",
+  ),
+  ...residual(
+    triggerPath,
+    [triggerSides[0]],
+    "Checks side resolution with native measurements and clears it using the native outside-press backdrop. Browser document and physical outside-hit delivery remain unverified.",
+  ),
+  ...residual(
+    triggerPath,
+    [triggerSides[1]],
+    "Checks the fallback side and overlapping alignment against delivered native measurements. Native layout and physical mouse delivery remain unverified.",
+  ),
+  ...residual(triggerPath, triggerFocus, rendererFocus),
+  ...residual(filterPath, filterViewport, viewportLayout),
+  ...residual(
+    rootPath,
+    [rootViewport[0]],
+    "The renderer verifies the highlight and first selected ScrollView target. An iOS touch replay verified offset 1420 and that item 80 fits fully within the 200-point viewport.",
+  ),
+  ...residual(rootPath, [rootViewport[1]], viewportLayout),
+  ...residual(
+    rootPath,
+    [rootViewport[2]],
+    "Checks both StrictMode rows from native viewport events through manual unmount and reopening. The native fixture closes by Escape. The browser case closes by pressing the trigger.",
+  ),
+  ...residual(popupPath, [earlyScroll], viewportLayout),
+  ...residual(
+    positionerPath,
+    [closedCoordinates],
+    "Checks the retained native host is hidden, clears its transform and returns to the coordinate origin. CSS fixed positioning and mobile browser zoom are browser-specific.",
+  ),
+  ...residual(filterPath, [filteredForm], formData),
+  ...residual(
+    rootPath,
+    [rootEmbedded[0]],
+    "Checks an actual native PortalHost destination and its press callback. Document hit testing with HTML portals remains browser-specific.",
+  ),
+  ...residual(
+    rootPath,
+    [rootEmbedded[1]],
+    "Checks the original value and close callback sequence in nested native popovers. Physical item overlap and hit testing remain unverified.",
+  ),
+  ...residual(rootPath, rootEmbedded.slice(2), rendererFocus),
+  ...residual(popupPath, popupEmbedded, rendererFocus),
+  ...residual(rootPath, rootForm.slice(0, 3), rendererFocus),
+  ...residual(rootPath, rootForm.slice(2, 5), readOnly).slice(1),
+  ...residual(rootPath, [rootForm[5], rootForm[6], rootForm[14]], formData),
+  ...residual(
+    rootPath,
+    [rootForm[7]],
+    "Checks the root's native ID and the label-to-trigger relationship. The HTML label for attribute remains browser-specific.",
+  ),
+  ...residual(rootPath, rootForm.slice(11, 14), labelFocus),
 ];
 
-module.exports = { dedicatedCases, behaviorResiduals };
+for (const [file, titles] of Object.entries(keyboardCases)) {
+  behaviorResiduals.push(
+    ...titles.map((title) => ({
+      file: `src/${file}`,
+      title,
+      remaining:
+        "Checks the requested native focus host, public highlight state or callback sequence after renderer replay. Physical keyboard or mouse delivery and platform focus remain unverified.",
+    })),
+  );
+}
+
+module.exports = { dedicatedCases, behaviorResiduals, keyboardCases };

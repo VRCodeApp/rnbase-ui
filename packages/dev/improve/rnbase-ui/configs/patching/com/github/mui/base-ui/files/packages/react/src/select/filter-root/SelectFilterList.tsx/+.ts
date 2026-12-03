@@ -74,7 +74,7 @@ const handleKeyDown = useSelectFilterKeyDown(value !== "");`,
         );
         body.replace(
           "const value",
-          `const scroll = useNativeSelectScroll(store, true);
+          `const scroll = useNativeSelectScroll(store, "list", true);
 
 const previous = React.useRef<readonly (HTMLElement | null)[] | null>(null);`,
         );
