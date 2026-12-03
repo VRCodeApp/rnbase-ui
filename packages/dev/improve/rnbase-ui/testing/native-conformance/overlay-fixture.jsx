@@ -409,7 +409,7 @@ export async function nativePointer(target, type, fields = {}) {
 
 // The test renderer does not expose Fabric's host ancestry. Supply the real
 // rendered parent chain for the duration of a bubbling focus or pointer event.
-async function withTooltipHostAncestors(target, dispatch) {
+export async function withNativeHostAncestors(target, dispatch) {
   const patched = [];
   for (let node = target; node?.parent; node = node.parent) {
     const parent = node.parent.unstable_fiber?.return?.stateNode;
@@ -434,7 +434,7 @@ export async function nativeTooltipPointer(target, type, fields = {}) {
   if (type === "mouseOver") {
     const host = nativePublicHost(target);
     const pointerType = fields.pointerType ?? hoverPointers.get(target)?.pointerType ?? "mouse";
-    return withTooltipHostAncestors(target, () =>
+    return withNativeHostAncestors(target, () =>
       nativeBubble(target, "onPointerOver", {
         target: host,
         nativeEvent: { type: "pointerover", pointerType, target: host._nativeTag },
@@ -449,14 +449,14 @@ export async function nativeTooltipPointer(target, type, fields = {}) {
 
 export async function nativeTooltipFocus(target, previous) {
   if (previous) {
-    await withTooltipHostAncestors(previous, () =>
+    await withNativeHostAncestors(previous, () =>
       nativeBubble(previous, "onBlur", {
         relatedTarget: nativePublicHost(target),
         nativeEvent: {},
       }),
     );
   }
-  return withTooltipHostAncestors(target, () =>
+  return withNativeHostAncestors(target, () =>
     nativeBubble(target, "onFocus", { nativeEvent: {} }),
   );
 }

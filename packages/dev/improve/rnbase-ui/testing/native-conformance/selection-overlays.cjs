@@ -2318,6 +2318,20 @@ behaviorResiduals.push({
     "A real 200 ms React Native Animated exit retains the dialog in every original trigger arrangement and completes exactly once. Native retention uses the close action and preventUnmountOnClose. Automatic animation discovery for an independent controlled-prop flip has no native equivalent here.",
 });
 
+const crossFamilyTooltipHover =
+  "<Popover.Root /> › nested popups from other families › currently closes a hover-opened popover when the pointer leaves it for a tooltip popup opened inside it";
+dedicatedCases["popover/root/PopoverRoot.test.tsx"]["popover-cross-family-hover.native.test.tsx"] =
+  [
+    crossFamilyTooltipHover,
+    "<Popover.Root /> › nested popups from other families › currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it",
+  ];
+behaviorResiduals.push({
+  file: "src/popover/root/PopoverRoot.test.tsx",
+  title: crossFamilyTooltipHover,
+  remaining:
+    "The mounted native hosts exercise the pointer handoff and the exact hover-close callback. The fixture supplies Fabric host ancestry from the rendered tree. Verify numeric relatedTarget delivery with a mouse or trackpad on device.",
+});
+
 module.exports = {
   behaviorCases,
   behaviorGaps,
