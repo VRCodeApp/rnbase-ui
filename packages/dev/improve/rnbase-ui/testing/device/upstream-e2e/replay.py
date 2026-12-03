@@ -136,7 +136,8 @@ class Replay:
     def save(self):
         (self.dir / "checks.json").write_text(json.dumps(self.report, indent=2) + "\n")
 
-    def verify_bundle(self, reading, modules=None, *, platform="ios", metro_host=None, utils_modules=()):
+    def verify_bundle(self, reading, modules=None, *, platform="ios", metro_host=None, utils_modules=(),
+                      fixture_name="App.jsx"):
         bundle = urlsplit(reading["bundle"])
         hosts = (metro_host,) if metro_host else ("localhost", "127.0.0.1")
         require(bundle.hostname in hosts and bundle.port == self.port
@@ -178,8 +179,8 @@ class Replay:
                     require(sha == paths[path]["sha256"] == hashlib.sha256(original).hexdigest(),
                             f"{platform} bundle and packed bytes differ for {path}")
                     source_checks[suffix if package == "react" else f"utils/{suffix}"] = sha
-        fixture = [body for name, body in sources.items() if name.endswith("/App.jsx")]
-        require(len(fixture) == 1 and fixture[0].encode() == (self.app / "App.jsx").read_bytes(),
+        fixture = [body for name, body in sources.items() if name.endswith("/" + fixture_name)]
+        require(len(fixture) == 1 and fixture[0].encode() == (self.app / fixture_name).read_bytes(),
                 f"{platform} bundle and staged app fixture differ")
         self.report["metro"] = {"bundle": bundle.geturl(), "sourceMap": map_url, "modules": source_checks,
                                 "fixtureSha256": hashlib.sha256(fixture[0].encode()).hexdigest()}

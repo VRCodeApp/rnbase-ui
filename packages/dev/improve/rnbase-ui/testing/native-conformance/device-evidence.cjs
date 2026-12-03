@@ -160,6 +160,84 @@ function avatarEvidence(upstreamCommit) {
   };
 }
 
+function comboboxCaretEvidence(upstreamCommit) {
+  const file = "src/combobox/input/ComboboxInput.test.tsx";
+  const identity = "../device/combobox-android-overflow/viewport-observations.json";
+  const { cases, device, source, sourceCommit } = read(identity);
+  const overflow = cases["overflow-end"].viewportMeasurement.nativeOffsetPx;
+  const verifies = (name, focus, offset, viewport) => {
+    const sample = cases[name];
+    const measured = sample.viewportMeasurement;
+    return (
+      sample.inputFocus === focus &&
+      sample.selection.length === 2 &&
+      sample.selection.every((endpoint) => endpoint === offset) &&
+      (viewport === undefined
+        ? measured.unchangedGlyphPixels === true && sample.nativeScrollEvent === null
+        : measured.nativeOffsetPx === viewport && measured.glyphOffsetPx === viewport)
+    );
+  };
+  if (
+    source.revision !== upstreamCommit ||
+    source.file !== `packages/react/${file}` ||
+    source.lines.join(",") !== "505,524,543" ||
+    device.api !== 36 ||
+    overflow <= 0 ||
+    !verifies("banana-home", "home", 0) ||
+    !verifies("apple-end", "end", 5) ||
+    !verifies("apple-end-from-interior", "end", 5) ||
+    !verifies("overflow-typed", "overflow", 34, overflow) ||
+    !verifies("overflow-home", "overflow", 0, 0) ||
+    !verifies("overflow-end", "overflow", 34, overflow) ||
+    !verifies("overflow-left", "overflow", 33, overflow) ||
+    !verifies("overflow-after-other-end", "end", 34, overflow) ||
+    !verifies("stock-home", "stock", 0, 0) ||
+    !verifies("stock-end", "stock", 34, overflow)
+  ) {
+    throw new Error(`Invalid Android Combobox caret or viewport evidence in ${identity}`);
+  }
+  return [
+    {
+      line: 505,
+      title: "pressing Home moves caret to start",
+      deviceSteps: ["banana-typed", "banana-home"],
+    },
+    {
+      line: 524,
+      title: "pressing End moves caret to end",
+      deviceSteps: ["apple-typed", "apple-end", "apple-end-from-interior"],
+    },
+    {
+      line: 543,
+      title: "scrolls to the start and end when pressing Home/End on overflowing input",
+      deviceSteps: [
+        "overflow-typed",
+        "overflow-home",
+        "overflow-end",
+        "overflow-left",
+        "overflow-after-other-end",
+      ],
+    },
+  ].map(({ line, title, deviceSteps }) => ({
+    file,
+    line,
+    title: `<Combobox.Input /> › interaction behavior › ${title}`,
+    rendererStatus: "dedicated-partial",
+    nativeFile: "combobox-native-caret.native.test.tsx",
+    fixture: {
+      id: `android-combobox-editor-caret-${line}`,
+      platform: "android",
+      status: "device-backed-partial",
+      sourceCommit,
+      identity,
+      deviceSteps,
+      remaining: [
+        "Browser editor selection and layout metrics, and native delivery on other platforms.",
+      ],
+    },
+  }));
+}
+
 function attachDeviceEvidence(rows, upstreamCommit, drawerCases = read(drawerManifest)) {
   const trials = new Set();
   const deviceCases = drawerCases.map((entry) => {
@@ -214,7 +292,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = read(drawerMan
       },
     };
   });
-  deviceCases.push(avatarEvidence(upstreamCommit));
+  deviceCases.push(avatarEvidence(upstreamCommit), ...comboboxCaretEvidence(upstreamCommit));
 
   const ids = new Set();
   const matched = new Set();

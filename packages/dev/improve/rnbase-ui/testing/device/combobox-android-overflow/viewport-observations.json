@@ -1,0 +1,598 @@
+{
+  "sourceCommit": "08107d8d13e2f67bea8f3c30299cfad5d3de0729",
+  "packages": {
+    "react": "64745bde09511486170c9c8fa61a88b60452b5d4523752f0de476b0d8c2d815c",
+    "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+  },
+  "cases": {
+    "overflow-typed": {
+      "editor": "overflow",
+      "inputFocus": "overflow",
+      "value": "this is a very long combobox value",
+      "selection": [34, 34],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "overflow",
+        "y": 0,
+        "x": 243.42857360839844
+      },
+      "counts": {
+        "text": 34,
+        "selection": 34,
+        "scroll": 26,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 296,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 639,
+        "glyphOffsetPx": 639,
+        "differentGlyphPixels": 0
+      }
+    },
+    "overflow-home": {
+      "editor": "overflow",
+      "inputFocus": "overflow",
+      "value": "this is a very long combobox value",
+      "selection": [0, 0],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "overflow",
+        "y": 0,
+        "x": 0
+      },
+      "counts": {
+        "text": 34,
+        "selection": 35,
+        "scroll": 27,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 296,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 0,
+        "glyphOffsetPx": 0,
+        "differentGlyphPixels": 1
+      }
+    },
+    "overflow-end": {
+      "editor": "overflow",
+      "inputFocus": "overflow",
+      "value": "this is a very long combobox value",
+      "selection": [34, 34],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "overflow",
+        "y": 0,
+        "x": 243.42857360839844
+      },
+      "counts": {
+        "text": 34,
+        "selection": 36,
+        "scroll": 28,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 296,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 639,
+        "glyphOffsetPx": 639,
+        "differentGlyphPixels": 0
+      }
+    },
+    "overflow-left": {
+      "editor": "overflow",
+      "inputFocus": "overflow",
+      "value": "this is a very long combobox value",
+      "selection": [33, 33],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "overflow",
+        "y": 0,
+        "x": 243.42857360839844
+      },
+      "counts": {
+        "text": 34,
+        "selection": 37,
+        "scroll": 28,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 296,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 639,
+        "glyphOffsetPx": 639,
+        "differentGlyphPixels": 0
+      }
+    },
+    "overflow-right": {
+      "editor": "overflow",
+      "inputFocus": "overflow",
+      "value": "this is a very long combobox value",
+      "selection": [34, 34],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "overflow",
+        "y": 0,
+        "x": 243.42857360839844
+      },
+      "counts": {
+        "text": 34,
+        "selection": 38,
+        "scroll": 28,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 296,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 639,
+        "glyphOffsetPx": 639,
+        "differentGlyphPixels": 0
+      }
+    },
+    "banana-typed": {
+      "editor": "home",
+      "inputFocus": "home",
+      "value": "banana",
+      "selection": [6, 6],
+      "nativeScrollEvent": null,
+      "counts": {
+        "text": 6,
+        "selection": 6,
+        "scroll": 0,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 479,
+        "width": 378,
+        "height": 101
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "unchangedGlyphPixels": true
+      }
+    },
+    "banana-home": {
+      "editor": "home",
+      "inputFocus": "home",
+      "value": "banana",
+      "selection": [0, 0],
+      "nativeScrollEvent": null,
+      "counts": {
+        "text": 6,
+        "selection": 7,
+        "scroll": 0,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 479,
+        "width": 378,
+        "height": 101
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "unchangedGlyphPixels": true
+      }
+    },
+    "overflow-after-other-home": {
+      "editor": "overflow",
+      "inputFocus": "home",
+      "value": "this is a very long combobox value",
+      "selection": [34, 34],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "overflow",
+        "y": 0,
+        "x": 243.42857360839844
+      },
+      "counts": {
+        "text": 34,
+        "selection": 38,
+        "scroll": 28,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 296,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 639,
+        "glyphOffsetPx": 639,
+        "differentGlyphPixels": 0
+      }
+    },
+    "apple-typed": {
+      "editor": "end",
+      "inputFocus": "end",
+      "value": "apple",
+      "selection": [5, 5],
+      "nativeScrollEvent": null,
+      "counts": {
+        "text": 5,
+        "selection": 5,
+        "scroll": 0,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 661,
+        "width": 378,
+        "height": 101
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "unchangedGlyphPixels": true
+      }
+    },
+    "apple-end": {
+      "editor": "end",
+      "inputFocus": "end",
+      "value": "apple",
+      "selection": [5, 5],
+      "nativeScrollEvent": null,
+      "counts": {
+        "text": 5,
+        "selection": 5,
+        "scroll": 0,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 661,
+        "width": 378,
+        "height": 101
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "unchangedGlyphPixels": true
+      }
+    },
+    "apple-left": {
+      "editor": "end",
+      "inputFocus": "end",
+      "value": "apple",
+      "selection": [4, 4],
+      "nativeScrollEvent": null,
+      "counts": {
+        "text": 5,
+        "selection": 6,
+        "scroll": 0,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 661,
+        "width": 378,
+        "height": 101
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "unchangedGlyphPixels": true
+      }
+    },
+    "apple-end-from-interior": {
+      "editor": "end",
+      "inputFocus": "end",
+      "value": "apple",
+      "selection": [5, 5],
+      "nativeScrollEvent": null,
+      "counts": {
+        "text": 5,
+        "selection": 7,
+        "scroll": 0,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 661,
+        "width": 378,
+        "height": 101
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "unchangedGlyphPixels": true
+      }
+    },
+    "overflow-after-other-end": {
+      "editor": "overflow",
+      "inputFocus": "end",
+      "value": "this is a very long combobox value",
+      "selection": [34, 34],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "overflow",
+        "y": 0,
+        "x": 243.42857360839844
+      },
+      "counts": {
+        "text": 34,
+        "selection": 38,
+        "scroll": 28,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 296,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 639,
+        "glyphOffsetPx": 639,
+        "differentGlyphPixels": 0
+      }
+    },
+    "stock-typed": {
+      "editor": "stock",
+      "inputFocus": "stock",
+      "value": "this is a very long combobox value",
+      "selection": [34, 34],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "stock",
+        "y": 0,
+        "x": 243.42857360839844
+      },
+      "counts": {
+        "text": 35,
+        "selection": 34,
+        "scroll": 26,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 843,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 639,
+        "glyphOffsetPx": 639,
+        "differentGlyphPixels": 0
+      }
+    },
+    "stock-home": {
+      "editor": "stock",
+      "inputFocus": "stock",
+      "value": "this is a very long combobox value",
+      "selection": [0, 0],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "stock",
+        "y": 0,
+        "x": 0
+      },
+      "counts": {
+        "text": 35,
+        "selection": 35,
+        "scroll": 27,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 843,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 0,
+        "glyphOffsetPx": 0,
+        "differentGlyphPixels": 1
+      }
+    },
+    "stock-end": {
+      "editor": "stock",
+      "inputFocus": "stock",
+      "value": "this is a very long combobox value",
+      "selection": [34, 34],
+      "nativeScrollEvent": {
+        "event": "scroll",
+        "editor": "stock",
+        "y": 0,
+        "x": 243.42857360839844
+      },
+      "counts": {
+        "text": 35,
+        "selection": 36,
+        "scroll": 28,
+        "keyDown": 0
+      },
+      "boundsPx": {
+        "x": 37,
+        "y": 843,
+        "width": 168,
+        "height": 100
+      },
+      "referenceBoundsPx": {
+        "x": 37,
+        "y": 1025,
+        "width": 999,
+        "height": 100
+      },
+      "viewportMeasurement": {
+        "nativeOffsetPx": 639,
+        "glyphOffsetPx": 639,
+        "differentGlyphPixels": 0
+      }
+    }
+  },
+  "source": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/combobox/input/ComboboxInput.test.tsx",
+    "lines": [505, 524, 543],
+    "sha256": "703170fa40e3d21c4b8c2287622de27e387e7c0c7f5c7bf508d50123a78aa4b3"
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "api": 36,
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "snapshotHelperVersion": "0.21.42",
+    "density": 2.625
+  },
+  "metro": {
+    "bundle": "http://10.0.2.2:8084/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8084/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "@exports/combobox/index.js": "f3ee1071e17820845b8427797cf177c6cc108a322c33e7f743e0f72c8b77a7c7",
+      "combobox/input/ComboboxInput.native.js": "7dcb3f8d8ed24be8e840e7e0ef0a8d7ac5cc7b4b19cad0e687f3ccb36a11a023",
+      "combobox/input/nativeComboboxInputProps.native.js": "5d69126ec80ab12de485dcabe2c9e29dbb134a17c5b29fbfc91d2471abc87e5a",
+      "combobox/root/ComboboxRoot.js": "38b6522f835f68969d2bd8b70fc810fa8057de4a326413945e99f6d9f6c22bf9",
+      "combobox/root/AriaCombobox.native.js": "9b614884f4268bfc3c72804c43d054aefed46a572bd4a81fc09efa38b7610e66",
+      "utils/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+    },
+    "fixtureSha256": "389f3a47576c435f49f969f92f3be016364b7f5b5dc81fb22fde84b56272aae2"
+  },
+  "editorKeys": [
+    {
+      "key": "Home",
+      "androidKey": "KEYCODE_MOVE_HOME"
+    },
+    {
+      "key": "End",
+      "androidKey": "KEYCODE_MOVE_END"
+    },
+    {
+      "key": "Home",
+      "androidKey": "KEYCODE_MOVE_HOME"
+    },
+    {
+      "key": "End",
+      "androidKey": "KEYCODE_MOVE_END"
+    },
+    {
+      "key": "End",
+      "androidKey": "KEYCODE_MOVE_END"
+    },
+    {
+      "key": "Home",
+      "androidKey": "KEYCODE_MOVE_HOME"
+    },
+    {
+      "key": "End",
+      "androidKey": "KEYCODE_MOVE_END"
+    }
+  ],
+  "restoration": {
+    "closeSuccessful": true,
+    "closeError": null,
+    "matchedIntake": {
+      "apk": true,
+      "preferences": true,
+      "reverse": true,
+      "secureSettings": true,
+      "packages": true,
+      "foreground": true,
+      "appPid": true,
+      "claims": true
+    },
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+  }
+}

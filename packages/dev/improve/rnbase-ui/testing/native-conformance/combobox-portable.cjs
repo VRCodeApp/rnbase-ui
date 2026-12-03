@@ -184,13 +184,6 @@ const comboboxBrowserGaps = [
     status: "browser-only",
   },
   {
-    file: "src/combobox/input/ComboboxInput.test.tsx",
-    title:
-      "<Combobox.Input /> › interaction behavior › scrolls to the start and end when pressing Home/End on overflowing input",
-    reason: "The DOM editor's horizontal scrollLeft is measured against its overflowing HTML text.",
-    status: "browser-only",
-  },
-  {
     file: "src/combobox/positioner/ComboboxPositioner.test.tsx",
     title:
       "<Combobox.Positioner /> › should not lock body scroll when controlled value={[]} triggers a re-render",
