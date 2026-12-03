@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, Text, View, PixelRatio, Dimensions } from "react-native";
+import { Pressable, Text, View, PixelRatio, Dimensions, NativeModules, Platform } from "react-native";
 import { NumberField } from "@rnbase-ui/react/number-field";
 import { getViewportRect } from "./node_modules/@rnbase-ui/react/dist/native/number-field/utils/getViewportRect";
 
@@ -53,7 +53,12 @@ export default function App() {
           onLayout={measure}
         />
       </NumberField.Root>
-      <Text>{result && (result.moved ? "Moved bounds ready" : "Initial bounds ready")}</Text>
+      <Text
+        testID="rect-result"
+        accessibilityLabel={result && Platform.OS === "ios" ? JSON.stringify({
+          ...result, bundle: NativeModules.SourceCode.getConstants().scriptURL,
+        }) : undefined}
+      >{result && (result.moved ? "Moved bounds ready" : "Initial bounds ready")}</Text>
       <Pressable accessibilityRole="button" onPress={() => setMoved((value) => !value)} style={{ padding: 20 }}>
         <Text>Move scrub area</Text>
       </Pressable>
