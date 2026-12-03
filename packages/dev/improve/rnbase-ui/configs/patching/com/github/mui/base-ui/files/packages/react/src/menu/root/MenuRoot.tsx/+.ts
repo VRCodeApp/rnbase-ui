@@ -29,8 +29,8 @@ export default definePatch({
     after(
       importFrom("../../utils/popups/interactions/useListNavigation"),
       `
-import { isCrossOrientationOpenKey } from '../../utils/popups/interactions/useListNavigation';
-import { getMinListIndex } from '../../internals/composite/listIndex';
+import { isCrossOrientationOpenKey, isMainOrientationKey, isMainOrientationToEndKey } from '../../utils/popups/interactions/useListNavigation';
+import { getMaxListIndex, getMinListIndex } from '../../internals/composite/listIndex';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { stopEvent } from '../../utils/popups/event';`,
     );
@@ -145,6 +145,52 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     replace(
       "[listNavigation.trigger, dismiss.trigger, interactionTypeProps]",
       "[triggerNavigationKeyDown, dismiss.trigger, interactionTypeProps]",
+    );
+    after(
+      find("const listNavigation = useListNavigation(store, $OPTIONS);"),
+      `
+  const popupNavigationKeyDown = useStableCallback((event: React.KeyboardEvent<HTMLElement>) => {
+    const native = event.nativeEvent;
+    const key = event.key ?? native.key;
+    if (!disabled && !virtualFocus && store.select('open') &&
+        isMainOrientationKey(key, orientation) && !isNativeEventPrevented(event) &&
+        !event.altKey && !native.altKey && !event.ctrlKey && !native.ctrlKey &&
+        !event.metaKey && !native.metaKey && !native.isComposing && native.keyCode !== 229) {
+      const target = event.target as Node;
+      const popup = store.context.popupRef.current;
+      const items = store.context.itemDomElements;
+      if (popup && (target === popup || popup.contains?.(target)) &&
+          !items.current.some((item) => item === target || item?.contains?.(target))) {
+        const boundary = isMainOrientationToEndKey(key, orientation, direction === 'rtl')
+          ? getMinListIndex
+          : getMaxListIndex;
+        const index = boundary(items, (itemIndex) => isUnavailableNativeMenuItem(items.current[itemIndex]));
+        const item = items.current[index];
+        if (item) {
+          // A custom popup control can have focus while a menu item stays highlighted.
+          // Enter the list at its boundary even if that item is already highlighted.
+          const alreadyHighlighted = index === store.select('activeIndex');
+          stopEvent(event);
+          navigateNativeMenu(index, event);
+          if (!hardwareMenu && alreadyHighlighted) item.focus();
+          return;
+        }
+      }
+    }
+    listNavigation.floating?.onKeyDown?.(event);
+  });`,
+    );
+    edits.push(
+      kind(
+        "member_expression",
+        (node) =>
+          node.text() === "listNavigation.floating" && node.parent()?.is("arguments") === true,
+        "popup list navigation props",
+      ).replace("{ ...listNavigation.floating, onKeyDown: popupNavigationKeyDown }"),
+    );
+    replace(
+      "[parent.type, store, typeahead.floating, listNavigation.floating, dismiss.floating]",
+      "[parent.type, store, typeahead.floating, listNavigation.floating, popupNavigationKeyDown, dismiss.floating]",
     );
     replace(
       "const itemProps = listNavigation.item ?? EMPTY_OBJECT;",

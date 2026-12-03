@@ -23,6 +23,7 @@ const {
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
   menuPopupFinalFocus,
+  menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
   filterNativePointerCases,
@@ -1028,6 +1029,7 @@ const additionalCollectionCases = {
   "menu/popup/MenuPopup.test.tsx": [
     menuPopupLabelCase,
     menuPopupFinalFocus,
+    ...menuPopupBoundaryCases,
     "<Menu.Popup /> › throws when rendered outside Menu.Positioner",
     "<Menu.Popup /> › uses an aria-label instead of the trigger label",
   ],
@@ -2092,6 +2094,14 @@ behaviorResiduals.push(
     title,
     remaining:
       "The native renderer holds the ending subtree with preventUnmountOnClose and observes its retained hosts through reopening or imperative unmount. Browser CSS keyframes are a separate assertion.",
+  })),
+);
+behaviorResiduals.push(
+  ...menuPopupBoundaryCases.map((title) => ({
+    file: "src/menu/popup/MenuPopup.test.tsx",
+    title,
+    remaining:
+      "The renderer verifies boundary entry from a focused native button or link. Physical arrow-key delivery from a custom descendant and browser hyperlink focus remain separate checks.",
   })),
 );
 behaviorResiduals.push(

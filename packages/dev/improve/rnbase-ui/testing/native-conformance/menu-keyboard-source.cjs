@@ -152,6 +152,11 @@ const submenuTouchToggle =
 const menuPopupLabelCase = "<Menu.Popup /> › uses aria-labelledby from a render element";
 const menuPopupFinalFocus =
   "<Menu.Popup /> › prop: finalFocus › receives the interaction type of the item press that closed the menu";
+const menuPopupBoundaryCases = [
+  "<Menu.Popup /> › enters the items at the list boundary when an arrow key leaves custom popup content",
+  "<Menu.Popup /> › moves focus into the items when the boundary item is already highlighted",
+  "<Menu.Popup /> › moves focus into the items when the last item is already highlighted",
+];
 const submenuTriggerId = "<Menu.SubmenuTrigger /> › follows a submenu trigger id change";
 const submenuDirectionalOpen =
   "<Menu.SubmenuTrigger /> › opens the submenu with $openKey and highlights a single item in $direction direction";
@@ -494,6 +499,7 @@ const menuNativeKeyboardCases = new Set([
   ...menuSubmenuTriggerCases,
   menuPopupLabelCase,
   menuPopupFinalFocus,
+  ...menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
   ...menuScopingKeyboardCases,
   ...menuSubmenuKeyboardCases,
@@ -785,6 +791,16 @@ function menuKeyboardEdits(source, _path, wanted) {
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    if (menuPopupBoundaryCases.includes(title)) {
+      const custom = findAll(test, ts.isJsxElement).find((node) =>
+        ["button", "a"].includes(text(node.openingElement.tagName)),
+      );
+      const role = text(custom.openingElement.tagName) === "button" ? "button" : "link";
+      replace(
+        custom,
+        `<Pressable accessibilityRole="${role}" focusable data-test-menu-host="popup-content" ref={observeMenuHost("popup-content", false)}><Text>${custom.children.map(text).join("")}</Text></Pressable>`,
+      );
+    }
     if ([...menuRetainedScopingCases, ...menuRetainedQueryCases].includes(title)) {
       const body = test.arguments.find(ts.isArrowFunction).body;
       for (const statement of body.statements) {
@@ -1103,6 +1119,7 @@ function menuKeyboardEdits(source, _path, wanted) {
             filterPopupCloseKeyMatrix,
           ].includes(title) ||
           menuAccessibilityCases.has(title) ||
+          menuPopupBoundaryCases.includes(title) ||
           menuRetainedScopingCases.includes(title)
         ) {
           edits.push([
@@ -1149,9 +1166,12 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (pointerTiming && name === "clock.tick") {
         replace(call, `await act(() => vi.advanceTimersByTime(${text(arg)}))`);
       } else if (
-        [filterShowsPointerFocus, clearBeforeHighlightObserver, retainedQueryReopen].includes(
-          title,
-        ) &&
+        [
+          filterShowsPointerFocus,
+          clearBeforeHighlightObserver,
+          retainedQueryReopen,
+          ...menuPopupBoundaryCases,
+        ].includes(title) &&
         name === "user.click"
       ) {
         replace(call, `pressMenuPointer(${text(arg)}, true)`);
@@ -1699,6 +1719,7 @@ module.exports = {
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
   menuPopupFinalFocus,
+  menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
   filterNativePointerCases,
