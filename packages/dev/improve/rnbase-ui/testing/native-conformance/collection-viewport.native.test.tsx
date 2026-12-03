@@ -1,8 +1,16 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Menu } from "@rnbase-ui/react/menu";
-import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { useState, type ComponentRef, type ReactNode } from "react";
-import { ScrollView, Text, UIManager, View } from "react-native";
+import { Pressable, ScrollView, Text, UIManager, View } from "react-native";
+
+const { renderFixture } = require("#fixture");
+const {
+  comboboxEditingRef,
+  comboboxPointer,
+  focusComboboxHost,
+  renderComboboxEditing,
+} = require("#combobox-editing-fixture");
 
 const itemHeight = 24;
 const viewportHeight = 96;
@@ -94,9 +102,159 @@ function PalettePopup({ children }: { children: ReactNode }) {
   );
 }
 
+const inlineItems = ["apple", "banana", "cherry"];
+
+function InlineViewportList({ viewport }: { viewport: ReturnType<typeof measuredViewport> }) {
+  const filtered = Combobox.useFilteredItems<string>();
+  return (
+    <Combobox.List testID="list" render={<ScrollView ref={viewport.ref} />}>
+      {(item: string) => {
+        const trackHost = comboboxEditingRef(item, false);
+        const measure = viewport.measure(filtered.indexOf(item) * 4);
+        return (
+          <Combobox.Item
+            key={item}
+            value={item}
+            testID={item}
+            ref={(host) => {
+              trackHost(host);
+              measure(host);
+            }}
+          >
+            {item}
+          </Combobox.Item>
+        );
+      }}
+    </Combobox.List>
+  );
+}
+
+function buttonProps(id: string) {
+  return { testID: id, role: "button" as const, ref: comboboxEditingRef(id, false) };
+}
+
+async function afterViewportFrame() {
+  await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+}
+
 describe("<Combobox.Root />", () => {
   describe("selection behavior", () => {
     describe("single", () => {
+      it("does not restore the initial highlight after focus leaves an inline input (items prop)", async () => {
+        function App() {
+          const [value, setValue] = useState<string | null>("banana");
+          return (
+            <Combobox.Root items={inlineItems} inline open value={value} onValueChange={setValue}>
+              <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+              <Pressable {...buttonProps("change")} onPress={() => setValue("cherry")}>
+                <Text>Change value</Text>
+              </Pressable>
+              <Combobox.List>
+                {(item: string) => (
+                  <Combobox.Item key={item} value={item}>
+                    {item}
+                  </Combobox.Item>
+                )}
+              </Combobox.List>
+            </Combobox.Root>
+          );
+        }
+
+        const { user } = await renderComboboxEditing(renderFixture, <App />);
+        const banana = await screen.findByRole("option", { name: "banana" });
+        await waitFor(() => expect(banana).toHaveProp("data-highlighted"));
+        await user.press(screen.getByTestId("input"));
+        const change = screen.getByTestId("change");
+        await focusComboboxHost(change);
+        await user.press(change);
+
+        await waitFor(() =>
+          expect(screen.getByTestId("input")).not.toHaveProp("aria-activedescendant"),
+        );
+        expect(screen.getByRole("option", { name: "cherry" })).not.toHaveProp("data-highlighted");
+      });
+
+      it("does not apply the initial highlight when a selection resolves after blur (items prop)", async () => {
+        const viewport = measuredViewport();
+        function App() {
+          const [value, setValue] = useState<string | null>(null);
+          return (
+            <>
+              <Combobox.Root items={inlineItems} inline open value={value} onValueChange={setValue}>
+                <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+                <InlineViewportList viewport={viewport} />
+              </Combobox.Root>
+              <Pressable {...buttonProps("blur")}>
+                <Text>Blur target</Text>
+              </Pressable>
+              <Pressable {...buttonProps("resolve")} onPress={() => setValue("banana")}>
+                <Text>Resolve selection</Text>
+              </Pressable>
+            </>
+          );
+        }
+
+        const { user } = await renderComboboxEditing(renderFixture, <App />);
+        await viewport.report(inlineItems.length * 4, 0);
+        await user.press(screen.getByTestId("input"));
+        const blur = screen.getByTestId("blur");
+        await focusComboboxHost(blur);
+        await user.press(blur);
+        const resolve = screen.getByTestId("resolve");
+        await focusComboboxHost(resolve);
+        await user.press(resolve);
+        await afterViewportFrame();
+
+        const banana = await screen.findByRole("option", { name: "banana" });
+        expect(banana).toHaveProp("data-selected", "");
+        expect(banana).not.toHaveProp("data-highlighted");
+        expect(screen.getByTestId("input")).not.toHaveProp("aria-activedescendant");
+        expect(viewport.scrollTo).not.toHaveBeenCalled();
+      });
+
+      async function registerSelectionAfterHover(leave: boolean) {
+        const viewport = measuredViewport();
+        function palette(options: string[]) {
+          return (
+            <Combobox.Root items={options} inline open defaultValue="banana">
+              <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+              <InlineViewportList viewport={viewport} />
+            </Combobox.Root>
+          );
+        }
+
+        const { rerender } = await renderComboboxEditing(
+          renderFixture,
+          palette(["apple", "cherry"]),
+        );
+        await viewport.report(8, 0);
+        const apple = await screen.findByRole("option", { name: "apple" });
+        await comboboxPointer(apple);
+        await waitFor(() => expectActive("apple"));
+        if (leave) {
+          await comboboxPointer(apple, "pointerLeave", screen.getByTestId("input"));
+          await waitFor(() => expect(apple).not.toHaveProp("data-highlighted"));
+          viewport.scrollTo.mockClear();
+        }
+
+        await rerender(palette(inlineItems));
+        await viewport.report(inlineItems.length * 4, 0);
+        await afterViewportFrame();
+
+        expect(screen.getByRole("option", { name: "banana" })).not.toHaveProp("data-highlighted");
+        if (leave) expect(screen.getByTestId("input")).not.toHaveProp("aria-activedescendant");
+        else expectActive("apple");
+        expect(viewport.scrollTo).not.toHaveBeenCalled();
+      }
+
+      it("does not replace a pointer highlight when the initial selection resolves after mount (items prop)", async () => {
+        await registerSelectionAfterHover(false);
+      });
+
+      it("does not restore the initial highlight after pointer navigation is cleared (items prop)", async () => {
+        await registerSelectionAfterHover(true);
+      });
+
       it("highlights and scrolls the selected item into view on first open (no items prop)", async () => {
         const viewport = measuredViewport();
         const user = userEvent.setup();

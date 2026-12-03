@@ -100,6 +100,9 @@ function comboboxPortableSource(path) {
         "ignores native keydown events on a disabled non-native trigger",
       );
       const popupRelation = / › aria attributes › .*aria-controls.*popup/.test(title);
+      const togglesInlineItem = title.endsWith(
+        "highlights the first selected item on mount and keeps the highlight when toggling in a multiple inline list (items prop)",
+      );
       const touchPopup = title.endsWith(
         "focuses the popup instead of its input when opened by touch",
       );
@@ -211,6 +214,17 @@ function comboboxPortableSource(path) {
         const name = callName(call.expression);
         if (name === "screen.getAllByRole" && call.arguments[0]?.text === "gridcell") {
           replace(call, 'queryNativeRole("getAllByRole", "cell")');
+        } else if (
+          togglesInlineItem &&
+          name === "user.click" &&
+          call.arguments[0]?.getText(source) === "date"
+        ) {
+          helpers.add("comboboxPointer");
+          edits.push([
+            call.parent.getStart(source),
+            call.parent.getStart(source),
+            "await comboboxPointer(date);\n",
+          ]);
         } else if (
           popupRelation &&
           name === "screen.getAllByRole.find" &&

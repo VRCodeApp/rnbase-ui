@@ -1246,6 +1246,13 @@ const comboboxRetainedFilterCases = [
   "does not emit another clear when controlled input is already empty on interrupted close",
 ].map((title) => `<Combobox.Root /> › prop: multiple › ${title}`);
 
+const comboboxInlineRegistrationCases = [
+  "does not restore the initial highlight after focus leaves an inline input (items prop)",
+  "does not apply the initial highlight when a selection resolves after blur (items prop)",
+  "does not replace a pointer highlight when the initial selection resolves after mount (items prop)",
+  "does not restore the initial highlight after pointer navigation is cleared (items prop)",
+].map((title) => `<Combobox.Root /> › selection behavior › single › ${title}`);
+
 const dedicatedCases = {
   "combobox/popup/ComboboxPopup.test.tsx": {
     "combobox-popup-lifecycle.native.test.tsx": comboboxPopupInstantCases,
@@ -1343,6 +1350,7 @@ const dedicatedCases = {
       "<Combobox.Root /> › reopening during the close animation › releases the frozen query when controlled open reopens the popup",
     ],
     "collection-viewport.native.test.tsx": [
+      ...comboboxInlineRegistrationCases,
       "<Combobox.Root /> › selection behavior › single › highlights and scrolls the selected item into view on first open (no items prop)",
       "<Combobox.Root /> › selection behavior › single › highlights and scrolls the selected item into view on mount when inline (items prop)",
       "<Combobox.Root /> › selection behavior › single › restores the highlight and scroll to the selected item when the query is cleared",
@@ -1555,6 +1563,14 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...comboboxInlineRegistrationCases.map((title) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer delivers native focus or pointer events to the mounted hosts and asserts the active option and applicable ScrollView commands. Physical event arrival and scroll position remain unverified.",
+  })),
+);
 behaviorResiduals.push(
   ...comboboxRetainedFilterCases.map((title) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",

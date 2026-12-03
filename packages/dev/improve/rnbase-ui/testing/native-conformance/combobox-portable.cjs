@@ -92,6 +92,7 @@ const comboboxPortableCases = {
     "<Combobox.Root /> › selection behavior › single › fires onOpenChange once with reason item-press on Enter selection",
     "<Combobox.Root /> › selection behavior › single › should reset input value to selected value when popup closes without selection",
     "<Combobox.Root /> › selection behavior › single › does not snap the highlight to a stale index while filtering an inline list (items prop)",
+    "<Combobox.Root /> › selection behavior › single › highlights the first selected item on mount and keeps the highlight when toggling in a multiple inline list (items prop)",
     "<Combobox.Root /> › selection behavior › multiple › restores the highlight when clearing with the input outside the popup",
     "<Combobox.Root /> › selection behavior › multiple › anchors to the first selected item when opened with the keyboard",
     "<Combobox.Root /> › selection behavior › multiple › continues arrow navigation from the anchor rather than the top of the list",
@@ -310,6 +311,13 @@ const comboboxEditorResiduals = [
   remaining:
     "The native editor exposes editable=false. The separate DOM aria-readonly attribute has no stock TextInput equivalent.",
 }));
+comboboxEditorResiduals.push({
+  file: "src/combobox/root/ComboboxRoot.test.tsx",
+  title:
+    "<Combobox.Root /> › selection behavior › single › highlights the first selected item on mount and keeps the highlight when toggling in a multiple inline list (items prop)",
+  remaining:
+    "The native renderer delivers mouse movement before the press and verifies the active option and deselection. Physical mouse delivery remains unverified.",
+});
 comboboxEditorResiduals.push(
   ...comboboxPortableCases["combobox/root/ComboboxRoot.test.tsx"]
     .filter((title) => title.includes(" › prop: grid › ") && !title.includes("sets grid roles"))
