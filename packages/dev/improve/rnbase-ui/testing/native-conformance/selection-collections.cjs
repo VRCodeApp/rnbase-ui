@@ -1377,6 +1377,16 @@ const comboboxRetainedFilterCases = [
   "does not emit another clear when controlled input is already empty on interrupted close",
 ].map((title) => `<Combobox.Root /> › prop: multiple › ${title}`);
 
+const comboboxFilteredExitTitle =
+  "<Combobox.Root /> › prop: multiple › keeps filtered popup content stable while closing with input inside popup";
+const comboboxFilteredExitResidual = {
+  file: "src/combobox/root/ComboboxRoot.test.tsx",
+  line: 8065,
+  title: comboboxFilteredExitTitle,
+  remaining:
+    "The renderer checks the empty result during a 10-second React Native Animated exit, then releases the popup on completion and checks the reopened list. CSS keyframes on the DOM selector, discovery and forced completion through popup.getAnimations() and Animation.finish(), and physical input and painted frames remain unverified.",
+};
+
 const comboboxInlineRegistrationCases = [
   "does not restore the initial highlight after focus leaves an inline input (items prop)",
   "does not apply the initial highlight when a selection resolves after blur (items prop)",
@@ -2313,6 +2323,13 @@ const dedicatedCases = {
       controlledQueryRestoreTitle,
     ],
     "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
+    "combobox-filtered-exit.native.test.tsx": [
+      {
+        line: comboboxFilteredExitResidual.line,
+        title: comboboxFilteredExitTitle,
+        parameterTitles: () => [comboboxFilteredExitTitle],
+      },
+    ],
     "combobox-virtualized.native.test.tsx": [
       "<Combobox.Root /> › selection behavior › single › restores the selected item through an externally virtualized list",
       "<Combobox.Root /> › reopening during the close animation › keeps filtering when typing reopens the popup (input outside popup)",
@@ -2500,6 +2517,10 @@ const nativeContracts = {
   "combobox-modal-keyboard.native.test.tsx": {
     "does not trap a nonmodal popup or a popup with an external editor": 1,
   },
+  "combobox-filtered-exit.native.test.tsx": {
+    "<Combobox.Root /> › prop: multiple › retains a nonempty filtered list until a completed native exit is released": 1,
+    "<Combobox.Root /> › prop: multiple › completes the native close without waiting for an unretained exit": 1,
+  },
   "combobox-item-links.native.test.tsx": {
     "<Combobox.Item /> › link handling › keeps option activation for an anchor with only a document fragment": 1,
     "<Combobox.Item /> › link handling › activates the highlighted render callback anchor with the editor's Enter event": 1,
@@ -2684,6 +2705,7 @@ const behaviorGaps = [
         ...collectionFormCases,
         ...privateComboboxResiduals,
         ...comboboxAutofill.residuals,
+        comboboxFilteredExitResidual,
         ...selectAutofill.residuals,
         ...selectFollowup.behaviorResiduals,
       ].some((row) => row.file === file && row.title === title),
@@ -3274,6 +3296,7 @@ behaviorResiduals.push(
     remaining:
       "The public preventUnmountOnClose detail holds the native ending phase. CSS animation timing and physical focus and keyboard delivery remain unverified.",
   })),
+  comboboxFilteredExitResidual,
 );
 behaviorResiduals.push(
   ...comboboxPopupInstantCases.map((title) => ({
