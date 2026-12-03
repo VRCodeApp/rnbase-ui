@@ -68,11 +68,6 @@ const behaviorGaps = [
   ),
   ...gaps(
     "number-field/utils/getViewportRect.test.ts",
-    /pads the element rect|collapses to the element rect/,
-    "Checks a DOM rectangle used by the browser pointer-lock cursor teleportation path.",
-  ),
-  ...gaps(
-    "number-field/utils/getViewportRect.test.ts",
     /uses the visual viewport|falls back to the document element/,
     "Reads browser VisualViewport and document viewport geometry.",
   ),
