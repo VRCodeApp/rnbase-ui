@@ -4,6 +4,7 @@ export default createModule(
   "Collect native label text and relay label presses across separate views.",
   `import * as React from "react";
 import { AccessibilityInfo, Platform } from "react-native";
+import { useIsHydrating } from "../../utils/useIsHydrating";
 import { useLabelableId, type UseLabelableIdParameters } from "./useLabelableId";
 
 type LabelAction = (event: React.MouseEvent, activate: boolean) => void;
@@ -95,9 +96,10 @@ export function useNativeFieldMessage({
 
 export function useNativeLabelableId(params: UseLabelableIdParameters) {
   const registeredId = useLabelableId(params);
-  // The provider selects the label target. An explicitly named native host and
-  // its action still belong to that control even when a different ID is selected.
-  return params.id ?? registeredId;
+  const hydrating = useIsHydrating();
+  // Share the provider's initial ID during server rendering and hydration.
+  // Once mounted, each control owns its explicit native action target.
+  return hydrating ? registeredId : params.id ?? registeredId;
 }
 
 export function useNativeLabelAction(
