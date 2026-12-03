@@ -91,15 +91,17 @@ The replacement Drawer keyboard fixture passed 4 of 11 tests on `344137de` and t
 
 ## Remaining coverage
 
-At commit `eef3674`, the generated native package passed all 7,130 conformance tests across 487 suites and all 212 family tests across 19 suites. The conformance audit matched 7,031 upstream runs and 99 native-only runs. Of the 6,254 mapped upstream declarations, 392 retain explicit gaps in their native assertions.
+At source commit `78b965a`, the generated native package passed all 8,246 conformance tests across 535 suites and all 214 family tests across 19 suites. The inventory maps 8,114 runs to pinned upstream assertions and 132 to native-only tests. The first audit identified an unregistered native Field submission test. Registering that title reconciled the complete Jest results.
+
+The 7,105 mapped upstream declarations include 6,950 public cases and 155 private implementation cases. Of these, 762 retain explicit gaps in their native assertions. The inventory distinguishes a delivered event or focus request observed in the renderer from physical focus, scrolling, or input delivery observed on a particular platform.
 
 The inventory classifies source cases and lists the operation dependencies of every unported behavior. For example, DOM focus assertions often need native focus and device accessibility verification, DOM geometry needs native layout measurements, and HTML form serialization needs assertions against the native form registry and submission payload. A declaration can have several dependencies. A case marked for native fixture review has no dependency the classifier recognized.
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |        1,535 |                   1,954 |
-| Browser-only                             |        1,303 |                   1,418 |
-| Internal                                 |          543 |                     707 |
+| Unported public behavior                 |          863 |                   1,099 |
+| Browser-only                             |        1,309 |                   1,477 |
+| Internal                                 |          358 |                     420 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class names, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. One browser-only declaration has a dynamic parameter table. Parameterized titles retain their original template expressions in the inventory. The audit expands supported parameter tables with the corresponding concrete suite and case titles. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
