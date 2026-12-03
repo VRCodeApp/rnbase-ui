@@ -19,6 +19,7 @@ tasks.register('unpackFocusScope', Sync) {
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScope.java'
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScopeManager.java'
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseMenuKeyboard.java'
+        include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseOtpComposition.java'
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbasePopoverKeyboard.java'
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseToastKeyboard.java'
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseReadOnlyInput.java'

@@ -1387,6 +1387,9 @@ const dedicatedCases = {
     ],
   },
   "otp-field/input/OTPFieldInput.test.tsx": {
+    "otp-composition.native.test.tsx": [
+      "<OTPField.Input /> › commits an IME composition once on compositionend instead of per intermediate change",
+    ],
     "otp-input.native.test.tsx": [
       "<OTPField.Input /> › ignores keyboard commands while a composition is buffered",
       "<OTPField.Input /> › reports characters rejected from a committed IME composition",
@@ -1713,6 +1716,12 @@ const nativeContracts = {
     "<OTPField.Input /> › keeps readonly slots non-editable when hardware input is available": 1,
     "<OTPField.Root /> › Field › validates the latest complete value after focus leaves the OTP field in onBlur mode": 1,
   },
+  "otp-composition.native.test.tsx": {
+    "native OTP composition bridge › keeps unmarked typing, paste, and deletion immediate": 1,
+    "native OTP composition bridge › preserves a canceled final OTP request and editor focus": 1,
+    "native OTP composition bridge › discards a composition whose final text change was prevented": 1,
+    "native OTP composition bridge › discards pending text when the field becomes %s": 2,
+  },
   "radio-group-field.native.test.tsx": {
     "<RadioGroup /> › Field › [data-focused] without a blur event › clears the previous focus when the focused radio is replaced": 1,
     "<RadioGroup /> › Field › [data-focused] without a blur event › keeps the destination after a disabled radio blurs to the %s": 2,
@@ -1761,6 +1770,10 @@ const behaviorResiduals = [
       "The React Native responder dispatcher grants the nested Pressable its contact and delivers one child press without scrubbing. An independent parent contact delivers one scrubber click. The browser original also bubbles the child's click to the ancestor for the same gesture.",
   },
   ...[
+    [
+      "commits an IME composition once on compositionend instead of per intermediate change",
+      "Robolectric verifies the packed Android observer's InputConnection marks and unchanged finish. The packed public renderer buffers d, dd and ddd in the first host, commits ddd once, and accepts the fourth-slot focus request. Physical IME delivery through Fabric and the browser composition event remain unverified.",
+    ],
     [
       "ignores keyboard commands while a composition is buffered",
       "A delivered React Native Backspace marked as composing leaves the original 12, callbacks, and third-slot focus alone. An ordinary Backspace deletes and moves focus. Stock TextInput does not supply the original marked a, empty composition end, or the composing key flag on its soft-key path.",

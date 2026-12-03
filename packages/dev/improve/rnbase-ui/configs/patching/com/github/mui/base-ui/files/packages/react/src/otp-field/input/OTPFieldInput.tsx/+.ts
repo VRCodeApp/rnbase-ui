@@ -9,7 +9,7 @@ export default definePatch({
     importAfter(
       "../utils/otp",
       `import { getNativeOTPKeys, isNativeOTPSlotSelected, recordNativeOTPSelection, selectNativeOTPSlot } from '../root/nativeOTPFocus.native';
-import { getNativeHardwareTextInput, NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
@@ -17,17 +17,52 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
     );
     replace(
       "const [composingValue, setComposingValue] = React.useState<string | null>(null);",
-      "const backspaceHandled = React.useRef(false);",
+      `const [composingValue, setComposingValue] = React.useState<string | null>(null);
+    const composition = React.useRef<{ acceptedText: string; prevented: boolean } | null>(null);
+    const backspaceHandled = React.useRef(false);
+    const clearComposition = useStableCallback(() => {
+      if (composition.current) {
+        composition.current = null;
+        setComposingValue(null);
+      }
+    });`,
     );
-    replace("composingValue ?? slotValue", "slotValue");
+    replace(
+      "const inputState = getOTPFieldInputState(state, slotValue, index);",
+      `const inputState = getOTPFieldInputState(state, slotValue, index);
+    const hardwareInput = getNativeHardwareTextInput(slotValue, readOnly, disabled, componentProps);
+    const canCompose = !hardwareInput.disabled && !hardwareInput.readOnly;
+    React.useLayoutEffect(() => {
+      if (!canCompose) clearComposition();
+    }, [canCompose, clearComposition]);
+    function onOtpComposition(event: NativeOtpCompositionEvent) {
+      const { phase, text } = event.nativeEvent;
+      if (phase === 'start') {
+        if (canCompose) {
+          backspaceHandled.current = false;
+          composition.current = { acceptedText: slotValue, prevented: false };
+        }
+        return;
+      }
+      const pending = composition.current;
+      clearComposition();
+      // The editor's regular onChange owns consumer cancellation. Check its accepted text
+      // before committing the bridge's final sample, including a finish with no text change.
+      if (phase === 'finish' && canCompose && pending && !pending.prevented &&
+          pending.acceptedText === text) {
+        commitValue(text, REASONS.inputChange, event as unknown as React.SyntheticEvent<HTMLInputElement>);
+      }
+    }`,
+    );
     replace("event.currentTarget.value = slotValue;", "");
     replace("event.currentTarget.select();", "selectNativeOTPSlot(inputRef.current, slotValue);");
+    replace("handleInputBlur(event);", "clearComposition(); handleInputBlur(event);");
     prop("maxLength", "submitBehavior: 'submit'");
     prop("autoCorrect", "autoCorrect: false, autoCapitalize: 'none'");
     prop("spellCheck", "spellCheck: false");
     method(
       "onCompositionStart",
-      "onSubmitEditing() { if (!disabled && index < length - 1) focusInput(index + 1); }",
+      "onSubmitEditing() { if (!composition.current && !disabled && index < length - 1) focusInput(index + 1); }",
     );
     method(
       "onCompositionEnd",
@@ -38,8 +73,17 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
     method(
       "onChange",
       `onChange(event: import('react-native').TextInputChangeEvent) {
-      if (isNativeEventPrevented(event) || disabled || readOnly) return;
       const text = event.nativeEvent.text;
+      const prevented = isNativeEventPrevented(event);
+      if (composition.current) {
+        composition.current.prevented = prevented;
+        if (!prevented && canCompose) {
+          composition.current.acceptedText = text;
+          setComposingValue(text);
+        }
+        return;
+      }
+      if (prevented || disabled || readOnly) return;
       const ignore = backspaceHandled.current && text === '';
       backspaceHandled.current = false;
       if (!ignore) commitValue(text, REASONS.inputChange, event);
@@ -52,7 +96,7 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
     );
     replace(
       "event.defaultPrevented || disabled || composingValue != null",
-      "isNativeEventPrevented(event) || disabled || event.nativeEvent?.isComposing",
+      "isNativeEventPrevented(event) || disabled || composition.current || event.nativeEvent?.isComposing",
     );
     replace(
       "const firstIndex = 0;",
@@ -68,11 +112,11 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
     );
     method(
       "onPaste",
-      `onEndEditing() { backspaceHandled.current = false; },
+      `onEndEditing() { backspaceHandled.current = false; clearComposition(); },
     onKeyPress(event: import('react-native').TextInputKeyPressEvent) {
       backspaceHandled.current = false;
       const { key } = event.nativeEvent;
-      if (isNativeEventPrevented(event)) return;
+      if (composition.current || isNativeEventPrevented(event)) return;
       // The soft keyboard can also report the resulting empty text through onChange.
       backspaceHandled.current = key === 'Backspace' && !disabled && !readOnly;
       inputProps.onKeyDown(nativeKeyboardEvent(event, key));
@@ -104,7 +148,7 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
       "return element;",
       `const { onKeyDown } = element.props as { onKeyDown?: React.KeyboardEventHandler<HTMLInputElement> };
   return (
-    <NativeHardwareInput targetRef={inputRef} keys={getNativeOTPKeys(disabled, readOnly)} onKeyDown={onKeyDown} textInput={getNativeHardwareTextInput(slotValue, readOnly, disabled, componentProps)}>
+    <NativeHardwareInput targetRef={inputRef} keys={getNativeOTPKeys(disabled, readOnly)} onKeyDown={onKeyDown} textInput={hardwareInput} onOtpComposition={onOtpComposition}>
       {element}
     </NativeHardwareInput>
   );`,

@@ -1,0 +1,154 @@
+package com.rnbaseui.keyboard;
+
+import android.text.Editable;
+import android.text.InputFilter;
+import android.text.NoCopySpan;
+import android.text.SpanWatcher;
+import android.text.Spannable;
+import android.text.Spanned;
+import android.text.TextWatcher;
+import android.view.View;
+import android.view.ViewTreeObserver;
+import android.view.inputmethod.BaseInputConnection;
+import com.facebook.react.views.textinput.ReactEditText;
+import java.util.ArrayList;
+import java.util.Arrays;
+
+/** Observes IME marks on the stock editor without replacing its InputConnection. */
+final class RnbaseOtpComposition implements InputFilter, TextWatcher, SpanWatcher, NoCopySpan {
+  static final String EVENT = "topOtpComposition";
+
+  interface Listener {
+    void onPhase(String phase, String text);
+  }
+
+  private final ReactEditText input;
+  private final Listener listener;
+  private final ViewTreeObserver focusObserver;
+  private final ViewTreeObserver.OnGlobalFocusChangeListener focusListener = this::onFocusChanged;
+  private final Runnable checkEnd = this::finishIfUnmarked;
+  private Editable buffer;
+  private boolean composing;
+
+  RnbaseOtpComposition(ReactEditText input, Listener listener) {
+    this.input = input;
+    this.listener = listener;
+    InputFilter[] filters = input.getFilters();
+    InputFilter[] next = Arrays.copyOf(filters, filters.length + 1);
+    next[filters.length] = this;
+    input.setFilters(next);
+    input.addTextChangedListener(this);
+    focusObserver = input.getViewTreeObserver();
+    focusObserver.addOnGlobalFocusChangeListener(focusListener);
+    watch(input.getText());
+  }
+
+  @Override
+  public CharSequence filter(CharSequence source, int start, int end, Spanned dest,
+      int destStart, int destEnd) {
+    // BaseInputConnection marks the replacement before Editable.replace. Announce ownership
+    // before the stock TextWatcher publishes onChange for the same mutation.
+    if (source instanceof Spanned && start < end) {
+      Spanned marked = (Spanned) source;
+      for (Object span : marked.getSpans(start, end, Object.class)) {
+        if ((marked.getSpanFlags(span) & Spanned.SPAN_COMPOSING) != 0) {
+          begin();
+          break;
+        }
+      }
+    }
+    return null;
+  }
+
+  @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
+  @Override public void onTextChanged(CharSequence text, int start, int before, int count) {}
+
+  @Override
+  public void afterTextChanged(Editable text) {
+    watch(text);
+    // commitText can replace the composing text before it settles. The RN listener
+    // registered ahead of us has already sent that final onChange by this point.
+    finishIfUnmarked();
+  }
+
+  @Override public void onSpanAdded(Spannable text, Object what, int start, int end) {
+    checkSpans(text);
+  }
+
+  @Override public void onSpanChanged(Spannable text, Object what, int oldStart, int oldEnd,
+      int newStart, int newEnd) {
+    checkSpans(text);
+  }
+
+  @Override public void onSpanRemoved(Spannable text, Object what, int start, int end) {
+    checkSpans(text);
+  }
+
+  private void watch(Editable text) {
+    if (buffer == text) return;
+    Editable previous = buffer;
+    buffer = text;
+    if (previous != null) previous.removeSpan(this);
+    if (text != null) {
+      text.setSpan(this, 0, text.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+      checkSpans(text);
+    }
+  }
+
+  private void checkSpans(Spannable text) {
+    if (text != buffer) return;
+    if (hasMark(text)) {
+      begin();
+    } else if (composing) {
+      // setComposingText temporarily removes its old mark before copying the new one.
+      // An unchanged finishComposingText, however, has no TextWatcher notification.
+      input.removeCallbacks(checkEnd);
+      input.post(checkEnd);
+    }
+  }
+
+  private static boolean hasMark(Spannable text) {
+    if (text == null) return false;
+    int start = BaseInputConnection.getComposingSpanStart(text);
+    int end = BaseInputConnection.getComposingSpanEnd(text);
+    return start >= 0 && end >= 0 && start != end;
+  }
+
+  private void begin() {
+    if (!composing && input.isFocused()) {
+      composing = true;
+      listener.onPhase("start", "");
+    }
+  }
+
+  private void finishIfUnmarked() {
+    if (composing && !hasMark(buffer)) {
+      end(input.isFocused() ? "finish" : "cancel", buffer == null ? "" : buffer.toString());
+    }
+  }
+
+  private void onFocusChanged(View oldFocus, View newFocus) {
+    if (oldFocus == input && newFocus != input) end("cancel", "");
+  }
+
+  private void end(String phase, String text) {
+    input.removeCallbacks(checkEnd);
+    if (composing) {
+      composing = false;
+      listener.onPhase(phase, text);
+    }
+  }
+
+  boolean hasActiveMark() {
+    return composing && hasMark(buffer);
+  }
+
+  void release() {
+    end("cancel", "");
+    input.removeTextChangedListener(this);
+    if (focusObserver.isAlive()) focusObserver.removeOnGlobalFocusChangeListener(focusListener);
+    watch(null);
+    ArrayList<InputFilter> filters = new ArrayList<>(Arrays.asList(input.getFilters()));
+    if (filters.remove(this)) input.setFilters(filters.toArray(new InputFilter[0]));
+  }
+}

@@ -216,12 +216,6 @@ const behaviorGaps = [
     nativeLabel,
   ),
   ...gaps(
-    "otp-field/input/OTPFieldInput.test.tsx",
-    /commits an IME composition once on compositionend/,
-    "The original keeps d, dd and ddd in the first slot without a callback, then commits ddd once and focuses slot four at compositionend. Core TextInput reports the text changes without a marked-text flag or a composition-end event. End editing tracks the input's editing session.",
-    unported,
-  ),
-  ...gaps(
     "slider/control/SliderControl.test.tsx",
     /releases pointer capture when the interaction ends/,
     domPointerCapture,

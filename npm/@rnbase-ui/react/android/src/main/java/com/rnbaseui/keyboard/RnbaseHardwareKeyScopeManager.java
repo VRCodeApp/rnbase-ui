@@ -71,6 +71,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setReadOnlyText(text);
   }
 
+  @ReactProp(name = "otpComposition")
+  public void setOtpComposition(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).setOtpComposition(enabled);
+  }
+
   @ReactProp(name = "toastViewports")
   public void setToastViewports(ReactViewGroup view, ReadableArray viewports) {
     ((RnbaseHardwareKeyScope) view).toastKeyboard.setViewports(viewports);
@@ -108,6 +113,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     return MapBuilder.of(
         RnbaseHardwareKeyScope.KEY_EVENT,
         MapBuilder.of("registrationName", "onHardwareKey"),
+        RnbaseOtpComposition.EVENT,
+        MapBuilder.of("registrationName", "onOtpComposition"),
         RnbaseToastKeyboard.FOCUS_EVENT,
         MapBuilder.of("registrationName", "onToastScopeFocus"));
   }

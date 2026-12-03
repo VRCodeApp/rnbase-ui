@@ -51,6 +51,12 @@ type HardwareKeyEvent = NativeSyntheticEvent<{
   menuTabTarget?: number;
 }>;
 
+export type NativeOtpCompositionEvent = NativeSyntheticEvent<{
+  focusedTag: number;
+  phase: "start" | "finish" | "cancel";
+  text: string;
+}>;
+
 type ToastScopeFocusEvent = NativeSyntheticEvent<{
   previousViewport: number;
   viewport: number;
@@ -99,6 +105,8 @@ interface ScopeProps extends ViewProps {
   dialogKeyboardMode?: "trap" | "modal" | undefined;
   textInputMode?: "editable" | "readonly" | "disabled" | undefined;
   readOnlyText?: string | undefined;
+  otpComposition?: boolean | undefined;
+  onOtpComposition?: ((event: NativeOtpCompositionEvent) => void) | undefined;
   toastViewports?: readonly ToastViewportBinding[] | undefined;
   onToastScopeFocus?: ((event: ToastScopeFocusEvent) => void) | undefined;
   keyBindings: readonly NativeHardwareKey[];
@@ -118,6 +126,7 @@ const scopeProps = hasNativeHardwareInput
 export const hasNativeHardwareMenu = scopeProps?.menuBindings != null;
 export const hasNativeMenuTab = scopeProps?.menuTabAnchor != null;
 export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
+const hasNativeOtpComposition = scopeProps?.otpComposition != null;
 const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const buttonCommands = scopeProps?.buttonActivation != null
   ? codegenNativeCommands<{
@@ -259,6 +268,7 @@ export interface NativeHardwareInputProps<T extends Element> {
   targetRef: React.RefObject<unknown>;
   onKeyDown?: React.KeyboardEventHandler<T> | undefined;
   textInput?: { disabled: boolean; readOnly: boolean; value: string } | undefined;
+  onOtpComposition?: ((event: NativeOtpCompositionEvent) => void) | undefined;
 }
 
 export function getNativeHardwareTextInput(
@@ -291,6 +301,7 @@ function LinkedInput<T extends Element>({
   targetRef,
   onKeyDown,
   textInput,
+  onOtpComposition,
   scope: Scope,
 }: NativeHardwareInputProps<T> & { scope: NonNullable<typeof HardwareScope> }) {
   const [tag, setTag] = React.useState<number | null>(null);
@@ -299,6 +310,7 @@ function LinkedInput<T extends Element>({
   if (textInput && hasNativeReadOnlyInput) {
     textInputMode = textInput.disabled ? "disabled" : textInput.readOnly ? "readonly" : "editable";
   }
+  const observeOtp = hasNativeOtpComposition && textInputMode === "editable" && !!onOtpComposition;
 
   React.useLayoutEffect(() => {
     setTag(findNodeHandle(targetRef.current as React.Component | null));
@@ -339,6 +351,15 @@ function LinkedInput<T extends Element>({
           inputTag={tag}
           textInputMode={textInputMode}
           readOnlyText={textInputMode === "readonly" ? textInput?.value : undefined}
+          {...(observeOtp && {
+            otpComposition: true,
+            onOtpComposition(event: NativeOtpCompositionEvent) {
+              if (event.nativeEvent.focusedTag === tag &&
+                  findNodeHandle(targetRef.current as React.Component | null) === tag) {
+                onOtpComposition(event);
+              }
+            },
+          })}
           keyBindings={keys}
           style={styles.registration}
           pointerEvents="none"

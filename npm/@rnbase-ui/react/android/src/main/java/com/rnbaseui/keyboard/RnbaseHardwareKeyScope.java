@@ -57,6 +57,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private String textInputMode;
   private String readOnlyText;
   private RnbaseReadOnlyInput readOnlyInput;
+  private boolean observesOtpComposition;
+  private RnbaseOtpComposition otpComposition;
   private boolean pendingFocus;
   private Runnable pendingMenuFocus;
 
@@ -173,6 +175,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     readOnlyText = text;
   }
 
+  void setOtpComposition(boolean enabled) {
+    observesOtpComposition = enabled;
+  }
+
   void focusReadOnlyInput() {
     if (readOnlyInput != null) {
       readOnlyInput.focus();
@@ -271,6 +277,28 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       readOnlyInput.release(textInputMode);
       readOnlyInput = null;
     }
+    if (observesOtpComposition && "editable".equals(textInputMode)
+        && input instanceof ReactEditText) {
+      if (otpComposition == null) {
+        int tag = input.getId();
+        otpComposition = new RnbaseOtpComposition((ReactEditText) input, (phase, text) -> {
+          WritableMap data = Arguments.createMap();
+          data.putInt("focusedTag", tag);
+          data.putString("phase", phase);
+          data.putString("text", text);
+          emitOnView(this, RnbaseOtpComposition.EVENT, data);
+        });
+      }
+    } else {
+      releaseOtpComposition();
+    }
+  }
+
+  private void releaseOtpComposition() {
+    if (otpComposition != null) {
+      otpComposition.release();
+      otpComposition = null;
+    }
   }
 
   private void stopLookingForInput() {
@@ -281,6 +309,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private void detachInput() {
+    releaseOtpComposition();
     if (readOnlyInput != null) {
       readOnlyInput.release(null);
       readOnlyInput = null;
@@ -367,6 +396,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private boolean handle(KeyEvent event, View focused) {
     if (!focused.isFocused() || !focused.hasWindowFocus()) {
+      return false;
+    }
+    if (focused == input && event.getAction() == KeyEvent.ACTION_DOWN
+        && otpComposition != null && otpComposition.hasActiveMark()) {
       return false;
     }
     String key = keyName(event);
