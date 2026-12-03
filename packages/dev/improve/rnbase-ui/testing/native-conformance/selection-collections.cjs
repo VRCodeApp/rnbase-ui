@@ -18,6 +18,7 @@ const {
 const {
   menuKeyboardCases,
   menuHiddenNavigationCases,
+  menuPointerHighlightCases,
   menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,
@@ -2372,6 +2373,14 @@ behaviorResiduals.push(
     title,
     remaining:
       "The renderer verifies trigger leave, popup entry and exit, and query reset with native pointer events on the measured submenu. Physical travel across the gap and OS pointer delivery remain device checks.",
+  })),
+);
+behaviorResiduals.push(
+  ...menuPointerHighlightCases.map((title) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      "The native renderer tests highlight eligibility and exact native pointer payload identity. Browser MouseEvent and PointerEvent classes and OS pointer delivery remain separate checks.",
   })),
 );
 behaviorResiduals.push(

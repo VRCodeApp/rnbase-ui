@@ -14,6 +14,10 @@ const collectionHighlightCase =
 const hoverRoot = `${root}prop: openOnHover › `;
 const hoverHighlight = "<Menu.Root /> › prop: highlightItemOnHover › ";
 const highlightOnMove = `${hoverHighlight}highlights an item on mouse move by default`;
+const highlightOnItem = "<Menu.Root /> › prop: onItemHighlighted › ";
+const pointerHighlightEvents = `${highlightOnItem}passes native mouse and pointer events for pointer highlights`;
+const submenuEnterHighlightEvent = `${highlightOnItem}passes the mouse event when a submenu trigger is hovered`;
+const menuPointerHighlightCases = [pointerHighlightEvents, submenuEnterHighlightEvent];
 const clearBeforeHighlightObserver =
   "<Menu.Root /> › prop: onItemHighlighted › reporting after the callback or the list changes › reports clearing a highlight made before onItemHighlighted was added";
 const menuRootAccessibilityCases = [
@@ -94,6 +98,7 @@ const menuRovingCases = [
 ];
 const menuKeyboardCases = [
   ...menuHiddenNavigationCases,
+  ...menuPointerHighlightCases,
   ...menuRovingCases,
   ...menuHoverCases,
   ...menuRootHoverTimers,
@@ -646,6 +651,9 @@ function menuKeyboardEdits(source, _path, wanted) {
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
+  if (tests.some((test) => menuPointerHighlightCases.includes(testName(test)))) {
+    edits.push([0, 0, 'import { emitMenuPointer } from "#menu-keyboard-fixture";\n']);
+  }
   if (tests.some((test) => testName(test) === menuPopupToolbarCase)) {
     const toolbar = source.statements.find(
       (node) => node.moduleSpecifier?.text === "../../toolbar/root/ToolbarRootContext",
@@ -1324,6 +1332,13 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(node, `nativeHostId(${text(node.expression)})`);
       }
     }
+    if (title === pointerHighlightEvents) {
+      for (const event of findAll(test, ts.isNewExpression)) {
+        if (["MouseEvent", "PointerEvent"].includes(text(event.expression))) {
+          replace(event.parent.parent.parent, "");
+        }
+      }
+    }
     const calls = findAll(test, ts.isCallExpression);
     if (menuBackdropCases.includes(title)) {
       for (const node of findAll(test, ts.isPropertyAccessExpression)) {
@@ -1801,6 +1816,40 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (title === controlledHoverClose && name === "expect.toBe" && text(arg) === "null") {
         // Native hover schedules its close independently of the animation frame.
         replace(call, `await waitFor(() => ${text(call)})`);
+      } else if (
+        [pointerHighlightEvents, submenuEnterHighlightEvent].includes(title) &&
+        name === "fireEvent.click"
+      ) {
+        replace(call, `await pressMenuPointer(${text(arg)})`);
+      } else if (title === pointerHighlightEvents && name === "fireEvent") {
+        if (text(call.arguments[1]) === "hoverEvent") {
+          replace(call, `const hoverEvent = await moveMenuPointer(${text(arg)})`);
+        } else {
+          replace(call, `const leaveEvent = await emitMenuPointer(${text(arg)}, "pointerLeave")`);
+        }
+      } else if (title === submenuEnterHighlightEvent && name === "fireEvent.mouseEnter") {
+        replace(
+          call,
+          'await sendMenuPointer(submenuTrigger, "pointerEnter", { pointerType: "touch" }); expect(onItemHighlighted).not.toHaveBeenCalled(); const enterEvent = await emitMenuPointer(submenuTrigger, "pointerEnter")',
+        );
+      } else if (
+        title === pointerHighlightEvents &&
+        call.expression.name?.text === "toBeInstanceOf"
+      ) {
+        replace(
+          call,
+          text(arg) === "MouseEvent"
+            ? 'expect(details.event).toEqual(expect.objectContaining({ type: "pointermove", pointerType: "mouse" }))'
+            : 'expect(details.event.type).not.toBe("pointerleave")',
+        );
+      } else if (
+        title === submenuEnterHighlightEvent &&
+        call.expression.name?.text === "toBeInstanceOf"
+      ) {
+        replace(
+          call,
+          'expect(details.event).toBe(enterEvent); expect(enterEvent).toEqual(expect.objectContaining({ type: "pointerenter", pointerType: "mouse" }))',
+        );
       } else if (title === highlightOnMove && name === "expect.any" && text(arg) === "Event") {
         replace(call, "hoverPayload");
       } else if (title === pointerListOpen && name === "fireEvent.mouseDown") {
@@ -1990,9 +2039,12 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (
         name === "expect.toHaveBeenLastCalledWith" &&
         text(call.expression.expression.arguments[0]) === "onItemHighlighted" &&
+        text(arg) !== "undefined" &&
         (text(arg) === "one" ||
           [
             highlightOnMove,
+            pointerHighlightEvents,
+            submenuEnterHighlightEvent,
             insertedHighlight,
             filterHighlightByOrientation,
             filterHighlightSubmenu,
@@ -2121,6 +2173,7 @@ async function createMenuStoreTrigger() {
 module.exports = {
   menuKeyboardCases,
   menuHiddenNavigationCases,
+  menuPointerHighlightCases,
   menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,

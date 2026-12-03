@@ -410,9 +410,15 @@ function menuPointer(target, phase, fieldsOverride) {
   return event;
 }
 
-export async function sendMenuPointer(target, phase, fields) {
-  await fireEvent(target, phase, menuPointer(target, phase, fields));
+export async function emitMenuPointer(target, phase, fields) {
+  const event = menuPointer(target, phase, fields);
+  await fireEvent(target, phase, event);
   await current.layout();
+  return event.nativeEvent;
+}
+
+export async function sendMenuPointer(target, phase, fields) {
+  await emitMenuPointer(target, phase, fields);
 }
 
 export async function moveMenuPointer(target, fields) {
