@@ -143,9 +143,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-At source commit `d046f53b`, all 10,581 native conformance tests passed across 696 suites. The audit matched 10,239 upstream product executions, 334 native regression tests and eight test infrastructure checks. Every result matched once. All previously mapped declarations and test titles from the 10,502-test run on `a5f750c4` were present.
+At source commit `52335d11`, all 10,586 native conformance tests passed across 696 suites. The audit matched 10,244 upstream product executions, 334 native regression tests and eight test infrastructure checks. Every result matched once. All previously mapped declarations and test titles from the 10,581-test run on `d046f53b` were present.
 
-The inventory maps 8,960 upstream declarations, including 8,462 public cases and 498 private implementation cases. Of these, 6,649 have complete native equivalents and 2,311 retain one or more assertions. The same source passed 219 native family tests, 162 of the 183 pinned utility runtime cases, and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 8,965 upstream declarations, including 8,463 public cases and 502 private implementation cases. Of these, 6,649 have complete native equivalents and 2,316 retain one or more assertions. The same source passed 219 native family tests, 162 of the 183 pinned utility runtime cases, and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+
+A Dialog opened through the native accessibility activate action requests focus on its first eligible button before the next animation frame, including in React Strict Mode. A mouse opening still waits for a frame. OTP and popup handlers preserve the value or open popup when a delivered key is marked as composing. Stock editor composition buffering and physical screen-reader delivery remain open. [Focus timing](floating-focus-lifecycle.native.test.tsx) · [IME evidence](ime-composition-coverage.md)
 
 On Android, Shift+Tab from the focused Menu trigger dismissed the popup once and focused the preceding button in both modal variants. Forward Tab from the first item still focused the second item. The renderer also verifies that an application can veto a delivered Shift+Tab dismissal and keep the popup focused. On Android the physical key stayed inside the popup and produced no dismissal request in that case. [Menu traversal results](device/menu-tab/observations.md)
 
@@ -175,8 +177,8 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |           31 |                      59 |
-| Reviewed, unported private behavior      |            8 |                      11 |
+| Unported public behavior                 |           30 |                      58 |
+| Reviewed, unported private behavior      |            4 |                       7 |
 | Browser-only                             |          627 |                     806 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
