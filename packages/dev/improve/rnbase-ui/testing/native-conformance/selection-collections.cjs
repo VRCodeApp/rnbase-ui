@@ -1892,9 +1892,11 @@ const multilineEditorAccessibilityTitle =
 
 const comboboxNativeCaretCases = {
   "<Combobox.Input /> › interaction behavior › pressing Home moves caret to start":
-    "The stock TextInput receives Home on its mounted native ref. Combobox leaves the key default available, keeps focus and leaves selection uncontrolled. Physical delivery and the native caret endpoints remain unverified.",
+    "The renderer preserves the stock editor default and focus. On Android API 36, the editor Home key moves both OS selection endpoints to zero after typing banana. The HTML selection and other native keyboard routes remain separate.",
   "<Combobox.Input /> › interaction behavior › pressing End moves caret to end":
-    "The stock TextInput receives End on its mounted native ref. Combobox leaves the key default available, keeps focus and leaves selection uncontrolled. Physical delivery and the native caret endpoints remain unverified.",
+    "The renderer preserves the stock editor default and focus. On Android API 36, the editor End key preserves both OS endpoints at 5 after typing apple and restores them to 5 from an interior caret position. The HTML selection and other native keyboard routes remain separate.",
+  "<Combobox.Input /> › interaction behavior › scrolls to the start and end when pressing Home/End on overflowing input":
+    "The renderer replays the exact text and key sequence while preserving the editor default and focus. On Android API 36, the stock editor moves the OS selection and horizontal viewport to both edges. HTML scrollWidth, clientWidth and scrollLeft remain browser assertions.",
 };
 
 const comboboxLiveRegionCases = {

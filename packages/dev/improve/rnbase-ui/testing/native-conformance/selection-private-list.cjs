@@ -112,7 +112,14 @@ const scrollTitle = listNavigationTitle(
   "prop: selectedIndex › scrolls the selected item into view on open",
 );
 
+const stationaryPointerSuite = "private-list-stationary-pointer.native.test.tsx";
+const stationaryPointerTitles = [
+  "ignores stationary mousemove events fired when the list scrolls beneath the pointer",
+  "keeps keyboard modality when a stationary pointermove fires on the floating element",
+].map((name) => `useListNavigation (WebKit) › ${name}`);
+
 const dedicatedCases = {
+  [webkitFile]: { [stationaryPointerSuite]: stationaryPointerTitles },
   [navigationFile]: {
     "private-list-navigation.native.test.tsx": listNavigationTitles,
     "private-list-scroll.native.test.tsx": [scrollTitle],
@@ -146,6 +153,15 @@ const behaviorResiduals = [
   title: `useTypeahead › ${title}`,
   remaining,
 }));
+
+behaviorResiduals.push(
+  ...stationaryPointerTitles.map((title) => ({
+    file: `src/${webkitFile}`,
+    title,
+    remaining:
+      "Stock Fabric delivers mouse samples at identical window coordinates on different targets after keyboard opening. The replay checks highlight ownership and native focus commands, then moves the mouse ten points. The browser uses WebKit-generated zero-delta events during scrolling. OS event generation and actual focus remain outside this renderer.",
+  })),
+);
 
 const focusRequests =
   "Checks active state and imperative focus commands on registered native refs. Native focus ownership and hardware delivery require a device.";
@@ -223,11 +239,11 @@ for (const [title, remaining] of navigationResiduals) {
 }
 
 function privateListDisposition(file, title) {
-  if (file === `src/${webkitFile}`) {
+  if (file === `src/${webkitFile}` && stationaryPointerTitles.includes(title)) {
     return {
-      status: "browser-only",
-      reason:
-        "The WebKit fixture supplies stationary browser pointer events over a scrollable DOM popup and checks its WebKit modality guard. Native pointer delivery and ScrollView have a separate host event path.",
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: [title],
     };
   }
   if (file === `src/${typeaheadFile}` && typeaheadTitles.includes(title)) {
@@ -273,6 +289,11 @@ module.exports = {
   privateListApiImport,
   privateListDisposition,
   nativeContracts: {
+    [stationaryPointerSuite]: {
+      "lets a mouse with no previous sample take focus on its first item move": 1,
+      "keeps different mouse pointer IDs independent at the same coordinates": 1,
+      "preserves the public Menu keyboard highlight when a stationary move changes targets": 1,
+    },
     "private-list-navigation.native.test.tsx": {
       "native pending list focus › keeps initial focus pending across touch leave and transitions between items": 1,
       "native pending list focus › lets %s supersede the pending initial item focus": 2,

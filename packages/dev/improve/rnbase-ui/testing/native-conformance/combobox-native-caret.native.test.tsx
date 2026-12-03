@@ -9,11 +9,12 @@ const {
   comboboxEditingRef,
   comboboxKeyDown,
   expectComboboxHostFocus,
+  focusComboboxHost,
   renderComboboxEditing,
   setComboboxSelection,
 } = require("#combobox-editing-fixture");
 
-async function expectNativeCaretDefault(key: "Home" | "End", text: string) {
+async function mountEditor(text: string, style?: React.ComponentProps<typeof TextInput>["style"]) {
   const inputRef = createRef<ComponentRef<typeof TextInput>>();
   const onKeyDown = jest.fn();
   const onChangeText = jest.fn();
@@ -23,6 +24,7 @@ async function expectNativeCaretDefault(key: "Home" | "End", text: string) {
     <Combobox.Root>
       <Combobox.Input
         testID="caret"
+        style={style}
         ref={(host) => {
           inputRef.current = host;
           comboboxEditingRef("caret", true)(host);
@@ -36,13 +38,18 @@ async function expectNativeCaretDefault(key: "Home" | "End", text: string) {
   const input = screen.getByTestId("caret");
   expect(input.type).toBe("TextInput");
   expect(inputRef.current === nativePublicHost(input)).toBe(true);
+  await focusComboboxHost(input);
   await user.type(input, text, { skipBlur: true });
   expect(input).toHaveDisplayValue(text);
-  await setComboboxSelection(input, 2, 3);
-  expect(onSelectionChange.mock.lastCall?.[0].nativeEvent.selection).toEqual({ start: 2, end: 3 });
-  onKeyDown.mockClear();
-  onChangeText.mockClear();
-  onSelectionChange.mockClear();
+  return { input, inputRef, onKeyDown, onChangeText, onSelectionChange, text };
+}
+
+async function expectNativeCaretDefault(
+  editor: Awaited<ReturnType<typeof mountEditor>>,
+  key: "Home" | "End",
+) {
+  const { input, inputRef, onKeyDown, onChangeText, onSelectionChange, text } = editor;
+  for (const callback of [onKeyDown, onChangeText, onSelectionChange]) callback.mockClear();
 
   const delivered = await comboboxKeyDown(input, { key });
 
@@ -58,10 +65,51 @@ async function expectNativeCaretDefault(key: "Home" | "End", text: string) {
   expect(onSelectionChange).not.toHaveBeenCalled();
 }
 
+async function expectDefaultWithSelectedText(
+  editor: Awaited<ReturnType<typeof mountEditor>>,
+  key: "Home" | "End",
+) {
+  await setComboboxSelection(editor.input, 2, 3);
+  expect(editor.onSelectionChange.mock.lastCall?.[0].nativeEvent.selection).toEqual({
+    start: 2,
+    end: 3,
+  });
+  await expectNativeCaretDefault(editor, key);
+}
+
 describe("<Combobox.Input />", () => {
   describe("interaction behavior", () => {
-    it("pressing Home moves caret to start", () => expectNativeCaretDefault("Home", "banana"));
+    it("pressing Home moves caret to start", async () => {
+      const editor = await mountEditor("banana");
+      await expectNativeCaretDefault(editor, "Home");
+      await expectDefaultWithSelectedText(editor, "Home");
+    });
 
-    it("pressing End moves caret to end", () => expectNativeCaretDefault("End", "apple"));
+    it("pressing End moves caret to end", async () => {
+      const editor = await mountEditor("apple");
+      await expectNativeCaretDefault(editor, "End");
+      await expectDefaultWithSelectedText(editor, "End");
+    });
+
+    it("scrolls to the start and end when pressing Home/End on overflowing input", async () => {
+      const text = "this is a very long combobox value";
+      const style = { width: 64, fontSize: 20 };
+      const editor = await mountEditor(text, style);
+      expect(editor.input).toHaveStyle(style);
+      await setComboboxSelection(editor.input, text.length, text.length);
+      expect(editor.onSelectionChange.mock.lastCall?.[0].nativeEvent.selection).toEqual({
+        start: text.length,
+        end: text.length,
+      });
+
+      await expectNativeCaretDefault(editor, "Home");
+      // Supply the OS notification before the next key. The renderer has no native viewport.
+      await setComboboxSelection(editor.input, 0, 0);
+      expect(editor.onSelectionChange.mock.lastCall?.[0].nativeEvent.selection).toEqual({
+        start: 0,
+        end: 0,
+      });
+      await expectNativeCaretDefault(editor, "End");
+    });
   });
 });

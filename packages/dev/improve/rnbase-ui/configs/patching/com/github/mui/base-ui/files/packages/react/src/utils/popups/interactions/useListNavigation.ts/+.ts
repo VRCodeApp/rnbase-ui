@@ -117,6 +117,26 @@ const lastOpenKey = React.useRef<React.KeyboardEvent | null>(null);
 const initialized = React.useRef(false);
 
 const pointerModality = React.useRef(false);
+const lastMousePosition = React.useRef<{ id: number; x: number; y: number } | null>(null);
+
+// Fabric reports window coordinates on both platforms. A keyboard scroll can
+// put another item under a mouse that has stayed at the same window position.
+const recordMousePosition = useStableCallback((event: React.PointerEvent) => {
+    const native = event.nativeEvent;
+    if (native?.pointerType !== "mouse") return;
+    const { pointerId, clientX, clientY } = native;
+    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
+    const previous = lastMousePosition.current;
+    if (previous && previous.id === pointerId && previous.x === clientX && previous.y === clientY) {
+      return false;
+    }
+    lastMousePosition.current = { id: pointerId, x: clientX, y: clientY };
+    if (previous && previous.id === pointerId) return true;
+  });
+
+const onFloatingPointerMove = useStableCallback((event: React.PointerEvent) => {
+    if (recordMousePosition(event) === true) pointerModality.current = true;
+  });
 
 const pendingInitialFocus = React.useRef<{ index: number; frame?: number } | null>(null);
 
@@ -198,6 +218,7 @@ React.useLayoutEffect(() => {
     }
     if (!open) {
       cancelInitialFocus();
+      lastMousePosition.current = null;
       pointerModality.current = false;
       if (initialized.current || activeIndex != null) {
         initialized.current = false;
@@ -413,7 +434,7 @@ const onItemFocus = useStableCallback((event: React.FocusEvent) => {
   });
 
 const onPointerMove = useStableCallback((event: React.PointerEvent) => {
-    if (event.nativeEvent?.pointerType === "touch") return;
+    if (event.nativeEvent?.pointerType === "touch" || recordMousePosition(event) === false) return;
     pointerModality.current = true;
     const index = listRef.current.indexOf(event.currentTarget);
     if (index >= 0 && index !== activeIndex) {
@@ -459,13 +480,13 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
       virtual && open && activeItem
         ? (nativePopupItemMetadata.get(activeItem)?.id ?? activeItem.id ?? id)
         : undefined;
-    const trigger = { onKeyDown: onTriggerKeyDown };
+    const trigger = { onKeyDown: onTriggerKeyDown, onPointerMove: recordMousePosition };
     const reference = {
       ...trigger,
       onFocus: virtual ? undefined : onReferenceFocus,
       "aria-activedescendant": ariaActiveDescendant,
     };
-    const floating = { onKeyDown: onListKeyDown };
+    const floating = { onKeyDown: onListKeyDown, onPointerMove: onFloatingPointerMove };
     const item = {
       onFocus: onItemFocus,
       onPointerMove: focusItemOnHover ? onPointerMove : undefined,
@@ -479,6 +500,8 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
     id,
     listRef,
     onItemFocus,
+    onFloatingPointerMove,
+    recordMousePosition,
     onListKeyDown,
     onPointerLeave,
     onPointerMove,

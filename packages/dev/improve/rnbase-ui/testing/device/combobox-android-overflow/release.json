@@ -1,0 +1,34 @@
+{
+  "avd": "stim-app",
+  "serial": "emulator-5556",
+  "api": 36,
+  "readOnly": true,
+  "powerBeforeAndAfter": "stopped",
+  "verifiedAvdFilesSha256": {
+    "config.ini": "bce6ef75da7a62b5d0b703465f7fb9fa1734091da75341b62629783f5c5c79b6",
+    "userdata-qemu.img": "61cadb9a3253b707ee1a6deeaa919c9f64a34f41d2de8d3044b40fa58fce288c",
+    "userdata-qemu.img.qcow2": "1b78859d89436c43d6b8c0186cedb4f82c33b7995140da7cdfac6c0dccd21de7"
+  },
+  "claims": {
+    "beforeBoot": [],
+    "beforeShutdown": [],
+    "afterShutdown": []
+  },
+  "releasedPorts": [5556, 5557, 8084, 8556],
+  "stimMetroPort": {
+    "status": "freed",
+    "port": 8084
+  },
+  "stimErrors": 0,
+  "apkBuildsOrInstalls": 0,
+  "packedNativeFiles": {
+    "utils": {
+      "sha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedNativeFiles": 65
+    },
+    "react": {
+      "sha256": "64745bde09511486170c9c8fa61a88b60452b5d4523752f0de476b0d8c2d815c",
+      "verifiedNativeFiles": 1257
+    }
+  }
+}

@@ -1,0 +1,6 @@
+    typed-at-end selection=34,34 scrollX=639 nominalMax=638 canScrollLeft=true canScrollRight=false width=168 fontSize=53.0
+    home selection=0,0 scrollX=0 nominalMax=638 canScrollLeft=false canScrollRight=true width=168 fontSize=53.0
+    end selection=34,34 scrollX=639 nominalMax=638 canScrollLeft=true canScrollRight=false width=168 fontSize=53.0
+    short-home selection=0,0 scrollX=0 nominalMax=0 canScrollLeft=false canScrollRight=false width=378 fontSize=53.0
+    unfocused-narrow selection=34,34 scrollX=639 nominalMax=638 canScrollLeft=true canScrollRight=false width=168 fontSize=53.0
+ComboboxEditorOverflowTest > focusedStockEditorRevealsBothEndpoints PASSED
