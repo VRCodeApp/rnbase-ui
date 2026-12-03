@@ -15,8 +15,9 @@ export default definePatch({
       `
 import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
+import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
-import { beginNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, releaseNativeComboboxDragTrigger, suppressNativeComboboxDragPress } from '../utils/nativeCombobox.native';`,
+import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, releaseNativeComboboxDragTrigger, suppressNativeComboboxDragPress } from '../utils/nativeCombobox.native';`,
     );
     replace(
       "const listElement = store.useState('listElement');",
@@ -26,6 +27,7 @@ import { beginNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComb
     after(
       find("const id = inputInsidePopup ? (idProp ?? rootId) : idProp;"),
       `
+  const nativeDestination = React.useContext(NativePortalDestinationContext);
   const triggerLabel = store.useState('nativeLabel');
   const inputElement = store.useState('inputElement');
   const focusTrigger = useStableCallback(() => focusNativeOverlayTarget(triggerRef.current));
@@ -49,10 +51,12 @@ import { beginNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComb
     );
     edits.push(
       method("onMouseDown").replace(`onPointerDown(event) {
-          if (disabled || !beginNativeComboboxOpeningDrag(store, event)) return;
+          if (disabled || !beginNativeComboboxOpeningDrag(store, event, inputInsidePopup ? nativeDestination : null)) return;
           store.context.forceMount();
           if (!inputInsidePopup) store.context.inputRef.current?.focus();
-          store.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event.nativeEvent, event.currentTarget));
+          const details = createChangeEventDetails(REASONS.triggerPress, event.nativeEvent, event.currentTarget);
+          store.setOpen(true, details);
+          if (details.isCanceled) clearNativeComboboxOpeningDrag(store);
         },
         onPointerUp(event) {
           releaseNativeComboboxDragTrigger(store, event);

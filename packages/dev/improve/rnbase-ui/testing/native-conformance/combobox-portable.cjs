@@ -255,34 +255,6 @@ const comboboxBrowserGaps = [
   },
   {
     file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
-    title: "<Combobox.Trigger /> › ignores a pending mouseup after the trigger unmounts",
-    reason: "A document-level DOM mouseup is dispatched after the click target unmounts.",
-    status: "browser-only",
-  },
-  {
-    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
-    title:
-      "<Combobox.Trigger /> › cancel-open › closes the popup when mouseup occurs outside the trigger bounds",
-    reason: "A document-level DOM mouseup is interpreted relative to the trigger's browser bounds.",
-    status: "browser-only",
-  },
-  {
-    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
-    title:
-      "<Combobox.Trigger /> › cancel-open › keeps the popup open when mouseup remains near the trigger bounds",
-    reason: "The document mouseup branch measures coordinates near the trigger's DOM bounds.",
-    status: "browser-only",
-  },
-  {
-    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
-    title:
-      "<Combobox.Trigger /> › cancel-open › closes the popup when the release is more than 5px outside the trigger bounds",
-    reason:
-      "The document mouseup branch measures a five-pixel threshold from the trigger's DOM bounds.",
-    status: "browser-only",
-  },
-  {
-    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
     title:
       "<Combobox.Trigger /> › aria attributes › sets aria-readonly attribute when readOnly (input inside popup)",
     reason:

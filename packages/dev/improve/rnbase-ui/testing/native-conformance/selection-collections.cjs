@@ -1445,6 +1445,12 @@ const comboboxTriggerAnchorCases = {
 
 const comboboxTriggerMultilineTitle =
   "<Combobox.Trigger /> › interaction behavior › does not open on ArrowDown/ArrowUp when reference is a textarea";
+const comboboxOutsideReleaseCases = [
+  "<Combobox.Trigger /> › ignores a pending mouseup after the trigger unmounts",
+  "<Combobox.Trigger /> › cancel-open › closes the popup when mouseup occurs outside the trigger bounds",
+  "<Combobox.Trigger /> › cancel-open › keeps the popup open when mouseup remains near the trigger bounds",
+  "<Combobox.Trigger /> › cancel-open › closes the popup when the release is more than 5px outside the trigger bounds",
+];
 const comboboxTriggerDragCases = {
   "<Combobox.Trigger /> › drag selection › commits selection when the input is outside the popup":
     "Replays held mouse opening, option movement and release, then checks the selected value, outside editor focus and exact input/value/open callback order. Platform hit testing and focus remain unverified.",
@@ -2106,6 +2112,7 @@ const dedicatedCases = {
     ),
     "combobox-trigger-editor.native.test.tsx": [comboboxTriggerMultilineTitle],
     "combobox-trigger-drag.native.test.tsx": Object.keys(comboboxTriggerDragCases),
+    "combobox-trigger-outside-release.native.test.tsx": comboboxOutsideReleaseCases,
   },
   "combobox/popup/ComboboxPopup.test.tsx": {
     "combobox-popup-lifecycle.native.test.tsx": [
@@ -2458,6 +2465,16 @@ const nativeContracts = {
   "combobox-live-regions.native.test.tsx": {
     "lets the Android host announce status changes from a stable live region": 1,
   },
+  "combobox-trigger-outside-release.native.test.tsx": Object.fromEntries(
+    [
+      "keeps the five-point edge and consumes only the opening pointer",
+      "consumes a release inside the popup without canceling the opening",
+      "limits outside release cancellation to the popup editor configuration",
+      "preserves a veto after a release on a separate host",
+      "leaves an independently opened popup alone after the opening press was vetoed",
+      "discards an outside measurement if its trigger unmounts",
+    ].map((name) => [`<Combobox.Trigger /> › cancel-open › ${name}`, 1]),
+  ),
   "combobox-trigger-drag.native.test.tsx": {
     "<Combobox.Trigger /> › drag selection › honors controlled open and value vetoes on a native drag": 1,
   },
@@ -3145,6 +3162,12 @@ behaviorResiduals.push(
     remaining:
       "Checks forwarded ArrowDown and ArrowUp on the public multiline TextInput, its focus and unprevented editor default, and a separate trigger arrow opening. Actual multiline caret motion, hardware delivery and the browser textarea remain unverified.",
   },
+  ...comboboxOutsideReleaseCases.map((title) => ({
+    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
+    title,
+    remaining:
+      "A mounted PortalHost routes the paired mouse release from another native host. The renderer supplies window measurements and pointer phases. Physical delivery and the browser's document mouseup listener remain open.",
+  })),
   ...Object.entries(comboboxTriggerDragCases).map(([title, remaining]) => ({
     file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
     title,

@@ -12,14 +12,15 @@ import { measureNativeRect } from "../../internals/useNativeAnchoredLayout.nativ
 import { REASONS } from "../../internals/reasons";
 import { getHighlightReason } from "../../utils/getHighlightReason";
 import { nativePopupItemMetadata, nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
-import { markNativePortalTouch } from "../../utils/popups/portal/NativePortalHost.native";
+import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
+import { markNativePortalTouch, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import type { DialogStore } from "../../dialog/store/DialogStore";
 import type { ComboboxStore } from "../store";
 
 export const nativeComboboxDialog = new WeakMap<ComboboxStore, DialogStore<unknown>>();
 
 type NativeComboboxPointerEvent = React.PointerEvent<HTMLElement>;
-type OpeningDrag = { pointerId: number; held: boolean; hovered?: HTMLElement };
+type OpeningDrag = { pointerId: number; held: boolean; hovered?: HTMLElement; forgetRelease?: () => void };
 const openingDrags = new WeakMap<ComboboxStore, OpeningDrag>();
 // Pressability can deliver a press after the pointer handler has already committed or vetoed it.
 const consumedReleases = new WeakMap<ComboboxStore, { target: HTMLElement; event: PointerEvent }>();
@@ -34,20 +35,52 @@ export function hasNativeComboboxOpeningDrag(store: ComboboxStore) {
 }
 
 export function clearNativeComboboxOpeningDrag(store: ComboboxStore) {
+  openingDrags.get(store)?.forgetRelease?.();
   openingDrags.delete(store);
 }
 
-export function beginNativeComboboxOpeningDrag(store: ComboboxStore, event: NativeComboboxPointerEvent) {
+function cancelWhenOutside(store: ComboboxStore, drag: OpeningDrag, trigger: HTMLElement, sample: PointerEvent) {
+  const x = sample.clientX ?? sample.pageX ?? sample.screenX;
+  const y = sample.clientY ?? sample.pageY ?? sample.screenY;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  measureNativeRect(trigger, (bounds) => {
+    if (!bounds || openingDrags.get(store) !== drag || store.state.triggerElement !== trigger || !store.select("open")) return;
+    const tolerance = 5;
+    if (x < bounds.x - tolerance || x > bounds.x + bounds.width + tolerance ||
+        y < bounds.y - tolerance || y > bounds.y + bounds.height + tolerance) {
+      store.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, sample));
+    }
+  });
+}
+
+export function beginNativeComboboxOpeningDrag(
+  store: ComboboxStore,
+  event: NativeComboboxPointerEvent,
+  destination: PortalHostHandle["destination"] | null,
+) {
   const native = event.nativeEvent;
   if (native.isPrimary === false) return false;
   consumedReleases.delete(store);
   if (store.select("open") || store.state.inline) return false;
-  openingDrags.delete(store);
+  clearNativeComboboxOpeningDrag(store);
   if (isNativeEventPrevented(event) ||
       native.pointerType !== "mouse" || native.button !== 0 || native.buttons !== 1 || !Number.isFinite(native.pointerId)) {
     return false;
   }
-  openingDrags.set(store, { pointerId: native.pointerId, held: true });
+  const trigger = event.currentTarget;
+  const drag: OpeningDrag = { pointerId: native.pointerId, held: true };
+  openingDrags.set(store, drag);
+  if (destination) {
+    drag.forgetRelease = destination.watchPointerRelease(native, (release, owner) => {
+      if (!drag.held || openingDrags.get(store) !== drag) return;
+      drag.held = false;
+      const target = release.target as unknown as Element;
+      if (store.state.triggerElement !== trigger || !store.select("open") ||
+          nativeOverlayOwnsStore(store.interactions, owner) || nativeComboboxContains(trigger, target) ||
+          nativeComboboxContains(store.state.positionerElement, target) || nativeComboboxContains(store.state.listElement, target)) return;
+      cancelWhenOutside(store, drag, trigger, release.nativeEvent as unknown as PointerEvent);
+    });
+  }
   consumedReleases.set(store, { target: event.currentTarget, event: native });
   return true;
 }
@@ -89,22 +122,11 @@ export function releaseNativeComboboxDragTrigger(store: ComboboxStore, event: Na
   const trigger = event.currentTarget;
   consumedReleases.set(store, { target: trigger, event: native });
   if (isNativeEventPrevented(event) || !store.select("open")) return;
-  const cancel = () => {
-    if (openingDrags.get(store) === drag && store.select("open")) {
-      store.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, native));
-    }
-  };
   if (canceled) {
-    cancel();
-    return;
+    store.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, native));
+  } else {
+    cancelWhenOutside(store, drag, trigger, native);
   }
-  const tolerance = 5;
-  measureNativeRect(trigger, (bounds) => {
-    if (bounds && (native.screenX < bounds.x - tolerance ||
-        native.screenX > bounds.x + bounds.width + tolerance ||
-        native.screenY < bounds.y - tolerance ||
-        native.screenY > bounds.y + bounds.height + tolerance)) cancel();
-  });
 }
 
 export function suppressNativeComboboxDragPress(store: ComboboxStore, event: React.MouseEvent) {
