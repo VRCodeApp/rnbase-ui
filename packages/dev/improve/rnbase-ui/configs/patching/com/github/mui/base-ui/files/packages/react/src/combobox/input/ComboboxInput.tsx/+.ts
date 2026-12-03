@@ -27,7 +27,7 @@ import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.nat
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeComboboxBoundaryProps, nativeComboboxContains, setNativeComboboxInputFocused } from '../utils/nativeCombobox.native';
-import { nativeComboboxInputProps } from './nativeComboboxInputProps.native';`,
+import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './nativeComboboxInputProps.native';`,
     );
     after(
       find("const inputOwnsFormValue = selectionMode === 'none' && !hasPositionerParent;"),
@@ -182,6 +182,19 @@ import { nativeComboboxInputProps } from './nativeComboboxInputProps.native';`,
       "\n  const grid = store.useState('grid');\n  const activeIndex = store.useState('activeIndex');",
     );
     const renderedInput = find("const renderedInput = $INPUT;");
+    after(
+      find("const element = useRenderElement($$$ARGS);"),
+      "\n  const accessibleInput = nativeComboboxInputAccessibility(element, open || inline);",
+    );
+    const renderedEditors = renderedInput.findAll({
+      rule: { kind: "identifier", pattern: "element" },
+    });
+    if (renderedEditors.length !== 2) {
+      throw new Error(
+        `Native combobox patch drift in ${file}: expected two rendered editor references`,
+      );
+    }
+    edits.push(...renderedEditors.map((editor) => editor.replace("accessibleInput")));
     after(
       renderedInput,
       `

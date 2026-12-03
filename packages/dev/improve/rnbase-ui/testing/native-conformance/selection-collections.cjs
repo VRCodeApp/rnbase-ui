@@ -1727,6 +1727,8 @@ const comboboxFieldBoundaryCases = {
 
 const inputGroupNestedPortalTitle =
   "<Combobox.InputGroup /> › does not focus the input when pressing content in a nested React portal";
+const multilineEditorAccessibilityTitle =
+  "<Combobox.Input /> › rendering as a different element › applies combobox aria attributes to a <textarea> only while the popup is open";
 
 const comboboxNativeCaretCases = {
   "<Combobox.Input /> › interaction behavior › pressing Home moves caret to start":
@@ -1807,6 +1809,7 @@ const dedicatedCases = {
     ),
   },
   "combobox/input/ComboboxInput.test.tsx": {
+    "combobox-multiline.native.test.tsx": [multilineEditorAccessibilityTitle],
     "combobox-native-caret.native.test.tsx": Object.keys(comboboxNativeCaretCases),
     "combobox-editor-mounts.native.test.tsx": Object.keys(
       comboboxEditorMountCases["combobox/input/ComboboxInput.test.tsx"],
@@ -2534,6 +2537,12 @@ behaviorResiduals.push(
     title: inputGroupNestedPortalTitle,
     remaining:
       "The native screen dispatches a press in a portal outside the group's host ancestry and verifies that the editor stays unfocused and closed. Physical pointer delivery remains unverified.",
+  },
+  {
+    file: "src/combobox/input/ComboboxInput.test.tsx",
+    title: multilineEditorAccessibilityTitle,
+    remaining:
+      "The same stock multiline TextInput withholds the combobox role and relationships while closed, then publishes the expanded state and live list ID on open. The HTML textarea tag and physical assistive technology delivery remain unverified.",
   },
   ...[comboboxLiveRegionCases, comboboxNativeLabelCases].flatMap((group) =>
     Object.entries(group).flatMap(([file, cases]) =>
