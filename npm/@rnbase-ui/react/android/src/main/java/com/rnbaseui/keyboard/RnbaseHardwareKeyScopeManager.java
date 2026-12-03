@@ -51,6 +51,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setMenuTrigger(trigger);
   }
 
+  @ReactProp(name = "filterTrigger")
+  public void setFilterTrigger(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).filterTrigger = enabled;
+  }
+
   @ReactProp(name = "skipKeyboardTab")
   public void setSkipKeyboardTab(ReactViewGroup view, boolean skip) {
     ((RnbaseHardwareKeyScope) view).setSkipKeyboardTab(skip);
@@ -139,6 +144,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
   public void receiveCommand(ReactViewGroup view, String commandId, ReadableArray args) {
     if ("focusReadOnlyInput".equals(commandId)) {
       ((RnbaseHardwareKeyScope) view).focusReadOnlyInput();
+    } else if ("commitFilterKey".equals(commandId) && args != null && args.size() == 3) {
+      ((RnbaseHardwareKeyScope) view).commitFilterKey(args.getInt(0), args.getInt(1), args.getString(2));
     } else if ("focusMenuTarget".equals(commandId) && args != null && args.size() == 1) {
       ((RnbaseHardwareKeyScope) view).focusMenuTarget(args.getInt(0));
     } else if ("focusMenuTabTarget".equals(commandId) && args != null && args.size() == 2) {

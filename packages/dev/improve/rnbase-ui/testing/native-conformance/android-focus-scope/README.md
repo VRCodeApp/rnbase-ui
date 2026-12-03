@@ -135,3 +135,9 @@ To regenerate the captures, use the packed resolver described above with `RNBASE
 With an open popup and an empty editable input, Android routes a plain hardware Space to the Combobox. A highlighted option activates once. With no highlight, the input stays empty. A nonempty editor keeps the space for typing. The native scope rechecks the current editor and IME composing span before consuming the key.
 
 Run the Gradle replay above with `--tests '*ComboboxSpaceTest'`. It dispatches key events to a focused stock ReactEditText, checks the event's target and value, and checks repeats and release after the registration changes. The packed renderer exercises selection and popup dismissal. Installed Android delivery and iOS hardware Space remain open.
+
+### Typing on a filterable trigger
+
+Menu and Select return focus to the filter when the open trigger receives an arrow or a printable character. The Android hardware scope registers the active trigger and sends an accepted character to the stock editor through its input connection. The editor replaces the current selection and applies its length limit. The registration ignores stale trigger tags and preserves an ongoing composition or focus that moved to a third control.
+
+`FilterTriggerKeyTest` compares the change events from typing `b` directly in a mounted Android editor with those from typing it on the trigger. Both paths produce the single-character value `b`. Robolectric and the stock RN text watcher report that same value twice with successive event counts. The renderer replays both events on the registered editor and verifies that only Beta remains. It also verifies that ArrowDown highlights Alpha. The tests cover Android API 35 in the JVM and the packed renderer. Installed keyboard delivery and iOS text transfer remain open.

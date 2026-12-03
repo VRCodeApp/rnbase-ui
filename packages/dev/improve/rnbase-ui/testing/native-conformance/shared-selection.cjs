@@ -685,6 +685,19 @@ for (const part of ["Menu", "Select"]) {
   addCases(
     {
       ...registration,
+      nativeFile: "filterable-trigger-keys.native.test.tsx",
+      remaining:
+        "The packed trigger handles the Android key and the stock Android editor commits the requested letter in a mounted JVM replay. Installed hardware delivery, iOS trigger typing and browser default text insertion remain open.",
+    },
+    "filterable popup conformance › trigger relay",
+    [
+      "moves focus to the input and highlights once for an arrow key on the trigger",
+      "moves typing on the trigger into the input",
+    ],
+  );
+  addCases(
+    {
+      ...registration,
       nativeFile: "filterable-list-focus.native.test.tsx",
       remaining:
         "The renderer delivers primary pointer and focus events on native list and editor hosts. Platform scrolling, actual screen-reader navigation, browser compatibility events and OS focus remain open.",

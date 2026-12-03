@@ -130,6 +130,7 @@ interface ScopeProps extends ViewProps {
   skipKeyboardTab?: boolean | undefined;
   sliderThumb?: boolean | undefined;
   menuTrigger?: boolean | undefined;
+  filterTrigger?: boolean | undefined;
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
   menuTabAnchor?: NativeMenuTabAnchor | undefined;
   retainedExitTabAnchor?: number | undefined;
@@ -155,6 +156,17 @@ const scopeProps = hasNativeHardwareInput
   ? UIManager.getViewManagerConfig(name)?.NativeProps
   : null;
 export const hasNativeHardwareMenu = scopeProps?.menuBindings != null;
+export const hasNativeFilterTrigger = hasNativeHardwareMenu && scopeProps?.filterTrigger != null;
+const filterCommands = hasNativeFilterTrigger
+  ? codegenNativeCommands<{
+      commitFilterKey: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        triggerTag: number,
+        editorTag: number,
+        key: string,
+      ) => void;
+    }>({ supportedCommands: ["commitFilterKey"] })
+  : null;
 export const hasNativeMenuTab = scopeProps?.menuTabAnchor != null;
 export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const hasNativeOtpComposition = scopeProps?.otpComposition != null;
@@ -282,6 +294,22 @@ export function nativeHardwareMenuTag(element: HTMLElement | null) {
 }
 
 type MenuScopeRef = React.RefObject<React.ComponentRef<NonNullable<typeof HardwareScope>> | null>;
+
+const filterScopes = new WeakMap<object, MenuScopeRef>();
+
+export function relayNativeFilterTyping(event: React.KeyboardEvent<HTMLElement>, editor: HTMLElement) {
+  if (isNativeEventPrevented(event) || event.nativeEvent?.isComposing ||
+      event.keyCode === 229 || event.which === 229) return;
+  const trigger = event.currentTarget;
+  const scope = filterScopes.get(trigger)?.current;
+  editor.focus({ preventScroll: true });
+  if (!scope || !filterCommands) return;
+  const triggerTag = nativeHardwareMenuTag(trigger);
+  const editorTag = findNodeHandle(editor as unknown as React.ComponentRef<typeof TextInput>);
+  if (triggerTag != null && editorTag != null) {
+    filterCommands.commitFilterKey(scope, triggerTag, editorTag, event.key);
+  }
+}
 
 function useMenuFocusRegistration(
   scopeRef: MenuScopeRef,
@@ -510,7 +538,10 @@ export function useNativeButtonKeyboard(
   };
 }
 
-export function NativeHardwareMenuTrigger(props: NativeHardwareInputProps<HTMLElement>) {
+export function NativeHardwareMenuTrigger(props: NativeHardwareInputProps<HTMLElement> & {
+  filterTrigger?: boolean;
+  imperativeFocus?: boolean;
+}) {
   return <NativeHardwareViewTarget {...props} menuFocus />;
 }
 
@@ -521,7 +552,8 @@ export function NativeHardwareViewTarget({
   onKeyDown,
   menuFocus = false,
   imperativeFocus = false,
-}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean }) {
+  filterTrigger = false,
+}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; filterTrigger?: boolean }) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [targets, setTargets] = React.useState<readonly NativeHardwareMenuTarget[]>(noTargets);
   const pendingFocus = React.useRef<HTMLElement | null>(null);
@@ -532,7 +564,8 @@ export function NativeHardwareViewTarget({
     }
     const element = targetRef.current as HTMLElement | null;
     // A filtered menu's closed trigger still owns the return-focus command.
-    const tag = menuFocus || imperativeFocus || keys.length > 0 ? nativeHardwareMenuTag(element) : null;
+    const tag = menuFocus || imperativeFocus || (hasNativeFilterTrigger && filterTrigger) || keys.length > 0
+      ? nativeHardwareMenuTag(element) : null;
     setTargets((previous) => {
       if (element == null || tag == null) {
         return noTargets;
@@ -577,6 +610,11 @@ export function NativeHardwareViewTarget({
     };
   });
   useMenuFocusRegistration(scopeRef, menuFocus ? targets : noTargets);
+  React.useLayoutEffect(() => {
+    if (!hasNativeFilterTrigger || !filterTrigger || !target) return;
+    filterScopes.set(target.element, scopeRef);
+    return () => { filterScopes.delete(target.element); };
+  }, [filterTrigger, target]);
   if (!hasNativeHardwareMenu || !HardwareScope || !target) {
     return children;
   }
@@ -587,6 +625,7 @@ export function NativeHardwareViewTarget({
         ref={scopeRef}
         inputTag={target.tag}
         menuTrigger
+        filterTrigger={(hasNativeFilterTrigger && filterTrigger) || undefined}
         keyBindings={keys}
         style={styles.registration}
         pointerEvents="none"

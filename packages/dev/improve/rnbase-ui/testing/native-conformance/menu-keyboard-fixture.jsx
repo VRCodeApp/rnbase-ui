@@ -16,7 +16,6 @@ jest.mock("react-native", () => {
   const react = jest.requireActual("react");
   const tags = new WeakMap();
   const hosts = new Map();
-  const hostFocus = new WeakMap();
   const triggerTags = new WeakMap();
   let nextTag = 0;
   const scopeName = "RnbaseHardwareKeyScope";
@@ -49,6 +48,7 @@ jest.mock("react-native", () => {
               ? {
                   NativeProps: {
                     menuBindings: "Array",
+                    filterTrigger: "boolean",
                     menuTabAnchor: "Map",
                     dialogKeyboardMode: "String",
                     popoverTabBindings: "Array",
@@ -72,7 +72,7 @@ jest.mock("react-native", () => {
             const tag = ++nextTag;
             tags.set(host, tag);
             hosts.set(tag, new WeakRef(host));
-            hostFocus.set(host, host.focus);
+            mockHostFocus.set(host, host.focus);
           }
           return tags.get(host);
         };
@@ -81,7 +81,10 @@ jest.mock("react-native", () => {
         return (options) => {
           function focus(tag) {
             const host = hosts.get(tag)?.deref();
-            if (host) hostFocus.get(host)?.call(host);
+            if (host) mockHostFocus.get(host)?.call(host);
+          }
+          if (options.supportedCommands.includes("commitFilterKey")) {
+            return { commitFilterKey: (...args) => mockCommitFilterKey(...args) };
           }
           if (options.supportedCommands.includes("focusMenuTarget")) {
             return { focusMenuTarget: (_scope, tag) => focus(tag) };
@@ -111,6 +114,11 @@ jest.mock("react-native", () => {
 });
 
 let current;
+const mockHostFocus = new WeakMap();
+export const mockCommitFilterKey = jest.fn();
+export function filterFocusCalls(host) {
+  return (mockHostFocus.get(host) ?? host.focus).mock;
+}
 const refs = new Map();
 
 function mockRecordTabCommand(name, args) {

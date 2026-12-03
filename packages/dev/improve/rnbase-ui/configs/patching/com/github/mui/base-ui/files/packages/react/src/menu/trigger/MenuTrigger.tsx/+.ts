@@ -104,6 +104,7 @@ const inactiveTouchStore = createNullMenuStore();`,
     key={thisTriggerId}
     targetRef={triggerElementRef}
     imperativeFocus={!disabled}
+    filterTrigger={Boolean(isOpenedByThisTrigger && store.context.virtualFocusRef && !disabled && !isInMenubar)}
     keys={disabled ? [] : store.context.virtualFocusRef
       ? isOpenedByThisTrigger ? ['Escape'] : []
       : menuOpeningKeys(rootContext?.orientation ?? 'vertical')}
