@@ -42,7 +42,7 @@ export default function App() {
   const content = React.useMemo(() => bind("short-content"), [bind]);
   const after = React.useMemo(() => bind("outside-after"), [bind]);
 
-  function locate(target: unknown, tag?: number) {
+  function locate(target: unknown, tag = typeof target === "number" ? target : undefined) {
     for (const [id, host] of hosts.current) {
       if (host === target || (tag !== undefined && findNodeHandle(host) === tag)) return id;
     }
@@ -78,6 +78,14 @@ export default function App() {
       testID="dialog-scroll-trap"
       onFocusCapture={(event) => recordFocus("focus", event)}
       onBlurCapture={(event) => recordFocus("blur", event)}
+      onKeyDownCapture={(event) => {
+        const { key, shiftKey } = event.nativeEvent;
+        trace("key-down", { key, shiftKey, id: locate(event.target) });
+      }}
+      onKeyUpCapture={(event) => {
+        const { key, shiftKey } = event.nativeEvent;
+        trace("key-up", { key, shiftKey, id: locate(event.target) });
+      }}
     >
       <View style={styles.app}>
         <Pressable
