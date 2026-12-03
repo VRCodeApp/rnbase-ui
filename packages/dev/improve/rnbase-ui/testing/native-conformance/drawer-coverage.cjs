@@ -427,6 +427,8 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const releasedFlickTitle =
     "opens on a quick flick whose only move is already released (buttons: 0)";
   const measuredSwipeTitle = "uses a size-based swipe threshold by default";
+  const unmeasuredHeightTitle =
+    "omits frontmost height when an opening drawer has no measured height";
   const detachedMoveTitle =
     "expands a collapsed sheet when the first move from a %s leaves the popup";
   const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
@@ -513,6 +515,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   );
   dedicatedCases[swipeArea]["drawer-swipe-size.native.test.tsx"] = [
     `<Drawer.SwipeArea /> › ${measuredSwipeTitle}`,
+    `<Drawer.SwipeArea /> › ${unmeasuredHeightTitle}`,
   ];
   const keyboardFixture = "drawer-keyboard.native.test.tsx";
   dedicatedCases[keyboardProvider] = {
@@ -538,6 +541,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
   nativeContracts["drawer-swipe-size.native.test.tsx"] = {
     "<Drawer.SwipeArea /> › uses measured width for a slow %s drawer opening": 2,
+    "<Drawer.SwipeArea /> › uses the resized popup width through a canceled close and retained reopen": 1,
   };
   nativeContracts["drawer-nested-ownership.native.test.tsx"] = {
     ...nativeContracts["drawer-nested-ownership.native.test.tsx"],
@@ -587,6 +591,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `<Drawer.SwipeArea /> › ${measuredSwipeTitle}`,
       remaining:
         "The renderer and Fabric iPhone replay reject a 70pt opening gesture and accept a 120pt gesture on a measured 200pt retained popup. The browser's during-drag popup mount and Android geometry remain open.",
+    },
+    {
+      file: `src/${swipeArea}`,
+      title: `<Drawer.SwipeArea /> › ${unmeasuredHeightTitle}`,
+      remaining:
+        "The active native opening contact and committed popup publish no frontmost height before height layout. A measured dismissal then supplies the actual 100-point height to both native surfaces. Browser opening-drag CSS and physical layout delivery remain open.",
     },
     {
       file: `src/${viewport}`,

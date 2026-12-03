@@ -383,7 +383,11 @@ const pan = useNativeDrawerPan({
     swipeStrength: null,
     getDragStyles: () =>
       ({
-        transform: drawerTransform(swipeDirection, dismissOffset ?? startOffset + (drag ?? 0)),
+        // Retained exits can receive fresh layout before they are removed.
+        transform: drawerTransform(
+          swipeDirection,
+          dismissOffset === null ? startOffset + (drag ?? 0) : size || dismissOffset,
+        ),
       }) as unknown as React.CSSProperties,
     setSwipeDismissed: (value: boolean) => setDismissOffset(value ? size : null),
   };`,

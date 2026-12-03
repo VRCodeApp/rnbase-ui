@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { flushOverlayCloseFocus, layoutDrawer, nativeDrawerSteps } from "#overlay-fixture";
@@ -45,6 +46,136 @@ async function measuredSwipeArea(
 }
 
 describe("<Drawer.SwipeArea />", () => {
+  it("omits frontmost height when an opening drawer has no measured height", async () => {
+    const visuals = ({
+      frontmostHeight,
+      swipeProgress,
+    }: Pick<Drawer.Indent.State, "frontmostHeight" | "swipeProgress">) => ({
+      height: frontmostHeight,
+      opacity: swipeProgress,
+    });
+    await render(
+      <Drawer.Provider>
+        <Drawer.Indent testID="indent" style={visuals} />
+        <Drawer.Root swipeDirection="right" modal={false}>
+          <Drawer.SwipeArea testID="area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Backdrop testID="backdrop" style={visuals} />
+            <Drawer.Viewport testID="viewport">
+              <Drawer.Popup testID="popup">Drawer</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      </Drawer.Provider>,
+    );
+    const area = screen.getByTestId("area", retained);
+    const backdrop = screen.getByTestId("backdrop", retained);
+    const indent = screen.getByTestId("indent");
+    const popup = screen.getByTestId("popup", retained);
+    await fireEvent.layout(popup, { x: 220, y: 0, width: 100, height: 0 });
+    await nativeDrawerSteps(area, [
+      { type: "down", x: 100, y: 0, time: 1000 },
+      { type: "move", x: 40, y: 0, time: 1200 },
+    ]);
+    expect(area).toHaveProp("data-swiping", "");
+    expect(backdrop).toHaveStyle({ height: 0, opacity: 0 });
+    expect(indent).toHaveStyle({ height: 0, opacity: 0 });
+    await nativeDrawerSteps(area, [{ type: "up", x: 40, y: 0, time: 1400 }]);
+    expect(area).toHaveProp("data-open", "");
+    expect(backdrop).toHaveStyle({ height: 0, opacity: 0 });
+    expect(indent).toHaveStyle({ height: 0, opacity: 0 });
+
+    await flushOverlayCloseFocus();
+    const openPopup = screen.getByTestId("popup");
+    const openBackdrop = screen.getByTestId("backdrop", retained);
+    const viewport = screen.getByTestId("viewport");
+    await layoutDrawer(openPopup, viewport);
+    await fireEvent.layout(openPopup, { x: 220, y: 0, width: 100, height: 100 });
+    await nativeDrawerSteps(viewport, [
+      { type: "down", x: 10, y: 0, time: 2000 },
+      { type: "move", x: 50, y: 0, time: 2200 },
+    ]);
+    expect(openPopup).toHaveProp("data-swiping", "");
+    expect(openPopup).toHaveStyle({ transform: [{ translateX: 40 }] });
+    expect(openBackdrop).toHaveStyle({ height: 100, opacity: 0.4 });
+    expect(indent).toHaveStyle({ height: 100, opacity: 0.4 });
+    await nativeDrawerSteps(viewport, [{ type: "cancel", x: 50, y: 0, time: 2400 }]);
+    expect(openBackdrop).toHaveStyle({ height: 0, opacity: 0 });
+    expect(indent).toHaveStyle({ height: 0, opacity: 0 });
+  });
+
+  it("uses the resized popup width through a canceled close and retained reopen", async () => {
+    let accept = false;
+    const change = jest.fn((next: boolean, details: Drawer.Root.ChangeEventDetails) => {
+      if (!next && !accept) details.cancel();
+    });
+    function Sheet() {
+      const [open, setOpen] = React.useState(true);
+      return (
+        <Drawer.Root
+          open={open}
+          modal={false}
+          swipeDirection="right"
+          onOpenChange={(next, details) => {
+            change(next, details);
+            if (details.isCanceled) return;
+            if (!next) details.preventUnmountOnClose();
+            setOpen(next);
+          }}
+        >
+          <Drawer.SwipeArea testID="area" />
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport testID="viewport">
+              <Drawer.Popup testID="popup">Drawer</Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      );
+    }
+
+    await render(<Sheet />);
+    const viewport = screen.getByTestId("viewport");
+    const popup = screen.getByTestId("popup");
+    const area = screen.getByTestId("area", retained);
+    await layoutDrawer(popup, viewport);
+    await fireEvent.layout(popup, { x: 220, y: 0, width: 100, height: 200 });
+    async function swipe(opening: boolean, distance: number, time: number) {
+      const end = 250 + (opening ? -distance : distance);
+      await nativeDrawerSteps(opening ? area : viewport, [
+        { type: "down", x: 250, y: 40, time },
+        { type: "move", x: end, y: 40, time: time + 320 },
+        { type: "up", x: end, y: 40, time: time + 560 },
+      ]);
+    }
+
+    await swipe(false, 70, 1000);
+    expect(change).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "swipe", isCanceled: true }),
+    );
+    expect(popup).toHaveProp("data-open", "");
+    expect(popup).toHaveStyle({ transform: [{ translateX: 0 }] });
+
+    accept = true;
+    await swipe(false, 70, 2000);
+    expect(popup).toHaveProp("data-closed", "");
+    expect(popup).toHaveProp("data-swipe-dismiss", "");
+    expect(popup).toHaveStyle({ transform: [{ translateX: 100 }] });
+    await fireEvent.layout(popup, { x: 160, y: 0, width: 160, height: 200 });
+    expect(popup).toHaveStyle({ transform: [{ translateX: 160 }] });
+
+    await swipe(true, 70, 3000);
+    expect(change).toHaveBeenCalledTimes(2);
+    expect(popup).toHaveProp("data-closed", "");
+    await swipe(true, 90, 4000);
+    expect(change).toHaveBeenCalledTimes(3);
+    expect(change).toHaveBeenLastCalledWith(true, expect.objectContaining({ reason: "swipe" }));
+    expect(popup).toHaveProp("data-open", "");
+    expect(popup).not.toHaveProp("data-swipe-dismiss");
+    expect(popup).toHaveStyle({ transform: [{ translateX: 0 }] });
+    await flushOverlayCloseFocus();
+  });
+
   it("uses a size-based swipe threshold by default", async () => {
     const { area, popup, onOpenChange, slowSwipe } = await measuredSwipeArea("down", 320, 200);
     await slowSwipe(70, 1000);
