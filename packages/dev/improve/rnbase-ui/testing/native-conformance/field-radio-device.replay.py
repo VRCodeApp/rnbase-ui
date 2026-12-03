@@ -53,7 +53,7 @@ def main():
         # The mobile agent-device keyboard command cannot send Tab or DPAD.
         run(["adb", "-s", serial, "shell", "input", "keyboard", "keyevent", code], use_agent=False)
 
-    def capture(name, timeout="45000", check_fixture=False):
+    def capture(name, timeout="45000"):
         snapshot = agent("snapshot", "--timeout", timeout)
         prefixes = ("entry-", "field-", "radio-", "checkbox-", "mount-", "before", "after")
         relevant = {
@@ -64,22 +64,32 @@ def main():
         checkpoints[name] = relevant
         (args.evidence / f"{name}.json").write_text(json.dumps(snapshot, indent=2) + "\n")
         (args.evidence / "checkpoints.json").write_text(json.dumps(checkpoints, indent=2) + "\n")
-        if check_fixture and not any(
+        ready = any(
             node.get("identifier") == "field-probe-ready" or node.get("label") == "Field radio native probe"
             for node in snapshot["nodes"]
-        ):
-            raise RuntimeError("The initial Android snapshot does not contain the fixture marker")
+        )
         print(name, relevant, flush=True)
-        return relevant
+        return relevant, ready
 
     opened = args.reuse_session
     try:
         if not opened:
             agent(
                 "open", launch["bundleId"], "--foreground", "--no-test-ime", "--timeout", "120000",
+                "--metro-host", launch.get("metroHost", "127.0.0.1"),
+                "--metro-port", str(launch["metroPort"]),
             )
             opened = True
-        capture("initial", timeout="90000", check_fixture=True)
+        try:
+            _, ready = capture("initial", timeout="90000")
+        except (RuntimeError, subprocess.TimeoutExpired):
+            # A first tree can fail while the native app is still initializing.
+            ready = False
+        if not ready:
+            agent("wait", "text", "Field radio native probe", "90000")
+            _, ready = capture("ready")
+            if not ready:
+                raise RuntimeError("The ready Android snapshot does not contain the fixture marker")
         press("focus-label")
         capture("first-label-press")
         press("remove-a")
@@ -90,12 +100,12 @@ def main():
         press("show-radio")
         capture("radios-initial")
         press("focus-first")
-        radios = capture("first-radio-focus-request")
+        radios, _ = capture("first-radio-focus-request")
         for attempt in range(1, 9):
             if radios.get("radio-a", {}).get("focused"):
                 break
             key("KEYCODE_TAB")
-            radios = capture(f"radio-tab-{attempt}")
+            radios, _ = capture(f"radio-tab-{attempt}")
         for name, code in [
             ("enter", "KEYCODE_ENTER"),
             ("space", "KEYCODE_SPACE"),

@@ -9,7 +9,7 @@ stim android --variant debug --json > android.json
 python3 /path/to/field-radio-device.replay.py android.json android-focus-evidence
 ```
 
-The replay records both the Android accessibility tree's focused flags and the app's own focus event history. It presses a Field.Label before and after removing its first TextInput, tries imperative focus and actual Tab, Enter, Space, and directional keys on Radio, and records mount focus in a StrictMode Checkbox subtree. The Radio log shows selection, focus events, and JavaScript key phases separately. The fixture logs `[field-radio-device] fixture mounted` after React commits, and the replay saves the first readable tree before checking whether the fixture is visible. Stim retains its configured Metro address for the native app.
+The replay records both the Android accessibility tree's focused flags and the app's own focus event history. It presses a Field.Label before and after removing its first TextInput, tries imperative focus and actual Tab, Enter, Space, and directional keys on Radio, and records mount focus in a StrictMode Checkbox subtree. The Radio log shows selection, focus events, and JavaScript key phases separately. The fixture logs `[field-radio-device] fixture mounted` after React commits. The replay saves the first readable tree and waits separately for the fixture to appear if Android is still starting. Use the Stim port and loopback route by default. If a manually booted emulator uses a different verified route, supply the `metroHost` field in the launch receipt.
 
 ## 2026-12-02 attempt
 
@@ -35,3 +35,14 @@ The updated fixture bundles for Android with the React archive from `489c9d5` an
 | React baseline             | `ad6f3043975bd5d191858b80e19c496e68aa13c3c2b71d03da139c0d7f107d4a` |
 | React render budget repair | `a1d1d47f12521bb9698840493b51bde6c9b9e50dee9809c7d35a412b9357caac` |
 | Utils for both             | `983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3` |
+
+## Android emulator follow-up
+
+Stim served Metro on port 8084. Its build plan reported a cache miss for the staged React dependency. Agent-device booted the same Stim Pixel 6 Android 36 ARM64 AVD and installed the retained Fabric Debug APK. The installed APK matched SHA-256 `54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae`.
+
+Opening the app without a Metro hint cleared its saved debug address and produced an `Unable to load script` redbox. The emulator successfully fetched Metro status from `10.0.2.2:8084`. An open with that explicit address launched the baseline React archive, and Fabric logged the committed fixture mount. The Android snapshot helper timed out before capturing the fixture tree. The repaired archive was staged and served from that same host. Its launch ended in an Android initialization timeout before Fabric or the fixture logged startup. Neither run yielded a focus transition.
+
+| HTTP bundle served by Metro | SHA-256                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| React baseline              | `61d9d0f1589c5c2c462505a58272e136e3fc385f8c554d11ce6040acbf451e58` |
+| React render budget repair  | `700c41584ed4d8c5b0220e9fa10033393b861515d204c05b5ab5ee53371c9915` |
