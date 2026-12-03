@@ -1,0 +1,490 @@
+{
+  "device": {
+    "avd": "stim-app",
+    "serial": "emulator-5556",
+    "sdk": 36,
+    "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "fabric": true,
+    "systemUI": "Cold boot ANR blocked the app wait. The Wait button was confirmed in the Agent Device snapshot and tapped using Android input after the managed press was refused."
+  },
+  "pinned": {
+    "package": {
+      "sourceCommit": "819b9b9ed93441d4b126d6cd25cc87039ab018f0",
+      "archives": {
+        "react": "22a13e1de6122309b8dfa6f2f353664e50bd1f6f4f4563fa339db6d3667036e1",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "fixtureSha256": "15b3cb1ebbca9a7c3cc2138e8c93c290a24c3a76f10378840d925c4e2dd13e8b",
+      "checkedNativeModules": 203,
+      "modules": {
+        "react/dist/native/@exports/popover/index.js": "af01cf361a7fb4debec469c98c5701a30a897be1eb59ef875033fe4d5b319e65",
+        "react/dist/native/rn-host.native.js": "b5a83abe1b0af91cc231be587fb307a8dedaf5e6b78f541f93451c2932287f0c",
+        "react/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js": "9717d36e9264901db03816358d01e8ee5f527c0eb892a4f60ad838be7352831e",
+        "react/dist/native/popover/popup/PopoverPopup.native.js": "26ee652ed483bb0b819acd28a938c9c19b20c6a8d48b09aa5a2a97130fdd5510",
+        "react/dist/native/popover/root/PopoverRoot.native.js": "4e2e933a4d09186d619500acf7c75d2d714f5d2fd17932f715ff88d11ab4adf1",
+        "react/dist/native/utils/popups/focus/FloatingFocusManager.native.js": "3a75b97186cb989a6afc2977422d65a47a59aadcee58e8780d0691d9cd71fcba"
+      }
+    },
+    "checkpoints": {
+      "initial": {
+        "inputFocus": [],
+        "visible": {
+          "trigger": true,
+          "hide-button": true,
+          "editor": true,
+          "popup": true,
+          "outside": true
+        }
+      },
+      "beforeHide": {
+        "inputFocus": ["hide-button"],
+        "visible": {
+          "trigger": true,
+          "hide-button": true,
+          "editor": true,
+          "popup": true,
+          "outside": true
+        }
+      },
+      "noOp": {
+        "inputFocus": ["hide-button"],
+        "visible": {
+          "trigger": true,
+          "hide-button": true,
+          "editor": true,
+          "popup": true,
+          "outside": true
+        }
+      },
+      "afterHide": {
+        "inputFocus": ["trigger"],
+        "visible": {
+          "trigger": true,
+          "hide-button": false,
+          "editor": true,
+          "popup": true,
+          "outside": true
+        }
+      },
+      "intentionalOutside": {
+        "inputFocus": ["outside"],
+        "visible": {
+          "trigger": true,
+          "hide-button": true,
+          "editor": true,
+          "popup": true,
+          "outside": true
+        }
+      },
+      "afterOutsideHide": {
+        "inputFocus": ["outside"],
+        "visible": {
+          "trigger": true,
+          "hide-button": false,
+          "editor": true,
+          "popup": true,
+          "outside": true
+        }
+      }
+    },
+    "hierarchy": {
+      "beforeHide": [
+        "mInTouchMode=false",
+        "com.facebook.react.views.view.ReactViewGroup{4660a43 VFE...C.. ........ 63,169-1017,285 #a aid=1073741825}",
+        "com.facebook.react.views.view.ReactViewGroup{964f8c0 VFE...C.. ........ 63,915-1017,1018 #10}",
+        "com.facebook.react.views.view.ReactViewGroup{5c4ca60 V.E...... ........ 0,0-578,304 #32}",
+        "com.facebook.react.views.view.ReactViewGroup{8419e63 VFE...C.. .F...... 26,26-551,142 #2c aid=1073741826}"
+      ],
+      "noOp": [
+        "mInTouchMode=false",
+        "com.facebook.react.views.view.ReactViewGroup{4660a43 VFE...C.. ........ 63,169-1017,285 #a aid=1073741825}",
+        "com.facebook.react.views.view.ReactViewGroup{964f8c0 VFE...C.. ........ 63,915-1017,1018 #10}",
+        "com.facebook.react.views.view.ReactViewGroup{5c4ca60 V.E...... ........ 0,0-578,304 #32}",
+        "com.facebook.react.views.view.ReactViewGroup{8419e63 VFE...C.. .F...... 26,26-551,142 #2c aid=1073741826}"
+      ],
+      "afterHide": [
+        "mInTouchMode=false",
+        "com.facebook.react.views.view.ReactViewGroup{4660a43 VFE...C.. .F...... 63,169-1017,285 #a aid=1073741825}",
+        "com.facebook.react.views.view.ReactViewGroup{964f8c0 VFE...C.. ........ 63,915-1017,1018 #10}",
+        "com.facebook.react.views.view.ReactViewGroup{5c4ca60 V.E...... ........ 0,0-578,189 #32}",
+        "com.facebook.react.views.view.ReactViewGroup{8419e63 IFE...C.. ......ID 26,26-26,26 #2c aid=1073741826}"
+      ],
+      "afterOutsideHide": [
+        "mInTouchMode=false",
+        "com.facebook.react.views.view.ReactViewGroup{7dba35c VFE...C.. .F...... 63,915-1017,1018 #4e aid=1073741830}",
+        "com.facebook.react.views.view.ReactViewGroup{31de478 V.E...... ........ 0,0-578,189 #68}",
+        "com.facebook.react.views.view.ReactViewGroup{2b4f1db IFE...C.. ......ID 26,26-26,26 #62 aid=1073741829}"
+      ]
+    },
+    "events": [
+      {
+        "time": 1796322658868,
+        "event": "host",
+        "name": "outside",
+        "tag": 16
+      },
+      {
+        "time": 1796322658911,
+        "event": "command",
+        "id": 0,
+        "action": "ready"
+      },
+      {
+        "time": 1796322660565,
+        "event": "host",
+        "name": "hide-button",
+        "tag": 44
+      },
+      {
+        "time": 1796322660579,
+        "event": "host",
+        "name": "popup",
+        "tag": 50
+      },
+      {
+        "time": 1796322661209,
+        "event": "slot-layout",
+        "hidden": false,
+        "height": 52.19047546386719,
+        "connected": true,
+        "tag": 44
+      },
+      {
+        "time": 1796322661567,
+        "event": "request",
+        "name": "hide-button",
+        "tag": 44
+      },
+      {
+        "time": 1796322745052,
+        "event": "focus",
+        "tag": 10
+      },
+      {
+        "time": 1796322761802,
+        "event": "blur",
+        "tag": 10
+      },
+      {
+        "time": 1796322761803,
+        "event": "focus",
+        "name": "hide-button",
+        "tag": 44
+      },
+      {
+        "time": 1796322808821,
+        "event": "command",
+        "id": 1,
+        "action": "noop"
+      },
+      {
+        "time": 1796322826187,
+        "event": "press",
+        "name": "hide-button"
+      },
+      {
+        "time": 1796322826389,
+        "event": "slot-layout",
+        "hidden": true,
+        "height": 8,
+        "connected": true,
+        "tag": 44
+      },
+      {
+        "time": 1796322826417,
+        "event": "blur",
+        "name": "hide-button",
+        "tag": 44
+      },
+      {
+        "time": 1796322826419,
+        "event": "focus",
+        "tag": 10
+      },
+      {
+        "time": 1796322878293,
+        "event": "host",
+        "name": "outside",
+        "tag": 78
+      },
+      {
+        "time": 1796322878486,
+        "event": "command",
+        "id": 2,
+        "action": "reset"
+      },
+      {
+        "time": 1796322878525,
+        "event": "host",
+        "name": "hide-button",
+        "tag": 98
+      },
+      {
+        "time": 1796322878527,
+        "event": "host",
+        "name": "popup",
+        "tag": 104
+      },
+      {
+        "time": 1796322878991,
+        "event": "slot-layout",
+        "hidden": false,
+        "height": 52.19047546386719,
+        "connected": true,
+        "tag": 98
+      },
+      {
+        "time": 1796322879217,
+        "event": "request",
+        "name": "hide-button",
+        "tag": 98
+      },
+      {
+        "time": 1796322909980,
+        "event": "focus",
+        "tag": 72
+      },
+      {
+        "time": 1796322937442,
+        "event": "blur",
+        "tag": 72
+      },
+      {
+        "time": 1796322937443,
+        "event": "focus",
+        "name": "hide-button",
+        "tag": 98
+      },
+      {
+        "time": 1796322941077,
+        "event": "command",
+        "id": 3,
+        "action": "outside"
+      },
+      {
+        "time": 1796322941117,
+        "event": "request",
+        "name": "outside",
+        "tag": 78
+      },
+      {
+        "time": 1796322970807,
+        "event": "blur",
+        "name": "hide-button",
+        "tag": 98
+      },
+      {
+        "time": 1796322970824,
+        "event": "focus",
+        "tag": 72
+      },
+      {
+        "time": 1796322971494,
+        "event": "blur",
+        "tag": 72
+      },
+      {
+        "time": 1796322971495,
+        "event": "focus",
+        "name": "outside",
+        "tag": 78
+      },
+      {
+        "time": 1796322971844,
+        "event": "open-change",
+        "open": false,
+        "reason": "focus-out"
+      },
+      {
+        "time": 1796322991912,
+        "event": "command",
+        "id": 4,
+        "action": "hide"
+      },
+      {
+        "time": 1796322991938,
+        "event": "slot-layout",
+        "hidden": true,
+        "height": 8,
+        "connected": true,
+        "tag": 98
+      }
+    ]
+  },
+  "pre-repair": {
+    "package": {
+      "sourceCommit": "dc7354b3065e194dda97a2bfa0ae1d1ed97ab06a",
+      "archives": {
+        "react": "08aca4c67042a11695a31c3fa47cae61302e9c4496dcd57e8d1aa836813f875d",
+        "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a"
+      },
+      "fixtureSha256": "15b3cb1ebbca9a7c3cc2138e8c93c290a24c3a76f10378840d925c4e2dd13e8b",
+      "checkedNativeModules": 199,
+      "modules": {
+        "react/dist/native/@exports/popover/index.js": "af01cf361a7fb4debec469c98c5701a30a897be1eb59ef875033fe4d5b319e65",
+        "react/dist/native/rn-host.native.js": "18bc078f32b1c1c2fc486257e18742ad2c99b1f57e82ddcb45a7bb92323a0da9",
+        "react/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js": "50c92997963bbef26d6bb111c747bef76523c61bf5e581a74975e6b71b5ff87b",
+        "react/dist/native/popover/popup/PopoverPopup.native.js": "4148d6e4548448c8065b25825cc03d1d16de829bb5a15e1728c115840e0536da",
+        "react/dist/native/popover/root/PopoverRoot.native.js": "d8755a7b82ce8bf4e85cbed6e66a5bad05aaab4e089c90493d191e2c8c03af51",
+        "react/dist/native/utils/popups/focus/FloatingFocusManager.native.js": "d08429367d7bfa6850286a2680024743f55d5597375c06acb858a4f948bd1b61"
+      }
+    },
+    "checkpoints": {
+      "initial": {
+        "inputFocus": ["trigger"],
+        "visible": {
+          "trigger": true,
+          "hide-button": true,
+          "editor": true,
+          "popup": true,
+          "outside": true
+        }
+      },
+      "beforeHide": {
+        "inputFocus": ["hide-button"],
+        "visible": {
+          "trigger": true,
+          "hide-button": true,
+          "editor": true,
+          "popup": true,
+          "outside": true
+        }
+      },
+      "afterHide": {
+        "inputFocus": ["trigger"],
+        "visible": {
+          "trigger": true,
+          "hide-button": false,
+          "editor": true,
+          "popup": true,
+          "outside": true
+        }
+      }
+    },
+    "hierarchy": {
+      "initial": [
+        "mInTouchMode=false",
+        "com.facebook.react.views.view.ReactViewGroup{d30f63f VFE...C.. .F...... 63,169-1017,285 #a aid=1073741825}",
+        "com.facebook.react.views.view.ReactViewGroup{839f36 VFE...C.. ........ 63,915-1017,1018 #10}",
+        "com.facebook.react.views.view.ReactViewGroup{881b530 V.E...... ........ 0,0-578,304 #32}",
+        "com.facebook.react.views.view.ReactViewGroup{f28e3df VFE...C.. ........ 26,26-551,142 #2c}"
+      ],
+      "beforeHide": [
+        "mInTouchMode=false",
+        "com.facebook.react.views.view.ReactViewGroup{d30f63f VFE...C.. ........ 63,169-1017,285 #a aid=1073741825}",
+        "com.facebook.react.views.view.ReactViewGroup{839f36 VFE...C.. ........ 63,915-1017,1018 #10}",
+        "com.facebook.react.views.view.ReactViewGroup{881b530 V.E...... ........ 0,0-578,304 #32}",
+        "com.facebook.react.views.view.ReactViewGroup{f28e3df VFE...C.. .F...... 26,26-551,142 #2c aid=1073741826}"
+      ],
+      "afterHide": [
+        "mInTouchMode=false",
+        "com.facebook.react.views.view.ReactViewGroup{d30f63f VFE...C.. .F...... 63,169-1017,285 #a aid=1073741825}",
+        "com.facebook.react.views.view.ReactViewGroup{839f36 VFE...C.. ........ 63,915-1017,1018 #10}",
+        "com.facebook.react.views.view.ReactViewGroup{881b530 V.E...... ........ 0,0-578,189 #32}",
+        "com.facebook.react.views.view.ReactViewGroup{f28e3df IFE...C.. ......ID 26,26-26,26 #2c aid=1073741826}"
+      ]
+    },
+    "events": [
+      {
+        "time": 1796323058631,
+        "event": "host",
+        "name": "outside",
+        "tag": 16
+      },
+      {
+        "time": 1796323058819,
+        "event": "command",
+        "id": 0,
+        "action": "ready"
+      },
+      {
+        "time": 1796323059810,
+        "event": "host",
+        "name": "hide-button",
+        "tag": 44
+      },
+      {
+        "time": 1796323059821,
+        "event": "host",
+        "name": "popup",
+        "tag": 50
+      },
+      {
+        "time": 1796323059987,
+        "event": "slot-layout",
+        "hidden": false,
+        "height": 52.19047546386719,
+        "connected": true,
+        "tag": 44
+      },
+      {
+        "time": 1796323060006,
+        "event": "request",
+        "name": "popup",
+        "tag": 50
+      },
+      {
+        "time": 1796323060035,
+        "event": "focus",
+        "tag": 4
+      },
+      {
+        "time": 1796323060036,
+        "event": "blur",
+        "tag": 4
+      },
+      {
+        "time": 1796323060036,
+        "event": "focus",
+        "tag": 10
+      },
+      {
+        "time": 1796323143125,
+        "event": "blur",
+        "tag": 10
+      },
+      {
+        "time": 1796323143132,
+        "event": "focus",
+        "name": "hide-button",
+        "tag": 44
+      },
+      {
+        "time": 1796323145139,
+        "event": "press",
+        "name": "hide-button"
+      },
+      {
+        "time": 1796323146174,
+        "event": "slot-layout",
+        "hidden": true,
+        "height": 8,
+        "connected": true,
+        "tag": 44
+      },
+      {
+        "time": 1796323146216,
+        "event": "blur",
+        "name": "hide-button",
+        "tag": 44
+      },
+      {
+        "time": 1796323146502,
+        "event": "focus",
+        "tag": 10
+      }
+    ]
+  },
+  "release": {
+    "appPreferencesAndApkMatched": true,
+    "secureAndSystemSettingsMatched": true,
+    "bootCounterAdvancedInsideReadOnlySession": true,
+    "adbReverseMatched": true,
+    "readOnlyDiskHashesMatched": true,
+    "appStopped": true,
+    "deviceClaimReleased": true,
+    "emulatorStopped": true,
+    "metrosStopped": [8186, 8187]
+  }
+}
