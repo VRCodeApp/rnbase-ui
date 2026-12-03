@@ -34,6 +34,21 @@ const clickTitles = [
   "useClick › stickIfOpen false closes a hover-opened popup on first click",
 ];
 
+const clientPointPath = "utils/popups/interactions/useClientPoint.test.tsx";
+const clientPointTitles = [
+  "updates position from trigger props",
+  "uses trigger element when dom reference is missing",
+  "renders at mouse event coords",
+  "cleans up window listener when closing or disabling",
+  "clears virtual references on unmount without retaining a stale DOM reference",
+  "axis x",
+  "axis y",
+  "keeps the reference size on the untracked axis when tracking $axis",
+  "removes window listener when cursor lands on floating element",
+  "reattaches window listener after cursor returns from floating element to reference",
+  "restores the DOM reference when opened by a non-mouse event",
+];
+
 const hoverTriggerPath = "utils/popups/interactions/useHoverTriggerInteraction.test.tsx";
 const hoverTriggerTitles = [
   "useHoverTriggerInteraction › does not treat child target as inactive when handlers are on a wrapper",
@@ -64,6 +79,7 @@ const hoverPopupExisting = [
 
 const dedicatedCases = {
   [clickPath]: { "private-pointer-click.native.test.tsx": clickTitles },
+  [clientPointPath]: { "private-client-point.native.test.tsx": clientPointTitles },
   [hoverTriggerPath]: { "private-hover-trigger.native.test.tsx": hoverTriggerTitles },
   [hoverPopupPath]: {
     "utility-hover-popup.native.test.tsx": hoverPopupExisting,
@@ -130,6 +146,32 @@ const residualsByPath = {
       "Both variants use a real registered native descendant and a delivered related host. Platform delivery of relatedTarget for open and retained closed surfaces requires a device.",
     ],
   ],
+  [clientPointPath]: [
+    [
+      "uses trigger element when dom reference is missing",
+      "Checks the exact cursor coordinate and measured untracked native anchor axis via the registered host. React Native has no separate DOM reference slot.",
+    ],
+    [
+      "renders at mouse event coords",
+      "Checks all pinned trigger coordinates and delivers the original outside movements. The native trigger scope ignores unrelated movement where the browser follows document.body while open.",
+    ],
+    [
+      "cleans up window listener when closing or disabling",
+      "Checks native anchor stability while closed, trigger-scope isolation on reopen, and real-host restoration on disable. React Native has no window listener to unregister.",
+    ],
+    [
+      "clears virtual references on unmount without retaining a stale DOM reference",
+      "Installs a hook-owned virtual anchor by delivering a pointer event, verifies disable restores the measured host, and checks unmount clears the override. The native hook avoids clearing an override owned by another interaction.",
+    ],
+    [
+      "removes window listener when cursor lands on floating element",
+      "Replays landing and outside movement and verifies the native cursor anchor stays put. The native trigger never installs a window listener.",
+    ],
+    [
+      "reattaches window listener after cursor returns from floating element to reference",
+      "Replays landing, leaves the native cursor unchanged on outside movement, and checks resumed position updates when the pointer returns to the trigger. Following a subsequent document.body move is browser-specific.",
+    ],
+  ],
 };
 for (const [path, entries] of Object.entries(residualsByPath)) {
   behaviorResiduals.push(
@@ -152,6 +194,9 @@ const alternateTitles = new Map([
     hoverPopupTitles[1],
     ["stays open", "closes"].map((name) => hoverPopupTitles[1].replace("$name", name)),
   ],
+  ...clientPointTitles
+    .filter((title) => title.includes("$axis"))
+    .map((title) => [title, ["x", "y"].map((axis) => title.replace("$axis", axis))]),
 ]);
 
 function portalTitleVariants(title) {
