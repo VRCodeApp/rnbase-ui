@@ -147,7 +147,9 @@ At source commit `de99a4de`, all 10,433 native conformance tests passed across 6
 
 The same source passed 219 native family tests, 162 of the 183 pinned utility runtime cases, and all ten end-to-end renderer scenarios. Five of the ten scenarios also passed on the iPhone simulator, including the three Slider gestures, Field validation from text edits and Select validation from option taps. [Per-scenario device evidence](upstream-e2e.md)
 
-At `a5f750c4`, the inventory maps 8,939 upstream declarations, including 8,442 public cases and 497 private implementation cases. Of these, 6,649 have complete native equivalents and 2,290 retain one or more assertions. The 70 affected tests at this revision passed, with 67 upstream executions and three native controls. The preceding focus and Drawer batch passed 510 tests in 40 suites.
+At `335c4779`, the inventory maps 8,941 upstream declarations, including 8,444 public cases and 497 private implementation cases. Of these, 6,649 have complete native equivalents and 2,292 retain one or more assertions. The 434 affected tests passed, including 403 upstream executions and 31 native controls.
+
+On iPhone, opening a Combobox with an external editor hid the trigger from the accessibility tree. The editor kept focus, and closing the popup exposed the trigger again. The modal keyboard case also passed the packed renderer and Android JVM checks. Physical modal Tab traversal remains open. [Combobox results](combobox-root-boundaries.md)
 
 A pen press followed by a compatibility touch move previously started dragging the Drawer. On the repaired package, the 10-point move reached the button and left the popup in place. A fresh finger contact still dragged it. The packed Drawer and Menu run passed 448 cases. Actual stylus event delivery remains a device check. [Drawer gesture tests](drawer-gesture-targets.native.test.tsx)
 
@@ -173,13 +175,13 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |           51 |                      98 |
+| Unported public behavior                 |           49 |                      96 |
 | Reviewed, unported private behavior      |            9 |                      12 |
 | Browser-only                             |          627 |                     806 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
 
-The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Menu and Combobox account for 18 and three open public declarations respectively. Other gaps include assistive activation, hardware focus traversal, IME composition, and the image cache’s first displayed frame.
+The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Menu has 18 open public declarations. The remaining Combobox declaration checks the origin of a programmatic DOM input event. Other gaps include assistive activation, hardware focus traversal, IME composition, and the image cache’s first displayed frame.
 
 Generated web results measure fidelity on web. Native Jest results cover the public native exports, and device verification covers physical input and screen-reader behavior. Root `vp test` runs the source-level web host tests in jsdom before the generated package exists.
