@@ -2804,6 +2804,31 @@ for (const title of [popoverCloseFocusTitle, popoverWithoutCloseFocusTitle]) {
   });
 }
 
+const dialogPopupItemFocus =
+  "<Dialog.Popup /> › return focus when opened from a popup item › returns focus to the $name trigger";
+const dialogDetachedItemFocus =
+  "<Dialog.Root /> › returns focus to the menu trigger when a detached dialog trigger unmounts";
+dedicatedCases["dialog/popup/DialogPopup.test.tsx"]["dialog-item-focus-return.native.test.tsx"] = [
+  dialogPopupItemFocus,
+];
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-item-focus-return.native.test.tsx"] = [
+  dialogDetachedItemFocus,
+];
+behaviorResiduals.push(
+  {
+    file: "src/dialog/popup/DialogPopup.test.tsx",
+    title: dialogPopupItemFocus,
+    remaining:
+      "All four source and retention variants exercise the public item press, Escape, and requested trigger focus. The renderer delivers source popup focus and the fixture passes an explicit Close initialFocus ref. Verify source focus and default Close focus with hardware Escape on device, including a press that leaves the trigger unfocused.",
+  },
+  {
+    file: "src/dialog/root/DialogRoot.test.tsx",
+    title: dialogDetachedItemFocus,
+    remaining:
+      "Native observes initial focus on Menu.List, opens the detached trigger rendered as a Menu.Item, and checks the request to restore menu trigger focus after Escape. The fixture derives host connectivity from the real renderer unmount. Verify Fabric isConnected and physical focus on device.",
+  },
+);
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

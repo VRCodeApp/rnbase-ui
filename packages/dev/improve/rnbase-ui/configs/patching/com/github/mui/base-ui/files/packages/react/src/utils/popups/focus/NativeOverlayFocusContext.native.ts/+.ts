@@ -27,6 +27,10 @@ export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
 // own that work so removing the whole subtree cancels it.
 const pendingFocus = new WeakMap<object, (() => void) | null>();
 const focusOwnerByEvent = new WeakSet<object>();
+const popupOriginByTarget = new WeakMap<NativeFocusTarget, {
+  store: PopupInteractionStore;
+  anchor: NativeFocusTarget;
+}>();
 const modalFocusByContext = new WeakMap<object, { store: PopupInteractionStore; target: NativeFocusTarget }>();
 const modalParentByStore = new WeakMap<object, object>();
 
@@ -37,8 +41,21 @@ export function recordNativeOverlayFocus(
 ) {
   if (focusOwnerByEvent.has(event.nativeEvent)) return;
   focusOwnerByEvent.add(event.nativeEvent);
-  const target = modal && store.select("open") ? getNativeFocusTarget(event.target) : null;
-  if (target) modalFocusByContext.set(store.context, { store, target });
+  const target = store.select("open") ? getNativeFocusTarget(event.target) : null;
+  if (!target) return;
+  const anchor = getNativeFocusTarget(store.select("anchorElement"));
+  if (anchor) {
+    popupOriginByTarget.set(target, { store, anchor });
+  } else {
+    popupOriginByTarget.delete(target);
+  }
+  if (modal) modalFocusByContext.set(store.context, { store, target });
+}
+
+export function getClosedNativeOverlayTrigger(target: NativeFocusTarget | null): NativeFocusTarget | null {
+  const origin = target ? popupOriginByTarget.get(target) : undefined;
+  // A source popup may be kept mounted but hidden when its item opens another overlay.
+  return origin && !origin.store.select("open") ? getNativeFocusTarget(origin.anchor) : null;
 }
 
 export function useNativeModalFocusParent(store: object, parentContext: object | undefined) {
