@@ -946,6 +946,71 @@ const compositeListIndex = "internals/composite/listIndex.test.ts";
 const filterClear = "filter-dropdown/clear/FilterDropdownClear.test.tsx";
 const filterRoot = "filter-dropdown/root/FilterDropdownRoot.test.tsx";
 const useLabel = "internals/labelable-provider/useLabel.test.tsx";
+const useLabelDestinationCases = [
+  {
+    line: 73,
+    title:
+      "useLabel › %s › focuses the trigger in its shadow root without opening the popup (outer matching ID: %s)",
+    nativeTitle:
+      "native useLabel › %s › focuses the host in the mounted destination without opening (outer matching ID: %s)",
+    components: ["select", "combobox", "field"],
+    parameterTitles: () =>
+      ["Select.Label", "Combobox.Label", "Field.Label"].flatMap((component) =>
+        [false, true].map(
+          (duplicate) =>
+            `native useLabel › ${component} › focuses the host in the mounted destination without opening (outer matching ID: ${duplicate})`,
+        ),
+      ),
+    remaining:
+      "Both native variants request focus on the trigger in a mounted destination without opening. ShadowRoot.activeElement, document.activeElement retargeting to the shadow host, and DOM lookup in the presence of a matching outer ID still require the browser.",
+  },
+  {
+    line: 108,
+    title: "useLabel › preserves native label activation inside a shadow root",
+    nativeTitle:
+      "native useLabel › focuses the stock text editor from its default Field.Label in a mounted destination",
+    components: ["field"],
+    remaining:
+      "The default Field.Label requests focus on the mounted native editor. The browser's automatic HTML label activation and ShadowRoot.activeElement still require the original fixture.",
+  },
+  {
+    line: 138,
+    title: "useLabel › focuses a control in the light DOM from a label in a shadow root",
+    nativeTitle:
+      "native useLabel › focuses the inline Combobox trigger from a mounted portal without opening",
+    components: ["combobox"],
+    remaining:
+      "The portaled Combobox label requests focus on the inline native trigger. A ReactDOM portal into ShadowRoot and focus in the light DOM still require the browser.",
+  },
+  {
+    line: 165,
+    title:
+      "useLabel › focuses a control in an ancestor shadow root from a label in a nested shadow root",
+    nativeTitle:
+      "native useLabel › focuses the Combobox trigger in the outer destination from the nested portal without opening",
+    components: ["combobox"],
+    remaining:
+      "The native label and trigger mount into separate nested PortalHosts. Resolving a control in an ancestor ShadowRoot and reading that root's activeElement still require the browser.",
+  },
+  {
+    line: 198,
+    title: "useLabel › does not throw when a label is clicked in a detached React root",
+    nativeTitle:
+      "native useLabel › focuses only the current Select trigger in an independent native render root",
+    components: ["field", "select"],
+    remaining:
+      "In an independent native render root, pressing the label with and without a registered trigger completes and only the current trigger receives a focus request. A detached ReactDOM container, HTMLElement.click(), and the window error event remain browser-specific.",
+  },
+  {
+    line: 232,
+    title:
+      "useLabel › does not focus the control when a composed click originates inside a nested button",
+    nativeTitle: "native useLabel › dispatches a nested button press only to the button",
+    components: ["field", "button"],
+    remaining:
+      "The stock native responder invokes the nested action alone. A MouseEvent crossing a ShadowRoot and the composed-path check for an interactive ancestor still require the browser.",
+  },
+];
 
 const filterRootFocusCases = [
   "keeps focus on the input when the list or popup background is clicked",
@@ -1189,6 +1254,16 @@ const buttonServerRole = "useButton › server-side rendering › should server-
 const buttonServerDisabled = "useButton › server-side rendering › adds disabled attribute";
 
 const dedicatedCases = {
+  [useLabel]: {
+    "portaled-label-focus.native.test.tsx": useLabelDestinationCases.map(
+      ({ line, title, nativeTitle, parameterTitles }) => ({
+        line,
+        title,
+        nativeTitle,
+        parameterTitles: parameterTitles ?? (() => [nativeTitle]),
+      }),
+    ),
+  },
   [useButton]: {
     "use-button-server.native.test.tsx": [buttonServerRole, buttonServerDisabled],
   },
@@ -1404,6 +1479,16 @@ function utilityDisposition(file, title) {
     const reason = compositeListBrowserGaps.get(title);
     if (reason) return { ...classified, status: "browser-only", reason };
   }
+  const labelDestination =
+    path === useLabel && useLabelDestinationCases.find((entry) => entry.title === title);
+  if (labelDestination) {
+    return {
+      family: "internals/labelable-provider",
+      publicEntries: labelDestination.components.map(
+        (component) => `@rnbase-ui/react/${component}`,
+      ),
+    };
+  }
   const browserReason =
     browserFiles.get(file) ??
     (title.includes("shadow root") || title.includes("shadow boundary")
@@ -1444,14 +1529,6 @@ function utilityDisposition(file, title) {
   }
   if (file === `src/${compositeRoot}` && compositeRootGaps.has(title)) {
     return { ...classified, ...compositeRootGaps.get(title) };
-  }
-  if (file === `src/${useLabel}` && /detached React root|composed click/.test(title)) {
-    return {
-      ...classified,
-      status: "browser-only",
-      reason:
-        "Depends on a detached ReactDOM container or a composed click from a Shadow DOM descendant. The native Field/Select/Combobox label path uses registered control actions.",
-    };
   }
   if (
     file === `src/${useButton}` &&
@@ -1540,6 +1617,12 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...useLabelDestinationCases.map(({ line, title, remaining }) => ({
+    file: `src/${useLabel}`,
+    line,
+    title,
+    remaining,
+  })),
   {
     file: `src/${compositeList}`,
     line: 1294,

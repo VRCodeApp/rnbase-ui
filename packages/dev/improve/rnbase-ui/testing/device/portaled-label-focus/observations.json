@@ -1,0 +1,268 @@
+{
+  "sourceRevision": "7d4f2a419dcdfbb60e4530a9ee2d8da57002afda",
+  "android": {
+    "avd": "stim-app",
+    "api": 36,
+    "serial": "emulator-5556",
+    "reactNative": "0.88.1",
+    "renderer": "Fabric",
+    "retainedApkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+  },
+  "packageSha256": {
+    "react": "a878778ec4c7aa9a4e825779322bd15bbed3997a490683d73916a940a00c7a81",
+    "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+  },
+  "stagedFixtureSha256": "79a3e8d12d18c66d7e37eb64f37729567b3fb86f2718ec8f8629b7c124a0cfa3",
+  "metroModulesVerifiedAgainstArchives": 254,
+  "nativeModuleSha256": {
+    "native/button/Button.native.js": "93fb80425f5a621ce20754fa2bab664d6ad922175076377b131fe629f68b9e4e",
+    "native/combobox/label/ComboboxLabel.native.js": "ee54e7b3787f705829958b535d6c97828f5f85bbe238a8aa2e847e0745ea78e3",
+    "native/combobox/trigger/ComboboxTrigger.native.js": "6c812b7caa87dc98b961b3f8e9f6376e97afb3ed4e551f2ffe2c5f6c68541936",
+    "native/field/control/FieldControl.native.js": "1f93296ec5f8456fcef72c2ac6609331a016b89dba68bfa3efe2fccf8706fad9",
+    "native/field/label/FieldLabel.native.js": "e0fea840f88da5b415b4830e6622ef4fe050839678c798b20e7244b159dde710",
+    "native/utils/popups/portal/NativePortalHost.native.js": "f2b6f73be48cdd6cf570076369d788dbb1b8cc37a8c1f156166676787517111e"
+  },
+  "events": [
+    {
+      "timestamp": 1796306444812,
+      "mode": "inline-trigger",
+      "event": "ready"
+    },
+    {
+      "timestamp": 1796306469402,
+      "mode": "inline-trigger",
+      "event": "label-press",
+      "target": 0
+    },
+    {
+      "timestamp": 1796306469407,
+      "mode": "inline-trigger",
+      "event": "trigger-focus-request",
+      "target": 0
+    },
+    {
+      "timestamp": 1796306472757,
+      "mode": "inline-trigger",
+      "event": "label-press",
+      "target": 1
+    },
+    {
+      "timestamp": 1796306475343,
+      "mode": "inline-trigger",
+      "event": "label-press",
+      "target": 2
+    },
+    {
+      "timestamp": 1796306475343,
+      "mode": "inline-trigger",
+      "event": "trigger-focus-request",
+      "target": 2
+    },
+    {
+      "timestamp": 1796306476445,
+      "mode": "nested-portal",
+      "event": "ready"
+    },
+    {
+      "timestamp": 1796306476984,
+      "mode": "nested-portal",
+      "event": "label-press",
+      "target": 0
+    },
+    {
+      "timestamp": 1796306476985,
+      "mode": "nested-portal",
+      "event": "trigger-focus-request",
+      "target": 0
+    },
+    {
+      "timestamp": 1796306478007,
+      "mode": "nested-portal",
+      "event": "label-press",
+      "target": 1
+    },
+    {
+      "timestamp": 1796306479042,
+      "mode": "nested-portal",
+      "event": "label-press",
+      "target": 2
+    },
+    {
+      "timestamp": 1796306479043,
+      "mode": "nested-portal",
+      "event": "trigger-focus-request",
+      "target": 2
+    },
+    {
+      "timestamp": 1796306479604,
+      "mode": "nested-button",
+      "event": "ready"
+    },
+    {
+      "timestamp": 1796306480057,
+      "mode": "nested-button",
+      "event": "action-press"
+    },
+    {
+      "timestamp": 1796306480506,
+      "mode": "nested-button",
+      "event": "label-press"
+    },
+    {
+      "timestamp": 1796306480545,
+      "mode": "nested-button",
+      "event": "editor-focus"
+    }
+  ],
+  "tapObservations": [
+    {
+      "mode": "inline-trigger",
+      "step": "select scenario",
+      "point": [166, 186],
+      "targetState": "Target 0",
+      "triggerExposed": true,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "inline-trigger",
+      "step": "initial label",
+      "point": [540, 745],
+      "targetState": "Target 0",
+      "triggerExposed": true,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "inline-trigger",
+      "step": "remove trigger",
+      "point": [540, 338],
+      "targetState": "Target 1",
+      "triggerExposed": false,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "inline-trigger",
+      "step": "label without trigger",
+      "point": [540, 745],
+      "targetState": "Target 1",
+      "triggerExposed": false,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "inline-trigger",
+      "step": "mount trigger replacement",
+      "point": [540, 338],
+      "targetState": "Target 2",
+      "triggerExposed": true,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "inline-trigger",
+      "step": "replacement label",
+      "point": [540, 745],
+      "targetState": "Target 2",
+      "triggerExposed": true,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "nested-portal",
+      "step": "select scenario",
+      "point": [441, 186],
+      "targetState": "Target 0",
+      "triggerExposed": true,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "nested-portal",
+      "step": "initial label",
+      "point": [540, 745],
+      "targetState": "Target 0",
+      "triggerExposed": true,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "nested-portal",
+      "step": "remove trigger",
+      "point": [540, 338],
+      "targetState": "Target 1",
+      "triggerExposed": false,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "nested-portal",
+      "step": "label without trigger",
+      "point": [540, 745],
+      "targetState": "Target 1",
+      "triggerExposed": false,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "nested-portal",
+      "step": "mount trigger replacement",
+      "point": [540, 338],
+      "targetState": "Target 2",
+      "triggerExposed": true,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "nested-portal",
+      "step": "replacement label",
+      "point": [540, 745],
+      "targetState": "Target 2",
+      "triggerExposed": true,
+      "triggerFocused": false,
+      "unrelatedFocused": false,
+      "popupExposed": false
+    },
+    {
+      "mode": "nested-button",
+      "step": "select scenario",
+      "point": [728, 186],
+      "editorFocused": false
+    },
+    {
+      "mode": "nested-button",
+      "step": "tap nested action",
+      "point": [115, 472],
+      "editorFocused": false
+    },
+    {
+      "mode": "nested-button",
+      "step": "tap parent label",
+      "point": [129, 345],
+      "editorFocused": true
+    }
+  ],
+  "stimErrorCount": 0,
+  "restored": [
+    "APK identity",
+    "debug preferences",
+    "reverse mappings",
+    "default IME",
+    "accessibility services",
+    "launcher",
+    "emulator shutdown",
+    "Metro port"
+  ]
+}
