@@ -34,7 +34,7 @@ for (const [name, component] of Object.entries({ Menu, Select })) {
     `src/${name.toLowerCase()}/filter-root/${name}FilterRoot.test.tsx`,
     "filterablePopupConformanceTests",
     { [name]: component, pressFilterKeys },
-    { nativeFile: "filterable-hardware-space.native.test.tsx" },
+    { nativeFile: "filterable-editor.native.test.tsx" },
   );
 }
 

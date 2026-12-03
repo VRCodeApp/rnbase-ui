@@ -48,6 +48,7 @@ import { refreshNativeListViewport } from '../../utils/popups/viewport/nativeLis
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
 import { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
 import { nativePortalContains, useAcceptedNativePortalFocusOut } from '../../utils/popups/portal/NativePortalHost.native';
+import { getNativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
 import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/useNativeContextMenuTrigger.native';`,
@@ -90,6 +91,7 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
       find("const direction = useDirection();"),
       `
   const pointerHighlightedItem = React.useRef<HTMLElement | undefined>(undefined);
+  const focusedItemRef = React.useRef<HTMLElement | null>(null);
   const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');
   const hoverChildOfFilteredMenu =
     parent.type === 'menu' && parentVirtualFocus && !virtualFocus && lastOpenChangeReason === REASONS.triggerHover;
@@ -250,17 +252,31 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
         event.nativeEvent.pointerType === 'touch' || event.currentTarget !== pointerHighlightedItem.current) {
       return;
     }
-    const related = (event.relatedTarget ?? event.nativeEvent.relatedTarget) as Node | null;
-    if (related && typeof related === 'object' &&
-        store.context.itemDomElements.current.some((item) => item === related || item?.contains?.(related))) {
+    const related = getNativeFocusTarget(event.relatedTarget ?? event.nativeEvent.relatedTarget);
+    if (related && store.context.itemDomElements.current.some((item) => nativePortalContains(item, related))) {
       return;
     }
     store.setActiveIndex(null, REASONS.pointer, event.nativeEvent);
+    if (focusedItemRef.current === event.currentTarget) {
+      store.context.popupRef.current?.focus();
+    }
+  });
+  const onPlainItemFocus = useStableCallback((event: React.FocusEvent<HTMLElement>) => {
+    focusedItemRef.current = event.currentTarget;
+    onItemFocus?.(event);
+  });
+  const onPlainItemBlur = useStableCallback((event: React.FocusEvent<HTMLElement>) => {
+    if (focusedItemRef.current === event.currentTarget) focusedItemRef.current = null;
   });
   const onPointerLeave = virtualFocus ? onItemPointerLeave : onPlainItemPointerLeave;
   const itemProps = React.useMemo(
-    () => ({ onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave }),
-    [onItemFocus, onItemPointerMove, onPointerLeave],
+    () => ({
+      onFocus: virtualFocus ? onItemFocus : onPlainItemFocus,
+      onBlur: virtualFocus ? undefined : onPlainItemBlur,
+      onPointerMove: onItemPointerMove,
+      onPointerLeave,
+    }),
+    [virtualFocus, onItemFocus, onPlainItemFocus, onPlainItemBlur, onItemPointerMove, onPointerLeave],
   );`,
     );
     for (const node of root.findAll<"method_definition">({

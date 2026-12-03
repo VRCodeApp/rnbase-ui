@@ -21,7 +21,12 @@ const {
   testName,
   upstreamReact,
 } = require("#upstream");
-const { deliverPressEvent, nativeBubble } = require("#overlay-fixture");
+const {
+  deliverAcceptedNativeFocus,
+  deliverPressEvent,
+  nativeBubble,
+  withNativeHostAncestors,
+} = require("#overlay-fixture");
 const { sharedCases } = require("#shared-selection");
 
 // The test renderer exposes host props separately from the RN preset's public ref.
@@ -173,12 +178,28 @@ async function dispatchListNavigationKey(target, { key }) {
   return !event.defaultPrevented;
 }
 
-async function pointer(target, event) {
+function containsNativeHost(parent, target) {
+  for (let node = target; node; node = node.parent) {
+    if (node === parent) return true;
+  }
+  return false;
+}
+
+async function leavePopupListHost(node, destination, fields) {
+  const leave = () =>
+    pointer(node, "pointerLeave", {
+      ...fields,
+      relatedTarget: destination && hostInstance(destination),
+    });
+  return destination ? withNativeHostAncestors(destination, leave) : leave();
+}
+
+async function pointer(target, event, details) {
   const host = hostInstance(target);
   const type = event.toLowerCase();
   await fireEvent(target, event, {
     type,
-    nativeEvent: { type, pointerType: "mouse" },
+    nativeEvent: { type, pointerType: "mouse", ...details },
     target: host,
     currentTarget: host,
     preventDefault() {},
@@ -303,6 +324,7 @@ async function render(
   const result = await renderFixture(React.createElement(View));
   await result.rerender(wrap(element));
   const user = result.user;
+  let hoveredListHost;
   return {
     ...result,
     rerender: (node) => result.rerender(wrap(node)),
@@ -323,13 +345,25 @@ async function render(
         }
         return user.press(node);
       },
-      hover: (node) =>
-        listRefs
-          ? nativeBubble(node, "onPointerMove", {
-              type: "pointermove",
-              nativeEvent: { pointerType: "mouse" },
-            })
-          : pointer(node, "pointerMove"),
+      async hover(node) {
+        if (!listRefs) return pointer(node, "pointerMove");
+        if (
+          hoveredListHost &&
+          containsNativeHost(testing.screen.container, hoveredListHost) &&
+          !containsNativeHost(hoveredListHost, node)
+        ) {
+          await leavePopupListHost(hoveredListHost, node);
+        }
+        hoveredListHost = node;
+        const beforeFocus = focusedPopupListHost(listRefs, false);
+        await nativeBubble(node, "onPointerMove", {
+          type: "pointermove",
+          nativeEvent: { pointerType: "mouse" },
+        });
+        if (beforeFocus !== node && focusedPopupListHost(listRefs, false) === node) {
+          await deliverAcceptedNativeFocus(node);
+        }
+      },
       async pointer({ keys, target }) {
         if (!listRefs || keys !== "[MouseRight]")
           throw new Error(`Unsupported native pointer sequence ${keys}`);
@@ -670,6 +704,8 @@ function nativeSyntax(selected, helper) {
         }
       }
       if (ts.isPropertyAccessExpression(node)) {
+        if (helper === "popupListConformanceTests" && node.name.text === "firstElementChild")
+          return call("firstNativeChild", [ts.visitNode(node.expression, visit)]);
         if (
           helper === "popupListConformanceTests" &&
           node.name.text === "textContent" &&
@@ -708,6 +744,14 @@ function nativeSyntax(selected, helper) {
       }
       if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
         const { expression: receiver, name } = node.expression;
+        if (
+          helper === "popupListConformanceTests" &&
+          name.text === "toBeInstanceOf" &&
+          node.arguments[0]?.getText() === "HTMLElement" &&
+          ts.isCallExpression(receiver)
+        ) {
+          return call("expectNativeChild", [ts.visitNode(receiver.arguments[0], visit)]);
+        }
         if (name.text === "skipIf") return ts.visitNode(receiver, visit);
         if (name.text === "getAttribute")
           return call("attribute", [ts.visitNode(receiver, visit), ...node.arguments]);
@@ -800,6 +844,27 @@ function nativeSyntax(selected, helper) {
             : event;
         }
         if (ts.isIdentifier(receiver) && receiver.text === "fireEvent") {
+          if (
+            helper === "popupListConformanceTests" &&
+            ["pointerDown", "pointerCancel", "pointerLeave"].includes(name.text)
+          ) {
+            return factory.createAwaitExpression(
+              call("listPointerEvent", [
+                ts.visitNode(node.arguments[0], visit),
+                factory.createStringLiteral(name.text),
+                ts.visitNode(node.arguments[1], visit),
+              ]),
+            );
+          }
+          if (helper === "filterablePopupConformanceTests" && name.text === "pointerLeave") {
+            return factory.createAwaitExpression(
+              call("pointer", [
+                ts.visitNode(node.arguments[0], visit),
+                factory.createStringLiteral("pointerLeave"),
+                ts.visitNode(node.arguments[1], visit),
+              ]),
+            );
+          }
           if (helper === "popupFocusPropsTests" && name.text === "pointerDown") {
             return factory.createAwaitExpression(
               call("focusPointerDown", ts.visitNodes(node.arguments, visit)),
@@ -1097,17 +1162,29 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       return nativeText(item);
     },
     pointer,
+    firstNativeChild(node) {
+      return node.children.find((child) => typeof child === "object") ?? null;
+    },
+    expectNativeChild(node) {
+      expect(node).toBeOnTheScreen();
+      expect(hostInstance(node)).toHaveProperty("focus", expect.any(Function));
+    },
+    async listPointerEvent(node, type, { relatedTarget, ...fields }) {
+      if (type === "pointerLeave") return leavePopupListHost(node, relatedTarget, fields);
+      return deliverPressEvent(node, type[0].toUpperCase() + type.slice(1), {
+        ...fields,
+        isPrimary: true,
+        pointerId: 2,
+        button: 0,
+        buttons: type === "pointerDown" ? 1 : 0,
+      });
+    },
     recordListRef: (id) => (node) => {
       if (node) listRefs.set(id, node);
       else listRefs.delete(id);
     },
     focusedPopupListHost: (required) => focusedPopupListHost(listRefs, required),
-    containsNativeHost(parent, active) {
-      for (let child = active; child; child = child.parent) {
-        if (parent === child) return true;
-      }
-      return false;
-    },
+    containsNativeHost,
     dispatchListNavigationKey,
     async pressListSubmitControl(onSubmit) {
       await testing.userEvent.setup().press(nativeScreen.getByRole("button", { name: "Submit" }));

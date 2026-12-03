@@ -17,7 +17,7 @@ export function deliverPressEvent<T extends object>(
 export function nativeBubble(
   target: Node,
   handler: string,
-  event: { nativeEvent: object; key?: string; relatedTarget?: object | null },
+  event: { nativeEvent: object; type?: string; key?: string; relatedTarget?: object | null },
 ): Promise<{ defaultPrevented: boolean }>;
 export function deliverAcceptedNativeFocus(node: Node): Promise<{ type: string; target: number }>;
 export function flushOverlayCloseFocus(): Promise<void>;

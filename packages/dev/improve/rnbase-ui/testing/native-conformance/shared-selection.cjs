@@ -69,7 +69,13 @@ const popupCompletionFile = "shared-popup-completion.native.test.tsx";
 const popupCompletionControls = {};
 const nativeContracts = {
   [popupCompletionFile]: popupCompletionControls,
-  "filterable-hardware-space.native.test.tsx": {
+  "shared-list-pointer-fabric.native.test.tsx": {
+    "preserves a Menu highlight when Fabric delivers another item's child as the leave destination": 1,
+  },
+  "shared-list.native.test.tsx": {
+    "keeps focus on a custom editor after a previously focused Menu item loses hover": 1,
+  },
+  "filterable-editor.native.test.tsx": {
     "binds hardware keys only to the editable open Select filter and preserves the public ref": 1,
   },
   "shared-focus.native.test.tsx": {
@@ -440,6 +446,28 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     {
       ...registration,
       remaining:
+        "The native renderer delivers mouse leave and touch cancellation to mounted hosts, and checks highlight, focus requests and activation. OS hit testing, scroll takeover and physical focus remain unverified.",
+    },
+    "Popup list conformance › pointer",
+    [
+      "clears the highlight when the pointer leaves the list without leaving focus on an item",
+      "keeps the highlight when a touch scroll starts on the highlighted item",
+      "clears the highlight when the pointer leaves an item to outside the document",
+    ],
+  );
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The leave names the native child host inside the next item. Host ancestry and highlight are checked on the rendered tree. Stock Android's pointer payload omits relatedTarget, and OS hit testing and the browser DOM destination remain open.",
+    },
+    "Popup list conformance › pointer",
+    ["keeps the highlight when the pointer moves straight onto content inside another item"],
+  );
+  addCases(
+    {
+      ...registration,
+      remaining:
         "The native renderer delivers pointer and key events to the public component and checks the highlighted host and native focus requests. OS input focus and physical mouse delivery remain unverified.",
     },
     "Popup list conformance › pointer",
@@ -630,7 +658,7 @@ for (const part of ["Menu", "Select"]) {
   addCases(
     {
       ...registration,
-      nativeFile: "filterable-hardware-space.native.test.tsx",
+      nativeFile: "filterable-editor.native.test.tsx",
       remaining:
         "The Android editor binding handles delivered navigation and an empty-editor Space. With text present the stock editor supplies the edit. Installed hardware delivery, soft-keyboard Space and iOS remain open.",
     },
@@ -640,6 +668,16 @@ for (const part of ["Menu", "Select"]) {
       "does nothing while the input is empty and no item is highlighted",
       "types into a non-empty input with a highlighted item",
     ],
+  );
+  addCases(
+    {
+      ...registration,
+      nativeFile: "filterable-editor.native.test.tsx",
+      remaining:
+        "The native renderer delivers a mouse move and leave to the item and checks the active item after filtering. Platform pointer hit testing and the movement of the painted rows remain unverified.",
+    },
+    "filterable popup conformance",
+    ["keeps the automatic highlight when typing moves it out from under the pointer"],
   );
   addCases(registration, "filterable popup conformance › labels", [
     "uses an explicit label from the $name",
