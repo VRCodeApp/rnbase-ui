@@ -159,9 +159,13 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `1f9f8d9a` passed 11,168 renderer tests across 747 suites. The audit matched 10,628 upstream product executions, 532 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `76885633` passed 11,173 renderer tests across 749 suites. The audit matched 10,630 upstream product executions, 535 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,265 upstream declarations, including 8,738 public and 527 private cases. Of these, 6,666 have complete native equivalents and 2,599 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,267 upstream declarations, including 8,740 public and 527 private cases. Of these, 6,666 have complete native equivalents and 2,601 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+A nested NavigationMenu now remeasures its positioner when a retained panel switches. In the packed replay the new panel measured 250 × 300 after the previous panel measured 250 × 220. A delayed measurement from the previous panel could not overwrite the new placement. A separate Fabric renderer check confirms that Switch exposes its own mounted control through `inputRef` and clears the ref on unmount. [Retained panel sizing](navigation-menu-retained-sizing.native.test.tsx) · [Switch control ref](switch-input-ref.native.test.tsx)
+
+A 51-step TalkBack replay on Android reached the active Dialog and AlertDialog, skipped hidden siblings and recovered the background controls after both close orders. On the iPhone simulator, a swipe through the Select trigger moved the page with both a 380-point and a 240-point popup. The two Select scroll-lock cases remain open. [TalkBack focus sequence](../device/modal-siblings-talkback/README.md) · [Select page offsets](../device/select-ios-page-scroll/report.md)
 
 The stock Combobox Clear now runs the caller's native entry animation after selection and stays visible until its exit animation finishes. A kept Clear then hides, and an ordinary Clear unmounts. Separate tests preserve filtered options while the editor's popup closes and keep a detached Menu trigger's movement from resetting a close that is already underway. Both CheckboxGroup server variants also produce four distinct native IDs for the label and three actions. [Clear animations](combobox-clear-motion.native.test.tsx) · [Filtered popup exit](combobox-filtered-exit.native.test.tsx) · [Menu trigger handoff](menu-detached-hover-close.native.test.tsx)
 
@@ -255,7 +259,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          359 |                     476 |
+| Browser-only                             |          357 |                     474 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
