@@ -1,0 +1,43 @@
+{
+  "device": {
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "name": "stim-app (iPhone 17e 27.2)",
+    "runtime": "iOS 27.2 (24B8117)",
+    "before": "Shutdown",
+    "after": "Shutdown",
+    "claimBefore": false,
+    "claimAfter": false,
+    "otherBootedSimulatorPreserved": true
+  },
+  "fullKeyboardAccess": {
+    "original": false,
+    "testedOn": true,
+    "moveForward": "Tab",
+    "moveBackward": "Shift+Tab",
+    "restored": false
+  },
+  "product": {
+    "bundleIdentifier": "dev.improve.rnbase.fabric21dff9",
+    "beforeAndAfterSha256": {
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+    }
+  },
+  "simulatorPreferencesBeforeAndAfterSha256": {
+    "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+    "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+    "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+    "com.apple.keyboard.preferences.plist": "22f36e91c95a8f70cd5716dc0b9a608392da2adc6e544d3acaa7c11bf9312120",
+    "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+    ".GlobalPreferences.plist": "2e647e07651e7cfd0bca9ce8254ae9df679d3e5628e68d0de01986ea7a807846"
+  },
+  "disposableAppRemoved": true,
+  "agentDeviceDaemonStopped": true,
+  "hidCompanionStopped": true,
+  "metro": {
+    "retainedPort": 18241,
+    "listenerBefore": false,
+    "listenerAfter": false
+  }
+}

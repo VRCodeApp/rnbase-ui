@@ -1,0 +1,26 @@
+{
+  "bundleSha256": "cd8737891f17e4206a12b6044f3719cd7638fe7a1e782386d7feca21eb60929a",
+  "fixtureSha256": "36ceafdd9248d1b7c310567955a23a3cf537379620c4a6856d3227406262a0ab",
+  "hermesSha256": "4af501d4f286fbb08403427037b9592b29a057eb26113f60522ffd9ba005f18a",
+  "packages": {
+    "react": {
+      "archiveSha256": "eebfd2c64e8e1b9f74d95f927a58d1338f2c0ea6a9a2271534675a37099ab48a",
+      "mappedCount": 138,
+      "mappedSha256": "e4b575beaa560ef5c50424aa64078a86c7e70402bd9ac572fa129bb4b735507b"
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "mappedCount": 31,
+      "mappedSha256": "8f177ddc3b2410cd150186fbb38c307c029aa5d9473cbbd29107ede52fab2df2"
+    }
+  },
+  "reactNative": "0.88.1",
+  "runtimeFrameworks": {
+    "React": "fcac69f536be1f7a30ee2e4e4983f4bedfbf41ecb734ff655f3234dc6c1379a7",
+    "ReactNativeDependencies": "69a77fdc156c187217e08aef4641fe6ea847ecda8235d3e2845f7bd0685320b6",
+    "hermesvm": "f5b8cd13afe201a7ecd26c1fc9708ca7b4fc926459d3a1d4b2356f5c09884696"
+  },
+  "sourceCommit": "d3677d2d6ea5e84d168feb9ecd05b7efe5a5606a",
+  "sourceMapSha256": "62031fe8df238c25a2d6e48292d0c548cedaa47ba3000d4ba58c012532bb9393",
+  "xctestSha256": "3a74244e7cd797bd764d7f11ea2672809e2e8aefc39f7a88bedad004ee589218"
+}
