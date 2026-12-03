@@ -36,6 +36,7 @@ const {
   menuTriggerlessCases,
   menubarKeyboardCases,
   menubarTabCases,
+  contextMenuTabCases,
   menubarNestedPointerCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,
@@ -581,6 +582,9 @@ const collectionCaseOptions = {
       searchbox: true,
     }),
   },
+  "context-menu/root/ContextMenuRoot.test.tsx": {
+    sourceEdits: menuKeyboardEdits,
+  },
   "select/group/SelectGroup.test.tsx": {
     sourceEdits: collectionSourceEdits({
       visibleGroupLabels: ["Fruits", "Vegetables"],
@@ -1007,6 +1011,7 @@ const additionalCollectionCases = {
     "<Menu.Root /> › when using $name › BaseUIChangeEventDetails › unmounts on a later normal close after a preventUnmountOnClose cycle and reopen",
   ],
   "menu/root/MenuRoot.triggerless.test.tsx": menuTriggerlessCases,
+  "context-menu/root/ContextMenuRoot.test.tsx": contextMenuTabCases,
   "menu/root/MenuRoot.detached-triggers.test.tsx": menuDetachedCases,
   "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx": [
     ...menuSubmenuTriggerCases,
@@ -1407,6 +1412,9 @@ const nativeContracts = {
   "select-popup-lifecycle.native.test.tsx": {
     "commits one value request and one close request from an externally opened controlled Select": 1,
   },
+  "context-menu-gestures.native.test.tsx": {
+    "native ContextMenu focus › requests popup focus $focusCalls times after $gesture": 2,
+  },
   "menu-filter.native.test.tsx": {
     "native Android Menu activation › reports the original default View click when an enabled item closes the menu": 1,
   },
@@ -1506,6 +1514,14 @@ behaviorResiduals.push(
     title,
     remaining:
       "The renderer selects the first focusable native trigger and verifies the resulting focus and menu state. Physical Tab traversal and its OS accessibility settings still need device evidence.",
+  })),
+);
+behaviorResiduals.push(
+  ...contextMenuTabCases.map((title) => ({
+    file: "src/context-menu/root/ContextMenuRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer focuses the Surface, delivers a secondary pointer event and calls the public popup key handler. The OS must still deliver physical Tab and Shift+Tab to the native hosts.",
   })),
 );
 behaviorResiduals.push({

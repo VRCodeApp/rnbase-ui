@@ -303,6 +303,9 @@ const menubarTabDisabled = `${menubar}prop: disabled › disables child menus wh
 const menubarTabAfterDisabled =
   "<Menubar /> › disabled state › keeps the menubar reachable when the first trigger is disabled";
 const menubarTabCases = [menubarTabFocus, menubarTabDisabled, menubarTabAfterDisabled];
+const contextMenuTabCases = ["Shift+Tab", "Tab"].map(
+  (key) => `<ContextMenu.Root /> › returns focus to the focused surface when closing with ${key}`,
+);
 const menubarKeyboardCases = [
   ...menubarDelayedTouchCases,
   menubarMissingContext,
@@ -351,6 +354,7 @@ const menuNativeKeyboardCases = new Set([
   ...menuPositionerCases,
   ...menuTriggerlessCases,
   ...menubarKeyboardCases,
+  ...contextMenuTabCases,
 ]);
 
 const pointerPressCases = new Set([
@@ -473,6 +477,8 @@ function menuKeyboardEdits(source, _path, wanted) {
     "Menu.Popup",
     "Menu.List",
     "Menu.Input",
+    "ContextMenu.Trigger",
+    "ContextMenu.Popup",
     "textarea",
   ]);
 
@@ -481,7 +487,18 @@ function menuKeyboardEdits(source, _path, wanted) {
     (item) => ts.isJsxOpeningElement(item) || ts.isJsxSelfClosingElement(item),
   )) {
     const tag = text(node.tagName);
-    if (tag === "Menu.Positioner") {
+    if (
+      tag.startsWith("ContextMenu.") &&
+      !tests.some(
+        (test) =>
+          contextMenuTabCases.includes(testName(test)) &&
+          node.pos >= test.pos &&
+          node.end <= test.end,
+      )
+    ) {
+      continue;
+    }
+    if (tag === "Menu.Positioner" || tag === "ContextMenu.Positioner") {
       edits.push([node.tagName.end, node.tagName.end, ' data-test-collection-positioner=""']);
     } else if (menuHosts.has(tag)) {
       const attribute = (name) =>
@@ -568,6 +585,12 @@ function menuKeyboardEdits(source, _path, wanted) {
       );
       replace(renderElement.tagName, "View");
     }
+    if (contextMenuTabCases.includes(title)) {
+      const renderedButton = findAll(test, ts.isJsxSelfClosingElement).find(
+        (node) => text(node.tagName) === "button",
+      );
+      replace(renderedButton, '<Pressable accessibilityRole="button" />');
+    }
     if (title === triggerlessMenubarOutsideFocus) {
       const outside = findAll(test, ts.isJsxElement).find(
         (node) => text(node.openingElement.tagName) === "button",
@@ -645,6 +668,9 @@ function menuKeyboardEdits(source, _path, wanted) {
       }
     }
     const calls = findAll(test, ts.isCallExpression);
+    const contextMenuTabEntry = contextMenuTabCases.includes(title)
+      ? calls.find((call) => callName(call.expression) === "user.tab")
+      : undefined;
     // The post-query ArrowDown must have a real editor binding on Android.
     const afterQuery =
       title === filterQueryNavigation
@@ -738,6 +764,15 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call.expression, "waitForNativeTimer");
       } else if (name === "user.tab" && menubarTabCases.includes(title)) {
         replace(call, "focusFirstNativeMenubarTrigger()");
+      } else if (contextMenuTabEntry && name === "user.tab") {
+        replace(
+          call,
+          call === contextMenuTabEntry
+            ? "focusMenuHost(surface)"
+            : `dispatchMenuHostKey(screen.getByRole("menu"), { key: "Tab", shiftKey: ${arg !== undefined} }, "keyDown")`,
+        );
+      } else if (contextMenuTabEntry && name === "fireEvent.contextMenu") {
+        edits.push([call.parent.end, call.parent.end, "await waitMenuFrame();"]);
       } else if (
         name === "expect.toHaveFocus" &&
         title === menubarTabDisabled &&
@@ -1041,6 +1076,7 @@ module.exports = {
   menuTriggerlessCases,
   menubarKeyboardCases,
   menubarTabCases,
+  contextMenuTabCases,
   menubarNestedPointerCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,

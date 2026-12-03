@@ -140,3 +140,42 @@ describe("<ContextMenu.Root />", () => {
     });
   });
 });
+
+describe("native ContextMenu focus", () => {
+  it.each([
+    { gesture: "secondary pointer", focusCalls: 1 },
+    { gesture: "long press", focusCalls: 0 },
+  ])("requests popup focus $focusCalls times after $gesture", async ({ gesture, focusCalls }) => {
+    const focusPopup = jest.fn();
+    await render(
+      <PortalHost>
+        <ContextMenu.Root>
+          <ContextMenu.Trigger testID="surface">Surface</ContextMenu.Trigger>
+          <ContextMenu.Portal>
+            <ContextMenu.Positioner>
+              <ContextMenu.Popup
+                ref={(node) => {
+                  if (node) Object.defineProperty(node, "focus", { value: focusPopup });
+                }}
+              >
+                <ContextMenu.Item>Action</ContextMenu.Item>
+              </ContextMenu.Popup>
+            </ContextMenu.Positioner>
+          </ContextMenu.Portal>
+        </ContextMenu.Root>
+      </PortalHost>,
+    );
+    const surface = screen.getByTestId("surface");
+    if (gesture === "secondary pointer") await secondaryPointer(surface, "pointerDown");
+    else {
+      await fireEvent(surface, "longPress", {
+        nativeEvent: { pageX: 12, pageY: 12, touches: [] },
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      });
+    }
+    expect(await screen.findByRole("menu")).toBeOnTheScreen();
+    await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+    expect(focusPopup).toHaveBeenCalledTimes(focusCalls);
+  });
+});

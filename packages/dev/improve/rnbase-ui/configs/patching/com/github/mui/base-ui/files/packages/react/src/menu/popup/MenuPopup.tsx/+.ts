@@ -24,11 +24,14 @@ export default definePatch({
     );
     after(
       find("const isContextMenu = parent.type === 'context-menu';"),
-      "\n  const focusPopupOnMouseOpen = (parent.type === undefined || parent.type === 'menubar') && openMethod === 'mouse';",
+      `
+  const secondaryContextPress = isContextMenu && (store.context.openEvent as MouseEvent | undefined)?.button === 2;
+  const focusPopupOnPointerOpen = secondaryContextPress ||
+    ((parent.type === undefined || parent.type === 'menubar') && openMethod === 'mouse');`,
     );
     replace(
       "initialFocusProp === undefined && listElement && parent.type !== 'menu'",
-      "initialFocusProp === undefined && (listElement || focusPopupOnMouseOpen) && parent.type !== 'menu'",
+      "initialFocusProp === undefined && (listElement || focusPopupOnPointerOpen) && parent.type !== 'menu'",
     );
     replace(
       "return listElement;",
@@ -40,7 +43,7 @@ export default definePatch({
       startPos,
       endPos: startPos,
       insertedText:
-        "focusable: focusPopupOnMouseOpen && !listElement ? true : undefined,\n        ",
+        "focusable: focusPopupOnPointerOpen && !listElement ? true : undefined,\n        ",
     });
     after(
       find("const listElement = store.useState('listElement');"),
