@@ -214,9 +214,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `96a350ba` passed 11,336 renderer tests across 769 suites. The audit matched 10,727 upstream product executions, 601 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `6a201121` passed 11,346 renderer tests across 770 suites. The audit matched 10,729 upstream product executions, 609 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,320 upstream declarations, including 8,760 public and 560 private cases. Of these, 6,675 have complete native equivalents and 2,645 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,321 upstream declarations, including 8,760 public and 561 private cases. Of these, 6,675 have complete native equivalents and 2,646 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+When Escape closed a pointer-opened Menu or Popover, the focused child stayed inside for the retained exit. A subsequent forward Tab moved focus to the next button and left it there after unmount. Both original rows had returned focus early in the packed baseline. The packed renderer and mounted Android manager cover the two sides of the transfer. Installed input delivery, iOS traversal and browser animation timing remain open. [Escape and Tab sequences](trigger-guards-escape-tab.native.test.tsx)
 
 The Android Menu manager now accepts forward Tab when its trigger is the only destination. The mounted tests also inserted the first neighbor or removed the last before the close committed. Both trigger tab indices passed, and the public Menu closed once and retained trigger focus. The retained Android Popover moved focus to Open after its Hide button disappeared. The repaired manager recovered the popup in mounted Android tests. On iPhone, Full Keyboard Access changed whether Tab inserted literal tabs in the Dialog editor. Neither setting moved native focus to the second button. [Menu focus cases](android-focus-scope/README.md) · [Android Popover measurements](../device/popover-hidden-focus/README.md) · [iOS Dialog measurements](../device/dialog-ios-trap-tab/README.md)
 
@@ -344,7 +346,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          304 |                     371 |
+| Browser-only                             |          303 |                     369 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
