@@ -7,6 +7,12 @@ This opt-in replay covers Android counterparts to pinned `DrawerViewport.test.ts
 
 The replay crosses the test boundary at the Fabric commit and native event transport. It uses manual Android layout. Fabric C++ mounting, Android magnifier composition and continued InputDispatcher window targeting, and the browser's DOM Selection and touch dispatch return remain outside this replay. The two rows stay outside the renderer pass count. [Android device captures](../../device/drawer-android-selection/README.md) · [iOS comparison](../../device/drawer-ios-text-selection/report.md)
 
+## Primary mouse selection
+
+Pinned lines 101 and 154 exercise mouse down on Popup with a document Range inside or outside it. The Android replay first selects `bravo` (offsets 6–11) on each stock `ReactTextView` with a primary mouse drag on the Text itself. A separate primary mouse drag starts on an exposed part of the committed Popup host and travels 40 px. Android keeps focus and the same selected offsets and text on either owner at down, both moves, up and after settling. A matching drag on a plain outside View retains the range and stays outside the Drawer handlers. A direct mouse click on either selected Text collapses its range.
+
+Android delivers the default mouse contact through `JSTouchDispatcher` as start, two moves and end. Those payloads carry no pointer type. The opt-in `JSPointerDispatcher` adds mouse PointerEvents with the primary button transition and a click at release. The public packed Viewport receives the compatibility stream in both modes and the PointerEvents when enabled. It claims the drag on movement, translates the Popup and settles it open on release. The two browser DOM assertions retain their browser-only status. The JVM replay supplies Robolectric's missing mouse cursor coordinates from the same single pointer and replays native event payloads into the committed JS tree. The Android and JavaScript halves exchange host tags and events. Live Fabric command application and physical mouse delivery remain outside the replay.
+
 Run from the repository root after `vp run pack:rn`. Use JDK 17, Gradle 9.4.1, Robolectric 4.14.1's instrumented API 35 jar, and the same Android SDK and RN 0.88.1 Debug AAR classes and dependencies as the [Android wheel JVM fixture](../android-number-field-wheel/README.md). Set `GRADLE` if the executable is outside `PATH`.
 
 ```sh

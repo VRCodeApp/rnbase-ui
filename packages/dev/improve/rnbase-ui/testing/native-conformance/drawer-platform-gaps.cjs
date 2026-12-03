@@ -32,11 +32,11 @@ const drawerPlatformGaps = [
   ...gaps(["viewport", "Viewport"], {
     "clears text selection on swipe start": [
       browser,
-      "The original clears a document Range on mouse pointerdown. Native controls own selection separately, and there is no document selection or Range API in Fabric.",
+      "The original clears a document Range on mouse pointerdown. In the mounted Android API 35 replay a primary mouse drag on Popup retains the focused stock Text range inside it through down, movement and release, even as the packed Drawer claims the drag. A direct mouse click on the selected Text collapses its native range.",
     ],
     "preserves text selection outside the popup when a swipe starts": [
       browser,
-      "The original checks that an external DOM range and its selected string survive a mouse swipe start. Native selection belongs to individual controls and lacks a cross-tree selection range.",
+      "The original checks an external document Range and its selected string. The mounted Android API 35 replay preserves the exact range and focus of stock Text outside Drawer during a real primary mouse drag on Popup. This covers stock Text ownership in the offline replay. The browser document Selection assertion remains browser-only.",
     ],
     "does not clear text selection on touch swipe start": [
       native,
