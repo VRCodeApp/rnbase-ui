@@ -38,6 +38,14 @@ DECLARATIONS = {
         5195: "applies scroll lock when a touch-opened popup covers the viewport width",
         5224: "does not apply scroll lock when a touch-opened popup is narrower than the viewport",
     },
+    "menu": {
+        2367: "should apply scroll lock when a touch-opened popup $name covers the viewport width",
+        2400: "should not apply scroll lock when a touch-opened popup $name is narrower than the viewport",
+    },
+    "popover": {
+        2550: "applies scroll lock when a touch-opened popup $name covers the viewport width",
+        2585: "does not apply scroll lock when a touch-opened popup $name is narrower than the viewport",
+    },
 }
 
 
@@ -109,13 +117,24 @@ def main():
     source_commit = git("rev-parse", args.source_commit).decode().strip()
     upstream_repo = "repos/com/github/mui/base-ui"
     upstream = git("rev-parse", f"{source_commit}:{upstream_repo}").decode().strip()
-    root_name = {"select": "Select", "combobox": "Combobox"}[args.component]
+    root_name = args.component.capitalize()
     source_file = f"packages/react/src/{args.component}/root/{root_name}Root.test.tsx"
     upstream_source = git("-C", upstream_repo, "show", f"{upstream}:{source_file}")
     declarations = DECLARATIONS[args.component]
     lines = upstream_source.decode().splitlines()
     for line, title in declarations.items():
-        assert f"it('{title}'" in lines[line - 1]
+        if args.component in {"menu", "popover"}:
+            assert lines[line - 1].strip() == "it.each(["
+            assert "name: 'unmounted while closed', keepMounted: false" in lines[line]
+            assert "name: 'kept mounted while closed', keepMounted: true" in lines[line + 1]
+            assert lines[line + 3].strip() == f"'{title}',"
+            width = "calc(100vw - 10px)" if line == min(declarations) else "240px"
+            locked = "true" if line == min(declarations) else "false"
+            case = "\n".join(lines[line - 1:lines.index("        );", line)])
+            assert width in case and "pointerType: 'touch'" in case and "fireEvent.mouseDown" in case
+            assert f"expect(isScrollLocked(doc)).toBe({locked});" in case
+        else:
+            assert f"it('{title}'" in lines[line - 1]
     if args.component == "combobox":
         wide_case = "\n".join(lines[5194:5223])
         narrow_case = "\n".join(lines[5223:5255])

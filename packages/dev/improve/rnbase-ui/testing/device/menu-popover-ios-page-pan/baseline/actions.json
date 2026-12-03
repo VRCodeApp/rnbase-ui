@@ -1,0 +1,1626 @@
+[
+  {
+    "case": ["Menu", true, false, true, false, "trigger-pan"],
+    "start": 1796317085222,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317086133,
+      "end": 1796317086875
+    },
+    "closedTriggerRect": {
+      "ts": 1796317085675,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 2,
+      "tag": 806,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317086705,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 2,
+      "tag": 1114,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317087481,
+      "end": 1796317088726
+    },
+    "after": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 93.0,
+      "list": 0.0
+    },
+    "settled": 1796317088918,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317088918,
+      "end": 1796317089657
+    },
+    "closed": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317090032,
+    "recovery": {
+      "contact": {
+        "command": ["gesture", "pan", 350, 600, 0, -105, 700],
+        "start": 1796317090032,
+        "end": 1796317091269
+      },
+      "state": {
+        "family": "Menu",
+        "width": 380,
+        "keepMounted": false,
+        "open": false,
+        "page": 186.67,
+        "list": 0.0
+      },
+      "settled": 1796317091476
+    }
+  },
+  {
+    "case": ["Menu", true, true, true, false, "trigger-pan"],
+    "start": 1796317091476,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317092450,
+      "end": 1796317093181
+    },
+    "closedTriggerRect": {
+      "ts": 1796317091959,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 3,
+      "tag": 1214,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317093025,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 3,
+      "tag": 1518,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317093764,
+      "end": 1796317095009
+    },
+    "after": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "settled": 1796317095197,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317095197,
+      "end": 1796317095923
+    },
+    "closed": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": true,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "closedAt": 1796317096299,
+    "recovery": {
+      "contact": {
+        "command": ["gesture", "pan", 350, 600, 0, -105, 700],
+        "start": 1796317096299,
+        "end": 1796317097536
+      },
+      "state": {
+        "family": "Menu",
+        "width": 380,
+        "keepMounted": true,
+        "open": false,
+        "page": 187.33,
+        "list": 0.0
+      },
+      "settled": 1796317097743
+    }
+  },
+  {
+    "case": ["Menu", true, true, true, false, "trigger-press"],
+    "start": 1796317097743,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317098642,
+      "end": 1796317099374
+    },
+    "closedTriggerRect": {
+      "ts": 1796317098207,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 4,
+      "tag": 1624,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317099212,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 4,
+      "tag": 1928,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["press", 195, 305],
+      "start": 1796317099984,
+      "end": 1796317100714
+    },
+    "after": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "settled": 1796317100905,
+    "dismiss": null,
+    "closed": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317101091,
+    "recovery": null
+  },
+  {
+    "case": ["Menu", true, false, true, false, "outside-pan"],
+    "start": 1796317101092,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317101952,
+      "end": 1796317102676
+    },
+    "closedTriggerRect": {
+      "ts": 1796317101526,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 5,
+      "tag": 1958,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317102504,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 5,
+      "tag": 2266,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 350, 600, 0, -105, 700],
+      "start": 1796317103326,
+      "end": 1796317104586
+    },
+    "after": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "settled": 1796317104916,
+    "dismiss": null,
+    "closed": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317105194,
+    "recovery": null
+  },
+  {
+    "case": ["Menu", true, true, true, true, "list-pan"],
+    "start": 1796317105195,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317107057,
+      "end": 1796317107862
+    },
+    "closedTriggerRect": {
+      "ts": 1796317106529,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 7,
+      "tag": 2610,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317107765,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 7,
+      "tag": 3032,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 194
+    },
+    "before": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 496, 0, -105, 700],
+      "start": 1796317108616,
+      "end": 1796317109906
+    },
+    "after": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 93.67
+    },
+    "settled": 1796317110123,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317110123,
+      "end": 1796317110938
+    },
+    "closed": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 93.67
+    },
+    "closedAt": 1796317111584,
+    "recovery": null
+  },
+  {
+    "case": ["Menu", false, false, true, false, "trigger-pan"],
+    "start": 1796317111584,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317114667,
+      "end": 1796317115593
+    },
+    "closedTriggerRect": {
+      "ts": 1796317113936,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 10,
+      "tag": 3840,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317115425,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 10,
+      "tag": 4148,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 52
+    },
+    "before": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317116630,
+      "end": 1796317118101
+    },
+    "after": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": false,
+      "open": true,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "settled": 1796317118429,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317118429,
+      "end": 1796317119239
+    },
+    "closed": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "closedAt": 1796317119851,
+    "recovery": null
+  },
+  {
+    "case": ["Menu", false, true, true, false, "trigger-pan"],
+    "start": 1796317119852,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317121090,
+      "end": 1796317121953
+    },
+    "closedTriggerRect": {
+      "ts": 1796317120413,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 11,
+      "tag": 4212,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317121788,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 11,
+      "tag": 4516,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 52
+    },
+    "before": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317122974,
+      "end": 1796317124298
+    },
+    "after": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "settled": 1796317124499,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317124499,
+      "end": 1796317125251
+    },
+    "closed": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": true,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "closedAt": 1796317125653,
+    "recovery": null
+  },
+  {
+    "case": ["Menu", false, true, true, false, "trigger-press"],
+    "start": 1796317125653,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317126874,
+      "end": 1796317127623
+    },
+    "closedTriggerRect": {
+      "ts": 1796317126210,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 12,
+      "tag": 4584,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317127459,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 12,
+      "tag": 4888,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 52
+    },
+    "before": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["press", 195, 305],
+      "start": 1796317128258,
+      "end": 1796317129000
+    },
+    "after": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "settled": 1796317129195,
+    "dismiss": null,
+    "closed": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317129384,
+    "recovery": null
+  },
+  {
+    "case": ["Menu", false, false, true, false, "outside-pan"],
+    "start": 1796317129385,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317130291,
+      "end": 1796317131030
+    },
+    "closedTriggerRect": {
+      "ts": 1796317129843,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 13,
+      "tag": 4918,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317130878,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 13,
+      "tag": 5226,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 52
+    },
+    "before": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 350, 600, 0, -105, 700],
+      "start": 1796317131660,
+      "end": 1796317132907
+    },
+    "after": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "settled": 1796317133111,
+    "dismiss": null,
+    "closed": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317133301,
+    "recovery": null
+  },
+  {
+    "case": ["Menu", false, true, true, true, "list-pan"],
+    "start": 1796317133301,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317135002,
+      "end": 1796317135795
+    },
+    "closedTriggerRect": {
+      "ts": 1796317134432,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 15,
+      "tag": 5570,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317135683,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 15,
+      "tag": 5992,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 194
+    },
+    "before": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 496, 0, -105, 700],
+      "start": 1796317136834,
+      "end": 1796317138164
+    },
+    "after": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 93.67
+    },
+    "settled": 1796317138368,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317138368,
+      "end": 1796317139181
+    },
+    "closed": {
+      "family": "Menu",
+      "width": 240,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 93.67
+    },
+    "closedAt": 1796317139588,
+    "recovery": null
+  },
+  {
+    "case": ["Menu", true, false, false, false, "trigger-pan"],
+    "start": 1796317139588,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317142561,
+      "end": 1796317143374
+    },
+    "closedTriggerRect": {
+      "ts": 1796317141978,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 19,
+      "tag": 7104,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317143203,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 19,
+      "tag": 7410,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317144089,
+      "end": 1796317145346
+    },
+    "after": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "settled": 1796317145579,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317145579,
+      "end": 1796317146315
+    },
+    "closed": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "closedAt": 1796317146699,
+    "recovery": null
+  },
+  {
+    "case": ["Menu", true, false, true, false, "closed-pan"],
+    "start": 1796317146699,
+    "opening": null,
+    "closedTriggerRect": {
+      "ts": 1796317147180,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 20,
+      "tag": 7460,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": null,
+    "before": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317147853,
+      "end": 1796317149108
+    },
+    "after": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "settled": 1796317149318,
+    "dismiss": null,
+    "closed": {
+      "family": "Menu",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "closedAt": 1796317149542,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", true, false, true, false, "trigger-pan"],
+    "start": 1796317149542,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317150531,
+      "end": 1796317151344
+    },
+    "closedTriggerRect": {
+      "ts": 1796317150001,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 21,
+      "tag": 7802,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317151168,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 21,
+      "tag": 8110,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317152178,
+      "end": 1796317153467
+    },
+    "after": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 93.0,
+      "list": 0.0
+    },
+    "settled": 1796317153752,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317153752,
+      "end": 1796317154559
+    },
+    "closed": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317155269,
+    "recovery": {
+      "contact": {
+        "command": ["gesture", "pan", 350, 600, 0, -105, 700],
+        "start": 1796317155269,
+        "end": 1796317156652
+      },
+      "state": {
+        "family": "Popover",
+        "width": 380,
+        "keepMounted": false,
+        "open": false,
+        "page": 186.67,
+        "list": 0.0
+      },
+      "settled": 1796317157225
+    }
+  },
+  {
+    "case": ["Popover", true, true, true, false, "trigger-pan"],
+    "start": 1796317157225,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317159160,
+      "end": 1796317160238
+    },
+    "closedTriggerRect": {
+      "ts": 1796317158010,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 22,
+      "tag": 8204,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317160075,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 22,
+      "tag": 8508,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317162188,
+      "end": 1796317163682
+    },
+    "after": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 93.0,
+      "list": 0.0
+    },
+    "settled": 1796317164189,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317164189,
+      "end": 1796317165258
+    },
+    "closed": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": true,
+      "open": false,
+      "page": 93.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317166404,
+    "recovery": {
+      "contact": {
+        "command": ["gesture", "pan", 350, 600, 0, -105, 700],
+        "start": 1796317166404,
+        "end": 1796317167915
+      },
+      "state": {
+        "family": "Popover",
+        "width": 380,
+        "keepMounted": true,
+        "open": false,
+        "page": 186.67,
+        "list": 0.0
+      },
+      "settled": 1796317168443
+    }
+  },
+  {
+    "case": ["Popover", true, true, true, false, "trigger-press"],
+    "start": 1796317168445,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317169960,
+      "end": 1796317170938
+    },
+    "closedTriggerRect": {
+      "ts": 1796317169172,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 23,
+      "tag": 8606,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317170768,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 23,
+      "tag": 8910,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["press", 195, 305],
+      "start": 1796317172548,
+      "end": 1796317173436
+    },
+    "after": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "settled": 1796317174073,
+    "dismiss": null,
+    "closed": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317174636,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", true, false, true, false, "outside-pan"],
+    "start": 1796317174637,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317176278,
+      "end": 1796317177233
+    },
+    "closedTriggerRect": {
+      "ts": 1796317175323,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 24,
+      "tag": 8940,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317176997,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 24,
+      "tag": 9248,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 350, 600, 0, -105, 700],
+      "start": 1796317178319,
+      "end": 1796317179655
+    },
+    "after": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "settled": 1796317180051,
+    "dismiss": null,
+    "closed": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317180417,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", true, true, true, true, "list-pan"],
+    "start": 1796317180418,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317182448,
+      "end": 1796317183290
+    },
+    "closedTriggerRect": {
+      "ts": 1796317181840,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 26,
+      "tag": 9592,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317183120,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 26,
+      "tag": 10014,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 194
+    },
+    "before": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 496, 0, -105, 700],
+      "start": 1796317184455,
+      "end": 1796317185890
+    },
+    "after": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 93.67
+    },
+    "settled": 1796317186285,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317186285,
+      "end": 1796317187223
+    },
+    "closed": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 93.67
+    },
+    "closedAt": 1796317188025,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", false, false, true, false, "trigger-pan"],
+    "start": 1796317188026,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317191453,
+      "end": 1796317192445
+    },
+    "closedTriggerRect": {
+      "ts": 1796317190293,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 29,
+      "tag": 10822,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317192263,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 29,
+      "tag": 11130,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 52
+    },
+    "before": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317194140,
+      "end": 1796317195747
+    },
+    "after": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": false,
+      "open": true,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "settled": 1796317196042,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317196042,
+      "end": 1796317196870
+    },
+    "closed": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "closedAt": 1796317197742,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", false, true, true, false, "trigger-pan"],
+    "start": 1796317197743,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317198887,
+      "end": 1796317199746
+    },
+    "closedTriggerRect": {
+      "ts": 1796317198337,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 30,
+      "tag": 11192,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317199566,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 30,
+      "tag": 11496,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 52
+    },
+    "before": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317201300,
+      "end": 1796317202583
+    },
+    "after": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 93.0,
+      "list": 0.0
+    },
+    "settled": 1796317202890,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317202890,
+      "end": 1796317203754
+    },
+    "closed": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": true,
+      "open": false,
+      "page": 93.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317204641,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", false, true, true, false, "trigger-press"],
+    "start": 1796317204643,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317206214,
+      "end": 1796317207181
+    },
+    "closedTriggerRect": {
+      "ts": 1796317205370,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 31,
+      "tag": 11564,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317207000,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 31,
+      "tag": 11868,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 52
+    },
+    "before": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["press", 195, 305],
+      "start": 1796317208294,
+      "end": 1796317209220
+    },
+    "after": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "settled": 1796317209663,
+    "dismiss": null,
+    "closed": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317209912,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", false, false, true, false, "outside-pan"],
+    "start": 1796317209913,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317211059,
+      "end": 1796317211922
+    },
+    "closedTriggerRect": {
+      "ts": 1796317210444,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 32,
+      "tag": 11898,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317211746,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 32,
+      "tag": 12206,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 52
+    },
+    "before": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 350, 600, 0, -105, 700],
+      "start": 1796317212822,
+      "end": 1796317214203
+    },
+    "after": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "settled": 1796317214577,
+    "dismiss": null,
+    "closed": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "closedAt": 1796317214876,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", false, true, true, true, "list-pan"],
+    "start": 1796317214878,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317216984,
+      "end": 1796317217873
+    },
+    "closedTriggerRect": {
+      "ts": 1796317216294,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 34,
+      "tag": 12550,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317217712,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 34,
+      "tag": 12972,
+      "x": 75,
+      "y": 330,
+      "width": 240,
+      "height": 194
+    },
+    "before": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 496, 0, -105, 700],
+      "start": 1796317218756,
+      "end": 1796317220103
+    },
+    "after": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": true,
+      "open": true,
+      "page": 0.0,
+      "list": 93.67
+    },
+    "settled": 1796317220406,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317220406,
+      "end": 1796317221352
+    },
+    "closed": {
+      "family": "Popover",
+      "width": 240,
+      "keepMounted": true,
+      "open": false,
+      "page": 0.0,
+      "list": 93.67
+    },
+    "closedAt": 1796317222045,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", true, false, false, false, "trigger-pan"],
+    "start": 1796317222046,
+    "opening": {
+      "command": ["press", 195, 305],
+      "start": 1796317225445,
+      "end": 1796317226250
+    },
+    "closedTriggerRect": {
+      "ts": 1796317224886,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 38,
+      "tag": 14084,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": {
+      "ts": 1796317226076,
+      "kind": "rect",
+      "name": "positioner",
+      "trial": 38,
+      "tag": 14390,
+      "x": 5,
+      "y": 330,
+      "width": 380,
+      "height": 52
+    },
+    "before": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317226966,
+      "end": 1796317228216
+    },
+    "after": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": true,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "settled": 1796317228466,
+    "dismiss": {
+      "command": ["press", 350, 600],
+      "start": 1796317228466,
+      "end": 1796317229232
+    },
+    "closed": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "closedAt": 1796317229690,
+    "recovery": null
+  },
+  {
+    "case": ["Popover", true, false, true, false, "closed-pan"],
+    "start": 1796317229690,
+    "opening": null,
+    "closedTriggerRect": {
+      "ts": 1796317230146,
+      "kind": "rect",
+      "name": "trigger",
+      "trial": 39,
+      "tag": 14444,
+      "x": 127,
+      "y": 280,
+      "width": 136,
+      "height": 50
+    },
+    "positionerRect": null,
+    "before": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 0.0,
+      "list": 0.0
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 305, 0, -105, 700],
+      "start": 1796317230826,
+      "end": 1796317232091
+    },
+    "after": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "settled": 1796317232299,
+    "dismiss": null,
+    "closed": {
+      "family": "Popover",
+      "width": 380,
+      "keepMounted": false,
+      "open": false,
+      "page": 93.67,
+      "list": 0.0
+    },
+    "closedAt": 1796317232503,
+    "recovery": null
+  }
+]
