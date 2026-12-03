@@ -117,7 +117,7 @@ function MenuFixture({ element, ...props }) {
 export async function renderMenuKeyboard(
   render,
   element,
-  { observeOrder = false, deliverBlur = false } = {},
+  { observeOrder = false, deliverFocusTransitions = false } = {},
 ) {
   current = {
     hosts: new Map(),
@@ -127,7 +127,7 @@ export async function renderMenuKeyboard(
     lastKeyPayload: undefined,
     layout: undefined,
     observeOrder,
-    deliverBlur,
+    deliverFocusTransitions,
   };
   jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation(() => {
     const target = current.hosts.get(current.focused);
@@ -169,7 +169,9 @@ function hostOf(element) {
 }
 
 export function expectMenuFocus(element, negated) {
-  expect(current.focused === idOf(observedElement(element))).toBe(!negated);
+  const expected = idOf(observedElement(element));
+  if (negated) expect(current.focused).not.toBe(expected);
+  else expect(current.focused).toBe(expected);
 }
 
 export async function focusFirstNativeMenubarTrigger() {
@@ -205,7 +207,7 @@ export function isMenuHostConnected(host) {
 
 async function deliverFocus() {
   if (current.delivered === current.focused) return;
-  if (current.deliverBlur && current.hosts.has(current.delivered)) {
+  if (current.deliverFocusTransitions && current.hosts.has(current.delivered)) {
     const previous = screen.container.queryAll((node) => idOf(node) === current.delivered, {
       includeHidden: true,
     })[0];
@@ -405,6 +407,18 @@ async function dispatchMenuHostEvent(target, name, event) {
   // renderer event's target and bubble only through hosts React Native rendered.
   const handler = `on${name[0].toUpperCase()}${name.slice(1)}`;
   await act(() => {
+    if (current.deliverFocusTransitions && (name === "focus" || name === "blur")) {
+      const ancestors = [];
+      for (let node = target; node; node = node.parent) ancestors.push(node);
+      const capture = `${handler}Capture`;
+      for (const node of ancestors.reverse()) {
+        if (event.isPropagationStopped()) break;
+        if (node.props[capture]) {
+          event.currentTarget = idOf(node) ? hostOf(node) : node;
+          node.props[capture](event);
+        }
+      }
+    }
     for (let node = target; node && !event.isPropagationStopped(); node = node.parent) {
       if (node.props[handler]) {
         event.currentTarget = idOf(node) ? hostOf(node) : node;

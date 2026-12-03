@@ -181,6 +181,11 @@ export function useNativeMenuPortalHardware(
       if (state.requested !== index || target?.isConnected === false || !store.select("open")) {
         return;
       }
+      // The highlight can clear when focus moves into a submenu before this frame.
+      if (store.select("activeIndex") !== index) {
+        state.requested = null;
+        return;
+      }
       if (focusNativeHardwareMenuTarget(target)) {
         state.requested = null;
       } else if (remainingFrames > 0) {

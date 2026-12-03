@@ -33,6 +33,7 @@ const {
   menuRovingCases,
   menuListKeyboardCases,
   menuPositionerCases,
+  menuBackdropCases,
   menuTriggerlessCases,
   menubarKeyboardCases,
   menubarTabCases,
@@ -532,6 +533,7 @@ const collectionCaseOptions = {
   "menu/portal/MenuPortal.test.tsx": {
     sourceEdits: collectionSourceEdits({ nativePortalContainers: ["container"] }),
   },
+  "menu/backdrop/MenuBackdrop.test.tsx": { sourceEdits: menuKeyboardEdits },
   "menu/popup/MenuPopup.test.tsx": {
     omitSetup: ["popupFocusPropsTests"],
     sourceEdits: withMenuKeyboard({}),
@@ -891,6 +893,7 @@ const additionalCollectionCases = {
     "<Combobox.Trigger /> › aria attributes › does not set aria-required attribute when the input is outside the popup",
   ],
   "menu/backdrop/MenuBackdrop.test.tsx": [
+    ...menuBackdropCases,
     "<Menu.Backdrop /> › does not start an entry phase when initially open (controlled=%s)",
   ],
   "menu/checkbox-item-indicator/MenuCheckboxItemIndicator.test.tsx": [

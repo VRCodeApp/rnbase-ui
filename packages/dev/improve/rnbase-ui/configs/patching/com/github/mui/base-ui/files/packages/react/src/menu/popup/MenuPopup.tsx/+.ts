@@ -16,7 +16,11 @@ export default definePatch({
     );
     after(
       requireNode(manager.field("name"), "name"),
-      "\n      restoreOnUnmount={hasNativeHardwareMenu && Boolean(store.context.virtualFocusRef)}",
+      `
+      restoreOnUnmount={
+        (parent.type === undefined && activeTriggerElement == null) ||
+        (hasNativeHardwareMenu && Boolean(store.context.virtualFocusRef))
+      }`,
     );
     replace(
       "finalFocus ?? dynamicReturnFocus ?? returnFocus",

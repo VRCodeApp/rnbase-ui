@@ -103,6 +103,15 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
       "[listNavigation.trigger, dismiss.trigger, interactionTypeProps]",
       "[triggerNavigationKeyDown, dismiss.trigger, interactionTypeProps]",
     );
+    replace(
+      "const itemProps = listNavigation.item ?? EMPTY_OBJECT;",
+      `const { onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave: onItemPointerLeave } =
+    listNavigation.item ?? EMPTY_OBJECT;
+  const itemProps = React.useMemo(
+    () => ({ onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave: onItemPointerLeave }),
+    [onItemFocus, onItemPointerMove, onItemPointerLeave],
+  );`,
+    );
     for (const node of root.findAll<"method_definition">({
       rule: { kind: "method_definition" },
     })) {
