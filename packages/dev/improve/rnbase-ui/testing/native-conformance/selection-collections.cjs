@@ -1376,6 +1376,22 @@ const dedicatedCases = {
     ],
   },
   "autocomplete/root/AutocompleteRoot.test.tsx": {
+    "autocomplete-form-ownership.native.test.tsx": [
+      "<Autocomplete.Root /> › prop: submitOnItemClick › submits the form of the input when only the input is inside the form",
+      "<Autocomplete.Root /> › prop: submitOnItemClick › submits its own form when an unscoped control in another form owns the validation ref",
+      "<Autocomplete.Root /> › prop: submitOnItemClick › focusing the listbox should keep the input focused and maintain functionality",
+      "<Autocomplete.Root /> › Form › pressing Enter in the List when it has focus submits the owning form",
+      "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit",
+    ],
+    "autocomplete-interactions.native.test.tsx": [
+      "<Autocomplete.Root /> › keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
+      "<Autocomplete.Root /> › opens the list with the arrow keys but does not commit on item press when readOnly",
+      "<Autocomplete.Root /> › should pass autoComplete to the visible input",
+      "<Autocomplete.Root /> › prop: onItemHighlighted › passes native mouse and pointer events for pointer highlights",
+      "<Autocomplete.Root /> › prop: autoHighlight › does not highlight on open via click or when pressing arrow keys initially",
+      '<Autocomplete.Root /> › prop: autoHighlight › keeps the latest pointer highlight on outside blur when behavior is "always"',
+      "<Autocomplete.Root /> › prop: autoHighlight › asynchronous items › handles asynchronous results after an inline input blurs with autoHighlight=%s",
+    ],
     "autocomplete-viewport.native.test.tsx": [
       "<Autocomplete.Root /> › scroll reset on input value change › resets the list scroll position to the top when typing",
       '<Autocomplete.Root /> › scroll reset on input value change › mode="both": inline navigation does not reset the scroll to the top',
@@ -1531,6 +1547,50 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...[
+    [
+      "keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
+      "The renderer delivers Tab and moves focus to the next native host. Physical Tab traversal and key delivery remain unverified.",
+    ],
+    [
+      "opens the list with the arrow keys but does not commit on item press when readOnly",
+      "The renderer delivers a keyboard event to the non-editable input. The native list has no aria-readonly equivalent, and hardware delivery to a read-only editor remains unverified.",
+    ],
+    [
+      "should pass autoComplete to the visible input",
+      "The native tree has one named TextInput with the requested native email autoComplete setting. The browser checks its generic on setting and a separate hidden input.",
+    ],
+    [
+      "prop: onItemHighlighted › passes native mouse and pointer events for pointer highlights",
+      "The native pointer move and leave handlers pass their original nativeEvent objects. Physical mouse delivery remains unverified.",
+    ],
+    [
+      "prop: autoHighlight › does not highlight on open via click or when pressing arrow keys initially",
+      "The native fixture delivers an isolated press and sends the initial keys to the focused sibling before a full editor press. Physical input focus and key delivery remain unverified.",
+    ],
+    [
+      'prop: autoHighlight › keeps the latest pointer highlight on outside blur when behavior is "always"',
+      "The renderer dispatches pointer movement and transfers focus between mounted native refs. Platform pointer and focus delivery remain unverified.",
+    ],
+    [
+      "prop: autoHighlight › asynchronous items › handles asynchronous results after an inline input blurs with autoHighlight=%s",
+      "Both rows update the items after a renderer-delivered blur. Physical blur from the editor remains unverified.",
+    ],
+    [
+      "prop: submitOnItemClick › focusing the listbox should keep the input focused and maintain functionality",
+      "The renderer requests focus through the stock list ref, retains editor focus, and submits the selected value through the native editor. Physical focus remains unverified.",
+    ],
+    [
+      "Form › pressing Enter in the List when it has focus submits the owning form",
+      "The renderer focuses the list host and dispatches the native key to its handler. Programmatic list focus and hardware delivery remain unverified.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+    title: `<Autocomplete.Root /> › ${title}`,
+    remaining,
+  })),
+);
 behaviorResiduals.push(
   ...[
     "serializes {value,label} objects using their value field",

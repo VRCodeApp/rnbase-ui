@@ -196,17 +196,15 @@ export async function comboboxPointer(target, name = "pointerMove", relatedTarge
   const relatedHost = relatedTarget && fixture.refs.get(relatedTarget.props.testID)?.host;
   if (relatedTarget && !relatedHost)
     throw new Error("No registered Combobox related pointer target");
-  await fireEvent(
-    target,
-    name,
-    nativeEvent(name.toLowerCase(), {
-      target: host,
-      currentTarget: host,
-      pointerType: "mouse",
-      relatedTarget: relatedHost ?? null,
-    }),
-  );
+  const event = nativeEvent(name.toLowerCase(), {
+    target: host,
+    currentTarget: host,
+    pointerType: "mouse",
+    relatedTarget: relatedHost ?? null,
+  });
+  await fireEvent(target, name, event);
   await notifyFocus();
+  return event.nativeEvent;
 }
 
 export async function comboboxPress(target) {

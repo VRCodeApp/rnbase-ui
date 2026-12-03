@@ -54,11 +54,12 @@ import { isNativeComboboxInputFocused, nativeComboboxContains } from '../utils/n
       `
   const currentInputValue = useValueAsRef(String(inputValue));
   const controlRef = inputInsidePopup ? triggerRef : inputRef;
+  const nativeInputForm = store.useState('nativeInputForm');
   const getRequiredError = () =>
     required && (fieldRawValue == null || fieldRawValue === '' ||
       (Array.isArray(fieldRawValue) && fieldRawValue.length === 0)) ? REQUIRED_CONSTRAINT : undefined;
   const nativeForm = useNativeValueForm({
-    controlRef, id, form, name, value: fieldStringValue, disabled, getError: getRequiredError,
+    controlRef, id, form, nativeOwner: nativeInputForm, name, value: fieldStringValue, disabled, getError: getRequiredError,
   });
   useNativeFieldConstraint(validation, controlRef, !disabled && required, getRequiredError);
   const mergedInputRef = useMergedRefs(inputRefProp, setValidityData === NOOP ? undefined : validation.inputRef);

@@ -12,10 +12,13 @@ export default definePatch({
       pair("popupElementId", "(state: State) => state.popupElementId"),
       ",\n  listId: (state: State) => state.listId,\n  activeItemId: (state: State) => state.activeItemId",
     );
-    after(property("listProps"), ";\n  nativeLabel: string | undefined");
+    after(
+      property("listProps"),
+      ";\n  nativeLabel: string | undefined;\n  nativeInputForm?: import('../internals/form-context/NativeFormContext.native').NativeFormContext | undefined",
+    );
     after(
       pair("listProps", "(state: State) => state.listProps"),
-      ",\n  nativeLabel: (state: State) => state.nativeLabel,\n  openChangeReason: (state: State) => state.openChangeReason",
+      ",\n  nativeLabel: (state: State) => state.nativeLabel,\n  nativeInputForm: (state: State) => state.nativeInputForm,\n  openChangeReason: (state: State) => state.openChangeReason",
     );
     replace(
       "state.inputInsidePopup ? state.triggerElement : state.inputElement",

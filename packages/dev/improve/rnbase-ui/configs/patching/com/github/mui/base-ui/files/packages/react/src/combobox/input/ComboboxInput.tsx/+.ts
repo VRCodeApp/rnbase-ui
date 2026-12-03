@@ -22,15 +22,25 @@ export default definePatch({
       from("react"),
       `
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
+import { NativeFormContext } from '../../internals/form-context/NativeFormContext.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
-import { nativeComboboxBoundaryProps, setNativeComboboxInputFocused } from '../utils/nativeCombobox.native';
+import { nativeComboboxBoundaryProps, nativeComboboxContains, setNativeComboboxInputFocused } from '../utils/nativeCombobox.native';
 import { nativeComboboxInputProps } from './nativeComboboxInputProps.native';`,
     );
     after(
       find("const inputOwnsFormValue = selectionMode === 'none' && !hasPositionerParent;"),
-      "\n  const registeredInsidePopup = React.useRef(false);",
+      `
+  const registeredInsidePopup = React.useRef(false);
+  const enclosingForm = React.useContext(NativeFormContext);
+  React.useLayoutEffect(() => {
+    if (!inputOwnsFormValue || form !== undefined || !enclosingForm) return undefined;
+    store.set('nativeInputForm', enclosingForm);
+    return () => {
+      if (store.state.nativeInputForm === enclosingForm) store.set('nativeInputForm', undefined);
+    };
+  }, [enclosingForm, form, inputOwnsFormValue, store]);`,
     );
     replace(
       "if (nextIsInsidePopup && !store.state.hasInputValue) { $$$BODY }",
@@ -110,9 +120,26 @@ import { nativeComboboxInputProps } from './nativeComboboxInputProps.native';`,
       find("setFocused(true);"),
       "\n          setNativeComboboxInputFocused(store.context.inputRef.current, true);",
     );
+    edits.push(method("onBlur").field("parameters").replace("(event)"));
     after(
       find("setFocused(false);"),
-      "\n          setNativeComboboxInputFocused(store.context.inputRef.current, false);",
+      `
+          setNativeComboboxInputFocused(store.context.inputRef.current, false);
+          const target = event.relatedTarget;
+          if (target && !inline && store.select('open')) {
+            const boundaries = [
+              store.context.inputRef.current,
+              store.state.inputGroupElement,
+              store.state.positionerElement,
+              store.state.listElement,
+              store.state.triggerElement,
+              store.context.clearRef.current,
+              store.context.chipsContainerRef.current,
+            ];
+            if (!boundaries.some((element) => nativeComboboxContains(element, target))) {
+              store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent));
+            }
+          }`,
     );
     const validationProps = kind(
       "identifier",
