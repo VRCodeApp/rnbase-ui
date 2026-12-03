@@ -169,9 +169,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `39a66b9e` passed 11,177 renderer tests across 751 suites. The audit matched 10,634 upstream product executions, 535 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `1a5f9802` passed 11,201 renderer tests across 752 suites. The audit matched 10,644 upstream product executions, 549 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,271 upstream declarations, including 8,741 public and 530 private cases. Of these, 6,668 have complete native equivalents and 2,603 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,281 upstream declarations, including 8,743 public and 538 private cases. Of these, 6,674 have complete native equivalents and 2,607 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+The stock native Slider now releases capture for the initiating pointer and ends a mouse drag when the primary button is released between move samples. The renderer recorded values 1 and 10 and ignored the subsequent move. The focus registry kept the one-point Button and Checkbox styled with the packed visuallyHidden exports ahead of their siblings. Six original useDismiss assertions exercise the native normalization function directly. The pointer and focus checks leave system delivery and traversal open. [Slider pointer delivery](slider-mouse-capture.native.test.tsx) · [Clipped focus candidates](tabbable-registry.native.test.tsx) · [Dismissal options](utility-use-dismiss.native.test.tsx)
 
 The Android 15 JVM replay sends two composing edits through a focused stock ReactEditText. The packed Combobox input receives both values while the editor still has a composing span. Separate Fabric checks use a committed child and sibling to verify popup target ancestry. A mounted Select trigger accepts releases five points past each edge and dismisses at six points on the same four edges. OS input delivery and browser hit testing have separate evidence requirements. [Android composing edits](ime-composition-coverage.md) · [Fabric target ancestry](popup-target-ancestry.native.test.tsx) · [Select release coordinates](select-trigger-release.native.test.tsx)
 
@@ -273,7 +275,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          353 |                     470 |
+| Browser-only                             |          343 |                     460 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
