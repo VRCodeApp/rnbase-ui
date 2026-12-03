@@ -41,3 +41,13 @@ AGENT_DEVICE_STATE_DIR="$(jq -r .agentDevice.stateDir "$run/metro.json")" \
   --session avatar-presentation
 (cd "$run/app" && stim stop)
 ```
+
+## Previously loaded Avatar remount
+
+The iOS fast path is scoped to a successful stock Avatar request followed by a native cache hit. The exact request can reuse that confirmation for ten seconds, with at most 64 tracked entries. The original Image source and cache policy still drive the native request. The full-sized Image can present its drawable while native load owns the public status and callbacks. A native error invalidates the entry and restores the fallback. An unresolved preview gives way to the ordinary loading probe and fallback after 100 ms. Custom render hosts, request headers, reload, and other unsupported source shapes keep the ordinary path.
+
+The `reuse-default` and `reuse-cached` controls warm the source, deliver a real load on a separate stock Avatar, verify the cache, and tap to mount a fresh Avatar for the same request. Run them with `--case pulse reuse-default reuse-cached` for each packed revision. The prior calibrated raw-Image seeding cases `default` and `cached` still exercise the distinct path whose warm entry the Avatar has never confirmed.
+
+The identical fixture captured a pink cache-only remount in two baseline launches. The baseline default remount was already blue in its first recorded mounted samples. With the repair, both remount policies were blue at the first recorded mounted sample across three launches. Each capture retained the one-frame pulse. The cold Avatar still presented pink, and raw-Image-only warming still presented pink under both policies. The sample timing leaves unobserved presentations outside the measured result.
+
+The render-level replay independently checks the requested dimensions before load, callback and status order, exact-source and header isolation, cache-query deduplication, stale callbacks, and error and timeout fallback. The display observations preserve first sampled color, original timing and clock motion. [Warm remount observations](./warm-remount-observations.json)

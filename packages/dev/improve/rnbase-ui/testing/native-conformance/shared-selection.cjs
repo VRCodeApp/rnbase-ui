@@ -2,13 +2,19 @@ const sharedCases = [];
 const sharedGaps = [];
 
 function addCases(registration, suite, titles, parameterRows) {
-  const { file, fixtureTitle } = registration;
+  const { file, fixtureTitle, nativeParameterNames, ...mapping } = registration;
   for (const title of titles) {
     const helperTitle = [suite, title].filter(Boolean).join(" › ");
+    const nativeTitle = `${file} › ${fixtureTitle} › ${helperTitle}`;
     sharedCases.push({
-      ...registration,
+      ...mapping,
+      file,
+      fixtureTitle,
       helperTitle,
-      nativeTitle: `${file} › ${fixtureTitle} › ${helperTitle}`,
+      nativeTitle,
+      ...(nativeParameterNames && {
+        nativeTitleVariants: nativeParameterNames.map((name) => nativeTitle.replace("$name", name)),
+      }),
       ...(parameterRows === undefined ? {} : { parameterRows }),
     });
   }
@@ -176,14 +182,24 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     "is called on open when there is no enter animation",
     "is called on close when there is no exit animation",
   ]);
+  const ime = `${popup} › IME dismissal`;
+  addCases(
+    {
+      ...registration,
+      nativeFile: "shared-popup-ime.native.test.tsx",
+      implementation: "native",
+      nativeParameterNames: ["isComposing"],
+      remaining:
+        "The delivered React Native isComposing key leaves the default-open popup and callbacks alone, then ordinary Escape closes once. The keyCode 229 row uses DOM numeric key codes absent from React Native KeyDownEvent. Physical IME dispatch and document focus remain unverified.",
+    },
+    ime,
+    ["preserves the popup for an IME Escape identified by $name"],
+  );
   addGaps(
     registration,
-    `${popup} › IME dismissal`,
-    [
-      "dismisses after a composition is dropped without compositionend",
-      "preserves the popup for an IME Escape identified by $name",
-    ],
-    "DOM composition lifecycle and keyboard composition flags have no equivalent RN event.",
+    ime,
+    ["dismisses after a composition is dropped without compositionend"],
+    "The original dispatches compositionstart on the popup and delivers the first unmarked Escape with no intervening compositionend. Native has no composition lifecycle event for the popup. An unmarked Escape after a composing key is exercised in the separate isComposing row.",
   );
   if (part !== "Combobox") {
     const completion = `${popup} › prop: onOpenChangeComplete`;
@@ -285,11 +301,14 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     addCases(registration, "Popup list conformance › dismissal", [
       "closes when the trigger is clicked again",
     ]);
-  addGaps(
-    registration,
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The native renderer opens by keyboard, checks the focused item or active descendant, and observes cancellation on the delivered navigation keys. Hardware key delivery and platform focus traversal remain separate.",
+    },
     "Popup list conformance › keyboard",
     ["prevents the default scrolling of navigation keys"],
-    "Reads the browser scroll position after the browser's default keyboard behavior.",
   );
 }
 

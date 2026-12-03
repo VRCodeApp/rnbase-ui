@@ -18,6 +18,7 @@
     "#collection-gaps": "./collection-gaps.cjs",
     "#collection-source": "./collection-source.cjs",
     "#combobox-editing-fixture": "./combobox-editing-fixture.jsx",
+    "#combobox-native-text-command": "./combobox-native-text-command.ts",
     "#combobox-portable": "./combobox-portable.cjs",
     "#combobox-portable-source": "./combobox-portable-source.cjs",
     "#combobox-private-selection": "./combobox-private-selection.cjs",

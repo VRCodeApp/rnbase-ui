@@ -1617,6 +1617,10 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "number-field-form.native.test.tsx": {
+    "<NumberField /> › does not validate a canceled TextInput edit of 7": 1,
+    "<NumberField /> › does not validate a canceled TextInput edit of 77": 1,
+  },
   "number-field-scrub.native.test.tsx": {
     "NumberField native scrub cancellation › commits the last accepted value when a later move is canceled": 1,
     "NumberField native scrub cancellation › clears scrubbing on responder termination without a stale commit": 1,
@@ -1695,12 +1699,6 @@ const behaviorResiduals = [
     title: "<NumberField /> › prop: inputMode › should set the inputMode to numeric",
     remaining:
       "Checks the public TextInput mode on Android and iOS: text when minus entry is allowed, decimal for a nonnegative enforced range, and an explicit numeric override. The original requires the HTML numeric hint on the unbounded default. Actual software keyboard layout is platform-owned.",
-  },
-  {
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    title: "<NumberField /> › pasting at the caret › keeps the caret just after the pasted text",
-    remaining:
-      "Supplies the native replacement of 2 by 9 and its reported caret at 2. NumberField keeps 193, passes both events through, and does not reset or control the caret. The renderer does not exercise a native clipboard write, insertion or selection.",
   },
   {
     file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
@@ -1925,13 +1923,6 @@ const behaviorResiduals = [
     ].map((title) => [
       title,
       "Checks native TextInput replacement and the value callback. OS autofill delivery remains unverified.",
-    ]),
-    ...[
-      "pasting at the caret › inserts pasted text at the caret instead of replacing the whole value",
-      "pasting at the caret › replaces the selected range when pasting over a selection",
-    ].map((title) => [
-      title,
-      "Checks the TextInput edit payload that follows the splice. The platform clipboard and caret movement remain unverified.",
     ]),
   ].map(([title, remaining]) => ({
     file: "src/number-field/root/NumberFieldRoot.test.tsx",

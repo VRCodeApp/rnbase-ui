@@ -26,6 +26,7 @@ MODULES = [
     "avatar/root/AvatarRoot.native.js",
     "rn-host.native.js",
 ]
+CASES = ("pulse", "cold", "default", "cached", "raw-default", "raw-cached", "reuse-default", "reuse-cached")
 COLORS = {
     "waiting": (241, 245, 249),
     "pink": (244, 63, 94),
@@ -56,7 +57,7 @@ class AvatarReplay(Replay):
         class AvatarHandler(BaseHTTPRequestHandler):
             def do_GET(handler):
                 parts = urlsplit(handler.path)
-                if parts.path not in ("/cold.png", "/default.png", "/cached.png", "/raw-default.png", "/raw-cached.png"):
+                if parts.path not in {f"/{mode}.png" for mode in CASES if mode != "pulse"}:
                     handler.send_error(404)
                     return
                 with self.log.open("a") as out:
@@ -99,6 +100,7 @@ class AvatarReplay(Replay):
 
         def ready(trace):
             return (trace["mode"] == mode and not trace["mounted"] and trace["pulse"] == "waiting"
+                    and (not mode.startswith("reuse-") or trace["prepared"])
                     and (mode == "pulse" or
                          (trace["cache"] == "miss" if mode == "cold"
                           else trace["cache"] not in (None, "miss"))))
@@ -153,7 +155,12 @@ class AvatarReplay(Replay):
                                  "--launch-console", str(self.dir / "app-console.log"))
             self.report["device"] = {k: opened[k] for k in ("device_udid", "model", "osVersion", "appBundleId")}
             initial = self.wait_trace("ready", lambda row: row["renderer"] == "Fabric")
-            self.verify_bundle(initial, MODULES)
+            context = "avatar/root/AvatarRootContext"
+            native_directory = self.app / "node_modules/@rnbase-ui/react/dist/native"
+            context_file = f"{context}.native.js"
+            if not (native_directory / context_file).exists():
+                context_file = f"{context}.js"
+            self.verify_bundle(initial, [*MODULES, context_file])
             for n, mode in enumerate(self.args.case, 1):
                 self.trial(n, mode)
         finally:
@@ -230,6 +237,5 @@ if __name__ == "__main__":
     parser.add_argument("--bundle-id", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--session", default="avatar-presentation")
-    parser.add_argument("--case", choices=("pulse", "cold", "default", "cached", "raw-default", "raw-cached"),
-                        nargs="+", default=["pulse", "cold", "default", "cached", "raw-default", "raw-cached"])
+    parser.add_argument("--case", choices=CASES, nargs="+", default=CASES)
     AvatarReplay(parser.parse_args()).run()

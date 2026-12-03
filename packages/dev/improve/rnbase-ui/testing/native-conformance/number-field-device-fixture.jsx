@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Field } from "@rnbase-ui/react/field";
 import { NumberField } from "@rnbase-ui/react/number-field";
 
 const cases = {
@@ -19,6 +20,8 @@ const cases = {
   focus: { defaultValue: 100, locale: "en-US" },
   paste: { defaultValue: 123, locale: "en-US" },
   pad: { defaultValue: 12, min: 0, locale: "en-US" },
+  canceled: { locale: "en-US" },
+  wheel: { defaultValue: 4, allowWheelScrub: true, locale: "en-US" },
 };
 
 const identity = /* stage identity */ { source: "", archives: [] };
@@ -60,12 +63,13 @@ function NumberFixture({ name }) {
     record(name, "mounted", identity);
   }, [name]);
 
-  return (
+  const field = (
     <NumberField.Root
       {...cases[name]}
-      onValueChange={(value, details) =>
-        update("value", { value, change: events.current.change + 1, reason: details.reason })
-      }
+      onValueChange={(value, details) => {
+        if (name === "canceled") details.cancel();
+        update("value", { value, change: events.current.change + 1, reason: details.reason });
+      }}
       onValueCommitted={(value, details) =>
         update("commit", {
           committed: value,
@@ -85,7 +89,12 @@ function NumberFixture({ name }) {
           if (name === "focus") input.current?.setSelection?.(0, 3);
         }}
         onBlur={() => update("blur", { focused: false })}
-        onChange={(event) => update("text", { text: event.nativeEvent.text })}
+        onChange={(event) =>
+          update("text", {
+            text: event.nativeEvent.text,
+            changeEventKeys: Object.keys(event.nativeEvent).sort(),
+          })
+        }
         onKeyPress={(event) => update("key", { key: event.nativeEvent.key })}
         onSelectionChange={(event) =>
           update("selection", { selection: event.nativeEvent.selection })
@@ -105,6 +114,11 @@ function NumberFixture({ name }) {
         </NumberField.Decrement>
         <NumberField.ScrubArea testID="scrub" style={styles.action}>
           <Text>Scrub</Text>
+          {name === "wheel" && (
+            <NumberField.ScrubAreaCursor testID="virtual-cursor">
+              <Text>Virtual cursor</Text>
+            </NumberField.ScrubAreaCursor>
+          )}
         </NumberField.ScrubArea>
         <Action
           name="cursor"
@@ -112,17 +126,52 @@ function NumberFixture({ name }) {
           onPress={() => input.current?.setSelection?.(1, 2)}
         />
       </View>
+      {name === "paste" && (
+        <TextInput
+          testID="copy-source"
+          accessibilityLabel="Test clipboard source"
+          defaultValue="9"
+          showSoftInputOnFocus={false}
+          style={styles.editor}
+        />
+      )}
       <Text testID="trace" accessibilityLabel={JSON.stringify(events.current)} numberOfLines={2}>
         {JSON.stringify(events.current)}
       </Text>
     </NumberField.Root>
   );
+
+  if (name === "canceled") {
+    return (
+      <Field.Root
+        validationMode="onChange"
+        validate={(value) => {
+          update("validate", {
+            validated: value,
+            validations: (events.current.validations ?? 0) + 1,
+          });
+          return null;
+        }}
+      >
+        {field}
+      </Field.Root>
+    );
+  }
+  return field;
 }
 
 export default function App() {
   const [current, setCurrent] = React.useState({ name: "sign", revision: 0 });
   return (
-    <ScrollView keyboardShouldPersistTaps="always" contentContainerStyle={styles.screen}>
+    <ScrollView
+      keyboardShouldPersistTaps="always"
+      contentContainerStyle={styles.screen}
+      scrollEventThrottle={16}
+      onScroll={(event) => {
+        if (current.name === "wheel")
+          record("wheel", "scroll", { y: event.nativeEvent.contentOffset.y });
+      }}
+    >
       <View style={styles.row}>
         {Object.keys(cases).map((name) => (
           <Action
@@ -135,6 +184,7 @@ export default function App() {
       </View>
       <Text testID="identity">{identity.source}</Text>
       <NumberFixture key={current.revision} name={current.name} />
+      {current.name === "wheel" && <View style={styles.scrollSpace} />}
     </ScrollView>
   );
 }
@@ -144,4 +194,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   action: { padding: 10, backgroundColor: "#def", borderRadius: 5 },
   editor: { backgroundColor: "#eef", color: "#111", marginVertical: 8, fontSize: 24 },
+  scrollSpace: { height: 1200 },
 });

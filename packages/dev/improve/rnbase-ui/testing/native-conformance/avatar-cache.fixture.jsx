@@ -189,6 +189,7 @@ function FallbackChildren({ onCommit }) {
 function PresentationProbe() {
   const [mode, setMode] = React.useState("pulse");
   const [cache, setCache] = React.useState(null);
+  const [prepared, setPrepared] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
   const [status, setStatus] = React.useState("idle");
   const [pulse, setPulse] = React.useState("waiting");
@@ -276,6 +277,7 @@ function PresentationProbe() {
     lifecycle.current = [];
     setMode(next);
     setCache(null);
+    setPrepared(false);
     setMounted(false);
     setStatus("idle");
     setPulse("waiting");
@@ -283,6 +285,7 @@ function PresentationProbe() {
 
   const control = mode === "pulse";
   const raw = mode.startsWith("raw-");
+  const reuse = mode.startsWith("reuse-");
   const shouldWarm = mode !== "pulse" && mode !== "cold";
   const marker = control
     ? colors[pulse === "pulsePink" ? "pulseMarker" : pulse]
@@ -298,6 +301,8 @@ function PresentationProbe() {
           ["cached", "Cache only"],
           ["raw-default", "Image default"],
           ["raw-cached", "Image cache only"],
+          ["reuse-default", "Remount default"],
+          ["reuse-cached", "Remount cache only"],
         ].map(([id, text]) => (
           <Pressable
             testID={`case-${id}`}
@@ -351,23 +356,40 @@ function PresentationProbe() {
       <Pressable
         testID="start-presentation"
         style={styles.action}
-        disabled={control ? pulse !== "waiting" : !cache || mounted}
+        disabled={control ? pulse !== "waiting" : !cache || mounted || (reuse && !prepared)}
         onPress={begin}
       >
         <Text>Start presentation</Text>
       </Pressable>
       <View style={styles.tile}>
-        {shouldWarm && (
-          <Image
-            key={mode}
-            testID="presentation-warmup"
-            source={{ uri: requestUri }}
-            style={styles.image}
-            onLoad={warm}
-            onError={(event) =>
-              report("presentation-warm-error", { error: event.nativeEvent.error })
-            }
-          />
+        {reuse && cache ? (
+          <Avatar.Root key={mode}>
+            <Avatar.Image
+              source={source}
+              testID="presentation-seed"
+              style={styles.image}
+              onLoadingStatusChange={(next) => {
+                if (next === "loaded") {
+                  void Image.queryCache([requestUri]).then((hits) => {
+                    setPrepared(Boolean(hits[requestUri]));
+                  });
+                }
+              }}
+            />
+          </Avatar.Root>
+        ) : (
+          shouldWarm && (
+            <Image
+              key={mode}
+              testID="presentation-warmup"
+              source={{ uri: requestUri }}
+              style={styles.image}
+              onLoad={warm}
+              onError={(event) =>
+                report("presentation-warm-error", { error: event.nativeEvent.error })
+              }
+            />
+          )
         )}
       </View>
       <Text
@@ -377,6 +399,7 @@ function PresentationProbe() {
           bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
           mode,
           cache,
+          prepared,
           mounted,
           status,
           pulse,

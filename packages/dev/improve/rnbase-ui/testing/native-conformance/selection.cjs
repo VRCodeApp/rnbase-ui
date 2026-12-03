@@ -350,7 +350,7 @@ module.exports = {
       title: "<Avatar.Image /> › shows the image immediately for a cached src",
       status: "unported-behavior",
       reason:
-        "The pinned jsdom case simulates synchronous HTMLImageElement.complete. Calibrated iOS recordings captured a pink Avatar fallback before blue with a warmed default source and with only-if-cached. The immediate native image assertion remains unmet.",
+        "The pinned jsdom case simulates synchronous HTMLImageElement.complete. The iOS preview can use a previously loaded stock Avatar request after an exact native cache confirmation. A cache warmed solely through raw Image still presents a pink Avatar fallback, so the broader cached-source assertion remains unmet.",
     },
     ...[
       "<Avatar.Image /> › prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration",

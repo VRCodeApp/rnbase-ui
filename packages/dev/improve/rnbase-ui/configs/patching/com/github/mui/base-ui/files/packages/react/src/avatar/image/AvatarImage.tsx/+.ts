@@ -5,7 +5,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @base-ui/utils/useIsoLayoutEffect",
-        'import type { ImageProps } from "react-native";',
+        'import { Image, Platform, type ImageProps } from "react-native";',
       );
       module.remove(
         "import from ../../internals/types",
@@ -49,14 +49,20 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
   const sourceKey = JSON.stringify([source, src, srcSet, crossOrigin, referrerPolicy]);
 
   // Give every request its own key, including A -> B -> A. An earlier A may still be exiting.
-  const [request, setRequest] = React.useState(() => ({ sourceKey, key: 0 }));
+  const uri = render || keepMounted || onExit || srcSet || crossOrigin || referrerPolicy
+    ? undefined
+    : stockImageUri(source, src);
+  function newRequest(key: number) {
+    return { sourceKey, key, warm: uri !== undefined && hasWarmImage(sourceKey) };
+  }
+  const [request, setRequest] = React.useState(() => newRequest(0));
   if (request.sourceKey !== sourceKey) {
-    setRequest({ sourceKey, key: request.key + 1 });
+    setRequest(newRequest(request.key + 1));
   }`,
       );
       body.replace(
         "const { setImageLoadingStatus",
-        "const { setImageLoadingStatus } = useAvatarRootContext();",
+        "const { setImageLoadingStatus, setPreviewOwner } = useAvatarRootContext();",
       );
       body.replace(
         "const [ imageLoadingStatus",
@@ -70,6 +76,8 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
   const currentRequest = React.useRef<typeof request | null>(enabled ? request : null);
   const lastVisible = React.useRef<{ key: number; props: AvatarImageProps } | null>(null);
   const [finishedExit, setFinishedExit] = React.useState<number>();
+  const [expiredPreview, setExpiredPreview] = React.useState<number>();
+  const preview = uri !== undefined && request.warm && status === "loading" && expiredPreview !== request.key;
   const previous = lastVisible.current;
   const exiting = !visible && !keepMounted && onExit && previous && previous.key !== finishedExit
     ? previous
@@ -98,6 +106,16 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
   }, [status, notify]);
 
   React.useLayoutEffect(() => () => setImageLoadingStatus("idle"), [setImageLoadingStatus]);
+  React.useLayoutEffect(() => {
+    if (!preview) return undefined;
+    setPreviewOwner(request);
+    // A native cache can evict an entry between confirmation and the next mount.
+    const timeout = setTimeout(() => setExpiredPreview(request.key), 100);
+    return () => {
+      clearTimeout(timeout);
+      setPreviewOwner((owner) => (owner === request ? null : owner));
+    };
+  }, [preview, request, setPreviewOwner]);
 
   function isCurrent() {
     return currentRequest.current === request;
@@ -105,7 +123,12 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
 
   function setStatus(nextStatus: ImageLoadingStatus) {
     if (!isCurrent()) return;
-    if (!keepMounted && nextStatus === "error") currentRequest.current = null;
+    if (nextStatus === "error") {
+      if (uri !== undefined) warmImages.delete(request.sourceKey);
+      if (!keepMounted) currentRequest.current = null;
+    } else if (uri !== undefined && nextStatus === "loaded") {
+      confirmWarmImage(request.sourceKey, uri);
+    }
     setResult((previousResult) =>
       previousResult?.request === request && previousResult.status === nextStatus
         ? previousResult
@@ -152,6 +175,7 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
         componentProps={componentProps}
         imageRef={exiting ? null : forwardedRef}
         status={status}
+        preview={preview}
         isCurrent={isCurrent}
         setStatus={setStatus}
       />
@@ -167,11 +191,56 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
 }
 
 const probeStyle = { position: "absolute", width: 1, height: 1, opacity: 0 } as const;
+const warmImageLifetime = 10_000;
+const warmImageLimit = 64;
+const warmImages = new Map<string, { confirmedUntil: number }>();
+
+function stockImageUri(source: ImageProps["source"], src: string | undefined) {
+  if (Platform.OS !== "ios" || typeof Image.queryCache !== "function") return undefined;
+  let uri;
+  if (!source) {
+    uri = src;
+  } else if (typeof source === "object" && !Array.isArray(source)) {
+    if (source.headers || source.body || (source.method && source.method !== "GET") ||
+        (source.cache && source.cache !== "default" && source.cache !== "only-if-cached")) {
+      return undefined;
+    }
+    uri = source.uri;
+  }
+  return uri && /^https?:\\/\\//i.test(uri) ? uri : undefined;
+}
+
+function hasWarmImage(key: string) {
+  return (warmImages.get(key)?.confirmedUntil ?? 0) > Date.now();
+}
+
+function confirmWarmImage(key: string, uri: string) {
+  const previous = warmImages.get(key);
+  if (previous && (previous.confirmedUntil === 0 || hasWarmImage(key))) return;
+  if (previous) warmImages.delete(key);
+  if (warmImages.size >= warmImageLimit) {
+    const oldest = warmImages.keys().next().value;
+    if (oldest !== undefined) warmImages.delete(oldest);
+  }
+  const entry = { confirmedUntil: 0 };
+  warmImages.set(key, entry);
+  void Image.queryCache([uri]).then(
+    (result) => {
+      if (warmImages.get(key) !== entry) return;
+      if (result?.[uri]) entry.confirmedUntil = Date.now() + warmImageLifetime;
+      else warmImages.delete(key);
+    },
+    () => {
+      if (warmImages.get(key) === entry) warmImages.delete(key);
+    },
+  );
+}
 
 interface NativeAvatarImageHostProps {
   componentProps: AvatarImageProps;
   imageRef: React.ForwardedRef<HTMLImageElement>;
   status: ImageLoadingStatus;
+  preview?: boolean;
   isCurrent?: () => boolean;
   setStatus?: (status: ImageLoadingStatus) => void;
   onExit?: AvatarImageProps["onExit"];
@@ -182,6 +251,7 @@ function NativeAvatarImageHost({
   componentProps,
   imageRef,
   status,
+  preview = false,
   isCurrent,
   setStatus,
   onExit,
@@ -198,12 +268,13 @@ function NativeAvatarImageHost({
   } = componentProps;
   const visible = status === "loaded";
   const ending = onExit !== undefined;
-  const hiddenProbe = !visible && !ending && !keepMounted;
-  const { mounted, setMounted, transitionStatus } = useTransitionStatus(visible);
+  const drawable = visible || preview;
+  const hiddenProbe = !drawable && !ending && !keepMounted;
+  const { mounted, setMounted, transitionStatus } = useTransitionStatus(drawable);
 
   React.useLayoutEffect(() => {
-    if (!visible && !ending && mounted) setMounted(false);
-  }, [ending, mounted, setMounted, visible]);
+    if (!drawable && !ending && mounted) setMounted(false);
+  }, [drawable, ending, mounted, setMounted]);
 
   const runExit = useStableCallback(onExit);
   const finishExit = useStableCallback(onExitComplete);

@@ -1,0 +1,523 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "sourceLine": 1133,
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "fixture": "145eb934dd55f0652ebd7f4e42aa54c62e52b4e5d75708325dcfe34b7804c6e4",
+  "scope": "First recorded display samples on the retained iOS Fabric app. The external raw Image warm-cache behavior remains open.",
+  "archives": {
+    "red": {
+      "sourceCommit": "c468a82756b3caaa125ef1b0f2ccdd693563e457",
+      "packages": {
+        "react": "7fb4321e22f0cefa129789b62c5426b501945bc143e6ddba94e965b51c2b06b3",
+        "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a"
+      },
+      "metro": {
+        "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "sourceMap": "http://127.0.0.1:8085/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "modules": {
+          "@exports/avatar/index.js": "7211e90c3383a96dd78a78843eeb696057eabc35ffc703826536775e45747937",
+          "avatar/image/AvatarImage.native.js": "f66c016c526396b669a4d8b08dd206de4bb44ba760bbbe1907047a2cf63cc7e8",
+          "avatar/fallback/AvatarFallback.js": "6dbd15f9ff6a4a4cda41942507387d8055bbbed1afd1a53b444d54f7cd8591b3",
+          "avatar/root/AvatarRoot.native.js": "10e043cccd3090f9eb9540584d229e341934fc2f599d28ba13f58fad0e8e0c61",
+          "rn-host.native.js": "18bc078f32b1c1c2fc486257e18742ad2c99b1f57e82ddcb45a7bb92323a0da9"
+        },
+        "fixtureSha256": "145eb934dd55f0652ebd7f4e42aa54c62e52b4e5d75708325dcfe34b7804c6e4"
+      }
+    },
+    "green": {
+      "sourceCommit": "a655fab89d406541bfaed4dc48db3f9399c49855",
+      "packages": {
+        "react": "680c9a5d82b7dc6ab935e0c31002d4e5a11dfc21b9d5c0ddc716debfbd7fec4d",
+        "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a"
+      },
+      "metro": {
+        "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "sourceMap": "http://127.0.0.1:8085/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "modules": {
+          "@exports/avatar/index.js": "7211e90c3383a96dd78a78843eeb696057eabc35ffc703826536775e45747937",
+          "avatar/image/AvatarImage.native.js": "4caf20b5e8466dfa8f7652668c8dcae91eb4721ece42cbf1926d304d128c0e4c",
+          "avatar/fallback/AvatarFallback.js": "6dbd15f9ff6a4a4cda41942507387d8055bbbed1afd1a53b444d54f7cd8591b3",
+          "avatar/root/AvatarRoot.native.js": "52cd318a3b960f78ddc258d293834d8df7e15e82bc4c9579ba30f406e70411d6",
+          "rn-host.native.js": "18bc078f32b1c1c2fc486257e18742ad2c99b1f57e82ddcb45a7bb92323a0da9",
+          "avatar/root/AvatarRootContext.native.js": "0c2685654c2f4578d8e9e0c5d7f697b9045fe878f99a3810e2abc11b170e2b90"
+        },
+        "fixtureSha256": "145eb934dd55f0652ebd7f4e42aa54c62e52b4e5d75708325dcfe34b7804c6e4"
+      }
+    }
+  },
+  "runs": [
+    {
+      "capture": "red",
+      "archive": "red",
+      "cases": {
+        "pulse": {
+          "nativeCache": null,
+          "previousAvatarConfirmed": false,
+          "recordedFrames": 112,
+          "pinkFrames": 1,
+          "firstMountedFrame": {
+            "frame": 46,
+            "time": 0.751667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "control-pink",
+            "fallbackMarker": "pink"
+          },
+          "firstBlueAt": 0.768333,
+          "nearTransitionGapsSeconds": [0.01833, 0.01667, 0.01667],
+          "nearTransitionClock": [195.5, 200.0, 204.0, 208.0],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "02645c115db36948d68d57f1ed2a2d41a519ce0d756f8120929a26a09c47adfb"
+        },
+        "reuse-default": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 102,
+          "pinkFrames": 0,
+          "firstMountedFrame": {
+            "frame": 40,
+            "time": 0.653333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "commit": "live",
+            "fallbackMarker": "image"
+          },
+          "firstBlueAt": 0.653333,
+          "nearTransitionGapsSeconds": [0.01833, 0.015],
+          "nearTransitionClock": [212.5, 217.0, 221.0],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "f9c4fa49da7eb3fc3378513a7043c2328b2824f9791f6c1a7e5e2b33c9121341",
+          "lifecycle": [
+            {
+              "phase": "presentation-start",
+              "mode": "reuse-default",
+              "cache": "disk/memory",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 9
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 9
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 24
+            }
+          ]
+        },
+        "reuse-cached": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 99,
+          "pinkFrames": 1,
+          "firstMountedFrame": {
+            "frame": 37,
+            "time": 0.616667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "live",
+            "fallbackMarker": "fallback-marker"
+          },
+          "firstBlueAt": 0.631667,
+          "nearTransitionGapsSeconds": [0.01833, 0.015, 0.01667],
+          "nearTransitionClock": [29.0, 33.5, 37.5, 42.0],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "79cdc2972cd3c98d76095f236d0c1b732ead62168007443c4b2465034540ff3a",
+          "lifecycle": [
+            {
+              "phase": "presentation-start",
+              "mode": "reuse-cached",
+              "cache": "disk/memory",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 6
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 7
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 19
+            }
+          ]
+        }
+      }
+    },
+    {
+      "capture": "red2",
+      "archive": "red",
+      "cases": {
+        "pulse": {
+          "nativeCache": null,
+          "previousAvatarConfirmed": false,
+          "recordedFrames": 87,
+          "pinkFrames": 1,
+          "firstMountedFrame": {
+            "frame": 35,
+            "time": 0.578333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "control-pink",
+            "fallbackMarker": "pink"
+          },
+          "firstBlueAt": 0.595,
+          "nearTransitionGapsSeconds": [0.01667, 0.01667, 0.01667],
+          "nearTransitionClock": [84.5, 89.0, 93.0, 97.5],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "3f0afb34985a666904f0fda406434cbe4824f5f16c3a13d0d1a92b3f140d7d7e"
+        },
+        "reuse-default": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 91,
+          "pinkFrames": 0,
+          "firstMountedFrame": {
+            "frame": 33,
+            "time": 0.548333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "commit": "live",
+            "fallbackMarker": "image"
+          },
+          "firstBlueAt": 0.548333,
+          "nearTransitionGapsSeconds": [0.02, 0.01333],
+          "nearTransitionClock": [157.0, 161.5, 165.5],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "dedf36f0d5407bac40ba2cb7637974085cbe653118dae73647dbe7c8c1675ff2"
+        },
+        "reuse-cached": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 108,
+          "pinkFrames": 1,
+          "firstMountedFrame": {
+            "frame": 39,
+            "time": 0.638333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "live",
+            "fallbackMarker": "fallback-marker"
+          },
+          "firstBlueAt": 0.655,
+          "nearTransitionGapsSeconds": [0.01833, 0.01667, 0.01667],
+          "nearTransitionClock": [72.0, 76.0, 80.0, 84.5],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "a33c0f58da47c7d3571ef937d90818fdc6285641ae39708d213d26f2c4716b51"
+        }
+      }
+    },
+    {
+      "capture": "green",
+      "archive": "green",
+      "cases": {
+        "pulse": {
+          "nativeCache": null,
+          "previousAvatarConfirmed": false,
+          "recordedFrames": 86,
+          "pinkFrames": 1,
+          "firstMountedFrame": {
+            "frame": 35,
+            "time": 0.576667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "control-pink",
+            "fallbackMarker": "pink"
+          },
+          "firstBlueAt": 0.593333,
+          "nearTransitionGapsSeconds": [0.01667, 0.01667, 0.01667],
+          "nearTransitionClock": [157.0, 161.5, 165.5, 170.0],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "45a68f73fc17434cb8bfab83c91b32f1f73047a54b3dff3d75f1a20bcf2068b7"
+        },
+        "cold": {
+          "nativeCache": "miss",
+          "previousAvatarConfirmed": false,
+          "recordedFrames": 103,
+          "pinkFrames": 25,
+          "firstMountedFrame": {
+            "frame": 37,
+            "time": 0.615,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "live",
+            "fallbackMarker": "fallback-marker"
+          },
+          "firstBlueAt": 1.035,
+          "nearTransitionGapsSeconds": [
+            0.01667, 0.01667, 0.01667, 0.01667, 0.01667, 0.01667, 0.01667, 0.01667, 0.01667,
+            0.01667, 0.01667, 0.01667, 0.01667, 0.01667, 0.01667, 0.01667, 0.01667, 0.01667,
+            0.01667, 0.02333, 0.01, 0.01667, 0.01667, 0.01667, 0.01667, 0.02, 0.01333
+          ],
+          "nearTransitionClock": [
+            153.0, 157.0, 161.5, 165.5, 170.0, 174.0, 178.5, 183.0, 187.0, 191.0, 195.5, 200.0,
+            204.0, 208.0, 212.5, 217.0, 221.0, 225.5, 229.5, 234.0, 238.0, 242.5, 247.0, 251.0,
+            255.0, 3.5, 8.0, 12.0
+          ],
+          "requestsAfterMountStart": 1,
+          "videoSha256": "168155fe782b62b8b9fa66657118ad2066d2f058bb62cd6267ff895f78477bdf"
+        },
+        "default": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": false,
+          "recordedFrames": 89,
+          "pinkFrames": 1,
+          "firstMountedFrame": {
+            "frame": 36,
+            "time": 0.586667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "live",
+            "fallbackMarker": "fallback-marker"
+          },
+          "firstBlueAt": 0.608333,
+          "nearTransitionGapsSeconds": [0.01833, 0.02167, 0.01],
+          "nearTransitionClock": [187.0, 191.0, 195.5, 200.0],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "4718e2e4e3515daf0625fd6dd48e3e51b72d60a3f7259165e97f263774076a1d"
+        },
+        "cached": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": false,
+          "recordedFrames": 87,
+          "pinkFrames": 1,
+          "firstMountedFrame": {
+            "frame": 35,
+            "time": 0.578333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "live",
+            "fallbackMarker": "fallback-marker"
+          },
+          "firstBlueAt": 0.601667,
+          "nearTransitionGapsSeconds": [0.01833, 0.02333, 0.01],
+          "nearTransitionClock": [165.5, 170.0, 174.0, 178.5],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "d3a70f6ef67a4adab099e42f3b1cb96c8ea3f3ea24b38befbd629c5ddd54dec7"
+        },
+        "reuse-default": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 86,
+          "pinkFrames": 0,
+          "firstMountedFrame": {
+            "frame": 35,
+            "time": 0.596667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "commit": "live",
+            "fallbackMarker": "image"
+          },
+          "firstBlueAt": 0.596667,
+          "nearTransitionGapsSeconds": [0.025, 0.01],
+          "nearTransitionClock": [110.0, 114.5, 119.0],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "65133ebd3fc21a30927dd002720a7062e5afd72566451d5a9ece3d97461b1df2",
+          "lifecycle": [
+            {
+              "phase": "presentation-start",
+              "mode": "reuse-default",
+              "cache": "disk/memory",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 6
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 7
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 16
+            }
+          ]
+        },
+        "reuse-cached": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 91,
+          "pinkFrames": 0,
+          "firstMountedFrame": {
+            "frame": 41,
+            "time": 0.673333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "commit": "live",
+            "fallbackMarker": "image"
+          },
+          "firstBlueAt": 0.673333,
+          "nearTransitionGapsSeconds": [0.01833, 0.015],
+          "nearTransitionClock": [101.5, 106.0, 110.0],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "cb0fd493cbe5d8a182465092915775619f2ae1268881eef536b4f8bdf42ba7d6",
+          "lifecycle": [
+            {
+              "phase": "presentation-start",
+              "mode": "reuse-cached",
+              "cache": "disk/memory",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 7
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 8
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 18
+            }
+          ]
+        }
+      }
+    },
+    {
+      "capture": "green2",
+      "archive": "green",
+      "cases": {
+        "pulse": {
+          "nativeCache": null,
+          "previousAvatarConfirmed": false,
+          "recordedFrames": 98,
+          "pinkFrames": 1,
+          "firstMountedFrame": {
+            "frame": 47,
+            "time": 0.773333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "control-pink",
+            "fallbackMarker": "pink"
+          },
+          "firstBlueAt": 0.79,
+          "nearTransitionGapsSeconds": [0.01833, 0.01667, 0.015],
+          "nearTransitionClock": [161.5, 165.5, 170.0, 174.0],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "82af6198faa60d33c8c219d868fef4b46533ecb60e243199c9cc0dc7d0b41bb3"
+        },
+        "reuse-default": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 89,
+          "pinkFrames": 0,
+          "firstMountedFrame": {
+            "frame": 41,
+            "time": 0.683333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "commit": "live",
+            "fallbackMarker": "image"
+          },
+          "firstBlueAt": 0.683333,
+          "nearTransitionGapsSeconds": [0.01833, 0.01667],
+          "nearTransitionClock": [204.0, 208.0, 212.5],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "3f1ea173146f7ec65ee83ae3288008c43723c1e6ec09a7d30a1762b62b8d28a3"
+        },
+        "reuse-cached": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 260,
+          "pinkFrames": 0,
+          "firstMountedFrame": {
+            "frame": 144,
+            "time": 2.4,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "commit": "live",
+            "fallbackMarker": "image"
+          },
+          "firstBlueAt": 2.4,
+          "nearTransitionGapsSeconds": [0.01667, 0.015],
+          "nearTransitionClock": [217.0, 221.0, 225.5],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "33d643d31988848d111a975672561ac016e6ef9eb96e51ccf09bc2aa1942c838"
+        }
+      }
+    },
+    {
+      "capture": "green3",
+      "archive": "green",
+      "cases": {
+        "pulse": {
+          "nativeCache": null,
+          "previousAvatarConfirmed": false,
+          "recordedFrames": 96,
+          "pinkFrames": 1,
+          "firstMountedFrame": {
+            "frame": 39,
+            "time": 0.646667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "commit": "control-pink",
+            "fallbackMarker": "pink"
+          },
+          "firstBlueAt": 0.663333,
+          "nearTransitionGapsSeconds": [0.01667, 0.01667, 0.01667],
+          "nearTransitionClock": [212.5, 217.0, 221.0, 225.5],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "8222a3c703b5c987faa06be2595c4c17c8c88ddd43319e94d4da5880360954db"
+        },
+        "reuse-default": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 101,
+          "pinkFrames": 0,
+          "firstMountedFrame": {
+            "frame": 38,
+            "time": 0.633333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "commit": "live",
+            "fallbackMarker": "image"
+          },
+          "firstBlueAt": 0.633333,
+          "nearTransitionGapsSeconds": [0.02, 0.015],
+          "nearTransitionClock": [76.0, 80.0, 84.5],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "90b851dd2adcdcd3ede2ecd480ab17eaa297757323050ca7c3586e73f2fe407d"
+        },
+        "reuse-cached": {
+          "nativeCache": "disk/memory",
+          "previousAvatarConfirmed": true,
+          "recordedFrames": 88,
+          "pinkFrames": 0,
+          "firstMountedFrame": {
+            "frame": 35,
+            "time": 0.585,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "commit": "live",
+            "fallbackMarker": "image"
+          },
+          "firstBlueAt": 0.585,
+          "nearTransitionGapsSeconds": [0.01833, 0.015],
+          "nearTransitionClock": [217.0, 221.0, 225.5],
+          "requestsAfterMountStart": 0,
+          "videoSha256": "6885137f5d76db34a9e8da1d116100cf49a1c82650f88f1128b08efa45565e53"
+        }
+      }
+    }
+  ]
+}

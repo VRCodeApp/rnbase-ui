@@ -1781,6 +1781,8 @@ const comboboxChipRemovePropagationTitle =
 const comboboxPopupItemModalityTitle =
   "<Combobox.Popup /> › passes the close type of an item press to a finalFocus function";
 const comboboxPasteInputTitle = "<Combobox.Root /> › opens on paste input events";
+const comboboxProgrammaticInputTitle =
+  "<Combobox.Root /> › does not open on programmatic input events";
 const comboboxModalFocusTitle =
   "<Combobox.Root /> › wraps modal focus from popup controls back to the input";
 const comboboxExternalEditorVisibilityTitle =
@@ -2167,6 +2169,7 @@ const dedicatedCases = {
           "distinguishes a committed native text notification from a controlled editor update",
       },
     ],
+    "combobox-programmatic-host-input.native.test.tsx": [comboboxProgrammaticInputTitle],
     "combobox-modal-keyboard.native.test.tsx": [comboboxModalFocusTitle],
     "combobox-external-editor-a11y.native.test.tsx": [comboboxExternalEditorVisibilityTitle],
     "combobox-native-labels.native.test.tsx": Object.keys(
@@ -2927,6 +2930,12 @@ behaviorResiduals.push(
     title: comboboxPasteInputTitle,
     remaining:
       "The renderer verifies the committed native text and resulting open callback. The separate iOS replay verifies the system Paste action on the focused stock TextInput while the list is closed. The browser inputType classifier remains browser-specific.",
+  },
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: comboboxProgrammaticInputTitle,
+    remaining:
+      "The renderer verifies command delivery to the mounted TextInput. The iOS replay verifies the displayed replacement without a change event or list opening, followed by a genuine typed edit that opens the list on the same host. The synthetic DOM change and browser inputType classification remain browser-specific.",
   },
   {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
