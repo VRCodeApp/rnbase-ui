@@ -61,9 +61,20 @@ export async function forEachControlVector(values, check) {
 }
 
 async function readSteppedNumber(value, step, options, small) {
-  const startingValue = value - step;
-  if (startingValue + step !== value) {
-    throw new Error(`The native step cannot reproduce ${value} from ${startingValue} and ${step}`);
+  let startingValue = Number.isFinite(step) ? value - step : 0;
+  let scrubDelta;
+  const reached = startingValue + step;
+  if (reached !== value && !(Number.isNaN(reached) && Number.isNaN(value))) {
+    // A fractional drag can reach an exact candidate between representable whole-step sums.
+    // Scrubbing scales the distance before the stepper's direction-aware snap runs.
+    const direction = Math.sign(step);
+    startingValue = Math.sign(value) === direction ? 0 : 2 * value;
+    scrubDelta = direction * Math.abs(value / step);
+    if (startingValue + scrubDelta * Math.abs(step) !== value) {
+      throw new Error(
+        `Native stepping cannot reproduce ${value} from ${startingValue} and ${step}`,
+      );
+    }
   }
   const field = await render(
     <NumberField.Root
@@ -73,11 +84,22 @@ async function readSteppedNumber(value, step, options, small) {
       smallStep={Math.abs(step)}
     >
       <NumberField.Input testID="number" />
+      {scrubDelta !== undefined && <NumberField.ScrubArea testID="scrub" pixelSensitivity={0} />}
     </NumberField.Root>,
   );
   try {
     const input = field.getByTestId("number");
-    await nativeKeyPress(input, { key: step < 0 ? "ArrowDown" : "ArrowUp", altKey: small });
+    if (scrubDelta === undefined) {
+      await nativeKeyPress(input, { key: step < 0 ? "ArrowDown" : "ArrowUp", altKey: small });
+    } else {
+      const scrub = field.getByTestId("scrub");
+      const contact = (pageX) => {
+        const touch = { identifier: 1, pageX, pageY: 0 };
+        return { nativeEvent: { ...touch, touches: [touch], altKey: small } };
+      };
+      await fireEvent(scrub, "responderGrant", contact(Math.max(0, -scrubDelta)));
+      await fireEvent(scrub, "responderMove", contact(Math.max(0, scrubDelta)));
+    }
     return input.props.accessibilityValue.now ?? null;
   } finally {
     await field.unmount();

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { NumberField } from "@rnbase-ui/react/number-field";
 
 function contact(x = 0, count = 1) {
@@ -78,9 +78,13 @@ describe("<NumberField.ScrubArea />", () => {
       expect(root).not.toHaveProp("data-scrubbing");
       expect(scrub.props.onStartShouldSetResponder(contact())).toBe(false);
       await move(10);
-      await fireEvent(scrub, "pointerUp", secondary);
+      // RN delivers pointer release independently. RNTL also checks responder eligibility here.
+      await act(() => scrub.props.onPointerUp(secondary));
       await release(10);
       expect(input).toHaveDisplayValue("0");
+      expect(scrub.props.onStartShouldSetResponder(contact())).toBe(true);
+      await fireEvent(scrub, "pointerDown", secondary);
+      await act(() => scrub.props.onPointerLeave(secondary));
       expect(scrub.props.onStartShouldSetResponder(contact())).toBe(true);
     });
 

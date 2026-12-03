@@ -247,18 +247,6 @@ const behaviorGaps = [
     unported,
   ),
   ...gaps(
-    "number-field/utils/validate.test.ts",
-    /returns non-finite values untouched/,
-    "Non-finite inputs cannot reach the private arithmetic normalizer through a finite native step or text edit.",
-    unported,
-  ),
-  ...gaps(
-    "number-field/utils/validate.test.ts",
-    /snaps -0\.3 to /,
-    "A real step of magnitude 1 cannot recover the exact binary input -0.3 from the corresponding previous value.",
-    unported,
-  ),
-  ...gaps(
     "slider/utils/getPushedThumbValues.test.ts",
     /allows fractional minimum distances|restores pushed thumbs/,
     "Calls the private push helper with a raw off-grid candidate or a restoring baseline. Public Slider gestures round to the configured step and keep pushed thumbs in place.",
