@@ -6,6 +6,7 @@ import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Pressable, Text, View, type GestureResponderEvent } from "react-native";
 import {
+  deliverPressEvent,
   flushOverlayCloseFocus,
   measureNestedFixtureAnchor,
   nativeBubble,
@@ -71,41 +72,6 @@ function contact(origin: Node, x = 0, tag = nativePublicHost(origin)._nativeTag)
 }
 
 type PointerPhase = "PointerDown" | "PointerUp" | "PointerCancel" | "Click";
-
-// React Native capture and bubble listeners share the same public synthetic event.
-async function deliverPressEvent(target: Node, phase: PointerPhase, nativeEvent: object) {
-  const chain: Node[] = [];
-  for (let node: Node | null = target; node; node = node.parent) chain.push(node);
-
-  let stopped = false;
-  const event = {
-    nativeEvent,
-    type: phase.toLowerCase(),
-    target: nativePublicHost(target),
-    currentTarget: nativePublicHost(target),
-    defaultPrevented: false,
-    preventDefault() {
-      this.defaultPrevented = true;
-    },
-    stopPropagation() {
-      stopped = true;
-    },
-  };
-  function deliver(nodes: Node[], handler: string) {
-    for (const node of nodes) {
-      if (stopped) break;
-      if (node.props[handler]) {
-        event.currentTarget = nativePublicHost(node);
-        node.props[handler](event);
-      }
-    }
-  }
-  await act(() => {
-    deliver(chain.slice().reverse(), `on${phase}Capture`);
-    deliver(chain, `on${phase}`);
-  });
-  return event;
-}
 
 function mousePress(origin: Node, { button = 0, pointerId = 1, timestamp = 20 } = {}) {
   return (phase: PointerPhase, target = origin) =>

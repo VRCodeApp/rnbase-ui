@@ -1,3 +1,4 @@
+import { deliverPressEvent } from "#overlay-fixture";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { ContextMenu } from "@rnbase-ui/react/context-menu";
 import { PortalHost } from "@rnbase-ui/react/host";
@@ -30,15 +31,17 @@ function secondaryPointer(
 function ContextGesture({
   onOpenChange,
   withSubmenu = false,
+  showTrigger = true,
 }: {
   onOpenChange: ContextMenu.Root.Props["onOpenChange"];
   withSubmenu?: boolean;
+  showTrigger?: boolean;
 }) {
   return (
     <PortalHost>
       <View testID="outside" />
       <ContextMenu.Root onOpenChange={onOpenChange}>
-        <ContextMenu.Trigger testID="trigger">Surface</ContextMenu.Trigger>
+        {showTrigger && <ContextMenu.Trigger testID="trigger">Surface</ContextMenu.Trigger>}
         <ContextMenu.Portal>
           <ContextMenu.Positioner alignOffset={0} testID="positioner">
             <ContextMenu.Popup testID="popup">
@@ -78,17 +81,115 @@ describe("<ContextMenu.Root /> (non-Mac)", () => {
 });
 
 describe("<ContextMenu.Trigger />", () => {
+  function contact(
+    id: string,
+    phase: "PointerDown" | "PointerUp" | "PointerCancel",
+    pointerId = 1,
+  ) {
+    return deliverPressEvent(screen.getByTestId(id, { includeHiddenElements: true }), phase, {
+      pointerType: "mouse",
+      pointerId,
+      button: 2,
+      buttons: phase === "PointerDown" ? 2 : 0,
+      clientX: 12,
+      clientY: 12,
+    });
+  }
+
+  async function outsideRelease(elapsed: number, unmountTrigger = false) {
+    jest.useFakeTimers();
+    try {
+      const onOpenChange = jest.fn();
+      const view = await render(<ContextGesture onOpenChange={onOpenChange} />);
+      const opening = await contact("trigger", "PointerDown");
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange.mock.calls[0][0]).toBe(true);
+      expect(onOpenChange.mock.calls[0][1].event).toBe(opening.nativeEvent);
+      if (unmountTrigger) {
+        await view.rerender(<ContextGesture onOpenChange={onOpenChange} showTrigger={false} />);
+        expect(screen.queryByTestId("trigger")).toBeNull();
+      }
+      await act(() => jest.advanceTimersByTime(elapsed));
+      const release = await contact("outside", "PointerUp");
+      if (elapsed < 500 || unmountTrigger) {
+        await act(() => jest.advanceTimersByTime(501));
+        await contact("outside", "PointerUp");
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        expect(screen.getByTestId("popup")).toBeOnTheScreen();
+      } else {
+        expect(onOpenChange).toHaveBeenCalledTimes(2);
+        expect(onOpenChange.mock.lastCall?.[0]).toBe(false);
+        expect(onOpenChange.mock.lastCall?.[1].reason).toBe("cancel-open");
+        expect(onOpenChange.mock.lastCall?.[1].event).toBe(release.nativeEvent);
+        expect(screen.queryByTestId("popup")).toBeNull();
+      }
+    } finally {
+      jest.useRealTimers();
+    }
+  }
+
+  it("does not cancel opening menu on mouseup after mousedown outside before 500ms", () =>
+    outsideRelease(499));
+  it("cancels opening menu on mouseup after mousedown outside after 500ms", () =>
+    outsideRelease(501));
+  it("aborts the pending document mouseup listener when the trigger unmounts", () =>
+    outsideRelease(501, true));
+
+  it("preserves the opening deadline when the same press also emits contextmenu", async () => {
+    jest.useFakeTimers();
+    try {
+      const onOpenChange = jest.fn();
+      await render(<ContextGesture onOpenChange={onOpenChange} />);
+      await contact("trigger", "PointerDown");
+      await act(() => jest.advanceTimersByTime(250));
+      await fireEvent(
+        screen.getByTestId("trigger", { includeHiddenElements: true }),
+        "contextMenu",
+        {
+          button: 2,
+          clientX: 12,
+          clientY: 12,
+          nativeEvent: { button: 2, clientX: 12, clientY: 12 },
+          preventDefault: jest.fn(),
+          stopPropagation: jest.fn(),
+        },
+      );
+      await act(() => jest.advanceTimersByTime(251));
+      const release = await contact("outside", "PointerUp");
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false]);
+      expect(onOpenChange.mock.lastCall?.[1].event).toBe(release.nativeEvent);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("observes only the opening pointer and forgets canceled contacts", async () => {
+    jest.useFakeTimers();
+    try {
+      const onOpenChange = jest.fn();
+      await render(<ContextGesture onOpenChange={onOpenChange} />);
+      await contact("trigger", "PointerDown");
+      await act(() => jest.advanceTimersByTime(501));
+      await contact("outside", "PointerUp", 2);
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      await contact("outside", "PointerCancel");
+      await contact("outside", "PointerUp");
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("popup")).toBeOnTheScreen();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   async function releaseInMenu(withSubmenu: boolean) {
     jest.useFakeTimers();
     try {
       const onOpenChange = jest.fn();
       await render(<ContextGesture onOpenChange={onOpenChange} withSubmenu={withSubmenu} />);
-      await secondaryPointer(screen.getByTestId("trigger"), "pointerDown");
+      await contact("trigger", "PointerDown");
       await act(() => jest.advanceTimersByTime(501));
-      await secondaryPointer(
-        screen.getByTestId(withSubmenu ? "submenu-popup" : "positioner"),
-        "pointerUp",
-      );
+      await contact(withSubmenu ? "submenu-popup" : "positioner", "PointerUp");
+      await contact("outside", "PointerUp");
       expect(onOpenChange).toHaveBeenCalledTimes(1);
       if (withSubmenu) expect(screen.queryByTestId("submenu-popup")).not.toBeNull();
       else expect(screen.queryByRole("menu")).not.toBeNull();

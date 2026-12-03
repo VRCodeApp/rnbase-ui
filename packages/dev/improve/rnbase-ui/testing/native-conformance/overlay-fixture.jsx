@@ -329,6 +329,41 @@ export async function nativeDrawerSteps(target, steps) {
   }
 }
 
+// React Native capture and bubble listeners share the same public synthetic event.
+export async function deliverPressEvent(target, phase, nativeEvent) {
+  const chain = [];
+  for (let node = target; node; node = node.parent) chain.push(node);
+
+  let stopped = false;
+  const event = {
+    nativeEvent,
+    type: phase.toLowerCase(),
+    target: nativePublicHost(target),
+    currentTarget: nativePublicHost(target),
+    defaultPrevented: false,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    stopPropagation() {
+      stopped = true;
+    },
+  };
+  function deliver(nodes, handler) {
+    for (const node of nodes) {
+      if (stopped) break;
+      if (node.props[handler]) {
+        event.currentTarget = nativePublicHost(node);
+        node.props[handler](event);
+      }
+    }
+  }
+  await act(() => {
+    deliver(chain.slice().reverse(), `on${phase}Capture`);
+    deliver(chain, `on${phase}`);
+  });
+  return event;
+}
+
 export async function nativeBubble(target, handler, event) {
   let stopped = false;
   const dispatched = {

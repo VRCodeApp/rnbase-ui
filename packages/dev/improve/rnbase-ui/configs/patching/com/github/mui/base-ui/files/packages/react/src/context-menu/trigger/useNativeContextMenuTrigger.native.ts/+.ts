@@ -12,6 +12,8 @@ import { createChangeEventDetails } from "../../internals/createBaseUIEventDetai
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { REASONS } from "../../internals/reasons";
 import type { MenuStore } from "../../menu/store/MenuStore";
+import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";
+import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { nativeMenuAnchor } from "../../menu/utils/nativeMenuAnchor.native";
 import type { ContextMenuRootContext } from "../root/ContextMenuRootContext";
 
@@ -79,11 +81,14 @@ export function useNativeContextMenuTrigger(
 ) {
   const triggerRef = React.useRef<HTMLDivElement>(null);
   const releaseKey = context.allowMouseUpTriggerRef;
+  const destination = React.useContext(NativePortalDestinationContext);
+  const forgetRelease = React.useRef<(() => void) | undefined>(undefined);
   React.useEffect(() => () => {
+    forgetRelease.current?.();
     if (secondaryGestures.get(releaseKey)?.owner === triggerRef) {
       secondaryGestures.delete(releaseKey);
     }
-  }, [releaseKey]);
+  }, [destination, releaseKey]);
 
   const canceledTouch = React.useRef(false);
   const open = store.useState("open");
@@ -105,6 +110,18 @@ export function useNativeContextMenuTrigger(
         outsidePressDeadlines.set(context.actionsRef, Date.now() + outsidePressDelay);
       } else {
         outsidePressDeadlines.delete(context.actionsRef);
+      }
+      forgetRelease.current?.();
+      forgetRelease.current = undefined;
+      if (destination && secondaryOpening?.pointerType === "mouse") {
+        const deadline = Date.now() + outsidePressDelay;
+        forgetRelease.current = destination.watchPointerRelease(secondaryOpening, (release, owner) => {
+          if (!triggerRef.current || !store.select("open") || store.context.openEvent !== secondaryOpening ||
+              Date.now() < deadline || nativeOverlayOwnsStore(store, owner)) return;
+          context.actionsRef.current?.setOpen(false, createChangeEventDetails(
+            REASONS.cancelOpen, release.nativeEvent as unknown as MouseEvent,
+          ));
+        });
       }
       secondaryGestures.delete(releaseKey);
       if (
@@ -165,11 +182,15 @@ export function useNativeContextMenuTrigger(
         cancelNativeContextMenuSecondaryGesture(releaseKey, event.nativeEvent);
       },
       onContextMenu(event: React.MouseEvent) {
-        activate(
-          event,
-          event.clientX ?? event.nativeEvent.clientX ?? 0,
-          event.clientY ?? event.nativeEvent.clientY ?? 0,
-        );
+        const opening = store.context.openEvent;
+        if (event.button === 2 && opening && destination?.hasPointerRelease(opening)) {
+          // The secondary pointer-down already opened this menu and owns its release deadline.
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        activate(event, event.clientX ?? event.nativeEvent.clientX ?? 0,
+          event.clientY ?? event.nativeEvent.clientY ?? 0);
       },
       onKeyDown(event: React.KeyboardEvent) {
         const key = event.key ?? event.nativeEvent.key;

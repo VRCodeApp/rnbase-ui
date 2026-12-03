@@ -84,7 +84,7 @@ function browserReason(file, title, body) {
   }
   if (
     file.endsWith("/ContextMenuTrigger.test.tsx") &&
-    /native context menu|document mouseup|mouseup after mousedown outside/i.test(title) &&
+    /native context menu/i.test(title) &&
     /\b(?:MouseEvent|document|dispatchEvent)\b/.test(body)
   ) {
     return "Browser contextmenu default action or a document-level mouseup listener";

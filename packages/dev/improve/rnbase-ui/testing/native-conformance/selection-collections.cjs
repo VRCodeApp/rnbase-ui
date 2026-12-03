@@ -2160,6 +2160,9 @@ const dedicatedCases = {
   },
   "context-menu/trigger/ContextMenuTrigger.test.tsx": {
     "context-menu-gestures.native.test.tsx": [
+      "<ContextMenu.Trigger /> › does not cancel opening menu on mouseup after mousedown outside before 500ms",
+      "<ContextMenu.Trigger /> › cancels opening menu on mouseup after mousedown outside after 500ms",
+      "<ContextMenu.Trigger /> › aborts the pending document mouseup listener when the trigger unmounts",
       "<ContextMenu.Trigger /> › keeps the menu open when the context-menu gesture ends inside its positioner",
       "<ContextMenu.Trigger /> › keeps the root menu open when the context-menu gesture ends in a portaled submenu",
     ],
@@ -2486,6 +2489,8 @@ const nativeContracts = {
     "native ContextMenu secondary release › does not activate an ordinary Menu item on a secondary release": 1,
   },
   "context-menu-gestures.native.test.tsx": {
+    "<ContextMenu.Trigger /> › preserves the opening deadline when the same press also emits contextmenu": 1,
+    "<ContextMenu.Trigger /> › observes only the opening pointer and forgets canceled contacts": 1,
     "native ContextMenu focus › requests popup focus $focusCalls times after $gesture": 2,
   },
   "menu-filter.native.test.tsx": {
@@ -3364,6 +3369,19 @@ for (const { file, suite, cases } of [
   for (const [title, remaining] of Object.entries(cases)) {
     behaviorResiduals.push({ file: `src/${file}`, title: `${suite} › ${title}`, remaining });
   }
+}
+
+for (const title of [
+  "does not cancel opening menu on mouseup after mousedown outside before 500ms",
+  "cancels opening menu on mouseup after mousedown outside after 500ms",
+  "aborts the pending document mouseup listener when the trigger unmounts",
+]) {
+  behaviorResiduals.push({
+    file: "src/context-menu/trigger/ContextMenuTrigger.test.tsx",
+    title: "<ContextMenu.Trigger /> › " + title,
+    remaining:
+      "A secondary mouse contact opens the mounted native ContextMenu. Its PortalHost receives the same contact’s release after 499 or 501 ms, including trigger removal. Physical pointer delivery and the browser document mouseup listener remain open.",
+  });
 }
 
 module.exports = {

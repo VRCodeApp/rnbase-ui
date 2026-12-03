@@ -9,6 +9,11 @@ type Point = { clientX: number; clientY: number };
 export function nativePublicHost(node: Node): React.ComponentRef<typeof View> & {
   _nativeTag: number;
 };
+export function deliverPressEvent<T extends object>(
+  target: Node,
+  phase: "PointerDown" | "PointerUp" | "PointerCancel" | "Click",
+  nativeEvent: T,
+): Promise<{ nativeEvent: T; defaultPrevented: boolean }>;
 export function nativeBubble(
   target: Node,
   handler: string,
