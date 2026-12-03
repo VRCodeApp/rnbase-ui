@@ -350,7 +350,7 @@ module.exports = {
       title: "<Avatar.Image /> › shows the image immediately for a cached src",
       status: "unported-behavior",
       reason:
-        "The pinned jsdom-only case simulates synchronous HTMLImageElement.complete. React Native Image.queryCache returns a Promise on iOS and Android and cannot report whether the new Image has painted. The first visible frame with a warm source and no fallback remains unverified.",
+        "The pinned jsdom case simulates synchronous HTMLImageElement.complete. Calibrated iOS recordings captured a pink Avatar fallback before blue with a warmed default source and with only-if-cached. The immediate native image assertion remains unmet.",
     },
     ...[
       "<Avatar.Image /> › prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration",
