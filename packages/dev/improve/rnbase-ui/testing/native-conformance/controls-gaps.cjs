@@ -44,6 +44,11 @@ const behaviorGaps = [
     hiddenInput,
   ),
   ...gaps(
+    "otp-field/root/OTPFieldRoot.test.tsx",
+    / › server-side rendering › renders a hidden validation input with the provided length$/,
+    "Server output must contain input[name=otp] with minlength=6, maxlength=6, and pattern=\\d{6}. Native OTP registers a value and length constraint with Form and renders only visible TextInputs.",
+  ),
+  ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
     / › hidden input › validates the autofilled value even when the change is canceled$/,
     "Expects a canceled hidden-input autofill of 7 to keep the visible value empty and still validate 7. Native TextInput has no distinct autofill event for this separate validation path.",
@@ -253,13 +258,13 @@ const behaviorGaps = [
   ...gaps(
     "otp-field/input/OTPFieldInput.test.tsx",
     /commits an IME composition once on compositionend/,
-    "The original buffers Safari's accumulating d, dd and ddd changes and commits once at compositionend. React Native TextInput exposes changed text and event count without composition boundaries.",
+    "The original keeps d, dd and ddd in the first slot without a callback, then commits ddd once and focuses slot four at compositionend. Core TextInput reports the text changes without a marked-text flag or a composition-end event. End editing tracks the input's editing session.",
     unported,
   ),
   ...gaps(
     "otp-field/input/OTPFieldInput.test.tsx",
     /ignores keyboard commands while a composition is buffered/,
-    "The original suppresses an iOS Safari Backspace during an active composition and then ends with empty composing text. React Native exposes key and text events without identifying an active composition.",
+    "The original keeps focus and buffered a in slot three through Backspace, then discards the empty composition and preserves 12 without a callback. Core TextInput exposes the key and changed text without the composition state needed to distinguish that Backspace from ordinary OTP deletion.",
     unported,
   ),
   ...gaps(
