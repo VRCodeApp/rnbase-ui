@@ -97,11 +97,16 @@ export function useNativeAnimatedPresence(
 ) {
   const { mounted, transitionStatus: status, setMounted } = useTransitionStatus(open);
   const transitionStatus = open && status === "ending" ? undefined : status;
-  const [animateEntry, setAnimateEntry] = React.useState(false);
-  if (!open && animateEntry) setAnimateEntry(false);
-  if (onEnter && open && status === "starting" && !animateEntry) setAnimateEntry(true);
+  const [entry, setEntry] = React.useState<"closed" | "animated" | "unanimated">(
+    open ? "unanimated" : "closed",
+  );
+  if (!open && entry !== "closed") setEntry("closed");
+  // A retained host can reopen before it goes through the starting phase again.
+  if (open && (entry === "closed" || (onEnter && status === "starting" && entry === "unanimated"))) {
+    setEntry(onEnter ? "animated" : "unanimated");
+  }
 
-  useNativePopupEnter(open, ref, animateEntry ? onEnter : undefined, NOOP);
+  useNativePopupEnter(open, ref, entry === "animated" ? onEnter : undefined, NOOP);
   useNativeAnimation(transitionStatus === "ending" ? onExit : undefined, () => setMounted(false), undefined, { batchCompletion });
   return { mounted, transitionStatus, setMounted };
 }

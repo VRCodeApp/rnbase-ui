@@ -1352,6 +1352,121 @@ const dedicatedCases = {
   },
 };
 
+const nativeAnimationFile = "internals/useAnimationsFinished.test.tsx";
+const nativeAnimationSuite = "native-animation-completion.native.test.tsx";
+const nativeAnimationTitle = (title) => `native animation completion › ${title}`;
+const nativeAnimationCases = new Map([
+  [
+    "useAnimationsFinished › ignores infinite animations when a finite animation completes via %s",
+    {
+      line: 81,
+      declaration:
+        "releases the owned finite exit on caller %s while an independent loop is running",
+      titles: ["finish", "cancel"].map(
+        (result) =>
+          `releases the owned finite exit on caller ${result} while an independent loop is running`,
+      ),
+      remaining:
+        "A stock Animated loop and a separately owned finite exit animate the same host. The exit owner signals completion on either result. Web Animations API filtering and rejected-promise rediscovery remain browser coverage.",
+    },
+  ],
+  [
+    "useAnimationsFinished › finishes when the element only has an animation with an infinite %s",
+    {
+      line: 111,
+      declaration:
+        "releases a host without an owned exit while an independent animation has infinite %s",
+      titles: ["iteration count", "duration"].map(
+        (timing) =>
+          `releases a host without an owned exit while an independent animation has infinite ${timing}`,
+      ),
+      remaining:
+        "The native host follows default removal while a stock Animated loop or a JS-driver timing with duration Infinity is active. Both run outside onExit. Detecting infinite animation metadata on an HTML element is browser coverage.",
+    },
+  ],
+  [
+    "useAnimationsFinished › waits for a replacement animation after an animation is canceled",
+    {
+      line: 131,
+      titles: ["waits for an explicitly supplied replacement after stopping the old exit"],
+      remaining:
+        "Changing onExit stops the prior Animated timing, ignores its stop and stale completion, and retains the same host until the replacement finishes. Rediscovery of replacement animations after a rejected Web Animations API promise remains browser coverage.",
+    },
+  ],
+  [
+    "useAnimationsFinished › finishes when a canceled animation has no replacement",
+    {
+      line: 179,
+      titles: [
+        "uses fallback removal when the caller withdraws the canceled exit without replacing it",
+      ],
+      remaining:
+        "The interrupted native animation remains pending while its owner keeps onExit registered. Withdrawing onExit restores default removal. The browser finds the empty animation list after cancellation on its own.",
+    },
+  ],
+  [
+    "useAnimationsFinished › batches opted-in callbacks that finish in the same microtask into a single commit",
+    {
+      line: 216,
+      declaration: "opted-in exits $name",
+      titles: ["opted-in exits remove both hosts in one React commit when delivered together"],
+      remaining:
+        "The stock Animated callbacks for public Checkbox and Radio indicators yield one observed React removal commit. A staggered control yields separate removals. Browser pre-paint flush and Fabric mounting and paint remain unverified.",
+    },
+  ],
+  [
+    "useAnimationsFinished › skips a callback whose signal aborts while the batch is flushing",
+    {
+      line: 282,
+      titles: [
+        "skips a queued completion when its animation owner is interrupted before the drain",
+      ],
+      remaining:
+        "The native test cancels the queued owner's committed effect before the drain and checks the sibling callback still runs. Native animation ownership has no AbortSignal, so synchronous abort from within the running batch remains a browser assertion.",
+    },
+  ],
+  [
+    "useAnimationsFinished › commits each callback separately by default so later callbacks observe earlier updates",
+    {
+      line: 327,
+      declaration: "default callbacks $name",
+      titles: ["default callbacks run inline in a shared animation turn"],
+      remaining:
+        "Default native callbacks run inline, and React can commit them together. The same-turn replay sees stale open state. A separate-turn control commits the reopen and cancels the pending second completion. ReactDOM's synchronous per-callback commit has no native counterpart here.",
+    },
+  ],
+  [
+    "useAnimationsFinished › elements checked in the same frame › waits for every animation of an element served by the root lookup",
+    {
+      line: 541,
+      titles: ["waits for every finite child in a caller-owned Animated group"],
+      remaining:
+        "A caller-supplied Animated.parallel retains the host after the short child finishes and releases it on the long child's completion. Looking up all animations attached to a DOM element remains browser coverage.",
+    },
+  ],
+  [
+    "useAnimationsFinished › elements checked in the same frame › skips the callback of an aborted element that was looked up with others",
+    {
+      line: 660,
+      titles: ["keeps sibling exits independent when a third animation owner unmounts"],
+      remaining:
+        "Unmounting the middle owner stops its exit without disturbing the two remaining public indicators. AbortSignal and selecting the other animations in a shared DOM lookup remain browser coverage.",
+    },
+  ],
+]);
+
+dedicatedCases[nativeAnimationFile] = {
+  [nativeAnimationSuite]: Array.from(
+    nativeAnimationCases,
+    ([title, { line, declaration, titles }]) => ({
+      title,
+      line,
+      nativeTitle: nativeAnimationTitle(declaration ?? titles[0]),
+      parameterTitles: () => titles.map(nativeAnimationTitle),
+    }),
+  ),
+};
+
 const browserFiles = new Map([
   [
     "src/filter-dropdown/input/FilterDropdownInput.webkit.test.tsx",
@@ -1423,6 +1538,9 @@ function utilityDisposition(file, title) {
   const swipe = swipeDismiss.utilityDisposition(file, title);
   if (swipe) return swipe;
   const path = file.replace(/^src\//, "");
+  if (path === nativeAnimationFile && nativeAnimationCases.has(title)) {
+    return { coverageScope: "native-internal" };
+  }
   if (path === formatLocaleFile && title === formatLocaleServer) {
     return {
       coverageScope: "native-internal",
@@ -1594,6 +1712,13 @@ function utilityDisposition(file, title) {
 }
 
 const nativeContracts = {
+  [nativeAnimationSuite]: Object.fromEntries(
+    [
+      "restores an indicator's animated opacity when its retained exit is interrupted",
+      "opted-in exits remove hosts in separate React commits when delivered in separate turns",
+      "default callbacks preserve the reopened host when they arrive in separate turns",
+    ].map((title) => [nativeAnimationTitle(title), 1]),
+  ),
   "native-server-boundaries.native.test.tsx": {
     "native Progress label registration › associates the generated label ID after a native mount": 1,
   },
@@ -1619,6 +1744,12 @@ const nativeContracts = {
 const behaviorResiduals = [
   ...useLabelDestinationCases.map(({ line, title, remaining }) => ({
     file: `src/${useLabel}`,
+    line,
+    title,
+    remaining,
+  })),
+  ...Array.from(nativeAnimationCases, ([title, { line, remaining }]) => ({
+    file: `src/${nativeAnimationFile}`,
     line,
     title,
     remaining,
