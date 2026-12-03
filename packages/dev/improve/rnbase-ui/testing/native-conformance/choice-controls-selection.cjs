@@ -485,7 +485,7 @@ const behaviorGaps = [
       "assigns the label association once the fallback ids arrive (nativeButton=%s)",
       "wires parent aria-controls once the fallback ids are assigned (nativeButton=%s)",
     ],
-    "The original removes React.useId in a React 17 compatibility fixture. Supported React Native starts at 0.88, and the pinned 0.88.1 renderer requires React ^19.3.0 with useId. Native ID handoff is covered separately.",
+    "The fixture removes React.useId to force the React 17 global-ID branch. The public package requires React 18 or 19, and pinned React Native 0.88.1 requires React ^19.3.0. The shipped native hook captures the available useId.",
   ),
   ...[
     "errors if nativeLabel=true but ref is not a label",

@@ -132,7 +132,17 @@ const behaviorCases = {
   "tabs/tab/TabsTab.test.tsx": { portable: true },
 };
 
-const behaviorResiduals = [];
+const accordionRootFile = "accordion/root/AccordionRoot.test.tsx";
+const accordionHydration =
+  "<Accordion.Root /> › ARIA attributes › preserves generated part associations during hydration";
+const behaviorResiduals = [
+  {
+    file: `src/${accordionRootFile}`,
+    title: accordionHydration,
+    remaining:
+      "The server render checks the initial association through the native trigger and panel render props. The upstream second half hydrates that tree with ReactDOM. React Native 0.88.1 Fabric creates a non-dehydrated root.",
+  },
+];
 
 function register(path, predicates, options = {}) {
   const source = readSource(join(upstreamReact, "src", path));
@@ -508,6 +518,9 @@ const dedicatedCases = {
     ]),
   ),
 };
+dedicatedCases[accordionRootFile]["native-server-boundaries.native.test.tsx"] = [
+  accordionHydration,
+];
 
 const hiddenUntilFoundGaps = {
   "accordion/root/AccordionRoot.test.tsx": [
@@ -645,14 +658,6 @@ module.exports = {
       },
       "The case toggles a browser input with type=checkbox through the HTML click default action. Native Toolbar.Input renders a TextInput.",
     ),
-    {
-      file: "src/accordion/root/AccordionRoot.test.tsx",
-      title:
-        "<Accordion.Root /> › ARIA attributes › preserves generated part associations during hydration",
-      status: "unported-behavior",
-      reason:
-        "React Native has no server HTML hydration phase. Native association and StrictMode remounts are exercised through their separate upstream cases.",
-    },
     ...browserGaps(
       hiddenUntilFoundGaps,
       "HTML hidden=until-found and browser find-in-page behavior",

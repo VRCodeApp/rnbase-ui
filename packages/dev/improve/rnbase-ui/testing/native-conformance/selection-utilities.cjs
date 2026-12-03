@@ -149,8 +149,15 @@ const nativeUtility = (path) => `../node_modules/@rnbase-ui/react/dist/native/${
 const formatLocaleFile = "utils/useFormatLocale.test.tsx";
 const formatLocaleClient =
   "useFormatLocale › returns the runtime locale on the first client-only render";
+const formatLocaleServer = "useFormatLocale › returns $name";
+const formatLocaleServerTitles = [
+  "useFormatLocale › returns en-US until hydrated without a locale",
+  "useFormatLocale › returns the passed locale while hydrating",
+];
 const isHydratingFile = "utils/useIsHydrating.test.tsx";
 const isHydratingClient = "useIsHydrating › returns false for client-only mounts";
+const isHydratingServer =
+  "useIsHydrating › returns true before hydration for server-rendered markup";
 const listboxSeparatorFile = "utils/listbox-separator/ListboxSeparator.test.tsx";
 const separatorTitles = {
   "<ListboxSeparator /> › prop: orientation › sets data-orientation to $orientation": [
@@ -1170,6 +1177,12 @@ const anchorGeometryCases = [
 ];
 
 const dedicatedCases = {
+  [formatLocaleFile]: {
+    "native-server-boundaries.native.test.tsx": [formatLocaleServer],
+  },
+  [isHydratingFile]: {
+    "native-server-boundaries.native.test.tsx": [isHydratingServer],
+  },
   [anchorPositioningFile]: {
     "anchor-positioning.native.test.tsx": [
       ...anchorGeometryCases,
@@ -1286,6 +1299,20 @@ const compositeRootGaps = new Map([
 
 function utilityDisposition(file, title) {
   const path = file.replace(/^src\//, "");
+  if (path === formatLocaleFile && title === formatLocaleServer) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: formatLocaleServerTitles,
+    };
+  }
+  if (path === isHydratingFile && title === isHydratingServer) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: [title],
+    };
+  }
   if (
     (path === formatLocaleFile && title !== formatLocaleClient) ||
     (path === isHydratingFile && title !== isHydratingClient)
@@ -1449,6 +1476,9 @@ function utilityDisposition(file, title) {
 }
 
 const nativeContracts = {
+  "native-server-boundaries.native.test.tsx": {
+    "native Progress label registration › associates the generated label ID after a native mount": 1,
+  },
   "anchor-positioning.native.test.tsx": {
     "useAnchorPositioning › resets its flipped placement when the positioner reopens": 1,
     "useAnchorPositioning › uses the new host layout after unmounting a flipped positioner": 1,
@@ -1468,6 +1498,12 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: `src/${formatLocaleFile}`,
+    title: formatLocaleServer,
+    remaining:
+      "The native hook and public Progress value produce the expected server locale for both rows. The upstream hydration sequence reuses the server tree with ReactDOM. Fabric mounts a new native tree.",
+  },
   ...nativeButtonBehaviorTitles.map((title) => ({
     file: `src/${useButton}`,
     title: `useButton › ${title}`,
