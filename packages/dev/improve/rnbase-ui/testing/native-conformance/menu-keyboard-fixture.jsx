@@ -16,6 +16,7 @@ jest.mock("react-native", () => {
   const react = jest.requireActual("react");
   const tags = new WeakMap();
   const hosts = new Map();
+  const hostFocus = new WeakMap();
   let nextTag = 0;
   const scopeName = "RnbaseHardwareKeyScope";
   function Scope(props) {
@@ -45,6 +46,7 @@ jest.mock("react-native", () => {
             const tag = ++nextTag;
             tags.set(host, tag);
             hosts.set(tag, new WeakRef(host));
+            hostFocus.set(host, host.focus);
           }
           return tags.get(host);
         };
@@ -52,7 +54,12 @@ jest.mock("react-native", () => {
       if (property === "codegenNativeCommands") {
         return (options) =>
           options.supportedCommands.includes("focusMenuTarget")
-            ? { focusMenuTarget: (_scope, tag) => hosts.get(tag)?.deref()?.focus() }
+            ? {
+                focusMenuTarget(_scope, tag) {
+                  const host = hosts.get(tag)?.deref();
+                  if (host) hostFocus.get(host)?.call(host);
+                },
+              }
             : native.codegenNativeCommands(options);
       }
       return Reflect.get(target, property, receiver);

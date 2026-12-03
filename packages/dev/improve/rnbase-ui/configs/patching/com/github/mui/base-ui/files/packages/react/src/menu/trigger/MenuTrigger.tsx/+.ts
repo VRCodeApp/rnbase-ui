@@ -99,6 +99,7 @@ import { useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod
       `return <NativeHardwareMenuTrigger
     key={thisTriggerId}
     targetRef={triggerElementRef}
+    imperativeFocus={!disabled}
     keys={disabled ? [] : store.context.virtualFocusRef
       ? isOpenedByThisTrigger ? ['Escape'] : []
       : menuOpeningKeys(rootContext?.orientation ?? 'vertical')}
