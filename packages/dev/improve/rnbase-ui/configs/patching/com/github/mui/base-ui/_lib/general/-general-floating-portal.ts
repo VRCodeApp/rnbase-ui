@@ -34,7 +34,8 @@ export default definePatch({
       " store={store} hidden={!mounted}" +
         (portal.modal ? " modal={" + portal.modal + "} trapFocus={modal === 'trap-focus'}" : "") +
         (file.startsWith("dialog/")
-          ? " dialogKeyboardMode={modal === 'trap-focus' ? 'trap' : modal === true ? 'modal' : undefined}"
+          ? " dialogKeyboardMode={modal === 'trap-focus' ? 'trap' : modal === true ? 'modal' : undefined}" +
+            " accessibilityViewIsModal={open && modal !== false}"
           : "") +
         (portal.accessibility
           ? " hideUnderlayForAccessibility={" + portal.accessibility + "}"

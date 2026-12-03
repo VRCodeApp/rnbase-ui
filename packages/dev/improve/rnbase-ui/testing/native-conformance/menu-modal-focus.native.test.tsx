@@ -31,7 +31,7 @@ describe("<Menu.Popup />", () => {
         return (
           <Dialog.Root>
             {live ? <View accessibilityLiveRegion="polite">{dialogTrigger}</View> : dialogTrigger}
-            <Dialog.Portal>
+            <Dialog.Portal testID="modal-dialog-portal">
               <Dialog.Popup testID="modal-dialog">
                 <View testID="template-step" style={step === 1 ? undefined : { display: "none" }}>
                   <Menu.Root>
@@ -76,7 +76,10 @@ describe("<Menu.Popup />", () => {
       await act(async () => {});
       const dialog = screen.getByTestId("modal-dialog");
       expect(dialog).toHaveProp("role", "dialog");
-      expect(dialog).toHaveProp("accessibilityViewIsModal", true);
+      expect(screen.getByTestId("modal-dialog-portal")).toHaveProp(
+        "accessibilityViewIsModal",
+        true,
+      );
       expect(screen.getByTestId("template-step", { includeHiddenElements: true })).toHaveStyle({
         display: "none",
       });
