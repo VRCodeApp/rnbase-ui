@@ -321,6 +321,14 @@ it("waits for native popup focus movement when blur omits the related target", a
   }
   jest.useFakeTimers();
   try {
+    const unattributedBlur = collectionKeyEvent({});
+    unattributedBlur.type = unattributedBlur.nativeEvent.type = "blur";
+    await fireEvent(popup, "blur", unattributedBlur);
+    await act(() => jest.advanceTimersByTime(34));
+    expect(screen.getByTestId("popup")).toBeOnTheScreen();
+    expect(validate).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+
     await fireEvent(popup, "blur", blur());
     await nativeBubble(screen.getByRole("option", { name: "Option 1" }), "onFocus", {
       nativeEvent: {},
@@ -353,4 +361,41 @@ it("keeps the Field untouched when the popup focus-out close is canceled", async
     true,
   );
   expect(trigger()).not.toHaveProp("data-touched");
+});
+
+it("keeps the popup open when its focus moves to the registered editor", async () => {
+  const onOpenChange = jest.fn();
+  const onPopupBlur = jest.fn();
+  const { user } = await renderComboboxEditing(
+    renderFixture,
+    <Combobox.Root onOpenChange={onOpenChange}>
+      <FixtureTrigger />
+      <Popup
+        options={["Apple", "Banana"]}
+        editor={<Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />}
+        onBlur={onPopupBlur}
+      />
+    </Combobox.Root>,
+  );
+  await user.press(trigger());
+  const popup = await screen.findByTestId("popup");
+  await focusComboboxHost(popup);
+  expectComboboxHostFocus(popup, true);
+
+  const editor = input();
+  await user.type(editor, "ap", { skipBlur: true });
+
+  expect(onPopupBlur).toHaveBeenCalledTimes(1);
+  expect(onPopupBlur.mock.lastCall?.[0].target === nativePublicHost(popup)).toBe(true);
+  expect(
+    onPopupBlur.mock.lastCall?.[0].nativeEvent.relatedTarget === nativePublicHost(editor),
+  ).toBe(true);
+  expectComboboxHostFocus(editor, true);
+  expect(editor).toHaveDisplayValue("ap");
+  expect(screen.getByRole("option", { name: "Apple" })).toBeOnTheScreen();
+  expect(onOpenChange).toHaveBeenCalledTimes(1);
+  expect(onOpenChange).toHaveBeenLastCalledWith(
+    true,
+    expect.objectContaining({ reason: "trigger-press" }),
+  );
 });

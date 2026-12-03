@@ -35,12 +35,14 @@ import { nativeComboboxContains } from '../utils/nativeCombobox.native';`,
           blurFrame.cancel();
         },
         onBlur(event) {
-          // The editor handles its own blur. This boundary owns focus on the popup itself.
-          if (event.target !== event.currentTarget || !inputInsidePopup || !store.select('open')) {
+          // A bubbling editor blur does not establish that the popup itself lost focus.
+          if (event.target == null || event.target !== event.currentTarget ||
+            !inputInsidePopup || !store.select('open')) {
             return;
           }
           const target = (event.relatedTarget ?? event.nativeEvent.relatedTarget) as Element | null;
           if (target && (target === store.state.triggerElement ||
+            target === store.context.inputRef.current ||
             nativeComboboxContains(store.state.positionerElement, target))) {
             return;
           }

@@ -2168,6 +2168,7 @@ const nativeContracts = {
   },
   "combobox-field-boundaries.native.test.tsx": {
     "waits for native popup focus movement when blur omits the related target": 1,
+    "keeps the popup open when its focus moves to the registered editor": 1,
     "keeps the Field untouched when the popup focus-out close is canceled": 1,
   },
   ...menuFilterTail.nativeContracts,
