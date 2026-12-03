@@ -265,6 +265,49 @@ describe("<Combobox.Root />", () => {
     });
   });
 
+  describe("coverage edge cases", () => {
+    it("normalizes a controlled null value while closed in multiple mode", async () => {
+      await renderComboboxEditing(
+        renderFixture,
+        <Combobox.Root multiple value={null as never} items={["apple"]}>
+          <Editor />
+          <SelectedIndex />
+        </Combobox.Root>,
+      );
+      expectSelectedIndex(null);
+      expect(listRole()).toBeNull();
+    });
+
+    it("does not seed an initial highlight for an unmatched inline value", async () => {
+      await renderComboboxEditing(
+        renderFixture,
+        <Combobox.Root inline open defaultValue="missing" items={["apple"]}>
+          <Editor />
+          <SelectedIndex />
+          <Combobox.List>{renderedOption}</Combobox.List>
+        </Combobox.Root>,
+      );
+      expectSelectedIndex(null);
+      expect(screen.getByRole("option", { name: "apple" })).not.toHaveProp("data-highlighted");
+    });
+
+    it("seeds the initial highlight for a matched inline value", async () => {
+      await renderComboboxEditing(
+        renderFixture,
+        <Combobox.Root inline open defaultValue="apple" items={["apple"]}>
+          <Editor />
+          <SelectedIndex />
+          <Combobox.List>{renderedOption}</Combobox.List>
+        </Combobox.Root>,
+      );
+      expectSelectedIndex(0);
+      expect(screen.getByRole("option", { name: "apple" })).toHaveProp(
+        "accessibilityState",
+        expect.objectContaining({ selected: true }),
+      );
+    });
+  });
+
   describe("prop: onOpenChange", () => {
     it("ignores a request to open an open popup before anything is notified", async () => {
       const onOpenChange = jest.fn();

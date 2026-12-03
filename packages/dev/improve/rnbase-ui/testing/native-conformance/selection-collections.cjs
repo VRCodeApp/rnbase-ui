@@ -1497,6 +1497,12 @@ const comboboxRootRetainedStateCases = {
     "<Combobox.Root /> › prop: defaultOpen › mounts the popup on the first render": null,
     "<Combobox.Root /> › prop: onOpenChange › ignores a request to open an open popup before anything is notified":
       "The renderer observes the native input and the exact live interaction emitter counts. Physical editing and press delivery remain unverified.",
+    "<Combobox.Root /> › coverage edge cases › normalizes a controlled null value while closed in multiple mode":
+      null,
+    "<Combobox.Root /> › coverage edge cases › does not seed an initial highlight for an unmatched inline value":
+      null,
+    "<Combobox.Root /> › coverage edge cases › seeds the initial highlight for a matched inline value":
+      null,
   },
 };
 
@@ -1635,6 +1641,23 @@ const comboboxDialogRetentionCases = {
   },
 };
 
+const comboboxEditorMountCases = {
+  "combobox/input/ComboboxInput.test.tsx": {
+    "<Combobox.Input /> › interaction behavior › closes on an empty composition update when input clicks do not open the popup":
+      "The native editor delivers committed text, and the same native payload reaches both input callbacks and the close callback. Physical IME composition phase delivery remains unverified.",
+    "<Combobox.Input /> › interaction behavior › clears the highlight on an empty composition update while staying open":
+      "The native committed text payload clears the active descendant and reports one highlight clear while the list stays open. Physical IME composition phase delivery remains unverified.",
+  },
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › prop: autoHighlight › highlights the first matching item after IME composition":
+      "The renderer delivers the native committed text notification and verifies its open callback and matching active descendant. The OS composition session remains unverified.",
+  },
+  "combobox/chip/ComboboxChip.test.tsx": {
+    "<Combobox.Chip /> › prop: disabled › should prevent keyboard navigation when disabled":
+      "The renderer issues the fixture focus request directly and delivers a key to the live disabled host. Physical focus and keyboard delivery remain unverified.",
+  },
+};
+
 const dedicatedCases = {
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -1663,6 +1686,9 @@ const dedicatedCases = {
     ),
   },
   "combobox/input/ComboboxInput.test.tsx": {
+    "combobox-editor-mounts.native.test.tsx": Object.keys(
+      comboboxEditorMountCases["combobox/input/ComboboxInput.test.tsx"],
+    ),
     "combobox-pointer-boundaries.native.test.tsx": Object.keys(
       comboboxPointerBoundaryCases["combobox/input/ComboboxInput.test.tsx"],
     ),
@@ -1693,6 +1719,9 @@ const dedicatedCases = {
     "select-popup-lifecycle.native.test.tsx": selectPopupInstantCases,
   },
   "combobox/chip/ComboboxChip.test.tsx": {
+    "combobox-editor-mounts.native.test.tsx": Object.keys(
+      comboboxEditorMountCases["combobox/chip/ComboboxChip.test.tsx"],
+    ),
     "combobox-chip-activation.native.test.tsx": [conditionalChipEditorTitle],
     "combobox-chip-focus.native.test.tsx": [
       "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
@@ -1779,6 +1808,9 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-editor-mounts.native.test.tsx": Object.keys(
+      comboboxEditorMountCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
     "combobox-dialog-retention.native.test.tsx": Object.keys(
       comboboxDialogRetentionCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -2174,6 +2206,11 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...Object.entries(comboboxEditorMountCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
 behaviorResiduals.push(
   ...Object.entries(comboboxDialogRetentionCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
