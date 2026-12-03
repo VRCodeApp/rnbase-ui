@@ -1253,7 +1253,87 @@ const anchorGeometryCases = [
 const buttonServerRole = "useButton › server-side rendering › should server-side render";
 const buttonServerDisabled = "useButton › server-side rendering › adds disabled attribute";
 
+const markOthersFile = "utils/popups/focus/markOthers.test.ts";
+const modalSiblingFile = "modal-sibling-exposure.native.test.tsx";
+const modalSiblingTitle = (title) => `native modal sibling exposure › ${title}`;
+const lastModalTitle = "keeps the underlay hidden until the last modal closes";
+const modalSiblingCases = [
+  { line: 8, title: "single call" },
+  { line: 23, title: "multiple calls" },
+  { line: 55, title: "out of order cleanup" },
+  {
+    line: 116,
+    title:
+      "keeps aria-hidden until the last aria-hidden lock releases, alongside marker-only locks",
+    nativeTitle: `${lastModalTitle} (%s closes first)`,
+    variants: ["first", "second"].map((owner) => `${lastModalTitle} (${owner} closes first)`),
+    remaining:
+      "Two native modal portals share an underlay. Both release orders keep it hidden until the last modal closes. The browser row also acquires and releases a third marker-only lock and checks data-base-ui-inert at each step.",
+  },
+  {
+    line: 152,
+    title: "preserves externally owned aria-hidden during overlapping aria-hidden locks",
+    nativeTitle: "preserves externally owned accessibility hiding during overlapping modals",
+    remaining:
+      "Both caller-owned native hiding props and their descendants survive overlapping modal releases. PortalHost applies its policy on a managed ancestor, so the browser's co-ownership of one aria-hidden attribute and two locks with identical keep targets remain browser coverage.",
+  },
+  {
+    line: 214,
+    title: "re-reads externally owned aria-hidden once every lock has released",
+    nativeTitle: "honors caller-owned accessibility hiding across separate modal lifetimes",
+    remaining:
+      "Three native modal lifetimes surround changes to caller-owned hiding props. The browser reads the existing attribute on the same node that it mutates. Native accessibility combines the independent managed ancestor and caller props.",
+  },
+  {
+    line: 236,
+    title: "re-reads externally owned aria-hidden while an unrelated lock stays held",
+    nativeTitle:
+      "honors caller-owned accessibility hiding while a sibling destination holds a modal",
+    remaining:
+      "An explicit sibling destination holds an AlertDialog through two Dialog lifetimes. The primary sibling follows its caller-owned props while the second underlay remains hidden. A browser lock that lists the outside node among its keep targets and shared attribute counters remain browser coverage.",
+  },
+];
+
+const markOthersBrowserGaps = new Map([
+  [
+    "multiple cleanups with differing controlAttribute",
+    "Asserts independent cleanup for aria-hidden and data-base-ui-inert on the same elements. A native PortalHost has one accessibility exposure policy.",
+  ],
+  [
+    "does not let mark-only overlap disturb control cleanup bookkeeping",
+    "Mixes marker-only and ARIA-only locks on one element and releases the marker first. Native portals have no marker-only lock.",
+  ],
+  [
+    "leaves live regions, their ancestors, and scripts exposed",
+    "Traverses HTML live-region ancestors and excludes script elements. PortalHost manages entire sibling subtrees.",
+  ],
+  [
+    'hides aria-live="off" regions regardless of case',
+    "Uses a case-insensitive HTML attribute selector. Native accessibility live-region values and managed subtree hiding exercise different behavior.",
+  ],
+  [
+    'keeps live regions nested in an aria-live="off" region exposed',
+    "Traverses the HTML tree around a nested live region inside an off region. PortalHost applies its policy to a managed subtree as a whole.",
+  ],
+  [
+    "does not recurse infinitely with target inside anchor in shadow root",
+    "Exercises parentNode traversal from an HTML anchor through a ShadowRoot to its host.",
+  ],
+  [
+    "uses shadow root host as avoid element when parent chain includes anchor",
+    "Promotes an HTML anchor descendant to its ShadowRoot host as a keep target during DOM sibling traversal.",
+  ],
+]);
+
 const dedicatedCases = {
+  [markOthersFile]: {
+    [modalSiblingFile]: modalSiblingCases.map(({ title, line, nativeTitle = title, variants }) => ({
+      title,
+      line,
+      nativeTitle: modalSiblingTitle(nativeTitle),
+      parameterTitles: () => (variants ?? [nativeTitle]).map(modalSiblingTitle),
+    })),
+  },
   [useLabel]: {
     "portaled-label-focus.native.test.tsx": useLabelDestinationCases.map(
       ({ line, title, nativeTitle, parameterTitles }) => ({
@@ -1486,10 +1566,6 @@ const browserFiles = new Map([
   ],
   ["src/utils/getCssDimensions.test.ts", "Computed CSS dimensions."],
   ["src/utils/getPseudoElementBounds.test.ts", "CSS pseudo-element layout and geometry."],
-  [
-    "src/utils/popups/focus/markOthers.test.ts",
-    "DOM aria-hidden and inert mutations across separate document/shadow roots.",
-  ],
 ]);
 
 const filterEntries = ["@rnbase-ui/react/menu", "@rnbase-ui/react/select"];
@@ -1538,6 +1614,17 @@ function utilityDisposition(file, title) {
   const swipe = swipeDismiss.utilityDisposition(file, title);
   if (swipe) return swipe;
   const path = file.replace(/^src\//, "");
+  if (path === markOthersFile) {
+    const reason = markOthersBrowserGaps.get(title);
+    if (reason) return { status: "browser-only", reason };
+    return {
+      publicEntries: [
+        "@rnbase-ui/react/host",
+        "@rnbase-ui/react/dialog",
+        "@rnbase-ui/react/alert-dialog",
+      ],
+    };
+  }
   if (path === nativeAnimationFile && nativeAnimationCases.has(title)) {
     return { coverageScope: "native-internal" };
   }
@@ -1712,6 +1799,9 @@ function utilityDisposition(file, title) {
 }
 
 const nativeContracts = {
+  "modal-sibling-fabric.native.test.tsx": {
+    "commits managed modal hiding and preserves the caller's independent Fabric prop": 1,
+  },
   [nativeAnimationSuite]: Object.fromEntries(
     [
       "restores an indicator's animated opacity when its retained exit is interrupted",
@@ -1742,6 +1832,9 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...modalSiblingCases.flatMap(({ line, title, remaining }) =>
+    remaining ? [{ file: `src/${markOthersFile}`, line, title, remaining }] : [],
+  ),
   ...useLabelDestinationCases.map(({ line, title, remaining }) => ({
     file: `src/${useLabel}`,
     line,
