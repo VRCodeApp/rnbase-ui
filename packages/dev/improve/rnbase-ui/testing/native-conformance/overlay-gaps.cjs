@@ -7,15 +7,6 @@ const inSuite = (suite, ...titles) => titles.map((title) => `${suite} › ${titl
 
 const behaviorGaps = [
   ...browser(
-    "dialog/root/DialogRoot.detached-triggers.test.tsx",
-    "Requires React DOM server markup and delayed hydrateRoot ownership.",
-    ...inSuite(
-      "<Dialog.Root /> › handle-backed root ownership",
-      "hydrates a detached trigger from the stable fallback store",
-      "keeps the server snapshot stable when the root closes before a delayed trigger hydrates",
-    ),
-  ),
-  ...browser(
     "dialog/root/DialogRoot.test.tsx",
     "Asserts ownership and release of documentElement and body CSS overflow locks.",
     ...inSuite(

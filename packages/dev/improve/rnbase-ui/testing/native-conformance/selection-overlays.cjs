@@ -2432,6 +2432,35 @@ dedicatedCases["dialog/root/DialogRoot.detached-triggers.test.tsx"] = {
     "<Dialog.Root /> › multiple detached triggers › closes a non-modal dialog with Escape from an inactive detached trigger",
   ],
 };
+
+const dialogDetachedRoot = "dialog/root/DialogRoot.detached-triggers.test.tsx";
+const dialogHandleOwnership = "<Dialog.Root /> › handle-backed root ownership";
+const dialogDelayedTriggers = [
+  {
+    line: 315,
+    title: `${dialogHandleOwnership} › hydrates a detached trigger from the stable fallback store`,
+    nativeTitle: `${dialogHandleOwnership} › moves the mounted detached trigger from its stable fallback store to the default-open root`,
+    remaining:
+      "The real server dispatcher reads the closed fallback snapshot even while the live root is open. A fresh native trigger keeps its host, name and ID as it moves from the fallback store to the live root and back. Same-tree React DOM hydration, the preexisting HTML button's identity, and its in-place ARIA and data attribute updates remain browser assertions.",
+  },
+  {
+    line: 339,
+    title: `${dialogHandleOwnership} › keeps the server snapshot stable when the root closes before a delayed trigger hydrates`,
+    nativeTitle: `${dialogHandleOwnership} › keeps the detached server snapshot closed while the root closes before the delayed native trigger mounts`,
+    remaining:
+      "The server snapshot stays closed before attachment, while the default-open native root is live, and after its imperative close. A fresh native Suspense commit mounts the named trigger closed on release and the same host expands and collapses on subsequent handle actions. Selective hydration of the same DOM tree and the already-present HTML button's closed ARIA state and identity throughout the delay remain browser assertions.",
+  },
+];
+dedicatedCases[dialogDetachedRoot]["dialog-delayed-trigger.native.test.tsx"] =
+  dialogDelayedTriggers.map(({ line, title, nativeTitle }) => ({ line, title, nativeTitle }));
+behaviorResiduals.push(
+  ...dialogDelayedTriggers.map(({ title, remaining }) => ({
+    file: `src/${dialogDetachedRoot}`,
+    title,
+    remaining,
+  })),
+);
+
 dedicatedCases["dialog/root/DialogRoot.test.tsx"] = {
   ...dedicatedCases["dialog/root/DialogRoot.test.tsx"],
   "dialog-interactions.native.test.tsx": cases(
