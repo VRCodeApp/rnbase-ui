@@ -1,0 +1,260 @@
+{
+  "sourceCommit": "21bb25596affea6721ee5b11c45e10497ceb6e65",
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "packages": {
+    "react": "f53204aecc3b1723f45a3c1635c75ba3b23f4c33b2e1514779e823a27db5d5a1",
+    "utils": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+  },
+  "raw": {
+    "meter-33": {
+      "value": 33,
+      "root": {
+        "x": 36,
+        "y": 162,
+        "width": 100,
+        "height": 14
+      },
+      "track": {
+        "x": 36,
+        "y": 162,
+        "width": 100,
+        "height": 14
+      },
+      "indicator": {
+        "x": 36,
+        "y": 162,
+        "width": 33,
+        "height": 14
+      }
+    },
+    "meter-0": {
+      "value": 0,
+      "root": {
+        "x": 36,
+        "y": 209,
+        "width": 100,
+        "height": 14
+      },
+      "track": {
+        "x": 36,
+        "y": 209,
+        "width": 100,
+        "height": 14
+      },
+      "indicator": {
+        "x": 36,
+        "y": 209,
+        "width": 0,
+        "height": 14
+      }
+    },
+    "meter-scaled": {
+      "value": 33,
+      "root": {
+        "x": 36,
+        "y": 256,
+        "width": 200,
+        "height": 14
+      },
+      "track": {
+        "x": 36,
+        "y": 256,
+        "width": 200,
+        "height": 14
+      },
+      "indicator": {
+        "x": 36,
+        "y": 256,
+        "width": 66,
+        "height": 14
+      }
+    },
+    "meter-offset": {
+      "value": 33,
+      "root": {
+        "x": 36,
+        "y": 303,
+        "width": 100,
+        "height": 14
+      },
+      "track": {
+        "x": 36,
+        "y": 303,
+        "width": 100,
+        "height": 14
+      },
+      "indicator": {
+        "x": 43,
+        "y": 303,
+        "width": 33,
+        "height": 14
+      }
+    },
+    "progress-33": {
+      "value": 33,
+      "root": {
+        "x": 36,
+        "y": 350,
+        "width": 100,
+        "height": 14
+      },
+      "track": {
+        "x": 36,
+        "y": 350,
+        "width": 100,
+        "height": 14
+      },
+      "indicator": {
+        "x": 36,
+        "y": 350,
+        "width": 33,
+        "height": 14
+      }
+    },
+    "progress-0": {
+      "value": 0,
+      "root": {
+        "x": 36,
+        "y": 397,
+        "width": 100,
+        "height": 14
+      },
+      "track": {
+        "x": 36,
+        "y": 397,
+        "width": 100,
+        "height": 14
+      },
+      "indicator": {
+        "x": 36,
+        "y": 397,
+        "width": 0,
+        "height": 14
+      }
+    },
+    "progress-indeterminate": {
+      "value": null,
+      "root": {
+        "x": 36,
+        "y": 444,
+        "width": 100,
+        "height": 14
+      },
+      "track": {
+        "x": 36,
+        "y": 444,
+        "width": 100,
+        "height": 14
+      },
+      "indicator": {
+        "x": 36,
+        "y": 444,
+        "width": 100,
+        "height": 0
+      }
+    }
+  },
+  "accessibilityValues": {
+    "meter-33": "33%",
+    "meter-0": "0%",
+    "meter-scaled": "33%",
+    "meter-offset": "33%",
+    "progress-33": "33%",
+    "progress-0": "0%",
+    "progress-indeterminate": "indeterminate progress"
+  },
+  "renderer": "Fabric",
+  "direction": "ltr",
+  "observations": {
+    "meter-33": {
+      "rootWidth": 100,
+      "trackWidth": 100,
+      "trackHeight": 14,
+      "trackLeading": 0,
+      "leading": 0,
+      "top": 0,
+      "width": 33,
+      "height": 14
+    },
+    "meter-0": {
+      "rootWidth": 100,
+      "trackWidth": 100,
+      "trackHeight": 14,
+      "trackLeading": 0,
+      "leading": 0,
+      "top": 0,
+      "width": 0,
+      "height": 14
+    },
+    "meter-scaled": {
+      "rootWidth": 200,
+      "trackWidth": 200,
+      "trackHeight": 14,
+      "trackLeading": 0,
+      "leading": 0,
+      "top": 0,
+      "width": 66,
+      "height": 14
+    },
+    "meter-offset": {
+      "rootWidth": 100,
+      "trackWidth": 100,
+      "trackHeight": 14,
+      "trackLeading": 0,
+      "leading": 7,
+      "top": 0,
+      "width": 33,
+      "height": 14
+    },
+    "progress-33": {
+      "rootWidth": 100,
+      "trackWidth": 100,
+      "trackHeight": 14,
+      "trackLeading": 0,
+      "leading": 0,
+      "top": 0,
+      "width": 33,
+      "height": 14
+    },
+    "progress-0": {
+      "rootWidth": 100,
+      "trackWidth": 100,
+      "trackHeight": 14,
+      "trackLeading": 0,
+      "leading": 0,
+      "top": 0,
+      "width": 0,
+      "height": 14
+    },
+    "progress-indeterminate": {
+      "rootWidth": 100,
+      "trackWidth": 100,
+      "trackHeight": 14,
+      "trackLeading": 0,
+      "leading": 0,
+      "top": 0,
+      "width": 100,
+      "height": 0
+    }
+  },
+  "metro": {
+    "bundle": "http://127.0.0.1:8088/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "sourceMap": "http://127.0.0.1:8088/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "modules": {
+      "@exports/meter/index.js": "110ed8b6fc637f80b97f10350350bfece53e890e5064f7087461ed36b72ea4a3",
+      "meter/root/MeterRoot.native.js": "15b29b1321200d8ebce56da0bda1b22e543bab2833a8f042e220acc5c4834eca",
+      "meter/track/MeterTrack.js": "2f54f4c5814fc0f5158cebeb224d61c719f404613cb1a45b50c3216c7cbfeabb",
+      "meter/indicator/MeterIndicator.native.js": "9bb97a64d237e39f9a8f48785b0928e2144393de15b1325d8fee89b182c82185",
+      "@exports/progress/index.js": "665d4079685fbb7bfb9b4a69e59ef5cce1e2f2a2fa87fcadacdfaf99b531d021",
+      "progress/root/ProgressRoot.native.js": "383923f46916a2c3a1275595dc959d04bd9bf0f3332d7dde94f86e093737a017",
+      "progress/track/ProgressTrack.js": "fdd03fb7e14b2c3b7f6a438f9d12e6bf79f9aea9a328a20ac5bf5c9ea470eb5a",
+      "progress/indicator/ProgressIndicator.native.js": "347eb74b0ddaca9d06c5a89bf4ef561180639b668dca850a1c8f39d523080cfa"
+    },
+    "fixtureSha256": "f9e4d01655545979aded0780c95e3a0df1b5f2884c0ed7a14d8e9e596c2b374b"
+  }
+}

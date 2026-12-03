@@ -1,0 +1,123 @@
+import * as React from "react";
+import { I18nManager, NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { Meter } from "@rnbase-ui/react/meter";
+import { Progress } from "@rnbase-ui/react/progress";
+
+const cases = [
+  { id: "meter-33", family: Meter, value: 33, rootWidth: 100 },
+  { id: "meter-0", family: Meter, value: 0, rootWidth: 100 },
+  { id: "meter-scaled", family: Meter, value: 33, rootWidth: 200 },
+  { id: "meter-offset", family: Meter, value: 33, rootWidth: 100, start: 7 },
+  { id: "progress-33", family: Progress, value: 33, renderView: true },
+  { id: "progress-0", family: Progress, value: 0 },
+  { id: "progress-indeterminate", family: Progress, value: null },
+];
+
+function readWindow(ref) {
+  return new Promise((resolve) => {
+    ref.current.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+  });
+}
+
+function Range({ specimen, hosts }) {
+  const {
+    id,
+    family: { Root, Track, Indicator },
+    value,
+    rootWidth,
+    start,
+    renderView,
+  } = specimen;
+  return (
+    <View style={styles.row}>
+      <Text>{id}</Text>
+      <View style={styles.lane}>
+        <Root
+          ref={hosts.root}
+          value={value}
+          testID={`${id}-root`}
+          collapsable={false}
+          style={{ width: rootWidth }}
+        >
+          <Track ref={hosts.track} testID={`${id}-track`} collapsable={false} style={styles.track}>
+            <Indicator
+              ref={hosts.indicator}
+              testID={`${id}-indicator`}
+              collapsable={false}
+              render={renderView ? <View /> : undefined}
+              style={[styles.indicator, start == null ? null : { start }]}
+            />
+          </Track>
+        </Root>
+      </View>
+    </View>
+  );
+}
+
+export default function App() {
+  const [hosts] = React.useState(() =>
+    Object.fromEntries(
+      cases.map(({ id }) => [
+        id,
+        { root: React.createRef(), track: React.createRef(), indicator: React.createRef() },
+      ]),
+    ),
+  );
+  const [trace, setTrace] = React.useState(null);
+
+  function measure() {
+    requestAnimationFrame(async () => {
+      const measurements = await Promise.all(
+        cases.map(async ({ id, value }) => {
+          const handles = hosts[id];
+          const [root, track, indicator] = await Promise.all([
+            readWindow(handles.root),
+            readWindow(handles.track),
+            readWindow(handles.indicator),
+          ]);
+          return [id, { value, root, track, indicator }];
+        }),
+      );
+      setTrace({
+        renderer: global.nativeFabricUIManager == null ? "other" : "Fabric",
+        direction: I18nManager.isRTL ? "rtl" : "ltr",
+        bundle: NativeModules.SourceCode?.getConstants?.()?.scriptURL,
+        rows: Object.fromEntries(measurements),
+      });
+    });
+  }
+
+  return (
+    <View style={styles.screen}>
+      <Pressable
+        accessibilityRole="button"
+        testID="measure-ranges"
+        style={styles.button}
+        onPress={measure}
+      >
+        <Text>Measure ranges</Text>
+      </Pressable>
+      {cases.map((specimen) => (
+        <Range key={specimen.id} specimen={specimen} hosts={hosts[specimen.id]} />
+      ))}
+      {trace && (
+        <View
+          accessible
+          testID="range-trace"
+          style={styles.trace}
+          accessibilityLabel={JSON.stringify(trace)}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingTop: 88, paddingHorizontal: 36, backgroundColor: "white" },
+  button: { padding: 12, alignSelf: "flex-start", backgroundColor: "#dbeafe" },
+  row: { marginTop: 16 },
+  lane: { width: 100 },
+  track: { height: 14, backgroundColor: "#e2e8f0" },
+  indicator: { backgroundColor: "#215abe" },
+  trace: { minHeight: 2 },
+});
