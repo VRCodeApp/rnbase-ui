@@ -64,7 +64,12 @@ const retainedComboboxDialogTitle =
 
 function withMenuKeyboard(options) {
   const base = collectionSourceEdits(options);
-  return (...args) => [...base(...args), ...menuKeyboardEdits(...args)];
+  return (...args) => {
+    const collection = base(...args);
+    const [setup, ...keyboard] = menuKeyboardEdits(...args);
+    // Register the mock Android view manager before the collection fixture loads PortalHost.
+    return setup ? [setup, ...collection, ...keyboard] : collection;
+  };
 }
 
 const behaviorCases = {
