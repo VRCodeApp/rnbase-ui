@@ -1760,6 +1760,14 @@ const nativeContracts = {
     "<NumberField /> › does not validate a canceled TextInput edit of 7": 1,
     "<NumberField /> › does not validate a canceled TextInput edit of 77": 1,
   },
+  "number-field-scrub-cursor.native.test.tsx": {
+    "<NumberField.ScrubAreaCursor /> › forwards a stock View ref and keeps the cursor decorative": 1,
+    "<NumberField.ScrubAreaCursor /> › positions the render override without replacing the caller transform": 1,
+    "NumberField native mouse scrubbing › wraps against the owning surface by default and steps by the real mouse travel": 1,
+    "NumberField native mouse scrubbing › applies each move once with %s": 4,
+    "NumberField native mouse scrubbing › cancels without a stale commit on %s": 4,
+    "NumberField native mouse scrubbing › ignores a prevented press and cleans up when the primary up is dropped": 1,
+  },
   "number-field-scrub.native.test.tsx": {
     "<NumberField.ScrubArea /> › pointerdown guards › ignores non-primary pointer buttons": 1,
     "NumberField native scrub cancellation › commits the last accepted value when a later move is canceled": 1,
