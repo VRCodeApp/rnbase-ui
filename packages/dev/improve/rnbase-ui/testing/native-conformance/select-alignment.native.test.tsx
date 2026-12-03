@@ -2,7 +2,7 @@ import * as React from "react";
 import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { Select } from "@rnbase-ui/react/select";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type ViewStyle } from "react-native";
 
 const {
   focusSelectKeyboardHost,
@@ -55,6 +55,7 @@ function Dimensions({
   showBackdrop = false,
   align = true,
   side,
+  popupStyle,
 }: {
   geometry: Geometry;
   defaultValue?: string | string[];
@@ -69,6 +70,7 @@ function Dimensions({
   showBackdrop?: boolean;
   align?: boolean;
   side?: Select.Positioner.Props["side"];
+  popupStyle?: Select.Popup.Props["style"];
 }) {
   const parent = React.useRef<NativeHost | null>(null);
   const measureParent = measuredHost<React.ComponentRef<typeof View>>([parentX, parentY, 390, 640]);
@@ -122,7 +124,7 @@ function Dimensions({
               testID="positioner"
               ref={measurePositioner}
             >
-              <Select.Popup testID="popup" ref={selectKeyboardRef("popup")}>
+              <Select.Popup testID="popup" ref={selectKeyboardRef("popup")} style={popupStyle}>
                 {withList ? <Select.List>{items}</Select.List> : items}
               </Select.Popup>
             </Select.Positioner>
@@ -181,6 +183,25 @@ function inlineGeometry(direction: "ltr" | "rtl", padding = false): Geometry {
 }
 
 describe("<Select.Popup />", () => {
+  it("restores transform-related inline styles after measurement", async () => {
+    const geometry: Geometry = {
+      ...inlineGeometry("ltr"),
+      options: [{ value: "1", label: "Item 1", text: [124, 145, 100, 16] }],
+    };
+    const transform: ViewStyle["transform"] = [
+      { translateX: 1 },
+      { translateY: 2 },
+      { scale: 0.8 },
+      { translateX: 10 },
+    ];
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions geometry={geometry} open valuePlaceholder="Trigger" popupStyle={{ transform }} />,
+    );
+    await assertAligned(geometry, "1", "left");
+    expect(node("popup")).toHaveStyle({ transform });
+  });
+
   describe("rtl alignment", () => {
     it("aligns the selected item with the trigger inline end on first open in the docs-style rtl layout", async () => {
       const geometry: Geometry = {
@@ -279,6 +300,31 @@ describe("<Select.Popup />", () => {
 });
 
 describe("<Select.Root />", () => {
+  describe("prop: highlightItemOnHover", () => {
+    it("highlights the first item after opening when alignItemWithTrigger is active and no value is selected", async () => {
+      const geometry: Geometry = {
+        trigger: [24, 120, 120, 36],
+        value: [36, 129, 72, 18],
+        positioner: [24, 156, 120, 84],
+        options: [
+          { value: "a", label: "a", text: [36, 160, 25, 20] },
+          { value: "b", label: "b", text: [36, 188, 25, 20] },
+          { value: "c", label: "c", text: [36, 216, 25, 20] },
+        ],
+      };
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Dimensions geometry={geometry} valuePlaceholder="Pick one" noItemText />,
+      );
+      await openWithMouse(user);
+      expect(node("value")).toHaveTextContent("Pick one");
+      await waitFor(() => {
+        expect(node("popup")).toHaveProp("data-side", "none");
+        expect(screen.getByRole("option", { name: "a" })).toHaveProp("data-highlighted", "");
+      });
+    });
+  });
+
   describe("prop: multiple", () => {
     it("aligns the first selected item with the trigger when alignItemWithTrigger is active", async () => {
       const geometry: Geometry = {

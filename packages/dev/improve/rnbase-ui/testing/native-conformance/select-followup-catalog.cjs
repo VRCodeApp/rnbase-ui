@@ -18,6 +18,10 @@ const rootAlignment = [
   "aligns the first selected item with the trigger when alignItemWithTrigger is active",
   "anchors to the first selected item when opened with the keyboard",
 ].map((title) => `<Select.Root /> › prop: multiple › ${title}`);
+const firstAlignedHighlight =
+  "<Select.Root /> › prop: highlightItemOnHover › highlights the first item after opening when alignItemWithTrigger is active and no value is selected";
+const popupTransforms =
+  "<Select.Popup /> › restores transform-related inline styles after measurement";
 const triggerSides = [
   "sets data-popup-side to the current popup side",
   "sets data-popup-side to the resolved side when alignItemWithTrigger is active",
@@ -131,7 +135,7 @@ const serializeEmptyMultiple =
 
 const dedicatedCases = {
   [popupPath]: {
-    [alignmentFixture]: popupAlignment,
+    [alignmentFixture]: [...popupAlignment, popupTransforms],
     [embeddedFixture]: popupEmbedded,
     [focusRoutingFixture]: [toolbarKeys],
     [viewportFixture]: [earlyScroll],
@@ -156,7 +160,7 @@ const dedicatedCases = {
     [focusRoutingFixture]: [screenReaderOpen],
   },
   [rootPath]: {
-    [alignmentFixture]: rootAlignment,
+    [alignmentFixture]: [...rootAlignment, firstAlignedHighlight],
     [exitFixture]: [initialClose],
     [viewportFixture]: rootViewport,
     [embeddedFixture]: rootEmbedded,
@@ -204,6 +208,11 @@ const behaviorResiduals = [
     rootPath,
     [rootAlignment[1]],
     "Checks keyboard opening and the first selected highlight through native event replay. Hardware key routing and browser layout remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [firstAlignedHighlight],
+    "Checks the first option highlight after mouse opening and verified native overlap. Physical mouse-down timing and device alignment remain unverified.",
   ),
   ...residual(
     triggerPath,
@@ -270,11 +279,6 @@ const behaviorResiduals = [
     "Checks an unhighlighted option's native accessibility activation payload, selection callback and dismissal. Actual screen-reader cursor delivery remains unverified.",
   ),
   ...residual(filterPath, filterViewport, viewportLayout),
-  ...residual(
-    rootPath,
-    [rootViewport[0]],
-    "The renderer verifies the highlight and first selected ScrollView target. An iOS touch replay verified offset 1420 and that item 80 fits fully within the 200-point viewport.",
-  ),
   ...residual(rootPath, [rootViewport[1]], viewportLayout),
   ...residual(
     rootPath,

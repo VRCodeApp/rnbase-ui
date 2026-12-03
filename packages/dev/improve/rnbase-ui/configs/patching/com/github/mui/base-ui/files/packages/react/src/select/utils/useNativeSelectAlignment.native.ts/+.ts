@@ -17,11 +17,14 @@ export function useNativeSelectAlignment(
 ): React.CSSProperties | null {
   const { width, height } = useWindowDimensions();
   const rtl = useDirection() === "rtl";
+  const open = store.useState("open");
   const selected = store.useState("selectedIndex");
   const [offset, setOffset] = React.useState<{ left: number; top: number } | null>(null);
+  const placed = React.useRef(false);
   const { left, top, opacity } = style;
 
   React.useLayoutEffect(() => {
+    if (!open) placed.current = false;
     if (!active || !positioner || !trigger || opacity === 0) {
       setOffset(null);
       return undefined;
@@ -55,11 +58,22 @@ export function useNativeSelectAlignment(
         left: Math.min(Math.max(x, 0), width - popup.width) - parent.x,
         top: Math.min(Math.max(y, 0), height - popup.height) - parent.y,
       });
+      if (!placed.current && store.select("open")) {
+        placed.current = true;
+        if (
+          store.state.highlightItemOnHover &&
+          store.state.selectedIndex === null &&
+          store.state.activeIndex === null &&
+          store.context.listRef.current[0]
+        ) {
+          store.set("activeIndex", 0);
+        }
+      }
     });
     return () => {
       current = false;
     };
-  }, [active, height, left, opacity, positioner, rtl, selected, store, top, trigger, width]);
+  }, [active, height, left, opacity, open, positioner, rtl, selected, store, top, trigger, width]);
 
   return active && offset ? { ...style, ...offset } : null;
 }

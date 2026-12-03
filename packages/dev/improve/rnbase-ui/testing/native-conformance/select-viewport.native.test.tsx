@@ -256,6 +256,12 @@ describe("<Select.Root />", () => {
       await user.press(node("trigger"));
       await viewport.report(2000);
       const firstSelected = screen.getByRole("option", { name: "item 80" });
+      expect(firstSelected.props.accessibilityState).toMatchObject({ selected: true });
+      expect(
+        screen.getByRole("option", { name: "item 90" }).props.accessibilityState,
+      ).toMatchObject({
+        selected: true,
+      });
       await waitFor(() => expect(firstSelected).toHaveProp("data-highlighted", ""));
       await waitFor(() => expect(viewport.offset()).toBe(1420));
       expect(viewport.scroll.mock.calls).toEqual([[1420]]);
