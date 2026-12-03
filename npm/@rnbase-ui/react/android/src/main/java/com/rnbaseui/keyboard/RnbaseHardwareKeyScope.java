@@ -39,6 +39,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
   private final Map<Long, Long> pressed = new HashMap<>();
   private final ThemedReactContext reactContext;
+  final RnbaseToastKeyboard toastKeyboard = new RnbaseToastKeyboard(this);
   private int inputTag;
   private boolean menuTrigger;
   private boolean buttonActivation;
@@ -164,10 +165,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   protected void onAttachedToWindow() {
     super.onAttachedToWindow();
     attachInput();
+    toastKeyboard.attach();
   }
 
   @Override
   protected void onDetachedFromWindow() {
+    toastKeyboard.detach();
     stopLookingForInput();
     detachInput();
     pendingFocus = false;
@@ -285,7 +288,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private boolean dispatchToScope(KeyEvent event) {
     View focused = findFocus();
-    if (focused == null || focused == this || keyName(event) == null) {
+    if (focused == null || focused == this
+        || (keyName(event) == null && event.getKeyCode() != KeyEvent.KEYCODE_F6
+            && event.getKeyCode() != KeyEvent.KEYCODE_TAB)) {
       return false;
     }
     // Start at the actual focused view so an inner popup or input can own its keys.
@@ -294,9 +299,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       return true;
     }
     for (ViewParent parent = focused.getParent(); parent instanceof View; parent = parent.getParent()) {
-      if (parent instanceof RnbaseHardwareKeyScope
-          && ((RnbaseHardwareKeyScope) parent).handle(event, focused)) {
-        return true;
+      if (parent instanceof RnbaseHardwareKeyScope) {
+        RnbaseHardwareKeyScope scope = (RnbaseHardwareKeyScope) parent;
+        if (scope.handle(event, focused) || scope.toastKeyboard.handle(event, focused)) {
+          return true;
+        }
       }
       if (parent == this) {
         return false;
@@ -365,7 +372,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return emitOnView(focused, event.getAction() == KeyEvent.ACTION_UP ? "topKeyUp" : "topKeyDown", data);
   }
 
-  private boolean emitOnView(View target, String name, WritableMap data) {
+  boolean emitOnView(View target, String name, WritableMap data) {
     int tag = target.getId();
     EventDispatcher dispatcher = UIManagerHelper.getEventDispatcherForReactTag(reactContext, tag);
     if (dispatcher == null) {

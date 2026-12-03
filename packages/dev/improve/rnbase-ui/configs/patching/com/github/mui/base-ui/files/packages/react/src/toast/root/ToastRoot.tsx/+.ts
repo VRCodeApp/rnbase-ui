@@ -38,7 +38,7 @@ import type { GestureResponderEvent, LayoutChangeEvent } from "react-native";`,
         "import from ../useToastManager",
         `import { transitionStatusMapping } from "../../internals/stateAttributesMapping";
 
-import { isScopedNativeHardwareKey, NativeHardwareViewTarget } from "../../internals/NativeHardwareKeyScope.native";
+import { isScopedNativeHardwareKey, NativeHardwareViewTarget, NativeToastKeyboardContext } from "../../internals/NativeHardwareKeyScope.native";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
@@ -142,6 +142,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
   const ending = toast.transitionStatus === "ending";
   const hidden = Boolean(toast.limited || (ending && !onExit));
   const inactive = hidden || ending;
+  const keyboard = React.useContext(NativeToastKeyboardContext);
   const focusHost = useToastFocusHost(store, toast.id, !inactive);
   const measuredHeight = React.useRef<number | undefined>(undefined);
   useToastExit(store, toast.id, ending, onExit);
@@ -290,6 +291,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
         <NativeHardwareViewTarget
           keys={inactive ? noKeys : escapeKey}
           menuFocus={!inactive}
+          imperativeFocus={!inactive && keyboard !== null}
           targetRef={focusHost}
           onKeyDown={(event) => {
             const keyDown = (element.props as React.HTMLAttributes<HTMLElement>).onKeyDown;

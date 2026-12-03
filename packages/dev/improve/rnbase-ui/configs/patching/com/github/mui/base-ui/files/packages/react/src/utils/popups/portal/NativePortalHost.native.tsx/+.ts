@@ -14,6 +14,7 @@ import {
   type ViewProps,
 } from "react-native";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
+import { NativeToastKeyboardHost } from "../../../internals/NativeHardwareKeyScope.native";
 import {
   getNativeFocusTarget,
   NativeOverlayFocusContext,
@@ -316,9 +317,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
 
   return (
     <NativePortalDestinationContext.Provider value={destination}>
-      <View
+      <NativeToastKeyboardHost
         {...props}
         {...focusEvents}
+        toastShortcutsEnabled={openModal < 0}
         style={[styles.root, style]}
         onPointerOver={(event) => {
           onPointerOver?.(event);
@@ -361,7 +363,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
             </View>
           ))}
         </View>
-      </View>
+      </NativeToastKeyboardHost>
     </NativePortalDestinationContext.Provider>
   );
 });

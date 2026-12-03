@@ -13,10 +13,13 @@ import {
   StyleSheet,
   TextInput,
   UIManager,
+  View,
+  type KeyDownEvent,
   type NativeSyntheticEvent,
   type TextInputProps,
   type ViewProps,
 } from "react-native";
+import { isNativeEventPrevented } from "./nativeEventPrevented.native";
 import { nativeKeyboardEvent } from "./nativeKeyboardEvent.native";
 
 export type NativeHardwareKey =
@@ -45,6 +48,27 @@ type HardwareKeyEvent = NativeSyntheticEvent<{
   repeat: boolean;
 }>;
 
+type ToastScopeFocusEvent = NativeSyntheticEvent<{
+  previousViewport: number;
+  viewport: number;
+  focusedTag: number;
+}>;
+
+interface ToastViewportBinding {
+  tag: number;
+  active: boolean;
+  firstTag: number;
+}
+
+interface ToastViewportRegistration extends ToastViewportBinding {
+  onFocusChange: (focusedTag: number) => void;
+}
+
+export const NativeToastKeyboardContext = React.createContext<{
+  update: (entry: ToastViewportRegistration) => void;
+  remove: (tag: number) => void;
+} | null>(null);
+
 interface ScopeProps extends ViewProps {
   inputTag?: number | undefined;
   buttonActivation?: boolean | undefined;
@@ -52,6 +76,8 @@ interface ScopeProps extends ViewProps {
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
   textInputMode?: "editable" | "readonly" | "disabled" | undefined;
   readOnlyText?: string | undefined;
+  toastViewports?: readonly ToastViewportBinding[] | undefined;
+  onToastScopeFocus?: ((event: ToastScopeFocusEvent) => void) | undefined;
   keyBindings: readonly NativeHardwareKey[];
   onHardwareKey?: ((event: HardwareKeyEvent) => void) | undefined;
 }
@@ -93,6 +119,16 @@ const menuCommands = hasNativeHardwareMenu
         tag: number,
       ) => void;
     }>({ supportedCommands: ["focusMenuTarget"] })
+  : null;
+const toastCommands = scopeProps?.toastViewports != null
+  ? codegenNativeCommands<{
+      applyToastShortcut: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        tag: number,
+        key: string,
+        backward: boolean,
+      ) => void;
+    }>({ supportedCommands: ["applyToastShortcut"] })
   : null;
 const scopedEvents = new WeakSet<object>();
 const menuFocus = new WeakMap<object, () => boolean>();
@@ -448,5 +484,70 @@ export function NativeHardwarePopup({
 const styles = StyleSheet.create({
   registration: { position: "absolute", width: 0, height: 0 },
 });
+
+/** Uses the PortalHost's existing outer View as the bounded keyboard scope. */
+export function NativeToastKeyboardHost({
+  toastShortcutsEnabled,
+  ...props
+}: ViewProps & { toastShortcutsEnabled: boolean }) {
+  const currentHost = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
+  const [entries, setEntries] = React.useState(() => new Map<number, ToastViewportRegistration>());
+  const registry = React.useMemo(() => ({
+    update(entry: ToastViewportRegistration) {
+      setEntries((current) => {
+        const old = current.get(entry.tag);
+        if (old?.active === entry.active && old.firstTag === entry.firstTag &&
+            old.onFocusChange === entry.onFocusChange) {
+          return current;
+        }
+        const next = new Map(current);
+        if (entry.active && !old?.active) next.delete(entry.tag);
+        return next.set(entry.tag, entry);
+      });
+    },
+    remove(tag: number) {
+      setEntries((current) => {
+        if (!current.has(tag)) return current;
+        const next = new Map(current);
+        next.delete(tag);
+        return next;
+      });
+    },
+  }), []);
+  const toastViewports = React.useMemo(
+    () => toastShortcutsEnabled
+      ? [...entries.values()].map(({ tag, active, firstTag }) => ({ tag, active, firstTag }))
+      : [],
+    [entries, toastShortcutsEnabled],
+  );
+  if (!HardwareScope || !toastCommands) {
+    return <View {...props} />;
+  }
+  return (
+    <NativeToastKeyboardContext.Provider value={registry}>
+      <HardwareScope
+        {...props}
+        ref={currentHost}
+        keyBindings={none}
+        toastViewports={toastViewports}
+        onToastScopeFocus={({ nativeEvent: { previousViewport, viewport, focusedTag } }) => {
+          if (previousViewport !== viewport) entries.get(previousViewport)?.onFocusChange(0);
+          entries.get(viewport)?.onFocusChange(focusedTag);
+        }}
+        onKeyDown={(event: KeyDownEvent) => {
+          props.onKeyDown?.(event);
+          const native = event.nativeEvent as KeyDownEvent["nativeEvent"] & {
+            rnbaseToastKey?: boolean;
+            target?: number;
+          };
+          if (native.rnbaseToastKey && native.target && currentHost.current &&
+              !isNativeEventPrevented(event)) {
+            toastCommands.applyToastShortcut(currentHost.current, native.target, native.key, native.shiftKey);
+          }
+        }}
+      />
+    </NativeToastKeyboardContext.Provider>
+  );
+}
 `,
 );
