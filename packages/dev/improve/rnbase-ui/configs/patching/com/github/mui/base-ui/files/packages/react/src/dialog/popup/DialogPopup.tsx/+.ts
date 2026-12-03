@@ -14,7 +14,7 @@ export default definePatch({
     );
     addAfter(
       focusManager.field("name")!,
-      " restoreItemTrigger initialFocusCandidates={focusCandidates}",
+      " restoreItemTrigger selectInitiallyOpenFocus={initialFocus === undefined && modal === 'trap-focus' && store.initiallyOpenTrap} initialFocusCandidates={focusCandidates}",
     );
     addAfter(
       importFrom("../../internals/useRenderElement"),

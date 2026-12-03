@@ -5,8 +5,8 @@ import { PortalHost } from "@rnbase-ui/react/host";
 import { Input } from "@rnbase-ui/react/input";
 import { Popover } from "@rnbase-ui/react/popover";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { AccessibilityInfo, findNodeHandle, Text } from "react-native";
-import { flushOverlayCloseFocus, nativePublicHost } from "#overlay-fixture";
+import { AccessibilityInfo, findNodeHandle, Text, View } from "react-native";
+import { flushOverlayCloseFocus, nativePointer, nativePublicHost } from "#overlay-fixture";
 
 const mockFocusDialogTarget = jest.fn();
 
@@ -216,5 +216,108 @@ describe("Android Dialog keyboard bridge", () => {
       ["Escape"],
     ]);
     expect(mockFocusDialogTarget).not.toHaveBeenCalled();
+  });
+});
+
+function WrappedPopup({
+  trap,
+  contents,
+  open,
+}: {
+  trap?: boolean;
+  contents: boolean;
+  open?: boolean;
+}) {
+  return (
+    <PortalHost>
+      <Button testID="outside-before">Outside before</Button>
+      <Dialog.Root open={open} defaultOpen={trap} modal={trap ? "trap-focus" : false}>
+        {!trap && <Dialog.Trigger testID="trigger">Open</Dialog.Trigger>}
+        <Dialog.Portal>
+          <View style={contents ? { display: "contents" } : { padding: 4 }}>
+            <Dialog.Popup testID="dialog-popup">
+              <Input testID={trap ? "first-input" : "dialog-input"} />
+              <Button testID="second-button">{trap ? "Second" : "Close"}</Button>
+            </Dialog.Popup>
+          </View>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Button testID="outside-after">Outside after</Button>
+    </PortalHost>
+  );
+}
+
+async function openWithMouse() {
+  const trigger = screen.getByTestId("trigger");
+  await nativePointer(trigger, "pointerDown", { pointerType: "mouse", button: 0, buttons: 1 });
+  await fireEvent.press(trigger, { nativeEvent: { pointerType: "mouse" } });
+}
+
+async function expectFocusRequest(
+  id: string,
+  requests: jest.SpiedFunction<typeof AccessibilityInfo.sendAccessibilityEvent>,
+) {
+  const host = nativePublicHost(await screen.findByTestId(id));
+  await waitFor(() => {
+    expect(requests.mock.calls.map(([target, event]) => [target === host, event])).toEqual([
+      [true, "focus"],
+    ]);
+  });
+}
+
+describe("<Dialog.Popup />", () => {
+  describe("display: contents ancestors", () => {
+    beforeEach(flushOverlayCloseFocus);
+
+    it("keeps initial focus working when the popup is wrapped by a display: contents ancestor", async () => {
+      const requests = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent").mockClear();
+      await render(<WrappedPopup contents />);
+      expect(screen.queryByTestId("dialog-popup")).toBeNull();
+      expect(requests).toHaveBeenCalledTimes(0);
+
+      await openWithMouse();
+      const popup = await screen.findByTestId("dialog-popup");
+      expect(popup.parent).toHaveStyle({ display: "contents" });
+      await expectFocusRequest("dialog-input", requests);
+    });
+
+    it("keeps trap-focus tab cycling inside the popup when wrapped by a display: contents ancestor", async () => {
+      const requests = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent").mockClear();
+      await render(<WrappedPopup trap contents />);
+
+      const popup = screen.getByTestId("dialog-popup");
+      expect(popup.parent).toHaveStyle({ display: "contents" });
+      const trap = scopes().find((scope) => scope.props.dialogKeyboardMode === "trap");
+      expect(trap).toBeDefined();
+      const descendants = trap!.queryAll((node) => node.props.testID != null);
+      expect(descendants.map((node) => node.props.testID)).toEqual(
+        expect.arrayContaining(["dialog-popup", "first-input", "second-button"]),
+      );
+      expect(descendants.some((node) => node.props.testID.startsWith("outside-"))).toBe(false);
+      await expectFocusRequest("first-input", requests);
+    });
+
+    it("keeps first editor focus inside a native layout-only ancestor", async () => {
+      const requests = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent").mockClear();
+      await render(<WrappedPopup contents={false} />);
+      await openWithMouse();
+      const popup = await screen.findByTestId("dialog-popup");
+      expect(popup.parent).toHaveStyle({ padding: 4 });
+      await expectFocusRequest("dialog-input", requests);
+    });
+
+    it("does not reapply initially open editor focus on a programmatic reopen", async () => {
+      const requests = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent").mockClear();
+      const { rerender } = await render(<WrappedPopup trap contents open />);
+      await expectFocusRequest("first-input", requests);
+
+      await rerender(<WrappedPopup trap contents open={false} />);
+      await waitFor(() => expect(screen.queryByTestId("dialog-popup")).toBeNull());
+      await flushOverlayCloseFocus();
+      requests.mockClear();
+
+      await rerender(<WrappedPopup trap contents open />);
+      await expectFocusRequest("dialog-popup", requests);
+    });
   });
 });

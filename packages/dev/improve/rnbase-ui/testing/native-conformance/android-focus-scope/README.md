@@ -18,6 +18,10 @@ gradle --offline --no-daemon -p packages/dev/improve/rnbase-ui/testing/native-co
 
 The JVM replay establishes dispatched focus in the mounted Android model. Physical key delivery through a Fabric Activity, native drawing and screen readers, default modal window traversal, and the browser's DOM focus guards remain separate assertions.
 
+## Dialog with a display contents ancestor
+
+`DialogContentsTabTest` exercises the sequence pinned in `DialogPopup.test.tsx` at line 193. The packed renderer observes the first editor focus request and the trap registration with a stock `View` styled `display: contents`. The JVM fixture mounts the flattened hierarchy with a stock `ReactEditText` and React View button. It applies the editor focus request, dispatches Tab, Tab and Shift+Tab, and checks that the sequence stays inside the popup. Its ordinary modal control confirms that Android's unbounded focus search can reach both outside buttons. Use `--tests '*DialogContentsTabTest'` with the Gradle command above and the editor dependencies below. Fabric flattening, hardware delivery and browser form layout still require their native or browser runtime.
+
 ## Empty Popover keyboard chain
 
 The same command also runs the Menu boundary tests and the Popover empty-chain tests. It extracts the shared scope, manager, and each keyboard policy from the packed React tarball. The dependency jars used for the combined check include RN's resource classes, React Android, Kotlin stdlib, FBJNI, NativeLoader, SoLoader, Fresco's fbcore, infer annotation, Guava, and the AndroidX and test jars listed above.

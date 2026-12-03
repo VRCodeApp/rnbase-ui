@@ -43,20 +43,6 @@ const behaviorGaps = [
     "<Dialog.Root /> › when using $name › pointerdown removal › dismisses on first outside click after NumberField scrub interaction (pointer lock path)",
   ),
   ...browser(
-    "dialog/popup/DialogPopup.test.tsx",
-    "Requires CSS display: contents and the browser's handling of a boxless focus ancestor.",
-    ...inSuite(
-      "<Dialog.Popup /> › display: contents ancestors",
-      "keeps initial focus working when the popup is wrapped by a display: contents ancestor",
-      "keeps trap-focus tab cycling inside the popup when wrapped by a display: contents ancestor",
-    ),
-  ),
-  ...browser(
-    "dialog/close/DialogClose.test.tsx",
-    "Simulates a DOM click dispatched directly to an intentionally hidden control. The RN responder excludes that host from press dispatch.",
-    "<Dialog.Close /> › does not request another close when clicked after the dialog has closed",
-  ),
-  ...browser(
     "drawer/root/DrawerRoot.test.tsx",
     "Browser CloseWatcher forces the close once history-action activation is gone, overriding the cancel callback and reporting a noncancelable DOM Event.",
     ...inSuite(

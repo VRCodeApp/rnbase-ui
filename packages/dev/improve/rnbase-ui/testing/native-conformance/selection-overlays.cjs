@@ -3344,11 +3344,50 @@ behaviorResiduals.push({
 
 const dialogShortScrollTrap =
   "<Dialog.Root /> › keeps focus trapped when dialog content contains a non-scrollable scroll area";
+const retainedDialogClose =
+  "<Dialog.Close /> › does not request another close when clicked after the dialog has closed";
+const [dialogContentsInitialFocus, dialogContentsTrapFocus] = cases(
+  "<Dialog.Popup /> › display: contents ancestors",
+  "keeps initial focus working when the popup is wrapped by a display: contents ancestor",
+  "keeps trap-focus tab cycling inside the popup when wrapped by a display: contents ancestor",
+);
+dedicatedCases["dialog/close/DialogClose.test.tsx"] = {
+  "dialog-close-activation.native.test.tsx": [retainedDialogClose],
+};
+dedicatedCases["dialog/popup/DialogPopup.test.tsx"]["dialog-keyboard-bridge.native.test.tsx"] = [
+  dialogContentsInitialFocus,
+  dialogContentsTrapFocus,
+];
+behaviorResiduals.push(
+  {
+    file: "src/dialog/close/DialogClose.test.tsx",
+    title: retainedDialogClose,
+    remaining:
+      "The renderer delivers the native host's click listener directly and checks one consumer activation with no close request. The original hidden DOM click and platform hit testing or responder delivery to a hidden host remain outside this replay.",
+  },
+  {
+    file: "src/dialog/popup/DialogPopup.test.tsx",
+    title: dialogContentsInitialFocus,
+    remaining:
+      "The packed renderer opens a nonmodal dialog with a delivered mouse activation and observes a focus request to its first registered editor through a stock display: contents View. Browser form layout, native view flattening and physical focus delivery remain unverified.",
+  },
+  {
+    file: "src/dialog/popup/DialogPopup.test.tsx",
+    title: dialogContentsTrapFocus,
+    remaining:
+      "The packed renderer observes the first editor focus request and the Android trap registration through a stock display: contents View. DialogContentsTabTest runs Tab, Tab and Shift+Tab through the packed Android scope on a mounted JVM hierarchy modeling the flattened wrapper. Browser form layout, Fabric mounting and physical hardware dispatch remain unverified.",
+  },
+);
+nativeContracts["dialog-close-activation.native.test.tsx"] = {
+  "<Dialog.Close /> › delivers each activation on the same Close host across a real close and reopen": 1,
+};
 nativeContracts["dialog-keyboard-bridge.native.test.tsx"] = {
   "Android Dialog keyboard bridge › requests the mounted popup fallback and disarms the retained scope when closed": 1,
   "Android Dialog keyboard bridge › retains explicit editor focus and suppresses platform focus when requested": 1,
   "Android Dialog keyboard bridge › requests the eligible button after native keyboard activation": 1,
   "Android Dialog keyboard bridge › marks a nested modal boundary and preserves the Popover keyboard policy": 1,
+  "<Dialog.Popup /> › display: contents ancestors › keeps first editor focus inside a native layout-only ancestor": 1,
+  "<Dialog.Popup /> › display: contents ancestors › does not reapply initially open editor focus on a programmatic reopen": 1,
 };
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-scroll-trap.native.test.tsx"] = [
   dialogShortScrollTrap,
