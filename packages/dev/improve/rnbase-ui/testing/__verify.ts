@@ -66,6 +66,7 @@ if (mode) {
     "test:rn:native",
     "@-/dev.improve.rnbase-ui.testing.native#typecheck",
     "test:rn:native-conformance",
+    "test:rn:native-utils",
     "@-/dev.improve.rnbase-ui.testing.native-conformance#typecheck",
     "test:rn:metro",
     "test:rn:types",
