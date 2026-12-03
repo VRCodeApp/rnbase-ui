@@ -221,6 +221,8 @@ const filterHoverOwnershipCases = [
 const filterPopupKeepsAuxFocus = `${filterPopupOwnership}leaves focus on another control in the popup when the pointer moves`;
 const filterPopupDeferredFocus = `${filterPopupOwnership}opens a hovered submenu without moving focus until the pointer enters it`;
 const filterPopupReturnsOnMove = `${filterPopupOwnership}returns focus to the parent input when the pointer moves back over the parent popup`;
+const filterPopupReturnsAfterTap = `${filterPopupOwnership}returns focus to the parent input when a mouse enters the trigger after a tap`;
+const filterPopupReturnsFromPlain = `${filterPopupOwnership}restores the parent input highlight when the pointer returns from a plain submenu`;
 const filterPopupReturnsOnUnmount = `${filterPopupOwnership}returns focus to the parent input once a pointer-opened submenu unmounts`;
 const filterPopupReturnsBetweenTriggers = `${filterPopupOwnership}moves focus back to the parent input while the pointer moves between submenu triggers`;
 const filterPopupEntersPlainWithKey = `${filtering}focuses the first item when entering a hover-opened submenu from a filterable menu`;
@@ -247,6 +249,8 @@ const filterNativePointerCases = [
   filterPopupKeepsAuxFocus,
   filterPopupDeferredFocus,
   filterPopupReturnsOnMove,
+  filterPopupReturnsAfterTap,
+  filterPopupReturnsFromPlain,
   filterPopupReturnsOnUnmount,
   filterPopupReturnsBetweenTriggers,
   filterPopupEntersPlainWithKey,
@@ -1235,6 +1239,8 @@ function menuKeyboardEdits(source, _path, wanted) {
             filterPopupKeepsAuxFocus,
             filterPopupDeferredFocus,
             filterPopupReturnsOnMove,
+            filterPopupReturnsAfterTap,
+            filterPopupReturnsFromPlain,
             filterPopupReturnsOnUnmount,
             filterPopupReturnsBetweenTriggers,
             filterPopupEntersPlainWithKey,
@@ -1290,6 +1296,28 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call.expression, "hoverMenuPointer");
       } else if (opensHoverOwner && name === "fireEvent.mouseMove") {
         replace(call, `await moveMenuPointer(${text(arg)})`);
+      } else if (title === filterPopupReturnsAfterTap && name === "firePointer.down") {
+        replace(
+          call,
+          'await sendMenuPointer(submenuInput, "pointerDown", { pointerType: "touch", button: 0, buttons: 1, timeStamp: 10 })',
+        );
+      } else if (title === filterPopupReturnsAfterTap && name === "fireEvent.pointerOver") {
+        replace(
+          call,
+          `await sendMenuPointer(submenuTrigger, "pointerOver", { pointerType: "touch" });
+          await waitMenuFrame();
+          expectMenuFocus(submenuInput, false);
+          await sendMenuPointer(submenuTrigger, "pointerOver");
+          await waitMenuFrame()`,
+        );
+      } else if (title === filterPopupReturnsFromPlain && name === "fireEvent.mouseOver") {
+        replace(
+          call,
+          `await sendMenuPointer(trigger, "pointerOver", { relatedTarget: menuCallbackHost(item) });
+          await waitMenuFrame()`,
+        );
+      } else if (title === filterPopupReturnsAfterTap && name === "fireEvent.mouseOver") {
+        replace(call, "");
       } else if (filterHoverOwnershipCases.includes(title) && name === "user.hover") {
         const to = text(arg).replace(/^await /, "");
         const popup = 'screen.getByTestId("submenu-hover-popup")';
@@ -1914,6 +1942,8 @@ module.exports = {
   menuFilterKeyboardCases,
   filterNativePointerCases,
   filterHoverOwnershipCases,
+  filterPopupReturnsAfterTap,
+  filterPopupReturnsFromPlain,
   filterRestoreMatrix,
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,

@@ -30,6 +30,8 @@ const {
   menuFilterKeyboardCases,
   filterNativePointerCases,
   filterHoverOwnershipCases,
+  filterPopupReturnsAfterTap,
+  filterPopupReturnsFromPlain,
   filterRestoreMatrix,
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,
@@ -2187,6 +2189,14 @@ behaviorResiduals.push({
   remaining:
     "The renderer tests subtree navigation and closure after changing the owning Popover. Physical keyboard delivery and focus in the portaled native subtree still need device evidence.",
 });
+behaviorResiduals.push(
+  ...[filterPopupReturnsAfterTap, filterPopupReturnsFromPlain].map((title) => ({
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer verifies the parent input handoff from the focused submenu on actual native pointer-over handlers. Device delivery across pointer modalities and browser compatibility mouse events remain separate.",
+  })),
+);
 behaviorResiduals.push(
   ...filterHoverOwnershipCases.map((title) => ({
     file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
