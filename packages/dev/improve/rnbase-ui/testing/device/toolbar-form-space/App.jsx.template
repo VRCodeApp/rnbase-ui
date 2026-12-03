@@ -1,0 +1,148 @@
+import React from "react";
+import { findNodeHandle, StyleSheet, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { Toolbar } from "@rnbase-ui/react/toolbar";
+
+let sequence = 0;
+
+function record(kind, control, details = {}) {
+  console.log(
+    "TOOLBAR_FORM_SPACE " +
+      JSON.stringify({ sequence: ++sequence, jsMs: performance.now(), kind, control, ...details }),
+  );
+}
+
+function describe(event) {
+  const native = event.nativeEvent ?? {};
+  return {
+    type: event.type ?? null,
+    key: native.key ?? event.key ?? null,
+    repeat: native.repeat ?? null,
+    reactMs: event.timeStamp ?? null,
+    nativeMs: native.timestamp ?? null,
+    nativeTarget: native.target ?? null,
+    nativeKeys: Object.keys(native).sort(),
+    prevented: event.isDefaultPrevented?.() ?? false,
+  };
+}
+
+const controls = [
+  { id: "submit", label: "Submit", type: "submit" },
+  { id: "plain-submit", label: "Plain submit", type: "submit", noClick: true },
+  { id: "adjacent", label: "Adjacent" },
+  { id: "veto-click", label: "Veto click", type: "submit", clickVeto: true },
+  { id: "veto-key", label: "Veto key", type: "submit", keyVeto: true },
+  { id: "disabled", label: "Disabled", type: "submit", disabled: true },
+];
+
+export default function App() {
+  const form = React.useRef(null);
+  const hosts = React.useRef({});
+
+  function observe(id) {
+    return {
+      onFocus: (event) => record("focus", id, describe(event)),
+      onBlur: (event) => record("blur", id, describe(event)),
+      onPressIn: (event) => record("press-in", id, describe(event)),
+      onPressOut: (event) => record("press-out", id, describe(event)),
+      onKeyDown: (event) => {
+        record("key-down", id, describe(event));
+        if (id === "veto-key" && (event.nativeEvent?.key ?? event.key) === " ") {
+          event.preventBaseUIHandler();
+          record("key-veto", id, { baseUIHandlerPrevented: event.baseUIHandlerPrevented });
+        }
+      },
+      onKeyUp: (event) => record("key-up", id, describe(event)),
+    };
+  }
+
+  React.useEffect(() => {
+    record("ready", "app", {
+      fabric: global.nativeFabricUIManager != null,
+      bridgeless: global.RN$Bridgeless === true,
+      hosts: Object.fromEntries(
+        Object.entries(hosts.current).map(([id, host]) => [id, findNodeHandle(host)]),
+      ),
+      form: findNodeHandle(form.current),
+    });
+  }, []);
+
+  return (
+    <View style={styles.page}>
+      <Text>Toolbar Form Space</Text>
+      <Form
+        ref={form}
+        onSubmit={(event) => {
+          const submitter = event.nativeEvent.submitter;
+          const id = controls.find((control) => hosts.current[control.id] === submitter)?.id;
+          const details = describe(event);
+          event.preventDefault();
+          record("submit", id ?? null, {
+            ...details,
+            preventedAfter: event.isDefaultPrevented(),
+            formTarget: event.target === form.current,
+            formCurrentTarget: event.currentTarget === form.current,
+            submitterTag: findNodeHandle(submitter),
+          });
+        }}
+        onFormSubmit={(values, details) => {
+          const submitter = details.event?.submitter;
+          record("values", "form", { values, key: details.event?.key ?? null, submitter: findNodeHandle(submitter) });
+        }}
+      >
+        <Field.Root name="name">
+          <Field.Label>Name</Field.Label>
+          <Field.Control
+            testID="name"
+            defaultValue="Alice"
+            showSoftInputOnFocus={false}
+            style={styles.control}
+            onFocus={(event) => record("focus", "name", describe(event))}
+            onBlur={(event) => record("blur", "name", describe(event))}
+          />
+        </Field.Root>
+        <Toolbar.Root orientation="vertical">
+          {controls.map(({ id, label, type, noClick, clickVeto, disabled }) => (
+            <Toolbar.Button
+              key={id}
+              testID={id}
+              disabled={disabled}
+              style={styles.control}
+              render={
+                <Button
+                  ref={(host) => { hosts.current[id] = host; }}
+                  type={type}
+                  {...observe(id)}
+                  onClick={noClick ? undefined : (event) => {
+                    record("click", id, describe(event));
+                    if (clickVeto) {
+                      event.preventDefault();
+                      record("click-veto", id, { prevented: event.isDefaultPrevented() });
+                    }
+                  }}
+                />
+              }
+            >
+              {label}
+            </Toolbar.Button>
+          ))}
+          <Toolbar.Button
+            testID="toolbar-action"
+            style={styles.control}
+            {...observe("toolbar-action")}
+            onClick={(event) => record("click", "toolbar-action", describe(event))}
+          >
+            Toolbar action
+          </Toolbar.Button>
+        </Toolbar.Root>
+      </Form>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, paddingTop: 64, paddingHorizontal: 24, backgroundColor: "white" },
+  control: { minHeight: 48, borderWidth: 1, borderColor: "#999", marginVertical: 3, padding: 10 },
+});

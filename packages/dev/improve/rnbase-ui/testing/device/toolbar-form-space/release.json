@@ -1,0 +1,43 @@
+{
+  "device": "stim-app",
+  "serial": "emulator-5556",
+  "api": 36,
+  "readOnly": true,
+  "presentBeforeBoot": false,
+  "presentAfterShutdown": false,
+  "claimsBefore": [],
+  "claimsAfter": [],
+  "metro": [
+    {
+      "status": "freed",
+      "port": 8084
+    },
+    {
+      "status": "freed",
+      "port": 8085
+    }
+  ],
+  "controller": {
+    "port": 8556,
+    "status": "closed"
+  },
+  "avdFiles": [
+    {
+      "file": "config.ini",
+      "sha256": "bce6ef75da7a62b5d0b703465f7fb9fa1734091da75341b62629783f5c5c79b6"
+    },
+    {
+      "file": "userdata-qemu.img",
+      "sha256": "61cadb9a3253b707ee1a6deeaa919c9f64a34f41d2de8d3044b40fa58fce288c"
+    },
+    {
+      "file": "userdata-qemu.img.qcow2",
+      "sha256": "1b78859d89436c43d6b8c0186cedb4f82c33b7995140da7cdfac6c0dccd21de7"
+    }
+  ],
+  "verifiedAvdFiles": ["config.ini", "userdata-qemu.img", "userdata-qemu.img.qcow2"],
+  "stimErrorRecords": {
+    "baseline": 0,
+    "candidate": 0
+  }
+}
