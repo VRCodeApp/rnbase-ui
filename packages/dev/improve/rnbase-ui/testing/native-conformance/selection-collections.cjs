@@ -4,6 +4,7 @@ const { findAll, isTest, readSource, testName, upstreamReact } = require("#upstr
 const { collectionSourceEdits, collectionValueSourceEdits } = require("#collection-source");
 const { collectionBrowserGaps } = require("#collection-gaps");
 const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition-cases");
+const menuFilterTail = require("#menu-filter-tail-catalog");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
@@ -2095,6 +2096,7 @@ const dedicatedCases = {
 for (const [path, fixtures] of [
   ...Object.entries(selectFollowup.dedicatedCases),
   ...Object.entries(selectAlignedResizing.dedicatedCases),
+  ...Object.entries(menuFilterTail.dedicatedCases),
 ]) {
   dedicatedCases[path] = { ...dedicatedCases[path], ...fixtures };
 }
@@ -2114,6 +2116,7 @@ const nativeContracts = {
     "waits for native popup focus movement when blur omits the related target": 1,
     "keeps the Field untouched when the popup focus-out close is canceled": 1,
   },
+  ...menuFilterTail.nativeContracts,
   // The generated upstream tests own these mappings. Keep the separate native responder replays.
   [submenuNativeFixture]: Object.fromEntries(
     submenuFixtureTitles
@@ -2212,7 +2215,9 @@ const nativeContracts = {
 const behaviorGaps = [
   ...collectionBrowserGaps().filter(
     ({ file, title }) =>
-      !menuTransitionResiduals.some((row) => row.file === file && row.title === title),
+      ![...menuTransitionResiduals, ...menuFilterTail.behaviorResiduals].some(
+        (row) => row.file === file && row.title === title,
+      ),
   ),
   ...comboboxBrowserGaps,
   ...selectAlignedResizing.behaviorGaps,
@@ -2267,6 +2272,7 @@ behaviorResiduals.push({
 behaviorResiduals.push(...comboboxEditorResiduals);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(...selectAlignedResizing.behaviorResiduals);
+behaviorResiduals.push(...menuFilterTail.behaviorResiduals);
 behaviorResiduals.push(
   {
     file: "src/menu/filter-root/MenuFilterRoot.test.tsx",

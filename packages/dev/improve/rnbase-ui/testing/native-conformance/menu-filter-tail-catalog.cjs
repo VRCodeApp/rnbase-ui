@@ -1,0 +1,134 @@
+const root = "menu/filter-root/MenuFilterRoot.test.tsx";
+const scoping = "menu/filter-root/MenuFilterRoot.scoping.test.tsx";
+const fixture = "menu-filter-tail.native.test.tsx";
+const provider = "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider>";
+const independent = "independent menu focus inside a filterable menu";
+const withProvider = (name) => `${provider} › ${name}`;
+const filtering = (name) => withProvider(`filtering › ${name}`);
+const focusNavigation = (name) => `${independent} › focus navigation › ${name}`;
+const tabTraversal =
+  "The native renderer delivers Tab and the subsequent responder focus change. OS sequential focus traversal remains a device assertion.";
+const keyboardDelivery =
+  "The native renderer delivers keys to the public handlers. Physical keyboard delivery remains a device assertion.";
+
+const cases = {
+  [root]: [
+    [
+      52,
+      withProvider("keeps input focus after selecting an item by drag release"),
+      "The renderer opens with a native press, holds the original delay, activates the checkbox, and verifies checked state and retained input focus. Browser trigger mousedown followed by a mouseup on a different host remains unverified.",
+      withProvider("keeps input focus after a delayed native checkbox press"),
+    ],
+    [
+      861,
+      filtering("does not highlight the first item while closing from the trigger with a pointer"),
+      "The renderer moves focus to the trigger before pressing it and checks the retained popup across two frames. The browser's CSS exit animation and Safari pointer focus sequencing remain separate.",
+    ],
+    [
+      926,
+      filtering("moves focus past the menu when tabbing from the input"),
+      `${tabTraversal} The renderer verifies closure when focus leaves the menu containing the one-point native ScrollView. Android keyboard selection of the next host is separate.`,
+    ],
+    [
+      1288,
+      filtering(
+        "closes a filterable submenu and moves focus to the next element when tabbing forward",
+      ),
+      tabTraversal,
+    ],
+    [
+      1347,
+      filtering("closes a pointer-opened filterable submenu and moves focus forward when tabbing"),
+      `${tabTraversal} The retained native popup uses the public unmount action in place of CSS completion.`,
+    ],
+    [
+      1962,
+      filtering("focuses the input when a filterable submenu opens with the keyboard"),
+      `${keyboardDelivery} Physical pointer travel and OS focus delivery also remain separate.`,
+    ],
+    [
+      3682,
+      withProvider("preserves input focus on item presses"),
+      "The renderer checks the pointer-down focus owner and the compatibility mouse handler's default prevention. OS pointer delivery remains a device assertion.",
+    ],
+    [
+      3955,
+      withProvider("preserves modifiers when the input activates a link item"),
+      keyboardDelivery,
+    ],
+    [
+      4279,
+      withProvider(
+        "server-side rendering › shows the empty state after hydration when no items are rendered",
+      ),
+      "The public native package server-renders without the empty contents and shows them after a separate native renderer mount. React DOM hydration and DOM serialization remain browser assertions.",
+    ],
+    [
+      4912,
+      withProvider(
+        "IME composition › filters on the committed text, not the composition in progress",
+      ),
+      "A committed native edit to 日本 filters the public menu and calls the change callback once. Native TextInput has no portable composition start, marked-text change and composition end sequence for the original intermediate にほ assertion.",
+      "filters the native query on the committed Japanese edit",
+    ],
+    [
+      5114,
+      withProvider(
+        "accessible names › points aria-controls at the id of a server-created render element",
+      ),
+    ],
+    [
+      5790,
+      withProvider(
+        "leaving the menu › closes and returns focus to the trigger on Shift+Tab from the input",
+      ),
+      keyboardDelivery,
+    ],
+  ],
+  [scoping]: [
+    [942, `${independent} › returns to its own trigger on Shift+Tab`, keyboardDelivery],
+    [
+      1063,
+      focusNavigation("does not trap a hover-opened popup"),
+      "Native mouse events open with the hover reason, preserve outside accessibility and avoid focusing the input. Device hover delivery remains separate.",
+    ],
+    [
+      1072,
+      focusNavigation("does not trap a popup opened by an assistive technology click"),
+      "A native View click without pointer metadata leaves the outside host accessible. Actual assistive-technology delivery and the browser compatibility mouse sequence remain separate.",
+    ],
+    [1085, focusNavigation("lets Tab leave a modal filterable popup and closes it"), tabTraversal],
+    [
+      1103,
+      focusNavigation("skips Clear when tabbing out of the popup"),
+      `${tabTraversal} Native focus eligibility replaces the DOM tabindex assertion.`,
+    ],
+    [1157, focusNavigation("lets Tab leave the popup with modal={false}"), tabTraversal],
+    [
+      1173,
+      focusNavigation("does not trap a menu opened by touch"),
+      "The renderer delivers a touch-tagged press and verifies that the underlay stays accessible and the filter editor stays unfocused. Physical touch delivery and browser compatibility mouse events remain separate.",
+    ],
+  ],
+};
+
+const dedicatedCases = Object.fromEntries(
+  Object.entries(cases).map(([file, rows]) => [
+    file,
+    {
+      [fixture]: rows.map(([, title, , nativeTitle]) =>
+        nativeTitle ? { title, nativeTitle } : title,
+      ),
+    },
+  ]),
+);
+const behaviorResiduals = Object.entries(cases).flatMap(([file, rows]) =>
+  rows.flatMap(([line, title, remaining]) =>
+    remaining ? [{ file: `src/${file}`, line, title, remaining }] : [],
+  ),
+);
+const nativeContracts = {
+  [fixture]: { "keeps the filtered tree open when focus-out closure is canceled": 1 },
+};
+
+module.exports = { dedicatedCases, behaviorResiduals, nativeContracts };

@@ -10,11 +10,42 @@ export default definePatch({
     );
     after(
       importFrom("../root/MenuRootContext"),
-      "\nimport { useNativeOverlayFocusOwner } from '../../utils/popups/focus/NativeOverlayFocusContext.native';",
+      `
+import { getNativeFocusTarget, getPreviousNativeOverlayFocus, useNativeOverlayFocusOwner } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
+import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
+import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';`,
     );
     after(
       find("const open = store.useState('open');"),
-      "\n  useNativeOverlayFocusOwner(store, open);",
+      `
+  useNativeOverlayFocusOwner(store, open);
+  const destination = React.useContext(NativePortalDestinationContext);
+  const parent = store.useState('parent');
+  React.useLayoutEffect(() => {
+    if (!open || !destination || parent.type === 'menu') {
+      return undefined;
+    }
+    return destination.subscribeToUnderlayFocus((event) => {
+      const previous = getPreviousNativeOverlayFocus(event) as unknown as HTMLElement | undefined;
+      const target = getNativeFocusTarget(event.target) as unknown as HTMLElement | null;
+      if (!previous || !target || !store.select('open')) {
+        return;
+      }
+      const isTrigger = store.context.triggerElements.hasMatchingElement(
+        (trigger) => trigger === target || trigger.contains?.(target),
+      );
+      const popup = store.context.popupRef.current;
+      const descendants = store.select('popupTree').descendants(store.select('popupNodeId'));
+      const ownsFocus = (element: HTMLElement) =>
+        popup === element || popup?.contains?.(element) || descendants.some(({ context }) => {
+          const positioner = context?.elements.floating;
+          return positioner === element || positioner?.contains?.(element);
+        });
+      if (!isTrigger && ownsFocus(previous) && !ownsFocus(target)) {
+        store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent as unknown as FocusEvent));
+      }
+    });
+  }, [destination, open, parent.type, store]);`,
     );
     replace("const activeTriggerElement = store.useState('activeTriggerElement');");
     replace(

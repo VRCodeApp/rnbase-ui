@@ -53,6 +53,7 @@ export default definePatch({
     after(
       requireNode(manager.field("name"), "name"),
       `
+      preserveFocusOnFocusOut={virtualFocus && finalFocus === undefined}
       restoreOnUnmount={
         (parent.type === undefined && activeTriggerElement == null) ||
         (hasNativeHardwareMenu && Boolean(store.context.virtualFocusRef))

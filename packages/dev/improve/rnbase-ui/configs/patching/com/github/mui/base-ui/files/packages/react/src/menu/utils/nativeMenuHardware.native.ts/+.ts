@@ -126,7 +126,7 @@ export function useNativeMenuPortalHardware(
   rtl: boolean,
 ): NativePortalMenuHardware | undefined {
   const state = nativeMenuHardwareState(store);
-  const revision = React.useSyncExternalStore(state.subscribe, () => state.snapshot());
+  const revision = React.useSyncExternalStore(state.subscribe, () => state.snapshot(), () => 0);
   const parent = store.useState("parent");
   const open = store.useState("open");
   const popup = store.useState("popupElement");
