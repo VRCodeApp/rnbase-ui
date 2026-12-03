@@ -159,9 +159,13 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `76885633` passed 11,173 renderer tests across 749 suites. The audit matched 10,630 upstream product executions, 535 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `39a66b9e` passed 11,177 renderer tests across 751 suites. The audit matched 10,634 upstream product executions, 535 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,267 upstream declarations, including 8,740 public and 527 private cases. Of these, 6,666 have complete native equivalents and 2,601 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,271 upstream declarations, including 8,741 public and 530 private cases. Of these, 6,668 have complete native equivalents and 2,603 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+The Android 15 JVM replay sends two composing edits through a focused stock ReactEditText. The packed Combobox input receives both values while the editor still has a composing span. Separate Fabric checks use a committed child and sibling to verify popup target ancestry. A mounted Select trigger accepts releases five points past each edge and dismisses at six points on the same four edges. OS input delivery and browser hit testing have separate evidence requirements. [Android composing edits](ime-composition-coverage.md) · [Fabric target ancestry](popup-target-ancestry.native.test.tsx) · [Select release coordinates](select-trigger-release.native.test.tsx)
+
+On the retained API 36 emulator, Gboard Pinyin delivered one Combobox callback for `a` while the stock editor still marked offsets 0–1 as composing. Choosing 啊 cleared that mark and delivered one more callback. The English Gboard control had no mark at the first-letter checkpoint. [Gboard observations](../device/combobox-android-ime/README.md)
 
 A nested NavigationMenu now remeasures its positioner when a retained panel switches. In the packed replay the new panel measured 250 × 300 after the previous panel measured 250 × 220. A delayed measurement from the previous panel could not overwrite the new placement. A separate Fabric renderer check confirms that Switch exposes its own mounted control through `inputRef` and clears the ref on unmount. [Retained panel sizing](navigation-menu-retained-sizing.native.test.tsx) · [Switch control ref](switch-input-ref.native.test.tsx)
 
@@ -259,7 +263,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          357 |                     474 |
+| Browser-only                             |          353 |                     470 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
