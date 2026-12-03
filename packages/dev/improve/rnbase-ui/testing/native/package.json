@@ -5,6 +5,7 @@
   "type": "module",
   "imports": {
     "#events": "./events.ts",
+    "#fabric-renderer": "./fabric-renderer.ts",
     "#menu-layout": "./menu-layout.ts",
     "#touch-dispatch": "./touch-dispatch.ts"
   },

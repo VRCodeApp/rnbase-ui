@@ -117,6 +117,7 @@
     "inventory:utils": "node ./__run-utils.cjs --inventory"
   },
   "devDependencies": {
+    "@-/dev.improve.rnbase-ui.testing.native": "workspace:*",
     "@babel/core": "^7.29.0",
     "@babel/plugin-transform-export-namespace-from": "^7.29.15",
     "@babel/runtime": "^7.29.16",

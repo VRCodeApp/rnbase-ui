@@ -1,5 +1,6 @@
 package com.rnbaseui.keyboard;
 
+import android.os.Build;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,10 +26,12 @@ final class RnbaseToastKeyboard {
   private boolean entryFocusable;
   private boolean entryFocusableInTouchMode;
   private View origin;
+  private boolean enteredWithoutFocus;
   private long pressedAt;
   private int pressedCode;
   private int pressedDevice;
   private boolean pressedBackward;
+  private boolean pressedWithoutFocus;
 
   RnbaseToastKeyboard(RnbaseHardwareKeyScope host) {
     this.host = host;
@@ -57,6 +60,7 @@ final class RnbaseToastKeyboard {
     if (!viewports.isEmpty() && host.isAttachedToWindow() && observer == null) {
       observer = host.getViewTreeObserver();
       observer.addOnGlobalFocusChangeListener(focusListener);
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) NoFocusKeys.attach(host);
       onFocusChanged(null, host.findFocus());
     } else if (viewports.isEmpty()) {
       stopObserving();
@@ -73,17 +77,18 @@ final class RnbaseToastKeyboard {
     if (observer != null) {
       if (observer.isAlive()) observer.removeOnGlobalFocusChangeListener(focusListener);
       observer = null;
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) NoFocusKeys.detach(host);
     }
   }
 
   boolean handle(KeyEvent event, View focused) {
     final int code = event.getKeyCode();
     if (viewports.isEmpty() || (code != KeyEvent.KEYCODE_F6 && code != KeyEvent.KEYCODE_TAB)
-        || !focused.isFocused() || !focused.hasWindowFocus()) {
+        || !host.hasWindowFocus() || (focused != null && !focused.isFocused())) {
       return false;
     }
     boolean tracked = pressedCode == code && pressedAt == event.getDownTime()
-        && pressedDevice == event.getDeviceId();
+        && pressedDevice == event.getDeviceId() && pressedWithoutFocus == (focused == null);
     if (event.getAction() == KeyEvent.ACTION_DOWN) {
       if (tracked) return true;
       if (!canRoute(event, focused)) return false;
@@ -91,6 +96,7 @@ final class RnbaseToastKeyboard {
       pressedAt = event.getDownTime();
       pressedDevice = event.getDeviceId();
       pressedBackward = event.isShiftPressed();
+      pressedWithoutFocus = focused == null;
       return true;
     }
     if (event.getAction() != KeyEvent.ACTION_UP || !tracked) return false;
@@ -100,13 +106,14 @@ final class RnbaseToastKeyboard {
         ? shouldRouteF6(focused)
         : shouldRouteTab(focused, pressedBackward))) {
       String key = code == KeyEvent.KEYCODE_F6 ? "F6" : "Tab";
+      View eventTarget = focused == null ? host : focused;
       WritableMap data = Arguments.createMap();
-      data.putInt("target", focused.getId());
+      data.putInt("target", eventTarget.getId());
       data.putString("key", key);
       data.putString("code", key);
       data.putBoolean("shiftKey", pressedBackward);
       data.putBoolean("rnbaseToastKey", true);
-      host.emitOnView(focused, "topKeyDown", data);
+      host.emitOnView(eventTarget, "topKeyDown", data);
     }
     return true;
   }
@@ -121,8 +128,10 @@ final class RnbaseToastKeyboard {
   }
 
   private boolean shouldRouteF6(View focused) {
+    if (focused == null) return host.getRootView().findFocus() == null && firstActive() != null;
     View viewport = viewportOf(focused);
-    return viewport == null ? firstActive() != null : viewport == entryView && canFocus(origin);
+    return viewport == null ? firstActive() != null
+        : viewport == entryView && (enteredWithoutFocus || canFocus(origin));
   }
 
   private boolean shouldRouteTab(View focused, boolean backward) {
@@ -137,8 +146,17 @@ final class RnbaseToastKeyboard {
   }
 
   void apply(int tag, String key, boolean backward) {
+    if (!host.hasWindowFocus()) return;
+    // A window shortcut without a focused control is emitted on the scope itself.
+    if (tag == host.getId()) {
+      if ("F6".equals(key) && host.getRootView().findFocus() == null) {
+        View active = firstActive();
+        if (active != null) enter(active, null);
+      }
+      return;
+    }
     View focused = host.findFocus();
-    if (focused == null || tag != focused.getId() || !focused.hasWindowFocus()) return;
+    if (focused == null || tag != focused.getId()) return;
     if ("RestoreBeforeClose".equals(key)) {
       if (entryView != null && viewportOf(focused) == entryView) restore();
     } else if ("F6".equals(key)) {
@@ -173,6 +191,7 @@ final class RnbaseToastKeyboard {
     endVisit();
     entryView = target;
     origin = from;
+    enteredWithoutFocus = from == null;
     entryFocusable = target.isFocusable();
     entryFocusableInTouchMode = target.isFocusableInTouchMode();
     target.setFocusableInTouchMode(true);
@@ -181,12 +200,26 @@ final class RnbaseToastKeyboard {
 
   private void restore() {
     View target = origin;
-    boolean stillInside = entryView != null && viewportOf(host.findFocus()) == entryView;
+    View focused = host.findFocus();
     // A provider may be removed immediately before its updated registration is committed.
-    stillInside |= entryView != null && host.findFocus() == entryView;
-    if (stillInside && canFocus(target) && requestFocus(target)) {
-      // The synchronous focus listener clears the visit on the transition.
-      return;
+    if (entryView != null && (focused == entryView || viewportOf(focused) == entryView)) {
+      if (enteredWithoutFocus) {
+        // In keyboard mode Android may immediately refocus the first child on clearFocus().
+        // Keep the window's children out of that search while the visit relinquishes focus.
+        ViewGroup root = (ViewGroup) host.getRootView();
+        int descendantMode = root.getDescendantFocusability();
+        root.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        try {
+          focused.clearFocus();
+        } finally {
+          root.setDescendantFocusability(descendantMode);
+        }
+        return;
+      }
+      if (canFocus(target) && requestFocus(target)) {
+        // The synchronous focus listener clears the visit on the transition.
+        return;
+      }
     }
     origin = null;
   }
@@ -195,6 +228,7 @@ final class RnbaseToastKeyboard {
     View previous = entryView;
     entryView = null;
     origin = null;
+    enteredWithoutFocus = false;
     if (previous != null) {
       previous.setFocusableInTouchMode(entryFocusableInTouchMode);
       previous.setFocusable(entryFocusable);
@@ -254,6 +288,23 @@ final class RnbaseToastKeyboard {
       current = parent instanceof View ? (View) parent : null;
     }
     return null;
+  }
+
+  // Android dispatches to the focused branch first. An unhandled listener can receive F6
+  // when the window has focus but no View in it does, without wrapping the Window callback.
+  @android.annotation.TargetApi(Build.VERSION_CODES.P)
+  private static final class NoFocusKeys {
+    private static final View.OnUnhandledKeyEventListener listener = (view, event) ->
+        event.getKeyCode() == KeyEvent.KEYCODE_F6
+            && ((RnbaseHardwareKeyScope) view).toastKeyboard.handle(event, null);
+
+    static void attach(RnbaseHardwareKeyScope host) {
+      host.addOnUnhandledKeyEventListener(listener);
+    }
+
+    static void detach(RnbaseHardwareKeyScope host) {
+      host.removeOnUnhandledKeyEventListener(listener);
+    }
   }
 
   private static final class Viewport {

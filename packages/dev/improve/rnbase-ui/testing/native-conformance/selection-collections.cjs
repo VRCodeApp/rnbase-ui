@@ -2526,7 +2526,9 @@ const nativeContracts = {
   },
   "select-held-mouse.native.test.tsx": {
     "<Select.Item /> › quick selection › honors an item click veto on the held native mouse release": 1,
+    "<Select.Trigger /> › cancels a far release delivered directly to the trigger": 1,
   },
+  ...selectFollowup.heldReleaseContracts,
   ...selectAlignedResizing.nativeContracts,
   "select-alignment.native.test.tsx": {
     "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › opens with a touch press after an unfinished mouse press": 1,
@@ -2635,6 +2637,7 @@ const behaviorGaps = [
         ...autocompleteServerForm,
         ...comboboxAutofill.residuals,
         ...selectAutofill.residuals,
+        ...selectFollowup.behaviorResiduals,
       ].some((row) => row.file === file && row.title === title),
   ),
   ...comboboxBrowserGaps,

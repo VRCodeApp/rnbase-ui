@@ -7,15 +7,6 @@ const inSuite = (suite, ...titles) => titles.map((title) => `${suite} › ${titl
 
 const behaviorGaps = [
   ...browser(
-    "dialog/root/DialogRoot.detached-triggers.test.tsx",
-    "Requires React DOM server markup and delayed hydrateRoot ownership.",
-    ...inSuite(
-      "<Dialog.Root /> › handle-backed root ownership",
-      "hydrates a detached trigger from the stable fallback store",
-      "keeps the server snapshot stable when the root closes before a delayed trigger hydrates",
-    ),
-  ),
-  ...browser(
     "dialog/root/DialogRoot.test.tsx",
     "Asserts ownership and release of documentElement and body CSS overflow locks.",
     ...inSuite(
@@ -132,15 +123,6 @@ const behaviorGaps = [
       "<Popover.Root /> › when using $name › scroll locking › touch scroll lock",
       "applies scroll lock when a touch-opened popup $name covers the viewport width",
       "does not apply scroll lock when a touch-opened popup $name is narrower than the viewport",
-    ),
-  ),
-  ...browser(
-    "tooltip/root/TooltipRoot.detached-triggers.test.tsx",
-    "Requires detached trigger ownership across deferred React DOM hydration.",
-    ...inSuite(
-      "<Tooltip.Root />",
-      "keeps a default-open root open until its detached trigger hydrates",
-      "keeps an open root open when ownership moves to a trigger that has not hydrated",
     ),
   ),
   ...browser(

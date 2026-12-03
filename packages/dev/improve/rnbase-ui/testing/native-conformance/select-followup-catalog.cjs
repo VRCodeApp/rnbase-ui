@@ -149,6 +149,7 @@ const formFixture = "select-form-state.native.test.tsx";
 const embeddedFixture = "select-embedded.native.test.tsx";
 const selectionsFixture = "select-selection.native.test.tsx";
 const heldMouseFixture = "select-held-mouse.native.test.tsx";
+const triggerReleaseFixture = "select-trigger-release.native.test.tsx";
 const heldDragInstant =
   "<Select.Popup /> › data-instant › is absent when a drag from the trigger releases on an item";
 const genericVirtualClick =
@@ -170,6 +171,7 @@ const heldTrigger = [
   "ignores a later release when the opening press was released immediately",
   "keeps the popup open when the press slips up to 5px off the trigger",
   "closes the popup when the press is dragged off the trigger and released",
+  "keeps the popup open when the press is released inside a popup in a shadow root",
 ].map((title) => `<Select.Trigger /> › releasing the opening press › ${title}`);
 const heldFilter =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › drag to select › keeps focus on the input after drag-to-select";
@@ -299,7 +301,7 @@ const dedicatedCases = {
   [triggerPath]: {
     [alignmentFixture]: [...triggerSides, ...triggerFocus],
     [selectionsFixture]: [disabledTrigger],
-    [heldMouseFixture]: heldTrigger,
+    [triggerReleaseFixture]: heldTrigger,
   },
   [filterPath]: {
     [viewportFixture]: [...filterViewport, filterListClass],
@@ -478,8 +480,23 @@ const behaviorResiduals = [
   ),
   ...residual(
     triggerPath,
-    heldTrigger,
-    "Checks delivered releases against a measured 100-by-40 trigger, including the original four- and six-point slips. Native delivery to the trigger after leaving its bounds remains unverified.",
+    [heldTrigger[0]],
+    "Releases immediately on the trigger at (150,120), then delivers the stale release at (10,10) to a separate background host. Hardware and compatibility mouse event delivery remain unverified.",
+  ),
+  ...residual(
+    triggerPath,
+    [heldTrigger[1]],
+    "Delivers the (96,120) release to a separate background host and checks the measured 100-by-40 trigger tolerance and contact consumption. Hardware hit testing remains unverified.",
+  ),
+  ...residual(
+    triggerPath,
+    [heldTrigger[2]],
+    "Delivers the (94,120) release to a separate background host and checks cancel-open with the original native payload. Hardware hit testing remains unverified.",
+  ),
+  ...residual(
+    triggerPath,
+    [heldTrigger[3]],
+    "Delivers the (500,500) release to the public popup in a separate native portal destination. A later background release and a stale release on an option cannot cancel or select. Browser Shadow DOM retargeting and hardware hit testing remain unverified.",
   ),
   ...residual(
     filterPath,
@@ -627,4 +644,28 @@ for (const [file, titles] of Object.entries(keyboardCases)) {
   );
 }
 
-module.exports = { dedicatedCases, behaviorResiduals, keyboardCases, storeBehavior };
+const triggerReleaseContracts = {
+  "ignores disjoint releases before the opening contact reaches the background": 1,
+  "honors a veto and consumes the release without requesting another close": 1,
+  "disarms a %s background release before a later direct release": 3,
+  "preserves direct trigger cancel and its native event": 1,
+  "lets the direct item release select with its original event before portal bubble": 1,
+  "closes against delayed bounds using the original background release": 1,
+  "discards asynchronous bounds after %s": 3,
+};
+const heldReleaseContracts = {
+  [triggerReleaseFixture]: Object.fromEntries(
+    Object.entries(triggerReleaseContracts).map(([title, count]) => [
+      `<Select.Trigger /> › ${title}`,
+      count,
+    ]),
+  ),
+};
+
+module.exports = {
+  dedicatedCases,
+  behaviorResiduals,
+  keyboardCases,
+  storeBehavior,
+  heldReleaseContracts,
+};

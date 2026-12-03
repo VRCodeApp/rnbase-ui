@@ -8,6 +8,8 @@ import * as React from "react";
 import { DirectionContext } from "../../../internals/direction-context/DirectionContext";
 import { FormContext } from "../../../internals/form-context/FormContext";
 import { NativeFormContext } from "../../../internals/form-context/NativeFormContext.native";
+import { LabelableContext } from "../../../internals/labelable-provider/LabelableContext";
+import { SliderRootContext } from "../../../slider/root/SliderRootContext";
 import { DialogRootContext } from "../../../dialog/root/DialogRootContext";
 import { DialogPortalContext } from "../../../dialog/portal/DialogPortalContext";
 import { DrawerRootContext } from "../../../drawer/root/DrawerRootContext";
@@ -26,6 +28,8 @@ const portalContexts = [
   DirectionContext,
   FormContext,
   NativeFormContext,
+  LabelableContext,
+  SliderRootContext,
   DialogRootContext,
   DialogPortalContext,
   DrawerRootContext,

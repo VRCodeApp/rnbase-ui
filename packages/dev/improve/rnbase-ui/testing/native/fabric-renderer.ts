@@ -1,0 +1,175 @@
+import * as React from "react";
+import type { View } from "react-native";
+
+type FabricNode = {
+  readonly firstChild: FabricNode | null;
+  readonly isConnected: boolean;
+  readonly nodeType: number;
+  readonly nodeValue: string | null;
+  readonly ownerDocument: FabricDocument | null;
+  readonly parentNode: FabricNode | null;
+  getRootNode(): FabricNode;
+};
+export type FabricHost = React.ComponentRef<typeof View> &
+  FabricNode & { readonly id: string; readonly tagName: string };
+export type FabricDocument = FabricNode & {
+  readonly documentElement: FabricHost;
+  getElementById(id: string): FabricHost | null;
+};
+type ShadowNode = {
+  tag: number;
+  surface: number;
+  name: string;
+  props: { nativeID?: string; testID?: string; text?: string } | null;
+  handle: object;
+  children: ShadowNode[];
+};
+
+const { dirname, join } = require("node:path") as {
+  dirname: (path: string) => string;
+  join: (...paths: string[]) => string;
+};
+const nativeRequire = require as typeof require & { resolve(name: string): string };
+const nativePackage = dirname(nativeRequire.resolve("react-native/package.json"));
+
+function findNode<Match>(
+  node: ShadowNode,
+  match: (candidate: ShadowNode, parent: ShadowNode | null) => Match | undefined,
+  parent: ShadowNode | null = null,
+): Match | undefined {
+  const found = match(node, parent);
+  if (found !== undefined) return found;
+  for (const child of node.children) {
+    const nested = findNode(child, match, node);
+    if (nested !== undefined) return nested;
+  }
+  return undefined;
+}
+
+export function createFabricHarness({ viewFocus = false } = {}) {
+  const roots = new Map<number, ShadowNode>();
+  let dispatchEvent: (target: object, type: string, event: object) => void;
+  const dispatchCommand = jest.fn<void, [node: ShadowNode, name: string, args: unknown[]]>();
+
+  function currentNode(reference: ShadowNode) {
+    const root = roots.get(reference.surface);
+    return root && findNode(root, (node) => (node.tag === reference.tag ? node : undefined));
+  }
+
+  function clone(node: ShadowNode, props: ShadowNode["props"], children: ShadowNode[]): ShadowNode {
+    return { ...node, props: { ...node.props, ...props }, children };
+  }
+
+  // Retain the commits from ReactFabric and supply the NativeDOMCxx responses
+  // from that tree. All public instances, getters and instance-handle resolution
+  // come from the installed React Native modules.
+  const nativeDOM = {
+    linkRootNode(tag: number, handle: object) {
+      const root = { tag, surface: tag, name: "Root", props: {}, handle, children: [] };
+      roots.set(tag, root);
+      return root;
+    },
+    getParentNode(reference: ShadowNode | number) {
+      if (typeof reference === "number") return undefined;
+      const root = roots.get(reference.surface);
+      if (!root) return undefined;
+      if (root.tag === reference.tag) return root.surface;
+      return findNode(root, (node, parent) =>
+        node.tag === reference.tag ? parent?.handle : undefined,
+      );
+    },
+    getChildNodes(reference: ShadowNode | number) {
+      if (typeof reference === "number") {
+        const root = roots.get(reference);
+        return root ? [root.handle] : [];
+      }
+      return currentNode(reference)?.children.map((node) => node.handle) ?? [];
+    },
+    isConnected(reference: ShadowNode | number) {
+      return typeof reference === "number" ? roots.has(reference) : Boolean(currentNode(reference));
+    },
+    getElementById(surface: number, id: string) {
+      const root = roots.get(surface);
+      return (
+        root && findNode(root, (node) => (node.props?.nativeID === id ? node.handle : undefined))
+      );
+    },
+    getTagName(node: ShadowNode) {
+      return `RN:${node.name}`;
+    },
+    getTextContent(node: ShadowNode) {
+      return node.props?.text ?? "";
+    },
+  };
+
+  Object.assign(globalThis, {
+    __turboModuleProxy(name: string) {
+      if (name === "NativeDOMCxx") return nativeDOM;
+      if (name === "NativeReactNativeFeatureFlagsCxx")
+        return { enableImperativeFocus: () => viewFocus };
+      return null;
+    },
+    nativeFabricUIManager: {
+      dispatchCommand,
+      registerEventHandler(handler: typeof dispatchEvent) {
+        dispatchEvent = handler;
+      },
+      createNode(
+        tag: number,
+        name: string,
+        surface: number,
+        props: ShadowNode["props"],
+        handle: object,
+      ): ShadowNode {
+        return { tag, name, surface, props, handle, children: [] };
+      },
+      cloneNodeWithNewChildren: (node: ShadowNode) => clone(node, {}, []),
+      cloneNodeWithNewChildrenAndProps: (node: ShadowNode, props: ShadowNode["props"]) =>
+        clone(node, props, []),
+      cloneNodeWithNewProps: (node: ShadowNode, props: ShadowNode["props"]) =>
+        clone(node, props, [...node.children]),
+      appendChild(parent: ShadowNode, child: ShadowNode) {
+        parent.children.push(child);
+      },
+      createChildSet: () => [],
+      appendChildToSet(set: ShadowNode[], node: ShadowNode) {
+        set.push(node);
+      },
+      completeRoot(surface: number, children: ShadowNode[]) {
+        roots.get(surface)!.children = children;
+      },
+    },
+  });
+
+  jest.requireActual(join(nativePackage, "src/private/setup/setUpDOM.js")).default();
+  const { default: renderer } = jest.requireActual(
+    "react-native/Libraries/Renderer/shims/ReactFabric",
+  ) as {
+    default: {
+      render(element: React.ReactNode, surface: number, callback: null, concurrent: boolean): void;
+      stopSurface(surface: number): void;
+      getPublicInstanceFromRootTag(surface: number): FabricDocument;
+      isChildPublicInstance(parent: FabricHost, child: FabricHost): boolean;
+    };
+  };
+
+  function nodeByTestID(surface: number, testID: string) {
+    const root = roots.get(surface);
+    return root && findNode(root, (node) => (node.props?.testID === testID ? node : undefined));
+  }
+
+  return {
+    renderer,
+    dispatchCommand,
+    reset: () => roots.clear(),
+    find: nodeByTestID,
+    dispatch(surface: number, testID: string, type: string, payload: object = {}) {
+      const node = nodeByTestID(surface, testID);
+      if (!node)
+        throw new Error(`No mounted Fabric node with testID ${testID} on surface ${surface}`);
+      return React.act(async () =>
+        dispatchEvent(node.handle, type, { target: node.tag, ...payload }),
+      );
+    },
+  };
+}

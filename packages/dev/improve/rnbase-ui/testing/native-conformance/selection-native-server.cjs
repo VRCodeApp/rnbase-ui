@@ -44,9 +44,15 @@ module.exports = {
       "combobox-server-accessibility.native.test.tsx": [
         `${combobox} › sets combobox aria attributes on the input`,
         `${combobox} › sets combobox aria attributes on the trigger when input is inside popup`,
+        `${combobox} › does not link Combobox.Label to trigger before hydration`,
       ],
     },
     [fieldRoot]: { [fieldCheckboxFixture]: fieldLabelCases },
+    "select/root/SelectRoot.test.tsx": {
+      [fieldCheckboxFixture]: [
+        "<Select.Root /> › server-side rendering › does not link Select.Label before hydration",
+      ],
+    },
     [fieldControl]: { "field-server-autofocus.native.test.tsx": [fieldAutofocus] },
     [checkboxRoot]: { [fieldCheckboxFixture]: [checkboxLabel] },
   },

@@ -2432,6 +2432,35 @@ dedicatedCases["dialog/root/DialogRoot.detached-triggers.test.tsx"] = {
     "<Dialog.Root /> › multiple detached triggers › closes a non-modal dialog with Escape from an inactive detached trigger",
   ],
 };
+
+const dialogDetachedRoot = "dialog/root/DialogRoot.detached-triggers.test.tsx";
+const dialogHandleOwnership = "<Dialog.Root /> › handle-backed root ownership";
+const dialogDelayedTriggers = [
+  {
+    line: 315,
+    title: `${dialogHandleOwnership} › hydrates a detached trigger from the stable fallback store`,
+    nativeTitle: `${dialogHandleOwnership} › moves the mounted detached trigger from its stable fallback store to the default-open root`,
+    remaining:
+      "The real server dispatcher reads the closed fallback snapshot even while the live root is open. A fresh native trigger keeps its host, name and ID as it moves from the fallback store to the live root and back. Same-tree React DOM hydration, the preexisting HTML button's identity, and its in-place ARIA and data attribute updates remain browser assertions.",
+  },
+  {
+    line: 339,
+    title: `${dialogHandleOwnership} › keeps the server snapshot stable when the root closes before a delayed trigger hydrates`,
+    nativeTitle: `${dialogHandleOwnership} › keeps the detached server snapshot closed while the root closes before the delayed native trigger mounts`,
+    remaining:
+      "The server snapshot stays closed before attachment, while the default-open native root is live, and after its imperative close. A fresh native Suspense commit mounts the named trigger closed on release and the same host expands and collapses on subsequent handle actions. Selective hydration of the same DOM tree and the already-present HTML button's closed ARIA state and identity throughout the delay remain browser assertions.",
+  },
+];
+dedicatedCases[dialogDetachedRoot]["dialog-delayed-trigger.native.test.tsx"] =
+  dialogDelayedTriggers.map(({ line, title, nativeTitle }) => ({ line, title, nativeTitle }));
+behaviorResiduals.push(
+  ...dialogDelayedTriggers.map(({ title, remaining }) => ({
+    file: `src/${dialogDetachedRoot}`,
+    title,
+    remaining,
+  })),
+);
+
 dedicatedCases["dialog/root/DialogRoot.test.tsx"] = {
   ...dedicatedCases["dialog/root/DialogRoot.test.tsx"],
   "dialog-interactions.native.test.tsx": cases(
@@ -2725,6 +2754,8 @@ for (const [path, mappings] of Object.entries(toastFocusCoverage)) {
 
 const scopedToastViewportFile = "toast/viewport/ToastViewport.test.tsx";
 const scopedToastViewport = "<Toast.Viewport /> › ";
+const noOriginToastTitle =
+  scopedToastViewport + "returns focus to the body on F6 when nothing had focus before entering";
 const scopedToastCases = {
   "leaves F6 to the browser when the viewport was entered without F6":
     "A manually focused mounted Android toast receives both F6 phases and keeps focus. The public renderer preserves the expanded viewport without sending a shortcut command. Device keyboard delivery and the DOM dispatch result remain open.",
@@ -2770,9 +2801,10 @@ const scopedToastCases = {
 
 dedicatedCases[scopedToastViewportFile] = {
   ...dedicatedCases[scopedToastViewportFile],
-  "toast-scoped-keyboard.native.test.tsx": Object.keys(scopedToastCases).map(
-    (title) => scopedToastViewport + title,
-  ),
+  "toast-scoped-keyboard.native.test.tsx": [
+    ...Object.keys(scopedToastCases).map((title) => scopedToastViewport + title),
+    { title: noOriginToastTitle, parameterTitles: () => [noOriginToastTitle] },
+  ],
 };
 behaviorResiduals.push(
   ...Object.entries(scopedToastCases).map(([title, remaining]) => ({
@@ -2786,13 +2818,11 @@ nativeContracts["toast-scoped-keyboard.native.test.tsx"] = {
   "<Toast.Viewport /> › focus management › keeps the current focus when a sibling survives or focus has already left": 1,
 };
 
-behaviorGaps.push({
+behaviorResiduals.push({
   file: "src/toast/viewport/ToastViewport.test.tsx",
-  title:
-    "<Toast.Viewport /> › returns focus to the body on F6 when nothing had focus before entering",
-  status: "browser-only",
-  reason:
-    "The original checks document.body as the default active element before and after a browser F6 visit.",
+  title: noOriginToastTitle,
+  remaining:
+    "A focused Android Activity window with no focused View receives F6, Tab and F6. The mounted Android replay observes viewport focus, toast focus and no focused View again. The packed renderer verifies the matching PortalHost, viewport and toast commands. Physical delivery on a build with this bridge and the browser's document.body identity remain open.",
 });
 
 const tooltipRemainingCoverage = {
@@ -2854,6 +2884,36 @@ for (const [path, mappings] of Object.entries(tooltipRemainingCoverage)) {
     })),
   );
 }
+
+const tooltipDetachedRoot = "tooltip/root/TooltipRoot.detached-triggers.test.tsx";
+const tooltipDelayedTriggers = [
+  {
+    line: 37,
+    title: "<Tooltip.Root /> › keeps a default-open root open until its detached trigger hydrates",
+    nativeTitle:
+      "<Tooltip.Root /> › keeps a default-open root open until its detached trigger mounts after Suspense",
+    remaining:
+      "A real server render captures the detached trigger's closed snapshot in the same tree as its default-open root. A fresh native commit keeps the same handle open during Suspense and opens the mounted stock trigger on reveal. Browser stream and Suspense boundary handling, same-tree selective hydration and reuse of the preexisting DOM host remain open.",
+  },
+  {
+    line: 97,
+    title:
+      "<Tooltip.Root /> › keeps an open root open when ownership moves to a trigger that has not hydrated",
+    nativeTitle:
+      "<Tooltip.Root /> › keeps a controlled root open while ownership moves to a trigger awaiting a second native root",
+    remaining:
+      "The controlled native owner removes A, stays open without a request and assigns the open state to stock B in a second independent native root. Server snapshots remain closed, including during the live handoff. Inserting and hydrating B's preexisting browser markup in its separate DOM container and reusing that host remain open.",
+  },
+];
+dedicatedCases[tooltipDetachedRoot]["tooltip-delayed-triggers.native.test.tsx"] =
+  tooltipDelayedTriggers.map(({ line, title, nativeTitle }) => ({ line, title, nativeTitle }));
+behaviorResiduals.push(
+  ...tooltipDelayedTriggers.map(({ title, remaining }) => ({
+    file: `src/${tooltipDetachedRoot}`,
+    title,
+    remaining,
+  })),
+);
 
 behaviorGaps.push({
   file: "src/tooltip/root/TooltipRoot.test.tsx",
