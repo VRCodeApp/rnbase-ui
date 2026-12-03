@@ -3,7 +3,6 @@ function gap(status, file, reason, ...titles) {
 }
 
 const browser = (file, reason, ...titles) => gap("browser-only", file, reason, ...titles);
-const native = (file, reason, ...titles) => gap("unported-behavior", file, reason, ...titles);
 const inSuite = (suite, ...titles) => titles.map((title) => `${suite} › ${title}`);
 
 const behaviorGaps = [
@@ -256,15 +255,6 @@ const behaviorGaps = [
     "toast/root/ToastRoot.test.tsx",
     "Asserts that a secondary browser mouse button does not start the primary PointerEvent swipe. Native Toast negotiates single-touch responders.",
     "<Toast.Root /> › swipe behavior › does not start a swipe from a non-primary pointer button",
-  ),
-  ...native(
-    "toast/root/ToastRoot.test.tsx",
-    "Browser closest() honors the swipe-ignore marker on an arbitrary ancestor. Native Toast.Action and Toast.Close already mark their own contacts. A host-level opt-out for other consumer-defined descendants still needs an adapter and a native arbitration replay.",
-    ...inSuite(
-      "<Toast.Root /> › swipe behavior",
-      "does not start swiping from elements with the data-base-ui-swipe-ignore attribute",
-      "does not start swiping from elements with the legacy data-swipe-ignore attribute",
-    ),
   ),
 ];
 

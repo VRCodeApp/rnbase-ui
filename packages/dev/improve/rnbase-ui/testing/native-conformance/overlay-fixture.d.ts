@@ -56,6 +56,7 @@ export function toastPointer(
   target: Node,
   phase: "start" | "move" | "end" | "cancel",
   point: Point,
+  origin?: Node,
 ): Promise<void>;
 export function observeToastAppState(): (state: AppStateStatus) => Promise<void>;
 export const nativeClock: {

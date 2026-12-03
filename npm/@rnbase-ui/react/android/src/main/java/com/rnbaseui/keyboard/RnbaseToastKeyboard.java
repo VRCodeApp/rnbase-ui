@@ -134,7 +134,9 @@ final class RnbaseToastKeyboard {
   void apply(int tag, String key, boolean backward) {
     View focused = host.findFocus();
     if (focused == null || tag != focused.getId() || !focused.hasWindowFocus()) return;
-    if ("F6".equals(key)) {
+    if ("RestoreBeforeClose".equals(key)) {
+      if (entryView != null && viewportOf(focused) == entryView) restore();
+    } else if ("F6".equals(key)) {
       View viewport = viewportOf(focused);
       if (viewport == null) {
         View active = firstActive();

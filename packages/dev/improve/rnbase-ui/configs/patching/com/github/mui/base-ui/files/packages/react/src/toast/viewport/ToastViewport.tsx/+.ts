@@ -7,7 +7,7 @@ export default definePatch({
         "import from @base-ui/utils/addEventListener",
         `import { useRenderElement } from "../../internals/useRenderElement";
 import { nativeHardwareMenuTag, NativeToastKeyboardContext } from "../../internals/NativeHardwareKeyScope.native";
-import { clearToastHostFocus, firstToastKeyboardTag, setToastKeyboardFocus } from "../utils/ToastNativeParts.native";
+import { clearToastHostFocus, firstToastKeyboardTag, registerToastKeyboardRestore, setToastKeyboardFocus } from "../utils/ToastNativeParts.native";
 import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";`,
       );
       module.remove(
@@ -151,10 +151,14 @@ React.useLayoutEffect(() => {
 
 React.useLayoutEffect(() => {
     if (keyboard && keyboardTag != null) {
-      return () => keyboard.remove(keyboardTag);
+      const unregisterRestore = registerToastKeyboardRestore(store, keyboard.restoreBeforeClose);
+      return () => {
+        unregisterRestore();
+        keyboard.remove(keyboardTag);
+      };
     }
     return undefined;
-  }, [keyboard, keyboardTag]);
+  }, [keyboard, keyboardTag, store]);
 
 React.useEffect(() => {
     if (!portal || !hasActiveToasts) {

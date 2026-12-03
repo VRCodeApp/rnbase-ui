@@ -536,7 +536,7 @@ export async function drawerSwipe(
 
 const toastContacts = new WeakMap();
 
-export async function toastPointer(target, phase, point) {
+export async function toastPointer(target, phase, point, origin = target) {
   const host = nativePublicHost(target);
   if (phase === "start") {
     const { clientX: x, clientY: y } = point;
@@ -577,9 +577,9 @@ export async function toastPointer(target, phase, point) {
     };
   }
   const event = sample();
-  if (phase === "start") await nativeBubble(target, "onTouchStart", event);
+  if (phase === "start") await nativeBubble(origin, "onTouchStart", event);
   if (phase === "end" || phase === "cancel") {
-    await nativeBubble(target, phase === "end" ? "onTouchEnd" : "onTouchCancel", event);
+    await nativeBubble(origin, phase === "end" ? "onTouchEnd" : "onTouchCancel", event);
   }
   await act(() => {
     const responder = target.props;

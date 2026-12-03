@@ -80,22 +80,28 @@ async function scene({
         {toasts.map((toast) => (
           <Toast.Root testID={toast.id} key={toast.id} toast={toast}>
             <Toast.Title />
+            <Toast.Close testID={`${toast.id}-close`} />
+            <Toast.Action testID={`${toast.id}-action`}>Action</Toast.Action>
           </Toast.Root>
         ))}
       </Toast.Viewport>
     );
   }
-  await render(
-    <PortalHost onKeyDown={hostKeyDown}>
-      <TextInput testID="external-input" />
-      <Toast.Provider toastManager={primary} limit={limit}>
-        <Viewport name="first" />
-      </Toast.Provider>
-      <Toast.Provider toastManager={secondary}>
-        <Viewport name="second" />
-      </Toast.Provider>
-    </PortalHost>,
-  );
+  function tree(editable: boolean) {
+    return (
+      <PortalHost onKeyDown={hostKeyDown}>
+        <TextInput testID="external-input" editable={editable} />
+        <Toast.Provider toastManager={primary} limit={limit}>
+          <Viewport name="first" />
+        </Toast.Provider>
+        <Toast.Provider toastManager={secondary}>
+          <Viewport name="second" />
+        </Toast.Provider>
+        <TextInput testID="next-input" />
+      </PortalHost>
+    );
+  }
+  const rendered = await render(tree(true));
   const scope = screen.getByTestId("portal-keyboard-scope");
   const input = screen.getByTestId("external-input");
   const viewport = screen.getByTestId("viewport-first");
@@ -105,12 +111,14 @@ async function scene({
     secondary,
     scope,
     input,
+    nextInput: screen.getByTestId("next-input"),
     viewport,
     other,
     hostKeyDown,
-    add: (manager: typeof primary, id: string) =>
+    disableOrigin: () => rendered.rerender(tree(false)),
+    add: (manager: typeof primary, id: string, onClose?: () => void) =>
       act(() => {
-        manager.add({ id, title: id, timeout: 900 });
+        manager.add({ id, title: id, timeout: 900, onClose });
       }),
   };
 }
@@ -279,6 +287,46 @@ describe("<Toast.Viewport />", () => {
     await expectReturnFromFirstToast("Tab", true);
   });
 
+  it("returns focus to previous element when pressing shift+Tab on last toast", async () => {
+    const { add, primary, scope, input, viewport } = await scene();
+    await add(primary, "toast-last");
+    await add(primary, "toast-first");
+    // The pinned test sends forward Tab through these six hosts and then returns to the origin.
+    const traversal = [
+      "toast-first",
+      "toast-first-close",
+      "toast-first-action",
+      "toast-last",
+      "toast-last-close",
+      "toast-last-action",
+    ].map((id) => screen.getByTestId(id));
+    await deliverKey(input, "F6", true);
+    await reportFocus(scope, null, viewport, viewport);
+    await deliverKey(viewport, "Tab", true);
+    expect(mockApplyShortcut).toHaveBeenLastCalledWith(
+      expect.anything(),
+      tag(viewport),
+      "Tab",
+      false,
+    );
+    for (const [index, target] of traversal.entries()) {
+      expect(target).toHaveProp("focusable", true);
+      await reportFocus(scope, viewport, viewport, target);
+      const isLast = index === traversal.length - 1;
+      mockApplyShortcut.mockClear();
+      await deliverKey(target, "Tab", isLast);
+      expect(mockApplyShortcut).toHaveBeenCalledTimes(isLast ? 1 : 0);
+    }
+    expect(mockApplyShortcut).toHaveBeenCalledWith(
+      expect.anything(),
+      tag(traversal[5]!),
+      "Tab",
+      false,
+    );
+    await reportFocus(scope, viewport, null, input);
+    expect(viewport).not.toHaveProp("data-expanded");
+  });
+
   it("returns focus to previous element when F6 is pressed from inside the viewport", async () => {
     await expectReturnFromFirstToast("F6", false);
   });
@@ -306,7 +354,56 @@ describe("<Toast.Viewport />", () => {
     expect(other).not.toHaveProp("data-expanded");
   });
 
+  it.each([
+    { name: "with an F6 origin", enterWithF6: true },
+    { name: "without an F6 origin", enterWithF6: false },
+  ])("handles F6 in the focused viewport $name before other providers", async ({ enterWithF6 }) => {
+    const onKeyDown = jest.fn();
+    const { add, primary, secondary, scope, input, viewport, other } = await scene({ onKeyDown });
+    // The other provider has priority outside a focused viewport because it became active first.
+    if (enterWithF6) await add(primary, "toast-primary");
+    await add(secondary, "toast-secondary");
+    if (!enterWithF6) await add(primary, "toast-primary");
+    if (enterWithF6) await deliverKey(input, "F6", true);
+    await reportFocus(scope, null, viewport, viewport);
+    mockApplyShortcut.mockClear();
+    const event = await deliverKey(viewport, "F6", true);
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(false);
+    expect(mockApplyShortcut).toHaveBeenCalledTimes(1);
+    expect(mockApplyShortcut).toHaveBeenCalledWith(expect.anything(), tag(viewport), "F6", false);
+    if (enterWithF6) await reportFocus(scope, viewport, null, input);
+    expect(viewport.props["data-expanded"]).toBe(enterWithF6 ? undefined : "");
+    expect(other).not.toHaveProp("data-expanded");
+  });
+
   describe("timers", () => {
+    it("resumes timers after tabbing past the last toast when the F6 origin was disabled", async () => {
+      const { add, disableOrigin, input, nextInput, primary, scope, viewport } = await scene();
+      await add(primary, "toast-primary");
+      const root = screen.getByTestId("toast-primary");
+      await toastClock.tickAsync(200);
+      await deliverKey(input, "F6", true);
+      await reportFocus(scope, null, viewport, viewport);
+      await deliverKey(viewport, "Tab", true);
+      await reportFocus(scope, viewport, viewport, root);
+      await disableOrigin();
+      expect(input).toHaveProp("editable", false);
+      await toastClock.tickAsync(1200);
+      expect(root).toBeOnTheScreen();
+      const last = screen.getByTestId("toast-primary-action");
+      await reportFocus(scope, viewport, viewport, last);
+      mockApplyShortcut.mockClear();
+      await deliverKey(last, "Tab", false);
+      expect(mockApplyShortcut).not.toHaveBeenCalled();
+      await reportFocus(scope, viewport, null, nextInput);
+      expect(viewport).not.toHaveProp("data-expanded");
+      await toastClock.tickAsync(699);
+      expect(root).toBeOnTheScreen();
+      await toastClock.tickAsync(1);
+      expect(root).not.toBeOnTheScreen();
+    });
+
     it("restores focus and resumes timers on shift+Tab out of the focused viewport", async () => {
       const { add, primary, scope, input, viewport } = await scene();
       await add(primary, "toast-primary");
@@ -332,6 +429,48 @@ describe("<Toast.Viewport />", () => {
   });
 
   describe("focus management", () => {
+    it("returns focus to the trigger when every toast is closed", async () => {
+      const { add, primary, scope, input, viewport } = await scene();
+      const onClose = jest.fn(() => {
+        expect(mockApplyShortcut).toHaveBeenCalledWith(
+          expect.anything(),
+          tag(root),
+          "RestoreBeforeClose",
+          false,
+        );
+      });
+      await add(primary, "toast-primary", onClose);
+      const root = screen.getByTestId("toast-primary");
+      await deliverKey(input, "F6", true);
+      await reportFocus(scope, null, viewport, viewport);
+      await deliverKey(viewport, "Tab", true);
+      await reportFocus(scope, viewport, viewport, root);
+      mockApplyShortcut.mockClear();
+      await act(() => primary.close());
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(root).not.toBeOnTheScreen();
+      await reportFocus(scope, viewport, null, input);
+      expect(viewport).not.toHaveProp("data-expanded");
+    });
+
+    it("keeps the current focus when a sibling survives or focus has already left", async () => {
+      const { add, primary, scope, input, nextInput, viewport } = await scene();
+      await add(primary, "toast-first");
+      await add(primary, "toast-last");
+      await deliverKey(input, "F6", true);
+      await reportFocus(scope, null, viewport, viewport);
+      const remaining = screen.getByTestId("toast-last");
+      await reportFocus(scope, viewport, viewport, remaining);
+      mockApplyShortcut.mockClear();
+      await act(() => primary.close("toast-first"));
+      expect(remaining).toBeOnTheScreen();
+      expect(viewport).toHaveProp("data-expanded", "");
+      await reportFocus(scope, viewport, null, nextInput);
+      await act(() => primary.close());
+      expect(remaining).not.toBeOnTheScreen();
+      expect(mockApplyShortcut).not.toHaveBeenCalled();
+    });
+
     it("returns focus when no toast can receive focus", async () => {
       const { add, primary, scope, input, viewport } = await scene({ limit: 0 });
       await add(primary, "toast-primary");

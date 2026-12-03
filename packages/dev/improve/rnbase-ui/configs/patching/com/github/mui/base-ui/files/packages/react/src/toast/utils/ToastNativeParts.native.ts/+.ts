@@ -22,21 +22,79 @@ export function isToastControlTouch(event: GestureResponderEvent) {
   return controlTouches.has(event.nativeEvent);
 }
 
+type SwipeIgnoreProps = {
+  children?: React.ReactNode;
+  "data-base-ui-swipe-ignore"?: unknown;
+  "data-swipe-ignore"?: unknown;
+  onTouchStart?: (event: GestureResponderEvent) => void;
+};
+
+// A native touch target cannot expose arbitrary data props. Mark the same
+// bubbled event at a declared descendant that forwards its native touch props.
+export function protectToastSwipeTargets(node: React.ReactNode): React.ReactNode {
+  if (Array.isArray(node)) {
+    let changed = false;
+    const children = React.Children.map(node, (child) => {
+      const next = protectToastSwipeTargets(child);
+      changed ||= next !== child;
+      return next;
+    });
+    return changed ? children : node;
+  }
+  if (!React.isValidElement<SwipeIgnoreProps>(node)) return node;
+  if (node.props["data-base-ui-swipe-ignore"] != null || node.props["data-swipe-ignore"] != null) {
+    const onTouchStart = node.props.onTouchStart;
+    return React.cloneElement(node, {
+      onTouchStart(event: GestureResponderEvent) {
+        markToastControlTouch(event);
+        onTouchStart?.(event);
+      },
+    });
+  }
+  const children = protectToastSwipeTargets(node.props.children);
+  return children === node.props.children ? node : React.cloneElement(node, { children });
+}
+
 type ToastHost = React.RefObject<HTMLDivElement | null>;
 type ToastFocusScope = {
   focused: HTMLDivElement | null;
   roots: Map<string, { ref: ToastHost; eligible: boolean }>;
+  keyboardTag: number;
+  restoreBeforeClose?: ((tag: number) => void) | undefined;
 };
 const focusScopes = new WeakMap<ToastStore, ToastFocusScope>();
+
+function getFocusScope(store: ToastStore) {
+  let scope = focusScopes.get(store);
+  if (!scope) {
+    scope = { focused: null, roots: new Map(), keyboardTag: 0 };
+    focusScopes.set(store, scope);
+  }
+  return scope;
+}
+
+export function registerToastKeyboardRestore(store: ToastStore, restore: (tag: number) => void) {
+  const scope = getFocusScope(store);
+  scope.restoreBeforeClose = restore;
+  return () => {
+    if (scope.restoreBeforeClose === restore) {
+      scope.restoreBeforeClose = undefined;
+      scope.keyboardTag = 0;
+    }
+  };
+}
+
+export function restoreToastKeyboardFocusBeforeClose(store: ToastStore) {
+  const scope = focusScopes.get(store);
+  if (scope?.keyboardTag) {
+    scope.restoreBeforeClose?.(scope.keyboardTag);
+  }
+}
 
 export function useToastFocusHost(store: ToastStore, id: string, eligible: boolean) {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
-    let scope = focusScopes.get(store);
-    if (!scope) {
-      scope = { focused: null, roots: new Map() };
-      focusScopes.set(store, scope);
-    }
+    const scope = getFocusScope(store);
     const root = { ref, eligible };
     scope.roots.set(id, root);
     return () => {
@@ -59,6 +117,7 @@ export function clearToastHostFocus(store: ToastStore) {
   const scope = focusScopes.get(store);
   if (scope) {
     scope.focused = null;
+    scope.keyboardTag = 0;
   }
 }
 
@@ -77,6 +136,7 @@ export function firstToastKeyboardTag(store: ToastStore) {
 export function setToastKeyboardFocus(store: ToastStore, tag: number) {
   const scope = focusScopes.get(store);
   if (scope) {
+    scope.keyboardTag = tag;
     const root = tag
       ? [...scope.roots.values()].find(({ ref }) => nativeHardwareMenuTag(ref.current) === tag)
       : undefined;

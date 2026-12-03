@@ -53,6 +53,7 @@ import { useToastProviderContext } from "../provider/ToastProviderContext";`,
 import {
   ToastNativeLabelsContext,
   isToastControlTouch,
+  protectToastSwipeTargets,
   updateToastHostFocus,
   useToastFocusHost,
   useToastIndex,
@@ -298,7 +299,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
             keyDown?.(event);
           }}
         >
-          {element}
+          {protectToastSwipeTargets(element)}
         </NativeHardwareViewTarget>
       </ToastNativeLabelsContext.Provider>
     </ToastRootContext.Provider>

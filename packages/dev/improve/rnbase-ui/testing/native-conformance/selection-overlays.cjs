@@ -2581,6 +2581,10 @@ const toastFocusCoverage = {
       "Closing the focused native host requests focus on the current next host after its index key was reused. Browser F6, Escape delivery and CSS animation are outside this fixture.",
     "<Toast.Root /> › swipe behavior › prevents native touchmove only during an active touch swipe":
       "The renderer verifies responder slop, dominant-axis filtering, active ownership, and reset. An iOS ScrollView replay moved horizontally with the toast retained, then dismissed it on an upward swipe. The DOM touchmove.defaultPrevented assertion and Android scroll routing remain distinct.",
+    "<Toast.Root /> › swipe behavior › does not start swiping from elements with the data-base-ui-swipe-ignore attribute":
+      "A declared native ancestor opts its descendants out of the swipe while preserving its touch callback and the neighboring unmarked swipe. Descendants rendered inside a custom component require the component to forward the handler.",
+    "<Toast.Root /> › swipe behavior › does not start swiping from elements with the legacy data-swipe-ignore attribute":
+      "The legacy marker follows the same native touch path. The renderer repeats the gesture and unmarked control. The DOM closest lookup across opaque descendants remains browser-specific.",
   },
   "toast/viewport/ToastViewport.test.tsx": {
     "<Toast.Viewport /> › focus management › skips toasts animating out when tabbing into the viewport":
@@ -2631,6 +2635,8 @@ const scopedToastCases = {
     "Android hardware Tab moves real focus from the F6-focused viewport to the first eligible toast. The renderer verifies the first host tag and focus notification. Browser focus guards differ.",
   "returns focus to previous element when pressing shift+Tab on first toast":
     "Android hardware Shift+Tab returns from the first toast to the exact TextInput that had focus for F6 entry. The renderer checks the scoped chord and outside focus notification.",
+  "returns focus to previous element when pressing shift+Tab on last toast":
+    "The pinned input is seven forward Tabs. The renderer verifies six eligible hosts, keeps intermediate Tab unscoped, then checks the return command and outside focus notification. The Android replay independently checks the actual tab order and focus.",
   "returns focus to previous element when F6 is pressed from inside the viewport":
     "The Android replay sends F6, Tab, and F6 and observes the stock TextInput regain focus. The renderer checks delivery from the toast and relinquishing viewport focus.",
   "keeps focus where the viewport moves it on F6 and returns it to the F6 origin":
@@ -2643,8 +2649,14 @@ const scopedToastCases = {
     "The empty Android providers leave the stock TextInput focused after F6. The renderer verifies inactive bindings and no command for an unscoped key. A browser key event's dispatchEvent return value has no native equivalent.",
   "returns focus to the page on $name after F6 with two providers":
     "Both hardware F6 and Shift+Tab return to the actual TextInput in the same Android PortalHost with two providers. The renderer verifies that only the first viewport expands and that the chord reaches the bridge.",
+  "handles F6 in the focused viewport $name before other providers":
+    "Both rows verify a single command from the focused viewport and expansion of at most one provider. The Android replay checks real focus both with and without an entry origin. The browser's dispatchEvent return value differs from Android key reservation and JavaScript consumer cancellation.",
   "timers › restores focus and resumes timers on shift+Tab out of the focused viewport":
     "The Android replay keeps the toast mounted through its timeout while focused, restores actual origin focus on Shift+Tab, and observes expiration. The renderer checks the remaining timer duration.",
+  "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled":
+    "The renderer verifies unscoped Tab and exact timer remainder after the outside focus notification. The Android replay checks ordinary Tab, the destination, and timeout. The browser trailing focus guard has no native host.",
+  "focus management › returns focus to the trigger when every toast is closed":
+    "Closing all toasts requests native restoration while the focused toast is still mounted. The renderer checks the command before onClose and checks that closing after focus leaves or with a surviving sibling leaves focus alone. The Android replay checks the next focused host following manager.close().",
   "focus management › returns focus when no toast can receive focus":
     "Android F6 focuses the viewport with a limit-zero stack and Tab restores the TextInput. The renderer verifies that there is no eligible first tag. The original browser focus guard has no Android host.",
 };
@@ -2664,25 +2676,8 @@ behaviorResiduals.push(
 );
 nativeContracts["toast-scoped-keyboard.native.test.tsx"] = {
   "native Toast viewport keyboard scope › keeps eligibility in activation order and publishes the first committed toast host": 1,
+  "<Toast.Viewport /> › focus management › keeps the current focus when a sibling survives or focus has already left": 1,
 };
-
-for (const [title, reason] of Object.entries({
-  "returns focus to previous element when pressing shift+Tab on last toast":
-    "The Android replay measured entry and the first toast. The complete forward Tab sequence through both toasts and their close and action controls remains unverified.",
-  "handles F6 in the focused viewport $name before other providers":
-    "Entry and return with an F6 origin are measured inside one Android PortalHost. The parameter row for a directly focused viewport without a shortcut origin needs a native focus replay.",
-  "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled":
-    "The Android bridge checks that a return target is enabled before claiming boundary Tab. Native traversal and timer resumption with a disabled origin remain unverified.",
-  "focus management › returns focus to the trigger when every toast is closed":
-    "The Android replay closed the focused final toast. Android selected the next focusable control before the registry update could restore the original TextInput. The removal case remains open.",
-})) {
-  behaviorGaps.push({
-    file: `src/${scopedToastViewportFile}`,
-    title: scopedToastViewport + title,
-    status: "unported-behavior",
-    reason,
-  });
-}
 
 behaviorGaps.push({
   file: "src/toast/viewport/ToastViewport.test.tsx",

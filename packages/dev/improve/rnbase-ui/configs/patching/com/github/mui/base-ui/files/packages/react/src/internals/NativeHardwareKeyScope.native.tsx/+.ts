@@ -67,6 +67,7 @@ interface ToastViewportRegistration extends ToastViewportBinding {
 export const NativeToastKeyboardContext = React.createContext<{
   update: (entry: ToastViewportRegistration) => void;
   remove: (tag: number) => void;
+  restoreBeforeClose: (focusedTag: number) => void;
 } | null>(null);
 
 interface ScopeProps extends ViewProps {
@@ -512,6 +513,11 @@ export function NativeToastKeyboardHost({
         next.delete(tag);
         return next;
       });
+    },
+    restoreBeforeClose(focusedTag: number) {
+      if (currentHost.current) {
+        toastCommands?.applyToastShortcut(currentHost.current, focusedTag, "RestoreBeforeClose", false);
+      }
     },
   }), []);
   const toastViewports = React.useMemo(

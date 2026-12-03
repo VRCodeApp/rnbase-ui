@@ -1,6 +1,6 @@
 import { Toast } from "@rnbase-ui/react/toast";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
-import { AccessibilityInfo, TextInput, type View } from "react-native";
+import { AccessibilityInfo, Text, TextInput, View } from "react-native";
 import { useRef } from "react";
 import { nativeBubble, pointerHover, toastClock, toastPointer } from "#overlay-fixture";
 
@@ -16,11 +16,13 @@ async function renderStack({
   limit,
   timeout = 0,
   onViewportFocus,
+  toastChildren,
 }: {
   indexKeys?: boolean;
   limit?: number;
   timeout?: number;
   onViewportFocus?: (origin: React.ComponentRef<typeof TextInput>) => void;
+  toastChildren?: React.ReactNode;
 } = {}) {
   const manager = Toast.createToastManager();
   const hosts = new Map<string, RootHost>();
@@ -52,6 +54,7 @@ async function renderStack({
             >
               <Toast.Title />
               <Toast.Close accessibilityLabel="Dismiss" />
+              {toastChildren}
             </Toast.Root>
           ))}
         </Toast.Viewport>
@@ -110,6 +113,48 @@ describe("<Toast.Root />", () => {
   });
 
   describe("swipe behavior", () => {
+    async function expectIgnoredSwipe(marker: "data-base-ui-swipe-ignore" | "data-swipe-ignore") {
+      const onTouchStart = jest.fn();
+      const { add, root } = await renderStack({
+        toastChildren: (
+          <>
+            <View {...{ [marker]: true }} onTouchStart={onTouchStart}>
+              <Text testID="ignored-descendant">Ignore swipe</Text>
+            </View>
+            <Text testID="unmarked-descendant">Allow swipe</Text>
+          </>
+        ),
+      });
+      await add("toast");
+      await toastClock.tickAsync(20);
+      const toast = root("toast");
+      const ignored = screen.getByTestId("ignored-descendant");
+      const unmarked = screen.getByTestId("unmarked-descendant");
+      const start = { clientX: 100, clientY: 100 };
+      const move = { clientX: 100, clientY: 45 };
+      await toastPointer(toast, "start", start, ignored);
+      expect(onTouchStart).toHaveBeenCalledTimes(1);
+      expect(toast).not.toHaveProp("data-swiping");
+      await toastPointer(toast, "move", move, ignored);
+      expect(toast).not.toHaveProp("data-swiping");
+      await toastPointer(toast, "end", move, ignored);
+      expect(toast).toBeVisible();
+
+      await toastPointer(toast, "start", start, unmarked);
+      await toastPointer(toast, "move", move, unmarked);
+      expect(toast).toHaveProp("data-swiping", "");
+      await toastPointer(toast, "cancel", move, unmarked);
+      expect(onTouchStart).toHaveBeenCalledTimes(1);
+    }
+
+    it("does not start swiping from elements with the data-base-ui-swipe-ignore attribute", async () => {
+      await expectIgnoredSwipe("data-base-ui-swipe-ignore");
+    });
+
+    it("does not start swiping from elements with the legacy data-swipe-ignore attribute", async () => {
+      await expectIgnoredSwipe("data-swipe-ignore");
+    });
+
     it("prevents native touchmove only during an active touch swipe", async () => {
       const { add, root } = await renderStack();
       await add("toast");
