@@ -40,6 +40,11 @@ const running = [
   [1481, resize("stops resizing once a max-height constrained popup is fully grown")],
   [1505, resize("treats a zero max-height as unconstrained rather than collapsing the popup")],
   [
+    1529,
+    resize("centers the transform origin when the positioner has no measurable height"),
+    "With the original zero-height measurement, the native popup pivots at its center. The native positioner aligns its selected text at top 200. The original asserts the browser's bottom inset and CSS custom property.",
+  ],
+  [
     1548,
     resize("never applies a non-positive height when the viewport collapses below the margins"),
   ],
@@ -53,11 +58,6 @@ const browserOnly = [
     "Document CSS zoom changes DOM box geometry and coordinate conversion. Native points and screen scale do not supply that input.",
   ],
   [
-    1529,
-    resize("centers the transform origin when the positioner has no measurable height"),
-    "The declaration reads the web --transform-origin custom property from a zero-height DOM box.",
-  ],
-  [
     1574,
     resize("ignores a pinch-zoomed visual viewport outside WebKit"),
     "The assertion concerns window.visualViewport.scale=1.5 and WebKit-specific popup placement.",
@@ -68,6 +68,10 @@ module.exports = {
   dedicatedCases: { [popup]: { [fixture]: running.map(([, name]) => name) } },
   nativeContracts: {
     [fixture]: {
+      [resize("uses the selected text center within the measured popup for the animation origin")]:
+        1,
+      [resize("clamps the native popup animation origin at $expected percent")]: 2,
+      [resize("preserves an authored popup animation origin")]: 1,
       [resize("leaves a non-edge aligned native viewport at its measured size")]: 1,
       // This strengthens upstream line 1594, already registered in the viewport fixture.
       [resize("grows only after the owning Select.List reports the drag offset")]: 1,

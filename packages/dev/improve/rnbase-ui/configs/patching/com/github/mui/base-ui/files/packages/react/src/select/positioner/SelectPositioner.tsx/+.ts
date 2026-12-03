@@ -3,7 +3,10 @@ import { definePatch } from "#patch";
 import { createSelectsEdits } from "#selects";
 export default definePatch({
   native: (root, file) => {
-    const { edits, replace, from, removeImports, after, pair } = createSelectsEdits(root, file);
+    const { kind, edits, replace, from, removeImports, after, pair } = createSelectsEdits(
+      root,
+      file,
+    );
     removeImports(
       "@base-ui/utils/inertValue",
       "../popup/utils",
@@ -17,7 +20,7 @@ export default definePatch({
       `
 import { mergeProps } from '../../merge-props';
 import { useNativeSelectCollection } from '../utils/nativeSelect.native';
-import { useNativeSelectAlignment } from '../utils/useNativeSelectAlignment.native';`,
+import { NativeSelectPopupOriginContext, useNativeSelectAlignment } from '../utils/useNativeSelectAlignment.native';`,
     );
     replace("const FIXED: React.CSSProperties = { position: 'fixed' };");
     replace("const selection = useSelectSelectionContext();");
@@ -37,7 +40,7 @@ import { useNativeSelectAlignment } from '../utils/useNativeSelectAlignment.nati
     );
     replace(
       "const positionerStyles = alignItemWithTriggerActive ? FIXED : positioning.positionerStyles;",
-      "const positionerStyles = nativeAlignment ?? positioning.positionerStyles;",
+      "const positionerStyles = nativeAlignment?.positionerStyles ?? positioning.positionerStyles;",
     );
     edits.push(
       pair("props", "elementProps").replace(
@@ -53,6 +56,16 @@ import { useNativeSelectAlignment } from '../utils/useNativeSelectAlignment.nati
     replace(
       "<InternalBackdrop inert={inertValue(!open)} cutout={triggerElement} />",
       "<InternalBackdrop inert={!open} cutout={triggerElement} />",
+    );
+    const content = kind(
+      "jsx_expression",
+      (node) => node.text() === "{element}",
+      "positioned element",
+    );
+    edits.push(
+      content.replace(
+        "<NativeSelectPopupOriginContext.Provider value={nativeAlignment?.popupOrigin}>{element}</NativeSelectPopupOriginContext.Provider>",
+      ),
     );
     return root.commitEdits(edits);
   },

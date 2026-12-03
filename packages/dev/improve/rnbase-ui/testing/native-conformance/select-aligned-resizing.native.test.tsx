@@ -56,6 +56,7 @@ async function geometry({
   maxHeight = windowHeight,
   minHeight,
   fixedHeight,
+  popupOrigin,
 }: {
   axis?: "top" | "bottom";
   windowHeight?: number;
@@ -71,6 +72,7 @@ async function geometry({
   maxHeight?: number;
   minHeight?: number;
   fixedHeight?: number;
+  popupOrigin?: string;
 } = {}) {
   await act(() => setWindow(windowWidth, windowHeight));
   const parentRef = React.createRef<React.ComponentRef<typeof View>>();
@@ -94,7 +96,7 @@ async function geometry({
           >
             <Select.Popup
               testID="popup"
-              style={{ maxHeight, minHeight }}
+              style={{ maxHeight, minHeight, ...(popupOrigin && { transformOrigin: popupOrigin }) }}
               onScroll={withList ? undefined : reportScroll}
             >
               <Options withList={withList} textTop={textTop} onScroll={reportScroll} />
@@ -333,6 +335,37 @@ describe("<Select.Popup />", () => {
       await popup.drag();
       await popup.event(100);
       await waitFor(() => expect(popup.style().height).toBe(300));
+    });
+
+    it("centers the transform origin when the positioner has no measurable height", async () => {
+      const popup = await geometry({ triggerTop: 300, measuredHeight: 0, textTop: 100 });
+      expect(popup.style().top).toBe(200);
+      const origin = StyleSheet.flatten(node("popup").props.style).transformOrigin;
+      // A native View with no authored transform origin pivots about its center.
+      const processOrigin =
+        require("react-native/Libraries/StyleSheet/processTransformOrigin").default;
+      expect(processOrigin(origin ?? "50% 50%")).toEqual(["50%", "50%", 0]);
+    });
+
+    it("uses the selected text center within the measured popup for the animation origin", async () => {
+      await geometry({ triggerTop: 300, measuredTop: 40, textTop: 75, measuredHeight: 200 });
+      expect(node("popup")).toHaveStyle({ transformOrigin: "50% 25%" });
+    });
+
+    it.each([
+      { textTop: 0, expected: 0 },
+      { textTop: 300, expected: 100 },
+    ])(
+      "clamps the native popup animation origin at $expected percent",
+      async ({ textTop, expected }) => {
+        await geometry({ measuredTop: 40, textTop, measuredHeight: 200 });
+        expect(node("popup")).toHaveStyle({ transformOrigin: `50% ${expected}%` });
+      },
+    );
+
+    it("preserves an authored popup animation origin", async () => {
+      await geometry({ measuredTop: 40, textTop: 75, popupOrigin: "10% 90%" });
+      expect(node("popup")).toHaveStyle({ transformOrigin: "10% 90%" });
     });
 
     it("never applies a non-positive height when the viewport collapses below the margins", async () => {
