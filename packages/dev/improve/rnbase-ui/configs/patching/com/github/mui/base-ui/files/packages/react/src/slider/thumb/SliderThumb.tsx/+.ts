@@ -25,10 +25,7 @@ import { useLabelableId } from "../../internals/labelable-provider/useLabelableI
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";`,
       );
       module.remove("import from ../../internals/types", "import from ../../merge-props");
-      module.remove(
-        "import from ../../utils/useIsHydrating",
-        "import from ../../utils/useFormatLocale",
-      );
+      module.remove("import from ../../utils/useIsHydrating");
       module.replace(
         "import from ../../internals/composite/composite",
         'import { getThumbPosition, useNativeSliderLayout } from "../root/NativeSliderContext.native";',
@@ -214,7 +211,8 @@ const upper = root.values[index + 1] == null ? max : root.values[index + 1] - di
         );
         body.replace(
           "const inputProps",
-          `const formatted = formatNumber(value, root.locale, root.format);
+          `const formatLocale = useFormatLocale(root.locale);
+    const formatted = formatNumber(value, formatLocale, root.format);
 
 const defaultText =
     root.values.length === 2
