@@ -46,25 +46,31 @@ const behaviorGaps = [
   ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
     / › hidden input › validates the autofilled value even when the change is canceled$/,
-    "Native input edits deliver text without a distinct autofill event; numeric normalization, cancellation and validation from autofill still need a platform-level check.",
+    "Expects a canceled hidden-input autofill of 7 to keep the visible value empty and still validate 7. Native TextInput has no distinct autofill event for this separate validation path.",
     "unported-behavior",
   ),
   ...gaps(
     "number-field/input/NumberFieldInput.test.tsx",
-    /warns in development when clipboard text cannot be read|warns without an owner stack when React cannot provide one|reports an unchanged value once when a paste event carries no clipboard data/,
-    "Requires clipboard provenance or clipboard-read errors. Core React Native TextInput receives the resulting text after a platform clipboard operation.",
+    /warns in development when clipboard text cannot be read/,
+    "Expects a clipboardData.getData SecurityError to preserve the text and emit a development warning. Core React Native TextInput does not call a JS clipboard getter.",
+    unported,
+  ),
+  ...gaps(
+    "number-field/input/NumberFieldInput.test.tsx",
+    /warns without an owner stack when React cannot provide one/,
+    "Expects a warning without a React owner stack when the browser clipboard getter throws. Core React Native TextInput does not reach that warning path.",
+    unported,
+  ),
+  ...gaps(
+    "number-field/input/NumberFieldInput.test.tsx",
+    /reports an unchanged value once when a paste event carries no clipboard data/,
+    "Expects an empty browser clipboard event to emit one unchanged input-paste callback. Core React Native TextInput exposes resulting text edits and has no null-clipboard event.",
     unported,
   ),
   ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
     /includes the reason for wheel scrubbing/,
     "Requires a wheel event on TextInput and a way to prevent native wheel scrolling.",
-    unported,
-  ),
-  ...gaps(
-    "number-field/root/NumberFieldRoot.test.tsx",
-    /keeps the caret just after the pasted text/,
-    "Requires a platform clipboard selection replacement and verification of the resulting native selection range.",
     unported,
   ),
   ...gaps(
@@ -86,6 +92,12 @@ const behaviorGaps = [
     "number-field/scrub-area/NumberFieldScrubArea.test.tsx",
     /visual viewport scale.*pointer lock/,
     pointerLock,
+  ),
+  ...gaps(
+    "number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+    /wraps the virtual cursor around the allowed bounds/,
+    "Requires a pointer-locked browser cursor to wrap between the virtual edges at x=50 and x=170. The native scrubber measures responder deltas and has no teleported virtual cursor.",
+    unported,
   ),
   ...gaps(
     "number-field/utils/getViewportRect.test.ts",
@@ -254,12 +266,6 @@ const behaviorGaps = [
     "slider/thumb/SliderThumb.test.tsx",
     /disconnects its ResizeObserver when the slider unmounts during the mount measurement/,
     "The original records every DOM ResizeObserver registered for the control and checks cancellation during synchronous mount measurement. Native Slider measures through mounted View onLayout callbacks and creates no ResizeObserver to disconnect.",
-    unported,
-  ),
-  ...gaps(
-    "number-field/root/NumberFieldRoot.test.tsx",
-    /should set the inputMode to numeric/,
-    "The iOS native fixture uses the text keyboard when the default range permits negative values. The equivalent Android keyboard mode is still unverified.",
     unported,
   ),
   ...gaps(

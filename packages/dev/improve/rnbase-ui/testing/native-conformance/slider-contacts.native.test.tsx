@@ -1,86 +1,10 @@
 import * as React from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Text, View, type ViewProps } from "react-native";
 import { Slider } from "@rnbase-ui/react/slider";
 import { nativeBubble, nativePublicHost } from "#overlay-fixture";
 
-const { dirname, join } = jest.requireActual<{
-  dirname: (path: string) => string;
-  join: (...paths: string[]) => string;
-}>("node:path");
-const jestRequire = require as typeof require & { resolve(name: string): string };
-const renderer = join(dirname(jestRequire.resolve("react-native/package.json")), "src/private");
-const eventTargetInternals = join(renderer, "webapis/dom/events/internals/EventTargetInternals.js");
-
-class Target {
-  constructor(
-    readonly tag: number,
-    readonly host: { props: Record<string, unknown> },
-    readonly parent: Target | null = null,
-  ) {}
-
-  contains(candidate: Target) {
-    for (let node: Target | null = candidate; node; node = node.parent) {
-      if (node === this) return true;
-    }
-    return false;
-  }
-}
-
-// Supply host props and ancestry from the test renderer. RN still negotiates and dispatches
-// the responder events, including branch-specific responderEnd/Release/Terminate ordering.
-function createResponderDispatcher() {
-  jest.doMock(join(renderer, "webapis/dom/nodes/ReadOnlyElement.js"), () => ({
-    __esModule: true,
-    default: Target,
-  }));
-  jest.doMock(join(renderer, "webapis/dom/nodes/internals/NodeInternals.js"), () => ({
-    getCurrentProps: (target: Target) => target.host.props,
-    getNativeElementReference: () => null,
-  }));
-  jest.doMock(eventTargetInternals, () => ({
-    ...jest.requireActual(eventTargetInternals),
-    getEventTargetParent: (target: Target) => target.parent,
-  }));
-  let responder!: {
-    processResponderEvent(type: string, target: Target, payload: Record<string, unknown>): void;
-    rethrowCaughtError(): void;
-  };
-  jest.isolateModules(() => {
-    responder = jest.requireActual(join(renderer, "renderer/events/ReactNativeResponder.js"));
-  });
-  return async (
-    type: string,
-    target: Target,
-    changed: Contact[] = [],
-    active = changed,
-    pointerType?: string,
-  ) => {
-    await act(() => {
-      responder.processResponderEvent(type, target, {
-        ...changed[0],
-        ...(pointerType && { pointerType }),
-        changedTouches: changed,
-        touches: active,
-      });
-      responder.rethrowCaughtError();
-    });
-  };
-}
-
-function touch(target: Target, identifier: number, x: number) {
-  return {
-    identifier,
-    target: target.tag,
-    pageX: x,
-    pageY: 0,
-    locationX: x,
-    locationY: 0,
-    timestamp: x,
-  };
-}
-
-type Contact = ReturnType<typeof touch>;
+import { createResponderDispatcher, Target, touch } from "#responder-fixture";
 
 async function renderCancelTestSlider({
   thumb = true,

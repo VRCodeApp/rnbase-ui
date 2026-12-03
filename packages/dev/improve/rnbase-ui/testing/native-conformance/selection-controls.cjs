@@ -1274,6 +1274,7 @@ const dedicatedCases = {
     "number-field-scrub.native.test.tsx": [
       "<NumberField.ScrubArea /> › React.Activity › does not resume scrubbing when a hidden scrub area is revealed again",
       "<NumberField.ScrubArea /> › should fire onClick once when clicked without scrubbing",
+      "<NumberField.ScrubArea /> › should fire onClick on child elements",
       "<NumberField.ScrubArea /> › has presentation role",
       "<NumberField.ScrubArea /> › touch input › blocks scrolling for a single-touch scrub",
       "<NumberField.ScrubArea /> › touch input › leaves multi-touch gestures such as pinch-zoom to the browser",
@@ -1483,6 +1484,8 @@ const dedicatedCases = {
       "<NumberField /> › pasting at the caret › does not paste into a readOnly field",
       "<NumberField /> › pasting at the caret › inserts pasted text at the caret instead of replacing the whole value",
       "<NumberField /> › pasting at the caret › replaces the selected range when pasting over a selection",
+      "<NumberField /> › prop: inputMode › should set the inputMode to numeric",
+      "<NumberField /> › pasting at the caret › keeps the caret just after the pasted text",
     ],
     "number-field-form.native.test.tsx": [
       "<NumberField /> › prop: required › should mark the input as required",
@@ -1663,6 +1666,24 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title: "<NumberField /> › prop: inputMode › should set the inputMode to numeric",
+    remaining:
+      "Checks the public TextInput mode on Android and iOS: text when minus entry is allowed, decimal for a nonnegative enforced range, and an explicit numeric override. The original requires the HTML numeric hint on the unbounded default. Actual software keyboard layout is platform-owned.",
+  },
+  {
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title: "<NumberField /> › pasting at the caret › keeps the caret just after the pasted text",
+    remaining:
+      "Supplies the native replacement of 2 by 9 and its reported caret at 2. NumberField keeps 193, passes both events through, and does not reset or control the caret. The renderer does not exercise a native clipboard write, insertion or selection.",
+  },
+  {
+    file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+    title: "<NumberField.ScrubArea /> › should fire onClick on child elements",
+    remaining:
+      "The React Native responder dispatcher grants the nested Pressable its contact and delivers one child press without scrubbing. An independent parent contact delivers one scrubber click. The browser original also bubbles the child's click to the ancestor for the same gesture.",
+  },
   ...[
     [
       "reports characters rejected from a committed IME composition",

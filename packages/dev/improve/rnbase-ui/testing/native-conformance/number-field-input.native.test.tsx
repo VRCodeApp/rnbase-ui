@@ -1,5 +1,6 @@
 import * as React from "react";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { Platform } from "react-native";
 import { NumberField } from "@rnbase-ui/react/number-field";
 
 function textEdit(text: string) {
@@ -57,6 +58,43 @@ describe("<NumberField.Input />", () => {
 });
 
 describe("<NumberField />", () => {
+  describe("prop: inputMode", () => {
+    it("should set the inputMode to numeric", async () => {
+      for (const os of ["android", "ios"] as const) {
+        const platform = jest.replaceProperty(Platform, "OS", os);
+        try {
+          const { rerender, unmount } = await render(
+            <NumberField.Root>
+              <NumberField.Input testID="number" />
+            </NumberField.Root>,
+          );
+          expect(screen.getByTestId("number")).toHaveProp("inputMode", "text");
+          await rerender(
+            <NumberField.Root min={0}>
+              <NumberField.Input testID="number" />
+            </NumberField.Root>,
+          );
+          expect(screen.getByTestId("number")).toHaveProp("inputMode", "decimal");
+          await rerender(
+            <NumberField.Root min={0} allowOutOfRange>
+              <NumberField.Input testID="number" />
+            </NumberField.Root>,
+          );
+          expect(screen.getByTestId("number")).toHaveProp("inputMode", "text");
+          await rerender(
+            <NumberField.Root min={-10}>
+              <NumberField.Input testID="number" inputMode="numeric" />
+            </NumberField.Root>,
+          );
+          expect(screen.getByTestId("number")).toHaveProp("inputMode", "numeric");
+          await unmount();
+        } finally {
+          platform.restore();
+        }
+      }
+    });
+  });
+
   describe("typing behavior (parseable changes)", () => {
     it("does not fire onValueChange for non-numeric composition/partial input", async () => {
       const onValueChange = jest.fn();
@@ -165,6 +203,49 @@ describe("<NumberField />", () => {
       });
       await fireEvent(input, "change", textEdit("193"));
       expect(input).toHaveDisplayValue("193");
+    });
+
+    it("keeps the caret just after the pasted text", async () => {
+      const onValueChange = jest.fn();
+      const onSelectionChange = jest.fn();
+      const setSelection = jest.fn();
+      await render(
+        <NumberField.Root defaultValue={123} onValueChange={onValueChange}>
+          <NumberField.Input
+            testID="number"
+            onSelectionChange={onSelectionChange}
+            ref={(host) => {
+              if (host)
+                Object.defineProperty(host, "setSelection", {
+                  configurable: true,
+                  value: setSelection,
+                });
+            }}
+          />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      await fireEvent(input, "focus", { nativeEvent: {} });
+      await fireEvent(input, "selectionChange", {
+        nativeEvent: { selection: { start: 1, end: 2 } },
+      });
+      setSelection.mockClear();
+
+      // TextInput reports an edit and its resulting selection after the host replaces the range.
+      const change = textEdit("193");
+      const caret = { nativeEvent: { selection: { start: 2, end: 2 } } };
+      await fireEvent(input, "change", change);
+      await fireEvent(input, "selectionChange", caret);
+      expect(input).toHaveDisplayValue("193");
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        193,
+        expect.objectContaining({ reason: "input-change" }),
+      );
+      expect(onValueChange.mock.lastCall?.[1].event).toBe(change.nativeEvent);
+      expect(onSelectionChange.mock.lastCall?.[0]).toBe(caret);
+      expect(input).not.toHaveProp("selection");
+      expect(setSelection).not.toHaveBeenCalled();
     });
 
     it("ignores a paste that does not parse to a number", async () => {

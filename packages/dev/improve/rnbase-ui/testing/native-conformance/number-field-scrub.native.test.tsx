@@ -1,6 +1,8 @@
 import * as React from "react";
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { Pressable, Text } from "react-native";
 import { NumberField } from "@rnbase-ui/react/number-field";
+import { createResponderDispatcher, Target, touch } from "#responder-fixture";
 
 function contact(x = 0, count = 1) {
   const primary = { identifier: 1, pageX: x, pageY: 0, locationX: x, locationY: 0, target: 1 };
@@ -245,6 +247,43 @@ describe("<NumberField.ScrubArea />", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(scrub).not.toHaveProp("onClick");
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("should fire onClick on child elements", async () => {
+    const onClick = jest.fn();
+    const onPress = jest.fn(() => {
+      expect(screen.getByTestId("root")).not.toHaveProp("data-scrubbing");
+    });
+    const onValueChange = jest.fn();
+    await render(
+      <NumberField.Root defaultValue={0} onValueChange={onValueChange} testID="root">
+        <NumberField.Input testID="number" />
+        <NumberField.ScrubArea testID="scrub" onClick={onClick}>
+          <Pressable testID="amount" onPress={onPress}>
+            <Text>Amount</Text>
+          </Pressable>
+        </NumberField.ScrubArea>
+      </NumberField.Root>,
+    );
+    const dispatch = createResponderDispatcher();
+    const parent = new Target(1, screen.getByTestId("scrub"));
+    const child = new Target(2, screen.getByTestId("amount"), parent);
+    const childTouch = touch(child, 1, 5);
+    await dispatch("topTouchStart", child, [childTouch]);
+    expect(screen.getByTestId("root")).not.toHaveProp("data-scrubbing");
+    await dispatch("topTouchEnd", child, [childTouch], []);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+
+    // An independent tap owned by the scrubber still calls its public handler.
+    const parentTouch = touch(parent, 2, 5);
+    await dispatch("topTouchStart", parent, [parentTouch]);
+    expect(screen.getByTestId("root")).toHaveProp("data-scrubbing", "");
+    await dispatch("topTouchEnd", parent, [parentTouch], []);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByTestId("number")).toHaveDisplayValue("0");
   });
 
   describe("prop: pixelSensitivity", () => {

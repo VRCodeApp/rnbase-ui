@@ -32,6 +32,7 @@
     "#number-field-source": "./number-field-source.cjs",
     "#overlay-behavior": "./overlay-behavior.cjs",
     "#overlay-fixture": "./overlay-fixture.jsx",
+    "#responder-fixture": "./responder-fixture.ts",
     "#overlay-gaps": "./overlay-gaps.cjs",
     "#selection": "./selection.cjs",
     "#select-keyboard-fixture": "./select-keyboard-fixture.jsx",
