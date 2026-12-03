@@ -1437,6 +1437,14 @@ const comboboxTriggerDragCases = {
 };
 
 const menuPopupEntryFile = "menu/popup/MenuPopupEnterTransition.test.tsx";
+const menuModalFocus = [
+  "<Menu.Popup /> › does not move focus behind a modal dialog to $name when an item hides the menu trigger",
+  "<Menu.Popup /> › keeps focus on an input that autofocuses when the trigger is hidden as the menu closes",
+];
+const menuNestedDialogFocus = [
+  "keeps focus in a nested alert dialog popup when the pointer leaves the triggering menu item",
+  "keeps pending focus in a nested dialog when the pointer leaves the triggering menu item",
+].map((title) => `<Menu.Root /> › when using $name › nested popups › ${title}`);
 const menuPopupEntryCases = [
   "plays the enter transition for a submenu that is open when its parent opens",
   "plays the enter transition for a controlled-open submenu when its parent opens",
@@ -1786,6 +1794,10 @@ const dedicatedCases = {
   },
   "combobox/input-group/ComboboxInputGroup.test.tsx": {
     "combobox-pointer-boundaries.native.test.tsx": [inputGroupNestedPortalTitle],
+  },
+  "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
+  "menu/root/MenuRoot.test.tsx": {
+    "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
   },
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -2419,6 +2431,26 @@ behaviorResiduals.push({
   remaining:
     "The native renderer checks both keys through a real Toolbar and a local PortalHost. Physical function-key delivery and browser portal propagation remain separate checks.",
 });
+behaviorResiduals.push(
+  {
+    file: "src/menu/popup/MenuPopup.test.tsx",
+    title: menuModalFocus[0],
+    remaining:
+      "The renderer verifies focus stays off the external dialog trigger in both ordinary and live-region cases. Physical modal focus and live-region exposure to assistive technology remain device checks.",
+  },
+  {
+    file: "src/menu/popup/MenuPopup.test.tsx",
+    title: menuModalFocus[1],
+    remaining:
+      "The renderer applies the mounted TextInput autofocus request and verifies it keeps focus after the Menu finishes closing. Native autoFocus delivery and its timing against return focus remain device checks.",
+  },
+  ...menuNestedDialogFocus.map((title) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer delivers the native pointer leave and verifies focus on the real portaled dialog control, including a pending animation frame for the plain Dialog. Physical pointer and focus delivery remain device checks.",
+  })),
+);
 behaviorResiduals.push(
   ...menuPopupBoundaryCases.map((title) => ({
     file: "src/menu/popup/MenuPopup.test.tsx",
