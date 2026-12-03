@@ -9,7 +9,6 @@ export default definePatch({
         "import from ../root/SelectRootContext",
         "import from ../positioner/SelectPositionerContext",
         "import from ../../internals/useAnchorPositioning",
-        'import { useTransitionStatus } from "../../internals/useTransitionStatus" ;',
         'import type { TransitionStatus } from "../../internals/useTransitionStatus" ;',
         "import from ../../internals/useOpenChangeComplete",
       );
@@ -18,6 +17,8 @@ export default definePatch({
         `import { useSelectPositionerContext } from "../positioner/SelectPositionerContext";
 
 import { useSelectRootContext } from "../root/SelectRootContext";
+
+import { useNativeAnimation, type NativeAnimation } from "../../internals/useNativeAnimation.native";
 
 import { scrollNativeSelect } from "../utils/useNativeSelectScroll.native";
 
@@ -28,7 +29,7 @@ export type { SelectScrollArrowProps, SelectScrollArrowState } from "./SelectScr
       module.signature(
         "export const SelectScrollArrow",
         `export const SelectScrollArrow = React.forwardRef(function SelectScrollArrow(
-  componentProps: SelectScrollArrowProps,
+  componentProps: SelectScrollArrowProps & { onExit?: NativeAnimation | undefined },
   forwardedRef: React.ForwardedRef<HTMLDivElement>,
 ) `,
       );
@@ -42,6 +43,7 @@ export type { SelectScrollArrowProps, SelectScrollArrowState } from "./SelectScr
     style: _style,
     direction,
     keepMounted,
+    onExit,
     ...elementProps
   } = componentProps;`,
         );
@@ -67,7 +69,7 @@ const method = store.useState("openMethod");`,
         body.replace(
           "const scrollArrowRef",
           `function advance() {
-    if (!store.select("open")) return;
+    if (ending || !store.select("open")) return;
     if (store.state[key]) store.set("activeIndex", null);
     scrollNativeSelect(store, direction);
   }
@@ -81,14 +83,25 @@ React.useEffect(() => {
     if (!visible) timeout.clear();
   }, [timeout, visible]);`,
         );
-        body.remove(
+        body.replace(
           "const { mounted",
-          "useIsoLayoutEffect ( ( )",
-          "useOpenChangeComplete ( { open",
+          `const canAnimate = open && method !== "touch" && onExit != null;
+  const { mounted, setMounted } = useTransitionStatus(visible && canAnimate);
+  const ending = canAnimate && !visible && mounted;
+  useNativeAnimation(ending ? onExit : undefined, () => setMounted(false));
+  React.useLayoutEffect(() => {
+    if (!canAnimate && mounted) setMounted(false);
+  }, [canAnimate, mounted, setMounted]);`,
         );
+        body.remove("useIsoLayoutEffect ( ( )", "useOpenChangeComplete ( { open");
         body.replace(
           "const state",
-          "const state: SelectScrollArrowState = { direction, visible, side, transitionStatus: undefined };",
+          `const state: SelectScrollArrowState = {
+    direction,
+    visible,
+    side,
+    transitionStatus: ending ? "ending" : undefined,
+  };`,
         );
         body.remove(
           "const defaultProps",
@@ -99,19 +112,21 @@ React.useEffect(() => {
         body.replace(
           "return",
           `return useRenderElement("div", componentProps, {
-    enabled: visible || keepMounted === true,
+    enabled: visible || ending || keepMounted === true,
     ref: forwardedRef,
     state,
     stateAttributesMapping: transitionStatusMapping,
     props: [
       {
         "aria-hidden": true,
-        hidden: !visible,
+        hidden: !visible && !ending,
+        pointerEvents: ending ? "none" : undefined,
         focusable: false,
         style: { position: "absolute", [isUp ? "top" : "bottom"]: 0, zIndex: 1 },
         children: isUp ? "▲" : "▼",
         onClick: advance,
         onPointerMove(event: React.PointerEvent) {
+          if (ending) return;
           const { pointerType, movementX, movementY } = event.nativeEvent;
           if (pointerType === "mouse" && !(movementX === 0 && movementY === 0) && !timeout.isStarted()) {
             timeout.start(40, repeat);

@@ -2235,6 +2235,13 @@ const behaviorGaps = [
   ...comboboxBrowserGaps,
   ...selectAlignedResizing.behaviorGaps,
   {
+    file: "src/select/root/SelectRoot.test.tsx",
+    title: "<Select.Root /> › redirects focus to the trigger when the hidden input is focused",
+    status: "browser-only",
+    reason:
+      "The original focuses a hidden HTML input, as browser validation can do. Native registers the visible trigger as the field control and Form validation requests focus directly from that host.",
+  },
+  {
     file: `src/${submenuTriggerPath}`,
     title: `${submenuTriggerSuite} › closes a submenu when its focus guard is in a shadow-root portal`,
     status: "browser-only",

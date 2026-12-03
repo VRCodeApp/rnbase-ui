@@ -40,6 +40,7 @@ function HeldSelect({
   optionRef,
   defaultOpen,
   align,
+  popupClassName,
   placeholder = multiple ? "Select items" : "Select font",
 }: {
   choices?: typeof options;
@@ -53,6 +54,7 @@ function HeldSelect({
   optionRef?: React.RefObject<React.ComponentRef<typeof Select.Item> | null>;
   defaultOpen?: boolean;
   align?: boolean;
+  popupClassName?: Select.Popup.Props["className"];
   placeholder?: string;
 }) {
   const trackTrigger = selectKeyboardRef("trigger");
@@ -85,7 +87,7 @@ function HeldSelect({
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner testID="positioner" anchor={anchor} alignItemWithTrigger={align}>
-          <Select.Popup testID="popup" ref={selectKeyboardRef("popup")}>
+          <Select.Popup testID="popup" className={popupClassName} ref={selectKeyboardRef("popup")}>
             {choices.map(({ value, label }) => {
               const trackOption = selectKeyboardRef(value);
               return (
@@ -156,6 +158,53 @@ async function openHeld() {
 }
 
 const advance = (time: number) => act(() => jest.advanceTimersByTimeAsync(time));
+
+describe("<Select.Popup />", () => {
+  describe("data-instant", () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it("is absent when a drag from the trigger releases on an item", async () => {
+      const closingInstants: Select.Popup.State["instant"][] = [];
+      const onOpenChange = jest.fn();
+      await renderSelectKeyboardFixture(
+        renderFixture,
+        <HeldSelect
+          align={false}
+          choices={["a", "b"].map((value) => ({ value, label: value }))}
+          onOpenChange={onOpenChange}
+          popupClassName={(state) => {
+            if (!state.open) closingInstants.push(state.instant);
+            return undefined;
+          }}
+        />,
+      );
+      const send = await openHeld();
+      expect(host("popup")).toHaveProp("data-open", "");
+      expect(queryNativeRole("getByRole", "option", { name: "a" })).toBe(host("a"));
+      await send("a", "pointerEnter");
+      for (let move = 0; move < 4; move += 1) {
+        await send("a", "pointerMove", { y: 2 });
+      }
+      await advance(100);
+      closingInstants.length = 0;
+      await send("a", "pointerUp");
+
+      expect(host("trigger")).toHaveTextContent("a");
+      expect(host("popup")).not.toHaveProp("data-open");
+      expect(closingInstants).not.toHaveLength(0);
+      expect(closingInstants[0]).toBeUndefined();
+      expect(onOpenChange).toHaveBeenCalledTimes(2);
+      expect(onOpenChange).toHaveBeenLastCalledWith(
+        false,
+        expect.objectContaining({
+          reason: "item-press",
+          event: expect.objectContaining({ pointerType: "mouse", type: "pointerup" }),
+        }),
+      );
+    });
+  });
+});
 
 describe("<Select.Item />", () => {
   it("should ignore an unhighlighted item with a generic virtual click", async () => {
