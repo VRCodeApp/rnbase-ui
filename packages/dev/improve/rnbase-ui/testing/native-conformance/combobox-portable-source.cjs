@@ -6,6 +6,8 @@ const focusHosts = new Set([
   "Autocomplete.Input",
   "Autocomplete.Clear",
   "Autocomplete.Item",
+  "Autocomplete.Trigger",
+  "Autocomplete.Popup",
   "Combobox.Input",
   "Combobox.Trigger",
   "Combobox.Chip",
@@ -50,14 +52,30 @@ function comboboxPortableSource(path) {
     const helpers = new Set();
     const replace = (node, value) => edits.push([node.getStart(source), node.end, value]);
     const editTests = [...wanted];
-    const functions = editTests.some((test) => testName(test).includes("prop: onItemHighlighted"))
-      ? findAll(
-          source,
-          (node) =>
-            ts.isFunctionDeclaration(node) &&
-            ["HighlightCombobox", "highlightFirstWithKeyboard"].includes(node.name?.text),
-        )
-      : [];
+    if (
+      editTests.some((test) =>
+        /Autocomplete.Root.*input inside popup composition/.test(testName(test)),
+      )
+    ) {
+      const mounting = findAll(source, ts.isVariableDeclaration).find(
+        (node) => node.name.getText(source) === "keepPopupMounted",
+      );
+      if (!mounting?.initializer)
+        throw new Error("Expected the Autocomplete popup mounting fixture");
+      replace(mounting.initializer, "false");
+    }
+    const fixtureNames = new Set();
+    if (editTests.some((test) => testName(test).includes("prop: onItemHighlighted"))) {
+      fixtureNames.add("HighlightCombobox");
+      fixtureNames.add("highlightFirstWithKeyboard");
+    }
+    if (editTests.some((test) => /<MultiplePopupCombobox\b/.test(test.getText(source)))) {
+      fixtureNames.add("MultiplePopupCombobox");
+    }
+    const functions = findAll(
+      source,
+      (node) => ts.isFunctionDeclaration(node) && fixtureNames.has(node.name?.text),
+    );
 
     for (const fixture of [...editTests, ...functions]) {
       const handledFocus = new Set();
@@ -69,6 +87,10 @@ function comboboxPortableSource(path) {
       const bubbles = /propagate|propagation|bubbles Escape/.test(title);
       const mouseTrigger =
         /does not dismiss a popup input when the clear button|clears selection without closing and restores popup input focus|does not focus input when closing via trigger click/.test(
+          title,
+        );
+      const mouseTriggerFocus =
+        /Autocomplete.Root.*input inside popup composition|continues arrow navigation from the anchor|keeps the toggled item highlighted when selecting with the keyboard while filtering|still clears the kept filter text|keeps a popup input focused when removing a chip rendered outside the popup|cycles to the next matching item when typing after open\/close|cycles from the selected item after reordering items while closed|only matches mounted indexed item labels/.test(
           title,
         );
       const clearVisibility = title.endsWith(
@@ -137,7 +159,8 @@ function comboboxPortableSource(path) {
           node.name.text === "id" &&
           ((ts.isElementAccessExpression(node.expression) &&
             node.expression.expression.getText(source) === "options") ||
-            (popupRelation && node.expression.getText(source) === "popup"))
+            (popupRelation && node.expression.getText(source) === "popup") ||
+            /^(?:apple|banana|cherry)Item$/.test(node.expression.getText(source)))
         ) {
           replace(node, `nativeHostId(${node.expression.getText(source)})`);
         }
@@ -147,6 +170,10 @@ function comboboxPortableSource(path) {
         (node) => ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node),
       )) {
         const tag = node.tagName.getText(source);
+        if (tag === "ActiveIndexProbe" && fixture.name?.text === "MultiplePopupCombobox") {
+          replace(node, "");
+          continue;
+        }
         if (disabledTrigger && tag === "div" && ts.isJsxSelfClosingElement(node)) {
           replace(node.tagName, "View");
           continue;
@@ -206,6 +233,13 @@ function comboboxPortableSource(path) {
           const start = call.arguments[0].getStart(source);
           edits.push([start, start, "render, "]);
           if (touchPopup) edits.push([call.arguments[0].end, call.arguments[0].end, ", true"]);
+        } else if (
+          name === "user.keyboard" &&
+          call.arguments[0]?.text === "{Tab}" &&
+          title.endsWith("anchors to the first selected item when opened with the keyboard")
+        ) {
+          helpers.add("focusComboboxHost");
+          replace(call, "focusComboboxHost(trigger)");
         } else if (name === "user.keyboard") {
           helpers.add("comboboxKeyboard");
           replace(call.expression, "comboboxKeyboard");
@@ -215,14 +249,14 @@ function comboboxPortableSource(path) {
           replace(call.expression, "comboboxNativeId");
         } else if (
           name === "user.clear" &&
-          title.endsWith(
-            "restores the first highlight after an always-highlighted query becomes empty",
+          /restores the first highlight after an always-highlighted query becomes empty|returns the highlight to the selected item/.test(
+            title,
           )
         ) {
           helpers.add("comboboxClear");
           replace(call.expression, "comboboxClear");
         } else if (
-          mouseTrigger &&
+          (mouseTrigger || mouseTriggerFocus) &&
           name === "user.click" &&
           /^(?:trigger|screen\.getBy(?:TestId\(['"]trigger['"]\)|Role\(['"]combobox['"]\)))$/.test(
             call.arguments[0]?.getText(source),
@@ -230,6 +264,8 @@ function comboboxPortableSource(path) {
         ) {
           helpers.add("comboboxMousePress");
           replace(call.expression, "comboboxMousePress");
+          if (mouseTriggerFocus)
+            edits.push([call.arguments[0].end, call.arguments[0].end, ", true"]);
         } else if (touchPopup && name === "fireEvent.pointerDown") {
           helpers.add("comboboxPointerDown");
           const [target, details] = call.arguments;

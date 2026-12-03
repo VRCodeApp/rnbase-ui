@@ -225,8 +225,9 @@ export async function comboboxPointerDown(target, pointerType) {
   );
 }
 
-export async function comboboxMousePress(target) {
+export async function comboboxMousePress(target, focus = false) {
   await comboboxPointerDown(target, "mouse");
+  if (focus) await focusComboboxHost(target);
   await comboboxPress(target);
 }
 

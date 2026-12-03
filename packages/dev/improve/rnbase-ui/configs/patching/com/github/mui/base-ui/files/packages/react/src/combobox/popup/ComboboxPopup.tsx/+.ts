@@ -15,6 +15,10 @@ export default definePatch({
       "const popupId = resolveRenderedId(componentProps, inputInsidePopup ? getComboboxPopupId(rootId) : undefined);",
     );
     replace("store.context.popupRef.current?.id || popupId", "popupId || undefined");
+    replace(
+      "interactionType === 'touch' ? store.context.popupRef.current : inputElement",
+      "interactionType === 'touch' ? store.context.popupRef.current : (inputElement ?? store.context.popupRef.current)",
+    );
     removeProperty(method("onFocus"));
     return root.commitEdits(edits);
   },

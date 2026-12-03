@@ -3,6 +3,8 @@ const comboboxPortableCases = {
     "<Autocomplete.Root /> › keyboard interactions › fills the input with the highlighted item on Space while the input is empty",
     "<Autocomplete.Root /> › drops a pending inline completion when readOnly is turned on",
     "<Autocomplete.Root /> › does not fill the input with the highlighted item when readOnly",
+    "<Autocomplete.Root /> › input inside popup composition › commits a keyboard selection, restores trigger focus, and preserves it on reopen",
+    "<Autocomplete.Root /> › input inside popup composition › preserves the typed value when the popup is dismissed with Escape",
     "<Autocomplete.Root /> › prop: autoHighlight › highlights the first item when opening via ArrowDown",
     "<Autocomplete.Root /> › prop: keepHighlight › keeps the current highlight when the pointer leaves the list",
     "<Autocomplete.Root /> › prop: keepHighlight › clears the highlight when the pointer leaves the list without keepHighlight",
@@ -10,6 +12,7 @@ const comboboxPortableCases = {
     '<Autocomplete.Root /> › prop: mode › mode="both": a completion queued after a pointer highlight does not replace an external controlled update',
   ],
   "combobox/chip-remove/ComboboxChipRemove.test.tsx": [
+    "<Combobox.ChipRemove /> › interaction behavior › keeps a popup input focused when removing a chip rendered outside the popup",
     "<Combobox.ChipRemove /> › interaction behavior › should focus input after removing chip",
     "<Combobox.ChipRemove /> › interaction behavior › should keep the popup open while removing a chip",
     "<Combobox.ChipRemove /> › interaction behavior › removes a chip with Space but ignores unrelated keys",
@@ -90,6 +93,9 @@ const comboboxPortableCases = {
     "<Combobox.Root /> › selection behavior › single › should reset input value to selected value when popup closes without selection",
     "<Combobox.Root /> › selection behavior › single › does not snap the highlight to a stale index while filtering an inline list (items prop)",
     "<Combobox.Root /> › selection behavior › multiple › restores the highlight when clearing with the input outside the popup",
+    "<Combobox.Root /> › selection behavior › multiple › anchors to the first selected item when opened with the keyboard",
+    "<Combobox.Root /> › selection behavior › multiple › continues arrow navigation from the anchor rather than the top of the list",
+    "<Combobox.Root /> › selection behavior › multiple › keeps the toggled item highlighted when selecting with the keyboard while filtering",
     '<Combobox.Root /> › keyboard interaction › clicking on "listbox" keeps the focus on the input',
     "<Combobox.Root /> › prop: readOnly › should render readOnly state on the input",
     "<Combobox.Root /> › prop: readOnly › should browse the items with the arrow keys when readOnly",
@@ -103,6 +109,7 @@ const comboboxPortableCases = {
     '<Combobox.Root /> › prop: multiple › clears the input with the "input-clear" reason and the item click event on pointer selection',
     '<Combobox.Root /> › prop: multiple › clears the input with the "input-clear" reason and the originating keydown event on keyboard selection',
     "<Combobox.Root /> › prop: multiple › keeps the popup input focused through keyboard selection and restores the last selection",
+    "<Combobox.Root /> › prop: multiple › still clears the kept filter text once the popup closes",
     "<Combobox.Root /> › prop: autoHighlight › keeps the first highlight when typing opens a kept-mounted list",
     "<Combobox.Root /> › prop: autoHighlight › asynchronous items › keeps a hovered item highlighted when individually rendered items arrive",
     "<Combobox.Root /> › prop: autoHighlight › highlights the first matching item after typing (single mode)",
@@ -114,6 +121,8 @@ const comboboxPortableCases = {
     "<Combobox.Root /> › prop: onItemHighlighted › reports a pointer highlight after keyboard navigation",
     "<Combobox.Root /> › prop: onItemHighlighted › reports no keyboard reason when typing clears the highlight",
     "<Combobox.Root /> › highlight restoration when clearing the query › restores an array-valued single selection when the query is cleared",
+    "<Combobox.Root /> › highlight restoration when clearing the query › returns the highlight to the selected item when the input is cleared",
+    "<Combobox.Root /> › highlight restoration when clearing the query › returns the highlight to the selected item without the items prop",
     "<Combobox.Root /> › prop: open › controls the open state",
     "<Combobox.Root /> › prop: onOpenChange › fires when opening and closing",
     "<Combobox.Root /> › Field › Combobox.Label focuses trigger without opening when input is inside popup",
@@ -136,6 +145,10 @@ const comboboxPortableCases = {
     "<Combobox.Trigger /> › interaction behavior › opens popup when pressing ArrowDown or ArrowUp",
     "<Combobox.Trigger /> › aria attributes › sets aria-required attribute when required (input inside popup)",
     "<Combobox.Trigger /> › typeahead › selects item when typing after the popup has been opened and closed (items prop, strict: %s)",
+    "<Combobox.Trigger /> › typeahead › selects item when typing on focused trigger (input inside popup)",
+    "<Combobox.Trigger /> › typeahead › cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)",
+    "<Combobox.Trigger /> › typeahead › cycles from the selected item after reordering items while closed (no items prop)",
+    "<Combobox.Trigger /> › typeahead › only matches mounted indexed item labels when typing on the focused trigger",
     "<Combobox.Trigger /> › data state attributes › sets data-popup-side to the current popup side",
     "<Combobox.Trigger /> › data state attributes › toggles data-list-empty when the filtered list is empty",
     "<Combobox.Trigger /> › data state attributes › has data-placeholder when no value is selected",
@@ -305,6 +318,50 @@ comboboxEditorResiduals.push(
       "<Autocomplete.Root /> › does not fill the input with the highlighted item when readOnly",
     remaining:
       "The renderer delivers focus and keyboard events to the read-only TextInput handlers. Platform focus and key delivery still need device verification.",
+  },
+);
+comboboxEditorResiduals.push(
+  ...[
+    [
+      "autocomplete/root/AutocompleteRoot.test.tsx",
+      "<Autocomplete.Root /> › input inside popup composition › commits a keyboard selection, restores trigger focus, and preserves it on reopen",
+    ],
+    [
+      "autocomplete/root/AutocompleteRoot.test.tsx",
+      "<Autocomplete.Root /> › input inside popup composition › preserves the typed value when the popup is dismissed with Escape",
+    ],
+    [
+      "combobox/root/ComboboxRoot.test.tsx",
+      "<Combobox.Root /> › selection behavior › multiple › continues arrow navigation from the anchor rather than the top of the list",
+    ],
+    [
+      "combobox/root/ComboboxRoot.test.tsx",
+      "<Combobox.Root /> › prop: multiple › still clears the kept filter text once the popup closes",
+    ],
+    [
+      "combobox/chip-remove/ComboboxChipRemove.test.tsx",
+      "<Combobox.ChipRemove /> › interaction behavior › keeps a popup input focused when removing a chip rendered outside the popup",
+    ],
+    [
+      "combobox/trigger/ComboboxTrigger.test.tsx",
+      "<Combobox.Trigger /> › typeahead › cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)",
+    ],
+    [
+      "combobox/trigger/ComboboxTrigger.test.tsx",
+      "<Combobox.Trigger /> › typeahead › cycles from the selected item after reordering items while closed (no items prop)",
+    ],
+  ].map(([file, title]) => ({
+    file: `src/${file}`,
+    title,
+    remaining:
+      "The renderer records focus requests and delivers native focus events. Platform focus and physical keyboard delivery still need device verification.",
+  })),
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title:
+      "<Combobox.Root /> › selection behavior › multiple › anchors to the first selected item when opened with the keyboard",
+    remaining:
+      "The renderer starts by focusing the native trigger ref and sends ArrowDown. Physical Tab traversal and keyboard delivery still need device verification.",
   },
 );
 

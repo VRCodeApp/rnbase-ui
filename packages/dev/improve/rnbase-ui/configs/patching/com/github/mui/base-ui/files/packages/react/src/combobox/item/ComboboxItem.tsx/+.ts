@@ -3,14 +3,24 @@ import { definePatch } from "#patch";
 import { createComboboxesEdits } from "#comboboxes";
 export default definePatch({
   native: (root, file) => {
-    const { edits, one, find, replace, after, removeProperty, from, removeImports, method } =
+    const { edits, one, find, replace, after, removeProperty, from, removeImports, method, pair } =
       createComboboxesEdits(root, file);
     removeImports("react-dom");
     after(
       from("react"),
       `
 import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
+import { getNativeLabelText } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { nativeComboboxItemActivation } from '../utils/nativeCombobox.native';`,
+    );
+    after(
+      pair("guess", "true"),
+      `,
+    label: getNativeLabelText(
+      React.isValidElement<{ children?: React.ReactNode }>(render)
+        ? (render.props.children ?? elementProps.children)
+        : elementProps.children,
+    )`,
     );
     replace(
       "function commitSelection(nativeEvent: MouseEvent) { $$$BODY }",
