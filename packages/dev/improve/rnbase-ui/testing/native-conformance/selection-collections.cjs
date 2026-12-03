@@ -2560,6 +2560,8 @@ const nativeContracts = {
   },
   "combobox-live-regions.native.test.tsx": {
     "lets the Android host announce status changes from a stable live region": 1,
+    "gives the Android empty host a description only while its text is shown": 1,
+    "preserves the Android custom host and a caller's explicit region label": 1,
   },
   "combobox-trigger-outside-release.native.test.tsx": Object.fromEntries(
     [
