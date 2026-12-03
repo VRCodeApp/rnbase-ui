@@ -1,0 +1,22 @@
+# Android Drawer.Content stylus delivery
+
+Authenticated Android Emulator `PenEvent` injection reached `com.helloworld.MainActivity` as `STYLUS` on the retained API 36 Fabric APK. The kernel reported `MT_TOOL_PEN` on the baseline run, and an independent candidate diagnostic recorded an active `STYLUS` pointer in Android's foreground dispatch state. Both package builds received native touch callbacks on the Action button. Neither build received a Fabric pointer callback or a `pointerType` value. The Android replay therefore exercises a touch-only delivery route for a confirmed stylus, while the renderer regression for DrawerViewport line 1377 supplies the pen pointer-down that its original scenario requires. [Public fixture](drawer-android-stylus-fixture.tsx) · [Device receipts](drawer-android-stylus-evidence.json)
+
+The hit-test snapshot placed Action at `[47, 1502, 986, 216]` screen pixels. The input started at `(172,1549)` and moved down 27 pixels inside Action. The Fabric event `target` and `nativeEvent.target` both resolved to the Action host tag `24`. Touch start, move and end bubbled in that order, each through Action, Drawer.Content, Drawer.Viewport and PortalHost. All delivered moves were unprevented at PortalHost. Both packages set the popup and backdrop swiping states, then kept the drawer open.
+
+| Input route                                 | Baseline contact Δy | Candidate contact Δy | Baseline peak popup translateY | Candidate peak popup translateY |
+| ------------------------------------------- | ------------------: | -------------------: | -----------------------------: | ------------------------------: |
+| Emulator `PenEvent`                         |               10.27 |                10.27 |                          10.27 |                           10.27 |
+| Fresh agent-device finger after `PenEvent`  |               10.44 |                10.44 |                          10.44 |                           10.44 |
+| Android `input stylus swipe`                |               10.29 |                10.29 |                           9.88 |                            9.89 |
+| Fresh agent-device finger after shell swipe |               10.44 |                10.44 |                           9.84 |                           10.44 |
+
+Values are React Native logical points. The contact deltas come from native event coordinates. The peak popup translations are the native host styles emitted by the public component render prop. The shell route requested a stylus source and exposed no label in Fabric, so the authenticated emulator route and Android's dispatch diagnostics establish the stylus identity independently. APK disassembly shows the default-false `dispatchPointerEvents` field and the condition that gates `JSPointerDispatcher` creation in `ReactSurfaceView`.
+
+## Replay
+
+1. Stage the coordinator's baseline or candidate React and matching utils archive in the retained consumer. Compare each staged regular file against its archive and use a separate Stim transform cache for each package pair. Start the installed app with agent-device and `--no-test-ime`. Verify native public export resolution in Metro.
+2. Press **Reset** and check Action's real bounds. Use the system command `adb -s emulator-5556 shell input stylus swipe 172 1549 172 1576 550` for the shell route. For the pen route, stream `InputEvent.pen_event` through the running emulator's authenticated `EmulatorController.streamInputEvent`. Send display-0 positions at x=172 and y=1549, 1554, 1559, 1564, 1570 and 1576 about 95 ms apart, with pressure 350, then pressure zero at the final point. `getevent -lt` records the kernel tool and tracking frames. An active-contact `dumpsys input` diagnostic can read the Android dispatcher tool type if the kernel stream omits the unchanged tool value on a repeat.
+3. After each contact, send `agent-device gesture pan 172 1549 0 27 550` immediately on the same target, with no app action between the two gestures. Press **Read** and inspect `DRAWER_STYLUS_EVENT` and `DRAWER_STYLUS_RECEIPT` in Stim logs. The accessibility receipt is also available in the Android snapshot's `contentDescription` on `receipt`.
+
+The APK and emulator configuration were preserved. Both packages' React and utils files matched their archives. The app was stopped, the agent-device claim was released, and the app preferences, IME, accessibility settings and reverse mappings were verified against intake before handoff.
