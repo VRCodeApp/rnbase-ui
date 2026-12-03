@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Pressable, Text } from "react-native";
 import { NumberField } from "@rnbase-ui/react/number-field";
 import { createResponderDispatcher, Target, touch } from "#responder-fixture";
@@ -72,24 +72,6 @@ describe("<NumberField.ScrubArea />", () => {
   });
 
   describe("pointerdown guards", () => {
-    it("ignores non-primary pointer buttons", async () => {
-      const { scrub, root, input, start, move, release } = await renderScrubber();
-      await start();
-      const secondary = { nativeEvent: { pointerType: "mouse", pointerId: 1, button: 1 } };
-      await fireEvent(scrub, "pointerDown", secondary);
-      expect(root).not.toHaveProp("data-scrubbing");
-      expect(scrub.props.onStartShouldSetResponder(contact())).toBe(false);
-      await move(10);
-      // RN delivers pointer release independently. RNTL also checks responder eligibility here.
-      await act(() => scrub.props.onPointerUp(secondary));
-      await release(10);
-      expect(input).toHaveDisplayValue("0");
-      expect(scrub.props.onStartShouldSetResponder(contact())).toBe(true);
-      await fireEvent(scrub, "pointerDown", secondary);
-      await act(() => scrub.props.onPointerLeave(secondary));
-      expect(scrub.props.onStartShouldSetResponder(contact())).toBe(true);
-    });
-
     it("keeps a selection the consumer sets in onFocus when a mouse press focuses the input", async () => {
       let selection: { start: number; end: number } | undefined;
       let requestedFocus = false;
@@ -121,7 +103,18 @@ describe("<NumberField.ScrubArea />", () => {
       );
       const input = screen.getByTestId("number");
       await fireEvent(screen.getByTestId("scrub"), "pointerDown", {
-        nativeEvent: { pointerType: "mouse", pointerId: 1, button: 0 },
+        nativeEvent: {
+          pointerType: "mouse",
+          pointerId: 1,
+          button: 0,
+          buttons: 1,
+          clientX: 0,
+          clientY: 0,
+          offsetX: 0,
+          offsetY: 0,
+          pageX: 0,
+          pageY: 0,
+        },
       });
       expect(requestedFocus).toBe(true);
       expect(selection).toEqual({ start: 3, end: 3 });

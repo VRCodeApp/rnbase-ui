@@ -41,5 +41,27 @@ export function describeConformance(element, getOptions, fixture) {
       return result;
     };
   }
+  if (fixture === "NumberField.ScrubAreaCursor") {
+    const render = options.render;
+    options.render = async (node) => {
+      const result = await render(node);
+      await fireEvent(screen.getByTestId("api-number-field-scrub"), "pointerDown", {
+        nativeEvent: {
+          pointerId: 7,
+          pointerType: "mouse",
+          button: 0,
+          buttons: 1,
+          isPrimary: true,
+          clientX: 10,
+          clientY: 10,
+          pageX: 10,
+          pageY: 10,
+          offsetX: 10,
+          offsetY: 10,
+        },
+      });
+      return result;
+    };
+  }
   describeNativeConformance(element, options);
 }

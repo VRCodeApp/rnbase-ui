@@ -48,7 +48,7 @@ const behaviorGaps = [
   ),
   ...gaps(
     "number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.test.tsx",
-    /renders when using mouse input|only renders a cursor for the active scrub area|handles pointer lock denial|does not render after a quick tap when pointer lock resolves later/,
+    /handles pointer lock denial|does not render after a quick tap when pointer lock resolves later/,
     pointerLock,
   ),
   ...gaps(
@@ -60,11 +60,6 @@ const behaviorGaps = [
     "number-field/scrub-area/NumberFieldScrubArea.test.tsx",
     /visual viewport scale.*pointer lock/,
     pointerLock,
-  ),
-  ...gaps(
-    "number-field/scrub-area/NumberFieldScrubArea.test.tsx",
-    /wraps the virtual cursor around the allowed bounds/,
-    "Requires browser Pointer Lock and an independently positioned virtual cursor that wraps to x=50 and x=170 on opposite relative movements. Native responder movement updates the value, and ScrubAreaCursor has no native host or pointer lock.",
   ),
   ...gaps(
     "number-field/utils/getViewportRect.test.ts",

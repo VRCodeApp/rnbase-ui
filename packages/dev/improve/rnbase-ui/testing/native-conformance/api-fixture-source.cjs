@@ -16,6 +16,7 @@ const publicProviders = new Map([
   ["MenuRadioGroupContext.Provider", ['Menu.RadioGroup defaultValue="0"', "Menu.RadioGroup"]],
   ["ToolbarRootContext.Provider", ['Toolbar.Root orientation="horizontal"', "Toolbar.Root"]],
   ["CompositeRootContext.Provider", ["", ""]],
+  ["NumberFieldScrubAreaContext.Provider", ["", ""]],
 ]);
 
 function adaptApiFixtureSource(source) {
@@ -91,6 +92,17 @@ function adaptApiFixtureSource(source) {
         throw new Error(`Expected a single viewport metrics adapter in ${source.fileName}`);
       }
       edits.push([metrics[0], 'testID="api-scroll-area-viewport"']);
+    }
+    if (fixtureName(node, source) === "NumberField.ScrubAreaCursor") {
+      const scrubArea = findAll(
+        render,
+        (part) =>
+          ts.isJsxOpeningElement(part) && callName(part.tagName) === "NumberField.ScrubArea",
+      );
+      if (scrubArea.length !== 1 || scrubArea[0].attributes.properties.length) {
+        throw new Error(`Expected one public NumberField.ScrubArea fixture in ${source.fileName}`);
+      }
+      edits.push([scrubArea[0], '<NumberField.ScrubArea testID="api-number-field-scrub">']);
     }
   }
   if (!edits.length) return source;
