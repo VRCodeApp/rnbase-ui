@@ -42,10 +42,6 @@ const drawerPlatformGaps = [
       native,
       "Long-press on plain selectable Text in this iPhone Fabric app showed only a Copy menu. The native paragraph implementation copies the whole string and exposes no selected range to compare before and after the swipe start.",
     ],
-    "treats pen interactions on Drawer.Content as non-touch swipes": [
-      native,
-      "Pointer-only and finger-responder sequences have separate renderer controls. The simulator gesture tool supplies finger contacts and exposes no pen or Pencil source to verify the paired native pen and touch delivery.",
-    ],
     "does not block touchmove on native range inputs": [
       browser,
       "The original uses the browser's standalone input type=range and its touchmove default action. React Native provides no stock range host. The separately mapped packed Slider test checks actual native drag and value commit.",
