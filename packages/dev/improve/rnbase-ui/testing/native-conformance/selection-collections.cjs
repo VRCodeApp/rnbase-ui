@@ -1725,7 +1725,61 @@ const comboboxFieldBoundaryCases = {
     "The native portal host receives an outside touch and the Field validates the popup editor's committed query exactly once. Physical touch and focus delivery remain unverified.",
 };
 
+const inputGroupNestedPortalTitle =
+  "<Combobox.InputGroup /> › does not focus the input when pressing content in a nested React portal";
+
+const comboboxNativeCaretCases = {
+  "<Combobox.Input /> › interaction behavior › pressing Home moves caret to start":
+    "The stock TextInput receives Home on its mounted native ref. Combobox leaves the key default available, keeps focus and leaves selection uncontrolled. Physical delivery and the native caret endpoints remain unverified.",
+  "<Combobox.Input /> › interaction behavior › pressing End moves caret to end":
+    "The stock TextInput receives End on its mounted native ref. Combobox leaves the key default available, keeps focus and leaves selection uncontrolled. Physical delivery and the native caret endpoints remain unverified.",
+};
+
+const comboboxLiveRegionCases = {
+  "combobox/empty/ComboboxEmpty.test.tsx": {
+    "<Combobox.Empty /> › a11y › updates the live region immediately when the empty content appears after mount":
+      "The existing native status host receives the new text immediately without advancing timers and issues one queued iOS announcement request. Physical accessibility delivery remains unverified.",
+    "<Combobox.Empty /> › a11y › preserves a custom render prop on the visible element":
+      "The custom native Text is the exact visible status host and issues the plain-text announcement. The browser paragraph tag and its transient word-joiner mutation remain browser-specific.",
+  },
+  "combobox/status/ComboboxStatus.test.tsx": {
+    "<Combobox.Status /> › a11y › updates content immediately after the live region has mounted":
+      "The existing native status host receives the new text immediately without advancing timers and issues one queued iOS announcement request. Physical accessibility delivery remains unverified.",
+    "<Combobox.Status /> › a11y › preserves a custom render prop on the visible element":
+      "The custom native Text is the exact visible status host and issues the plain-text announcement. The browser paragraph tag and its transient word-joiner mutation remain browser-specific.",
+  },
+};
+
+const comboboxNativeLabelCases = {
+  "combobox/label/ComboboxLabel.test.tsx": {
+    "<Combobox.Label /> › prop: render › labels the trigger with the id of the render element":
+      "The custom native Text ID is the exact trigger accessibilityLabelledBy target and the trigger presents the Fruit name. Physical assistive technology delivery remains unverified.",
+  },
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › does not aria-hide a label pointing to the input when the input is outside the popup":
+      "The native Field.Label stays visible and linked to the same focused TextInput when the list opens. The original bare HTML label and aria-hidden assertion on the unrelated outside button remain browser-specific.",
+  },
+};
+
 const dedicatedCases = {
+  "combobox/empty/ComboboxEmpty.test.tsx": {
+    "combobox-live-regions.native.test.tsx": Object.keys(
+      comboboxLiveRegionCases["combobox/empty/ComboboxEmpty.test.tsx"],
+    ),
+  },
+  "combobox/status/ComboboxStatus.test.tsx": {
+    "combobox-live-regions.native.test.tsx": Object.keys(
+      comboboxLiveRegionCases["combobox/status/ComboboxStatus.test.tsx"],
+    ),
+  },
+  "combobox/label/ComboboxLabel.test.tsx": {
+    "combobox-native-labels.native.test.tsx": Object.keys(
+      comboboxNativeLabelCases["combobox/label/ComboboxLabel.test.tsx"],
+    ),
+  },
+  "combobox/input-group/ComboboxInputGroup.test.tsx": {
+    "combobox-pointer-boundaries.native.test.tsx": [inputGroupNestedPortalTitle],
+  },
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
       (title) => `${submenuTriggerSuite} › ${title}`,
@@ -1753,6 +1807,7 @@ const dedicatedCases = {
     ),
   },
   "combobox/input/ComboboxInput.test.tsx": {
+    "combobox-native-caret.native.test.tsx": Object.keys(comboboxNativeCaretCases),
     "combobox-editor-mounts.native.test.tsx": Object.keys(
       comboboxEditorMountCases["combobox/input/ComboboxInput.test.tsx"],
     ),
@@ -1886,6 +1941,9 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-native-labels.native.test.tsx": Object.keys(
+      comboboxNativeLabelCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
     "combobox-field-boundaries.native.test.tsx": Object.keys(comboboxFieldBoundaryCases),
     "combobox-selection-ownership.native.test.tsx": Object.keys(comboboxSelectionOwnershipCases),
     "combobox-editor-mounts.native.test.tsx": Object.keys(
@@ -2466,6 +2524,26 @@ behaviorResiduals.push(
     title,
     remaining,
   })),
+  ...Object.entries(comboboxNativeCaretCases).map(([title, remaining]) => ({
+    file: "src/combobox/input/ComboboxInput.test.tsx",
+    title,
+    remaining,
+  })),
+  {
+    file: "src/combobox/input-group/ComboboxInputGroup.test.tsx",
+    title: inputGroupNestedPortalTitle,
+    remaining:
+      "The native screen dispatches a press in a portal outside the group's host ancestry and verifies that the editor stays unfocused and closed. Physical pointer delivery remains unverified.",
+  },
+  ...[comboboxLiveRegionCases, comboboxNativeLabelCases].flatMap((group) =>
+    Object.entries(group).flatMap(([file, cases]) =>
+      Object.entries(cases).map(([title, remaining]) => ({
+        file: `src/${file}`,
+        title,
+        remaining,
+      })),
+    ),
+  ),
 );
 behaviorResiduals.push(
   ...Object.entries(comboboxTriggerAnchorCases).flatMap(([file, cases]) =>
