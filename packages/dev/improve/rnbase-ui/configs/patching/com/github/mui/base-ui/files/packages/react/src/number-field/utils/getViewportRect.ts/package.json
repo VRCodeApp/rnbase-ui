@@ -1,0 +1,14 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui.files.packages.react.src.number-field.utils.getviewportrect.ts",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#patch": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "dependencies": {
+    "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch": "workspace:*"
+  }
+}

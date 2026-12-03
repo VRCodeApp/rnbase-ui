@@ -1214,6 +1214,7 @@ const dedicatedCases = {
     "number-field-viewport-rect.native.test.tsx": [
       "pads the element rect by half the teleport distance",
       "collapses to the element rect for a zero teleport distance",
+      "falls back to the document element without a visual viewport",
     ].map((name) => ({
       title: `getViewportRect › ${name}`,
       coverageScope: "native-internal",

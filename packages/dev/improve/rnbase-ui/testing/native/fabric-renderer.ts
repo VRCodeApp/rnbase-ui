@@ -53,10 +53,12 @@ function findNode<Match>(
 export function createFabricHarness({
   viewFocus = false,
   getBoundingClientRect = () => [0, 0, 0, 0],
+  getInnerSize,
   onCommit,
 }: {
   viewFocus?: boolean;
   getBoundingClientRect?: (node: ShadowNode) => [number, number, number, number];
+  getInnerSize?: (node: ShadowNode) => [number, number];
   onCommit?: (surface: number) => void;
 } = {}) {
   // React Native's componentNameByReactViewName and DOM::getTagName use renderer
@@ -113,6 +115,7 @@ export function createFabricHarness({
   // from that tree. All public instances, getters and instance-handle resolution
   // come from the installed React Native modules.
   const nativeDOM = {
+    getInnerSize,
     getBoundingClientRect,
     measure(node: ShadowNode, callback: MeasureOnSuccessCallback) {
       const [x = 0, y = 0, width = 0, height = 0] = getBoundingClientRect(node);

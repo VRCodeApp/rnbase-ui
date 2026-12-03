@@ -11,6 +11,10 @@ jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
 );
 
 const fabric = createFabricHarness({
+  getInnerSize(node) {
+    if (node.name !== "Root") return [20, 20];
+    return node.surface === 1 ? [347, 569] : [390, 844];
+  },
   getBoundingClientRect(node) {
     return node.props?.testID === "scrub" ? [100, 100, 20, 20] : [0, 0, 0, 0];
   },
@@ -23,11 +27,11 @@ const { NumberField } =
 type Host = React.ComponentRef<typeof NumberField.ScrubArea>;
 type Bounds = { left: number; top: number; right: number; bottom: number };
 const { getViewportRect } = jest.requireActual<{
-  getViewportRect: (distance: number, host: Host) => Bounds;
+  getViewportRect: (distance: number | undefined, host: Host) => Bounds;
 }>(
   resolve(
     dirname(require.resolve("@rnbase-ui/react/number-field")),
-    "../../number-field/utils/getViewportRect.js",
+    "../../number-field/utils/getViewportRect",
   ),
 );
 
@@ -77,5 +81,37 @@ describe("getViewportRect", () => {
       right: 120,
       bottom: 120,
     });
+  });
+  it("falls back to the document element without a visual viewport", async () => {
+    expect(globalThis.visualViewport).toBeUndefined();
+    expect(getViewportRect(undefined, scrub.current!)).toEqual({
+      left: 0,
+      top: 0,
+      right: 347,
+      bottom: 569,
+    });
+
+    const other = React.createRef<Host>();
+    try {
+      await React.act(async () => {
+        fabric.renderer.render(
+          <NumberField.Root>
+            <NumberField.ScrubArea ref={other} />
+          </NumberField.Root>,
+          11,
+          null,
+          true,
+        );
+      });
+      expect(getViewportRect(undefined, other.current!)).toEqual({
+        left: 0,
+        top: 0,
+        right: 390,
+        bottom: 844,
+      });
+      expect(getViewportRect(undefined, scrub.current!)).toMatchObject({ right: 347, bottom: 569 });
+    } finally {
+      await React.act(async () => fabric.renderer.stopSurface(11));
+    }
   });
 });

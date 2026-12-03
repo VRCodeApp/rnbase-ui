@@ -68,8 +68,8 @@ const behaviorGaps = [
   ),
   ...gaps(
     "number-field/utils/getViewportRect.test.ts",
-    /uses the visual viewport|falls back to the document element/,
-    "Reads browser VisualViewport and document viewport geometry.",
+    /uses the visual viewport/,
+    "Uses the browser VisualViewport after pinch zoom with an offset origin and independently reduced dimensions.",
   ),
   ...gaps(
     "scroll-area/viewport/ScrollAreaViewport.test.tsx",
