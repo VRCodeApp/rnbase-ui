@@ -2550,7 +2550,7 @@ behaviorResiduals.push({
   file: "src/popover/popup/PopoverPopup.test.tsx",
   title: "<Popover.Popup /> › focuses the popup when the active element becomes display:none",
   remaining:
-    "The initially open native popup requests focus for its first button. The same mounted button receives display none and a delivered blur, then the popup receives the imperative and accessibility focus requests. OS focus loss, native focus acquisition, and the layout timing which delivers those events remain device assertions.",
+    "The renderer requests initial button focus and recovers the popup after the same mounted button hides. The retained Android API 36 app blurred Hide after layout and moved input focus to Open. The repaired manager recovered popup focus in a mounted Android window and preserved intentional outside focus. Installed Fabric delivery of that repair and the original DOM active-element assertion remain open.",
 });
 dedicatedCases[popoverGeometryFile] = {
   ...dedicatedCases[popoverGeometryFile],
@@ -3534,13 +3534,14 @@ behaviorResiduals.push(
     file: "src/dialog/popup/DialogPopup.test.tsx",
     title: dialogContentsTrapFocus,
     remaining:
-      "The packed renderer observes the first editor focus request and Android trap registration through a stock display: contents View, and DialogContentsTabTest cycles the packed Android scope on a mounted JVM hierarchy. The retained iPhone Fabric app focused the first editor on initial open after the fix. Simulator HID delivered Tab, Tab and Shift+Tab to that editor as text, leaving iOS traversal unsatisfied. Browser form layout, browser focus guards, and Android Fabric hardware delivery remain open.",
+      "The packed renderer observes first-editor focus and Android trap registration through a stock display: contents View. DialogContentsTabTest cycles the Android scope in a mounted window. On the retained iPhone the editor received initial focus. Two Tabs and two Shift+Tabs inserted four literal tabs with Full Keyboard Access off. With the default commands on, the text stayed unchanged and both UIKit focus measurements stayed on the editor. The iOS button cycle, browser form layout and focus guards, and installed Android Fabric key delivery remain open.",
   },
 );
 nativeContracts["dialog-close-activation.native.test.tsx"] = {
   "<Dialog.Close /> › delivers each activation on the same Close host across a real close and reopen": 1,
 };
 nativeContracts["dialog-keyboard-bridge.native.test.tsx"] = {
+  "Android Popover focus bridge › registers the popup and requests Android input focus for its initially selected button": 1,
   "Android Dialog keyboard bridge › requests the mounted popup fallback and disarms the retained scope when closed": 1,
   "Android Dialog keyboard bridge › retains explicit editor focus and suppresses platform focus when requested": 1,
   "Android Dialog keyboard bridge › requests the eligible button after native keyboard activation": 1,
