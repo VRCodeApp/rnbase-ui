@@ -5,6 +5,7 @@ export default createModule(
   `import * as React from "react";
 import { useWindowDimensions } from "react-native";
 import { measureNativeRect, type NativeRect } from "../../internals/useNativeAnchoredLayout.native";
+import { useDirection } from "../../internals/direction-context/DirectionContext";
 import type { SelectStore } from "../store";
 
 export function useNativeSelectAlignment(
@@ -15,6 +16,7 @@ export function useNativeSelectAlignment(
   style: React.CSSProperties,
 ): React.CSSProperties | null {
   const { width, height } = useWindowDimensions();
+  const rtl = useDirection() === "rtl";
   const selected = store.useState("selectedIndex");
   const [offset, setOffset] = React.useState<{ left: number; top: number } | null>(null);
   const { left, top, opacity } = style;
@@ -26,27 +28,29 @@ export function useNativeSelectAlignment(
     }
 
     let current = true;
-    const item =
-      store.context.selectedItemTextRef.current ??
-      store.context.listRef.current[selected ?? 0] ??
-      store.context.firstItemTextRef.current;
+    const itemText = store.context.selectedItemTextRef.current ?? store.context.firstItemTextRef.current;
     const nodes = [
       positioner.parentElement,
       positioner,
-      store.context.valueRef.current ?? trigger,
-      item,
+      trigger,
+      store.context.valueRef.current,
+      itemText,
     ];
     const pending = nodes.map(
       (node) => new Promise<NativeRect | null>((resolve) => measureNativeRect(node, resolve)),
     );
-    void Promise.all(pending).then(([parent, popup, value, target]) => {
+    void Promise.all(pending).then(([parent, popup, anchor, value, target]) => {
       if (!current) return;
-      if (!parent || !popup || !value || !target || popup.height > height || popup.width > width) {
+      if (!parent || !popup || !anchor || popup.height > height || popup.width > width) {
         setOffset(null);
         return;
       }
-      const x = value.x - (target.x - popup.x);
-      const y = value.y + value.height / 2 - (target.y - popup.y + target.height / 2);
+      const x = value && target
+        ? popup.x + (rtl ? value.x + value.width - target.x - target.width : value.x - target.x)
+        : anchor.x + (rtl ? anchor.width - popup.width : 0);
+      const y = value && target
+        ? popup.y + value.y + value.height / 2 - target.y - target.height / 2
+        : anchor.y;
       setOffset({
         left: Math.min(Math.max(x, 0), width - popup.width) - parent.x,
         top: Math.min(Math.max(y, 0), height - popup.height) - parent.y,
@@ -55,7 +59,7 @@ export function useNativeSelectAlignment(
     return () => {
       current = false;
     };
-  }, [active, height, left, opacity, positioner, selected, store, top, trigger, width]);
+  }, [active, height, left, opacity, positioner, rtl, selected, store, top, trigger, width]);
 
   return active && offset ? { ...style, ...offset } : null;
 }

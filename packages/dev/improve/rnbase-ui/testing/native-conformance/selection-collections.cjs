@@ -6,6 +6,7 @@ const { collectionBrowserGaps } = require("#collection-gaps");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
+const selectFollowup = require("#select-followup-catalog");
 const {
   comboboxPortableCases,
   comboboxBrowserGaps,
@@ -1347,6 +1348,10 @@ const dedicatedCases = {
   },
 };
 
+for (const [path, fixtures] of Object.entries(selectFollowup.dedicatedCases)) {
+  dedicatedCases[path] = { ...dedicatedCases[path], ...fixtures };
+}
+
 const nativeContracts = {
   "select-popup-lifecycle.native.test.tsx": {
     "commits one value request and one close request from an externally opened controlled Select": 1,
@@ -1441,6 +1446,7 @@ const behaviorResiduals = [
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
 behaviorResiduals.push(...comboboxEditorResiduals);
+behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(
   ...menuRovingCases.map((title) => ({
     file: "src/menu/root/MenuRoot.test.tsx",

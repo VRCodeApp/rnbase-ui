@@ -1,0 +1,275 @@
+import * as React from "react";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Select } from "@rnbase-ui/react/select";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { StyleSheet, View } from "react-native";
+
+const {
+  renderSelectKeyboardFixture,
+  selectKeyboard,
+  selectKeyboardPointer,
+  selectKeyboardRef,
+} = require("#select-keyboard-fixture");
+const { renderFixture } = require("#fixture");
+
+type Rect = readonly [x: number, y: number, width: number, height: number];
+type Measure = (...rect: Rect) => void;
+type NativeHost = { measureInWindow: (receive: Measure) => void };
+type Option = { value: string; label: string; text: Rect };
+type Geometry = {
+  trigger: Rect;
+  value: Rect;
+  positioner: Rect;
+  options: Option[];
+};
+
+const node = (testID: string) => screen.getByTestId(testID, { includeHiddenElements: true });
+const [parentX, parentY] = [8, 11];
+
+function measuredHost<T extends object>(
+  rect: Rect | (() => Rect),
+  parent?: () => NativeHost | null,
+) {
+  return (host: T | null) => {
+    if (!host) return;
+    Object.defineProperty(host, "measureInWindow", {
+      configurable: true,
+      value: (receive: Measure) => receive(...(typeof rect === "function" ? rect() : rect)),
+    });
+    if (parent) Object.defineProperty(host, "parentElement", { configurable: true, get: parent });
+  };
+}
+
+function Dimensions({
+  geometry,
+  defaultValue,
+  open,
+  direction = "ltr",
+  valuePlaceholder,
+  withList = false,
+  noItemText = false,
+  showBackdrop = false,
+  align = true,
+  side,
+}: {
+  geometry: Geometry;
+  defaultValue?: string;
+  open?: boolean;
+  direction?: "ltr" | "rtl";
+  valuePlaceholder?: string;
+  withList?: boolean;
+  noItemText?: boolean;
+  showBackdrop?: boolean;
+  align?: boolean;
+  side?: Select.Positioner.Props["side"];
+}) {
+  const parent = React.useRef<NativeHost | null>(null);
+  const measureParent = measuredHost<React.ComponentRef<typeof View>>([parentX, parentY, 390, 640]);
+  const measurePositioner = measuredHost(geometry.positioner, () => parent.current);
+  const measureTrigger = measuredHost(geometry.trigger);
+  const triggerFocus = selectKeyboardRef("trigger");
+  const items = geometry.options.map(({ value, label, text }) => (
+    <Select.Item key={value} value={value} testID={value} ref={measuredHost(text)}>
+      {noItemText ? (
+        label
+      ) : (
+        <Select.ItemText testID={`text-${value}`} ref={measuredHost(text)}>
+          {label}
+        </Select.ItemText>
+      )}
+    </Select.Item>
+  ));
+  return (
+    <DirectionProvider direction={direction}>
+      <Select.Root open={open} defaultValue={defaultValue}>
+        <Select.Trigger
+          testID="trigger"
+          ref={(host) => {
+            measureTrigger(host);
+            triggerFocus(host);
+          }}
+        >
+          <Select.Value
+            testID="value"
+            ref={measuredHost(geometry.value)}
+            placeholder={valuePlaceholder}
+          />
+        </Select.Trigger>
+        <Select.Portal>
+          {showBackdrop && <Select.Backdrop testID="backdrop" />}
+          <View
+            ref={(host) => {
+              measureParent(host);
+              parent.current = host;
+            }}
+          >
+            <Select.Positioner
+              alignItemWithTrigger={align}
+              side={side}
+              testID="positioner"
+              ref={measurePositioner}
+            >
+              <Select.Popup testID="popup" ref={selectKeyboardRef("popup")}>
+                {withList ? <Select.List>{items}</Select.List> : items}
+              </Select.Popup>
+            </Select.Positioner>
+          </View>
+        </Select.Portal>
+      </Select.Root>
+    </DirectionProvider>
+  );
+}
+
+async function openWithMouse(user: { press: (host: ReturnType<typeof node>) => Promise<void> }) {
+  await selectKeyboardPointer(node("trigger"), "pointerDown");
+  await user.press(node("trigger"));
+}
+
+async function assertAligned(
+  geometry: Geometry,
+  option: string,
+  edge: "left" | "right" | "center",
+) {
+  const selected = geometry.options.find(({ value }) => value === option);
+  if (!selected) throw new Error(`Missing native option ${option}`);
+  expect(node(`text-${option}`)).toHaveTextContent(selected.label);
+  await waitFor(() => {
+    const positioner = node("positioner");
+    expect(positioner).toHaveProp("data-side", "none");
+    const style = StyleSheet.flatten(positioner.props.style);
+    const [x, y, width, height] = selected.text;
+    const [valueX, valueY, valueWidth, valueHeight] = geometry.value;
+    if (edge === "center") {
+      const actual = parentY + style.top + y - geometry.positioner[1] + height / 2;
+      expect(Math.abs(actual - (valueY + valueHeight / 2))).toBeLessThan(1);
+    } else {
+      const actual =
+        parentX + style.left + x - geometry.positioner[0] + (edge === "right" ? width : 0);
+      expect(Math.abs(actual - (valueX + (edge === "right" ? valueWidth : 0)))).toBeLessThan(1);
+    }
+  });
+}
+
+function inlineGeometry(direction: "ltr" | "rtl", padding = false): Geometry {
+  const rtl = direction === "rtl";
+  return {
+    trigger: [100, 96, 160, 40],
+    value: [rtl ? 140 : 112, 107, 92, 16],
+    positioner: [100, 136, padding ? 220 : 180, 80],
+    options: [
+      {
+        value: "with-longer-label",
+        label: "With longer label",
+        text: [rtl ? 115 : padding ? 148 : 124, 145, rtl ? 130 : 100, 16],
+      },
+      { value: "other", label: "Other option", text: [124, 174, 90, 16] },
+    ],
+  };
+}
+
+describe("<Select.Popup />", () => {
+  it("aligns the selected item with the trigger inline start in ltr", async () => {
+    const geometry = inlineGeometry("ltr");
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions geometry={geometry} open defaultValue="with-longer-label" />,
+    );
+    await assertAligned(geometry, "with-longer-label", "left");
+  });
+
+  it("aligns the selected item with the trigger inline start in ltr when popup padding shifts the item text", async () => {
+    const geometry = inlineGeometry("ltr", true);
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions geometry={geometry} open defaultValue="with-longer-label" />,
+    );
+    await assertAligned(geometry, "with-longer-label", "left");
+  });
+
+  it("aligns the selected item with the trigger inline end in rtl", async () => {
+    const geometry = inlineGeometry("rtl");
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions geometry={geometry} open defaultValue="with-longer-label" direction="rtl" />,
+    );
+    await assertAligned(geometry, "with-longer-label", "right");
+  });
+
+  it("aligns the popup with the trigger inline end in rtl when no selected item text is available", async () => {
+    const geometry = inlineGeometry("rtl");
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions
+        geometry={geometry}
+        open
+        valuePlaceholder="اختر لهجة"
+        direction="rtl"
+        noItemText
+      />,
+    );
+    await waitFor(() => {
+      const positioner = node("positioner");
+      expect(positioner).toHaveProp("data-side", "none");
+      const left = StyleSheet.flatten(positioner.props.style).left;
+      const popupRight = parentX + left + geometry.positioner[2];
+      expect(Math.abs(popupRight - (geometry.trigger[0] + geometry.trigger[2]))).toBeLessThan(1);
+    });
+  });
+
+  it("keeps item text aligned with the trigger after reopening", async () => {
+    const geometry: Geometry = {
+      trigger: [100, 96, 176, 40],
+      value: [114, 108, 80, 16],
+      positioner: [100, 136, 220, 86],
+      options: [
+        { value: "apple", label: "Apple", text: [110, 164, 32, 16] },
+        { value: "banana", label: "Banana", text: [110, 196, 48, 16] },
+      ],
+    };
+    const { user } = await renderSelectKeyboardFixture(
+      renderFixture,
+      <Dimensions geometry={geometry} withList valuePlaceholder="Select produce" />,
+    );
+    await openWithMouse(user);
+    await assertAligned(geometry, "apple", "center");
+    await selectKeyboard("{Escape}", () => node("popup"));
+    expect(node("trigger").props.accessibilityState).toMatchObject({ expanded: false });
+    await openWithMouse(user);
+    await assertAligned(geometry, "apple", "center");
+    await user.press(node("banana"));
+    expect(node("trigger").props.accessibilityState).toMatchObject({ expanded: false });
+    await openWithMouse(user);
+    expect(node("banana").props.accessibilityState).toMatchObject({ selected: true });
+    await assertAligned(geometry, "banana", "center");
+  });
+});
+
+describe("<Select.Trigger />", () => {
+  describe("style hooks", () => {
+    it("sets data-popup-side to the current popup side", async () => {
+      const geometry = inlineGeometry("ltr");
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Dimensions geometry={geometry} align={false} side="right" showBackdrop />,
+      );
+      expect(node("trigger")).not.toHaveProp("data-popup-side");
+      await openWithMouse(user);
+      await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "right"));
+      expect(node("trigger")).toHaveProp("data-popup-side", "right");
+      await fireEvent.press(node("backdrop"));
+      expect(screen.queryByTestId("popup")).toBeNull();
+      expect(node("trigger")).not.toHaveProp("data-popup-side");
+    });
+
+    it("sets data-popup-side to the resolved side when alignItemWithTrigger is active", async () => {
+      const geometry = inlineGeometry("ltr");
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Dimensions geometry={geometry} defaultValue="with-longer-label" />,
+      );
+      await openWithMouse(user);
+      await assertAligned(geometry, "with-longer-label", "left");
+      expect(node("trigger")).toHaveProp("data-popup-side", "bottom");
+    });
+  });
+});

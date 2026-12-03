@@ -35,6 +35,7 @@
     "#overlay-gaps": "./overlay-gaps.cjs",
     "#selection": "./selection.cjs",
     "#select-keyboard-fixture": "./select-keyboard-fixture.jsx",
+    "#select-followup-catalog": "./select-followup-catalog.cjs",
     "#select-keyboard-source": "./select-keyboard-source.cjs",
     "#select-scroll-fixture": "./select-scroll-fixture.jsx",
     "#select-scroll-source": "./select-scroll-source.cjs",
