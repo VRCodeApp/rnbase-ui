@@ -127,3 +127,83 @@ export function createOverlaysEdits(root: Node, file: string) {
     callOptions,
   };
 }
+
+export function addNativePopupEnter({
+  addAfter,
+  edits,
+  findKind,
+  importFrom,
+  replace,
+}: ReturnType<typeof createOverlaysEdits>) {
+  addAfter(
+    importFrom("../../internals/useOpenChangeComplete"),
+    "\nimport { useStableCallback } from '@base-ui/utils/useStableCallback';",
+  );
+  addAfter(
+    importFrom("../../utils/popups/popupStoreUtils"),
+    `
+
+type NativePopupEnter = (complete: () => void) => void | (() => void);
+
+function useNativePopupEnter(
+  open: boolean,
+  ref: React.RefObject<HTMLElement | null>,
+  enter: NativePopupEnter | undefined,
+  onComplete: () => void,
+) {
+  const completed = React.useRef(false);
+  const complete = useStableCallback(() => {
+    if (open && !completed.current) {
+      completed.current = true;
+      onComplete();
+    }
+  });
+
+  useOpenChangeComplete({ enabled: enter == null, open, ref, onComplete: complete });
+
+  React.useLayoutEffect(() => {
+    if (!open) {
+      completed.current = false;
+      return undefined;
+    }
+    if (!enter || completed.current) {
+      return undefined;
+    }
+
+    let active = true;
+    const stop = enter(() => {
+      if (active) complete();
+    });
+    return () => {
+      active = false;
+      if (!completed.current) stop?.();
+    };
+  }, [complete, enter, open]);
+}
+`,
+  );
+  const spread = findKind(
+    "rest_pattern",
+    (node) => node.text() === "...elementProps",
+    "popup props rest pattern",
+  );
+  edits.push(spread.replace("onEnter,\n    ...elementProps"));
+  replace(
+    "useOpenChangeComplete($OPTIONS);",
+    "useNativePopupEnter(open, store.context.popupRef, onEnter, () => store.context.onOpenChangeComplete?.(true));",
+  );
+  addAfter(
+    findKind(
+      "property_signature",
+      (node) => node.field("name")?.text() === "finalFocus",
+      "popup finalFocus",
+    ),
+    `;
+  /**
+   * Runs a native entry animation and calls complete when it finishes.
+   * A different function restarts an unfinished entry. Return a cleanup to
+   * stop the animation if the popup closes or its entry is replaced.
+   */
+  onEnter?: NativePopupEnter | undefined`,
+  );
+}

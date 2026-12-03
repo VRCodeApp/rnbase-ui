@@ -2892,6 +2892,34 @@ for (const [title, remaining] of Object.entries(toolbarPopupKeyChecks)) {
   });
 }
 
+const dialogEnterSuite = "<Dialog.Root /> › when using $name › prop: onOpenChangeComplete";
+const dialogEnterChecks = {
+  "waits for a restarted enter animation to finish":
+    "All three Dialog arrangements start and replace real 50 ms RN Animated runs and compare exact completion and cancellation callbacks. Native enters through Popup onEnter and the swap control is inside the modal. Automatic style-animation discovery is browser-specific.",
+  "does not get called on open when dismissed during the enter animation":
+    "All three Dialog arrangements press the native backdrop during a real 200 ms entry and verify the interrupted entry and completed exit. Native registers entry through Popup onEnter and retains exit with preventUnmountOnClose and the public unmount action.",
+};
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["overlay-entry-animations.native.test.tsx"] =
+  cases(dialogEnterSuite, ...Object.keys(dialogEnterChecks));
+for (const [title, remaining] of Object.entries(dialogEnterChecks)) {
+  behaviorResiduals.push({
+    file: "src/dialog/root/DialogRoot.test.tsx",
+    title: `${dialogEnterSuite} › ${title}`,
+    remaining,
+  });
+}
+const retainedPopoverOpening =
+  "Popover popup transition state › starts each opening once when the popup is kept mounted";
+dedicatedCases["popover/popup/PopoverPopupTransitionState.test.tsx"] = {
+  "overlay-entry-animations.native.test.tsx": [retainedPopoverOpening],
+};
+behaviorResiduals.push({
+  file: "src/popover/popup/PopoverPopupTransitionState.test.tsx",
+  title: retainedPopoverOpening,
+  remaining:
+    "Native runs two actual 10 second Animated entries and a retained exit, checks every original open state and completion, and verifies the same mounted popup. Entry uses Popup onEnter and exit uses the public retention and unmount actions. Style-animation discovery remains specific to web.",
+});
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

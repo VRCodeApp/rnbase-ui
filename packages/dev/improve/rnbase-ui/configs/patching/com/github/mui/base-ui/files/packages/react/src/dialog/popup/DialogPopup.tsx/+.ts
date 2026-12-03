@@ -1,12 +1,11 @@
 import { definePatch } from "#patch";
 
-import { createOverlaysEdits } from "#overlays";
+import { addNativePopupEnter, createOverlaysEdits } from "#overlays";
 export default definePatch({
   native: (root, file) => {
-    const { edits, one, replace, findKind, importFrom, addAfter, pair } = createOverlaysEdits(
-      root,
-      file,
-    );
+    const overlay = createOverlaysEdits(root, file);
+    const { edits, one, replace, findKind, importFrom, addAfter, pair } = overlay;
+    addNativePopupEnter(overlay);
     addAfter(
       importFrom("../../internals/useRenderElement"),
       "\nimport { useRenderedId } from '../../internals/resolveRenderedId';",
