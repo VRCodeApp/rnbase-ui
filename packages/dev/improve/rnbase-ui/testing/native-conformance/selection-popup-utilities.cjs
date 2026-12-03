@@ -248,6 +248,7 @@ const registryCases = [
   "descendants returns the descendants and $name",
   "descendants in a deep tree $name",
   "descendants includes open descendants behind contextless intermediary nodes",
+  "ancestors returns an array of ancestors",
   "getNode returns the node with the given id",
 ];
 
@@ -351,8 +352,6 @@ for (const selection of Object.values(behaviorCases)) {
 const browserOnlySuites = {
   "element.test.ts":
     "Checks composed paths and Shadow DOM in isEventTargetWithin. Native dismissal uses the native overlay ownership and responder path.",
-  "interactions/safePolygon.test.ts":
-    "Checks the browser close handler driven by document-level mouse movement and CSS pointer events. Native hover uses measured host bounds and its own handoff timers.",
   "positioning/hideMiddleware.test.ts":
     "The native layout engine does not execute the browser Floating UI hide middleware.",
   "useTriggerFocusGuards.test.tsx":
@@ -379,9 +378,68 @@ const behaviorResiduals = measuredInlineCases.map((title) => ({
     "Native Preview Card invokes the same line-selection geometry and verifies measured placement. The browser Floating UI middleware reset and platform rect conversion are web-specific.",
 }));
 
+const hoverIntent = "Preview Card native hover intent";
+const placements = ["top", "bottom", "left", "right"];
+const nativeContracts = {
+  "preview-card-hover-intent.native.test.tsx": Object.fromEntries(
+    [
+      ...placements.map(
+        (side) =>
+          `hands off through the trough on ${side} placement within the native grace period`,
+      ),
+      ...placements.map(
+        (side) => `waits for the native timeout when moving away on ${side} placement`,
+      ),
+      "resets handoff timing for a later hover gesture",
+      "holds a direct open descendant after the pointer enters its native host",
+      "holds a contextless open descendant after the pointer enters its native host",
+      "closes after the hover timeout with a kept-mounted closed descendant",
+      "does not infer a descendant target from unrelated coordinates alone",
+      "routes Escape to the open child before the parent across a contextless node",
+      "lets Escape dismiss a parent with a kept-mounted closed child",
+    ].map((title) => [`${hoverIntent} › ${title}`, 1]),
+  ),
+};
+
+const safePolygonDispositions = {
+  "does not close when a nested child is open": {
+    status: "unported-behavior",
+    reason:
+      "Native Preview Card retains the parent for a pointer leave that identifies the open child. The renderer also verifies that coordinates alone still take the native timeout path, so an open child alone does not block unrelated movement.",
+  },
+  "does not close when an open nested child is behind a contextless intermediary node": {
+    status: "unported-behavior",
+    reason:
+      "The native hover fixture verifies child ownership through a contextless popup node using the child's delivered enter event without relatedTarget. Native does not infer that handoff from document-level movement alone.",
+  },
+  "closes after intent timeout when no nested child is open": {
+    status: "browser-only",
+    reason:
+      "Exercises the browser safePolygon close handler. A native Preview Card fixture independently verifies the native timeout and a kept-mounted closed child.",
+  },
+  "keeps open while moving through the trough on %s placement": {
+    status: "unported-behavior",
+    reason:
+      "Native measurements and all four pinned trough points hand off to the popup within the grace period. The native trigger gives the same grace period to points outside the corridor and does not track the intervening pointer path.",
+  },
+  "closes when moving away from corridor on %s placement": {
+    status: "unported-behavior",
+    reason:
+      "All four native trials with the pinned move-away points stay open until the 40 ms hover timeout. Native Preview Card does not dismiss immediately based on the movement corridor.",
+  },
+  "resets traversal state for a new handler invocation": {
+    status: "browser-only",
+    reason:
+      "Checks traversal state in the browser safePolygon closure. The separate native renderer fixture verifies grace-period reset between two right-side hover gestures.",
+  },
+};
+
 function popupUtilityDisposition(file, title) {
   if (!file.startsWith(`src/${pathPrefix}`)) return undefined;
   const path = file.slice(`src/${pathPrefix}`.length);
+  if (path === "interactions/safePolygon.test.ts") {
+    return safePolygonDispositions[title.split(" › ").at(-1)];
+  }
   if (Object.hasOwn(browserOnlySuites, path)) {
     return { status: "browser-only", reason: browserOnlySuites[path] };
   }
@@ -395,17 +453,29 @@ function popupUtilityDisposition(file, title) {
         "Uses DOM client rects, browser mouse handlers, or directly invokes the web middleware. Native Preview Card uses React Native text line metrics and the shared line geometry.",
     };
   }
-  if (
-    path === "tree/PopupTreeRegistry.test.ts" &&
-    /› (ancestors|hasBlockingChild|descendantContains) /.test(title)
-  ) {
-    return {
-      status: "browser-only",
-      reason:
-        "Checks the registry queries used by browser focus, dismissal, or DOM containment. Native overlays track these relationships via their host and responder tree.",
-    };
+  if (path === "tree/PopupTreeRegistry.test.ts") {
+    if (title.startsWith("PopupTreeRegistry › hasBlockingChild ")) {
+      return {
+        status: "browser-only",
+        reason:
+          "Exercises the registry's browser Escape and outside-press bubble flags. Native overlays dispatch through their own layer registry. Native Preview Card tests cover an open descendant receiving Escape first and a kept-mounted closed descendant leaving Escape with its parent.",
+      };
+    }
+    if (title.startsWith("PopupTreeRegistry › descendantContains ")) {
+      return {
+        status: "browser-only",
+        reason:
+          "Exercises browser DOM containment and optional inclusion of closed nodes or triggers. Native Preview Card tests cover an open descendant's reported host through both direct and contextless ancestry, using native target identity and ancestry.",
+      };
+    }
   }
   return undefined;
 }
 
-module.exports = { behaviorCases, dedicatedCases, behaviorResiduals, popupUtilityDisposition };
+module.exports = {
+  behaviorCases,
+  dedicatedCases,
+  behaviorResiduals,
+  nativeContracts,
+  popupUtilityDisposition,
+};
