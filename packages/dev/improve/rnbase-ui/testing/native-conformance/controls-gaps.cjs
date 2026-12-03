@@ -56,11 +56,6 @@ const behaviorGaps = [
     "Dispatches a DOM paste event with clipboardData set to null. Requires visible 12 and one input-paste callback with 12. Core TextInput exposes the result of an edit and has no null-clipboard event.",
   ),
   ...gaps(
-    "checkbox/root/CheckboxRoot.test.tsx",
-    /sets the native input state when indeterminate|keeps the native input state when checked changes|sets grouped parent native input state/,
-    hiddenInput,
-  ),
-  ...gaps(
     "number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.test.tsx",
     /renders when using mouse input|only renders a cursor for the active scrub area|handles pointer lock denial|does not render after a quick tap when pointer lock resolves later/,
     pointerLock,

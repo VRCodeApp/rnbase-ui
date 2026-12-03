@@ -250,6 +250,25 @@ const originalCases = [
     ],
   ],
   [
+    checkbox,
+    "<Checkbox.Root /> › prop: indeterminate",
+    "checkbox-indeterminate.native.test.tsx",
+    [
+      [
+        "sets the native input state when indeterminate",
+        "The native checkbox host exposes a mixed accessibility state and the root's style callback reports indeterminate independently of checked. The hidden HTML input.indeterminate property remains browser coverage.",
+      ],
+      [
+        "keeps the native input state when checked changes while indeterminate remains",
+        "The native checkbox host stays mixed as presses change the controlled boolean submitted by Form. The browser's hidden input click and simultaneous HTML input.checked and input.indeterminate properties remain browser coverage.",
+      ],
+      [
+        "sets grouped parent native input state when manually indeterminate",
+        "The native parent stays mixed across a group selection change until the manual flag is cleared. The parent's hidden HTML input.indeterminate property remains browser coverage.",
+      ],
+    ],
+  ],
+  [
     indicator,
     "<Checkbox.Indicator />",
     interactions,
