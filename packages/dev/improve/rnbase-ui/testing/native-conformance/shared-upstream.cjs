@@ -284,7 +284,15 @@ async function clickPopupListTrigger(node) {
 
 async function render(
   element,
-  { strict, selectFixture, listRefs, focusPropsFixture, pressEditorSpace, wrapList } = {},
+  {
+    strict,
+    selectFixture,
+    listRefs,
+    focusPropsFixture,
+    pressEditorSpace,
+    wrapList,
+    filterableFixture,
+  } = {},
 ) {
   function wrap(node) {
     const content = wrapList ? wrapList(node) : node;
@@ -367,6 +375,9 @@ async function render(
         const target = trigger?.type === "TextInput" ? trigger : (popup ?? trigger);
         if (!target || !key) throw new Error(`Unsupported native key sequence ${sequence}`);
         await keyDown(target, key);
+        // user-event completes a task after releasing the key. A controlled popup
+        // can discard an ignored open request before the next caller action.
+        if (filterableFixture) await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
       },
     },
   };
@@ -1042,6 +1053,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       if (focusPropsFixture) focusPropsFixture.current = null;
       return render(element, {
         wrapList: components.wrapList,
+        filterableFixture: helper === "filterablePopupConformanceTests",
         ...options,
         selectFixture: file.startsWith("src/select/"),
         pressEditorSpace: components.pressEditorSpace,

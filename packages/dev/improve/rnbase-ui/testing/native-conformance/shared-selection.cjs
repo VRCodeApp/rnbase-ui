@@ -612,6 +612,18 @@ for (const part of ["Menu", "Select"]) {
     helper: "filterablePopupConformanceTests",
     nativeFile: "shared-filterable.native.test.tsx",
   };
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The native editor exposes the active item after keyboard opening and clears it on controlled reopening. Physical key and accessibility delivery remain unverified.",
+    },
+    "filterable popup conformance",
+    [
+      "does not highlight an item when a controlled open follows a keyboard open",
+      "does not highlight an item when a controlled open follows an ignored keyboard open",
+    ],
+  );
   addCases(registration, "filterable popup conformance › labels", [
     "uses an explicit label from the $name",
   ]);
