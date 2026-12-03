@@ -17,8 +17,6 @@ const pointerLock = "Requires the browser Pointer Lock API and a software cursor
 const domHydration =
   "Asserts markup before or after React DOM hydration, including DOM ID linkage.";
 const domPointerCapture = "Asserts the DOM Pointer Capture API or its lost-capture lifecycle.";
-const nativeComposition =
-  "The React Native TextInput event interface does not expose the composition phase, so composition-specific ordering is unverified.";
 const unported = "unported-behavior";
 
 const behaviorGaps = [
@@ -242,8 +240,14 @@ const behaviorGaps = [
   ),
   ...gaps(
     "otp-field/input/OTPFieldInput.test.tsx",
-    /commits an IME composition once|ignores keyboard commands while a composition is buffered/,
-    nativeComposition,
+    /commits an IME composition once on compositionend/,
+    "The original buffers Safari's accumulating d, dd and ddd changes and commits once at compositionend. React Native TextInput exposes changed text and event count without composition boundaries.",
+    unported,
+  ),
+  ...gaps(
+    "otp-field/input/OTPFieldInput.test.tsx",
+    /ignores keyboard commands while a composition is buffered/,
+    "The original suppresses an iOS Safari Backspace during an active composition and then ends with empty composing text. React Native exposes key and text events without identifying an active composition.",
     unported,
   ),
   ...gaps(
@@ -254,14 +258,32 @@ const behaviorGaps = [
   ),
   ...gaps(
     "slider/utils/getPushedThumbValues.test.ts",
-    /allows fractional minimum distances|restores pushed thumbs/,
-    "Calls the private push helper with a raw off-grid candidate or a restoring baseline. Public Slider gestures round to the configured step and keep pushed thumbs in place.",
+    /allows fractional minimum distances/,
+    "Calls the private push helper with an off-grid 1.4 candidate and a fractional step count at step 1. The public native fractional-range test covers an on-grid gesture, while public input still rounds to its configured step.",
+    unported,
+  ),
+  ...gaps(
+    "slider/utils/getPushedThumbValues.test.ts",
+    /restores pushed thumbs towards their initial value/,
+    "Calls the private push helper with an explicit initial-value baseline. The public Slider push interaction intentionally leaves the displaced neighbour where the gesture moved it.",
     unported,
   ),
   ...gaps(
     "slider/utils/resolveThumbCollision.test.ts",
-    /controlled range grows|live values shrink/,
-    "The utility injects a cross-length intermediate range. A resize ends that interaction at the public Slider boundary.",
+    /uses current values when a controlled range grows/,
+    "The private collision call swaps against a new three-value range mid-call and returns index 2. Public Slider invalidates the two-thumb gesture when its controlled range grows.",
+    unported,
+  ),
+  ...gaps(
+    "slider/utils/resolveThumbCollision.test.ts",
+    /returns a scalar when the live values shrink/,
+    "The private collision call receives a one-value intermediate array and returns scalar 30. Public Slider clears the old two-thumb gesture, and the caller's scalar or array value shape remains authoritative.",
+    unported,
+  ),
+  ...gaps(
+    "slider/thumb/SliderThumb.test.tsx",
+    /disconnects its ResizeObserver when the slider unmounts during the mount measurement/,
+    "The original records every DOM ResizeObserver registered for the control and checks cancellation during synchronous mount measurement. Native Slider measures through mounted View onLayout callbacks and creates no ResizeObserver to disconnect.",
     unported,
   ),
   ...gaps(

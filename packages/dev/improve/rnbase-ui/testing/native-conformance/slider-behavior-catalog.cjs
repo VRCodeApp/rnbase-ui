@@ -192,6 +192,8 @@ const dedicatedCases = {
         "does not call onValueCommitted on outside taps after a touch interaction",
       ),
       path(root, "events", "should not override the event.target on touch events"),
+      path(root, "events", "should not override the event.target on mouse events"),
+      path(change, "should not react to right clicks"),
     ],
     [focusFixture]: rootFocus,
     [keyboardFixture]: [...keyboardTitles, ...fixedKeyTitles],
@@ -332,6 +334,18 @@ const inputDispatch =
 const validationState =
   "Native error content and the thumb's data-invalid state preserve the validity transitions. The original aria-invalid projection on the nested HTML range input is browser-specific.";
 const behaviorResiduals = [
+  {
+    file: `src/${rootPath}`,
+    title: path(root, "events", "should not override the event.target on mouse events"),
+    remaining:
+      "The control and native ancestor observe the same injected pointer and its original target. An accepted measured responder event projects the change target only on a copy. Browser document listeners remain outside the fixture.",
+  },
+  {
+    file: `src/${rootPath}`,
+    title: path(change, "should not react to right clicks"),
+    remaining:
+      "A secondary native pointer notification reaches both handlers unchanged and produces no change or commit. The primary responder control case still moves the thumb. OS button routing and a compatibility touch synthesized from the same press are outside this fixture.",
+  },
   ...residual(
     rootPath,
     [rootAria],
@@ -519,6 +533,9 @@ const behaviorGaps = [
 }));
 
 const nativeContracts = {
+  [gestureAndLayoutFixture]: {
+    "preserves an exact fractional step gap while pushing a range with measured input": 1,
+  },
   [focusFixture]: {
     "Slider native focus › focuses the first eligible thumb and keeps an already focused thumb on invalid submit": 1,
     "Slider native focus › blurs only the focused thumb when disabled through the %s": 2,

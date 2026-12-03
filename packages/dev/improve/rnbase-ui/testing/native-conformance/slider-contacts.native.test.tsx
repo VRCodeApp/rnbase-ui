@@ -2,6 +2,7 @@ import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Text, View, type ViewProps } from "react-native";
 import { Slider } from "@rnbase-ui/react/slider";
+import { nativeBubble, nativePublicHost } from "#overlay-fixture";
 
 const { dirname, join } = jest.requireActual<{
   dirname: (path: string) => string;
@@ -85,7 +86,13 @@ async function renderCancelTestSlider({
   thumb = true,
   child = false,
   parentProps,
-}: { thumb?: boolean; child?: boolean; parentProps?: ViewProps } = {}) {
+  onControlPointerDown,
+}: {
+  thumb?: boolean;
+  child?: boolean;
+  parentProps?: ViewProps;
+  onControlPointerDown?: ViewProps["onPointerDown"];
+} = {}) {
   const onValueChange = jest.fn();
   const onValueCommitted = jest.fn();
   const dispatch = createResponderDispatcher();
@@ -100,7 +107,7 @@ async function renderCancelTestSlider({
           onValueChange={onValueChange}
           onValueCommitted={onValueCommitted}
         >
-          <Slider.Control testID="control">
+          <Slider.Control testID="control" onPointerDown={onControlPointerDown}>
             {child && <Text testID="track-text">Track</Text>}
             {thumb && <Slider.Thumb testID="thumb" />}
           </Slider.Control>
@@ -130,6 +137,70 @@ async function renderCancelTestSlider({
     setDisabled: (disabled: boolean) => rerender(<TestSlider disabled={disabled} />),
   };
 }
+
+describe("<Slider.Root />", () => {
+  describe("events", () => {
+    it("should not override the event.target on mouse events", async () => {
+      const onControlPointerDown = jest.fn();
+      const onParentPointerDown = jest.fn();
+      const { control, target, dispatch, onValueChange } = await renderCancelTestSlider({
+        onControlPointerDown,
+        parentProps: { onPointerDown: onParentPointerDown },
+      });
+      const host = nativePublicHost(control);
+      const pointer = { target: target.tag, pointerType: "mouse", button: 0, buttons: 1 };
+      await nativeBubble(control, "onPointerDown", { nativeEvent: pointer });
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(onControlPointerDown).toHaveBeenCalledTimes(1);
+      expect(onParentPointerDown).toHaveBeenCalledTimes(1);
+      const [ancestorEvent] = onParentPointerDown.mock.calls[0];
+      expect(ancestorEvent.target === host).toBe(true);
+      expect(ancestorEvent.nativeEvent).toBe(pointer);
+      expect(onControlPointerDown.mock.calls[0][0]).toBe(ancestorEvent);
+
+      const contact = touch(target, 1, 41);
+      await dispatch("topTouchStart", target, [contact]);
+      expect(onValueChange).toHaveBeenCalledWith(
+        41,
+        expect.objectContaining({ reason: "track-press", activeThumbIndex: 0 }),
+      );
+      const changeEvent = onValueChange.mock.calls[0][1].event;
+      expect(changeEvent.target).toEqual({ value: 41, name: undefined });
+      expect(changeEvent.changedTouches[0]).toBe(contact);
+      expect(contact.target).toBe(target.tag);
+      expect(pointer.target).toBe(target.tag);
+      expect(ancestorEvent.target === host).toBe(true);
+      await dispatch("topTouchEnd", target, [contact], []);
+    });
+  });
+
+  describe("prop: onValueChange", () => {
+    it("should not react to right clicks", async () => {
+      const onControlPointerDown = jest.fn();
+      const onParentPointerDown = jest.fn();
+      const { control, target, dispatch, onValueChange, onValueCommitted } =
+        await renderCancelTestSlider({
+          onControlPointerDown,
+          parentProps: { onPointerDown: onParentPointerDown },
+        });
+      const down = { target: target.tag, pointerType: "mouse", button: 2, buttons: 2, pageX: 41 };
+      await nativeBubble(control, "onPointerDown", { nativeEvent: down });
+      await nativeBubble(control, "onPointerUp", { nativeEvent: { ...down, buttons: 0 } });
+      expect(onControlPointerDown.mock.calls[0][0].nativeEvent).toBe(down);
+      expect(onParentPointerDown.mock.calls[0][0].nativeEvent).toBe(down);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(onValueCommitted).not.toHaveBeenCalled();
+      expect(screen.getByTestId("thumb")).toHaveAccessibilityValue({ now: 20 });
+
+      const primary = touch(target, 1, 41);
+      await dispatch("topTouchStart", target, [primary]);
+      await dispatch("topTouchEnd", target, [primary], []);
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueCommitted).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("thumb")).toHaveAccessibilityValue({ now: 41 });
+    });
+  });
+});
 
 describe("<Slider.Control />", () => {
   it("handles touch interactions that originate on a text node", async () => {

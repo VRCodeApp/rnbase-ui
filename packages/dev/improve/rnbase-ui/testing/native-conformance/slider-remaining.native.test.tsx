@@ -421,6 +421,37 @@ describe("<Slider.Value />", () => {
   });
 });
 
+it("preserves an exact fractional step gap while pushing a range with measured input", async () => {
+  const onValueChange = jest.fn();
+  const onValueCommitted = jest.fn();
+  await render(
+    <MeasuredSlider
+      defaultValue={[0, 1]}
+      min={0}
+      max={10}
+      step={0.2}
+      minStepsBetweenValues={2}
+      onValueChange={onValueChange}
+      onValueCommitted={onValueCommitted}
+    />,
+  );
+  await layout(control(), 100);
+  await fireEvent(control(), "responderGrant", contact(0));
+  await fireEvent(control(), "responderMove", contact(8));
+  expect(thumb()).toHaveAccessibilityValue({ now: 0.8 });
+  expect(thumb(1)).toHaveAccessibilityValue({ now: 1.2 });
+  expect(onValueChange).toHaveBeenLastCalledWith(
+    [0.8, 1.2],
+    expect.objectContaining({ reason: "drag", activeThumbIndex: 0 }),
+  );
+  await fireEvent(control(), "responderRelease", contact(8));
+  expect(onValueCommitted).toHaveBeenCalledTimes(1);
+  expect(onValueCommitted).toHaveBeenCalledWith(
+    [0.8, 1.2],
+    expect.objectContaining({ reason: "drag" }),
+  );
+});
+
 describe("resolveThumbCollision", () => {
   async function start(
     values: number[],
