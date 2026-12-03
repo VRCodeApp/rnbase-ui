@@ -123,6 +123,8 @@ const labelPath = "select/label/SelectLabel.test.tsx";
 const positionerPath = "select/positioner/SelectPositioner.test.tsx";
 const earlyScroll =
   "<Select.Popup /> › does not resize the positioner when the list scrolls before the popup is placed";
+const listOwnsScroll =
+  "<Select.Popup /> › aligned popup scroll resizing › ignores scroll events bubbling to the popup while a Select.List owns scrolling";
 const closedCoordinates =
   "<Select.Positioner /> › kept-mounted positioner › does not retain stale coordinates while closed";
 const viewportFixture = "select-viewport.native.test.tsx";
@@ -138,6 +140,10 @@ const replacedOptions = [
 const formFixture = "select-form-state.native.test.tsx";
 const embeddedFixture = "select-embedded.native.test.tsx";
 const selectionsFixture = "select-selection.native.test.tsx";
+const nativeTouchRelease =
+  "<Select.Item /> › quick selection › should not select on mouseup that follows a touch interaction";
+const nativeClickCancellation =
+  "<Select.Item /> › quick selection › should not select item when onClick calls preventBaseUIHandler during drag-to-select";
 const exitFixture = "select-exit.native.test.tsx";
 const lifecycleFixture = "select-popup-lifecycle.native.test.tsx";
 const exits =
@@ -237,7 +243,7 @@ const dedicatedCases = {
     [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize],
     [embeddedFixture]: popupEmbedded,
     [focusRoutingFixture]: [toolbarKeys],
-    [viewportFixture]: [earlyScroll],
+    [viewportFixture]: [earlyScroll, listOwnsScroll],
     [formFixture]: [
       "<Select.Popup /> › places aria attributes on Select.List instead if it is present",
     ],
@@ -253,7 +259,10 @@ const dedicatedCases = {
     [exitFixture]: [exits, interruptedExit, clearedQueryExit],
     [focusRoutingFixture]: filteredFocus,
   },
-  [itemPath]: { [highlightFixture]: itemFocus },
+  [itemPath]: {
+    [highlightFixture]: itemFocus,
+    [selectionsFixture]: [nativeTouchRelease, nativeClickCancellation],
+  },
   [screenReaderPath]: {
     [selectionsFixture]: screenReader,
     [focusRoutingFixture]: [screenReaderOpen],
@@ -364,6 +373,16 @@ const behaviorResiduals = [
     "Replays typing and Backspace, observes the complete public highlight callback during a retained native exit, and verifies the absence of a highlighted row before public unmount. CSS timing and DOM mutation delivery remain unverified.",
   ),
   ...residual(itemPath, itemFocus, rendererFocus),
+  ...residual(
+    itemPath,
+    [nativeTouchRelease],
+    "Checks the measured native item's touch responder handoff during a drag, followed by a release and a separate successful tap. A browser-generated mouseup following touch remains unverified.",
+  ),
+  ...residual(
+    itemPath,
+    [nativeClickCancellation],
+    "Checks the public onClick cancellation on native touch and accessibility activation and verifies that an uncanceled activation commits once. Held-mouse drag-to-select delivery remains unverified.",
+  ),
   ...residual(popupPath, [toolbarKeys], rendererFocus),
   ...residual(
     rootPath,
@@ -424,6 +443,11 @@ const behaviorResiduals = [
     "Checks both StrictMode rows from native viewport events through manual unmount and reopening. The native fixture closes by Escape. The browser case closes by pressing the trigger.",
   ),
   ...residual(popupPath, [earlyScroll], viewportLayout),
+  ...residual(
+    popupPath,
+    [listOwnsScroll],
+    "A delivered popup scroll leaves the measured geometry and list arrows unchanged, while a native Select.List scroll changes the arrows. Browser scroll-driven popup growth and re-pinning remain unverified.",
+  ),
   ...residual(
     positionerPath,
     [closedCoordinates],

@@ -1768,6 +1768,9 @@ const nativeContracts = {
   "combobox-chip-activation.native.test.tsx": {
     "does not carry a canceled chip focus request into an external reopen": 1,
   },
+  "select-focus-routing.native.test.tsx": {
+    "<Select.Popup /> › keeps text and navigation keys with an embedded native editor": 1,
+  },
   "select-viewport.native.test.tsx": {
     "<Select.Root /> › dynamic items › resets a retained non-modal viewport after replacing its selected option": 1,
   },
