@@ -1,5 +1,7 @@
 import * as React from "react";
 import { Dialog } from "@rnbase-ui/react/dialog";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { Popover } from "@rnbase-ui/react/popover";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import {
@@ -7,6 +9,7 @@ import {
   nativeBubble,
   nativeOutsidePress,
   nativePublicHost,
+  placeNestedFixturePopover,
   renderUnderPortalHost,
 } from "#overlay-fixture";
 import {
@@ -291,6 +294,73 @@ describe("FloatingFocusManager", () => {
         await waitFor(() => expectFocusRequest(requests, "reference"));
         expect(choose.mock.calls).toEqual([["keyboard"], ["touch"], ["keyboard"]]);
       });
+    });
+  });
+
+  describe("JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios", () => {
+    it("returns focus to last connected element", async () => {
+      const requests = observeFocusRequests();
+      function App() {
+        const [drawerOpen, setDrawerOpen] = React.useState(false);
+        const action = React.useRef<React.ComponentRef<typeof Drawer.Close>>(null);
+        const sourceAction = React.useRef<React.ComponentRef<typeof Popover.Close>>(null);
+        return (
+          <>
+            <Popover.Root>
+              <Popover.Trigger testID="parent-reference">Open parent</Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Positioner testID="parent-floating-positioner">
+                  <Popover.Popup testID="parent-floating" initialFocus={sourceAction}>
+                    <Popover.Close
+                      testID="parent-floating-reference"
+                      ref={sourceAction}
+                      onPress={() => setDrawerOpen(true)}
+                    >
+                      Open Drawer
+                    </Popover.Close>
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+            <Drawer.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
+              <Drawer.Portal>
+                <Drawer.Viewport>
+                  <Drawer.Popup testID="child-popup" initialFocus={action}>
+                    <Drawer.Close ref={action} testID="child-reference">
+                      Close Drawer
+                    </Drawer.Close>
+                  </Drawer.Popup>
+                </Drawer.Viewport>
+              </Drawer.Portal>
+            </Drawer.Root>
+          </>
+        );
+      }
+      await renderUnderPortalHost(<App />);
+      await press("parent-reference");
+      await placeNestedFixturePopover("Open parent", "parent-floating");
+      await waitFor(() => expectFocusRequest(requests, "parent-floating-reference"));
+      const opener = screen.getByTestId("parent-floating-reference");
+      const trigger = nativePublicHost(screen.getByTestId("parent-reference"));
+      const source = nativePublicHost(opener);
+      await nativeBubble(opener, "onFocusCapture", { nativeEvent: {} });
+      await nativeBubble(opener, "onFocus", { nativeEvent: {} });
+      await press("parent-floating-reference");
+      expect(screen.queryByTestId("parent-floating")).toBeNull();
+      await waitFor(() => expectFocusRequest(requests, "child-reference"));
+      await flushOverlayCloseFocus();
+      expectFocusRequest(requests, "child-reference");
+
+      requests.mockClear();
+      const escape = await nativeBubble(screen.getByTestId("child-reference"), "onKeyDown", {
+        key: "Escape",
+        nativeEvent: { key: "Escape" },
+      });
+      expect(escape.defaultPrevented).toBe(true);
+      await waitFor(() => expect(screen.queryByTestId("child-popup")).toBeNull());
+      await waitFor(() => expectFocusRequest(requests, "parent-reference"));
+      expect(requests.mock.calls.some(([target]) => target === source)).toBe(false);
+      expect(requests.mock.calls.filter(([target]) => target === trigger)).toHaveLength(1);
     });
   });
 });
