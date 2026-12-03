@@ -1,7 +1,8 @@
 import * as React from "react";
+import { Button } from "@rnbase-ui/react/button";
 import { Select } from "@rnbase-ui/react/select";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 jest.unmock("react-native/Libraries/Components/ScrollView/ScrollView");
 jest.mock("react-native/Libraries/ReactNative/RendererProxy", () => ({
@@ -10,7 +11,7 @@ jest.mock("react-native/Libraries/ReactNative/RendererProxy", () => ({
 }));
 
 const { dispatchCommand } = require("react-native/Libraries/ReactNative/RendererProxy");
-const { renderFixture } = require("#fixture");
+const { queryNativeRole, renderFixture } = require("#fixture");
 const {
   expectSelectKeyboardFocus,
   renderSelectKeyboardFixture,
@@ -40,6 +41,7 @@ function measuredViewport(height: number, rowHeight: number) {
   const width = 180;
   const viewportY = 126;
   let scrollHost: object | null = null;
+  let lastHost: object | null = null;
   let offset = 0;
   const scroll = jest.fn();
   const dispatched = jest.mocked(dispatchCommand);
@@ -53,6 +55,7 @@ function measuredViewport(height: number, rowHeight: number) {
 
   return {
     scroll,
+    nativeHost: () => scrollHost,
     offset: () => offset,
     visibleBounds(index: number) {
       const top = index * rowHeight - offset;
@@ -60,6 +63,10 @@ function measuredViewport(height: number, rowHeight: number) {
     },
     ref(this: void, element: React.ComponentRef<typeof ScrollView> | null) {
       scrollHost = element?.getNativeScrollRef() ?? null;
+      if (scrollHost && scrollHost !== lastHost) {
+        lastHost = scrollHost;
+        offset = 0;
+      }
       measureHost(scrollHost, (receive) => receive(40, viewportY, width, height));
     },
     item(index: number) {
@@ -225,7 +232,170 @@ describe("<Select.FilterProvider><Select.Root/></Select.FilterProvider>", () => 
   });
 });
 
+type Replacement = "while-closed" | "reset-and-open" | "stale-and-open";
+
+async function verifyAlignedReplacement(replacement: Replacement, modal = true) {
+  const viewport = measuredViewport(200, 20);
+  const replaced = jest.fn();
+  const valueChanged = jest.fn();
+  const contentHeight = 800;
+
+  function Options() {
+    const [group, setGroup] = React.useState("a");
+    const [value, setValue] = React.useState<string | null>(null);
+    const [open, setOpen] = React.useState(false);
+    const parent = React.useRef<React.ComponentRef<typeof View> | null>(null);
+    const focusTrigger = selectKeyboardRef("trigger");
+    const controlled = replacement !== "while-closed";
+
+    React.useLayoutEffect(() => {
+      if (group === "b") replaced(value, open);
+    }, [group, open, value]);
+
+    return (
+      <View
+        ref={(host) => {
+          parent.current = host;
+          measureHost(host, (receive) => receive(0, 0, 390, 640));
+        }}
+      >
+        <Button
+          testID="replace"
+          onPress={() => {
+            setGroup("b");
+            if (replacement !== "stale-and-open") setValue(null);
+            if (controlled) setOpen(true);
+          }}
+        >
+          {controlled ? "Replace options and open" : "Replace options"}
+        </Button>
+        <Select.Root
+          value={value}
+          onValueChange={(next, details) => {
+            valueChanged(next, details.reason);
+            setValue(next);
+          }}
+          open={controlled ? open : undefined}
+          onOpenChange={controlled ? setOpen : undefined}
+          modal={modal}
+        >
+          <Select.Trigger
+            testID="trigger"
+            ref={(host) => {
+              measureHost(host, (receive) => receive(32, 120, 160, 36));
+              focusTrigger(host);
+            }}
+          >
+            <Select.Value
+              testID="value"
+              placeholder="Pick one"
+              ref={(host) => measureHost(host, (receive) => receive(44, 129, 72, 18))}
+            />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner
+              testID="positioner"
+              ref={(host) => {
+                measureHost(host, (receive) => receive(32, 126, 180, 200));
+                if (host) {
+                  Object.defineProperty(host, "parentElement", {
+                    configurable: true,
+                    get: () => parent.current,
+                  });
+                }
+              }}
+            >
+              <Select.Popup
+                testID="list"
+                render={<ScrollView ref={viewport.ref} />}
+                style={{ minHeight: 100, maxHeight: 200 }}
+              >
+                {Array.from({ length: 40 }, (_, index) => {
+                  const option = `${group}-${index}`;
+                  return (
+                    <Select.Item key={index} value={option} ref={viewport.item(index)}>
+                      <Select.ItemText ref={viewport.item(index)}>{option}</Select.ItemText>
+                    </Select.Item>
+                  );
+                })}
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </View>
+    );
+  }
+
+  const { user } = await renderSelectKeyboardFixture(renderFixture, <Options />);
+  const openWithMouse = async () => {
+    await selectKeyboardPointer(node("trigger"), "pointerDown");
+    await user.press(node("trigger"));
+  };
+  await openWithMouse();
+  await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "none"));
+  const scrollHost = viewport.nativeHost();
+  expect(scrollHost).not.toBeNull();
+  await viewport.report(contentHeight);
+
+  // Bring the option that the original presses into the native viewport before its press.
+  await viewport.report(contentHeight, 600);
+  expect(viewport.visibleBounds(35)).toEqual({ top: 100, bottom: 120 });
+  await user.press(screen.getByRole("option", { name: "a-35" }));
+  expect(node("value")).toHaveTextContent("a-35");
+  expect(valueChanged.mock.calls).toEqual([["a-35", "item-press"]]);
+  await waitFor(() => expect(queryNativeRole("queryByRole", "list")).toBeNull());
+
+  await user.press(node("replace"));
+  expect(replaced.mock.calls[0]).toEqual([
+    replacement === "stale-and-open" ? "a-35" : null,
+    replacement !== "while-closed",
+  ]);
+  if (replacement === "while-closed") await openWithMouse();
+
+  expect(node("trigger").props.accessibilityState.expanded).toBe(true);
+  expect(queryNativeRole("getByRole", "list") === node("list")).toBe(true);
+  expect(viewport.nativeHost()).not.toBeNull();
+  const retained = viewport.nativeHost() === scrollHost;
+  expect(retained).toBe(!modal);
+  const firstOption = screen.getByRole("option", { name: "b-0" });
+  expect(firstOption).toBeVisible();
+  // Report the retained viewport's current offset, including any real scrollTo command.
+  await viewport.report(contentHeight);
+  await waitFor(() => expect(viewport.offset()).toBe(0));
+  if (retained) expect(viewport.scroll).toHaveBeenLastCalledWith(0);
+  await waitFor(() => expect(node("value")).toHaveTextContent("Pick one"));
+  expect(valueChanged.mock.calls).toEqual(
+    replacement === "stale-and-open"
+      ? [
+          ["a-35", "item-press"],
+          [null, "none"],
+        ]
+      : [["a-35", "item-press"]],
+  );
+  await waitFor(() => {
+    expect(node("positioner")).toHaveProp("data-side", "none");
+    const style = StyleSheet.flatten(node("positioner").props.style);
+    expect(style.top).toEqual(expect.any(Number));
+    const firstOptionTop = style.top + viewport.visibleBounds(0).top;
+    expect(firstOptionTop).toBeGreaterThanOrEqual(style.top);
+  });
+}
+
 describe("<Select.Root />", () => {
+  describe("dynamic items", () => {
+    it("resets aligned positioning after controlled value reset and option replacement", () =>
+      verifyAlignedReplacement("while-closed"));
+
+    it("resets aligned positioning when value reset, option replacement, and controlled open happen together", () =>
+      verifyAlignedReplacement("reset-and-open"));
+
+    it("resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together", () =>
+      verifyAlignedReplacement("stale-and-open"));
+
+    it("resets a retained non-modal viewport after replacing its selected option", () =>
+      verifyAlignedReplacement("stale-and-open", false));
+  });
+
   describe("prop: multiple", () => {
     it("scrolls the first selected item into view on open", async () => {
       const options = Array.from({ length: 100 }, (_, index) => `item ${index}`);

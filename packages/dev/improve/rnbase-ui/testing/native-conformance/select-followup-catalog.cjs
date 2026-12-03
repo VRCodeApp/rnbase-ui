@@ -40,6 +40,11 @@ const earlyScroll =
 const closedCoordinates =
   "<Select.Positioner /> › kept-mounted positioner › does not retain stale coordinates while closed";
 const viewportFixture = "select-viewport.native.test.tsx";
+const replacedOptions = [
+  "resets aligned positioning after controlled value reset and option replacement",
+  "resets aligned positioning when value reset, option replacement, and controlled open happen together",
+  "resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together",
+].map((title) => `<Select.Root /> › dynamic items › ${title}`);
 const formFixture = "select-form-state.native.test.tsx";
 const embeddedFixture = "select-embedded.native.test.tsx";
 const selectionsFixture = "select-selection.native.test.tsx";
@@ -162,7 +167,7 @@ const dedicatedCases = {
   [rootPath]: {
     [alignmentFixture]: [...rootAlignment, firstAlignedHighlight],
     [exitFixture]: [initialClose],
-    [viewportFixture]: rootViewport,
+    [viewportFixture]: [...rootViewport, ...replacedOptions],
     [embeddedFixture]: rootEmbedded,
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
     [highlightFixture]: rootHighlight,
@@ -279,6 +284,11 @@ const behaviorResiduals = [
     "Checks an unhighlighted option's native accessibility activation payload, selection callback and dismissal. Actual screen-reader cursor delivery remains unverified.",
   ),
   ...residual(filterPath, filterViewport, viewportLayout),
+  ...residual(
+    rootPath,
+    replacedOptions,
+    "Verifies the original replacement transactions, expanded state, zero scroll offset and first visible option with native measurements. React Native Modal attaches a fresh ScrollView. Physical viewport geometry and the browser layout remain unverified.",
+  ),
   ...residual(rootPath, [rootViewport[1]], viewportLayout),
   ...residual(
     rootPath,
