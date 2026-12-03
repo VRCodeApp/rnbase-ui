@@ -7,6 +7,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TurboModuleRegistry,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -460,6 +461,7 @@ function PresentationProbe() {
         accessibilityLabel={JSON.stringify({
           renderer: global.nativeFabricUIManager ? "Fabric" : "other",
           bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
+          decodedCache: TurboModuleRegistry.get("RnbaseAvatarDecodedCache") !== null,
           mode,
           cache,
           decodedLookup:

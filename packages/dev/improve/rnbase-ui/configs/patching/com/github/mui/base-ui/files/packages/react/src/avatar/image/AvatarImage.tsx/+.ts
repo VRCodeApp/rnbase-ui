@@ -5,7 +5,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @base-ui/utils/useIsoLayoutEffect",
-        'import { Image, Platform, type ImageProps } from "react-native";',
+        'import { Image, PixelRatio, Platform, StyleSheet, TurboModuleRegistry, type ImageProps, type TurboModule } from "react-native";',
       );
       module.remove(
         "import from ../../internals/types",
@@ -52,8 +52,14 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
   const uri = render || keepMounted || onExit || srcSet || crossOrigin || referrerPolicy
     ? undefined
     : stockImageUri(source, src);
+  const decodedDimensions = uri && getDecodedDimensions(componentProps);
   function newRequest(key: number) {
-    return { sourceKey, key, warm: uri !== undefined && hasWarmImage(sourceKey) };
+    return {
+      sourceKey,
+      key,
+      warm: uri !== undefined && hasWarmImage(sourceKey),
+      decoded: uri && decodedDimensions ? claimDecodedImage(uri, decodedDimensions) : undefined,
+    };
   }
   const [request, setRequest] = React.useState(() => newRequest(0));
   if (request.sourceKey !== sourceKey) {
@@ -77,7 +83,9 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
   const lastVisible = React.useRef<{ key: number; props: AvatarImageProps } | null>(null);
   const [finishedExit, setFinishedExit] = React.useState<number>();
   const [expiredPreview, setExpiredPreview] = React.useState<number>();
-  const preview = uri !== undefined && request.warm && status === "loading" && expiredPreview !== request.key;
+  const waiting = status === "loading" && expiredPreview !== request.key;
+  const decoded = waiting && !!request.decoded && !!decodedDimensions;
+  const preview = waiting && (decoded || (uri !== undefined && request.warm));
   const previous = lastVisible.current;
   const exiting = !visible && !keepMounted && onExit && previous && previous.key !== finishedExit
     ? previous
@@ -176,6 +184,11 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
         imageRef={exiting ? null : forwardedRef}
         status={status}
         preview={preview}
+        decoded={decoded}
+        decodedToken={decodedDimensions ? request.decoded : undefined}
+        onDecodedClaimMiss={() => {
+          if (isCurrent()) setExpiredPreview(request.key);
+        }}
         isCurrent={isCurrent}
         setStatus={setStatus}
       />
@@ -194,6 +207,91 @@ const probeStyle = { position: "absolute", width: 1, height: 1, opacity: 0 } as 
 const warmImageLifetime = 10_000;
 const warmImageLimit = 64;
 const warmImages = new Map<string, { confirmedUntil: number }>();
+
+interface DecodedCache extends TurboModule {
+  claimNetworkImage(uri: string, width: number, height: number, scale: number): string | null;
+}
+
+const decodedCache = Platform.OS === "ios"
+  ? TurboModuleRegistry.get<DecodedCache>("RnbaseAvatarDecodedCache")
+  : null;
+
+function getDecodedDimensions(props: AvatarImageProps): [number, number, number] | undefined {
+  if (!decodedCache || props.className != null || typeof props.style === "function") return undefined;
+  const image = props as ImageProps;
+  if (image.defaultSource || image.blurRadius || image.capInsets || image.tintColor || image.resizeMode === "repeat") {
+    return undefined;
+  }
+  const style = StyleSheet.flatten(image.style);
+  // Yoga must use the requested size as the content box. Layout-dependent
+  // sizing and image transforms keep using the stock cold/loading path.
+  if (style && Object.keys(style).some((key) =>
+    !/^(width|height|border(?:[A-Z][a-zA-Z]*)?Radius|backgroundColor|overflow|opacity)$/.test(key),
+  )) return undefined;
+  const source = image.source;
+  const single = typeof source === "object" && !Array.isArray(source) ? source : undefined;
+  if (single && "bundle" in single) return undefined;
+  const width = style?.width ?? single?.width ?? image.width;
+  const height = style?.height ?? single?.height ?? image.height;
+  const scale = PixelRatio.get();
+  if (typeof width !== "number" || typeof height !== "number" ||
+      width <= 0 || height <= 0 || !Number.isInteger(width * scale) || !Number.isInteger(height * scale)) {
+    return undefined;
+  }
+  return [width, height, scale];
+}
+
+function claimDecodedImage(uri: string, dimensions: [number, number, number]) {
+  try {
+    return decodedCache?.claimNetworkImage(uri, ...dimensions) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+type DecodedImageProps = Omit<ImageProps, "defaultSource" | "source"> & {
+  source: ImageProps["source"][];
+  defaultSource: { uri: string };
+  onDecodedClaimMiss?: () => void;
+};
+type DecodedImageComponent = React.ComponentType<DecodedImageProps & React.RefAttributes<React.ComponentRef<typeof Image>>>;
+let decodedImageComponent: DecodedImageComponent | undefined;
+
+function renderDecodedImage(
+  props: ImageProps & React.RefAttributes<React.ComponentRef<typeof Image>>,
+  token: string,
+  onDecodedClaimMiss: (() => void) | undefined,
+) {
+  // Reuse the stock iOS view config, including event and accessibility
+  // attributes, with the separately registered Fabric image view.
+  if (!decodedImageComponent) {
+    const { get } = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+    const { __INTERNAL_VIEW_CONFIG } = require("react-native/Libraries/Image/ImageViewNativeComponent");
+    decodedImageComponent = get("RnbaseAvatarDecodedImage", () => ({
+      ...__INTERNAL_VIEW_CONFIG,
+      uiViewClassName: "RnbaseAvatarDecodedImage",
+      directEventTypes: {
+        ...__INTERNAL_VIEW_CONFIG.directEventTypes,
+        topDecodedClaimMiss: { registrationName: "onDecodedClaimMiss" },
+      },
+      validAttributes: {
+        ...__INTERNAL_VIEW_CONFIG.validAttributes,
+        defaultSource: true,
+        onDecodedClaimMiss: true,
+      },
+    })) as DecodedImageComponent;
+  }
+  const { source, style, width, height, resizeMode, ...attributes } = props;
+  const resolved = source && typeof source === "object" && !Array.isArray(source) ? source : undefined;
+  return React.createElement(decodedImageComponent, {
+    ...attributes,
+    style: [{ width: resolved?.width ?? width, height: resolved?.height ?? height, overflow: "hidden" }, style],
+    resizeMode: resizeMode ?? "cover",
+    source: [source],
+    defaultSource: { uri: token },
+    onDecodedClaimMiss,
+  });
+}
 
 function stockImageUri(source: ImageProps["source"], src: string | undefined) {
   if (Platform.OS !== "ios" || typeof Image.queryCache !== "function") return undefined;
@@ -241,6 +339,9 @@ interface NativeAvatarImageHostProps {
   imageRef: React.ForwardedRef<HTMLImageElement>;
   status: ImageLoadingStatus;
   preview?: boolean;
+  decoded?: boolean;
+  decodedToken?: string;
+  onDecodedClaimMiss?: () => void;
   isCurrent?: () => boolean;
   setStatus?: (status: ImageLoadingStatus) => void;
   onExit?: AvatarImageProps["onExit"];
@@ -252,6 +353,9 @@ function NativeAvatarImageHost({
   imageRef,
   status,
   preview = false,
+  decoded = false,
+  decodedToken,
+  onDecodedClaimMiss,
   isCurrent,
   setStatus,
   onExit,
@@ -267,6 +371,7 @@ function NativeAvatarImageHost({
     ...elementProps
   } = componentProps;
   const visible = status === "loaded";
+  const accessibleImage = visible || decoded;
   const ending = onExit !== undefined;
   const drawable = visible || preview;
   const hiddenProbe = !drawable && !ending && !keepMounted;
@@ -305,7 +410,13 @@ function NativeAvatarImageHost({
   }
 
   let renderImage = render;
-  if (typeof render === "function") {
+  if (decodedToken) {
+    renderImage = (props) => renderDecodedImage(
+      props as unknown as Parameters<typeof renderDecodedImage>[0],
+      decodedToken,
+      onDecodedClaimMiss,
+    );
+  } else if (typeof render === "function") {
     renderImage = (props, imageState) => {
       // Omitted host props should not erase values supplied by the render callback.
       const definedProps = Object.fromEntries(
@@ -328,7 +439,7 @@ function NativeAvatarImageHost({
       state,
       props: [
         {
-          "aria-hidden": !visible || undefined,
+          "aria-hidden": !accessibleImage || undefined,
           "data-loading": keepMounted && status === "loading" ? "" : undefined,
           "data-error": keepMounted && status === "error" ? "" : undefined,
           onLoad() { setStatus?.("loaded"); },
