@@ -96,6 +96,8 @@ const layouts = StyleSheet.create({
 
 const layout = React.useContext(NativeDrawerLayoutContext);
 
+const setPopupWidth = layout?.setPopupWidth;
+
 useDialogPortalContext();`,
         );
         body.replace(
@@ -186,7 +188,10 @@ React.useLayoutEffect(() => {
     return undefined;
   }, [mounted, notifyParentHasNestedDrawer]);
 
-React.useLayoutEffect(() => () => onPopupHeightChange(0), [onPopupHeightChange]);`,
+React.useLayoutEffect(() => () => {
+    onPopupHeightChange(0);
+    setPopupWidth?.(0);
+  }, [onPopupHeightChange, setPopupWidth]);`,
         );
         body.remove(
           "const mounted",
@@ -225,8 +230,8 @@ React.useLayoutEffect(() => () => onPopupHeightChange(0), [onPopupHeightChange])
       if (popupHeight === 0 || (!hasNestedDrawer && !stretched)) {
         onPopupHeightChange(height);
       }
-      layout?.setPopupWidth(width);
     }
+    if (mounted || width > 0) setPopupWidth?.(width);
   });`,
         );
         body.remove("const setPopupElement");

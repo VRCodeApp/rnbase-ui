@@ -73,7 +73,13 @@ type DrawerLayout = {
   dismissed: boolean;
 };
 
-export const NativeDrawerLayoutContext = React.createContext<DrawerLayout | null>(null);`,
+export const NativeDrawerLayoutContext = React.createContext<DrawerLayout | null>(null);
+
+const popupWidths = new WeakMap<object, number>();
+
+export function getNativeDrawerPopupWidth(store: object) {
+  return popupWidths.get(store) ?? 0;
+}`,
       );
       module.remove(
         'import { findScrollableTouchTarget } from "../../utils/scrollable" ;',
@@ -143,7 +149,13 @@ const backdropState = getNativeDrawerBackdropState(store);`,
           "const providerContext",
           `const [viewportHeight, setViewportHeight] = React.useState(0);
 
-const [popupWidth, setPopupWidth] = React.useState(0);
+const [popupWidth, setMeasuredPopupWidth] = React.useState(0);
+
+const setPopupWidth = React.useCallback((width: number) => {
+    if (width > 0) popupWidths.set(store, width);
+    else popupWidths.delete(store);
+    setMeasuredPopupWidth(width);
+  }, [store]);
 
 const {
     popupHeight,

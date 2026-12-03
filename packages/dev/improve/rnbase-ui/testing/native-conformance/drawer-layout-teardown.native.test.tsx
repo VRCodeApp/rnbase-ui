@@ -11,10 +11,10 @@ interface Observable<T> {
 
 // Observe the packed stores so a public host rerender cannot obscure layout-effect timing.
 const { useDrawerRootContext } = jest.requireActual<{
-  useDrawerRootContext(): { nestedSwipeProgressStore: Observable<number> };
+  useDrawerRootContext: () => { nestedSwipeProgressStore: Observable<number> };
 }>("../../../../../../npm/@rnbase-ui/react/dist/native/drawer/root/DrawerRootContext.js");
 const { useDrawerProviderContext } = jest.requireActual<{
-  useDrawerProviderContext(): {
+  useDrawerProviderContext: () => {
     visualStateStore: Observable<Pick<Drawer.Indent.State, "swipeProgress" | "frontmostHeight">>;
   };
 }>("../../../../../../npm/@rnbase-ui/react/dist/native/drawer/provider/DrawerProviderContext.js");

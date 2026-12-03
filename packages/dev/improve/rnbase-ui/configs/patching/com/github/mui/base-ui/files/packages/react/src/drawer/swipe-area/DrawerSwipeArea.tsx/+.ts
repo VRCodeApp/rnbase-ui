@@ -34,7 +34,8 @@ import { popupStateMapping } from "../../utils/popups/popupStateMapping";`,
       );
       module.replace(
         'import type { DrawerSwipeDirection } from "../root/DrawerRootContext" ;',
-        'import { oppositeDrawerDirection, useNativeDrawerPan } from "../viewport/useNativeDrawerPan.native";',
+        `import { isHorizontalDrawer, oppositeDrawerDirection, useNativeDrawerPan } from "../viewport/useNativeDrawerPan.native";
+import { getNativeDrawerPopupWidth } from "../viewport/DrawerViewport.native";`,
       );
       module.remove(
         "import from ../../internals/useBaseUiId",
@@ -126,7 +127,9 @@ const pan = useNativeDrawerPan({
       setSwiping(true);
     },
     onRelease({ distance, velocity, event }) {
-      if (distance >= 28 || (distance > 12 && velocity >= 0.5)) {
+      const size = isHorizontalDrawer(direction) ? getNativeDrawerPopupWidth(store) : root.popupHeight;
+      const threshold = size > 0 ? size / 2 : 28;
+      if (distance >= threshold || (distance > 12 && velocity >= 0.5)) {
         store.setOpen(
           true,
           createChangeEventDetails(

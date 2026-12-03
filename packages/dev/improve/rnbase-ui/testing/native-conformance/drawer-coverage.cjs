@@ -404,6 +404,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
   const releasedFlickTitle =
     "opens on a quick flick whose only move is already released (buttons: 0)";
+  const measuredSwipeTitle = "uses a size-based swipe threshold by default";
+  const detachedMoveTitle =
+    "expands a collapsed sheet when the first move from a %s leaves the popup";
   const keyboardResiduals = {
     "defers the alignment scroll until the destination stops moving":
       "Native measurements change for several frames, then one visibility alignment command targets the settled geometry. Browser centering and actual device layout and scroll delivery remain open.",
@@ -454,6 +457,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "drawer-responder.native.test.tsx": Object.keys(viewportResponderResiduals).map(
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
+    "drawer-snap-ownership.native.test.tsx": [`<Drawer.Viewport /> › ${detachedMoveTitle}`],
     "drawer-nested-ownership.native.test.tsx": [...nestedViewportTitles, reopenTitle].map(
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
@@ -467,6 +471,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   dedicatedCases[swipeArea]["drawer-responder.native.test.tsx"].push(
     `<Drawer.SwipeArea /> › ${releasedFlickTitle}`,
   );
+  dedicatedCases[swipeArea]["drawer-swipe-size.native.test.tsx"] = [
+    `<Drawer.SwipeArea /> › ${measuredSwipeTitle}`,
+  ];
   const keyboardFixture = "drawer-keyboard.native.test.tsx";
   dedicatedCases[keyboardProvider] = {
     ...dedicatedCases[keyboardProvider],
@@ -484,6 +491,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   nativeContracts[keyboardFixture] = {
     ...nativeContracts[keyboardFixture],
     "<Drawer.VirtualKeyboardProvider /> › alignment on Android › rounds keyboard overlap ($name)": 2,
+  };
+  nativeContracts["drawer-swipe-size.native.test.tsx"] = {
+    "<Drawer.SwipeArea /> › uses measured width for a slow %s drawer opening": 2,
   };
 
   behaviorResiduals.push(
@@ -517,6 +527,18 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `<Drawer.SwipeArea /> › ${releasedFlickTitle}`,
       remaining:
         "The first displaced native release commits one open request, clears swiping and allows a later outside press. Device delivery of a release-only sample and the browser buttons field remain open.",
+    },
+    {
+      file: `src/${swipeArea}`,
+      title: `<Drawer.SwipeArea /> › ${measuredSwipeTitle}`,
+      remaining:
+        "A measured 200pt retained popup rejects a 70pt opening gesture and accepts a 120pt gesture. The browser's during-drag popup mount and native device geometry remain open.",
+    },
+    {
+      file: `src/${viewport}`,
+      title: `<Drawer.Viewport /> › ${detachedMoveTitle}`,
+      remaining:
+        "All three original rows verify a drag stays with a native origin beyond its popup, requests expansion once and preserves the controlled point until accepted. SVG re-hit-testing, the DOM axis marker and physical contact delivery remain open.",
     },
     {
       file: `src/${viewport}`,
