@@ -350,7 +350,9 @@ const state: SliderThumbState = {
     dragging: root.dragging && root.active === index,
     index,
     value,
-    focused: root.state.focused && root.active === index,
+    // Ending a track gesture clears the active index while the host can keep input focus.
+    focused: root.state.focused &&
+      (root.active === -1 ? focus.isThumbFocused(view.current) : root.active === index),
   };`,
         );
         body.remove("const mergedInputRef", "const element");

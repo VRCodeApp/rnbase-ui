@@ -27,6 +27,22 @@ async function renderSlider(props: Slider.Root.Props) {
 }
 
 describe("<Slider.Root />", () => {
+  it("keeps the focused thumb styled when a track contact ends", async () => {
+    const control = await renderSlider({ defaultValue: 40 });
+    const thumb = screen.getByTestId("first-thumb");
+
+    await fireEvent(control, "responderGrant", touch(40));
+    // The host can receive native input focus while the contact is still held.
+    await fireEvent(thumb, "focus", { nativeEvent: {} });
+    expect(thumb).toHaveProp("data-focused", "");
+
+    await fireEvent(control, "responderRelease", touch(40));
+    expect(thumb).toHaveProp("data-focused", "");
+
+    await fireEvent(thumb, "blur", { nativeEvent: {} });
+    expect(thumb).not.toHaveProp("data-focused");
+  });
+
   it("gives the last used thumb priority when measured thumb bounds overlap", async () => {
     const control = await renderSlider({ defaultValue: [25, 30] });
     const first = screen.getByTestId("first-thumb");
