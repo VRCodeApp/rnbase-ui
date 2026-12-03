@@ -3,13 +3,45 @@ import { definePatch } from "#patch";
 import { createMenusEdits } from "#menus";
 export default definePatch({
   native: (root, file) => {
-    const { edits, one, find, replace, importFrom, removeImports, after, method } =
+    const { edits, one, find, replace, importFrom, removeImports, after, method, prop } =
       createMenusEdits(root, file);
     after(
       importFrom("@base-ui/utils/owner"),
       "\nimport { TextInput } from 'react-native';\nimport { getNativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';",
     );
     removeImports("@base-ui/utils/owner", "../../utils/popups/element");
+    after(
+      importFrom("../../utils/popups/interactions/useListNavigation"),
+      "\nconst nativePointerPopups = new WeakMap<object, EventTarget>();",
+    );
+    replace(
+      "event.pointerType || 'mouse'",
+      "event.nativeEvent.pointerType || event.pointerType || 'mouse'",
+    );
+    after(
+      find("function trackPointerType($$$ARGS) { $$$BODY }"),
+      `
+  function followNativePointer(event: React.PointerEvent<HTMLDivElement>, entering: boolean) {
+    trackPointerType(event);
+    if (pointerTypeRef.current !== "mouse" || event.nativeEvent.composedPath) return;
+    // The innermost filter receives the bubbling Fabric event first, including across portals.
+    if (nativePointerPopups.has(event.nativeEvent)) return;
+    nativePointerPopups.set(event.nativeEvent, event.currentTarget);
+    const target = getNativeFocusTarget(event.target);
+    if (target && target !== event.currentTarget && event.currentTarget.contains?.(target as unknown as Node) === false) return;
+    restoreInputFocus(event, entering);
+  }`,
+    );
+    for (const [handler, entering] of [
+      ["onPointerOver", true],
+      ["onPointerMove", false],
+    ] as const) {
+      edits.push(
+        prop(handler, "trackPointerType").replace(
+          `${handler}(event) { followNativePointer(event, ${entering}); }`,
+        ),
+      );
+    }
     replace(
       "activeElement(ownerDocument(event.currentTarget))",
       "TextInput.State.currentlyFocusedInput() as unknown as HTMLElement | null",
@@ -24,6 +56,10 @@ export default definePatch({
     }
     const composedPath = find("event.nativeEvent.composedPath()");
     edits.push(composedPath.replace("event.nativeEvent.composedPath?.()"));
+    replace(
+      "nearestPopup !== event.currentTarget",
+      "(nearestPopup ?? nativePointerPopups.get(event.nativeEvent)) !== event.currentTarget",
+    );
     const focus = method("onFocus", "isHTMLElement(target)");
     edits.push(
       one(

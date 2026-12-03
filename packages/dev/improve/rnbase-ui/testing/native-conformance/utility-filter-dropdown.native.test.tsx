@@ -2,10 +2,64 @@ import * as React from "react";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Select } from "@rnbase-ui/react/select";
-import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { TextInput, View } from "react-native";
 
 const includeHidden = { includeHiddenElements: true };
+
+type InputHost = React.ComponentRef<typeof TextInput>;
+type PopupHost = React.ComponentRef<typeof View>;
+
+const focusRegistry: { focusInput(host: InputHost): void; blurInput(host: InputHost): void } =
+  require("react-native/Libraries/Components/TextInput/TextInputState").default;
+
+async function focusBeforeInteraction(host: InputHost) {
+  await act(async () => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  focusRegistry.focusInput(host);
+  expect(TextInput.State.currentlyFocusedInput() === host).toBe(true);
+}
+
+// The RN preset shares a mock focus method between hosts. Keep each command receiver observable.
+function observeFocus(host: InputHost) {
+  const focus = jest.fn(host.focus.bind(host));
+  host.focus = focus;
+  return focus;
+}
+
+function focusRefs() {
+  return { input: React.createRef<InputHost>(), popup: React.createRef<PopupHost>() };
+}
+
+function FocusPopup({
+  name,
+  hosts,
+  portal = false,
+  children,
+}: React.PropsWithChildren<{
+  name: string;
+  hosts: ReturnType<typeof focusRefs>;
+  portal?: boolean;
+}>) {
+  const contents = (
+    <Menu.Positioner>
+      <Menu.Popup ref={hosts.popup} testID={name + "-popup"}>
+        <Menu.Input ref={hosts.input} accessibilityLabel={name} testID={name + "-input"} />
+        <Menu.List testID={name + "-list"} />
+        {children}
+      </Menu.Popup>
+    </Menu.Positioner>
+  );
+  return (
+    <Menu.FilterProvider>
+      <Menu.Root defaultOpen>
+        <Menu.Trigger>{name}</Menu.Trigger>
+        {portal ? <Menu.Portal>{contents}</Menu.Portal> : contents}
+      </Menu.Root>
+    </Menu.FilterProvider>
+  );
+}
 
 function FilterPopup({
   initialValue = "",
@@ -122,6 +176,99 @@ describe("<FilterDropdown.Clear />", () => {
 });
 
 describe("<FilterDropdown.Root />", () => {
+  it("keeps focus on the input when the list or popup background is clicked", async () => {
+    const hosts = focusRefs();
+    await render(
+      <PortalHost>
+        <FocusPopup hosts={hosts} name="Filter countries" portal />
+      </PortalHost>,
+    );
+    const host = hosts.input.current!;
+    const user = userEvent.setup();
+    await user.press(screen.getByTestId("Filter countries-input", includeHidden));
+    await focusBeforeInteraction(host);
+    try {
+      await user.press(screen.getByTestId("Filter countries-list", includeHidden));
+      expect(TextInput.State.currentlyFocusedInput() === host).toBe(true);
+      await user.press(screen.getByTestId("Filter countries-popup", includeHidden));
+      expect(TextInput.State.currentlyFocusedInput() === host).toBe(true);
+    } finally {
+      focusRegistry.blurInput(host);
+    }
+  });
+
+  it("focuses the input when the pointer enters or the popup itself receives focus", async () => {
+    const hosts = focusRefs();
+    const outside = React.createRef<InputHost>();
+    await render(
+      <PortalHost>
+        <TextInput ref={outside} accessibilityLabel="Outside" />
+        <FocusPopup hosts={hosts} name="Filter countries" portal />
+      </PortalHost>,
+    );
+    const popup = screen.getByTestId("Filter countries-popup", includeHidden);
+    await focusBeforeInteraction(outside.current!);
+    const focus = observeFocus(hosts.input.current!);
+    for (const pointerType of ["touch", "pen"]) {
+      await fireEvent(popup, "pointerOver", {
+        target: hosts.popup.current,
+        currentTarget: hosts.popup.current,
+        nativeEvent: { pointerType },
+      });
+      expect(focus).not.toHaveBeenCalled();
+    }
+    await fireEvent(popup, "pointerOver", {
+      target: hosts.popup.current,
+      currentTarget: hosts.popup.current,
+      nativeEvent: { pointerType: "mouse" },
+    });
+    expect(focus).toHaveBeenCalledTimes(1);
+
+    await focusBeforeInteraction(outside.current!);
+    focus.mockClear();
+    await fireEvent(popup, "focus", {
+      target: hosts.popup.current,
+      currentTarget: hosts.popup.current,
+      nativeEvent: {},
+    });
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  async function assertNestedPointerFocus(portal: boolean) {
+    const parent = focusRefs();
+    const child = focusRefs();
+    await render(
+      <PortalHost>
+        <FocusPopup name="Parent" hosts={parent} portal>
+          <FocusPopup name="Child" hosts={child} portal={portal} />
+        </FocusPopup>
+      </PortalHost>,
+    );
+    await focusBeforeInteraction(parent.input.current!);
+    const parentFocus = observeFocus(parent.input.current!);
+    const childFocus = observeFocus(child.input.current!);
+    const event = { target: child.popup.current, nativeEvent: { pointerType: "mouse" } };
+    // Deliver the same bubbling pointer event to both popup handlers.
+    await fireEvent(screen.getByTestId("Child-popup", includeHidden), "pointerOver", {
+      ...event,
+      currentTarget: child.popup.current,
+    });
+    await fireEvent(screen.getByTestId("Parent-popup", includeHidden), "pointerOver", {
+      ...event,
+      currentTarget: parent.popup.current,
+    });
+    expect(childFocus).toHaveBeenCalledTimes(1);
+    expect(parentFocus).not.toHaveBeenCalled();
+  }
+
+  it("does not focus a parent input when the pointer enters a portalled nested popup", async () => {
+    await assertNestedPointerFocus(true);
+  });
+
+  it("does not focus a parent input when the pointer enters an inline nested popup", async () => {
+    await assertNestedPointerFocus(false);
+  });
+
   type ItemHost = React.ComponentRef<typeof Menu.Item>;
 
   function Results({

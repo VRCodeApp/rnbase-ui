@@ -756,8 +756,21 @@ const filterClear = "filter-dropdown/clear/FilterDropdownClear.test.tsx";
 const filterRoot = "filter-dropdown/root/FilterDropdownRoot.test.tsx";
 const useLabel = "internals/labelable-provider/useLabel.test.tsx";
 
+const filterRootFocusCases = [
+  "keeps focus on the input when the list or popup background is clicked",
+  "focuses the input when the pointer enters or the popup itself receives focus",
+  "does not focus a parent input when the pointer enters a portalled nested popup",
+  "does not focus a parent input when the pointer enters an inline nested popup",
+];
+
 const behaviorCases = {
   ...temporalBehaviorCases,
+  "filter-dropdown/utils/getFilterKeyAction.test.ts": {
+    importReplacements: {
+      "./getFilterKeyAction":
+        "../node_modules/@rnbase-ui/react/dist/native/filter-dropdown/utils/getFilterKeyAction.js",
+    },
+  },
   [internalTest("RequestQueue")]: {
     ...publicInternal("RequestQueue"),
     sourceEdits: (source) => [
@@ -994,6 +1007,7 @@ const dedicatedCases = {
   },
   [filterRoot]: {
     "utility-filter-dropdown.native.test.tsx": [
+      ...filterRootFocusCases,
       "prop: filter with null › clears a stale highlight when the item set changes",
       "prop: filter with null › keeps autoHighlight seeding the first item",
       "clears a stale highlight when items change with an empty query",
@@ -1037,25 +1051,6 @@ const browserFiles = new Map([
 ]);
 
 const filterEntries = ["@rnbase-ui/react/menu", "@rnbase-ui/react/select"];
-
-const filterRootGaps = new Map([
-  [
-    "keeps focus on the input when the list or popup background is clicked",
-    "The upstream click sends a cancelable mouse-down on an HTML list or dialog. Native layout views receive touch and responder events and the current fixture does not exercise their hardware focus retention.",
-  ],
-  [
-    "focuses the input when the pointer enters or the popup itself receives focus",
-    "The web handoff uses compatibility mouse events and a composed DOM path to find the nearest popup. Native pointer hover and fallback focus on the popup require attachment to a native focus tree.",
-  ],
-  [
-    "does not focus a parent input when the pointer enters a portalled nested popup",
-    "The upstream fixture uses ReactDOM.createPortal and composed mouse propagation. Native portal containment needs a separate hosted Menu submenu and pointer/focus handoff.",
-  ],
-  [
-    "does not focus a parent input when the pointer enters an inline nested popup",
-    "The assertion depends on relatedTarget, closest DOM popup detection and compatibility mouse bubbling. The current native fixture does not exercise the equivalent nested focus handoff.",
-  ],
-]);
 
 const compositeRootGaps = new Map([
   [
@@ -1148,17 +1143,11 @@ function utilityDisposition(file, title) {
       ...classified,
       status: "unported-behavior",
       reason:
-        filterRootGaps.get(title.split(" › ").at(-1)) ??
         "Requires a public Menu or Select FilterProvider fixture with equivalent native state and input observations.",
     };
   }
   if (file === "src/filter-dropdown/utils/getFilterKeyAction.test.ts") {
-    return {
-      ...classified,
-      status: "unported-behavior",
-      reason:
-        "The helper is private. The native Select ArrowDown case verifies one public effect. Exact per-row results still require native delivery of modifier/IME keys, RTL caret and submenu state, horizontal menu entry, and observable edit/ignore/block decisions.",
-    };
+    return classified;
   }
   if (
     file === `src/${compositeList}` &&
@@ -1291,6 +1280,15 @@ const behaviorResiduals = nativeButtonBehaviorTitles.map((title) => ({
         ? "The fixture verifies the delivered keydown and keyup sequence. Native default click synthesis and real system focus require a hardware run."
         : "The fixture exercises delivered key events using native host refs and simulated focus. Actual system focus and hardware key delivery remain unverified.",
 }));
+
+behaviorResiduals.push(
+  ...filterRootFocusCases.map((title) => ({
+    file: `src/${filterRoot}`,
+    title: `<FilterDropdown.Root /> › ${title}`,
+    remaining:
+      "The native renderer checks the focused input registry and host focus commands. Physical pointer delivery and OS focus retention or transfer remain unverified.",
+  })),
+);
 
 module.exports = {
   behaviorCases,
