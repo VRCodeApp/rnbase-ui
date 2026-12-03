@@ -119,9 +119,9 @@ The replacement Drawer keyboard fixture passed 4 of 11 tests on `344137de` and t
 
 ## Remaining coverage
 
-At source commit `608a401`, 8,990 native conformance tests passed across 592 suites. Four passing native regressions initially had no catalog entry. After registering the two Avatar exit cases, CheckboxGroup child ID, and Field mount validation, the audit of the same run matched 8,814 upstream test executions and 176 native-only executions. It found zero missing, duplicate, pending or unmatched cases. The run preserved every previously mapped declaration and every test from the 8,742-test suite. All 215 native family tests and both strict consumer type checks passed.
+At source commit `d630957`, all 10,104 native conformance tests passed across 638 suites. The audit matched 9,874 upstream product executions, 222 native regression tests and eight test infrastructure checks. It found zero missing, duplicate, pending or unmatched results. Every mapped declaration and test title from the previous 8,990-test run still appears. The same source passed all 215 native family tests, ten end-to-end renderer replays, 159 utility runtime cases, the packed package and Metro checks, and both strict native consumer type checks.
 
-The inventory maps 8,354 upstream declarations, including 8,029 public cases and 325 private implementation cases. Of these, 1,810 have one or more residual assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
+The inventory maps 8,656 upstream declarations, including 8,218 public cases and 438 private implementation cases. Of these, 6,627 have complete native equivalents and 2,029 retain one or more assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
 
 The public native API audit passed 2,960 tests across 193 suites. It includes 675 partial `className` cases. The 460 render-helper cases check the original token pairs received by consumer-supplied components as JavaScript props, including the state callback where specified. The 215 standalone cases check receipt of `test-class` on stock hosts in the React Native renderer. The inventory retains DOM class-list membership, CSS application, and device styling as residuals. Six shared `className` rows stay browser-only for the NumberField pointer-lock cursor and the private ListboxSeparator.
 
@@ -135,14 +135,13 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |          459 |                     571 |
-| Reviewed, unported private behavior      |           61 |                      76 |
-| Browser-only                             |          663 |                     832 |
-| Other internal declarations              |           98 |                     130 |
+| Unported public behavior                 |          234 |                     313 |
+| Reviewed, unported private behavior      |           44 |                      48 |
+| Browser-only                             |          692 |                     876 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
-The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. One browser-only declaration has a dynamic parameter table. Parameterized titles retain their original template expressions in the inventory. The audit expands supported parameter tables with the corresponding concrete suite and case titles. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
+The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
 
-The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Unported areas include collection reorder, keyboard and accessibility activation, field validation and error handoff, range gestures, and viewport measurements.
+The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Menu and Combobox account for 77 and 47 open public declarations respectively. Other gaps include assistive activation, hardware focus traversal, IME composition, and the image cache’s first displayed frame.
 
 Generated web results measure fidelity on web. Native Jest results cover the public native exports, and device verification covers physical input and screen-reader behavior. Root `vp test` runs the source-level web host tests in jsdom before the generated package exists.
