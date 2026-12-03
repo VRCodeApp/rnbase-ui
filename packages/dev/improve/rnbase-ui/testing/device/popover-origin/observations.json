@@ -1,0 +1,186 @@
+{
+  "baseline": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "executable": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "runtime": {
+      "bundle": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "fabric": true,
+      "nativeVersion": {
+        "major": 0,
+        "minor": 88,
+        "patch": 1
+      },
+      "globalRTL": false
+    },
+    "identity": {
+      "source": "6830ce594c213c06588d8b523a8229a401f5b680",
+      "archives": {
+        "react": "4605a2fbef01c8164eae1063cd38e5e6562892ef4849e29753aed7887661c27d",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "fixture": "1bc9e8607c6502af885c1eb95b021764edcf2dcc664cbb16e816b6e82d247778",
+      "bundle": "087defbf1057a01e699df240612fef873e76ac1deb0bd82ae67625fb45aeda65",
+      "matchedModules": 164,
+      "modules": {
+        "react/dist/native/@exports/popover/index.js": "af01cf361a7fb4debec469c98c5701a30a897be1eb59ef875033fe4d5b319e65",
+        "react/dist/native/popover/positioner/PopoverPositioner.native.js": "818393e30c5f35c5c6e54aae113017519725b51137756ef932325c70857f5c0e",
+        "react/dist/native/internals/useNativeAnchoredLayout.native.js": "5be1004d5541d7646e4264120c460162eacbb3ad7dadca511b6248cf60c6421f",
+        "utils/dist/native/platform/parts.native.js": "4d092aadb08ce032f87c4dd89e9447ada11e03337b77a3540f14b64504ed9fd4"
+      }
+    },
+    "screenshot": "68b659399d530bb68e213c281ea16506b21ef8fe1d37b4fa55e21d896c683271",
+    "stimLogErrors": 0,
+    "restored": {
+      "simulator": "Shutdown",
+      "preferences": true,
+      "executable": true
+    },
+    "metroStop": {
+      "status": "freed",
+      "port": 8084
+    },
+    "pixels": {
+      "size": [1170, 2532],
+      "pixelsPerPoint": 3.0,
+      "rows": {
+        "local-dir-rtl": {
+          "placementFromAnchor": [0.0, 36.0],
+          "pivotByShape": {
+            "popup": [26.0, 12.0],
+            "magenta": [26.0, 12.0],
+            "cyan": [26.0, 12.333]
+          }
+        },
+        "local-style-rtl": {
+          "placementFromAnchor": [0.0, 36.0],
+          "pivotByShape": {
+            "popup": [26.0, 12.0],
+            "magenta": [26.0, 12.0],
+            "cyan": [26.0, 12.333]
+          }
+        },
+        "left-end-gap": {
+          "placementFromAnchor": [-59.0, 12.0],
+          "pivotByShape": {
+            "popup": [26.0, 12.0],
+            "magenta": [26.0, 12.0],
+            "cyan": [26.0, 12.333]
+          }
+        },
+        "bottom-start-gap": {
+          "placementFromAnchor": [0.0, 43.0],
+          "pivotByShape": {
+            "popup": [26.0, 12.0],
+            "magenta": [26.0, 12.0],
+            "cyan": [26.0, 12.333]
+          }
+        },
+        "caller-origin": {
+          "placementFromAnchor": [0.0, 36.0],
+          "pivotByShape": {
+            "popup": [12.667, 10.0],
+            "magenta": [12.667, 10.0],
+            "cyan": [12.667, 10.333]
+          }
+        }
+      }
+    }
+  },
+  "candidate": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "executable": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "runtime": {
+      "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "fabric": true,
+      "nativeVersion": {
+        "major": 0,
+        "minor": 88,
+        "patch": 1
+      },
+      "globalRTL": false
+    },
+    "identity": {
+      "source": "6ef77231ddb88d0cc3d04129e63428b2ea5b8153",
+      "archives": {
+        "react": "8af248b7d7f24e2c6b66baba64798fae7edc95cf66cfd8093c9184c78b04d74c",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "fixture": "1bc9e8607c6502af885c1eb95b021764edcf2dcc664cbb16e816b6e82d247778",
+      "bundle": "046106bb2bc716f2ed370407f7957e6fc5fa7c8032b9cb46fd32b1a324b188f7",
+      "matchedModules": 164,
+      "modules": {
+        "react/dist/native/@exports/popover/index.js": "af01cf361a7fb4debec469c98c5701a30a897be1eb59ef875033fe4d5b319e65",
+        "react/dist/native/popover/positioner/PopoverPositioner.native.js": "e612a6095763441b038a25b9458236267347d17d06e893f0a9d52bd465eb503d",
+        "react/dist/native/internals/useNativeAnchoredLayout.native.js": "c7d365dc803bc3c4e22668630f07d5c6db111f6acb597d4cb220a358300aeafd",
+        "utils/dist/native/platform/parts.native.js": "4d092aadb08ce032f87c4dd89e9447ada11e03337b77a3540f14b64504ed9fd4"
+      }
+    },
+    "screenshot": "24a3a4995968eec38f9151793bb667f3d86965ebf9508684f5ce4b19a43b96d6",
+    "stimLogErrors": 0,
+    "restored": {
+      "simulator": "Shutdown",
+      "preferences": true,
+      "executable": true
+    },
+    "metroStop": {
+      "status": "freed",
+      "port": 8085
+    },
+    "pixels": {
+      "size": [1170, 2532],
+      "pixelsPerPoint": 3.0,
+      "rows": {
+        "local-dir-rtl": {
+          "placementFromAnchor": [20.0, 36.0],
+          "pivotByShape": {
+            "popup": [52.0, -0.0],
+            "magenta": [52.0, -0.0],
+            "cyan": [52.0, 0.333]
+          }
+        },
+        "local-style-rtl": {
+          "placementFromAnchor": [20.0, 36.0],
+          "pivotByShape": {
+            "popup": [52.0, -0.0],
+            "magenta": [52.0, -0.0],
+            "cyan": [52.0, 0.333]
+          }
+        },
+        "left-end-gap": {
+          "placementFromAnchor": [-59.0, 12.0],
+          "pivotByShape": {
+            "popup": [58.667, 24.0],
+            "magenta": [58.667, 24.0],
+            "cyan": [58.667, 24.333]
+          }
+        },
+        "bottom-start-gap": {
+          "placementFromAnchor": [0.0, 43.0],
+          "pivotByShape": {
+            "popup": [0.0, -6.667],
+            "magenta": [0.0, -6.667],
+            "cyan": [0.0, -7.0]
+          }
+        },
+        "caller-origin": {
+          "placementFromAnchor": [0.0, 36.0],
+          "pivotByShape": {
+            "popup": [12.667, 10.0],
+            "magenta": [12.667, 10.0],
+            "cyan": [12.667, 10.333]
+          }
+        }
+      }
+    }
+  }
+}

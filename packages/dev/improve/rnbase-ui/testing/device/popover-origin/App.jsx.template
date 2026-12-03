@@ -1,0 +1,75 @@
+import * as React from "react";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Popover } from "@rnbase-ui/react/popover";
+import { I18nManager, NativeModules, Platform, Text, View } from "react-native";
+
+const cases = [
+  ["Local dir RTL", { dir: "rtl" }],
+  ["Local style RTL", {}, { direction: "rtl" }],
+  ["Left end, gap 7", { side: "left", align: "end", sideOffset: 7 }],
+  ["Bottom start, gap 7", { sideOffset: 7 }],
+  ["Caller origin", {}, (state) => ({
+    transformOrigin: state.side === "bottom" && state.align === "start" ? [13, 10, 0] : [34, 19, 0],
+  })],
+];
+const transform = [{ scaleX: 0.5 }, { scaleY: 1.5 }];
+
+function Sample({ top, left, settings, callerStyle, scaled }) {
+  const sampleStyle = scaled ? { transform } : undefined;
+  return (
+    <Popover.Root defaultOpen>
+      <Popover.Trigger
+        style={{ position: "absolute", top, left, width: 72, height: 36, backgroundColor: "#ff8800" }}
+        accessibilityLabel="Anchor"
+      />
+      <Popover.Portal>
+        <Popover.Positioner
+          side="bottom"
+          align="start"
+          collisionPadding={0}
+          collisionAvoidance={{ side: "none", align: "none", fallbackAxisSide: "none" }}
+          {...settings}
+          style={typeof callerStyle === "function"
+            ? (state) => [sampleStyle, callerStyle(state)]
+            : [sampleStyle, callerStyle]}
+        >
+          <Popover.Popup style={{ width: 52, height: 24, backgroundColor: "#11aa22" }}>
+            <View style={{ position: "absolute", top: 4, left: 6, width: 6, height: 8, backgroundColor: "#ff00ff" }} />
+            <View style={{ position: "absolute", top: 13, left: 32, width: 10, height: 6, backgroundColor: "#00ddff" }} />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+export default function App() {
+  const receipt = JSON.stringify({
+    bundle: NativeModules.SourceCode.getConstants().scriptURL,
+    fabric: globalThis.nativeFabricUIManager != null,
+    nativeVersion: Platform.constants.reactNativeVersion,
+    globalRTL: I18nManager.isRTL,
+  });
+  return (
+    <DirectionProvider direction="ltr">
+      <View style={{ flex: 1, backgroundColor: "white" }}>
+        <Text testID="popover-origin-receipt" accessibilityLabel={receipt}
+          style={{ position: "absolute", top: 68, left: 12, fontWeight: "bold" }}>
+          Popover Positioner origin
+        </Text>
+        <Text style={{ position: "absolute", top: 96, left: 84 }}>Unscaled</Text>
+        <Text style={{ position: "absolute", top: 96, left: 244 }}>Scaled</Text>
+        {cases.map(([label, settings, callerStyle], index) => {
+          const top = 146 + 112 * index;
+          return (
+            <React.Fragment key={label}>
+              <Text style={{ position: "absolute", top: top - 24, left: 12 }}>{label}</Text>
+              <Sample top={top} left={84} settings={settings} callerStyle={callerStyle} />
+              <Sample top={top} left={244} settings={settings} callerStyle={callerStyle} scaled />
+            </React.Fragment>
+          );
+        })}
+      </View>
+    </DirectionProvider>
+  );
+}

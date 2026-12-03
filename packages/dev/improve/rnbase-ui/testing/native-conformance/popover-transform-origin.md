@@ -34,4 +34,4 @@ All 297 tests passed across 20 focused packed suites, including shared positioni
 
 Independent copies of the packed native runtime failed when the emitted origin was forced to the center, when placement ignored local direction, when a clamped arrow was replaced by the anchor center, and when a one-point shift was treated as a large shift. Those changes failed 12 of 12, one of one, one of one, and one of one selected assertions, respectively.
 
-The inventory retains literal `--transform-origin` serialization as browser coverage. The JavaScript projection verifies the pivot and scale consumed from the mounted host. A simulator replay would add evidence of Fabric paint, particularly for local RTL and pivots outside the view bounds such as (59, 24) and (0, −7).
+The inventory retains literal `--transform-origin` serialization as browser coverage. The JavaScript projection verifies the pivot and scale consumed from the mounted host. The iPhone replay verifies native placement and Fabric paint for local RTL, the out-of-bounds pivots at (59, 24) and (0, −7), and a caller override. [Device fixture and captures](../device/popover-origin/README.md)
