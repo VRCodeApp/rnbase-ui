@@ -1,4 +1,5 @@
 const focusDismiss = require("#private-focus-dismiss-selection");
+const tabbable = require("#tabbable-selection");
 const ts = require("typescript-js");
 const { callName, exactParameterTitles, findAll } = require("#upstream");
 
@@ -413,6 +414,7 @@ const registryRemoval = "PopupTreeRegistry › leaves a removed node out of its 
 
 const dedicatedCases = {
   ...focusDismiss.dedicatedCases,
+  ...tabbable.dedicatedCases,
   [`${pathPrefix}${delayGroupPath}`]: {
     "private-floating-delay-group.native.test.tsx": delayGroupCases,
   },
@@ -430,6 +432,7 @@ const dedicatedCases = {
 
 const behaviorResiduals = [
   ...focusDismiss.behaviorResiduals,
+  ...tabbable.behaviorResiduals,
   {
     file: `src/${pathPrefix}${delayGroupPath}`,
     title: "FloatingDelayGroup › does not re-render unrelated consumers",
@@ -484,8 +487,8 @@ const nativeContracts = {
 
 function popupUtilityDisposition(file, title) {
   if (!file.startsWith(`src/${pathPrefix}`)) return undefined;
-  const focusDismissResult = focusDismiss.disposition(file, title);
-  if (focusDismissResult) return focusDismissResult;
+  const scopedResult = focusDismiss.disposition(file, title) ?? tabbable.disposition(file, title);
+  if (scopedResult) return scopedResult;
   const path = file.slice(`src/${pathPrefix}`.length);
   if (
     (path === delayGroupPath && delayGroupCases.includes(title)) ||

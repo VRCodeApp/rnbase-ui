@@ -384,10 +384,13 @@ export const PortalHost = React.forwardRef(function PortalHost(
 
     // Native pointer-backed clicks carry a pointer identity, including when detail is zero.
     // Android ViewGroup activation sends a separate click without pointer fields.
-    const layer = isMousePointer(sample) && matchesPress
+    const mousePointer = isMousePointer(sample);
+    const layer = mousePointer && matchesPress
       ? (press.accepted && press.release !== "blocked" && !press.inside ? press.layer : undefined)
       : clickLayers.current.get(event.nativeEvent);
-    if (!layer || layer !== getNativeDismissalLayer() || layer.outsideMousePhase?.() !== "click" ||
+    // An activation without a pointer has no pointer-down phase to dismiss in.
+    if (!layer || layer !== getNativeDismissalLayer() ||
+        (mousePointer && layer.outsideMousePhase?.() !== "click") ||
         isAnchorTarget(layer, event.target)) return;
     const owner = portalEvents.get(event.nativeEvent);
     dismissNativeOutside(layer.store, event.nativeEvent as unknown as MouseEvent, undefined, owner);
