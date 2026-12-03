@@ -1,0 +1,592 @@
+{
+  "platform": {
+    "avd": "stim-app",
+    "serial": "emulator-5556",
+    "model": "Pixel 6",
+    "androidApi": 36,
+    "renderer": "Fabric Debug",
+    "reactNative": "0.88.1",
+    "react": "19.3.1",
+    "bundleId": "com.helloworld",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "metroHost": "10.0.2.2",
+    "metroPort": 8085
+  },
+  "patchRevision": "9335ceabb0d07050b81dd03ed4198e9200d78f26",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSha256": {
+    "rnbase-ui-react-0.1.0.tgz": "edd3eba3ae775d64242d66cde05ade2b241e6be771175b80afd8e7daeee95057",
+    "rnbase-ui-utils-0.1.0.tgz": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+  },
+  "publicMetroResolution": {
+    "@rnbase-ui/react/button": "node_modules/@rnbase-ui/react/dist/native/@exports/button/index.js",
+    "@rnbase-ui/react/field": "node_modules/@rnbase-ui/react/dist/native/@exports/field/index.js",
+    "@rnbase-ui/react/direction-provider": "node_modules/@rnbase-ui/react/dist/native/@exports/direction-provider/index.js",
+    "@rnbase-ui/react/radio-group": "node_modules/@rnbase-ui/react/dist/native/@exports/radio-group/index.js",
+    "@rnbase-ui/react/radio": "node_modules/@rnbase-ui/react/dist/native/@exports/radio/index.js",
+    "@rnbase-ui/react/checkbox": "node_modules/@rnbase-ui/react/dist/native/@exports/checkbox/index.js",
+    "@rnbase-ui/react/checkbox-group": "node_modules/@rnbase-ui/react/dist/native/@exports/checkbox-group/index.js"
+  },
+  "originalFixture": {
+    "reactPackageSha256": "82d51f6bda2fed5eaf430a66e75adf4412ab283a3fc3cccdbaff17a76af3f2ec",
+    "labelFocusedA": true,
+    "labelFocusedReplacementB": true,
+    "afterDown": {
+      "radio-log": {
+        "label": "Radio ltr choice a",
+        "focused": null,
+        "selected": false,
+        "checked": null
+      },
+      "radio-key-log": {
+        "label": "Radio keys none",
+        "focused": null,
+        "selected": false,
+        "checked": null
+      },
+      "radio-a": {
+        "label": "Choice a",
+        "focused": null,
+        "selected": false,
+        "checked": true
+      },
+      "radio-b": {
+        "label": "Choice b",
+        "focused": true,
+        "selected": false,
+        "checked": false
+      }
+    },
+    "strictMode": "Checkbox requested 2 delivered 0 field false"
+  },
+  "siblingAndExitFocus": {
+    "field-mount": {
+      "focused": [],
+      "checked": [],
+      "state": {
+        "field": {
+          "focused": false,
+          "events": []
+        },
+        "entry-a": {
+          "nativeID": "entry-a",
+          "labelledBy": ["entry-label"]
+        },
+        "entry-b": {
+          "nativeID": "entry-b",
+          "labelledBy": ["entry-label"]
+        }
+      },
+      "mountError": true
+    },
+    "field-label-a": {
+      "focused": ["entry-a"],
+      "checked": [],
+      "state": {
+        "field": {
+          "focused": true,
+          "events": ["focus:a"]
+        },
+        "entry-a": {
+          "nativeID": "entry-a",
+          "labelledBy": ["entry-label"]
+        },
+        "entry-b": {
+          "nativeID": "entry-b",
+          "labelledBy": ["entry-label"]
+        }
+      }
+    },
+    "field-sibling-b": {
+      "focused": ["entry-b"],
+      "checked": [],
+      "state": {
+        "field": {
+          "focused": true,
+          "events": ["focus:a", "blur:a", "validate:a", "focus:b"]
+        },
+        "entry-a": {
+          "nativeID": "entry-a",
+          "labelledBy": ["entry-label"]
+        },
+        "entry-b": {
+          "nativeID": "entry-b",
+          "labelledBy": ["entry-label"]
+        }
+      }
+    },
+    "field-outside": {
+      "focused": ["outside"],
+      "checked": [],
+      "state": {
+        "field": {
+          "focused": false,
+          "events": [
+            "focus:a",
+            "blur:a",
+            "validate:a",
+            "focus:b",
+            "blur:b",
+            "validate:b",
+            "focus:outside"
+          ]
+        },
+        "entry-a": {
+          "nativeID": "entry-a",
+          "labelledBy": ["entry-label"]
+        },
+        "entry-b": {
+          "nativeID": "entry-b",
+          "labelledBy": ["entry-label"]
+        }
+      }
+    },
+    "field-label-b": {
+      "focused": ["entry-b"],
+      "checked": [],
+      "state": {
+        "field": {
+          "focused": true,
+          "events": [
+            "focus:a",
+            "blur:a",
+            "validate:a",
+            "focus:b",
+            "blur:b",
+            "validate:b",
+            "focus:outside",
+            "focus:b"
+          ]
+        },
+        "entry-b": {
+          "nativeID": "entry-b",
+          "labelledBy": ["entry-label"]
+        }
+      }
+    },
+    "field-id-cleared": {
+      "focused": ["outside"],
+      "checked": [],
+      "state": {
+        "field": {
+          "focused": false,
+          "events": [
+            "focus:a",
+            "blur:a",
+            "validate:a",
+            "focus:b",
+            "blur:b",
+            "validate:b",
+            "focus:outside",
+            "focus:b",
+            "blur:b",
+            "validate:b",
+            "focus:outside"
+          ]
+        },
+        "entry-b": {
+          "nativeID": "base-ui-_r_6_",
+          "labelledBy": ["entry-label"]
+        }
+      }
+    },
+    "field-label-generated-id": {
+      "focused": ["entry-b"],
+      "checked": [],
+      "state": {
+        "field": {
+          "focused": true,
+          "events": [
+            "focus:a",
+            "blur:a",
+            "validate:a",
+            "focus:b",
+            "blur:b",
+            "validate:b",
+            "focus:outside",
+            "focus:b",
+            "blur:b",
+            "validate:b",
+            "focus:outside",
+            "focus:b"
+          ]
+        },
+        "entry-b": {
+          "nativeID": "base-ui-_r_6_",
+          "labelledBy": ["entry-label"]
+        }
+      }
+    },
+    "radio-imperative": {
+      "focused": ["radio-a"],
+      "checked": [],
+      "state": {
+        "radio": {
+          "direction": "ltr",
+          "value": null,
+          "focused": true,
+          "events": ["focus:a"]
+        }
+      }
+    },
+    "radio-enter": {
+      "focused": ["radio-a"],
+      "checked": ["radio-a"],
+      "state": {
+        "radio": {
+          "direction": "ltr",
+          "value": "a",
+          "focused": true,
+          "events": ["focus:a", "select:a:none"]
+        }
+      }
+    },
+    "radio-sibling-b": {
+      "focused": ["radio-b"],
+      "checked": ["radio-b"],
+      "state": {
+        "radio": {
+          "direction": "ltr",
+          "value": "b",
+          "focused": true,
+          "events": [
+            "focus:a",
+            "select:a:none",
+            "down:a:ArrowDown",
+            "select:b:none",
+            "blur:a",
+            "focus:b"
+          ]
+        }
+      }
+    },
+    "radio-outside": {
+      "focused": ["outside"],
+      "checked": ["radio-b"],
+      "state": {
+        "radio": {
+          "direction": "ltr",
+          "value": "b",
+          "focused": false,
+          "events": [
+            "focus:a",
+            "select:a:none",
+            "down:a:ArrowDown",
+            "select:b:none",
+            "blur:a",
+            "focus:b",
+            "blur:b",
+            "validate:b",
+            "focus:outside"
+          ]
+        }
+      }
+    },
+    "radio-rtl-left": {
+      "focused": ["radio-b"],
+      "checked": ["radio-b"],
+      "state": {
+        "radio": {
+          "direction": "rtl",
+          "value": "b",
+          "focused": true,
+          "events": [
+            "focus:a",
+            "select:a:none",
+            "down:a:ArrowDown",
+            "select:b:none",
+            "blur:a",
+            "focus:b",
+            "blur:b",
+            "validate:b",
+            "focus:outside",
+            "focus:a",
+            "down:a:ArrowLeft",
+            "blur:a",
+            "focus:b"
+          ]
+        }
+      }
+    },
+    "checkbox-mount": {
+      "focused": ["mount-checkbox"],
+      "checked": [],
+      "state": {
+        "checkbox": {
+          "focused": true,
+          "events": ["request", "request", "focus:checkbox"]
+        }
+      }
+    },
+    "checkbox-outside": {
+      "focused": ["outside"],
+      "checked": [],
+      "state": {
+        "checkbox": {
+          "focused": false,
+          "events": ["request", "request", "focus:checkbox", "blur:checkbox", "focus:outside"]
+        }
+      }
+    }
+  },
+  "idReplay": {
+    "ids-initial": {
+      "focused": [],
+      "checked": [],
+      "state": {
+        "ids": {
+          "nativeButton": false,
+          "events": []
+        },
+        "id-checkbox": {
+          "nativeID": "explicit-choice",
+          "labelledBy": ["choice-label"]
+        },
+        "id-parent": {
+          "nativeID": "base-ui-_r_u_",
+          "controls": "base-ui-_r_10_ base-ui-_r_14_"
+        },
+        "id-child-a": {
+          "nativeID": "base-ui-_r_10_",
+          "labelledBy": ["option-label"]
+        },
+        "id-child-b": {
+          "nativeID": "base-ui-_r_14_"
+        }
+      }
+    },
+    "ids-option-focus-false": {
+      "focused": ["id-child-a"],
+      "checked": [],
+      "state": {
+        "ids": {
+          "nativeButton": false,
+          "events": []
+        },
+        "id-checkbox": {
+          "nativeID": "explicit-choice",
+          "labelledBy": ["choice-label"]
+        },
+        "id-parent": {
+          "nativeID": "base-ui-_r_u_",
+          "controls": "base-ui-_r_10_ base-ui-_r_14_"
+        },
+        "id-child-a": {
+          "nativeID": "base-ui-_r_10_",
+          "labelledBy": ["option-label"]
+        },
+        "id-child-b": {
+          "nativeID": "base-ui-_r_14_"
+        }
+      }
+    },
+    "ids-cleared-false": {
+      "focused": [],
+      "checked": [],
+      "state": {
+        "ids": {
+          "nativeButton": false,
+          "events": []
+        },
+        "id-checkbox": {
+          "nativeID": "base-ui-_r_o_",
+          "labelledBy": ["choice-label"]
+        },
+        "id-parent": {
+          "nativeID": "base-ui-_r_u_",
+          "controls": "base-ui-_r_10_ base-ui-_r_14_"
+        },
+        "id-child-a": {
+          "nativeID": "base-ui-_r_10_",
+          "labelledBy": ["option-label"]
+        },
+        "id-child-b": {
+          "nativeID": "base-ui-_r_14_"
+        }
+      }
+    },
+    "ids-label-focus-false": {
+      "focused": ["id-checkbox"],
+      "checked": [],
+      "state": {
+        "ids": {
+          "nativeButton": false,
+          "events": []
+        },
+        "id-checkbox": {
+          "nativeID": "base-ui-_r_o_",
+          "labelledBy": ["choice-label"]
+        },
+        "id-parent": {
+          "nativeID": "base-ui-_r_u_",
+          "controls": "base-ui-_r_10_ base-ui-_r_14_"
+        },
+        "id-child-a": {
+          "nativeID": "base-ui-_r_10_",
+          "labelledBy": ["option-label"]
+        },
+        "id-child-b": {
+          "nativeID": "base-ui-_r_14_"
+        }
+      }
+    },
+    "ids-restored-false": {
+      "focused": [],
+      "checked": [],
+      "state": {
+        "ids": {
+          "nativeButton": false,
+          "events": []
+        },
+        "id-checkbox": {
+          "nativeID": "explicit-choice",
+          "labelledBy": ["choice-label"]
+        },
+        "id-parent": {
+          "nativeID": "base-ui-_r_u_",
+          "controls": "base-ui-_r_10_ base-ui-_r_14_"
+        },
+        "id-child-a": {
+          "nativeID": "base-ui-_r_10_",
+          "labelledBy": ["option-label"]
+        },
+        "id-child-b": {
+          "nativeID": "base-ui-_r_14_"
+        }
+      }
+    },
+    "ids-replaced-false": {
+      "focused": [],
+      "checked": [],
+      "state": {
+        "ids": {
+          "nativeButton": false,
+          "events": []
+        },
+        "id-checkbox": {
+          "nativeID": "base-ui-_r_l_",
+          "labelledBy": ["choice-label"]
+        },
+        "id-parent": {
+          "nativeID": "base-ui-_r_u_",
+          "controls": "base-ui-_r_10_ base-ui-_r_14_"
+        },
+        "id-child-a": {
+          "nativeID": "base-ui-_r_10_",
+          "labelledBy": ["option-label"]
+        },
+        "id-child-b": {
+          "nativeID": "base-ui-_r_14_"
+        }
+      }
+    },
+    "ids-replacement-focus-false": {
+      "focused": ["id-checkbox"],
+      "checked": [],
+      "state": {
+        "ids": {
+          "nativeButton": false,
+          "events": []
+        },
+        "id-checkbox": {
+          "nativeID": "base-ui-_r_l_",
+          "labelledBy": ["choice-label"]
+        },
+        "id-parent": {
+          "nativeID": "base-ui-_r_u_",
+          "controls": "base-ui-_r_10_ base-ui-_r_14_"
+        },
+        "id-child-a": {
+          "nativeID": "base-ui-_r_10_",
+          "labelledBy": ["option-label"]
+        },
+        "id-child-b": {
+          "nativeID": "base-ui-_r_14_"
+        }
+      }
+    },
+    "ids-native-button": {
+      "focused": [],
+      "checked": [],
+      "state": {
+        "ids": {
+          "nativeButton": true,
+          "events": []
+        },
+        "id-checkbox": {
+          "nativeID": "explicit-choice",
+          "labelledBy": ["choice-label"]
+        },
+        "id-parent": {
+          "nativeID": "base-ui-_r_1h_",
+          "controls": "base-ui-_r_1j_ base-ui-_r_1n_"
+        },
+        "id-child-a": {
+          "nativeID": "base-ui-_r_1j_",
+          "labelledBy": ["option-label"]
+        },
+        "id-child-b": {
+          "nativeID": "base-ui-_r_1n_"
+        }
+      }
+    }
+  },
+  "idReplayResidual": "The Android snapshot timed out after starting the nativeButton=true interactions. The ID-only relaunch timed out before the fixture mounted.",
+  "legacyInventory": [
+    {
+      "file": "src/checkbox/root/CheckboxRoot.react17.test.tsx",
+      "title": "<Checkbox.Root /> with the React 17 id fallback \u203a drops an explicit id when the prop is removed (nativeButton=%s)",
+      "status": "unported-behavior"
+    },
+    {
+      "file": "src/checkbox/root/CheckboxRoot.react17.test.tsx",
+      "title": "<Checkbox.Root /> with the React 17 id fallback \u203a does not reuse an unmounted Checkbox id for a keyed id-less Checkbox (nativeButton=%s)",
+      "status": "unported-behavior"
+    },
+    {
+      "file": "src/checkbox/root/CheckboxRoot.react17.test.tsx",
+      "title": "<Checkbox.Root /> with the React 17 id fallback \u203a assigns the label association once the fallback ids arrive (nativeButton=%s)",
+      "status": "unported-behavior"
+    },
+    {
+      "file": "src/checkbox/root/CheckboxRoot.react17.test.tsx",
+      "title": "<Checkbox.Root /> with the React 17 id fallback \u203a wires parent aria-controls once the fallback ids are assigned (nativeButton=%s)",
+      "status": "unported-behavior"
+    },
+    {
+      "file": "src/field/root/FieldRoot.react17.test.tsx",
+      "title": "<Field.Root /> with the React 17 id fallback \u203a falls back to a generated id when an explicit control id is removed",
+      "status": "unported-behavior"
+    },
+    {
+      "file": "src/field/root/FieldRoot.react17.test.tsx",
+      "title": "<Field.Root /> with the React 17 id fallback \u203a allows mount-time imperative validation before the fallback id is assigned",
+      "status": "unported-behavior"
+    },
+    {
+      "file": "src/field/root/FieldRoot.react17.test.tsx",
+      "title": "<Field.Root /> with the React 17 id fallback \u203a reports label mismatches without the owner-stack API",
+      "status": "unported-behavior"
+    },
+    {
+      "file": "src/field/root/FieldRoot.react17.test.tsx",
+      "title": "<Field.Root /> with the React 17 id fallback \u203a reports non-native label mismatches without the owner-stack API",
+      "status": "unported-behavior"
+    }
+  ],
+  "release": {
+    "preferences_restored": true,
+    "reverse_mappings": [
+      "host-13 tcp:4574 tcp:4574",
+      "host-13 tcp:4575 tcp:4575",
+      "host-13 tcp:4576 tcp:4576",
+      "host-13 tcp:4577 tcp:4577",
+      "host-13 tcp:8081 tcp:4574"
+    ],
+    "default_input_method": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "show_ime_with_hard_keyboard": "0",
+    "metro_stopped": true,
+    "agent_claims": [],
+    "emulator_booted": true
+  }
+}
