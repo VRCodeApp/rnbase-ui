@@ -28,6 +28,8 @@ export const { FloatingFocusManager, useRestoreNativePopupFocusOnRemoval } = pri
     initialFocusCandidates?: ReadonlySet<Host>;
     returnFocus?: FocusOption;
     modal?: boolean;
+    closeOnFocusOut?: boolean;
+    restoreFocus?: boolean | "popup";
     openInteractionType?: Interaction;
     children: React.ReactNode;
   }>;
