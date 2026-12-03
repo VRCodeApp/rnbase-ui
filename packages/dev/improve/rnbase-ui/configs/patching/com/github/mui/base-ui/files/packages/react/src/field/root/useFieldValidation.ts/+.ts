@@ -65,6 +65,15 @@ interface NativeFieldValidation extends UseFieldValidationReturnValue {
   ) => Promise<void>;
   registerConstraint: (constraint: NativeFieldConstraint) => () => void;
   getCheckedValues: () => Set<string>;
+  reset: (controlRef: NativeFieldConstraint["controlRef"], value: unknown) => boolean;
+}
+
+export function resetNativeFieldValidation(
+  validation: UseFieldValidationReturnValue,
+  controlRef: NativeFieldConstraint["controlRef"],
+  value: unknown,
+) {
+  return (validation as NativeFieldValidation).reset(controlRef, value);
 }
 
 export function getNativeCheckedValues(validation: UseFieldValidationReturnValue) {
@@ -326,7 +335,16 @@ const commitValidation = async (
         );
         body.replace(
           "const getValidationProps",
-          `const getValidationProps = React.useCallback<UseFieldValidationReturnValue["getValidationProps"]>(
+          `const reset = useStableCallback((controlRef: NativeFieldConstraint["controlRef"], value: unknown) => {
+    const id = registeredFieldIdRef.current;
+    const activeField = id ? formRef.current.fields.get(id) : undefined;
+    if (activeField && activeField.controlRef !== controlRef) return false;
+    change(value, true);
+    setValidityData({ initialValue: value, state: DEFAULT_VALIDITY_STATE, error: "", errors: [], value });
+    return true;
+  });
+
+const getValidationProps = React.useCallback<UseFieldValidationReturnValue["getValidationProps"]>(
     (disabled, props = {}) => {
       const described = getDescriptionProps(hint ? { accessibilityHint: hint, ...props } : props);
       return state.valid === false && !state.disabled && !disabled
@@ -349,6 +367,7 @@ const commitValidation = async (
       getInputControl,
       commit,
       change,
+      reset,
     }),
     [
       getValidationProps,
@@ -358,6 +377,7 @@ const commitValidation = async (
       getInputControl,
       commit,
       change,
+      reset,
     ],
   );`,
         );

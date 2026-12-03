@@ -1,7 +1,7 @@
 import { createModule } from "#patch";
 
 export default createModule(
-  "Native forms must resolve, focus and submit registered controls through view refs.",
+  "Native forms resolve, focus, submit and reset registered controls through view refs.",
   `import * as React from "react";
 import { registerNativeDefaultFormSubmitter } from "@base-ui/utils/getDefaultFormSubmitter";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
@@ -64,6 +64,7 @@ export function useNativeFormSubmit<Values extends Record<string, any>>({
   focusFirstInvalid,
   onSubmit,
   onFormSubmit,
+  onReset,
   onKeyDown,
 }: {
   id?: string;
@@ -72,6 +73,7 @@ export function useNativeFormSubmit<Values extends Record<string, any>>({
   focusFirstInvalid: () => boolean;
   onSubmit: FormProps<Values>["onSubmit"];
   onFormSubmit: FormProps<Values>["onFormSubmit"];
+  onReset: FormProps<Values>["onReset"];
   onKeyDown: FormProps<Values>["onKeyDown"];
 }) {
   const { formRef, submitCountRef } = context;
@@ -98,6 +100,46 @@ export function useNativeFormSubmit<Values extends Record<string, any>>({
           .map((field) => [field.name, field.getValue()]),
       ) as Values;
       onFormSubmit(values, createGenericEventDetails(REASONS.none, event.nativeEvent));
+    }
+  });
+
+  // Reset includes disabled controls, which are absent from the validation and submission registry.
+  const [resetters] = React.useState(() => new Set<() => void>());
+  const registerResetter = React.useCallback((restore: () => void) => {
+    resetters.add(restore);
+    return () => {
+      resetters.delete(restore);
+    };
+  }, [resetters]);
+  const reset = useStableCallback((source: React.SyntheticEvent) => {
+    const form = context.elementRef.current;
+    if (!form) return;
+
+    let defaultPrevented = false;
+    let propagationStopped = false;
+    const event: React.FormEvent<HTMLFormElement> = {
+      ...source,
+      type: "reset",
+      target: form,
+      currentTarget: form,
+      bubbles: false,
+      cancelable: true,
+      get defaultPrevented() {
+        return defaultPrevented;
+      },
+      preventDefault() {
+        defaultPrevented = true;
+      },
+      isDefaultPrevented: () => defaultPrevented,
+      stopPropagation() {
+        propagationStopped = true;
+      },
+      isPropagationStopped: () => propagationStopped,
+      persist() {},
+    };
+    onReset?.(event);
+    if (!defaultPrevented) {
+      resetters.forEach((restore) => restore());
     }
   });
 
@@ -146,8 +188,8 @@ export function useNativeFormSubmit<Values extends Record<string, any>>({
     }
   });
   const nativeContext = React.useMemo(
-    () => ({ id, context, attachElement, submit, registerSubmitter, submitDefault, relayKeyDown }),
-    [id, context, attachElement, submit, registerSubmitter, submitDefault, relayKeyDown],
+    () => ({ id, context, attachElement, submit, reset, registerResetter, registerSubmitter, submitDefault, relayKeyDown }),
+    [id, context, attachElement, submit, reset, registerResetter, registerSubmitter, submitDefault, relayKeyDown],
   );
   useNativeFormRegistration(nativeContext);
   return nativeContext;
