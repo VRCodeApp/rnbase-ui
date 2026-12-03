@@ -20,6 +20,7 @@ const {
   menuPopupLabelCase,
   menuPopupFinalFocus,
   menuFilterKeyboardCases,
+  filterPointerSubmenuCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
   menuItemKeyboardCases,
@@ -288,7 +289,7 @@ const behaviorCases = {
       searchbox: true,
       hiddenClear: true,
       fixtureRef: true,
-      nativeHover: true,
+      nativeHover: (test) => !filterPointerSubmenuCases.includes(testName(test)),
       hostRoles: ["status"],
       visibleGroupLabels: ["Empty section"],
       measuredCases: [

@@ -150,6 +150,17 @@ const filterRestoreAfterEscape = `${filtering}returns virtual focus to the paren
 const filterHiddenComponentText = `${filter}keeps component-rendered item text after the item is filtered out`;
 const filterHiddenComponentNavigation =
   "filterable menu navigation regressions › does not repeat matching when navigating past hidden component labels";
+const filterPointerEntersSubmenu = `${filtering}moves focus into the submenu input once the pointer enters it`;
+const filterPointerFocusCases = [
+  filterPointerEntersSubmenu,
+  `${filtering}closes a hover-opened submenu from a virtually focused parent`,
+];
+const filterPointerSubmenuCases = [
+  ...filterPointerFocusCases,
+  `${filtering}retains the parent highlight when a submenu opens from a pointer`,
+  `${filtering}closes the submenu when the query filters out its trigger`,
+  `${filtering}uses dialog semantics for a filterable submenu`,
+];
 const filterSelectOnInput = `${filtering}filters items and selects the active item while focus remains on the input`;
 const menuFilterKeyboardCases = [
   `${filtering}keeps Home and End as caret keys until an item is highlighted`,
@@ -184,6 +195,7 @@ const menuFilterKeyboardCases = [
   filterRestoreAfterEscape,
   filterHiddenComponentText,
   filterHiddenComponentNavigation,
+  ...filterPointerSubmenuCases,
   `${filtering}filters each menu item variant without changing its role`,
   filterSelectOnInput,
   `${filter}leaves modified editing keys to the input while an item is highlighted`,
@@ -784,6 +796,12 @@ function menuKeyboardEdits(source, _path, wanted) {
         edits.push([arg.getStart(source), arg.getStart(source), `${name}, `]);
         if (title === collectionHighlightCase || title === insertedHighlight) {
           edits.push([arg.end, arg.end, ", { observeOrder: true }"]);
+        } else if (filterPointerFocusCases.includes(title)) {
+          edits.push([
+            arg.end,
+            arg.end,
+            ", { observeContainment: true, deliverFocusTransitions: true }",
+          ]);
         } else if (
           [
             filterHiddenComponentText,
@@ -814,8 +832,20 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (pointerTiming && name === "fireEvent.mouseMove") {
         const move = title === rapidMoveClick ? "hoverMenuPointer" : "moveMenuPointer";
         replace(call, `await ${move}(${call.arguments.map(text).join(", ")})`);
-      } else if (title === filterRestoreAfterEscape && name === "fireEvent.mouseMove") {
+      } else if (
+        [filterRestoreAfterEscape, ...filterPointerSubmenuCases].includes(title) &&
+        name === "fireEvent.mouseMove"
+      ) {
+        if (title === filterPointerEntersSubmenu) {
+          edits.push([
+            call.getStart(source),
+            call.getStart(source),
+            'await moveMenuPointer(submenuInput, { pointerType: "touch" }); expectMenuFocus(parentInput, false);',
+          ]);
+        }
         replace(call, `await moveMenuPointer(${text(arg)})`);
+      } else if (filterPointerSubmenuCases.includes(title) && name === "user.hover") {
+        replace(call.expression, "hoverMenuPointer");
       } else if (
         pointerTiming &&
         (name === "fireEvent.mouseEnter" ||
@@ -1223,6 +1253,7 @@ module.exports = {
   menuPopupLabelCase,
   menuPopupFinalFocus,
   menuFilterKeyboardCases,
+  filterPointerSubmenuCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
   menuItemKeyboardCases,

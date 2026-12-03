@@ -73,6 +73,18 @@ function renderedText(node) {
   return node.children.map(renderedText).join("");
 }
 
+function rendererHost(host) {
+  return host?._reactInternals?.child?.stateNode ?? host;
+}
+
+function containsRendererHost(host, descendant) {
+  const ancestor = rendererHost(host);
+  for (let node = rendererHost(descendant); node; node = node.parent) {
+    if (node === ancestor) return true;
+  }
+  return false;
+}
+
 export function observeMenuHost(id, input) {
   if (!refs.has(id)) {
     refs.set(id, (host) => {
@@ -97,7 +109,13 @@ export function observeMenuHost(id, input) {
         // children to model Fabric textContent, including text emitted by opaque components.
         Object.defineProperty(host, "textContent", {
           configurable: true,
-          get: () => renderedText(host._reactInternals?.child?.stateNode ?? host),
+          get: () => renderedText(rendererHost(host)),
+        });
+      }
+      if (state.observeContainment) {
+        Object.defineProperty(host, "contains", {
+          configurable: true,
+          value: (descendant) => containsRendererHost(host, descendant),
         });
       }
       if (state.observeOrder) {
@@ -131,7 +149,12 @@ function MenuFixture({ element, ...props }) {
 export async function renderMenuKeyboard(
   render,
   element,
-  { observeOrder = false, observeText = false, deliverFocusTransitions = false } = {},
+  {
+    observeOrder = false,
+    observeText = false,
+    observeContainment = false,
+    deliverFocusTransitions = false,
+  } = {},
 ) {
   current = {
     hosts: new Map(),
@@ -142,6 +165,7 @@ export async function renderMenuKeyboard(
     layout: undefined,
     observeOrder,
     observeText,
+    observeContainment,
     deliverFocusTransitions,
   };
   jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation(() => {
@@ -329,6 +353,7 @@ export async function moveMenuPointer(target, fields) {
   const event = menuPointer(target, "pointerMove", fields);
   await dispatchMenuHostEvent(target, "pointerMove", event);
   await current.layout();
+  if (current.deliverFocusTransitions) await deliverFocus();
   return event.nativeEvent;
 }
 

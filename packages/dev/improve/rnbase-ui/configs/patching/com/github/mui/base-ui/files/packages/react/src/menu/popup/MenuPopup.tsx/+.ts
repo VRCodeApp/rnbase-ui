@@ -94,8 +94,37 @@ export default definePatch({
       "\nimport { nativeListHost, useNativeListViewport } from '../../utils/popups/viewport/nativeListViewport.native';",
     );
     after(
+      importFrom("react"),
+      `
+import { TextInput } from 'react-native';
+import { refocusOwner } from '../../filter-dropdown/utils/refocusOwner';
+import { NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
+    );
+    after(
       find("const listElement = store.useState('listElement');"),
-      "\n  const viewport = useNativeListViewport(store, true);",
+      "\n  const viewport = useNativeListViewport(store, true);\n  const focusScope = React.useContext(NativeOverlayFocusContext);",
+    );
+    after(
+      find("const isContextMenu = parent.type === 'context-menu';"),
+      `
+  function focusHoveredFilterInput(event: React.PointerEvent<HTMLDivElement>) {
+    if (!open || !virtualFocus || parent.type !== 'menu' ||
+        lastOpenChangeReason !== REASONS.triggerHover || event.nativeEvent.pointerType !== 'mouse') {
+      return;
+    }
+    const input = store.context.virtualFocusRef?.current;
+    const popup = store.context.popupRef.current;
+    const target = event.target as Node | null;
+    if (!input || !popup ||
+        (target !== popup && (typeof target !== 'object' || !popup.contains?.(target)))) {
+      return;
+    }
+    const focused = focusScope?.current.focused ??
+      (TextInput.State.currentlyFocusedInput() as unknown as HTMLElement | null);
+    if (focused !== input && !popup.contains?.(focused)) {
+      refocusOwner(input);
+    }
+  }`,
     );
     const render = find("useRenderElement('div', componentProps, $OPTIONS)");
     const tag = requireNode(render.field("arguments"), "arguments")
@@ -113,7 +142,11 @@ export default definePatch({
       (node) => node.text() === "popupProps" && node.parent()?.is("array") === true,
       "popup render props",
     );
-    edits.push(props.replace("viewport.props, popupProps, nativeHoverProps"));
+    edits.push(
+      props.replace(
+        "viewport.props, popupProps, nativeHoverProps, { onPointerMove: focusHoveredFilterInput }",
+      ),
+    );
     replace(
       "const activeTriggerId = store.useState('activeTriggerId');",
       "const activeTriggerId = store.useState('activeTriggerLabelId');",
