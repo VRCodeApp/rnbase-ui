@@ -63,6 +63,7 @@ export interface NativeFloatingPortalProps<State> extends Omit<
   store?: PopupInteractionStore | undefined;
   modal?: boolean | undefined;
   trapFocus?: boolean | undefined;
+  dialogKeyboardMode?: "trap" | "modal" | undefined;
   hideUnderlayForAccessibility?: boolean | undefined;
   hidden?: boolean | undefined;
   /** Keep the subtree on a native surface that can hide it without detaching it. */
@@ -110,6 +111,7 @@ export interface NativePortalMenuHardware {
     store,
     modal = false,
     trapFocus = false,
+    dialogKeyboardMode,
     hideUnderlayForAccessibility = modal || trapFocus,
     hidden,
     retainContent = false,
@@ -210,7 +212,7 @@ const bridged = contextBridge ? contextBridge(content) : content;
 const scoped = (
     <NativeOverlayContext.Provider value={context}>
       {store && hasNativeHardwareInput ? (
-        <HardwarePortalBoundary store={store} hidden={hidden} hardwareMenu={hardwareMenu}>
+        <HardwarePortalBoundary store={store} hidden={hidden} hardwareMenu={hardwareMenu} dialogKeyboardMode={dialogKeyboardMode}>
           {bridged}
         </HardwarePortalBoundary>
       ) : (
@@ -278,11 +280,13 @@ if (destination || targetRef) {
   store,
   hidden,
   hardwareMenu,
+  dialogKeyboardMode,
   children,
 }: {
   store: PopupInteractionStore;
   hidden?: boolean | undefined;
   hardwareMenu?: NativePortalMenuHardware | undefined;
+  dialogKeyboardMode?: NativeFloatingPortalProps<unknown>["dialogKeyboardMode"];
   children: React.ReactNode;
 }) {
   const open = store.useState("open");
@@ -290,6 +294,8 @@ if (destination || targetRef) {
     <NativeHardwarePopup
       open={open && !hidden}
       menuTargets={hardwareMenu?.targets}
+      dialogKeyboardMode={dialogKeyboardMode}
+      dialogFocusStore={store}
       onKeyDown={(event, focusedTag) => {
         const popupEvent = hardwareMenu ? hardwareMenu.onKeyDown(event, focusedTag) : event;
         if (popupEvent) {

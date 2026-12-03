@@ -75,6 +75,7 @@ interface ScopeProps extends ViewProps {
   buttonActivation?: boolean | undefined;
   menuTrigger?: boolean | undefined;
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
+  dialogKeyboardMode?: "trap" | "modal" | undefined;
   textInputMode?: "editable" | "readonly" | "disabled" | undefined;
   readOnlyText?: string | undefined;
   toastViewports?: readonly ToastViewportBinding[] | undefined;
@@ -131,6 +132,25 @@ const toastCommands = scopeProps?.toastViewports != null
       ) => void;
     }>({ supportedCommands: ["applyToastShortcut"] })
   : null;
+const dialogCommands = scopeProps?.dialogKeyboardMode != null
+  ? codegenNativeCommands<{
+      focusDialogTarget: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        tag: number,
+        fallback: boolean,
+      ) => void;
+    }>({ supportedCommands: ["focusDialogTarget"] })
+  : null;
+const dialogFocus = new WeakMap<object, (tag: number, fallback: boolean) => boolean>();
+
+export function focusNativeDialogTarget(store: object, target: HTMLElement, popup: HTMLElement | null) {
+  // Editors own their existing imperative focus and keyboard policy.
+  const command = dialogFocus.get(store);
+  if (!command || !popup || (target !== popup && !popup.contains?.(target))) return false;
+  const tag = nativeHardwareMenuTag(target);
+  return tag != null && command(tag, target === popup);
+}
+
 const scopedEvents = new WeakSet<object>();
 const menuFocus = new WeakMap<object, () => boolean>();
 export function hasNativeHardwareMenuTarget(target: object | null | undefined) {
@@ -442,14 +462,31 @@ export function NativeHardwarePopup({
   children,
   onKeyDown,
   menuTargets = noTargets,
+  dialogKeyboardMode,
+  dialogFocusStore,
 }: {
   open: boolean;
   children: React.ReactNode;
   onKeyDown: (event: React.KeyboardEvent, focusedTag: number) => void;
   menuTargets?: readonly NativeHardwareMenuTarget[] | undefined;
+  dialogKeyboardMode?: ScopeProps["dialogKeyboardMode"];
+  dialogFocusStore?: object | undefined;
 }) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   useMenuFocusRegistration(scopeRef, open ? menuTargets : noTargets);
+  const activeDialogMode = dialogCommands && open ? dialogKeyboardMode : undefined;
+  React.useLayoutEffect(() => {
+    if (!dialogCommands || activeDialogMode !== "trap" || !dialogFocusStore) return;
+    const focus = (tag: number, fallback: boolean) => {
+      if (!scopeRef.current) return false;
+      dialogCommands.focusDialogTarget(scopeRef.current, tag, fallback);
+      return true;
+    };
+    dialogFocus.set(dialogFocusStore, focus);
+    return () => {
+      if (dialogFocus.get(dialogFocusStore) === focus) dialogFocus.delete(dialogFocusStore);
+    };
+  }, [activeDialogMode, dialogFocusStore]);
   const menuBindings = React.useMemo(
     () =>
       hasNativeHardwareMenu && open
@@ -465,6 +502,7 @@ export function NativeHardwarePopup({
       ref={scopeRef}
       keyBindings={open ? escape : none}
       menuBindings={menuBindings}
+      dialogKeyboardMode={activeDialogMode}
       style={StyleSheet.absoluteFill}
       pointerEvents="box-none"
       onHardwareKey={(event) => {

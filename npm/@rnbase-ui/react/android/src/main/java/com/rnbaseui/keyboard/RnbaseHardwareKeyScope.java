@@ -40,6 +40,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private final Map<Long, Long> pressed = new HashMap<>();
   private final ThemedReactContext reactContext;
   final RnbaseToastKeyboard toastKeyboard = new RnbaseToastKeyboard(this);
+  final RnbaseDialogKeyboard dialogKeyboard = new RnbaseDialogKeyboard(this,
+      view -> view instanceof RnbaseHardwareKeyScope
+          && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary());
   private int inputTag;
   private boolean menuTrigger;
   private boolean buttonActivation;
@@ -171,6 +174,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   @Override
   protected void onDetachedFromWindow() {
     toastKeyboard.detach();
+    dialogKeyboard.reset();
     stopLookingForInput();
     detachInput();
     pendingFocus = false;
@@ -283,7 +287,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
-    return dispatchToScope(event) || super.dispatchKeyEvent(event);
+    return dispatchToScope(event) || dialogKeyboard.consumeContinuation(event)
+        || super.dispatchKeyEvent(event) || dialogKeyboard.handleTab(event);
   }
 
   private boolean dispatchToScope(KeyEvent event) {

@@ -33,6 +33,9 @@ export default definePatch({
       requireNode(opening.field("name"), "name"),
       " store={store} hidden={!mounted}" +
         (portal.modal ? " modal={" + portal.modal + "} trapFocus={modal === 'trap-focus'}" : "") +
+        (file.startsWith("dialog/")
+          ? " dialogKeyboardMode={modal === 'trap-focus' ? 'trap' : modal === true ? 'modal' : undefined}"
+          : "") +
         (portal.accessibility
           ? " hideUnderlayForAccessibility={" + portal.accessibility + "}"
           : ""),

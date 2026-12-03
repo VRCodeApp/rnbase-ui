@@ -3138,6 +3138,12 @@ for (const { file, titles, remaining } of [
 
 const dialogShortScrollTrap =
   "<Dialog.Root /> › keeps focus trapped when dialog content contains a non-scrollable scroll area";
+nativeContracts["dialog-keyboard-bridge.native.test.tsx"] = {
+  "Android Dialog keyboard bridge › requests the mounted popup fallback and disarms the retained scope when closed": 1,
+  "Android Dialog keyboard bridge › retains explicit editor focus and suppresses platform focus when requested": 1,
+  "Android Dialog keyboard bridge › requests the eligible button after native keyboard activation": 1,
+  "Android Dialog keyboard bridge › marks a nested modal boundary and preserves the Popover keyboard policy": 1,
+};
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-scroll-trap.native.test.tsx"] = [
   dialogShortScrollTrap,
 ];

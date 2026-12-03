@@ -338,6 +338,7 @@ export default definePatch({
       module.replace(
         "import from @base-ui/utils/useAnimationFrame",
         `import {
+  focusNativeDialogTarget,
   focusNativeHardwareMenuTarget,
   hasNativeHardwareInput,
   hasNativeHardwareMenuTarget,
@@ -551,7 +552,10 @@ const runInitialFocus = useStableCallback(() => {
       target = firstNativeInitialFocus(initialFocusCandidates, element) ?? element;
     }
     if (target) {
-      focusNativeOverlayTarget(target, target === element);
+      const owner = getNativeDismissalStore();
+      const keyboardFocused = (!owner || owner === store) &&
+        focusNativeDialogTarget(store, target as HTMLElement, element);
+      focusNativeOverlayTarget(target, keyboardFocused || target === element);
     }
   });
 

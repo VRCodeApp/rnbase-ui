@@ -1,0 +1,163 @@
+package com.rnbaseui.keyboard;
+
+import android.view.FocusFinder;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import com.facebook.react.views.textinput.ReactEditText;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/** Bounded Tab traversal for a Dialog trap-focus portal in the current Android window. */
+final class RnbaseDialogKeyboard {
+  private final ViewGroup scope;
+  private final Predicate<View> isDialogBoundary;
+  private final Map<Integer, Long> pressed = new HashMap<>();
+  private String mode;
+  private View popupFallback;
+  private boolean fallbackFocusable;
+  private boolean fallbackFocusableInTouchMode;
+  private Runnable pendingFocus;
+  private final View.OnAttachStateChangeListener popupAttachment =
+      new View.OnAttachStateChangeListener() {
+        @Override public void onViewAttachedToWindow(View view) {}
+        @Override public void onViewDetachedFromWindow(View view) { restorePopup(); }
+      };
+
+  RnbaseDialogKeyboard(ViewGroup scope, Predicate<View> isDialogBoundary) {
+    this.scope = scope;
+    this.isDialogBoundary = isDialogBoundary;
+  }
+
+  boolean isBoundary() {
+    return mode != null;
+  }
+
+  void setMode(String mode) {
+    if (Objects.equals(this.mode, mode)) return;
+    this.mode = mode;
+    reset();
+  }
+
+  void reset() {
+    pressed.clear();
+    cancelPendingFocus();
+    restorePopup();
+  }
+
+  private void cancelPendingFocus() {
+    if (pendingFocus != null) {
+      scope.removeCallbacks(pendingFocus);
+      pendingFocus = null;
+    }
+  }
+
+  void focusInitial(int tag, boolean fallback) {
+    if (!"trap".equals(mode)) return;
+    cancelPendingFocus();
+    if (!scope.isAttachedToWindow()) {
+      pendingFocus = () -> focusInitial(tag, fallback);
+      scope.postOnAnimation(pendingFocus);
+      return;
+    }
+    focusInitial(tag, fallback, scope.getRootView().findFocus(), 3);
+  }
+
+  private void focusInitial(int tag, boolean fallback, View previous, int frames) {
+    pendingFocus = null;
+    if (!"trap".equals(mode) || !scope.isAttachedToWindow()
+        || scope.getRootView().findFocus() != previous) return;
+    View target = scope.findViewById(tag);
+    if (target != null && isInScope(target) && target.isShown()
+        && target.isEnabled() && !(target instanceof ReactEditText)) {
+      if (fallback && popupFallback != target) {
+        restorePopup();
+        popupFallback = target;
+        fallbackFocusable = target.isFocusable();
+        fallbackFocusableInTouchMode = target.isFocusableInTouchMode();
+        // A popup with no eligible child still needs a platform focus owner.
+        target.setFocusableInTouchMode(true);
+        target.addOnAttachStateChangeListener(popupAttachment);
+      }
+      if (requestFocus(target, fallback)) return;
+    }
+    if (frames > 0) {
+      pendingFocus = () -> focusInitial(tag, fallback, previous, frames - 1);
+      scope.postOnAnimation(pendingFocus);
+    }
+  }
+
+  private void restorePopup() {
+    View target = popupFallback;
+    if (target == null) return;
+    popupFallback = null;
+    target.removeOnAttachStateChangeListener(popupAttachment);
+    target.setFocusableInTouchMode(fallbackFocusableInTouchMode);
+    target.setFocusable(fallbackFocusable);
+  }
+
+  boolean consumeContinuation(KeyEvent event) {
+    int device = event.getDeviceId();
+    if (event.getKeyCode() != KeyEvent.KEYCODE_TAB
+        || !Long.valueOf(event.getDownTime()).equals(pressed.get(device))) return false;
+    if (event.getAction() == KeyEvent.ACTION_UP) pressed.remove(device);
+    return event.getAction() == KeyEvent.ACTION_UP || event.getAction() == KeyEvent.ACTION_DOWN;
+  }
+
+  boolean handleTab(KeyEvent event) {
+    if (!"trap".equals(mode) || event.getKeyCode() != KeyEvent.KEYCODE_TAB
+        || event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
+        || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))) return false;
+    View focused = scope.findFocus();
+    if (!isInScope(focused) || !focused.hasWindowFocus()) return false;
+
+    pressed.put(event.getDeviceId(), event.getDownTime());
+    int direction = event.isShiftPressed() ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
+    Set<View> visited = new HashSet<>();
+    visited.add(focused);
+    FocusFinder finder = FocusFinder.getInstance();
+    for (View next = finder.findNextFocus(scope, focused, direction);
+        next != null && visited.add(next);
+        next = finder.findNextFocus(scope, next, direction)) {
+      if (next == scope || !isInScope(next)) break;
+      if (next != popupFallback && next.isShown() && next.isEnabled() && requestFocus(next, false)) {
+        break;
+      }
+    }
+    // FocusFinder wraps inside the scope. With no other eligible stop, keep the current owner.
+    return true;
+  }
+
+  private boolean isInScope(View view) {
+    if (view == null || view == scope) return false;
+    for (ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {
+      if (parent == scope) return true;
+      if (isDialogBoundary.test((View) parent)) return false;
+    }
+    return false;
+  }
+
+  private static boolean requestFocus(View target, boolean fallback) {
+    if (!target.isFocusable()) return false;
+    if (target instanceof ReactEditText) {
+      ((ReactEditText) target).requestFocusFromJS();
+    } else if (target instanceof ViewGroup) {
+      ViewGroup group = (ViewGroup) target;
+      int descendants = group.getDescendantFocusability();
+      group.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+      if (fallback) group.requestFocus();
+      else group.requestFocusFromTouch();
+      group.setDescendantFocusability(descendants);
+    } else if (fallback) {
+      target.requestFocus();
+    } else {
+      target.requestFocusFromTouch();
+    }
+    return target.isFocused();
+  }
+}
