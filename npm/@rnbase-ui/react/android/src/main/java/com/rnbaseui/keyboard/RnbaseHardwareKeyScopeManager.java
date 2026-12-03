@@ -39,6 +39,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setMenuTrigger(trigger);
   }
 
+  @ReactProp(name = "buttonActivation")
+  public void setButtonActivation(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).setButtonActivation(enabled);
+  }
+
   @ReactProp(name = "textInputMode")
   public void setTextInputMode(ReactViewGroup view, String mode) {
     ((RnbaseHardwareKeyScope) view).setTextInputMode(mode);
@@ -61,6 +66,9 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).focusReadOnlyInput();
     } else if ("focusMenuTarget".equals(commandId) && args != null && args.size() == 1) {
       ((RnbaseHardwareKeyScope) view).focusMenuTarget(args.getInt(0));
+    } else if ("activateButton".equals(commandId) && args != null && args.size() == 6) {
+      ((RnbaseHardwareKeyScope) view).activateButton(args.getInt(0), args.getString(1),
+          args.getBoolean(2), args.getBoolean(3), args.getBoolean(4), args.getBoolean(5));
     } else {
       super.receiveCommand(view, commandId, args);
     }

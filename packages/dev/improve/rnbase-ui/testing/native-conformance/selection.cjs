@@ -82,15 +82,22 @@ const buttonResiduals = {
   "prop: disabled › native button: uses the disabled attribute and is not focusable":
     "The native host reports disabled accessibility state, disallows focus, and suppresses delivered presses and keys. System Tab traversal and the HTML disabled attribute are outside the renderer.",
   "prop: disabled › custom element: applies aria-disabled and is not focusable":
-    "The custom native host exposes disabled accessibility and focus eligibility and suppresses input. Physical Tab traversal remains unverified for this public Button.",
+    "The custom native host exposes disabled accessibility. The Android replay verifies Tab skips the Button and tapping it produces no public press.",
   "prop: focusableWhenDisabled › native button: prevents interactions but remains focusable":
     "The fixture checks native focus eligibility, focus-event delivery, and suppressed input. Physical focus retention and platform keyboard delivery remain device checks.",
   "prop: focusableWhenDisabled › custom element: prevents interactions but remains focusable":
-    "The custom native host retains focus eligibility and accepts the delivered focus event while blocking activation. Physical Tab traversal remains a device check.",
+    "The Android replay verifies that the disabled custom host receives focus through Tab and blocks touch and keyboard activation. Android can move focus away after input.",
   "prop: focusableWhenDisabled › keeps focus and suppresses interactions after becoming disabled":
-    "The same native host remains focusable after disabling itself, emits no blur, and suppresses repeated activation. OS focus retention requires a device run.",
+    "The renderer sees stable focus eligibility and suppressed activation. Android blurs the stock host when it becomes disabled. The replay records the transition and verifies later disabled presses are suppressed.",
   "prop: nativeButton › custom element: keyboard activation clicks carry modifier key state":
-    "A Shift+Enter delivered to the native key handler preserves Shift on the click's nativeEvent. The renderer does not establish OS focus traversal, physical modifier delivery, or the DOM MouseEvent accessor.",
+    "The Android replay verifies actual Button focus and Shift+Enter produces one click with nativeEvent.shiftKey true through capture, render, Button, and ancestor callbacks. The DOM MouseEvent accessor belongs to the browser.",
+};
+
+const buttonHardwareResiduals = {
+  "prop: nativeButton › custom link element: Space activates the link without scrolling the page":
+    "The renderer verifies Space cancellation, the Android release click command, and the native link action. The device replay exercises scrolling and native intent navigation. HTML fragment navigation belongs to the browser.",
+  "prop: nativeButton › custom element: applies button semantics and dispatches real clicks from keyboard activation":
+    "The renderer verifies focus eligibility, the native click commands, and the render and Button handlers on delivered clicks. The Android replay observes native capture and ancestor propagation. DOM element identity, tabindex markup, and DOM event propagation belong to the browser.",
 };
 
 const dedicatedCases = mergeCatalog("dedicatedCases", {
@@ -99,6 +106,9 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
       ...Object.keys(buttonResiduals).map((title) => `<Button /> › ${title}`),
       "<Button /> › prop: focusableWhenDisabled › native button: allows hover handlers while blocking activation",
     ],
+    "button-hardware.native.test.tsx": Object.keys(buttonHardwareResiduals).map(
+      (title) => `<Button /> › ${title}`,
+    ),
   },
   "progress/indicator/ProgressIndicator.test.tsx": {
     "progress-indicator.native.test.tsx": [
@@ -203,6 +213,9 @@ const nativeContracts = mergeCatalog("nativeContracts", {
   "button.native.test.tsx": {
     "native Button pointer delivery › delivers the original pointer event once when enabled": 1,
   },
+  "button-hardware.native.test.tsx": {
+    "<Button /> › lets %s veto the native click command": 2,
+  },
   "media-query.native.test.tsx": {
     "React Native media queries › updates %s when window dimensions change": 3,
     "React Native media queries › updates for changes in the native color scheme and unsubscribes": 1,
@@ -248,11 +261,13 @@ module.exports = {
   dedicatedCases,
   familyCases: [...familyCases, ...lanes.flatMap((lane) => lane.familyCases ?? [])],
   behaviorResiduals: [
-    ...Object.entries(buttonResiduals).map(([title, remaining]) => ({
-      file: "src/button/Button.test.tsx",
-      title: `<Button /> › ${title}`,
-      remaining,
-    })),
+    ...Object.entries({ ...buttonResiduals, ...buttonHardwareResiduals }).map(
+      ([title, remaining]) => ({
+        file: "src/button/Button.test.tsx",
+        title: `<Button /> › ${title}`,
+        remaining,
+      }),
+    ),
     ...Object.entries(avatarResiduals).flatMap(([file, titles]) =>
       Object.entries(titles).map(([title, remaining]) => ({
         file: `src/avatar/${file}`,

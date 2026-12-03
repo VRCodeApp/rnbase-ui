@@ -47,12 +47,13 @@ type HardwareKeyEvent = NativeSyntheticEvent<{
 
 interface ScopeProps extends ViewProps {
   inputTag?: number | undefined;
+  buttonActivation?: boolean | undefined;
   menuTrigger?: boolean | undefined;
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
   textInputMode?: "editable" | "readonly" | "disabled" | undefined;
   readOnlyText?: string | undefined;
   keyBindings: readonly NativeHardwareKey[];
-  onHardwareKey: (event: HardwareKeyEvent) => void;
+  onHardwareKey?: ((event: HardwareKeyEvent) => void) | undefined;
 }
 
 const name = "RnbaseHardwareKeyScope";
@@ -67,6 +68,19 @@ const scopeProps = hasNativeHardwareInput
   : null;
 export const hasNativeHardwareMenu = scopeProps?.menuBindings != null;
 export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
+const buttonCommands = scopeProps?.buttonActivation != null
+  ? codegenNativeCommands<{
+      activateButton: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        tag: number,
+        key: string,
+        alt: boolean,
+        ctrl: boolean,
+        meta: boolean,
+        shift: boolean,
+      ) => void;
+    }>({ supportedCommands: ["activateButton"] })
+  : null;
 const readOnlyCommands = hasNativeReadOnlyInput
   ? codegenNativeCommands<{
       focusReadOnlyInput: (ref: React.ComponentRef<NonNullable<typeof HardwareScope>>) => void;
@@ -244,6 +258,47 @@ function LinkedInput<T extends Element>({
 const escape: readonly NativeHardwareKey[] = ["Escape"];
 const none: readonly NativeHardwareKey[] = [];
 const noTargets: readonly NativeHardwareMenuTarget[] = [];
+const buttonActivationKeys: readonly NativeHardwareKey[] = ["Enter", " "];
+
+/** Deliver real RN key and click events for an opted-in custom Button host. */
+export function useNativeButtonKeyboard(
+  targetRef: React.RefObject<HTMLElement | null>,
+  enabled: boolean,
+) {
+  const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
+  const [tag, setTag] = React.useState<number | null>(null);
+  const active = Boolean(buttonCommands && enabled);
+  React.useLayoutEffect(() => {
+    setTag(active ? nativeHardwareMenuTag(targetRef.current) : null);
+  });
+  const activate = React.useCallback((event: React.KeyboardEvent) => {
+    if (!scopeRef.current || tag == null) return;
+    const native = event.nativeEvent;
+    buttonCommands?.activateButton(
+      scopeRef.current,
+      tag,
+      native.key ?? event.key,
+      native.altKey ?? event.altKey ?? false,
+      native.ctrlKey ?? event.ctrlKey ?? false,
+      native.metaKey ?? event.metaKey ?? false,
+      native.shiftKey ?? event.shiftKey ?? false,
+    );
+  }, [tag]);
+  return {
+    activate: active && tag != null ? activate : undefined,
+    registration: active && HardwareScope && tag != null ? (
+      <HardwareScope
+        ref={scopeRef}
+        inputTag={tag}
+        buttonActivation
+        keyBindings={buttonActivationKeys}
+        style={styles.registration}
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+      />
+    ) : null,
+  };
+}
 
 export function NativeHardwareMenuTrigger(props: NativeHardwareInputProps<HTMLElement>) {
   return <NativeHardwareViewTarget {...props} menuFocus />;

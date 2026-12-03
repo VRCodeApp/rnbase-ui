@@ -9,6 +9,7 @@ import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableMap;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.events.Event;
@@ -40,6 +41,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private final ThemedReactContext reactContext;
   private int inputTag;
   private boolean menuTrigger;
+  private boolean buttonActivation;
   private View input;
   private ViewTreeObserver inputObserver;
   private String textInputMode;
@@ -68,6 +70,28 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setMenuTrigger(boolean trigger) {
     menuTrigger = trigger;
+  }
+
+  void setButtonActivation(boolean enabled) {
+    buttonActivation = enabled;
+  }
+
+  void activateButton(int tag, String key, boolean alt, boolean ctrl, boolean meta, boolean shift) {
+    View target = input;
+    if (!buttonActivation || target == null || target.getId() != tag
+        || registeredInput(target) != this || !target.isFocused() || !target.hasWindowFocus()
+        || !bindings.contains(key)) {
+      return;
+    }
+    WritableMap data = Arguments.createMap();
+    data.putInt("target", tag);
+    data.putInt("detail", 0);
+    data.putString("key", key);
+    data.putBoolean("altKey", alt);
+    data.putBoolean("ctrlKey", ctrl);
+    data.putBoolean("metaKey", meta);
+    data.putBoolean("shiftKey", shift);
+    emitOnView(target, "topClick", data);
   }
 
   void setMenuBindings(ReadableArray targets) {
@@ -177,7 +201,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     stopLookingForInput();
     // Android has one OnKeyListener slot. Register stock RN hosts, which leave it free.
-    Class<?> host = menuTrigger ? ReactViewGroup.class : ReactEditText.class;
+    Class<?> host = menuTrigger || buttonActivation ? ReactViewGroup.class : ReactEditText.class;
     if (view.getClass() == host) {
       input = view;
       inputs.put(view, new WeakReference<>(this));
@@ -299,7 +323,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       pressed.remove(id);
       // Wait for Escape release so it cannot reach Android's modal-close handler
       // after React unmounts the inner owner in response to the same press.
-      if (escape && !event.isCanceled() && accepts(event, focused, key)) {
+      if (buttonActivation && !event.isCanceled() && bindings.contains(key)) {
+        emitButtonKey(event, focused, key);
+      } else if (escape && !event.isCanceled() && accepts(event, focused, key)) {
         emit(event, focused, key);
       }
       return true;
@@ -307,7 +333,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (event.getAction() != KeyEvent.ACTION_DOWN || (!tracked && !accepts(event, focused, key))) {
       return false;
     }
-    if (!escape && !emit(event, focused, key)) {
+    if (!escape && !(buttonActivation ? emitButtonKey(event, focused, key) : emit(event, focused, key))) {
       return false;
     }
     pressed.put(id, event.getDownTime());
@@ -315,6 +341,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean accepts(KeyEvent event, View focused, String key) {
+    if (buttonActivation) {
+      return bindings.contains(key);
+    }
     Set<String> menuKeys = focused instanceof EditText ? null : menuBindings.get(focused.getId());
     return (event.hasNoModifiers() && (bindings.contains(key) || (menuKeys != null && menuKeys.contains(key))))
         || ((event.hasModifiers(KeyEvent.META_CTRL_ON) || event.hasModifiers(KeyEvent.META_META_ON))
@@ -322,10 +351,31 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean emit(KeyEvent event, View focused, String key) {
-    EventDispatcher dispatcher = UIManagerHelper.getEventDispatcherForReactTag(reactContext, getId());
+    return emitOnView(this, KEY_EVENT, keyboardPayload(event, focused, key));
+  }
+
+  private boolean emitButtonKey(KeyEvent event, View focused, String key) {
+    // ReactRootView already delivers these phases when its generic key events are enabled.
+    if (ReactNativeFeatureFlags.enableKeyEvents()) {
+      return true;
+    }
+    WritableMap data = keyboardPayload(event, focused, key);
+    data.putInt("target", focused.getId());
+    data.putBoolean("rnbaseButtonKey", true);
+    return emitOnView(focused, event.getAction() == KeyEvent.ACTION_UP ? "topKeyUp" : "topKeyDown", data);
+  }
+
+  private boolean emitOnView(View target, String name, WritableMap data) {
+    int tag = target.getId();
+    EventDispatcher dispatcher = UIManagerHelper.getEventDispatcherForReactTag(reactContext, tag);
     if (dispatcher == null) {
       return false;
     }
+    dispatcher.dispatchEvent(new HardwareKeyEvent(UIManagerHelper.getSurfaceId(target), tag, name, data));
+    return true;
+  }
+
+  private static WritableMap keyboardPayload(KeyEvent event, View focused, String key) {
     WritableMap data = Arguments.createMap();
     data.putInt("focusedTag", focused.getId());
     data.putString("key", key);
@@ -334,8 +384,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     data.putBoolean("metaKey", event.isMetaPressed());
     data.putBoolean("shiftKey", event.isShiftPressed());
     data.putBoolean("repeat", event.getRepeatCount() > 0);
-    dispatcher.dispatchEvent(new HardwareKeyEvent(UIManagerHelper.getSurfaceId(this), getId(), data));
-    return true;
+    return data;
   }
 
   private static String keyName(KeyEvent event) {
@@ -357,14 +406,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private static final class HardwareKeyEvent extends Event<HardwareKeyEvent> {
+    private final String name;
     private final WritableMap data;
 
-    HardwareKeyEvent(int surfaceId, int viewTag, WritableMap data) {
+    HardwareKeyEvent(int surfaceId, int viewTag, String name, WritableMap data) {
       super(surfaceId, viewTag);
+      this.name = name;
       this.data = data;
     }
 
-    @Override public String getEventName() { return KEY_EVENT; }
+    @Override public String getEventName() { return name; }
     @Override public boolean canCoalesce() { return false; }
     @Override public int getEventCategory() { return EventCategoryDef.DISCRETE; }
     @Override protected WritableMap getEventData() { return data; }

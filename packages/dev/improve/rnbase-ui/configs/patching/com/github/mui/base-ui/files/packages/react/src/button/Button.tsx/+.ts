@@ -11,6 +11,8 @@ import type { GestureResponderEvent, PressableProps } from "react-native";
 
 import { isNativeEventPrevented } from "../internals/nativeEventPrevented.native";
 
+import { useNativeButtonKeyboard } from "../internals/NativeHardwareKeyScope.native";
+
 import { useButton } from "../internals/use-button";`,
       );
       module.replace(
@@ -69,12 +71,23 @@ const fieldset = useFieldsetRootContext(true);
 const disabled = Boolean(disabledProp || fieldset?.disabled);`,
         );
         body.replace(
+          "const { getButtonProps",
+          `const keyboardTarget = React.useRef<HTMLElement>(null);
+const keyboard = useNativeButtonKeyboard(keyboardTarget, !nativeButton && !disabled);
+const { getButtonProps, buttonRef } = useButton({
+    disabled,
+    focusableWhenDisabled,
+    native: nativeButton,
+    activateKeyboardClick: keyboard.activate,
+  });`,
+        );
+        body.replace(
           "const state",
           `const nativeForm = useNativeForm(form, buttonRef);
 
 const element = useRenderElement("button", componentProps, {
     state: { disabled },
-    ref: [forwardedRef, buttonRef],
+    ref: [forwardedRef, buttonRef, keyboardTarget],
     props: [
       {
         onClick(event) {
@@ -131,7 +144,7 @@ React.useLayoutEffect(() => {
     return undefined;
   }, [activate, buttonRef, nativeForm, type]);`,
         );
-        body.replace("return", "return element;");
+        body.replace("return", "return <>{element}{keyboard.registration}</>;");
       }
       module.remove("export interface ButtonState", "export interface ButtonProps");
     });

@@ -4,6 +4,8 @@ set -euo pipefail
 fixture=$(cd "$(dirname "$0")" && pwd)
 repo=$(git -C "$fixture" rev-parse --show-toplevel)
 app=${1:?Usage: bash stage.sh /path/to/new-app-directory}
+entry=${2:-$fixture/../../native-conformance/collection-device-fixture.jsx}
+entry=$(cd "$(dirname "$entry")" && pwd)/$(basename "$entry")
 
 for package in react utils; do
   if [[ ! -d "$repo/npm/@rnbase-ui/$package/dist/native" ]]; then
@@ -26,5 +28,5 @@ tar -xzf "$template" --strip-components=2 \
 mv ios/_xcode.env ios/.xcode.env
 cp "$fixture/metro.config.cjs.template" metro.config.js
 cp "$fixture/package.template.json" package.json
-cp "$fixture/../../native-conformance/collection-device-fixture.jsx" App.jsx
+cp "$entry" App.jsx
 npm install --no-audit --no-fund

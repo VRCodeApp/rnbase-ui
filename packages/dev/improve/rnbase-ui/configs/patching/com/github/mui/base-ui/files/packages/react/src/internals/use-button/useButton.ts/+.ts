@@ -31,7 +31,10 @@ export type { UseButtonParameters, UseButtonReturnValue, UseButtonState } from "
   tabIndex = 0,
   native = true,
   composite: compositeProp,
-}: UseButtonParameters = {}): UseButtonReturnValue `,
+  activateKeyboardClick,
+}: UseButtonParameters & {
+  activateKeyboardClick?: ((event: React.KeyboardEvent) => void) | undefined;
+} = {}): UseButtonReturnValue `,
       );
       {
         const body = module.body("export function useButton");
@@ -100,6 +103,11 @@ React.useLayoutEffect(() => {
 
       function activateKey(event: BaseUIEvent<React.KeyboardEvent>) {
         event.preventDefault();
+        if (activateKeyboardClick) {
+          activateKeyboardClick(event);
+          event.preventBaseUIHandler();
+          return;
+        }
         // A key's default action can be canceled independently of the activation it dispatches.
         // Retain the original native payload for consumers, with fresh cancellation for the press.
         const activationEvent: BaseUIEvent<React.KeyboardEvent> = Object.assign(
@@ -202,8 +210,8 @@ React.useLayoutEffect(() => {
               key === "Enter" &&
               !keyEvent.repeat &&
               !spaceOnly &&
-              // Android's focusable view already dispatches a click for Enter.
-              Platform.OS !== "android"
+              // Android's view dispatches Enter unless its linked registration handles it.
+              (Platform.OS !== "android" || activateKeyboardClick !== undefined)
             ) {
               activateKey(event);
             } else if (composite) {
@@ -251,6 +259,7 @@ React.useLayoutEffect(() => {
       );
     },
     [
+      activateKeyboardClick,
       composite,
       disabled,
       focusableWhenDisabled,
