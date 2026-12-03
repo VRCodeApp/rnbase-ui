@@ -9,7 +9,7 @@ export default definePatch({
 
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 
-import type { GestureResponderEvent, View } from "react-native";
+import type { GestureResponderEvent, View, ViewProps } from "react-native";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
@@ -19,6 +19,7 @@ import { useRenderElement } from "../../internals/useRenderElement";`,
       module.replace(
         "import from ../root/ScrollAreaRootContext",
         `import {
+  getAxisInsets,
   getScrollExtent,
   getThumbMetrics,
   useScrollAreaRootContext,
@@ -71,8 +72,6 @@ const metrics = root.metrics[axis];
 
 const max = getScrollExtent(metrics);
 
-const thumb = getThumbMetrics(metrics);
-
 const reversed = !vertical && root.direction === "rtl";
 
 const page = (touch: Touch) => (vertical ? touch.pageY : touch.pageX);
@@ -82,6 +81,8 @@ const local = (touch: Touch) => (vertical ? touch.locationY : touch.locationX);
 const bar = React.useRef<View>(null);
 
 const mountedThumbs = React.useRef(new Set<HTMLDivElement>());
+
+const [thumbInsets, setInsets] = React.useState({ start: 0, end: 0 });
 
 const dragRef = React.useRef<Drag | null>(null);`,
         );
@@ -104,6 +105,10 @@ const dragRef = React.useRef<Drag | null>(null);`,
     root.endScroll(drag.axis);
   });
 
+const setThumbInsets = useStableCallback((start: number, end: number) => {
+    setInsets((before) => before.start === start && before.end === end ? before : { start, end });
+  });
+
 const registerThumb = useStableCallback((node: HTMLDivElement | null) => {
     if (!node) return undefined;
     const thumbs = mountedThumbs.current;
@@ -114,22 +119,11 @@ const registerThumb = useStableCallback((node: HTMLDivElement | null) => {
     };
   });
 
-const context = React.useMemo(
-    () => ({ orientation, registerThumb }),
-    [orientation, registerThumb],
-  );
-
 const canDrag = () =>
     mountedThumbs.current.size > 0 &&
     Boolean(root.commands.current[axis]) &&
     max > 0 &&
     thumb.travel > 0;
-
-React.useLayoutEffect(() => finish, [axis, reversed, finish]);
-
-React.useLayoutEffect(() => {
-    if (dragRef.current && (max <= 0 || thumb.travel <= 0)) finish();
-  }, [finish, max, thumb.travel]);
 
 const updateDrag = useStableCallback((drag: Drag) => {
     if (!canDrag()) {
@@ -142,8 +136,7 @@ const updateDrag = useStableCallback((drag: Drag) => {
   });
 
 function start(touch: Touch, position: number) {
-    const trackLength = metrics.track || metrics.viewport;
-    const coord = reversed ? trackLength - position : position;
+    const coord = (reversed ? trackLength - position : position) - padding.start - thumbInsets.start;
     const hitThumb = coord >= thumb.position && coord <= thumb.position + thumb.length;
     const offset = hitThumb
       ? metrics.offset
@@ -229,7 +222,32 @@ function start(touch: Touch, position: number) {
     props: [props, elementProps],
     stateAttributesMapping: scrollAreaStateAttributesMapping,
     enabled: keepMounted || max > 0,
-  });`,
+  });
+
+const trackLength = metrics.track ?? metrics.viewport;
+
+const padding = getAxisInsets((element?.props as ViewProps | undefined)?.style, "padding", axis, root.direction, root.width);
+
+// Layout already accounts for margins on the scrollbar itself.
+const usableLength = Math.max(0, trackLength - padding.start - padding.end - thumbInsets.start - thumbInsets.end);
+
+const thumb = getThumbMetrics(metrics, usableLength);
+
+const { length, position, travel } = thumb;
+
+// The absolute thumb's own leading margin is applied by Yoga.
+const thumbPosition = position + padding.start;
+
+const context = React.useMemo(
+    () => ({ orientation, registerThumb, setThumbInsets, length, position: thumbPosition, trackLength, direction: root.direction }),
+    [orientation, registerThumb, setThumbInsets, length, thumbPosition, trackLength, root.direction],
+  );
+
+React.useLayoutEffect(() => finish, [axis, reversed, finish]);
+
+React.useLayoutEffect(() => {
+    if (dragRef.current && (max <= 0 || travel <= 0)) finish();
+  }, [finish, max, travel]);`,
         );
         body.remove("if ( ! shouldRender");
         body.replace(

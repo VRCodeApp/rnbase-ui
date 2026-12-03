@@ -22,6 +22,8 @@ export default definePatch({
         "import from @base-ui/utils/shadowDom",
         `import { useDirection } from "../../internals/direction-context/DirectionContext";
 
+import type { LayoutChangeEvent } from "react-native";
+
 import { useRenderElement } from "../../internals/useRenderElement";
 
 import { normalizeScrollOffset } from "../../utils/scrollEdges";
@@ -58,7 +60,7 @@ export type {
   ScrollAreaRootState,
 } from "./ScrollAreaRoot.tsx";
 
-const EMPTY_METRICS: ScrollMetrics = { viewport: 0, content: 0, offset: 0, track: 0, thickness: 0 };`,
+const EMPTY_METRICS: ScrollMetrics = { viewport: 0, content: 0, offset: 0, track: null, thickness: 0 };`,
       );
       module.remove(
         "import from ./ScrollAreaRootCssVars",
@@ -86,6 +88,8 @@ const EMPTY_METRICS: ScrollMetrics = { viewport: 0, content: 0, offset: 0, track
           `const { className, render, style, overflowEdgeThreshold, ...elementProps } = componentProps;
 
 const direction = useDirection();
+
+const [width, setWidth] = React.useState(0);
 
 const [metrics, setMetrics] = React.useState({ x: EMPTY_METRICS, y: EMPTY_METRICS });
 
@@ -251,6 +255,9 @@ const showEdge = (distance: number, key: "xStart" | "xEnd" | "yStart" | "yEnd") 
       {
         role: "presentation",
         style: { position: "relative", direction },
+        onLayout(event: LayoutChangeEvent) {
+          setWidth(event.nativeEvent.layout.width);
+        },
         onPointerEnter(event: React.PointerEvent) {
           if (event.nativeEvent.pointerType !== "touch") setHovering(true);
         },
@@ -275,6 +282,7 @@ const showEdge = (distance: number, key: "xStart" | "xEnd" | "yStart" | "yEnd") 
         scrolling,
         hovering,
         direction,
+        width,
         commands,
         scrollbarGestures,
         scrollbarDragCounts,

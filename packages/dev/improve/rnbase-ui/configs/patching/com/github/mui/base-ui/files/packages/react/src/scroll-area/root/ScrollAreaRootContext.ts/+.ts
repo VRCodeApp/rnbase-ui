@@ -7,6 +7,8 @@ export default definePatch({
         "import from ./ScrollAreaRoot",
         `import { clamp } from "@base-ui/utils/clamp";
 
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+
 import { MIN_THUMB_SIZE } from "../constants";`,
       );
       module.replace(
@@ -21,7 +23,7 @@ export interface ScrollMetrics {
   viewport: number;
   content: number;
   offset: number;
-  track: number;
+  track: number | null;
   thickness: number;
 }`,
       );
@@ -34,6 +36,7 @@ export interface ScrollMetrics {
   scrolling: Record<Axis, boolean>;
   hovering: boolean;
   direction: "ltr" | "rtl";
+  width: number;
   commands: React.RefObject<Partial<Record<Axis, (offset: number, settle?: boolean) => void>>>;
   scrollbarGestures: React.RefObject<Record<Axis, number>>;
   scrollbarDragCounts: Record<Axis, number>;
@@ -61,9 +64,8 @@ export interface ScrollMetrics {
   return viewport > 0 ? Math.max(0, content - viewport) : 0;
 }
 
-export function getThumbMetrics(metrics: ScrollMetrics) {
+export function getThumbMetrics(metrics: ScrollMetrics, track: number) {
   const { viewport, content, offset } = metrics;
-  const track = metrics.track || viewport;
   const max = getScrollExtent(metrics);
   if (max === 0) return { length: track, position: 0, travel: 0 };
   const floor = Math.min(MIN_THUMB_SIZE, track);
@@ -76,6 +78,37 @@ export function getThumbMetrics(metrics: ScrollMetrics) {
     length,
     position: (position / max) * travel + (overscroll > 0 ? resting - length : 0),
     travel,
+  };
+}
+
+export function getAxisInsets(
+  style: StyleProp<ViewStyle>,
+  property: "padding" | "margin",
+  axis: Axis,
+  direction: "ltr" | "rtl",
+  basis: number,
+) {
+  const flat = StyleSheet.flatten(style) ?? {};
+  const size = (value: ViewStyle["margin"]) => {
+    if (typeof value === "number") return value;
+    return typeof value === "string" && value.endsWith("%")
+      ? (Number.parseFloat(value) * basis) / 100
+      : 0;
+  };
+  const normalize = property === "padding" ? (value: number) => Math.max(0, value) : (value: number) => value;
+  if (axis === "y") {
+    const block = flat[\`\${property}Block\`] ?? flat[\`\${property}Vertical\`] ?? flat[property];
+    return {
+      start: normalize(size(flat[\`\${property}Top\`] ?? flat[\`\${property}BlockStart\`] ?? block)),
+      end: normalize(size(flat[\`\${property}Bottom\`] ?? flat[\`\${property}BlockEnd\`] ?? block)),
+    };
+  }
+  const inline = flat[\`\${property}Inline\`] ?? flat[\`\${property}Horizontal\`] ?? flat[property];
+  const start = direction === "rtl" ? "Right" : "Left";
+  const end = direction === "rtl" ? "Left" : "Right";
+  return {
+    start: normalize(size(flat[\`\${property}InlineStart\`] ?? flat[\`\${property}Start\`] ?? flat[\`\${property}\${start}\`] ?? inline)),
+    end: normalize(size(flat[\`\${property}InlineEnd\`] ?? flat[\`\${property}End\`] ?? flat[\`\${property}\${end}\`] ?? inline)),
   };
 }`,
       );

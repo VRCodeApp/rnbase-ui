@@ -5,13 +5,13 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from ../../internals/types",
-        `import type { ViewStyle } from "react-native";
+        `import type { ViewProps, ViewStyle } from "react-native";
 
 import { useRenderElement } from "../../internals/useRenderElement";`,
       );
       module.replace(
         "import from ../root/ScrollAreaRootContext",
-        'import { getThumbMetrics, useScrollAreaRootContext } from "../root/ScrollAreaRootContext";',
+        'import { getAxisInsets, useScrollAreaRootContext } from "../root/ScrollAreaRootContext";',
       );
       module.replace(
         "import from ../../internals/useRenderElement",
@@ -30,16 +30,14 @@ export type { ScrollAreaThumbProps, ScrollAreaThumbState } from "./ScrollAreaThu
         const body = module.body("export const ScrollAreaThumb");
         body.replace(
           "const { thumbYRef",
-          `const { orientation, registerThumb } = useScrollAreaScrollbarContext();
+          `const { orientation, registerThumb, setThumbInsets, length, position, trackLength, direction } = useScrollAreaScrollbarContext();
 
-const { metrics, scrolling } = useScrollAreaRootContext();`,
+const { scrolling } = useScrollAreaRootContext();`,
         );
         body.remove("const orientation");
         body.replace(
           "const state",
           `const axis = vertical ? "y" : "x";
-
-const { length, position } = getThumbMetrics(metrics[axis]);
 
 const thumbStyle: ViewStyle = {
     position: "absolute",
@@ -51,11 +49,18 @@ const thumbStyle: ViewStyle = {
         body.remove("const element");
         body.replace(
           "return",
-          `return useRenderElement("div", componentProps, {
+          `const element = useRenderElement("div", componentProps, {
     ref: [forwardedRef, registerThumb],
     state: { orientation, scrolling: scrolling[axis] },
     props: [{ style: thumbStyle }, elementProps],
-  });`,
+  });
+
+const { start, end } = getAxisInsets((element?.props as ViewProps | undefined)?.style, "margin", axis, direction, trackLength);
+
+React.useLayoutEffect(() => setThumbInsets(start, end), [start, end, setThumbInsets]);
+React.useLayoutEffect(() => () => setThumbInsets(0, 0), [setThumbInsets]);
+
+return element;`,
         );
       }
       module.remove(
