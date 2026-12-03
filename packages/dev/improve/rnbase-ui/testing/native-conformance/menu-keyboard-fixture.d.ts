@@ -1,15 +1,41 @@
 import type { Menu } from "@rnbase-ui/react/menu";
 import type { render, screen } from "@testing-library/react-native";
 import type { ComponentRef, ReactElement, RefCallback } from "react";
+import type { TextInput } from "react-native";
 
 type Node = ReturnType<typeof screen.getByTestId>;
 
 export function observeMenuHost(id: string): RefCallback<ComponentRef<typeof Menu.Trigger>>;
+export function observeMenuHost(
+  id: string,
+  input: true,
+): RefCallback<ComponentRef<typeof TextInput>>;
+export function expectMenuFocus(element: Node, negated?: boolean): void;
+export function hoverMenuPointer(element: Node): Promise<void>;
+export function menuCallbackHost(element: Node): ComponentRef<typeof Menu.Trigger>;
+export function sendMenuPointer(
+  element: Node,
+  phase: "pointerDown" | "pointerUp" | "pointerCancel" | "pointerEnter" | "pointerLeave",
+  fields?: {
+    pointerType?: string;
+    width?: number;
+    height?: number;
+    pressure?: number;
+    detail?: number;
+    button?: number;
+    buttons?: number;
+  },
+): Promise<void>;
+export function waitMenuFrame(): Promise<void>;
 export function focusMenuHost(element: Node): Promise<void>;
 export function pressMenuPointer(element: Node, settleFocus?: boolean): Promise<void>;
 export function pressMenuKeys(sequence: string): Promise<void>;
 export function renderMenuKeyboard(
   renderFixture: typeof render,
   element: ReactElement,
-  options?: { observeOrder?: boolean; deliverFocusTransitions?: boolean },
+  options?: {
+    observeOrder?: boolean;
+    observeContainment?: boolean;
+    deliverFocusTransitions?: boolean;
+  },
 ): Promise<Awaited<ReturnType<typeof render>> & { layoutNewPositioners(): Promise<void> }>;

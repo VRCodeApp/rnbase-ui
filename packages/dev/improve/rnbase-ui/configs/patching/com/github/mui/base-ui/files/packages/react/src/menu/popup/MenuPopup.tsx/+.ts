@@ -107,7 +107,9 @@ export default definePatch({
       `
   useNativeMenuDefaultInitialFocus(
     store,
-    initialFocusProp === undefined || initialFocusProp === true,
+    initialFocusProp === true ||
+      (initialFocusProp === undefined &&
+        (parent.type !== 'menu' || lastOpenChangeReason !== REASONS.triggerHover)),
     parent.type === undefined && openMethod === null && initialFocusProp === undefined,
   );`,
     );

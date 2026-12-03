@@ -1492,7 +1492,54 @@ const menuPositionerNodeCases = [
   "nodeOpenChange across popup families › fires while the positioner is mounted for a menu with a popover nested in it",
 ];
 
+const submenuTriggerPath = "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx";
+const submenuScreenReaderPath =
+  "menu/submenu-trigger/MenuSubmenuTrigger.screenReaderPress.test.tsx";
+const submenuScreenReaderCases = {
+  "toggles the submenu on repeated screen reader activation with the default `openOnHover`":
+    "The renderer dispatches the installed Android accessibility action and checks open, close and reopen. TalkBack and VoiceOver activation delivery are device behavior.",
+  "does not close the submenu on the trailing click of a screen reader press with `openOnHover={false}`":
+    "One registered Android action opens once. React Native Pressability ignores a trailing pointer-typed click. The browser's virtual mousedown and click pair uses a different event sequence.",
+  "opens on a screen reader press without waiting a frame":
+    "The submenu mounts from the registered native accessibility action before the test advances a frame. Device screen-reader cursor synchronization is outside this renderer run.",
+  "reports the trigger, not a pressed descendant, as the opener":
+    "The trigger's registered native action receives a composed event with the descendant as its target. The renderer checks the public callback's trigger host. Native accessibility actions are dispatched to the registered view.",
+  "ignores an ordinary mouse press with the default `openOnHover`":
+    "A small mouse pointer with an active button followed by native press release leaves the submenu closed. OS pointer and responder delivery are outside this renderer run.",
+  "opens a filterable submenu from a filterable parent and focuses its input":
+    "The renderer drives the installed accessibility action and records the child TextInput focus request and observed focus. Screen-reader cursor routing requires a device.",
+  "keeps focus in a kept-mounted filterable submenu opened by a screen reader press":
+    "The renderer observes the child TextInput retaining focus across queued frames after the accessibility action. Screen-reader cursor routing requires a device.",
+};
+const submenuTriggerRemainingCases = {
+  "keeps a hover-opened submenu open when pressing %s":
+    "The Enter and Space rows use native hover and the hardware-key fixture. Both preserve the popup and start with focus on the trigger. OS key delivery remains a device check.",
+  "keeps a submenu open on direct trigger focus but closes it on guard return":
+    "The renderer preserves the submenu on direct trigger focus and closes it through the native directional key handler. It records return focus and continuation to the next parent item. The DOM focus guard route is browser-specific.",
+  "sets tabIndex to 0 on the submenu trigger after opening the submenu with a keydown event":
+    "After the open key, the rendered trigger retains its native focusable flag. The original checks HTML tabIndex serialization.",
+  "prop: disabled › should warn when a disabled element is detected via render prop with JSX element":
+    "The exact diagnostic is checked on a rendered React Native Pressable. The browser case supplies an HTML button.",
+  "prop: disabled › warns without an owner stack when React cannot provide one":
+    "The exact diagnostic without an owner stack is checked on a rendered React Native Pressable. The browser case supplies an HTML button.",
+  "prop: disabled › does not inspect rendered disabled elements in production":
+    "The native Pressable render emits no production warning, matching the original console assertion. The browser case supplies an HTML button.",
+};
+const submenuTriggerSuite = "<Menu.SubmenuTrigger />";
+const submenuScreenReaderSuite = `${submenuTriggerSuite} with a screen reader press`;
+const submenuNativeFixture = "menu-submenu-trigger.native.test.tsx";
+
 const dedicatedCases = {
+  [submenuTriggerPath]: {
+    [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
+      (title) => `${submenuTriggerSuite} › ${title}`,
+    ),
+  },
+  [submenuScreenReaderPath]: {
+    [submenuNativeFixture]: Object.keys(submenuScreenReaderCases).map(
+      (title) => `${submenuScreenReaderSuite} › ${title}`,
+    ),
+  },
   [menuPopupEntryFile]: { "menu-popup-entry.native.test.tsx": menuPopupEntryCases },
   ...Object.fromEntries(
     menuIndicatorEntries.map(({ file, suite }) => [
@@ -1831,7 +1878,17 @@ const nativeContracts = {
   },
 };
 
-const behaviorGaps = [...collectionBrowserGaps(), ...comboboxBrowserGaps];
+const behaviorGaps = [
+  ...collectionBrowserGaps(),
+  ...comboboxBrowserGaps,
+  {
+    file: `src/${submenuTriggerPath}`,
+    title: `${submenuTriggerSuite} › closes a submenu when its focus guard is in a shadow-root portal`,
+    status: "browser-only",
+    reason:
+      "Requires a DOM ShadowRoot portal and its focus guard, shadow-root activeElement, and focusout relatedTarget retargeting.",
+  },
+];
 
 const behaviorResiduals = [
   "keeps filtering when typing reopens the popup (input outside popup)",
@@ -2146,11 +2203,15 @@ behaviorResiduals.push({
 });
 
 for (const title of menuPopupEntryCases) {
-  const remaining = title.includes("controlled close interrupts")
-    ? "The close interrupts a registered 300 ms RN Animated entry in progress and ignores its completion. The original CSS transition discovery and native device paint frames are outside the renderer."
-    : title.includes("instantly") || title.includes("instant type") || title.includes("as instant")
-      ? "The native renderer checks committed starting and instant state through the original sequence. Enter uses the Android host activation fixture and registered RN Animated entry. OS key delivery, device paint frames and CSS selector effects are outside the renderer."
-      : "The renderer checks committed starting state and whether the registered RN Animated entry runs. Browser selector polling, CSS styling and device paint frames are outside the renderer.";
+  const remaining = title.endsWith("plays the enter transition for a submenu opened by the user")
+    ? "A native responder press opens the submenu and starts its registered RN Animated entry. Browser CSS activation and device paint frames are outside the renderer."
+    : title.includes("controlled close interrupts")
+      ? "The close interrupts a registered 300 ms RN Animated entry in progress and ignores its completion. The original CSS transition discovery and native device paint frames are outside the renderer."
+      : title.includes("instantly") ||
+          title.includes("instant type") ||
+          title.includes("as instant")
+        ? "The native renderer checks committed starting and instant state through the original sequence. Enter uses the Android host activation fixture and registered RN Animated entry. OS key delivery, device paint frames and CSS selector effects are outside the renderer."
+        : "The renderer checks committed starting state and whether the registered RN Animated entry runs. Browser selector polling, CSS styling and device paint frames are outside the renderer.";
   behaviorResiduals.push({ file: `src/${menuPopupEntryFile}`, title, remaining });
 }
 for (const { file, suite } of menuIndicatorEntries) {
@@ -2180,6 +2241,19 @@ for (const title of menuPositionerNodeCases) {
     remaining:
       "The mounted native ref replaces the DOM query in the same emitter log. Escape reaches the popup's native host handler in the renderer. OS delivery and native focus at dispatch are outside this case.",
   });
+}
+
+for (const { file, suite, cases } of [
+  { file: submenuTriggerPath, suite: submenuTriggerSuite, cases: submenuTriggerRemainingCases },
+  {
+    file: submenuScreenReaderPath,
+    suite: submenuScreenReaderSuite,
+    cases: submenuScreenReaderCases,
+  },
+]) {
+  for (const [title, remaining] of Object.entries(cases)) {
+    behaviorResiduals.push({ file: `src/${file}`, title: `${suite} › ${title}`, remaining });
+  }
 }
 
 module.exports = {

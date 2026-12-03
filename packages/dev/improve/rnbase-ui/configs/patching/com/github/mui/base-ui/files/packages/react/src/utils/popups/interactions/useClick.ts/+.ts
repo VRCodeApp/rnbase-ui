@@ -17,7 +17,7 @@ import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.
 
 import { isNativeKeyboardActivation } from "../../../internals/nativeKeyboardEvent.native";
 
-import { isMouseLikePointerType, isVirtualPointerEvent } from "../event";
+import { isMouseLikePointerType } from "../event";
 
 import { nativePopupItemPressType } from "./nativePopupItemMetadata.native";
 
@@ -67,12 +67,7 @@ export type { UseClickProps } from "./useClick.ts";`,
 const pointerType = React.useRef<string | undefined>(undefined);
 
 const onPointerDown = useStableCallback((event: PointerEvent) => {
-    const native = event.nativeEvent;
-    pointerType.current =
-      isMouseLikePointerType(native.pointerType, true) &&
-      isVirtualPointerEvent(native as unknown as PointerEvent["nativeEvent"] & MouseEvent)
-        ? "virtual"
-        : native.pointerType;
+    pointerType.current = event.nativeEvent.pointerType;
   });
 
 const onPointerCancel = useStableCallback(() => {
@@ -83,8 +78,10 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
     const native = event.nativeEvent as MouseEvent & { pointerType?: string };
     const pendingPointer = pointerType.current;
     pointerType.current = undefined;
-    const activation = pendingPointer === "virtual" || isNativeKeyboardActivation(native)
-      ? "virtual"
+    // Native accessibility actions have their own payload. Compact mouse pointer
+    // geometry is still ordinary mouse input when the pointer type is present.
+    const activation = isNativeKeyboardActivation(native)
+      ? "keyboard"
       : (nativePopupItemPressType.get(native) ?? native.pointerType ?? pendingPointer);
     if (isNativeEventPrevented(event) || (ignoreMouse && isMouseLikePointerType(activation, true))) {
       return;
