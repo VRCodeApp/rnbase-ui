@@ -1463,6 +1463,29 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 245, animated: false });
   });
 
+  it("keeps a provisional iOS keyboard frame from scrolling the focused field", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    await render(<Sheet paddingBottom={20} />);
+    const scroller = scrollViews.get("scroll")!;
+    focus("scroll", 645);
+    await act(() => setIme(494));
+    await frames();
+    expect(spacers()).toEqual([206]);
+    expect(scroller.scrollTo.mock.calls).toEqual([[{ y: 201, animated: false }]]);
+
+    // UIKit reports an intermediate taller frame before the change to a shorter keyboard.
+    await act(() => setIme(468, "keyboardDidChangeFrame"));
+    await act(() => jest.advanceTimersByTime(64));
+    expect(spacers()).toEqual([206]);
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    await act(() => setIme(516, "keyboardDidChangeFrame"));
+    await frames();
+
+    expect(spacers()).toEqual([184]);
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    expect(TextInput.State.currentlyFocusedInput()).toBe(scroller.input);
+  });
+
   it("reveals a newly focused field when the active native scroll drag ends", async () => {
     await render(<Sheet secondField />);
     const scroll = screen.getByTestId("scroll");

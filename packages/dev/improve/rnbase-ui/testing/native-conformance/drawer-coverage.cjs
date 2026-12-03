@@ -749,6 +749,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     ...nativeContracts[keyboardFixture],
     [`${nativeWindowSuite}ignores a visible Android IME report with no docked occlusion`]: 1,
     [`${nativeWindowSuite}ignores a nonpositive Android IME frame already present at provider mount`]: 1,
+    "<Drawer.VirtualKeyboardProvider /> › keeps a provisional iOS keyboard frame from scrolling the focused field": 1,
     "<Drawer.VirtualKeyboardProvider /> › reveals a newly focused field when the active native scroll drag ends": 1,
     "<Drawer.VirtualKeyboardProvider /> › recalculates host overlap after successive layouts while the keyboard stays open": 1,
     "<Drawer.VirtualKeyboardProvider /> › reveals a still-focused field when the keyboard reopens after manual scrolling": 1,
