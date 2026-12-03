@@ -629,10 +629,13 @@ function checkResults(results) {
     const files = new Set(
       report.cases.filter((row) => row.runMismatch).map((row) => row.nativeFile),
     );
+    for (const test of unmatchedTests) files.add(test.file);
+    const examples = unmatchedTests.slice(0, 5).map((test) => `${test.file} › ${test.title}`);
     throw new Error(
       `Invalid native conformance results: ${mappingMismatches} claimed declarations with missing or extra runs, ` +
         `${pending} pending cases, ${duplicateMappings} duplicate mappings, and ` +
-        `${unmatchedTests.length} unmapped cases. Affected files: ${[...files].join(", ")}`,
+        `${unmatchedTests.length} unmapped cases. Affected files: ${[...files].join(", ")}` +
+        (examples.length ? `\nUnmapped tests:\n${examples.join("\n")}` : ""),
     );
   }
 }
