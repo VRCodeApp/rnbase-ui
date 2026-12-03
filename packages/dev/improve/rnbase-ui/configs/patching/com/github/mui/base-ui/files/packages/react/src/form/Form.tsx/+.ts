@@ -34,6 +34,13 @@ import { resolveRenderedId } from '../internals/resolveRenderedId';`,
       "className binding",
     );
     after(className, ", id");
+    after(
+      one(
+        formBindings.children().filter((node) => node.text() === "onSubmit"),
+        "onSubmit binding",
+      ),
+      ", onReset",
+    );
     edits.push(
       valueOf("focusFirstInvalid", "useStableCallback").replace(
         "useStableCallback(() => focusFirstInvalidNative(formRef.current.fields))",
@@ -54,7 +61,7 @@ import { resolveRenderedId } from '../internals/resolveRenderedId';`,
       `
   const nativeContext = useNativeFormSubmit({
     id: resolveRenderedId(componentProps, id), context: contextValue,
-    submittedRef, focusFirstInvalid, onSubmit, onFormSubmit, onKeyDown: elementProps.onKeyDown,
+    submittedRef, focusFirstInvalid, onSubmit, onFormSubmit, onReset, onKeyDown: elementProps.onKeyDown,
   });
   const element = useRenderElement('form', componentProps, {
     ref: [nativeContext.attachElement, forwardedRef],

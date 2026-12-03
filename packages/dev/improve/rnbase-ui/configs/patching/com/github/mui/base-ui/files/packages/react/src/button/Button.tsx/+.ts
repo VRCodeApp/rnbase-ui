@@ -91,8 +91,11 @@ const element = useRenderElement("button", componentProps, {
     props: [
       {
         onClick(event) {
-          if (type === "submit" && !isNativeEventPrevented(event)) {
+          if (isNativeEventPrevented(event)) return;
+          if (type === "submit") {
             nativeForm?.submit(event, buttonRef.current);
+          } else if (type === "reset") {
+            nativeForm?.reset(event);
           }
         },
       },

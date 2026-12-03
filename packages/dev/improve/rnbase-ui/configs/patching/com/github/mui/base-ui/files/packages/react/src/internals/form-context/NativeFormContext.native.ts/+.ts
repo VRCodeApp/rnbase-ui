@@ -13,6 +13,8 @@ export interface NativeFormContext {
   id: string | undefined;
   context: FormContext;
   submit: (event: unknown, submitter?: HTMLElement | null) => void;
+  reset: (event: React.SyntheticEvent) => void;
+  registerResetter: (restore: () => void) => () => void;
   registerSubmitter: (submitter: NativeSubmitter) => () => void;
   submitDefault: (event: NativeSubmitterEvent) => boolean;
   relayKeyDown: (event: React.KeyboardEvent) => void;

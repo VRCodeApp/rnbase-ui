@@ -307,6 +307,7 @@ void test("native forms patches survive formatting and additional bindings", () 
       const form = readFileSync(join(target, "form/Form.native.tsx"), "utf8");
       assert.match(form, /className, id, validationMode/);
       assert.match(form, /const nativeContext = useNativeFormSubmit\(/);
+      assert.match(form, /onSubmit, onFormSubmit, onReset,/);
       const group = readFileSync(join(target, "checkbox-group/CheckboxGroup.native.tsx"), "utf8");
       assert.match(
         group,
@@ -336,7 +337,15 @@ void test("native forms patches survive formatting and additional bindings", () 
         join(target, "field/control/FieldControl.native.tsx"),
         "utf8",
       );
-      assert.match(fieldControl, /register\(text\);/);
+      assert.match(
+        fieldControl,
+        /getValue = useStableCallback\(\(\) => controlledValue \?\? editedValue\.current \?\? defaultText\)/,
+      );
+      assert.match(
+        fieldControl,
+        /editedValue\.current = text;\s*\/\/[^\n]+\s+register\(undefined\);/,
+      );
+      assert.match(fieldControl, /registerResetter\?\.\(restoreDefault\)/);
       const error = readFileSync(join(target, "field/error/FieldError.native.tsx"), "utf8");
       assert.match(error, /lastRenderedMessage,\s*\.\.\.announcementProps,/);
     },
