@@ -2993,6 +2993,34 @@ const behaviorResiduals = [
   },
 ];
 
+const otpRoot = "otp-field/root/OTPFieldRoot.test.tsx";
+const otpModeGroup =
+  "<OTPField.Root /> › value handling › prop: validationType › hidden validation input";
+const otpModes = [
+  "allows a custom inputMode when validation is set to `none`",
+  "allows overriding the built-in inputMode when needed",
+].map((name) => otpModeGroup + " › " + name);
+dedicatedCases[otpRoot]["otp-keyboard-mode.native.test.tsx"] = otpModes;
+behaviorResiduals.push(
+  ...otpModes.map((title) => ({
+    file: `src/${otpRoot}`,
+    title,
+    remaining:
+      "All six stock TextInputs convert the requested mode to the native keyboard type while the Root still applies its selected value validation. The hidden HTML validation input and displayed system keyboard remain outside the renderer replay.",
+  })),
+);
+
+const otpFallbackFile = "otp-field/root/OTPFieldRoot.react17.test.tsx";
+const otpFallbackTitle =
+  "<OTPField.Root /> with the React 17 id fallback › omits generated slot ids during SSR until the client fallback is assigned";
+dedicatedCases[otpFallbackFile] = { "choice-id-fallback.native.test.tsx": [otpFallbackTitle] };
+behaviorResiduals.push({
+  file: `src/${otpFallbackFile}`,
+  title: otpFallbackTitle,
+  remaining:
+    "The pinned SafeReact fallback omits both native slot IDs in server rendering, preserves explicit server IDs, and assigns distinct generated IDs on a fresh stock native mount. HTML serialization and same-tree hydration are browser observations.",
+});
+
 const sliderCatalog = require("#slider-behavior-catalog");
 for (const [file, fixtures] of [
   ...Object.entries(sliderCatalog.dedicatedCases),

@@ -26,7 +26,7 @@ const behaviorGaps = [
   ),
   ...gaps(
     "otp-field/root/OTPFieldRoot.test.tsx",
-    / › hidden validation input › | › Form › (renders the hidden|redirects hidden)/,
+    / › hidden validation input › (renders|omits) | › Form › (renders the hidden|redirects hidden)/,
     hiddenInput,
   ),
   ...gaps(
@@ -125,7 +125,6 @@ const behaviorGaps = [
     "Asserts that a disabled HTML fieldset automatically disables an arbitrary raw HTML input descendant.",
   ),
   ...gaps("field/control/FieldControl.test.tsx", /autoFocus is used with SSR/, domHydration),
-  ...gaps("otp-field/root/OTPFieldRoot.react17.test.tsx", /during SSR/, domHydration),
   ...gaps(
     "checkbox/root/CheckboxRoot.test.tsx",
     /ignores a hidden input click canceled before React handles it/,
