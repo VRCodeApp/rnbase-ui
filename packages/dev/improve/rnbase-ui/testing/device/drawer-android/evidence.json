@@ -1098,5 +1098,71 @@
       "fresh edge drag started in the native scroller": false,
       "fresh edge dismissal requests only child close": false
     }
+  },
+  "retapAfterBack": {
+    "status": "unverified",
+    "provenance": {
+      "device": "Pixel 6 Android 16 API 36 stim-app emulator-5556",
+      "app": "com.helloworld",
+      "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+      "reactPackageSha256": "82817d6e21b1967f4800b6659d56354d8e7a99b22d8228d0c52566b6100eeb64",
+      "reactSourceCommit": "b19ca8676e255d21de6aac1080be280af458db15",
+      "utilsPackageSha256": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3",
+      "finalFixtureSha256": "f1674eae652ac225392027ef52214fb05b8c321ce07fcd1e6ff1dcecf47345a0",
+      "keyboard": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"
+    },
+    "launch": {
+      "warmIntake": "ADB disconnected before a preference change",
+      "quickBoot": "Android emulator did not appear in time",
+      "coldBoot": "Android logged an ANR in com.android.systemui, then completed boot",
+      "relaunch": "Android app com.helloworld remained foreground after close",
+      "freshOpen": "The Fabric fixture logged layout, then the agent-device command timed out before its interactive response"
+    },
+    "firstFabricSample": {
+      "fabric": true,
+      "mode": "resize",
+      "reason": "viewport-layout",
+      "t": 504637,
+      "requestedAt": 504637,
+      "focused": "none",
+      "keyboard": null,
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "screen": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "offset": 0,
+      "contentHeight": 0,
+      "commands": [],
+      "touches": [],
+      "focusEvents": [],
+      "value": "",
+      "container": [0, 510.4761962890625, 411.4285583496094, 403.80950927734375],
+      "activeField": null
+    },
+    "inputReceipts": {
+      "upperFieldTouches": 0,
+      "systemBackDispatched": false,
+      "keyboardReopenObserved": false
+    },
+    "release": {
+      "bootCompleted": true,
+      "noAgentDeviceClaim": true,
+      "settingsRestored": true,
+      "metroStopped": true
+    }
   }
 }

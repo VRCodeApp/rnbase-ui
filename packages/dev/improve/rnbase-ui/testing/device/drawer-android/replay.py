@@ -15,7 +15,11 @@ def main():
     parser.add_argument("--serial", required=True)
     parser.add_argument("--app", default="com.helloworld")
     parser.add_argument("--session", default="rnbase-drawer-android")
-    parser.add_argument("--phase", choices=("ime", "compare", "inset", "nested", "edge", "exit", "all"), default="all")
+    parser.add_argument(
+        "--phase",
+        choices=("ime", "compare", "inset", "nested", "edge", "exit", "retap-after-back", "all"),
+        default="all",
+    )
     parser.add_argument("--scale", type=float, help="Display scale from a previous sample on this emulator")
     parser.add_argument("--reuse", action="store_true")
     parser.add_argument("--keep-open", action="store_true")
@@ -89,7 +93,8 @@ def main():
     opened = args.reuse
     try:
         if not opened:
-            agent("open", args.app, "--relaunch", "--foreground", "--no-test-ime",
+            relaunch = () if args.phase == "retap-after-back" else ("--relaunch",)
+            agent("open", args.app, *relaunch, "--foreground", "--no-test-ime",
                   "--metro-host", "10.0.2.2", "--metro-port", str(metro["port"]),
                   "--timeout", "120000")
             opened = True
@@ -126,6 +131,21 @@ def main():
             read("inset-lower")
             press("hide-ime")
             read("inset-hidden")
+
+        if args.phase == "retap-after-back":
+            press("mode-inset")
+            read("retap-before-focus")
+            press("upper")
+            shown = read("retap-ime-shown")
+            if not shown["keyboard"] or shown["focused"] != "upper":
+                raise RuntimeError("Gboard was not open for the upper field before system Back")
+            agent("back", "--system", "--settle", "--timeout", "18000")
+            read("retap-ime-closed")
+            press("upper")
+            read("retap-ime-shown-again")
+            agent("screenshot", str(args.evidence / "gboard-retap.png"))
+            press("hide-ime")
+            read("retap-cleanup")
 
         if args.phase in ("nested", "all"):
             if scale is None:

@@ -63,6 +63,33 @@ def main():
         verify("IME hide restores the viewport height",
                not hidden["keyboard"] and hidden["viewport"]["height"] == initial["viewport"]["height"])
 
+    if "retap-ime-shown-again" in rows:
+        before = rows["retap-before-focus"]
+        opened = rows["retap-ime-shown"]
+        hidden = rows["retap-ime-closed"]
+        reopened = rows["retap-ime-shown-again"]
+        initial_touches = opened["touches"][len(before["touches"]):]
+        retap_touches = reopened["touches"][len(hidden["touches"]):]
+        verify("both taps have real upper field start and release receipts",
+               [sample["phase"] for sample in initial_touches] == ["upper-start", "upper-end"]
+               and [sample["phase"] for sample in retap_touches] == ["upper-start", "upper-end"]
+               and retap_touches[0]["t"] > initial_touches[-1]["t"]
+               and retap_touches[-1]["t"] >= retap_touches[0]["t"])
+        verify("back hides Gboard without blurring the focused field",
+               opened["keyboard"] and opened["focused"] == "upper"
+               and not hidden["keyboard"] and hidden["focused"] == "upper"
+               and hidden["focusEvents"] == opened["focusEvents"])
+        verify("same-field retap reopens Gboard and preserves focus",
+               reopened["keyboard"] and reopened["focused"] == "upper"
+               and reopened["focusEvents"] == opened["focusEvents"])
+        verify("real keyboard frames restore and resize the inset-aware viewport",
+               before["viewport"]["height"] == hidden["viewport"]["height"]
+               and reopened["keyboard"]
+               and abs(reopened["viewport"]["height"] - reopened["keyboard"]["screenY"]) <= 1)
+        verify("focused native field is visible after retap",
+               reopened["keyboard"] and reopened["activeField"]
+               and visible_bottom(reopened) <= reopened["keyboard"]["screenY"] + 1)
+
     if "nested-release" in rows:
         start = rows["nested-initial"]
         horizontal = rows["nested-horizontal"]

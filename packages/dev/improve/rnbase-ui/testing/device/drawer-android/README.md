@@ -33,3 +33,9 @@ The Pixel 6 API 36 emulator ran the retained React Native 0.88.1 Fabric APK. Bot
 The inset-aware replay applies the measured Gboard frame to the Drawer through a native layout update. Android's edge-to-edge root stays full-screen in this APK. The callback timestamps in the trace are observed in JavaScript and include scheduling delays. The covered field's scroll command was observed 611 ms after focus in the edge-to-edge run and 2,073 ms in the provider comparison. These are measurements of the captured run.
 
 Use `--phase inset` for the real frame-driven reshape and `--phase compare` for the provider control. The recorded `--phase nested` and `--phase edge` verifiers return a failure for the unresolved edge assertion. The prepared `exit` phase allows comparison of retained-width package versions and was not run in this Android capture. Browser VisualViewport, CSS centering, event cancellation, and click synthesis remain in the source ledger.
+
+## System Back and retap
+
+Pass `--phase retap-after-back` to the replay to isolate the native IME reopen check. The verifier requires two distinct touch-start and touch-end pairs, a real IME hide event while focus stays in the upper field, and a later keyboard frame and measured visible field after the retap.
+
+The recorded attempt reached the packed Fabric fixture after a cold boot, and its layout measured a 914.29-point viewport. Agent-device timed out before delivering any field touch or system Back event. The Gboard reopen and visibility assertions remain unverified. The prior IME and nested-scroll receipts are unchanged.
