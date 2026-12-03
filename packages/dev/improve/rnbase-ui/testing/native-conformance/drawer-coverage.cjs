@@ -596,6 +596,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "opens from the rendered transform distance in either horizontal direction":
       "Each horizontal direction uses a native 60-point translation on a 100-point popup. The 40-point contact measures the opposite 20-point preview before release and requests one swipe open. Browser CSS matrix parsing and eager opening during mouse movement remain separate.",
   };
+  const swipeOutsideActivationResiduals = {
+    "allows a later click-only activation to dismiss after a swipe":
+      "The packed native SwipeArea opens on responder release with no click, and renderer focus stays on the outside button. Enter is supplied to that focused host, then a separate delivered native click without pointer metadata dismisses the drawer with the original payload. Physical Enter-to-click delivery and browser keyboard activation remain open.",
+    "allows a later pointerless virtual click to dismiss when the release has no click":
+      "After a native touch swipe opens and its release delivers no click, a separate pointerless native click traverses PortalHost and dismisses with the original payload. The browser's virtual MouseEvent classification and physical pointerless accessibility activation remain open.",
+  };
   dedicatedCases[viewport] = {
     ...dedicatedCases[viewport],
     "drawer-scroll-gestures.native.test.tsx": [
@@ -638,6 +644,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   ).map((title) => `<Drawer.SwipeArea /> › ${title}`);
   dedicatedCases[swipeArea]["drawer-swipe-preview.native.test.tsx"] = Object.keys(
     swipePreviewResiduals,
+  ).map((title) => `<Drawer.SwipeArea /> › ${title}`);
+  dedicatedCases[swipeArea]["drawer-swipe-outside-activation.native.test.tsx"] = Object.keys(
+    swipeOutsideActivationResiduals,
   ).map((title) => `<Drawer.SwipeArea /> › ${title}`);
   const keyboardFixture = "drawer-keyboard.native.test.tsx";
   dedicatedCases[keyboardProvider] = {
@@ -689,6 +698,11 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   nativeContracts["drawer-swipe-preview.native.test.tsx"] = {
     "<Drawer.SwipeArea /> › clears the opening preview after a short release and after a canceled open request": 1,
   };
+  nativeContracts["drawer-swipe-outside-activation.native.test.tsx"] = {
+    "<Drawer.SwipeArea /> › ignores a canceled swipe release and an outside release from a previous open cycle": 1,
+    "<Drawer.SwipeArea /> › ignores the trailing events of a canceled outside contact before a new activation": 1,
+    "<Drawer.SwipeArea /> › retains outside mouse dismissal on pointer down after opening by swipe": 1,
+  };
   nativeContracts["drawer-nested-ownership.native.test.tsx"] = {
     ...nativeContracts["drawer-nested-ownership.native.test.tsx"],
     "<Drawer.Viewport /> › keeps the parent still until a measured child swipe dismisses the child": 1,
@@ -734,13 +748,15 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `<Drawer.Viewport /> › ${title}`,
       remaining,
     })),
-    ...Object.entries({ ...swipeInterruptionResiduals, ...swipePreviewResiduals }).map(
-      ([title, remaining]) => ({
-        file: `src/${swipeArea}`,
-        title: `<Drawer.SwipeArea /> › ${title}`,
-        remaining,
-      }),
-    ),
+    ...Object.entries({
+      ...swipeInterruptionResiduals,
+      ...swipePreviewResiduals,
+      ...swipeOutsideActivationResiduals,
+    }).map(([title, remaining]) => ({
+      file: `src/${swipeArea}`,
+      title: `<Drawer.SwipeArea /> › ${title}`,
+      remaining,
+    })),
     {
       file: `src/${swipeArea}`,
       title: `<Drawer.SwipeArea /> › ${releasedFlickTitle}`,

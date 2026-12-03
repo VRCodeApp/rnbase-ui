@@ -24,14 +24,6 @@ const drawerPlatformGaps = [
       browser,
       "The test suppresses pointerdown at window capture and depends on trusted browser microtask checkpoints between click listeners. Android Fabric dispatches a click at the intersection of the down and up hit paths. iOS Fabric checks the initial pointer tree.",
     ],
-    "allows a later click-only activation to dismiss after a swipe": [
-      native,
-      "Drawer dismisses from a fresh outside contact sequence in the native PortalHost renderer. The iPhone runner's Return command operates on a focused input, so an outside button's hardware-keyboard activation without a touch sequence was not delivered.",
-    ],
-    "allows a later pointerless virtual click to dismiss when the release has no click": [
-      native,
-      "The browser classifies a pointerless MouseEvent as virtual. The iPhone readily exposes the outside button in AX, but the available selector activation injects a physical touch. A pointerless UIKit accessibility activation and the ensuing nonmodal dismissal remain open.",
-    ],
     "re-enables outside press dismissal after a context menu interrupts swipe-open": [
       browser,
       "The original interrupts an active mouse swipe with a secondary-button move and a DOM contextmenu event. Native responder termination and later outside dismissal have a dedicated test. The right-button contextmenu event has no matching native Drawer input.",
