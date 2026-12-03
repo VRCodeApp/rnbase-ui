@@ -6,6 +6,7 @@ import {
   collectionAnchor,
   collectionKeyEvent,
   renderMeasuredCollection,
+  waitForNativeTimer,
 } from "#collection-fixture";
 
 // Supply the Android view manager boundary. The packed package still binds its real
@@ -301,7 +302,7 @@ export async function pressMenuPointer(element, settleFocus = false) {
   if (settleFocus) await waitMenuFrame();
 }
 
-export async function pressMenuPointerType(element, pointerType) {
+export async function pressMenuPointerType(element, pointerType, holdMs) {
   const host = hostOf(element);
   const tag = findNodeHandle(host);
   const timeStamp = Date.now();
@@ -314,14 +315,19 @@ export async function pressMenuPointerType(element, pointerType) {
     pressure: 0.5,
     timeStamp,
   });
-  await waitMenuFrame();
+  if (holdMs === undefined) {
+    await waitMenuFrame();
+  } else {
+    await waitForNativeTimer(holdMs);
+  }
+  const releaseTime = holdMs === undefined ? timeStamp + 10 : Date.now();
   await sendMenuPointer(element, "pointerUp", {
     pointerType,
     button: 0,
     buttons: 0,
-    timeStamp: timeStamp + 10,
+    timeStamp: releaseTime,
   });
-  await releaseMenuPress(element, host, tag, timeStamp + 10);
+  await releaseMenuPress(element, host, tag, releaseTime);
 }
 
 export async function releaseMenuTouch(element) {
@@ -373,8 +379,9 @@ export function menuBackdropSurfaces() {
 }
 
 export async function hoverMenuPointer(element) {
-  await sendMenuPointer(element, "pointerEnter");
-  await moveMenuPointer(element);
+  const point = { pageX: 48, pageY: 90 };
+  await sendMenuPointer(element, "pointerEnter", point);
+  await moveMenuPointer(element, point);
 }
 
 function menuPointer(target, phase, fieldsOverride) {

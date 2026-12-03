@@ -30,6 +30,11 @@ export function waitMenuFrame(): Promise<void>;
 export function focusMenuHost(element: Node): Promise<void>;
 export function pressMenuPointer(element: Node, settleFocus?: boolean): Promise<void>;
 export function releaseMenuTouch(element: Node): Promise<void>;
+export function pressMenuPointerType(
+  element: Node,
+  pointerType: "mouse" | "touch",
+  holdMs?: number,
+): Promise<void>;
 export function pressMenuKeys(sequence: string): Promise<void>;
 export function renderMenuKeyboard(
   renderFixture: typeof render,

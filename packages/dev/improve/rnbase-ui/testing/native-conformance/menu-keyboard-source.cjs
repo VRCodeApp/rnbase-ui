@@ -554,6 +554,9 @@ function menuKeyboardEdits(source, _path, wanted) {
   if (tests.some((test) => menuAccessibilityCases.has(testName(test)))) {
     edits.push([0, 0, 'import { activateMenuAccessibility } from "#menu-keyboard-fixture";\n']);
   }
+  if (tests.some((test) => menubarNestedPointerCases.includes(testName(test)))) {
+    edits.push([0, 0, 'import { pressMenuPointerType } from "#menu-keyboard-fixture";\n']);
+  }
   if (
     tests.some(
       (test) =>
@@ -1369,6 +1372,13 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, `await releaseMenuTouch(${text(arg)})`);
       } else if (name === "user.hover" && menubarNestedPointerCases.includes(title)) {
         replace(call.expression, "hoverMenuPointer");
+      } else if (
+        name === "user.click" &&
+        menubarNestedPointerCases.includes(title) &&
+        call.arguments[1]
+      ) {
+        const delay = call.arguments[1].properties.find((prop) => text(prop.name) === "delay");
+        replace(call, `pressMenuPointerType(${text(arg)}, "mouse", ${text(delay.initializer)})`);
       } else if (name === "user.hover" && triggerHoverHelper) {
         replace(call.expression, "hoverMenuPointer");
       } else if (name === "pressWithTouch" && title === menubarOutsideTouch) {

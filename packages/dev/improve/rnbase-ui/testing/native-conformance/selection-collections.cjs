@@ -618,6 +618,7 @@ const collectionCaseOptions = {
   "menubar/Menubar.test.tsx": {
     sourceEdits: withMenuKeyboard({
       nativeBrowserFixture: true,
+      nativeBrowserPress: (test) => !menubarNestedPointerCases.includes(testName(test)),
       nativeHover: (test) => !menubarNestedPointerCases.includes(testName(test)),
       searchbox: true,
     }),
@@ -1909,6 +1910,12 @@ const nativeContracts = {
   [menuNativePartFile]: {
     "opens a default native link once and respects a custom link's activation veto": 1,
   },
+  "menubar-nested-pointer.native.test.tsx": Object.fromEntries(
+    ["mouse", "touch", "keyboard"].map((modality) => [
+      `honors closeOnClick on a Menubar submenu item activated by ${modality}`,
+      1,
+    ]),
+  ),
   "menu-indicator-exit.native.test.tsx": Object.fromEntries(
     menuIndicatorEntries.map(({ suite }) => [`${suite} › ${menuIndicatorInterruption}`, 1]),
   ),
