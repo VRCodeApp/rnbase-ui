@@ -21,7 +21,9 @@ module.exports = [
     title: "e2e › <Radio /> › loops focus by default",
     renderer: "partial",
     residual:
-      "OS Tab entry and focus ownership across the exact Right, Left, Left sequence. The renderer supplies the initial focus event and observes native focus requests.",
+      "The retained Android 16 emulator verifies neutral Tab entry and OS focus across the exact Right, Left, Left sequence, with matching app focus and checked state. The renderer supplies the initial focus event and observes focus requests. Other device and browser keyboard routes remain separate.",
+    exactDeviceRuns: 1,
+    exactDeviceEvidence: "../device/upstream-e2e/radio-android-observations.json",
     relatedDeviceEvidence: "./field-radio-device.md",
   },
   {

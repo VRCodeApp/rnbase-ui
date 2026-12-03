@@ -1,0 +1,127 @@
+{
+  "sourceCommit": "cfa998ff509a65237046ee245f436591d0edf098",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamPath": "test/e2e/index.test.ts",
+  "upstreamFixture": "test/e2e/fixtures/Radio.tsx",
+  "sourceLine": 169,
+  "title": "e2e › <Radio /> › loops focus by default",
+  "device": {
+    "avd": "stim-app",
+    "serial": "emulator-5556",
+    "model": "Pixel 6",
+    "androidApi": 36,
+    "reactNative": "0.88.1",
+    "renderer": "Fabric",
+    "applicationId": "com.helloworld",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+  },
+  "packs": {
+    "react": "91deee51b1de666f9f7ad5b60b41e6e626e9cb8c7ef69262c9b78b5c68475f7e",
+    "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a"
+  },
+  "metro": {
+    "bundle": "http://10.0.2.2:8084/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8084/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "@exports/radio/index.js": "9096e1e917a292b2c0b11ce32f4bd4a0c77e93f5dc24bda6f6ba7ce61a52402e",
+      "@exports/radio-group/index.js": "39471c21f940addefa0ee6e8b330901a5e05d648150567eab095431dabae8051",
+      "radio/root/RadioRoot.native.js": "fbcf205f45dbc6cd0aa5bf2537a3de39d65b780f88e1f9a9243acb64e5654ed9",
+      "radio-group/RadioGroup.native.js": "5c59f0fe1b1e61293d7ff46835a61f0b0a79e44c2dfeb34802b65bf0fe047247"
+    },
+    "fixtureSha256": "ec4815cb5f748e55305b5e97d7b5b169ffc52e62a3e7b6cce66a6a3e1d4e3ef2"
+  },
+  "transport": "Android input keyboard keyevent, observed by agent-device snapshots and public Radio callbacks",
+  "initial": {
+    "name": "initial",
+    "focused": [],
+    "checked": ["one"],
+    "selectedValue": "fuji-apple",
+    "appEvents": []
+  },
+  "steps": [
+    {
+      "key": "Tab",
+      "androidKeycode": "KEYCODE_TAB",
+      "expectedFocus": "one",
+      "name": "1-Tab",
+      "focused": ["one"],
+      "checked": ["one"],
+      "selectedValue": "fuji-apple",
+      "appEvents": [["focus", "one", 8]]
+    },
+    {
+      "key": "ArrowRight",
+      "androidKeycode": "KEYCODE_DPAD_RIGHT",
+      "expectedFocus": "two",
+      "name": "2-ArrowRight",
+      "focused": ["two"],
+      "checked": ["two"],
+      "selectedValue": "gala-apple",
+      "appEvents": [
+        ["down", "one", "ArrowRight"],
+        ["select", "gala-apple", "none"],
+        ["blur", "one", 8],
+        ["focus", "two", 16]
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "androidKeycode": "KEYCODE_DPAD_LEFT",
+      "expectedFocus": "one",
+      "name": "3-ArrowLeft",
+      "focused": ["one"],
+      "checked": ["one"],
+      "selectedValue": "fuji-apple",
+      "appEvents": [
+        ["down", "two", "ArrowLeft"],
+        ["select", "fuji-apple", "none"],
+        ["blur", "two", 16],
+        ["focus", "one", 8]
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "androidKeycode": "KEYCODE_DPAD_LEFT",
+      "expectedFocus": "three",
+      "name": "4-ArrowLeft",
+      "focused": ["three"],
+      "checked": ["three"],
+      "selectedValue": "granny-smith-apple",
+      "appEvents": [
+        ["down", "one", "ArrowLeft"],
+        ["select", "granny-smith-apple", "none"],
+        ["blur", "one", 8],
+        ["focus", "three", 24]
+      ]
+    }
+  ],
+  "controls": {
+    "idle": {
+      "name": "no-input-control",
+      "focused": [],
+      "checked": ["one"],
+      "selectedValue": "fuji-apple",
+      "appEvents": []
+    },
+    "unboundModifier": {
+      "androidKeycode": "KEYCODE_SHIFT_LEFT",
+      "name": "unbound-modifier-control",
+      "focused": ["three"],
+      "checked": ["three"],
+      "selectedValue": "granny-smith-apple",
+      "appEvents": []
+    }
+  },
+  "exactFocusPassed": true,
+  "selectionAgrees": true,
+  "negativeControlsPassed": true,
+  "cleanup": {
+    "closeForegroundProbe": "timed out",
+    "appStopped": true,
+    "preferencesMatch": true,
+    "imeAndAccessibilitySettingsMatch": true,
+    "reverseMappingsMatch": true,
+    "deviceClaimReleased": true,
+    "metroPortReleased": true
+  }
+}

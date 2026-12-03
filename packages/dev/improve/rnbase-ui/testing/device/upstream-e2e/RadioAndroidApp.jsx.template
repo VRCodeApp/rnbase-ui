@@ -1,0 +1,73 @@
+import * as React from "react";
+import { NativeModules, StyleSheet, Text, View } from "react-native";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
+
+const choices = [
+  ["one", "fuji-apple", "Fuji"],
+  ["two", "gala-apple", "Gala"],
+  ["three", "granny-smith-apple", "Granny Smith"],
+];
+
+export default function App() {
+  const [trace, setTrace] = React.useState({ value: "fuji-apple", events: [] });
+  const record = React.useCallback((kind, id, detail) => {
+    setTrace((current) => ({ ...current, events: [...current.events, [kind, id, detail]] }));
+  }, []);
+  const selected = React.useCallback((value, details) => {
+    setTrace((current) => ({ value, events: [...current.events, ["select", value, details.reason]] }));
+  }, []);
+  const status = JSON.stringify({
+    renderer: globalThis.nativeFabricUIManager ? "Fabric" : "legacy",
+    bundle: NativeModules.SourceCode?.getConstants?.()?.scriptURL,
+    ...trace,
+  });
+
+  return (
+    <View style={styles.screen}>
+      <RadioGroup
+        aria-labelledby="apples-caption"
+        defaultValue="fuji-apple"
+        onValueChange={selected}
+        style={styles.group}
+      >
+        <Text nativeID="apples-caption">Best apple</Text>
+        {choices.map(([id, value, label]) => (
+          <View key={id} style={styles.row}>
+            <Radio.Root
+              testID={id}
+              value={value}
+              accessibilityLabel={label}
+              style={styles.radio}
+              onFocus={(event) => record("focus", id, event.nativeEvent.target)}
+              onBlur={(event) => record("blur", id, event.nativeEvent.target)}
+              onKeyDown={(event) => record("down", id, event.nativeEvent.key)}
+              onKeyUp={(event) => record("up", id, event.nativeEvent.key)}
+            >
+              <Radio.Indicator style={styles.indicator} />
+            </Radio.Root>
+            <Text>{label}</Text>
+          </View>
+        ))}
+      </RadioGroup>
+      <Text testID="radio-trace" accessibilityLabel={status}>
+        Radio replay ready
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, padding: 24, paddingTop: 56 },
+  group: { gap: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  radio: {
+    width: 32,
+    height: 32,
+    borderWidth: 1,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  indicator: { width: 14, height: 14, backgroundColor: "black", borderRadius: 7 },
+});
