@@ -13,6 +13,7 @@ def androidJar = providers.gradleProperty('androidJar')
 def dependencyJars = providers.gradleProperty('dependencyJars')
 def robolectricSdk = providers.gradleProperty('robolectricSdk')
 def receipt = layout.buildDirectory.file('autofill-events.json')
+def composingReceipt = layout.buildDirectory.file('combobox-composing-edits.json')
 def comboboxReceipt = layout.buildDirectory.file('combobox-autofill-events.json')
 
 tasks.register('unpackNativeSources', Sync) {
@@ -46,6 +47,8 @@ test {
     systemProperty 'robolectric.dependency.dir', robolectricSdk.get()
     systemProperty 'rnbase.autofill.receipt', receipt.get().asFile.absolutePath
     systemProperty 'rnbase.autofill.comboboxReceipt', comboboxReceipt.get().asFile.absolutePath
+    systemProperty 'rnbase.combobox.composingReceipt', composingReceipt.get().asFile.absolutePath
+    outputs.file composingReceipt
     outputs.file receipt
     outputs.file comboboxReceipt
     testLogging {

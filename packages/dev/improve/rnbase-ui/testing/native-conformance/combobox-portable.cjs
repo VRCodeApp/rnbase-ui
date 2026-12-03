@@ -178,12 +178,6 @@ const comboboxBrowserGaps = [
     status: "browser-only",
   },
   {
-    file: "src/combobox/input/ComboboxInput.android.test.tsx",
-    title: "<Combobox.Input /> on Android › propagates changes during Android composition",
-    reason: "An Android browser user agent drives the React DOM composition event branch.",
-    status: "browser-only",
-  },
-  {
     file: "src/combobox/input/ComboboxInput.gecko.test.tsx",
     title: "<Combobox.Input /> in Gecko RTL › uses Gecko RTL caret positions for Home and End",
     reason: "The test asserts Gecko's browser-specific RTL caret positions.",

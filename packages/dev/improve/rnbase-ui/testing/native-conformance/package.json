@@ -19,6 +19,7 @@
     "#collection-source": "./collection-source.cjs",
     "#combobox-autofill-cases": "./combobox-autofill-cases.cjs",
     "#combobox-autofill-events": "./android-number-field-autofill/combobox-autofill-events.json",
+    "#combobox-composing-edits": "./android-number-field-autofill/combobox-composing-edits.json",
     "#combobox-editing-fixture": "./combobox-editing-fixture.jsx",
     "#combobox-native-text-command": "./combobox-native-text-command.ts",
     "#combobox-portable": "./combobox-portable.cjs",
