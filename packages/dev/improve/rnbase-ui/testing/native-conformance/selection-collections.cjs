@@ -1253,7 +1253,42 @@ const comboboxInlineRegistrationCases = [
   "does not restore the initial highlight after pointer navigation is cleared (items prop)",
 ].map((title) => `<Combobox.Root /> › selection behavior › single › ${title}`);
 
+const comboboxTriggerAnchorCases = {
+  "combobox/positioner/ComboboxPositioner.test.tsx": {
+    "<Combobox.Positioner /> › default anchor › uses the input when input group is absent":
+      "The native positioning callback receives the mounted input's measured width. Physical layout remains unverified.",
+    "<Combobox.Positioner /> › default anchor › uses the input group when present":
+      "The native positioning callback receives the mounted input group's measured width. Physical layout remains unverified.",
+  },
+  "combobox/trigger/ComboboxTrigger.test.tsx": {
+    "<Combobox.Trigger /> › interaction behavior › keeps focus on the input after a screen reader press":
+      "The renderer invokes the native accessibility activation handler and observes the editor focus command. VoiceOver and TalkBack delivery remain unverified.",
+    "<Combobox.Trigger /> › prop: readOnly › opens the popup when readOnly":
+      "The native trigger opens the list and item press cannot commit. The browser list's aria-readonly attribute has no native accessibility-state equivalent.",
+    "<Combobox.Trigger /> › aria attributes › does not set aria-readonly attribute when the input is outside the popup":
+      "The native trigger keeps the button role and the separate editor is non-editable. The browser uses aria-readonly on the editor.",
+    "<Combobox.Trigger /> › aria attributes › sets all aria attributes on the input when closed":
+      "The renderer verifies the trigger's native focusability, expanded state, popup role hint, and absent control target. Physical tab traversal remains unverified.",
+    "<Combobox.Trigger /> › aria attributes › sets all aria attributes on the trigger when open":
+      "The renderer verifies the trigger's native focusability, expanded state, popup role hint, and generated dialog target. Physical tab traversal remains unverified.",
+  },
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › prop: readOnly › should open the popup from the input and the trigger when readOnly":
+      "The renderer asserts the non-editable TextInput and exact open and close reasons. Native list aria-readonly and physical Escape delivery remain unverified.",
+  },
+};
+
 const dedicatedCases = {
+  "combobox/positioner/ComboboxPositioner.test.tsx": {
+    "combobox-trigger-anchor.native.test.tsx": Object.keys(
+      comboboxTriggerAnchorCases["combobox/positioner/ComboboxPositioner.test.tsx"],
+    ),
+  },
+  "combobox/trigger/ComboboxTrigger.test.tsx": {
+    "combobox-trigger-anchor.native.test.tsx": Object.keys(
+      comboboxTriggerAnchorCases["combobox/trigger/ComboboxTrigger.test.tsx"],
+    ),
+  },
   "combobox/popup/ComboboxPopup.test.tsx": {
     "combobox-popup-lifecycle.native.test.tsx": comboboxPopupInstantCases,
   },
@@ -1340,6 +1375,9 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-trigger-anchor.native.test.tsx": Object.keys(
+      comboboxTriggerAnchorCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
     "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
     "combobox-virtualized.native.test.tsx": [
       "<Combobox.Root /> › selection behavior › single › restores the selected item through an externally virtualized list",
@@ -1563,6 +1601,11 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...Object.entries(comboboxTriggerAnchorCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
 behaviorResiduals.push(
   ...comboboxInlineRegistrationCases.map((title) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",
