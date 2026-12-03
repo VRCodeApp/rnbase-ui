@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Button } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { Collapsible } from "@rnbase-ui/react/collapsible";
 import { Dialog } from "@rnbase-ui/react/dialog";
 import { host as nativeHost, PortalHost } from "@rnbase-ui/react/host";
@@ -7,6 +8,7 @@ import { Input } from "@rnbase-ui/react/input";
 import { Popover } from "@rnbase-ui/react/popover";
 import { Radio } from "@rnbase-ui/react/radio";
 import { RadioGroup } from "@rnbase-ui/react/radio-group";
+import { visuallyHidden, visuallyHiddenInput } from "@rnbase-ui/utils/visuallyHidden";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { StyleSheet, View } from "react-native";
 import {
@@ -404,6 +406,38 @@ it("keeps zero-size elements in the tab order", async () => {
   expect(node("zero")).toHaveStyle({ width: 0, height: 0, padding: 0, borderWidth: 0 });
   expect(registry.candidates()).toEqual(["zero"]);
   expect(registry.first() === host("zero")).toBe(true);
+});
+
+it("keeps visuallyHidden elements in the tab order", async () => {
+  const registry = await renderRegistry(
+    <>
+      <Button testID="clipped-button" style={visuallyHidden}>
+        Action
+      </Button>
+      <Button testID="next">Next</Button>
+    </>,
+  );
+  expect(node("clipped-button")).toHaveStyle({ width: 1, height: 1, overflow: "hidden", top: -1 });
+  expect(registry.candidates()).toEqual(["clipped-button", "next"]);
+  expect(registry.first() === host("clipped-button")).toBe(true);
+});
+
+it("keeps visuallyHiddenInput elements in the tab order", async () => {
+  const registry = await renderRegistry(
+    <>
+      <Checkbox.Root testID="clipped-checkbox" style={visuallyHiddenInput} />
+      <Button testID="next">Next</Button>
+    </>,
+  );
+  expect(screen.getByRole("checkbox", hidden)).toBe(node("clipped-checkbox"));
+  expect(node("clipped-checkbox")).toHaveStyle({
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+    margin: -1,
+  });
+  expect(registry.candidates()).toEqual(["clipped-checkbox", "next"]);
+  expect(registry.first() === host("clipped-checkbox")).toBe(true);
 });
 
 it("keeps only the checked radio in a named group", async () => {
