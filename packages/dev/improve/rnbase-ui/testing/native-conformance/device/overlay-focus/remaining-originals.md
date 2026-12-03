@@ -12,7 +12,7 @@ This inventory uses Base UI revision `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`.
 - `src/popover/popup/PopoverPopup.test.tsx:111` · `<Popover.Popup /> › focuses the popup when the active element becomes display:none` · 1 row
   - The original active button hides itself with display:none. Android delivered the button press and the button disappeared, while initial direct input focus on that host was absent. Reproduce the same hide from a genuinely focused stock button before evaluating popup restoration.
 - `src/popover/root/PopoverRoot.detached-triggers.test.tsx:468` · `<Popover.Root /> › dismisses a keyboard-reopened popup on a virtual outside click after a touch session` · 1 row
-  - Keyboard-reopen followed by a pressless outside activation needs a physical Enter/Escape and virtual activation sequence. The new touch identity check covers an older touch crossing an opening cycle without supplying that virtual activation path.
+  - The packed renderer delivers Escape and Enter, rejects an old touch release, and dismisses on the native pointerless activation payload. Physical keyboard and assistive activation delivery remain open.
 - `src/popover/root/PopoverRoot.detached-triggers.test.tsx:816` · `<Popover.Root /> › multiple detached triggers › does not restore the trigger-change instant after a reopen on the same trigger` · 1 row
   - The assertion waits for an in-flight 500 ms positioner-switch animation to finish after a 400 ms exit is interrupted. Native Popup onEnter does not observe the positioner animation lifecycle.
 - `src/popover/root/PopoverRoot.detached-triggers.test.tsx:973` · `<Popover.Root /> › multiple detached triggers › does not restore the trigger-change instant when a controlled close commits late` · 1 row
