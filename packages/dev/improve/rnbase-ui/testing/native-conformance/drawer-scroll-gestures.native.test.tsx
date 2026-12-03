@@ -1,4 +1,5 @@
 import { Drawer } from "@rnbase-ui/react/drawer";
+import { PortalHost } from "@rnbase-ui/react/host";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import {
@@ -112,6 +113,7 @@ async function drawer(
     onOpenChange,
     onSnapPointChange,
     onTouchMove,
+    popup,
     expectSwiping,
     expectHorizontalPosition,
   };
@@ -182,6 +184,100 @@ it("does not let a decisive drawer release overtake a committed cross-axis scrol
 });
 
 describe("<Drawer.Viewport />", () => {
+  it("starts a swipe away from the page scroll edge when the body is a scroll container", async () => {
+    const onBackgroundScroll = jest.fn();
+    await render(
+      <PortalHost>
+        <ScrollView testID="page" style={{ height: 400 }} onScroll={onBackgroundScroll}>
+          <View style={{ height: 800 }} />
+        </ScrollView>
+        <Drawer.Root open modal={false} snapPoints={["300px", "100px"]}>
+          <Drawer.Portal>
+            <Drawer.Backdrop testID="backdrop" />
+            <Drawer.Viewport testID="viewport">
+              <Drawer.Popup testID="popup">
+                <View testID="handle" style={{ height: 100 }} />
+              </Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      </PortalHost>,
+    );
+    const viewport = screen.getByTestId("viewport");
+    const popup = screen.getByTestId("popup");
+    const backdrop = screen.getByTestId("backdrop", { includeHiddenElements: true });
+    const backgroundGeometry = {
+      contentOffset: { x: 0, y: 0 },
+      contentSize: { width: 320, height: 800 },
+      layoutMeasurement: { width: 320, height: 400 },
+    };
+    await fireEvent.scroll(screen.getByTestId("page"), { nativeEvent: backgroundGeometry });
+    expect(onBackgroundScroll).toHaveBeenCalledWith(
+      expect.objectContaining({ nativeEvent: expect.objectContaining(backgroundGeometry) }),
+    );
+    onBackgroundScroll.mockClear();
+    await layoutDrawer(screen.getByTestId("handle"), viewport);
+    await fireEvent.layout(popup, { x: 0, y: 100, width: 320, height: 300 });
+    expect(popup).toHaveStyle({ transform: [{ translateY: 0 }] });
+
+    await nativeDrawerPointer(viewport, "down", { clientX: 20, clientY: 180 });
+    await nativeDrawerPointer(viewport, "move", { clientX: 20, clientY: 150 });
+    expect(backdrop).toHaveProp("data-swiping", "");
+    expect(popup).toHaveStyle({ transform: [{ translateY: -Math.sqrt(30) }] });
+    await nativeDrawerPointer(viewport, "up", { clientX: 20, clientY: 150 });
+    await flushOverlayCloseFocus();
+    expect(backdrop).not.toHaveProp("data-swiping");
+    expect(onBackgroundScroll).not.toHaveBeenCalled();
+  });
+
+  it("prevents page scrolling for a non-overflowing touch scroll container", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const { start, move, scroll, expectSwiping, viewport, onOpenChange } = await drawer(
+      "down",
+      false,
+    );
+    await start(0, 100);
+    expect(scroll).toHaveProp("scrollEnabled", false);
+
+    await fireEvent(scroll, "contentSizeChange", 40, 40);
+    await move(0, 80);
+    await move(0, 60);
+    expect(scroll).toHaveProp("scrollEnabled", false);
+    expectSwiping(false);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await nativeBubble(scroll, "onTouchEnd", { nativeEvent: { touches: [] } });
+    expect(scroll.props.scrollEnabled).not.toBe(false);
+    await nativeDrawerPointer(viewport, "up", { clientX: 0, clientY: 60 });
+  });
+
+  it("keeps a claimed scroll-edge swipe moving through non-cancelable events", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const { start, move, popup, scroll, viewport, expectSwiping, onOpenChange } = await drawer(
+      "down",
+      false,
+    );
+    await start(0, 100);
+    await move(0, 120);
+    expectSwiping(true);
+    expect(popup).toHaveStyle({ transform: [{ translateY: 20 }] });
+    expect(scroll).toHaveProp("scrollEnabled", false);
+
+    await fireEvent(scroll, "scrollBeginDrag", {
+      nativeEvent: { contentOffset: { x: 0, y: 0 } },
+    });
+    await move(0, 130);
+    expect(popup).toHaveStyle({ transform: [{ translateY: 30 }] });
+    expect(scroll).toHaveProp("scrollEnabled", false);
+    await move(0, 140);
+    expect(popup).toHaveStyle({ transform: [{ translateY: 40 }] });
+    expect(scroll).toHaveProp("scrollEnabled", false);
+
+    await nativeDrawerPointer(viewport, "cancel", { clientX: 0, clientY: 140 });
+    expectSwiping(false);
+    expect(scroll.props.scrollEnabled).not.toBe(false);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("yields the gesture when the browser commits to a native cross-axis scroll", async () => {
     const { start, move, release, scroll, expectSwiping, onOpenChange } = await drawer(
       "right",

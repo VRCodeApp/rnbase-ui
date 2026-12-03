@@ -373,6 +373,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const androidRetryTitle =
     "alignment on Android › re-issues a canceled alignment scroll within a few frames";
   const scrollOwnershipResiduals = {
+    "starts a swipe away from the page scroll edge when the body is a scroll container":
+      "A native background ScrollView reports overflow at offset zero while the portaled Drawer starts a reverse snap drag. Browser body overflow and device scroll routing remain open.",
+    "prevents page scrolling for a non-overflowing touch scroll container":
+      "The Android branch retains the reserved ScrollView when its content shrinks to fit during the touch and releases it at touch end. DOM default prevention, non-cancelable dispatch and Android scroll chaining remain open.",
+    "keeps a claimed scroll-edge swipe moving through non-cancelable events":
+      "The Android responder branch continues translating from the same-axis top edge across a late competing native scroll event, and restores the ScrollView on cancellation. Browser touch cancellation and parent-event propagation and physical Android interception remain open.",
     "yields the gesture when the browser commits to a native cross-axis scroll":
       "The native ScrollView's begin-drag event retains this contact even after a decisive Drawer-axis move. A fresh contact can still claim the Drawer. Browser non-cancelable dispatch and OS responder timing remain open.",
     "keeps driving a claimed drag through a non-cancelable touchmove":
@@ -425,6 +431,14 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "expands a collapsed sheet when the first move from a %s leaves the popup";
   const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
   const keyboardResiduals = {
+    "compensates for keyboard overlap without adding extra spacing and centers the focused input":
+      "The native provider adds exactly the covered distance while preserving caller padding, reveals the focused field to the visibility margin, and clears slack on blur. Browser centering, CSS scroll padding and overflow anchoring, and actual OS keyboard geometry remain open.",
+    "centers a field focused without a tap inside the scrollable body":
+      "Delivered native focus moves from a visible field to a covered field without a touch, and one native command reveals the new field. Browser centering and physical keyboard-driven focus navigation remain open.",
+    "captures an initially focused input without attempting an unnecessary page restore":
+      "The provider reads the existing native keyboard frame and focused autoFocus host during mount, adds the measured slack, and sends no unnecessary scroll command. Physical initial focus and browser page restoration remain open.",
+    "ignores a directly captured touch target while a closed drawer remains mounted":
+      "The closed, retained viewport disables hit testing, drops the previous slack and issues no focus or alignment request when a retained field receives supplied touch samples. Browser point hit testing and device delivery remain open.",
     "activates an item on the first tap while the keyboard is open":
       "A native scroll body configured to persist handled taps activates the item on the first press with slack still present. Delivered blur then clears the slack while the IME remains reported visible. Real hit testing, blur timing and browser compatibility clicks remain open.",
     "clears keyboard state when a tapped input redirects focus away":

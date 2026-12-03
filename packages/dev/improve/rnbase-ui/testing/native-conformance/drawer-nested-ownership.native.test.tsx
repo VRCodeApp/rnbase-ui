@@ -2,7 +2,7 @@ import * as React from "react";
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
-import { layoutDrawer, nativeDrawerPointer } from "#overlay-fixture";
+import { flushOverlayCloseFocus, layoutDrawer, nativeDrawerPointer } from "#overlay-fixture";
 
 const retained = { includeHiddenElements: true };
 type Host = ReturnType<typeof screen.getByTestId>;
@@ -61,7 +61,8 @@ describe("<Drawer.Viewport />", () => {
               testID="parent-popup"
               style={({ swipeProgress }) => ({ opacity: 1 - swipeProgress })}
             >
-              <Drawer.Root defaultOpen modal={false} onOpenChange={childChange}>
+              <Drawer.Root modal={false} onOpenChange={childChange}>
+                <Drawer.Trigger>Open child</Drawer.Trigger>
                 <Drawer.Portal keepMounted>
                   <Drawer.Viewport testID="child-viewport">
                     <Drawer.Popup testID="child-popup">Child drawer</Drawer.Popup>
@@ -74,14 +75,14 @@ describe("<Drawer.Viewport />", () => {
       </Drawer.Root>,
     );
     const parent = screen.getByTestId("parent-popup", retained);
-    const child = screen.getByTestId("child-popup");
+    const child = screen.getByTestId("child-popup", retained);
     const parentViewport = screen.getByTestId("parent-viewport", retained);
-    const childViewport = screen.getByTestId("child-viewport");
+    const childViewport = screen.getByTestId("child-viewport", retained);
     await layoutDrawer(parent, parentViewport);
     await layoutDrawer(child, childViewport);
     await layout(parent, 390, 480);
     await layout(child, 390, 300);
-    expect(parent).toHaveProp("data-nested-drawer-open", "");
+    expect(parent).not.toHaveProp("data-nested-drawer-open");
 
     async function moveWithRelease(viewport: Host, y: number, distance: number, start: number) {
       await nativeDrawerPointer(viewport, "down", { clientX: 350, clientY: y, timeStamp: start });
@@ -97,20 +98,37 @@ describe("<Drawer.Viewport />", () => {
           timeStamp: start + 950,
         });
     }
-    const releaseBlockedParent = await moveWithRelease(parentViewport, 399, 260, 1000);
+    const releaseInterruptedParent = await moveWithRelease(parentViewport, 399, 260, 1000);
+    expect(parent).toHaveProp("data-swiping", "");
+    expect(parent).toHaveStyle({ transform: [{ translateY: 260 }] });
+    await fireEvent.press(screen.getByRole("button", { name: "Open child" }));
+    expect(childChange).toHaveBeenCalledTimes(1);
+    expect(childChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: "trigger-press" }),
+    );
+    childChange.mockClear();
+    expect(parent).toHaveProp("data-nested-drawer-open", "");
+    expect(parent).not.toHaveProp("data-swiping");
+    expect(parent).toHaveStyle({ transform: [{ translateY: 0 }] });
+    await releaseInterruptedParent();
+    expect(parentChange).not.toHaveBeenCalled();
+    await flushOverlayCloseFocus();
+
+    const releaseBlockedParent = await moveWithRelease(parentViewport, 399, 260, 2000);
     expect(parent).not.toHaveProp("data-swiping");
     await releaseBlockedParent();
     expect(parentChange).not.toHaveBeenCalled();
     expect(childChange).not.toHaveBeenCalled();
 
-    const releaseShortChild = await moveWithRelease(childViewport, 575, 75, 2000);
+    const releaseShortChild = await moveWithRelease(childViewport, 575, 75, 3000);
     expect(child).toHaveProp("data-swiping", "");
     expect(parent).toHaveStyle({ opacity: 0.75 });
     await releaseShortChild();
     expect(childChange).not.toHaveBeenCalled();
     expect(parent).toHaveStyle({ opacity: 1 });
 
-    const releaseChild = await moveWithRelease(childViewport, 575, 180, 3000);
+    const releaseChild = await moveWithRelease(childViewport, 575, 180, 4000);
     await releaseChild();
     expect(childChange).toHaveBeenCalledTimes(1);
     expect(childChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "swipe" }));
@@ -119,11 +137,12 @@ describe("<Drawer.Viewport />", () => {
     expect(parent).not.toHaveProp("data-nested-drawer-open");
     expect(parent).toHaveStyle({ opacity: 1 });
 
-    const releaseParent = await moveWithRelease(parentViewport, 399, 260, 4000);
+    const releaseParent = await moveWithRelease(parentViewport, 399, 260, 5000);
     expect(parent).toHaveProp("data-swiping", "");
     await releaseParent();
     expect(parentChange).toHaveBeenCalledTimes(1);
     expect(parentChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "swipe" }));
+    await flushOverlayCloseFocus();
   });
 
   it("does not mark nested drawers as swiping until movement passes the threshold", async () => {
