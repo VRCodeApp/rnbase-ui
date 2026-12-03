@@ -1474,11 +1474,10 @@ function menuKeyboardEdits(source, _path, wanted) {
       ) {
         const target = text(arg) === "positioner" ? 'screen.getByRole("menu")' : text(arg);
         const phase = name === "fireEvent.mouseEnter" ? "pointerEnter" : "pointerLeave";
-        const settle = title === controlledHoverClose && phase === "pointerLeave";
-        replace(
-          call,
-          `await sendMenuPointer(${target}, "${phase}")${settle ? "; await waitMenuFrame()" : ""}`,
-        );
+        replace(call, `await sendMenuPointer(${target}, "${phase}")`);
+      } else if (title === controlledHoverClose && name === "expect.toBe" && text(arg) === "null") {
+        // Native hover schedules its close independently of the animation frame.
+        replace(call, `await waitFor(() => ${text(call)})`);
       } else if (title === highlightOnMove && name === "expect.any" && text(arg) === "Event") {
         replace(call, "hoverPayload");
       } else if (title === pointerListOpen && name === "fireEvent.mouseDown") {
