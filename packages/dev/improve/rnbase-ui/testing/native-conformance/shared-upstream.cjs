@@ -21,6 +21,7 @@ const {
   testName,
   upstreamReact,
 } = require("#upstream");
+const { nativeBubble } = require("#overlay-fixture");
 const { sharedCases } = require("#shared-selection");
 
 // The test renderer exposes host props separately from the RN preset's public ref.
@@ -60,6 +61,36 @@ async function keyDown(target, key) {
   } else {
     await fireEvent(target, "keyDown", event);
   }
+}
+
+function focusedPopupListHost() {
+  const trigger = nativeScreen.getByTestId("trigger");
+  const candidates = [
+    trigger,
+    ...nativeScreen.queryAllByRole("menuitem"),
+    ...nativeScreen.queryAllByRole("option"),
+  ];
+  const input = TextInput.State.currentlyFocusedInput();
+  let focused;
+  let latest = -1;
+  for (const node of candidates) {
+    const host = hostInstance(node);
+    if (input === host) return node;
+    const calls = host.focus.mock;
+    const index = calls.contexts.lastIndexOf(host);
+    if (index >= 0 && calls.invocationCallOrder[index] > latest) {
+      latest = calls.invocationCallOrder[index];
+      focused = node;
+    }
+  }
+  if (!focused) throw new Error("No native popup list host received focus");
+  return focused;
+}
+
+async function dispatchListNavigationKey(target, { key }) {
+  const handler = target.type === "TextInput" ? "onKeyPress" : "onKeyDown";
+  const event = await nativeBubble(target, handler, { key, type: "keydown", nativeEvent: { key } });
+  return !event.defaultPrevented;
 }
 
 async function pointer(target, event) {
@@ -169,6 +200,22 @@ function nativeSyntax(selected, helper) {
     const call = (name, args) =>
       factory.createCallExpression(factory.createIdentifier(name), undefined, args);
     function visit(node) {
+      if (helper === "popupListConformanceTests") {
+        if (
+          ts.isBinaryExpression(node) &&
+          node.getText() === "document.activeElement ?? document.body"
+        ) {
+          return call("focusedPopupListHost", []);
+        }
+        if (ts.isCallExpression(node) && callName(node.expression) === "fireEvent.keyDown") {
+          return factory.createAwaitExpression(
+            call(
+              "dispatchListNavigationKey",
+              node.arguments.map((arg) => ts.visitNode(arg, visit)),
+            ),
+          );
+        }
+      }
       if (ts.isIfStatement(node)) {
         const tests = findAll(node, isTest);
         if (tests.length && !tests.some((child) => selected.has(testName(child)))) return undefined;
@@ -632,6 +679,8 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     isHiddenFromAccessibility: testing.isHiddenFromAccessibility,
     nativeText,
     pointer,
+    focusedPopupListHost,
+    dispatchListNavigationKey,
     expectNativeFocus: (node, expected) => {
       const host = hostInstance(node);
       expect(

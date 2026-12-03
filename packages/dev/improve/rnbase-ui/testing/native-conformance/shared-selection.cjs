@@ -301,11 +301,14 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     addCases(registration, "Popup list conformance › dismissal", [
       "closes when the trigger is clicked again",
     ]);
-  addGaps(
-    registration,
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The native renderer opens by keyboard, checks the focused item or active descendant, and observes cancellation on the delivered navigation keys. Hardware key delivery and platform focus traversal remain separate.",
+    },
     "Popup list conformance › keyboard",
     ["prevents the default scrolling of navigation keys"],
-    "Reads the browser scroll position after the browser's default keyboard behavior.",
   );
 }
 
