@@ -1,0 +1,133 @@
+{
+  "baseUi": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "runtimeSource": "d54ec5b4367ff952a9d509b89062cac7445a6141",
+  "device": {
+    "serial": "emulator-5562",
+    "avdName": "stim-run-jaws-expo-runtime-qa",
+    "systemImage": "system-images;android-36;google_apis_playstore;arm64-v8a",
+    "deviceProfile": "pixel_6",
+    "bundleId": "com.helloworld",
+    "cacheKey": "3a447cda3d9b13deae70aeaf3315094866a3dca1-debug-sim-arm64-v8a",
+    "cacheHit": "local"
+  },
+  "reactNative": "0.88.1",
+  "renderer": "Fabric",
+  "talkBack": "16.0.0.738667889 (60149341)",
+  "metro": {
+    "host": "10.0.2.2",
+    "port": 8084
+  },
+  "sha256": {
+    "apk": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "react": "8d74afbff2c7cbb8fcebb178c7b0cf587fc0e658e816d7e35c035598f6cd2083",
+    "utils": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3",
+    "fixture": "d22c3d504678f88692f8bf217e269f0f44ae64c70241a42fc7530d3b62d06451",
+    "offlineAndroidBundle": "de3fd25965906e35ce3f7c5d66f7cc92711a6d82c8e29afb0e2c87bbb849b1ff"
+  },
+  "enter": [
+    {
+      "attempt": 1,
+      "dispatch": "Keyboard enter pressed",
+      "openingScreenshot": "closed",
+      "caption": null
+    },
+    {
+      "attempt": 2,
+      "dispatch": "Keyboard enter pressed",
+      "openingScreenshot": "closed",
+      "caption": "collapsed"
+    },
+    {
+      "attempt": 3,
+      "dispatch": "Keyboard enter pressed",
+      "openingScreenshot": "closed",
+      "caption": null
+    }
+  ],
+  "readerDoubleTap": [
+    {
+      "attempt": 1,
+      "target": [737, 1001],
+      "openingScreenshot": "closed",
+      "caption": "Button"
+    },
+    {
+      "attempt": 2,
+      "target": [737, 1001],
+      "openingScreenshot": "closed",
+      "caption": null
+    },
+    {
+      "attempt": 3,
+      "target": [153, 310],
+      "openingScreenshot": "closed",
+      "caption": null
+    }
+  ],
+  "focusedEnterControl": {
+    "before": {
+      "identifier": "actions-trigger",
+      "type": "android.widget.Button",
+      "label": "Actions",
+      "focused": true,
+      "visibleToUser": true
+    },
+    "after": {
+      "identifier": "actions-input",
+      "type": "android.widget.EditText",
+      "label": "Filter actions",
+      "focused": true,
+      "visibleToUser": true
+    },
+    "visibleOption": {
+      "identifier": "new-file",
+      "type": "android.view.View",
+      "label": "New file",
+      "visibleToUser": true
+    }
+  },
+  "radioControl": {
+    "fuji": {
+      "identifier": "fuji-apple",
+      "type": "android.widget.RadioButton",
+      "label": "Fuji, ￼",
+      "checked": true,
+      "visibleToUser": true
+    },
+    "gala": {
+      "identifier": "gala-apple",
+      "type": "android.widget.RadioButton",
+      "label": "Gala",
+      "checked": false,
+      "visibleToUser": true
+    },
+    "grannySmith": {
+      "identifier": "granny-smith-apple",
+      "type": "android.widget.RadioButton",
+      "label": "Granny Smith",
+      "checked": false,
+      "visibleToUser": true
+    },
+    "touchExplorationFocusStayedOn": "Best apple",
+    "gestures": ["single touch at Fuji", "right swipe", "slow pan from the label to Fuji"]
+  },
+  "speechDisplayCaptions": ["Actions", "Button", "collapsed"],
+  "videoStreamTypes": {
+    "radio-talkback": ["video", "data", "data"],
+    "radio-next-talkback": ["video", "data", "data"],
+    "radio-pan-talkback": ["video", "data", "data"],
+    "menu-enter-1": ["video", "data", "data"],
+    "menu-talkback-2": ["video", "data", "data"]
+  },
+  "restoration": {
+    "talkBack": "off in verified settings screenshot",
+    "displaySpeechOutput": "off in verified settings screenshot",
+    "inputMethod": "existing IME preserved by --no-test-ime",
+    "debugHost": "agent-device reopened with the adopted AVD's recorded original 127.0.0.1:8081",
+    "reverse": "Stim set tcp:8081 to tcp:8081 on the recovery AVD",
+    "appClose": "foreground confirmation timed out",
+    "agentDeviceClaims": [],
+    "metroPortFreed": 8084
+  },
+  "rawReceipts": "/tmp/rnbase-screen-reader-android.SvOropOQ/android-evidence"
+}
