@@ -251,6 +251,15 @@ export function menuCallbackHost(element) {
   return hostOf(element);
 }
 
+export function menuEventHostId(host) {
+  if (!host) return undefined;
+  const node = screen.container.queryAll(
+    (element) => current.hosts.get(idOf(element))?.host === host,
+    { includeHidden: true },
+  )[0];
+  return node?.props.nativeID;
+}
+
 export function isMenuHostConnected(host) {
   return Array.from(current.hosts.values()).some((entry) => entry.host === host);
 }

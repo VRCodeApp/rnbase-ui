@@ -146,7 +146,20 @@ const detachedMenu = "<MenuRoot /> › nested menus › with $mode triggers › 
 const mouseDetachedKeyboard = `${detachedMenu}supports keyboard navigation regardless of which trigger opened the menu`;
 const clickDetachedSubmenu = `${detachedMenu}opens a submenu on click when hover is disabled`;
 const detachedOutsideDismiss = `${detachedMenu}closes every level when clicking outside the deepest submenu`;
-const menuDetachedCases = [mouseDetachedKeyboard, clickDetachedSubmenu, detachedOutsideDismiss];
+const detachedControlled =
+  "<MenuRoot /> › controlled open and triggerId fed from the change details, while StoreInspector serializes the store › opens from each trigger, an item, and both external buttons";
+const detachedAcrossPopovers =
+  "<MenuRoot /> › triggers in different popovers › closes the whole menu from a submenu item after the menu moved to another popover";
+const detachedPopoverTree =
+  "<MenuRoot /> › triggers in different popovers › places the menu under the node of the popover that holds its active trigger";
+const menuDetachedCases = [
+  mouseDetachedKeyboard,
+  clickDetachedSubmenu,
+  detachedOutsideDismiss,
+  detachedControlled,
+  detachedAcrossPopovers,
+  detachedPopoverTree,
+];
 const submenuTouchToggle =
   "<Menu.SubmenuTrigger /> › closes a touch-opened submenu on a second tap";
 const menuPopupLabelCase = "<Menu.Popup /> › uses aria-labelledby from a render element";
@@ -532,6 +545,7 @@ const pointerPressCases = new Set([
   nestedSingleClose,
   pointerListUp,
   mouseDetachedKeyboard,
+  detachedControlled,
   menuPopupFinalFocus,
   filterClickFocus,
   filterSubmenuTriggerKeepsFocus,
@@ -588,6 +602,30 @@ function menuKeyboardEdits(source, _path, wanted) {
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
+  if (tests.some((test) => testName(test) === detachedControlled)) {
+    const inspector = source.statements.find(
+      (node) => node.moduleSpecifier?.text === "@base-ui/utils/store",
+    );
+    replace(inspector.moduleSpecifier, '"@rnbase-ui/utils/store"');
+    edits.push([0, 0, 'import { menuEventHostId } from "#menu-keyboard-fixture";\n']);
+    const app = findAll(source, ts.isFunctionDeclaration).find((node) => node.name?.text === "App");
+    for (const button of findAll(app, ts.isJsxElement).filter(
+      (node) => text(node.openingElement.tagName) === "button",
+    )) {
+      const action = button.openingElement.attributes.properties.find(
+        (prop) => text(prop.name) === "onClick",
+      );
+      const label = button.children.map(text).join("").trim();
+      replace(
+        button,
+        `<Pressable accessibilityRole="button" data-test-menu-host="${label}" ref={observeMenuHost("${label}", false)} onPress=${text(action.initializer)}><Text>${label}</Text></Pressable>`,
+      );
+    }
+    const triggerId = findAll(app, ts.isPropertyAccessExpression).find(
+      (node) => text(node) === "eventDetails.trigger?.id",
+    );
+    replace(triggerId, "menuEventHostId(eventDetails.trigger)");
+  }
   if (tests.some((test) => menuRetainedQueryCases.includes(testName(test)))) {
     const fixture = findAll(source, ts.isFunctionDeclaration).find(
       (node) => node.name?.text === "ControlledQueryMenu",
@@ -755,7 +793,12 @@ function menuKeyboardEdits(source, _path, wanted) {
     ) {
       continue;
     }
-    if (tag === "Menu.Positioner" || tag === "ContextMenu.Positioner") {
+    if (
+      tag === "Menu.Positioner" ||
+      tag === "ContextMenu.Positioner" ||
+      (tag === "Popover.Positioner" &&
+        tests.some((test) => testName(test) === detachedAcrossPopovers))
+    ) {
       edits.push([node.tagName.end, node.tagName.end, ' data-test-collection-positioner=""']);
     } else if (menuHosts.has(tag)) {
       const attribute = (name) =>
@@ -796,6 +839,7 @@ function menuKeyboardEdits(source, _path, wanted) {
       [
         "openWithKeyboard",
         "renderControlled",
+        "renderMenuAcrossPopovers",
         "focusList",
         "focusItem",
         "waitForParentFocus",
@@ -810,6 +854,46 @@ function menuKeyboardEdits(source, _path, wanted) {
         (node) => text(node.name) === "touch",
       );
       replace(touch.parent.parent, "");
+    }
+    if (title === detachedPopoverTree) {
+      const declarations = findAll(test, ts.isVariableDeclaration);
+      const popoverIds = declarations.find((node) => text(node.name) === "popoverNodeIds");
+      replace(
+        popoverIds.parent.parent,
+        "const popoverHandles = { first: Popover.createHandle(), second: Popover.createHandle() };",
+      );
+      const menuStore = declarations.find((node) => text(node.name) === "menuStore");
+      replace(menuStore.parent.parent, "");
+      const captureNames = ["CapturePopoverNodeId", "CaptureMenuStore"];
+      for (const capture of findAll(
+        test,
+        (node) =>
+          (ts.isFunctionDeclaration(node) && captureNames.includes(node.name?.text)) ||
+          (ts.isJsxSelfClosingElement(node) && captureNames.includes(text(node.tagName))),
+      )) {
+        replace(capture, "");
+      }
+      const root = findAll(test, ts.isJsxOpeningElement).find(
+        (node) => text(node.tagName) === "Popover.Root",
+      );
+      edits.push([root.tagName.end, root.tagName.end, " handle={popoverHandles[name]}"]);
+      const renderCall = findAll(test, ts.isCallExpression).find(
+        (call) => callName(call.expression) === "render",
+      );
+      edits.push([
+        renderCall.parent.parent.end,
+        renderCall.parent.parent.end,
+        `
+        const menuStore = handle.store;
+        const popoverNodeIds = {
+          first: popoverHandles.first.store.select('popupNodeId'),
+          second: popoverHandles.second.store.select('popupNodeId'),
+        };
+        expect(popoverNodeIds.first).toBeDefined();
+        expect(popoverNodeIds.second).toBeDefined();
+        expect(popoverNodeIds.first).not.toBe(popoverNodeIds.second);
+        `,
+      ]);
     }
     if (menuPopupBoundaryCases.includes(title)) {
       const custom = findAll(test, ts.isJsxElement).find((node) =>
@@ -1515,7 +1599,9 @@ function menuKeyboardEdits(source, _path, wanted) {
         }
       } else if (name === "user.click" && pointerPressCases.has(title)) {
         replace(call.expression, "pressMenuPointer");
-        if (menubarMixedInputCases.includes(title)) edits.push([arg.end, arg.end, ", true"]);
+        if (menubarMixedInputCases.includes(title) || title === detachedControlled) {
+          edits.push([arg.end, arg.end, ", true"]);
+        }
       } else if (
         name === "user.click" &&
         [nestedOutsideDismiss, detachedOutsideDismiss].includes(title)
@@ -1763,6 +1849,8 @@ module.exports = {
   menuRetainedQueryCases,
   menuFilteredItemCases,
   menuDetachedCases,
+  detachedControlled,
+  detachedAcrossPopovers,
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
   menuPopupFinalFocus,

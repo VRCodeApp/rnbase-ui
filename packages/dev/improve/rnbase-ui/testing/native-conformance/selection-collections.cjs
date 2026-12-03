@@ -20,6 +20,8 @@ const {
   menuRetainedQueryCases,
   menuFilteredItemCases,
   menuDetachedCases,
+  detachedControlled,
+  detachedAcrossPopovers,
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
   menuPopupFinalFocus,
@@ -2172,6 +2174,18 @@ behaviorResiduals.push(
       "The native renderer verifies the editor focus observer across touch pointer contact and movement. Browser-generated compatibility mouse events and native delivery on a device remain separate checks.",
   },
 );
+behaviorResiduals.push({
+  file: "src/menu/root/MenuRoot.detached-triggers.test.tsx",
+  title: detachedControlled,
+  remaining:
+    "The native renderer verifies controlled open and trigger IDs from the public change details with the native StoreInspector export present. The native inspector supplies no UI or browser store serialization.",
+});
+behaviorResiduals.push({
+  file: "src/menu/root/MenuRoot.detached-triggers.test.tsx",
+  title: detachedAcrossPopovers,
+  remaining:
+    "The renderer tests subtree navigation and closure after changing the owning Popover. Physical keyboard delivery and focus in the portaled native subtree still need device evidence.",
+});
 behaviorResiduals.push(
   ...menuPopupBoundaryCases.map((title) => ({
     file: "src/menu/popup/MenuPopup.test.tsx",
