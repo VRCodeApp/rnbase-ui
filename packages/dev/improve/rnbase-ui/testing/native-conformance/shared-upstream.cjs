@@ -290,6 +290,7 @@ async function render(
     listRefs,
     focusPropsFixture,
     pressEditorSpace,
+    pressFilterKeys,
     wrapList,
     filterableFixture,
   } = {},
@@ -314,7 +315,8 @@ async function render(
           await deliverPressEvent(node, "PointerUp", { ...contact, buttons: 0 });
           return releasePopupFocusPress(node);
         }
-        if (listRefs && node.props.testID === "trigger") return clickPopupListTrigger(node);
+        if ((listRefs || pressFilterKeys) && node.props.testID === "trigger")
+          return clickPopupListTrigger(node);
         if (node.type === "TextInput") return pressNativeTarget(node, "pressIn");
         if (selectFixture && (node.props.role ?? node.props.accessibilityRole) === "combobox") {
           return pressNativeTarget(node, "press");
@@ -351,6 +353,7 @@ async function render(
         });
       },
       async keyboard(sequence) {
+        if (pressFilterKeys) return pressFilterKeys(sequence);
         if (listRefs && sequence.length === 1)
           return pressPopupListKey(listRefs, sequence, pressEditorSpace);
         if (listRefs && /^(?:\{\w+\}|\[\w+\])+$/.test(sequence)) {
@@ -717,6 +720,17 @@ function nativeSyntax(selected, helper) {
         ) {
           return call("nativeMeasuredRect", [ts.visitNode(receiver, visit)]);
         }
+        if (
+          helper === "filterablePopupConformanceTests" &&
+          name.text === "toHaveValue" &&
+          ts.isCallExpression(receiver) &&
+          receiver.expression.getText() === "expect"
+        ) {
+          return call("expectFilterEditorValue", [
+            ts.visitNode(receiver.arguments[0], visit),
+            ...ts.visitNodes(node.arguments, visit),
+          ]);
+        }
         if (name.text === "hasAttribute") {
           return factory.createBinaryExpression(
             call("attribute", [ts.visitNode(receiver, visit), ...node.arguments]),
@@ -1057,6 +1071,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
         ...options,
         selectFixture: file.startsWith("src/select/"),
         pressEditorSpace: components.pressEditorSpace,
+        pressFilterKeys: components.pressFilterKeys,
         focusPropsFixture,
         listRefs,
       });
@@ -1068,6 +1083,10 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       name === "role" && value === "listbox" ? "list" : nativeAttributeValue(name, value),
     isHiddenFromAccessibility: testing.isHiddenFromAccessibility,
     nativeText,
+    expectFilterEditorValue(editor, value) {
+      // Preserve the exact whitespace checked by the upstream input-value assertion.
+      expect(editor).toHaveDisplayValue(value, { normalizer: (text) => text });
+    },
     popupListItemText(host) {
       const items = [
         ...nativeScreen.queryAllByRole("menuitem"),

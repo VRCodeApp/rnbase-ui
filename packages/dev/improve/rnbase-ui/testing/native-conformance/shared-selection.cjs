@@ -69,6 +69,9 @@ const popupCompletionFile = "shared-popup-completion.native.test.tsx";
 const popupCompletionControls = {};
 const nativeContracts = {
   [popupCompletionFile]: popupCompletionControls,
+  "filterable-hardware-space.native.test.tsx": {
+    "binds hardware keys only to the editable open Select filter and preserves the public ref": 1,
+  },
   "shared-focus.native.test.tsx": {
     "native popup close press › preserves the activation event for a pen release after an unrelated cancel": 1,
     "native popup close press › preserves the activation event for a responder press after mouse cancellation": 1,
@@ -622,6 +625,20 @@ for (const part of ["Menu", "Select"]) {
     [
       "does not highlight an item when a controlled open follows a keyboard open",
       "does not highlight an item when a controlled open follows an ignored keyboard open",
+    ],
+  );
+  addCases(
+    {
+      ...registration,
+      nativeFile: "filterable-hardware-space.native.test.tsx",
+      remaining:
+        "The Android editor binding handles delivered navigation and an empty-editor Space. With text present the stock editor supplies the edit. Installed hardware delivery, soft-keyboard Space and iOS remain open.",
+    },
+    "filterable popup conformance › Space in the input",
+    [
+      "activates the highlighted item while the input is empty",
+      "does nothing while the input is empty and no item is highlighted",
+      "types into a non-empty input with a highlighted item",
     ],
   );
   addCases(registration, "filterable popup conformance › labels", [

@@ -11,11 +11,13 @@ registerSharedHelper(
   "src/menu/filter-root/MenuFilterRoot.test.tsx",
   "filterablePopupConformanceTests",
   { Menu },
+  { nativeFile: "shared-filterable.native.test.tsx" },
 );
 registerSharedHelper(
   "src/select/filter-root/SelectFilterRoot.test.tsx",
   "filterablePopupConformanceTests",
   { Select },
+  { nativeFile: "shared-filterable.native.test.tsx" },
 );
 
 const instances = [
