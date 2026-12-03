@@ -1,5 +1,15 @@
 import * as React from "react";
-import { Animated, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  Image,
+  NativeModules,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Avatar } from "@rnbase-ui/react/avatar";
 
 const uri = "http://127.0.0.1:__AVATAR_METRO_PORT__/_rnbase/avatar-cache.png";
@@ -30,7 +40,7 @@ function Fallback({ elapsed, ...props }) {
   );
 }
 
-export default function App() {
+function CacheExitProbe() {
   const [warm, setWarm] = React.useState(null);
   const [mounted, setMounted] = React.useState(false);
   const [removed, setRemoved] = React.useState(false);
@@ -119,4 +129,269 @@ export default function App() {
       </View>
     </View>
   );
+}
+
+const presentation = "__AVATAR_PRESENTATION_MODE__" === "frames";
+const presentationOrigin = "http://127.0.0.1:__AVATAR_PRESENTATION_PORT__";
+const sampleId = Date.now();
+
+const frameStyles = StyleSheet.create({
+  controls: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  clock: { width: 264, height: 24, backgroundColor: "#000000", overflow: "hidden" },
+  tick: { width: 8, height: 24, backgroundColor: "#ffffff" },
+  commit: { width: 32, height: 32 },
+  fallbackDot: { width: 22, height: 22, alignSelf: "flex-end", backgroundColor: "#facc15" },
+  controlTile: { width: 96, height: 96 },
+});
+
+const colors = {
+  waiting: "#f1f5f9",
+  live: "#16a34a",
+  pulsePink: "#f43f5e",
+  pulseBlue: "#2563eb",
+  pulseMarker: "#a21caf",
+};
+
+function DisplayClock({ hostRef }) {
+  const progress = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    const animation = Animated.loop(
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 1000,
+        easing: (value) => Easing.linear(value),
+        useNativeDriver: true,
+        isInteraction: false,
+      }),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [progress]);
+  const translateX = progress.interpolate({ inputRange: [0, 1], outputRange: [0, 256] });
+  return (
+    <View ref={hostRef} collapsable={false} style={frameStyles.clock}>
+      <Animated.View style={[frameStyles.tick, { transform: [{ translateX }] }]} />
+    </View>
+  );
+}
+
+function FallbackChildren({ onCommit }) {
+  React.useLayoutEffect(onCommit, [onCommit]);
+  return (
+    <>
+      <View style={frameStyles.fallbackDot} />
+      <Text>JD</Text>
+    </>
+  );
+}
+
+function PresentationProbe() {
+  const [mode, setMode] = React.useState("pulse");
+  const [cache, setCache] = React.useState(null);
+  const [mounted, setMounted] = React.useState(false);
+  const [status, setStatus] = React.useState("idle");
+  const [pulse, setPulse] = React.useState("waiting");
+  const [geometry, setGeometry] = React.useState(null);
+  const start = React.useRef(0);
+  const lifecycle = React.useRef([]);
+  const tileRef = React.useRef(null);
+  const commitRef = React.useRef(null);
+  const clockRef = React.useRef(null);
+  const dimensions = useWindowDimensions();
+  const elapsed = React.useCallback(() => Math.round(performance.now() - start.current), []);
+  const mark = React.useCallback(
+    (phase, details = {}) => {
+      const entry = { ...details, ms: elapsed() };
+      lifecycle.current.push({ phase, ...entry });
+      report(phase, entry);
+    },
+    [elapsed],
+  );
+  const fallbackCommit = React.useCallback(() => mark("presentation-fallback-commit"), [mark]);
+  const requestUri = `${presentationOrigin}/${mode}.png?run=${sampleId}`;
+  const source = React.useMemo(
+    () =>
+      mode.endsWith("cached") ? { uri: requestUri, cache: "only-if-cached" } : { uri: requestUri },
+    [mode, requestUri],
+  );
+
+  function measure() {
+    const coordinates = {};
+    for (const [name, ref] of [
+      ["tile", tileRef],
+      ["commit", commitRef],
+      ["clock", clockRef],
+    ]) {
+      ref.current?.measureInWindow((x, y, width, height) => {
+        coordinates[name] = { x, y, width, height };
+        if (Object.keys(coordinates).length === 3) setGeometry(coordinates);
+      });
+    }
+  }
+
+  React.useEffect(() => {
+    if (mode !== "cold") return undefined;
+    let active = true;
+    void Image.queryCache([requestUri]).then(
+      (hits) => {
+        if (active) setCache(hits[requestUri] ?? "miss");
+      },
+      (error) => report("presentation-query-error", { error: String(error) }),
+    );
+    return () => {
+      active = false;
+    };
+  }, [mode, requestUri]);
+
+  async function warm() {
+    const prefetched = await Image.prefetch(requestUri);
+    const hits = await Image.queryCache([requestUri]);
+    const result = hits[requestUri] ?? "miss";
+    report("presentation-warm", { mode, prefetched, result, uri: requestUri });
+    setCache(result);
+  }
+
+  React.useLayoutEffect(() => {
+    if (pulse !== "pulsePink") return undefined;
+    mark("control-pink-commit");
+    const frame = requestAnimationFrame(() => {
+      setPulse("pulseBlue");
+      mark("control-next-animation-frame");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mark, pulse]);
+
+  function begin() {
+    start.current = performance.now();
+    mark("presentation-start", { mode, cache });
+    if (mode === "pulse") {
+      setPulse("pulsePink");
+    } else {
+      setMounted(true);
+    }
+  }
+
+  function choose(next) {
+    lifecycle.current = [];
+    setMode(next);
+    setCache(null);
+    setMounted(false);
+    setStatus("idle");
+    setPulse("waiting");
+  }
+
+  const control = mode === "pulse";
+  const raw = mode.startsWith("raw-");
+  const shouldWarm = mode !== "pulse" && mode !== "cold";
+  const marker = control
+    ? colors[pulse === "pulsePink" ? "pulseMarker" : pulse]
+    : colors[mounted ? "live" : "waiting"];
+  return (
+    <View style={styles.screen} onLayout={measure}>
+      <Text>Avatar presentation probe</Text>
+      <View style={frameStyles.controls}>
+        {[
+          ["pulse", "Single frame"],
+          ["cold", "Cold"],
+          ["default", "Default"],
+          ["cached", "Cache only"],
+          ["raw-default", "Image default"],
+          ["raw-cached", "Image cache only"],
+        ].map(([id, text]) => (
+          <Pressable
+            testID={`case-${id}`}
+            key={id}
+            style={styles.action}
+            onPress={() => choose(id)}
+          >
+            <Text>{text}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <DisplayClock hostRef={clockRef} />
+      <View style={frameStyles.row}>
+        <View style={styles.tile} ref={tileRef} collapsable={false} testID="presentation-tile">
+          {control ? (
+            <View style={[frameStyles.controlTile, { backgroundColor: colors[pulse] }]} />
+          ) : mounted && raw ? (
+            <Image
+              source={source}
+              testID="presentation-native-image"
+              style={styles.image}
+              onLoad={() => {
+                mark("presentation-native-image-load");
+                setStatus("loaded");
+              }}
+            />
+          ) : mounted ? (
+            <Avatar.Root>
+              <Avatar.Image
+                source={source}
+                testID="presentation-image"
+                alt="Jane Doe"
+                style={styles.image}
+                onLoadingStatusChange={(next) => {
+                  mark("presentation-status", { status: next });
+                  setStatus(next);
+                }}
+              />
+              <Avatar.Fallback testID="presentation-fallback" style={styles.fallback}>
+                <FallbackChildren onCommit={fallbackCommit} />
+              </Avatar.Fallback>
+            </Avatar.Root>
+          ) : null}
+        </View>
+        <View
+          ref={commitRef}
+          collapsable={false}
+          style={[frameStyles.commit, { backgroundColor: marker }]}
+        />
+      </View>
+      <Pressable
+        testID="start-presentation"
+        style={styles.action}
+        disabled={control ? pulse !== "waiting" : !cache || mounted}
+        onPress={begin}
+      >
+        <Text>Start presentation</Text>
+      </Pressable>
+      <View style={styles.tile}>
+        {shouldWarm && (
+          <Image
+            key={mode}
+            testID="presentation-warmup"
+            source={{ uri: requestUri }}
+            style={styles.image}
+            onLoad={warm}
+            onError={(event) =>
+              report("presentation-warm-error", { error: event.nativeEvent.error })
+            }
+          />
+        )}
+      </View>
+      <Text
+        testID="presentation-trace"
+        accessibilityLabel={JSON.stringify({
+          renderer: global.nativeFabricUIManager ? "Fabric" : "other",
+          bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
+          mode,
+          cache,
+          mounted,
+          status,
+          pulse,
+          lifecycle: lifecycle.current,
+          geometry,
+          window: { width: dimensions.width, height: dimensions.height },
+          uri: requestUri,
+        })}
+      >
+        {mode} {cache ?? "unqueried"} {status} {pulse}
+      </Text>
+    </View>
+  );
+}
+
+export default function App() {
+  return presentation ? <PresentationProbe /> : <CacheExitProbe />;
 }
