@@ -5,6 +5,7 @@ interface PrivateListKeyEvent {
   nativeEvent: { key: string };
   currentTarget: unknown;
   defaultPrevented: boolean;
+  propagationStopped: boolean;
   preventDefault(): void;
   stopPropagation(): void;
 }

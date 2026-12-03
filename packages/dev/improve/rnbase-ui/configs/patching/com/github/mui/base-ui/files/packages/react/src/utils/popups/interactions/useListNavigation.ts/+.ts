@@ -288,15 +288,18 @@ React.useLayoutEffect(() => {
       }
       return;
     }
-    const gridRowMove = grid != null && isMainOrientationKey(key, "vertical");
-    if (key !== "Home" && key !== "End" && !gridRowMove && !isMainOrientationKey(key, orientation)) {
+    const gridMove = grid != null && isMainOrientationKey(
+      key,
+      orientation === "both" ? "both" : "vertical",
+    );
+    if (key !== "Home" && key !== "End" && !gridMove && !isMainOrientationKey(key, orientation)) {
       return;
     }
     pointerModality.current = false;
     const items = listRef.current;
     const minIndex = getMinListIndex(listRef, navigableDisabledIndices);
     const maxIndex = getMaxListIndex(listRef, navigableDisabledIndices);
-    if (gridRowMove) {
+    if (gridMove) {
       const from = activeIndex ?? -1;
       const next = grid(
         nativeKeyboardEvent(event, key),
@@ -357,6 +360,12 @@ const onTriggerKeyDown = useStableCallback((event: React.KeyboardEvent) => {
     }
   });
 
+const onReferenceFocus = useStableCallback((event: React.FocusEvent) => {
+    if (event.target === event.currentTarget && store.select("open") && activeIndex != null) {
+      navigate(null, event);
+    }
+  });
+
 const onItemFocus = useStableCallback((event: React.FocusEvent) => {
     const index = listRef.current.indexOf(event.currentTarget);
     if (store.select("open") && !virtual && index >= 0 && index !== activeIndex) {
@@ -407,7 +416,11 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
         ? (nativePopupItemMetadata.get(activeItem)?.id ?? activeItem.id ?? id)
         : undefined;
     const trigger = { onKeyDown: onTriggerKeyDown };
-    const reference = { ...trigger, "aria-activedescendant": ariaActiveDescendant };
+    const reference = {
+      ...trigger,
+      onFocus: virtual ? undefined : onReferenceFocus,
+      "aria-activedescendant": ariaActiveDescendant,
+    };
     const floating = { onKeyDown: onListKeyDown };
     const item = {
       onFocus: onItemFocus,
@@ -425,6 +438,7 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
     onListKeyDown,
     onPointerLeave,
     onPointerMove,
+    onReferenceFocus,
     onTriggerKeyDown,
     open,
     resetOnPointerLeave,

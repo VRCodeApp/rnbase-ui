@@ -1,0 +1,254 @@
+/* eslint-disable flatcap/no-workspace-import-bypass, flatcap/no-relative-imports -- Exercise the shipped private interaction hooks. */
+import * as React from "react";
+import { Pressable, Text, TextInput, View } from "react-native";
+import { useClick } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/useClick.native.js";
+import { useDismiss } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js";
+import { useListNavigation } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/useListNavigation.native.js";
+import { gridNavigation } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/gridNavigation.js";
+import { nativePopupItemMetadata } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/nativePopupItemMetadata.native.js";
+import { createPrivateListStore } from "#private-list-store";
+
+const defaultLabels = ["one", "two", "three"];
+
+export function registerFocusRequest(host, id, onFocusRequest) {
+  const original = Object.getOwnPropertyDescriptor(host, "focus");
+  const focus = host.focus;
+  Object.defineProperty(host, "focus", {
+    configurable: true,
+    value() {
+      focus?.call(host);
+      onFocusRequest?.(id);
+    },
+  });
+  return () => {
+    if (original) Object.defineProperty(host, "focus", original);
+    else delete host.focus;
+  };
+}
+
+function NavigationItem({
+  index,
+  label,
+  disabled,
+  hidden,
+  hiddenButLaidOut,
+  active,
+  row,
+  listRef,
+  itemProps,
+  onFocusRequest,
+}) {
+  const id = `item-${index}`;
+  const register = React.useCallback(
+    (host) => {
+      if (!host) return undefined;
+      listRef.current[index] = host;
+      nativePopupItemMetadata.set(host, { disabled, hidden, id, row });
+      const restoreFocus = registerFocusRequest(host, id, onFocusRequest);
+      return () => {
+        restoreFocus();
+        listRef.current[index] = null;
+        nativePopupItemMetadata.delete(host);
+      };
+    },
+    [disabled, hidden, id, index, listRef, onFocusRequest, row],
+  );
+  const send = (handler) =>
+    handler &&
+    ((event) => {
+      const host = listRef.current[index];
+      handler({ ...event, target: host, currentTarget: host });
+    });
+  return (
+    <View
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active, disabled }}
+      accessibilityElementsHidden={hidden || undefined}
+      nativeID={id}
+      testID={id}
+      style={hidden ? (hiddenButLaidOut ? { opacity: 0 } : { display: "none" }) : undefined}
+      ref={register}
+      onFocus={send(itemProps.onFocus)}
+      onPointerMove={send(itemProps.onPointerMove)}
+      onPointerLeave={send(itemProps.onPointerLeave)}
+    >
+      <Text>{label}</Text>
+    </View>
+  );
+}
+
+function NavigationRow({ start, labels, renderItem }) {
+  const row = React.useRef({}).current;
+  return <View>{labels.map((label, column) => renderItem(label, start + column, row))}</View>;
+}
+
+export function NavigationFixture({
+  initiallyOpen = false,
+  initialActiveIndex = null,
+  labels = defaultLabels,
+  totalItems,
+  columns,
+  renderedColumns,
+  mountedItems,
+  disableFirstItem,
+  disabledLabels,
+  hiddenIndices,
+  hiddenButLaidOut,
+  input,
+  inputInPopup,
+  selectOnPress,
+  onNavigate,
+  onFocusRequest,
+  pointerLeavesToPopup,
+  ...options
+}) {
+  const [store] = React.useState(() => createPrivateListStore(initiallyOpen));
+  const [activeIndex, setActiveIndex] = React.useState(initialActiveIndex);
+  const [query, setQuery] = React.useState("");
+  const [selectedOnPress, setSelectedOnPress] = React.useState(null);
+  const open = store.useState("open");
+  const listRef = React.useRef([]);
+  const referenceRef = React.useRef(null);
+  const floatingRef = React.useRef(null);
+  const activationKey = React.useRef(null);
+  const click = useClick(store);
+  const dismiss = useDismiss(store);
+  const navigation = useListNavigation(store, {
+    ...options,
+    selectedIndex: selectOnPress ? selectedOnPress : options.selectedIndex,
+    activeIndex,
+    listRef,
+    grid: columns == null ? undefined : (...args) => gridNavigation(...args, columns),
+    focusOnPointerLeave: pointerLeavesToPopup ? () => floatingRef.current?.focus() : undefined,
+    onNavigate(index) {
+      setActiveIndex(index);
+      onNavigate?.(index);
+    },
+  });
+  React.useLayoutEffect(() => {
+    if (totalItems != null) listRef.current.length = totalItems;
+  }, [totalItems, open]);
+
+  const registerFloating = React.useCallback(
+    (host) => {
+      floatingRef.current = host;
+      if (!host) return undefined;
+      const restoreFocus = registerFocusRequest(host, "floating", onFocusRequest);
+      return () => {
+        restoreFocus();
+        floatingRef.current = null;
+      };
+    },
+    [onFocusRequest],
+  );
+
+  const referenceProps = {
+    ...navigation.reference,
+    onFocus(event) {
+      const host = referenceRef.current;
+      navigation.reference.onFocus?.({ ...event, target: host, currentTarget: host });
+    },
+    onKeyDown(event) {
+      if (event.nativeEvent.key === "Enter") activationKey.current = event.nativeEvent;
+      event.target ??= referenceRef.current;
+      event.currentTarget = referenceRef.current;
+      navigation.reference.onKeyDown(event);
+      dismiss.reference.onKeyDown(event);
+    },
+    ref: referenceRef,
+    testID: "reference",
+  };
+  const visible = (
+    inputInPopup
+      ? labels.filter((label) => label.includes(query))
+      : input
+        ? labels.filter((label) => label.startsWith(query))
+        : labels
+  ).slice(0, mountedItems);
+
+  function pressReference(event) {
+    if (selectOnPress) {
+      setSelectedOnPress(1);
+      return;
+    }
+    const nativeEvent = activationKey.current
+      ? { ...activationKey.current, type: "keydown" }
+      : { ...event.nativeEvent, type: "click" };
+    activationKey.current = null;
+    click.reference.onClick({ ...event, currentTarget: referenceRef.current, nativeEvent });
+  }
+  function changeQuery(value) {
+    setQuery(value);
+    if (value || inputInPopup) setActiveIndex(null);
+    if (!inputInPopup) store.set("open", Boolean(value));
+  }
+  const renderItem = (label, index, row) => (
+    <NavigationItem
+      key={label}
+      label={label}
+      index={index}
+      disabled={
+        (disableFirstItem && index === 0) ||
+        disabledLabels?.includes(label) ||
+        (typeof options.disabledIndices === "function"
+          ? options.disabledIndices(index)
+          : options.disabledIndices?.includes(index))
+      }
+      hidden={hiddenIndices?.includes(index)}
+      hiddenButLaidOut={hiddenButLaidOut}
+      active={index === activeIndex}
+      row={row}
+      listRef={listRef}
+      itemProps={navigation.item}
+      onFocusRequest={onFocusRequest}
+    />
+  );
+  const inputElement = <TextInput {...referenceProps} value={query} onChangeText={changeQuery} />;
+
+  return (
+    <>
+      {input ? (
+        inputElement
+      ) : (
+        <Pressable
+          {...(!inputInPopup && referenceProps)}
+          accessibilityRole="button"
+          testID={inputInPopup ? "opener" : "reference"}
+          onPress={pressReference}
+        >
+          <Text>Reference</Text>
+        </Pressable>
+      )}
+      {open && (
+        <View
+          {...navigation.floating}
+          ref={registerFloating}
+          accessibilityRole="menu"
+          testID="floating"
+          onKeyDown={(event) => {
+            navigation.floating.onKeyDown(event);
+            dismiss.floating.onKeyDown(event);
+          }}
+        >
+          {inputInPopup && inputElement}
+          {renderedColumns == null
+            ? visible.map((label, index) => renderItem(label, index))
+            : Array.from({ length: Math.ceil(visible.length / renderedColumns) }, (_, row) => {
+                const start = row * renderedColumns;
+                return (
+                  <NavigationRow
+                    key={row}
+                    start={start}
+                    labels={visible.slice(start, start + renderedColumns)}
+                    renderItem={renderItem}
+                  />
+                );
+              })}
+        </View>
+      )}
+      <Text testID="active-index">{activeIndex ?? "none"}</Text>
+      {selectOnPress && <Text testID="selected-index">{selectedOnPress ?? "none"}</Text>}
+    </>
+  );
+}

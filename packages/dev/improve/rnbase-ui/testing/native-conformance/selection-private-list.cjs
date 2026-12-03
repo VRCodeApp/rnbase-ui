@@ -1,5 +1,6 @@
 const separatorFile = "utils/listbox-separator/ListboxSeparator.test.tsx";
 const typeaheadFile = "utils/popups/interactions/useTypeahead.test.tsx";
+const navigationFile = "utils/popups/interactions/useListNavigation.test.tsx";
 const webkitFile = "utils/popups/interactions/useListNavigation.webkit.test.tsx";
 const nativeSeparator =
   "../node_modules/@rnbase-ui/react/dist/native/utils/listbox-separator/ListboxSeparator.js";
@@ -45,7 +46,76 @@ const typeaheadTitles = [
   "skips visibility:hidden items when matching with elementsRef",
 ].map((title) => `useTypeahead › ${title}`);
 
+const listNavigationTitle = (title) => `useListNavigation › ${title}`;
+const listNavigationTitles = [
+  "does not add role-dependent aria-orientation",
+  "opens on ArrowDown and focuses first item",
+  "opens on ArrowUp and focuses last item",
+  "navigates down on ArrowDown",
+  "navigates up on ArrowUp",
+  "skips disabled item on initial navigation",
+  "skips items hidden with CSS in navigation",
+  "skips visibility:hidden items in navigation",
+  "resets indexRef to -1 upon close",
+  "prop: loopFocus › ArrowDown looping",
+  "prop: loopFocus › ArrowUp looping",
+  "prop: orientation › navigates down on ArrowRight",
+  "prop: orientation › navigates up on ArrowLeft",
+  "prop: rtl › navigates down on ArrowLeft",
+  "prop: rtl › navigates up on ArrowRight",
+  "prop: focusItemOnOpen › focuses the first item on click when true",
+  "prop: focusItemOnOpen › does not focus the first item on click when false",
+  "allowEscape + virtual › when true",
+  "allowEscape + virtual › when false",
+  "allowEscape + virtual › true - onNavigate is called with `null` when escaped",
+  "reference focus › clears ordinary item focus when the open reference receives focus",
+  "prop: openOnArrowKeyDown › opens on ArrowDown when true",
+  "prop: openOnArrowKeyDown › opens on ArrowUp when true",
+  "prop: openOnArrowKeyDown › does not open on ArrowDown when false",
+  "prop: openOnArrowKeyDown › does not open on ArrowUp when false",
+  "prop: disabledIndices › indices are skipped in focus order",
+  "prop: focusItemOnHover › true - focuses item on hover and syncs the active index",
+  "prop: focusItemOnHover › true - syncs an item on hover when activeIndex is null but selectedIndex matches",
+  "prop: focusItemOnHover › false - does not focus item on hover and does not sync the active index",
+  "prop: focusItemOnHover › clears the active item when the pointer leaves a clipped container while still within the item bounds",
+  "grid navigation › ArrowDown focuses first item",
+  "grid navigation › focuses first non-disabled item in grid",
+  "grid navigation › focuses next item using ArrowRight key, skipping disabled items",
+  "grid navigation › focuses previous item using ArrowLeft key, skipping disabled items",
+  "grid navigation › skips row and remains on same column when pressing ArrowDown",
+  "grid navigation › skips row and remains on same column when pressing ArrowUp",
+  "grid navigation › loops on the same column with ArrowDown",
+  "grid navigation › loops on the same column with ArrowUp",
+  'grid navigation › does not leave row with "both" orientation while looping',
+  "grid navigation › looping works on last row",
+  "grid navigation › wraps ArrowUp to the last row in the full list for virtualized rows",
+  "grid navigation › clamps ArrowUp to the last item in a partial last row for virtualized rows",
+  "grid navigation › clamps ArrowDown into a partial last row for virtualized rows",
+  "grid navigation › does not wrap ArrowUp when loopFocus is false for virtualized rows",
+  "grid navigation › still clamps ArrowDown into a partial last row when loopFocus is false",
+  "grid navigation › falls back left in a partial last row when the preferred candidate is disabled",
+  "grid navigation › falls back left when the preferred candidate is hidden",
+  "grid navigation in a multi-column grid with disabled items › focuses first non-disabled item in grid",
+  "grid navigation in a multi-column grid with disabled items › with rtl $rtl › focuses next item using $arrowToEnd key, skipping disabled items",
+  "grid navigation in a multi-column grid with disabled items › with rtl $rtl › focuses previous item using $arrowToStart key, skipping disabled items",
+  "grid navigation in a multi-column grid with disabled items › with rtl $rtl › looping works on last row",
+  "grid navigation with changing list items",
+  "grid navigation with disabled list items",
+  "selectedIndex changing does not steal focus",
+  "focus management in nested lists",
+  "keyboard navigation in nested menus lists",
+  "keyboard navigation in nested menus with different orientation",
+  "Home or End key press is ignored for typeable combobox reference",
+].map(listNavigationTitle);
+const scrollTitle = listNavigationTitle(
+  "prop: selectedIndex › scrolls the selected item into view on open",
+);
+
 const dedicatedCases = {
+  [navigationFile]: {
+    "private-list-navigation.native.test.tsx": listNavigationTitles,
+    "private-list-scroll.native.test.tsx": [scrollTitle],
+  },
   [typeaheadFile]: { "private-typeahead.native.test.tsx": typeaheadTitles },
 };
 
@@ -59,6 +129,14 @@ const behaviorResiduals = [
   ["matches when focus is within reference", typeaheadFocus],
   ["matches when focus is within floating", typeaheadFocus],
   [
+    "skips hidden items when matching with elementsRef",
+    "Checks native hidden item metadata with a display:none host. The fixture registers the hidden flag directly; the public item render paths do not derive it from the host style.",
+  ],
+  [
+    "does not let hidden double-letter items block rapid cycling with elementsRef",
+    "Checks a hidden item's effect on cycling through native registration. The fixture registers the hidden flag directly; the public item render paths do not derive it from the host style.",
+  ],
+  [
     "skips visibility:hidden items when matching with elementsRef",
     "Checks a registered hidden native item that still has a layout slot. React Native styles do not have CSS visibility semantics.",
   ],
@@ -67,6 +145,77 @@ const behaviorResiduals = [
   title: `useTypeahead › ${title}`,
   remaining,
 }));
+
+const focusRequests =
+  "Checks active state and imperative focus commands on registered native refs. Native focus ownership and hardware delivery require a device.";
+const nestedFocus =
+  "Replays the JSDOM-guarded key sequence against real nested native interaction stores. The renderer observes focus requests and dispatches through their requested hosts. Native bubbling, focus ownership and restoration require a device.";
+const navigationResiduals = new Map(
+  [
+    ["does not add role-dependent aria-orientation", focusRequests],
+    [
+      "skips items hidden with CSS in navigation",
+      focusRequests +
+        " The fixture supplies hidden item metadata alongside display:none; the public paths do not infer this metadata from the host style.",
+    ],
+    [
+      "skips visibility:hidden items in navigation",
+      focusRequests +
+        " Native has no CSS visibility property. The fixture registers a hidden but laid-out host.",
+    ],
+    [
+      "grid navigation › falls back left when the preferred candidate is hidden",
+      "Checks the active index using native hidden item metadata. The public grid item does not automatically infer hidden metadata from the host style.",
+    ],
+    [
+      "prop: focusItemOnHover › clears the active item when the pointer leaves a clipped container while still within the item bounds",
+      "Checks the native pointer-leave payload, selected state, and null navigation callback. Actual clipped-container hit testing and native focus ownership require a device.",
+    ],
+    ["focus management in nested lists", nestedFocus],
+    ["keyboard navigation in nested menus lists", nestedFocus],
+    ["keyboard navigation in nested menus with different orientation", nestedFocus],
+    [
+      "Home or End key press is ignored for typeable combobox reference",
+      "The public native Combobox keeps focus in its TextInput. Checks its key adapter, highlighted host and active descendant through the same key sequence. Actual caret and hardware focus delivery require a device.",
+    ],
+    [
+      "grid navigation with changing list items",
+      "Checks the same query, replacement items and active indices in the native grid. Actual initial focus in the search input requires a device.",
+    ],
+    [
+      "grid navigation with disabled list items",
+      "Checks the same filtered and fresh grid sequences, disabled orange, and active cherry. Actual initial focus in the search input requires a device.",
+    ],
+  ].map(([title, remaining]) => [listNavigationTitle(title), remaining]),
+);
+
+const sparseStateOnlyTitles = new Set(
+  [
+    "wraps ArrowUp to the last row in the full list for virtualized rows",
+    "clamps ArrowUp to the last item in a partial last row for virtualized rows",
+    "clamps ArrowDown into a partial last row for virtualized rows",
+    "does not wrap ArrowUp when loopFocus is false for virtualized rows",
+    "still clamps ArrowDown into a partial last row when loopFocus is false",
+    "falls back left in a partial last row when the preferred candidate is disabled",
+  ].map((title) => listNavigationTitle(`grid navigation › ${title}`)),
+);
+
+for (const title of listNavigationTitles) {
+  if (navigationResiduals.has(title)) continue;
+  if (
+    / › (resets indexRef|allowEscape \+ virtual|prop: openOnArrowKeyDown)/.test(title) ||
+    sparseStateOnlyTitles.has(title)
+  )
+    continue;
+  navigationResiduals.set(title, focusRequests);
+}
+navigationResiduals.set(
+  scrollTitle,
+  "Checks the public native Select's scrollTo command on open for the selected first item outside the supplied native viewport. The actual ScrollView position and frame timing require a device.",
+);
+for (const [title, remaining] of navigationResiduals) {
+  behaviorResiduals.push({ file: `src/${navigationFile}`, title, remaining });
+}
 
 function privateListDisposition(file, title) {
   if (file === `src/${webkitFile}`) {
@@ -84,6 +233,29 @@ function privateListDisposition(file, title) {
         ? [false, true].map((strict) => title.replace("%s", String(strict)))
         : [title],
     };
+  }
+  if (file === `src/${navigationFile}`) {
+    if (listNavigationTitles.includes(title) || title === scrollTitle) {
+      return {
+        coverageScope: "native-internal",
+        exactNativeTitles: true,
+        nativeTitleVariants: title.includes("$rtl")
+          ? [false, true].map((rtl) =>
+              title
+                .replace("$rtl", String(rtl))
+                .replace("$arrowToStart", rtl ? "ArrowRight" : "ArrowLeft")
+                .replace("$arrowToEnd", rtl ? "ArrowLeft" : "ArrowRight"),
+            )
+          : [title],
+      };
+    }
+    if (title.endsWith("cancels pending item focus when the pointer leaves before focus lands")) {
+      return {
+        status: "browser-only",
+        reason:
+          "The browser-guarded test holds and drains the DOM enqueueFocus animation-frame queue. The native hook invokes the ref focus command in a layout effect and has no pending frame for pointer leave to cancel. Whether an OS queues focus after the imperative command requires device observation.",
+      };
+    }
   }
   return undefined;
 }

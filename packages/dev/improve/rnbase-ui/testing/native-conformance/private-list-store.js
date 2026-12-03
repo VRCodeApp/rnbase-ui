@@ -21,10 +21,13 @@ export async function deliverPrivateListKey(host, key, currentTarget) {
     nativeEvent: { key },
     currentTarget,
     defaultPrevented: false,
+    propagationStopped: false,
     preventDefault() {
       this.defaultPrevented = true;
     },
-    stopPropagation() {},
+    stopPropagation() {
+      this.propagationStopped = true;
+    },
   };
   await fireEvent(host, "keyDown", event);
   return event;
