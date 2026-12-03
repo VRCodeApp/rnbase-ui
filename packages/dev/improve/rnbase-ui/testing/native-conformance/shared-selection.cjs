@@ -494,6 +494,17 @@ for (const part of ["Menu", "Popover", "PreviewCard", "Tooltip"]) {
     "does not restart a transition when the active trigger remounts while closed and retained (strict: $strict)",
   ]);
   addCases(
+    {
+      ...registration,
+      implementation: "native",
+      remaining:
+        "Checks the native popup's position relative to a measured anchor before and after a size change on each side in both directions. The original reads CSS insets directly from the DOM popup. Device layout and paint remain unverified.",
+    },
+    "Viewport conformance",
+    ["anchors the popup for side=$side in $direction mode"],
+    12,
+  );
+  addCases(
     { ...registration, implementation: "native" },
     "Viewport conformance › morphing containers",
     [

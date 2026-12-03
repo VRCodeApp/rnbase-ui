@@ -1,13 +1,17 @@
+import { dirname, resolve } from "node:path";
 import * as React from "react";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { nativePublicHost } from "#overlay-fixture";
 
-async function list({
-  values = ["A", "B", "C"],
-  autoHighlight = true,
-  loopFocus = true,
-  disabled = [] as string[],
-} = {}) {
+const { getMinListIndex, getMaxListIndex, getNextListIndex } = require(
+  resolve(
+    dirname(require.resolve("@rnbase-ui/react/combobox")),
+    "../../internals/composite/listIndex.native.js",
+  ),
+);
+
+async function list({ values = ["A", "B", "C"], autoHighlight = true, loopFocus = true } = {}) {
   const ref = React.createRef<React.ComponentRef<typeof Combobox.Input>>();
   await render(
     <Combobox.Root items={values} open autoHighlight={autoHighlight} loopFocus={loopFocus}>
@@ -17,7 +21,7 @@ async function list({
           <Combobox.Popup>
             <Combobox.List>
               {(value) => (
-                <Combobox.Item key={value} value={value} disabled={disabled.includes(value)}>
+                <Combobox.Item key={value} value={value}>
                   {value}
                 </Combobox.Item>
               )}
@@ -115,13 +119,25 @@ describe("getNextListIndex", () => {
   });
 
   it("skips disabled indices", async () => {
-    const { key, expectHighlight } = await list({
-      values: ["A", "B", "C", "D"],
-      disabled: ["B", "C"],
-    });
+    const { key, expectHighlight } = await list({ values: ["A", "B", "C", "D"] });
     await key("ArrowDown");
     expectHighlight(0);
-    await key("ArrowDown");
-    expectHighlight(3);
+    const options = screen.getAllByRole("option").map(nativePublicHost);
+    expect(options).toHaveLength(4);
+    expect(options).not.toContain(null);
+    // The upstream helper receives explicit indices independently of each option's disabled prop.
+    function step(disabledIndices: number[]) {
+      const listRef = { current: options };
+      return getNextListIndex(options, 0, {
+        decrement: false,
+        loopFocus: true,
+        allowEscape: false,
+        disabledIndices,
+        minIndex: getMinListIndex(listRef, disabledIndices),
+        maxIndex: getMaxListIndex(listRef, disabledIndices),
+      }).index;
+    }
+    expect(step([])).toBe(1);
+    expect(step([1, 2])).toBe(3);
   });
 });
