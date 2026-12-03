@@ -1,10 +1,12 @@
 package com.rnbaseui.keyboard;
 
 import android.util.SparseLongArray;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
+import android.view.inputmethod.BaseInputConnection;
 import android.widget.EditText;
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.ReadableArray;
@@ -490,6 +492,21 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
     if (sliderThumb) {
       return handleSliderKey(event, focused, key, id, tracked);
+    }
+    if (key.equals(" ") && focused == input && focused instanceof EditText && !buttonActivation
+        && !bindings.contains(key) && (tracked || bindings.contains("EmptyEditor+Space"))
+        && event.getAction() == KeyEvent.ACTION_DOWN) {
+      // React may close the list and remove the binding before the same physical press repeats.
+      if (tracked) return true;
+      EditText editor = (EditText) focused;
+      if (!event.hasNoModifiers() || event.isCanceled()
+          || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+          || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0 || event.getRepeatCount() != 0
+          || !editor.isEnabled() || editor.getKeyListener() == null || editor.length() != 0
+          || BaseInputConnection.getComposingSpanStart(editor.getText()) >= 0) return false;
+      if (!emit(event, editor, key)) return false;
+      pressed.put(id, event.getDownTime());
+      return true;
     }
     boolean escape = key.equals("Escape");
     if (escape && focused instanceof EditText && (tracked || accepts(event, focused, key))) {

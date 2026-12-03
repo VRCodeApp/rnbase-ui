@@ -35,6 +35,7 @@ export type NativeHardwareKey =
   | "Tab"
   | "Backspace"
   | "Delete"
+  | "EmptyEditor+Space"
   | "Mod+ArrowLeft"
   | "Mod+ArrowRight"
   | "Mod+Backspace";
