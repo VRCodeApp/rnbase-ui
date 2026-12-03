@@ -1148,6 +1148,8 @@ extendBehaviorCases(
   },
 );
 
+const navigationBarePopupTab =
+  "<NavigationMenu.Root /> › tabbing › returns focus to the trigger when no viewport focus guard is rendered";
 const navigationTabCases = [
   ...cases(
     "<NavigationMenu.Root /> › tabbing",
@@ -1253,6 +1255,7 @@ const dedicatedCases = {
   },
   "navigation-menu/root/NavigationMenuRoot.test.tsx": {
     "navigation-menu-exit.native.test.tsx": [navigationAnimatedUnmount],
+    "navigation-menu-tab-boundary.native.test.tsx": [navigationBarePopupTab],
     "navigation-menu-retained-sizing.native.test.tsx": [navigationRetainedVisibilitySizing],
     "navigation-menu-direction.native.test.tsx": cases(
       "<NavigationMenu.Root /> › interactions",
@@ -1462,6 +1465,11 @@ const nativeContracts = {
   "navigation-menu-keyboard.native.test.tsx": {
     "native inline submenu ownership › dismisses the submenu when pressing inside the parent panel": 1,
   },
+  "navigation-menu-tab-boundary.native.test.tsx": {
+    "native NavigationMenu tab destinations › replays backward traversal for the %s setup": 4,
+    "native NavigationMenu tab destinations › replays forward traversal for the %s setup": 3,
+    "native NavigationMenu tab destinations › dismisses a bare popup when the user activates an outside button": 1,
+  },
   "navigation-menu-direction.native.test.tsx": {
     "native trigger geometry › keeps the last direction when both triggers occupy the same position on the active axis": 1,
     "native trigger geometry › follows reversed on-screen positions in %s when registration order stays the same": 2,
@@ -1561,6 +1569,12 @@ for (const { file, titles, remaining } of [
     titles: navigationTabCases,
     remaining:
       "The renderer delivers the focus sequence and checks menu ownership and visibility. Physical Tab and Shift+Tab traversal still need device verification.",
+  },
+  {
+    file: "root/NavigationMenuRoot.test.tsx",
+    titles: [navigationBarePopupTab],
+    remaining:
+      "In the mounted Android window, Tab preserves input focus on the clickable trigger when it is the only focusable control. The public native renderer confirms the bare popup stays expanded. The upstream test focuses a DOM guard directly. Physical Fabric input and iOS traversal require device verification.",
   },
   {
     file: "trigger/NavigationMenuTrigger.test.tsx",

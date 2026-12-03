@@ -58,6 +58,9 @@ test {
     if (providers.gradleProperty('triggerOrderExchange').isPresent()) {
         systemProperty 'rnbase.triggerOrderExchange', providers.gradleProperty('triggerOrderExchange').get()
     }
+    if (providers.gradleProperty('navigationTabExchange').isPresent()) {
+        systemProperty 'rnbase.navigationTabExchange', providers.gradleProperty('navigationTabExchange').get()
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'

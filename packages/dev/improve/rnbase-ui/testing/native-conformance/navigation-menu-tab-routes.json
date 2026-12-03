@@ -1,0 +1,307 @@
+{
+  "bare": {
+    "forward": [
+      {
+        "focused": "trigger",
+        "events": []
+      }
+    ],
+    "backward": [
+      {
+        "focused": "trigger",
+        "events": []
+      }
+    ]
+  },
+  "inline": {
+    "forward": [
+      {
+        "focused": "link-1",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "trigger"
+          },
+          {
+            "type": "topFocus",
+            "id": "link-1"
+          }
+        ]
+      },
+      {
+        "focused": "link-2",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "link-1"
+          },
+          {
+            "type": "topFocus",
+            "id": "link-2"
+          }
+        ]
+      },
+      {
+        "focused": "after",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "link-2"
+          },
+          {
+            "type": "topFocus",
+            "id": "after"
+          }
+        ]
+      }
+    ],
+    "backward": [
+      {
+        "focused": "before",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "trigger"
+          },
+          {
+            "type": "topFocus",
+            "id": "before"
+          }
+        ]
+      },
+      {
+        "focused": "after",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "before"
+          },
+          {
+            "type": "topFocus",
+            "id": "after"
+          }
+        ]
+      },
+      {
+        "focused": "link-2",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "after"
+          },
+          {
+            "type": "topFocus",
+            "id": "link-2"
+          }
+        ]
+      },
+      {
+        "focused": "link-1",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "link-2"
+          },
+          {
+            "type": "topFocus",
+            "id": "link-1"
+          }
+        ]
+      },
+      {
+        "focused": "trigger",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "link-1"
+          },
+          {
+            "type": "topFocus",
+            "id": "trigger"
+          }
+        ]
+      }
+    ]
+  },
+  "outside": {
+    "forward": [
+      {
+        "focused": "after",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "trigger"
+          },
+          {
+            "type": "topFocus",
+            "id": "after"
+          }
+        ]
+      },
+      {
+        "focused": "before",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "after"
+          },
+          {
+            "type": "topFocus",
+            "id": "before"
+          }
+        ]
+      },
+      {
+        "focused": "trigger",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "before"
+          },
+          {
+            "type": "topFocus",
+            "id": "trigger"
+          }
+        ]
+      }
+    ],
+    "backward": [
+      {
+        "focused": "before",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "trigger"
+          },
+          {
+            "type": "topFocus",
+            "id": "before"
+          }
+        ]
+      },
+      {
+        "focused": "after",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "before"
+          },
+          {
+            "type": "topFocus",
+            "id": "after"
+          }
+        ]
+      }
+    ]
+  },
+  "viewport": {
+    "forward": [
+      {
+        "focused": "after",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "trigger"
+          },
+          {
+            "type": "topFocus",
+            "id": "after"
+          }
+        ]
+      },
+      {
+        "focused": "link-1",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "after"
+          },
+          {
+            "type": "topFocus",
+            "id": "link-1"
+          }
+        ]
+      },
+      {
+        "focused": "link-2",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "link-1"
+          },
+          {
+            "type": "topFocus",
+            "id": "link-2"
+          }
+        ]
+      }
+    ],
+    "backward": [
+      {
+        "focused": "before",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "trigger"
+          },
+          {
+            "type": "topFocus",
+            "id": "before"
+          }
+        ]
+      },
+      {
+        "focused": "link-2",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "before"
+          },
+          {
+            "type": "topFocus",
+            "id": "link-2"
+          }
+        ]
+      },
+      {
+        "focused": "link-1",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "link-2"
+          },
+          {
+            "type": "topFocus",
+            "id": "link-1"
+          }
+        ]
+      },
+      {
+        "focused": "after",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "link-1"
+          },
+          {
+            "type": "topFocus",
+            "id": "after"
+          }
+        ]
+      },
+      {
+        "focused": "trigger",
+        "events": [
+          {
+            "type": "topBlur",
+            "id": "after"
+          },
+          {
+            "type": "topFocus",
+            "id": "trigger"
+          }
+        ]
+      }
+    ]
+  }
+}
