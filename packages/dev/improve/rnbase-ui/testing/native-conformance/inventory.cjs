@@ -17,6 +17,7 @@ const { utilityDisposition } = require("#selection-utilities");
 const { privateComboboxDisposition } = require("#combobox-private-selection");
 const { popupUtilityDisposition } = require("#selection-popup-utilities");
 const { privateListDisposition } = require("#selection-private-list");
+const { privatePointerDisposition } = require("#selection-private-pointer");
 const { sharedCases, sharedGaps } = require("#shared-selection");
 const { temporalRows } = require("#temporal-cases");
 const {
@@ -190,6 +191,7 @@ function behaviorRows(file, source) {
     const utility =
       privateComboboxDisposition(file, title) ??
       privateListDisposition(file, title) ??
+      privatePointerDisposition(file, title) ??
       popupUtilityDisposition(file, title) ??
       (!families.has(family) || family === "use-render" ? utilityDisposition(file, title) : {});
     const row = {
