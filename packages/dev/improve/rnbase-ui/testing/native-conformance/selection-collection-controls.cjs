@@ -374,6 +374,18 @@ register(
 
 const indicatorFile = "tabs/indicator/TabsIndicator.test.tsx";
 const indicatorTitle = (title) => `<Tabs.Indicator /> › rendering › ${title}`;
+const indicatorScriptTitle = (title) =>
+  `<Tabs.Indicator /> › pre-hydration script execution › ${title}`;
+const indicatorScriptCases = {
+  "positions the indicator once a hidden streamed segment becomes visible":
+    "A fresh native mount stays hidden through an empty relative measurement and reveals when a deferred positive measurement supplies its geometry. Streamed HTML markup, inline script execution, ResizeObserver delivery and Fabric layout on reveal remain unverified by this fixture.",
+  "does not resurrect the indicator when the captured tab is no longer active":
+    "The native indicator ignores deferred results after the selected value has no matching tab, including an obsolete result delivered after reselecting the same host. Browser data-active attributes, inline script execution, ResizeObserver delivery and Fabric callback ordering remain unverified by this fixture.",
+  "stops once hydration has revealed the indicator":
+    "A placement for the newly selected native tab survives obsolete success and failure callbacks. A later valid resize still updates the placement. Browser hydration ownership, inline script execution, ResizeObserver disconnection and Fabric callback ordering remain unverified by this fixture.",
+  "keeps observing until the active tab is fully measurable":
+    "A nonzero-width, zero-height native measurement keeps the indicator hidden. The next complete measurement after a tab layout event reveals it. Browser markup, inline script execution, ResizeObserver delivery and Fabric layout remain unverified by this fixture.",
+};
 const indicatorNativeCases = [
   "should set CSS variables corresponding to the active tab",
   "should update the position and movement variables when the active tab changes",
@@ -565,9 +577,10 @@ const dedicatedCases = {
     ]),
   ),
   [indicatorFile]: {
-    "tabs-indicator.native.test.tsx": [...indicatorNativeCases, ...indicatorMeasurementCases].map(
-      indicatorTitle,
-    ),
+    "tabs-indicator.native.test.tsx": [
+      ...[...indicatorNativeCases, ...indicatorMeasurementCases].map(indicatorTitle),
+      ...Object.keys(indicatorScriptCases).map(indicatorScriptTitle),
+    ],
   },
   ...Object.fromEntries(
     Object.entries(disclosureCases).map(([file, titles]) => [
@@ -631,6 +644,9 @@ module.exports = {
       [indicatorTitle(
         "refreshes the opposite edge when clearing a translation shrinks the native overflow",
       )]: 1,
+      [indicatorScriptTitle(
+        "leaves native server output unmeasured and emits no pre-hydration script",
+      )]: 1,
     },
     "toolbar-trigger-activation.native.test.tsx": {
       "opens an enabled %s Menu trigger on ArrowDown": 2,
@@ -692,6 +708,11 @@ module.exports = {
     ...Object.entries(indicatorResiduals).map(([title, remaining]) => ({
       file: `src/${indicatorFile}`,
       title: indicatorTitle(title),
+      remaining,
+    })),
+    ...Object.entries(indicatorScriptCases).map(([title, remaining]) => ({
+      file: `src/${indicatorFile}`,
+      title: indicatorScriptTitle(title),
       remaining,
     })),
   ],

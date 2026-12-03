@@ -1,6 +1,7 @@
 import * as React from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { renderToStaticMarkup } from "react-dom/server";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Tabs } from "@rnbase-ui/react/tabs";
 
 function rect(x: number, y: number, width: number, height: number) {
@@ -8,6 +9,13 @@ function rect(x: number, y: number, width: number, height: number) {
 }
 
 const callback = () => jest.fn((_state: Tabs.Indicator.State) => ({}));
+
+type LayoutRef = React.ComponentRef<typeof View>;
+type FixtureHost = "list" | `tab-${number}`;
+
+function renderServerChildren({ children }: { children?: React.ReactNode }) {
+  return <>{children}</>;
+}
 
 function Fixture({
   value = 2,
@@ -18,6 +26,9 @@ function Fixture({
   count = 3,
   indicators = [],
   transform,
+  hostRefs,
+  renderBeforeHydration,
+  server,
 }: {
   value?: number;
   size?: number;
@@ -27,10 +38,19 @@ function Fixture({
   count?: number;
   indicators: ReturnType<typeof callback>[];
   transform?: ViewStyle["transform"];
+  hostRefs?: Partial<Record<FixtureHost, React.Ref<LayoutRef>>>;
+  renderBeforeHydration?: boolean;
+  server?: boolean;
 }) {
+  const serverRender = server ? renderServerChildren : undefined;
   return (
-    <Tabs.Root value={value}>
-      <Tabs.List testID="list" style={{ flexDirection: "row" }}>
+    <Tabs.Root value={value} render={serverRender}>
+      <Tabs.List
+        ref={hostRefs?.list}
+        render={serverRender}
+        testID="list"
+        style={{ flexDirection: "row" }}
+      >
         {insertedWidth !== undefined && (
           <Tabs.Tab key={0} value={0} testID="tab-0" style={{ width: insertedWidth }}>
             Inserted
@@ -40,9 +60,10 @@ function Fixture({
           <Tabs.Tab
             key={index + 1}
             value={index + 1}
+            ref={hostRefs?.[`tab-${index + 1}`]}
             testID={`tab-${index + 1}`}
             nativeButton={!(replace && index === 0)}
-            render={replace && index === 0 ? <View /> : undefined}
+            render={replace && index === 0 ? <View /> : serverRender}
             style={{
               flexShrink: 0,
               width: index === 0 ? siblingWidth : size,
@@ -54,7 +75,13 @@ function Fixture({
           </Tabs.Tab>
         ))}
         {indicators.map((style, index) => (
-          <Tabs.Indicator key={index} style={style} testID={`bubble-${index}`} />
+          <Tabs.Indicator
+            key={index}
+            style={style}
+            render={serverRender}
+            renderBeforeHydration={renderBeforeHydration}
+            testID={`bubble-${index}`}
+          />
         ))}
       </Tabs.List>
     </Tabs.Root>
@@ -76,21 +103,127 @@ function expectPosition(
   width: number,
   listWidth: number,
   top = 8,
+  height = 32,
 ) {
   indicators.forEach((callback, index) => {
     expect(callback.mock.lastCall?.[0]).toMatchObject({
-      activeTabPosition: { left, right: listWidth - left - width, top, bottom: 64 - top - 32 },
-      activeTabSize: { width, height: 32 },
+      activeTabPosition: { left, right: listWidth - left - width, top, bottom: 64 - top - height },
+      activeTabSize: { width, height },
     });
     expect(
       StyleSheet.flatten(
         screen.getByTestId(`bubble-${index}`, { includeHiddenElements: true }).props.style,
       ),
-    ).toMatchObject({ left, top, width, height: 32 });
+    ).toMatchObject({ left, top, width, height });
   });
 }
 
-type LayoutRef = React.ComponentRef<typeof View>;
+type DeferredRead = {
+  value: number;
+  relativeTo: LayoutRef;
+  success: (x: number, y: number, width: number, height: number) => void;
+  failure: () => void;
+};
+
+function createDeferredFixture() {
+  const indicators = [callback()];
+  const listRef = React.createRef<LayoutRef>();
+  const pending: DeferredRead[] = [];
+
+  function attachTab(value: number): React.RefCallback<LayoutRef> {
+    return (tab) => {
+      if (!tab) return;
+      // Supply the Fabric host boundary while leaving the indicator scheduler and
+      // public native hosts intact. Tests choose when each issued read completes.
+      Object.defineProperties(tab, {
+        parentElement: { configurable: true, get: () => listRef.current },
+        getBoundingClientRect: { configurable: true, value: () => rect(0, 0, 0, 0) },
+        measureLayout: {
+          configurable: true,
+          value(
+            relativeTo: LayoutRef,
+            success: DeferredRead["success"],
+            failure: DeferredRead["failure"],
+          ) {
+            pending.push({ value, relativeTo, success, failure });
+          },
+        },
+      });
+    };
+  }
+
+  const hostRefs = {
+    list(list: LayoutRef | null) {
+      listRef.current = list;
+      if (list) {
+        Object.defineProperty(list, "getBoundingClientRect", {
+          configurable: true,
+          value: () => rect(0, 0, 300, 64),
+        });
+      }
+    },
+    "tab-1": attachTab(1),
+    "tab-2": attachTab(2),
+  };
+
+  function view(value = 1, server = false) {
+    return (
+      <Fixture
+        count={2}
+        value={value}
+        hostRefs={hostRefs}
+        indicators={indicators}
+        renderBeforeHydration
+        server={server}
+      />
+    );
+  }
+
+  async function read(value: number) {
+    await act(() => jest.advanceTimersByTime(32));
+    const reads = pending.splice(0);
+    expect(reads.length).toBeGreaterThan(0);
+    expect(listRef.current).not.toBeNull();
+    for (const request of reads) {
+      expect(request.value).toBe(value);
+      expect(request.relativeTo).toBe(listRef.current);
+    }
+    return reads;
+  }
+
+  function bubble() {
+    return screen.getByTestId("bubble-0", { includeHiddenElements: true });
+  }
+
+  function expectUnmeasured() {
+    expect(bubble()).toHaveStyle({ display: "none" });
+    expect(indicators[0].mock.lastCall?.[0]).toMatchObject({
+      activeTabPosition: null,
+      activeTabSize: null,
+    });
+  }
+
+  function expectPlacement(x: number, y: number, width: number, height: number, listWidth: number) {
+    expect(bubble()).toHaveStyle({ position: "absolute" });
+    expect(bubble()).not.toHaveStyle({ display: "none" });
+    expectPosition(indicators, x, width, listWidth, y, height);
+  }
+
+  return { view, read, bubble, expectUnmeasured, expectPlacement, state: indicators[0] };
+}
+
+async function complete(reads: DeferredRead[], measured: ReturnType<typeof rect> | null) {
+  await act(() => {
+    for (const { success, failure } of reads) {
+      if (measured) {
+        success(measured.x, measured.y, measured.width, measured.height);
+      } else {
+        failure();
+      }
+    }
+  });
+}
+
 type LayoutPart = "outer" | "list" | "scroller" | "tab" | "indicator";
 
 async function renderMeasuredTabs({
@@ -244,6 +377,116 @@ async function renderMeasuredTabs({
 }
 
 describe("<Tabs.Indicator />", () => {
+  describe("pre-hydration script execution", () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(async () => {
+      await cleanup();
+      jest.useRealTimers();
+    });
+
+    it("leaves native server output unmeasured and emits no pre-hydration script", () => {
+      const tabs = createDeferredFixture();
+      expect(renderToStaticMarkup(tabs.view(1, true))).toBe("12");
+      expect(tabs.state.mock.lastCall?.[0]).toMatchObject({
+        activeTabPosition: null,
+        activeTabSize: null,
+      });
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it("positions the indicator once a hidden streamed segment becomes visible", async () => {
+      const tabs = createDeferredFixture();
+      await render(tabs.view());
+      const indicator = tabs.bubble();
+      expect(screen.getByTestId("tab-1").props.accessibilityState).toMatchObject({
+        selected: true,
+      });
+      tabs.expectUnmeasured();
+
+      await layout("list", rect(0, 0, 0, 0));
+      await complete(await tabs.read(1), rect(0, 0, 0, 0));
+      tabs.expectUnmeasured();
+
+      await layout("list", rect(0, 0, 300, 64));
+      const revealed = await tabs.read(1);
+      tabs.expectUnmeasured();
+      await complete(revealed, rect(24, 6, 100, 40));
+      expect(tabs.bubble()).toBe(indicator);
+      tabs.expectPlacement(24, 6, 100, 40, 300);
+    });
+
+    it("does not resurrect the indicator when the captured tab is no longer active", async () => {
+      const tabs = createDeferredFixture();
+      const { rerender } = await render(tabs.view());
+      await layout("list", rect(0, 0, 300, 64));
+      const inactive = await tabs.read(1);
+      await layout("list", rect(0, 0, 320, 64));
+      const captured = await tabs.read(1);
+      tabs.expectUnmeasured();
+
+      await rerender(tabs.view(99));
+      expect(screen.getByTestId("tab-1").props.accessibilityState).toMatchObject({
+        selected: false,
+      });
+      await complete(inactive, rect(24, 6, 100, 40));
+      tabs.expectUnmeasured();
+
+      // The same tab host is selected again, so host identity alone cannot
+      // distinguish the old read from the new selection's pending read.
+      await rerender(tabs.view());
+      const reselected = await tabs.read(1);
+      await complete(captured, rect(24, 6, 100, 40));
+      tabs.expectUnmeasured();
+      await complete(reselected, rect(46, 4, 115, 28));
+      tabs.expectPlacement(46, 4, 115, 28, 320);
+    });
+
+    it("stops once hydration has revealed the indicator", async () => {
+      const tabs = createDeferredFixture();
+      const { rerender } = await render(tabs.view());
+      const indicator = tabs.bubble();
+      await layout("list", rect(0, 0, 300, 64));
+      const captured = await tabs.read(1);
+      tabs.expectUnmeasured();
+
+      await rerender(tabs.view(2));
+      await complete(await tabs.read(2), rect(136, 5, 55, 34));
+      expect(tabs.bubble()).toBe(indicator);
+      tabs.expectPlacement(136, 5, 55, 34, 300);
+      await complete(captured, rect(24, 6, 100, 40));
+      tabs.expectPlacement(136, 5, 55, 34, 300);
+
+      // Ignore the invalidated read even before the next frame starts a new one.
+      const followUp = await tabs.read(2);
+      await layout("list", rect(0, 0, 380, 64));
+      await complete(followUp, rect(154, 5, 70, 34));
+      tabs.expectPlacement(136, 5, 55, 34, 300);
+      const resized = await tabs.read(2);
+      await layout("list", rect(0, 0, 500, 64));
+      const latest = await tabs.read(2);
+      await complete(latest, rect(209, 11, 83, 30));
+      tabs.expectPlacement(209, 11, 83, 30, 500);
+      await complete(resized, null);
+      expect(tabs.bubble()).toBe(indicator);
+      tabs.expectPlacement(209, 11, 83, 30, 500);
+    });
+
+    it("keeps observing until the active tab is fully measurable", async () => {
+      const tabs = createDeferredFixture();
+      await render(tabs.view());
+      await layout("list", rect(0, 0, 300, 64));
+      await layout("tab-1", rect(0, 0, 100, 0));
+      await complete(await tabs.read(1), rect(0, 0, 100, 0));
+      tabs.expectUnmeasured();
+
+      await layout("tab-1", rect(0, 0, 100, 40));
+      const measurable = await tabs.read(1);
+      tabs.expectUnmeasured();
+      await complete(measurable, rect(16, 7, 100, 40));
+      tabs.expectPlacement(16, 7, 100, 40, 300);
+    });
+  });
+
   describe("rendering", () => {
     it("should account for scroll and border when the tab list is transformed", async () => {
       const { scroll, expectLayout, layoutState } = await renderMeasuredTabs({
