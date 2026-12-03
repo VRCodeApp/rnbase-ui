@@ -11,7 +11,10 @@ import { REASONS } from "../../internals/reasons";
 import { getHighlightReason } from "../../utils/getHighlightReason";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import { markNativePortalTouch } from "../../utils/popups/portal/NativePortalHost.native";
+import type { DialogStore } from "../../dialog/store/DialogStore";
 import type { ComboboxStore } from "../store";
+
+export const nativeComboboxDialog = new WeakMap<ComboboxStore, DialogStore<unknown>>();
 
 const NativeComboboxOrder = React.createContext<{ collection: object; ordinal: number } | null>(null);
 

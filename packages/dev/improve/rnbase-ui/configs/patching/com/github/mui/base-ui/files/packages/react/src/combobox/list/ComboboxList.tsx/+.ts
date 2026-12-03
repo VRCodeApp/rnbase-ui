@@ -8,7 +8,10 @@ export default definePatch({
       from("react"),
       `
 import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';
+import { useDialogRootContext } from '../../dialog/root/DialogRootContext';
+import { DialogPortalContext } from '../../dialog/portal/DialogPortalContext';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
+import { nativeComboboxDialog } from '../utils/nativeCombobox.native';
 import { nativeListHost, refreshNativeListViewport, useNativeListViewport } from '../../utils/popups/viewport/nativeListViewport.native';`,
     );
     replace(
@@ -19,12 +22,18 @@ import { nativeListHost, refreshNativeListViewport, useNativeListViewport } from
       find("const defaultPopupId = store.useState('defaultPopupId');"),
       `
   const id = resolveRenderedId(componentProps, defaultPopupId);
+  const dialog = useDialogRootContext(true);
+  const insideDialogPortal = React.useContext(DialogPortalContext) !== undefined;
   const viewport = useNativeListViewport(store, !virtualized);
   const onMapChange = React.useCallback(() => refreshNativeListViewport(store), [store]);
   useIsoLayoutEffect(() => {
+    // Native Modal can remove the list hosts while the dialog is closing. Keep the dialog
+    // association until the next List registers, so the root can clear its inline highlight.
+    if (dialog && insideDialogPortal) nativeComboboxDialog.set(store, dialog);
+    else nativeComboboxDialog.delete(store);
     store.set('listId', id || undefined);
     return () => { store.set('listId', undefined); };
-  }, [store, id]);`,
+  }, [store, id, dialog, insideDialogPortal]);`,
     );
     edits.push(pair("id", "defaultPopupId").replace("id"));
     const render = find("useRenderElement('div', componentProps, $OPTIONS)");

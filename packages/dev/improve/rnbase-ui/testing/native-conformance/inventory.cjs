@@ -228,12 +228,15 @@ function behaviorRows(file, source) {
         ...(exactTitles ? { exactNativeTitles: true } : {}),
       };
     }
-    if (dedicated.has(node))
+    if (dedicated.has(node)) {
+      const exactTitles = selection?.exactParameterTitles?.(node, title, source);
       return {
         ...row,
         status: "dedicated",
         ...dedicated.get(node),
+        ...(exactTitles ? { nativeTitleVariants: exactTitles, exactNativeTitles: true } : {}),
       };
+    }
     if (
       browserOnly.get(path)?.includes(title) ||
       suiteNames(node).some((name) => /^server.side rendering$/i.test(name)) ||

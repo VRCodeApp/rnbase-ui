@@ -122,6 +122,10 @@ async function notifyFocus() {
   if (target) await waitForNativeTimer(0);
 }
 
+export async function flushComboboxFocus() {
+  await notifyFocus();
+}
+
 export async function focusComboboxHost(target) {
   const entry = fixture.refs.get(target.props.testID);
   if (!entry) throw new Error("No registered Combobox host for the requested focus target");

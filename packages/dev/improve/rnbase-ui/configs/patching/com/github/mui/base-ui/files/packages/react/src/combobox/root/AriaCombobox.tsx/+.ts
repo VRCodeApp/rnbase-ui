@@ -41,7 +41,7 @@ import { useNativeValueForm } from '../../slider/root/useNativeValueForm.native'
 import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
 import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
-import { isNativeComboboxInputFocused, nativeComboboxContains } from '../utils/nativeCombobox.native';`,
+import { isNativeComboboxInputFocused, nativeComboboxContains, nativeComboboxDialog } from '../utils/nativeCombobox.native';`,
     );
     edits.push(
       pair("disabledIndices", "EMPTY_ARRAY").replace(`disabledIndices(index) {
@@ -174,6 +174,26 @@ import { isNativeComboboxInputFocused, nativeComboboxContains } from '../utils/n
     replace(
       "const resolvedPopupRef: React.RefObject<HTMLElement | null> = React.useMemo($FACTORY, $DEPS);",
       "const resolvedPopupRef = popupRef;",
+    );
+    replace(
+      "if (!open && inline && resolvedPopupRef.current) { $$$BODY }",
+      `if (inline && nativeComboboxDialog.get(store)?.select('open') === false) {
+      pendingQueryHighlightRef.current = null;
+      setIndices({ activeIndex: null });
+      return;
+    }`,
+    );
+    replace(
+      "(!store.select('open') && (!store.state.inline || resolvedPopupRef.current))",
+      `(store.state.inline && nativeComboboxDialog.get(store)?.select('open') === false) ||
+      (!store.select('open') && !store.state.inline)`,
+    );
+    const highlightDependencies = find(
+      "[activeIndex, autoHighlightMode, emitHighlight, hasFilteredItemsProp, hasItems, flatFilteredValues, inline, open, resolvedPopupRef, store, inputValue]",
+    );
+    after(
+      highlightDependencies.children().find((node) => node.text() === "resolvedPopupRef")!,
+      ", listId, setIndices",
     );
     replace("activeElement(input.ownerDocument) !== input", "!isNativeComboboxInputFocused(input)");
     replace(

@@ -59,6 +59,8 @@ const {
 } = require("#menu-keyboard-source");
 
 const selectScrollPath = "select/scroll-arrow/SelectScrollArrow.test.tsx";
+const retainedComboboxDialogTitle =
+  '<Combobox.Root /> › dialog pattern › clears the highlight when a keepMounted dialog closes (multiple=%s, query="%s")';
 
 function withMenuKeyboard(options) {
   const base = collectionSourceEdits(options);
@@ -93,6 +95,12 @@ const behaviorCases = {
   },
   "combobox/root/ComboboxRoot.test.tsx": {
     portable: true,
+    exactParameterTitles(_node, title) {
+      if (title !== retainedComboboxDialogTitle) return undefined;
+      return [false, true].flatMap((multiple) =>
+        ["", "Ba"].map((query) => title.replace("%s", String(multiple)).replace("%s", query)),
+      );
+    },
     preserveTypingFocus: true,
     nativeTextFocus: true,
     textInputValueNames: ["input"],
@@ -1618,6 +1626,15 @@ const menuNativeParts = {
   ],
 };
 
+const comboboxDialogRetentionCases = {
+  "combobox/root/ComboboxRoot.test.tsx": {
+    [retainedComboboxDialogTitle]:
+      "The renderer verifies the default mouse focus command on the mounted editor and the exact selection and dismiss events across all rows. The native Modal recreates its editor host between opens. The separate iOS replay verifies the touch focus policy and physical first-responder positive controls.",
+    "<Combobox.Root /> › dialog pattern › clears the highlight when an inline list in an unbound dialog unmounts":
+      "The renderer delivers the mouse activation and keys and verifies the native default editor focus command. Physical non-touch delivery remains unverified.",
+  },
+};
+
 const dedicatedCases = {
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -1762,6 +1779,9 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-dialog-retention.native.test.tsx": Object.keys(
+      comboboxDialogRetentionCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
     "combobox-root-retained-state.native.test.tsx": Object.keys(
       comboboxRootRetainedStateCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -1923,6 +1943,9 @@ const nativeContracts = {
   "menu-indicator-exit.native.test.tsx": Object.fromEntries(
     menuIndicatorEntries.map(({ suite }) => [`${suite} › ${menuIndicatorInterruption}`, 1]),
   ),
+  "combobox-dialog-retention.native.test.tsx": {
+    "directs native touch initial focus to the Dialog popup": 1,
+  },
   "combobox-chip-activation.native.test.tsx": {
     "does not carry a canceled chip focus request into an external reopen": 1,
   },
@@ -2151,6 +2174,11 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...Object.entries(comboboxDialogRetentionCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
 behaviorResiduals.push(
   ...Object.entries(comboboxRootRetainedStateCases).flatMap(([file, cases]) =>
     Object.entries(cases).flatMap(([title, remaining]) =>
