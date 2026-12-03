@@ -35,7 +35,11 @@ export function pressMenuPointerType(
   pointerType: "mouse" | "touch",
   holdMs?: number,
 ): Promise<void>;
-export function pressMenuKeys(sequence: string): Promise<void>;
+export function activateMenuAccessibility(element: Node, settle?: boolean): Promise<void>;
+export function pressMenuKeys(
+  sequence: string,
+  options?: { requireEditorBinding?: boolean },
+): Promise<void>;
 export function renderMenuKeyboard(
   renderFixture: typeof render,
   element: ReactElement,

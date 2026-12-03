@@ -39,6 +39,7 @@
     "#overlay-behavior": "./overlay-behavior.cjs",
     "#overlay-fixture": "./overlay-fixture.jsx",
     "#responder-fixture": "./responder-fixture.ts",
+    "#screen-reader-device-fixture": "./screen-reader-device-fixture.tsx",
     "#overlay-gaps": "./overlay-gaps.cjs",
     "#private-list-navigation-fixture": "./private-list-navigation-fixture.jsx",
     "#private-list-nested-fixture": "./private-list-nested-fixture.jsx",
