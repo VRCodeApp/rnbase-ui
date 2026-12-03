@@ -44,7 +44,7 @@ const WheelRegistration =
     : null;
 
 const styles = StyleSheet.create({
-  wheelRegistration: { position: "absolute", width: 0, height: 0 },
+  registration: { position: "absolute", width: 0, height: 0 },
 });
 
 export function NativeNumberFieldWheel() {
@@ -60,13 +60,59 @@ export function NativeNumberFieldWheel() {
   if (!WheelRegistration || !onNativeWheel || tag === null) return null;
   return React.createElement(WheelRegistration, {
     inputTag: tag,
-    style: styles.wheelRegistration,
+    style: styles.registration,
     pointerEvents: "none",
     importantForAccessibility: "no-hide-descendants",
     onNumberFieldWheel(event) {
       const { inputTag, direction } = event.nativeEvent;
       if (inputTag === tag && inputTag === getInputTag()) {
         onNativeWheel(event.nativeEvent as unknown as WheelEvent, direction);
+      }
+    },
+  });
+}
+
+export interface NativeNumberFieldAutofillEvent {
+  inputTag: number;
+  text: string;
+}
+
+interface AutofillRegistrationProps extends ViewProps {
+  inputTag: number;
+  onNumberFieldAutofill: (event: NativeSyntheticEvent<NativeNumberFieldAutofillEvent>) => void;
+}
+
+const autofillManager = "RnbaseNumberFieldAutofill";
+const AutofillRegistration =
+  Platform.OS === "android" &&
+  Platform.Version >= 31 &&
+  UIManager.hasViewManagerConfig?.(autofillManager)
+    ? requireNativeComponent<AutofillRegistrationProps>(autofillManager)
+    : null;
+
+export function NativeNumberFieldAutofill({
+  onAutofill,
+}: {
+  onAutofill: (event: NativeNumberFieldAutofillEvent) => void;
+}) {
+  const { inputRef } = useNumberFieldRootContext();
+  const [tag, setTag] = React.useState<number | null>(null);
+  const getInputTag = () => findNodeHandle(inputRef.current as unknown as React.Component | null);
+
+  React.useLayoutEffect(() => {
+    setTag(AutofillRegistration ? getInputTag() : null);
+  });
+
+  if (!AutofillRegistration || tag === null) return null;
+  return React.createElement(AutofillRegistration, {
+    inputTag: tag,
+    style: styles.registration,
+    pointerEvents: "none",
+    importantForAccessibility: "no-hide-descendants",
+    onNumberFieldAutofill(event) {
+      const { inputTag } = event.nativeEvent;
+      if (inputTag === tag && inputTag === getInputTag()) {
+        onAutofill(event.nativeEvent);
       }
     },
   });

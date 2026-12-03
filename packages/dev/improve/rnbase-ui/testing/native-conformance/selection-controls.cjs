@@ -1530,6 +1530,9 @@ const dedicatedCases = {
       ...numberFieldWheelCases,
       "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
     ],
+    "number-field-autofill.native.test.tsx": [
+      "<NumberField /> › hidden input › validates the autofilled value even when the change is canceled",
+    ],
     "number-field-form.native.test.tsx": [
       "<NumberField /> › prop: required › should mark the input as required",
       "<NumberField /> › prop: name › should set the name attribute on the hidden input",
@@ -1745,6 +1748,13 @@ const behaviorResiduals = [
       ? "The selected native editor receives the replacement text and the next captured wheel notch updates its display and callback. A physical clipboard replacement followed by wheel input on the rebuilt Android app remains open."
       : "The packed field consumes wheel payloads captured from a focused Android ReactEditText in the JVM. Delivery through a rebuilt Fabric app with a physical mouse or trackpad and browser wheel dispatch remain open.",
   })),
+  {
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title:
+      "<NumberField /> › hidden input › validates the autofilled value even when the change is canceled",
+    remaining:
+      "Android API 35 View.autofill on a mounted stock ReactEditText supplies the source-tagged text before insertion. The opted-in packed NumberField cancels 7, keeps the editor empty, and validates 7 exactly once. A real Android autofill provider, an installed Fabric replay, and the browser hidden input remain outside this verification.",
+  },
   {
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title: "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",

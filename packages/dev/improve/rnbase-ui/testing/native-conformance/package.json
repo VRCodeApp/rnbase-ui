@@ -40,6 +40,7 @@
     "#menu-tab-cases": "./device/menu-tab/cases.json",
     "#menu-transition-cases": "./menu-transition-cases.cjs",
     "#number-field-source": "./number-field-source.cjs",
+    "#number-field-autofill-events": "./android-number-field-autofill/autofill-events.json",
     "#number-field-wheel-parent-events": "./android-number-field-wheel/wheel-parent-events.json",
     "#number-field-wheel-events": "./android-number-field-wheel/wheel-events.json",
     "#overlay-behavior": "./overlay-behavior.cjs",

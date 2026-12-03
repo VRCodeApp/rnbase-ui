@@ -11,10 +11,32 @@ export default definePatch({
       `import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
-import { NativeNumberFieldWheel, useNativeNumberFieldInput } from './useNativeNumberFieldInput.native';
+import { NativeNumberFieldAutofill, NativeNumberFieldWheel, useNativeNumberFieldInput, type NativeNumberFieldAutofillEvent } from './useNativeNumberFieldInput.native';
 import { useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
 import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     );
+    replace(
+      "const { render, className, style, ...elementProps } = componentProps;",
+      "const { render, className, style, validateNativeAutofill, ...elementProps } = componentProps;",
+    );
+    const publicProps = root
+      .findAll({ rule: { kind: "interface_declaration" } })
+      .find((node) => node.field("name")?.text() === "NumberFieldInputProps");
+    const propsBody = publicProps?.field("body");
+    if (!propsBody) throw new Error(`Native range patch drift in ${file}: missing input interface`);
+    const propStart = propsBody.range().start.index + 1;
+    edits.push({
+      startPos: propStart,
+      endPos: propStart,
+      insertedText: `
+  /**
+   * Validate an attempted Android 31+ autofill value even when its numeric change is canceled.
+   * Set an Android autofill hint with autoComplete to make the editor discoverable.
+   * @default false
+   */
+  validateNativeAutofill?: boolean | undefined;
+`,
+    });
     replace(
       "const pendingCaretRef = React.useRef<number | null>(null);",
       "const nativeInput = useNativeNumberFieldInput(componentProps.form, componentProps.selection);",
@@ -110,6 +132,21 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     if (max != null) hardwareKeys.push('End');
   }
 
+  function handleNativeAutofill(event: NativeNumberFieldAutofillEvent) {
+    const parsed = parseNumber(event.text, locale, formatOptionsRef.current);
+    if (parsed === null && event.text.trim() !== '') return;
+
+    const previousSync = allowInputSyncRef.current;
+    allowInputSyncRef.current = true;
+    const details = createChangeEventDetails(REASONS.none, event as unknown as Event);
+    const changed = setValue(parsed, details);
+    if (details.isCanceled) allowInputSyncRef.current = previousSync;
+    if (!changed) {
+      clearErrors(name);
+      validation.change(details.isCanceled ? parsed : lastChangedValueRef.current);
+    }
+  }
+
   return (
     <>
       <NativeHardwareInput<HTMLInputElement>
@@ -126,6 +163,9 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
         {element}
       </NativeHardwareInput>
       {!textInput.disabled && !textInput.readOnly && <NativeNumberFieldWheel />}
+      {validateNativeAutofill && !textInput.disabled && !textInput.readOnly && (
+        <NativeNumberFieldAutofill onAutofill={handleNativeAutofill} />
+      )}
     </>
   );`,
     );

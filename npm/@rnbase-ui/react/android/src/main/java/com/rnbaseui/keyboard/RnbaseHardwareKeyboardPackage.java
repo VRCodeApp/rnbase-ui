@@ -18,6 +18,6 @@ public final class RnbaseHardwareKeyboardPackage implements ReactPackage {
   public List<ViewManager> createViewManagers(ReactApplicationContext context) {
     return Arrays.asList(
         new RnbaseHardwareKeyScopeManager(), new RnbaseDisabledFocusManager(),
-        new RnbaseNumberFieldWheelManager());
+        new RnbaseNumberFieldWheelManager(), new RnbaseNumberFieldAutofillManager());
   }
 }

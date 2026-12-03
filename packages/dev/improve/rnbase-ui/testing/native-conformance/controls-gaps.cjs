@@ -43,12 +43,6 @@ const behaviorGaps = [
     "Server output must contain input[name=otp] with minlength=6, maxlength=6, and pattern=\\d{6}. Native OTP registers a value and length constraint with Form and renders only visible TextInputs.",
   ),
   ...gaps(
-    "number-field/root/NumberFieldRoot.test.tsx",
-    / › hidden input › validates the autofilled value even when the change is canceled$/,
-    "Expects canceled hidden-input autofill of 7 to leave the editor empty and still validate 7. Native autofill hints configure the OS, but TextInput edits carry no autofill origin. Canceling a visible native edit keeps the draft and does not validate the attempted value.",
-    unported,
-  ),
-  ...gaps(
     "number-field/input/NumberFieldInput.test.tsx",
     /warns in development when clipboard text cannot be read/,
     "Throws SecurityError from the DOM clipboard getter and requires visible 12, an uncanceled paste, and exactly one development warning. Core TextInput receives the text after the system edit and exposes no DOM clipboard getter.",
