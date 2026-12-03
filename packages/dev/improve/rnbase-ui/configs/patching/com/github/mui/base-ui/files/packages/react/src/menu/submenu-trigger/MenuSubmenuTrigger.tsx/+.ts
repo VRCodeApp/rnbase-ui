@@ -41,7 +41,7 @@ export default definePatch({
     }
     after(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';",
+      "\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';\nimport { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';\nimport { isNativeMenuKeyboardPress } from '../utils/useNativeMenuOpenMethod.native';",
     );
     edits.push(
       prop("tabIndex", "parentVirtualFocus || !(open || highlighted) ? -1 : 0").replace(
@@ -66,6 +66,17 @@ export default definePatch({
     replace("if (process.env.NODE_ENV !== 'production') { $$$BODY }");
     const focus = method("onFocus", "focusReturnedThroughGuardRef.current = false;");
     removeProperty(focus);
+    after(
+      method("onBlur", "parentMenuStore.setActiveIndex(null, REASONS.none)"),
+      `,
+        onClick(event: React.MouseEvent<HTMLElement>) {
+          if (context.virtualFocus && store.select('open') &&
+              store.select('lastOpenChangeReason') === REASONS.triggerHover &&
+              !isNativeEventPrevented(event) && isNativeMenuKeyboardPress(event.nativeEvent)) {
+            store.context.virtualFocusRef?.current?.focus();
+          }
+        }`,
+    );
     removeProperty(prop("handleClose", "safePolygon($$$ARGS)"));
     after(prop("stickIfOpen", "openOnHover"), ", triggerElementRef");
     return root.commitEdits(edits);

@@ -58,14 +58,19 @@ export function nativeMenuHardwareState(store: object) {
   return state;
 }
 
-export function useNativeMenuDefaultInitialFocus(store: object, enabled: boolean) {
+export function useNativeMenuDefaultInitialFocus(
+  store: MenuStore<unknown>,
+  enabled: boolean,
+  preferList: boolean,
+) {
   React.useLayoutEffect(() => {
     const state = nativeMenuHardwareState(store);
-    state.initial = enabled;
+    // The list ref attaches before this effect, even on the initial open commit.
+    state.initial = enabled && !(preferList && store.select("listElement"));
     return () => {
       state.initial = true;
     };
-  }, [enabled, store]);
+  }, [enabled, preferList, store]);
 }
 
 export function menuOpeningKeys(orientation: Orientation) {

@@ -26,6 +26,7 @@ const {
   menuFilterSubmenuTriggerCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
+  menuSubmenuPointerCases,
   menuItemKeyboardCases,
   itemPointerCancellation,
   menuCheckboxKeyboardCases,
@@ -561,6 +562,10 @@ const collectionCaseOptions = {
           : undefined,
     }),
   },
+  "menu/filter-submenu-root/MenuFilterSubmenuRoot.pointerFocus.test.tsx": {
+    omitSetup: ["beforeEach"],
+    sourceEdits: withMenuKeyboard({ searchbox: true }),
+  },
   "menu/item/MenuItem.test.tsx": {
     sourceEdits: withMenuKeyboard({ hostRoles: ["textbox"] }),
   },
@@ -975,6 +980,7 @@ const additionalCollectionCases = {
     "<Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › inside a plain parent menu › closes when the close key arrives while the trigger holds focus",
     "<Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › prop: value › renders the controlled query and reports changes",
   ],
+  "menu/filter-submenu-root/MenuFilterSubmenuRoot.pointerFocus.test.tsx": menuSubmenuPointerCases,
   "menu/group/MenuGroup.test.tsx": ["<Menu.Group /> › renders a div with the `group` role"],
   "menu/item/MenuItem.test.tsx": [
     ...menuItemKeyboardCases,

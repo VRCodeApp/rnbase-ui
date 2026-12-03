@@ -104,7 +104,12 @@ export default definePatch({
     });
     after(
       find("const listElement = store.useState('listElement');"),
-      "\n  useNativeMenuDefaultInitialFocus(store, initialFocusProp === undefined || initialFocusProp === true);",
+      `
+  useNativeMenuDefaultInitialFocus(
+    store,
+    initialFocusProp === undefined || initialFocusProp === true,
+    parent.type === undefined && openMethod === null && initialFocusProp === undefined,
+  );`,
     );
     after(
       importFrom("../../internals/useRenderElement"),

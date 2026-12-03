@@ -297,6 +297,29 @@ export async function pressMenuPointer(element, settleFocus = false) {
   if (settleFocus) await waitMenuFrame();
 }
 
+export async function pressMenuPointerType(element, pointerType) {
+  const host = hostOf(element);
+  const tag = findNodeHandle(host);
+  const timeStamp = Date.now();
+  await sendMenuPointer(element, "pointerDown", {
+    pointerType,
+    button: 0,
+    buttons: 1,
+    width: 10,
+    height: 10,
+    pressure: 0.5,
+    timeStamp,
+  });
+  await waitMenuFrame();
+  await sendMenuPointer(element, "pointerUp", {
+    pointerType,
+    button: 0,
+    buttons: 0,
+    timeStamp: timeStamp + 10,
+  });
+  await releaseMenuPress(element, host, tag, timeStamp + 10);
+}
+
 export async function releaseMenuTouch(element) {
   element = observedElement(element);
   const host = hostOf(element);
@@ -350,8 +373,8 @@ function menuPointer(target, phase, fieldsOverride) {
   return event;
 }
 
-export async function sendMenuPointer(target, phase) {
-  await fireEvent(target, phase, menuPointer(target, phase));
+export async function sendMenuPointer(target, phase, fields) {
+  await fireEvent(target, phase, menuPointer(target, phase, fields));
   await current.layout();
 }
 

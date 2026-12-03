@@ -239,6 +239,13 @@ const menuScopingKeyboardCases = [
 ];
 const submenu =
   "<Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › inside a plain parent menu › ";
+const submenuPointer = "submenu pointer focus with filteredParent=%s › ";
+const menuSubmenuPointerCases = [
+  `${submenuPointer}handles a %s press without hover opening`,
+  `${submenuPointer}does not focus the input after a touch press with hover opening enabled`,
+  `${submenuPointer}does not focus a hover-opened input on a %s press`,
+  `${submenuPointer}lets keyboard activation enter a hover-opened submenu`,
+];
 const menuSubmenuKeyboardCases = [
   `${submenu}closes with Escape and returns focus to the highlighted trigger`,
   `${submenu}opens with the cross-axis key and focuses the submenu input`,
@@ -413,6 +420,7 @@ const menuNativeKeyboardCases = new Set([
   menuPopupFinalFocus,
   ...menuScopingKeyboardCases,
   ...menuSubmenuKeyboardCases,
+  ...menuSubmenuPointerCases,
   ...menuItemKeyboardCases,
   itemPointerCancellation,
   ...menuCheckboxKeyboardCases,
@@ -482,6 +490,13 @@ function menuKeyboardEdits(source, _path, wanted) {
       0,
       'import { focusFirstNativeMenubarTrigger, expectNoMenuFocus } from "#menu-keyboard-fixture";\n',
     ]);
+  }
+  if (tests.some((test) => menuSubmenuPointerCases.includes(testName(test)))) {
+    const press = source.statements.find(
+      (node) => ts.isFunctionDeclaration(node) && node.name?.text === "press",
+    );
+    replace(press.body, "{ await pressMenuPointerType(trigger, pointerType); }");
+    edits.push([0, 0, 'import { pressMenuPointerType } from "#menu-keyboard-fixture";\n']);
   }
   if (tests.some((test) => testName(test) === triggerlessMenubarOutsideFocus)) {
     edits.push([0, 0, 'import { menuBackdropSurfaces } from "#menu-keyboard-fixture";\n']);
@@ -613,6 +628,7 @@ function menuKeyboardEdits(source, _path, wanted) {
         "renderControlled",
         "focusList",
         "focusItem",
+        "waitForParentFocus",
         "openByHover",
         "leakedSubscriptionsAfterSubmenuUnmount",
       ].includes(node.name?.text),
@@ -900,6 +916,16 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, `await moveMenuPointer(${text(arg)})`);
       } else if (filterPointerSubmenuCases.includes(title) && name === "user.hover") {
         replace(call.expression, "hoverMenuPointer");
+      } else if (menuSubmenuPointerCases.includes(title) && name === "user.hover") {
+        replace(call.expression, "hoverMenuPointer");
+      } else if (menuSubmenuPointerCases.includes(title) && name === "fireEvent.click") {
+        replace(call, 'await dispatchMenuHostKey(trigger, { key: "Enter" }, "keyDown")');
+      } else if (
+        menuSubmenuPointerCases.includes(title) &&
+        name === "expect.toBe" &&
+        text(arg) === "pointerType === 'mouse'"
+      ) {
+        replace(call, 'expectMenuFocus(input, pointerType !== "mouse")');
       } else if (
         title === filterSubmenuTriggerKeepsFocus &&
         name === "expect.toHaveAttribute" &&
@@ -1328,6 +1354,7 @@ module.exports = {
   menuFilterSubmenuTriggerCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
+  menuSubmenuPointerCases,
   menuItemKeyboardCases,
   itemPointerCancellation,
   menuCheckboxKeyboardCases,
