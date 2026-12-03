@@ -7,16 +7,19 @@ function addCases(registration, suite, titles, parameterRows) {
     fixtureTitle,
     nativeParameterNames,
     nativeParameter = "name",
+    resolveFixtureTitle,
     ...mapping
   } = registration;
   for (const title of titles) {
     const helperTitle = [suite, title].filter(Boolean).join(" › ");
-    const nativeTitle = `${file} › ${fixtureTitle} › ${helperTitle}`;
+    const registeredTitle = resolveFixtureTitle ? resolveFixtureTitle(helperTitle) : helperTitle;
+    const nativeTitle = `${file} › ${fixtureTitle} › ${registeredTitle}`;
     sharedCases.push({
       ...mapping,
       file,
       fixtureTitle,
       helperTitle,
+      registeredTitle,
       nativeTitle,
       ...(nativeParameterNames && {
         nativeTitleVariants: nativeParameterNames.map((name) =>
@@ -452,6 +455,33 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       "moves to disabled ends with End and Home",
     ]);
   }
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "Delivered key events exercise native item activation, highlight and focus requests. OS focus and physical key delivery remain open.",
+    },
+    "Popup list conformance › list boundaries",
+    [
+      "keeps a single item reachable",
+      "opens and handles keys without losing focus when the list is empty",
+      "does not activate anything when every item is disabled",
+    ],
+  );
+  addCases(
+    {
+      ...registration,
+      resolveFixtureTitle: (title) =>
+        title.replace(
+          "$pastEndVerb",
+          { Combobox: "leaves the list", Menu: "wraps", Select: "stops" }[part],
+        ),
+      remaining:
+        "The mounted native list receives ArrowUp and ArrowDown and reports the highlight at each end. Physical key delivery and screen-reader focus remain unverified.",
+    },
+    "Popup list conformance › list boundaries",
+    ["$pastEndVerb past the first item", "$pastEndVerb past the last item"],
+  );
   if (part !== "Menu")
     addCases(registration, "Popup list conformance › opening", [
       "marks only the selected item as selected",
