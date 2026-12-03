@@ -1,0 +1,1318 @@
+{
+  "source": {
+    "commit": "d2fe949a21d7cfb1065ee254383765ae5cd8a1bd",
+    "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "reactSha256": "81a43b5127469bfebedacef1d2aa1ca7a16862b0e0b31312b5581d967f891f83",
+    "utilsSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+    "fixtureSha256": "37f15b533b554627c10c9fa8a63c4c62e951448e42fa7601586704bb013fec65",
+    "nativeDistsMatchBuiltSource": true,
+    "nativeResolution": {
+      "@rnbase-ui/react/host": "@rnbase-ui/react/dist/native/@exports/host/index.js",
+      "@rnbase-ui/react/dialog": "@rnbase-ui/react/dist/native/@exports/dialog/index.js",
+      "@rnbase-ui/react/alert-dialog": "@rnbase-ui/react/dist/native/@exports/alert-dialog/index.js",
+      "@rnbase-ui/react/button": "@rnbase-ui/react/dist/native/@exports/button/index.js"
+    }
+  },
+  "device": {
+    "avd": "stim-app",
+    "installedApkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "android": "16",
+    "reactNative": "0.88.1",
+    "fabric": true,
+    "talkBackVersion": "16.0.0.738667889",
+    "talkBackVersionCode": 60149341,
+    "screenSizePx": [1080, 2400],
+    "densityDpi": 420
+  },
+  "service": {
+    "before": {
+      "talkBackBound": true,
+      "touchExplorationEnabled": true,
+      "serviceHandlesDoubleTap": true,
+      "accessibilityFocusedApplicationWindowId": 595
+    },
+    "after": {
+      "talkBackBound": true,
+      "touchExplorationEnabled": true,
+      "serviceHandlesDoubleTap": true,
+      "accessibilityFocusedApplicationWindowId": 595
+    }
+  },
+  "controls": {
+    "talkBackOff": {
+      "events": [
+        {
+          "timeMs": 1796312312317,
+          "kind": "environment",
+          "reader": false,
+          "fabric": true
+        },
+        {
+          "timeMs": 1796312338505,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796312338553,
+          "kind": "action",
+          "id": "open-modal",
+          "eventKeys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ]
+        },
+        {
+          "timeMs": 1796312338557,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796312338570,
+          "kind": "state",
+          "dialog": true,
+          "modal": true,
+          "alert": false,
+          "callerHidden": true
+        }
+      ],
+      "outline": null,
+      "screenshotSha256": "31e911dec48e0a68c4ccb6d56b3053d44f418ca054c8d2480ea3bc8fbba3e393"
+    },
+    "inspectionTreeIncluded": [
+      "caller-child",
+      "close-dialog",
+      "dialog-action",
+      "open-alert",
+      "open-modal",
+      "open-nonmodal",
+      "ordinary-after",
+      "ordinary-before",
+      "toggle-caller"
+    ],
+    "nestedReaderAttempt": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "double-tap",
+        "arguments": ["540", "1940"],
+        "samples": 4
+      },
+      "outline": {
+        "label": "Open nested alert",
+        "bounds": [126, 1129, 954, 1234],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "0662104638d7a723853a9da8af644f98b9a71bc37b92d5e9331b71462b466c6c",
+      "events": []
+    },
+    "renderer": {
+      "android": 9,
+      "ios": 1
+    }
+  },
+  "cleanup": {
+    "appStopped": true,
+    "prefsMatch": [
+      "ReactNativeDevPrefs.xml",
+      "WebViewChromiumPrefs.xml",
+      "com.helloworld_preferences.xml"
+    ],
+    "secureSettingsMatch": true,
+    "reverseMappingsMatch": true,
+    "apkSha256Matches": true,
+    "ime": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "talkBackPermission": "android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED]",
+    "claimsReleased": true,
+    "metroPortReleased": true,
+    "portsChecked": {
+      "metro": 8084,
+      "emulatorConsole": 5556,
+      "emulatorAdb": 5557,
+      "emulatorGrpc": 8556
+    },
+    "initialShutdownRestored": true,
+    "launcherRestored": true,
+    "emulatorAndMetroPortsClosed": true
+  },
+  "steps": {
+    "baseline-before": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "bc5810718cc131b82d69dcebb34d53a15e392b06c5323a7ec2f8165a90ddf6da",
+      "events": []
+    },
+    "baseline-next": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background after",
+        "bounds": [100, 360, 980, 465],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "affe9551ae93730690d95bb43a35e624caf8fa213ca47315b2b8cbbdaf56e693",
+      "events": []
+    },
+    "baseline-hidden": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "290", "553", "290"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background after",
+        "bounds": [100, 360, 980, 465],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "33a4d6d24b59804c7293edd96e19e11cea9d66a4e84d575196ac5e248be85b37",
+      "events": []
+    },
+    "baseline-activation": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "double-tap",
+        "arguments": ["540", "1940"],
+        "samples": 4
+      },
+      "outline": {
+        "label": "Background after",
+        "bounds": [100, 360, 980, 465],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "33a4d6d24b59804c7293edd96e19e11cea9d66a4e84d575196ac5e248be85b37",
+      "events": [
+        {
+          "timeMs": 1796313076027,
+          "kind": "action",
+          "id": "ordinary-after",
+          "eventKeys": ["target", "timeStamp"]
+        }
+      ]
+    },
+    "nonmodal-open": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "651"]
+      },
+      "outline": {
+        "label": "Background after",
+        "bounds": [100, 360, 980, 465],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "c9df5ad8bf478cc8d106d116a87899e40f379b0815e16596e77ea1826abfd652",
+      "events": [
+        {
+          "timeMs": 1796313078115,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313078117,
+          "kind": "action",
+          "id": "open-nonmodal",
+          "eventKeys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ]
+        },
+        {
+          "timeMs": 1796313078118,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313078130,
+          "kind": "state",
+          "dialog": true,
+          "modal": false,
+          "alert": false,
+          "callerHidden": true
+        }
+      ]
+    },
+    "nonmodal-before": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "8304dbba5075fcf52ef4348563432adf7c3947ebafb6ac57cddbece3340ba150",
+      "events": []
+    },
+    "nonmodal-next": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background after",
+        "bounds": [100, 360, 980, 465],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "c9df5ad8bf478cc8d106d116a87899e40f379b0815e16596e77ea1826abfd652",
+      "events": []
+    },
+    "nonmodal-close": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "1300"]
+      },
+      "outline": {
+        "label": "Background after",
+        "bounds": [100, 360, 980, 465],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "33a4d6d24b59804c7293edd96e19e11cea9d66a4e84d575196ac5e248be85b37",
+      "events": [
+        {
+          "timeMs": 1796313082989,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313082991,
+          "kind": "change",
+          "owner": "dialog",
+          "open": false,
+          "reason": "close-press"
+        },
+        {
+          "timeMs": 1796313082992,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313083007,
+          "kind": "state",
+          "dialog": false,
+          "modal": false,
+          "alert": false,
+          "callerHidden": true
+        }
+      ]
+    },
+    "modal-trigger": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "774", "553", "774"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Open modal",
+        "bounds": [100, 722, 980, 827],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "d8cbbfd4ed2a769e5d17a5c15baf854ba9b71ab17c92dd9950487b21881dd8b4",
+      "events": []
+    },
+    "modal-open": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "double-tap",
+        "arguments": ["540", "1940"],
+        "samples": 4
+      },
+      "outline": {
+        "label": "First panel",
+        "bounds": [100, 872, 980, 1389],
+        "greenPixels": 30134
+      },
+      "screenshotSha256": "5f22f24238d072aa0a0b25b0a71672206c735929a91e7a635b128c6cde67963d",
+      "events": [
+        {
+          "timeMs": 1796313085988,
+          "kind": "action",
+          "id": "open-modal",
+          "eventKeys": ["target", "timeStamp"]
+        },
+        {
+          "timeMs": 1796313085996,
+          "kind": "state",
+          "dialog": true,
+          "modal": true,
+          "alert": false,
+          "callerHidden": true
+        }
+      ]
+    },
+    "modal-choice": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "1058", "553", "1058"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "First choice",
+        "bounds": [126, 1008, 954, 1113],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "ad89e1ac62874ebef52cd8b6e5375fdcd9d0d90edb12f598221aca13fdee7cdd",
+      "events": []
+    },
+    "modal-try-before": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "First choice",
+        "bounds": [126, 1008, 954, 1113],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "ad89e1ac62874ebef52cd8b6e5375fdcd9d0d90edb12f598221aca13fdee7cdd",
+      "events": []
+    },
+    "modal-try-after": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "410", "553", "410"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "First choice",
+        "bounds": [126, 1008, 954, 1113],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "ad89e1ac62874ebef52cd8b6e5375fdcd9d0d90edb12f598221aca13fdee7cdd",
+      "events": []
+    },
+    "modal-next": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Open nested alert",
+        "bounds": [126, 1129, 954, 1234],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "df8f0455887b34d473362c99d6d3f119922b0d21b451abb3fe5f2a52f46d53fb",
+      "events": []
+    },
+    "modal-close-next": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Close first",
+        "bounds": [126, 1250, 954, 1355],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "9e3d16b54b625b5d2d9c51a1fd01d2bc2fb45784eaada58490dfc8b2d3e48b6e",
+      "events": []
+    },
+    "modal-edge": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Close first",
+        "bounds": [126, 1250, 954, 1355],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "9e3d16b54b625b5d2d9c51a1fd01d2bc2fb45784eaada58490dfc8b2d3e48b6e",
+      "events": []
+    },
+    "nested-open": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "1175"]
+      },
+      "outline": {
+        "label": "Second panel",
+        "bounds": [100, 1370, 980, 1887],
+        "greenPixels": 30134
+      },
+      "screenshotSha256": "d4e86801ca150de0ce57ca5e4aa23f84f36da4c760aae12a89bb044173268b23",
+      "events": [
+        {
+          "timeMs": 1796313095472,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313095472,
+          "kind": "change",
+          "owner": "alert",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "timeMs": 1796313095474,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313095485,
+          "kind": "state",
+          "dialog": true,
+          "modal": true,
+          "alert": true,
+          "callerHidden": true
+        }
+      ]
+    },
+    "nested-choice": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "1558", "553", "1558"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Second choice",
+        "bounds": [126, 1506, 954, 1611],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "df7ce59df06654a8a34d631d76d1e929098e5a93e9ebb559be78d3c82e0a412d",
+      "events": []
+    },
+    "nested-try-first": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "1058", "553", "1058"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Second choice",
+        "bounds": [126, 1506, 954, 1611],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "df7ce59df06654a8a34d631d76d1e929098e5a93e9ebb559be78d3c82e0a412d",
+      "events": []
+    },
+    "nested-try-before": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Second choice",
+        "bounds": [126, 1506, 954, 1611],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "df7ce59df06654a8a34d631d76d1e929098e5a93e9ebb559be78d3c82e0a412d",
+      "events": []
+    },
+    "nested-next": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Release first owner",
+        "bounds": [126, 1627, 954, 1732],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "1462fe04a5b519ee66bef76cb90b8b4c6e119f925b87c144451c4c8b4728c076",
+      "events": []
+    },
+    "nested-close-next": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Close second",
+        "bounds": [126, 1748, 954, 1853],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "7020af8238fff9726d35e7c6d7415a71247b080bf18785fdecfd23c0d61931f6",
+      "events": []
+    },
+    "nested-edge": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Close second",
+        "bounds": [126, 1748, 954, 1853],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "7020af8238fff9726d35e7c6d7415a71247b080bf18785fdecfd23c0d61931f6",
+      "events": []
+    },
+    "nested-close": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "1799"]
+      },
+      "outline": {
+        "label": "First panel",
+        "bounds": [100, 872, 980, 1389],
+        "greenPixels": 30134
+      },
+      "screenshotSha256": "3c04b5bd125006db29eda8e6ce06f42a0669315263aeeb42f9ebffbf6669d32b",
+      "events": [
+        {
+          "timeMs": 1796313104921,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313104925,
+          "kind": "change",
+          "owner": "alert",
+          "open": false,
+          "reason": "close-press"
+        },
+        {
+          "timeMs": 1796313104926,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313104935,
+          "kind": "state",
+          "dialog": true,
+          "modal": true,
+          "alert": false,
+          "callerHidden": true
+        }
+      ]
+    },
+    "parent-return": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "1058", "553", "1058"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "First choice",
+        "bounds": [126, 1008, 954, 1113],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "5daef83d13826f5486dff0bfcc48172ddd5ec8aaedbffd674fdc85f57a8e9ff6",
+      "events": []
+    },
+    "parent-try-before": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "First choice",
+        "bounds": [126, 1008, 954, 1113],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "5daef83d13826f5486dff0bfcc48172ddd5ec8aaedbffd674fdc85f57a8e9ff6",
+      "events": []
+    },
+    "parent-close": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "1300"]
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "3eb337e0ae68252b7d90b76b7e76cd40781620c31711e964051d6d5e5821007f",
+      "events": [
+        {
+          "timeMs": 1796313108858,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313108861,
+          "kind": "change",
+          "owner": "dialog",
+          "open": false,
+          "reason": "close-press"
+        },
+        {
+          "timeMs": 1796313108861,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313108871,
+          "kind": "state",
+          "dialog": false,
+          "modal": true,
+          "alert": false,
+          "callerHidden": true
+        }
+      ]
+    },
+    "recovery-before": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "3eb337e0ae68252b7d90b76b7e76cd40781620c31711e964051d6d5e5821007f",
+      "events": []
+    },
+    "recovery-next": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background after",
+        "bounds": [100, 360, 980, 465],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "641ee266d116abeba70ee962ef2a0aa0d56286053887f35ab3a724a567ec308b",
+      "events": []
+    },
+    "recovery-caller": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "290", "553", "290"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background after",
+        "bounds": [100, 360, 980, 465],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "641ee266d116abeba70ee962ef2a0aa0d56286053887f35ab3a724a567ec308b",
+      "events": []
+    },
+    "caller-show": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "530"]
+      },
+      "outline": {
+        "label": "Background after",
+        "bounds": [100, 360, 980, 465],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "3652205ddf3f9dc63cc064b9cfd6d0fa34e46dbe11514b41a3d3df642f04a181",
+      "events": [
+        {
+          "timeMs": 1796313114205,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313114216,
+          "kind": "action",
+          "id": "toggle-caller",
+          "eventKeys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ]
+        },
+        {
+          "timeMs": 1796313114218,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313114218,
+          "kind": "state",
+          "dialog": false,
+          "modal": true,
+          "alert": false,
+          "callerHidden": false
+        }
+      ]
+    },
+    "caller-exposed-before": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "87e5e5c3ab3eae4bef0b4f9cb05a1e8f655666eb516f7de3d36fdeae6a96b7f3",
+      "events": []
+    },
+    "caller-exposed-next": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Caller child",
+        "bounds": [100, 239, 980, 344],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "e8cb0f31b4f7aac55a2f99eea8199f578032fe95331a7eace31fc2ce036ed6f5",
+      "events": []
+    },
+    "caller-exposed-click": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "double-tap",
+        "arguments": ["540", "1940"],
+        "samples": 4
+      },
+      "outline": {
+        "label": "Caller child",
+        "bounds": [100, 239, 980, 344],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "e8cb0f31b4f7aac55a2f99eea8199f578032fe95331a7eace31fc2ce036ed6f5",
+      "events": [
+        {
+          "timeMs": 1796313118137,
+          "kind": "action",
+          "id": "caller-child",
+          "eventKeys": ["target", "timeStamp"]
+        }
+      ]
+    },
+    "caller-modal-open": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "774"]
+      },
+      "outline": {
+        "label": "First panel",
+        "bounds": [100, 872, 980, 1389],
+        "greenPixels": 30134
+      },
+      "screenshotSha256": "2877a64738e251150199cafc0ec747f46bfff681858e24c7c3bc819fb80ec74f",
+      "events": [
+        {
+          "timeMs": 1796313119237,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313119238,
+          "kind": "action",
+          "id": "open-modal",
+          "eventKeys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ]
+        },
+        {
+          "timeMs": 1796313119238,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313119244,
+          "kind": "state",
+          "dialog": true,
+          "modal": true,
+          "alert": false,
+          "callerHidden": false
+        }
+      ]
+    },
+    "caller-modal-choice": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "1058", "553", "1058"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "First choice",
+        "bounds": [126, 1008, 954, 1113],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "a8805bfd379cab040aacfb0628c0ac09c9e415a6a0224abbec336c6292419dc1",
+      "events": []
+    },
+    "caller-modal-try-hidden": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "290", "553", "290"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "First choice",
+        "bounds": [126, 1008, 954, 1113],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "a8805bfd379cab040aacfb0628c0ac09c9e415a6a0224abbec336c6292419dc1",
+      "events": []
+    },
+    "caller-modal-close": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "1300"]
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "11a11a9c7a375b75a9a020e08527b7a5d3290882405f838f29b3ec9290df5497",
+      "events": [
+        {
+          "timeMs": 1796313123093,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313123102,
+          "kind": "change",
+          "owner": "dialog",
+          "open": false,
+          "reason": "close-press"
+        },
+        {
+          "timeMs": 1796313123102,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313123105,
+          "kind": "state",
+          "dialog": false,
+          "modal": true,
+          "alert": false,
+          "callerHidden": false
+        }
+      ]
+    },
+    "caller-recovered-before": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "11a11a9c7a375b75a9a020e08527b7a5d3290882405f838f29b3ec9290df5497",
+      "events": []
+    },
+    "caller-recovered-next": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["350", "1940", "720", "1940"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Caller child",
+        "bounds": [100, 239, 980, 344],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "080f045c4eeddc1a6b8c6486f87e237bfab0333955ea5adc51759fdd1f59b38a",
+      "events": []
+    },
+    "caller-hide": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "530"]
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "7073fc9874d438769811dbc47acb11ceea3fff48dfe5e8c419e817a795c55600",
+      "events": [
+        {
+          "timeMs": 1796313127387,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313127388,
+          "kind": "action",
+          "id": "toggle-caller",
+          "eventKeys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ]
+        },
+        {
+          "timeMs": 1796313127391,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313127399,
+          "kind": "state",
+          "dialog": false,
+          "modal": true,
+          "alert": false,
+          "callerHidden": true
+        }
+      ]
+    },
+    "out-order-first": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "774"]
+      },
+      "outline": {
+        "label": "First panel",
+        "bounds": [100, 872, 980, 1389],
+        "greenPixels": 30134
+      },
+      "screenshotSha256": "7905db255d6c301bd9478bd1ad37159d7501bf0979b71172a108d4f36ce85db0",
+      "events": [
+        {
+          "timeMs": 1796313128738,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313128740,
+          "kind": "action",
+          "id": "open-modal",
+          "eventKeys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ]
+        },
+        {
+          "timeMs": 1796313128740,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313128744,
+          "kind": "state",
+          "dialog": true,
+          "modal": true,
+          "alert": false,
+          "callerHidden": true
+        }
+      ]
+    },
+    "out-order-alert": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "1175"]
+      },
+      "outline": {
+        "label": "Second panel",
+        "bounds": [100, 1370, 980, 1887],
+        "greenPixels": 30134
+      },
+      "screenshotSha256": "31ac048b8ac30b26b05df32fa6e95244d4e9721efc023ad0376cb3478ba62df5",
+      "events": [
+        {
+          "timeMs": 1796313129954,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313129954,
+          "kind": "change",
+          "owner": "alert",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "timeMs": 1796313129955,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313129961,
+          "kind": "state",
+          "dialog": true,
+          "modal": true,
+          "alert": true,
+          "callerHidden": true
+        }
+      ]
+    },
+    "out-order-release-focus": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "1678", "553", "1678"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Release first owner",
+        "bounds": [126, 1627, 954, 1732],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "16c6c594e16328f81613a4b84e4fbc6e0191f99d609826c4ffd699db061cf2f9",
+      "events": []
+    },
+    "out-order-release": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "1678"]
+      },
+      "outline": {
+        "label": "Release first owner",
+        "bounds": [126, 1627, 954, 1732],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "8245280c4d0c338c1d2ed9514ea06ebf9d1795baccd73fe7d7fe305255e40b9b",
+      "events": [
+        {
+          "timeMs": 1796313132405,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313132407,
+          "kind": "release-first"
+        },
+        {
+          "timeMs": 1796313132408,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313132416,
+          "kind": "state",
+          "dialog": false,
+          "modal": true,
+          "alert": true,
+          "callerHidden": true
+        }
+      ]
+    },
+    "out-order-alert-choice": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "1558", "553", "1558"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Second choice",
+        "bounds": [126, 1506, 954, 1611],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "bbd19702f468cfc6dab8745dd47500ff9f158682f67f19bb856828632df6c1ab",
+      "events": []
+    },
+    "out-order-try-before": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Second choice",
+        "bounds": [126, 1506, 954, 1611],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "bbd19702f468cfc6dab8745dd47500ff9f158682f67f19bb856828632df6c1ab",
+      "events": []
+    },
+    "out-order-close-focus": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "1799", "553", "1799"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Close second",
+        "bounds": [126, 1748, 954, 1853],
+        "greenPixels": 19934
+      },
+      "screenshotSha256": "6601142b502827cec4d3a616103a7370abd9d968f504470abcb5cb6cb049c312",
+      "events": []
+    },
+    "out-order-closed": {
+      "input": {
+        "input": "agent-device app touch",
+        "action": "direct",
+        "arguments": ["540", "1799"]
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "7988bc35a9aac06bd2a2d9ddc41e4b4a529915aa9d6d1d1a0278431beda25637",
+      "events": [
+        {
+          "timeMs": 1796313137354,
+          "kind": "touch",
+          "phase": "start"
+        },
+        {
+          "timeMs": 1796313137355,
+          "kind": "change",
+          "owner": "alert",
+          "open": false,
+          "reason": "close-press"
+        },
+        {
+          "timeMs": 1796313137358,
+          "kind": "touch",
+          "phase": "end"
+        },
+        {
+          "timeMs": 1796313137364,
+          "kind": "state",
+          "dialog": false,
+          "modal": true,
+          "alert": false,
+          "callerHidden": true
+        }
+      ]
+    },
+    "out-order-background-return": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "170", "553", "170"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "7988bc35a9aac06bd2a2d9ddc41e4b4a529915aa9d6d1d1a0278431beda25637",
+      "events": []
+    },
+    "out-order-caller-hidden": {
+      "input": {
+        "input": "emulator touchscreen",
+        "action": "swipe",
+        "arguments": ["523", "290", "553", "290"],
+        "samples": 12
+      },
+      "outline": {
+        "label": "Background before",
+        "bounds": [100, 118, 980, 223],
+        "greenPixels": 21078
+      },
+      "screenshotSha256": "7988bc35a9aac06bd2a2d9ddc41e4b4a529915aa9d6d1d1a0278431beda25637",
+      "events": []
+    }
+  }
+}

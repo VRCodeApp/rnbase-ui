@@ -1,0 +1,177 @@
+import * as React from "react";
+import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
+import { Button } from "@rnbase-ui/react/button";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+
+function record(kind: string, detail: object) {
+  console.info("[modal-siblings] " + JSON.stringify({ kind, ...detail }));
+}
+
+function Action({
+  id,
+  label,
+  onPress,
+}: {
+  id: string;
+  label: string;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      onPress={(event) => {
+        record("action", { id, eventKeys: Object.keys(event.nativeEvent).sort() });
+        onPress?.();
+      }}
+      style={styles.action}
+      testID={id}
+    >
+      <Text style={styles.text}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export default function App() {
+  const [dialog, setDialog] = React.useState(false);
+  const [modal, setModal] = React.useState(true);
+  const [alert, setAlert] = React.useState(false);
+  const [callerHidden, setCallerHidden] = React.useState(true);
+  const [alertHandle] = React.useState(() => AlertDialog.createHandle());
+
+  React.useEffect(() => {
+    AccessibilityInfo.isScreenReaderEnabled().then((reader) => {
+      const runtime = globalThis as { nativeFabricUIManager?: unknown };
+      record("environment", { reader, fabric: Boolean(runtime.nativeFabricUIManager) });
+    });
+  }, []);
+
+  React.useEffect(() => {
+    record("state", { dialog, modal, alert, callerHidden });
+  }, [dialog, modal, alert, callerHidden]);
+
+  function openDialog(modal: boolean) {
+    setModal(modal);
+    setDialog(true);
+  }
+
+  return (
+    <PortalHost
+      testID="primary-host"
+      onTouchStart={() => record("touch", { phase: "start" })}
+      onTouchEnd={() => record("touch", { phase: "end" })}
+      style={styles.host}
+    >
+      <View style={styles.background}>
+        <Action id="ordinary-before" label="Background before" />
+        <View
+          testID="caller-ancestor"
+          importantForAccessibility={callerHidden ? "no-hide-descendants" : "auto"}
+        >
+          <Action id="caller-child" label="Caller child" />
+        </View>
+        <Action id="ordinary-after" label="Background after" />
+        <Action
+          id="toggle-caller"
+          label={callerHidden ? "Expose caller child" : "Hide caller child"}
+          onPress={() => setCallerHidden(!callerHidden)}
+        />
+        <Action id="open-nonmodal" label="Open nonmodal" onPress={() => openDialog(false)} />
+        <Action id="open-modal" label="Open modal" onPress={() => openDialog(true)} />
+      </View>
+      <Dialog.Root
+        open={dialog}
+        modal={modal}
+        disablePointerDismissal
+        onOpenChange={(open, details) => {
+          record("change", { owner: "dialog", open, reason: details.reason });
+          setDialog(open);
+        }}
+      >
+        <Dialog.Portal testID="dialog-portal">
+          <Dialog.Popup
+            testID="dialog-popup"
+            initialFocus={false}
+            finalFocus={false}
+            style={styles.dialog}
+          >
+            <Dialog.Title style={styles.title}>First panel</Dialog.Title>
+            <Action id="dialog-action" label="First choice" />
+            <AlertDialog.Trigger handle={alertHandle} style={styles.action} testID="open-alert">
+              <Text style={styles.text}>Open nested alert</Text>
+            </AlertDialog.Trigger>
+            <Dialog.Close style={styles.action} testID="close-dialog">
+              <Text style={styles.text}>Close first</Text>
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+        <AlertDialog.Root
+          handle={alertHandle}
+          open={alert}
+          onOpenChange={(open, details) => {
+            record("change", { owner: "alert", open, reason: details.reason });
+            setAlert(open);
+          }}
+        >
+          <AlertDialog.Portal testID="alert-portal">
+            <AlertDialog.Popup
+              testID="alert-popup"
+              initialFocus={false}
+              finalFocus={false}
+              style={styles.alert}
+            >
+              <AlertDialog.Title style={styles.title}>Second panel</AlertDialog.Title>
+              <Action id="alert-action" label="Second choice" />
+              <Button
+                style={styles.action}
+                testID="release-dialog"
+                onClick={() => {
+                  record("release-first", {});
+                  setDialog(false);
+                }}
+              >
+                <Text style={styles.text}>Release first owner</Text>
+              </Button>
+              <AlertDialog.Close style={styles.action} testID="close-alert">
+                <Text style={styles.text}>Close second</Text>
+              </AlertDialog.Close>
+            </AlertDialog.Popup>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      </Dialog.Root>
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  host: { backgroundColor: "#eef2f7" },
+  background: { paddingTop: 42, paddingHorizontal: 38 },
+  action: {
+    height: 40,
+    justifyContent: "center",
+    marginVertical: 3,
+    paddingHorizontal: 12,
+    backgroundColor: "#d8e1ee",
+    borderRadius: 4,
+  },
+  text: { color: "#192634", fontSize: 17 },
+  title: { color: "#192634", fontSize: 21, paddingVertical: 5 },
+  dialog: {
+    position: "absolute",
+    top: 332,
+    left: 38,
+    right: 38,
+    padding: 10,
+    backgroundColor: "#e9dded",
+  },
+  alert: {
+    position: "absolute",
+    top: 522,
+    left: 38,
+    right: 38,
+    padding: 10,
+    backgroundColor: "#f4dfdd",
+  },
+});
