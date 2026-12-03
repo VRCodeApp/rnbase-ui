@@ -159,9 +159,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `d2fe949a` passed 11,159 renderer tests across 745 suites. The audit matched 10,622 upstream product executions, 529 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `1f9f8d9a` passed 11,168 renderer tests across 747 suites. The audit matched 10,628 upstream product executions, 532 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,260 upstream declarations, including 8,733 public and 527 private cases. Of these, 6,666 have complete native equivalents and 2,594 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,265 upstream declarations, including 8,738 public and 527 private cases. Of these, 6,666 have complete native equivalents and 2,599 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+The stock Combobox Clear now runs the caller's native entry animation after selection and stays visible until its exit animation finishes. A kept Clear then hides, and an ordinary Clear unmounts. Separate tests preserve filtered options while the editor's popup closes and keep a detached Menu trigger's movement from resetting a close that is already underway. Both CheckboxGroup server variants also produce four distinct native IDs for the label and three actions. [Clear animations](combobox-clear-motion.native.test.tsx) · [Filtered popup exit](combobox-filtered-exit.native.test.tsx) · [Menu trigger handoff](menu-detached-hover-close.native.test.tsx)
 
 On the iPhone simulator the native Select popup previously pivoted 36 points below its top for both options. It now pivots 12 points down for the first option and 60 for the last, matching the selected text. The zero-height and caller-specified pivots stayed stable. The modal tests cover which siblings stay accessible when two overlays share a portal host. The collection Form tests check the server-prepared editor, inherited field name, submitted values and required-state changes. [Select paint measurements](../device/select-origin/README.md) · [Modal accessibility](modal-sibling-exposure.native.test.tsx) · [Collection Form tests](collection-form.native.test.tsx)
 
@@ -253,7 +255,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          364 |                     482 |
+| Browser-only                             |          359 |                     476 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
