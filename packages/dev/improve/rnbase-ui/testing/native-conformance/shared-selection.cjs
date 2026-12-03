@@ -38,6 +38,11 @@ const rootInvocations = {
   Tooltip: "src/tooltip/root/TooltipRoot.test.tsx",
 };
 
+const nativePopupEntry = new Set(["AlertDialog", "Dialog", "Menu", "Popover"]);
+const popupCompletionFile = "shared-popup-completion.native.test.tsx";
+const popupCompletionControls = {};
+const nativeContracts = { [popupCompletionFile]: popupCompletionControls };
+
 function rootTitle(part) {
   return `<${part}.Root />${part === "Select" ? " › conformance" : ""}`;
 }
@@ -181,16 +186,55 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     "DOM composition lifecycle and keyboard composition flags have no equivalent RN event.",
   );
   if (part !== "Combobox") {
-    addGaps(
-      registration,
-      `${popup} › prop: onOpenChangeComplete`,
-      [
-        "is not called on close when onOpenChange prevents unmounting after an await",
-        "is called on open once the enter animation finishes",
-        "is called on close once the exit animation finishes",
-      ],
-      "Requires CSS keyframes and the Web Animations API.",
+    const completion = `${popup} › prop: onOpenChangeComplete`;
+    const animated = {
+      ...registration,
+      nativeFile: popupCompletionFile,
+      implementation: "native",
+    };
+    addCases(
+      {
+        ...animated,
+        remaining:
+          "Exercises a renderer Escape and a caller-owned React Native opacity exit. Browser CSS keyframes and physical keyboard dispatch and paint remain separate.",
+      },
+      completion,
+      ["is not called on close when onOpenChange prevents unmounting after an await"],
     );
+    addCases(
+      {
+        ...animated,
+        remaining:
+          "The caller arms public close retention before changing controlled open, then releases the host after Animated.timing finishes. Browser CSS exit discovery, Web Animations API state, and physical paint remain uncovered." +
+          (part === "Select"
+            ? " The native fixture uses Select.Portal keepMounted after first opening to preserve the pinned hidden-host contract on explicit release."
+            : ""),
+      },
+      completion,
+      ["is called on close once the exit animation finishes"],
+    );
+    const entry = "is called on open once the enter animation finishes";
+    if (nativePopupEntry.has(part)) {
+      addCases(
+        {
+          ...animated,
+          remaining:
+            "Exercises public onEnter with React Native Animated.timing in the renderer. Browser CSS keyframe discovery, Web Animations API state, and physical paint remain uncovered.",
+        },
+        completion,
+        [entry],
+      );
+    } else {
+      addGaps(
+        registration,
+        completion,
+        [entry],
+        `${part}.Popup lacks a native entry completion hook. The public callback fires while an independent caller-owned animation is still running. Browser CSS keyframe discovery and Web Animations API state remain browser-only.`,
+      );
+      popupCompletionControls[
+        `${file} › ${registration.fixtureTitle} › ${completion} › completes open independently of a caller animation without an entry hook`
+      ] = 1;
+    }
   }
   addGaps(
     registration,
@@ -381,4 +425,4 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
   }
 }
 
-module.exports = { sharedCases, sharedGaps };
+module.exports = { sharedCases, sharedGaps, nativeContracts };

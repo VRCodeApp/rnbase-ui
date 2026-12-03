@@ -49,6 +49,18 @@ vp run test:rn:native-conformance -- --testPathPattern 'menu-popup-transition-st
 node --test packages/dev/improve/rnbase-ui/testing/native-conformance/parameter-audit.node-test.cjs
 ```
 
+### Shared popup completion
+
+The shared fixture uses the pinned `popupConformanceTests` invocations for AlertDialog, Dialog, Menu, Popover, PreviewCard, Select, and Tooltip. It checks four controlled entries through the public `onEnter` hook and seven controlled exits through public close retention and release. A renderer Escape also exercises `preventUnmountOnClose` after one microtask for all seven families. The original 200 ms opacity animations run on the React Native JS driver. The fixture checks intermediate opacity, host identity, and the order and exact payload of completion callbacks. Select's configured `only-after-open` case uses `Select.Portal keepMounted` after first open and verifies that the same host becomes inaccessible on release. [Shared popup completion fixture](shared-popup-completion.native.test.tsx)
+
+The three entry controls for PreviewCard, Select, and Tooltip receive `true` during an independent caller animation. Those parts lack a public entry completion hook. The original CSS keyframes and Web Animations API observations remain browser coverage. Physical keyboard dispatch and painted frames require separate device evidence. [Exact invocation ledger](shared-selection.cjs)
+
+On the public archives built at `de99a4de`, the focused replay passed 239 tests across seven suites, including 18 mapped declarations and three entry controls in this fixture. The audit found zero missing, duplicate, unmatched, or pending runs in those suites. Both strict native consumer type checks passed. An additional run withholding only the explicit release failed all seven controlled exit cases at the missing `false` callback after the animation finished.
+
+```sh
+vp run test:rn:native-conformance -- --testPathPattern 'shared-popup-completion\.native\.test\.tsx$'
+```
+
 The [collection device replay](../device/collections/README.md) checks native Autocomplete scroll offsets and Combobox chip focus on Android and iOS using the built public packages. The [Android Button replay](../device/button/README.md) checks hardware activation, native click propagation, link navigation, and disabled focus behavior.
 
 The pinned [NavigationMenu Positioner test](../../../../../../repos/com/github/mui/base-ui/packages/react/src/navigation-menu/positioner/NavigationMenuPositioner.test.tsx) requires a Portal on the web. The [native placement fixture](navigation-menu-placement.native.test.tsx) verifies that an inline Positioner under Root measures its trigger, positions the popup, and renders the active viewport content. The [native hover fixture](navigation-menu-hover-requests.native.test.tsx) supplies measured rectangles and mouse events to verify that a sibling activates when the cursor leaves the path toward the popup. The pinned assertions about document and list CSS pointer-event locks remain browser coverage. The [Android replay](../device/navigation-menu/README.md) measures both popup layouts and checks focus and dismissal on the emulator.
