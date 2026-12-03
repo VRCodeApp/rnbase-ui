@@ -123,10 +123,11 @@ function apiOptions(node, title) {
 
 function createApiFixtureCompiler(source) {
   const checker = fixtureChecker(source);
-  return (node, title) => compileApiRegistration(source, checker, node, title);
+  return (node, title, observeClassName) =>
+    compileApiRegistration(source, checker, node, title, observeClassName);
 }
 
-function compileApiRegistration(source, checker, node, title) {
+function compileApiRegistration(source, checker, node, title, observeClassName) {
   const fixture = fixtureName(node, source);
   const { render, ...nativeOptions } = apiOptions(node, title);
   const element = node.arguments[0];
@@ -137,7 +138,7 @@ function compileApiRegistration(source, checker, node, title) {
       describe(${JSON.stringify(title)}, () => {
         ${declarations.join("\n")}
         describeConformance(${element.getText(source)}, () => ({
-          ...${JSON.stringify(nativeOptions)},
+          ...${JSON.stringify({ ...nativeOptions, observeClassName })},
           ${render.getText(source)}
         }), ${JSON.stringify(fixture)});
       });

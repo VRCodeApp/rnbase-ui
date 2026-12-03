@@ -22,14 +22,18 @@ function apiFixtureDisposition(file, source, node) {
     fixtureName(node, source) === "FilterDropdown.Clear" &&
     publicExports["./menu"]?.["react-native"]
   ) {
-    return { status: "generated-api", publicEntry: "@rnbase-ui/react/menu" };
+    return {
+      status: "generated-api",
+      publicEntry: "@rnbase-ui/react/menu",
+      observeClassName: true,
+    };
   }
   const [, family] = /^src\/([^/]+)\//.exec(file) ?? [];
   if (!publicExports[`./${family}`]?.["react-native"]) return { status: "internal" };
 
   const reason = browserFixtures.get(fixtureName(node, source));
   if (reason) return { status: "browser-only", reason };
-  return { status: "generated-api" };
+  return { status: "generated-api", observeClassName: true };
 }
 
 module.exports = { apiFixtureDisposition };

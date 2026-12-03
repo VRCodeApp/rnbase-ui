@@ -1067,16 +1067,16 @@ function generateApi(directory, filename) {
   const source = adaptApiFixtureSource(readSource(filename));
   const file = upstreamPath(filename);
   const path = file.slice("src/".length);
-  const calls = conformanceCalls(source).filter(
-    (node) => apiFixtureDisposition(file, source, node).status === "generated-api",
-  );
+  const calls = conformanceCalls(source)
+    .map((node) => ({ node, disposition: apiFixtureDisposition(file, source, node) }))
+    .filter(({ disposition }) => disposition.status === "generated-api");
   if (!calls.length) return;
   const compile = createApiFixtureCompiler(source);
   const imports = new Set();
   const suites = [];
-  for (const node of calls) {
+  for (const { node, disposition } of calls) {
     const title = apiSuiteTitle(path, source, node);
-    const registration = compile(node, title);
+    const registration = compile(node, title, disposition.observeClassName);
     for (const statement of registration.imports) {
       if (statement.moduleSpecifier.text === "react") {
         imports.add(statement.getText(source));
