@@ -264,11 +264,6 @@ const behaviorGaps = [
   ),
   ...native(
     "toast/root/ToastRoot.test.tsx",
-    "The browser reads defaultPrevented from three DOM touchmove events. Native needs a ScrollView ownership replay before, during, and after the toast responder owns or loses the touch.",
-    "<Toast.Root /> › swipe behavior › prevents native touchmove only during an active touch swipe",
-  ),
-  ...native(
-    "toast/root/ToastRoot.test.tsx",
     "Browser closest() honors the swipe-ignore marker on an arbitrary ancestor. Native Toast.Action and Toast.Close already mark their own contacts. A host-level opt-out for other consumer-defined descendants still needs an adapter and a native arbitration replay.",
     ...inSuite(
       "<Toast.Root /> › swipe behavior",

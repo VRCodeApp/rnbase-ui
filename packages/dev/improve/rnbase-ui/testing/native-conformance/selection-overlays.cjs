@@ -2446,6 +2446,102 @@ behaviorResiduals.push({
     "The mounted native hosts exercise the pointer handoff and the exact hover-close callback. The fixture supplies Fabric host ancestry from the rendered tree. Verify numeric relatedTarget delivery with a mouse or trackpad on device.",
 });
 
+const toastFocusCoverage = {
+  "toast/root/ToastRoot.test.tsx": {
+    "<Toast.Root /> › moves focus to the next toast when closing in an index-keyed list":
+      "Closing the focused native host requests focus on the current next host after its index key was reused. Browser F6, Escape delivery and CSS animation are outside this fixture.",
+    "<Toast.Root /> › swipe behavior › prevents native touchmove only during an active touch swipe":
+      "An injected native responder sequence observes no swipe at rest or below slop, active ownership after sufficient motion, and reset on termination. DOM touchmove.defaultPrevented and arbitration with a real native ScrollView are outside the renderer.",
+  },
+  "toast/viewport/ToastViewport.test.tsx": {
+    "<Toast.Viewport /> › focus management › skips toasts animating out when tabbing into the viewport":
+      "The retained exiting root and its close control become ineligible for focus while the surviving root remains eligible. Actual Tab traversal into the viewport is unverified.",
+    "<Toast.Viewport /> › focus management › moves focus past toasts animating out when one is closed":
+      "The renderer verifies that the native focus request skips retained exits in the same close transaction. Actual OS focus delivery is unverified.",
+    "<Toast.Viewport /> › focus management › leaves focus alone when it is outside the viewport":
+      "A delivered native blur relinquishes stack focus ownership and dismissing a toast does not request focus. Actual external OS focus retention is unverified.",
+    "<Toast.Viewport /> › real browser input › returns focus to the origin when onClose adds an unmounted replacement toast":
+      "The new toast mounts without receiving a focus request and the viewport relinquishes focus ownership. Native has no F6 origin-restoration path.",
+    "<Toast.Viewport /> › real browser input › keeps timers paused when a hovered toast is clicked while nothing had focus":
+      "A mouse hover and native touch release without initial focus keep the timer paused through two timeout intervals. The renderer does not establish touch-to-focus transfer or browser focus-visible.",
+    "<Toast.Viewport /> › real browser input › moves focus to a visible toast when the next one was limited":
+      "The focus request goes to the already visible fallback while a limited toast becomes eligible after commit. Actual OS focus delivery is unverified.",
+    "<Toast.Viewport /> › real browser input › moves focus to a toast that stays open when onClose closes another":
+      "A reentrant onClose dismisses another toast and focus is requested only on the survivor. Actual OS focus delivery is unverified.",
+    "<Toast.Viewport /> › real browser input › moves focus to the next toast when the closed toast adds one in onClose":
+      "Adding a new head during onClose preserves focus handoff to the next already mounted toast. Actual OS focus delivery is unverified.",
+    "<Toast.Viewport /> › timers › runs timers when onFocus redirects focus outside the viewport":
+      "The consumer focus callback requests external input focus, and observed viewport blur restores its exact remaining timeout. Browser F6 and physical blur delivery are outside this fixture.",
+    "<Toast.Viewport /> › timers › keeps the viewport focused when Tab is pressed without shift":
+      "Delivered focus movement from the viewport to its toast keeps the timer paused until a subsequent external blur. Native Tab routing itself remains unverified.",
+    "<Toast.Viewport /> › timers › keeps timers paused on F6 after the outer focus guard returned focus to the page":
+      "A second delivered focus visit pauses the same timer after an earlier blur, then expires at its remaining deadline. The browser focus guard and F6 dispatch are outside this fixture.",
+  },
+};
+
+for (const [path, mappings] of Object.entries(toastFocusCoverage)) {
+  dedicatedCases[path] = {
+    ...dedicatedCases[path],
+    "toast-focus-ownership.native.test.tsx": Object.keys(mappings),
+  };
+  behaviorResiduals.push(
+    ...Object.entries(mappings).map(([title, remaining]) => ({
+      file: `src/${path}`,
+      title,
+      remaining,
+    })),
+  );
+}
+
+for (const [reason, titles] of [
+  [
+    "Native Toast has no app-wide F6 dispatcher that can enter a viewport from an unrelated host or arbitrate multiple providers.",
+    [
+      "gets focused when F6 is pressed",
+      "ignores F6 while the viewport is empty",
+      "handles F6 in the focused viewport $name before other providers",
+    ],
+  ],
+  [
+    "Native Toast has no keyboard-entry origin to restore on F6 or Tab boundaries. The renderer can deliver host focus and blur without exercising this routing.",
+    [
+      "returns focus to previous element when pressing shift+Tab on first toast",
+      "returns focus to previous element when pressing shift+Tab on last toast",
+      "returns focus to previous element when F6 is pressed from inside the viewport",
+      "keeps focus where the viewport moves it on F6 and returns it to the F6 origin",
+      "returns focus to the F6 origin when focusing the viewport closes the last toast",
+      "does not restore focus on an F6 press prevented by the consumer",
+      "returns focus to the page on $name after F6 with two providers",
+      "timers › restores focus and resumes timers on shift+Tab out of the focused viewport",
+      "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled",
+      "focus management › returns focus when no toast can receive focus",
+      "focus management › returns focus to the trigger when every toast is closed",
+    ],
+  ],
+  [
+    "Native toast hosts declare focus eligibility. Focus traversal from the viewport needs OS keyboard routing and the viewport has no F6 entry.",
+    ["focuses first toast upon tab after viewport is focused"],
+  ],
+]) {
+  behaviorGaps.push(
+    ...cases("<Toast.Viewport />", ...titles).map((title) => ({
+      file: "src/toast/viewport/ToastViewport.test.tsx",
+      title,
+      status: "unported-behavior",
+      reason,
+    })),
+  );
+}
+
+behaviorGaps.push({
+  file: "src/toast/viewport/ToastViewport.test.tsx",
+  title:
+    "<Toast.Viewport /> › returns focus to the body on F6 when nothing had focus before entering",
+  status: "browser-only",
+  reason:
+    "The original checks document.body as the default active element before and after a browser F6 visit.",
+});
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

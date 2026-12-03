@@ -6,6 +6,7 @@ export default definePatch({
       module.replace(
         "import from @base-ui/utils/addEventListener",
         `import { useRenderElement } from "../../internals/useRenderElement";
+import { clearToastHostFocus } from "../utils/ToastNativeParts.native";
 import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";`,
       );
       module.remove(
@@ -141,6 +142,7 @@ React.useEffect(() => {
         touch.current = false;
         hover.current = false;
         pendingLeave.current = false;
+        clearToastHostFocus(store);
         focusRevision.current += 1;
         store.update({ hovering: false, focused: false });
         if (!store.select("expandedOrOutOfFocus")) {
@@ -186,8 +188,11 @@ React.useEffect(() => {
           insideInput.current.add(event.nativeEvent);
         },
         onPointerLeave: leaveHover,
-        onFocus() {
+        onFocus(event: React.FocusEvent) {
           focusRevision.current += 1;
+          if (event.target === event.currentTarget) {
+            clearToastHostFocus(store);
+          }
           if (!store.state.toasts.some((toast) => toast.transitionStatus !== "ending")) {
             return;
           }

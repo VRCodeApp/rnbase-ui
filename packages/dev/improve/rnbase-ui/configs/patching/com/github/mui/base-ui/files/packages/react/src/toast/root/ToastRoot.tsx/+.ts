@@ -51,6 +51,8 @@ import { useToastProviderContext } from "../provider/ToastProviderContext";`,
 import {
   ToastNativeLabelsContext,
   isToastControlTouch,
+  updateToastHostFocus,
+  useToastFocusHost,
   useToastIndex,
 } from "../utils/ToastNativeParts.native";
 
@@ -135,6 +137,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
   const ending = toast.transitionStatus === "ending";
   const hidden = Boolean(toast.limited || (ending && !onExit));
   const inactive = hidden || ending;
+  const focusHost = useToastFocusHost(store, toast.id, !inactive);
   const measuredHeight = React.useRef<number | undefined>(undefined);
   useToastExit(store, toast.id, ending, onExit);
   const allowed = swipeDirection
@@ -213,7 +216,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
   };
   const element = useRenderElement("div", componentProps, {
     state,
-    ref: forwardedRef,
+    ref: [forwardedRef, focusHost],
     stateAttributesMapping,
     props: [
       {
@@ -223,7 +226,16 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
         "aria-describedby": descriptionId,
         "aria-hidden": inactive || undefined,
         hidden,
+        tabIndex: inactive ? -1 : 0,
         pointerEvents: inactive ? "none" : undefined,
+        onFocus() {
+          if (!inactive) {
+            updateToastHostFocus(store, focusHost.current, true);
+          }
+        },
+        onBlur() {
+          updateToastHostFocus(store, focusHost.current, false);
+        },
         onTouchStart(event: GestureResponderEvent) {
           swipe.start((event.nativeEvent.touches?.length ?? 1) > 1 || isToastControlTouch(event));
         },

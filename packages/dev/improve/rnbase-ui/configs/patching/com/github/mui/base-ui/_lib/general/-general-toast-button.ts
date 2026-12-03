@@ -11,6 +11,12 @@ export default definePatch({
         `${anchor.text()}\nimport { markToastControlTouch } from '../utils/ToastNativeParts.native';`,
       ),
     );
+    const button = one("useButton({ disabled, native: nativeButton })");
+    edits.push(
+      button.replace(
+        "useButton({ disabled: disabled || toast.limited || toast.transitionStatus === 'ending', native: nativeButton })",
+      ),
+    );
     if (file.includes("/action/")) {
       const props = one(
         "[elementProps, toast.actionProps, getButtonProps, { children: computedChildren }]",
