@@ -482,6 +482,44 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › list boundaries",
     ["$pastEndVerb past the first item", "$pastEndVerb past the last item"],
   );
+  const activation = {
+    ...registration,
+    remaining:
+      "The renderer delivers native press or editor events, then observes popup visibility, selection and focus requests. Physical keyboard delivery remains unverified.",
+  };
+  if (part !== "Combobox") {
+    addCases(
+      activation,
+      "Popup list conformance › opening",
+      ["opens with %s without activating an item"],
+      2,
+    );
+  }
+  addCases(
+    part === "Combobox"
+      ? {
+          ...activation,
+          nativeFile: "floating-focus-combobox.native.test.tsx",
+          remaining:
+            "Enter uses submitEditing and Space uses the Android focused-editor binding. Stock soft-keyboard Space, installed bridge delivery and iOS keyboard Space remain unverified.",
+        }
+      : activation,
+    "Popup list conformance › keyboard",
+    ["activates the highlighted item once with %s"],
+    2,
+  );
+  addCases(
+    {
+      ...activation,
+      remaining:
+        "The public native Form and Button verify submission on the same mounted form. DOM implicit submission and OS key delivery remain unverified.",
+    },
+    "Popup list conformance › keyboard",
+    ["does not submit a surrounding form"],
+  );
+  addCases(activation, "Popup list conformance › dismissal", [
+    "closes on Escape without committing, and keeps focus on the trigger",
+  ]);
   if (part !== "Menu")
     addCases(registration, "Popup list conformance › opening", [
       "marks only the selected item as selected",

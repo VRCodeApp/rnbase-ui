@@ -429,3 +429,75 @@ registerSharedHelper(
     },
   },
 );
+
+function editorScopes(editor: Node) {
+  const tag = findNodeHandle(nativePublicHost(editor));
+  return screen
+    .queryAllByTestId("hardware-scope", hidden)
+    .filter((scope) => scope.props.inputTag === tag);
+}
+
+async function pressEditorSpace(editor: Node) {
+  const scopes = editorScopes(editor);
+  expect(scopes).toHaveLength(1);
+  expect(scopes[0]).toHaveProp("keyBindings", expect.arrayContaining(["EmptyEditor+Space"]));
+  await nativeBubble(scopes[0], "onHardwareKey", {
+    nativeEvent: {
+      focusedTag: findNodeHandle(nativePublicHost(editor)),
+      key: " ",
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+      repeat: false,
+    },
+  });
+}
+
+it("keeps Android Space in an empty open Combobox from changing text without a highlight", async () => {
+  const select = jest.fn();
+  const changeText = jest.fn();
+  const changeOpen = jest.fn();
+  const root = await renderUnderPortalHost<React.ComponentProps<typeof Combobox.Root>>(
+    <Combobox.Root
+      open
+      inputValue=""
+      items={["one"]}
+      onValueChange={select}
+      onInputValueChange={changeText}
+      onOpenChange={changeOpen}
+    >
+      <Combobox.Input testID="input" />
+      <Combobox.List>
+        <Combobox.Item value="one">One</Combobox.Item>
+      </Combobox.List>
+    </Combobox.Root>,
+  );
+  const editor = node("input");
+  const blur = await focusFixtureInput(editor);
+  const keys = () => editorScopes(editor).flatMap((scope) => scope.props.keyBindings as string[]);
+  try {
+    expect(editor.props["aria-activedescendant"]).toBeUndefined();
+    await pressEditorSpace(editor);
+    expect(select).not.toHaveBeenCalled();
+    expect(changeText).not.toHaveBeenCalled();
+    expect(changeOpen).not.toHaveBeenCalled();
+    expect(editor).toHaveProp("value", "");
+    await root.setProps({ open: true, inputValue: "o" });
+    expect(keys()).toContain("Escape");
+    expect(keys()).not.toContain("EmptyEditor+Space");
+    await root.setProps({ open: true, inputValue: "", readOnly: true });
+    expect(keys()).not.toContain("EmptyEditor+Space");
+    await root.setProps({ open: false, inputValue: "" });
+    expect(keys()).not.toContain("EmptyEditor+Space");
+  } finally {
+    await blur();
+  }
+});
+
+registerSharedHelper(
+  "src/combobox/root/ComboboxRoot.test.tsx",
+  "popupListConformanceTests",
+  { Combobox, pressEditorSpace },
+  { nativeFile: "floating-focus-combobox.native.test.tsx" },
+);

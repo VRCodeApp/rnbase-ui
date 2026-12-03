@@ -239,6 +239,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     }
     if (open) {
       hardwareKeys.push('Escape');
+      if (inputValue === '') hardwareKeys.push('EmptyEditor+Space');
     }
   }
   const hardwareKeyDown = (element?.props as React.ComponentPropsWithoutRef<'input'> | undefined)?.onKeyDown;

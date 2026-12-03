@@ -273,6 +273,7 @@ function disposition(title) {
 
 const nativeContracts = {
   [combobox]: {
+    "keeps Android Space in an empty open Combobox from changing text without a highlight": 1,
     "native Combobox focus transitions › reports a single canceled focus-out and leaves the accepted outside control focused": 1,
   },
   [triggerClose]: {

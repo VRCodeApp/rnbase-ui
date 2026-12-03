@@ -147,8 +147,10 @@ async function focusPointerDown(node, { pointerType }, lastPress) {
   await nativeFocusEvent(control, "focus");
 }
 
-async function pressPopupListKey(listRefs, key) {
+async function pressPopupListKey(listRefs, key, pressEditorSpace) {
   const focused = focusedPopupListHost(listRefs);
+  if (focused.type === "TextInput" && key === " " && pressEditorSpace)
+    return pressEditorSpace(focused);
   if (focused.type === "TextInput" && key === "Enter") {
     await nativeBubble(focused, "onSubmitEditing", {
       nativeEvent: {
@@ -158,6 +160,10 @@ async function pressPopupListKey(listRefs, key) {
     });
   } else {
     await dispatchListNavigationKey(focused, { key });
+    const releaseTarget = focusedPopupListHost(listRefs, false);
+    if (releaseTarget && releaseTarget.type !== "TextInput") {
+      await nativeBubble(releaseTarget, "onKeyUp", { key, type: "keyup", nativeEvent: { key } });
+    }
   }
 }
 
@@ -276,7 +282,10 @@ async function clickPopupListTrigger(node) {
   );
 }
 
-async function render(element, { strict, selectFixture, listRefs, focusPropsFixture } = {}) {
+async function render(
+  element,
+  { strict, selectFixture, listRefs, focusPropsFixture, pressEditorSpace } = {},
+) {
   const wrap = (node) => (strict ? React.createElement(React.StrictMode, null, node) : node);
   // Bind screen to the native root before a mount-time Profiler callback can query it.
   const result = await renderFixture(React.createElement(View));
@@ -309,6 +318,7 @@ async function render(element, { strict, selectFixture, listRefs, focusPropsFixt
             })
           : pointer(node, "pointerMove"),
       async keyboard(sequence) {
+        if (listRefs && sequence === " ") return pressPopupListKey(listRefs, " ", pressEditorSpace);
         if (listRefs && /^(?:\{\w+\}|\[\w+\])+$/.test(sequence)) {
           for (const match of sequence.matchAll(/\{(\w+)\}|\[(\w+)\]/g)) {
             await pressPopupListKey(listRefs, match[1] ?? match[2]);
@@ -500,6 +510,45 @@ function nativeSyntax(selected, helper) {
               )
             : factory.updateJsxOpeningElement(node, node.tagName, node.typeArguments, attributes);
         }
+      }
+      if (helper === "popupListConformanceTests" && ts.isJsxElement(node)) {
+        const start = node.openingElement;
+        const tag = start.tagName.getText();
+        const submit =
+          tag === "button" &&
+          start.attributes.properties.some(
+            (prop) =>
+              ts.isJsxAttribute(prop) &&
+              prop.name.getText() === "type" &&
+              prop.initializer?.text === "submit",
+          );
+        if (tag === "form" || submit) {
+          const component = factory.createIdentifier(submit ? "Button" : "Form");
+          return factory.createJsxElement(
+            factory.createJsxOpeningElement(
+              component,
+              undefined,
+              ts.visitNode(start.attributes, visit),
+            ),
+            ts.visitNodes(node.children, visit),
+            factory.createJsxClosingElement(component),
+          );
+        }
+      }
+      if (
+        helper === "popupListConformanceTests" &&
+        ts.isExpressionStatement(node) &&
+        ts.isCallExpression(node.expression) &&
+        node.expression.getText() === "expect(onSubmit).not.toHaveBeenCalled()"
+      ) {
+        return [
+          node,
+          factory.createExpressionStatement(
+            factory.createAwaitExpression(
+              call("pressListSubmitControl", [factory.createIdentifier("onSubmit")]),
+            ),
+          ),
+        ];
       }
       if (ts.isJsxElement(node) && node.openingElement.tagName.getText() === "button") {
         const attributes = node.openingElement.attributes.properties.flatMap((prop) => {
@@ -961,6 +1010,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       return render(element, {
         ...options,
         selectFixture: file.startsWith("src/select/"),
+        pressEditorSpace: components.pressEditorSpace,
         focusPropsFixture,
         listRefs,
       });
@@ -994,6 +1044,10 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       return false;
     },
     dispatchListNavigationKey,
+    async pressListSubmitControl(onSubmit) {
+      await testing.userEvent.setup().press(nativeScreen.getByRole("button", { name: "Submit" }));
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+    },
     expectNativeFocus: (node, expected) => {
       if (listRefs) {
         expect(hostInstance(focusedPopupListHost(listRefs)) === hostInstance(node)).toBe(expected);
