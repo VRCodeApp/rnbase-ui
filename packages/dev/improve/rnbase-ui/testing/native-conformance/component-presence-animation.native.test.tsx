@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Button } from "@rnbase-ui/react/button";
+import { Tabs } from "@rnbase-ui/react/tabs";
 import { Field } from "@rnbase-ui/react/field";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Animated, Text } from "react-native";
@@ -110,6 +111,94 @@ describe("<Field.Error />", () => {
       await act(complete);
       expect(screen.getByTestId("error")).toBe(error);
       expect(error).not.toHaveProp("data-ending-style");
+    });
+  });
+});
+
+function Panels({
+  opacity,
+  onEnter,
+  onExit,
+  keepMounted = false,
+}: {
+  opacity: Animated.Value;
+  onEnter?: Animation;
+  onExit?: Animation;
+  keepMounted?: boolean;
+}) {
+  const panel = (value: string, text: string) => (
+    <Tabs.Panel
+      value={value}
+      testID={value}
+      keepMounted={keepMounted}
+      onEnter={value === "two" ? onEnter : undefined}
+      onExit={value === "one" ? onExit : undefined}
+      render={(props) => <Animated.View {...props} style={[props.style, { opacity }]} />}
+    >
+      <Text>{text}</Text>
+    </Tabs.Panel>
+  );
+  return (
+    <Tabs.Root defaultValue="one">
+      <Tabs.List>
+        <Tabs.Tab value="one">One</Tabs.Tab>
+        <Tabs.Tab value="two">Two</Tabs.Tab>
+      </Tabs.List>
+      {panel("one", "Panel one")}
+      {panel("two", "Panel two")}
+    </Tabs.Root>
+  );
+}
+
+describe("<Tabs.Panel />", () => {
+  describe("animations", () => {
+    it("triggers enter animation via data-starting-style when mounting", async () => {
+      const opacity = new Animated.Value(0);
+      const enter = fade(opacity, 1);
+      await render(<Panels opacity={opacity} onEnter={enter.start} />);
+      expect(screen.queryByTestId("two")).toBeNull();
+      await fireEvent.press(screen.getByRole("tab", { name: "Two" }));
+      const panel = screen.getByTestId("two");
+      expect(panel).toHaveProp("data-starting-style", "");
+      expect(enter.start).toHaveBeenCalledTimes(1);
+      await nativeClock.tickAsync(160);
+      expect(enter.finished).toHaveBeenCalledTimes(1);
+      expect(panel).toHaveStyle({ opacity: 1 });
+      expect(screen.getByText("Panel two")).toBeVisible();
+    });
+
+    it("applies data-ending-style before unmount", async () => {
+      const opacity = new Animated.Value(1);
+      const exit = fade(opacity, 0);
+      await render(<Panels opacity={opacity} onExit={exit.start} />);
+      const panel = screen.getByTestId("one");
+      await fireEvent.press(screen.getByRole("tab", { name: "Two" }));
+      expect(screen.getByTestId("one", { includeHiddenElements: true })).toBe(panel);
+      expect(panel).toHaveProp("data-ending-style", "");
+      await nativeClock.tickAsync(35);
+      expect(exit.finished).not.toHaveBeenCalled();
+      expect(screen.getByTestId("one", { includeHiddenElements: true })).toBe(panel);
+      await nativeClock.tickAsync(130);
+      expect(exit.finished).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId("one", { includeHiddenElements: true })).toBeNull();
+    });
+
+    it("hides a kept panel after its exit and cancels the pending exit on reactivation", async () => {
+      const opacity = new Animated.Value(1);
+      const cancel = jest.fn();
+      const exit = jest.fn((_complete: () => void) => cancel);
+      await render(<Panels opacity={opacity} onExit={exit} keepMounted />);
+      const panel = screen.getByTestId("one");
+      await fireEvent.press(screen.getByRole("tab", { name: "Two" }));
+      const first = exit.mock.calls[0]![0];
+      await fireEvent.press(screen.getByRole("tab", { name: "One" }));
+      expect(cancel).toHaveBeenCalledTimes(1);
+      await act(first);
+      expect(panel).toBeVisible();
+      await fireEvent.press(screen.getByRole("tab", { name: "Two" }));
+      await act(exit.mock.calls[1]![0]);
+      expect(screen.getByTestId("one", { includeHiddenElements: true })).toBe(panel);
+      expect(panel).not.toBeVisible();
     });
   });
 });

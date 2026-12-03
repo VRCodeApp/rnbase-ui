@@ -1,3 +1,4 @@
+import { animatedPresenceEdits } from "#animated-presence";
 import { requireNode } from "#patch";
 import { definePatch } from "#patch";
 
@@ -25,6 +26,7 @@ export default definePatch({
         : "useNativeFieldMessage({ render, children: elementProps.children });\n  ",
     );
     if (isError) {
+      edits.push(...animatedPresenceEdits(root, file));
       const children = matching("rendered ? errorMessage : lastRenderedMessage");
       after(requireNode(children.parent(), "parent"), ",\n        ...announcementProps");
     }

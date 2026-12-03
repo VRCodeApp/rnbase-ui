@@ -535,6 +535,10 @@ const disclosureCases = {
       null,
   },
 };
+const tabsPanelAnimations = [
+  "<Tabs.Panel /> › animations › triggers enter animation via data-starting-style when mounting",
+  "<Tabs.Panel /> › animations › applies data-ending-style before unmount",
+];
 const dedicatedCases = {
   ...Object.fromEntries(
     Object.entries(toolbarInteractionCases).map(([file, titles]) => [
@@ -563,6 +567,8 @@ const dedicatedCases = {
     ]),
   ),
 };
+dedicatedCases["tabs/panel/TabsPanel.test.tsx"]["component-presence-animation.native.test.tsx"] =
+  tabsPanelAnimations;
 dedicatedCases[accordionRootFile]["native-server-boundaries.native.test.tsx"] = [
   accordionHydration,
 ];
@@ -623,6 +629,12 @@ module.exports = {
     },
   },
   behaviorResiduals: [
+    ...tabsPanelAnimations.map((title) => ({
+      file: "src/tabs/panel/TabsPanel.test.tsx",
+      title,
+      remaining:
+        "The mounted native panel animates through its entry or exit and preserves the host until completion. Browser stylesheet discovery, transition events and physical paint remain open.",
+    })),
     ...behaviorResiduals,
     ...Object.entries(toolbarHostCases).flatMap(([file, titles]) =>
       Object.entries(titles).map(([title, remaining]) => ({
@@ -675,15 +687,6 @@ module.exports = {
     })),
   ],
   behaviorGaps: [
-    ...browserGaps(
-      {
-        "tabs/panel/TabsPanel.test.tsx": [
-          "<Tabs.Panel /> › animations › triggers enter animation via data-starting-style when mounting",
-          "<Tabs.Panel /> › animations › applies data-ending-style before unmount",
-        ],
-      },
-      "The fixtures install CSS transitions and keyframes, observe a DOM transition event and inspect animation attributes before unmount.",
-    ),
     ...browserGaps(
       {
         "tabs/tab/TabsTab.test.tsx": [

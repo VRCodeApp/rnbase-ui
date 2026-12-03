@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "imports": {
+    "#animated-presence": "./-general-animated-presence.ts",
     "#collections": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.collections",
     "#comboboxes": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.comboboxes",
     "#forms": "@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.forms",

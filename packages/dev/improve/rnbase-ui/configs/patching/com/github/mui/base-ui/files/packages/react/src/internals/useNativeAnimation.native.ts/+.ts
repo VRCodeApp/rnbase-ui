@@ -6,7 +6,9 @@ export default createModule(
 import * as React from "react";
 import { unstable_batchedUpdates } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { NOOP } from "@base-ui/utils/empty";
 import { useOpenChangeComplete } from "./useOpenChangeComplete";
+import { useTransitionStatus } from "./useTransitionStatus";
 
 export type NativeAnimation = (complete: () => void) => void | (() => void);
 
@@ -85,5 +87,24 @@ export function useNativePopupEnter(
 
   useNativeAnimation(open && !completed.current ? registered : undefined, complete, onPendingChange);
 }
+
+export function useNativeAnimatedPresence(
+  open: boolean,
+  ref: React.RefObject<HTMLElement | null>,
+  onEnter: NativeAnimation | undefined,
+  onExit: NativeAnimation | undefined,
+  batchCompletion = false,
+) {
+  const { mounted, transitionStatus: status, setMounted } = useTransitionStatus(open);
+  const transitionStatus = open && status === "ending" ? undefined : status;
+  const [animateEntry, setAnimateEntry] = React.useState(false);
+  if (!open && animateEntry) setAnimateEntry(false);
+  if (onEnter && open && status === "starting" && !animateEntry) setAnimateEntry(true);
+
+  useNativePopupEnter(open, ref, animateEntry ? onEnter : undefined, NOOP);
+  useNativeAnimation(transitionStatus === "ending" ? onExit : undefined, () => setMounted(false), undefined, { batchCompletion });
+  return { mounted, transitionStatus, setMounted };
+}
+
 `,
 );

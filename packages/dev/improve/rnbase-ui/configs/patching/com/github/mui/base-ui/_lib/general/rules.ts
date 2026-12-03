@@ -26,8 +26,9 @@ export const nativeRules = [
     patch: new URL("./-general-select-scroll-arrow.ts", import.meta.url),
   },
   {
-    matches: /^(?:checkbox\/indicator\/CheckboxIndicator|radio\/indicator\/RadioIndicator)\.tsx$/,
-    patch: new URL("./-general-choice-indicator.ts", import.meta.url),
+    matches:
+      /^(?:checkbox\/indicator\/CheckboxIndicator|radio\/indicator\/RadioIndicator|tabs\/panel\/TabsPanel)\.tsx$/,
+    patch: new URL("./-general-animated-presence.ts", import.meta.url),
   },
   {
     matches: /^(?:dialog|popover|preview-card|tooltip)\/portal\/\w+Portal\.tsx$/,

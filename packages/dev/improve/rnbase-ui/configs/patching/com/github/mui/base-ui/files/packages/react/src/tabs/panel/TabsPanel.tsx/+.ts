@@ -19,7 +19,7 @@ export default definePatch({
     edits.push(animationImport.replace(""));
     edits.push(
       one("useOpenChangeComplete($PARAMS);").replace(
-        "useIsoLayoutEffect(() => { if (!open && mounted) { setMounted(false); } }, [open, mounted, setMounted]);",
+        "useIsoLayoutEffect(() => { if (!open && mounted && onExit == null) { setMounted(false); } }, [open, mounted, onExit, setMounted]);",
       ),
     );
     const inert = one("inertValue(!open)");

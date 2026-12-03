@@ -1228,7 +1228,7 @@ const dedicatedCases = {
     ],
   },
   "field/error/FieldError.test.tsx": {
-    "field-error-animation.native.test.tsx": [
+    "component-presence-animation.native.test.tsx": [
       "<Field.Error /> › animations › triggers enter animation via data-starting-style when mounting",
       "<Field.Error /> › animations › applies data-ending-style before unmount",
     ],
@@ -1654,7 +1654,8 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
-  "field-error-animation.native.test.tsx": {
+  "component-presence-animation.native.test.tsx": {
+    "<Tabs.Panel /> › animations › hides a kept panel after its exit and cancels the pending exit on reactivation": 1,
     "<Field.Error /> › animations › ignores a retained exit completion after a field error reopens": 1,
   },
   "number-field-form.native.test.tsx": {
