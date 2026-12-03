@@ -1,0 +1,91 @@
+{
+  "disabled": [
+    {
+      "deltaX": 0,
+      "deltaY": 1,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    }
+  ],
+  "readOnly": [
+    {
+      "deltaX": 0,
+      "deltaY": 1,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    }
+  ],
+  "optedOut": [
+    {
+      "deltaX": 0,
+      "deltaY": 1,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    },
+    {
+      "deltaX": 0,
+      "deltaY": -5,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    }
+  ],
+  "unfocused": [
+    {
+      "deltaX": 0,
+      "deltaY": 1,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    }
+  ],
+  "ctrl": [
+    {
+      "deltaX": 0,
+      "deltaY": 1,
+      "ctrlKey": true,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    }
+  ],
+  "horizontal": [
+    {
+      "deltaX": 100,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    },
+    {
+      "deltaX": -100,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    },
+    {
+      "deltaX": 100,
+      "deltaY": -0.5,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    },
+    {
+      "deltaX": -100,
+      "deltaY": 0.5,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    },
+    {
+      "deltaX": 0,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "parentCalls": 1,
+      "emittedEvents": 0
+    }
+  ]
+}

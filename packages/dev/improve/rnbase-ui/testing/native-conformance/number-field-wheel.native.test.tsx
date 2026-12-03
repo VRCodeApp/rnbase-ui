@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { NumberField } from "@rnbase-ui/react/number-field";
 import { findNodeHandle } from "react-native";
 import wheelEvents from "#number-field-wheel-events";
+import parentWheelEvents from "#number-field-wheel-parent-events";
 
 jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
@@ -52,7 +53,7 @@ async function dispatchWheel(index = 0, inputTag = registration().props.inputTag
   return nativeEvent;
 }
 
-async function renderFocusedField(props: NumberField.Root.Props) {
+async function renderWheelField(props: NumberField.Root.Props, focus = true) {
   const onValueChange = jest.fn();
   const onValueCommitted = jest.fn();
   await render(
@@ -66,8 +67,28 @@ async function renderFocusedField(props: NumberField.Root.Props) {
     </NumberField.Root>,
   );
   const input = screen.getByTestId("input");
-  await fireEvent(input, "focus", { nativeEvent: {} });
+  if (focus) await fireEvent(input, "focus", { nativeEvent: {} });
   return { input, onValueChange, onValueCommitted };
+}
+
+function expectWheelAtParent(
+  mode: keyof typeof parentWheelEvents,
+  registered: boolean,
+  vectors: Array<[deltaX: number, deltaY: number, ctrlKey?: boolean]>,
+) {
+  const binding = screen.queryByTestId("wheel-registration", { includeHiddenElements: true });
+  if (registered) expect(binding?.props.inputTag).toEqual(expect.any(Number));
+  else expect(binding).toBeNull();
+  // The editor on the JVM saw these motions. Each reached its native parent without a JS payload.
+  expect(parentWheelEvents[mode]).toEqual(
+    vectors.map(([deltaX, deltaY, ctrlKey = false]) => ({
+      deltaX,
+      deltaY,
+      ctrlKey,
+      parentCalls: 1,
+      emittedEvents: 0,
+    })),
+  );
 }
 
 async function wheel(deltaY: number, deltaX = 0, shiftKey = false) {
@@ -119,8 +140,68 @@ describe("<NumberField />", () => {
   });
 
   describe("prop: allowWheelScrub", () => {
+    it("does not scrub on wheel when disabled", async () => {
+      const { input, onValueChange } = await renderWheelField(
+        { defaultValue: 5, disabled: true },
+        false,
+      );
+      expectWheelAtParent("disabled", false, [[0, 1]]);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(input).toHaveDisplayValue("5");
+    });
+
+    it("does not scrub on wheel when readOnly", async () => {
+      const { input, onValueChange } = await renderWheelField({ defaultValue: 5, readOnly: true });
+      expectWheelAtParent("readOnly", false, [[0, 1]]);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(input).toHaveDisplayValue("5");
+    });
+
+    it("should not allow the user to scrub the input value with the mouse wheel if `allowWheelScrub` is `false`", async () => {
+      const { input, onValueChange } = await renderWheelField({
+        defaultValue: 5,
+        allowWheelScrub: false,
+      });
+      expectWheelAtParent("optedOut", false, [
+        [0, 1],
+        [0, -5],
+      ]);
+      expect(input).toHaveDisplayValue("5");
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("does not scrub on wheel while pinch-zooming (ctrlKey)", async () => {
+      const { input, onValueChange } = await renderWheelField({ defaultValue: 5 });
+      expectWheelAtParent("ctrl", true, [[0, 1, true]]);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(input).toHaveDisplayValue("5");
+    });
+
+    it("does not scrub on wheel when the input is not focused", async () => {
+      const { input, onValueChange } = await renderWheelField({ defaultValue: 5 }, false);
+      expectWheelAtParent("unfocused", true, [[0, 1]]);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(input).toHaveDisplayValue("5");
+    });
+
+    it("does not scrub on a horizontal wheel event, and lets it scroll the page", async () => {
+      const { input, onValueChange, onValueCommitted } = await renderWheelField({
+        defaultValue: 5,
+      });
+      expectWheelAtParent("horizontal", true, [
+        [100, 0],
+        [-100, 0],
+        [100, -0.5],
+        [-100, 0.5],
+        [0, 0],
+      ]);
+      expect(input).toHaveDisplayValue("5");
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(onValueCommitted).not.toHaveBeenCalled();
+    });
+
     it("should allow the user to scrub the input value with the mouse wheel", async () => {
-      const { input } = await renderFocusedField({ defaultValue: 5 });
+      const { input } = await renderWheelField({ defaultValue: 5 });
       await wheel(1);
       expect(input).toHaveDisplayValue("4");
       await wheel(-1);
@@ -128,7 +209,7 @@ describe("<NumberField />", () => {
     });
 
     it("scrubs on a vertical wheel event that carries horizontal noise", async () => {
-      const { input } = await renderFocusedField({ defaultValue: 5 });
+      const { input } = await renderWheelField({ defaultValue: 5 });
       await wheel(1, -0.5);
       expect(input).toHaveDisplayValue("4");
       await wheel(-1, 0.5);
@@ -138,7 +219,7 @@ describe("<NumberField />", () => {
     });
 
     it("uses largeStep when shift is held and the browser swaps the wheel axis", async () => {
-      const { input } = await renderFocusedField({ defaultValue: 0, largeStep: 10 });
+      const { input } = await renderWheelField({ defaultValue: 0, largeStep: 10 });
       await wheel(0, -100, true);
       expect(input).toHaveDisplayValue("10");
       await wheel(0, 100, true);
@@ -150,13 +231,13 @@ describe("<NumberField />", () => {
     });
 
     it("uses largeStep when shift is held during wheel", async () => {
-      const { onValueChange } = await renderFocusedField({ defaultValue: 0, largeStep: 10 });
+      const { onValueChange } = await renderWheelField({ defaultValue: 0, largeStep: 10 });
       await wheel(-1, 0, true);
       expect(onValueChange.mock.lastCall?.[0]).toBe(10);
     });
 
     it("calls onValueChange and onValueCommitted on wheel", async () => {
-      const { input, onValueChange, onValueCommitted } = await renderFocusedField({
+      const { input, onValueChange, onValueCommitted } = await renderWheelField({
         defaultValue: 5,
       });
       await wheel(1);
@@ -171,7 +252,7 @@ describe("<NumberField />", () => {
     });
 
     it("does not commit when a wheel step is a no-op at the boundary", async () => {
-      const { input, onValueChange, onValueCommitted } = await renderFocusedField({
+      const { input, onValueChange, onValueCommitted } = await renderWheelField({
         defaultValue: 5,
         max: 5,
       });
@@ -182,7 +263,7 @@ describe("<NumberField />", () => {
     });
 
     it("syncs the visible input value when using the mouse wheel after pasting", async () => {
-      const { input, onValueChange } = await renderFocusedField({ defaultValue: 10 });
+      const { input, onValueChange } = await renderWheelField({ defaultValue: 10 });
       await fireEvent(input, "selectionChange", {
         nativeEvent: { selection: { start: 0, end: 2 } },
       });

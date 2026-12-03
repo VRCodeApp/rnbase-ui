@@ -33,6 +33,15 @@ const behaviorGaps = [...controlGaps, ...choiceControls.behaviorGaps];
 const nativeControlModule = (path) =>
   `../../../../../../../npm/@rnbase-ui/react/dist/native/${path}`;
 
+const numberFieldParentWheelCases = [
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel when disabled",
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel when readOnly",
+  "<NumberField /> › prop: allowWheelScrub › should not allow the user to scrub the input value with the mouse wheel if `allowWheelScrub` is `false`",
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel while pinch-zooming (ctrlKey)",
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel when the input is not focused",
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on a horizontal wheel event, and lets it scroll the page",
+];
+
 const numberFieldWheelCases = [
   "<NumberField /> › prop: allowWheelScrub › should allow the user to scrub the input value with the mouse wheel",
   "<NumberField /> › prop: allowWheelScrub › scrubs on a vertical wheel event that carries horizontal noise",
@@ -1514,6 +1523,7 @@ const dedicatedCases = {
       "<NumberField /> › pasting at the caret › keeps the caret just after the pasted text",
     ],
     "number-field-wheel.native.test.tsx": [
+      ...numberFieldParentWheelCases,
       ...numberFieldWheelCases,
       "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
     ],
@@ -1713,6 +1723,12 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...numberFieldParentWheelCases.map((title) => ({
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title,
+    remaining:
+      "The packed input registration matches its public props. On the Android JVM each excluded motion reaches the actual ScrollView parent without a bridge event. Physical gestures, browser zoom and document scrolling remain unverified.",
+  })),
   ...numberFieldWheelCases.map((title) => ({
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title,

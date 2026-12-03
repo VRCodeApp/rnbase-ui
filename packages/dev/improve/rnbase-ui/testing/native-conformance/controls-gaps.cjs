@@ -99,11 +99,6 @@ const behaviorGaps = [
     "Reads browser VisualViewport and document viewport geometry.",
   ),
   ...gaps(
-    "number-field/root/NumberFieldRoot.test.tsx",
-    / › prop: allowWheelScrub › (does not scrub on wheel|should not allow the user|does not scrub on a horizontal wheel)/,
-    "Requires browser WheelEvent axes, modifiers, cancellation or default scrolling.",
-  ),
-  ...gaps(
     "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
     / › wheel › /,
     "Requires browser wheel dispatch, scroll chaining and cancellation at a DOM scroll boundary.",

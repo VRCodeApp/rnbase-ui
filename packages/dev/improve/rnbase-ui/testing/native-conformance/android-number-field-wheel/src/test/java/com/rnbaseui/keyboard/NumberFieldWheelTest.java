@@ -100,6 +100,7 @@ public class NumberFieldWheelTest {
   private ReactViewGroup registration;
   private RnbaseNumberFieldWheelManager manager;
   private long time;
+  private int parentWheelCalls;
 
   @Before
   public void mount() {
@@ -124,7 +125,12 @@ public class NumberFieldWheelTest {
     assertEquals("onNumberFieldWheel",
         ((java.util.Map<?, ?>) manager.getExportedCustomDirectEventTypeConstants()
             .get("topNumberFieldWheel")).get("registrationName"));
-    scroll = new ScrollView(activity);
+    scroll = new ScrollView(activity) {
+      @Override public boolean onGenericMotionEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) parentWheelCalls++;
+        return super.onGenericMotionEvent(event);
+      }
+    };
     content = new LinearLayout(activity);
     content.setOrientation(LinearLayout.VERTICAL);
     content.addView(new View(activity), 300, 120);
@@ -236,6 +242,57 @@ public class NumberFieldWheelTest {
     assertTrue(send(0, -1, 0, InputDevice.SOURCE_MOUSE, MotionEvent.ACTION_SCROLL));
     assertEquals(1, EventBridge.events.size());
     assertEquals(INITIAL_SCROLL, scroll.getScrollY());
+  }
+
+  @Test
+  public void passesEveryExcludedOriginalWheelEventToTheScrollParent() throws Exception {
+    JSONObject routes = new JSONObject();
+    input.setText("5");
+    // The disabled, read-only and opted-out public fields do not register the editor.
+    manager.setInputTag(registration, 0);
+    other.requestFocusFromJS();
+    input.setEnabled(false);
+    capturePassedWheel(routes, "disabled", 0, 1, 0);
+    input.setEnabled(true);
+    input.requestFocusFromJS();
+    input.setKeyListener(null);
+    assertSame(input, scroll.findFocus());
+    capturePassedWheel(routes, "readOnly", 0, 1, 0);
+    input.setKeyListener(other.getKeyListener());
+    capturePassedWheel(routes, "optedOut", 0, 1, 0);
+    capturePassedWheel(routes, "optedOut", 0, -5, 0);
+
+    manager.setInputTag(registration, INPUT_TAG);
+    other.requestFocusFromJS();
+    assertSame(other, scroll.findFocus());
+    capturePassedWheel(routes, "unfocused", 0, 1, 0);
+    input.requestFocusFromJS();
+    assertSame(input, scroll.findFocus());
+    capturePassedWheel(routes, "ctrl", 0, 1, KeyEvent.META_CTRL_LEFT_ON);
+    capturePassedWheel(routes, "horizontal", 100, 0, 0);
+    capturePassedWheel(routes, "horizontal", -100, 0, 0);
+    capturePassedWheel(routes, "horizontal", 100, -0.5f, 0);
+    capturePassedWheel(routes, "horizontal", -100, 0.5f, 0);
+    capturePassedWheel(routes, "horizontal", 0, 0, 0);
+    String receipt = System.getProperty("rnbase.wheel.parentReceipt");
+    if (receipt != null) Files.writeString(Path.of(receipt), routes.toString(2) + "\n");
+  }
+
+  private void capturePassedWheel(JSONObject routes, String mode, float deltaX, float deltaY,
+      int modifiers) throws Exception {
+    scroll.scrollTo(0, INITIAL_SCROLL);
+    parentWheelCalls = 0;
+    send(-deltaX, -deltaY, modifiers, InputDevice.SOURCE_MOUSE, MotionEvent.ACTION_SCROLL);
+    assertEquals(mode, 1, parentWheelCalls);
+    assertEquals("5", input.getText().toString());
+    assertTrue(mode, EventBridge.events.isEmpty());
+    JSONObject sample = new JSONObject();
+    sample.put("deltaX", deltaX);
+    sample.put("deltaY", deltaY);
+    sample.put("ctrlKey", (modifiers & KeyEvent.META_CTRL_MASK) != 0);
+    sample.put("parentCalls", parentWheelCalls);
+    sample.put("emittedEvents", EventBridge.events.size());
+    routes.append(mode, sample);
   }
 
   private void captureWheel(JSONArray payloads, float deltaX, float deltaY, int modifiers,
