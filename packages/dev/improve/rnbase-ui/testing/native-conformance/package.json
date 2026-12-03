@@ -41,6 +41,7 @@
     "#private-floating-portal": "./private-floating-portal.js",
     "#private-client-point-fixture": "./private-client-point-fixture.jsx",
     "#private-pointer-popup-fixture": "./private-pointer-popup-fixture.jsx",
+    "#private-delay-tree-fixture": "./private-delay-tree-fixture.jsx",
     "#private-typeahead-fixture": "./private-typeahead-fixture.jsx",
     "#selection": "./selection.cjs",
     "#select-keyboard-fixture": "./select-keyboard-fixture.jsx",
