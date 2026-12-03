@@ -4,6 +4,45 @@ import { render, screen } from "@testing-library/react-native";
 import { Combobox } from "@rnbase-ui/react/combobox";
 
 describe("<Combobox.Root /> › server-side rendering", () => {
+  it("does not link Combobox.Label to trigger before hydration", async () => {
+    type ServerProps = { nativeID?: string; accessibilityLabelledBy?: string | string[] };
+    const label = jest.fn((_props: ServerProps) => <>Food</>);
+    const trigger = jest.fn((_props: ServerProps) => <>Open</>);
+    expect(
+      renderToStaticMarkup(
+        <Combobox.Root inline>
+          <Combobox.Label testID="label" render={label}>
+            Food
+          </Combobox.Label>
+          <Combobox.Trigger testID="trigger" render={trigger}>
+            Open
+          </Combobox.Trigger>
+          <Combobox.Input testID="input" render={() => <React.Fragment />} />
+        </Combobox.Root>,
+      ),
+    ).toBe("FoodOpen");
+    expect(label).toHaveBeenCalledTimes(1);
+    expect(trigger).toHaveBeenCalledTimes(1);
+    const labelProps = label.mock.calls[0][0];
+    const triggerProps = trigger.mock.calls[0][0];
+    expect(labelProps.nativeID).toEqual(expect.stringMatching(/\S/));
+    expect(triggerProps.nativeID).toEqual(expect.stringMatching(/\S/));
+    expect(triggerProps.nativeID).not.toBe(labelProps.nativeID);
+    expect(triggerProps.accessibilityLabelledBy).toBeUndefined();
+
+    await render(
+      <Combobox.Root>
+        <Combobox.Label testID="label">Food</Combobox.Label>
+        <Combobox.Trigger testID="trigger">Open</Combobox.Trigger>
+      </Combobox.Root>,
+    );
+    const mountedLabel = screen.getByTestId("label");
+    expect(mountedLabel.props.nativeID).toEqual(expect.stringMatching(/\S/));
+    expect(screen.getByTestId("trigger")).toHaveProp("accessibilityLabelledBy", [
+      mountedLabel.props.nativeID,
+    ]);
+  });
+
   it("sets combobox aria attributes on the input", async () => {
     const nativeProps = {
       role: "combobox",

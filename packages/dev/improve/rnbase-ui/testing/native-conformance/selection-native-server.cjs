@@ -44,6 +44,7 @@ module.exports = {
       "combobox-server-accessibility.native.test.tsx": [
         `${combobox} › sets combobox aria attributes on the input`,
         `${combobox} › sets combobox aria attributes on the trigger when input is inside popup`,
+        `${combobox} › does not link Combobox.Label to trigger before hydration`,
       ],
     },
     [fieldRoot]: { [fieldCheckboxFixture]: fieldLabelCases },
