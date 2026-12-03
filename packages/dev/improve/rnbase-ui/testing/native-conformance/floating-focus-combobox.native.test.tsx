@@ -1,8 +1,9 @@
 import * as React from "react";
+import { registerSharedHelper } from "#shared-upstream";
 import { Button } from "@rnbase-ui/react/button";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Popover } from "@rnbase-ui/react/popover";
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo, findNodeHandle, TextInput, View } from "react-native";
 import {
   deliverAcceptedNativeFocus as deliverFocus,
@@ -360,3 +361,71 @@ describe("native Combobox focus transitions", () => {
     expect(combo.requests).not.toHaveBeenCalled();
   });
 });
+
+const droppedMarkKey = require("#combobox-dropped-mark-key") as {
+  focusedTag: number;
+  key: string;
+};
+
+registerSharedHelper(
+  "src/combobox/root/ComboboxRoot.test.tsx",
+  "popupConformanceTests",
+  { Combobox },
+  {
+    nativeOnly: true,
+    nativeFile: "floating-focus-combobox.native.test.tsx",
+    registerNative({
+      createComponent,
+      render,
+    }: {
+      createComponent(props: {
+        root: { defaultOpen: boolean; onOpenChange: (open: boolean, details: Change) => void };
+        trigger: { "data-testid": string };
+        popup: { "data-testid": string };
+      }): React.ReactElement;
+      render(element: React.ReactElement): Promise<unknown>;
+    }) {
+      describe("Popup conformance", () => {
+        describe("IME dismissal", () => {
+          it("dismisses after a composition is dropped without compositionend", async () => {
+            const changes = jest.fn();
+            await render(
+              createComponent({
+                root: { defaultOpen: true, onOpenChange: changes },
+                trigger: { "data-testid": "trigger" },
+                popup: { "data-testid": "popup" },
+              }),
+            );
+            const editor = node("trigger");
+            const blur = await focusFixtureInput(editor);
+            try {
+              const tag = findNodeHandle(nativePublicHost(editor));
+              const scopes = screen
+                .getAllByTestId("hardware-scope", hidden)
+                .filter((scope) => scope.props.inputTag === tag);
+              expect(scopes).toHaveLength(1);
+              expect(scopes[0]).toHaveProp("keyBindings", expect.arrayContaining(["Escape"]));
+              expect(TextInput.State.currentlyFocusedInput() === nativePublicHost(editor)).toBe(
+                true,
+              );
+              expect(node("popup")).toBeVisible();
+              expect(changes).not.toHaveBeenCalled();
+
+              // PopupImeEscapeTest obtains this release from the stock input connection and
+              // key scope after the mark drops. Only the surface-local React tag changes.
+              const nativeEvent = { ...droppedMarkKey, focusedTag: tag };
+              await act(() => scopes[0]!.props.onHardwareKey({ nativeEvent }));
+              expect(changes.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+                [false, "escape-key"],
+              ]);
+              expect(changes.mock.calls[0]![1].event).toBe(nativeEvent);
+              await waitFor(() => expect(screen.queryByTestId("popup")).toBeNull());
+            } finally {
+              await blur();
+            }
+          });
+        });
+      });
+    },
+  },
+);

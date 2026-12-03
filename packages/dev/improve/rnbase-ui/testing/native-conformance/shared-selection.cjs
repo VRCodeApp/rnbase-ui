@@ -198,12 +198,26 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     ime,
     ["preserves the popup for an IME Escape identified by $name"],
   );
-  addGaps(
-    registration,
-    ime,
-    ["dismisses after a composition is dropped without compositionend"],
-    "The original dispatches compositionstart on the popup and delivers the first unmarked Escape with no intervening compositionend. Native has no composition lifecycle event for the popup. An unmarked Escape after a composing key is exercised in the separate isComposing row.",
-  );
+  if (part === "Combobox") {
+    addCases(
+      {
+        ...registration,
+        nativeFile: "floating-focus-combobox.native.test.tsx",
+        implementation: "native",
+        remaining:
+          "The mounted Android editor loses its composing span without finishComposingText. The first subsequent Escape from the packed key scope closes the default-open public Combobox once. Browser compositionstart on the popup, installed IME key routing and iOS remain open.",
+      },
+      ime,
+      ["dismisses after a composition is dropped without compositionend"],
+    );
+  } else {
+    addGaps(
+      registration,
+      ime,
+      ["dismisses after a composition is dropped without compositionend"],
+      "The original dispatches compositionstart on the popup and delivers the first unmarked Escape with no intervening compositionend. Native has no composition lifecycle event for the popup. An unmarked Escape after a composing key is exercised in the separate isComposing row.",
+    );
+  }
   if (part !== "Combobox") {
     const completion = `${popup} › prop: onOpenChangeComplete`;
     const animated = {
