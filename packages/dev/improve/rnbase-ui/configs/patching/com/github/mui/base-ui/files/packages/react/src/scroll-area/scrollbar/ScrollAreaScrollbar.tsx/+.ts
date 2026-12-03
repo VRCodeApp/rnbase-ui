@@ -42,6 +42,7 @@ type Drag = {
   start: Touch;
   latest: Touch;
   offset: number;
+  target?: number;
 };`,
       );
       module.remove(
@@ -136,7 +137,8 @@ const updateDrag = useStableCallback((drag: Drag) => {
       return;
     }
     const delta = (page(drag.latest) - page(drag.start)) * (reversed ? -1 : 1);
-    root.scrollTo(axis, drag.offset + (delta * max) / thumb.travel);
+    drag.target = drag.offset + (delta * max) / thumb.travel;
+    root.scrollTo(axis, drag.target);
   });
 
 function start(touch: Touch, position: number) {
@@ -208,6 +210,9 @@ function start(touch: Touch, position: number) {
     onResponderRelease(event: GestureResponderEvent) {
       const drag = dragRef.current;
       if (!drag || event.nativeEvent.identifier !== drag.start.identifier) return;
+      if (drag.target !== undefined && root.scrollbarGestures.current[drag.axis] === 1) {
+        root.scrollTo(drag.axis, drag.target, true);
+      }
       finish();
     },
     onResponderTerminate: finish,

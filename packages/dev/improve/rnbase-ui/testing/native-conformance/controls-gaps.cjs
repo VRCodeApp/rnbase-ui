@@ -113,11 +113,6 @@ const behaviorGaps = [
     "Asserts that a secondary DOM mouse button does not capture a pointer or modify the CSS scroll-snap style. Native touch responders do not expose a button field or DOM capture.",
   ),
   ...gaps(
-    "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
-    / › scroll snap on track press › /,
-    "Requires temporarily disabling CSS scroll-snap during a DOM track press.",
-  ),
-  ...gaps(
     "scroll-area/viewport/ScrollAreaViewport.test.tsx",
     / › subtree animations › | › without the Web Animations API › /,
     "Requires DOM subtree animations and the Web Animations API.",

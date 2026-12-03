@@ -23,7 +23,6 @@ import { useRenderElement } from "../../internals/useRenderElement";`,
       module.remove(
         "import from @base-ui/utils/platform",
         "import from @base-ui/utils/useTimeout",
-        "import from @base-ui/utils/clamp",
         "import from @base-ui/utils/empty",
         "import from ../../internals/types",
       );
@@ -33,6 +32,7 @@ import { useRenderElement } from "../../internals/useRenderElement";`,
   getScrollExtent,
   useScrollAreaRootContext,
   type Axis,
+  type ScrollMetrics,
 } from "../root/ScrollAreaRootContext";`,
       );
       module.before(
@@ -66,7 +66,35 @@ export interface ScrollAreaViewportProps
 
 const ScrollHost = host("rn-scroll-view");
 
-type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;`,
+type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
+
+function getScrollbarSnapOffset(offset: number, metrics: ScrollMetrics, policy: ScrollViewProps) {
+  const max = getScrollExtent(metrics);
+  const clampOffset = (value: number) => clamp(value, 0, max);
+  const { snapToOffsets, snapToInterval, pagingEnabled, snapToStart, snapToEnd, snapToAlignment } = policy;
+  if (snapToOffsets?.length) {
+    if (
+      (snapToStart === false && offset <= snapToOffsets[0]) ||
+      (snapToEnd === false && offset >= snapToOffsets[snapToOffsets.length - 1])
+    ) {
+      return offset;
+    }
+    let nearest = offset < max / 2 ? 0 : max;
+    for (const stop of snapToOffsets) {
+      const candidate = clampOffset(stop);
+      const distance = Math.abs(candidate - offset);
+      const nearestDistance = Math.abs(nearest - offset);
+      if (distance < nearestDistance || (distance === nearestDistance && candidate > nearest)) {
+        nearest = candidate;
+      }
+    }
+    return nearest;
+  }
+  // Non-start alignments and automatic child snapping differ across the native hosts.
+  if (snapToAlignment && snapToAlignment !== "start") return offset;
+  const interval = snapToInterval || (pagingEnabled ? metrics.viewport : 0);
+  return interval > 0 ? clampOffset(Math.round(offset / interval) * interval) : offset;
+}`,
       );
       module.remove(
         "import from ../../internals/direction-context/DirectionContext",
@@ -129,17 +157,30 @@ const y = React.useRef<ScrollInstance>(null);
 
 const gestures = React.useRef({ x: false, y: false });
 
+const pendingScrollbarSnap = React.useRef<{ axis: Axis; offset: number } | null>(null);
+
 const attachedRef = useMergedRefs(forwardedRef, outerAxis === "x" ? x : y);
 
 const physicalRtlX = Platform.OS === "android" && direction === "rtl";
 
-const moveX = useStableCallback((offset: number) => {
+const moveX = useStableCallback((offset: number, settle = false) => {
+    if (settle) {
+      pendingScrollbarSnap.current = { axis: "x", offset };
+      return;
+    }
     const target = physicalRtlX ? getScrollExtent(metrics.x) - offset : offset;
     x.current?.scrollTo({ x: target, animated: false });
   });
 
+const moveY = useStableCallback((offset: number, settle = false) => {
+    if (settle) {
+      pendingScrollbarSnap.current = { axis: "y", offset };
+      return;
+    }
+    y.current?.scrollTo({ y: offset, animated: false });
+  });
+
 React.useLayoutEffect(() => {
-    const moveY = (offset: number) => y.current?.scrollTo({ y: offset, animated: false });
     if (twoAxes || horizontal) commands.current.x = moveX;
     else update("x", { content: 0, viewport: 0, offset: 0 });
     if (!horizontal) commands.current.y = moveY;
@@ -158,7 +199,7 @@ React.useLayoutEffect(() => {
         update("y", { content: 0, viewport: 0, offset: 0 });
       }
     };
-  }, [commands, endScroll, horizontal, moveX, twoAxes, update]);
+  }, [commands, endScroll, horizontal, moveX, moveY, twoAxes, update]);
 
 const updateScroll = useStableCallback((axis: Axis, event: ScrollEvent) => {
     const { contentOffset, contentSize, layoutMeasurement, responderIgnoreScroll } =
@@ -205,6 +246,7 @@ function scrollProps(axis: Axis): ScrollViewProps {
         updateScroll(axis, event);
       },
       onScrollBeginDrag(event) {
+        if (pendingScrollbarSnap.current?.axis === axis) pendingScrollbarSnap.current = null;
         gestures.current[axis] = true;
         beginScroll(axis);
         onScrollBeginDrag?.(event);
@@ -279,6 +321,24 @@ const inner = twoAxes ? (
       elementProps,
     ],
     stateAttributesMapping: scrollAreaStateAttributesMapping,
+  });
+
+// A ScrollView command bypasses the native end-of-drag snap calculation.
+React.useLayoutEffect(() => {
+    const pending = pendingScrollbarSnap.current;
+    if (!pending) return;
+    pendingScrollbarSnap.current = null;
+    if (pending.axis !== outerAxis || scrollbarDragCounts[outerAxis] > 0 || !React.isValidElement<ScrollViewProps>(element)) {
+      return;
+    }
+    const policy = element.props;
+    // A replacement host can intentionally change or consume the public policy.
+    if (policy.snapToOffsets !== snapToOffsets || policy.snapToInterval !== snapToInterval ||
+        policy.pagingEnabled !== pagingEnabled) {
+      return;
+    }
+    const target = getScrollbarSnapOffset(pending.offset, metrics[outerAxis], policy);
+    if (target !== pending.offset) (outerAxis === "x" ? moveX : moveY)(target);
   });`,
         );
         body.remove("const contextValue");

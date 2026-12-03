@@ -1280,6 +1280,7 @@ const dedicatedCases = {
       "<ScrollArea.Scrollbar /> › track click by axis › scrolls down when clicking below the thumb on a vertical track",
       "<ScrollArea.Scrollbar /> › track click by axis › scrolls right when clicking the end of a horizontal LTR track",
       "<ScrollArea.Scrollbar /> › track click by axis › scrolls into the negative RTL range when clicking a horizontal RTL track",
+      "<ScrollArea.Scrollbar /> › scroll snap on track press › does not snap the initial jump-to-click position",
       "<ScrollArea.Scrollbar /> › non-positive thumb offset › does not jump the scroll when dragging a thumb that fills the track",
       "<ScrollArea.Scrollbar /> › non-positive thumb offset › does not jump the scroll when dragging a thumb taller than the track",
       "<ScrollArea.Scrollbar /> › non-positive thumb offset › does not jump the scroll when clicking a track whose thumb fills the track",
@@ -1687,6 +1688,11 @@ const nativeContracts = {
   },
   "scroll-area-gestures.native.test.tsx": {
     "<ScrollArea.Thumb /> › scroll snap › restores the latest snap offsets and paging policy when the thumb detaches": 1,
+    "<ScrollArea.Thumb /> › scroll snap › settles a moved interval thumb on release and only restores policy when canceled": 1,
+    "<ScrollArea.Thumb /> › scroll snap › leaves an unsnapped track and ordinary viewport drags at the native offset": 1,
+    "<ScrollArea.Thumb /> › scroll snap › preserves free scrolling outside the consumer's last offset": 1,
+    "<ScrollArea.Thumb /> › scroll snap › honors an intentional replacement viewport snap policy": 1,
+    "<ScrollArea.Scrollbar /> › scroll snap on track press › settles Android RTL at the corresponding physical offset": 1,
     "<ScrollArea.Scrollbar /> › track pointer down › keeps the measured overflowing viewport stationary without a mounted thumb": 1,
     "<ScrollArea.Scrollbar /> › track pointer down › finishes an active gesture when the thumb detaches from its mounted track": 1,
     "<ScrollArea.Scrollbar /> › track pointer down › finishes an active track gesture when its viewport detaches": 1,
@@ -2405,6 +2411,13 @@ const behaviorResiduals = [
       "<ScrollArea.Scrollbar /> › track click by axis › scrolls into the negative RTL range when clicking a horizontal RTL track",
     remaining:
       "The iOS RTL track moves toward the logical end using stock ScrollView nonnegative horizontal offsets. Negative scrollLeft is a browser convention.",
+  },
+  {
+    file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+    title:
+      "<ScrollArea.Scrollbar /> › scroll snap on track press › does not snap the initial jump-to-click position",
+    remaining:
+      "The packed native ScrollView uses the original 400-point viewport, 2000-point content, 900-point jump and neighboring 800- and 1000-point stops. Chromium CSS scroll-snap restoration and DOM pointer dispatch remain browser assertions.",
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",

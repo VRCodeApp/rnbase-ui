@@ -41,14 +41,19 @@ function layout(width: number, height: number) {
   return { nativeEvent: { layout: { x: 0, y: 0, width, height } } };
 }
 
-function scroll(offset: number, horizontal: boolean, content: number) {
+function scroll(
+  offset: number,
+  horizontal: boolean,
+  content: number,
+  viewportWidth = viewportSize,
+) {
   return {
     nativeEvent: {
       contentOffset: horizontal ? { x: offset, y: 0 } : { x: 0, y: offset },
       contentSize: horizontal
         ? { width: content, height: viewportSize }
         : { width: viewportSize, height: content },
-      layoutMeasurement: { width: viewportSize, height: viewportSize },
+      layoutMeasurement: { width: viewportWidth, height: viewportSize },
     },
   };
 }
@@ -60,12 +65,15 @@ type ExampleProps = {
   horizontal?: boolean;
   direction?: "ltr" | "rtl";
   content?: number;
+  viewportWidth?: number;
   trackLength?: number;
   thumbLength?: number;
   offset?: number;
   snapToInterval?: number;
   snapToOffsets?: number[];
   pagingEnabled?: boolean;
+  snapToEnd?: boolean;
+  viewportRender?: ScrollArea.Viewport.Props["render"];
   onPointerMove?: ScrollArea.Thumb.Props["onPointerMove"];
   onPointerUp?: ScrollArea.Thumb.Props["onPointerUp"];
 };
@@ -97,6 +105,8 @@ async function renderAxis(initial: ExampleProps = {}) {
     snapToInterval,
     snapToOffsets,
     pagingEnabled,
+    snapToEnd,
+    viewportRender,
     onPointerMove,
     onPointerUp,
   }: ExampleProps) {
@@ -111,6 +121,8 @@ async function renderAxis(initial: ExampleProps = {}) {
               snapToInterval={snapToInterval}
               snapToOffsets={snapToOffsets}
               pagingEnabled={pagingEnabled}
+              snapToEnd={snapToEnd}
+              render={viewportRender}
               onMomentumScrollEnd={onMomentumScrollEnd}
             >
               <ScrollArea.Content>
@@ -158,10 +170,19 @@ async function renderAxis(initial: ExampleProps = {}) {
   const setOffset = (offset: number) =>
     fireEvent.scroll(
       viewport(),
-      scroll(offset, initial.horizontal ?? false, initial.content ?? overflowingSize),
+      scroll(
+        offset,
+        initial.horizontal ?? false,
+        initial.content ?? overflowingSize,
+        initial.viewportWidth,
+      ),
     );
   if (initial.viewport !== false) {
-    await fireEvent(viewport(), "layout", layout(viewportSize, viewportSize));
+    await fireEvent(
+      viewport(),
+      "layout",
+      layout(initial.viewportWidth ?? viewportSize, viewportSize),
+    );
     await setOffset(initial.offset ?? 0);
   }
   if (initial.track !== false) {
@@ -334,6 +355,52 @@ describe("<ScrollArea.Scrollbar />", () => {
     });
   });
 
+  describe("scroll snap on track press", () => {
+    it("does not snap the initial jump-to-click position", async () => {
+      const stops = [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600];
+      const area = await renderAxis({
+        horizontal: true,
+        viewportWidth: 400,
+        trackLength: 400,
+        content: 2000,
+        snapToOffsets: stops,
+      });
+      await area.grant(220);
+      expect(area.viewport().props.snapToOffsets).toBeUndefined();
+      expect(area.scrollTo.mock.calls).toEqual([[{ x: 900, animated: false }]]);
+      await area.release(220);
+      expect(area.viewport()).toHaveProp("snapToOffsets", stops);
+      expect(area.scrollTo.mock.calls).toEqual([
+        [{ x: 900, animated: false }],
+        [{ x: 1000, animated: false }],
+      ]);
+    });
+
+    it("settles Android RTL at the corresponding physical offset", async () => {
+      const platform = jest.replaceProperty(Platform, "OS", "android");
+      try {
+        const area = await renderAxis({
+          horizontal: true,
+          direction: "rtl",
+          offset: 1600,
+          viewportWidth: 400,
+          trackLength: 400,
+          content: 2000,
+          snapToOffsets: [0, 800, 1000, 1600],
+        });
+        await area.grant(180);
+        expect(area.scrollTo.mock.calls).toEqual([[{ x: 700, animated: false }]]);
+        await area.release(180);
+        expect(area.scrollTo.mock.calls).toEqual([
+          [{ x: 700, animated: false }],
+          [{ x: 600, animated: false }],
+        ]);
+      } finally {
+        platform.restore();
+      }
+    });
+  });
+
   describe("non-positive thumb offset", () => {
     async function expectNoJump(trackLength: number, drag: boolean) {
       const area = await renderAxis({ trackLength, thumbLength: 16, offset: 400 });
@@ -461,6 +528,54 @@ describe("<ScrollArea.Thumb />", () => {
   });
 
   describe("scroll snap", () => {
+    it("settles a moved interval thumb on release and only restores policy when canceled", async () => {
+      const area = await renderAxis({ snapToInterval: 100 });
+      await area.grant(20);
+      await area.move(53);
+      await area.terminate();
+      expect(area.viewport()).toHaveProp("snapToInterval", 100);
+      expect(area.scrollTo.mock.calls).toEqual([[{ y: 165, animated: false }]]);
+      await area.grant(53);
+      await area.move(67);
+      await area.release(67);
+      expect(area.scrollTo.mock.calls).toEqual([
+        [{ y: 165, animated: false }],
+        [{ y: 235, animated: false }],
+        [{ y: 200, animated: false }],
+      ]);
+    });
+
+    it("leaves an unsnapped track and ordinary viewport drags at the native offset", async () => {
+      const area = await renderAxis();
+      await area.grant(90);
+      await area.release(90);
+      expect(area.scrollTo.mock.calls).toEqual([[{ y: 350, animated: false }]]);
+      await area.rerender({ snapToInterval: 100 });
+      const viewport = area.viewport();
+      await fireEvent(viewport, "scrollBeginDrag", scroll(350, false, overflowingSize));
+      await area.setOffset(375);
+      await fireEvent(viewport, "scrollEndDrag", scroll(375, false, overflowingSize));
+      expect(area.viewport()).toHaveProp("snapToInterval", 100);
+      expect(area.scrollTo).toHaveBeenCalledTimes(1);
+    });
+
+    it("preserves free scrolling outside the consumer's last offset", async () => {
+      const area = await renderAxis({ snapToOffsets: [100, 200], snapToEnd: false });
+      await area.grant(150);
+      await area.release(150);
+      expect(area.scrollTo.mock.calls).toEqual([[{ y: 650, animated: false }]]);
+    });
+
+    it("honors an intentional replacement viewport snap policy", async () => {
+      const viewportRender = <ScrollView snapToInterval={75} />;
+      const area = await renderAxis({ snapToInterval: 100, viewportRender });
+      await area.grant(90);
+      expect(area.viewport()).toHaveProp("snapToInterval", 75);
+      await area.release(90);
+      expect(area.viewport()).toHaveProp("snapToInterval", 75);
+      expect(area.scrollTo.mock.calls).toEqual([[{ y: 350, animated: false }]]);
+    });
+
     it("disables viewport scroll snap while dragging and restores it on release", async () => {
       const area = await renderAxis({ snapToInterval: 100 });
       expect(area.viewport()).toHaveProp("snapToInterval", 100);

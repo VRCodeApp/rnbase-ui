@@ -155,11 +155,13 @@ const update = useStableCallback(
     },
   );
 
-const scrollTo = useStableCallback((axis: Axis, offset: number) => {
+const scrollTo = useStableCallback((axis: Axis, offset: number, settle = false) => {
     const target = clamp(offset, 0, getScrollExtent(metrics[axis]));
-    beginScroll(axis);
-    update(axis, { offset: target }, true);
-    commands.current[axis]?.(target);
+    if (!settle) {
+      beginScroll(axis);
+      update(axis, { offset: target }, true);
+    }
+    commands.current[axis]?.(target, settle);
   });
 
 const threshold =
