@@ -11,6 +11,7 @@ import { nativeKeyboardEvent } from "../internals/nativeKeyboardEvent.native";
 import {
   useNativeFormRegistration,
   type NativeSubmitter,
+  type NativeSubmitterEvent,
 } from "../internals/form-context/NativeFormContext.native";
 import type { FormContext } from "../internals/form-context/FormContext";
 import type { FormProps } from "./Form.tsx";
@@ -119,8 +120,11 @@ export function useNativeFormSubmit<Values extends Record<string, any>>({
     }
     return first;
   });
-  const submitDefault = useStableCallback((event: React.KeyboardEvent) => {
-    resolveDefaultSubmitter()?.activate(event);
+  const submitDefault = useStableCallback((event: NativeSubmitterEvent) => {
+    const first = resolveDefaultSubmitter();
+    if (!first) return false;
+    first.activate(event);
+    return true;
   });
   const { elementRef } = context;
   const attachElement = React.useCallback((element: HTMLFormElement | null) => {

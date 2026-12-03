@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View } from "react-native";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
@@ -605,6 +605,62 @@ describe("<Field.Control />", () => {
     });
     expect(validate).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("validates when a disabled submit button blocks implicit submission", async () => {
+    const validate = jest.fn(() => null);
+    const onSubmit = jest.fn();
+    await render(
+      <Form onSubmit={onSubmit}>
+        <Field.Root validate={validate}>
+          <Field.Control defaultValue="a" testID="control" />
+        </Field.Root>
+        <Button type="submit" disabled>
+          submit
+        </Button>
+      </Form>,
+    );
+    await fireEvent(screen.getByTestId("control"), "submitEditing", { nativeEvent: { text: "a" } });
+    await waitFor(() => expect(validate).toHaveBeenCalledTimes(1));
+    expect(validate.mock.calls[0]).toEqual(expect.arrayContaining(["a"]));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("respects a canceled default button and activates the replacement submitter once", async () => {
+    const onSubmit = jest.fn();
+    const validate = jest.fn(() => null);
+    const cancel = jest.fn((event: { preventDefault(): void }) => event.preventDefault());
+    const next = jest.fn();
+    function App({ first }: { first: boolean }) {
+      return (
+        <Form onSubmit={onSubmit}>
+          <Field.Root validate={validate}>
+            <Field.Control testID="control" defaultValue="a" />
+          </Field.Root>
+          {first && (
+            <Button type="submit" onClick={cancel}>
+              First
+            </Button>
+          )}
+          <Button type="submit" onClick={next}>
+            Second
+          </Button>
+        </Form>
+      );
+    }
+    const view = await render(<App first />);
+    const submit = () =>
+      fireEvent(screen.getByTestId("control"), "submitEditing", { nativeEvent: { text: "a" } });
+    await submit();
+    await waitFor(() => expect(validate).toHaveBeenCalledTimes(1));
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(next).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+    await view.rerender(<App first={false} />);
+    await submit();
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(validate).toHaveBeenCalledTimes(2);
   });
 
   it("does not clear errors or validate when change is prevented", async () => {

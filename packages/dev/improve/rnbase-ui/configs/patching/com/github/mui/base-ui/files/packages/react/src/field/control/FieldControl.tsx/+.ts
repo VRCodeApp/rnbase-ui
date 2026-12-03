@@ -11,7 +11,7 @@ import type { TextInputProps } from "react-native";
 
 import { useControlled } from "@base-ui/utils/useControlled";`,
       );
-      module.remove("import from @base-ui/utils/useTimeout", "import from ../root/FieldRoot");
+      module.remove("import from ../root/FieldRoot");
       module.before(
         "import from ../../internals/labelable-provider/LabelableContext",
         `import { useNativeForm } from "../../internals/form-context/NativeFormContext.native";
@@ -141,6 +141,7 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
   const name = fieldName ?? nameProp;
   const inputRef = React.useRef<HTMLInputElement>(null);
   const formOwner = useNativeForm(form, inputRef);
+  const enterValidationTimeout = useTimeout();
   useNativeFieldForm(form, inputRef);
   const setFocused = useSetFieldFocused(disabled, inputRef);
   const isControlled = React.useRef(valueProp !== undefined).current;
@@ -277,10 +278,19 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
         return;
       }
       setTouched(true);
-      if (formOwner) {
-        formOwner.submit(event);
-      } else {
+      if (!formOwner) {
         void validation.commit(getValue());
+        return;
+      }
+      const { submitCountRef } = formOwner.context;
+      const before = submitCountRef.current;
+      if (!formOwner.submitDefault(event)) {
+        formOwner.submit(event);
+      } else if (submitCountRef.current === before) {
+        // A disabled submitter or canceled activation still validates this editor's latest value.
+        enterValidationTimeout.start(0, () => {
+          if (submitCountRef.current === before) void validation.commit(getValue());
+        });
       }
     },
   };

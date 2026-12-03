@@ -19,7 +19,7 @@ import { useButton } from "../internals/use-button";`,
         "import from ../internals/types",
         `import { useFieldsetRootContext } from "../fieldset/root/FieldsetRootContext";
 
-import { useNativeForm } from "../internals/form-context/NativeFormContext.native";
+import { useNativeForm, type NativeSubmitterEvent } from "../internals/form-context/NativeFormContext.native";
 
 import { prepareHostRenderProps } from "../rn-host.native";
 
@@ -101,27 +101,26 @@ const element = useRenderElement("button", componentProps, {
     ],
   });
 
-const activate = useStableCallback((keyEvent: React.KeyboardEvent) => {
+const activate = useStableCallback((sourceEvent: NativeSubmitterEvent) => {
     const target = buttonRef.current;
     if (!target || disabled) return;
     const { onPress } = prepareHostRenderProps(
       "button",
       element.props as Parameters<typeof prepareHostRenderProps>[1],
     ) as PressableProps;
-    // The key has already bubbled. The submitter gets a separate click with
-    // the original native payload and its own default and propagation state.
+    // The click keeps the native payload and has its own default and propagation state.
     let defaultPrevented = false;
     let propagationStopped = false;
     onPress?.({
       type: "click",
       target,
       currentTarget: target,
-      nativeEvent: keyEvent.nativeEvent,
-      bubbles: keyEvent.bubbles,
-      cancelable: keyEvent.cancelable,
-      eventPhase: keyEvent.eventPhase,
-      isTrusted: keyEvent.isTrusted,
-      timeStamp: keyEvent.timeStamp,
+      nativeEvent: sourceEvent.nativeEvent,
+      bubbles: sourceEvent.bubbles,
+      cancelable: sourceEvent.cancelable,
+      eventPhase: sourceEvent.eventPhase,
+      isTrusted: sourceEvent.isTrusted,
+      timeStamp: sourceEvent.timeStamp,
       get defaultPrevented() {
         return defaultPrevented;
       },

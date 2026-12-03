@@ -1227,6 +1227,7 @@ const dedicatedCases = {
   "field/control/FieldControl.test.tsx": {
     "field-validation.native.test.tsx": [
       "<Field.Control /> › does not clear errors or validate when change is prevented",
+      "<Field.Control /> › validates when a disabled submit button blocks implicit submission",
       "<Field.Control /> › validates once when Enter implicitly submits a form",
       "<Field.Control /> › id › updates the label association when the control is swapped",
     ],
@@ -1694,6 +1695,7 @@ const nativeContracts = {
     "<Field.Control /> native edit registration › submits the latest accepted edit from the active control": 1,
   },
   "field-validation.native.test.tsx": {
+    "<Field.Control /> › respects a canceled default button and activates the replacement submitter once": 1,
     "<Field.Control /> › validates comma-separated email addresses only when multiple is enabled": 1,
     "<Field.Root /> › prop: validate › publishes an imperative mount validation before any control registers": 1,
     "<Field.Root /> › prop: validate › async validation pending state › reads the current native constraint when asynchronous validation settles": 1,
@@ -2354,6 +2356,12 @@ const behaviorResiduals = [
       "The fixture delivers ArrowDown to the disabled host, observes a focus request on the exact enabled sibling, then delivers its host focus event. Physical key delivery and OS focus are outside the renderer.",
   },
   ...choiceControls.behaviorResiduals,
+  {
+    file: "src/field/control/FieldControl.test.tsx",
+    title: "<Field.Control /> › validates when a disabled submit button blocks implicit submission",
+    remaining:
+      "The native editor submit event validates the field once and the disabled default Button blocks submission. Physical keyboard delivery and browser implicit form submission remain open.",
+  },
   {
     file: "src/field/control/FieldControl.test.tsx",
     title: "<Field.Control /> › validates once when Enter implicitly submits a form",

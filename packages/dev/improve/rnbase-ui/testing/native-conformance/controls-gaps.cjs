@@ -147,7 +147,7 @@ const behaviorGaps = [
   ),
   ...gaps(
     "field/control/FieldControl.test.tsx",
-    /validates when Enter does not implicitly submit the form|validates when a disabled submit button blocks implicit submission|validates the latest value when Enter does not submit the form/,
+    /validates when Enter does not implicitly submit the form|validates the latest value when Enter does not submit the form/,
     "Depends on browser Enter keydown and the HTML form's implicit-submission algorithm. Native TextInput submits through submitEditing and its owning Form.",
   ),
   ...gaps(

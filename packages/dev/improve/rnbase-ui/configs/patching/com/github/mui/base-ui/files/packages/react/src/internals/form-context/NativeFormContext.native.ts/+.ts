@@ -3,21 +3,24 @@ import { createModule } from "#patch";
 export default createModule(
   "Register native controls and default submitters without an HTML form owner.",
   `import * as React from "react";
+import type { TextInputSubmitEditingEvent } from "react-native";
 import { compareNativeOrder } from "../composite/list/compareNativeOrder.native";
 import type { FormContext } from "./FormContext";
+
+export type NativeSubmitterEvent = React.KeyboardEvent | TextInputSubmitEditingEvent;
 
 export interface NativeFormContext {
   id: string | undefined;
   context: FormContext;
   submit: (event: unknown, submitter?: HTMLElement | null) => void;
   registerSubmitter: (submitter: NativeSubmitter) => () => void;
-  submitDefault: (event: React.KeyboardEvent) => void;
+  submitDefault: (event: NativeSubmitterEvent) => boolean;
   relayKeyDown: (event: React.KeyboardEvent) => void;
 }
 
 export interface NativeSubmitter {
   ref: NativeFormControlRef;
-  activate: (event: React.KeyboardEvent) => void;
+  activate: (event: NativeSubmitterEvent) => void;
 }
 
 export const NativeFormContext = React.createContext<NativeFormContext | null>(null);
