@@ -107,7 +107,7 @@ final class RnbaseOtpComposition implements InputFilter, TextWatcher, SpanWatche
     }
   }
 
-  private static boolean hasMark(Spannable text) {
+  static boolean hasMark(Spannable text) {
     if (text == null) return false;
     int start = BaseInputConnection.getComposingSpanStart(text);
     int end = BaseInputConnection.getComposingSpanEnd(text);

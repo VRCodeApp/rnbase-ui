@@ -1761,6 +1761,7 @@ const nativeContracts = {
     "<NumberField /> › does not validate a canceled TextInput edit of 77": 1,
   },
   "number-field-scrub.native.test.tsx": {
+    "<NumberField.ScrubArea /> › pointerdown guards › ignores non-primary pointer buttons": 1,
     "NumberField native scrub cancellation › commits the last accepted value when a later move is canceled": 1,
     "NumberField native scrub cancellation › clears scrubbing on responder termination without a stale commit": 1,
   },

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Pressable, Text } from "react-native";
 import { NumberField } from "@rnbase-ui/react/number-field";
 import { createResponderDispatcher, Target, touch } from "#responder-fixture";
@@ -72,6 +72,36 @@ describe("<NumberField.ScrubArea />", () => {
   });
 
   describe("pointerdown guards", () => {
+    it("ignores non-primary pointer buttons", async () => {
+      const { scrub, root, input, start, move, release } = await renderScrubber();
+      await start();
+      // Match the stock pointer and its compatibility touch by their surface coordinates.
+      const secondary = {
+        nativeEvent: {
+          pointerType: "mouse",
+          pointerId: 1,
+          button: 1,
+          buttons: 4,
+          pageX: 0,
+          pageY: 0,
+        },
+      };
+      await fireEvent(scrub, "pointerDown", secondary);
+      expect(root).not.toHaveProp("data-scrubbing");
+      expect(scrub.props.onStartShouldSetResponder(contact())).toBe(false);
+      await move(10);
+      // RN delivers pointer release independently. RNTL also checks responder eligibility here.
+      await act(() =>
+        scrub.props.onPointerUp({ nativeEvent: { ...secondary.nativeEvent, buttons: 0 } }),
+      );
+      await release(10);
+      expect(input).toHaveDisplayValue("0");
+      expect(scrub.props.onStartShouldSetResponder(contact())).toBe(true);
+      await fireEvent(scrub, "pointerDown", secondary);
+      await act(() => scrub.props.onPointerLeave(secondary));
+      expect(scrub.props.onStartShouldSetResponder(contact())).toBe(true);
+    });
+
     it("keeps a selection the consumer sets in onFocus when a mouse press focuses the input", async () => {
       let selection: { start: number; end: number } | undefined;
       let requestedFocus = false;

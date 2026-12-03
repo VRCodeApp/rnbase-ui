@@ -318,7 +318,7 @@ export function useAcceptedNativePortalFocusOut(
   store: PopupInteractionStore,
   enabled: boolean,
   directlyOwnsFocus: (target: NativeFocusTarget) => boolean,
-  isFocusHandoff?: (owner: PopupInteractionStore | undefined) => boolean,
+  isFocusHandoff?: (owner: PopupInteractionStore | undefined, target: NativeFocusTarget) => boolean,
 ) {
   const destination = React.useContext(NativePortalDestinationContext);
   const onFocus = useStableCallback<AcceptedFocusListener>((event, owner, previousOwner) => {
@@ -330,7 +330,7 @@ export function useAcceptedNativePortalFocusOut(
       directlyOwnsFocus(host) ||
       nativeOverlayDescendantContains(store, (element) => nativePortalContains(element, host));
     if (previous && target && ownsFocus(previous, previousOwner) &&
-        !ownsFocus(target, owner) && !isFocusHandoff?.(owner)) {
+        !ownsFocus(target, owner) && !isFocusHandoff?.(owner, target)) {
       store.setOpen(false, createChangeEventDetails("focus-out", event.nativeEvent as unknown as FocusEvent));
     }
   });

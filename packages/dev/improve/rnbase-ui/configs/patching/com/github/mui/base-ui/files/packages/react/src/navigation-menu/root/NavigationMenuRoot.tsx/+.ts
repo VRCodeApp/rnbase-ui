@@ -53,7 +53,7 @@ import {
   NativeOverlayContext,
 } from "../../utils/popups/portal/NativeOverlayLayer.native";
 
-import { markNativePortalTouch } from "../../utils/popups/portal/NativePortalHost.native";
+import { markNativePortalTouch, nativePortalContains, useAcceptedNativePortalFocusOut } from "../../utils/popups/portal/NativePortalHost.native";
 
 import {
   NavigationMenuRootContext,
@@ -415,6 +415,18 @@ const layer = React.useMemo(() => ({ ...parentLayer, store }), [parentLayer, sto
 const parentMenuStore = parent?.store;
 const hasMenuParent = parentMenuStore != null && parentMenuStore === parentLayer.store;
 const sharesParentFocusScope = hasMenuParent && !positionerElement;
+const handledBlurDestination = React.useRef<EventTarget | null>(null);
+
+useAcceptedNativePortalFocusOut(
+  store,
+  open && !sharesParentFocusScope,
+  (target) => [rootRef.current, popupElement, viewport].some((element) => nativePortalContains(element, target)),
+  (_owner, target) => {
+    const handled = handledBlurDestination.current === target;
+    handledBlurDestination.current = null;
+    return handled || getMenuFocusOwner() !== store;
+  },
+);
 
 React.useLayoutEffect(() => {
   if (hasMenuParent) {
@@ -504,6 +516,7 @@ const hoverProps: NavigationMenuRootContext["hoverProps"] = {
   };
 
 function handleBlur(event: React.FocusEvent) {
+    handledBlurDestination.current = null;
     const related = event.relatedTarget ?? event.nativeEvent?.relatedTarget;
     if (sharesParentFocusScope || !related || typeof related !== "object") {
       return;
@@ -518,6 +531,9 @@ function handleBlur(event: React.FocusEvent) {
       !rootRef.current?.contains?.(related) &&
       (!open || getMenuFocusOwner() === store)
     ) {
+      // Custom renderers can name the next host on blur. One focus transfer should
+      // request dismissal once, including when the consumer cancels the request.
+      handledBlurDestination.current = related;
       closeFocusRef.current = null;
       setValue(null, createChangeEventDetails(REASONS.focusOut, event.nativeEvent));
     }
@@ -544,6 +560,7 @@ const closeCompleted = useStableCallback(() => onOpenChangeComplete?.(false));
 
 React.useLayoutEffect(() => {
     if (open) {
+      handledBlurDestination.current = null;
       setRetainOnClose(false);
       setExitFinished(false);
       closeFocusRef.current = undefined;

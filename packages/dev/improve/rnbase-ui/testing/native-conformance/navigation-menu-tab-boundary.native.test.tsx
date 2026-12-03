@@ -104,9 +104,10 @@ function expanded() {
     ?.accessibilityState?.expanded;
 }
 
-async function openMenu(layout: Layout) {
+const afterRef = React.createRef<React.ComponentRef<typeof Button>>();
+
+async function openMenu(layout: Layout, onValueChange = jest.fn()) {
   const { outside, links, viewport } = layouts[layout];
-  const onValueChange = jest.fn();
   anchorY = outside ? controlStyle.height : 0;
   await React.act(async () => {
     fabric.renderer.render(
@@ -147,7 +148,7 @@ async function openMenu(layout: Layout) {
           </NavigationMenu.Portal>
         </NavigationMenu.Root>
         {outside && (
-          <Button testID="after" style={controlStyle}>
+          <Button ref={afterRef} testID="after" style={controlStyle}>
             After
           </Button>
         )}
@@ -206,7 +207,15 @@ async function verifyRoute(layout: Layout, direction: keyof Routes) {
       expect(host("popup")).toBeDefined();
       expect(onValueChange).toHaveBeenCalledTimes(1);
     }
-    if (departed && !expanded()) break;
+    if (departed) {
+      expect(expanded()).toBe(false);
+      expect(host("popup")).toBeUndefined();
+      expect(onValueChange.mock.calls.map(([value, details]) => [value, details.reason])).toEqual([
+        ["item", "trigger-press"],
+        [null, "focus-out"],
+      ]);
+      break;
+    }
   }
   expect(fabric.dispatchCommand.mock.calls.filter(([, command]) => command === "focus")).toEqual(
     [],
@@ -237,6 +246,35 @@ describe("native NavigationMenu tab destinations", () => {
   it.each(["outside", "inline", "viewport"] as const)(
     "replays forward traversal for the %s setup",
     (layout) => verifyRoute(layout, "forward"),
+  );
+
+  it.each([false, true])(
+    "preserves a focus-out veto with a related blur target: %s",
+    async (related) => {
+      const changes = jest.fn((value, details) => {
+        if (value === null) details.cancel();
+      });
+      await openMenu("outside", changes);
+      expect(afterRef.current).toBeTruthy();
+      await fabric.dispatch(
+        surface,
+        "trigger",
+        "topBlur",
+        related ? { relatedTarget: afterRef.current } : {},
+      );
+      await fabric.dispatch(surface, "after", "topFocus");
+      expect(expanded()).toBe(true);
+      expect(changes.mock.calls.map(([value, details]) => [value, details.reason])).toEqual([
+        ["item", "trigger-press"],
+        [null, "focus-out"],
+      ]);
+      // The user's focus remains outside the menu after the veto. Further outside moves
+      // cannot request the same dismissal again.
+      await fabric.dispatch(surface, "after", "topBlur");
+      await fabric.dispatch(surface, "before", "topFocus");
+      expect(changes).toHaveBeenCalledTimes(2);
+      expect(fabric.dispatchCommand.mock.calls.filter(([, name]) => name === "focus")).toEqual([]);
+    },
   );
 
   it("dismisses a bare popup when the user activates an outside button", async () => {
