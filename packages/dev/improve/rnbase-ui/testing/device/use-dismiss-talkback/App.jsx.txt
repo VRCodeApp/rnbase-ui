@@ -1,0 +1,147 @@
+import * as React from "react";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { useFloatingRootStore } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/floating-root/useFloatingRootStore.js";
+import { useDismiss } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js";
+import { FloatingPortal } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/portal/FloatingPortal.native.js";
+
+const identities = new WeakMap();
+let sequence = 0;
+let nextIdentity = 0;
+
+function trace(phase, nativeEvent, extra = {}) {
+  let sample;
+  if (nativeEvent && typeof nativeEvent === "object") {
+    if (!identities.has(nativeEvent)) identities.set(nativeEvent, ++nextIdentity);
+    sample = {
+      id: identities.get(nativeEvent),
+      keys: Object.keys(nativeEvent).sort(),
+      target: nativeEvent.target,
+      pointerType: nativeEvent.pointerType,
+      pointerId: nativeEvent.pointerId,
+      detail: nativeEvent.detail,
+      actionName: nativeEvent.actionName,
+      button: nativeEvent.button,
+      buttons: nativeEvent.buttons,
+      pageX: nativeEvent.pageX,
+      pageY: nativeEvent.pageY,
+      touchId: nativeEvent.changedTouches?.[0]?.identifier,
+    };
+  }
+  console.info("[dismiss-talkback]", JSON.stringify({ step: ++sequence, phase, sample, ...extra }));
+}
+
+function logEvent(phase) {
+  return (event) => trace(phase, event.nativeEvent, { type: event.type ?? null });
+}
+
+function Owner({ store }) {
+  const { floating } = useDismiss(store, { outsidePressEvent: "intentional" });
+  return <View accessible={false} {...floating} />;
+}
+
+export default function App() {
+  const [open, setOpen] = React.useState(true);
+  const count = React.useRef(0);
+  const store = useFloatingRootStore({
+    open,
+    onOpenChange(next, details) {
+      count.current += 1;
+      trace("owner.change", details.event, {
+        count: count.current,
+        open: next,
+        reason: details.reason,
+        canceled: details.isCanceled,
+      });
+      if (!details.isCanceled) setOpen(next);
+    },
+  });
+
+  React.useEffect(() => {
+    const subscription = AccessibilityInfo.addEventListener("screenReaderChanged", (reader) =>
+      trace("reader.changed", undefined, { reader }),
+    );
+    AccessibilityInfo.isScreenReaderEnabled().then((reader) =>
+      trace("reader.initial", undefined, { reader, fabric: global.nativeFabricUIManager != null }),
+    );
+    return () => subscription.remove();
+  }, []);
+  React.useEffect(() => {
+    trace("owner.state", undefined, { open, count: count.current });
+  }, [open]);
+
+  return (
+    <PortalHost
+      style={styles.root}
+      onClickCapture={logEvent("host.click.capture")}
+      onClick={logEvent("host.click.bubble")}
+      onPointerDownCapture={logEvent("host.pointer.down.capture")}
+      onPointerUpCapture={logEvent("host.pointer.up.capture")}
+      onPointerCancelCapture={logEvent("host.pointer.cancel.capture")}
+      onTouchStart={logEvent("host.touch.start")}
+      onTouchEnd={logEvent("host.touch.end")}
+      onTouchCancel={logEvent("host.touch.cancel")}
+    >
+      <View
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        style={styles.status}
+      >
+        <Text style={styles.text}>Private dismissal probe</Text>
+        <Text style={styles.text}>Owner {open ? "open" : "closed"} · requests {count.current}</Text>
+      </View>
+      <View
+        testID="outside-sibling"
+        accessible
+        focusable
+        accessibilityRole="button"
+        accessibilityLabel="Outside sibling"
+        onClick={logEvent("sibling.click")}
+        onTouchStart={logEvent("sibling.touch.start")}
+        onTouchEnd={logEvent("sibling.touch.end")}
+        onPointerDown={logEvent("sibling.pointer.down")}
+        style={styles.sibling}
+      >
+        <Text style={styles.text}>Outside sibling</Text>
+      </View>
+      {!open && (
+        <Pressable
+          testID="reopen-owner"
+          accessibilityRole="button"
+          accessibilityLabel="Reopen owner"
+          onPress={() => {
+            trace("owner.reopen");
+            setOpen(true);
+          }}
+          style={styles.reopen}
+        >
+          <Text style={styles.text}>Reopen owner</Text>
+        </Pressable>
+      )}
+      {open && (
+        <>
+          <Owner store={store} />
+          <FloatingPortal store={store}>
+            <View
+              testID="floating-owner"
+              accessible
+              accessibilityLabel="Inside owner"
+              style={styles.popup}
+            >
+              <Text style={styles.text}>Inside owner</Text>
+            </View>
+          </FloatingPortal>
+        </>
+      )}
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#eef1f4" },
+  status: { marginTop: 55, marginHorizontal: 24, gap: 8 },
+  sibling: { position: "absolute", top: 170, left: 24, right: 24, padding: 24, backgroundColor: "#aecbfa" },
+  popup: { position: "absolute", top: 300, left: 24, right: 24, padding: 24, backgroundColor: "#a8dab5" },
+  reopen: { position: "absolute", top: 300, left: 24, right: 24, padding: 24, backgroundColor: "#fef0c3" },
+  text: { fontSize: 20, color: "#172334" },
+});

@@ -1,0 +1,557 @@
+{
+  "original": {
+    "file": "src/utils/popups/interactions/useDismiss.test.tsx",
+    "line": 1420,
+    "title": "useDismiss › outsidePressEvent: intentional › press-less outside click reporting a pointer type closes",
+    "status": "dedicated-partial",
+    "nativeScope": "native-internal",
+    "remaining": "The browser MouseEvent with pointerType mouse and detail 0 on document.body."
+  },
+  "package": {
+    "source": "5d7d346520e9dd7bae4c52d8505d878ebb9d174c",
+    "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "reactSha256": "fc389a7606932dc0362484c5e7dfcf54224005565b9a02e46d4ac3675dc888d5",
+    "utilsSha256": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+    "fixtureSha256": "6d3ff863f0cff3d4d7033b832fc593fc8c55dd411650bcd9f159ddaeeabacfe2"
+  },
+  "device": {
+    "avd": "stim-app",
+    "android": "16",
+    "reactNative": "0.88.1",
+    "fabric": true,
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "talkBackVersion": "16.0.0.738667889",
+    "talkBackVersionCode": 60149341
+  },
+  "activationRuns": [
+    {
+      "name": "talkback-hardware",
+      "gesture": {
+        "input": "emulator touchscreen",
+        "gesture": "double-tap",
+        "coordinates": [540, 1550],
+        "samples": 4
+      },
+      "outsideSiblingBounds": [63, 446, 1017, 643],
+      "accessibilityFocus": "Outside sibling (green system outline before and after activation)",
+      "service": {
+        "bound": true,
+        "touchExplorationEnabled": true,
+        "serviceHandlesDoubleTap": true
+      },
+      "screenshots": [
+        {
+          "file": "talkback-fresh.png",
+          "sha256": "11b9c8f879b9588dd37a06b4f960c50ad221a4c649593dbdf87ca549c7952104"
+        },
+        {
+          "file": "talkback-hardware-after.png",
+          "sha256": "19e8963f68b4d0bbf466f73a5d1b6d1073d948250eb748ef32eef1801c757009"
+        }
+      ],
+      "events": [
+        {
+          "step": 1,
+          "phase": "owner.state",
+          "open": true,
+          "count": 0
+        },
+        {
+          "step": 2,
+          "phase": "reader.initial",
+          "reader": true,
+          "fabric": true
+        },
+        {
+          "step": 3,
+          "phase": "host.click.capture",
+          "sample": {
+            "id": 1,
+            "keys": ["target", "timeStamp"],
+            "target": 22
+          },
+          "type": "click"
+        },
+        {
+          "step": 4,
+          "phase": "sibling.click",
+          "sample": {
+            "id": 1,
+            "keys": ["target", "timeStamp"],
+            "target": 22
+          },
+          "type": "click"
+        },
+        {
+          "step": 5,
+          "phase": "host.click.bubble",
+          "sample": {
+            "id": 1,
+            "keys": ["target", "timeStamp"],
+            "target": 22
+          },
+          "type": "click"
+        },
+        {
+          "step": 6,
+          "phase": "owner.change",
+          "sample": {
+            "id": 1,
+            "keys": ["target", "timeStamp"],
+            "target": 22
+          },
+          "count": 1,
+          "open": false,
+          "reason": "outside-press",
+          "canceled": false
+        },
+        {
+          "step": 7,
+          "phase": "owner.state",
+          "open": false,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "talkback-repeat",
+      "gesture": {
+        "input": "emulator touchscreen",
+        "gesture": "double-tap",
+        "coordinates": [540, 1550],
+        "samples": 4
+      },
+      "outsideSiblingBounds": [63, 446, 1017, 643],
+      "accessibilityFocus": "Outside sibling (green system outline before and after activation)",
+      "service": {
+        "bound": true,
+        "touchExplorationEnabled": true,
+        "serviceHandlesDoubleTap": true
+      },
+      "screenshots": [
+        {
+          "file": "talkback-repeat-before.png",
+          "sha256": "39efd31757cd00cb0d5a0135ff7360074618f33fbdedb0c3c66a06bada1fccc0"
+        },
+        {
+          "file": "talkback-repeat-after.png",
+          "sha256": "53bea00ae37cb8ff6428cfe0cbe8b8cd7b8d51073a4df6381685f6d33bc962e2"
+        }
+      ],
+      "events": [
+        {
+          "step": 1,
+          "phase": "owner.state",
+          "open": true,
+          "count": 0
+        },
+        {
+          "step": 2,
+          "phase": "reader.initial",
+          "reader": true,
+          "fabric": true
+        },
+        {
+          "step": 3,
+          "phase": "host.click.capture",
+          "sample": {
+            "id": 1,
+            "keys": ["target", "timeStamp"],
+            "target": 22
+          },
+          "type": "click"
+        },
+        {
+          "step": 4,
+          "phase": "sibling.click",
+          "sample": {
+            "id": 1,
+            "keys": ["target", "timeStamp"],
+            "target": 22
+          },
+          "type": "click"
+        },
+        {
+          "step": 5,
+          "phase": "host.click.bubble",
+          "sample": {
+            "id": 1,
+            "keys": ["target", "timeStamp"],
+            "target": 22
+          },
+          "type": "click"
+        },
+        {
+          "step": 6,
+          "phase": "owner.change",
+          "sample": {
+            "id": 1,
+            "keys": ["target", "timeStamp"],
+            "target": 22
+          },
+          "count": 1,
+          "open": false,
+          "reason": "outside-press",
+          "canceled": false
+        },
+        {
+          "step": 7,
+          "phase": "owner.state",
+          "open": false,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "noAction": [
+      {
+        "step": 1,
+        "phase": "owner.state",
+        "open": true,
+        "count": 0
+      },
+      {
+        "step": 2,
+        "phase": "reader.initial",
+        "reader": false,
+        "fabric": true
+      }
+    ],
+    "ordinaryPress": [
+      {
+        "step": 3,
+        "phase": "sibling.touch.start",
+        "sample": {
+          "id": 1,
+          "keys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ],
+          "target": 20,
+          "pageX": 205.7142791748047,
+          "pageY": 207.61904907226562,
+          "touchId": 0
+        },
+        "type": "touchstart"
+      },
+      {
+        "step": 4,
+        "phase": "host.touch.start",
+        "sample": {
+          "id": 1,
+          "keys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ],
+          "target": 20,
+          "pageX": 205.7142791748047,
+          "pageY": 207.61904907226562,
+          "touchId": 0
+        },
+        "type": "touchstart"
+      },
+      {
+        "step": 5,
+        "phase": "sibling.touch.end",
+        "sample": {
+          "id": 2,
+          "keys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ],
+          "target": 20,
+          "pageX": 205.7142791748047,
+          "pageY": 207.61904907226562,
+          "touchId": 0
+        },
+        "type": "touchend"
+      },
+      {
+        "step": 6,
+        "phase": "host.touch.end",
+        "sample": {
+          "id": 2,
+          "keys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ],
+          "target": 20,
+          "pageX": 205.7142791748047,
+          "pageY": 207.61904907226562,
+          "touchId": 0
+        },
+        "type": "touchend"
+      },
+      {
+        "step": 7,
+        "phase": "owner.change",
+        "sample": {
+          "id": 2,
+          "keys": [
+            "changedTouches",
+            "identifier",
+            "locationX",
+            "locationY",
+            "pageX",
+            "pageY",
+            "target",
+            "targetSurface",
+            "timeStamp",
+            "timestamp",
+            "touches"
+          ],
+          "target": 20,
+          "pageX": 205.7142791748047,
+          "pageY": 207.61904907226562,
+          "touchId": 0
+        },
+        "count": 1,
+        "open": false,
+        "reason": "outside-press",
+        "canceled": false
+      },
+      {
+        "step": 8,
+        "phase": "owner.state",
+        "open": false,
+        "count": 1
+      }
+    ],
+    "insideOriginDrag": {
+      "closeRequests": 0,
+      "events": [
+        {
+          "step": 13,
+          "phase": "host.touch.start",
+          "sample": {
+            "id": 5,
+            "keys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "target": 68,
+            "pageX": 205.7142791748047,
+            "pageY": 335.23809814453125,
+            "touchId": 0
+          },
+          "type": "touchstart"
+        },
+        {
+          "step": 14,
+          "phase": "host.touch.end",
+          "sample": {
+            "id": 6,
+            "keys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "target": 68,
+            "pageX": 205.7142791748047,
+            "pageY": 205.7630157470703,
+            "touchId": 0
+          },
+          "type": "touchend"
+        }
+      ]
+    },
+    "agentDeviceDoubleTap": {
+      "source": "Ordinary touch delivered to blank space while TalkBack was active.",
+      "events": [
+        {
+          "step": 18,
+          "phase": "host.touch.start",
+          "sample": {
+            "id": 9,
+            "keys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "target": 30,
+            "pageX": 205.7142791748047,
+            "pageY": 590.4761962890625,
+            "touchId": 0
+          },
+          "type": "touchstart"
+        },
+        {
+          "step": 19,
+          "phase": "host.touch.end",
+          "sample": {
+            "id": 10,
+            "keys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "target": 30,
+            "pageX": 205.7142791748047,
+            "pageY": 590.4761962890625,
+            "touchId": 0
+          },
+          "type": "touchend"
+        },
+        {
+          "step": 20,
+          "phase": "owner.change",
+          "sample": {
+            "id": 10,
+            "keys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "target": 30,
+            "pageX": 205.7142791748047,
+            "pageY": 590.4761962890625,
+            "touchId": 0
+          },
+          "count": 2,
+          "open": false,
+          "reason": "outside-press",
+          "canceled": false
+        },
+        {
+          "step": 21,
+          "phase": "owner.state",
+          "open": false,
+          "count": 2
+        },
+        {
+          "step": 22,
+          "phase": "host.touch.start",
+          "sample": {
+            "id": 11,
+            "keys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "target": 30,
+            "pageX": 205.7142791748047,
+            "pageY": 590.4761962890625,
+            "touchId": 0
+          },
+          "type": "touchstart"
+        },
+        {
+          "step": 23,
+          "phase": "host.touch.end",
+          "sample": {
+            "id": 12,
+            "keys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "target": 30,
+            "pageX": 205.7142791748047,
+            "pageY": 590.4761962890625,
+            "touchId": 0
+          },
+          "type": "touchend"
+        }
+      ]
+    }
+  },
+  "cleanup": {
+    "metroPortReleased": true,
+    "claimReleased": true,
+    "emulatorStopped": true
+  }
+}
