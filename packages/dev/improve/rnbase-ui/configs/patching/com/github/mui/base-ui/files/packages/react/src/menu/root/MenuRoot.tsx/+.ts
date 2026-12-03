@@ -66,6 +66,7 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     after(
       find("const direction = useDirection();"),
       `
+  const pointerHighlightedItem = React.useRef<HTMLElement | undefined>(undefined);
   const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');
   const hoverChildOfFilteredMenu =
     parent.type === 'menu' && parentVirtualFocus && !virtualFocus && lastOpenChangeReason === REASONS.triggerHover;
@@ -102,6 +103,7 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     after(
       find("const { highlightReason, highlightEvent } = store.context;"),
       `
+    pointerHighlightedItem.current = highlightReason === REASONS.pointer ? item : undefined;
     setNativeListPointerHighlight(store, highlightReason === REASONS.pointer ? item ?? null : null);
     refreshNativeListViewport(store);`,
     );
@@ -148,9 +150,22 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
       "const itemProps = listNavigation.item ?? EMPTY_OBJECT;",
       `const { onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave: onItemPointerLeave } =
     listNavigation.item ?? EMPTY_OBJECT;
+  const onPlainItemPointerLeave = useStableCallback((event: React.PointerEvent<HTMLElement>) => {
+    if (!store.select('open') || !highlightItemOnHover || !resetOnPointerLeave ||
+        event.nativeEvent.pointerType === 'touch' || event.currentTarget !== pointerHighlightedItem.current) {
+      return;
+    }
+    const related = (event.relatedTarget ?? event.nativeEvent.relatedTarget) as Node | null;
+    if (related && typeof related === 'object' &&
+        store.context.itemDomElements.current.some((item) => item === related || item?.contains?.(related))) {
+      return;
+    }
+    store.setActiveIndex(null, REASONS.pointer, event.nativeEvent);
+  });
+  const onPointerLeave = virtualFocus ? onItemPointerLeave : onPlainItemPointerLeave;
   const itemProps = React.useMemo(
-    () => ({ onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave: onItemPointerLeave }),
-    [onItemFocus, onItemPointerMove, onItemPointerLeave],
+    () => ({ onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave }),
+    [onItemFocus, onItemPointerMove, onPointerLeave],
   );`,
     );
     for (const node of root.findAll<"method_definition">({

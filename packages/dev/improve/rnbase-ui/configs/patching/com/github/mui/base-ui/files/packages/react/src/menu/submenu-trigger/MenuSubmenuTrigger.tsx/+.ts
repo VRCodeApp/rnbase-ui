@@ -24,7 +24,20 @@ export default definePatch({
     );
     after(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';\nimport { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';\nimport { isNativeMenuKeyboardPress } from '../utils/useNativeMenuOpenMethod.native';",
+      "\nimport { TextInput } from 'react-native';\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';\nimport { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';\nimport { isNativeMenuKeyboardPress } from '../utils/useNativeMenuOpenMethod.native';",
+    );
+    replace(
+      "const itemProps = parentMenuStore.useState('itemProps');",
+      `const parentItemProps = parentMenuStore.useState('itemProps');
+  const itemProps = React.useMemo(() => ({
+    ...parentItemProps,
+    onPointerMove(event: React.PointerEvent<HTMLElement>) {
+      const input = store.context.virtualFocusRef?.current;
+      if (!store.select('open') || !input || TextInput.State.currentlyFocusedInput() as unknown !== input) {
+        parentItemProps.onPointerMove?.(event);
+      }
+    },
+  }), [parentItemProps, store]);`,
     );
     edits.push(
       prop("tabIndex", "parentVirtualFocus || !(open || highlighted) ? -1 : 0").replace(
