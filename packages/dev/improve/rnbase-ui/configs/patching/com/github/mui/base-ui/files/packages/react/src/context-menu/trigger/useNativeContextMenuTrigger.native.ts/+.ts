@@ -1,11 +1,12 @@
 import { createModule } from "#patch";
 
 export default createModule(
-  "Route native long presses into the context menu.",
+  "Route native long presses and secondary mouse gestures into the context menu.",
   `"use client";
 
 import * as React from "react";
 import type { GestureResponderEvent, PointerEvent } from "react-native";
+import { platform } from "@base-ui/utils/platform";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
@@ -17,6 +18,56 @@ import type { ContextMenuRootContext } from "../root/ContextMenuRootContext";
 const outsidePressDelay = 500;
 const outsidePressDeadlines = new WeakMap<ContextMenuRootContext["actionsRef"], number>();
 
+type PointerSequence = Pick<PointerEvent["nativeEvent"], "pointerId" | "pointerType">;
+type SecondaryPointer = PointerSequence &
+  Pick<PointerEvent["nativeEvent"], "button" | "clientX" | "clientY">;
+type ReleaseKey = ContextMenuRootContext["allowMouseUpTriggerRef"];
+
+// MenuStore shares this ref with submenus. Its identity keeps each gesture inside its own tree.
+const secondaryGestures = new WeakMap<ReleaseKey, {
+  root: MenuStore<unknown>;
+  owner: React.RefObject<HTMLDivElement | null>;
+  opening: SecondaryPointer;
+}>();
+
+export function cancelNativeContextMenuSecondaryGesture(
+  key: ReleaseKey,
+  pointer: PointerSequence,
+) {
+  const gesture = secondaryGestures.get(key);
+  if (
+    !platform.os.mac ||
+    pointer.pointerType !== "mouse" ||
+    !gesture ||
+    gesture.opening.pointerId !== pointer.pointerId
+  ) {
+    return undefined;
+  }
+  secondaryGestures.delete(key);
+  return gesture;
+}
+
+export function takeNativeContextMenuSecondaryRelease(
+  key: ReleaseKey,
+  pointer: SecondaryPointer,
+) {
+  if (pointer.button !== 2) {
+    return false;
+  }
+  const gesture = cancelNativeContextMenuSecondaryGesture(key, pointer);
+  if (
+    !gesture ||
+    !gesture.root.select("open") ||
+    gesture.root.context.openEvent !== gesture.opening ||
+    !Number.isFinite(pointer.clientX) ||
+    !Number.isFinite(pointer.clientY)
+  ) {
+    return false;
+  }
+  return Math.abs(pointer.clientX - gesture.opening.clientX) > 1 ||
+    Math.abs(pointer.clientY - gesture.opening.clientY) > 1;
+}
+
 export function allowsNativeContextMenuOutsidePress(context: ContextMenuRootContext | undefined) {
   return !context || Date.now() >= (outsidePressDeadlines.get(context.actionsRef) ?? 0);
 }
@@ -27,11 +78,24 @@ export function useNativeContextMenuTrigger(
   disabled: boolean,
 ) {
   const triggerRef = React.useRef<HTMLDivElement>(null);
+  const releaseKey = context.allowMouseUpTriggerRef;
+  React.useEffect(() => () => {
+    if (secondaryGestures.get(releaseKey)?.owner === triggerRef) {
+      secondaryGestures.delete(releaseKey);
+    }
+  }, [releaseKey]);
+
   const canceledTouch = React.useRef(false);
   const open = store.useState("open");
   const popupId = store.useState("popupId");
   const activate = useStableCallback(
-    (event: React.SyntheticEvent, x: number, y: number, longPress = false) => {
+    (
+      event: React.SyntheticEvent,
+      x: number,
+      y: number,
+      longPress = false,
+      secondaryOpening?: SecondaryPointer,
+    ) => {
       if (disabled || isNativeEventPrevented(event)) {
         return;
       }
@@ -42,7 +106,17 @@ export function useNativeContextMenuTrigger(
       } else {
         outsidePressDeadlines.delete(context.actionsRef);
       }
-      context.allowMouseUpTriggerRef.current = false;
+      secondaryGestures.delete(releaseKey);
+      if (
+        platform.os.mac &&
+        secondaryOpening?.pointerType === "mouse" &&
+        Number.isFinite(secondaryOpening.pointerId) &&
+        Number.isFinite(x) &&
+        Number.isFinite(y)
+      ) {
+        secondaryGestures.set(releaseKey, { root: store, owner: triggerRef, opening: secondaryOpening });
+      }
+      releaseKey.current = false;
       context.initialCursorPointRef.current = { x, y };
       context.setAnchor(nativeMenuAnchor(x, y, longPress ? 10 : 0));
       context.actionsRef.current?.setOpen(
@@ -76,9 +150,19 @@ export function useNativeContextMenuTrigger(
         activate(event, pageX, pageY, true);
       },
       onPointerDown(event: PointerEvent) {
-        if (event.nativeEvent.button === 2) {
-          activate(event, event.nativeEvent.clientX, event.nativeEvent.clientY);
+        const pointer = event.nativeEvent;
+        cancelNativeContextMenuSecondaryGesture(releaseKey, pointer);
+        if (pointer.button === 2) {
+          activate(event, pointer.clientX, pointer.clientY, false, pointer);
         }
+      },
+      onPointerUp(event: PointerEvent) {
+        if (event.nativeEvent.button === 2) {
+          cancelNativeContextMenuSecondaryGesture(releaseKey, event.nativeEvent);
+        }
+      },
+      onPointerCancel(event: PointerEvent) {
+        cancelNativeContextMenuSecondaryGesture(releaseKey, event.nativeEvent);
       },
       onContextMenu(event: React.MouseEvent) {
         activate(

@@ -1598,6 +1598,21 @@ const menuPositionerNodeCases = [
   "nodeOpenChange across popup families › fires while the positioner is mounted for a menu with a popover nested in it",
 ];
 
+const contextMenuRootFile = "context-menu/root/ContextMenuRoot.test.tsx";
+const contextMenuSecondarySuite = "<ContextMenu.Root /> › interactions";
+const contextMenuSecondaryCases = {
+  "closes nested submenus when releasing the context menu pointer over an item":
+    "RN pointer down at (10,10), pointer enter on the submenu trigger, and secondary pointer up at (0,0) on the nested item close both popups with the original release payload. The default-open submenu mirrors the original. macOS release retargeting across the portal and DOM mouse and click dispatch remain unverified.",
+  "does not activate a submenu trigger when releasing the context menu pointer over it":
+    "RN pointer down at (20,20), an outside move to (24,24), and secondary pointer up at (24,24) leave the submenu closed with no callback. The renderer chooses the recipient. DOM body and macOS cross-host routing remain unverified.",
+  "ignores mouseup directly under the cursor when the context menu spawns there":
+    "RN pointer down and secondary pointer up at (12,12) with alignOffset 0 leave the popup open with one root callback. OS hit testing under the newly spawned popup remains unverified.",
+  "ignores mouseup directly under the cursor when alignOffset is negative":
+    "RN pointer down and secondary pointer up at (18,18) with alignOffset -5 leave the popup open with one root callback. OS hit testing under the negatively aligned popup remains unverified.",
+  "allows mouseup after leaving the initial cursor point":
+    "RN pointer down at (20,20), an outside move to (24,24), and secondary pointer up at (24,24) activate once and close with item-press and the original native payload. DOM body routing, OS hit testing and DOM synthetic click dispatch remain unverified.",
+};
+
 const submenuTriggerPath = "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx";
 const submenuScreenReaderPath =
   "menu/submenu-trigger/MenuSubmenuTrigger.screenReaderPress.test.tsx";
@@ -1958,7 +1973,10 @@ const dedicatedCases = {
       "<ContextMenu.Root /> (non-Mac) › interactions › ignores context menu mouseup on non-Mac platforms",
     ],
   },
-  "context-menu/root/ContextMenuRoot.test.tsx": {
+  [contextMenuRootFile]: {
+    "context-menu-secondary-release.native.test.tsx": Object.keys(contextMenuSecondaryCases).map(
+      (title) => `${contextMenuSecondarySuite} › ${title}`,
+    ),
     "context-menu-gestures.native.test.tsx": [
       "<ContextMenu.Root /> › prop: collisionAvoidance › flips to the opposite side when side: flip is set and there is no space",
     ],
@@ -2183,6 +2201,14 @@ const nativeContracts = {
   },
   "select-popup-lifecycle.native.test.tsx": {
     "commits one value request and one close request from an externally opened controlled Select": 1,
+  },
+  "context-menu-secondary-release.native.test.tsx": {
+    "native ContextMenu secondary release › measures the virtual anchor for $input": 2,
+    "native ContextMenu secondary release › keeps the opening contact armed when another pointer is released": 1,
+    "native ContextMenu secondary release › disarms the opening contact after it ends $ending": 3,
+    "native ContextMenu secondary release › lets the public pointer-up handler veto item activation": 1,
+    "native ContextMenu secondary release › honors closeOnClick and does not activate twice on a repeated release": 1,
+    "native ContextMenu secondary release › does not activate an ordinary Menu item on a secondary release": 1,
   },
   "context-menu-gestures.native.test.tsx": {
     "native ContextMenu focus › requests popup focus $focusCalls times after $gesture": 2,
@@ -2920,6 +2946,14 @@ for (const title of menuPositionerNodeCases) {
     title: `<Menu.Positioner /> › ${title}`,
     remaining:
       "The mounted native ref replaces the DOM query in the same emitter log. Escape reaches the popup's native host handler in the renderer. OS delivery and native focus at dispatch are outside this case.",
+  });
+}
+
+for (const [title, remaining] of Object.entries(contextMenuSecondaryCases)) {
+  behaviorResiduals.push({
+    file: `src/${contextMenuRootFile}`,
+    title: `${contextMenuSecondarySuite} › ${title}`,
+    remaining,
   });
 }
 
