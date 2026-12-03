@@ -87,8 +87,8 @@ const behaviorGaps = [
   ),
   ...gaps(
     "scroll-area/viewport/ScrollAreaViewport.test.tsx",
-    / › subtree animations › | › without the Web Animations API › /,
-    "Requires DOM subtree animations and the Web Animations API.",
+    /releases a completed animation target while another animation is paused/,
+    "Requires a Blink subtree animation lookup, a paused DOM target and garbage collection through the browser debugging protocol.",
   ),
   ...gaps(
     "form/Form.test.tsx",
