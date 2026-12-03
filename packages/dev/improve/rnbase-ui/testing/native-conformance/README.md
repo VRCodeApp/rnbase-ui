@@ -131,7 +131,9 @@ At source commit `41268a3`, all 10,413 native conformance tests passed across 67
 
 The same source passed 219 native family tests, 160 utility runtime cases, both strict native consumer type checks and all ten end-to-end renderer scenarios. Five of those ten scenarios also passed on the iPhone simulator, including the three Slider gestures, Field validation from text edits and Select validation from option taps. [Per-scenario device evidence](upstream-e2e.md)
 
-The inventory maps 8,878 upstream declarations, including 8,405 public cases and 473 private implementation cases. Of these, 6,647 have complete native equivalents and 2,231 retain one or more assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
+The inventory maps 8,885 upstream declarations, including 8,412 public cases and 473 private implementation cases. Of these, 6,649 have complete native equivalents and 2,236 retain one or more assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
+
+After the full run, 118 tests across seven affected suites passed at `7d39c887`. The audit matched 98 upstream executions and 20 native regression tests. On the iPhone simulator a long drag starting outside the Drawer dismissed it after crossing into the popup. A shorter drag across the same edge kept it open. Ten additional Field and Checkbox parameter rows exercised the shipped ID fallback by removing the same React capabilities as the pinned tests. [Drawer measurements](drawer-ios-ownership-evidence.md) and [Field and Checkbox coverage](field-radio-device.md#react-17-declarations)
 
 The public native API audit passed 2,960 tests across 193 suites. It includes 675 partial `className` cases. The 460 render-helper cases check the original token pairs received by consumer-supplied components as JavaScript props, including the state callback where specified. The 215 standalone cases check receipt of `test-class` on stock hosts in the React Native renderer. The inventory retains DOM class-list membership, CSS application, and device styling as residuals. Six shared `className` rows stay browser-only for the NumberField pointer-lock cursor and the private ListboxSeparator.
 
@@ -147,9 +149,9 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |           69 |                     120 |
+| Unported public behavior                 |           60 |                     107 |
 | Reviewed, unported private behavior      |           12 |                      15 |
-| Browser-only                             |          667 |                     849 |
+| Browser-only                             |          669 |                     851 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
