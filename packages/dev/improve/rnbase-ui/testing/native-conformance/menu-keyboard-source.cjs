@@ -12,6 +12,7 @@ const hoverRoot = `${root}prop: openOnHover › `;
 const hoverHighlight = "<Menu.Root /> › prop: highlightItemOnHover › ";
 const highlightOnMove = `${hoverHighlight}highlights an item on mouse move by default`;
 const controlledHoverClose = `${root}controlled open interactions › closes after hovering out of a popup opened by its trigger`;
+const restoreProgrammaticOpener = `${root}controlled open interactions › returns focus to the opener when a menu is opened programmatically`;
 const nestedSingleClose = `${root}nested menus › calls onOpenChange with false exactly once per menu when a submenu item is clicked`;
 const nestedReturnFocus = `${root}nested menus › returns focus to submenu triggers when closing nested menus`;
 const nestedOutsideDismiss = `${root}nested menus › closes the entire tree when clicking outside the deepest submenu`;
@@ -61,6 +62,7 @@ const menuKeyboardCases = [
   ...menuRootHoverTimers,
   nestedReturnFocus,
   nestedOutsideDismiss,
+  restoreProgrammaticOpener,
   ...menuSubscriptionCases,
   menuOpeningContainer,
   "<Menu.Root /> › opening › highlights the first item when the items render a microtask after a keyboard opening",
@@ -682,6 +684,15 @@ function menuKeyboardEdits(source, _path, wanted) {
         '<Pressable accessibilityRole="button" data-test-menu-host="external-anchor" ref={observeMenuHost("external-anchor", false)} onPress={(event) => setAnchor(event.currentTarget)}><Text>Open</Text></Pressable>',
       );
     }
+    if (title === restoreProgrammaticOpener) {
+      const opener = findAll(test, ts.isJsxElement).find(
+        (node) => text(node.openingElement.tagName) === "button",
+      );
+      replace(
+        opener,
+        '<Pressable accessibilityRole="button" data-test-menu-host="programmatic-opener" ref={observeMenuHost("programmatic-opener", false)} onPress={() => setOpen(true)}><Text>Open menu programmatically</Text></Pressable>',
+      );
+    }
     if (title === menuTriggerKeyboardCases[1]) {
       const span = findAll(test, ts.isJsxSelfClosingElement).find(
         (node) => text(node.tagName) === "span",
@@ -750,7 +761,11 @@ function menuKeyboardEdits(source, _path, wanted) {
         edits.push([arg.getStart(source), arg.getStart(source), `${name}, `]);
         if (title === collectionHighlightCase || title === insertedHighlight) {
           edits.push([arg.end, arg.end, ", { observeOrder: true }"]);
-        } else if ([submenuDirectionalOpen, triggerlessExternalAnchor].includes(title)) {
+        } else if (
+          [submenuDirectionalOpen, triggerlessExternalAnchor, restoreProgrammaticOpener].includes(
+            title,
+          )
+        ) {
           edits.push([arg.end, arg.end, ", { deliverFocusTransitions: true }"]);
         }
       } else if (
@@ -941,13 +956,16 @@ function menuKeyboardEdits(source, _path, wanted) {
       ) {
         const outside = text(arg) === "outside" || text(arg) === "screen.getByTestId('outside')";
         replace(call.expression, outside ? "pressOutsideMenu" : "pressMenuPointer");
-      } else if (title === triggerlessExternalAnchor && name === "user.click") {
+      } else if (
+        name === "user.click" &&
+        [triggerlessExternalAnchor, restoreProgrammaticOpener].includes(title)
+      ) {
         replace(call.expression, "pressMenuPointer");
-        if (text(arg) === "anchor") {
+        if (["anchor", "opener"].includes(text(arg))) {
           edits.push([
             call.parent.getStart(source),
             call.parent.getStart(source),
-            "await focusMenuHost(anchor);",
+            `await focusMenuHost(${text(arg)});`,
           ]);
         }
       } else if (
