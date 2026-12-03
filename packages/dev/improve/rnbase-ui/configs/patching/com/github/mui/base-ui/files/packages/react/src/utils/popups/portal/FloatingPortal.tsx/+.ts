@@ -47,6 +47,7 @@ import {
 } from "./NativePortalHost.native";
 
 import { useNativePortalBridge } from "./useNativePortalBridge.native";
+import { recordNativeOverlayFocus } from "../focus/NativeOverlayFocusContext.native";
 
 import type { FloatingPortalLiteProps } from "./FloatingPortalLite.tsx";
 
@@ -171,6 +172,9 @@ const content = useRenderElement("div", componentProps, {
         onAccessibilityEscape: () => {
           dismissNativeBack();
         },
+        onFocus: store
+          ? (event: { target: unknown; nativeEvent: object }) => recordNativeOverlayFocus(store, event, modal || trapFocus)
+          : undefined,
         onTouchStart: store
           ? (event: GestureResponderEvent) => markNativePortalTouch(event, store)
           : undefined,

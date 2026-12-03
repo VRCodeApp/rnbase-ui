@@ -2729,6 +2729,63 @@ nativeContracts["overlay-menu-hover-regression.native.test.tsx"] = {
   "native controlled Menu hover coordination › respects the request when delayed hover leaves with cancellation=%s": 2,
 };
 
+const dialogDefaultPopoverFocus =
+  "<Dialog.Popup /> › does not return focus to the trigger of a popover that opened by default";
+const dialogNestedConfirmationFocus =
+  "<Dialog.Root /> › returns focus into the dialog when a close confirmation opened by an outside press closes";
+const dialogUnrelatedNonmodalFocus =
+  "<Dialog.Root /> › does not leak a non-modal popup field into an unrelated dialog return focus";
+dedicatedCases["dialog/popup/DialogPopup.test.tsx"]["dialog-focus-return.native.test.tsx"] = [
+  dialogDefaultPopoverFocus,
+];
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-focus-return.native.test.tsx"] = [
+  dialogNestedConfirmationFocus,
+  dialogUnrelatedNonmodalFocus,
+];
+behaviorResiduals.push(
+  {
+    file: "src/dialog/popup/DialogPopup.test.tsx",
+    title: dialogDefaultPopoverFocus,
+    remaining:
+      "The native fixture uses an explicit Close initialFocus ref and sends the native blur event before programmatic open. Verify default initial focus and hardware Escape dispatch on a device.",
+  },
+  {
+    file: "src/dialog/root/DialogRoot.test.tsx",
+    title: dialogNestedConfirmationFocus,
+    remaining:
+      "The fixture drives an actual native TextInput and checks that the canceled backdrop close restores it after Enter. It supplies the blur event and explicit Go back initialFocus ref. Verify system blur, automatic initial focus, and hardware Enter on a device.",
+  },
+  {
+    file: "src/dialog/root/DialogRoot.test.tsx",
+    title: dialogUnrelatedNonmodalFocus,
+    remaining:
+      "The fixture dispatches native focus and blur for the field and requires the unrelated close to issue no focus request for it. Verify the physical blur and default Go back initial focus after clicking the non-focusable surface.",
+  },
+);
+
+const popoverImpatientHover =
+  "<Popover.Root /> › when using $name › prop: modal › with openOnHover › reopens on hover after an impatient click is followed by a close button press";
+const popoverPressInLaterDialog =
+  "<Popover.Root /> › outside press in a dialog outside its React tree › stays open when $name inside a modal dialog opened after it";
+dedicatedCases["popover/root/PopoverRoot.test.tsx"]["popover-interactions.native.test.tsx"].push(
+  popoverImpatientHover,
+  popoverPressInLaterDialog,
+);
+behaviorResiduals.push(
+  {
+    file: "src/popover/root/PopoverRoot.test.tsx",
+    title: popoverImpatientHover,
+    remaining:
+      "The native fixture preserves the 100 ms hover delay and click at 499 ms in all trigger arrangements. It supplies Fabric pointer enter for the second hover. Probe real mouse reentry after Close to determine whether Fabric delivers it when the browser would deliver only mouse events.",
+  },
+  {
+    file: "src/popover/root/PopoverRoot.test.tsx",
+    title: popoverPressInLaterDialog,
+    remaining:
+      "The renderer delivers native touch and press events and the public Input submitEditing event through Form. The fixture passes an explicit initialFocus ref. Verify default first-control focus, hardware Enter delivery, and physical press routing across the two portals.",
+  },
+);
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

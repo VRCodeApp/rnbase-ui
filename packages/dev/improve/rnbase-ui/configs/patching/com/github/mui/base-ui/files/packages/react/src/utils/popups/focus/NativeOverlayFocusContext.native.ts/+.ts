@@ -4,6 +4,7 @@ export default createModule(
   "Track focus ownership across nested native overlay roots.",
   `import * as React from "react";
 import type { TextInput, View } from "react-native";
+import type { PopupInteractionStore } from "../types";
 
 export type NativeFocusTarget =
   | React.ComponentRef<typeof View>
@@ -25,17 +26,51 @@ export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
 // The popup can unmount before it is safe to focus its underlay. Let the root
 // own that work so removing the whole subtree cancels it.
 const pendingFocus = new WeakMap<object, (() => void) | null>();
+const focusOwnerByEvent = new WeakSet<object>();
+const modalFocusByContext = new WeakMap<object, { store: PopupInteractionStore; target: NativeFocusTarget }>();
+const modalParentByStore = new WeakMap<object, object>();
+
+export function recordNativeOverlayFocus(
+  store: PopupInteractionStore,
+  event: { target: unknown; nativeEvent: object },
+  modal: boolean,
+) {
+  if (focusOwnerByEvent.has(event.nativeEvent)) return;
+  focusOwnerByEvent.add(event.nativeEvent);
+  const target = modal && store.select("open") ? getNativeFocusTarget(event.target) : null;
+  if (target) modalFocusByContext.set(store.context, { store, target });
+}
+
+export function useNativeModalFocusParent(store: object, parentContext: object | undefined) {
+  React.useLayoutEffect(() => {
+    // The interaction component unmounts before focus can be restored.
+    // The root owns this association until its own cleanup.
+    if (parentContext) {
+      modalParentByStore.set(store, parentContext);
+    } else {
+      modalParentByStore.delete(store);
+    }
+  }, [parentContext, store]);
+}
+
+export function getNativeParentModalFocus(store: object): NativeFocusTarget | null {
+  const parent = modalParentByStore.get(store);
+  const focus = parent ? modalFocusByContext.get(parent) : undefined;
+  return focus?.store.select("open") ? getNativeFocusTarget(focus.target) : null;
+}
 
 export function hasNativeOverlayFocusOwner(store: object) {
   return pendingFocus.has(store);
 }
 
-export function useNativeOverlayFocusOwner(store: object, open: boolean) {
+export function useNativeOverlayFocusOwner(store: { context: object }, open: boolean) {
   React.useLayoutEffect(() => {
     pendingFocus.set(store, null);
     return () => {
       pendingFocus.get(store)?.();
       pendingFocus.delete(store);
+      modalFocusByContext.delete(store.context);
+      modalParentByStore.delete(store);
     };
   }, [store]);
 
@@ -43,6 +78,8 @@ export function useNativeOverlayFocusOwner(store: object, open: boolean) {
     if (open) {
       pendingFocus.get(store)?.();
       pendingFocus.set(store, null);
+    } else {
+      modalFocusByContext.delete(store.context);
     }
   }, [open, store]);
 }

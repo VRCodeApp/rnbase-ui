@@ -351,6 +351,7 @@ import type { FloatingFocusManagerProps as SharedFocusManagerProps } from "./Flo
 
 import {
   deferNativeOverlayFocus,
+  getNativeParentModalFocus,
   getNativeFocusTarget,
   hasNativeOverlayFocusOwner,
   NativeOverlayFocusContext,
@@ -521,7 +522,7 @@ const restore = useStableCallback(
         : null;
       const fallback = (preferPreviousFocus.current
         ? (previous ?? reference)
-        : (reference ?? previous)) ?? rememberedTrigger;
+        : (reference ?? previous)) ?? rememberedTrigger ?? getNativeParentModalFocus(store);
       const option = hardwareReturnFocus ? hardwareReturnFocus.value : returnFocus;
       const target = resolveFocus(option, closeType.current, fallback);
       if (target) {

@@ -17,6 +17,7 @@ export function nativeBubble(
 export function flushOverlayCloseFocus(): Promise<void>;
 export function nativeEscape(target: Node, stopPropagation?: () => void): Promise<void>;
 export function nativeFocusObserved(target: Node): boolean;
+export function focusFixtureInput(target: Node): Promise<() => Promise<void>>;
 export function withNativeHostAncestors<T>(target: Node, dispatch: () => Promise<T>): Promise<T>;
 export function internalBackdropBeside(target: Node): Node | null;
 export function measureNestedFixtureAnchor(target: Node): void;

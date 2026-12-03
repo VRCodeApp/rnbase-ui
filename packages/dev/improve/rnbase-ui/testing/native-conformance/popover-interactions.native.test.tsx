@@ -1,7 +1,10 @@
 import * as React from "react";
+import { Button } from "@rnbase-ui/react/button";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Dialog } from "@rnbase-ui/react/dialog";
+import { Form } from "@rnbase-ui/react/form";
 import { PortalHost } from "@rnbase-ui/react/host";
+import { Input } from "@rnbase-ui/react/input";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Popover } from "@rnbase-ui/react/popover";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
@@ -187,6 +190,36 @@ describe("<Popover.Root />", () => {
             expect(internalBackdropBeside(positioner)).toHaveProp("role", "presentation"),
           );
           expect(screen.getByTestId("popover-popup")).toBeVisible();
+        });
+
+        it("reopens on hover after an impatient click is followed by a close button press", async () => {
+          await renderUnderPortalHost(
+            <PopoverArrangement
+              arrangement={arrangement}
+              triggerProps={{ openOnHover: true, delay: 100 }}
+            >
+              <Popover.Close>Close</Popover.Close>
+            </PopoverArrangement>,
+          );
+          const trigger = screen.getByRole("button", { name: "Toggle" });
+          async function hover() {
+            await nativePointer(trigger, "pointerEnter");
+            await nativePointer(trigger, "pointerMove");
+            await nativeClock.tickAsync(99);
+            expect(screen.queryByTestId("popover-popup")).toBeNull();
+            await nativeClock.tickAsync(1);
+            await placeNestedFixturePopover("Toggle", "popover-popup");
+            expect(screen.getByTestId("popover-popup")).toBeVisible();
+          }
+          await hover();
+          await nativeClock.tickAsync(499);
+          await fireEvent.press(trigger, {
+            nativeEvent: { type: "click", pointerType: "mouse", detail: 1 },
+          });
+          expect(screen.getByTestId("popover-popup")).toBeVisible();
+          await fireEvent.press(screen.getByRole("button", { name: "Close" }));
+          expect(screen.queryByTestId("popover-popup", { includeHiddenElements: true })).toBeNull();
+          await hover();
         });
       });
 
@@ -687,6 +720,62 @@ describe("<Popover.Root />", () => {
   });
 
   describe("outside press in a dialog outside its React tree", () => {
+    it.each([
+      { name: "clicking a button", submits: false },
+      { name: "pressing Enter in a form input", submits: true },
+    ])("stays open when $name inside a modal dialog opened after it", async ({ submits }) => {
+      jest.replaceProperty(Platform, "OS", "ios");
+      const handle = Dialog.createHandle();
+      const onPopoverOpenChange = jest.fn();
+      const onSubmit = jest.fn((event: Parameters<NonNullable<Form.Props["onSubmit"]>>[0]) =>
+        event.preventDefault(),
+      );
+      const input = React.createRef<React.ComponentRef<typeof Input>>();
+      const insidePress = jest.fn();
+      await renderUnderPortalHost(
+        <>
+          <Popover.Root defaultOpen onOpenChange={onPopoverOpenChange}>
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup testID="popover">
+                  <Dialog.Trigger handle={handle}>Open dialog</Dialog.Trigger>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+          <Dialog.Root handle={handle}>
+            <Dialog.Portal>
+              <Dialog.Popup testID="dialog" initialFocus={input}>
+                <Form onSubmit={onSubmit}>
+                  <Input testID="input" ref={input} />
+                  <Button type="submit">Submit</Button>
+                </Form>
+                <Pressable testID="inside-dialog" onPress={insidePress}>
+                  <Text>Inside dialog</Text>
+                </Pressable>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </>,
+      );
+      await fireEvent.press(screen.getByRole("button", { name: "Open dialog" }));
+      expect(await screen.findByTestId("dialog")).toBeVisible();
+      expect(screen.getByTestId("popover", { includeHiddenElements: true })).toBeOnTheScreen();
+      const field = screen.getByTestId("input");
+      await waitFor(() => expect(nativeFocusObserved(field)).toBe(true));
+      if (submits) {
+        await nativeBubble(field, "onSubmitEditing", { nativeEvent: { text: "" } });
+      } else {
+        const button = screen.getByTestId("inside-dialog");
+        await nativeOutsidePress(button);
+      }
+      expect(insidePress).toHaveBeenCalledTimes(submits ? 0 : 1);
+      expect(onSubmit).toHaveBeenCalledTimes(submits ? 1 : 0);
+      expect(screen.getByTestId("dialog")).toBeVisible();
+      expect(screen.getByTestId("popover", { includeHiddenElements: true })).toBeOnTheScreen();
+      expect(onPopoverOpenChange).not.toHaveBeenCalled();
+    });
+
     it("closes when pressing inside a modal dialog opened before it", async () => {
       const handle = Popover.createHandle();
       const onOpenChange = jest.fn();
