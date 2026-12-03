@@ -214,9 +214,15 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `a176bf9d` passed 11,357 renderer tests across 773 suites. The audit matched 10,740 upstream product executions, 609 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `94813285` passed 11,396 renderer tests across 774 suites. The audit matched 10,772 upstream product executions, 616 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,329 upstream declarations, including 8,760 public and 569 private cases. Of these, 6,678 have complete native equivalents and 2,651 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,332 upstream declarations, including 8,761 public and 571 private cases. Of these, 6,679 have complete native equivalents and 2,653 retain one or more assertions. The native family suite passes 228 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+All 54 parameter cases from the five pinned Menu and Popover Tab declarations run on the combined package. For 24 cases, a mounted renderer and Android JVM exchange registrations, key events and focus commands as the adjacent item is disabled, hidden, removed, inserted, reordered or assigned a different tab index. Parent Dialog focus and older manager capabilities retain separate controls. Installed Fabric key delivery remains open. [Android focus replay](android-focus-scope/README.md)
+
+Composite reset Buttons now dispatch one cancellable reset to the owning Form on Space. The mounted controls cover default text restoration, controlled values, validation, disabled controls and explicit form ownership. The original HTML default action and physical keyboard delivery have separate boundaries. [Form reset replay](composite-form-space.md)
+
+NumberField now reads the owning Fabric surface when a scrub-area bounds query omits the teleport distance. The previous expression threw on Android API 36. On the same retained APK the repaired package returned the 411 by 914 surface in all three samples. The iPhone simulator also reproduced the original exception and returned its 390 by 844 surface with the repair in all three samples. The renderer distinguishes two simultaneous, differently sized surfaces. [Android measurements](../device/number-field-viewport-rect/README.md)
 
 When a child Menu or Popover closes on Tab, all four forward and backward routes preserve the surrounding modal Dialog. The previous Android implementation moved Shift+Tab focus into the portaled child. The repaired scope finds the registered trigger in the Dialog window and wraps to the other Dialog button. The mounted Android tests measure system focus and the packed renderer checks child dismissal. Installed Fabric key delivery and iOS traversal remain open. [Dialog focus replay](android-focus-scope/README.md)
 
@@ -354,7 +360,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          295 |                     358 |
+| Browser-only                             |          292 |                     332 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
