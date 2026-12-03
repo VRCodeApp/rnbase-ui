@@ -2,7 +2,7 @@ import * as React from "react";
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { Slider } from "@rnbase-ui/react/slider";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Platform, Pressable, ScrollView, View } from "react-native";
+import { Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import {
   flushOverlayCloseFocus,
   layoutDrawer,
@@ -22,6 +22,7 @@ async function openDrawer(
   target: React.ReactNode,
   snapPoints?: Drawer.Root.Props["snapPoints"],
   height = snapPoints ? 360 : 100,
+  onPopupTouchMove?: Drawer.Popup.Props["onTouchMove"],
 ) {
   const onOpenChange = jest.fn();
   const onSnapPointChange = jest.fn();
@@ -36,7 +37,11 @@ async function openDrawer(
       <Drawer.Portal>
         <Drawer.Backdrop testID="backdrop" />
         <Drawer.Viewport testID="viewport">
-          <Drawer.Popup testID="popup" style={{ width: 100, height }}>
+          <Drawer.Popup
+            testID="popup"
+            style={{ width: 100, height }}
+            onTouchMove={onPopupTouchMove}
+          >
             {target}
           </Drawer.Popup>
         </Drawer.Viewport>
@@ -61,10 +66,11 @@ async function openDrawer(
     points: [number, number][],
     onMove?: (index: number) => void,
     release?: { point: [number, number]; time: number },
+    touchTarget = origin,
   ) {
     await nativeDrawerPointer(viewport, "down", { clientX: 100, clientY: 100, timeStamp: 100 });
     for (const [index, [x, y]] of points.entries()) {
-      await nativeBubble(origin, "onTouchMove", {
+      await nativeBubble(touchTarget, "onTouchMove", {
         nativeEvent: { pageX: x, pageY: y, touches: [{ pageX: x, pageY: y }] },
       });
       await nativeDrawerPointer(viewport, "move", {
@@ -102,6 +108,65 @@ async function openDrawer(
 }
 
 describe("<Drawer.Viewport />", () => {
+  async function checkNativeInputSelection(multiline: boolean) {
+    const onSelectionChange = jest.fn();
+    const onTouchMove = jest.fn();
+    const { origin, swipe, expectResting, backdrop, popup, onOpenChange } = await openDrawer(
+      "down",
+      <TextInput
+        testID="target"
+        defaultValue="alpha bravo charlie"
+        multiline={multiline}
+        onSelectionChange={onSelectionChange}
+      />,
+      undefined,
+      375,
+      onTouchMove,
+    );
+    await fireEvent(origin, "focus", { nativeEvent: { target: 1 } });
+    await fireEvent(origin, "selectionChange", {
+      nativeEvent: { selection: { start: 6, end: 11 } },
+    });
+    // UIKit can deliver a handle drag to the popup rather than the input.
+    const viewport = screen.getByTestId("viewport");
+    await layoutDrawer(popup, viewport);
+    await swipe([[114, 149]], expectResting, { point: [114, 149], time: 1090 }, popup);
+    await fireEvent(origin, "selectionChange", {
+      nativeEvent: { selection: { start: 6, end: 13 } },
+    });
+    expect(onSelectionChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        nativeEvent: expect.objectContaining({ selection: { start: 6, end: 13 } }),
+      }),
+    );
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
+    expectResting();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await fireEvent(origin, "selectionChange", {
+      nativeEvent: { selection: { start: 13, end: 13 } },
+    });
+    await swipe(
+      [[114, 149]],
+      () => {
+        expect(backdrop).toHaveProp("data-swiping", "");
+        expect(popup).toHaveStyle({ transform: [{ translateY: 49 }] });
+      },
+      { point: [114, 149], time: 1090 },
+      popup,
+    );
+    expectResting();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  }
+
+  it("does not start swiping when adjusting input selection handles", async () => {
+    await checkNativeInputSelection(false);
+  });
+
+  it("does not start swiping when adjusting textarea selection handles", async () => {
+    await checkNativeInputSelection(true);
+  });
+
   it("allows clicks on non-interactive elements without data-base-ui-swipe-ignore", async () => {
     const onActivate = jest.fn();
     const { origin, swipe, expectResting, onOpenChange } = await openDrawer(

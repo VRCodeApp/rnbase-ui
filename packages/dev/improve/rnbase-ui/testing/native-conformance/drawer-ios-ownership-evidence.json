@@ -1,0 +1,417 @@
+{
+  "device": {
+    "model": "iPhone 17e",
+    "runtime": "iOS 27.2",
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "app": "dev.improve.rnbase.fabric21dff9",
+    "fabric": true
+  },
+  "packages": {
+    "baselineReactSha256": "82817d6e21b1967f4800b6659d56354d8e7a99b22d8228d0c52566b6100eeb64",
+    "baselineFixtureSha256": "15f564b1376ea3791d39524a743b0313cf393fdc1a39964e6956f06a88e257d6",
+    "repairedReactSha256": "94739ebd98a40f3af2b2e1b5fc674b0cc22c7eb7909eacb40ee8ac956164a8cd",
+    "utilsSha256": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3",
+    "fixtureSha256": "d45a0daa372d643fb304447dd9b5a176ac4a8198d39307c5045a5740fe01daa8",
+    "repairedIosBundleSha256": "50b33144aa6e3b431fe48b080792edda804768615e34c910c0ed6c2d9b8554da"
+  },
+  "editSelection": {
+    "singleLine": {
+      "baseline": {
+        "input": {
+          "kind": "pan",
+          "durationMs": 950,
+          "pointerCount": 1,
+          "from": {
+            "x": 156,
+            "y": 536
+          },
+          "to": {
+            "x": 257,
+            "y": 559
+          },
+          "executionProfile": "timed-pan"
+        },
+        "ranges": [
+          [7, 7],
+          [11, 11],
+          [6, 11],
+          [6, 22]
+        ],
+        "state": {
+          "open": true,
+          "areaSwiping": false,
+          "popupSwiping": false,
+          "backdropSwiping": false,
+          "peakX": 0,
+          "peakY": 0,
+          "peakProgress": 0,
+          "peakHeight": 0,
+          "popup": {
+            "x": 16,
+            "y": 375,
+            "width": 358,
+            "height": 375
+          },
+          "requests": []
+        }
+      },
+      "repaired": {
+        "input": {
+          "kind": "pan",
+          "durationMs": 950,
+          "pointerCount": 1,
+          "from": {
+            "x": 156,
+            "y": 536
+          },
+          "to": {
+            "x": 257,
+            "y": 559
+          },
+          "executionProfile": "timed-pan"
+        },
+        "ranges": [
+          [11, 11],
+          [6, 11],
+          [6, 22]
+        ],
+        "state": {
+          "open": true,
+          "areaSwiping": false,
+          "popupSwiping": false,
+          "backdropSwiping": false,
+          "peakX": 0,
+          "peakY": 0,
+          "peakProgress": 0,
+          "peakHeight": 0,
+          "popup": {
+            "x": 16,
+            "y": 375,
+            "width": 358,
+            "height": 375
+          },
+          "requests": []
+        }
+      }
+    },
+    "multiline": {
+      "baseline": {
+        "input": {
+          "kind": "pan",
+          "durationMs": 950,
+          "pointerCount": 1,
+          "from": {
+            "x": 156,
+            "y": 580
+          },
+          "to": {
+            "x": 170,
+            "y": 629
+          },
+          "executionProfile": "timed-pan"
+        },
+        "ranges": [
+          [11, 11],
+          [6, 11],
+          [6, 12],
+          [6, 13]
+        ],
+        "state": {
+          "open": true,
+          "areaSwiping": false,
+          "popupSwiping": true,
+          "backdropSwiping": false,
+          "peakX": 0,
+          "peakY": 48.66666666666663,
+          "peakProgress": 0.1297777777777777,
+          "peakHeight": 375,
+          "popup": {
+            "x": 16,
+            "y": 375,
+            "width": 358,
+            "height": 375
+          },
+          "requests": []
+        }
+      },
+      "repaired": {
+        "input": {
+          "kind": "pan",
+          "durationMs": 950,
+          "pointerCount": 1,
+          "from": {
+            "x": 156,
+            "y": 580
+          },
+          "to": {
+            "x": 170,
+            "y": 629
+          },
+          "executionProfile": "timed-pan"
+        },
+        "ranges": [
+          [11, 11],
+          [6, 11],
+          [6, 12],
+          [6, 13]
+        ],
+        "state": {
+          "open": true,
+          "areaSwiping": false,
+          "popupSwiping": false,
+          "backdropSwiping": false,
+          "peakX": 0,
+          "peakY": 0,
+          "peakProgress": 0,
+          "peakHeight": 0,
+          "popup": {
+            "x": 16,
+            "y": 375,
+            "width": 358,
+            "height": 375
+          },
+          "requests": []
+        }
+      }
+    }
+  },
+  "outsideCrossing": {
+    "input": {
+      "kind": "pan",
+      "durationMs": 1000,
+      "pointerCount": 1,
+      "from": {
+        "x": 210,
+        "y": 320
+      },
+      "to": {
+        "x": 210,
+        "y": 608
+      },
+      "executionProfile": "timed-pan"
+    },
+    "viewportContactStart": {
+      "at": "viewport",
+      "phase": "start",
+      "x": 210,
+      "y": 320
+    },
+    "viewportContactEnd": {
+      "at": "viewport",
+      "phase": "end",
+      "x": 210,
+      "y": 608
+    },
+    "state": {
+      "open": true,
+      "areaSwiping": false,
+      "popupSwiping": false,
+      "backdropSwiping": false,
+      "peakX": 0,
+      "peakY": 0,
+      "peakProgress": 0,
+      "peakHeight": 0,
+      "popup": {
+        "x": 16,
+        "y": 375,
+        "width": 358,
+        "height": 375
+      },
+      "requests": []
+    },
+    "positiveControlInput": {
+      "kind": "pan",
+      "durationMs": 950,
+      "pointerCount": 1,
+      "from": {
+        "x": 303,
+        "y": 451
+      },
+      "to": {
+        "x": 303,
+        "y": 671
+      },
+      "executionProfile": "timed-pan"
+    },
+    "positiveControlPopupStart": {
+      "at": "popup",
+      "phase": "start",
+      "x": 303,
+      "y": 451
+    },
+    "positiveControlState": {
+      "open": false,
+      "areaSwiping": false,
+      "popupSwiping": true,
+      "backdropSwiping": false,
+      "peakX": 0,
+      "peakY": 375,
+      "peakProgress": 0.5813333333333334,
+      "peakHeight": 375,
+      "popup": {
+        "x": 16,
+        "y": 375,
+        "width": 358,
+        "height": 375
+      },
+      "requests": [
+        {
+          "open": false,
+          "reason": "swipe"
+        }
+      ]
+    }
+  },
+  "opening": {
+    "left": {
+      "state": {
+        "open": true,
+        "areaSwiping": true,
+        "popupSwiping": false,
+        "backdropSwiping": false,
+        "peakX": 0,
+        "peakY": 0,
+        "peakProgress": 0,
+        "peakHeight": 0,
+        "popup": {
+          "x": 0,
+          "y": 365,
+          "width": 200,
+          "height": 300
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "swipe"
+          }
+        ]
+      },
+      "openDrag": {
+        "kind": "pan",
+        "durationMs": 950,
+        "pointerCount": 1,
+        "from": {
+          "x": 78,
+          "y": 275
+        },
+        "to": {
+          "x": 198,
+          "y": 275
+        },
+        "executionProfile": "timed-pan"
+      },
+      "shortDrag": {
+        "kind": "pan",
+        "durationMs": 950,
+        "pointerCount": 1,
+        "from": {
+          "x": 78,
+          "y": 275
+        },
+        "to": {
+          "x": 148,
+          "y": 275
+        },
+        "executionProfile": "timed-pan"
+      },
+      "shortRelease": {
+        "at": "swipe-area",
+        "phase": "end",
+        "x": 148,
+        "y": 275
+      },
+      "popupAddedAfterShortRelease": "@e12 [other] \"drawer-popup\""
+    },
+    "right": {
+      "state": {
+        "open": true,
+        "areaSwiping": true,
+        "popupSwiping": false,
+        "backdropSwiping": false,
+        "peakX": 0,
+        "peakY": 0,
+        "peakProgress": 0,
+        "peakHeight": 0,
+        "popup": {
+          "x": 190,
+          "y": 365,
+          "width": 200,
+          "height": 300
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "swipe"
+          }
+        ]
+      },
+      "openDrag": {
+        "kind": "pan",
+        "durationMs": 950,
+        "pointerCount": 1,
+        "from": {
+          "x": 308,
+          "y": 275
+        },
+        "to": {
+          "x": 188,
+          "y": 275
+        },
+        "executionProfile": "timed-pan"
+      },
+      "shortDrag": {
+        "kind": "pan",
+        "durationMs": 950,
+        "pointerCount": 1,
+        "from": {
+          "x": 308,
+          "y": 275
+        },
+        "to": {
+          "x": 238,
+          "y": 275
+        },
+        "executionProfile": "timed-pan"
+      },
+      "shortRelease": {
+        "at": "swipe-area",
+        "phase": "end",
+        "x": 238,
+        "y": 275
+      },
+      "popupAddedAfterShortRelease": "@e12 [other] \"drawer-popup\""
+    },
+    "overshoot": {
+      "state": {
+        "open": true,
+        "areaSwiping": true,
+        "popupSwiping": false,
+        "backdropSwiping": false,
+        "peakX": 0,
+        "peakY": 0,
+        "peakProgress": 0,
+        "peakHeight": 0,
+        "requests": [
+          {
+            "open": true,
+            "reason": "swipe"
+          }
+        ]
+      },
+      "openDrag": {
+        "kind": "pan",
+        "durationMs": 950,
+        "pointerCount": 1,
+        "from": {
+          "x": 308,
+          "y": 275
+        },
+        "to": {
+          "x": 63,
+          "y": 275
+        },
+        "executionProfile": "timed-pan"
+      }
+    }
+  }
+}
