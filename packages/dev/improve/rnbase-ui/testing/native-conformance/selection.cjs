@@ -137,6 +137,9 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
     "toggle.native.test.tsx": ["<Toggle /> › pressed state › controlled"],
   },
   "avatar/image/AvatarImage.test.tsx": {
+    "avatar-server.native.test.tsx": [
+      "<Avatar.Image /> › prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration",
+    ],
     "avatar.native.test.tsx": [
       "<Avatar.Image /> › passes native image props to the rendered image",
       "<Avatar.Image /> › shows the image when only srcSet is provided",
@@ -256,6 +259,8 @@ const nativeContracts = mergeCatalog("nativeContracts", {
 
 const avatarResiduals = {
   "image/AvatarImage.test.tsx": {
+    "prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration":
+      "The server dispatcher supplies the public image renderer with the original data URI and hidden accessibility state while JD is visible. A fresh Fabric renderer mount reveals the same host after its native load event. Synchronous decoded-cache resolution, same-tree browser hydration and first paint remain open.",
     "passes native image props to the rendered image":
       "Native Image takes density candidates via srcSet and request options via crossOrigin and referrerPolicy. It has no HTML sizes-based resource selection. The renderer checks props; a device is needed to verify the selected request and delivery.",
     "passes responsive image props to the loading probe":
@@ -353,7 +358,6 @@ module.exports = {
         "The pinned jsdom case simulates synchronous HTMLImageElement.complete. The iOS preview can use a previously loaded stock Avatar request after an exact native cache confirmation. A cache warmed solely through raw Image still presents a pink Avatar fallback, so the broader cached-source assertion remains unmet.",
     },
     ...[
-      "<Avatar.Image /> › prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration",
       "<Avatar.Image /> › animations › does not replay the enter animation for a cached image on hydration",
       "<Avatar.Image /> › cached images › does not flash fallback for a cached image during SSR hydration",
     ].map((title) => ({
