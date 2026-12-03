@@ -245,7 +245,10 @@ const start = useStableCallback((gesture: Gesture, offset: number) => {
       );
       const distance = Math.abs(coordinate - center);
       const hitsThumb = thumbSize > 0 && distance <= thumbSize / 2;
-      const preferred = hitsThumb !== pressedThumb ? hitsThumb : distance <= closest;
+      // Overlapping thumbs follow the native stacking order: last used, then later sibling.
+      const preferred = hitsThumb
+        ? !pressedThumb || gesture.index !== root.lastUsedThumbIndex
+        : !pressedThumb && distance <= closest;
       if ((!thumb.disabled || hitsThumb) && preferred) {
         closest = distance;
         pressedThumb = hitsThumb;

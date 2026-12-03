@@ -27,6 +27,25 @@ async function renderSlider(props: Slider.Root.Props) {
 }
 
 describe("<Slider.Root />", () => {
+  it("gives the last used thumb priority when measured thumb bounds overlap", async () => {
+    const control = await renderSlider({ defaultValue: [25, 30] });
+    const first = screen.getByTestId("first-thumb");
+    const second = screen.getByTestId("second-thumb");
+    await fireEvent.layout(first, { x: 15, y: 0, width: 20, height: 20 });
+    await fireEvent.layout(second, { x: 20, y: 0, width: 20, height: 20 });
+
+    await fireEvent(control, "responderGrant", touch(16));
+    await fireEvent(control, "responderRelease", touch(16));
+    expect(first).toHaveAccessibilityValue({ now: 25 });
+    expect(second).toHaveAccessibilityValue({ now: 30 });
+
+    await fireEvent(control, "responderGrant", touch(25));
+    await fireEvent(control, "responderMove", touch(15));
+    await fireEvent(control, "responderRelease", touch(15));
+    expect(first).toHaveAccessibilityValue({ now: 15 });
+    expect(second).toHaveAccessibilityValue({ now: 30 });
+  });
+
   describe("prop: onValueChange", () => {
     it.each(["thumb drag", "track press"] as const)(
       "keeps focus and the active index on the logical thumb after a swap from a %s",
