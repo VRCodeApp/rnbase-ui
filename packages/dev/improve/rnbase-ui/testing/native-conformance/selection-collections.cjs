@@ -1984,6 +1984,9 @@ const menuFilterFallbackCases = [
     `<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> with the React 17 id fallback › ${name}`,
 );
 
+const hoverTriggerBounds =
+  "<Menu.Trigger /> › keeps a hover-opened menu open when mouseup lands outside the trigger DOM but within its bounds";
+
 const dedicatedCases = {
   [menuFilterFallbackPath]: {
     "menu-filter-fallback-ids.native.test.tsx": menuFilterFallbackCases,
@@ -2151,6 +2154,7 @@ const dedicatedCases = {
     ],
   },
   "menu/trigger/MenuTrigger.test.tsx": {
+    "menu-hover-release.native.test.tsx": [hoverTriggerBounds],
     "collection-menu.native.test.tsx": [
       "<Menu.Trigger /> › style hooks › keeps the data-popup-open attribute and handle.isOpen when a controlled close is vetoed",
     ],
@@ -2410,6 +2414,13 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  "menu-hover-release.native.test.tsx": {
+    "<Menu.Trigger /> › closes once beyond the hover trigger tolerance with the same native mouse release": 1,
+    "<Menu.Trigger /> › keeps the five-point mouse tolerance on an independently targeted host": 1,
+    "<Menu.Trigger /> › consumes an owned popup release without canceling its hover opening": 1,
+    "<Menu.Trigger /> › ignores a stale measurement after the same trigger reopens": 1,
+    "<Menu.Trigger /> › honors a canceled outside release without repeating its close request": 1,
+  },
   "menu-tab-boundary.native.test.tsx": {
     "retains the focused item when the Menu owner cancels the hardware Tab close": 1,
     "leaves the editor selected by the consumer during a hardware Tab dismissal focused": 1,
@@ -2603,14 +2614,6 @@ const behaviorGaps = [
     reason:
       "Requires a DOM ShadowRoot portal and its focus guard, shadow-root activeElement, and focusout relatedTarget retargeting.",
   },
-  {
-    file: "src/menu/trigger/MenuTrigger.test.tsx",
-    title:
-      "<Menu.Trigger /> › keeps a hover-opened menu open when mouseup lands outside the trigger DOM but within its bounds",
-    status: "browser-only",
-    reason:
-      "The assertion targets a synthetic document.body MouseEvent inside a getBoundingClientRect while bypassing target containment. Native has no corresponding document listener or independently retargeted body.",
-  },
   ...menuTabOriginals.flatMap(([{ id, file, title, status }]) =>
     status === "unported-behavior" ? [{ file, title, status, reason: menuTabLimits[id] }] : [],
   ),
@@ -2637,6 +2640,12 @@ behaviorResiduals.push(
   })),
 );
 
+behaviorResiduals.push({
+  file: "src/menu/trigger/MenuTrigger.test.tsx",
+  title: hoverTriggerBounds,
+  remaining:
+    "A separate stock host receives the mouse release inside the measured trigger rectangle. The public portal preserves the hover opening and consumes that release. Browser body dispatch, pseudo-element bounds and physical native retargeting remain open.",
+});
 behaviorResiduals.push(...autocompleteServerForm);
 for (const [file, cases] of Object.entries(menuNativeParts)) {
   behaviorResiduals.push(

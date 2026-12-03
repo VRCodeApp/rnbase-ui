@@ -10,6 +10,9 @@ import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.nat
 import { isNativeKeyboardActivation } from "../../internals/nativeKeyboardEvent.native";
 import { REASONS } from "../../internals/reasons";
 import { useValueChanged } from "../../internals/useValueChanged";
+import { measureNativeRect } from "../../internals/useNativeAnchoredLayout.native";
+import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";
+import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
@@ -109,6 +112,44 @@ export function releaseNativeMenuHeldBackdrop(store: MenuStore<unknown>, event: 
       reason: REASONS.cancelOpen,
     });
   }
+}
+
+// Match the drift tolerance used by isMouseWithinBounds on the trigger.
+const TRIGGER_BOUNDARY_OFFSET = 5;
+
+export function useNativeMenuHoverRelease(
+  store: MenuMouseStore,
+  openByTrigger: boolean,
+  triggerRef: React.RefObject<HTMLElement | null>,
+) {
+  const destination = React.useContext(NativePortalDestinationContext);
+  React.useEffect(() => {
+    if (!destination || !openByTrigger || store.select("lastOpenChangeReason") !== REASONS.triggerHover) {
+      return undefined;
+    }
+    const opening = store.context.openEvent;
+    let active = true;
+    const unsubscribe = destination.watchNextMouseRelease((event, owner) => {
+      const trigger = triggerRef.current;
+      const sample = event.nativeEvent;
+      const target = event.target as unknown as Node;
+      if (!trigger || nativeOverlayOwnsStore(store, owner) ||
+          trigger === target || trigger.contains?.(target) ||
+          !Number.isFinite(sample.clientX) || !Number.isFinite(sample.clientY)) return;
+      measureNativeRect(trigger, (bounds) => {
+        if (!bounds || !active || triggerRef.current !== trigger ||
+            !store.select("open") || store.context.openEvent !== opening) return;
+        const { x, y, width, height } = bounds;
+        if (width <= 0 || height <= 0) return;
+        if (sample.clientX >= x - TRIGGER_BOUNDARY_OFFSET && sample.clientX <= x + width + TRIGGER_BOUNDARY_OFFSET &&
+            sample.clientY >= y - TRIGGER_BOUNDARY_OFFSET && sample.clientY <= y + height + TRIGGER_BOUNDARY_OFFSET) return;
+        getMenuTreeEvents(store.select("popupTree")).emit("treeClose", {
+          domEvent: sample as unknown as MouseEvent, reason: REASONS.cancelOpen,
+        });
+      });
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [destination, store, openByTrigger, triggerRef]);
 }
 
 const touchPresses = new WeakSet<Event>();

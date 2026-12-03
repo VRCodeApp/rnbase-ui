@@ -92,7 +92,7 @@ export default definePatch({
       `
 import { NativeHardwareMenuTrigger } from '../../internals/NativeHardwareKeyScope.native';
 import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';
-import { useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod.native';`,
+import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod.native';`,
     );
     replace(
       "return <React.Fragment key={thisTriggerId}>{element}</React.Fragment>;",
@@ -121,7 +121,10 @@ import { useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod
     edits.push(variable("handleDocumentMouseUp").replace(""));
     edits.push(effect("React.useEffect", "doc.addEventListener('mouseup', $$$ARGS)").replace(""));
     replace("const allowMouseUpTriggerTimeout = useTimeout();");
-    replace("const triggerRef = React.useRef<HTMLElement | null>(null);");
+    replace(
+      "const triggerRef = React.useRef<HTMLElement | null>(null);",
+      "useNativeMenuHoverRelease(store, isOpenedByThisTrigger, triggerElementRef);",
+    );
     after(
       importFrom("../../internals/reasons"),
       "\nimport { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';\nimport { resolveRenderedId } from '../../internals/resolveRenderedId';",
