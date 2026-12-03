@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "imports": {
+    "#android-editor-hardware-fixture": "./android-editor-hardware-fixture.ts",
     "#anchored-touch-scroll-catalog": "./anchored-touch-scroll-catalog.cjs",
     "#api": "./api.jsx",
     "#api-fixture": "./api-fixture.jsx",

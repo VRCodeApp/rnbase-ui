@@ -8,6 +8,8 @@ export default definePatch({
       from("react"),
       `
 import type { TextInputKeyPressEvent, TextInputSubmitEditingEvent } from 'react-native';
+import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
+import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
     );
@@ -18,7 +20,19 @@ import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
     );
     after(
       find("const value = useFilterDropdownValueContext();"),
-      "\n  const { setKeyboardModality } = useFilterDropdownRootContext();",
+      `
+  const { setKeyboardModality } = useFilterDropdownRootContext();
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(forwardedRef, inputRef);
+  const open = store.useState('open');
+  const disabled = store.useState('disabled');
+  const readOnly = store.useState('readOnly');
+  const hardwareKeys: NativeHardwareKey[] = [];
+  if (open && !disabled && !readOnly && !componentProps.disabled && !componentProps.readOnly &&
+      componentProps.editable !== false) {
+    hardwareKeys.push('ArrowUp', 'ArrowDown');
+    if (value === '') hardwareKeys.push('EmptyEditor+Space');
+  }`,
     );
     edits.push(
       pair("onKeyDown", "handleKeyDown").replace(`onKeyDown: handleKeyDown,
@@ -41,14 +55,35 @@ import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
       (node) => node.field("name")?.text() === "FilterDropdownInput",
       "filter dropdown input",
     );
-    const fields = one(
+    const spread = one(
       input.children().filter((node) => node.kind() === "jsx_expression"),
       "input props spread",
     );
-    after(
-      fields,
-      "\n      onKeyDown={(event) => inputProps.onKeyDown?.(normalizeSelectKeyboardEvent(event))}",
+    const ref = one(
+      input
+        .children()
+        .filter((node) => node.kind() === "jsx_attribute" && node.text() === "ref={forwardedRef}"),
+      "forwarded input ref",
     );
+    after(spread, " onKeyDown={handleNativeKeyDown}");
+    edits.push(ref.replace("ref={mergedRef}"));
+    after(
+      find("const inputProps = mergeProps<typeof FilterDropdownInput>($$$ARGS);"),
+      `
+
+  function handleNativeKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    setKeyboardModality(true);
+    inputProps.onKeyDown?.(normalizeSelectKeyboardEvent(event));
+  }`,
+    );
+    const start = input.range().start.index;
+    edits.push({
+      startPos: start,
+      endPos: start,
+      insertedText:
+        "<NativeHardwareInput targetRef={inputRef} keys={hardwareKeys} onKeyDown={handleNativeKeyDown}>",
+    });
+    after(input, "</NativeHardwareInput>");
     return root.commitEdits(edits);
   },
 });

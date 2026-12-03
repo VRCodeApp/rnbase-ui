@@ -110,6 +110,30 @@ public class ComboboxSpaceTest {
     assertTrue(events.isEmpty());
   }
 
+  @Test public void routesFilterNavigationAndPreservesTheSpaceAfterAnExistingQuery() {
+    manager.setKeyBindings(registration, JavaOnlyArray.of("ArrowUp", "ArrowDown", "EmptyEditor+Space"));
+    int[] codes = {KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_UP};
+    String[] names = {"ArrowDown", "ArrowUp"};
+    for (int i = 0; i < codes.length; i++) {
+      KeyEvent down = new KeyEvent(100, 100, KeyEvent.ACTION_DOWN, codes[i], 0, 0, 1, 0,
+          0, InputDevice.SOURCE_KEYBOARD);
+      assertTrue(root.dispatchKeyEventPreIme(down));
+      assertTrue(root.dispatchKeyEventPreIme(KeyEvent.changeAction(down, KeyEvent.ACTION_UP)));
+      assertEquals(i + 1, events.size());
+      WritableMap payload = events.get(i).internal_getEventData$ReactAndroid();
+      assertEquals(input.getId(), payload.getInt("focusedTag"));
+      assertEquals(names[i], payload.getString("key"));
+    }
+    input.setText("al");
+    input.setSelection(input.length());
+    assertFalse(root.dispatchKeyEventPreIme(space(KeyEvent.ACTION_DOWN, 0, 0, 0)));
+    root.dispatchKeyEvent(space(KeyEvent.ACTION_DOWN, 0, 0, 0));
+    root.dispatchKeyEvent(space(KeyEvent.ACTION_UP, 0, 0, 0));
+    assertEquals("al ", input.getText().toString());
+    assertSame(input, root.findFocus());
+    assertEquals(2, events.size());
+  }
+
   @Test public void delegatesModifiedSoftAndUnmatchedSpaceEvents() {
     assertFalse(root.dispatchKeyEventPreIme(space(KeyEvent.ACTION_DOWN, 0, KeyEvent.META_CTRL_ON, 0)));
     assertFalse(root.dispatchKeyEventPreIme(space(KeyEvent.ACTION_DOWN, 0, 0, KeyEvent.FLAG_SOFT_KEYBOARD)));
