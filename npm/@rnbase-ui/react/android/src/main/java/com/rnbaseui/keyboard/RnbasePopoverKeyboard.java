@@ -45,6 +45,16 @@ final class RnbasePopoverKeyboard {
     pressed.clear();
   }
 
+  boolean isInPopup(int trigger, View candidate) {
+    Binding binding = bindings.get(trigger);
+    if (binding == null || binding.trigger != trigger) return false;
+    for (View view = candidate; view != null;
+        view = view.getParent() instanceof View ? (View) view.getParent() : null) {
+      if (view.getId() == binding.popup) return true;
+    }
+    return false;
+  }
+
   boolean consumeContinuation(KeyEvent event) {
     if (event.getKeyCode() != KeyEvent.KEYCODE_TAB) return false;
     int device = event.getDeviceId();

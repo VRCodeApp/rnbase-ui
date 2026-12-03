@@ -44,7 +44,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   final RnbaseToastKeyboard toastKeyboard = new RnbaseToastKeyboard(this);
   final RnbaseDialogKeyboard dialogKeyboard = new RnbaseDialogKeyboard(this,
       view -> view instanceof RnbaseHardwareKeyScope
-          && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary());
+          && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary(),
+      RnbaseHardwareKeyScope::isTriggerPopup);
   final RnbaseMenuKeyboard menuKeyboard = new RnbaseMenuKeyboard(this,
       view -> view instanceof RnbaseHardwareKeyScope
           && !((RnbaseHardwareKeyScope) view).menuBindings.isEmpty(),
@@ -371,6 +372,18 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return comboboxKeyboard.consumeContinuation(event) || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event)
         || dialogKeyboard.consumeContinuation(event) || super.dispatchKeyEvent(event)
         || dialogKeyboard.handleTab(event) || handlePortalTab(event);
+  }
+
+  private static boolean isTriggerPopup(View trigger, View candidate) {
+    for (View view = candidate; view != null;
+        view = view.getParent() instanceof View ? (View) view.getParent() : null) {
+      if (view instanceof RnbaseHardwareKeyScope) {
+        RnbaseHardwareKeyScope scope = (RnbaseHardwareKeyScope) view;
+        if (scope.menuKeyboard.hasAnchor(trigger.getId())
+            || scope.popoverKeyboard.isInPopup(trigger.getId(), candidate)) return true;
+      }
+    }
+    return false;
   }
 
   private boolean handlePortalTab(KeyEvent event) {

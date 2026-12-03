@@ -455,6 +455,13 @@ const finalFocusRows = ["Menu", "Popover"].flatMap((family) =>
     ),
   ),
 );
+const guardModalCase = "preserves the surrounding modal dialog focus trap";
+const guardModal = `useTriggerFocusGuards › $name › tabbing %s › ${guardModalCase}`;
+const guardModalRows = ["Menu", "Popover"].flatMap((family) =>
+  ["forward", "backward"].map(
+    (direction) => `useTriggerFocusGuards › ${family} › tabbing ${direction} › ${guardModalCase}`,
+  ),
+);
 
 const dedicatedCases = {
   ...focusDismiss.dedicatedCases,
@@ -484,6 +491,13 @@ const dedicatedCases = {
           triggerGuardFamilies.map((family) => triggerGuardEscape.replace("$name", family)),
       },
     ],
+    "trigger-focus-dialog.native.test.tsx": [
+      {
+        title: guardModal,
+        line: 207,
+        parameterTitles: () => guardModalRows,
+      },
+    ],
   },
   [`${pathPrefix}${elementPath}`]: { "popup-target-ancestry.native.test.tsx": elementCases },
   [`${pathPrefix}${hidePath}`]: {
@@ -511,6 +525,13 @@ const behaviorResiduals = [
     title: guardNoNeighbor,
     remaining:
       "Both forward Menu rows return to the trigger and close once when Android has no outside destination. The mounted manager handles the Tab and searches the current hierarchy after acceptance. The renderer consumes that event through the stock public Menu. Backward Menu traversal, Popover with a focusable child, installed Fabric delivery and the browser guard and tabindex assertions remain open.",
+  },
+  {
+    file: `src/${pathPrefix}${guardPath}`,
+    line: 207,
+    title: guardModal,
+    remaining:
+      "Menu forward splits the Android destination event and accepted focus command across the JVM and renderer. Popover forward pairs the JVM's ordinary Tab traversal with a delivered focus transition. Menu backward and Popover backward use the relevant native registration to wrap Shift+Tab inside the parent, then the renderer delivers the resulting focus transition. Each JVM route stays in a separate modal window. Automatic opening focus, physical Fabric delivery, app-hosted modal traversal, iOS and DOM guards remain open.",
   },
   {
     file: `src/${pathPrefix}${guardPath}`,
@@ -610,6 +631,13 @@ function popupUtilityDisposition(file, title) {
   const scopedResult = focusDismiss.disposition(file, title) ?? tabbable.disposition(file, title);
   if (scopedResult) return scopedResult;
   const path = file.slice(`src/${pathPrefix}`.length);
+  if (path === guardPath && title === guardModal) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: guardModalRows,
+    };
+  }
   if (path === guardPath && (title === guardFinalFocus || title === guardNoNeighbor)) {
     return {
       coverageScope: "native-internal",
