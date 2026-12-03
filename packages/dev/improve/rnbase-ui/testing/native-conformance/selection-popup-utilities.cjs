@@ -10,6 +10,10 @@ function replace(node, text) {
   return [node.getStart(), node.getEnd(), text];
 }
 
+function calls(source, name) {
+  return findAll(source, (node) => ts.isCallExpression(node) && callName(node.expression) === name);
+}
+
 function editHostInputs(source) {
   return findAll(
     source,
@@ -66,10 +70,7 @@ const publicHandles = {
 };
 
 function handleEdits(source) {
-  const baseCleanup = findAll(
-    source,
-    (node) => ts.isCallExpression(node) && callName(node.expression) === "vi.useRealTimers",
-  );
+  const baseCleanup = calls(source, "vi.useRealTimers");
   if (baseCleanup.length !== 1) throw new Error("Review the handle timer cleanup");
   return [
     [0, 0, 'import { resetAnimationFrameScheduler } from "@rnbase-ui/utils/useAnimationFrame";\n'],
@@ -86,14 +87,134 @@ function handleEdits(source) {
       ];
     }),
     // Jest 29's modern timers schedule requestAnimationFrame on a 16 ms boundary.
-    ...findAll(
-      source,
-      (node) =>
-        ts.isCallExpression(node) && callName(node.expression) === "vi.advanceTimersToNextFrame",
-    ).map((node) => replace(node, "vi.advanceTimersByTime(16)")),
+    ...calls(source, "vi.advanceTimersToNextFrame").map((node) =>
+      replace(node, "vi.advanceTimersByTime(16)"),
+    ),
     // Discard any overlap frame left by a case whose subject is store attachment.
     replace(baseCleanup[0], "resetAnimationFrameScheduler(); vi.useRealTimers()"),
   ];
+}
+
+function renderEdits(source, _path, wanted) {
+  const edits = editHostInputs(source);
+  for (const test of wanted) {
+    const callback = test.arguments[1];
+    const renderCalls = [...calls(callback, "render"), ...calls(callback, "rerender")].filter(
+      (node) => !ts.isAwaitExpression(node.parent),
+    );
+    if (!renderCalls.length) continue;
+    if (!callback.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword)) {
+      edits.push([callback.getStart(), callback.getStart(), "async "]);
+    }
+    for (const node of renderCalls) {
+      edits.push([node.getStart(), node.getStart(), "await "]);
+      const element = node.arguments[0];
+      if (element && ts.isArrayLiteralExpression(element)) {
+        edits.push([element.getStart(), element.getStart(), "<React.Fragment>{"]);
+        edits.push([element.getEnd(), element.getEnd(), "}</React.Fragment>"]);
+      }
+    }
+  }
+  return edits;
+}
+
+function storeUtilsEdits(source, path, wanted) {
+  const browserId = findAll(
+    source,
+    (node) =>
+      ts.isExpressionStatement(node) && node.getText() === "popupElement.id = 'explicit-popup-id';",
+  );
+  if (browserId.length !== 1) throw new Error("Review the explicit popup id input");
+  const nativeIdInput = findAll(
+    source,
+    (node) => ts.isShorthandPropertyAssignment(node) && node.name.text === "popupElement",
+  );
+  if (nativeIdInput.length !== 1) throw new Error("Review the popup id store update");
+  const refOnlyTrigger = source.text.indexOf("function RefOnlyTrigger({ id, store }");
+  const localRef = findAll(
+    source,
+    (node) =>
+      ts.isVariableStatement(node) &&
+      node.getText() === "const elementRef = React.useRef<HTMLButtonElement | null>(null);",
+  );
+  if (refOnlyTrigger === -1 || localRef.length !== 1) {
+    throw new Error("Review the ref-only trigger fixture");
+  }
+  const refInputs = [...wanted].flatMap((test) => {
+    const [query] = calls(test, "screen.getByTestId");
+    if (!query) return [];
+    const callback = test.arguments[1];
+    const start = callback.body.getStart() + 1;
+    const tags = findAll(
+      callback,
+      (node) => ts.isJsxSelfClosingElement(node) && node.tagName.getText() === "RefOnlyTrigger",
+    );
+    return [
+      [start, start, "\nconst elementRef = React.createRef();"],
+      ...tags.map((tag) => [tag.tagName.end, tag.tagName.end, " elementRef={elementRef}"]),
+      replace(query, "elementRef.current"),
+      [
+        query.parent.parent.parent.end,
+        query.parent.parent.parent.end,
+        "\nexpect(element).not.toBeNull();",
+      ],
+    ];
+  });
+  const paramStart = refOnlyTrigger + "function RefOnlyTrigger".length;
+  const params = "({ id, store }: { id: string | undefined; store: TestPopupStore })";
+  if (source.text.slice(paramStart, paramStart + params.length) !== params) {
+    throw new Error("Review the ref-only trigger parameters");
+  }
+  return [
+    ...renderEdits(source, path, wanted),
+    ...refInputs,
+    [paramStart, paramStart + params.length, "({ id, store, elementRef })"],
+    replace(localRef[0], ""),
+    replace(browserId[0], ""),
+    replace(nativeIdInput[0], "popupElement, renderedPopupId: 'explicit-popup-id'"),
+  ];
+}
+
+function floatingEdits(source, path, wanted) {
+  const rectangle = findAll(
+    source,
+    (node) => ts.isNewExpression(node) && callName(node.expression) === "DOMRect",
+  );
+  if (rectangle.length !== 1) throw new Error("Review the virtual positioning reference");
+  const [x, y, width, height] = rectangle[0].arguments.map((node) => node.getText());
+  return [
+    ...renderEdits(source, path, wanted),
+    ...["document.body.append", "referenceElement.remove", "positionerElement.remove"].flatMap(
+      (name) => calls(source, name).map((node) => replace(node.parent, "")),
+    ),
+    replace(rectangle[0], `({ x: ${x}, y: ${y}, width: ${width}, height: ${height} })`),
+  ];
+}
+
+function viewportEdits(source) {
+  const measurement = calls(source, "calculateRelativePosition");
+  if (measurement.length !== 1) throw new Error("Review the viewport geometry assertion");
+  const test = findAll(
+    source,
+    (node) =>
+      ts.isArrowFunction(node) && node.pos < measurement[0].pos && node.end >= measurement[0].end,
+  ).at(-1);
+  if (!test) throw new Error("Review the viewport geometry case");
+  return [
+    [0, 0, 'import { measureViewportTriggerOffset } from "../popup-store-fixture.jsx";\n'],
+    [test.getStart(), test.getStart(), "async "],
+    replace(measurement[0], "await measureViewportTriggerOffset(from, to)"),
+  ];
+}
+
+function literalLabel(node) {
+  if (node && ts.isStringLiteralLike(node)) return node.text;
+  if (node && ts.isArrayLiteralExpression(node) && node.elements.every(ts.isStringLiteralLike)) {
+    return `[${node.elements.map((value) => JSON.stringify(value.text)).join(", ")}]`;
+  }
+  const text = node?.getText();
+  if (text && /^(null|undefined|-?\d+(\.\d+)?)$/.test(text)) return text;
+  throw new Error(`Review the popup utility parameter label ${text}`);
 }
 
 // Derive each expected Jest label from the pinned literal table. A renamed, repeated, or
@@ -101,25 +222,37 @@ function handleEdits(source) {
 function exactParameterTitles(node, title, source) {
   if (callName(node.expression) !== "it.each") return undefined;
   const table = arrayLiteralOf(node.expression.arguments[0], source);
-  if (!table || !table.elements.every(ts.isObjectLiteralExpression)) {
-    throw new Error(`Review the popup utility parameter table for ${title}`);
-  }
-  return table.elements.map((row) =>
-    title.replace(/\$(\w+)/g, (placeholder, key) => {
-      const property = row.properties.find((entry) => entry.name?.getText() === key);
-      const value = property?.initializer;
-      if (value && ts.isStringLiteralLike(value)) return value.text;
-      const literal = value?.getText();
-      if (literal === "null" || literal === "undefined") return literal;
-      throw new Error(`No literal ${placeholder} value for ${title}`);
-    }),
-  );
+  if (!table) throw new Error(`Review the popup utility parameter table for ${title}`);
+  return table.elements.map((row) => {
+    if (ts.isArrayLiteralExpression(row)) {
+      return title.replace("%s", () => literalLabel(row.elements[0]));
+    }
+    return title.replace(/\$([\w.]+)/g, (_placeholder, key) => {
+      const value = key.split(".").reduce((object, property) => {
+        if (!object || !ts.isObjectLiteralExpression(object)) return undefined;
+        return object.properties.find((entry) => entry.name?.getText() === property)?.initializer;
+      }, row);
+      return literalLabel(value);
+    });
+  });
 }
+
+const layoutEffect = { "@base-ui/utils/useIsoLayoutEffect": "@rnbase-ui/utils/useIsoLayoutEffect" };
+const popupStoreFixtureImports = {
+  ...layoutEffect,
+  "@testing-library/react": "@testing-library/react-native",
+  "../../../test/popupStoreTestUtils": "../popup-store-fixture.jsx",
+};
+
+const registryCases = [
+  "descendants returns the descendants and $name",
+  "descendants in a deep tree $name",
+  "descendants includes open descendants behind contextless intermediary nodes",
+  "getNode returns the node with the given id",
+];
 
 const behaviorCases = {
   [`${pathPrefix}store.test.ts`]: {
-    coverageScope: "native-internal",
-    exactParameterTitles,
     sourceEdits: storeEdits,
     importReplacements: {
       "./store": popupModule("store.native.js"),
@@ -129,14 +262,140 @@ const behaviorCases = {
     },
   },
   [`${pathPrefix}popupHandle.test.ts`]: {
-    coverageScope: "native-internal",
-    exactParameterTitles,
     sourceEdits: handleEdits,
     importReplacements: {
       "./popupHandle": popupModule("popupHandle.native.js"),
       "./popupTriggerMap": popupModule("popupTriggerMap.js"),
     },
   },
+  [`${pathPrefix}popupTriggerMap.test.ts`]: {
+    lowerBrowserGuards: true,
+    sourceEdits: editHostInputs,
+    importReplacements: { "./popupTriggerMap": popupModule("popupTriggerMap.js") },
+  },
+  [`${pathPrefix}popupStateMapping.test.ts`]: {
+    importReplacements: { "./popupStateMapping": popupModule("popupStateMapping.js") },
+  },
+  [`${pathPrefix}popupStoreUtils.test.tsx`]: {
+    sourceEdits: storeUtilsEdits,
+    importReplacements: {
+      ...popupStoreFixtureImports,
+      "./popupStoreUtils": popupModule("popupStoreUtils.js"),
+      "./popupTriggerMap": popupModule("popupTriggerMap.js"),
+    },
+  },
+  [`${pathPrefix}popupRoot.test.tsx`]: {
+    sourceEdits: renderEdits,
+    importReplacements: {
+      ...popupStoreFixtureImports,
+      "./popupRoot": popupModule("popupRoot.native.js"),
+      "./store": popupModule("store.native.js"),
+    },
+  },
+  [`${pathPrefix}tree/PopupTreeRegistry.test.ts`]: {
+    only: registryCases.map((title) => `PopupTreeRegistry › ${title}`),
+    importReplacements: { "./PopupTreeRegistry": popupModule("tree/PopupTreeRegistry.js") },
+  },
+  [`${pathPrefix}tree/PopupTree.test.tsx`]: {
+    sourceEdits(source) {
+      const text = findAll(
+        source,
+        (node) => ts.isReturnStatement(node) && node.getText() === "return props.label;",
+      );
+      if (text.length !== 1) throw new Error("Review the PopupTree text fixture");
+      return [replace(text[0], "return <Text>{props.label}</Text>;")];
+    },
+    importReplacements: {
+      "./PopupTree": popupModule("tree/PopupTree.js"),
+      "./PopupTreeRegistry": popupModule("tree/PopupTreeRegistry.js"),
+    },
+  },
+  [`${pathPrefix}floating-root/useFloatingRootStore.test.tsx`]: {
+    sourceEdits: editHostInputs,
+    importReplacements: {
+      "./useFloatingRootStore": popupModule("floating-root/useFloatingRootStore.js"),
+      "../tree/PopupTree": popupModule("tree/PopupTree.js"),
+      "../tree/PopupTreeRegistry": popupModule("tree/PopupTreeRegistry.js"),
+    },
+  },
+  [`${pathPrefix}inlineRect.test.ts`]: {
+    only: ["inlineRect › clears stored coords on focus"],
+    sourceEdits: editHostInputs,
+    omitDeclarations: ["createTrigger", "createMouseEvent", "createMiddlewareState"],
+    importReplacements: { "./inlineRect": popupModule("inlineRect.js") },
+  },
+  [`${pathPrefix}viewport/usePopupViewport.test.tsx`]: {
+    sourceEdits: viewportEdits,
+    omitDeclarations: ["createElementWithRect"],
+    importReplacements: {
+      "./usePopupViewport": popupModule("viewport/usePopupViewport.native.js"),
+    },
+  },
+  [`${pathPrefix}positioning/useFloating.test.tsx`]: {
+    sourceEdits: floatingEdits,
+    importReplacements: {
+      "./useFloating": popupModule("positioning/useFloating.native.js"),
+      "../popupTriggerMap": popupModule("popupTriggerMap.js"),
+      "../floating-root/FloatingRootStore": popupModule("floating-root/FloatingRootStore.js"),
+    },
+  },
+  [`${pathPrefix}event.test.ts`]: {
+    // Jest already uses the Node environment, so platform.env.jsdom is false.
+    omitSetup: ["vi.mock"],
+    importReplacements: {
+      "./event": popupModule("event.js"),
+      "@base-ui/utils/platform": "@rnbase-ui/utils/platform",
+    },
+  },
 };
 
-module.exports = { behaviorCases };
+for (const selection of Object.values(behaviorCases)) {
+  selection.coverageScope = "native-internal";
+  selection.exactParameterTitles = exactParameterTitles;
+}
+
+const browserOnlySuites = {
+  "element.test.ts":
+    "Checks composed paths and Shadow DOM in isEventTargetWithin. Native dismissal uses the native overlay ownership and responder path.",
+  "interactions/safePolygon.test.ts":
+    "Checks the browser close handler driven by document-level mouse movement and CSS pointer events. Native hover uses measured host bounds and its own handoff timers.",
+  "positioning/hideMiddleware.test.ts":
+    "The native layout engine does not execute the browser Floating UI hide middleware.",
+  "useTriggerFocusGuards.test.tsx":
+    "Checks document Tab guards and browser focus traversal. Native portals use native focus and host ancestry.",
+};
+
+function popupUtilityDisposition(file, title) {
+  if (!file.startsWith(`src/${pathPrefix}`)) return undefined;
+  const path = file.slice(`src/${pathPrefix}`.length);
+  if (Object.hasOwn(browserOnlySuites, path)) {
+    return { status: "browser-only", reason: browserOnlySuites[path] };
+  }
+  if (path === "inlineRect.test.ts" && title !== "inlineRect › clears stored coords on focus") {
+    if (title === "inlineRect › creates inline middleware rects from the hovered line") {
+      return {
+        status: "unported-behavior",
+        reason:
+          "Native Preview Card measures the whole trigger. It does not resolve the hovered line of a wrapping trigger, and native positioning never calls the inline middleware.",
+      };
+    }
+    return {
+      status: "browser-only",
+      reason:
+        "Uses DOM client rects, browser mouse handlers, or the inline middleware body. Native Preview Card imports inlineRect for trigger bookkeeping and uses native measurements for positioning.",
+    };
+  }
+  if (
+    path === "tree/PopupTreeRegistry.test.ts" &&
+    /› (ancestors|hasBlockingChild|descendantContains) /.test(title)
+  ) {
+    return {
+      status: "browser-only",
+      reason:
+        "Checks the registry queries used by browser focus, dismissal, or DOM containment. Native overlays track these relationships via their host and responder tree.",
+    };
+  }
+  return undefined;
+}
+
+module.exports = { behaviorCases, popupUtilityDisposition };
