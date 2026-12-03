@@ -111,7 +111,8 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     edits.push(
       prop("focusItemOnOpen", "virtualFocus ? keyboardOpen : undefined").replace(
         `focusItemOnOpen: !virtualFocus && hasNativeMenuHeldOpening(store)
-      ? true
+      // An explicit Menu.List takes pointer-opening focus when its ref attaches.
+      ? () => !store.select('listElement')
       : virtualFocus || hoverChildOfFilteredMenu || parent.type === 'menubar' ||
           (parent.type === undefined && openMethod === 'mouse')
         ? keyboardOpen
