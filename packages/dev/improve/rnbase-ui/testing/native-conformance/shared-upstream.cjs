@@ -252,12 +252,67 @@ function nativeSyntax(selected, helper) {
         }
         if (name === "beforeEach" || name === "afterEach") return undefined;
         if (helper === "viewportConformanceTests" && name === "setup") return undefined;
-        if (
-          helper === "positionerConformanceTests" &&
-          node.getText().startsWith("expect(positioner.style.transform)")
-        ) {
-          return undefined;
+        if (helper === "positionerConformanceTests" && ts.isCallExpression(expression)) {
+          const assertion = expression.expression;
+          const expected = expression.arguments[0];
+          if (assertion.getText() === "expect(positioner.style.transform).toBe") {
+            const positioner = factory.createIdentifier("positioner");
+            if (ts.isStringLiteral(expected) && expected.text === "") {
+              return factory.createExpressionStatement(
+                call("expectViewportPositioning", [positioner]),
+              );
+            }
+            if (
+              ts.isTemplateExpression(expected) &&
+              expected.head.text === "translate(" &&
+              expected.templateSpans.length === 2 &&
+              expected.templateSpans[0].literal.text === "px, " &&
+              expected.templateSpans[1].literal.text === "px)"
+            ) {
+              return factory.createExpressionStatement(
+                call("expectPositionWithoutViewport", [
+                  positioner,
+                  ...expected.templateSpans.map((span) => span.expression),
+                ]),
+              );
+            }
+          }
+          for (const edge of ["left", "top"]) {
+            if (
+              assertion.getText() === `expect(positioner.style.${edge}).toBe` &&
+              ts.isTemplateExpression(expected) &&
+              expected.head.text === "" &&
+              expected.templateSpans.length === 1 &&
+              expected.templateSpans[0].literal.text === "px"
+            ) {
+              return factory.createExpressionStatement(
+                call("expectPositionEdge", [
+                  factory.createIdentifier("positioner"),
+                  factory.createStringLiteral(edge),
+                  expected.templateSpans[0].expression,
+                ]),
+              );
+            }
+          }
         }
+      }
+      if (
+        helper === "positionerConformanceTests" &&
+        ts.isJsxOpeningElement(node) &&
+        node.tagName.getText().endsWith(".Viewport")
+      ) {
+        return factory.updateJsxOpeningElement(
+          node,
+          node.tagName,
+          node.typeArguments,
+          factory.createJsxAttributes([
+            ...ts.visitNodes(node.attributes.properties, visit),
+            factory.createJsxAttribute(
+              factory.createIdentifier("testID"),
+              factory.createStringLiteral("positioner-viewport"),
+            ),
+          ]),
+        );
       }
       if (ts.isJsxAttribute(node) && node.name.getText() === "data-testid") {
         return factory.updateJsxAttribute(
@@ -682,6 +737,25 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     waitFor,
     flushMicrotasks,
     nativePosition,
+    expectPositionWithoutViewport(node, x, y) {
+      expect(nativeScreen.queryByTestId("positioner-viewport")).toBeNull();
+      expect(nativePosition(node)).toEqual({ x, y });
+    },
+    expectViewportPositioning(node) {
+      expect(nativeScreen.getByTestId("positioner-viewport")).toBeOnTheScreen();
+      const style = StyleSheet.flatten(node.props.style);
+      expect(style.position).toBe("absolute");
+      expect(style.transform ?? []).toEqual([]);
+    },
+    expectPositionEdge(node, edge, value) {
+      expect(StyleSheet.flatten(node.props.style)[edge]).toBe(value);
+    },
+    waitForPositioned(node) {
+      return waitFor(() => {
+        expect(node).not.toHaveStyle({ opacity: 0 });
+        expect(node).toBeVisible();
+      });
+    },
     nativeMeasuredRect,
     expectNoPopupScale,
     measuredRef,

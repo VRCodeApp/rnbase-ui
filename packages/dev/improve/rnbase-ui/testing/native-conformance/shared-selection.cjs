@@ -437,21 +437,24 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
       "passes the same state object while nothing it holds changes",
     ]);
   }
-  addGaps(
-    registration,
-    "Positioner conformance",
-    ["uses transform positioning without Viewport"],
-    "Checks browser CSS transform positioning. Native Positioners use absolute coordinates.",
-  );
+  const placement = {
+    ...registration,
+    remaining:
+      "The native Positioner resolves the original x and y coordinates through absolute layout. Browser CSS translation and physical screen placement remain open.",
+  };
+  addCases(placement, "Positioner conformance", ["uses transform positioning without Viewport"]);
   if (part !== "Combobox" && part !== "Select") {
-    addGaps(
-      registration,
+    addCases(
+      {
+        ...registration,
+        remaining:
+          "The mounted native Viewport keeps the Positioner at the pinned absolute coordinates with no translation. Browser CSS positioning and measured on-device placement remain open.",
+      },
       "Positioner conformance",
       [
         "uses top/left positioning with Viewport",
         "updates positioning when Viewport mounts and unmounts",
       ],
-      "Asserts the browser's switching between CSS transforms and top/left positioning.",
     );
   }
 }
