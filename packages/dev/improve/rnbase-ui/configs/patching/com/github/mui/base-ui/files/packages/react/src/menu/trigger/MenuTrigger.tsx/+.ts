@@ -91,6 +91,7 @@ export default definePatch({
       importFrom("../../internals/useRenderElement"),
       `
 import { NativeHardwareMenuTrigger } from '../../internals/NativeHardwareKeyScope.native';
+import { useNativePortalTouchScrollLock } from '../../utils/popups/portal/NativePortalHost.native';
 import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';
 import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod.native';`,
     );
@@ -223,8 +224,26 @@ import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../ut
     const triggerProps = find("const props = [$$$PROPS];").find({
       rule: { kind: "array" },
     })!;
+    after(
+      find("const parent = useMenuParent();"),
+      `
+  const hasTriggerCutout = store.useState('parent').type === undefined;
+  const modal = store.useState('modal');
+  const openMethod = store.useState('openMethod');
+  const openReason = store.useState('lastOpenChangeReason');
+  const activeTrigger = store.useState('activeTriggerElement');
+  const positioner = store.useState('positionerElement');
+  const touchScrollLockProps = useNativePortalTouchScrollLock(
+    store,
+    isOpenedByThisTrigger && hasTriggerCutout && modal &&
+      openMethod === 'touch' && openReason !== REASONS.triggerHover,
+    activeTrigger,
+    positioner,
+  );`,
+    );
     for (const part of triggerProps.children()) {
-      if (part.text() === "getButtonProps") after(part, ", trackPointerPress");
+      if (part.text() === "getButtonProps")
+        after(part, ", trackPointerPress, touchScrollLockProps");
       if (["rootTriggerProps", "filterTriggerProps"].includes(part.text())) {
         const name = part.text();
         edits.push(

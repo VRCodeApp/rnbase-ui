@@ -7,7 +7,33 @@ export default definePatch({
       createOverlaysEdits(root, file);
     addAfter(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { PATIENT_CLICK_THRESHOLD } from '../../internals/constants';",
+      `\nimport { PATIENT_CLICK_THRESHOLD } from '../../internals/constants';
+import { REASONS } from '../../internals/reasons';
+import { useNativePortalTouchScrollLock } from '../../utils/popups/portal/NativePortalHost.native';`,
+    );
+    addAfter(
+      one("const popupId = store.useState('triggerPopupId', thisTriggerId);"),
+      `
+  const modal = store.useState('modal');
+  const openMethod = store.useState('openMethod');
+  const openReason = store.useState('openChangeReason');
+  const activeTrigger = store.useState('activeTriggerElement');
+  const positioner = store.useState('positionerElement');
+  const touchScrollLockProps = useNativePortalTouchScrollLock(
+    store,
+    isOpenedByThisTrigger && modal === true &&
+      openMethod === 'touch' && openReason !== REASONS.triggerHover,
+    activeTrigger,
+    positioner,
+  );`,
+    );
+    addAfter(
+      findKind(
+        "identifier",
+        (node) => node.text() === "getButtonProps" && node.parent()?.is("array") === true,
+        "rendered trigger button props",
+      ),
+      ", touchScrollLockProps",
     );
     addAfter(
       importFrom("../../utils/popups/interactions/useHoverTriggerInteraction"),
