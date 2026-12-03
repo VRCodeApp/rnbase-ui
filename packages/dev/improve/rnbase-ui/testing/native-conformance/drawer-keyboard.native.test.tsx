@@ -244,6 +244,7 @@ function Contents({
 
 function Sheet({
   open = true,
+  modal,
   provider = true,
   hosted = true,
   shape = "element",
@@ -261,6 +262,7 @@ function Sheet({
   children,
 }: {
   open?: boolean;
+  modal?: Drawer.Root.Props["modal"];
   provider?: boolean;
   hosted?: boolean;
   shape?: "element" | "default" | "callback";
@@ -315,7 +317,7 @@ function Sheet({
     </Drawer.Portal>
   );
   const root = (
-    <Drawer.Root open={open}>
+    <Drawer.Root open={open} modal={modal}>
       {provider ? (
         <Drawer.VirtualKeyboardProvider>{portal}</Drawer.VirtualKeyboardProvider>
       ) : (
@@ -367,9 +369,13 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     });
   }
 
-  async function finishTap(testId = "scroll-field") {
+  async function finishTap(
+    testId = "scroll-field",
+    lift: Pick<typeof tapPoint, "pageX" | "pageY"> = tapPoint,
+  ) {
+    const end = { ...tapPoint, ...lift, timestamp: 1020 };
     return nativeBubble(screen.getByTestId(testId), "onTouchEnd", {
-      nativeEvent: { ...tapPoint, timestamp: 1020, touches: [], changedTouches: [tapPoint] },
+      nativeEvent: { ...end, touches: [], changedTouches: [end] },
     });
   }
 
@@ -490,6 +496,48 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     nativeFocus.blurInput(input);
   });
 
+  it("refocuses an already-focused keyboard input when the keyboard viewport is closed", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const onFocus = jest.fn();
+    await render(<Sheet onFieldFocus={onFocus} />);
+    const scroller = scrollViews.get("scroll")!;
+    const input = measureField("scroll", 395);
+    const requestFocus = jest.spyOn(input, "focus");
+    const requestBlur = jest.spyOn(input, "blur");
+
+    try {
+      await deliverFocus(input);
+      await act(() => setIme(450));
+      await frames();
+      expect(spacers()).toEqual([258]);
+      expect(scroller.scrollTo).not.toHaveBeenCalled();
+
+      await act(() => setIme());
+      await frames();
+      expect(spacers()).toEqual([]);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+      await startTap();
+      expect((await finishTap()).defaultPrevented).toBe(false);
+      await frames();
+      expect(Keyboard.metrics()).toBeUndefined();
+      expect(scroller.scrollTo).not.toHaveBeenCalled();
+
+      await act(() => setIme(400));
+      await frames();
+      expect(spacers()).toEqual([308]);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+      expect(onFocus).toHaveBeenCalledTimes(1);
+      expect(requestFocus).not.toHaveBeenCalled();
+      expect(requestBlur).not.toHaveBeenCalled();
+      expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+      expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 45, animated: false });
+      expect(395 + 42 - scroller.scroll.scrollTop).toBe(392);
+    } finally {
+      nativeFocus.blurInput(input);
+    }
+  });
+
   it("refocuses a tapped input after focus moves from another input while the keyboard is closed", async () => {
     jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
     await render(<Sheet secondField />);
@@ -540,6 +588,109 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     expect(TextInput.State.currentlyFocusedInput()).toBeNull();
     expect(Keyboard.metrics()).toBeUndefined();
     expect(spacers()).toEqual([]);
+  });
+
+  it("preserves native taps that lift over a neighboring interactive element", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const onInputFocus = jest.fn();
+    const onNeighborPress = jest.fn();
+    await render(
+      <Sheet
+        onFieldFocus={onInputFocus}
+        body={
+          <Pressable accessibilityRole="button" onPress={onNeighborPress}>
+            <Text>Neighbor</Text>
+          </Pressable>
+        }
+      />,
+    );
+    const input = measureField("scroll", 645);
+    const requestFocus = jest.spyOn(input, "focus");
+
+    await startTap();
+    // A native touch-up can still carry its origin field as the target.
+    expect(
+      (await finishTap("scroll-field", { pageX: tapPoint.pageX + 5, pageY: tapPoint.pageY + 5 }))
+        .defaultPrevented,
+    ).toBe(false);
+    await frames();
+    expect(requestFocus).not.toHaveBeenCalled();
+    expect(onInputFocus).not.toHaveBeenCalled();
+    expect(onNeighborPress).not.toHaveBeenCalled();
+    expect(TextInput.State.currentlyFocusedInput()).toBeNull();
+    expect(Keyboard.metrics()).toBeUndefined();
+    expect(spacers()).toEqual([]);
+    expect(scrollViews.get("scroll")?.scrollTo).not.toHaveBeenCalled();
+
+    await userEvent.setup().press(screen.getByRole("button", { name: "Neighbor" }));
+    expect(onNeighborPress).toHaveBeenCalledTimes(1);
+    expect(onInputFocus).not.toHaveBeenCalled();
+  });
+
+  it("does not focus a lift-point target outside the drawer", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const onInsideFocus = jest.fn();
+    const onOutsideFocus = jest.fn();
+    const outsideRef = React.createRef<React.ComponentRef<typeof TextInput>>();
+    await render(
+      <PortalHost>
+        <TextInput ref={outsideRef} testID="outside-field" onFocus={onOutsideFocus} />
+        <Sheet modal={false} hosted={false} onFieldFocus={onInsideFocus} />
+      </PortalHost>,
+    );
+    const scroller = scrollViews.get("scroll")!;
+    const inside = measureField("scroll", 645);
+    const outside = outsideRef.current!;
+    const requestInsideFocus = jest.fn();
+    const requestOutsideFocus = jest.fn();
+    Object.defineProperty(inside, "focus", { configurable: true, value: requestInsideFocus });
+    Object.defineProperty(outside, "focus", { configurable: true, value: requestOutsideFocus });
+    await fireEvent.layout(screen.getByTestId("outside-field"), {
+      x: 0,
+      y: 0,
+      width: 390,
+      height: 35,
+    });
+    await fireEvent.layout(screen.getByTestId("scroll-field"), {
+      x: 0,
+      y: 36,
+      width: 390,
+      height: 42,
+    });
+
+    await nativeBubble(screen.getByTestId("scroll-field"), "onTouchStart", {
+      nativeEvent: { ...tapPoint, pageY: 37, touches: [{ ...tapPoint, pageY: 37 }] },
+    });
+    expect(
+      (await finishTap("scroll-field", { pageX: tapPoint.pageX, pageY: 33 })).defaultPrevented,
+    ).toBe(false);
+    await frames();
+    expect(TextInput.State.currentlyFocusedInput()).toBeNull();
+    expect(onInsideFocus).not.toHaveBeenCalled();
+    expect(onOutsideFocus).not.toHaveBeenCalled();
+    expect(requestInsideFocus).not.toHaveBeenCalled();
+    expect(requestOutsideFocus).not.toHaveBeenCalled();
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+
+    try {
+      nativeFocus.focusInput(outside);
+      await fireEvent(screen.getByTestId("outside-field"), "focus", { nativeEvent: { target: 2 } });
+      await act(() => setIme(450));
+      await frames();
+      expect(onOutsideFocus).toHaveBeenCalledTimes(1);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(outside);
+      expect(scroller.scrollTo).not.toHaveBeenCalled();
+      expect(spacers()).toEqual([]);
+
+      await deliverFocus(inside);
+      await frames();
+      expect(onInsideFocus).toHaveBeenCalledTimes(1);
+      expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+      expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 245, animated: false });
+    } finally {
+      nativeFocus.blurInput(outside);
+      nativeFocus.blurInput(inside);
+    }
   });
 
   it("focuses a keyboard input with data-base-ui-swipe-ignore without starting drawer swipe", async () => {

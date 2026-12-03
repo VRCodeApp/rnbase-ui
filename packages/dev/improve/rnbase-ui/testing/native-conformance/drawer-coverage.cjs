@@ -457,6 +457,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "expands a collapsed sheet when the first move from a %s leaves the popup";
   const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
   const keyboardResiduals = {
+    "refocuses an already-focused keyboard input when the keyboard viewport is closed":
+      "The native iOS event branch preserves focused ownership across hide and retap. A new keyboard frame moves the field once to eight points above the keyboard. Actual native IME reopening, browser VisualViewport, two DOM focus calls, and preventScroll remain open.",
+    "preserves native taps that lift over a neighboring interactive element":
+      "A native touch-up delivered to its original TextInput after a five-point displacement leaves routing unprevented and requests neither focus nor synthetic activation. A separate real Pressable activation still works. The physical lift target and the browser's elementFromPoint-based retargeting remain open.",
+    "does not focus a lift-point target outside the drawer":
+      "Delivered touch-up remains on the inside TextInput after crossing the supplied native host boundary and requests no focus on either input. Independent native focus reveals a covered inside field but leaves an outside field to its own host. Actual OS hit testing and the browser's elementFromPoint lookup remain open.",
     "preserves native taps on a disabled labelled control":
       "The Android branch delivers the native label's touch end without requesting focus, edit, keyboard or scroll for its noneditable accessibility-linked field. A real Android accessibility activation and HTML label click forwarding remain open.",
     "focuses a keyboard input with data-base-ui-swipe-ignore without starting drawer swipe":

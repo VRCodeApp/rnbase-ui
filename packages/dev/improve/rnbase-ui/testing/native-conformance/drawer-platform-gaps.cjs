@@ -100,18 +100,6 @@ const drawerPlatformGaps = [
       browser,
       "The original exercises the browser default picker interaction of an HTML input type. The React Native public fixture has no stock equivalent picker host and does not synthesize that interaction.",
     ],
-    "preserves native taps that lift over a neighboring interactive element": [
-      native,
-      "The neighboring native Pressable receives clean taps without unwanted field focus. A real contact that begins on the TextInput and lifts on the neighboring control needs a native touch-start, screen-coordinate lift and absence-of-focus receipt. The web test independently resolves the lift point through elementFromPoint.",
-    ],
-    "refocuses an already-focused keyboard input when the keyboard viewport is closed": [
-      native,
-      "The original closes the iOS browser VisualViewport and verifies one blur, two focus calls, final preventScroll, and retained focus. Native Gboard evidence covers a retap with the IME visible and hide with blur. A native same-field retap while the IME is dismissed and focus is retained still needs a physical receipt.",
-    ],
-    "does not focus a lift-point target outside the drawer": [
-      native,
-      "The web keeps touchend on the inside field and resolves its lift point to an outside input. Native needs a genuine boundary crossing with both inputs available and measured focus before and after. A renderer cannot get a hit-test result from screen coordinates.",
-    ],
     "ignores a keyboard tap whose native target is not an element": [
       browser,
       "The original sends a DOM event whose native target is not an Element and checks that the fallback does not focus. Native event targets are host tags and the provider follows delivered TextInput focus instead of resolving DOM event targets.",
