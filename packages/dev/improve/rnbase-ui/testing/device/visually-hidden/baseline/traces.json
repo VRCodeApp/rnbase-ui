@@ -1,0 +1,234 @@
+{
+  "geometry": {
+    "stamp": "hidden-geometry-v3",
+    "mode": "geometry",
+    "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "windowRoot": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 844
+    },
+    "windowHidden": {
+      "x": 8,
+      "y": 511,
+      "width": 1,
+      "height": 1
+    },
+    "root": {
+      "x": 8,
+      "y": 170,
+      "width": 374,
+      "height": 42
+    },
+    "marker": {
+      "x": 8,
+      "y": 170,
+      "width": 374,
+      "height": 26
+    },
+    "next": {
+      "x": 8,
+      "y": 197,
+      "width": 374,
+      "height": 10
+    },
+    "hidden": {
+      "x": 8,
+      "y": 195,
+      "width": 1,
+      "height": 1
+    },
+    "results": {
+      "visuallyHidden-ltr-ltr": {
+        "content": {
+          "width": 100,
+          "height": 100
+        },
+        "offset": 0,
+        "viewport": {
+          "x": 8,
+          "y": 212,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "visuallyHidden-ltr-rtl": {
+        "content": {
+          "width": 100,
+          "height": 100
+        },
+        "offset": 0,
+        "viewport": {
+          "x": 111,
+          "y": 212,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "visuallyHidden-rtl-ltr": {
+        "content": {
+          "width": 100,
+          "height": 100
+        },
+        "offset": 0,
+        "viewport": {
+          "x": 214,
+          "y": 212,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "visuallyHidden-rtl-rtl": {
+        "content": {
+          "width": 100,
+          "height": 100
+        },
+        "offset": 0,
+        "viewport": {
+          "x": 8,
+          "y": 312,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "visuallyHiddenInputPinned-ltr-ltr": {
+        "content": {
+          "width": 100,
+          "height": 100
+        },
+        "offset": 0,
+        "viewport": {
+          "x": 111,
+          "y": 312,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "visuallyHiddenInputPinned-ltr-rtl": {
+        "content": {
+          "width": 100,
+          "height": 100
+        },
+        "offset": 0,
+        "viewport": {
+          "x": 214,
+          "y": 312,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "visuallyHiddenInputPinned-rtl-ltr": {
+        "content": {
+          "width": 100,
+          "height": 100
+        },
+        "offset": 0,
+        "viewport": {
+          "x": 8,
+          "y": 412,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "visuallyHiddenInputPinned-rtl-rtl": {
+        "content": {
+          "width": 100,
+          "height": 100
+        },
+        "offset": 0,
+        "viewport": {
+          "x": 111,
+          "y": 412,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "overflow-control": {
+        "content": {
+          "width": 160,
+          "height": 100
+        },
+        "offset": 60,
+        "viewport": {
+          "x": 214,
+          "y": 412,
+          "width": 100,
+          "height": 100
+        }
+      }
+    }
+  },
+  "visuallyHidden": {
+    "stamp": "hidden-geometry-v3",
+    "mode": "visuallyHidden",
+    "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "baseline": {
+      "focusEvents": [],
+      "offset": 1500
+    },
+    "offset": 1840,
+    "focused": true,
+    "focusEvents": ["focus"],
+    "editor": {
+      "x": 8,
+      "y": 329,
+      "width": 1,
+      "height": 1
+    },
+    "viewport": {
+      "x": 8,
+      "y": 170,
+      "width": 374,
+      "height": 160
+    }
+  },
+  "visuallyHiddenInputPinned": {
+    "stamp": "hidden-geometry-v3",
+    "mode": "visuallyHiddenInputPinned",
+    "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "baseline": {
+      "focusEvents": [],
+      "offset": 1500
+    },
+    "offset": 1500,
+    "focused": true,
+    "focusEvents": ["focus"],
+    "editor": {
+      "x": 8,
+      "y": 670,
+      "width": 0,
+      "height": 0
+    },
+    "viewport": {
+      "x": 8,
+      "y": 170,
+      "width": 374,
+      "height": 160
+    }
+  },
+  "focus-control": {
+    "stamp": "hidden-geometry-v3",
+    "mode": "focus-control",
+    "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "baseline": {
+      "focusEvents": [],
+      "offset": 1500
+    },
+    "offset": 1880,
+    "focused": true,
+    "focusEvents": ["focus"],
+    "editor": {
+      "x": 8,
+      "y": 290,
+      "width": 100,
+      "height": 40
+    },
+    "viewport": {
+      "x": 8,
+      "y": 170,
+      "width": 374,
+      "height": 160
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "source": "c009baa27b2bccdb59e0281c0fc1f00270827982",
+  "utility": "a493d20761d0c23e245425b68a6e73b8ebf34d317424bd7ba9aa5c0ecb6df2ca",
+  "archive": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+  "fixture": "c3a8de95e1a46b9ffa5189c5da70211b2fb5e5540cf9e8f96aa56a18b5747261",
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  }
+}

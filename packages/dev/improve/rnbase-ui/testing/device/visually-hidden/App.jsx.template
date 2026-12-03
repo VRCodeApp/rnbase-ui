@@ -1,0 +1,215 @@
+import React from "react";
+import { NativeModules, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { visuallyHidden, visuallyHiddenInputPinned } from "@rnbase-ui/utils/visuallyHidden";
+
+const styles = { visuallyHidden, visuallyHiddenInputPinned };
+const rows = Object.entries(styles).flatMap(([name, style]) =>
+  ["ltr", "rtl"].flatMap((scroller) =>
+    ["ltr", "rtl"].map((content) => ({
+      id: [name, scroller, content].join("-"),
+      style,
+      scroller,
+      content,
+      width: 100,
+    })),
+  ),
+);
+rows.push({
+  id: "overflow-control",
+  style: visuallyHidden,
+  scroller: "ltr",
+  content: "ltr",
+  width: 160,
+});
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const read = (host) =>
+  new Promise((resolve) =>
+    host.measureInWindow((x, y, width, height) => resolve({ x, y, width, height })),
+  );
+const stamp = "hidden-geometry-v3";
+const bundle = NativeModules.SourceCode.getConstants().scriptURL;
+
+function Button({ id, children, onPress }) {
+  return (
+    <Pressable
+      accessible
+      accessibilityRole="button"
+      testID={id}
+      onPress={onPress}
+      style={{ padding: 7 }}
+    >
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+export default function App() {
+  const hosts = React.useRef({}).current;
+  const sizes = React.useRef({}).current;
+  const movements = React.useRef({}).current;
+  const focusEvents = React.useRef([]).current;
+  const [mode, setMode] = React.useState("geometry");
+  const [trace, setTrace] = React.useState(null);
+  const save = (name) => (host) => {
+    hosts[name] = host;
+  };
+  const focusMode = mode !== "geometry";
+  async function measure() {
+    if (focusMode) {
+      const baseline = { focusEvents: [...focusEvents], offset: movements.focus ?? 0 };
+      hosts.editor.focus();
+      await wait(1050);
+      setTrace({
+        stamp,
+        mode,
+        bundle,
+        baseline,
+        offset: movements.focus ?? 0,
+        focused: hosts.editor.isFocused(),
+        focusEvents: [...focusEvents],
+        editor: await read(hosts.editor),
+        viewport: await read(hosts.viewport),
+      });
+    } else {
+      const results = {};
+      for (const row of rows) hosts[row.id].scrollToEnd({ animated: false });
+      await wait(400);
+      for (const row of rows)
+        results[row.id] = {
+          content: sizes[row.id],
+          offset: movements[row.id] ?? 0,
+          viewport: await read(hosts[row.id]),
+        };
+      setTrace({
+        stamp,
+        mode,
+        bundle,
+        windowRoot: await read(hosts.windowRoot),
+        windowHidden: await read(hosts.windowHidden),
+        root: await read(hosts.root),
+        marker: await read(hosts.marker),
+        next: await read(hosts.next),
+        hidden: await read(hosts.hidden),
+        results,
+      });
+    }
+  }
+  function change(next) {
+    focusEvents.length = 0;
+    movements.focus = 0;
+    setTrace(null);
+    setMode(next);
+  }
+  return (
+    <View
+      ref={save("windowRoot")}
+      collapsable={false}
+      style={{ paddingTop: 60, paddingHorizontal: 8, flex: 1 }}
+    >
+      <Text>{stamp}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {["geometry", ...Object.keys(styles), "focus-control"].map((key) => (
+          <Button key={key} id={"mode-" + key} onPress={() => change(key)}>
+            {key}
+          </Button>
+        ))}
+      </View>
+      <View style={{ flexDirection: "row" }}>
+        {focusMode && (
+          <Button id="scroll" onPress={() => hosts.viewport.scrollTo({ y: 1500, animated: false })}>
+            Scroll to 1500
+          </Button>
+        )}
+        <Button id="measure" onPress={measure}>
+          Measure
+        </Button>
+      </View>
+      {focusMode ? (
+        <ScrollView
+          ref={save("viewport")}
+          key={mode}
+          keyboardShouldPersistTaps="always"
+          contentInsetAdjustmentBehavior="never"
+          style={{ flexGrow: 0, height: 160 }}
+          scrollEventThrottle={16}
+          onScroll={(e) => {
+            movements.focus = e.nativeEvent.contentOffset.y;
+          }}
+        >
+          <View collapsable={false} style={{ height: 5000, paddingTop: 2000 }}>
+            <TextInput
+              ref={save("editor")}
+              testID="hidden-editor"
+              showSoftInputOnFocus={false}
+              style={styles[mode] ?? { width: 100, height: 40 }}
+              onFocus={() => focusEvents.push("focus")}
+              onBlur={() => focusEvents.push("blur")}
+            />
+          </View>
+        </ScrollView>
+      ) : (
+        <>
+          <View ref={save("root")} collapsable={false} style={{ height: 42 }}>
+            <View ref={save("marker")} collapsable={false} style={{ height: 26 }} />
+            <Text ref={save("hidden")} collapsable={false} style={visuallyHidden}>
+              Hidden
+            </Text>
+            <View ref={save("next")} collapsable={false} style={{ height: 10 }} />
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {rows.map(({ id, style, scroller, content, width }) => (
+              <View key={id} style={{ width: 100, height: 100, marginEnd: 3 }}>
+                <ScrollView
+                  ref={save(id)}
+                  horizontal
+                  scrollEnabled
+                  style={{
+                    width: 100,
+                    height: 100,
+                    flexGrow: 0,
+                    flexShrink: 0,
+                    direction: scroller,
+                  }}
+                  contentInsetAdjustmentBehavior="never"
+                  scrollEventThrottle={16}
+                  onContentSizeChange={(w, h) => {
+                    sizes[id] = { width: w, height: h };
+                  }}
+                  onScroll={(e) => {
+                    movements[id] = e.nativeEvent.contentOffset.x;
+                  }}
+                >
+                  <View
+                    collapsable={false}
+                    style={{
+                      width,
+                      height: 60,
+                      direction: content,
+                      transform: [{ translateY: 20 }],
+                    }}
+                  >
+                    <TextInput
+                      accessibilityRole="radio"
+                      showSoftInputOnFocus={false}
+                      style={style}
+                    />
+                  </View>
+                </ScrollView>
+              </View>
+            ))}
+          </View>
+        </>
+      )}
+      {!focusMode && (
+        <Text ref={save("windowHidden")} collapsable={false} style={visuallyHidden}>
+          Hidden at the window edge
+        </Text>
+      )}
+      {trace && (
+        <Text accessible testID="trace" accessibilityLabel={JSON.stringify(trace)}>
+          Measured
+        </Text>
+      )}
+    </View>
+  );
+}
