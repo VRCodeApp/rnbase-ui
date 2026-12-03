@@ -110,6 +110,12 @@ The family gate on the same archive passed 185 of 206 cases and recorded 17 time
 
 The replacement Drawer keyboard fixture passed 4 of 11 tests on `344137de` and the same 11 of 11 on `7e3029f3`, including viewport restoration and native responder behavior. The ScrollArea successor `9a408888` passed the original scroll timer and Thumb error assertions along with the rest of its 133 scoped tests after a timeout replay. The Menu filter Escape focus return remains open on `344137de`.
 
+## Floating focus manager replay
+
+The [lifecycle](floating-focus-lifecycle.native.test.tsx), [boundary](floating-focus-boundaries.native.test.tsx), and [hover](floating-focus-hover.native.test.tsx) fixtures replay 25 pinned rows from 24 FloatingFocusManager declarations. The other ten declarations retain exact dispositions in the inventory. The two additional hover controls check a mouse payload with no event type and an explicit return-focus resolver.
+
+The renderer observes focus requests on mounted hosts, records editor focus, and drives pending native animation frames individually. For Android Popover traversal it delivers the focus destination separately and verifies that the accepted dismissal keeps the original native event. The inventory records the remaining OS traversal, browser focus guards and markup, and unsupported native focus behaviors.
+
 ## Remaining coverage
 
 At source commit `608a401`, 8,990 native conformance tests passed across 592 suites. Four passing native regressions initially had no catalog entry. After registering the two Avatar exit cases, CheckboxGroup child ID, and Field mount validation, the audit of the same run matched 8,814 upstream test executions and 176 native-only executions. It found zero missing, duplicate, pending or unmatched cases. The run preserved every previously mapped declaration and every test from the 8,742-test suite. All 215 native family tests and both strict consumer type checks passed.

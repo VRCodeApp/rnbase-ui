@@ -1,3 +1,5 @@
+const focusReplay = require("#floating-focus-selection");
+
 const prefix = "utils/popups/";
 const focusPath = prefix + "focus/FloatingFocusManager.test.tsx";
 const dismissPath = prefix + "interactions/useDismiss.test.tsx";
@@ -294,7 +296,11 @@ const dismissInteractionCases = new Map([
 ]);
 
 const dedicatedCases = {
-  [focusPath]: { [focusFile]: [...focusCases.keys()], [hostFile]: [...focusHostCases.keys()] },
+  [focusPath]: {
+    [focusFile]: [...focusCases.keys()],
+    [hostFile]: [...focusHostCases.keys()],
+    ...focusReplay.dedicatedCases,
+  },
   [dismissPath]: {
     [dismissFile]: [...dismissCases.keys()],
     [hostFile]: [...dismissHostCases.keys()],
@@ -304,6 +310,7 @@ const dedicatedCases = {
 };
 
 const behaviorResiduals = [
+  ...focusReplay.behaviorResiduals,
   ...[...focusCases, ...focusHostCases].map(([title, remaining]) => ({
     file: "src/" + focusPath,
     title,
@@ -320,6 +327,7 @@ const behaviorResiduals = [
 ];
 
 const nativeContracts = {
+  ...focusReplay.nativeContracts,
   [interactionsFile]: {
     "native touch start cancellation › does not dismiss when an outside start is prevented and still accepts a fresh contact": 1,
     "native Tooltip reference dismissal › honors the trigger pointer-down veto before accepting a primary mouse press": 1,
@@ -352,6 +360,8 @@ function unported(reason) {
 
 function disposition(file, title) {
   if (file === "src/" + focusPath) {
+    const replay = focusReplay.disposition(title);
+    if (replay) return replay;
     if (focusCases.has(title) || focusHostCases.has(title)) {
       return {
         coverageScope: "native-internal",

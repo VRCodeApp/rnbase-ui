@@ -1,0 +1,261 @@
+const path = "src/utils/popups/focus/FloatingFocusManager.test.tsx";
+const prefix = "FloatingFocusManager › ";
+const jsdom = "JSDOM-only coverage › ";
+const lifecycle = "floating-focus-lifecycle.native.test.tsx";
+const boundaries = "floating-focus-boundaries.native.test.tsx";
+const hover = "floating-focus-hover.native.test.tsx";
+const focusOut = prefix + "prop: closeOnFocusOut › focus leaving the reference $name";
+
+const hostFocus =
+  "The renderer observes native host focus requests. Physical focus delivery remains device-only.";
+const traversal = "Physical forward/reverse focus traversal remains device-only.";
+const restoresPopup =
+  "The native pointer-removal hook defers a popup request until the next frame. DOM's immediate popup focus, document.body focus, and physical focus delivery remain separate.";
+
+const cases = new Map();
+function record(nativeFile, suite, rows) {
+  for (const [title, remaining] of rows) {
+    cases.set(prefix + suite + title, { nativeFile, remaining });
+  }
+}
+
+record(lifecycle, jsdom + "prop: initialFocus › ", [
+  [
+    "default behavior focuses first tabbable element",
+    "The keyboard-opened manager selects the first registered eligible native host after a disabled button. " +
+      hostFocus +
+      " Browser tabbable discovery is separate.",
+  ],
+  [
+    "respects autoFocus",
+    "An autoFocus TextInput delivers its focus before the pending initial request. The manager leaves the editor focused. Fabric autoFocus event timing remains device-only.",
+  ],
+  [
+    "keeps the frame delay for a real mouse press",
+    "A delivered primary native mouse click preserves event identity and defers the first focus request until the held frame. Browser mousedown and OS mouse/focus delivery remain separate.",
+  ],
+]);
+
+record(lifecycle, jsdom + "prop: returnFocus › ", [
+  [
+    "preserves tabbable context next to reference element if removed (modal)",
+    "The disconnected anchor receives no request, and the next mounted editor remains focusable. Browser Tab after the fallback focus guard and physical traversal remain separate.",
+  ],
+  [
+    "preserves tabbable context next to reference element if removed (non-modal)",
+    "The disconnected anchor receives no request, and the next mounted editor remains focusable. Browser Tab after the fallback focus guard and physical traversal remain separate.",
+  ],
+]);
+
+record(lifecycle, jsdom + "prop: disabled › ", [
+  [
+    "uses the latest explicitReturnFocus value without moving focus while open",
+    "Changing native returnFocus from true to false preserves the open host and suppresses close restoration. The separate web explicitReturnFocus flag and DOM focus on the clicked close control remain open.",
+  ],
+  [
+    "preserves keyboard close modality when reopening before focus restoration",
+    "The native owner cancels the stale frame on reopening, keeps the same popup open, and reports keyboard on the next accepted Escape. The original expects an earlier return with HTMLElement.focus({ preventScroll, focusVisible }); native deliberately cancels that return.",
+  ],
+]);
+
+record(lifecycle, "prop: restoreFocus › ", [
+  [
+    "false: does not restore focus to nearest tabbable element if currently focused element is removed",
+    "Removing the focused editor without the native removal handler sends no focus request and clears editor focus. The browser's restoreFocus mode and document.body activeElement remain separate.",
+  ],
+  ["popup: keeps focus that moved elsewhere before the deferred re-focus", restoresPopup],
+  ["popup: re-focuses the popup when focus is still lost on the next frame", restoresPopup],
+]);
+
+record(boundaries, jsdom + "prop: modal › ", [
+  [
+    "when true",
+    "The modal exposes all three inside controls and hides the trigger and outside controls from accessibility. The exact forward/reverse Tab sequence and wrapping remain device-only.",
+  ],
+  [
+    "when false",
+    "After delivered inside and outside focus, the Android native route closes once with the same focus event and leaves the outside target alone. " +
+      traversal,
+  ],
+  [
+    "clicking a nested click trigger does not suppress the next focus-out close",
+    "A real nested native trigger opens its popup, then a delivered outside focus closes the outer nonmodal popup with the original event. " +
+      traversal,
+  ],
+  [
+    "false - comboboxes do not hide all other nodes",
+    "The focused native editor, its popup and both outside controls remain accessible. The DOM inert attributes are a browser assertion.",
+  ],
+  ["mixed modality and nesting"],
+]);
+
+record(boundaries, jsdom + "prop: disabled › ", [
+  [
+    "clears outside pointer state between keep-mounted open sessions",
+    "An outside native touch closes the popup. The same mounted host reopens and a fresh focus-out closes with the new event identity. The original DOM pointer-down-only dismissal and insideReactTree flag remain browser behavior.",
+  ],
+]);
+
+record(boundaries, jsdom + "non-modal + FloatingPortal › ", [
+  [
+    "focuses inside element, tabbing out focuses last document element",
+    "Native initial focus is requested inside; the Android focus-out handler sees the last outside target and closes without stealing focus. " +
+      traversal,
+  ],
+  [
+    "shift+tab",
+    "The Android route stays open when delivered focus returns to the trigger and closes on the next outside target. " +
+      traversal,
+  ],
+]);
+
+cases.set(focusOut, {
+  nativeFile: boundaries,
+  remaining:
+    "Both pinned rows use the kept-mounted native popup. The Android route first observes inside focus, then checks a departure from the trigger and the already closed guard. Reference-only focus-out before visiting the popup and physical Tab traversal remain open.",
+  variants: [
+    "closes the floating element while it is open",
+    "does not close again a floating element that already closed",
+  ].map((name) => focusOut.replace("$name", name)),
+});
+
+record(hover, jsdom + "Navigation › ", [
+  [
+    "does not focus reference when hovering it",
+    "Delivered mouse enter and leave open and close the native popup without a trigger focus request. OS pointer and focus delivery remain device-only.",
+  ],
+  [
+    "returns focus to reference when floating element was opened by hover but is closed by esc key",
+    hostFocus +
+      " The delivered opening pointer event and closing Escape preserve their identities.",
+  ],
+  [
+    "returns focus to reference when floating element was opened by hover but is closed by an explicit close button",
+    "A delivered focus and activation of the popup close control request the reference. OS Tab and Enter traversal/activation remain device-only.",
+  ],
+  [
+    "does not re-open after closing via escape key",
+    "The renderer sees the Escape close stay settled through the next frame. Physical refocus and any subsequent OS focus event remain device-only.",
+  ],
+  [
+    "closes when unhovering floating element even when focus is inside it",
+    "The native hover hooks close once for the delivered popup leave after an inside focus event and still close a later reference hover session. Browser safe-polygon and physical focus delivery remain separate.",
+  ],
+]);
+
+const gaps = new Map(
+  [
+    [
+      jsdom + "prop: initialFocus › default behavior focuses the checked radio in a named group",
+      [
+        "unported-behavior",
+        "The delivered native keyboard-open request did not select the checked RadioGroup host. Native candidate selection does not give the checked group member precedence, and browser named-group tab order remains separate.",
+      ],
+    ],
+    [
+      jsdom +
+        "prop: initialFocus › focuses without a frame delay when a screen reader press opens it",
+      [
+        "unported-behavior",
+        "The native manager schedules initial focus on a frame for the delivered keyboard-equivalent activation too. The browser mousedown with detail 0 and actual VoiceOver/TalkBack delivery remain unverified.",
+      ],
+    ],
+    [
+      jsdom +
+        "prop: returnFocus › return to the first focusable descendent of the reference, if the reference is not focusable",
+      [
+        "unported-behavior",
+        "The native manager resolves an explicit host, remembered host, or anchor. It has no descendant enumeration for a nonfocusable anchor. Native keyboard activation and focus delivery remain unverified for this case.",
+      ],
+    ],
+    [
+      jsdom + "prop: modal › wraps focus within the same frame as the Tab",
+      [
+        "unported-behavior",
+        "The native modal exposes its accessible subtree through PortalHost. Zero-frame hardware Tab and Shift+Tab wrap require platform traversal evidence.",
+      ],
+    ],
+    [
+      jsdom +
+        "prop: modal › closeOnFocusOut: false keeps a non-modal element open when focus leaves",
+      [
+        "unported-behavior",
+        "The private native manager has no closeOnFocusOut gate. Android Popover implements underlay focus dismissal separately. This specific option's negative and enabled control remain open.",
+      ],
+    ],
+    [
+      jsdom +
+        "prop: modal › true - keeps supplied inside elements outside the floating node exposed to assistive tech",
+      [
+        "unported-behavior",
+        "The native modal applies accessibilityViewIsModal at the popup. The rendered sibling outside that popup was excluded even in the same portal entry; native does not consume getInsideElements for this boundary.",
+      ],
+    ],
+    [
+      jsdom +
+        "prop: modal › false - keeps marker on top-level outside ancestor when reference has siblings",
+      [
+        "browser-only",
+        "Requires the DOM data-base-ui-inert marker on exactly two top-level ancestor nodes and its removal on close. Nonmodal PortalHost does not apply those markers.",
+      ],
+    ],
+    [
+      jsdom + "prop: disabled › classifies a click with an empty pointerType: $name",
+      [
+        "unported-behavior",
+        "All four exact rows depend on a browser compatibility click with empty pointerType and pointerdown history. The native focus manager does not classify that trigger-close shape into keyboard, touch, pen, and mouse.",
+      ],
+    ],
+    [
+      "prop: restoreFocus › true: restores focus to nearest tabbable element if currently focused element is removed",
+      [
+        "unported-behavior",
+        "The native focused-child removal hook can request the popup after a pointer-triggered detach. Nearest eligible sibling selection and delivered device focus remain open.",
+      ],
+    ],
+    [
+      "prop: restoreFocus › restores focus to the nearest tabbable element when the focused element becomes hidden",
+      [
+        "unported-behavior",
+        "The native popup restoration hook checks disconnection after a pointer route. It does not traverse siblings after a connected child becomes hidden. CSS visibility and document.body focus are browser behavior.",
+      ],
+    ],
+  ].map(([title, value]) => [prefix + title, value]),
+);
+
+const dedicatedCases = {};
+const behaviorResiduals = [];
+for (const [title, { nativeFile, remaining }] of cases) {
+  (dedicatedCases[nativeFile] ??= []).push(title);
+  if (remaining) behaviorResiduals.push({ file: path, title, remaining });
+}
+
+function disposition(title) {
+  const replay = cases.get(title);
+  if (replay) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: replay.variants ?? [title],
+    };
+  }
+  const gap = gaps.get(title);
+  if (gap) {
+    const [status, reason] = gap;
+    return {
+      status,
+      ...(status === "unported-behavior" && { coverageScope: "native-internal" }),
+      reason,
+    };
+  }
+  return undefined;
+}
+
+const nativeContracts = {
+  [hover]: {
+    "native mouse hover focus return › uses the mouse pointer payload when native omits the event type": 1,
+    "native mouse hover focus return › honors an explicit focus resolver after a mouse leave": 1,
+  },
+};
+
+module.exports = { behaviorResiduals, dedicatedCases, disposition, nativeContracts };

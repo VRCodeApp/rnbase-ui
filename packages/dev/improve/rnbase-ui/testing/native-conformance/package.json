@@ -26,6 +26,8 @@
     "#drawer-platform-gaps": "./drawer-platform-gaps.cjs",
     "#e2e-scenarios": "./e2e-scenarios.cjs",
     "#fixture": "./fixture.jsx",
+    "#floating-focus-replay-fixture": "./floating-focus-replay-fixture.ts",
+    "#floating-focus-selection": "./floating-focus-selection.cjs",
     "#generate": "./generate.cjs",
     "#inventory": "./inventory.cjs",
     "#jest-config": "./jest.config.cjs",
