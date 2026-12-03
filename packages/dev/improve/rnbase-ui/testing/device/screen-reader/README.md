@@ -1,10 +1,10 @@
 # Native screen-reader replay
 
-The fixture uses the public packed Menu, PortalHost, Radio and RadioGroup exports. It copies the options, queries and default selection from Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. Its diagnostics record open provenance, native host focus callbacks, editor text, highlight callbacks and reader-enabled state. The fixture makes no accessibility announcement requests.
+The fixture uses the public packed Menu, PortalHost, Radio and RadioGroup exports. It copies the options, queries and default selection from Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. Its diagnostics record open provenance, native host focus callbacks, editor text, highlight callbacks and reader-enabled state. Announcements come from the system and the shipped components. The submenu is placed below its trigger to fit the phone viewport.
 
 ## Stage the public packages
 
-Use a compatible bare React Native 0.88.1 Fabric Debug consumer with a retained native executable. The selected device and existing app must come from an exclusive handoff. The staging step supplies JavaScript on private Stim Metro and does not build an APK.
+Use a compatible bare React Native 0.88.1 Fabric Debug consumer with a retained native executable. The selected device and existing app must come from an exclusive handoff. The staging step supplies JavaScript to the retained app on private Stim Metro.
 
 ```sh
 fixture="$PWD/packages/dev/improve/rnbase-ui/testing/device/screen-reader"
@@ -42,4 +42,19 @@ Collect agent-device snapshots for OS nodes and independent screenshots or recor
 vp run test:rn:native-conformance --testPathPattern screen-reader-device-controls
 ```
 
-The renderer supplies the Android View click, accessibility action and editor hardware-event boundary. It can assert the input receiving a focus request and the `aria-activedescendant` property matching the item's native ID. The semantic tree verifies the public radio's accessible name and role. Device snapshots, OS accessibility events, TalkBack's visual speech display and captured audible speech each require their own evidence.
+The renderer supplies the Android View click, accessibility action and editor hardware-event boundary. It verifies the input receiving a focus request and the `aria-activedescendant` property matching the item's native ID. The semantic tree verifies the public radio's accessible name and role. Device snapshots, OS accessibility events, TalkBack's visual speech display and captured audible speech each require their own evidence.
+
+| Original declaration                                   | Passing renderer control                                                                                                                                                                                        |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `menu-filter.spec.ts:12`, Enter (1)                    | Android default View click and the full Actions sequence below                                                                                                                                                  |
+| `menu-filter.spec.ts:12`, Enter (2)                    | Android default View click and the full Actions sequence below                                                                                                                                                  |
+| `menu-filter.spec.ts:12`, Enter (3)                    | Android default View click and the full Actions sequence below                                                                                                                                                  |
+| `menu-filter.spec.ts:12`, screen reader activation (1) | Registered accessibility action and the full Actions sequence below                                                                                                                                             |
+| `menu-filter.spec.ts:12`, screen reader activation (2) | Registered accessibility action and the full Actions sequence below                                                                                                                                             |
+| `menu-filter.spec.ts:12`, screen reader activation (3) | Registered accessibility action and the full Actions sequence below                                                                                                                                             |
+| `menu-filter.spec.ts:67`, nested menu                  | Type Move, highlight Move to folder, open the nested menu, focus Filter folders, highlight Desktop, ArrowUp clears the active ID, type Projects, highlight Projects, and Escape returns focus to Filter actions |
+| `radio.spec.ts:7`, Fuji                                | The public radio tree exposes Fuji as the named checked radio and Gala and Granny Smith as unchecked radios                                                                                                     |
+
+The Actions controls verify initial focus on Filter actions and New file's native ID, ArrowUp clearing the active ID, ArrowUp assigning Keep available offline's ID, ArrowDown clearing the ID, the exact Save value with New file hidden, ArrowDown assigning Save's ID, and Escape closing the popup and returning focus to Actions.
+
+RN 0.88.1 exposes the filter's highlight at the React host prop boundary. Its stock native accessibility APIs lack an `aria-activedescendant` mapping. The test therefore records renderer active IDs and OS accessibility observations separately. The Menu spec's Windows guard, zero retries, and the exact positive and negative NVDA phrase matches remain in the original Guidepup lane. The Radio spec has no explicit Windows guard.
