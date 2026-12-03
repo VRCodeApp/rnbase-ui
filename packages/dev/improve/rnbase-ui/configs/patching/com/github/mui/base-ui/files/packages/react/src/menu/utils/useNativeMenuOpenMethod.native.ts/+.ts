@@ -1,7 +1,7 @@
 import { createModule } from "#patch";
 
 export default createModule(
-  "Distinguish a keyboard-generated native click from touch and pointer opening.",
+  "Track native Menu press modality and held primary mouse activation.",
   `import * as React from "react";
 import { Platform } from "react-native";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
@@ -11,6 +11,105 @@ import { isNativeKeyboardActivation } from "../../internals/nativeKeyboardEvent.
 import { REASONS } from "../../internals/reasons";
 import { useValueChanged } from "../../internals/useValueChanged";
 import { nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
+
+import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
+import type { MenuHandleStore, MenuStore } from "../store/MenuStore";
+import { getMenuTreeEvents } from "./menuTreeEvents";
+
+const HELD_MOUSE_DELAY = 200;
+type MenuMouseStore = MenuHandleStore<unknown>;
+type MouseReleaseEvent = React.PointerEvent<HTMLElement>;
+type OpeningMouse = {
+  sample: PointerEvent;
+  store: MenuMouseStore;
+  trigger: HTMLElement;
+  startedAt: number;
+};
+type ReleaseKey = MenuStore<unknown>["context"]["allowMouseUpTriggerRef"];
+// A real submenu shares this ref with its root. Independent menus never share an opening press.
+const heldMouseByTree = new WeakMap<ReleaseKey, OpeningMouse>();
+
+function matchingHeldMouse(store: MenuMouseStore, sample: PointerEvent) {
+  const held = heldMouseByTree.get(store.context.allowMouseUpTriggerRef);
+  return sample.pointerType === "mouse" && held?.sample.pointerId === sample.pointerId ? held : undefined;
+}
+
+export function cancelNativeMenuHeldMouse(store: MenuMouseStore, sample: PointerEvent) {
+  const held = matchingHeldMouse(store, sample);
+  if (held) heldMouseByTree.delete(store.context.allowMouseUpTriggerRef);
+}
+
+export function isNativeMenuPrimaryPress(event: Event | undefined) {
+  const sample = event as PointerEvent | undefined;
+  return sample?.pointerType === "mouse" &&
+    sample.button === 0 &&
+    sample.buttons === 1 &&
+    Number.isFinite(sample.pointerId) &&
+    Number.isFinite(sample.pageX) &&
+    Number.isFinite(sample.pageY);
+}
+
+function startNativeMenuHeldMouse(store: MenuMouseStore, event: MouseReleaseEvent) {
+  const sample = event.nativeEvent;
+  if (store.select("open") || !isNativeMenuPrimaryPress(sample)) return undefined;
+  const key = store.context.allowMouseUpTriggerRef;
+  const trigger = event.currentTarget;
+  const held = { store, trigger, sample, startedAt: Date.now() };
+  heldMouseByTree.set(key, held);
+  store.setOpen(true, createChangeEventDetails(REASONS.triggerPress, sample, trigger));
+  if (store.context.openEvent !== sample) {
+    if (heldMouseByTree.get(key) === held) heldMouseByTree.delete(key);
+    return undefined;
+  }
+  return held;
+}
+
+export function takeNativeMenuHeldRelease(store: MenuMouseStore, sample: PointerEvent) {
+  if (sample.button !== 0 || (sample.buttons & 1) !== 0) return undefined;
+  const held = matchingHeldMouse(store, sample);
+  if (!held) return undefined;
+  heldMouseByTree.delete(store.context.allowMouseUpTriggerRef);
+  const root = held.store;
+  return root.select("open") && root.context.openEvent === held.sample &&
+    root.select("activeTriggerElement") === held.trigger ? held : undefined;
+}
+
+export function hasNativeMenuHeldOpening(store: MenuStore<unknown>) {
+  const held = heldMouseByTree.get(store.context.allowMouseUpTriggerRef);
+  return held?.store === store && store.context.openEvent === held.sample;
+}
+
+export function canActivateNativeMenuHeldRelease(held: OpeningMouse) {
+  return Date.now() - held.startedAt >= HELD_MOUSE_DELAY;
+}
+
+export function matchesNativeMenuMouseClick(click: MouseEvent, sample: PointerEvent | undefined) {
+  if (!sample || isNativeMenuKeyboardPress(click)) return false;
+  const pointer = click as PointerEvent;
+  if (pointer.pointerType != null) {
+    return pointer.pointerType === "mouse" && pointer.pointerId === sample.pointerId;
+  }
+  return pointer.pointerId == null && Number.isFinite(click.pageX) &&
+    click.pageX === sample.pageX && click.pageY === sample.pageY;
+}
+
+export function releaseNativeMenuHeldBackdrop(store: MenuStore<unknown>, event: MouseReleaseEvent) {
+  const release = event.nativeEvent;
+  const held = takeNativeMenuHeldRelease(store, release);
+  // The trigger can move as the menu opens beneath a stationary pointer.
+  if (
+    held?.store === store &&
+    !isNativeEventPrevented(event) &&
+    Number.isFinite(release.pageX) &&
+    Number.isFinite(release.pageY) &&
+    (release.pageX !== held.sample.pageX || release.pageY !== held.sample.pageY)
+  ) {
+    getMenuTreeEvents(store.select("popupTree")).emit("treeClose", {
+      domEvent: release,
+      reason: REASONS.cancelOpen,
+    });
+  }
+}
 
 const touchPresses = new WeakSet<Event>();
 
@@ -44,26 +143,53 @@ export function getNativeMenuPressType(event: Event, pointerType?: string): Inte
   return pointer === "mouse" || pointer === "pen" ? pointer : "touch";
 }
 
-export function useNativeMenuPressCancellation() {
+export function useNativeMenuPressCancellation(
+  store: MenuMouseStore,
+  enableHeldMouse: boolean,
+  disabled: boolean,
+) {
   const canceledMousePress = React.useRef(false);
+  const openingClick = React.useRef<PointerEvent | undefined>(undefined);
+  const opening = React.useRef<OpeningMouse | undefined>(undefined);
+  React.useEffect(() => () => {
+    const key = store.context.allowMouseUpTriggerRef;
+    if (opening.current && heldMouseByTree.get(key) === opening.current) {
+      heldMouseByTree.delete(key);
+    }
+  }, [store]);
   const trackPointerPress = React.useCallback((props: React.HTMLAttributes<HTMLElement>) => ({
     ...props,
     onPointerDown(event: React.PointerEvent<HTMLElement>) {
       canceledMousePress.current = false;
+      openingClick.current = undefined;
+      cancelNativeMenuHeldMouse(store, event.nativeEvent);
       props.onPointerDown?.(event);
       canceledMousePress.current =
         event.nativeEvent.pointerType === "mouse" && isNativeEventPrevented(event);
+      if (enableHeldMouse && !disabled && !canceledMousePress.current) {
+        opening.current = startNativeMenuHeldMouse(store, event);
+        openingClick.current = opening.current?.sample;
+      }
+    },
+    onPointerUp(event: React.PointerEvent<HTMLElement>) {
+      props.onPointerUp?.(event);
+      const held = takeNativeMenuHeldRelease(store, event.nativeEvent);
+      if (held?.trigger === event.currentTarget) openingClick.current = event.nativeEvent;
     },
     onPointerCancel(event: React.PointerEvent<HTMLElement>) {
       canceledMousePress.current = false;
+      cancelNativeMenuHeldMouse(store, event.nativeEvent);
       props.onPointerCancel?.(event);
     },
-  }), []);
+  }), [disabled, enableHeldMouse, store]);
   const allowsClick = useStableCallback((event: React.MouseEvent) => {
     // Pressability delivers activation in a separate event from the pointer down.
     const canceled = canceledMousePress.current;
     canceledMousePress.current = false;
-    return !canceled || isNativeMenuKeyboardPress(event.nativeEvent);
+    const sample = openingClick.current;
+    openingClick.current = undefined;
+    return !matchesNativeMenuMouseClick(event.nativeEvent, sample) &&
+      (!canceled || isNativeMenuKeyboardPress(event.nativeEvent));
   });
   return { trackPointerPress, allowsClick };
 }

@@ -7,8 +7,14 @@ export default definePatch({
       createMenusEdits(root, file);
     edits.push(
       importFrom("../../utils/popups/interactions/useOpenInteractionType").replace(
-        "import { useNativeMenuOpenMethod as useOpenInteractionType } from '../utils/useNativeMenuOpenMethod.native';",
+        "import { hasNativeMenuHeldOpening, isNativeMenuPrimaryPress, useNativeMenuOpenMethod as useOpenInteractionType } from '../utils/useNativeMenuOpenMethod.native';",
       ),
+    );
+    replace(
+      "const { openMethod, triggerProps: interactionTypeProps } = useOpenInteractionType(open);",
+      `const { openMethod: interactionOpenMethod, triggerProps: interactionTypeProps } = useOpenInteractionType(open);
+  const openMethod =
+    open && isNativeMenuPrimaryPress(store.context.openEvent) ? 'mouse' : interactionOpenMethod;`,
     );
     after(
       importFrom("../../utils/popups/interactions/useOpenInteractionType"),
@@ -104,7 +110,12 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       prop("focusItemOnOpen", "virtualFocus ? keyboardOpen : undefined").replace(
-        "focusItemOnOpen: virtualFocus || hoverChildOfFilteredMenu || parent.type === 'menubar' || (parent.type === undefined && openMethod === 'mouse') ? keyboardOpen : keyboardOpen || undefined",
+        `focusItemOnOpen: !virtualFocus && hasNativeMenuHeldOpening(store)
+      ? true
+      : virtualFocus || hoverChildOfFilteredMenu || parent.type === 'menubar' ||
+          (parent.type === undefined && openMethod === 'mouse')
+        ? keyboardOpen
+        : keyboardOpen || undefined`,
       ),
     );
     edits.push(

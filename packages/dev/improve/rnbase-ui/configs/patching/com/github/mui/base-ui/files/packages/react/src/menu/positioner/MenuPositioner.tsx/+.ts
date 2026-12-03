@@ -10,7 +10,7 @@ export default definePatch({
     removeImports("@base-ui/utils/inertValue");
     after(
       importFrom("./MenuPositionerContext"),
-      "\nimport { nativeMenuOrigin } from '../utils/nativeMenuAnchor.native';",
+      "\nimport { nativeMenuOrigin } from '../utils/nativeMenuAnchor.native';\nimport { cancelNativeMenuHeldMouse, releaseNativeMenuHeldBackdrop, takeNativeMenuHeldRelease } from '../utils/useNativeMenuOpenMethod.native';",
     );
     replace(
       "let anchor = componentProps.anchor;",
@@ -38,7 +38,34 @@ export default definePatch({
           .some((child) => child.is("property_identifier") && child.text() === "inert"),
       "backdrop inert attribute",
     );
-    edits.push(inert.replace("hidden={!open}"));
+    edits.push(
+      inert.replace(`hidden={!open}
+          onPointerUp={(event) => releaseNativeMenuHeldBackdrop(store, event)}
+          onPointerCancel={(event) => cancelNativeMenuHeldMouse(store, event.nativeEvent)}`),
+    );
+    const positionerProps = root
+      .find({
+        rule: { pattern: "usePopupPositioner(store, componentProps, $OPTIONS)" },
+      })
+      ?.field("arguments")
+      ?.children()
+      .find((child) => child.text() === "componentProps");
+    if (!positionerProps) {
+      throw new Error(`Native Menu positioner pointer patch drift in ${file}`);
+    }
+    edits.push(
+      positionerProps.replace(`{
+    ...componentProps,
+    onPointerUp(event) {
+      componentProps.onPointerUp?.(event);
+      takeNativeMenuHeldRelease(store, event.nativeEvent);
+    },
+    onPointerCancel(event) {
+      componentProps.onPointerCancel?.(event);
+      cancelNativeMenuHeldMouse(store, event.nativeEvent);
+    },
+  }`),
+    );
     return root.commitEdits(edits);
   },
 });

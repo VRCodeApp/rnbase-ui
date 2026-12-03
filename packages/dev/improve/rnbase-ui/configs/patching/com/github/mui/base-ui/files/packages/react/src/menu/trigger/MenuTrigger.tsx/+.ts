@@ -200,7 +200,7 @@ import { useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod
     );
     replace(
       "const localInteractionProps = React.useMemo($$$ARGS);",
-      `const { trackPointerPress, allowsClick } = useNativeMenuPressCancellation();
+      `const { trackPointerPress, allowsClick } = useNativeMenuPressCancellation(store, parent.type === undefined, disabled);
   const localInteractionProps = React.useMemo(
     () => mergeProps(focus.reference, click.reference && {
       ...click.reference,
