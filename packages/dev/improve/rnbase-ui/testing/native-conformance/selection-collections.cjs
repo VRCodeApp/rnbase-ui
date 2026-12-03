@@ -1460,6 +1460,8 @@ const menuHoverRequests = [
 ].map((title) => `<Menu.Root /> › open change requests › ${title}`);
 const menuHoverGap =
   "<Menu.Root /> › hover opening › stays open while the pointer crosses the gap from the trigger to the popup";
+const menuHoverHighlightDisabled =
+  "<Menu.Root /> › prop: highlightItemOnHover › does not highlight submenu triggers from mouse enter when disabled";
 const menuPopupEntryCases = [
   "plays the enter transition for a submenu that is open when its parent opens",
   "plays the enter transition for a controlled-open submenu when its parent opens",
@@ -1830,6 +1832,7 @@ const dedicatedCases = {
     "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
     "menu-hover-gap.native.test.tsx": [menuHoverGap],
+    "menu-hover-highlight.native.test.tsx": [menuHoverHighlightDisabled],
   },
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -2500,6 +2503,12 @@ behaviorResiduals.push({
   title: menuHoverGap,
   remaining:
     "The renderer measures the positioned native gap, delivers each outside movement and the popup entry, and verifies the menu survives the close timer. Physical pointer travel speed and browser safe-polygon behavior remain separate checks.",
+});
+behaviorResiduals.push({
+  file: "src/menu/root/MenuRoot.test.tsx",
+  title: menuHoverHighlightDisabled,
+  remaining:
+    "An ordinary native host without the optional Menu hardware focus manager obeys the hover flag for the delivered pointer entry. The hardware focus manager initially highlights the sole item in this triggerless open fixture. Browser mouse enter and physical focus remain separate.",
 });
 behaviorResiduals.push(
   ...menuOutsideEscapeCases.map((title, index) => ({
