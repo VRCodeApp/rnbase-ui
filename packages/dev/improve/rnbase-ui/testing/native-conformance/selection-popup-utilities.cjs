@@ -337,10 +337,17 @@ const elementCases = [
   "isEventTargetWithin › returns true for a light-DOM child when the event lacks composedPath",
 ];
 
+const guardPath = "useTriggerFocusGuards.test.tsx";
+const triggerGuardEscapeFixture = "trigger-guards-escape-tab.native.test.tsx";
+const triggerGuardEscapeTitle =
+  "moves focus after the trigger when tabbing forward from the popup during its exit animation";
+const triggerGuardEscape = `useTriggerFocusGuards › $name › ${triggerGuardEscapeTitle}`;
+const triggerGuardFamilies = ["Menu", "Popover"];
+
 const browserOnlySuites = {
   "element.test.ts":
     "This case needs a ShadowRoot whose inner target is outside the ordinary containment tree. Fabric host ancestry covers the separate child and outside-target cases.",
-  "useTriggerFocusGuards.test.tsx":
+  [guardPath]:
     "Checks document Tab guards and browser focus traversal. Native portals use native focus and host ancestry.",
 };
 
@@ -430,7 +437,6 @@ const registryHostCases = [
   "descendantContains checks a closed descendant's trigger only with includeClosed",
 ].map((title) => `PopupTreeRegistry › ${title}`);
 
-const guardPath = "useTriggerFocusGuards.test.tsx";
 const finalFocusCase =
   "preserves the tab destination after the exit transition with finalFocus as a %s and trigger tabIndex=%s";
 const guardFinalFocus = `useTriggerFocusGuards › $name › tabbing %s › ${finalFocusCase}`;
@@ -467,6 +473,15 @@ const dedicatedCases = {
         title: guardFinalFocus,
         line: 106,
         parameterTitles: () => finalFocusRows,
+      },
+    ],
+    [triggerGuardEscapeFixture]: [
+      {
+        title: triggerGuardEscape,
+        line: 68,
+        nativeTitle: triggerGuardEscape.replace("$name", "%s"),
+        parameterTitles: () =>
+          triggerGuardFamilies.map((family) => triggerGuardEscape.replace("$name", family)),
       },
     ],
   },
@@ -506,6 +521,13 @@ const behaviorResiduals = [
   },
   ...focusDismiss.behaviorResiduals,
   ...tabbable.behaviorResiduals,
+  {
+    file: `src/${pathPrefix}${guardPath}`,
+    title: triggerGuardEscape,
+    line: 68,
+    remaining:
+      "The packed public Menu and Popover renderer cases exercise pointer opening, focus events, and the same popup host retained by the animation-completion path. Android JVM key dispatch on stock React hosts checks the following control holds actual focus during exit and after removal. The renderer supplies the resulting native focus event. Browser focus guards and CSS animation, installed Android Fabric delivery, iOS hardware traversal, and platform animation integration remain unverified.",
+  },
   {
     file: `src/${pathPrefix}${hidePath}`,
     title: hideThresholds,
@@ -556,6 +578,14 @@ const nativeContracts = {
     "useTriggerFocusGuards › Menu › uses the requested final focus on Escape": 1,
     "useTriggerFocusGuards › Popover › uses the requested final focus on Escape": 1,
   },
+  [triggerGuardEscapeFixture]: Object.fromEntries(
+    [
+      "leaves a canceled Escape open and its normal keyboard binding armed",
+      "still returns focus to the trigger after an immediate Escape close",
+      "returns focus on exit completion when focus never left the popup",
+      "preserves deliberate focus to an unrelated control through the held exit",
+    ].map((title) => [`%s retained Escape controls › ${title}`, 2]),
+  ),
   "private-floating-delay-group.native.test.tsx": {
     "native delay group inputs › uses updated close and open delays across the instant-phase timeout": 1,
   },
@@ -615,6 +645,13 @@ function popupUtilityDisposition(file, title) {
       nativeTitleVariants: title.includes("%s")
         ? ["top", "bottom", "left", "right"].map((side) => title.replace("%s", side))
         : [title],
+    };
+  }
+  if (path === guardPath && title === triggerGuardEscape) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: triggerGuardFamilies.map((family) => triggerGuardEscape.replace("$name", family)),
     };
   }
   if (Object.hasOwn(browserOnlySuites, path)) {
