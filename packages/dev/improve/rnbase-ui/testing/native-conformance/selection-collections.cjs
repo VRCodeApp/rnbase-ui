@@ -1377,6 +1377,16 @@ const comboboxRetainedFilterCases = [
   "does not emit another clear when controlled input is already empty on interrupted close",
 ].map((title) => `<Combobox.Root /> › prop: multiple › ${title}`);
 
+const comboboxFilteredExitTitle =
+  "<Combobox.Root /> › prop: multiple › keeps filtered popup content stable while closing with input inside popup";
+const comboboxFilteredExitResidual = {
+  file: "src/combobox/root/ComboboxRoot.test.tsx",
+  line: 8065,
+  title: comboboxFilteredExitTitle,
+  remaining:
+    "The renderer checks the empty result during a 10-second React Native Animated exit, then releases the popup on completion and checks the reopened list. CSS keyframes on the DOM selector, discovery and forced completion through popup.getAnimations() and Animation.finish(), and physical input and painted frames remain unverified.",
+};
+
 const comboboxInlineRegistrationCases = [
   "does not restore the initial highlight after focus leaves an inline input (items prop)",
   "does not apply the initial highlight when a selection resolves after blur (items prop)",
@@ -1917,7 +1927,14 @@ const menuDetachedHoverCloseFile = "menu/root/MenuRoot.detached-triggers.test.ts
 const menuDetachedHoverCloseCases = [
   "does not apply the trigger-change instant to a hover close after switching triggers",
   "does not restore the trigger-change instant when a controlled close commits late",
+  "does not restore the trigger-change instant after a hover close has started",
 ].map((title) => `<MenuRoot /> › multiple detached triggers › ${title}`);
+const menuDetachedHoverCloseResiduals = menuDetachedHoverCloseCases.map((title) => ({
+  file: `src/${menuDetachedHoverCloseFile}`,
+  title,
+  remaining:
+    "The renderer dispatches a mouse-pointer handoff between measured native triggers. A fixture bridge exposes the real React Native translation promise to the shipped switch hook, and public close retention holds the opacity exit. Browser discovery of CSS top, left, transform, and opacity transitions, CSS data-instant suppression, physical mouse delivery, and painted frames remain unverified.",
+}));
 
 const menuExitReopen =
   "<Menu.Root /> › when using $name › controlled open interactions › keeps the trigger that reopens the menu before its exit animation completes";
@@ -2025,7 +2042,14 @@ const menuFilterFallbackCases = [
 const hoverTriggerBounds =
   "<Menu.Trigger /> › keeps a hover-opened menu open when mouseup lands outside the trigger DOM but within its bounds";
 
+const clearMotionFile = "combobox/clear/ComboboxClear.test.tsx";
+const clearMotionTitles = [
+  "<Combobox.Clear /> › animations › triggers enter animation via data-starting-style when becoming visible",
+  "<Combobox.Clear /> › animations › triggers exit animation via data-ending-style before unmount",
+];
+
 const dedicatedCases = {
+  [clearMotionFile]: { "combobox-clear-motion.native.test.tsx": clearMotionTitles },
   [menuFilterFallbackPath]: {
     "menu-filter-fallback-ids.native.test.tsx": menuFilterFallbackCases,
   },
@@ -2306,6 +2330,13 @@ const dedicatedCases = {
       controlledQueryRestoreTitle,
     ],
     "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
+    "combobox-filtered-exit.native.test.tsx": [
+      {
+        line: comboboxFilteredExitResidual.line,
+        title: comboboxFilteredExitTitle,
+        parameterTitles: () => [comboboxFilteredExitTitle],
+      },
+    ],
     "combobox-virtualized.native.test.tsx": [
       "<Combobox.Root /> › selection behavior › single › restores the selected item through an externally virtualized list",
       "<Combobox.Root /> › reopening during the close animation › keeps filtering when typing reopens the popup (input outside popup)",
@@ -2467,6 +2498,9 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  "combobox-clear-motion.native.test.tsx": {
+    "<Combobox.Clear /> › animations › detaches the ordinary clear button after its exit finishes": 1,
+  },
   "menu-hover-release.native.test.tsx": {
     "<Menu.Trigger /> › closes once beyond the hover trigger tolerance with the same native mouse release": 1,
     "<Menu.Trigger /> › keeps the five-point mouse tolerance on an independently targeted host": 1,
@@ -2489,6 +2523,10 @@ const nativeContracts = {
   },
   "combobox-modal-keyboard.native.test.tsx": {
     "does not trap a nonmodal popup or a popup with an external editor": 1,
+  },
+  "combobox-filtered-exit.native.test.tsx": {
+    "<Combobox.Root /> › prop: multiple › retains a nonempty filtered list until a completed native exit is released": 1,
+    "<Combobox.Root /> › prop: multiple › completes the native close without waiting for an unretained exit": 1,
   },
   "combobox-item-links.native.test.tsx": {
     "<Combobox.Item /> › link handling › keeps option activation for an anchor with only a document fragment": 1,
@@ -2668,12 +2706,14 @@ const behaviorGaps = [
     ({ file, title }) =>
       ![
         ...menuExitResiduals,
+        ...menuDetachedHoverCloseResiduals,
         ...menuTransitionResiduals,
         ...menuFilterTail.behaviorResiduals,
         ...autocompleteServerForm,
         ...collectionFormCases,
         ...privateComboboxResiduals,
         ...comboboxAutofill.residuals,
+        comboboxFilteredExitResidual,
         ...selectAutofill.residuals,
         ...selectFollowup.behaviorResiduals,
       ].some((row) => row.file === file && row.title === title),
@@ -2712,6 +2752,12 @@ const behaviorResiduals = [
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
 behaviorResiduals.push(
+  ...clearMotionTitles.map((title) => ({
+    file: `src/${clearMotionFile}`,
+    title,
+    remaining:
+      "The native clear button completes a caller-supplied React Native opacity animation. The browser discovers its CSS transition and dispatches transitionend. Device paint remains unverified.",
+  })),
   ...menuFilterFallbackCases.map((title) => ({
     file: `src/${menuFilterFallbackPath}`,
     title,
@@ -2849,14 +2895,7 @@ behaviorResiduals.push({
   remaining:
     "The renderer tests subtree navigation and closure after changing the owning Popover. Physical keyboard delivery and focus in the portaled native subtree still need device evidence.",
 });
-behaviorResiduals.push(
-  ...menuDetachedHoverCloseCases.map((title) => ({
-    file: `src/${menuDetachedHoverCloseFile}`,
-    title,
-    remaining:
-      "The renderer dispatches a mouse-pointer handoff between measured native triggers. A fixture bridge exposes the real React Native translation promise to the shipped switch hook, and public close retention holds the opacity exit. Browser discovery of CSS top, left, transform, and opacity transitions, CSS data-instant suppression, physical mouse delivery, and painted frames remain unverified.",
-  })),
-);
+behaviorResiduals.push(...menuDetachedHoverCloseResiduals);
 behaviorResiduals.push({
   file: "src/menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx",
   title: mixedSubmenuClose,
@@ -3258,6 +3297,7 @@ behaviorResiduals.push(
     remaining:
       "The public preventUnmountOnClose detail holds the native ending phase. CSS animation timing and physical focus and keyboard delivery remain unverified.",
   })),
+  comboboxFilteredExitResidual,
 );
 behaviorResiduals.push(
   ...comboboxPopupInstantCases.map((title) => ({

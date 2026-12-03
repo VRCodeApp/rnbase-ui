@@ -9,3 +9,13 @@ These cases follow `src/combobox/root/ComboboxRoot.test.tsx` from the pinned Bas
 | 5259 | The packed fixture checks the imperative command target. The [iOS replay](../device/combobox-programmatic-input/README.md) verifies that the mounted stock editor and an uncontrolled native TextInput display `Darlinghurst` with the list closed and no change callback. Typing into the same editor produces `DarlinghurstX` and opens the list. | The programmatic command suppresses native change dispatch. The pinned browser case delivers a synthetic DOM change and tests how the handler classifies a missing `inputType`. Android behavior was checked in React Native source.                        |
 
 The separate [iOS clipboard replay](../device/combobox-paste/README.md) establishes paste provenance from the system Edit menu and records the resulting TextInput payload.
+
+## Filtered popup exit
+
+The replay of line 8065 opens the multiple-select Combobox from its trigger, types `zz` in the popup editor, and observes `No matches` with no rendered options. Escape leaves the same editor and popup mounted in the ending phase. At the midpoint of a 10-second React Native `Animated.timing` opacity exit, the editor still contains `zz` and the empty result is unchanged. The animation's completion callback calls the public `actionsRef.unmount()`. The popup disappears, the Root reports close completion and clears the input once, and reopening shows a blank editor and all three fruits. [Native replay](combobox-filtered-exit.native.test.tsx)
+
+The packed `f1dfad5d` baseline passed the replay. With explicit release withheld, a real exit reaches zero opacity while the `ap` query and its two matching options stay mounted. Releasing it then unmounts the popup. Omitting close retention allows completion without waiting for the animation. Forcing the closing query to empty in a disposable copy of the native package removed `No matches` and exposed all three fruits in the two held exits. The unretained control still passed.
+
+The packed regression run passed 302 tests across 11 suites. The inventory matched all 302 results and changed only line 8065 and the two new native controls. Both strict native consumer type checks passed.
+
+The pinned browser case exercises CSS keyframes on `.animation-test-popup[data-ending-style]` and finishes the DOM animation through `popup.getAnimations()` and `Animation.finish()`. The native replay uses the React Native JS driver and Jest's clock. Hardware input, painted frames, and OS animation timing remain open.

@@ -24,6 +24,9 @@ const fieldLabelCases = [
   "<Field.Root /> › keeps `aria-labelledby` valid when toggling from Checkbox.Root to Select.Root after hydration",
   "<Field.Root /> › removes `aria-labelledby` when Field.Label is removed after hydration",
 ];
+const checkboxGroup = "checkbox-group/CheckboxGroup.test.tsx";
+const checkboxGroupIds =
+  "<CheckboxGroup /> › Field.Label › keeps checkbox ids unique in a shared Field.Root during SSR (nativeButton=%s)";
 const checkboxLabel =
   "<Checkbox.Root /> › id › defers an explicit id until hydration but keeps Field.Label associated during SSR (nativeButton=%s)";
 const fieldCheckboxFixture = "field-checkbox-server.native.test.tsx";
@@ -54,6 +57,7 @@ module.exports = {
       ],
     },
     [fieldControl]: { "field-server-autofocus.native.test.tsx": [fieldAutofocus] },
+    [checkboxGroup]: { [fieldCheckboxFixture]: [checkboxGroupIds] },
     [checkboxRoot]: { [fieldCheckboxFixture]: [checkboxLabel] },
   },
   behaviorGaps: [
@@ -71,6 +75,12 @@ module.exports = {
     },
   ],
   behaviorResiduals: [
+    {
+      file: `src/${checkboxGroup}`,
+      title: checkboxGroupIds,
+      remaining:
+        "Both server-rendered nativeButton variants give the label, parent checkbox and two child actions four distinct IDs. The browser also counts three hidden input IDs when nativeButton is false.",
+    },
     {
       file: `src/${fieldControl}`,
       title: fieldAutofocus,

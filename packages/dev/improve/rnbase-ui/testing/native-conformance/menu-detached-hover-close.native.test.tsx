@@ -28,7 +28,8 @@ function createMotion(initial: number, duration: number) {
   const ended = jest.fn();
   let current = initial;
   let active: { finished: Promise<void> } | undefined;
-  const getAnimations = jest.fn(() => (active ? [active] : []));
+  const readAnimations = () => (active ? [active] : []);
+  const getAnimations = jest.fn(readAnimations);
 
   function start(from: number, to: number, onComplete?: () => void) {
     started(from, to);
@@ -70,7 +71,16 @@ function createMotion(initial: number, duration: number) {
     // The shipped trigger-switch hook reads this discovery surface. Its promise follows RN timing.
     if (host) Object.assign(host, { getAnimations, getRootNode: () => host });
   }
-  return { value, start, attach, started, ended, getAnimations, read: () => current };
+  return {
+    value,
+    start,
+    attach,
+    started,
+    ended,
+    getAnimations,
+    readAnimations,
+    read: () => current,
+  };
 }
 
 type Motion = ReturnType<typeof createMotion>;
@@ -335,5 +345,51 @@ describe("<MenuRoot /> › multiple detached triggers", () => {
     expect(popup).toHaveProp("data-open", "");
     await nativeClock.tickAsync(1);
     await expectAnimatedExit(fixture);
+  });
+
+  it("does not restore the trigger-change instant after a hover close has started", async () => {
+    const fixture = await renderSwitch("settled");
+    const { second, popup, positioner, movement, exit, ending, completion, close } = fixture;
+    await nativeClock.tickAsync(32);
+    const switchAnimations = movement.readAnimations();
+    expect(switchAnimations).toHaveLength(1);
+    expect(movement.getAnimations).toHaveReturnedWith(switchAnimations);
+    expect(movement.read()).toBeGreaterThan(-200);
+    expect(movement.read()).toBeLessThan(0);
+    expect(movement.ended).not.toHaveBeenCalled();
+    ending.length = 0;
+
+    await nativePointer(second, "pointerLeave", { clientX: 370, clientY: 10 });
+    await nativeClock.tickAsync(48);
+    expect(getPopup()).toBe(popup);
+    expect(popup).toHaveProp("data-closed", "");
+    expect(popup).toHaveProp("data-ending-style", "");
+    expect(popup).not.toHaveProp("data-instant");
+    expect(exit.started.mock.calls).toEqual([[1, 0]]);
+    expect(movement.ended).not.toHaveBeenCalled();
+    expect(movement.read()).toBeLessThan(0);
+    expect(close.mock.calls).toEqual([["trigger-hover"]]);
+
+    await nativeClock.tickAsync(48);
+    expect(movement.ended.mock.calls).toEqual([[true]]);
+    await expect(Promise.all(switchAnimations.map(({ finished }) => finished))).resolves.toEqual([
+      undefined,
+    ]);
+    expect(movement.read()).toBe(0);
+    expect(getPositioner()).toBe(positioner);
+    expect(positioner).toHaveStyle({ left: 220 });
+    expect(getPopup()).toBe(popup);
+    expect(popup).toHaveProp("data-closed", "");
+    expect(popup).toHaveProp("data-ending-style", "");
+    expect(popup).not.toHaveProp("data-instant");
+    expect(positioner).not.toHaveProp("data-instant");
+    expect(exit.read()).toBeGreaterThan(0);
+    expect(exit.read()).toBeLessThan(1);
+    expect(exit.ended).not.toHaveBeenCalled();
+    expect(completion.mock.calls).toEqual([[true]]);
+    expect(close.mock.calls).toEqual([["trigger-hover"]]);
+
+    await expectAnimatedExit(fixture);
+    expect(close.mock.calls).toEqual([["trigger-hover"]]);
   });
 });

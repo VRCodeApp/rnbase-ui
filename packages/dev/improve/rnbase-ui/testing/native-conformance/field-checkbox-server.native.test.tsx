@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
 import { Field } from "@rnbase-ui/react/field";
 import { Select } from "@rnbase-ui/react/select";
 
@@ -190,6 +191,45 @@ describe("<Field.Root />", () => {
     expect(trigger).not.toHaveProp("accessibilityLabelledBy");
     expect(trigger).not.toHaveAccessibleName("Label");
   });
+});
+
+describe("<CheckboxGroup /> › Field.Label", () => {
+  it.each([false, true])(
+    "keeps checkbox ids unique in a shared Field.Root during SSR (nativeButton=%s)",
+    (nativeButton) => {
+      const field = serverHost();
+      const group = serverHost();
+      const label = serverHost();
+      const parent = serverHost();
+      const fuji = serverHost();
+      const gala = serverHost();
+      expect(
+        renderToStaticMarkup(
+          <Field.Root name="apples" testID="field" render={field}>
+            <Field.Label testID="label" render={label}>
+              Apples
+            </Field.Label>
+            <CheckboxGroup allValues={["fuji", "gala"]} testID="group" render={group}>
+              <Checkbox.Root parent nativeButton={nativeButton} testID="parent" render={parent} />
+              <Checkbox.Root value="fuji" nativeButton={nativeButton} testID="fuji" render={fuji} />
+              <Checkbox.Root value="gala" nativeButton={nativeButton} testID="gala" render={gala} />
+            </CheckboxGroup>
+          </Field.Root>,
+        ),
+      ).toBe("Apples");
+
+      expect(readServerHost(field, "field").nativeID).toBeUndefined();
+      expect(readServerHost(group, "group").nativeID).toBeUndefined();
+      const ids = [
+        readServerHost(label, "label"),
+        readServerHost(parent, "parent", "checkbox"),
+        readServerHost(fuji, "fuji", "checkbox"),
+        readServerHost(gala, "gala", "checkbox"),
+      ].map((host) => host.nativeID);
+      for (const id of ids) expect(id).toEqual(expect.stringMatching(/\S/));
+      expect(new Set(ids).size).toBe(4);
+    },
+  );
 });
 
 describe("<Checkbox.Root />", () => {
