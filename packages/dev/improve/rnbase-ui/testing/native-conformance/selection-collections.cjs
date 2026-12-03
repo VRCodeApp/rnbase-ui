@@ -1444,6 +1444,26 @@ const comboboxPointerBoundaryCases = {
   },
 };
 
+const comboboxRootRetainedStateCases = {
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › selection behavior › single › registers selectedIndex before opening with a keepMounted portal (no items prop)":
+      null,
+    "<Combobox.Root /> › selection behavior › multiple › moves the anchor when the anchor item value changes":
+      null,
+    "<Combobox.Root /> › selection behavior › multiple › moves the anchor to the next selected item when the anchor item leaves the list":
+      null,
+    "<Combobox.Root /> › selection behavior › multiple › resets selectedIndex when clearing all selections while open":
+      "The renderer dispatches native focus and press events to the external clear control. Physical focus and pointer delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › re-syncs selectedIndex after an external controlled update when closing":
+      "The renderer dispatches native focus and press events to the external control before reopening. Physical outside-press and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › clears selectedIndex when all values are removed externally while closed (no items prop)":
+      "The renderer dispatches Escape and a native press while closed, then checks the reopened option. Physical keyboard and pointer delivery remain unverified.",
+    "<Combobox.Root /> › prop: defaultOpen › mounts the popup on the first render": null,
+    "<Combobox.Root /> › prop: onOpenChange › ignores a request to open an open popup before anything is notified":
+      "The renderer observes the native input and the exact live interaction emitter counts. Physical editing and press delivery remain unverified.",
+  },
+};
+
 const dedicatedCases = {
   [menuPopupEntryFile]: { "menu-popup-entry.native.test.tsx": menuPopupEntryCases },
   ...Object.fromEntries(
@@ -1572,6 +1592,9 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-root-retained-state.native.test.tsx": Object.keys(
+      comboboxRootRetainedStateCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
     "combobox-pointer-boundaries.native.test.tsx": Object.keys(
       comboboxPointerBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -1832,6 +1855,13 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...Object.entries(comboboxRootRetainedStateCases).flatMap(([file, cases]) =>
+    Object.entries(cases).flatMap(([title, remaining]) =>
+      remaining ? [{ file: `src/${file}`, title, remaining }] : [],
+    ),
+  ),
+);
 behaviorResiduals.push(
   ...Object.entries(comboboxPointerBoundaryCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
