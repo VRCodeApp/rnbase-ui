@@ -26,6 +26,8 @@ export function dispatchMenuPointerEnter(element: Node): void;
 export function hoverMenuPointer(element: Node): Promise<void>;
 export function menuBackdropSurfaces(): Node[];
 export function menuCallbackHost(element: Node): ComponentRef<typeof Menu.Trigger>;
+export function activateMenuAccessibility(element: Node, settle?: boolean): Promise<void>;
+export function activateStockAccessibility(element: Node): Promise<void>;
 export function moveMenuPointer(element: Node, fields?: PointerFields): Promise<unknown>;
 export function sendMenuPointer(
   element: Node,

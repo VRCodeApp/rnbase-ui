@@ -362,6 +362,14 @@ export async function activateMenuAccessibility(element, settle = true) {
   }
 }
 
+export async function activateStockAccessibility(element) {
+  const host = hostOf(element);
+  // Android's stock accessible View activates through click with only a native target tag.
+  await dispatchMenuDefaultClick(element, host, findNodeHandle(host));
+  await current.layout();
+  await deliverFocus();
+}
+
 export async function pressOutsideMenu(target, pressTarget) {
   const touch = { identifier: 0, pageX: 12, pageY: 12, timestamp: Date.now() };
   for (const [phase, touches] of [

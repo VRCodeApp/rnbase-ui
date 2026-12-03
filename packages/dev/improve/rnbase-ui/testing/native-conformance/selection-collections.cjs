@@ -1462,6 +1462,8 @@ const menuHoverGap =
   "<Menu.Root /> › hover opening › stays open while the pointer crosses the gap from the trigger to the popup";
 const menuHoverHighlightDisabled =
   "<Menu.Root /> › prop: highlightItemOnHover › does not highlight submenu triggers from mouse enter when disabled";
+const menuAlertFocus =
+  "<Menu.Root /> › opening › returns focus to the trigger from an alert dialog opened by an item after a screen reader press";
 const menuPopupEntryCases = [
   "plays the enter transition for a submenu that is open when its parent opens",
   "plays the enter transition for a controlled-open submenu when its parent opens",
@@ -1829,6 +1831,7 @@ const dedicatedCases = {
   },
   "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
   "menu/root/MenuRoot.test.tsx": {
+    "menu-alert-focus.native.test.tsx": [menuAlertFocus],
     "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
     "menu-hover-gap.native.test.tsx": [menuHoverGap],
@@ -2509,6 +2512,12 @@ behaviorResiduals.push({
   title: menuHoverHighlightDisabled,
   remaining:
     "An ordinary native host without the optional Menu hardware focus manager obeys the hover flag for the delivered pointer entry. The hardware focus manager initially highlights the sole item in this triggerless open fixture. Browser mouse enter and physical focus remain separate.",
+});
+behaviorResiduals.push({
+  file: "src/menu/root/MenuRoot.test.tsx",
+  title: menuAlertFocus,
+  remaining:
+    "The native renderer delivers Android accessibility activation, verifies initial focus on the dialog control, and verifies restoration to the menu trigger. Physical screen-reader navigation and browser virtual-pointer synthesis remain separate.",
 });
 behaviorResiduals.push(
   ...menuOutsideEscapeCases.map((title, index) => ({
