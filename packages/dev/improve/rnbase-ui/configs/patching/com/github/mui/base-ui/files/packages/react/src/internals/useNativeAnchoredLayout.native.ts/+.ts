@@ -225,6 +225,8 @@ export function useNativeAnchoredLayout({
   React.useLayoutEffect(() => {
     if (!active) {
       setReference(null);
+      // A remounted positioner must use its own dimensions before locking its placement.
+      setFloating(null);
       setResult(null);
       setMountPlacement(null);
       return undefined;
@@ -245,6 +247,7 @@ export function useNativeAnchoredLayout({
     collisionBoundary,
     disableAnchorTracking,
     height,
+    setFloating,
     setReference,
     update,
     width,

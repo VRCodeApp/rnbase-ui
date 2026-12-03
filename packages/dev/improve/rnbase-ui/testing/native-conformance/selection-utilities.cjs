@@ -1270,6 +1270,7 @@ function utilityDisposition(file, title) {
 const nativeContracts = {
   "anchor-positioning.native.test.tsx": {
     "useAnchorPositioning › resets its flipped placement when the positioner reopens": 1,
+    "useAnchorPositioning › uses the new host layout after unmounting a flipped positioner": 1,
   },
   "utility-composite-grid.native.test.tsx": {
     "native CompositeRoot grid › advances from index 0 to index 3 on a native ArrowDown payload": 1,

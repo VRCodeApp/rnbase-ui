@@ -25,6 +25,7 @@ type PositionerProps = Pick<UseAnchorPositioningParameters, "side" | "align" | "
   anchor?: ReturnType<typeof measuredAnchor>;
   arrow?: boolean;
   mounted?: boolean;
+  keepFloatingMounted?: boolean;
 };
 
 function Positioner({
@@ -34,6 +35,7 @@ function Positioner({
   anchor = lowerAnchor,
   arrow,
   mounted = true,
+  keepFloatingMounted = true,
 }: PositionerProps) {
   const interactionStore = useFloatingRootStore({});
   const result = useAnchorPositioning({
@@ -68,14 +70,16 @@ function Positioner({
   );
   return (
     <View>
-      <View
-        testID="floating"
-        ref={registerFloating}
-        onLayout={(event) => result.onLayout(event)}
-        style={result.positionerStyles}
-      >
-        {arrow && <View testID="arrow" ref={registerArrow} style={result.arrowStyles} />}
-      </View>
+      {(mounted || keepFloatingMounted) && (
+        <View
+          testID="floating"
+          ref={registerFloating}
+          onLayout={(event) => result.onLayout(event)}
+          style={result.positionerStyles}
+        >
+          {arrow && <View testID="arrow" ref={registerArrow} style={result.arrowStyles} />}
+        </View>
+      )}
       <Text>{result.isPositioned ? result.side + "/" + result.align : "pending"}</Text>
     </View>
   );
@@ -179,5 +183,25 @@ describe("useAnchorPositioning", () => {
     await resize(100, 10);
     await rerender(<Positioner {...props} />);
     expect(await screen.findByText("bottom/center")).toBeOnTheScreen();
+  });
+
+  it("uses the new host layout after unmounting a flipped positioner", async () => {
+    const props = {
+      side: "bottom",
+      align: "center",
+      lazyFlip: "placement",
+      keepFloatingMounted: false,
+    } as const;
+    const { rerender } = await render(<Positioner {...props} />);
+    await resize(100, 100);
+    expect(await screen.findByText("top/center")).toBeOnTheScreen();
+    await rerender(<Positioner {...props} mounted={false} />);
+    expect(screen.queryByTestId("floating")).toBeNull();
+    await rerender(<Positioner {...props} />);
+    // Fabric can commit the new host before its first layout event reaches the hook.
+    await screen.findByText(/^(?:bottom|top)\/center$/);
+    await resize(100, 10);
+    expect(await screen.findByText("bottom/center")).toBeOnTheScreen();
+    await waitFor(() => expect(position().top).toBeCloseTo(270, 0));
   });
 });
