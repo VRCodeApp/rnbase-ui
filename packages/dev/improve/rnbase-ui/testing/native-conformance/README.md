@@ -147,9 +147,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-At `b287613b`, the packed public exports passed all 10,726 native conformance tests across 705 suites. The audit matched 10,344 upstream product executions, 374 supplemental native runs and eight infrastructure checks. It retained every earlier declaration and test title.
+At `87834421`, the packed public exports passed all 10,729 native conformance tests across 705 suites. The audit matched 10,346 upstream product executions, 375 supplemental native runs and eight infrastructure checks. It retained every earlier declaration and test title.
 
-The inventory maps 9,030 upstream declarations, including 8,522 public and 508 private implementation cases. Of these, 6,652 have complete native equivalents and 2,378 retain one or more assertions. The same revision passed all 224 native family tests, 162 of the 183 utility runtime rows and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,032 upstream declarations, including 8,524 public and 508 private implementation cases. Of these, 6,652 have complete native equivalents and 2,380 retain one or more assertions. The same revision passed all 224 native family tests, 162 of the 183 utility runtime rows and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+
+A native ScrollArea thumb suspends the owning ScrollView’s snap interval, offsets and paging while held. Release, responder termination and thumb removal restore the current configuration. The packed checks observe the mounted host settings. The final native scroll offset and browser CSS snap behavior remain open. [ScrollArea gesture tests](scroll-area-gestures.native.test.tsx)
 
 Across six popup families, 14 positioning cases check native host coordinates when the optional viewport is present, absent or toggled. Eight trigger switches across Menu, Popover, PreviewCard and Tooltip also verify that the visible popup carries no lingering scale. Browser transforms and painted frames remain separate assertions. [Shared popup tests](shared-upstream.cjs)
 
@@ -193,7 +195,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public behavior                 |            6 |                       6 |
 | Reviewed, unported private behavior      |            1 |                       1 |
-| Browser-only                             |          589 |                     754 |
+| Browser-only                             |          587 |                     752 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
