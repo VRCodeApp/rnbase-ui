@@ -91,6 +91,60 @@ async function click(id: string, pointerId = 1, button = 0) {
 }
 
 describe("useDismiss", () => {
+  describe("default options", () => {
+    it("outsidePress ignored for third party elements", async () => {
+      const activated = jest.fn();
+      const closed = jest.fn();
+      async function render(withThirdParty: boolean) {
+        await React.act(async () => {
+          fabric.renderer.render(
+            <View>
+              <PortalHost>
+                <Dialog.Root
+                  defaultOpen
+                  onOpenChange={(open, details) => {
+                    if (!open) closed(details.reason);
+                  }}
+                >
+                  <Dialog.Portal>
+                    <Dialog.Backdrop testID="own-backdrop" />
+                    <Dialog.Popup testID="modal" />
+                  </Dialog.Portal>
+                </Dialog.Root>
+                {withThirdParty && (
+                  <View testID="late-underlay" onClick={() => activated("underlay")} />
+                )}
+              </PortalHost>
+              {withThirdParty && (
+                <PortalHost>
+                  <View testID="late-sibling" onClick={() => activated("sibling")} />
+                </PortalHost>
+              )}
+            </View>,
+            surface,
+            null,
+            true,
+          );
+        });
+      }
+      await render(false);
+      const originalTag = fabric.find(surface, "modal")?.tag;
+      expect(originalTag).toBeDefined();
+      expect(fabric.find(surface, "late-sibling")).toBeUndefined();
+      await render(true);
+      await click("late-sibling");
+      await click("late-underlay", 2);
+      expect(activated.mock.calls).toEqual([["sibling"], ["underlay"]]);
+      expect(closed).not.toHaveBeenCalled();
+      expect(fabric.find(surface, "modal")?.tag).toBe(originalTag);
+      await render(false);
+      expect(fabric.find(surface, "late-sibling")).toBeUndefined();
+      await fabric.dispatch(surface, "own-backdrop", "topClick", {});
+      expect(closed.mock.calls).toEqual([["outside-press"]]);
+      expect(fabric.find(surface, "modal")).toBeUndefined();
+    });
+  });
+
   describe("prop: capture", () => {
     describe("prop: capture.outsidePress", () => {
       it("when true", async () => {

@@ -12,12 +12,17 @@ export default definePatch({
       );
       return root.commitEdits(edits);
     }
-    if (file.startsWith("combobox/input-group/")) {
+    const isInputGroup = file.startsWith("combobox/input-group/");
+    if (isInputGroup) {
       removeImports("@base-ui/utils/shadowDom");
+      after(
+        find("const store = useComboboxRootContext();"),
+        "\n  const touchScrollLockProps = useNativeComboboxTouchScrollLock(store, 'group');",
+      );
     }
     after(
       from("react"),
-      "\nimport { nativeComboboxBoundaryProps } from '../utils/nativeCombobox.native';",
+      `\nimport { nativeComboboxBoundaryProps${isInputGroup ? ", useNativeComboboxTouchScrollLock" : ""} } from '../utils/nativeCombobox.native';`,
     );
     const target = method("onMouseDown");
     if (file.startsWith("combobox/chips/")) {
@@ -60,6 +65,7 @@ export default definePatch({
     }
     edits.push(
       target.replace(`...nativeComboboxBoundaryProps(store),
+        ${isInputGroup ? "...touchScrollLockProps," : ""}
         onClick(event) {
           handleInputPress(event, store, store.state.disabled);
         }`),

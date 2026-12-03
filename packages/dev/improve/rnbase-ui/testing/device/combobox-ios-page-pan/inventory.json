@@ -1,0 +1,39 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "cases": [
+    {
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 5195,
+      "title": "<Combobox.Root /> › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup covers the viewport width",
+      "family": "combobox",
+      "parameterRows": 1,
+      "status": "browser-only",
+      "dependencies": [
+        {
+          "kind": "browser gesture or key input",
+          "operations": ["mouseDown", "pointerDown"]
+        }
+      ],
+      "reason": "Document scroll lock measured on the browser viewport"
+    },
+    {
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 5224,
+      "title": "<Combobox.Root /> › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup is narrower than the viewport",
+      "family": "combobox",
+      "parameterRows": 1,
+      "status": "browser-only",
+      "dependencies": [
+        {
+          "kind": "browser gesture or key input",
+          "operations": ["mouseDown", "pointerDown"]
+        },
+        {
+          "kind": "browser API",
+          "operations": ["requestAnimationFrame"]
+        }
+      ],
+      "reason": "Document scroll lock measured on the browser viewport"
+    }
+  ]
+}

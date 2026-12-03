@@ -246,6 +246,10 @@ const dismissHostCases = new Map(
 const captureFile = "dismiss-capture-fabric.native.test.tsx";
 const captureCases = new Map([
   [
+    "useDismiss › default options › outsidePress ignored for third party elements",
+    "A mounted modal keeps its host when a later control in a sibling PortalHost or the modal underlay receives a native mouse click. The owning backdrop dismisses it once. Browser body insertion, browser inert markers and OS hit testing remain open.",
+  ],
+  [
     "useDismiss › prop: capture › prop: capture.outsidePress › when true",
     "In nested nonmodal Dialogs, clicking the parent closes the child. A background wrapper stops pointer-down propagation, and the completed click closes the parent with the original down payload. Browser document listener timing and physical mouse delivery remain open.",
   ],
@@ -274,6 +278,10 @@ const dismissInteractionCases = new Map([
   [
     "useDismiss › outsidePressEvent: intentional › dragging outside the floating element then clicking outside closes with mouse clicks",
     "The actual PortalHost rejects the native click after an inside-origin pointer drag and accepts a new outside mouse click. Browser compatibility mousedown, mouseup and OS target retargeting remain separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › inside click then programmatic outside click closes",
+    "A complete mouse press on a mounted TextInput leaves its popup open, then the payload produced by Android View.performClick() on a stock outside View closes it once. The Android JVM and JS renderer exercise their respective parts independently. Browser document.body dispatch and the combined OS sequence remain open.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › keyboard-generated outside click without a prior press closes",
@@ -496,7 +504,7 @@ function disposition(file, title) {
         nativeTitleVariants: variants,
       };
     }
-    if (/as passive|prop: capture|third party elements|shadow root/.test(title)) {
+    if (/as passive|prop: capture|shadow root/.test(title)) {
       return browserOnly(
         "Asserts browser listener capture, a DOM marker, or shadow-root routing absent from the selected native useDismiss module.",
       );
@@ -508,11 +516,6 @@ function disposition(file, title) {
     ) {
       return browserOnly(
         "Asserts Safari's ordering of document compositionend before the Escape keydown. The native popup hardware bridge never receives those document composition events.",
-      );
-    }
-    if (title.endsWith("inside click then programmatic outside click closes")) {
-      return browserOnly(
-        "The original dispatches a DOM programmatic click to document.body. The renderer has no public native equivalent for that target and dispatch.",
       );
     }
     return unported(

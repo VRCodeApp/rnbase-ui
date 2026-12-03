@@ -1,5 +1,9 @@
 import * as React from "react";
-import type { View } from "react-native";
+import type {
+  MeasureInWindowOnSuccessCallback,
+  MeasureOnSuccessCallback,
+  View,
+} from "react-native";
 
 type FabricNode = {
   readonly firstChild: FabricNode | null;
@@ -48,7 +52,7 @@ function findNode<Match>(
 
 export function createFabricHarness({
   viewFocus = false,
-  getBoundingClientRect = (_node: ShadowNode) => [0, 0, 0, 0],
+  getBoundingClientRect = (_node: ShadowNode): [number, number, number, number] => [0, 0, 0, 0],
 } = {}) {
   // React Native's componentNameByReactViewName and DOM::getTagName use renderer
   // names even when JavaScript creates the host through a legacy view manager.
@@ -105,7 +109,7 @@ export function createFabricHarness({
   // come from the installed React Native modules.
   const nativeDOM = {
     getBoundingClientRect,
-    measure(node: ShadowNode, callback: (...bounds: number[]) => void) {
+    measure(node: ShadowNode, callback: MeasureOnSuccessCallback) {
       const [x = 0, y = 0, width = 0, height = 0] = getBoundingClientRect(node);
       const root = roots.get(node.surface);
       const parent =
@@ -113,7 +117,7 @@ export function createFabricHarness({
       const [parentX = 0, parentY = 0] = parent ? getBoundingClientRect(parent) : [];
       callback(x - parentX, y - parentY, width, height, x, y);
     },
-    measureInWindow(node: ShadowNode, callback: (...bounds: number[]) => void) {
+    measureInWindow(node: ShadowNode, callback: MeasureInWindowOnSuccessCallback) {
       callback(...getBoundingClientRect(node));
     },
     setPointerCapture: jest.fn((node: ShadowNode, pointerId: number) => {

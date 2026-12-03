@@ -1,0 +1,579 @@
+[
+  {
+    "mode": "List",
+    "action": "open select",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": false,
+      "outer": false
+    },
+    "openAfter": {
+      "select": true,
+      "outer": false
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": true,
+        "reason": "trigger-press"
+      }
+    ],
+    "triggerClicks": [false],
+    "positioner": 380
+  },
+  {
+    "mode": "List",
+    "action": "pan list",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 93.66666666666667,
+      "outer": 0
+    },
+    "drag": ["list"],
+    "openBefore": {
+      "select": true,
+      "outer": false
+    },
+    "openAfter": {
+      "select": true,
+      "outer": false
+    },
+    "changes": [],
+    "triggerClicks": []
+  },
+  {
+    "mode": "List",
+    "action": "pan trigger",
+    "offsetBefore": {
+      "page": 0,
+      "list": 93.66666666666667,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 93.66666666666667,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": true,
+      "outer": false
+    },
+    "openAfter": {
+      "select": true,
+      "outer": false
+    },
+    "changes": [],
+    "triggerClicks": []
+  },
+  {
+    "mode": "List",
+    "action": "close trigger",
+    "offsetBefore": {
+      "page": 0,
+      "list": 93.66666666666667,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 93.66666666666667,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": true,
+      "outer": false
+    },
+    "openAfter": {
+      "select": false,
+      "outer": false
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": false,
+        "reason": "trigger-press"
+      }
+    ],
+    "triggerClicks": [true]
+  },
+  {
+    "mode": "List",
+    "action": "pan after close",
+    "offsetBefore": {
+      "page": 0,
+      "list": 93.66666666666667,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 93.66666666666667,
+      "list": 93.66666666666667,
+      "outer": 0
+    },
+    "drag": ["page"],
+    "openBefore": {
+      "select": false,
+      "outer": false
+    },
+    "openAfter": {
+      "select": false,
+      "outer": false
+    },
+    "changes": [],
+    "triggerClicks": []
+  },
+  {
+    "mode": "Nonmodal",
+    "action": "open select",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": false,
+      "outer": false
+    },
+    "openAfter": {
+      "select": true,
+      "outer": false
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": true,
+        "reason": "trigger-press"
+      }
+    ],
+    "triggerClicks": [false],
+    "positioner": 380
+  },
+  {
+    "mode": "Nonmodal",
+    "action": "pan trigger",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 93,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": ["page"],
+    "openBefore": {
+      "select": true,
+      "outer": false
+    },
+    "openAfter": {
+      "select": true,
+      "outer": false
+    },
+    "changes": [],
+    "triggerClicks": []
+  },
+  {
+    "mode": "Nonmodal",
+    "action": "dismiss select",
+    "offsetBefore": {
+      "page": 93,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 93,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": true,
+      "outer": false
+    },
+    "openAfter": {
+      "select": false,
+      "outer": false
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": false,
+        "reason": "outside-press"
+      }
+    ],
+    "triggerClicks": []
+  },
+  {
+    "mode": "20 pt",
+    "action": "open select",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": false,
+      "outer": false
+    },
+    "openAfter": {
+      "select": true,
+      "outer": false
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": true,
+        "reason": "trigger-press"
+      }
+    ],
+    "triggerClicks": [false],
+    "positioner": 370
+  },
+  {
+    "mode": "20 pt",
+    "action": "pan trigger",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": true,
+      "outer": false
+    },
+    "openAfter": {
+      "select": true,
+      "outer": false
+    },
+    "changes": [],
+    "triggerClicks": []
+  },
+  {
+    "mode": "20 pt",
+    "action": "dismiss select",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": true,
+      "outer": false
+    },
+    "openAfter": {
+      "select": false,
+      "outer": false
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": false,
+        "reason": "outside-press"
+      }
+    ],
+    "triggerClicks": []
+  },
+  {
+    "mode": "21 pt",
+    "action": "open select",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": false,
+      "outer": false
+    },
+    "openAfter": {
+      "select": true,
+      "outer": false
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": true,
+        "reason": "trigger-press"
+      }
+    ],
+    "triggerClicks": [false],
+    "positioner": 369
+  },
+  {
+    "mode": "21 pt",
+    "action": "pan trigger",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 93.66666666666667,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": ["page"],
+    "openBefore": {
+      "select": true,
+      "outer": false
+    },
+    "openAfter": {
+      "select": true,
+      "outer": false
+    },
+    "changes": [],
+    "triggerClicks": []
+  },
+  {
+    "mode": "21 pt",
+    "action": "dismiss select",
+    "offsetBefore": {
+      "page": 93.66666666666667,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 93.66666666666667,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": true,
+      "outer": false
+    },
+    "openAfter": {
+      "select": false,
+      "outer": false
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": false,
+        "reason": "outside-press"
+      }
+    ],
+    "triggerClicks": []
+  },
+  {
+    "mode": "Nested",
+    "action": "open outer",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": false,
+      "outer": false
+    },
+    "openAfter": {
+      "select": false,
+      "outer": true
+    },
+    "changes": [
+      {
+        "id": "outer",
+        "open": true,
+        "reason": "trigger-press"
+      }
+    ],
+    "triggerClicks": []
+  },
+  {
+    "mode": "Nested",
+    "action": "open select",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": false,
+      "outer": true
+    },
+    "openAfter": {
+      "select": true,
+      "outer": true
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": true,
+        "reason": "trigger-press"
+      }
+    ],
+    "triggerClicks": [false],
+    "positioner": 380
+  },
+  {
+    "mode": "Nested",
+    "action": "pan trigger",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": true,
+      "outer": true
+    },
+    "openAfter": {
+      "select": true,
+      "outer": true
+    },
+    "changes": [],
+    "triggerClicks": []
+  },
+  {
+    "mode": "Nested",
+    "action": "close trigger",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "drag": [],
+    "openBefore": {
+      "select": true,
+      "outer": true
+    },
+    "openAfter": {
+      "select": false,
+      "outer": true
+    },
+    "changes": [
+      {
+        "id": "select",
+        "open": false,
+        "reason": "trigger-press"
+      }
+    ],
+    "triggerClicks": [true]
+  },
+  {
+    "mode": "Nested",
+    "action": "pan after close",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 0
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 93.66666666666667
+    },
+    "drag": ["outer"],
+    "openBefore": {
+      "select": false,
+      "outer": true
+    },
+    "openAfter": {
+      "select": false,
+      "outer": true
+    },
+    "changes": [],
+    "triggerClicks": []
+  },
+  {
+    "mode": "Nested",
+    "action": "dismiss outer",
+    "offsetBefore": {
+      "page": 0,
+      "list": 0,
+      "outer": 93.66666666666667
+    },
+    "offsetAfter": {
+      "page": 0,
+      "list": 0,
+      "outer": 93.66666666666667
+    },
+    "drag": [],
+    "openBefore": {
+      "select": false,
+      "outer": true
+    },
+    "openAfter": {
+      "select": false,
+      "outer": false
+    },
+    "changes": [
+      {
+        "id": "outer",
+        "open": false,
+        "reason": "outside-press"
+      }
+    ],
+    "triggerClicks": []
+  }
+]

@@ -1,8 +1,8 @@
+import argparse
 import hashlib
 import json
 from pathlib import Path
 import subprocess
-import sys
 import tarfile
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 from urllib.request import urlopen
@@ -29,7 +29,19 @@ def read_url(url):
         return response.read()
 
 
-def verify_package(package, archives, app, mapped):
+DECLARATIONS = {
+    "select": {
+        2344: "applies scroll lock when a touch-opened popup covers the viewport width",
+        2369: "does not apply scroll lock when a touch-opened popup is narrower than the viewport",
+    },
+    "combobox": {
+        5195: "applies scroll lock when a touch-opened popup covers the viewport width",
+        5224: "does not apply scroll lock when a touch-opened popup is narrower than the viewport",
+    },
+}
+
+
+def verify_package(package, archives, app, mapped, component):
     archive_path, = archives.glob(f"rnbase-ui-{package}-*.tgz")
     package_path = app / "node_modules/@rnbase-ui" / package
     prefix = f"node_modules/@rnbase-ui/{package}/"
@@ -63,7 +75,7 @@ def verify_package(package, archives, app, mapped):
             assert path in matched, path
             resolver[item["name"]] = path
     if package == "react":
-        for export in ("select", "host"):
+        for export in (component, "host"):
             assert resolver[f"@rnbase-ui/react/{export}"] == f"dist/native/@exports/{export}/index.js"
 
     return {
@@ -71,9 +83,9 @@ def verify_package(package, archives, app, mapped):
         "verifiedRegularFiles": len(members),
         "metroMatchedNativeModules": len(matched),
         "publicNativeExports": resolver,
-        "selectAndOverlaySourceHashes": {
+        f"{component}AndOverlaySourceHashes": {
             name: digest for name, digest in matched.items()
-            if name.startswith("dist/native/select/") or name.endswith((
+            if name.startswith(f"dist/native/{component}/") or name.endswith((
                 "InternalBackdrop.native.js", "NativePortalHost.native.js"
             ))
         },
@@ -81,24 +93,38 @@ def verify_package(package, archives, app, mapped):
 
 
 def main():
-    app, archives, runtime_path = (Path(name).resolve() for name in sys.argv[1:4])
-    fixture = (
-        Path(sys.argv[4]).resolve() if len(sys.argv) > 4 else
+    parser = argparse.ArgumentParser()
+    parser.add_argument("app", type=Path)
+    parser.add_argument("archives", type=Path)
+    parser.add_argument("runtime", type=Path)
+    parser.add_argument("fixture", type=Path, nargs="?")
+    parser.add_argument("--component", choices=DECLARATIONS, default="select")
+    parser.add_argument("--source-commit", default="HEAD")
+    args = parser.parse_args()
+    app = args.app.resolve()
+    archives = args.archives.resolve()
+    fixture = args.fixture or (
         Path(__file__).resolve().parents[2] / "native-conformance/select-ios-page-scroll-fixture.tsx"
     )
+    source_commit = git("rev-parse", args.source_commit).decode().strip()
     upstream_repo = "repos/com/github/mui/base-ui"
-    upstream = git("rev-parse", f"HEAD:{upstream_repo}").decode().strip()
-    source_file = "packages/react/src/select/root/SelectRoot.test.tsx"
+    upstream = git("rev-parse", f"{source_commit}:{upstream_repo}").decode().strip()
+    root_name = {"select": "Select", "combobox": "Combobox"}[args.component]
+    source_file = f"packages/react/src/{args.component}/root/{root_name}Root.test.tsx"
     upstream_source = git("-C", upstream_repo, "show", f"{upstream}:{source_file}")
-    declarations = {
-        2344: "applies scroll lock when a touch-opened popup covers the viewport width",
-        2369: "does not apply scroll lock when a touch-opened popup is narrower than the viewport",
-    }
+    declarations = DECLARATIONS[args.component]
     lines = upstream_source.decode().splitlines()
     for line, title in declarations.items():
         assert f"it('{title}'" in lines[line - 1]
+    if args.component == "combobox":
+        wide_case = "\n".join(lines[5194:5223])
+        narrow_case = "\n".join(lines[5223:5255])
+        for case, width, locked in ((wide_case, "calc(100vw - 10px)", "true"),
+                                    (narrow_case, "240px", "false")):
+            assert width in case and "pointerType: 'touch'" in case and "fireEvent.mouseDown" in case
+            assert f"expect(isScrollLocked(trigger.ownerDocument)).toBe({locked});" in case
 
-    runtime = json.loads(runtime_path.read_text())
+    runtime = json.loads(args.runtime.read_text())
     bundle = urlsplit(runtime["scriptURL"])
     query = dict(parse_qsl(bundle.query))
     assert bundle.hostname == "127.0.0.1" and query["platform"] == "ios" and runtime["fabric"]
@@ -110,7 +136,7 @@ def main():
     contents, = [text for path, text in mapped if path.endswith("/App.tsx") and "node_modules" not in path]
     assert contents.encode() == (app / "App.tsx").read_bytes() == fixture.read_bytes()
     print(json.dumps({
-        "sourceCommit": git("rev-parse", "HEAD").decode().strip(),
+        "sourceCommit": source_commit,
         "upstreamCommit": upstream,
         "upstreamFile": source_file,
         "upstreamFileSha256": sha(upstream_source),
@@ -119,7 +145,8 @@ def main():
         "fixtureSha256": sha(fixture.read_bytes()),
         "bundleSha256": sha(served_bundle),
         "sourceMapSha256": sha(source_map),
-        "packages": {name: verify_package(name, archives, app, mapped) for name in ("react", "utils")},
+        "packages": {name: verify_package(name, archives, app, mapped, args.component)
+                     for name in ("react", "utils")},
     }, indent=2))
 
 

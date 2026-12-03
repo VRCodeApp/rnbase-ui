@@ -302,11 +302,16 @@ public class SelectAutofillTest {
     return data;
   }
 
-  private void assertStockClicks(int count) {
+  private void assertStockClicks(int count) throws Exception {
     assertEquals(count, EventBridge.events.size());
     for (Event<?> event : EventBridge.events) {
       assertEquals("topClick", event.getEventName());
       assertEquals(TRIGGER_TAG, event.getViewTag());
+      assertEquals(2, event.getSurfaceId());
+      assertFalse(event.canCoalesce());
+      Method payload = event.getClass().getDeclaredMethod("getEventData");
+      payload.setAccessible(true);
+      assertTrue(((WritableMap) payload.invoke(event)).toHashMap().isEmpty());
     }
   }
 

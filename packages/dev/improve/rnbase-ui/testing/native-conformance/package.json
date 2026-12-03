@@ -80,6 +80,7 @@
     "#selection-controls": "./selection-controls.cjs",
     "#selection-native-server": "./selection-native-server.cjs",
     "#selection-overlays": "./selection-overlays.cjs",
+    "#popup-touch-scroll-fixture": "./popup-touch-scroll-fixture.tsx",
     "#popup-focus-dismiss-fixture": "./popup-focus-dismiss-fixture.ts",
     "#private-focus-dismiss-selection": "./private-focus-dismiss-selection.cjs",
     "#selection-popup-utilities": "./selection-popup-utilities.cjs",

@@ -1,0 +1,70 @@
+{
+  "repairCommit": "9b0d1e3489b9a10af64748785cdd48c0cc36cded",
+  "baselineCommit": "d2139407557785a3a17feb78ffc2b3e48903a8c3",
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/combobox/root/ComboboxRoot.test.tsx",
+    "lines": [5195, 5224],
+    "status": "browser-only"
+  },
+  "checks": {
+    "vp check": {
+      "errors": 0,
+      "warnings": 42
+    },
+    "vp test run": {
+      "passed": 2,
+      "failed": 0
+    },
+    "vp run check:rn:tooling": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "vp run test:rn:ast": {
+      "passed": 18,
+      "failed": 0
+    },
+    "vp run test:rn:package": {
+      "passed": 5,
+      "failed": 0
+    },
+    "vp run test:rn:native": {
+      "passed": 227,
+      "failed": 0
+    },
+    "vp run test:rn:native-conformance (Combobox and Select)": {
+      "suites": 21,
+      "passed": 512,
+      "failed": 0
+    },
+    "vp run test:rn:native-conformance (Combobox drag, interruption and selection ownership)": {
+      "suites": 3,
+      "passed": 17,
+      "failed": 0
+    },
+    "vp run test:rn:native-react-types": {
+      "compilerModes": ["nodenext", "bundler"],
+      "passed": true
+    },
+    "strict native fixture TypeScript": {
+      "passed": true
+    },
+    "vp run build:rn": {
+      "passed": true
+    }
+  },
+  "replay": {
+    "baselineCases": 16,
+    "fixedCases": 16,
+    "selectChecks": 20,
+    "panDeltaPt": [0, -105],
+    "durationMs": 700,
+    "fixedExpectationRejectsBaseline": true,
+    "baselineExpectationRejectsFixed": true,
+    "stimErrors": {
+      "baseline": 0,
+      "fixed": 0,
+      "select": 0
+    }
+  }
+}

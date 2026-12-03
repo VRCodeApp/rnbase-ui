@@ -1,0 +1,3118 @@
+{
+  "baseline": {
+    "source": "39a66b9e1a55f5c4e38de29de5a203835f8630f7",
+    "archives": {
+      "react": "416fba717bfed1a091a7b9a0e277e04b6f73526cf17f34245dc999afaf3f0d6c",
+      "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+    },
+    "fixtureSha256": "aef5a8c240d85c63d26aa640fc536ff145f52772b14f6bde02948902cdaa9138",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "verifiedBundledModules": 181,
+    "fabricReady": {
+      "logcatMonotonicSeconds": 378.609,
+      "sequence": 1,
+      "jsMs": 378604.856805,
+      "kind": "ready",
+      "control": "app",
+      "fabric": true,
+      "bridgeless": true,
+      "hosts": {
+        "submit": 18,
+        "plain-submit": 24,
+        "adjacent": 30,
+        "veto-click": 36,
+        "veto-key": 42,
+        "disabled": 48
+      },
+      "form": 58
+    },
+    "heldInputDispatcherKeyEventAgesMs": [857, 455, 403, 348, 296, 244, 193, 140, 88, 36],
+    "trials": {
+      "submit-space": {
+        "target": "submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 383.487,
+            "sequence": 5,
+            "jsMs": 383487.261182,
+            "kind": "click",
+            "control": "submit",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 383471,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 383.618,
+            "sequence": 6,
+            "jsMs": 383617.910682,
+            "kind": "submit",
+            "control": "submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 18
+          },
+          {
+            "logcatMonotonicSeconds": 383.619,
+            "sequence": 7,
+            "jsMs": 383619.144765,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 18
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 382.807566,
+          "upSeconds": 383.429834
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 381.737,
+          "sequence": 4,
+          "jsMs": 381731.812764,
+          "kind": "focus",
+          "control": "submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 381706,
+          "nativeMs": null,
+          "nativeTarget": 18,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "submit-enter": {
+        "target": "submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 385.392,
+            "sequence": 8,
+            "jsMs": 385392.350308,
+            "kind": "click",
+            "control": "submit",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 385271,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 385.392,
+            "sequence": 9,
+            "jsMs": 385392.800475,
+            "kind": "submit",
+            "control": "submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 18
+          },
+          {
+            "logcatMonotonicSeconds": 385.392,
+            "sequence": 10,
+            "jsMs": 385392.888641,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 18
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 384.868133,
+          "upSeconds": 385.243506
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 381.737,
+          "sequence": 4,
+          "jsMs": 381731.812764,
+          "kind": "focus",
+          "control": "submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 381706,
+          "nativeMs": null,
+          "nativeTarget": 18,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "submit-space-held": {
+        "target": "submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 387.32,
+            "sequence": 11,
+            "jsMs": 387303.406142,
+            "kind": "click",
+            "control": "submit",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 387269,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 387.321,
+            "sequence": 12,
+            "jsMs": 387321.0306,
+            "kind": "submit",
+            "control": "submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 18
+          },
+          {
+            "logcatMonotonicSeconds": 387.321,
+            "sequence": 13,
+            "jsMs": 387321.40685,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 18
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 386.295299,
+          "upSeconds": 387.267013
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 381.737,
+          "sequence": 4,
+          "jsMs": 381731.812764,
+          "kind": "focus",
+          "control": "submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 381706,
+          "nativeMs": null,
+          "nativeTarget": 18,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "plain-submit-space": {
+        "target": "plain-submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 389.108,
+            "sequence": 16,
+            "jsMs": 389106.726476,
+            "kind": "submit",
+            "control": "plain-submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 24,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 24
+          },
+          {
+            "logcatMonotonicSeconds": 389.108,
+            "sequence": 17,
+            "jsMs": 389108.703518,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 24
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 388.775437,
+          "upSeconds": 389.086907
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 388.017,
+          "sequence": 15,
+          "jsMs": 388017.477267,
+          "kind": "focus",
+          "control": "plain-submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 388015,
+          "nativeMs": null,
+          "nativeTarget": 24,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "plain-submit-enter": {
+        "target": "plain-submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 390.624,
+            "sequence": 18,
+            "jsMs": 390623.860185,
+            "kind": "submit",
+            "control": "plain-submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 24,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 24
+          },
+          {
+            "logcatMonotonicSeconds": 390.624,
+            "sequence": 19,
+            "jsMs": 390624.31631,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 24
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 390.00708,
+          "upSeconds": 390.528473
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 388.017,
+          "sequence": 15,
+          "jsMs": 388017.477267,
+          "kind": "focus",
+          "control": "plain-submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 388015,
+          "nativeMs": null,
+          "nativeTarget": 24,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "adjacent-space": {
+        "target": "adjacent",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 392.433,
+            "sequence": 22,
+            "jsMs": 392433.086228,
+            "kind": "click",
+            "control": "adjacent",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 392423,
+            "nativeMs": null,
+            "nativeTarget": 30,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 392.143282,
+          "upSeconds": 392.41854
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 391.418,
+          "sequence": 21,
+          "jsMs": 391418.087936,
+          "kind": "focus",
+          "control": "adjacent",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 391415,
+          "nativeMs": null,
+          "nativeTarget": 30,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "adjacent-enter": {
+        "target": "adjacent",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 394.071,
+            "sequence": 23,
+            "jsMs": 394069.474395,
+            "kind": "click",
+            "control": "adjacent",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 394062,
+            "nativeMs": null,
+            "nativeTarget": 30,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 393.42452,
+          "upSeconds": 394.047491
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 391.418,
+          "sequence": 21,
+          "jsMs": 391418.087936,
+          "kind": "focus",
+          "control": "adjacent",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 391415,
+          "nativeMs": null,
+          "nativeTarget": 30,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "veto-click-space": {
+        "target": "veto-click",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 396.357,
+            "sequence": 26,
+            "jsMs": 396336.428646,
+            "kind": "click",
+            "control": "veto-click",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 396295,
+            "nativeMs": null,
+            "nativeTarget": 36,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 396.358,
+            "sequence": 27,
+            "jsMs": 396357.689105,
+            "kind": "click-veto",
+            "control": "veto-click",
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 395.827121,
+          "upSeconds": 396.290559
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 394.952,
+          "sequence": 25,
+          "jsMs": 394952.554604,
+          "kind": "focus",
+          "control": "veto-click",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 394949,
+          "nativeMs": null,
+          "nativeTarget": 36,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "veto-click-enter": {
+        "target": "veto-click",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 397.828,
+            "sequence": 28,
+            "jsMs": 397820.588606,
+            "kind": "click",
+            "control": "veto-click",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 397802,
+            "nativeMs": null,
+            "nativeTarget": 36,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 397.828,
+            "sequence": 29,
+            "jsMs": 397828.773481,
+            "kind": "click-veto",
+            "control": "veto-click",
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 397.453464,
+          "upSeconds": 397.779193
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 394.952,
+          "sequence": 25,
+          "jsMs": 394952.554604,
+          "kind": "focus",
+          "control": "veto-click",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 394949,
+          "nativeMs": null,
+          "nativeTarget": 36,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "veto-key-space": {
+        "target": "veto-key",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 400.787,
+            "sequence": 32,
+            "jsMs": 400787.503024,
+            "kind": "click",
+            "control": "veto-key",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 400778,
+            "nativeMs": null,
+            "nativeTarget": 42,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 400.788,
+            "sequence": 33,
+            "jsMs": 400788.223024,
+            "kind": "submit",
+            "control": "veto-key",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 42,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 42
+          },
+          {
+            "logcatMonotonicSeconds": 400.788,
+            "sequence": 34,
+            "jsMs": 400788.36869,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 42
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 400.097678,
+          "upSeconds": 400.744147
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 399.236,
+          "sequence": 31,
+          "jsMs": 399236.16144,
+          "kind": "focus",
+          "control": "veto-key",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 399215,
+          "nativeMs": null,
+          "nativeTarget": 42,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "veto-key-enter": {
+        "target": "veto-key",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 403.26,
+            "sequence": 35,
+            "jsMs": 403239.808525,
+            "kind": "click",
+            "control": "veto-key",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 403059,
+            "nativeMs": null,
+            "nativeTarget": 42,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 403.26,
+            "sequence": 36,
+            "jsMs": 403260.343191,
+            "kind": "submit",
+            "control": "veto-key",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 42,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 42
+          },
+          {
+            "logcatMonotonicSeconds": 403.26,
+            "sequence": 37,
+            "jsMs": 403260.470608,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 42
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 402.349599,
+          "upSeconds": 403.049477
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 399.236,
+          "sequence": 31,
+          "jsMs": 399236.16144,
+          "kind": "focus",
+          "control": "veto-key",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 399215,
+          "nativeMs": null,
+          "nativeTarget": 42,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "disabled-space": {
+        "target": "disabled",
+        "focusReached": false,
+        "state": {
+          "inputFocused": false,
+          "enabled": false,
+          "role": "button"
+        }
+      },
+      "disabled-enter": {
+        "target": "disabled",
+        "focusReached": false,
+        "state": {
+          "inputFocused": false,
+          "enabled": false,
+          "role": "button"
+        }
+      },
+      "toolbar-action-space": {
+        "target": "toolbar-action",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 432.461,
+            "sequence": 82,
+            "jsMs": 432457.597497,
+            "kind": "click",
+            "control": "toolbar-action",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 432422,
+            "nativeMs": null,
+            "nativeTarget": 54,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 431.739356,
+          "upSeconds": 432.420138
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 430.647,
+          "sequence": 81,
+          "jsMs": 430646.692954,
+          "kind": "focus",
+          "control": "toolbar-action",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 430627,
+          "nativeMs": null,
+          "nativeTarget": 54,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "toolbar-action-enter": {
+        "target": "toolbar-action",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 434.375,
+            "sequence": 83,
+            "jsMs": 434374.979623,
+            "kind": "click",
+            "control": "toolbar-action",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 434354,
+            "nativeMs": null,
+            "nativeTarget": 54,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 433.816387,
+          "upSeconds": 434.338002
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 430.647,
+          "sequence": 81,
+          "jsMs": 430646.692954,
+          "kind": "focus",
+          "control": "toolbar-action",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 430627,
+          "nativeMs": null,
+          "nativeTarget": 54,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "submit-touch": {
+        "target": "submit",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 436.04,
+            "sequence": 84,
+            "jsMs": 435964.745415,
+            "kind": "blur",
+            "control": "toolbar-action",
+            "type": "blur",
+            "key": null,
+            "repeat": null,
+            "reactMs": 435947,
+            "nativeMs": null,
+            "nativeTarget": 54,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 436.053,
+            "sequence": 85,
+            "jsMs": 436053.536499,
+            "kind": "press-in",
+            "control": "submit",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 436051.860374,
+            "nativeMs": 435856,
+            "nativeTarget": 16,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 436.054,
+            "sequence": 86,
+            "jsMs": 436054.542624,
+            "kind": "click",
+            "control": "submit",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 436054.314624,
+            "nativeMs": 435951,
+            "nativeTarget": 16,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 436.056,
+            "sequence": 87,
+            "jsMs": 436055.540749,
+            "kind": "submit",
+            "control": "submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": 435951,
+            "nativeTarget": 16,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "submitter",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 18
+          },
+          {
+            "logcatMonotonicSeconds": 436.056,
+            "sequence": 88,
+            "jsMs": 436056.274499,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 18
+          },
+          {
+            "logcatMonotonicSeconds": 436.199,
+            "sequence": 89,
+            "jsMs": 436199.743415,
+            "kind": "press-out",
+            "control": "submit",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 436054.314624,
+            "nativeMs": 435951,
+            "nativeTarget": 16,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "plain-submit-touch": {
+        "target": "plain-submit",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 437.999,
+            "sequence": 90,
+            "jsMs": 437999.324458,
+            "kind": "press-in",
+            "control": "plain-submit",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 437999.152708,
+            "nativeMs": 437962,
+            "nativeTarget": 22,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 438.0,
+            "sequence": 91,
+            "jsMs": 438000.239875,
+            "kind": "submit",
+            "control": "plain-submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": 437995,
+            "nativeTarget": 22,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "submitter",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 24
+          },
+          {
+            "logcatMonotonicSeconds": 438.0,
+            "sequence": 92,
+            "jsMs": 438000.416291,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 24
+          },
+          {
+            "logcatMonotonicSeconds": 438.134,
+            "sequence": 93,
+            "jsMs": 438133.607583,
+            "kind": "press-out",
+            "control": "plain-submit",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 437999.812208,
+            "nativeMs": 437995,
+            "nativeTarget": 22,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "adjacent-touch": {
+        "target": "adjacent",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 440.086,
+            "sequence": 94,
+            "jsMs": 440085.626751,
+            "kind": "press-in",
+            "control": "adjacent",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 440085.511501,
+            "nativeMs": 440030,
+            "nativeTarget": 28,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 440.1,
+            "sequence": 95,
+            "jsMs": 440099.975751,
+            "kind": "click",
+            "control": "adjacent",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 440099.836542,
+            "nativeMs": 440085,
+            "nativeTarget": 28,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 440.233,
+            "sequence": 96,
+            "jsMs": 440232.720626,
+            "kind": "press-out",
+            "control": "adjacent",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 440099.836542,
+            "nativeMs": 440085,
+            "nativeTarget": 28,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "veto-click-touch": {
+        "target": "veto-click",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 443.006,
+            "sequence": 97,
+            "jsMs": 443006.425794,
+            "kind": "press-in",
+            "control": "veto-click",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 443006.230294,
+            "nativeMs": 442953,
+            "nativeTarget": 34,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 443.017,
+            "sequence": 98,
+            "jsMs": 443016.828627,
+            "kind": "click",
+            "control": "veto-click",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 443016.470044,
+            "nativeMs": 443008,
+            "nativeTarget": 34,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 443.017,
+            "sequence": 99,
+            "jsMs": 443017.167835,
+            "kind": "click-veto",
+            "control": "veto-click",
+            "prevented": true
+          },
+          {
+            "logcatMonotonicSeconds": 443.153,
+            "sequence": 100,
+            "jsMs": 443153.218544,
+            "kind": "press-out",
+            "control": "veto-click",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 443016.470044,
+            "nativeMs": 443008,
+            "nativeTarget": 34,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "veto-key-touch": {
+        "target": "veto-key",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 446.743,
+            "sequence": 101,
+            "jsMs": 446742.97792,
+            "kind": "press-in",
+            "control": "veto-key",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 446742.877004,
+            "nativeMs": 446683,
+            "nativeTarget": 40,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 446.757,
+            "sequence": 102,
+            "jsMs": 446757.580087,
+            "kind": "click",
+            "control": "veto-key",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 446757.418671,
+            "nativeMs": 446742,
+            "nativeTarget": 40,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 446.758,
+            "sequence": 103,
+            "jsMs": 446758.201671,
+            "kind": "submit",
+            "control": "veto-key",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": 446742,
+            "nativeTarget": 40,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "submitter",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 42
+          },
+          {
+            "logcatMonotonicSeconds": 446.758,
+            "sequence": 104,
+            "jsMs": 446758.321004,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 42
+          },
+          {
+            "logcatMonotonicSeconds": 447.042,
+            "sequence": 105,
+            "jsMs": 447042.295879,
+            "kind": "press-out",
+            "control": "veto-key",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 446757.418671,
+            "nativeMs": 446742,
+            "nativeTarget": 40,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "disabled-touch": {
+        "target": "disabled",
+        "touch": [],
+        "state": {
+          "inputFocused": false,
+          "enabled": false,
+          "role": "button"
+        }
+      },
+      "toolbar-action-touch": {
+        "target": "toolbar-action",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 454.085,
+            "sequence": 106,
+            "jsMs": 454078.408799,
+            "kind": "press-in",
+            "control": "toolbar-action",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 454077.759674,
+            "nativeMs": 453971,
+            "nativeTarget": 52,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 454.141,
+            "sequence": 107,
+            "jsMs": 454140.864591,
+            "kind": "click",
+            "control": "toolbar-action",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 454137.228216,
+            "nativeMs": 454079,
+            "nativeTarget": 52,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 454.217,
+            "sequence": 108,
+            "jsMs": 454216.764882,
+            "kind": "press-out",
+            "control": "toolbar-action",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 454137.228216,
+            "nativeMs": 454079,
+            "nativeTarget": 52,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      }
+    },
+    "restoration": {
+      "sameFields": {
+        "apkSha256": true,
+        "foreground": true,
+        "pid": true,
+        "reverse": true,
+        "preferences": true,
+        "secure": true
+      },
+      "claims": [],
+      "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+    }
+  },
+  "candidate": {
+    "source": "93cb8b1ee69d59ee7399548e6bc824b9f5ebe72d",
+    "archives": {
+      "react": "e28c85d6a8488d26d1f0e2b609a06745a4b34a12fc11c7c913aae00d6be1ad14",
+      "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+    },
+    "fixtureSha256": "aef5a8c240d85c63d26aa640fc536ff145f52772b14f6bde02948902cdaa9138",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "verifiedBundledModules": 181,
+    "fabricReady": {
+      "logcatMonotonicSeconds": 490.799,
+      "sequence": 1,
+      "jsMs": 490795.367858,
+      "kind": "ready",
+      "control": "app",
+      "fabric": true,
+      "bridgeless": true,
+      "hosts": {
+        "submit": 18,
+        "plain-submit": 24,
+        "adjacent": 30,
+        "veto-click": 36,
+        "veto-key": 42,
+        "disabled": 48
+      },
+      "form": 58
+    },
+    "heldInputDispatcherKeyEventAgesMs": [6014, 4958, 4650, 3287, 2897, 973, 570, 331, 276, 218],
+    "trials": {
+      "submit-space": {
+        "target": "submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 496.243,
+            "sequence": 5,
+            "jsMs": 496243.631694,
+            "kind": "click",
+            "control": "submit",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 496233,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 496.343,
+            "sequence": 6,
+            "jsMs": 496343.048944,
+            "kind": "submit",
+            "control": "submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 18
+          },
+          {
+            "logcatMonotonicSeconds": 496.376,
+            "sequence": 7,
+            "jsMs": 496376.321152,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 18
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 495.899313,
+          "upSeconds": 496.207376
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 494.986,
+          "sequence": 4,
+          "jsMs": 494986.637194,
+          "kind": "focus",
+          "control": "submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 494951,
+          "nativeMs": null,
+          "nativeTarget": 18,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "submit-enter": {
+        "target": "submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 498.006,
+            "sequence": 8,
+            "jsMs": 498005.584237,
+            "kind": "click",
+            "control": "submit",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 498000,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 498.006,
+            "sequence": 9,
+            "jsMs": 498006.651195,
+            "kind": "submit",
+            "control": "submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 18
+          },
+          {
+            "logcatMonotonicSeconds": 498.006,
+            "sequence": 10,
+            "jsMs": 498006.757945,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 18
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 497.570348,
+          "upSeconds": 497.960042
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 494.986,
+          "sequence": 4,
+          "jsMs": 494986.637194,
+          "kind": "focus",
+          "control": "submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 494951,
+          "nativeMs": null,
+          "nativeTarget": 18,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "submit-space-held": {
+        "target": "submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 502.418,
+            "sequence": 11,
+            "jsMs": 502417.82103,
+            "kind": "click",
+            "control": "submit",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 502335,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 502.426,
+            "sequence": 12,
+            "jsMs": 502425.965614,
+            "kind": "submit",
+            "control": "submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 18,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 18
+          },
+          {
+            "logcatMonotonicSeconds": 502.429,
+            "sequence": 13,
+            "jsMs": 502426.623864,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 18
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 499.884232,
+          "upSeconds": 501.567744
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 494.986,
+          "sequence": 4,
+          "jsMs": 494986.637194,
+          "kind": "focus",
+          "control": "submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 494951,
+          "nativeMs": null,
+          "nativeTarget": 18,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "plain-submit-space": {
+        "target": "plain-submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 513.099,
+            "sequence": 16,
+            "jsMs": 513099.374285,
+            "kind": "submit",
+            "control": "plain-submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 24,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 24
+          },
+          {
+            "logcatMonotonicSeconds": 513.099,
+            "sequence": 17,
+            "jsMs": 513099.675494,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 24
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 511.390161,
+          "upSeconds": 512.78374
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 507.659,
+          "sequence": 15,
+          "jsMs": 507659.181991,
+          "kind": "focus",
+          "control": "plain-submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 507657,
+          "nativeMs": null,
+          "nativeTarget": 24,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "plain-submit-enter": {
+        "target": "plain-submit",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 521.052,
+            "sequence": 18,
+            "jsMs": 521051.951081,
+            "kind": "submit",
+            "control": "plain-submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 24,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 24
+          },
+          {
+            "logcatMonotonicSeconds": 521.052,
+            "sequence": 19,
+            "jsMs": 521052.285539,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 24
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 519.878449,
+          "upSeconds": 520.902028
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 507.659,
+          "sequence": 15,
+          "jsMs": 507659.181991,
+          "kind": "focus",
+          "control": "plain-submit",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 507657,
+          "nativeMs": null,
+          "nativeTarget": 24,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "adjacent-space": {
+        "target": "adjacent",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 525.749,
+            "sequence": 22,
+            "jsMs": 525749.134792,
+            "kind": "click",
+            "control": "adjacent",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 525650,
+            "nativeMs": null,
+            "nativeTarget": 30,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 525.132238,
+          "upSeconds": 525.572837
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 524.033,
+          "sequence": 21,
+          "jsMs": 524033.704166,
+          "kind": "focus",
+          "control": "adjacent",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 524024,
+          "nativeMs": null,
+          "nativeTarget": 30,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "adjacent-enter": {
+        "target": "adjacent",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 529.337,
+            "sequence": 23,
+            "jsMs": 529297.763752,
+            "kind": "click",
+            "control": "adjacent",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 529269,
+            "nativeMs": null,
+            "nativeTarget": 30,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 527.826673,
+          "upSeconds": 529.197183
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 524.033,
+          "sequence": 21,
+          "jsMs": 524033.704166,
+          "kind": "focus",
+          "control": "adjacent",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 524024,
+          "nativeMs": null,
+          "nativeTarget": 30,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "veto-click-space": {
+        "target": "veto-click",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 533.785,
+            "sequence": 26,
+            "jsMs": 533784.944045,
+            "kind": "click",
+            "control": "veto-click",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 533769,
+            "nativeMs": null,
+            "nativeTarget": 36,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 533.785,
+            "sequence": 27,
+            "jsMs": 533785.287004,
+            "kind": "click-veto",
+            "control": "veto-click",
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 532.992187,
+          "upSeconds": 533.666249
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 531.463,
+          "sequence": 25,
+          "jsMs": 531463.614753,
+          "kind": "focus",
+          "control": "veto-click",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 531436,
+          "nativeMs": null,
+          "nativeTarget": 36,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "veto-click-enter": {
+        "target": "veto-click",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 536.302,
+            "sequence": 28,
+            "jsMs": 536302.070005,
+            "kind": "click",
+            "control": "veto-click",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 536299,
+            "nativeMs": null,
+            "nativeTarget": 36,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 536.302,
+            "sequence": 29,
+            "jsMs": 536302.586255,
+            "kind": "click-veto",
+            "control": "veto-click",
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 535.602978,
+          "upSeconds": 536.061553
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 531.463,
+          "sequence": 25,
+          "jsMs": 531463.614753,
+          "kind": "focus",
+          "control": "veto-click",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 531436,
+          "nativeMs": null,
+          "nativeTarget": 36,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "veto-key-space": {
+        "target": "veto-key",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 540.983,
+            "sequence": 32,
+            "jsMs": 540982.860049,
+            "kind": "click",
+            "control": "veto-key",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 540884,
+            "nativeMs": null,
+            "nativeTarget": 42,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 540.983,
+            "sequence": 33,
+            "jsMs": 540983.289424,
+            "kind": "submit",
+            "control": "veto-key",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 42,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 42
+          },
+          {
+            "logcatMonotonicSeconds": 540.983,
+            "sequence": 34,
+            "jsMs": 540983.414257,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 42
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 540.248547,
+          "upSeconds": 540.790102
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 538.407,
+          "sequence": 31,
+          "jsMs": 538407.328756,
+          "kind": "focus",
+          "control": "veto-key",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 538387,
+          "nativeMs": null,
+          "nativeTarget": 42,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "veto-key-enter": {
+        "target": "veto-key",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 544.434,
+            "sequence": 35,
+            "jsMs": 544433.96005,
+            "kind": "click",
+            "control": "veto-key",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 544432,
+            "nativeMs": null,
+            "nativeTarget": 42,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 544.437,
+            "sequence": 36,
+            "jsMs": 544435.684134,
+            "kind": "submit",
+            "control": "veto-key",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": null,
+            "nativeTarget": 42,
+            "nativeKeys": ["submitter", "target", "timeStamp"],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 42
+          },
+          {
+            "logcatMonotonicSeconds": 544.438,
+            "sequence": 37,
+            "jsMs": 544438.000717,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 42
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 543.907267,
+          "upSeconds": 544.410753
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 538.407,
+          "sequence": 31,
+          "jsMs": 538407.328756,
+          "kind": "focus",
+          "control": "veto-key",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 538387,
+          "nativeMs": null,
+          "nativeTarget": 42,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "disabled-space": {
+        "target": "disabled",
+        "focusReached": false,
+        "state": {
+          "inputFocused": false,
+          "enabled": false,
+          "role": "button"
+        }
+      },
+      "disabled-enter": {
+        "target": "disabled",
+        "focusReached": false,
+        "state": {
+          "inputFocused": false,
+          "enabled": false,
+          "role": "button"
+        }
+      },
+      "toolbar-action-space": {
+        "target": "toolbar-action",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 606.402,
+            "sequence": 82,
+            "jsMs": 606402.30408,
+            "kind": "click",
+            "control": "toolbar-action",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 606367,
+            "nativeMs": null,
+            "nativeTarget": 54,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "SPACE",
+          "downSeconds": 605.849589,
+          "upSeconds": 606.292811
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 603.302,
+          "sequence": 81,
+          "jsMs": 603302.833037,
+          "kind": "focus",
+          "control": "toolbar-action",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 603300,
+          "nativeMs": null,
+          "nativeTarget": 54,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "toolbar-action-enter": {
+        "target": "toolbar-action",
+        "focusReached": true,
+        "beforeRelease": [],
+        "afterRelease": [
+          {
+            "logcatMonotonicSeconds": 612.604,
+            "sequence": 83,
+            "jsMs": 612604.299791,
+            "kind": "click",
+            "control": "toolbar-action",
+            "type": "click",
+            "key": null,
+            "repeat": null,
+            "reactMs": 612561,
+            "nativeMs": null,
+            "nativeTarget": 54,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": true,
+          "enabled": true,
+          "role": "button"
+        },
+        "kernel": {
+          "key": "ENTER",
+          "downSeconds": 611.68516,
+          "upSeconds": 612.503202
+        },
+        "focusCallback": {
+          "logcatMonotonicSeconds": 603.302,
+          "sequence": 81,
+          "jsMs": 603302.833037,
+          "kind": "focus",
+          "control": "toolbar-action",
+          "type": "focus",
+          "key": null,
+          "repeat": null,
+          "reactMs": 603300,
+          "nativeMs": null,
+          "nativeTarget": 54,
+          "nativeKeys": ["target", "timeStamp"],
+          "prevented": false
+        }
+      },
+      "submit-touch": {
+        "target": "submit",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 619.864,
+            "sequence": 84,
+            "jsMs": 619833.883086,
+            "kind": "blur",
+            "control": "toolbar-action",
+            "type": "blur",
+            "key": null,
+            "repeat": null,
+            "reactMs": 619715,
+            "nativeMs": null,
+            "nativeTarget": 54,
+            "nativeKeys": ["target", "timeStamp"],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 620.091,
+            "sequence": 85,
+            "jsMs": 620089.648545,
+            "kind": "press-in",
+            "control": "submit",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 619963.336128,
+            "nativeMs": 619422,
+            "nativeTarget": 16,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 620.137,
+            "sequence": 86,
+            "jsMs": 620111.252711,
+            "kind": "click",
+            "control": "submit",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 620099.838586,
+            "nativeMs": 619887,
+            "nativeTarget": 16,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 620.138,
+            "sequence": 87,
+            "jsMs": 620138.316253,
+            "kind": "submit",
+            "control": "submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": 619887,
+            "nativeTarget": 16,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "submitter",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 18
+          },
+          {
+            "logcatMonotonicSeconds": 620.138,
+            "sequence": 88,
+            "jsMs": 620138.656337,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 18
+          },
+          {
+            "logcatMonotonicSeconds": 620.436,
+            "sequence": 89,
+            "jsMs": 620436.518295,
+            "kind": "press-out",
+            "control": "submit",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 620099.838586,
+            "nativeMs": 619887,
+            "nativeTarget": 16,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "plain-submit-touch": {
+        "target": "plain-submit",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 640.287,
+            "sequence": 90,
+            "jsMs": 640284.542429,
+            "kind": "press-in",
+            "control": "plain-submit",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 640214.525721,
+            "nativeMs": 639823,
+            "nativeTarget": 22,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 640.347,
+            "sequence": 91,
+            "jsMs": 640303.656221,
+            "kind": "submit",
+            "control": "plain-submit",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": 640024,
+            "nativeTarget": 22,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "submitter",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 24
+          },
+          {
+            "logcatMonotonicSeconds": 640.347,
+            "sequence": 92,
+            "jsMs": 640347.616763,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 24
+          },
+          {
+            "logcatMonotonicSeconds": 640.551,
+            "sequence": 93,
+            "jsMs": 640549.637138,
+            "kind": "press-out",
+            "control": "plain-submit",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 640295.225804,
+            "nativeMs": 640024,
+            "nativeTarget": 22,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "adjacent-touch": {
+        "target": "adjacent",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 651.649,
+            "sequence": 94,
+            "jsMs": 651648.394435,
+            "kind": "press-in",
+            "control": "adjacent",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 651621.154852,
+            "nativeMs": 651447,
+            "nativeTarget": 28,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 651.789,
+            "sequence": 95,
+            "jsMs": 651783.21281,
+            "kind": "press-out",
+            "control": "adjacent",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 651782.908477,
+            "nativeMs": 651614,
+            "nativeTarget": 28,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 651.79,
+            "sequence": 96,
+            "jsMs": 651789.847768,
+            "kind": "click",
+            "control": "adjacent",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 651782.908477,
+            "nativeMs": 651614,
+            "nativeTarget": 28,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "veto-click-touch": {
+        "target": "veto-click",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 660.809,
+            "sequence": 97,
+            "jsMs": 660808.811523,
+            "kind": "press-in",
+            "control": "veto-click",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 660767.936648,
+            "nativeMs": 660436,
+            "nativeTarget": 34,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 660.845,
+            "sequence": 98,
+            "jsMs": 660845.202856,
+            "kind": "click",
+            "control": "veto-click",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 660844.807148,
+            "nativeMs": 660809,
+            "nativeTarget": 34,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 660.845,
+            "sequence": 99,
+            "jsMs": 660845.581064,
+            "kind": "click-veto",
+            "control": "veto-click",
+            "prevented": true
+          },
+          {
+            "logcatMonotonicSeconds": 661.185,
+            "sequence": 100,
+            "jsMs": 661185.384356,
+            "kind": "press-out",
+            "control": "veto-click",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 660844.807148,
+            "nativeMs": 660809,
+            "nativeTarget": 34,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": true
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "veto-key-touch": {
+        "target": "veto-key",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 670.949,
+            "sequence": 101,
+            "jsMs": 670839.310819,
+            "kind": "press-in",
+            "control": "veto-key",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 670838.594236,
+            "nativeMs": 670137,
+            "nativeTarget": 40,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 671.105,
+            "sequence": 102,
+            "jsMs": 671103.047527,
+            "kind": "press-out",
+            "control": "veto-key",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 671102.803444,
+            "nativeMs": 670969,
+            "nativeTarget": 40,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 671.107,
+            "sequence": 103,
+            "jsMs": 671106.807361,
+            "kind": "click",
+            "control": "veto-key",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 671102.803444,
+            "nativeMs": 670969,
+            "nativeTarget": 40,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 671.239,
+            "sequence": 104,
+            "jsMs": 671206.698653,
+            "kind": "submit",
+            "control": "veto-key",
+            "type": "submit",
+            "key": null,
+            "repeat": null,
+            "reactMs": null,
+            "nativeMs": 670969,
+            "nativeTarget": 40,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "submitter",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false,
+            "preventedAfter": true,
+            "formTarget": true,
+            "formCurrentTarget": true,
+            "submitterTag": 42
+          },
+          {
+            "logcatMonotonicSeconds": 671.244,
+            "sequence": 105,
+            "jsMs": 671243.747903,
+            "kind": "values",
+            "control": "form",
+            "values": {
+              "name": "Alice"
+            },
+            "key": null,
+            "submitter": 42
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      },
+      "disabled-touch": {
+        "target": "disabled",
+        "touch": [],
+        "state": {
+          "inputFocused": false,
+          "enabled": false,
+          "role": "button"
+        }
+      },
+      "toolbar-action-touch": {
+        "target": "toolbar-action",
+        "touch": [
+          {
+            "logcatMonotonicSeconds": 685.673,
+            "sequence": 106,
+            "jsMs": 685672.289118,
+            "kind": "press-in",
+            "control": "toolbar-action",
+            "type": "responderGrant",
+            "key": null,
+            "repeat": null,
+            "reactMs": 685671.818743,
+            "nativeMs": 685575,
+            "nativeTarget": 52,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 685.704,
+            "sequence": 107,
+            "jsMs": 685704.290576,
+            "kind": "click",
+            "control": "toolbar-action",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 685703.685743,
+            "nativeMs": 685668,
+            "nativeTarget": 52,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          },
+          {
+            "logcatMonotonicSeconds": 685.859,
+            "sequence": 108,
+            "jsMs": 685858.811035,
+            "kind": "press-out",
+            "control": "toolbar-action",
+            "type": "responderRelease",
+            "key": null,
+            "repeat": null,
+            "reactMs": 685703.685743,
+            "nativeMs": 685668,
+            "nativeTarget": 52,
+            "nativeKeys": [
+              "changedTouches",
+              "identifier",
+              "locationX",
+              "locationY",
+              "pageX",
+              "pageY",
+              "target",
+              "targetSurface",
+              "timeStamp",
+              "timestamp",
+              "touches"
+            ],
+            "prevented": false
+          }
+        ],
+        "state": {
+          "inputFocused": false,
+          "enabled": true,
+          "role": "button"
+        }
+      }
+    },
+    "restoration": {
+      "sameFields": {
+        "apkSha256": true,
+        "foreground": true,
+        "pid": true,
+        "reverse": true,
+        "preferences": true,
+        "secure": true
+      },
+      "claims": [],
+      "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+    }
+  }
+}

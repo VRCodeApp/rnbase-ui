@@ -5,8 +5,10 @@ export default createModule(
   `"use client";
 
 import * as React from "react";
+import { useIsoLayoutEffect } from "@base-ui/utils/useIsoLayoutEffect";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import {
+  Dimensions,
   findNodeHandle,
   Platform,
   StyleSheet,
@@ -33,12 +35,15 @@ import type { PopupInteractionStore } from "../types";
 import {
   dismissNativeOutside,
   getNativeDismissalLayer,
+  getNativeDismissalStore,
   nativeOverlayDescendantContains,
   nativeOverlayOwnsStore,
 } from "./NativeOverlayLayer.native";
 
 const TAP_DISTANCE = 8;
 const DISMISS_TOUCH_DRAG_DISTANCE = 10;
+// Match the total gutter allowed by the browser's anchored popup scroll lock.
+const VIEWPORT_WIDTH_TOLERANCE = 20;
 
 const scrollBoundaries = new WeakSet<object>();
 const scrollContacts = new WeakMap<HTMLElement, { count: number; release: () => void }>();
@@ -51,11 +56,10 @@ const scrollBoundaryProps = Platform.OS === "ios"
   ? { ref: registerScrollBoundary, collapsable: false }
   : undefined;
 
-export function holdNativePortalScrollForTouch(trigger: HTMLElement) {
-  if (Platform.OS !== "ios") return undefined;
+function holdNativePortalScrollForTouch(target: HTMLElement) {
   let hasScrollView = false;
   let boundary: HTMLElement | undefined;
-  for (let host = trigger.parentElement; host; host = host.parentElement) {
+  for (let host = target.parentElement; host; host = host.parentElement) {
     if (host.tagName === "RN:ScrollView") hasScrollView = true;
     if (hasScrollView && scrollBoundaries.has(host)) {
       boundary = host;
@@ -77,7 +81,7 @@ export function holdNativePortalScrollForTouch(trigger: HTMLElement) {
     if (!node || !manager?.setIsJSResponder) return undefined;
 
     // iOS Fabric ScrollView checks its native ancestors before taking a pan.
-    // Mark a host-owned ancestor so the real trigger keeps its Pressability responder.
+    // Mark a host-owned ancestor so the actual control retains its native interaction.
     const setResponder = manager.setIsJSResponder.bind(manager, node);
     setResponder(true, true);
     contact = { count: 0, release: () => setResponder(false, true) };
@@ -92,6 +96,46 @@ export function holdNativePortalScrollForTouch(trigger: HTMLElement) {
       scrollContacts.delete(heldBoundary);
       heldContact.release();
     }
+  };
+}
+
+export function useNativePortalTouchScrollLock(
+  owner: PopupInteractionStore,
+  enabled: boolean,
+  cutout: HTMLElement | null,
+  positioner: HTMLElement | null,
+) {
+  const held = React.useRef<{ id: number; release: () => void } | null>(null);
+  const release = useStableCallback(() => {
+    const previous = held.current;
+    held.current = null;
+    previous?.release();
+  });
+  useIsoLayoutEffect(() => release, [owner, enabled, cutout, positioner, release]);
+
+  function finish(event: React.TouchEvent<HTMLElement>) {
+    const contact = held.current;
+    if (contact && Array.from(event.nativeEvent.changedTouches).some((touch) => touch.identifier === contact.id)) {
+      release();
+    }
+  }
+
+  if (Platform.OS !== "ios" || !enabled) return undefined;
+  return {
+    onTouchStartCapture(event: React.TouchEvent<HTMLElement>) {
+      const { touches, changedTouches } = event.nativeEvent;
+      if (held.current || touches.length !== 1 || changedTouches.length !== 1 ||
+          getNativeDismissalStore() !== owner || nativePortalContains(positioner, event.currentTarget)) return;
+
+      const viewportWidth = Dimensions.get("window").width;
+      const popupWidth = positioner?.offsetWidth ?? 0;
+      if (!(viewportWidth > 0 && popupWidth > 0 && popupWidth >= viewportWidth - VIEWPORT_WIDTH_TOLERANCE)) return;
+
+      const releaseScroll = holdNativePortalScrollForTouch(event.currentTarget);
+      if (releaseScroll) held.current = { id: changedTouches[0].identifier, release: releaseScroll };
+    },
+    onTouchEndCapture: finish,
+    onTouchCancelCapture: finish,
   };
 }
 

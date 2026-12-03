@@ -1,0 +1,470 @@
+[
+  {
+    "mode": "List",
+    "name": "open select",
+    "action": {
+      "command": ["press", 195, 287],
+      "start": 1796316525200,
+      "end": 1796316526429,
+      "receipt": {
+        "x": 195,
+        "y": 287,
+        "message": "Tapped (195, 287)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316527635
+  },
+  {
+    "mode": "List",
+    "name": "pan list",
+    "action": {
+      "command": ["gesture", "pan", 195, 439, 0, -105, 700],
+      "start": 1796316528112,
+      "end": 1796316529632,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 439
+        },
+        "to": {
+          "x": 195,
+          "y": 334
+        },
+        "gestureEndUptimeMs": 84057294.45525001,
+        "gestureStartUptimeMs": 84056312.52116668,
+        "message": "Panned (195, 439) by (0, -105)",
+        "currentUptimeMs": 84057295.88508333,
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "settled": 1796316530838
+  },
+  {
+    "mode": "List",
+    "name": "pan trigger",
+    "action": {
+      "command": ["gesture", "pan", 195, 287, 0, -105, 700],
+      "start": 1796316530838,
+      "end": 1796316532164,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 287
+        },
+        "to": {
+          "x": 195,
+          "y": 182
+        },
+        "message": "Panned (195, 287) by (0, -105)",
+        "gestureStartUptimeMs": 84058850.31187502,
+        "gestureEndUptimeMs": 84059826.55766667,
+        "currentUptimeMs": 84059827.00025001,
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "settled": 1796316533367
+  },
+  {
+    "mode": "List",
+    "name": "close trigger",
+    "action": {
+      "command": ["press", 195, 287],
+      "start": 1796316533368,
+      "end": 1796316534137,
+      "receipt": {
+        "x": 195,
+        "y": 287,
+        "message": "Tapped (195, 287)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316535341
+  },
+  {
+    "mode": "List",
+    "name": "pan after close",
+    "action": {
+      "command": ["gesture", "pan", 195, 287, 0, -105, 700],
+      "start": 1796316535342,
+      "end": 1796316536758,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 287
+        },
+        "to": {
+          "x": 195,
+          "y": 182
+        },
+        "message": "Panned (195, 287) by (0, -105)",
+        "gestureStartUptimeMs": 84063413.246625,
+        "executionProfile": "timed-pan",
+        "currentUptimeMs": 84064420.20141667,
+        "runnerMainThreadBusy": false,
+        "gestureEndUptimeMs": 84064419.74316667,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "settled": 1796316537962
+  },
+  {
+    "mode": "Nonmodal",
+    "name": "open select",
+    "action": {
+      "command": ["press", 195, 287],
+      "start": 1796316539318,
+      "end": 1796316540358,
+      "receipt": {
+        "x": 195,
+        "y": 287,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (195, 287)",
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316541562
+  },
+  {
+    "mode": "Nonmodal",
+    "name": "pan trigger",
+    "action": {
+      "command": ["gesture", "pan", 195, 287, 0, -105, 700],
+      "start": 1796316541879,
+      "end": 1796316543257,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 287
+        },
+        "to": {
+          "x": 195,
+          "y": 182
+        },
+        "message": "Panned (195, 287) by (0, -105)",
+        "gestureStartUptimeMs": 84069910.946875,
+        "executionProfile": "timed-pan",
+        "gestureEndUptimeMs": 84070919.794,
+        "currentUptimeMs": 84070920.55325,
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "settled": 1796316544461
+  },
+  {
+    "mode": "Nonmodal",
+    "name": "dismiss select",
+    "action": {
+      "command": ["press", 340, 650],
+      "start": 1796316544462,
+      "end": 1796316545320,
+      "receipt": {
+        "x": 340,
+        "y": 650,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (340, 650)",
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316546526
+  },
+  {
+    "mode": "20 pt",
+    "name": "open select",
+    "action": {
+      "command": ["press", 195, 287],
+      "start": 1796316547819,
+      "end": 1796316548613,
+      "receipt": {
+        "x": 195,
+        "y": 287,
+        "message": "Tapped (195, 287)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316549818
+  },
+  {
+    "mode": "20 pt",
+    "name": "pan trigger",
+    "action": {
+      "command": ["gesture", "pan", 195, 287, 0, -105, 700],
+      "start": 1796316550159,
+      "end": 1796316551460,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 287
+        },
+        "to": {
+          "x": 195,
+          "y": 182
+        },
+        "currentUptimeMs": 84079120.13104166,
+        "message": "Panned (195, 287) by (0, -105)",
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "gestureStartUptimeMs": 84078175.51558334,
+        "gestureEndUptimeMs": 84079119.53866667,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "settled": 1796316552663
+  },
+  {
+    "mode": "20 pt",
+    "name": "dismiss select",
+    "action": {
+      "command": ["press", 340, 650],
+      "start": 1796316552664,
+      "end": 1796316553342,
+      "receipt": {
+        "x": 340,
+        "y": 650,
+        "message": "Tapped (340, 650)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316554547
+  },
+  {
+    "mode": "21 pt",
+    "name": "open select",
+    "action": {
+      "command": ["press", 195, 287],
+      "start": 1796316555435,
+      "end": 1796316556139,
+      "receipt": {
+        "x": 195,
+        "y": 287,
+        "message": "Tapped (195, 287)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316557344
+  },
+  {
+    "mode": "21 pt",
+    "name": "pan trigger",
+    "action": {
+      "command": ["gesture", "pan", 195, 287, 0, -105, 700],
+      "start": 1796316557576,
+      "end": 1796316558854,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 287
+        },
+        "to": {
+          "x": 195,
+          "y": 182
+        },
+        "gestureStartUptimeMs": 84085556.28179167,
+        "runnerMainThreadBusy": false,
+        "message": "Panned (195, 287) by (0, -105)",
+        "currentUptimeMs": 84086509.47229166,
+        "gestureEndUptimeMs": 84086509.06154168,
+        "executionProfile": "timed-pan",
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "settled": 1796316560057
+  },
+  {
+    "mode": "21 pt",
+    "name": "dismiss select",
+    "action": {
+      "command": ["press", 340, 650],
+      "start": 1796316560058,
+      "end": 1796316560596,
+      "receipt": {
+        "x": 340,
+        "y": 650,
+        "message": "Tapped (340, 650)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316561797
+  },
+  {
+    "mode": "Nested",
+    "name": "open outer",
+    "action": {
+      "command": ["press", 195, 287],
+      "start": 1796316562604,
+      "end": 1796316563273,
+      "receipt": {
+        "x": 195,
+        "y": 287,
+        "message": "Tapped (195, 287)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316564478
+  },
+  {
+    "mode": "Nested",
+    "name": "open select",
+    "action": {
+      "command": ["press", 195, 391],
+      "start": 1796316564954,
+      "end": 1796316565813,
+      "receipt": {
+        "x": 195,
+        "y": 391,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (195, 391)",
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316567017
+  },
+  {
+    "mode": "Nested",
+    "name": "pan trigger",
+    "action": {
+      "command": ["gesture", "pan", 195, 391, 0, -105, 700],
+      "start": 1796316567328,
+      "end": 1796316568637,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 391
+        },
+        "to": {
+          "x": 195,
+          "y": 286
+        },
+        "executionProfile": "timed-pan",
+        "gestureStartUptimeMs": 84095342.25966668,
+        "message": "Panned (195, 391) by (0, -105)",
+        "gestureEndUptimeMs": 84096293.62708335,
+        "runnerMainThreadBusy": false,
+        "currentUptimeMs": 84096294.05925001,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "settled": 1796316569842
+  },
+  {
+    "mode": "Nested",
+    "name": "close trigger",
+    "action": {
+      "command": ["press", 195, 391],
+      "start": 1796316569843,
+      "end": 1796316570714,
+      "receipt": {
+        "x": 195,
+        "y": 391,
+        "message": "Tapped (195, 391)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316571915
+  },
+  {
+    "mode": "Nested",
+    "name": "pan after close",
+    "action": {
+      "command": ["gesture", "pan", 195, 391, 0, -105, 700],
+      "start": 1796316571923,
+      "end": 1796316573404,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 391
+        },
+        "to": {
+          "x": 195,
+          "y": 286
+        },
+        "gestureStartUptimeMs": 84099991.730875,
+        "message": "Panned (195, 391) by (0, -105)",
+        "gestureEndUptimeMs": 84101064.36841667,
+        "currentUptimeMs": 84101064.812875,
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "settled": 1796316574608
+  },
+  {
+    "mode": "Nested",
+    "name": "dismiss outer",
+    "action": {
+      "command": ["press", 340, 650],
+      "start": 1796316574609,
+      "end": 1796316575543,
+      "receipt": {
+        "x": 340,
+        "y": 650,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (340, 650)",
+        "targetKind": "point"
+      }
+    },
+    "settled": 1796316576747
+  }
+]

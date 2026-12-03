@@ -31,6 +31,8 @@ import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/
 import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, useNativeSelectOpenMethod, useSettledNativeSelectHighlight } from '../utils/nativeSelect.native';`,
     );
     edits.push(from("../../utils/getHighlightReason").replace(""));
+    // SelectTrigger owns the opening pointer and its release, including drag selection.
+    edits.push(pair("event", "'mousedown'").field("value").replace("'click'"));
     const popupRoot = find("const { store, open } = useSingleAnchorPopupRoot($$$ARGS);");
     edits.push({
       startPos: popupRoot.range().start.index,

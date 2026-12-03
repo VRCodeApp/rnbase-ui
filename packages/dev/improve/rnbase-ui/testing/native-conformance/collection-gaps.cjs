@@ -1,6 +1,5 @@
 const { join } = require("node:path");
 const nativeServer = require("#selection-native-server");
-const { touchScrollLock } = require("#select-followup-catalog");
 const {
   findAll,
   isTest,
@@ -10,6 +9,16 @@ const {
   upstreamReact,
   upstreamPath,
 } = require("#upstream");
+
+const touchScrollLockTitles = Object.fromEntries(
+  ["Select", "Combobox"].map((name) => [
+    name,
+    [
+      "applies scroll lock when a touch-opened popup covers the viewport width",
+      "does not apply scroll lock when a touch-opened popup is narrower than the viewport",
+    ].map((title) => `<${name}.Root /> › scroll locking › touch scroll lock › ${title}`),
+  ]),
+);
 
 const families = ["autocomplete", "combobox", "context-menu", "menu", "menubar", "select"];
 
@@ -80,7 +89,13 @@ function browserReason(file, title, body) {
     return "HTML serialization and hydration through the React DOM renderer";
   }
   if (/\bscroll lock\b/i.test(title) && /\bisScrollLocked\(/.test(body)) {
-    if (file === "src/select/root/SelectRoot.test.tsx" && touchScrollLock.includes(title))
+    if (
+      Object.entries(touchScrollLockTitles).some(
+        ([family, titles]) =>
+          file === `src/${family.toLowerCase()}/root/${family}Root.test.tsx` &&
+          titles.includes(title),
+      )
+    )
       return undefined;
     return "Document scroll lock measured on the browser viewport";
   }
@@ -119,4 +134,4 @@ function collectionBrowserGaps() {
   );
 }
 
-module.exports = { collectionBrowserGaps };
+module.exports = { collectionBrowserGaps, touchScrollLockTitles };

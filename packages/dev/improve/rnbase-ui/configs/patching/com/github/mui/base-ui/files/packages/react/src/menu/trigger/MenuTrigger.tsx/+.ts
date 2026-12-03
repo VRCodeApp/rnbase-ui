@@ -171,6 +171,12 @@ import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../ut
       ),
     );
     removeProperty(prop("handleClose", "safePolygon($$$ARGS)"));
+    // Menu's held mouse path already opens on down and consumes the opening click.
+    edits.push(
+      prop("event", "isOpenedByThisTrigger && isInMenubar ? 'click' : 'mousedown'")
+        .field("value")
+        .replace("'click'"),
+    );
     after(
       variable("triggerElementRef"),
       `\n  const hoverReentry = React.useRef<{ event: Event | undefined; time: number } | null>(null);`,

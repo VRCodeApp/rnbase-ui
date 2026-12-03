@@ -17,7 +17,7 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
-import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, releaseNativeComboboxDragTrigger, suppressNativeComboboxDragPress } from '../utils/nativeCombobox.native';`,
+import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, releaseNativeComboboxDragTrigger, suppressNativeComboboxDragPress, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';`,
     );
     replace(
       "const listElement = store.useState('listElement');",
@@ -30,6 +30,7 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
   const nativeDestination = React.useContext(NativePortalDestinationContext);
   const triggerLabel = store.useState('nativeLabel');
   const inputElement = store.useState('inputElement');
+  const touchScrollLockProps = useNativeComboboxTouchScrollLock(store, 'trigger');
   const focusTrigger = useStableCallback(() => focusNativeOverlayTarget(triggerRef.current));
   const fieldLabel = useNativeLabelAction(id, inputInsidePopup && !disabled, focusTrigger);`,
     );
@@ -37,6 +38,7 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
       pair("aria-labelledby", "ariaLabelledBy"),
       `,
         ...nativeComboboxBoundaryProps(store),
+        ...touchScrollLockProps,
         'aria-label': inputInsidePopup ? fieldLabel ?? triggerLabel : undefined,
         'aria-hidden': open && inputElement != null && !inputInsidePopup ? true : undefined`,
     );
@@ -78,6 +80,8 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
         }`),
     );
     edits.push(pair("enabled", "!comboboxDisabled").field("value").replace("!disabled"));
+    // The trigger owns its opening drag and consumes the matching activation.
+    edits.push(pair("event", "'mousedown'").field("value").replace("'click'"));
     after(
       pair("stickIfOpen", "false"),
       ",\n    singleAnchor: true,\n    triggerElementRef: triggerRef",

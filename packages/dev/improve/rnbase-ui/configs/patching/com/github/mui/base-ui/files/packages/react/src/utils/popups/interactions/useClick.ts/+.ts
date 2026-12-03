@@ -5,9 +5,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @base-ui/utils/useAnimationFrame",
-        `import type { PointerEvent } from "react-native";
-
-import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
+        `import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 
 import { useStableCallback } from "@base-ui/utils/useStableCallback";`,
       );
@@ -32,7 +30,9 @@ import { REASONS } from "../../../internals/reasons";`,
 
 export type { UseClickProps } from "./useClick.ts";
 
-export const nativePopupTriggerPressType = new WeakMap<Event, InteractionType>();`,
+export const nativePopupTriggerPressType = new WeakMap<Event, InteractionType>();
+
+type NativePopupPress = PointerEvent & { identifier?: number; timestamp?: number };`,
       );
       module.remove(
         "import from ../event",
@@ -56,6 +56,7 @@ export const nativePopupTriggerPressType = new WeakMap<Event, InteractionType>()
           "const { enabled",
           `const {
     enabled = true,
+    event: eventOption = "click",
     toggle = true,
     stickIfOpen = true,
     touchOpenDelay = 0,
@@ -69,29 +70,12 @@ export const nativePopupTriggerPressType = new WeakMap<Event, InteractionType>()
           "const storeContext",
           `const timeout = useTimeout();
 const pointerType = React.useRef<string | undefined>(undefined);
-const trackPointer = reason === REASONS.triggerPress || ignoreMouse;
+const mouseContact = React.useRef<PointerEvent | undefined>(undefined);
+const editorPress = React.useRef<NativePopupPress | undefined>(undefined);
+const activateOnMouseDown = eventOption !== "click";
+const trackPointer = activateOnMouseDown || reason === REASONS.triggerPress || ignoreMouse;
 
-const onPointerDown = useStableCallback((event: PointerEvent) => {
-    pointerType.current = event.nativeEvent.pointerType;
-  });
-
-const onPointerCancel = useStableCallback(() => {
-    pointerType.current = undefined;
-  });
-
-const onClick = useStableCallback((event: React.MouseEvent) => {
-    const native = event.nativeEvent as MouseEvent & { pointerType?: string };
-    const pendingPointer = pointerType.current;
-    pointerType.current = undefined;
-    // Native accessibility actions have their own payload. Compact mouse pointer
-    // geometry is still ordinary mouse input when the pointer type is present.
-    const explicitType = isNativeKeyboardActivation(native)
-      ? "keyboard"
-      : (nativePopupItemPressType.get(native) ?? native.pointerType);
-    if (isNativeEventPrevented(event) ||
-        (ignoreMouse && isMouseLikePointerType(explicitType ?? pendingPointer, true))) {
-      return;
-    }
+const activate = useStableCallback((event: React.MouseEvent, activation?: string) => {
     const trigger = triggerElementRef?.current ?? event.currentTarget;
     const open = store.select("open");
     const preserve = typeof stickIfOpen === "function" ? stickIfOpen() : stickIfOpen;
@@ -104,22 +88,83 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
       !toggle ||
       inactiveTrigger ||
       (preserve && (openType === "pointerenter" || openType === "pointermove"));
-    if (!nextOpen && reason === REASONS.triggerPress) {
-      // Responder releases omit pointerType. A stock non-pointer click has no touch
-      // payload and must not inherit a previous contact or a browser click count.
-      const activation = explicitType || ("changedTouches" in native ? pendingPointer : undefined);
-      if (activation === "mouse" || activation === "touch" ||
-          activation === "pen" || activation === "keyboard") {
-        nativePopupTriggerPressType.set(native, activation);
-      }
+    if (!nextOpen && reason === REASONS.triggerPress &&
+        (activation === "mouse" || activation === "touch" ||
+         activation === "pen" || activation === "keyboard")) {
+      nativePopupTriggerPressType.set(event.nativeEvent, activation);
     }
     const details = createChangeEventDetails(reason, event.nativeEvent, trigger ?? undefined);
     timeout.clear();
-    if (nextOpen && touchOpenDelay > 0) {
+    if (nextOpen && activation === "touch" && touchOpenDelay > 0) {
       timeout.start(touchOpenDelay, () => store.setOpen(true, details));
     } else {
       store.setOpen(nextOpen, details);
     }
+  });
+
+const onPointerDown = useStableCallback((event: React.PointerEvent) => {
+    const native = event.nativeEvent as NativePopupPress;
+    const priorEditorPress = editorPress.current;
+    editorPress.current = undefined;
+    pointerType.current = native.pointerType;
+    mouseContact.current = undefined;
+    // Only a full primary mouse contact can own activation before release. Older
+    // bridge events and touch still reach the regular activation handler.
+    if (activateOnMouseDown && native.pointerType === "mouse" && native.isPrimary !== false &&
+        native.button === 0 && native.buttons === 1 && Number.isFinite(native.pointerId)) {
+      mouseContact.current = native;
+      // Android can dispatch the editor's Pressability press-in before the pointer
+      // down from the same MotionEvent. A veto of that request still owns the contact.
+      const alreadyRequested = priorEditorPress && priorEditorPress.timestamp === native.timestamp &&
+        priorEditorPress.identifier === native.pointerId &&
+        priorEditorPress.pageX === native.pageX && priorEditorPress.pageY === native.pageY;
+      if (!alreadyRequested && !ignoreMouse && !isNativeEventPrevented(event)) activate(event, "mouse");
+    }
+  });
+
+const onPointerUp = useStableCallback((event: React.PointerEvent) => {
+    const native = event.nativeEvent;
+    const contact = mouseContact.current;
+    if (contact && native.pointerType === "mouse" && native.button === 0 &&
+        native.pointerId === contact.pointerId) {
+      mouseContact.current = native;
+    }
+  });
+
+const onPointerCancel = useStableCallback(() => {
+    pointerType.current = undefined;
+  });
+
+const onClick = useStableCallback((event: React.MouseEvent) => {
+    const native = event.nativeEvent as NativePopupPress;
+    const pendingPointer = pointerType.current;
+    const contact = mouseContact.current;
+    // Keyboard and accessibility activation can have no preceding pointer event.
+    const explicitType = isNativeKeyboardActivation(native)
+      ? "keyboard"
+      : (nativePopupItemPressType.get(native) ?? native.pointerType);
+    if (activateOnMouseDown && explicitType === "mouse" && Number.isFinite(native.pointerId) &&
+        (native.button > 0 || native.isPrimary === false || native.pointerId === contact?.pointerId ||
+         (eventOption === "mousedown-only" && typeof native.buttons === "number"))) {
+      return;
+    }
+    pointerType.current = undefined;
+    const responder = "changedTouches" in native;
+    if (activateOnMouseDown && responder && contact && pendingPointer === "mouse" && !explicitType &&
+        Number.isFinite(native.pageX) && native.pageX === contact.pageX && native.pageY === contact.pageY) {
+      return;
+    }
+    if (isNativeEventPrevented(event) ||
+        (ignoreMouse && isMouseLikePointerType(explicitType ?? pendingPointer, true))) {
+      return;
+    }
+    if (activateOnMouseDown && reason === REASONS.inputPress && responder && !explicitType &&
+        Number.isFinite(native.timestamp)) {
+      editorPress.current = native;
+    }
+    // An untyped responder is touch unless pointer tracking identified its source.
+    // A stock non-pointer click has no touch payload and carries no stale modality.
+    activate(event, explicitType || (responder ? pendingPointer || "touch" : undefined));
   });`,
         );
         body.remove(
@@ -131,8 +176,12 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
         body.replace(
           "return",
           `return React.useMemo(
-    () => (enabled ? { reference: trackPointer ? { onPointerDown, onPointerCancel, onClick } : { onClick } } : {}),
-    [enabled, trackPointer, onClick, onPointerCancel, onPointerDown],
+    () => (enabled ? { reference: {
+      onClick,
+      ...(trackPointer && { onPointerDown, onPointerCancel }),
+      ...(activateOnMouseDown && { onPointerUp }),
+    } } : {}),
+    [enabled, trackPointer, activateOnMouseDown, onClick, onPointerCancel, onPointerDown, onPointerUp],
   );`,
         );
       }
