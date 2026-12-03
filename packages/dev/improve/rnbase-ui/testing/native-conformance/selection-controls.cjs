@@ -1698,6 +1698,16 @@ const nativeContracts = {
     "<ScrollArea.Scrollbar /> › track pointer down › finishes an active track gesture when its viewport detaches": 1,
     "<ScrollArea.Scrollbar /> › track click by axis › maps Android RTL track and thumb gestures to physical ScrollView offsets": 1,
   },
+  "number-field-autofill.native.test.tsx": {
+    "<NumberField /> › applies and validates a single accepted autofill after ignoring a stale host": 1,
+    "<NumberField /> › preserves the canceled typing draft without validating it when autofill is opted in": 1,
+    "<NumberField /> › preserves the canceled paste draft without validating it when autofill is opted in": 1,
+    "<NumberField /> › unregisters autofill on opt out": 1,
+    "<NumberField /> › unregisters autofill on read-only mode": 1,
+  },
+  "number-field-autofill-legacy.native.test.tsx": {
+    "keeps the stock fallback when the Android autofill transport is unavailable": 1,
+  },
   "number-field-wheel.native.test.tsx": {
     "<NumberField /> › uses the delivered direction, large step and small step, and skips a boundary commit": 1,
     "<NumberField /> › keeps a canceled value and ignores a payload from a different editor": 1,
