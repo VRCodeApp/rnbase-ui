@@ -3,6 +3,7 @@ const { selectedNames } = require("#behavior-planning");
 const { findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
 const { collectionSourceEdits, collectionValueSourceEdits } = require("#collection-source");
 const { collectionBrowserGaps } = require("#collection-gaps");
+const { behaviorResiduals: privateComboboxResiduals } = require("#combobox-private-selection");
 const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition-cases");
 const menuFilterTail = require("#menu-filter-tail-catalog");
 const menuTabRows = require("#menu-tab-cases");
@@ -31,6 +32,35 @@ const autocompleteServerForm = [
   title: `<Autocomplete.Root /> › Form › ${title}`,
   remaining,
 }));
+const collectionFormCases = [
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title:
+      "<Combobox.Root /> › selection behavior › multiple › should create multiple hidden inputs for form submission",
+    remaining:
+      "One native Form owner supplies all three selected values in order. The original checks that each value appears in a separate hidden HTML input.",
+  },
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: "<Combobox.Root /> › Field › should receive name prop from Field.Root",
+    remaining:
+      "The native Form registers the visible editor under the inherited Field.Root name and submits the selection. The original reads the name from a hidden HTML input.",
+  },
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title:
+      "<Combobox.Root /> › prop: required › keeps the hidden input required when no selection exists in multiple mode",
+    remaining:
+      "The native Form blocks submission for an empty required selection and clears the constraint when filled, optional, or disabled. The hidden input's required attribute and browser constraint validation remain browser-specific.",
+  },
+  {
+    file: "src/select/root/SelectRoot.test.tsx",
+    title:
+      "<Select.Root /> › prop: multiple › keeps the hidden input required when no selection exists",
+    remaining:
+      "The trigger owns the native Form value. An empty required selection blocks submission and the constraint clears when filled, optional, or disabled. The hidden input's required attribute and browser constraint validation remain browser-specific.",
+  },
+];
 const {
   comboboxPortableCases,
   comboboxBrowserGaps,
@@ -2303,6 +2333,9 @@ const dedicatedCases = {
       "<Combobox.Root /> › scroll reset on input value change › does not reset a surrounding dialog",
     ],
     "collection-form.native.test.tsx": [
+      ...collectionFormCases
+        .filter(({ file }) => file === "src/combobox/root/ComboboxRoot.test.tsx")
+        .map(({ title }) => title),
       "<Combobox.Root /> › prop: itemToStringValue › uses itemToStringValue for form submission",
       "<Combobox.Root /> › prop: itemToStringValue › uses itemToStringValue for multiple selection form submission",
       "<Combobox.Root /> › Form › submits stringified value to onFormSubmit when itemToStringValue is provided",
@@ -2331,6 +2364,9 @@ const dedicatedCases = {
   [selectAutofill.file]: {
     ...selectAutofill.dedicated,
     "collection-form.native.test.tsx": [
+      ...collectionFormCases
+        .filter(({ file }) => file === "src/select/root/SelectRoot.test.tsx")
+        .map(({ title }) => title),
       "<Select.Root /> › prop: itemToStringValue › uses itemToStringValue for form submission",
       "<Select.Root /> › prop: itemToStringValue › uses itemToStringValue for multiple selection form submission",
       "<Select.Root /> › Form › submits stringified value to onFormSubmit when itemToStringValue is provided",
@@ -2635,6 +2671,8 @@ const behaviorGaps = [
         ...menuTransitionResiduals,
         ...menuFilterTail.behaviorResiduals,
         ...autocompleteServerForm,
+        ...collectionFormCases,
+        ...privateComboboxResiduals,
         ...comboboxAutofill.residuals,
         ...selectAutofill.residuals,
         ...selectFollowup.behaviorResiduals,
@@ -2712,6 +2750,7 @@ behaviorResiduals.push({
     "The native focus fixture delivers blur and focus capture on the item and input without relatedTarget, then checks active-descendant and highlight removal. Screen-reader focus transfer and the committed physical highlight remain unverified.",
 });
 behaviorResiduals.push(...comboboxEditorResiduals);
+behaviorResiduals.push(...collectionFormCases);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(...selectAlignedResizing.behaviorResiduals);
 behaviorResiduals.push(...menuExitResiduals);

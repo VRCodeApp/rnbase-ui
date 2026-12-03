@@ -54,7 +54,7 @@ import { useSelectPositionerContext } from "../positioner/SelectPositionerContex
         "import from ../../utils/popups/popupStateMapping",
         `import { useNativeSelectScroll } from "../utils/useNativeSelectScroll.native";
 
-import { useNativeSelectPopupHeightLimit } from "../utils/useNativeSelectAlignment.native";
+import { NativeSelectPopupOriginContext, useNativeSelectPopupHeightLimit } from "../utils/useNativeSelectAlignment.native";
 
 import type { SelectPopupProps as WebPopupProps, SelectPopupState } from "./SelectPopup.tsx";
 
@@ -111,6 +111,7 @@ export interface SelectPopupProps extends Omit<WebPopupProps, "finalFocus"> {
         body.before(
           "const multiple",
           `const { side, align, alignItemWithTriggerActive } = useSelectPositionerContext();
+  const popupOrigin = React.useContext(NativeSelectPopupOriginContext);
 
 const open = store.useState("open");
 
@@ -255,7 +256,7 @@ const ref = React.useCallback(
             "aria-labelledby": labelId,
             "aria-label": nativeLabel,
           },
-      { id: popupId, style: { maxHeight: height * 0.75 } },
+      { id: popupId, style: { maxHeight: height * 0.75, ...(popupOrigin && { transformOrigin: popupOrigin }) } },
       interactionRouting,
       scroll.props,
       elementProps,

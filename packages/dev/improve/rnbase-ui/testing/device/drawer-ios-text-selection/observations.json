@@ -1,0 +1,359 @@
+{
+  "drawer": {
+    "stockCopyBeforeHold": {
+      "nativeMenuCells": ["Copy"],
+      "paragraph": {
+        "type": "StaticText",
+        "label": "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima",
+        "rect": {
+          "x": 18,
+          "y": 457,
+          "width": 354,
+          "height": 99.33333587646484
+        }
+      },
+      "copyPressPoints": [124, 437],
+      "pasteboardText": "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima"
+    },
+    "stockCopyAfterHold": {
+      "nativeMenuCells": ["Copy"],
+      "paragraph": {
+        "type": "StaticText",
+        "label": "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima",
+        "rect": {
+          "x": 18,
+          "y": 457,
+          "width": 354,
+          "height": 99.33333587646484
+        }
+      },
+      "copyPressPoints": [106, 469],
+      "pasteboardText": "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima"
+    },
+    "hold": {
+      "args": ["longpress", "207", "611", "3600"],
+      "captureWindowMs": [1796310847648, 1796310849673],
+      "touches": [
+        {
+          "kind": "touch",
+          "scope": "drawer-surface",
+          "phase": "start",
+          "x": 207,
+          "y": 611,
+          "timestamp": 78374453.286708,
+          "logTimeMs": 1796310846738
+        },
+        {
+          "kind": "touch",
+          "scope": "popup",
+          "phase": "start",
+          "x": 207,
+          "y": 611,
+          "timestamp": 78374453.286708,
+          "logTimeMs": 1796310846739
+        },
+        {
+          "kind": "touch",
+          "scope": "viewport",
+          "phase": "start",
+          "x": 207,
+          "y": 611,
+          "timestamp": 78374453.286708,
+          "logTimeMs": 1796310846739
+        },
+        {
+          "kind": "touch",
+          "scope": "drawer-surface",
+          "phase": "end",
+          "x": 207,
+          "y": 611,
+          "timestamp": 78378053.286667,
+          "logTimeMs": 1796310850353
+        },
+        {
+          "kind": "touch",
+          "scope": "popup",
+          "phase": "end",
+          "x": 207,
+          "y": 611,
+          "timestamp": 78378053.286667,
+          "logTimeMs": 1796310850354
+        },
+        {
+          "kind": "touch",
+          "scope": "viewport",
+          "phase": "end",
+          "x": 207,
+          "y": 611,
+          "timestamp": 78378053.286667,
+          "logTimeMs": 1796310850354
+        }
+      ],
+      "peakPopupYPoints": 0,
+      "lastPopupSample": null,
+      "popupSwiping": false,
+      "backdropSwiping": false,
+      "openChanges": []
+    },
+    "attempts": {
+      "doubleTap": ["press", "120", "474", "--double-tap"],
+      "tripleTap": ["press", "120", "474", "--count", "3", "--interval-ms", "90"],
+      "longPressBefore": ["longpress", "120", "474", "1250"],
+      "longPressAfter": ["longpress", "102", "506", "1000"],
+      "wordDrag": {
+        "args": ["gesture", "pan", "120", "474", "36", "62", "950", "--hold-ms", "1050"],
+        "peakPopupYPoints": 61.33333333333326,
+        "lastPopupSample": {
+          "kind": "popup",
+          "y": 0,
+          "swiping": false,
+          "open": true,
+          "logTimeMs": 1796310881582
+        },
+        "popupSwiping": true,
+        "backdropSwiping": true,
+        "openChanges": []
+      }
+    },
+    "screenMeasurements": {
+      "menu-before": {
+        "screenshot": "drawer-menu-before.png",
+        "sha256": "2a5434d033e585b406c905b1143a85312df3d79ef5c8009964f37634afbc3c63",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "double": {
+        "screenshot": "drawer-double.png",
+        "sha256": "e58fdad10639d2c56705884ff26f5a940a86a12aca7905454eb5fc2e1a57ff5b",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "triple": {
+        "screenshot": "drawer-triple.png",
+        "sha256": "379312f682d97123740e0ee77d66553fda637f5f91ffb73e072646946177ce20",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "hold-during": {
+        "screenshot": "drawer-hold-during.png",
+        "sha256": "2a75834709ecbb119a50b8bb0f5976f3168db5c359fb8106fb8805dd0f383314",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "hold-after": {
+        "screenshot": "drawer-hold-after.png",
+        "sha256": "79a8711907c89ed112d4f3a8fe471c8a840faa42f9c2d3bde6243898bc2c8b9a",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "menu-after": {
+        "screenshot": "drawer-menu-after.png",
+        "sha256": "f3e45c08b2d001ba06e423609734663a4bb3ee9fd76d2891827b720d84d010a6",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "word-drag": {
+        "screenshot": "drawer-word-drag.png",
+        "sha256": "13eacd5d3a3167945e13202486da8de1c7eb66d21f7e55993f8542becf887975",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "hold-before": {
+        "screenshot": "drawer-hold-before.png",
+        "sha256": "79a8711907c89ed112d4f3a8fe471c8a840faa42f9c2d3bde6243898bc2c8b9a",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      }
+    }
+  },
+  "plain": {
+    "stockCopyBeforeHold": {
+      "nativeMenuCells": ["Copy"],
+      "paragraph": {
+        "type": "StaticText",
+        "label": "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima",
+        "rect": {
+          "x": 18,
+          "y": 457,
+          "width": 354,
+          "height": 99.33333587646484
+        }
+      },
+      "copyPressPoints": [124, 437],
+      "pasteboardText": "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima"
+    },
+    "stockCopyAfterHold": {
+      "nativeMenuCells": ["Copy"],
+      "paragraph": {
+        "type": "StaticText",
+        "label": "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima",
+        "rect": {
+          "x": 18,
+          "y": 457,
+          "width": 354,
+          "height": 99.33333587646484
+        }
+      },
+      "copyPressPoints": [106, 469],
+      "pasteboardText": "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima"
+    },
+    "hold": {
+      "args": ["longpress", "207", "611", "3600"],
+      "captureWindowMs": [1796310911937, 1796310914389],
+      "touches": [
+        {
+          "kind": "touch",
+          "scope": "plain-surface",
+          "phase": "start",
+          "x": 207,
+          "y": 611,
+          "timestamp": 78438539.751792,
+          "logTimeMs": 1796310910825
+        },
+        {
+          "kind": "touch",
+          "scope": "plain-surface",
+          "phase": "end",
+          "x": 207,
+          "y": 611,
+          "timestamp": 78442139.75175,
+          "logTimeMs": 1796310914436
+        }
+      ],
+      "peakPopupYPoints": 0,
+      "lastPopupSample": null,
+      "popupSwiping": false,
+      "backdropSwiping": false,
+      "openChanges": []
+    },
+    "attempts": {
+      "doubleTap": ["press", "120", "474", "--double-tap"],
+      "tripleTap": ["press", "120", "474", "--count", "3", "--interval-ms", "90"],
+      "longPressBefore": ["longpress", "120", "474", "1250"],
+      "longPressAfter": ["longpress", "102", "506", "1000"],
+      "wordDrag": {
+        "args": ["gesture", "pan", "120", "474", "36", "62", "950", "--hold-ms", "1050"],
+        "peakPopupYPoints": 0,
+        "lastPopupSample": null,
+        "popupSwiping": false,
+        "backdropSwiping": false,
+        "openChanges": []
+      }
+    },
+    "screenMeasurements": {
+      "menu-before": {
+        "screenshot": "plain-menu-before.png",
+        "sha256": "92c8e094b98bf59953c7d573f1c38553225633c2e784d242c7c9a20aac020427",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "double": {
+        "screenshot": "plain-double.png",
+        "sha256": "f1281736880dfbb707ee38087655cd649a29ac469c9f8c5cf6d148d275294e87",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "triple": {
+        "screenshot": "plain-triple.png",
+        "sha256": "f1281736880dfbb707ee38087655cd649a29ac469c9f8c5cf6d148d275294e87",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "hold-during": {
+        "screenshot": "plain-hold-during.png",
+        "sha256": "67acd1a2a7526b92e8744903a1f3e5e038556e51a9e906b377efc7fe8e47ebad",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "hold-after": {
+        "screenshot": "plain-hold-after.png",
+        "sha256": "be87ffd02ed62b630e4dccbe616876f45cd17660c16028cf89e08e0575351bab",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "menu-after": {
+        "screenshot": "plain-menu-after.png",
+        "sha256": "7a610120af608ee381451161b07242bb8db917b740cb79505334b96300c46bc3",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      "word-drag": {
+        "screenshot": "plain-word-drag.png",
+        "sha256": "2dacfe02c33a2de3ea62b5e0498a1b058269d3ed6f21084db5e921158f2cb1be",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      }
+    }
+  },
+  "editableControl": {
+    "doubleTap": ["press", "133", "690", "--double-tap"],
+    "handleDrag": ["gesture", "pan", "167", "707", "93", "-17", "950"],
+    "selectionBefore": {
+      "kind": "editable-range",
+      "start": 6,
+      "end": 11,
+      "logTimeMs": 1796310942221
+    },
+    "selectionAfter": {
+      "kind": "editable-range",
+      "start": 6,
+      "end": 18,
+      "logTimeMs": 1796310946278
+    },
+    "pasteboardCopy": "bravo charli",
+    "screens": [
+      {
+        "screenshot": "editor-before.png",
+        "sha256": "739edacb5837ef080ef9339c6f538031e034a2e4006de16789ffb9b6aa21925c",
+        "markerYPoints": 404,
+        "orangePixels": 512
+      },
+      {
+        "screenshot": "editor-after.png",
+        "sha256": "1aa9f3e14969de476ad55263a235a5779c2bf71299e40b8126e06f9c5b68c144",
+        "markerYPoints": 404,
+        "orangePixels": 512
+      }
+    ],
+    "peakPopupYPoints": 0,
+    "lastPopupSample": null,
+    "popupSwiping": false,
+    "backdropSwiping": false,
+    "openChanges": []
+  },
+  "ordinarySwipeControl": {
+    "args": ["gesture", "pan", "207", "611", "0", "110", "3200"],
+    "captureWindowMs": [1796310954988, 1796310957144],
+    "screens": [
+      {
+        "screenshot": "drawer-swipe-before.png",
+        "sha256": "4efefd6a76ade0d2f1959568380b49019f84176a02c4210fe60c818669065f44",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      },
+      {
+        "screenshot": "drawer-swipe-during.png",
+        "sha256": "fa615330e54baeeff4b5d3f9ee612ffa3ef0073d66e5b2429e041f315b7fa93c",
+        "markerYPoints": 473,
+        "orangePixels": 0
+      },
+      {
+        "screenshot": "drawer-swipe-after.png",
+        "sha256": "4efefd6a76ade0d2f1959568380b49019f84176a02c4210fe60c818669065f44",
+        "markerYPoints": 404,
+        "orangePixels": 0
+      }
+    ],
+    "peakPopupYPoints": 109.66666666666663,
+    "lastPopupSample": {
+      "kind": "popup",
+      "y": 0,
+      "swiping": false,
+      "open": true,
+      "logTimeMs": 1796310956737
+    },
+    "popupSwiping": true,
+    "backdropSwiping": true,
+    "openChanges": []
+  }
+}

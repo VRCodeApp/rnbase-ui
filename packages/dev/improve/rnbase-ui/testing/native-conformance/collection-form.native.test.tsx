@@ -8,18 +8,33 @@ import { Input } from "@rnbase-ui/react/input";
 import { Select } from "@rnbase-ui/react/select";
 import type { ComponentProps, ReactNode } from "react";
 import { Text } from "react-native";
+import { FormSnapshot, getRegistrations, type ObserveForm } from "#form-owner-fixture";
+import { nativePublicHost } from "#overlay-fixture";
+
+function CollectionForm({
+  children,
+  onFormSubmit,
+  observe,
+}: {
+  children: ReactNode;
+  onFormSubmit: ComponentProps<typeof Form>["onFormSubmit"];
+  observe?: ObserveForm;
+}) {
+  return (
+    <Form onFormSubmit={onFormSubmit}>
+      {observe && <FormSnapshot observe={observe} />}
+      {children}
+      <Button type="submit">Submit</Button>
+    </Form>
+  );
+}
 
 async function submitSelection(
   children: ReactNode,
   interact?: (user: ReturnType<typeof userEvent.setup>) => Promise<void>,
 ) {
   const onFormSubmit = jest.fn();
-  await render(
-    <Form onFormSubmit={onFormSubmit}>
-      {children}
-      <Button type="submit">Submit</Button>
-    </Form>,
-  );
+  await render(<CollectionForm onFormSubmit={onFormSubmit}>{children}</CollectionForm>);
   const user = userEvent.setup();
   await interact?.(user);
   await user.press(screen.getByRole("button", { name: "Submit" }));
@@ -40,6 +55,87 @@ async function submitExternalSelection(children: ReactNode) {
   await userEvent.setup().press(screen.getByRole("button", { name: "Submit" }));
   expect(onFormSubmit).toHaveBeenCalledTimes(1);
   return onFormSubmit.mock.calls[0][0];
+}
+
+function expectCollectionOwner(
+  observe: jest.MockedFunction<ObserveForm>,
+  name: string,
+  value: string | string[],
+) {
+  const entries = getRegistrations(observe);
+  expect(entries).toHaveLength(1);
+  const [entry] = entries;
+  expect(entry.name).toBe(name);
+  expect(entry.controlRef.current).toBe(nativePublicHost(screen.getByTestId("control")));
+  expect(entry.getValue()).toEqual(value);
+  return entry;
+}
+
+async function checkRequiredMultipleSelection({
+  name,
+  renderControl,
+  editorCount,
+}: {
+  name: "languages" | "select";
+  renderControl: (props: { value: string[]; required: boolean; disabled: boolean }) => ReactNode;
+  editorCount: number;
+}) {
+  const observe = jest.fn<ReturnType<ObserveForm>, Parameters<ObserveForm>>();
+  const onFormSubmit = jest.fn();
+  function form(value: string[], required = true, disabled = false) {
+    return (
+      <CollectionForm observe={observe} onFormSubmit={onFormSubmit}>
+        {renderControl({ value, required, disabled })}
+      </CollectionForm>
+    );
+  }
+
+  const { rerender } = await render(form([]));
+  expect(screen.queryAllByDisplayValue(/.*/, { includeHiddenElements: true })).toHaveLength(
+    editorCount,
+  );
+  const control = screen.getByTestId("control");
+  expect(control).toHaveProp("aria-required", true);
+  const user = userEvent.setup();
+  const submit = screen.getByRole("button", { name: "Submit" });
+  const submitCount = observe.mock.lastCall![0].field.submitCountRef;
+  expect(submitCount.current).toBe(0);
+  expectCollectionOwner(observe, name, []);
+  await user.press(submit);
+  expect(submitCount.current).toBe(1);
+  expect(onFormSubmit).not.toHaveBeenCalled();
+  expect(expectCollectionOwner(observe, name, []).validityData.state).toMatchObject({
+    valid: false,
+    valueMissing: true,
+  });
+
+  await rerender(form(["a"]));
+  await user.press(submit);
+  expect(expectCollectionOwner(observe, name, ["a"]).validityData.state).toMatchObject({
+    valid: true,
+    valueMissing: false,
+  });
+
+  await rerender(form([], false));
+  expect(control).not.toHaveProp("aria-required", true);
+  await user.press(submit);
+  expect(expectCollectionOwner(observe, name, []).validityData.state.valid).toBe(true);
+
+  await rerender(form([], true, true));
+  expect(control).toBeDisabled();
+  expect(getRegistrations(observe).map(({ name: fieldName }) => fieldName)).toEqual([]);
+  await user.press(submit);
+
+  await rerender(form([]));
+  expect(control).not.toBeDisabled();
+  await user.press(submit);
+  expect(submitCount.current).toBe(5);
+  expect(expectCollectionOwner(observe, name, []).validityData.state.valueMissing).toBe(true);
+  expect(onFormSubmit.mock.calls.map(([values]) => values)).toEqual([
+    { [name]: ["a"] },
+    { [name]: [] },
+    {},
+  ]);
 }
 
 const userItems = Combobox.createItems(
@@ -202,6 +298,19 @@ describe("<Select.Root />", () => {
   });
 
   describe("prop: multiple", () => {
+    it("keeps the hidden input required when no selection exists", () =>
+      checkRequiredMultipleSelection({
+        name: "select",
+        editorCount: 0,
+        renderControl: (props) => (
+          <Select.Root multiple name="select" {...props}>
+            <Select.Trigger testID="control">
+              <Select.Value />
+            </Select.Trigger>
+          </Select.Root>
+        ),
+      }));
+
     it("should serialize multiple values correctly for form submission", async () => {
       expect(
         await submitSelection(
@@ -534,6 +643,52 @@ describe("<Combobox.Root />", () => {
 
   describe("selection behavior", () => {
     describe("multiple", () => {
+      it("should create multiple hidden inputs for form submission", async () => {
+        const items = ["a", "b", "c"];
+        const observe = jest.fn<ReturnType<ObserveForm>, Parameters<ObserveForm>>();
+        const onFormSubmit = jest.fn();
+        function form(value: string[]) {
+          return (
+            <CollectionForm observe={observe} onFormSubmit={onFormSubmit}>
+              <Combobox.Root multiple value={value} name="languages">
+                <Combobox.Input testID="control" />
+                <Combobox.Portal>
+                  <Combobox.Positioner>
+                    <Combobox.Popup>
+                      <Combobox.List>
+                        <Combobox.Item value="a">a</Combobox.Item>
+                        <Combobox.Item value="b">b</Combobox.Item>
+                      </Combobox.List>
+                    </Combobox.Popup>
+                  </Combobox.Positioner>
+                </Combobox.Portal>
+              </Combobox.Root>
+            </CollectionForm>
+          );
+        }
+
+        const { rerender } = await render(form(items));
+        const input = screen.getByTestId("control");
+        expect(screen.queryAllByDisplayValue(/.*/, { includeHiddenElements: true })).toEqual([
+          input,
+        ]);
+        expect(screen.getByRole("combobox")).toBe(input);
+        expect(input).toHaveDisplayValue("");
+        expectCollectionOwner(observe, "languages", items);
+        const user = userEvent.setup();
+        const submit = screen.getByRole("button", { name: "Submit" });
+        await user.press(submit);
+
+        const reordered = ["c", "a"];
+        await rerender(form(reordered));
+        expectCollectionOwner(observe, "languages", reordered);
+        await user.press(submit);
+        expect(onFormSubmit.mock.calls.map(([values]) => values)).toEqual([
+          { languages: ["a", "b", "c"] },
+          { languages: ["c", "a"] },
+        ]);
+      });
+
       it("does not submit multiple values when disabled", async () => {
         expect(
           await submitSelection(
@@ -543,6 +698,68 @@ describe("<Combobox.Root />", () => {
           ),
         ).toEqual({});
       });
+    });
+  });
+
+  describe("prop: required", () => {
+    it("keeps the hidden input required when no selection exists in multiple mode", () =>
+      checkRequiredMultipleSelection({
+        name: "languages",
+        editorCount: 1,
+        renderControl: (props) => (
+          <Combobox.Root multiple name="languages" {...props}>
+            <Combobox.Input testID="control" />
+          </Combobox.Root>
+        ),
+      }));
+  });
+
+  describe("Field", () => {
+    it("should receive name prop from Field.Root", async () => {
+      const observe = jest.fn<ReturnType<ObserveForm>, Parameters<ObserveForm>>();
+      const onValueChange = jest.fn();
+      const onFormSubmit = jest.fn();
+      await render(
+        <CollectionForm observe={observe} onFormSubmit={onFormSubmit}>
+          <Field.Root name="field-combobox">
+            <Combobox.Root onValueChange={onValueChange}>
+              <Combobox.Input testID="control" />
+              <Combobox.Portal>
+                <Combobox.Positioner>
+                  <Combobox.Popup>
+                    <Combobox.List>
+                      <Combobox.Item value="a">a</Combobox.Item>
+                      <Combobox.Item value="b">b</Combobox.Item>
+                    </Combobox.List>
+                  </Combobox.Popup>
+                </Combobox.Positioner>
+              </Combobox.Portal>
+            </Combobox.Root>
+          </Field.Root>
+        </CollectionForm>,
+      );
+
+      const input = screen.getByTestId("control");
+      expect(screen.queryAllByDisplayValue(/.*/, { includeHiddenElements: true })).toEqual([input]);
+      expect(input).not.toHaveProp("name");
+      expectCollectionOwner(observe, "field-combobox", "");
+      const user = userEvent.setup();
+      const submit = screen.getByRole("button", { name: "Submit" });
+      await user.press(submit);
+      await user.press(input);
+      await user.press(await screen.findByRole("option", { name: "b" }));
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        "b",
+        expect.objectContaining({ reason: "item-press" }),
+      );
+      expect(input).toHaveDisplayValue("b");
+      expectCollectionOwner(observe, "field-combobox", "b");
+      await user.press(submit);
+      expect(onFormSubmit.mock.calls.map(([values]) => values)).toEqual([
+        { "field-combobox": "" },
+        { "field-combobox": "b" },
+      ]);
     });
   });
 });

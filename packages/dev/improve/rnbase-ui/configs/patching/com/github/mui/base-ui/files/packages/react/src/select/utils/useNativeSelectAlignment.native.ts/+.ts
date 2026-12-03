@@ -47,19 +47,21 @@ export function useNativeSelectPopupHeightLimit(store: SelectStore, maxHeight: u
   }, [maxHeight, store]);
 }
 
+export const NativeSelectPopupOriginContext = React.createContext<string | undefined>(undefined);
+
 export function useNativeSelectAlignment(
   store: SelectStore,
   active: boolean,
   positioner: HTMLElement | null,
   trigger: HTMLElement | null,
   style: React.CSSProperties,
-): React.CSSProperties | null {
+): { positionerStyles: React.CSSProperties; popupOrigin: string | undefined } | null {
   const { width, height } = useWindowDimensions();
   const rtl = useDirection() === "rtl";
   const open = store.useState("open");
   const keyboardOpen = store.useState("openMethod") === "keyboard";
   const selected = store.useState("selectedIndex");
-  const [offset, setOffset] = React.useState<{ left: number; top: number; height?: number } | null>(null);
+  const [offset, setOffset] = React.useState<{ left: number; top: number; height?: number; popupOrigin?: string } | null>(null);
   const growth = React.useRef<{
     positioner: HTMLElement;
     selected: number;
@@ -228,7 +230,13 @@ export function useNativeSelectAlignment(
         };
       }
       const resized = scrollBounds.current?.resized ? scrollBounds.current : null;
+      // The selected text and popup are measured in the same window coordinates.
+      const textCenter = target ? target.y + target.height / 2 - popup.y : null;
+      const originY = textCenter === null ? undefined : popup.height > 0
+        ? Math.max(0, Math.min(100, 100 * textCenter / popup.height))
+        : 50;
       setOffset({
+        ...(originY !== undefined && { popupOrigin: "50% " + originY + "%" }),
         left: Math.min(Math.max(x, 0), width - popup.width) - parent.x,
         top: viewport ? viewport.bottom - viewport.height : resized ?
           resized.inset - (resized.edge === "bottom" ? resized.height : 0) : top - parent.y,
@@ -251,7 +259,9 @@ export function useNativeSelectAlignment(
     };
   }, [active, height, keyboardOpen, left, opacity, open, positioner, rtl, selected, store, top, trigger, width]);
 
-  return active && offset ? { ...style, ...offset } : null;
+  if (!active || !offset) return null;
+  const { popupOrigin, ...placement } = offset;
+  return { positionerStyles: { ...style, ...placement }, popupOrigin };
 }
 `,
 );

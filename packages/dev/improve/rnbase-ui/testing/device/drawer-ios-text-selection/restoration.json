@@ -1,0 +1,26 @@
+{
+  "device": {
+    "model": "iPhone 17e",
+    "runtime": "iOS 27.2 (24B8117)",
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "before": "Shutdown",
+    "after": "Shutdown",
+    "agentDeviceSessionClosed": true
+  },
+  "app": {
+    "bundleIdentifier": "dev.improve.rnbase.fabric21dff9",
+    "beforeAndAfterExecutableSha256": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "beforeAndAfterInfoPlistSha256": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "beforeAndAfterPreferencesSha256": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  },
+  "clipboard": {
+    "deviceBefore": "There are no items on the device's pasteboard.",
+    "deviceAfter": "There are no items on the device's pasteboard.",
+    "hostContentsVerifiedAfterSync": true
+  },
+  "metro": {
+    "isolatedPort": 18185,
+    "portReleased": true,
+    "stimWorkspaceInactive": true
+  }
+}

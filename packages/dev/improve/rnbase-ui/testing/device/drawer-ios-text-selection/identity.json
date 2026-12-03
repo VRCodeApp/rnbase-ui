@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "213ddc7c473f24826881721a90e69da0b1bc2833",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "packages/react/src/drawer/viewport/DrawerViewport.test.tsx",
+  "upstreamFileSha256": "fafacc9ed2c4e2281beef15b2a8b04b9a03506e29005a41f1918dee0be65b5c5",
+  "declarations": {
+    "204": "does not clear text selection on touch swipe start",
+    "2150": "does not start swiping when adjusting regular text selection handles"
+  },
+  "fixtureSha256": "b39b598d9537eb411549a3d4b7003e26bf0e4fd327801719e0cbbd3394f2704f",
+  "runtime": {
+    "kind": "runtime",
+    "scriptURL": "http://127.0.0.1:18185/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "reactNative": {
+      "major": 0,
+      "minor": 88,
+      "patch": 1
+    },
+    "fabric": true
+  },
+  "bundleSha256": "09285ace9acefae0a37c76084a714a6aec321883a815b4fba689abed443f242e",
+  "sourceMapSha256": "e809dba6476f757346b0bfd8bf5166b29ad0fc71f37d8c5fe010bd9246d7ed6e",
+  "packages": {
+    "react": {
+      "archiveSha256": "6b7dbafba0178a7a1bb8e03e899d3c99ef4c99eb61210471fe92c6007b84ff8a",
+      "verifiedRegularFiles": 7525,
+      "metroMatchedNativeModules": 132,
+      "nativeResolution": {
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js",
+        "@rnbase-ui/react/drawer": "dist/native/@exports/drawer/index.js"
+      },
+      "representativeSourceHashes": {
+        "dist/native/@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+        "dist/native/@exports/drawer/index.js": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959",
+        "dist/native/drawer/viewport/nativeDrawerBackdropState.native.js": "fa54362adb3b49bcb22162e977c7963909b196800323e4de93774fe7f9672971",
+        "dist/native/drawer/viewport/useNativeDrawerPan.native.js": "1236d7b69fb0eb02d7ccbc096e728c4f91d7afd8028ee28e3c503c6926e8b5a6",
+        "dist/native/drawer/viewport/DrawerViewportContext.js": "dbcf1c561b27f0c3188e77f2bc314f17f7381554da636ec88964095b077571e2",
+        "dist/native/drawer/viewport/DrawerViewport.native.js": "9126a87296ee1b52790f7419165f2c3df67098f8f2e4602cf33eb64e362ae09f",
+        "dist/native/drawer/viewport/resolveNativeDrawerSnap.native.js": "744ee5d02ad6419c4f8adb9b83a6b83550b70c3b14be0a39ddd63767deb88dd2",
+        "dist/native/drawer/viewport/DrawerViewportCssVars.js": "364cafee211fd5d4fb3db0b13ee1230f01424536bf3637e3126fe1cdea91938a",
+        "dist/native/drawer/viewport/DrawerViewportDataAttributes.js": "d6cd9bbdf3af352a5076341dab58b3c76ae763c3f6653b377f7fa6dbe5869e76"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 32,
+      "nativeResolution": {
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/safeReact": "dist/native/safeReact.js",
+        "@rnbase-ui/utils/error": "dist/native/error.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/useAnimationFrame": "dist/native/useAnimationFrame.native.js",
+        "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js",
+        "@rnbase-ui/utils/fastHooks": "dist/native/fastHooks.js",
+        "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+        "@rnbase-ui/utils/platform": "dist/native/platform/index.js",
+        "@rnbase-ui/utils/store": "dist/native/store/index.js",
+        "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js"
+      },
+      "representativeSourceHashes": {
+        "dist/native/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80",
+        "dist/native/safeReact.js": "82fec5aebff9f0b30279b7164160a4e186970e90746587514a98e827fc0b01ff",
+        "dist/native/useRefWithInit.js": "73127bcad66879325701469929da160538d4fcad105bdbcc13fc3d0b04505df9",
+        "dist/native/empty.js": "1bcd789630f75e789aee9a579dbbde2d0de2abf7dfe9c0baef2eb77ece705f0b",
+        "dist/native/useMergedRefs.js": "284cdf45076e2133629fd902a5579e9720de282867d6effbf0f023606d000b1c",
+        "dist/native/mergeObjects.js": "bf31a747850ad61f2bfc1ebc9e3e79b54979eead7c796f45e3154b0700edb98f",
+        "dist/native/getReactElementRef.js": "61b87be31d98663e9aece0c9ff41e9f1220a5e8aa9b83e7b463209acb22bf625",
+        "dist/native/warn.js": "8cc8eb398c5b33b56be06b588c75ca169febe027ef05757d5179295d9d28184e",
+        "dist/native/useAnimationFrame.native.js": "c488bab35ceb674e20dffd2338bff84227d5e2f1c00d12c8dcbaedf198834641",
+        "dist/native/useId.js": "ec3f035f4e4f65c4d0234ac876b1791226283d8c7208b464047227f9c0e1e741",
+        "dist/native/useIsoLayoutEffect.native.js": "bbd6c6ae4730026196b53793a1ad04f1c16687fdbefa6bf7523fe9ea05f20eb9",
+        "dist/native/platform/index.js": "ad057ec1cfaa1e94e04bd1cfb75b35af1dcea4028d4ad4044fcd97e9e471ff69",
+        "dist/native/store/index.js": "81557d67ad01b2d1a73f3998dcfed6843370d0182648df0a8ee8948353585148",
+        "dist/native/clamp.js": "3147b79bde80576a0104b8dcab1d989ed8414cd3500ea9f97f34054d202e8dc5",
+        "dist/native/error.js": "f1a794c12fce06a5dab4a6539ac3c276f83fec6fb86b49c335732d3b6b652c2c",
+        "dist/native/useTimeout.js": "7b587eb7aceb8a08dd0f70c35243184eedb320142d427d6234e20e42c6302166",
+        "dist/native/shadowDom.js": "46a35705944a0e73c11f98e7dbb6bd0f0785ab5204f4bd123263d419d33acff8",
+        "dist/native/useControlled.js": "aa9075e55a3356f2a33cd82b1230a14a82e233ca7816afa567099ffd1511e6bc",
+        "dist/native/fastHooks.js": "59e42139d6e5497a17d5f9beb8757bcae0f8bf2498184aca49d783dca25f2aeb"
+      }
+    }
+  },
+  "paragraphHostSourceSha256": "d0bf78cdd5947fc353abb52e4f88f57e8a7f15c010cf8d4d48b41cf0396f1f84"
+}

@@ -53,7 +53,7 @@ const storeTitles = [
   "exposes real commands to a descendant ref callback on the first commit",
   "gives form value ownership to the hidden input when the input is inside the popup",
 ].map((title) => `${storeSuite} › ${title}`);
-storeTitles.push(anchorTitle);
+storeTitles.push(hydrationTitle, anchorTitle);
 
 const dedicatedCases = {
   [storeFile]: { "combobox-private-store.native.test.tsx": storeTitles },
@@ -76,6 +76,12 @@ const behaviorResiduals = [
   },
   {
     file: `src/${storeFile}`,
+    title: hydrationTitle,
+    remaining:
+      "The React server prepares one named external Autocomplete editor. A fresh native mount registers that stock editor as the sole Form owner and submits its latest value. The named HTML input count and same-tree browser hydration remain browser-specific.",
+  },
+  {
+    file: `src/${storeFile}`,
     title: anchorTitle,
     remaining:
       "Observes the native input host's identity in the store on mount, open, close, and re-open after clearPositioning. The native renderer delivers press and Escape rather than browser mouse dispatch and physical input.",
@@ -95,13 +101,6 @@ const behaviorResiduals = [
 ];
 
 function privateComboboxDisposition(file, title) {
-  if (file === `src/${storeFile}` && title === hydrationTitle) {
-    return {
-      status: "browser-only",
-      reason:
-        "The source verifies HTML input form-name ownership before and after ReactDOM hydration. Native Form value ownership is a host registration with no HTML hydration phase.",
-    };
-  }
   const cases = dedicatedCases[file.replace(/^src\//, "")];
   if (cases && Object.values(cases).some((titles) => titles.includes(title))) {
     return { coverageScope: "native-internal" };
