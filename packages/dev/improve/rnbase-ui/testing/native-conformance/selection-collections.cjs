@@ -1708,6 +1708,23 @@ const comboboxSelectionOwnershipCases = {
     "The renderer verifies the exact option relationship, native press payload and re-focused editor after removing the highlighted item. Physical keyboard, pointer and focus delivery remain unverified.",
 };
 
+const comboboxFieldBoundaryCases = {
+  "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup":
+    "The renderer verifies the native activation and focus command on the mounted trigger, the required error, and the popup editor's independent validity presentation. Physical focus delivery remains unverified.",
+  "<Combobox.Root /> › Form › submits when input renders a field-aware input":
+    "The public native Form submits the selected country through the field-aware editor and Combobox registration. The original HTML name attribute on the visible field-aware editor has no native host equivalent.",
+  "<Combobox.Root /> › Form › submits when input inside popup renders a field-aware input":
+    "The popup editor has no name and the public native Form submits the selected country after its editor unmounts. Native Form registration replaces the original hidden named HTML input.",
+  "<Combobox.Root /> › Field › does not mark as touched when focus moves into the popup":
+    "The renderer dispatches the native trigger blur with the live popup host as destination. Field remains focused and untouched with zero validation calls. Physical focus delivery remains unverified.",
+  "<Combobox.Root /> › Field › validates when the popup is blurred":
+    "The renderer verifies the exact native blur payload produces one focus-out close and validation with the expected field state. Physical focus delivery remains unverified.",
+  "<Combobox.Root /> › Field › prop: validationMode=onSubmit":
+    "The renderer verifies submission, keyboard selection, clear focus restoration and validation after Tab. The driver models the platform's Tab traversal and physical focus and keyboard delivery remain unverified.",
+  "<Combobox.Root /> › coverage edge cases › validates the autocomplete input when focus leaves its popup":
+    "The native portal host receives an outside touch and the Field validates the popup editor's committed query exactly once. Physical touch and focus delivery remain unverified.",
+};
+
 const dedicatedCases = {
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -1869,6 +1886,7 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-field-boundaries.native.test.tsx": Object.keys(comboboxFieldBoundaryCases),
     "combobox-selection-ownership.native.test.tsx": Object.keys(comboboxSelectionOwnershipCases),
     "combobox-editor-mounts.native.test.tsx": Object.keys(
       comboboxEditorMountCases["combobox/root/ComboboxRoot.test.tsx"],
@@ -2027,6 +2045,10 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
 const nativeContracts = {
   "combobox-trigger-drag.native.test.tsx": {
     "<Combobox.Trigger /> › drag selection › honors controlled open and value vetoes on a native drag": 1,
+  },
+  "combobox-field-boundaries.native.test.tsx": {
+    "waits for native popup focus movement when blur omits the related target": 1,
+    "keeps the Field untouched when the popup focus-out close is canceled": 1,
   },
   // The generated upstream tests own these mappings. Keep the separate native responder replays.
   [submenuNativeFixture]: Object.fromEntries(
@@ -2435,6 +2457,11 @@ behaviorResiduals.push(
       "The renderer checks the mounted external focus destination and its focus notification after the editor delivers Escape. Physical keyboard and focus delivery remain unverified.",
   },
   ...Object.entries(comboboxSelectionOwnershipCases).map(([title, remaining]) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title,
+    remaining,
+  })),
+  ...Object.entries(comboboxFieldBoundaryCases).map(([title, remaining]) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title,
     remaining,
