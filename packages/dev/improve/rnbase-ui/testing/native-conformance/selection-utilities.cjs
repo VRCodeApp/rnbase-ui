@@ -920,6 +920,28 @@ const renderElementClassCases = [
 ].map((title) => `useRenderElement › ${title}`);
 const compositeRoot = "internals/composite/root/CompositeRoot.test.tsx";
 const compositeList = "internals/composite/list/CompositeList.test.tsx";
+const compositeListServer =
+  "<CompositeList /> › server-side rendering › hydrates a server-rendered list without a mismatch under Strict Mode";
+const compositeListMountedCases = new Map(
+  [
+    [
+      "excludes items detached outside React from the registry",
+      "One native commit removes a registered View and adds a sibling. Both the registry and published map drop the removed host. Imperative DOM removal that leaves a disconnected node registered until the next flush remains browser coverage.",
+    ],
+    [
+      "skips detached items while verifying order after a move",
+      "One native commit removes the middle View and reverses the surviving keyed hosts. The renderer supplies committed host order for sorting. The DOM observer's scan of a disconnected, still-registered node remains browser coverage.",
+    ],
+    [
+      "updates indexes when grouped items reorder alongside unrelated mutations",
+      "One native commit reorders mounted keyed View groups while adding an unregistered badge. The renderer supplies committed host order and both item refs stay attached. The imperative DOM moves and observer delivery remain browser coverage.",
+    ],
+    [
+      "ignores mutations for unrelated leaf nodes",
+      "Removing an unregistered native View leaves the published registry alone. Removing a registered sibling then publishes a change. Filtering unrelated DOM MutationObserver records remains browser coverage.",
+    ],
+  ].map(([title, remaining]) => [`<CompositeList /> › prop: elementsRef › ${title}`, remaining]),
+);
 const compositeListIndex = "internals/composite/listIndex.test.ts";
 const filterClear = "filter-dropdown/clear/FilterDropdownClear.test.tsx";
 const filterRoot = "filter-dropdown/root/FilterDropdownRoot.test.tsx";
@@ -1193,6 +1215,12 @@ const dedicatedCases = {
       ].map((title) => `useAnchorPositioning › ${title}`),
     ],
   },
+  [compositeList]: {
+    "utility-composite-list-registry.native.test.tsx": [
+      compositeListServer,
+      ...compositeListMountedCases.keys(),
+    ],
+  },
   [compositeRoot]: {
     "utility-composite-mount-focus.native.test.tsx": [
       "Composite › tab stop › keeps the tab stop on an item focused $name",
@@ -1276,6 +1304,27 @@ const browserFiles = new Map([
 
 const filterEntries = ["@rnbase-ui/react/menu", "@rnbase-ui/react/select"];
 
+const compositeListBrowserGaps = new Map(
+  [
+    [
+      "updates indexes when a leaf item moves outside React",
+      "Uses an imperative DOM append on an already mounted leaf and waits for observer delivery. React-managed leaf moves are covered by the growth case and the combined move and removal case.",
+    ],
+    [
+      "observes each shared mutation root once",
+      "Spies on MutationObserver.observe to count subscriptions to the shared DOM ancestor.",
+    ],
+    [
+      "keeps the observer when a re-registration leaves the order unchanged",
+      "Checks reuse of the same MutationObserver subscription after relabeling, then delivers a later imperative DOM move. The mounted label update already has its own native mapping.",
+    ],
+    [
+      "registers items that sit across a shadow boundary",
+      "Registers a light DOM item and an item portalled into a ShadowRoot that has no observable common ancestor with the light DOM item.",
+    ],
+  ].map(([title, reason]) => [`<CompositeList /> › prop: elementsRef › ${title}`, reason]),
+);
+
 const compositeRootGaps = new Map([
   [
     "Composite › list › keeps native input behavior when the native target differs from the synthetic target",
@@ -1348,6 +1397,13 @@ function utilityDisposition(file, title) {
     : file.startsWith("src/filter-dropdown/")
       ? { publicEntries: filterEntries }
       : {};
+  if (path === compositeList) {
+    if (title === compositeListServer || compositeListMountedCases.has(title)) {
+      return { ...classified, exactNativeTitles: true };
+    }
+    const reason = compositeListBrowserGaps.get(title);
+    if (reason) return { ...classified, status: "browser-only", reason };
+  }
   const browserReason =
     browserFiles.get(file) ??
     (title.includes("shadow root") || title.includes("shadow boundary")
@@ -1368,19 +1424,6 @@ function utilityDisposition(file, title) {
   }
   if (file === "src/filter-dropdown/utils/getFilterKeyAction.test.ts") {
     return classified;
-  }
-  if (
-    file === `src/${compositeList}` &&
-    /detached|outside React|observes each shared mutation root|keeps the observer|unrelated mutations|ignores mutations/.test(
-      title,
-    )
-  ) {
-    return {
-      ...classified,
-      status: "browser-only",
-      reason:
-        "Uses imperative DOM changes and MutationObserver to watch element order outside React.",
-    };
   }
   if (file === `src/${compositeListIndex}`) {
     if (title.includes("visibility")) {
@@ -1497,6 +1540,18 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: `src/${compositeList}`,
+    line: 1294,
+    title: compositeListServer,
+    remaining:
+      "React server Strict Mode emits index -1 on both items. A fresh native Strict Mode mount registers the actual hosts in source order at indexes 0 and 1. ReactDOM hydration of the same server tree and mismatch detection remain browser coverage.",
+  },
+  ...Array.from(compositeListMountedCases, ([title, remaining]) => ({
+    file: `src/${compositeList}`,
+    title,
+    remaining,
+  })),
   {
     file: `src/${useButton}`,
     title: buttonServerDisabled,
