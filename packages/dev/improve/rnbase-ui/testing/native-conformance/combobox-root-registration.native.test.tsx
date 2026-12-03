@@ -1,14 +1,28 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { useState } from "react";
+import { dirname, resolve } from "node:path";
+import { useReducer, useState } from "react";
 import { Pressable, Text } from "react-native";
 
 const { queryNativeRole, renderFixture } = require("#fixture");
 const {
+  comboboxClear,
   comboboxEditingRef,
   comboboxKeyboard,
   renderComboboxEditing,
 } = require("#combobox-editing-fixture");
+const {
+  useComboboxRootContext,
+}: {
+  useComboboxRootContext: () => {
+    context: { setIndices(indices: { activeIndex: null }): void };
+  };
+} = require(
+  resolve(
+    dirname(require.resolve("@rnbase-ui/react/combobox")),
+    "../../combobox/root/ComboboxRootContext.js",
+  ),
+);
 
 const choices = ["apple", "banana", "cherry"];
 type Highlight = NonNullable<Combobox.Root.Props<string>["onItemHighlighted"]>;
@@ -68,6 +82,15 @@ function expectActive(name: string) {
   expect(inputHost()).toHaveProp("aria-activedescendant", option.props.nativeID);
 }
 
+function ClearActiveIndexButton() {
+  const store = useComboboxRootContext();
+  return (
+    <Pressable role="button" onPress={() => store.context.setIndices({ activeIndex: null })}>
+      <Text>Clear highlight</Text>
+    </Pressable>
+  );
+}
+
 async function closeUsingEscape() {
   await comboboxKeyboard("{Escape}");
   await waitFor(() => expect(queryNativeRole("queryByRole", "list")).toBeNull());
@@ -76,6 +99,69 @@ async function closeUsingEscape() {
 describe("<Combobox.Root />", () => {
   describe("selection behavior", () => {
     describe("single", () => {
+      it("waits for a controlled query clear to commit before restoring the selection (items prop)", async () => {
+        const onInputValueChange = jest.fn();
+        const onEditorChange = jest.fn();
+        const onItemHighlighted = jest.fn();
+        function ControlledQuery() {
+          const [, forceRender] = useReducer((count) => count + 1, 0);
+          return (
+            <Combobox.Root
+              defaultOpen
+              defaultValue="banana"
+              inputValue="b"
+              items={["apple", "banana", "blueberry", "cherry"]}
+              onInputValueChange={onInputValueChange}
+              onItemHighlighted={onItemHighlighted}
+            >
+              <Combobox.Portal>
+                <Combobox.Positioner>
+                  <Combobox.Popup>
+                    <Combobox.Input
+                      testID="input"
+                      ref={comboboxEditingRef("input", true)}
+                      onChange={onEditorChange}
+                    />
+                    <ClearActiveIndexButton />
+                    <Pressable role="button" onPress={forceRender}>
+                      <Text>Rerender</Text>
+                    </Pressable>
+                    <Combobox.List>{renderItem}</Combobox.List>
+                  </Combobox.Popup>
+                </Combobox.Positioner>
+              </Combobox.Portal>
+            </Combobox.Root>
+          );
+        }
+        const { user } = await renderComboboxEditing(renderFixture, <ControlledQuery />);
+        const banana = await screen.findByRole("option", { name: "banana" });
+        await user.press(screen.getByRole("button", { name: "Clear highlight" }));
+        expect(inputHost()).not.toHaveProp("aria-activedescendant");
+        expect(banana).not.toHaveProp("data-highlighted");
+        onInputValueChange.mockClear();
+        onItemHighlighted.mockClear();
+
+        await comboboxClear(inputHost());
+
+        expect(inputHost()).toHaveDisplayValue("b");
+        expect(banana).not.toHaveProp("data-highlighted");
+        expect(onInputValueChange).toHaveBeenCalledTimes(1);
+        expect(onInputValueChange).toHaveBeenCalledWith(
+          "",
+          expect.objectContaining({ reason: "input-change" }),
+        );
+        expect(
+          onInputValueChange.mock.lastCall?.[1].event ===
+            onEditorChange.mock.lastCall?.[0].nativeEvent,
+        ).toBe(true);
+
+        await user.press(screen.getByRole("button", { name: "Rerender" }));
+
+        expect(inputHost()).not.toHaveProp("aria-activedescendant");
+        expect(banana).not.toHaveProp("data-highlighted");
+        expect(onItemHighlighted).not.toHaveBeenCalled();
+      });
+
       async function verifyReplacementWhileClosed(replacement: string | null) {
         const onItemHighlighted = jest.fn<void, Parameters<Highlight>>();
         const { user } = await renderComboboxEditing(

@@ -1336,6 +1336,10 @@ const valueDerivedChipFocusTitle =
   "<Combobox.Chip /> › interaction behavior › focuses the next chip after removing a chip rendered from the value";
 const readOnlyRemovalFocusTitle =
   "<Combobox.ChipRemove /> › prop: readOnly › should be focusable but not functional when readOnly";
+const controlledQueryRestoreTitle =
+  "<Combobox.Root /> › selection behavior › single › waits for a controlled query clear to commit before restoring the selection (items prop)";
+const comboboxPopupFinalFocusTitle =
+  "<Combobox.Popup /> › returns focus to an explicitly provided element when the popup closes";
 
 const comboboxEditorBoundaryCases = {
   "combobox/input/ComboboxInput.test.tsx": {
@@ -1674,6 +1678,15 @@ const comboboxEditorMountCases = {
   },
 };
 
+const comboboxSelectionOwnershipCases = {
+  "<Combobox.Root /> › prop: multiple › keeps the active item when the post-selection input clear is canceled":
+    "The renderer observes each committed active-descendant prop and verifies the option stays selected and highlighted with its original native press event. Browser attribute mutation records and physical delivery remain unverified.",
+  "<Combobox.Root /> › prop: autoHighlight › keeps gridcell typeahead active across Space in row mode without selecting":
+    "The renderer delivers the key and native text change, verifying the highlighted cell and trailing space without a selection. Physical keyboard editing remains unverified.",
+  "<Combobox.Root /> › prop: autoHighlight › clears active highlight when removing the highlighted chip item":
+    "The renderer verifies the exact option relationship, native press payload and re-focused editor after removing the highlighted item. Physical keyboard, pointer and focus delivery remain unverified.",
+};
+
 const dedicatedCases = {
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -1732,7 +1745,10 @@ const dedicatedCases = {
     ),
   },
   "combobox/popup/ComboboxPopup.test.tsx": {
-    "combobox-popup-lifecycle.native.test.tsx": comboboxPopupInstantCases,
+    "combobox-popup-lifecycle.native.test.tsx": [
+      ...comboboxPopupInstantCases,
+      comboboxPopupFinalFocusTitle,
+    ],
   },
   [selectPopupInstantPath]: {
     "select-popup-lifecycle.native.test.tsx": selectPopupInstantCases,
@@ -1830,6 +1846,7 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-selection-ownership.native.test.tsx": Object.keys(comboboxSelectionOwnershipCases),
     "combobox-editor-mounts.native.test.tsx": Object.keys(
       comboboxEditorMountCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -1852,7 +1869,10 @@ const dedicatedCases = {
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
-    "combobox-root-registration.native.test.tsx": comboboxRootRegistrationCases,
+    "combobox-root-registration.native.test.tsx": [
+      ...comboboxRootRegistrationCases,
+      controlledQueryRestoreTitle,
+    ],
     "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
     "combobox-virtualized.native.test.tsx": [
       "<Combobox.Root /> › selection behavior › single › restores the selected item through an externally virtualized list",
@@ -2336,6 +2356,25 @@ behaviorResiduals.push(
     remaining: title.includes("controlled close is deferred")
       ? "The native close event retains the ending phase while the parent defers the controlled update. Browser animation timing remains unverified."
       : "The renderer verifies mounted options, active-descendant relations, and emitted highlight indices. The original also observes the internal selectedIndex while the popup is closed or transitioning.",
+  })),
+);
+behaviorResiduals.push(
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: controlledQueryRestoreTitle,
+    remaining:
+      "The renderer preserves the controlled query, editor callback payload and cleared active descendant through an unrelated rerender. Physical selection and editing remain unverified.",
+  },
+  {
+    file: "src/combobox/popup/ComboboxPopup.test.tsx",
+    title: comboboxPopupFinalFocusTitle,
+    remaining:
+      "The renderer checks the mounted external focus destination and its focus notification after the editor delivers Escape. Physical keyboard and focus delivery remain unverified.",
+  },
+  ...Object.entries(comboboxSelectionOwnershipCases).map(([title, remaining]) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title,
+    remaining,
   })),
 );
 behaviorResiduals.push(

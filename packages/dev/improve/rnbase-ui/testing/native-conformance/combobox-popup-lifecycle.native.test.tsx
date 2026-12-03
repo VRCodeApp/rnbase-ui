@@ -1,12 +1,15 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { act, screen, waitFor } from "@testing-library/react-native";
-import { createRef, useState, type RefObject } from "react";
+import { createRef, useState, type ComponentRef, type RefObject } from "react";
 import { Pressable, Text } from "react-native";
 
 const { renderFixture } = require("#fixture");
+const { nativePublicHost } = require("#overlay-fixture");
 const {
   comboboxEditingRef,
+  comboboxKeyDown,
   comboboxKeyboard,
+  expectComboboxHostFocus,
   focusComboboxHost,
   renderComboboxEditing,
 } = require("#combobox-editing-fixture");
@@ -98,6 +101,59 @@ function expectClosed() {
 }
 
 describe("<Combobox.Popup />", () => {
+  it("returns focus to an explicitly provided element when the popup closes", async () => {
+    const onOpenChange = jest.fn();
+    const onFinalFocus = jest.fn();
+    const finalFocus = createRef<ComponentRef<typeof Pressable>>();
+    await renderComboboxEditing(
+      renderFixture,
+      <>
+        <Pressable
+          role="button"
+          testID="final-focus"
+          ref={(host) => {
+            finalFocus.current = host;
+            comboboxEditingRef("final-focus", false)(host);
+          }}
+          onFocus={onFinalFocus}
+        >
+          <Text>final focus</Text>
+        </Pressable>
+        <Combobox.Root defaultOpen onOpenChange={onOpenChange}>
+          <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup testID="popup" finalFocus={finalFocus}>
+                <Combobox.List>
+                  <Combobox.Item value="a">a</Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </>,
+    );
+    const destination = screen.getByTestId("final-focus", { includeHiddenElements: true });
+    expect(finalFocus.current === nativePublicHost(destination)).toBe(true);
+    await focusComboboxHost(getInput());
+    expectComboboxHostFocus(getInput(), true);
+    expectComboboxHostFocus(destination, false);
+
+    const escape = await comboboxKeyDown(getInput(), { key: "Escape" });
+
+    await waitFor(expectClosed);
+    expectComboboxHostFocus(destination, true);
+    expectComboboxHostFocus(getInput(), false);
+    expect(onFinalFocus).toHaveBeenCalledTimes(1);
+    expect(onFinalFocus.mock.lastCall?.[0].nativeEvent.target === finalFocus.current).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "escape-key" }),
+    );
+    expect(onOpenChange.mock.lastCall?.[1].event === escape.nativeEvent).toBe(true);
+  });
+
   describe("data-instant", () => {
     it('is "dismiss" when Escape closes the popup', async () => {
       const record = jest.fn<void, [Combobox.Popup.State]>();
