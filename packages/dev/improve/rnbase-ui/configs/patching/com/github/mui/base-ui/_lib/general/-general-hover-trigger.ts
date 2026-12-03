@@ -80,7 +80,9 @@ export default definePatch({
       addAfter(
         openDelayBrace,
         `
-    if (store.select('transitionStatus') === 'ending' && store.select('isTriggerActive', thisTriggerId)) {
+    if (store.select('transitionStatus') === 'ending' &&
+        store.select('lastOpenChangeReason') === REASONS.triggerHover &&
+        store.select('isTriggerActive', thisTriggerId)) {
       return 0;
     }`,
       );

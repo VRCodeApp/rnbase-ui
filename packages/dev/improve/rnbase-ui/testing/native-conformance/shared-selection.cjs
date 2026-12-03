@@ -233,6 +233,23 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     "is called on open when there is no enter animation",
     "is called on close when there is no exit animation",
   ]);
+  if (part === "Tooltip" || part === "PreviewCard") {
+    addCases(
+      {
+        ...registration,
+        remaining:
+          "The stock native trigger receives a mouse pointer event. The original delay, cancellation and retained popup state run in the renderer. OS hover delivery and paint remain unverified.",
+      },
+      `${popup} › prop: onOpenChange`,
+      [
+        "cancels a pending hover open when the `close` action is called",
+        "cancels a pending hover open when the `close` action is called while the popup is still mounted",
+        "reopens a popup that is still mounted once the hover delay ends without a `close` action",
+        "is not called when the pointer leaves the trigger before the hover delay ends",
+        "opens once the hover delay ends without a `close` action",
+      ],
+    );
+  }
   const ime = `${popup} › IME dismissal`;
   addCases(
     {
