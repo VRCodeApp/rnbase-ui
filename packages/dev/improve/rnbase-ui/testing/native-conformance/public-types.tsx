@@ -27,6 +27,10 @@ import { Toast } from "@rnbase-ui/react/toast";
 import { Toolbar } from "@rnbase-ui/react/toolbar";
 import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { useMediaQuery } from "@rnbase-ui/react/unstable-use-media-query";
+import {
+  getDefaultFormSubmitter,
+  type DefaultFormSubmitter,
+} from "@rnbase-ui/utils/getDefaultFormSubmitter";
 
 function recordPoint(event: { nativeEvent: { pageX: number; pageY: number } }) {
   return [event.nativeEvent.pageX, event.nativeEvent.pageY];
@@ -264,6 +268,14 @@ export function NativeFormsAndPortals() {
       </Form>
     </>
   );
+}
+
+export function nativeDefaultSubmitter(
+  form: React.ComponentRef<typeof Form> | null,
+): DefaultFormSubmitter | null {
+  // @ts-expect-error The lookup takes a native host ref, not a numeric tag.
+  getDefaultFormSubmitter(1);
+  return getDefaultFormSubmitter(form);
 }
 
 export function NativeMediaQuery() {

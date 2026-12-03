@@ -24,6 +24,7 @@
     "#combobox-private-selection": "./combobox-private-selection.cjs",
     "#controls-gaps": "./controls-gaps.cjs",
     "#controls-source": "./controls-source.cjs",
+    "#default-form-submitter-fixture": "./default-form-submitter-fixture.tsx",
     "#dismiss-talkback-evidence": "./use-dismiss-talkback-evidence.json",
     "#drawer-coverage": "./drawer-coverage.cjs",
     "#drawer-platform-gaps": "./drawer-platform-gaps.cjs",

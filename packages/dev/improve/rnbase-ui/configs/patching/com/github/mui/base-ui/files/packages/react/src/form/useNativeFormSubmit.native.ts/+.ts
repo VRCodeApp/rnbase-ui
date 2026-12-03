@@ -3,6 +3,7 @@ import { createModule } from "#patch";
 export default createModule(
   "Native forms must resolve, focus and submit registered controls through view refs.",
   `import * as React from "react";
+import { registerNativeDefaultFormSubmitter } from "@base-ui/utils/getDefaultFormSubmitter";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { createGenericEventDetails } from "../internals/createBaseUIEventDetails";
 import { REASONS } from "../internals/reasons";
@@ -106,7 +107,7 @@ export function useNativeFormSubmit<Values extends Record<string, any>>({
       submitters.current.delete(submitter);
     };
   });
-  const submitDefault = useStableCallback((event: React.KeyboardEvent) => {
+  const resolveDefaultSubmitter = useStableCallback(() => {
     let first: NativeSubmitter | undefined;
     let firstHost: HTMLElement | null = null;
     for (const submitter of submitters.current) {
@@ -116,8 +117,24 @@ export function useNativeFormSubmit<Values extends Record<string, any>>({
         firstHost = host;
       }
     }
-    first?.activate(event);
+    return first;
   });
+  const submitDefault = useStableCallback((event: React.KeyboardEvent) => {
+    resolveDefaultSubmitter()?.activate(event);
+  });
+  const { elementRef } = context;
+  const attachElement = React.useCallback((element: HTMLFormElement | null) => {
+    elementRef.current = element;
+    if (!element) return undefined;
+    const unregister = registerNativeDefaultFormSubmitter(
+      element,
+      () => resolveDefaultSubmitter()?.ref.current ?? null,
+    );
+    return () => {
+      unregister();
+      if (elementRef.current === element) elementRef.current = null;
+    };
+  }, [elementRef, resolveDefaultSubmitter]);
   const relayKeyDown = useStableCallback((event: React.KeyboardEvent) => {
     const form = context.elementRef.current;
     if (form && !event.isPropagationStopped?.()) {
@@ -125,8 +142,8 @@ export function useNativeFormSubmit<Values extends Record<string, any>>({
     }
   });
   const nativeContext = React.useMemo(
-    () => ({ id, context, submit, registerSubmitter, submitDefault, relayKeyDown }),
-    [id, context, submit, registerSubmitter, submitDefault, relayKeyDown],
+    () => ({ id, context, attachElement, submit, registerSubmitter, submitDefault, relayKeyDown }),
+    [id, context, attachElement, submit, registerSubmitter, submitDefault, relayKeyDown],
   );
   useNativeFormRegistration(nativeContext);
   return nativeContext;

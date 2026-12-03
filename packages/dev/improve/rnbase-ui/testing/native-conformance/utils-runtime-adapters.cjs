@@ -297,7 +297,114 @@ const { EVENT_TARGET_GET_THE_PARENT_KEY: parentKey } = jest.requireActual(join(e
 ${text}`;
 }
 
+function defaultSubmitterSource(text) {
+  text = replace(text, "expect, describe, afterEach, it", "expect, describe, it");
+  text = replace(
+    text,
+    `  function setup(html: string) {
+    document.body.innerHTML = html;
+    return document.querySelector<HTMLFormElement>('#test-form')!;
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+`,
+    "",
+  );
+  for (const title of [
+    "returns the first submit button associated with the form",
+    "returns a disabled submit button when it is first in form.elements",
+    "returns null when there is no default submitter",
+  ]) {
+    text = replace(text, `it('${title}', () => {`, `it('${title}', async () => {`);
+  }
+  text = replace(
+    text,
+    `const form = setup(\`
+      <button id="external-before" form="test-form" type="submit">External before</button>
+      <form id="test-form">
+        <input type="checkbox" />
+        <button id="internal" type="submit">Internal</button>
+      </form>
+    \`);
+
+    expect(getDefaultFormSubmitter(form)).toBe(document.querySelector('#external-before'));`,
+    `const form = createRef<ComponentRef<typeof Form>>();
+    const track = trackSubmitterOrder();
+    const external = track("external-before");
+    const internal = track("internal");
+    await render(
+      <>
+        <Button ref={external.attach} testID="external-before" form="test-form" type="submit">External before</Button>
+        <Form ref={form} id="test-form">
+          <Checkbox.Root />
+          <Button ref={internal.attach} testID="internal" type="submit">Internal</Button>
+        </Form>
+      </>,
+    );
+    expect(form.current).not.toBeNull();
+    expect(external.ref.current).not.toBeNull();
+    expect(internal.ref.current).not.toBeNull();
+    expect(getDefaultFormSubmitter(form.current)).toBe(external.ref.current);`,
+  );
+  text = replace(
+    text,
+    `const form = setup(\`
+      <form id="test-form">
+        <button id="disabled" type="submit" disabled>Disabled</button>
+        <button id="enabled" type="submit">Enabled</button>
+      </form>
+    \`);
+
+    expect(getDefaultFormSubmitter(form)).toBe(document.querySelector('#disabled'));`,
+    `const form = createRef<ComponentRef<typeof Form>>();
+    const track = trackSubmitterOrder();
+    const disabled = track("disabled");
+    const enabled = track("enabled");
+    await render(
+      <Form ref={form} id="test-form">
+        <Button ref={disabled.attach} testID="disabled" type="submit" disabled>Disabled</Button>
+        <Button ref={enabled.attach} testID="enabled" type="submit">Enabled</Button>
+      </Form>,
+    );
+    expect(form.current).not.toBeNull();
+    expect(disabled.ref.current).not.toBeNull();
+    expect(enabled.ref.current).not.toBeNull();
+    expect(getDefaultFormSubmitter(form.current)).toBe(disabled.ref.current);`,
+  );
+  text = replace(
+    text,
+    `const form = setup(\`
+      <form id="test-form">
+        <input type="checkbox" />
+        <button type="button">Button</button>
+      </form>
+    \`);
+
+    expect(getDefaultFormSubmitter(form)).toBe(null);`,
+    `const form = createRef<ComponentRef<typeof Form>>();
+    await render(
+      <Form ref={form} id="test-form">
+        <Checkbox.Root />
+        <Button type="button">Button</Button>
+      </Form>,
+    );
+    expect(form.current).not.toBeNull();
+    expect(getDefaultFormSubmitter(form.current)).toBe(null);`,
+  );
+  return `import { createRef, type ComponentRef } from "react";
+import { render } from "@testing-library/react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { Form } from "@rnbase-ui/react/form";
+import { trackSubmitterOrder } from "#default-form-submitter-fixture";
+${text}`;
+}
+
 function adaptSource(file, text) {
+  if (file === "getDefaultFormSubmitter.test.ts") text = defaultSubmitterSource(text);
   if (file === "shadowDom.test.ts") text = eventTargetSource(text);
   if (file === "useId.test.tsx" || file === "useId.react17.test.tsx") text = idSource(file, text);
   if (file === "hydration.test.tsx") text = hydrationSource(text);

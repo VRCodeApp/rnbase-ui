@@ -6,6 +6,7 @@ const replay = [
   "empty.test.ts",
   "formatErrorMessage.test.ts",
   "formatNumber.test.ts",
+  "getDefaultFormSubmitter.test.ts",
   "getReactElementRef.test.tsx",
   "mergeCleanups.test.ts",
   "shadowDom.test.ts",
@@ -27,8 +28,6 @@ const replay = [
 ];
 
 const open = {
-  "getDefaultFormSubmitter.test.ts":
-    "Requires DOM form ownership, form.elements ordering and HTML submit controls.",
   "visuallyHidden.test.tsx":
     "Requires CSS scrollWidth/clientWidth, page scrollY after HTML input focus, or getBoundingClientRect at the viewport edge.",
 };
@@ -39,6 +38,15 @@ const legacyServer =
   "Runs the original fallback branch with React 17 capabilities simulated on React 19. Execution on React 17 remains open.";
 
 const exceptions = {
+  "getDefaultFormSubmitter.test.ts": {
+    "getDefaultFormSubmitter › supports buttons with the default submit type": {
+      open: "Asserts the implicit submit type of a bare HTML button. A native Button registers only when its type is explicitly submit.",
+    },
+    "getDefaultFormSubmitter › supports input submitters from form.elements and ignores non-submit controls":
+      {
+        open: "Asserts an HTML input[type=submit] alongside an HTML reset input. React Native TextInput has neither submit nor reset button semantics.",
+      },
+  },
   "shadowDom.test.ts": {
     "shadow DOM utilities › closest › finds an ancestor across nested shadow roots from a non-Element node":
       {

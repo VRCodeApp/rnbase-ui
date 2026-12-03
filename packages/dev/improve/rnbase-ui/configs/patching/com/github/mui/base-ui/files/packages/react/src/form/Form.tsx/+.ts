@@ -55,14 +55,13 @@ import { resolveRenderedId } from '../internals/resolveRenderedId';`,
   const nativeContext = useNativeFormSubmit({
     id: resolveRenderedId(componentProps, id), context: contextValue,
     submittedRef, focusFirstInvalid, onSubmit, onFormSubmit, onKeyDown: elementProps.onKeyDown,
+  });
+  const element = useRenderElement('form', componentProps, {
+    ref: [nativeContext.attachElement, forwardedRef],
+    props: [{ id }, elementProps],
   });`,
     );
-    edits.push(
-      element.replace(`useRenderElement('form', componentProps, {
-    ref: [forwardedRef, elementRef],
-    props: [{ id }, elementProps],
-  })`),
-    );
+    edits.push(declaration.replace(""));
     wrapProviderChild(
       "FormContext.Provider",
       "element",
