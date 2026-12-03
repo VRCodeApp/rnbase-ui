@@ -16,6 +16,8 @@ import type { NativeFloatingPortalProps } from "../../utils/popups/portal/Floati
 
 import { InternalBackdrop } from "../../utils/popups/InternalBackdrop";
 
+import { useNativeDrawerOpening } from "../viewport/nativeDrawerBackdropState.native";
+
 import type { DrawerPortalState } from "./DrawerPortal.tsx";
 
 export type { DrawerPortalState } from "./DrawerPortal.tsx";
@@ -39,20 +41,27 @@ export interface DrawerPortalProps extends Omit<
   const mounted = store.useState("mounted");
   const modal = store.useState("modal");
   const open = store.useState("open");
-  if (!mounted && !keepMounted) {
+  const opening = useNativeDrawerOpening(store) !== null;
+  // Keep the same in-tree portal from the preview through the accepted open.
+  // Showing a native Modal under a live responder would interrupt the drag.
+  const [previewPortal, setPreviewPortal] = React.useState(false);
+  if (opening && !previewPortal) setPreviewPortal(true);
+  else if (!mounted && !opening && previewPortal) setPreviewPortal(false);
+  if (!mounted && !opening && !keepMounted) {
     return null;
   }
 
   return (
-    <DialogPortalContext.Provider value={keepMounted}>
+    <DialogPortalContext.Provider value={keepMounted || opening}>
       <FloatingPortal
         ref={forwardedRef}
         {...props}
         store={store}
         modal={modal === true}
         trapFocus={modal === "trap-focus"}
-        hidden={!mounted}
-        retainContent={keepMounted}
+        hidden={!mounted && !opening}
+        retainContent={keepMounted || previewPortal}
+        hideUnderlayForAccessibility={mounted && modal !== false}
       >
         {mounted && modal === true && (
           <InternalBackdrop ref={store.context.internalBackdropRef} inert={!open} />

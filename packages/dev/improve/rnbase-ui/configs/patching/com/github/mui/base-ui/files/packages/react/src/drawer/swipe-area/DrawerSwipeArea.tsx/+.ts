@@ -35,7 +35,8 @@ import { popupStateMapping } from "../../utils/popups/popupStateMapping";`,
       module.replace(
         'import type { DrawerSwipeDirection } from "../root/DrawerRootContext" ;',
         `import { isHorizontalDrawer, oppositeDrawerDirection, useNativeDrawerPan } from "../viewport/useNativeDrawerPan.native";
-import { getNativeDrawerPopupWidth } from "../viewport/DrawerViewport.native";`,
+import { getNativeDrawerPopupWidth } from "../viewport/DrawerViewport.native";
+import { getNativeDrawerOpeningState } from "../viewport/nativeDrawerBackdropState.native";`,
       );
       module.remove(
         "import from ../../internals/useBaseUiId",
@@ -112,6 +113,12 @@ const direction = swipeDirection ?? oppositeDrawerDirection[root.swipeDirection]
 
 const node = React.useRef<HTMLDivElement>(null);
 
+const owner = React.useRef<object>({}).current;
+
+const opening = getNativeDrawerOpeningState(store);
+
+React.useLayoutEffect(() => () => opening.finish(owner), [opening, owner, direction]);
+
 const triggerId = useBaseUiId(id);
 
 const register = useTriggerRegistration(triggerId, store);
@@ -123,12 +130,17 @@ React.useLayoutEffect(() => {
 const pan = useNativeDrawerPan({
     direction,
     enabled: !disabled && !open,
-    onMove() {
+    onMove(distance) {
       setSwiping(true);
+      if (isHorizontalDrawer(direction) && store.select("transitionStatus") !== "ending") {
+        opening.move(owner, direction, Math.max(0, distance));
+      }
     },
     onRelease({ distance, velocity, event }) {
       const size = isHorizontalDrawer(direction) ? getNativeDrawerPopupWidth(store) : root.popupHeight;
-      const threshold = size > 0 ? size / 2 : 28;
+      const preview = opening.getSnapshot();
+      const travel = preview?.owner === owner ? (preview.closedOffset ?? size) : size;
+      const threshold = travel > 0 ? travel / 2 : 28;
       if (distance >= threshold || (distance > 12 && velocity >= 0.5)) {
         store.setOpen(
           true,
@@ -142,6 +154,7 @@ const pan = useNativeDrawerPan({
     },
     onFinish() {
       setSwiping(false);
+      opening.finish(owner);
     },
   });`,
         );

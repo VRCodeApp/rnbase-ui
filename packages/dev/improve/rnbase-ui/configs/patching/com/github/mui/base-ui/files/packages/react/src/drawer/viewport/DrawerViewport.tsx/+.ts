@@ -54,7 +54,7 @@ import { REASONS } from "../../internals/reasons";`,
         "import from ../../internals/stateAttributesMapping",
         `import { measureNativeRect, type NativeRect } from "../../internals/useNativeAnchoredLayout.native";
 
-import { getNativeDrawerBackdropState } from "./nativeDrawerBackdropState.native";
+import { getNativeDrawerBackdropState, useNativeDrawerOpening } from "./nativeDrawerBackdropState.native";
 
 import { resolveNativeDrawerSnap } from "./resolveNativeDrawerSnap.native";
 
@@ -71,6 +71,7 @@ export type { DrawerViewportProps, DrawerViewportState } from "./DrawerViewport.
 
 type DrawerLayout = {
   viewportHeight: number;
+  popupWidth: number;
   setPopupWidth(width: number): void;
   setPopupSelections(selections: Set<object>): () => void;
   markPopupTouch(event: GestureResponderEvent): void;
@@ -158,7 +159,10 @@ const nestedOpen = store.useState("nestedOpenDialogCount") > 0;
 
 const { visualStateStore } = useDrawerProviderContext() ?? {};
 
-const backdropState = getNativeDrawerBackdropState(store);`,
+const backdropState = getNativeDrawerBackdropState(store);
+
+const preview = useNativeDrawerOpening(store);
+const opening = open ? null : preview;`,
         );
         body.remove("const backdropRef");
         body.replace(
@@ -232,6 +236,12 @@ const useSnaps = !horizontal && resolvedSnapPoints.length > 0;
 
 const swiping = open && popupElement != null && drag !== null;
 
+const openingOffset = opening?.closedOffset ?? popupWidth;
+
+const openingProgress = opening && openingOffset > 0 && popupHeight > 0
+    ? clamp(opening.distance / openingOffset, 0, 1)
+    : 0;
+
 const dismissed = dismissOffset !== null;
 
 const snapOffsets = useSnaps
@@ -253,8 +263,8 @@ const progress = trackSnapProgress
       : 0;
 
 React.useLayoutEffect(() => {
-    const activeProgress = open && !nested && !dismissed ? progress : 0;
-    const activeHeight = activeProgress > 0 ? frontmostHeight : 0;
+    const activeProgress = !nested && !dismissed ? (open ? progress : openingProgress) : 0;
+    const activeHeight = activeProgress > 0 ? (open ? frontmostHeight : popupHeight) : 0;
     // Nested dismissals feed their parent, while only the outermost drawer drives the provider.
     if (!nested) {
       visualStateStore?.set({
@@ -262,13 +272,20 @@ React.useLayoutEffect(() => {
         frontmostHeight: activeHeight,
       });
     }
-    backdropState.set(swiping, dismissed, activeProgress, activeHeight);
+    backdropState.set(
+      swiping || openingProgress > 0,
+      dismissed,
+      openingProgress > 0 ? 1 - openingProgress : activeProgress,
+      openingProgress > 0 ? popupHeight : activeHeight,
+    );
   }, [
     backdropState,
     dismissed,
     frontmostHeight,
     nested,
     open,
+    openingProgress,
+    popupHeight,
     progress,
     swiping,
     visualStateStore,
@@ -441,6 +458,7 @@ const viewportProps = mergeProps<"div">(
     viewportElementProps,
     {
       ...pan,
+      ...(opening ? { hidden: false } : undefined),
       pointerEvents: open ? "box-none" : "none",
       onLayout(event: LayoutChangeEvent) {
         setViewportHeight(event.nativeEvent.layout.height);
@@ -482,6 +500,7 @@ const viewportStyle =
       <NativeDrawerLayoutContext.Provider
         value={{
           viewportHeight,
+          popupWidth,
           setPopupWidth,
           setPopupSelections,
           dismissed,
