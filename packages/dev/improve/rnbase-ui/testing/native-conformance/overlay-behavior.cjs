@@ -230,6 +230,10 @@ function dialogPopoverDismissalSourceEdits(source, path, wanted) {
       title === "keeps the popover open when Escape closes a nested dialog after a backdrop press";
     const nestedSelect =
       title === "should not dismiss the dialog when dismissing outside a nested select popup";
+    const nestedMenu =
+      title === "should not dismiss the dialog when dismissing outside a nested modal menu";
+    const intentionalBackdrop = title.startsWith("uses intentional outside press with ");
+    const internalBackdrop = intentionalBackdrop && title.includes("internal backdrop");
     const globalEscape =
       nestedBackdropVeto ||
       title ===
@@ -299,7 +303,9 @@ function dialogPopoverDismissalSourceEdits(source, path, wanted) {
           siblings ||
           closedNested ||
           globalEscape ||
-          nestedSelect)
+          nestedSelect ||
+          nestedMenu ||
+          intentionalBackdrop)
       ) {
         imports.add("renderUnderPortalHost as renderPopupUnderHost");
         edits.push([call.expression.getStart(), call.expression.end, "renderPopupUnderHost"]);
@@ -337,23 +343,30 @@ function dialogPopoverDismissalSourceEdits(source, path, wanted) {
       if (nestedSelect && name === "screen.queryByRole" && target === "'listbox'") {
         edits.push([call.getStart(), call.end, 'queryNativeRole("queryByRole", "list")']);
       }
-      if (nestedSelect && name === "user.click" && target === "selectTrigger") {
+      if (
+        ((nestedSelect && target === "selectTrigger") ||
+          (nestedMenu && target === "menuTrigger")) &&
+        name === "user.click"
+      ) {
         imports.add("measureNestedFixtureAnchor");
         imports.add("nativeLayout");
         const press = call.parent.parent;
+        const positioner = nestedSelect ? "select-positioner" : "menu-positioner";
         edits.push([
           press.getStart(),
           press.getStart(),
-          "measureNestedFixtureAnchor(selectTrigger);\n",
+          `measureNestedFixtureAnchor(${target});\n`,
         ]);
         edits.push([
           press.end,
           press.end,
-          '\nawait nativeLayout(screen.getByTestId("select-positioner"), 160, 64);',
+          `\nawait nativeLayout(screen.getByTestId("${positioner}"), 160, 64);`,
         ]);
       }
       if (
-        (nestedBackdropVeto || title === "detects clicks on user backdrop") &&
+        (nestedBackdropVeto ||
+          intentionalBackdrop ||
+          title === "detects clicks on user backdrop") &&
         name === "screen.getByTestId" &&
         target === "'backdrop'"
       ) {
@@ -361,6 +374,26 @@ function dialogPopoverDismissalSourceEdits(source, path, wanted) {
           call.getStart(),
           call.end,
           'screen.getByTestId("backdrop", { includeHiddenElements: true })',
+        ]);
+      }
+      if (intentionalBackdrop && name === "fireEvent.mouseDown") {
+        imports.add("nativePointer as backdropPointer");
+        edits.push([
+          call.getStart(),
+          call.end,
+          `await backdropPointer(${target}, "pointerDown", { pointerType: "mouse" })`,
+        ]);
+      }
+      if (
+        intentionalBackdrop &&
+        !dialog &&
+        name === "screen.queryByRole" &&
+        target === "'dialog'"
+      ) {
+        edits.push([
+          call.getStart(),
+          call.end,
+          'screen.queryByTestId("popover-popup", { includeHiddenElements: true })',
         ]);
       }
       if (disablePointerDismissal && name === "fireEvent.mouseDown" && target === "outside") {
@@ -405,12 +438,16 @@ function dialogPopoverDismissalSourceEdits(source, path, wanted) {
         edits.push([call.getStart(), call.end, `await fireEvent.press(${target})`]);
       }
     }
-    if (nestedSelect) {
+    if (nestedSelect || nestedMenu || internalBackdrop) {
       imports.add("internalBackdropPressTarget");
       for (const declaration of findAll(test, ts.isVariableDeclaration)) {
         const names = {
           selectInternalBackdrop: "selectPositioner",
+          menuInternalBackdrop: "menuPositioner",
           dialogInternalBackdrop: "dialogPopup",
+          internalBackdrop: dialog
+            ? 'screen.getByTestId("dialog-popup")'
+            : 'screen.getByTestId("positioner", { includeHiddenElements: true })',
         };
         const popup = names[declaration.name.getText()];
         if (!popup) continue;
@@ -2224,17 +2261,27 @@ function detachedDialogSourceEdits(source, path, wanted) {
     ...overlayFixtureSourceEdits(source, path, wanted),
     ...overlaySourceEdits(source, path, wanted),
   ];
-  let countProbe = false;
+  let dispatchesEscape = false;
   for (const test of wanted) {
     for (const call of findAll(test, ts.isCallExpression)) {
       if (call.arguments[0]?.text === "--nested-dialogs") {
-        countProbe = true;
         const host = call.expression.expression.expression.getText();
         const id = host === "parent" ? "parent" : "help";
         edits.push([
           call.getStart(),
           call.getEnd(),
           `nativeText(screen.getByTestId("${id}-nested-count"))`,
+        ]);
+      }
+      if (
+        test.arguments[0].text === "when the popup opens and closes" &&
+        callName(call.expression) === "user.keyboard"
+      ) {
+        dispatchesEscape = true;
+        edits.push([
+          call.getStart(),
+          call.getEnd(),
+          'escapeDetachedDialog(screen.getByTestId("popup"))',
         ]);
       }
       if (
@@ -2256,22 +2303,23 @@ function detachedDialogSourceEdits(source, path, wanted) {
       )?.initializer?.text;
       if (node.tagName.getText() === "Dialog.Popup" && ["parent", "help"].includes(id)) {
         edits.push([
-          node.getEnd(),
-          node.getEnd(),
-          `<DialogCountProbe testID="${id}-nested-count" />`,
+          node.tagName.end,
+          node.tagName.end,
+          ` render={(props, state) => (
+            <View {...props}>
+              <Text testID="${id}-nested-count">{String(state.nestedOpenDialogCount)}</Text>
+              {props.children}
+            </View>
+          )}`,
         ]);
       }
     }
   }
-  if (countProbe) {
+  if (dispatchesEscape) {
     edits.push([
       source.end,
       source.end,
-      `\nimport { useDialogRootContext } from "${generatedNativeModule("dialog/root/DialogRootContext.js")}";
-       function DialogCountProbe({ testID }) {
-         const count = useDialogRootContext().useState("nestedOpenDialogCount");
-         return <Text testID={testID}>{String(count)}</Text>;
-       }\n`,
+      '\nimport { nativeEscape as escapeDetachedDialog } from "#overlay-fixture";\n',
     ]);
   }
   return edits;

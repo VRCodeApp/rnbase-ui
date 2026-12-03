@@ -35,8 +35,34 @@ export type { UseHoverPopupInteractionProps } from "./useHoverPopupInteraction.t
         body.replace(
           "const { enabled",
           `const timeout = useTimeout();
+const open = store.useState('open');
+const unsubscribeChildClose = React.useRef<(() => void) | undefined>(undefined);
 
-const onPointerEnter = useStableCallback(() => nativeHoverClose.get(store)?.());
+const stopWaitingForChild = useStableCallback(() => {
+    unsubscribeChildClose.current?.();
+    unsubscribeChildClose.current = undefined;
+  });
+
+React.useEffect(() => () => {
+    stopWaitingForChild();
+    timeout.clear();
+  }, [enabled, open, stopWaitingForChild, timeout]);
+
+const onPointerEnter = useStableCallback(() => {
+    stopWaitingForChild();
+    timeout.clear();
+    nativeHoverClose.get(store)?.();
+  });
+
+const scheduleClose = useStableCallback((event: MouseEvent, openEvent: Event) => {
+    nativeHoverClose.set(store, timeout.clear);
+    timeout.start(typeof closeDelay === "function" ? closeDelay() : closeDelay, () => {
+      if (!store.select("open") || store.context.openEvent !== openEvent) return;
+      const details = createChangeEventDetails(REASONS.triggerHover, event);
+      store.setOpen(false, details);
+      if (!details.isCanceled) store.select("popupTree")?.events.emit("nodeHoverClose", event);
+    });
+  });
 
 const onPointerLeave = useStableCallback((event: PointerEvent) => {
     const openEvent = store.context.openEvent;
@@ -48,14 +74,24 @@ const onPointerLeave = useStableCallback((event: PointerEvent) => {
     ) {
       return;
     }
-    const details = createChangeEventDetails(
-      REASONS.triggerHover,
-      event.nativeEvent as unknown as MouseEvent,
-    );
-    nativeHoverClose.set(store, () => timeout.clear());
-    timeout.start(typeof closeDelay === "function" ? closeDelay() : closeDelay, () => {
-      store.setOpen(false, details);
-    });
+    stopWaitingForChild();
+    const tree = store.select("popupTree");
+    const owner = store.select("popupNodeId") ?? store.select("popupParentNodeId");
+    if (tree && owner != null && tree.descendants(owner).length) {
+      const onChildClose = (childEvent: MouseEvent) => {
+        // The closing node publishes its closed snapshot in the next layout pass.
+        timeout.start(0, () => {
+          if (!tree.descendants(owner).length) {
+            stopWaitingForChild();
+            scheduleClose(childEvent, openEvent);
+          }
+        });
+      };
+      tree.events.on("nodeHoverClose", onChildClose);
+      unsubscribeChildClose.current = () => tree.events.off("nodeHoverClose", onChildClose);
+      return;
+    }
+    scheduleClose(event.nativeEvent as unknown as MouseEvent, openEvent);
   });
 
 return React.useMemo(

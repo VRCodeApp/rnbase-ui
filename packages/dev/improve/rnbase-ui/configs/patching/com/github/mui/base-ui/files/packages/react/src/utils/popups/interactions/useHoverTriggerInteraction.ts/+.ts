@@ -73,6 +73,7 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
     longPress?: boolean;
     tooltip?: { closeOnClick: boolean };
     closeOnInitialLeave?: boolean;
+    closeOnHoverOnly?: boolean;
     immediateHandoff?: boolean;
     onHoverReenter?: () => void;
   } = {},
@@ -92,6 +93,7 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
     longPress,
     tooltip,
     closeOnInitialLeave,
+    closeOnHoverOnly,
     immediateHandoff,
     onHoverReenter,
     handleClose,
@@ -109,19 +111,22 @@ const closeTimeout = useTimeout();`,
 const acceptedHoverOpen = React.useRef<Event | undefined>(undefined);
 
 React.useEffect(() => {
-    if (!enabled || !isTooltip) return undefined;
+    if (!enabled) return undefined;
     function onOpenChange(details: { open: boolean }) {
       if (!details.open) {
         openTimeout.clear();
         nativeHoverClose.get(store)?.();
       }
     }
-    events.on("openChange", onOpenChange);
+    events.on("droppedClose", openTimeout.clear);
+    if (isTooltip) events.on("openChange", onOpenChange);
     return () => {
-      events.off("openChange", onOpenChange);
+      events.off("droppedClose", openTimeout.clear);
+      if (isTooltip) events.off("openChange", onOpenChange);
       openTimeout.clear();
+      closeTimeout.clear();
     };
-  }, [enabled, events, isTooltip, openTimeout, store]);
+  }, [closeTimeout, enabled, events, isTooltip, openTimeout, store]);
 
 React.useEffect(() => {
     if (!enabled || !cancelOpenOnDroppedClose) return undefined;
@@ -196,7 +201,8 @@ const onPointerLeave = useStableCallback((event: PointerEvent) => {
     if (
       event.nativeEvent.pointerType === "touch" ||
       (!pendingControlledOpen && (!open || store.select("anchorElement") !== trigger)) ||
-      (!initiallyOpen && (!openEvent || (tooltip && !nativeHoverOpenEvents.has(openEvent))))
+      (!initiallyOpen &&
+        (!openEvent || ((tooltip || closeOnHoverOnly) && !nativeHoverOpenEvents.has(openEvent))))
     ) {
       return;
     }
@@ -208,7 +214,12 @@ const onPointerLeave = useStableCallback((event: PointerEvent) => {
     if (!tooltip) {
       nativeHoverClose.set(store, () => closeTimeout.clear());
       closeTimeout.start(Math.max(hoverTransitDelay, closeDelay), () => {
-        store.setOpen(false, details);
+        if (store.context.openEvent === openEvent && store.select("anchorElement") === trigger) {
+          store.setOpen(false, details);
+          if (!details.isCanceled) {
+            store.select("popupTree")?.events.emit("nodeHoverClose", details.event);
+          }
+        }
       });
       return;
     }

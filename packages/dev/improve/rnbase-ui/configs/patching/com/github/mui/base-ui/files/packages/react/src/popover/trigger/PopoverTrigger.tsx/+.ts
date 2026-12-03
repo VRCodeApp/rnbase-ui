@@ -13,7 +13,9 @@ export default definePatch({
       callOptions("hoverProps")
         .children()
         .find((node) => node.is("{"))!,
-      `\n    onHoverReenter() {
+      `\n    closeOnHoverOnly: true,
+    immediateHandoff: true,
+    onHoverReenter() {
       store.context.stickIfOpen = true;
       store.context.stickIfOpenTimeout.start(PATIENT_CLICK_THRESHOLD, () => {
         store.context.stickIfOpen = false;

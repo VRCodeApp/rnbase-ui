@@ -40,6 +40,24 @@ export default definePatch({
       );
       edits.push(typedProp.replace(prop + "?: NativeOverlayFocus | undefined"));
     }
+    const nestedOpen = findKind(
+      "property_signature",
+      (node) => node.field("name")?.text() === "nestedDialogOpen",
+      "nestedDialogOpen",
+    );
+    edits.push(
+      nestedOpen.replace(
+        "nestedDialogOpen: boolean;\n  /** The number of open dialogs nested within this popup. */\n  nestedOpenDialogCount: number",
+      ),
+    );
+    addAfter(
+      findKind(
+        "shorthand_property_identifier",
+        (node) => node.text() === "nestedDialogOpen",
+        "nestedDialogOpen state",
+      ),
+      ",\n    nestedOpenDialogCount",
+    );
 
     addAfter(
       one("const titleElementId = store.useState('titleElementId');"),

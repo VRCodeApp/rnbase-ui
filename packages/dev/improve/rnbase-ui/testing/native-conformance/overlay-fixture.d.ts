@@ -15,6 +15,16 @@ export function nativeBubble(
   event: { nativeEvent: object; key?: string },
 ): Promise<{ defaultPrevented: boolean }>;
 export function flushOverlayCloseFocus(): Promise<void>;
+export function nativeEscape(target: Node, stopPropagation?: () => void): Promise<void>;
+export function nativeFocusObserved(target: Node): boolean;
+export function internalBackdropBeside(target: Node): Node | null;
+export function measureNestedFixtureAnchor(target: Node): void;
+export function placeNestedFixturePopover(label: string, popupId: string): Promise<void>;
+export function nativePointer(
+  target: Node,
+  type: "pointerDown" | "pointerUp" | "pointerEnter" | "pointerLeave" | "pointerMove",
+  fields?: { pointerType?: "mouse" | "touch" | "pen"; relatedTarget?: Node; button?: number },
+): Promise<void>;
 export function layoutDrawer(popup: Node, viewport?: Node): Promise<void>;
 export function nativeDrawerPointer(
   target: Node,
@@ -36,10 +46,11 @@ export function toastPointer(
   point: Point,
 ): Promise<void>;
 export function observeToastAppState(): (state: AppStateStatus) => Promise<void>;
-export const toastClock: {
-  withFakeTimers(): void;
+export const nativeClock: {
+  withFakeTimers(options?: Parameters<typeof jest.useFakeTimers>[0]): void;
   tickAsync(milliseconds: number): Promise<void>;
 };
+export const toastClock: typeof nativeClock;
 export function observeNativeBack(): {
   registeredRequest(): () => boolean | null | undefined;
   request(listener: () => boolean | null | undefined): Promise<boolean | null | undefined>;

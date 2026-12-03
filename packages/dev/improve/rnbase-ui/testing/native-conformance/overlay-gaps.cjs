@@ -227,16 +227,6 @@ const behaviorGaps = [
     "The original checks data-instant on the first default-open frame and clears it on the next tick. The native positioner does not expose that initial transition hook.",
     "initial open › suppresses the positioner transition for the first frame while initially open",
   ),
-  ...native(
-    "popover/root/PopoverRoot.test.tsx",
-    "This requires a real native press in an already-open modal sibling to close the newer detached Popover with outside-press while keeping Dialog mounted. The original suppresses browser mousedown focus, and a native fixture needs both modal-layer routing and press delivery.",
-    "<Popover.Root /> › outside press in a dialog outside its React tree › closes when pressing inside a modal dialog opened before it",
-  ),
-  ...native(
-    "popover/root/PopoverRoot.test.tsx",
-    "The two native Menu trigger presses must select their respective items and leave the outer Popover visible without a close callback. The outer popup still needs real native placement to establish the visible precondition while exercising nested native press routing.",
-    "<Popover.Root /> › nested popups from other families › keeps the popover open while pressing between the triggers of a nested menu",
-  ),
   ...browser(
     "popover/root/PopoverRoot.test.tsx",
     "Checks document-level DOM scroll locks according to CSS viewport sizing and touch input.",

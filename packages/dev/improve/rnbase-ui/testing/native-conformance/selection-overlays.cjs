@@ -2063,6 +2063,202 @@ require("#drawer-coverage").registerDrawerCoverage(
   nativeContracts,
 );
 
+const intentionalOverlayBackdropCases = [
+  "uses intentional outside press with user backdrop (mouse): closes on click, not on mousedown",
+  "uses intentional outside press with internal backdrop (modal=true): closes on click, not on mousedown",
+];
+
+extendBehaviorCases(
+  {
+    "dialog/root/DialogRoot.test.tsx": [
+      ...cases(
+        "<Dialog.Root /> › when using $name › outside press event with backdrops",
+        ...intentionalOverlayBackdropCases,
+      ),
+      "<Dialog.Root /> › when using $name › nested popups › should not dismiss the dialog when dismissing outside a nested modal menu",
+    ],
+    "dialog/root/DialogRoot.detached-triggers.test.tsx": [
+      "<Dialog.Root /> › does not re-render inactive triggers › when the popup opens and closes",
+    ],
+    "popover/root/PopoverRoot.test.tsx": cases(
+      "<Popover.Root /> › when using $name › outside press event with backdrops",
+      ...intentionalOverlayBackdropCases,
+    ),
+    "popover/root/PopoverRoot.detached-triggers.test.tsx": [
+      "<Popover.Root /> › hands off hover between detached triggers when the rendered component retains a stale ref",
+      ...cases(
+        "<Popover.Root /> › does not re-render inactive triggers › with openOnHover",
+        "when a hover opens the popup",
+        "when a press takes over a hover-opened popup",
+      ),
+      "<Popover.Root /> › after a prop-only reopen › keeps the popup open when the last hovered trigger is pressed",
+    ],
+  },
+  {},
+);
+
+dedicatedCases["dialog/popup/DialogPopup.test.tsx"] = {
+  ...dedicatedCases["dialog/popup/DialogPopup.test.tsx"],
+  "dialog-interactions.native.test.tsx": cases(
+    "<Dialog.Popup /> › nested dialog count",
+    "provides the number of open nested dialogs as a CSS variable",
+    "decrements the count when an open nested dialog is unmounted",
+    "does not change the count when a closed nested dialog is unmounted",
+    "increments for nested alert dialog and decrements on close (cross-type)",
+  ),
+};
+dedicatedCases["dialog/root/DialogRoot.detached-triggers.test.tsx"] = {
+  ...dedicatedCases["dialog/root/DialogRoot.detached-triggers.test.tsx"],
+  "dialog-interactions.native.test.tsx": [
+    ...cases(
+      "<Dialog.Root />",
+      "opens a handle-backed dialog as topmost over a dialog that opened while it was closed",
+      "closes a nonmodal dialog on Escape from an inactive trigger inside a popover on every open",
+    ),
+    "<Dialog.Root /> › multiple detached triggers › closes a non-modal dialog with Escape from an inactive detached trigger",
+  ],
+};
+dedicatedCases["dialog/root/DialogRoot.test.tsx"] = {
+  ...dedicatedCases["dialog/root/DialogRoot.test.tsx"],
+  "dialog-interactions.native.test.tsx": cases(
+    "<Dialog.Root />",
+    "does not close on a right-button outside press",
+  ),
+};
+dedicatedCases["dialog/trigger/DialogTrigger.test.tsx"] = {
+  ...dedicatedCases["dialog/trigger/DialogTrigger.test.tsx"],
+  "dialog-interactions.native.test.tsx": cases(
+    "<Dialog.Trigger /> › prop: disabled",
+    "disables the dialog",
+    "custom element",
+  ),
+};
+dedicatedCases["popover/root/PopoverRoot.test.tsx"] = {
+  ...dedicatedCases["popover/root/PopoverRoot.test.tsx"],
+  "popover-interactions.native.test.tsx": [
+    ...cases(
+      "<Popover.Root /> › data-instant with a controlled `open` prop",
+      "keeps the instant type of a close request the parent accepts",
+      "drops the instant type of the open request when the prop closes the popup",
+      "drops the instant type of a dismissal when the prop reopens the popup",
+    ),
+    ...cases(
+      "<Popover.Root /> › hover open after a dismissal",
+      "renders the open popup without the dismissal instant type",
+      "cancels a pending hover open when the `close` action is called",
+    ),
+    ...cases(
+      "<Popover.Root /> › hover intent across opens › with multiple triggers",
+      "keeps a click-opened popup open when the pointer leaves its trigger",
+      "closes on leave when hovering another trigger takes over a click-opened popup",
+      "does not move back to a clicked trigger when its pending hover delay elapses after another trigger takes over",
+    ),
+    ...cases(
+      "<Popover.Root /> › popup tree membership",
+      "closes a hover-opened popover on leave while a kept-mounted popover nested in it is closed",
+      "keeps a hover-opened popover open when the pointer leaves it for an open popover nested in it",
+    ),
+    ...cases(
+      "<Popover.Root /> › when using $name › nested popup interactions",
+      "keeps the parent popover open when press starts in nested popover and ends outside",
+      "should not close popover when scrolling nested popup on touch",
+    ),
+    "<Popover.Root /> › when using $name › prop: modal › with openOnHover › enables modal behavior after a hover-open is clicked",
+    "<Popover.Root /> › outside press in a dialog outside its React tree › closes when pressing inside a modal dialog opened before it",
+    "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via pointer using a shared container",
+    "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via Enter using a shared container",
+    "<Popover.Root /> › when using $name › focus management › focuses the trigger after the popover is closed but not unmounted",
+    "<Popover.Root /> › nested popups from other families › keeps the popover open while pressing between the triggers of a nested menu",
+    "<Popover.Root /> › nested popups from other families › closes on Escape after a nested menu that switched triggers has closed",
+  ],
+};
+dedicatedCases["popover/popup/PopoverPopup.test.tsx"] = {
+  ...dedicatedCases["popover/popup/PopoverPopup.test.tsx"],
+  "popover-interactions.native.test.tsx": [
+    "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
+  ],
+};
+dedicatedCases["popover/positioner/PopoverPositioner.test.tsx"] = {
+  ...dedicatedCases["popover/positioner/PopoverPositioner.test.tsx"],
+  "popover-positioning.native.test.tsx": cases(
+    "<Popover.Positioner />",
+    "does not follow the anchor when its ancestor scrolls",
+    "observes a custom anchor for keepMounted auto-updates",
+    "remains anchored to the trigger when closing from a tooltip trigger close",
+  ),
+};
+dedicatedCases["popover/trigger/PopoverTrigger.test.tsx"]["popover-interactions.native.test.tsx"] =
+  ["<Popover.Trigger /> › should toggle closed with Enter or Space when rendering a <div>"];
+dedicatedCases["popover/trigger/PopoverTrigger.test.tsx"][
+  "popover-interactions.native.test.tsx"
+].push(...cases("<Popover.Trigger /> › prop: disabled", "disables the popover", "custom element"));
+
+behaviorResiduals.push(
+  ...["dialog", "popover"].flatMap((family) => {
+    const part = family === "dialog" ? "Dialog" : "Popover";
+    return cases(
+      `<${part}.Trigger /> › prop: disabled`,
+      `disables the ${family}`,
+      "custom element",
+    ).map((title) => ({
+      file: `src/${family}/trigger/${part}Trigger.test.tsx`,
+      title,
+      remaining:
+        "Native asserts the disabled accessibility state, focus eligibility, and absence of open requests after press. Hardware Tab traversal through the disabled host remains device-only.",
+    }));
+  }),
+  {
+    file: "src/dialog/root/DialogRoot.test.tsx",
+    title: "<Dialog.Root /> › does not close on a right-button outside press",
+    remaining:
+      "Secondary pointer down/up leaves the dialog open without a callback and a genuine native outside tap closes it once. Verify secondary mouse-button delivery on the device.",
+  },
+  ...[
+    "<Dialog.Root /> › closes a nonmodal dialog on Escape from an inactive trigger inside a popover on every open",
+    "<Dialog.Root /> › multiple detached triggers › closes a non-modal dialog with Escape from an inactive detached trigger",
+  ].map((title) => ({
+    file: "src/dialog/root/DialogRoot.detached-triggers.test.tsx",
+    title,
+    remaining:
+      "Escape is dispatched at the same inactive native trigger host on each open. Verify physical hardware focus and Escape routing through the native portal host.",
+  })),
+  ...[
+    [
+      "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via Enter using a shared container",
+      "The same native PortalHost is used by both popups and the registered Enter handler opens each while retaining the parent. Physical key routing across portals remains device-only.",
+    ],
+    [
+      "<Popover.Root /> › when using $name › focus management › focuses the trigger after the popover is closed but not unmounted",
+      "The kept-mounted popup closes and requests trigger focus in all original configurations. Verify actual keyboard focus on the returned trigger on device.",
+    ],
+    [
+      "<Popover.Root /> › nested popups from other families › keeps the popover open while pressing between the triggers of a nested menu",
+      "The payload and public native open-state hooks move to the second menu trigger while the parent stays visible without a callback. Menu trigger accessibility expansion is currently absent from the RN host.",
+    ],
+    [
+      "<Popover.Root /> › nested popups from other families › closes on Escape after a nested menu that switched triggers has closed",
+      "The actual native handlers close the menu then the parent, using the second trigger for the second Escape. Physical focus restoration and hardware Escape routing remain device-only.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/popover/root/PopoverRoot.test.tsx",
+    title,
+    remaining,
+  })),
+  {
+    file: "src/popover/popup/PopoverPopup.test.tsx",
+    title:
+      "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
+    remaining:
+      "The native focus request reaches the pressed trigger after the real hover timer and popup close. Verify actual focus and pointer delivery to the trigger on device.",
+  },
+  {
+    file: "src/popover/trigger/PopoverTrigger.test.tsx",
+    title: "<Popover.Trigger /> › should toggle closed with Enter or Space when rendering a <div>",
+    remaining:
+      "The non-button View uses the actual native Enter and Space handlers through all six steps. Backward Tab between steps depends on OS focus navigation, so the fixture requests focus and delivers the key at that same host.",
+  },
+);
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

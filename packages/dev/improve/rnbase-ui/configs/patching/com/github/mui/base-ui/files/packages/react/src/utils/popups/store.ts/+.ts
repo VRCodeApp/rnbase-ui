@@ -80,6 +80,12 @@ export default definePatch({
         return this.anchorsToActiveTrigger() ? undefined : activeTriggerElementSelector(this.state);
       }`,
     );
+    replace(
+      "(event as MouseEvent | undefined)?.detail === 0",
+      `((event as MouseEvent | undefined)?.detail === 0 ||
+        (event as KeyboardEvent | undefined)?.key === 'Enter' ||
+        (event as KeyboardEvent | undefined)?.key === ' ')`,
+    );
     return root.commitEdits(edits);
   },
 });
