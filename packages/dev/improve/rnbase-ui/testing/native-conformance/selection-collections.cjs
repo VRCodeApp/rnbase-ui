@@ -1779,6 +1779,7 @@ const comboboxChipRemovePropagationTitle =
   "<Combobox.ChipRemove /> › interaction behavior › allows click and keyboard events to propagate when requested";
 const comboboxPopupItemModalityTitle =
   "<Combobox.Popup /> › passes the close type of an item press to a finalFocus function";
+const comboboxPasteInputTitle = "<Combobox.Root /> › opens on paste input events";
 
 const comboboxFieldBoundaryCases = {
   "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup":
@@ -2064,6 +2065,13 @@ const dedicatedCases = {
         Object.keys(cases),
       ]),
     ),
+    "combobox-native-text-origin.native.test.tsx": [
+      {
+        title: comboboxPasteInputTitle,
+        nativeTitle:
+          "distinguishes a committed native text notification from a controlled editor update",
+      },
+    ],
     "combobox-native-labels.native.test.tsx": Object.keys(
       comboboxNativeLabelCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -2231,9 +2239,6 @@ const nativeContracts = {
   },
   "combobox-live-regions.native.test.tsx": {
     "lets the Android host announce status changes from a stable live region": 1,
-  },
-  "combobox-native-text-origin.native.test.tsx": {
-    "distinguishes a committed native text notification from a controlled editor update": 1,
   },
   "combobox-trigger-drag.native.test.tsx": {
     "<Combobox.Trigger /> › drag selection › honors controlled open and value vetoes on a native drag": 1,
@@ -2768,6 +2773,12 @@ behaviorResiduals.push(
     title: controlledQueryRestoreTitle,
     remaining:
       "The renderer preserves the controlled query, editor callback payload and cleared active descendant through an unrelated rerender. Physical selection and editing remain unverified.",
+  },
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: comboboxPasteInputTitle,
+    remaining:
+      "The renderer verifies the committed native text and resulting open callback. The separate iOS replay verifies the system Paste action on the focused stock TextInput while the list is closed. The browser inputType classifier remains browser-specific.",
   },
   {
     file: "src/combobox/popup/ComboboxPopup.test.tsx",
