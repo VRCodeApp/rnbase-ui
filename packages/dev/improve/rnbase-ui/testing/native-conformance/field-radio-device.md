@@ -9,7 +9,7 @@ stim android --variant debug --json > android.json
 python3 /path/to/field-radio-device.replay.py android.json android-focus-evidence
 ```
 
-The replay records both the Android accessibility tree's focused flags and the app's own focus event history. It presses a Field.Label before and after removing its first TextInput, tries imperative focus and actual Tab, Enter, Space, and directional keys on Radio, and records mount focus in a StrictMode Checkbox subtree. The Radio log shows selection, focus events, and JavaScript key phases separately.
+The replay records both the Android accessibility tree's focused flags and the app's own focus event history. It presses a Field.Label before and after removing its first TextInput, tries imperative focus and actual Tab, Enter, Space, and directional keys on Radio, and records mount focus in a StrictMode Checkbox subtree. The Radio log shows selection, focus events, and JavaScript key phases separately. The fixture logs `[field-radio-device] fixture mounted` after React commits, and the replay saves the first readable tree before checking whether the fixture is visible. Stim retains its configured Metro address for the native app.
 
 ## 2026-12-02 attempt
 
@@ -23,3 +23,15 @@ The fixture Metro bundle resolved the Android public exports with the patched pa
 | Retained Fabric Debug APK | `54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae` |
 
 The baseline React archive was built from `531e3a6c842a792600d8fed1db688bbc63b98060`. Its runtime generation inputs, native host sources, and package manifests match the conformance baseline `eef36740ca9920da6b886a0c8259879edcd8971d`. The patched React archive was built from `3c7f416c1d3ec3f3b79143107f593f83362e87df`. Its native Android sources and package manifest matched the retained app's installed copy.
+
+## Offline launch follow-up
+
+The first attempt and one retry timed out in Android app initialization. A further retry reached the React Native entry point and warned about connecting to `10.0.2.2:8084`. Stim had configured `127.0.0.1:8084` over `adb reverse` before agent-device opened the app with its own Metro hint. The accessibility helper reported `wait_capture_stalled` with zero readable trees and one capture that exceeded the wait deadline. The JavaScript mount marker and a separate snapshot budget make it possible to observe those phases independently on the next run.
+
+The updated fixture bundles for Android with the React archive from `489c9d5` and with the render budget repair. Both runs resolve all six public React subpaths to their native exports. The native Android package sources and the Utils archive are identical across the two runs. The offline bundles verify package and Metro compatibility. OS focus and snapshot health require an emulator run.
+
+| Follow-up package          | SHA-256                                                            |
+| -------------------------- | ------------------------------------------------------------------ |
+| React baseline             | `ad6f3043975bd5d191858b80e19c496e68aa13c3c2b71d03da139c0d7f107d4a` |
+| React render budget repair | `a1d1d47f12521bb9698840493b51bde6c9b9e50dee9809c7d35a412b9357caac` |
+| Utils for both             | `983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3` |

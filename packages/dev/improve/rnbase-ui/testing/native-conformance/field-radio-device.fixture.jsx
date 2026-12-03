@@ -157,9 +157,12 @@ function MountCheckbox() {
 
 export default function App() {
   const [probe, setProbe] = React.useState("label");
+  React.useEffect(() => {
+    console.info("[field-radio-device] fixture mounted");
+  }, []);
   return (
     <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="always">
-      <Text>Field radio native probe</Text>
+      <Text testID="field-probe-ready">Field radio native probe</Text>
       <Command testID="show-field" onPress={() => setProbe("label")}>
         Field label probe
       </Command>

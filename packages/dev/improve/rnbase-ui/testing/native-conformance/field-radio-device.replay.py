@@ -30,7 +30,7 @@ def main():
 
     def run(command, use_agent=True):
         try:
-            result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=100)
+            result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=135)
         except subprocess.TimeoutExpired:
             log_action({"command": command, "error": "timed out"})
             raise
@@ -53,8 +53,8 @@ def main():
         # The mobile agent-device keyboard command cannot send Tab or DPAD.
         run(["adb", "-s", serial, "shell", "input", "keyboard", "keyevent", code], use_agent=False)
 
-    def capture(name):
-        snapshot = agent("snapshot", "--timeout", "45000")
+    def capture(name, timeout="45000", check_fixture=False):
+        snapshot = agent("snapshot", "--timeout", timeout)
         prefixes = ("entry-", "field-", "radio-", "checkbox-", "mount-", "before", "after")
         relevant = {
             node["identifier"]: {key: node.get(key) for key in ("label", "focused", "selected", "checked")}
@@ -64,6 +64,11 @@ def main():
         checkpoints[name] = relevant
         (args.evidence / f"{name}.json").write_text(json.dumps(snapshot, indent=2) + "\n")
         (args.evidence / "checkpoints.json").write_text(json.dumps(checkpoints, indent=2) + "\n")
+        if check_fixture and not any(
+            node.get("identifier") == "field-probe-ready" or node.get("label") == "Field radio native probe"
+            for node in snapshot["nodes"]
+        ):
+            raise RuntimeError("The initial Android snapshot does not contain the fixture marker")
         print(name, relevant, flush=True)
         return relevant
 
@@ -71,12 +76,10 @@ def main():
     try:
         if not opened:
             agent(
-                "open", launch["bundleId"], "--foreground", "--no-test-ime", "--timeout", "90000",
-                "--metro-port", str(launch["metroPort"]),
+                "open", launch["bundleId"], "--foreground", "--no-test-ime", "--timeout", "120000",
             )
             opened = True
-        agent("wait", "text", "Field radio native probe", "20000")
-        capture("initial")
+        capture("initial", timeout="90000", check_fixture=True)
         press("focus-label")
         capture("first-label-press")
         press("remove-a")
