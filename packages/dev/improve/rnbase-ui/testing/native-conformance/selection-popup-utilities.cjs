@@ -443,8 +443,14 @@ const guardFinalFocus = `useTriggerFocusGuards › $name › tabbing %s › ${fi
 const noNeighborCase =
   "returns focus to the trigger when no outside element is tabbable and trigger tabIndex=%s";
 const guardNoNeighbor = `useTriggerFocusGuards › $name › tabbing %s › ${noNeighborCase}`;
-const forwardMenuNoNeighbor = `useTriggerFocusGuards › Menu › tabbing forward › ${noNeighborCase}`;
-const noNeighborRows = [0, -1].map((index) => forwardMenuNoNeighbor.replace("%s", String(index)));
+const noNeighborRows = ["Menu", "Popover"].flatMap((family) =>
+  ["forward", "backward"].flatMap((direction) =>
+    [0, -1].map(
+      (index) =>
+        `useTriggerFocusGuards › ${family} › tabbing ${direction} › ${noNeighborCase.replace("%s", String(index))}`,
+    ),
+  ),
+);
 const finalFocusRows = ["Menu", "Popover"].flatMap((family) =>
   ["forward", "backward"].flatMap((direction) =>
     [0, -1].flatMap((index) =>
@@ -471,7 +477,7 @@ const dedicatedCases = {
       {
         title: guardNoNeighbor,
         line: 239,
-        nativeTitle: forwardMenuNoNeighbor,
+        nativeTitle: `useTriggerFocusGuards › Menu › tabbing forward › ${noNeighborCase}`,
         parameterTitles: () => noNeighborRows,
       },
     ],
@@ -524,7 +530,7 @@ const behaviorResiduals = [
     line: 239,
     title: guardNoNeighbor,
     remaining:
-      "Both forward Menu rows return to the trigger and close once when Android has no outside destination. The mounted manager handles the Tab and searches the current hierarchy after acceptance. The renderer consumes that event through the stock public Menu. Backward Menu traversal, Popover with a focusable child, installed Fabric delivery and the browser guard and tabindex assertions remain open.",
+      "All eight rows close and leave focus on the trigger when Android has no outside destination. The mounted manager sends forward Menu Tab from its item, forward Popover Tab from its focusable child, and backward Tab from either trigger. The packed public receivers close once and keep focus after unmount for both trigger tab indices. Automatic opening focus, installed Fabric delivery, iOS hardware Tab, and the browser guards and tabindex attribute remain open.",
   },
   {
     file: `src/${pathPrefix}${guardPath}`,
@@ -595,6 +601,12 @@ const hoverIntent = "Preview Card native hover intent";
 const nativeContracts = {
   ...focusDismiss.nativeContracts,
   ...tabbable.nativeContracts,
+  "menu-tab-no-neighbor.native.test.tsx": {
+    "useTriggerFocusGuards › Menu › tabbing backward › leaves focus and the boundary in place when the consumer vetoes Tab": 1,
+    "useTriggerFocusGuards › Popover › tabbing forward › leaves focus and the boundary in place when the consumer vetoes Tab": 1,
+    "useTriggerFocusGuards › Popover › tabbing backward › leaves focus and the boundary in place when the consumer vetoes Tab": 1,
+    "only the active nested popup accepts a boundary Tab": 1,
+  },
   "menu-tab-exit-focus.native.test.tsx": {
     "useTriggerFocusGuards › Menu › uses the requested final focus on Escape": 1,
     "useTriggerFocusGuards › Popover › uses the requested final focus on Escape": 1,

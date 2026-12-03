@@ -48,6 +48,7 @@ type HardwareKeyEvent = NativeSyntheticEvent<{
   shiftKey: boolean;
   repeat: boolean;
   popoverTabBinding?: number | undefined;
+  popupTabBinding?: number | undefined;
   menuTabTarget?: number;
 }>;
 
@@ -79,12 +80,16 @@ interface PopoverTabBinding {
   triggerTag: number;
 }
 
-interface PopoverTabRegistration extends PopoverTabBinding {
+interface PopupTabBinding extends PopoverTabBinding {
+  backwardOnly: boolean;
+}
+
+interface PopupTabRegistration extends PopupTabBinding {
   onTab: (event: Event, restoreTrigger: () => void) => void;
 }
 
-export const NativePopoverTabContext = React.createContext<{
-  register: (entry: Omit<PopoverTabRegistration, "id">) => () => void;
+export const NativePopupTabContext = React.createContext<{
+  register: (entry: Omit<PopupTabRegistration, "id">) => (() => void) | undefined;
 } | null>(null);
 
 export const NativePopoverFocusContext = React.createContext<{
@@ -95,7 +100,7 @@ export const NativeRetainedEscapeTabContext = React.createContext<
   ((anchorTag: number | undefined) => void) | null
 >(null);
 
-let nextPopoverTabBinding = 0;
+let nextPopupTabBinding = 0;
 
 interface ComboboxTabBinding {
   inputTag: number;
@@ -114,6 +119,7 @@ export const NativeToastKeyboardContext = React.createContext<{
 
 interface ScopeProps extends ViewProps {
   popoverTabBindings?: readonly PopoverTabBinding[] | undefined;
+  popupTabBindings?: readonly PopupTabBinding[] | undefined;
   popoverFocusTag?: number | undefined;
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
   inputTag?: number | undefined;
@@ -150,6 +156,7 @@ export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const hasNativeOtpComposition = scopeProps?.otpComposition != null;
 const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const hasNativeRetainedEscapeTab = scopeProps?.retainedExitTabAnchor != null;
+const hasNativePopupTab = scopeProps?.popupTabBindings != null;
 const hasNativeComboboxTab = scopeProps?.comboboxTabBindings != null;
 const hasNativeSliderThumb = scopeProps?.sliderThumb != null;
 const popoverFocusCommands = scopeProps?.popoverFocusTag != null
@@ -683,32 +690,39 @@ export function NativeToastKeyboardHost({
 }: ViewProps & { toastShortcutsEnabled: boolean }) {
   const currentHost = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [entries, setEntries] = React.useState(() => new Map<number, ToastViewportRegistration>());
-  const popoverRegistrations = React.useRef(new Map<number, PopoverTabRegistration>());
-  const [popoverTabBindings, setPopoverTabBindings] = React.useState<PopoverTabBinding[]>([]);
+  const popupRegistrations = React.useRef(new Map<number, PopupTabRegistration>());
+  const [popupTabBindings, setPopupTabBindings] = React.useState<PopupTabBinding[]>([]);
   const [comboboxTabBindings, setComboboxTabBindings] = React.useState<ComboboxTabBinding[]>([]);
   const registerComboboxTab = React.useCallback((binding: ComboboxTabBinding) => {
     setComboboxTabBindings((bindings) => [...bindings, binding]);
     return () => setComboboxTabBindings((bindings) => bindings.filter((entry) => entry !== binding));
   }, []);
-  const popoverTabRegistry = React.useMemo(() => {
-    if (!hasNativePopoverTab || !menuTabCommands) return null;
+  const popupTabRegistry = React.useMemo(() => {
+    if ((!hasNativePopupTab && !hasNativePopoverTab) || !menuTabCommands) return null;
     function publish() {
-      setPopoverTabBindings([...popoverRegistrations.current.values()].map(
-        ({ id, popupTag, triggerTag }) => ({ id, popupTag, triggerTag }),
+      setPopupTabBindings([...popupRegistrations.current.values()].map(
+        ({ id, popupTag, triggerTag, backwardOnly }) => ({ id, popupTag, triggerTag, backwardOnly }),
       ));
     }
     return {
-      register(entry: Omit<PopoverTabRegistration, "id">) {
-        const id = ++nextPopoverTabBinding;
-        popoverRegistrations.current.set(id, { ...entry, id });
+      register(entry: Omit<PopupTabRegistration, "id">) {
+        if (entry.backwardOnly && !hasNativePopupTab) return undefined;
+        const id = ++nextPopupTabBinding;
+        popupRegistrations.current.set(id, { ...entry, id });
         publish();
         return () => {
-          popoverRegistrations.current.delete(id);
+          popupRegistrations.current.delete(id);
           publish();
         };
       },
     };
   }, []);
+  const legacyPopoverTabBindings = React.useMemo(
+    () => hasNativePopoverTab && !hasNativePopupTab
+      ? popupTabBindings.map(({ id, popupTag, triggerTag }) => ({ id, popupTag, triggerTag }))
+      : undefined,
+    [popupTabBindings],
+  );
   const registry = React.useMemo(() => ({
     update(entry: ToastViewportRegistration) {
       setEntries((current) => {
@@ -742,34 +756,38 @@ export function NativeToastKeyboardHost({
       : [],
     [entries, toastShortcutsEnabled],
   );
-  function handlePopoverTab({ nativeEvent }: HardwareKeyEvent) {
-    if (nativeEvent.key !== "Tab" || nativeEvent.popoverTabBinding == null || !toastShortcutsEnabled) return;
-    const entry = popoverRegistrations.current.get(nativeEvent.popoverTabBinding);
-    if (!entry || nativeEvent.focusedTag !== (nativeEvent.shiftKey ? entry.triggerTag : entry.popupTag)) return;
+  function handlePopupTab({ nativeEvent }: HardwareKeyEvent) {
+    const id = hasNativePopupTab ? nativeEvent.popupTabBinding : nativeEvent.popoverTabBinding;
+    if (nativeEvent.key !== "Tab" || id == null || !toastShortcutsEnabled) return;
+    const entry = popupRegistrations.current.get(id);
+    if (!entry || (nativeEvent.shiftKey
+      ? nativeEvent.focusedTag !== entry.triggerTag
+      : entry.backwardOnly || nativeEvent.focusedTag <= 0 || nativeEvent.focusedTag === entry.triggerTag ||
+        (!hasNativePopupTab && nativeEvent.focusedTag !== entry.popupTag))) return;
     entry.onTab(nativeEvent as unknown as Event, () => {
       const host = currentHost.current;
-      // The guarded native focus command is shared with Menu. From the trigger,
-      // the key was consumed in place, so no focus request is needed.
+      // From the trigger, the key was consumed in place.
       if (host && nativeEvent.focusedTag !== entry.triggerTag) {
         menuTabCommands?.focusMenuTabTarget(host, nativeEvent.focusedTag, entry.triggerTag);
       }
     });
   }
-  if (!HardwareScope || (!toastCommands && !popoverTabRegistry && !hasNativeComboboxTab)) {
+  if (!HardwareScope || (!toastCommands && !popupTabRegistry && !hasNativeComboboxTab)) {
     return <View {...props} />;
   }
   return (
     <NativeComboboxTabContext.Provider value={hasNativeComboboxTab && toastShortcutsEnabled ? registerComboboxTab : null}>
       <NativeToastKeyboardContext.Provider value={registry}>
-        <NativePopoverTabContext.Provider value={toastShortcutsEnabled ? popoverTabRegistry : null}>
+        <NativePopupTabContext.Provider value={toastShortcutsEnabled ? popupTabRegistry : null}>
         <HardwareScope
           {...props}
           ref={currentHost}
           keyBindings={none}
           toastViewports={toastViewports}
-          popoverTabBindings={hasNativePopoverTab && toastShortcutsEnabled ? popoverTabBindings : undefined}
+          popoverTabBindings={toastShortcutsEnabled ? legacyPopoverTabBindings : undefined}
+          popupTabBindings={hasNativePopupTab && toastShortcutsEnabled ? popupTabBindings : undefined}
           comboboxTabBindings={hasNativeComboboxTab && toastShortcutsEnabled ? comboboxTabBindings : undefined}
-          onHardwareKey={popoverTabRegistry ? handlePopoverTab : undefined}
+          onHardwareKey={popupTabRegistry ? handlePopupTab : undefined}
           onToastScopeFocus={({ nativeEvent: { previousViewport, viewport, focusedTag } }) => {
             if (previousViewport !== viewport) entries.get(previousViewport)?.onFocusChange(0);
             entries.get(viewport)?.onFocusChange(focusedTag);
@@ -786,7 +804,7 @@ export function NativeToastKeyboardHost({
             }
           }}
         />
-        </NativePopoverTabContext.Provider>
+        </NativePopupTabContext.Provider>
       </NativeToastKeyboardContext.Provider>
     </NativeComboboxTabContext.Provider>
   );

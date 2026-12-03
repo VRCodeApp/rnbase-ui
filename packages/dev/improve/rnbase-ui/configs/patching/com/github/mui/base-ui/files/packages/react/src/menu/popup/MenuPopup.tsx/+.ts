@@ -7,7 +7,7 @@ export default definePatch({
       createMenusEdits(root, file);
     after(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';",
+      "\nimport { useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu, NativePopupTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';\nimport { getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';",
     );
     edits.push(
       importFrom("../../internals/useOpenChangeComplete").replace(
@@ -125,6 +125,27 @@ export default definePatch({
     after(
       find("const listElement = store.useState('listElement');"),
       `
+  const tabBoundary = React.useContext(NativePopupTabContext);
+  const popupElement = store.useState('popupElement');
+  const modal = store.useState('modal');
+  React.useLayoutEffect(() => {
+    if (!tabBoundary || !open || modal || disabled || virtualFocus || parent.type !== undefined) return;
+    const popupTag = nativeHardwareMenuTag(popupElement);
+    const triggerTag = nativeHardwareMenuTag(activeTriggerElement);
+    if (popupTag == null || triggerTag == null) return;
+    return tabBoundary.register({
+      popupTag,
+      triggerTag,
+      backwardOnly: true,
+      onTab(event) {
+        const owner = getNativeDismissalStore();
+        if (store.select('open') && (!owner || owner === store)) {
+          store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event as KeyboardEvent));
+        }
+      },
+    });
+  }, [activeTriggerElement, disabled, modal, open, parent.type, popupElement, store, tabBoundary, virtualFocus]);
+
   useNativeMenuDefaultInitialFocus(
     store,
     initialFocusProp === true ||

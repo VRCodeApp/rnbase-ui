@@ -52,6 +52,7 @@ jest.mock("react-native", () => {
                     menuTabAnchor: "Map",
                     dialogKeyboardMode: "String",
                     popoverTabBindings: "Array",
+                    popupTabBindings: "Array",
                   },
                 }
               : native.UIManager.getViewManagerConfig(name),
@@ -586,6 +587,33 @@ export async function pressBoundMenuTab(source, destination, anchor, backward = 
   await fireEvent(scope, "hardwareKey", event);
   await current.layout();
   await deliverFocus();
+}
+
+export function bindPopupTab(popup, trigger, backwardOnly) {
+  const popupTag = findNodeHandle(hostOf(popup));
+  const triggerTag = findNodeHandle(hostOf(trigger));
+  const scope = screen.container.queryAll(
+    (child) => child.props["data-test-menu-key-scope"] === "" && !!child.props.popupTabBindings,
+    { includeHidden: true },
+  )[0];
+  const binding = scope?.props.popupTabBindings.find((entry) => entry.popupTag === popupTag);
+  expect(binding).toEqual({ id: expect.any(Number), popupTag, triggerTag, backwardOnly });
+  return async (source, shiftKey) => {
+    await deliverFocus();
+    expectMenuFocus(source);
+    const host = hostOf(source);
+    const event = collectionKeyEvent({
+      key: "Tab",
+      shiftKey,
+      focusedTag: findNodeHandle(host),
+      popupTabBinding: binding.id,
+      target: host,
+    });
+    await fireEvent(scope, "hardwareKey", event);
+    await current.layout();
+    await deliverFocus();
+    return event.nativeEvent;
+  };
 }
 
 async function dispatchMenuHostEvent(target, name, event) {

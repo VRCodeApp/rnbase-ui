@@ -129,7 +129,7 @@ describe("useTriggerFocusGuards", () => {
           const popupTag = findNodeHandle(menuCallbackHost(childPopup));
           expect(
             window.queryAll((node) =>
-              node.props.popoverTabBindings?.some(
+              node.props.popupTabBindings?.some(
                 (binding: { popupTag: number; triggerTag: number }) =>
                   binding.popupTag === popupTag && binding.triggerTag === triggerTag,
               ),

@@ -56,7 +56,7 @@ export default definePatch({
       importFrom("../../utils/popups/focus/FloatingFocusManager"),
       `
 import { Platform } from 'react-native';
-import { NativePopoverTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';
+import { NativePopupTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';
 import { getNativeFocusTarget, NativeInitialFocusContext, NativeOverlayFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { dismissNativeKeyboardEscape, getNativeDismissalStore, nativeOverlayDescendantContains, nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
@@ -184,7 +184,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
       `
   const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());
   const popupElement = store.useState('popupElement');
-  const tabBoundary = React.useContext(NativePopoverTabContext);
+  const tabBoundary = React.useContext(NativePopupTabContext);
   const pendingTabReturn = React.useRef<(() => void) | null>(null);
   React.useLayoutEffect(() => {
     function finishIfClosed() {
@@ -206,6 +206,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     return tabBoundary.register({
       popupTag,
       triggerTag,
+      backwardOnly: false,
       onTab(event, restoreTrigger) {
         const owner = getNativeDismissalStore();
         if (pendingTabReturn.current || !store.select('open') || (owner && owner !== store)) return;

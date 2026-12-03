@@ -28,6 +28,11 @@ export function pressBoundMenuTab(
   anchor: Node,
   backward?: boolean,
 ): Promise<void>;
+export function bindPopupTab(
+  popup: Node,
+  trigger: Node,
+  backwardOnly: boolean,
+): (source: Node, shiftKey: boolean) => Promise<KeyboardEvent>;
 export function expectNoMenuFocus(): void;
 export function dispatchMenuPointerEnter(element: Node): void;
 export function hoverMenuPointer(element: Node): Promise<void>;

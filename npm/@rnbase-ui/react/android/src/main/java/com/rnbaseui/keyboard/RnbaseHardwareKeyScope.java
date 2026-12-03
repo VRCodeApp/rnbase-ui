@@ -143,6 +143,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
+  void setPopupTabBindings(ReadableArray bindings) {
+    popoverKeyboard.clearPopupBoundaries();
+    if (bindings == null) return;
+    for (int i = 0; i < bindings.size(); i++) {
+      ReadableMap binding = bindings.getMap(i);
+      popoverKeyboard.bindPopupBoundary(binding.getInt("id"), binding.getInt("popupTag"),
+          binding.getInt("triggerTag"), binding.getBoolean("backwardOnly"));
+    }
+  }
+
   void focusMenuTabTarget(int sourceTag, int destinationTag) {
     menuKeyboard.moveFocus(sourceTag, destinationTag, menuTrigger ? inputTag : 0);
   }
@@ -398,9 +408,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (parent == this) break;
     }
     if (comboboxKeyboard.handleTab(event, this, focused)) return true;
-    return popoverKeyboard.handleTab(event, focused, (key, source, binding) -> {
+    return popoverKeyboard.handleTab(event, focused, (key, source, id, legacy) -> {
       WritableMap data = keyboardPayload(key, source, "Tab");
-      data.putInt("popoverTabBinding", binding);
+      data.putInt(legacy ? "popoverTabBinding" : "popupTabBinding", id);
       return emitOnView(this, KEY_EVENT, data);
     });
   }
