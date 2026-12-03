@@ -2,7 +2,14 @@ import * as React from "react";
 import { Button } from "@rnbase-ui/react/button";
 import { Select } from "@rnbase-ui/react/select";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { ScrollView, StyleSheet, View } from "react-native";
+import {
+  DeviceEventEmitter,
+  Dimensions,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from "react-native";
 
 jest.unmock("react-native/Libraries/Components/ScrollView/ScrollView");
 jest.mock("react-native/Libraries/ReactNative/RendererProxy", () => ({
@@ -14,6 +21,7 @@ const { dispatchCommand } = require("react-native/Libraries/ReactNative/Renderer
 const { queryNativeRole, renderFixture } = require("#fixture");
 const {
   expectSelectKeyboardFocus,
+  focusSelectKeyboardHost,
   renderSelectKeyboardFixture,
   selectKeyboard,
   selectKeyboardPointer,
@@ -37,15 +45,23 @@ function measureHost(host: object | null, receiveRect: (receive: Measure) => voi
   }
 }
 
-function measureViewportPositioner(host: object | null, parent: React.RefObject<object | null>) {
+function measureViewportPositioner(
+  host: object | null,
+  parent: React.RefObject<object | null>,
+  receiveRect: (receive: Measure) => void = (receive) => receive(32, 126, 180, 200),
+) {
   if (!host) return;
-  measureHost(host, (receive) => receive(32, 126, 180, 200));
+  measureHost(host, receiveRect);
   Object.defineProperty(host, "parentElement", { configurable: true, get: () => parent.current });
 }
 
-function measuredViewport(height: number, rowHeight: number) {
+function measuredViewport(
+  height: number | (() => number),
+  rowHeight: number,
+  viewportTop = () => 126,
+) {
   const width = 180;
-  const viewportY = 126;
+  const viewportHeight = () => (typeof height === "number" ? height : height());
   let scrollHost: object | null = null;
   let lastHost: object | null = null;
   let offset = 0;
@@ -73,16 +89,17 @@ function measuredViewport(height: number, rowHeight: number) {
         lastHost = scrollHost;
         offset = 0;
       }
-      measureHost(scrollHost, (receive) => receive(40, viewportY, width, height));
+      measureHost(scrollHost, (receive) => receive(40, viewportTop(), width, viewportHeight()));
     },
     item(index: number) {
       return (host: object | null) =>
         measureHost(host, (receive) =>
-          receive(40, viewportY + index * rowHeight - offset, width, rowHeight),
+          receive(40, viewportTop() + index * rowHeight - offset, width, rowHeight),
         );
     },
     async report(contentHeight: number, targetOffset = offset) {
       const list = node("list");
+      const height = viewportHeight();
       offset = targetOffset;
       await fireEvent.layout(list, { x: 0, y: 0, width, height });
       await act(() =>
@@ -381,6 +398,137 @@ async function verifyAlignedReplacement(replacement: Replacement, modal = true) 
 
 describe("<Select.Root />", () => {
   describe("item-aligned popup interaction", () => {
+    it("keeps the highlighted item visible while keyboard navigation grows the popup", async () => {
+      const originalWindow = Dimensions.get("window");
+      const originalScreen = Dimensions.get("screen");
+      const window = { ...originalWindow, height: 720, width: 400 };
+      const updateWindow = (size: typeof window) =>
+        act(() =>
+          DeviceEventEmitter.emit("didUpdateDimensions", { window: size, screen: originalScreen }),
+        );
+      const rowHeight = 30;
+      const triggerTop = window.height - 160 - rowHeight;
+      const items = Array.from({ length: 30 }, (_, index) => `Item ${index}`);
+      const parent = React.createRef<React.ComponentRef<typeof View>>();
+      let positionerStyle: ViewStyle = {};
+      const maxHeight = 400;
+      const height = () => Number(positionerStyle.height ?? maxHeight);
+      const top = () => Number(positionerStyle.top ?? 0);
+      const viewport = measuredViewport(height, rowHeight, top);
+
+      function AlignedSelect() {
+        const triggerFocus = selectKeyboardRef("trigger");
+        return (
+          <View
+            ref={(host) => {
+              parent.current = host;
+              measureHost(host, (receive) => receive(0, 0, window.width, window.height));
+            }}
+          >
+            <Select.Root defaultValue="Item 1">
+              <Select.Trigger
+                testID="trigger"
+                style={{ height: rowHeight }}
+                ref={(host) => {
+                  measureHost(host, (receive) => receive(20, triggerTop, 120, rowHeight));
+                  triggerFocus(host);
+                }}
+              >
+                <Select.Value
+                  ref={(host) =>
+                    measureHost(host, (receive) => receive(24, triggerTop + 6, 72, 18))
+                  }
+                />
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner
+                  testID="positioner"
+                  ref={(host) =>
+                    measureViewportPositioner(host, parent, (receive) =>
+                      receive(20, top(), 180, height()),
+                    )
+                  }
+                  render={(props) => {
+                    positionerStyle = StyleSheet.flatten(props.style) ?? {};
+                    return <View {...props} />;
+                  }}
+                >
+                  <Select.Popup
+                    testID="list"
+                    style={{ maxHeight }}
+                    render={<ScrollView ref={viewport.ref} />}
+                  >
+                    {items.map((item, index) => {
+                      const id = `growth-${index}`;
+                      const focus = selectKeyboardRef(id);
+                      const measure = viewport.item(index);
+                      const measureText = (host: object | null) =>
+                        measureHost(host, (receive) =>
+                          receive(24, top() + viewport.visibleBounds(index).top + 6, 72, 18),
+                        );
+                      return (
+                        <Select.Item
+                          key={item}
+                          value={item}
+                          testID={id}
+                          style={{ height: rowHeight }}
+                          ref={(host) => {
+                            measure(host);
+                            focus(host);
+                          }}
+                        >
+                          <Select.ItemText ref={measureText}>{item}</Select.ItemText>
+                        </Select.Item>
+                      );
+                    })}
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </View>
+        );
+      }
+
+      await updateWindow(window);
+      try {
+        await renderSelectKeyboardFixture(renderFixture, <AlignedSelect />);
+        await focusSelectKeyboardHost(node("trigger"));
+        await selectKeyboard("{ArrowDown}");
+        await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "none"));
+        expectSelectKeyboardFocus(node("growth-1"));
+        await viewport.report(items.length * rowHeight);
+        const initialHeight = height();
+        expect(initialHeight).toBe(220);
+
+        const isInsidePopup = (index: number) => {
+          const bounds = viewport.visibleBounds(index);
+          return bounds.top >= -1 && bounds.bottom <= height() + 1;
+        };
+        async function navigate(from: number, to: number) {
+          for (let index = from; index < to; index += 1) {
+            await selectKeyboard("{ArrowDown}");
+            await viewport.report(items.length * rowHeight);
+          }
+          expectSelectKeyboardFocus(node(`growth-${to}`));
+        }
+
+        await navigate(1, 9);
+        expect(height()).toBeGreaterThan(initialHeight);
+        expect(height()).toBe(300);
+        expect(viewport.scroll).not.toHaveBeenCalled();
+        expect(isInsidePopup(0)).toBe(true);
+        expect(isInsidePopup(9)).toBe(true);
+
+        await navigate(9, 25);
+        expect(height()).toBeGreaterThan(initialHeight + 100);
+        expect(height()).toBe(maxHeight);
+        expect(viewport.scroll).toHaveBeenLastCalledWith(380);
+        expect(isInsidePopup(25)).toBe(true);
+      } finally {
+        await updateWindow(originalWindow);
+      }
+    });
+
     it("does not move the popup or its list when hovering items at its edges", async () => {
       const viewport = measuredViewport(200, 30);
       const parent = React.createRef<React.ComponentRef<typeof View>>();

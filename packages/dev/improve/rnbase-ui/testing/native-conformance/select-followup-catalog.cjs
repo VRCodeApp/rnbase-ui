@@ -128,6 +128,8 @@ const closedCoordinates =
 const viewportFixture = "select-viewport.native.test.tsx";
 const alignedHover =
   "<Select.Root /> › item-aligned popup interaction › does not move the popup or its list when hovering items at its edges";
+const alignedGrowth =
+  "<Select.Root /> › item-aligned popup interaction › keeps the highlighted item visible while keyboard navigation grows the popup";
 const replacedOptions = [
   "resets aligned positioning after controlled value reset and option replacement",
   "resets aligned positioning when value reset, option replacement, and controlled open happen together",
@@ -197,6 +199,8 @@ const rootHighlight = [
   "prop: highlightItemOnHover › does not remove highlight when mousing out of popup when disabled",
   "closing › keeps the highlight on the item while the popup animates out",
 ].map((title) => `<Select.Root /> › ${title}`);
+const touchHighlight =
+  "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps the selected item highlighted when reopening after a touch-driven mouseleave";
 const itemFocus = [
   "navigating with keyboard should focus item",
   "should focus disabled items",
@@ -257,10 +261,10 @@ const dedicatedCases = {
   [rootPath]: {
     [alignmentFixture]: [...rootAlignment, firstAlignedHighlight, touchPositioning],
     [exitFixture]: [initialClose],
-    [viewportFixture]: [...rootViewport, ...replacedOptions, alignedHover],
+    [viewportFixture]: [...rootViewport, ...replacedOptions, alignedHover, alignedGrowth],
     [embeddedFixture]: [...rootEmbedded, restoreOpener],
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
-    [highlightFixture]: rootHighlight,
+    [highlightFixture]: [...rootHighlight, touchHighlight],
     [focusRoutingFixture]: fieldFocus,
     [lifecycleFixture]: [
       "<Select.Root /> › prop: actionsRef › unmounts the select when the `unmount` method is called",
@@ -402,6 +406,16 @@ const behaviorResiduals = [
     rootPath,
     [alignedHover],
     "Verifies measured native popup geometry and ScrollView commands at both edges, then checks that ArrowUp still reveals its focus target. Physical mouse movement, platform focus and browser geometry remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [alignedGrowth],
+    "Checks the original keyboard sequence, popup height changes, simultaneous early-row visibility and the final ScrollView command from delivered native host measurements. Physical focus, scrolling and painted layout remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [touchHighlight],
+    "Checks a native touch press, item selection, pointer leave and highlighted selection after reopening. Platform generation of a compatibility mouseleave after touch remains unverified.",
   ),
   ...residual(rootPath, [rootViewport[1]], viewportLayout),
   ...residual(

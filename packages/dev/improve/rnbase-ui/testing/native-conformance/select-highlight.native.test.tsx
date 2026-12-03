@@ -185,6 +185,43 @@ describe("<Select.Root />", () => {
     });
   });
 
+  describe("scroll locking", () => {
+    describe("interaction type tracking (openMethod)", () => {
+      it("keeps the selected item highlighted when reopening after a touch-driven mouseleave", async () => {
+        const onValueChange = jest.fn();
+        await renderSelectKeyboardFixture(
+          renderFixture,
+          <Select.Root onValueChange={onValueChange}>
+            <Parts />
+          </Select.Root>,
+        );
+
+        const touch = { pointerType: "touch" };
+        const trigger = host("trigger");
+        await selectKeyboardPointer(trigger, "pointerDown", touch);
+        await selectKeyboardPointer(trigger, "press", touch);
+        expect(queryNativeRole("getByRole", "list")).toBe(popup());
+
+        const option = screen.getByRole("option", { name: "b" });
+        await selectKeyboardPointer(option, "pointerDown", touch);
+        await selectKeyboardPointer(option, "press", touch);
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(
+          "b",
+          expect.objectContaining({ reason: "item-press" }),
+        );
+        expect(trigger).not.toHaveProp("data-popup-open");
+        await selectKeyboardPointer(option, "pointerLeave", { clientX: -1, clientY: -1 });
+
+        await selectKeyboardPointer(trigger, "pointerDown", touch);
+        await selectKeyboardPointer(trigger, "press", touch);
+        await waitFor(() => {
+          expect(screen.getByRole("option", { name: "b" })).toHaveProp("data-highlighted", "");
+        });
+      });
+    });
+  });
+
   describe("prop: highlightItemOnHover", () => {
     it("does not remove highlight when mousing out of popup when disabled", async () => {
       await renderSelectKeyboardFixture(
