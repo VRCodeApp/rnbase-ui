@@ -11,7 +11,7 @@ import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.nat
 import { measureNativeRect } from "../../internals/useNativeAnchoredLayout.native";
 import { REASONS } from "../../internals/reasons";
 import { getHighlightReason } from "../../utils/getHighlightReason";
-import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
+import { nativePopupItemMetadata, nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import { markNativePortalTouch } from "../../utils/popups/portal/NativePortalHost.native";
 import type { DialogStore } from "../../dialog/store/DialogStore";
 import type { ComboboxStore } from "../store";
@@ -155,6 +155,9 @@ export const nativeComboboxItemActivation = new WeakMap<
 export function activateNativeComboboxItem(item: HTMLElement, source: React.KeyboardEvent | React.PointerEvent) {
   if (nativePopupItemMetadata.get(item)?.disabled) {
     return;
+  }
+  if (source.type?.startsWith("key")) {
+    nativePopupItemPressType.set(source.nativeEvent, "keyboard");
   }
   let prevented = false;
   const event = {

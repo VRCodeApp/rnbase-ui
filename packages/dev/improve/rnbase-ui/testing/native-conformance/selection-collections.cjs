@@ -1749,11 +1749,18 @@ const comboboxEditorMountCases = {
 const comboboxSelectionOwnershipCases = {
   "<Combobox.Root /> › prop: multiple › keeps the active item when the post-selection input clear is canceled":
     "The renderer observes each committed active-descendant prop and verifies the option stays selected and highlighted with its original native press event. Browser attribute mutation records and physical delivery remain unverified.",
+  "<Combobox.Root /> › prop: multiple › keeps the filter text when a drag-select release commits the selection":
+    "An actual native held-trigger drag, instead of a bare browser mouseup on a default-open list, verifies the highlighted option, one release-owned selection and the canceled clear that preserves the query. Physical mouse delivery and the browser-only release route remain unverified.",
   "<Combobox.Root /> › prop: autoHighlight › keeps gridcell typeahead active across Space in row mode without selecting":
     "The renderer delivers the key and native text change, verifying the highlighted cell and trailing space without a selection. Physical keyboard editing remains unverified.",
   "<Combobox.Root /> › prop: autoHighlight › clears active highlight when removing the highlighted chip item":
     "The renderer verifies the exact option relationship, native press payload and re-focused editor after removing the highlighted item. Physical keyboard, pointer and focus delivery remain unverified.",
 };
+
+const comboboxChipRemovePropagationTitle =
+  "<Combobox.ChipRemove /> › interaction behavior › allows click and keyboard events to propagate when requested";
+const comboboxPopupItemModalityTitle =
+  "<Combobox.Popup /> › passes the close type of an item press to a finalFocus function";
 
 const comboboxFieldBoundaryCases = {
   "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup":
@@ -1909,6 +1916,7 @@ const dedicatedCases = {
     "combobox-chip-activation.native.test.tsx": [
       inactiveNonNativeChipTitle,
       readOnlyRemovalFocusTitle,
+      comboboxChipRemovePropagationTitle,
     ],
   },
   "combobox/positioner/ComboboxPositioner.test.tsx": {
@@ -1930,6 +1938,7 @@ const dedicatedCases = {
     "combobox-popup-lifecycle.native.test.tsx": [
       ...comboboxPopupInstantCases,
       comboboxPopupFinalFocusTitle,
+      comboboxPopupItemModalityTitle,
     ],
   },
   [selectPopupInstantPath]: {
@@ -2737,6 +2746,18 @@ behaviorResiduals.push(
     title: comboboxPopupFinalFocusTitle,
     remaining:
       "The renderer checks the mounted external focus destination and its focus notification after the editor delivers Escape. Physical keyboard and focus delivery remain unverified.",
+  },
+  {
+    file: "src/combobox/chip-remove/ComboboxChipRemove.test.tsx",
+    title: comboboxChipRemovePropagationTitle,
+    remaining:
+      "The renderer follows actual native host ancestry, verifies the shared click and Enter payloads reach the owning chip, and checks that one value change occurs per activation. Physical responder and keyboard delivery remain unverified.",
+  },
+  {
+    file: "src/combobox/popup/ComboboxPopup.test.tsx",
+    title: comboboxPopupItemModalityTitle,
+    remaining:
+      "Native item press, editor Enter and TextInput submitEditing verify exact source identity and mouse or keyboard passed to finalFocus. Physical pointer, keyboard and OS focus delivery remain unverified.",
   },
   ...Object.entries(comboboxSelectionOwnershipCases).map(([title, remaining]) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",

@@ -1,9 +1,11 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
-import { screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLayoutEffect, type ComponentPropsWithRef } from "react";
 import { TextInput } from "react-native";
 
 const { renderFixture } = require("#fixture");
+const { collectionKeyEvent } = require("#collection-fixture");
+const { nativePublicHost } = require("#overlay-fixture");
 const {
   comboboxEditingRef,
   comboboxKeyDown,
@@ -36,6 +38,25 @@ function input() {
 function expectActive(option: ReturnType<typeof screen.getByRole>) {
   expect(option).toHaveProp("data-highlighted", "");
   expect(input()).toHaveProp("aria-activedescendant", option.props.nativeID);
+}
+
+async function dragPointer(
+  target: ReturnType<typeof screen.getByRole>,
+  eventName: "pointerDown" | "pointerMove" | "pointerUp",
+) {
+  const host = nativePublicHost(target);
+  const event = collectionKeyEvent({
+    target: host,
+    currentTarget: host,
+    pointerType: "mouse",
+    pointerId: 1,
+    isPrimary: true,
+    button: 0,
+    buttons: eventName === "pointerUp" ? 0 : 1,
+  });
+  event.type = event.nativeEvent.type = eventName.toLowerCase();
+  await fireEvent(target, eventName, event);
+  return event.nativeEvent;
 }
 
 describe("<Combobox.Root />", () => {
@@ -119,6 +140,73 @@ describe("<Combobox.Root />", () => {
       expect(onActiveHost).not.toHaveBeenCalled();
       expect(onItemHighlighted).not.toHaveBeenCalled();
       expectComboboxHostFocus(input(), true);
+    });
+
+    it("keeps the filter text when a drag-select release commits the selection", async () => {
+      const onInputValueChange = jest.fn<
+        void,
+        Parameters<NonNullable<Combobox.Root.Props<string, true>["onInputValueChange"]>>
+      >((_text, details) => {
+        if (details.isItemPress) details.cancel();
+      });
+      const onValueChange = jest.fn();
+      const onOpenChange = jest.fn();
+      const { user } = await renderComboboxEditing(
+        renderFixture,
+        <Combobox.Root
+          multiple
+          onInputValueChange={onInputValueChange}
+          onValueChange={onValueChange}
+          onOpenChange={onOpenChange}
+        >
+          <Combobox.Trigger testID="trigger" ref={comboboxEditingRef("trigger", false)}>
+            Open
+          </Combobox.Trigger>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+                <Combobox.List>
+                  <Combobox.Item value="apple">apple</Combobox.Item>
+                  <Combobox.Item value="apricot">apricot</Combobox.Item>
+                  <Combobox.Item value="banana">banana</Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>,
+      );
+
+      const start = await dragPointer(screen.getByTestId("trigger"), "pointerDown");
+      expect(onOpenChange.mock.lastCall?.[1].event === start).toBe(true);
+      expect(onOpenChange.mock.lastCall?.[1].reason).toBe("trigger-press");
+      await user.type(input(), "app", { skipPress: true, skipBlur: true });
+      const apple = await screen.findByRole("option", { name: "apple" });
+      await dragPointer(apple, "pointerMove");
+      await waitFor(() => expect(apple).toHaveProp("data-highlighted", ""));
+      expect(onValueChange).not.toHaveBeenCalled();
+      onInputValueChange.mockClear();
+
+      const release = await dragPointer(apple, "pointerUp");
+
+      expect(input()).toHaveDisplayValue("app");
+      expect(apple).toHaveProp("accessibilityState", expect.objectContaining({ selected: true }));
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        ["apple"],
+        expect.objectContaining({ reason: "item-press" }),
+      );
+      expect(onValueChange.mock.lastCall?.[1].event === release).toBe(true);
+      expect(onInputValueChange).toHaveBeenCalledTimes(1);
+      expect(onInputValueChange).toHaveBeenCalledWith(
+        "",
+        expect.objectContaining({
+          reason: "input-clear",
+          isItemPress: true,
+          isCanceled: true,
+        }),
+      );
+      expect(onInputValueChange.mock.lastCall?.[1].event === release).toBe(true);
     });
   });
 
