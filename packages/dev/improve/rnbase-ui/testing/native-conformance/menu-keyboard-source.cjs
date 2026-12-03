@@ -4,6 +4,9 @@ const { callName, findAll, isTest, testName } = require("#upstream");
 const root = "<Menu.Root /> › when using $name › ";
 const keyboard = `${root}keyboard navigation › `;
 const typeahead = `${keyboard}text navigation › `;
+const hiddenArrowItem = `${keyboard}skips items hidden with CSS during keyboard navigation`;
+const hiddenTypeaheadItem = `${typeahead}skips items hidden with CSS in text navigation`;
+const menuHiddenNavigationCases = [hiddenArrowItem, hiddenTypeaheadItem];
 const focusManagement = `${root}focus management › `;
 const closeParent = `${root}prop: closeParentOnEsc › `;
 const collectionHighlightCase =
@@ -90,6 +93,7 @@ const menuRovingCases = [
   `${focusManagement}focuses the last item when up arrow key opens the menu`,
 ];
 const menuKeyboardCases = [
+  ...menuHiddenNavigationCases,
   ...menuRovingCases,
   ...menuHoverCases,
   ...menuRootHoverTimers,
@@ -1951,6 +1955,12 @@ function menuKeyboardEdits(source, _path, wanted) {
           `${awaitEvent}dispatchMenuHostKey(${call.arguments.map(text).join(", ")}, "${phase}")`,
         );
       } else if (
+        menuHiddenNavigationCases.includes(title) &&
+        name === "expect.toHaveAttribute" &&
+        arg?.text === "tabindex"
+      ) {
+        replace(call, 'expect(hiddenItem).toHaveProp("focusable", false)');
+      } else if (
         menuRovingCases.includes(title) &&
         name === "expect.toHaveAttribute" &&
         arg?.text === "tabindex"
@@ -2110,6 +2120,7 @@ async function createMenuStoreTrigger() {
 
 module.exports = {
   menuKeyboardCases,
+  menuHiddenNavigationCases,
   menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,

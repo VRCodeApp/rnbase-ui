@@ -16,6 +16,7 @@ const {
 } = require("#combobox-portable");
 const {
   menuKeyboardCases,
+  menuHiddenNavigationCases,
   menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,
@@ -2365,6 +2366,14 @@ behaviorResiduals.push(
     title,
     remaining:
       "The renderer verifies trigger leave, popup entry and exit, and query reset with native pointer events on the measured submenu. Physical travel across the gap and OS pointer delivery remain device checks.",
+  })),
+);
+behaviorResiduals.push(
+  ...menuHiddenNavigationCases.map((title) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer observes native display:none, native focus eligibility and the item selected by each key. The browser's tabindex serialization and physical focus traversal are separate checks.",
   })),
 );
 behaviorResiduals.push(
