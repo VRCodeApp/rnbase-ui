@@ -194,6 +194,8 @@ describe("inlineRect", () => {
 
     await fixture.textLines([shortLines[0]]);
     await pointer("pointerMove", 5, 5);
+    // With no stored move, capture uses this call's fallback point.
+    expect(rememberedPoint(fixture.trigger.current)).toEqual({ x: 200, y: 200 });
     expect(screen.queryByTestId("popup")).toBeNull();
     await fixture.textLines(shortLines);
     await act(() => jest.advanceTimersByTime(100));
