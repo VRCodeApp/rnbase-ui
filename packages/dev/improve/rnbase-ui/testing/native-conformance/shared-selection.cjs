@@ -113,11 +113,14 @@ for (const [part, file] of Object.entries(detachedInvocations)) {
     ]);
   }
   if (part !== "AlertDialog" && part !== "Dialog") {
-    addGaps(
-      registration,
+    addCases(
+      {
+        ...registration,
+        remaining:
+          "Both triggers deliver their payload without closing the popup, and the native popup host has no scale transform after the switch. CSS transition precedence and painted frames remain open.",
+      },
       multiple,
       ["does not leave an inline scale style on the popup after switching triggers"],
-      "Checks that an inline CSS scale does not override the browser's stylesheet transition.",
     );
   }
 }

@@ -33,6 +33,19 @@ function hostInstance(node) {
   return instance;
 }
 
+function expectNoPopupScale() {
+  const popup = nativeScreen.getByTestId("popup");
+  const style = StyleSheet.flatten(popup.props.style) ?? {};
+  const transform = style.transform ?? [];
+  expect(style.scale).toBeUndefined();
+  if (typeof transform === "string") {
+    expect(transform).not.toMatch(/\bscale(?:X|Y|3d)?\s*\(/i);
+  } else {
+    const operations = transform.flatMap((entry) => Object.keys(entry));
+    expect(operations.filter((name) => /^scale(?:X|Y)?$/.test(name))).toEqual([]);
+  }
+}
+
 function measuredRef(host) {
   if (!host) return;
   const index = Number(host.props.testID?.match(/[-]?(\d+)$/)?.[1] ?? 1);
@@ -230,6 +243,12 @@ function nativeSyntax(selected, helper) {
           !findAll(expression, (child) => selected.has(testNameIfTest(child))).length
         ) {
           return undefined;
+        }
+        if (
+          helper === "detachedTriggersConformanceTests" &&
+          expression.getText() === "expect(screen.getByTestId('popup').style.scale).toBe('')"
+        ) {
+          return factory.createExpressionStatement(call("expectNoPopupScale", []));
         }
         if (name === "beforeEach" || name === "afterEach") return undefined;
         if (helper === "viewportConformanceTests" && name === "setup") return undefined;
@@ -664,6 +683,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     flushMicrotasks,
     nativePosition,
     nativeMeasuredRect,
+    expectNoPopupScale,
     measuredRef,
     expect,
     vi: jest,
