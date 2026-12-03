@@ -17,15 +17,25 @@ registerSharedHelper(
   },
   { nativeFile: "shared-list.native.test.tsx" },
 );
-registerSharedHelper("src/menu/root/MenuRoot.test.tsx", "popupListConformanceTests", {
-  Menu,
-  Dialog,
-  Button,
-  Form,
-});
-registerSharedHelper("src/select/root/SelectRoot.test.tsx", "popupListConformanceTests", {
-  Select,
-  Dialog,
-  Button,
-  Form,
-});
+registerSharedHelper(
+  "src/menu/root/MenuRoot.test.tsx",
+  "popupListConformanceTests",
+  {
+    Menu,
+    Dialog,
+    Button,
+    Form,
+  },
+  { nativeFile: "shared-list.native.test.tsx" },
+);
+registerSharedHelper(
+  "src/select/root/SelectRoot.test.tsx",
+  "popupListConformanceTests",
+  {
+    Select,
+    Dialog,
+    Button,
+    Form,
+  },
+  { nativeFile: "shared-list.native.test.tsx" },
+);

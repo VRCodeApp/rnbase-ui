@@ -499,6 +499,16 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › list boundaries",
     ["$pastEndVerb past the first item", "$pastEndVerb past the last item"],
   );
+  addCases(
+    {
+      ...registration,
+      nativeFile: "shared-list-outside.native.test.tsx",
+      remaining:
+        "A delivered primary mouse press on the mounted native backdrop or outside surface closes the list without committing its highlighted item. Browser document dispatch and OS hit testing remain open.",
+    },
+    "Popup list conformance › dismissal",
+    ["closes on an outside press without committing"],
+  );
   const activation = {
     ...registration,
     remaining:
