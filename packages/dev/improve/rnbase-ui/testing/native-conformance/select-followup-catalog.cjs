@@ -108,6 +108,8 @@ const touchPositioning =
   "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps touch positioning during the close transition";
 const touchReopen =
   "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps touch interaction type when reopening quickly after close";
+const retainedOptionFocus =
+  "<Select.Root /> › prop: actionsRef › does not leave a tabbable option while closed and kept mounted after tabbing out";
 const restoreOpener =
   "<Select.Root /> › select inside popover › returns focus to the opener when a select is opened programmatically inside a popover";
 const triggerSides = [
@@ -170,6 +172,8 @@ const filteredFocus = [
   (title) =>
     `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
 );
+const filteredTab =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › closes and moves focus past the popup on Tab from a $name select";
 const toolbarKeys =
   "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar";
 const fieldFocus = [
@@ -259,7 +263,7 @@ const dedicatedCases = {
     [viewportFixture]: filterViewport,
     [formFixture]: [filteredForm],
     [exitFixture]: [exits, interruptedExit, clearedQueryExit],
-    [focusRoutingFixture]: filteredFocus,
+    [focusRoutingFixture]: [...filteredFocus, filteredTab],
   },
   [itemPath]: {
     [highlightFixture]: itemFocus,
@@ -279,6 +283,7 @@ const dedicatedCases = {
     [focusRoutingFixture]: fieldFocus,
     [lifecycleFixture]: [
       "<Select.Root /> › prop: actionsRef › unmounts the select when the `unmount` method is called",
+      retainedOptionFocus,
       "<Select.Root /> › closing › does not notify the interactions of a close that onOpenChange cancels",
     ],
   },
@@ -345,6 +350,11 @@ const behaviorResiduals = [
   ),
   ...residual(
     rootPath,
+    [retainedOptionFocus],
+    "Forwards Tab from the focused native option, checks the public close reason and non-focusable retained hosts, and verifies that the following editor keeps its fixture focus through unmount. Physical Tab traversal and browser tabindex remain unverified.",
+  ),
+  ...residual(
+    rootPath,
     [restoreOpener],
     "Checks the selected value, parent popup and native opener focus command after replaying PortalHost focus capture. Platform focus delivery remains unverified.",
   ),
@@ -405,6 +415,11 @@ const behaviorResiduals = [
     filterPath,
     filteredFocus,
     "Replays a printable key at the native list or option, verifies the input focus request and committed query, and checks the original results where asserted. Actual screen-reader keyboard routing remains unverified.",
+  ),
+  ...residual(
+    filterPath,
+    [filteredTab],
+    "Checks both original modal values, the filter input's requested focus, and dismissal after forwarding Tab and replaying the input's blur at the native popup. The following editor receives a fixture focus command and retains it. Physical Tab traversal and focus-event bubbling remain unverified.",
   ),
   ...residual(rootPath, rootHighlight.slice(0, 4), rendererFocus),
   ...residual(

@@ -2,7 +2,7 @@ import { dirname, join } from "node:path";
 import { Select } from "@rnbase-ui/react/select";
 import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as React from "react";
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
 const {
   expectSelectKeyboardFocus,
@@ -147,6 +147,76 @@ describe("<Select.Root />", () => {
       await waitFor(() => {
         expect(queryNativeRole("queryByRole", "list", { includeHiddenElements: true })).toBeNull();
       });
+    });
+
+    it("does not leave a tabbable option while closed and kept mounted after tabbing out", async () => {
+      const actionsRef = React.createRef<Select.Root.Actions>();
+      const onOpenChange = jest.fn<void, Parameters<NonNullable<Close>>>((open, details) => {
+        if (!open) details.preventUnmountOnClose();
+      });
+      await renderSelectKeyboardFixture(
+        renderFixture,
+        <View>
+          <TextInput />
+          <Select.Root
+            defaultValue="1"
+            modal={false}
+            actionsRef={actionsRef}
+            onOpenChange={onOpenChange}
+          >
+            <Select.Trigger testID="trigger" ref={selectKeyboardRef("trigger")}>
+              Open
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner>
+                <Select.Popup testID="popup" ref={selectKeyboardRef("popup")}>
+                  <Select.Item value="1" testID="first-item" ref={selectKeyboardRef("first-item")}>
+                    1
+                  </Select.Item>
+                  <Select.Item
+                    value="2"
+                    testID="second-item"
+                    ref={selectKeyboardRef("second-item")}
+                    focusable
+                  >
+                    2
+                  </Select.Item>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+          <TextInput testID="after" ref={selectKeyboardRef("after")} />
+        </View>,
+      );
+
+      await selectKeyboardPointer(trigger(), "press", { pointerType: "touch" });
+      const option = screen.getByRole("option", { name: "1" });
+      await focusSelectKeyboardHost(option);
+      expectSelectKeyboardFocus(option);
+      expect(option).toHaveProp("focusable", true);
+
+      await selectKeyboard("{Tab}");
+      expect(onOpenChange).toHaveBeenLastCalledWith(
+        false,
+        expect.objectContaining({
+          reason: "focus-out",
+          event: expect.objectContaining({ key: "Tab" }),
+        }),
+      );
+      expect(popup()).toHaveProp("data-ending-style", "");
+      expect(popup()).not.toHaveProp("data-open");
+      expect(screen.getByTestId("first-item", { includeHiddenElements: true })).toBe(option);
+      expect(option).toHaveProp("focusable", false);
+      expect(screen.getByTestId("second-item", { includeHiddenElements: true })).toHaveProp(
+        "focusable",
+        false,
+      );
+
+      const after = screen.getByTestId("after");
+      await focusSelectKeyboardHost(after);
+      expectSelectKeyboardFocus(after);
+      await act(() => actionsRef.current?.unmount());
+      expectSelectKeyboardFocus(after);
     });
   });
 

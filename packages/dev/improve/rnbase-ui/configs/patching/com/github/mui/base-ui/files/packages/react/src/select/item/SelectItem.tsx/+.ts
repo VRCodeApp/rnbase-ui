@@ -24,6 +24,7 @@ import { getNativeSelectItemText, useNativeSelectItemRef } from '../utils/native
     after(
       disabled,
       `
+  const open = store.useState('open');
   const id = resolveRenderedId(componentProps, componentProps.id);
   const metadata = React.useMemo(() => ({ value: itemValue, disabled }), [itemValue, disabled]);
   const renderedChildren = React.isValidElement<{ children?: React.ReactNode }>(render) ? render.props.children : undefined;
@@ -40,6 +41,10 @@ import { getNativeSelectItemText, useNativeSelectItemRef } from '../utils/native
     replace("const activeWhileOpen = store.useState('isActiveWhileOpen', listItem.index);");
     replace("const itemRef = React.useRef<HTMLDivElement | null>(null);");
     replace("function resetDragMovement() { $$$BODY }");
+    replace(
+      "[itemProps, defaultProps, elementProps, getButtonProps]",
+      "[itemProps, defaultProps, elementProps, open ? undefined : { focusable: false }, getButtonProps]",
+    );
     replace(
       "if (selectDisabled || readOnly) { return; }",
       'if (disabled || readOnly || !store.select("open")) { return; }',

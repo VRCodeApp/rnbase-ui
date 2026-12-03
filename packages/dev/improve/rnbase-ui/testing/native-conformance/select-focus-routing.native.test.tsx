@@ -4,7 +4,7 @@ import { Select } from "@rnbase-ui/react/select";
 import { Toolbar } from "@rnbase-ui/react/toolbar";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as React from "react";
-import { TextInput } from "react-native";
+import { TextInput, View } from "react-native";
 
 const { queryNativeRole, renderFixture } = require("#fixture");
 const {
@@ -30,12 +30,16 @@ const countries = [
 ];
 
 function Filtered({
+  onInputBlur,
   root,
   provider,
+  positioner,
   items = countries,
 }: {
+  onInputBlur?: Select.Input.Props["onBlur"];
   root?: Select.Root.Props<string>;
   provider?: Select.FilterProvider.Props;
+  positioner?: Select.Positioner.Props;
   items?: typeof countries;
 }) {
   return (
@@ -46,11 +50,12 @@ function Filtered({
           <Select.Value />
         </Select.Trigger>
         <Select.Portal>
-          <Select.Positioner>
+          <Select.Positioner {...positioner}>
             <Select.Popup testID="popup" ref={selectKeyboardRef("popup")}>
               <Select.Input
                 testID="input"
                 aria-label="Filter countries"
+                onBlur={onInputBlur}
                 ref={selectKeyboardRef("input")}
               />
               <Select.Clear aria-label="Clear filter" />
@@ -298,6 +303,60 @@ describe("<Select.FilterProvider /> with a screen reader press", () => {
 });
 
 describe("<Select.FilterProvider><Select.Root/></Select.FilterProvider>", () => {
+  describe("focus", () => {
+    it.each([
+      { name: "modal", modal: true },
+      { name: "non-modal", modal: false },
+    ])("closes and moves focus past the popup on Tab from a $name select", async ({ modal }) => {
+      const onOpenChange = jest.fn();
+      const onInputBlur = jest.fn();
+      const anchor = {
+        measureInWindow(receive: (x: number, y: number, width: number, height: number) => void) {
+          receive(40, 80, 100, 36);
+        },
+      };
+      await renderSelectKeyboardFixture(
+        renderFixture,
+        <View>
+          <Filtered
+            onInputBlur={onInputBlur}
+            root={{ modal, onOpenChange }}
+            provider={{ defaultValue: "a" }}
+            positioner={{ anchor, testID: "positioner" }}
+          />
+          <TextInput testID="after" ref={selectKeyboardRef("after")} />
+        </View>,
+      );
+      await focusSelectKeyboardHost(trigger());
+      await selectKeyboard("[Enter]");
+      const input = host("input");
+      expectSelectKeyboardFocus(input);
+      expect(input).toHaveProp("value", "a");
+      await fireEvent.layout(host("positioner"), { x: 40, y: 116, width: 160, height: 124 });
+      await waitFor(() => expect(queryNativeRole("getByRole", "dialog")).toBe(host("popup")));
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+
+      await selectKeyboard("{Tab}");
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      const after = host("after");
+      await focusSelectKeyboardHost(after);
+      expect(onInputBlur).toHaveBeenCalledTimes(1);
+      const blur = onInputBlur.mock.lastCall?.[0];
+      // The renderer stops at the input's handler, so deliver the same notification to the popup.
+      await fireEvent(host("popup"), "blur", blur);
+      expect(onOpenChange).toHaveBeenCalledTimes(2);
+      expect(onOpenChange).toHaveBeenLastCalledWith(
+        false,
+        expect.objectContaining({
+          reason: "focus-out",
+          event: blur.nativeEvent,
+        }),
+      );
+      await waitFor(() => expect(queryNativeRole("queryByRole", "dialog")).toBeNull());
+      expectSelectKeyboardFocus(after);
+    });
+  });
+
   describe("screen reader focus on the list", () => {
     async function focusList() {
       const onValueChange = jest.fn();
