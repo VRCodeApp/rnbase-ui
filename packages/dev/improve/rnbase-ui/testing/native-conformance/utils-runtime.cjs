@@ -4,6 +4,7 @@ const { join, posix } = require("node:path");
 const ts = require("typescript-js");
 const { attachNativeResults } = require("#inventory");
 const { arrayLiteralOf, callName, findAll, isTest, lineOf, repo, testName } = require("#upstream");
+const { adaptSource } = require("#utils-runtime-adapters");
 const { open, replay } = require("#utils-runtime-coverage");
 
 const prefix = "packages/utils/src/";
@@ -122,6 +123,7 @@ function convertSource(file, source) {
   for (const [start, end, replacement] of edits.reverse()) {
     text = text.slice(0, start) + replacement + text.slice(end);
   }
+  text = adaptSource(file, text);
   return `import { assertNativeExports } from "#utils-runtime-resolver";\n${text}\nassertNativeExports(${JSON.stringify([...specifiers])});\n`;
 }
 
