@@ -101,11 +101,6 @@ const behaviorGaps = [
     "Asserts a secondary mouse button on the DOM pointer event and the unchanged CSS scroll-snap style. The native track uses touch responder events that do not expose a mouse-button field.",
   ),
   ...gaps(
-    "scroll-area/thumb/ScrollAreaThumb.test.tsx",
-    / › scroll snap › ignores non-primary pointer presses$/,
-    "Asserts that a secondary DOM mouse button does not capture a pointer or modify the CSS scroll-snap style. Native touch responders do not expose a button field or DOM capture.",
-  ),
-  ...gaps(
     "scroll-area/viewport/ScrollAreaViewport.test.tsx",
     / › subtree animations › | › without the Web Animations API › /,
     "Requires DOM subtree animations and the Web Animations API.",
@@ -201,11 +196,6 @@ const behaviorGaps = [
     "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
     /synthetic pointer target differs from the native path|native path differs from the synthetic target/,
     "Constructs a DOM event with a composedPath that disagrees with React DOM's synthetic target.",
-  ),
-  ...gaps(
-    "scroll-area/thumb/ScrollAreaThumb.test.tsx",
-    /capture was silently dropped|without releasing stale capture/,
-    domPointerCapture,
   ),
 ];
 

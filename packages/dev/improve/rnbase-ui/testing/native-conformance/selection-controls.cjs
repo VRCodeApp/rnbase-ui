@@ -1297,6 +1297,11 @@ const dedicatedCases = {
     ],
   },
   "scroll-area/thumb/ScrollAreaThumb.test.tsx": {
+    "scroll-area-thumb-contacts.native.test.tsx": [
+      "<ScrollArea.Thumb /> › clears scrolling state on pointer cancel without releasing stale capture",
+      "<ScrollArea.Thumb /> › scroll snap › lets a new pointer take over when capture was silently dropped",
+      "<ScrollArea.Thumb /> › scroll snap › ignores non-primary pointer presses",
+    ],
     "scroll-area.native.test.tsx": [
       "<ScrollArea.Thumb /> › data-scrolling attribute › adds [data-scrolling] attribute when viewport is scrolled in the correct direction",
     ],
@@ -1756,6 +1761,10 @@ const nativeContracts = {
   "scroll-area-wheel.native.test.tsx": {
     "<ScrollArea.Scrollbar /> › wheel › preserves the custom root renderer and ignores stale native event tags": 1,
     "<ScrollArea.Scrollbar /> › wheel › registers the nested horizontal viewport separately from the vertical viewport": 1,
+  },
+  "scroll-area-thumb-contacts.native.test.tsx": {
+    "ScrollArea native thumb ownership › ends the owning contact while another touch holds the native responder": 1,
+    "ScrollArea native thumb ownership › does not take over from a delivered start outside the scrollbar": 1,
   },
   "number-field-autofill.native.test.tsx": {
     "<NumberField /> › applies and validates a single accepted autofill after ignoring a stale host": 1,
@@ -2538,6 +2547,26 @@ const behaviorResiduals = [
       "<ScrollArea.Scrollbar /> › scroll snap on track press › does not snap the initial jump-to-click position",
     remaining:
       "The packed native ScrollView uses the original 400-point viewport, 2000-point content, 900-point jump and neighboring 800- and 1000-point stops. Chromium CSS scroll-snap restoration and DOM pointer dispatch remain browser assertions.",
+  },
+  {
+    file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    title:
+      "<ScrollArea.Thumb /> › clears scrolling state on pointer cancel without releasing stale capture",
+    remaining:
+      "The packed thumb clears scrolling and restores the ScrollView snap policy on responder termination or a delivered PointerCancel matched to the active contact, with no settling command. The throwing DOM releasePointerCapture spy and physical cancellation delivery remain open.",
+  },
+  {
+    file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    title:
+      "<ScrollArea.Thumb /> › scroll snap › lets a new pointer take over when capture was silently dropped",
+    remaining:
+      "A delivered native start whose active list excludes the former owner resumes the thumb from the current viewport offset. Native hardware that loses the release and sends no replacement snapshot, browser capture and CSS snap restoration remain open.",
+  },
+  {
+    file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    title: "<ScrollArea.Thumb /> › scroll snap › ignores non-primary pointer presses",
+    remaining:
+      "Delivered secondary PointerEvents block a matching touch start or end an already granted compatibility contact before movement. Snap policy can be suspended between separately delivered touch-first and pointer events. DOM capture, CSS snap and stock hardware delivery remain open.",
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
