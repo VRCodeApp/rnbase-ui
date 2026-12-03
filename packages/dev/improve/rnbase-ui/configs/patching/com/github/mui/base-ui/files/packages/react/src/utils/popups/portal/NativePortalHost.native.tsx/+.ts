@@ -204,6 +204,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     const store = layer?.store;
     const { pageX: x, pageY: y, touches, timestamp } = event.nativeEvent;
     if (
+      event.defaultPrevented ||
       !layer ||
       !store ||
       backdropTouches.has(event.nativeEvent) ||

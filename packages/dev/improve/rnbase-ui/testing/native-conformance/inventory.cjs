@@ -589,13 +589,14 @@ function attachNativeResults(report, results) {
             !titles.some((test) => [...test.ancestorTitles, test.title].join(" › ") === title),
         )
       : [];
+    const expectedRows = row.nativeParameterRows ?? row.parameterRows;
     if (
       !titles.length ||
       missingVariants.length ||
-      (row.parameterRows !== null && titles.length !== row.parameterRows)
+      (expectedRows !== null && titles.length !== expectedRows)
     ) {
       row.runMismatch = {
-        expected: row.parameterRows,
+        expected: expectedRows,
         observed: titles.length,
         ...(missingVariants.length ? { missingVariants } : {}),
         ...(suite?.message && titles.length === 0

@@ -149,6 +149,27 @@ describe("useDismiss", () => {
       expectCloseRequest(change, "outside-press");
     });
 
+    it("dismisses with reference press", async () => {
+      const change = jest.fn();
+      await render(<Layer options={{ referencePress: () => true }} onChange={change} />);
+      const reference = screen.getByTestId("popup-reference");
+      for (const event of [
+        { button: 2, pointerType: "mouse" },
+        { button: 0, pointerType: "touch" },
+      ]) {
+        await nativeBubble(reference, "onPointerDown", { nativeEvent: event });
+        expect(opened()).toBeVisible();
+        expect(change).not.toHaveBeenCalled();
+      }
+      const primary = { button: 0, pointerType: "mouse" };
+      await nativeBubble(reference, "onPointerDown", { nativeEvent: primary });
+      closed();
+      expectCloseRequest(change, "trigger-press", primary);
+
+      await nativeBubble(reference, "onClick", { nativeEvent: { type: "click" } });
+      expect(change).toHaveBeenCalledTimes(1);
+    });
+
     it("dismisses with native click", async () => {
       const change = jest.fn();
       await render(<Layer options={{ referencePress: () => true }} onChange={change} />);

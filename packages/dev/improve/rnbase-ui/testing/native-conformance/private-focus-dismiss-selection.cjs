@@ -5,6 +5,21 @@ const focusFile = "utility-floating-focus-manager.native.test.tsx";
 const dismissFile = "utility-use-dismiss.native.test.tsx";
 const hostFile = "utility-popup-native-host.native.test.tsx";
 const layerFile = "utility-popup-layer-ownership.native.test.tsx";
+const interactionsFile = "utility-dismiss-interactions.native.test.tsx";
+const strictOwnerTitle =
+  "useDismiss › default options › clears the inside marker when the interaction owner unmounts (strict: %s)";
+const openingOrderTitle =
+  "press ownership across independent non-modal layers › $name layer › $name respects opening order";
+const openingOrderVariants = ["later-opened", "earlier-opened"].flatMap((owner) =>
+  ["sloppy touchend", "sloppy touchmove"].map(
+    (mode) =>
+      "press ownership across independent non-modal layers › " +
+      owner +
+      " layer › " +
+      mode +
+      " respects opening order",
+  ),
+);
 const staleContactTitle =
   "useDismiss › default options › does not dismiss a reopened popup when an old touch moves %s pixels and ends";
 
@@ -95,6 +110,10 @@ const dismissCases = new Map(
     [
       "default options › dismisses with outside pointer press",
       "The public Dialog routes delivered native touches through the real PortalHost, protecting an inside press and dismissing an outside press. Device hit-testing and the original mouse click remain unverified.",
+    ],
+    [
+      "default options › dismisses with reference press",
+      "A primary native mouse pointer-down closes with trigger-press. Secondary and touch pointer-down remain inactive, and the following click does not repeat an accepted close. Physical mouse delivery remains unverified.",
     ],
     [
       "default options › dismisses with native click",
@@ -219,12 +238,68 @@ const dismissLayerCases = new Map([
   ],
 ]);
 
+const dismissInteractionCases = new Map([
+  [
+    strictOwnerTitle,
+    "In both original StrictMode settings, an inside press on the old portaled layer does not suppress a fresh outside touch after the interaction owner unmounts and remounts. The browser's document inside marker remains separate.",
+  ],
+  [
+    "useDismiss › default options › outsidePress not ignored for nested floating elements",
+    "All four pinned modality configurations leave both native layers open on a child press, then close only the child on a press inside the parent. DOM mouse dispatch remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › an outside click stopped before its target does not close on a later click inside",
+    "The renderer stops a delivered outside touch end before it reaches PortalHost, then verifies the next touch inside keeps the popup open. The browser's document capture order remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › mouse click whose press started before open does not close",
+    "A native touch starts while the public Dialog is closed, then releases after it opens. That release is ignored and a fresh outside contact closes it. Browser mouse compatibility dispatch remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › compatibility events whose pointerdown opened the floating element do not count as a new press",
+    "The delivered native touch start opens the Dialog and its release cannot dismiss the new layer. A new outside press still closes. The mouse compatibility event sequence remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › press seen in a previous open session does not leak into a reopen",
+    "A complete outside contact dismisses the public Dialog. A trailing release after the Dialog reopens has no ownership, while a new contact dismisses normally. Browser click bookkeeping remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › press survives listener re-attachment while open",
+    "A pending outside contact survives updating escapeKey while the private native hook stays open. The test confirms Escape is disabled before delivering the release. The browser's document listener re-attachment remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › inside click after drag does not cause immediate close on first outside click",
+    "A native inside-origin drag and a subsequent inside tap leave the popup open. A release without a new start also leaves it open, and a complete new outside contact dismisses. Browser click suppression remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › drag ending on outsidePress-ignored target does not consume next outside click",
+    "The inside drag leaves the popup open. A complete tap at the ignored native target invokes the guard, and the next complete press at the allowed target dismisses once. The browser uses an HTMLElement guard and a mouse click.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › press start prevented inside does not require double outside click",
+    "The scrubber prevents the delivered native touch start. Its release outside leaves the popup open, and one fresh outside touch closes it. The browser's pointer-down and mouse compatibility sequence remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › pointercancel after prevented press start suppresses immediate outside click",
+    "A prevented native start followed by cancellation and a trailing release does not close the popup. The next complete outside touch does. Native PortalHost needs a fresh contact, so the browser's later press-less click remains separate.",
+  ],
+  [
+    "useDismiss › nested floating elements with different portal containers",
+    "The two public Dialogs use distinct native PortalHosts and both remain open after opening the child. An outside touch at the child's host closes only the child. Browser container resolution remains separate.",
+  ],
+  [
+    openingOrderTitle,
+    "Four of the ten pinned cases run with the source opening orders, exact 6-point touch-end and 12-point touch-move samples, closure timing, and callback identities. The six mouse and compatibility-event variants have no matching PortalHost outside route.",
+  ],
+]);
+
 const dedicatedCases = {
   [focusPath]: { [focusFile]: [...focusCases.keys()], [hostFile]: [...focusHostCases.keys()] },
   [dismissPath]: {
     [dismissFile]: [...dismissCases.keys()],
     [hostFile]: [...dismissHostCases.keys()],
     [layerFile]: [...dismissLayerCases.keys()],
+    [interactionsFile]: [...dismissInteractionCases.keys()],
   },
 };
 
@@ -234,12 +309,21 @@ const behaviorResiduals = [
     title,
     remaining,
   })),
-  ...[...dismissCases, ...dismissHostCases, ...dismissLayerCases].flatMap(([title, remaining]) =>
+  ...[
+    ...dismissCases,
+    ...dismissHostCases,
+    ...dismissLayerCases,
+    ...dismissInteractionCases,
+  ].flatMap(([title, remaining]) =>
     remaining ? [{ file: "src/" + dismissPath, title, remaining }] : [],
   ),
 ];
 
 const nativeContracts = {
+  [interactionsFile]: {
+    "native touch start cancellation › does not dismiss when an outside start is prevented and still accepts a fresh contact": 1,
+    "native Tooltip reference dismissal › honors the trigger pointer-down veto before accepting a primary mouse press": 1,
+  },
   [layerFile]: {
     "native overlay touch ownership › preserves an in-flight contact when a controlled Dialog vetoes a close": 1,
     "native overlay touch ownership › discards an earlier %s point contact after reopening an inline NavigationMenu": 2,
@@ -311,14 +395,30 @@ function disposition(file, title) {
     );
   }
   if (file === "src/" + dismissPath) {
-    if (dismissCases.has(title) || dismissHostCases.has(title) || dismissLayerCases.has(title)) {
+    if (title === openingOrderTitle) {
       return {
         coverageScope: "native-internal",
         exactNativeTitles: true,
-        nativeTitleVariants:
-          title === staleContactTitle
-            ? [6, 12].map((distance) => title.replace("%s", String(distance)))
-            : [title],
+        nativeTitleVariants: openingOrderVariants,
+        nativeParameterRows: openingOrderVariants.length,
+      };
+    }
+    if (
+      dismissCases.has(title) ||
+      dismissHostCases.has(title) ||
+      dismissLayerCases.has(title) ||
+      dismissInteractionCases.has(title)
+    ) {
+      const variants =
+        title === staleContactTitle
+          ? [6, 12].map((distance) => title.replace("%s", String(distance)))
+          : title === strictOwnerTitle
+            ? [false, true].map((strict) => title.replace("%s", String(strict)))
+            : [title];
+      return {
+        coverageScope: "native-internal",
+        exactNativeTitles: true,
+        nativeTitleVariants: variants,
       };
     }
     if (/as passive|prop: capture|third party elements|shadow root/.test(title)) {
@@ -338,6 +438,24 @@ function disposition(file, title) {
     if (/IME|composition spans a reopen/.test(title)) {
       return unported(
         "The pinned native popup hardware bridge delivers key, modifiers, and repeat state without IME composition lifecycle samples. The physical keyboard interaction during active composition remains unverified.",
+      );
+    }
+    if (
+      /keyboard-generated outside click|press-less outside click|programmatic outside click/.test(
+        title,
+      )
+    ) {
+      return unported(
+        "Native PortalHost dismisses on a tracked touch release or drag. This browser assertion needs an outside activation path without a preceding touch, which the shipped native host does not dispatch.",
+      );
+    }
+    if (
+      /mouse clicks|pointerdown-only|non-primary-button|suppresses only immediate outside click/.test(
+        title,
+      )
+    ) {
+      return unported(
+        "This assertion needs browser outside mouse or compatibility click routing. A delivered native gesture follows PortalHost touch ownership, and the already mapped native press and cancellation paths remain separate.",
       );
     }
     return unported(
