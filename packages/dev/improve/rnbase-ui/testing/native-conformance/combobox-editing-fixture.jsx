@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, TextInput } from "react-native";
 import { collectionKeyEvent, waitForNativeTimer } from "#collection-fixture";
 
@@ -18,6 +18,17 @@ function nativeEvent(type, fields) {
   event.type = type;
   event.nativeEvent.type = type;
   return event;
+}
+
+async function deliverEditorEvent(target, name, event) {
+  // The renderer's touch-responder restriction also hides focus and hardware events on a
+  // read-only TextInput. Deliver those events directly to the mounted native handlers.
+  if (target.type === "TextInput" && target.props.editable === false) {
+    const handler = target.props[`on${name[0].toUpperCase()}${name.slice(1)}`];
+    await act(() => handler?.(event));
+  } else {
+    await fireEvent(target, name, event);
+  }
 }
 
 export async function renderComboboxEditing(render, element, observeAccessibilityFocus = false) {
@@ -40,7 +51,16 @@ export async function renderComboboxEditing(render, element, observeAccessibilit
       ...result.user,
       async press(target, ...args) {
         if (target.type === "TextInput") await focusComboboxHost(target);
-        await result.user.press(target, ...args);
+        if (target.type === "TextInput" && target.props.editable === false) {
+          const host = fixture.refs.get(target.props.testID)?.host;
+          await deliverEditorEvent(
+            target,
+            "pressIn",
+            nativeEvent("pressin", { target: host, currentTarget: host }),
+          );
+        } else {
+          await result.user.press(target, ...args);
+        }
         await notifyFocus();
       },
       async type(target, ...args) {
@@ -89,7 +109,7 @@ async function notifyFocus() {
   ]) {
     const node = entry && screen.queryByTestId(entry.id, { includeHiddenElements: true });
     if (!node) continue;
-    await fireEvent(
+    await deliverEditorEvent(
       node,
       name,
       nativeEvent(name, {
@@ -144,7 +164,7 @@ export async function comboboxKeyDown(target, fields, bubble = false) {
   const entry = fixture.refs.get(target.props.testID);
   const host = entry?.host;
   const event = nativeEvent("keydown", { target: host, currentTarget: host, ...fields });
-  await fireEvent(target, "keyDown", event);
+  await deliverEditorEvent(target, "keyDown", event);
   if (bubble) {
     // The RN renderer invokes one handler. Deliver the same keyboard event to the surrounding
     // native hosts only while the actual component allows propagation.
@@ -156,6 +176,18 @@ export async function comboboxKeyDown(target, fields, bubble = false) {
   }
   await notifyFocus();
   return event;
+}
+
+export function comboboxNativeId(id) {
+  const matches = screen.container.queryAll((node) => node.props.nativeID === id);
+  expect(matches).toHaveLength(1);
+  return matches[0];
+}
+
+export async function comboboxClear(target) {
+  await focusComboboxHost(target);
+  await setComboboxSelection(target, 0, target.props.value.length);
+  await comboboxKeyboard("{Backspace}");
 }
 
 export async function comboboxPointer(target, name = "pointerMove", relatedTarget) {
@@ -235,6 +267,15 @@ export async function comboboxKeyboard(sequence, bubble = false) {
     const key = name ?? (code === "Space" ? " " : code) ?? text;
     const target = targetForKeyboard();
     const event = await comboboxKeyDown(target, { key, ...modifiers }, bubble);
+    if (target.type !== "TextInput" && fixture.focused?.id === target.props.testID && key === " ") {
+      const host = fixture.focused.host;
+      await fireEvent(
+        target,
+        "keyUp",
+        nativeEvent("keyup", { key, target: host, currentTarget: host, ...modifiers }),
+      );
+      await notifyFocus();
+    }
     if (
       target.type === "TextInput" &&
       target.props.editable !== false &&

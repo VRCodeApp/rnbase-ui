@@ -2,6 +2,7 @@ const comboboxPortableCases = {
   "autocomplete/root/AutocompleteRoot.test.tsx": [
     "<Autocomplete.Root /> › keyboard interactions › fills the input with the highlighted item on Space while the input is empty",
     "<Autocomplete.Root /> › drops a pending inline completion when readOnly is turned on",
+    "<Autocomplete.Root /> › does not fill the input with the highlighted item when readOnly",
     "<Autocomplete.Root /> › prop: autoHighlight › highlights the first item when opening via ArrowDown",
     "<Autocomplete.Root /> › prop: keepHighlight › keeps the current highlight when the pointer leaves the list",
     "<Autocomplete.Root /> › prop: keepHighlight › clears the highlight when the pointer leaves the list without keepHighlight",
@@ -91,6 +92,14 @@ const comboboxPortableCases = {
     "<Combobox.Root /> › selection behavior › multiple › restores the highlight when clearing with the input outside the popup",
     '<Combobox.Root /> › keyboard interaction › clicking on "listbox" keeps the focus on the input',
     "<Combobox.Root /> › prop: readOnly › should render readOnly state on the input",
+    "<Combobox.Root /> › prop: readOnly › should browse the items with the arrow keys when readOnly",
+    "<Combobox.Root /> › prop: readOnly › should report arrow-key highlights as keyboard-driven when readOnly",
+    "<Combobox.Root /> › prop: readOnly › should not commit a value with Enter on a highlighted item when readOnly",
+    "<Combobox.Root /> › aria attributes › sets aria-controls to the dialog popup on trigger",
+    "<Combobox.Root /> › aria attributes › points aria-controls at a custom popup id on the trigger",
+    "<Combobox.Root /> › aria attributes › points aria-controls at a popup id supplied through the render prop",
+    "<Combobox.Root /> › coverage edge cases › restores the first highlight after an always-highlighted query becomes empty",
+    "<Combobox.Root /> › prop: autoHighlight › highlights the first matching item after typing (multiple mode)",
     '<Combobox.Root /> › prop: multiple › clears the input with the "input-clear" reason and the item click event on pointer selection',
     '<Combobox.Root /> › prop: multiple › clears the input with the "input-clear" reason and the originating keydown event on keyboard selection',
     "<Combobox.Root /> › prop: multiple › keeps the popup input focused through keyboard selection and restores the last selection",
@@ -123,6 +132,7 @@ const comboboxPortableCases = {
     "<Combobox.Trigger /> › interaction behavior › closes a popup opened with an arrow key",
     "<Combobox.Trigger /> › validates the $name value when blurred",
     "<Combobox.Trigger /> › prop: readOnly › does not commit a value with typeahead on a closed trigger",
+    "<Combobox.Trigger /> › prop: readOnly › opens on $name when readOnly",
     "<Combobox.Trigger /> › interaction behavior › opens popup when pressing ArrowDown or ArrowUp",
     "<Combobox.Trigger /> › aria attributes › sets aria-required attribute when required (input inside popup)",
     "<Combobox.Trigger /> › typeahead › selects item when typing after the popup has been opened and closed (items prop, strict: %s)",
@@ -278,5 +288,24 @@ const comboboxEditorResiduals = [
   remaining:
     "The native editor exposes editable=false. The separate DOM aria-readonly attribute has no stock TextInput equivalent.",
 }));
+comboboxEditorResiduals.push(
+  ...[
+    "should browse the items with the arrow keys when readOnly",
+    "should report arrow-key highlights as keyboard-driven when readOnly",
+    "should not commit a value with Enter on a highlighted item when readOnly",
+  ].map((title) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: `<Combobox.Root /> › prop: readOnly › ${title}`,
+    remaining:
+      "The renderer delivers press and keyboard events directly to the read-only TextInput handlers. Platform delivery to a non-editable editor still needs device verification.",
+  })),
+  {
+    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+    title:
+      "<Autocomplete.Root /> › does not fill the input with the highlighted item when readOnly",
+    remaining:
+      "The renderer delivers focus and keyboard events to the read-only TextInput handlers. Platform focus and key delivery still need device verification.",
+  },
+);
 
 module.exports = { comboboxPortableCases, comboboxBrowserGaps, comboboxEditorResiduals };

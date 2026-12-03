@@ -77,6 +77,7 @@ function comboboxPortableSource(path) {
       const disabledTrigger = title.endsWith(
         "ignores native keydown events on a disabled non-native trigger",
       );
+      const popupRelation = / › aria attributes › .*aria-controls.*popup/.test(title);
       const touchPopup = title.endsWith(
         "focuses the popup instead of its input when opened by touch",
       );
@@ -134,8 +135,9 @@ function comboboxPortableSource(path) {
           replace(node, `comboboxSelection(${node.expression.getText(source)}).${field}`);
         } else if (
           node.name.text === "id" &&
-          ts.isElementAccessExpression(node.expression) &&
-          node.expression.expression.getText(source) === "options"
+          ((ts.isElementAccessExpression(node.expression) &&
+            node.expression.expression.getText(source) === "options") ||
+            (popupRelation && node.expression.getText(source) === "popup"))
         ) {
           replace(node, `nativeHostId(${node.expression.getText(source)})`);
         }
@@ -180,7 +182,14 @@ function comboboxPortableSource(path) {
       }
       for (const call of findAll(fixture, ts.isCallExpression)) {
         const name = callName(call.expression);
-        if (leavesSuggestionList && name === "fireEvent.pointerLeave") {
+        if (
+          popupRelation &&
+          name === "screen.getAllByRole.find" &&
+          call.expression.expression.arguments[0]?.text === "combobox"
+        ) {
+          const query = ts.isNonNullExpression(call.parent) ? call.parent : call;
+          replace(query, 'screen.getByRole("combobox", { name: "trigger" })');
+        } else if (leavesSuggestionList && name === "fireEvent.pointerLeave") {
           helpers.add("comboboxPointer");
           replace(
             call,
@@ -201,6 +210,17 @@ function comboboxPortableSource(path) {
           helpers.add("comboboxKeyboard");
           replace(call.expression, "comboboxKeyboard");
           if (bubbles) edits.push([call.arguments[0].end, call.arguments[0].end, ", true"]);
+        } else if (name === "document.getElementById") {
+          helpers.add("comboboxNativeId");
+          replace(call.expression, "comboboxNativeId");
+        } else if (
+          name === "user.clear" &&
+          title.endsWith(
+            "restores the first highlight after an always-highlighted query becomes empty",
+          )
+        ) {
+          helpers.add("comboboxClear");
+          replace(call.expression, "comboboxClear");
         } else if (
           mouseTrigger &&
           name === "user.click" &&

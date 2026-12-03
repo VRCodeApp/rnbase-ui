@@ -161,6 +161,12 @@ import { isNativeComboboxInputFocused, nativeComboboxContains } from '../utils/n
     );
     after(clearRestore, "\n        if (!hasItems && !hasFilteredItemsProp) return;");
     replace(
+      "const listIsNavigable = open || inline || store.state.positionerElement?.hidden === false;",
+      `const directList = store.state.listElement;
+      const listIsNavigable = open || inline ||
+        (directList != null && store.state.positionerElement === directList);`,
+    );
+    replace(
       "const resolvedPopupRef: React.RefObject<HTMLElement | null> = React.useMemo($FACTORY, $DEPS);",
       "const resolvedPopupRef = popupRef;",
     );
