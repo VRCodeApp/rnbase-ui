@@ -174,7 +174,7 @@ export function NavigationFixture({
     }
     const nativeEvent = activationKey.current
       ? { ...activationKey.current, type: "keydown" }
-      : { ...event.nativeEvent, type: "click" };
+      : event.nativeEvent;
     activationKey.current = null;
     click.reference.onClick({ ...event, currentTarget: referenceRef.current, nativeEvent });
   }

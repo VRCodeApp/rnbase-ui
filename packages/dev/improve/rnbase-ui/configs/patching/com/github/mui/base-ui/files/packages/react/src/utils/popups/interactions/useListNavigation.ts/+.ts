@@ -23,7 +23,7 @@ export default definePatch({
 } from "../../../internals/composite/listIndex";
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
-import { nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
+import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
 import { focusNativeHardwareMenuTarget } from "../../../internals/NativeHardwareKeyScope.native";`,
       );
@@ -118,6 +118,14 @@ const initialized = React.useRef(false);
 
 const pointerModality = React.useRef(false);
 
+const pendingInitialFocus = React.useRef<{ index: number; frame?: number } | null>(null);
+
+const cancelInitialFocus = useStableCallback(() => {
+    const pending = pendingInitialFocus.current;
+    pendingInitialFocus.current = null;
+    if (pending?.frame != null) cancelAnimationFrame(pending.frame);
+  });
+
 const navigableDisabledIndices = navigateUnmounted
     ? Object.assign(
         (index: number) =>
@@ -146,7 +154,8 @@ const initialize = useStableCallback(() => {
       return;
     }
     const event = lastOpenKey.current;
-    const eventType = store.context.openEvent?.type;
+    const openEvent = store.context.openEvent;
+    const eventType = openEvent?.type;
     const keyboard = event != null || eventType === "keydown" || eventType === "keyup";
     const hasItems = navigateUnmounted
       ? listRef.current.length > 0
@@ -171,6 +180,13 @@ const initialize = useStableCallback(() => {
         ? getMaxListIndex(listRef, excluded)
         : getMinListIndex(listRef, excluded);
       if (hasNavigableIndex(index)) {
+        // Allow a pointer to leave the initial item before issuing its focus command.
+        // Keyboard navigation and a menu's native focus scheduler have their own timing.
+        if (focusItemOnOpen === true && !virtual && !nativeInitialItem && !keyboard &&
+            openEvent && !isNativeKeyboardActivation(openEvent) &&
+            (eventType === "click" || "changedTouches" in openEvent)) {
+          pendingInitialFocus.current = { index };
+        }
         navigate(index, event ?? undefined);
       }
     }
@@ -181,6 +197,7 @@ React.useLayoutEffect(() => {
       return undefined;
     }
     if (!open) {
+      cancelInitialFocus();
       pointerModality.current = false;
       if (initialized.current || activeIndex != null) {
         initialized.current = false;
@@ -198,13 +215,29 @@ React.useLayoutEffect(() => {
       unsubscribe?.();
       cancelAnimationFrame(frame);
     };
-  }, [activeIndex, enabled, initialize, nativeInitialItem, navigate, open, positioner]);
+  }, [activeIndex, cancelInitialFocus, enabled, initialize, nativeInitialItem, navigate, open, positioner]);
 
 React.useLayoutEffect(() => {
-    if (enabled && open && !virtual && activeIndex != null) {
-      listRef.current[activeIndex]?.focus?.();
+    if (!enabled || !open || virtual || activeIndex == null) {
+      return undefined;
     }
-  }, [activeIndex, enabled, listRef, open, virtual]);`,
+    const item = listRef.current[activeIndex];
+    const pending = pendingInitialFocus.current;
+    if (pending?.index !== activeIndex) {
+      cancelInitialFocus();
+      item?.focus?.();
+      return undefined;
+    }
+    pending.frame = requestAnimationFrame(() => {
+      if (pendingInitialFocus.current !== pending) return;
+      pendingInitialFocus.current = null;
+      if (store.select("open") && item && item.isConnected !== false &&
+          listRef.current[activeIndex] === item) {
+        item.focus?.();
+      }
+    });
+    return cancelInitialFocus;
+  }, [activeIndex, cancelInitialFocus, enabled, listRef, open, store, virtual]);`,
         );
         body.remove(
           "const anchorElement",
@@ -295,6 +328,8 @@ React.useLayoutEffect(() => {
     if (key !== "Home" && key !== "End" && !gridMove && !isMainOrientationKey(key, orientation)) {
       return;
     }
+    const pendingIndex = pendingInitialFocus.current?.index;
+    cancelInitialFocus();
     pointerModality.current = false;
     const items = listRef.current;
     const minIndex = getMinListIndex(listRef, navigableDisabledIndices);
@@ -331,6 +366,9 @@ React.useLayoutEffect(() => {
               maxIndex,
             }).index;
     stopEvent(event);
+    if (pendingIndex === next && activeIndex === next) {
+      items[next]?.focus?.();
+    }
     navigate(hasNavigableIndex(next) ? next : null, event);
   });
 
@@ -368,8 +406,9 @@ const onReferenceFocus = useStableCallback((event: React.FocusEvent) => {
 
 const onItemFocus = useStableCallback((event: React.FocusEvent) => {
     const index = listRef.current.indexOf(event.currentTarget);
-    if (store.select("open") && !virtual && index >= 0 && index !== activeIndex) {
-      navigate(index, event);
+    if (store.select("open") && !virtual && index >= 0) {
+      cancelInitialFocus();
+      if (index !== activeIndex) navigate(index, event);
     }
   });
 
@@ -386,13 +425,18 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
     if (event.nativeEvent?.pointerType === "touch") return;
     if (virtual) {
       navigate(null, event);
-    } else if (focusOnPointerLeave && focusItemOnHover && pointerModality.current && store.select("open")) {
+    } else if (focusItemOnHover && store.select("open")) {
+      const pending = pendingInitialFocus.current?.index === activeIndex;
+      if (!pending && (!focusOnPointerLeave || !pointerModality.current)) return;
       const activeItem = listRef.current[activeIndex ?? -1];
       if (activeItem !== event.currentTarget) return;
-      const related = event.relatedTarget;
-      if (related && listRef.current.some((item) => item === related || item?.contains?.(related as Node))) return;
+      const related = event.relatedTarget ?? event.nativeEvent?.relatedTarget;
+      if (related && typeof related === "object" &&
+          listRef.current.some((item) => item === related || item?.contains?.(related as Node))) return;
+      cancelInitialFocus();
       navigate(null, event);
-      focusOnPointerLeave();
+      // No focus had landed inside the list when this request was cancelled.
+      if (!pending) focusOnPointerLeave?.();
     }
   });`,
         );

@@ -74,6 +74,7 @@ const listNavigationTitles = [
   "prop: openOnArrowKeyDown › does not open on ArrowDown when false",
   "prop: openOnArrowKeyDown › does not open on ArrowUp when false",
   "prop: disabledIndices › indices are skipped in focus order",
+  "prop: focusItemOnHover › cancels pending item focus when the pointer leaves before focus lands",
   "prop: focusItemOnHover › true - focuses item on hover and syncs the active index",
   "prop: focusItemOnHover › true - syncs an item on hover when activeIndex is null but selectedIndex matches",
   "prop: focusItemOnHover › false - does not focus item on hover and does not sync the active index",
@@ -168,6 +169,10 @@ const navigationResiduals = new Map(
       "Checks the active index using native hidden item metadata. The public grid item does not automatically infer hidden metadata from the host style.",
     ],
     [
+      "prop: focusItemOnHover › cancels pending item focus when the pointer leaves before focus lands",
+      "A real native responder press selects the mounted item before the hook's deferred focus command. Mouse leave to a separate host clears selection, navigates to null and cancels the command without focusing the item or popup. The renderer also drains stale callbacks. Browser activeElement and physical pointer and focus delivery remain separate.",
+    ],
+    [
       "prop: focusItemOnHover › clears the active item when the pointer leaves a clipped container while still within the item bounds",
       "Checks the native pointer-leave payload, selected state, and null navigation callback. Actual clipped-container hit testing and native focus ownership require a device.",
     ],
@@ -249,13 +254,6 @@ function privateListDisposition(file, title) {
           : [title],
       };
     }
-    if (title.endsWith("cancels pending item focus when the pointer leaves before focus lands")) {
-      return {
-        status: "browser-only",
-        reason:
-          "The browser-guarded test holds and drains the DOM enqueueFocus animation-frame queue. The native hook invokes the ref focus command in a layout effect and has no pending frame for pointer leave to cancel. Whether an OS queues focus after the imperative command requires device observation.",
-      };
-    }
   }
   return undefined;
 }
@@ -274,4 +272,11 @@ module.exports = {
   dedicatedCases,
   privateListApiImport,
   privateListDisposition,
+  nativeContracts: {
+    "private-list-navigation.native.test.tsx": {
+      "native pending list focus › keeps initial focus pending across touch leave and transitions between items": 1,
+      "native pending list focus › lets %s supersede the pending initial item focus": 2,
+      "native pending list focus › ignores a retired focus callback after closing and reopening": 1,
+    },
+  },
 };

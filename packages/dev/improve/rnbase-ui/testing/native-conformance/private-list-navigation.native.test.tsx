@@ -1,7 +1,9 @@
 import * as React from "react";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { PortalHost } from "@rnbase-ui/react/host";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { holdFrames } from "#floating-focus-replay-fixture";
+import { nativePublicHost } from "#overlay-fixture";
 import { NavigationFixture, type NavigationFixtureProps } from "#private-list-navigation-fixture";
 import { NestedNavigationFixture } from "#private-list-nested-fixture";
 import { deliverPrivateListKey } from "#private-list-store";
@@ -51,6 +53,23 @@ const mouseMove = () =>
   fireEvent(option(1), "pointerMove", {
     nativeEvent: { pointerType: "mouse", movementX: 10, movementY: 10 },
   });
+
+async function openWithPendingFocus(props: NavigationFixtureProps = {}) {
+  const frames = holdFrames();
+  const onNavigate = jest.fn();
+  const { onFocusRequest } = await setup({ ...props, focusItemOnOpen: true, onNavigate });
+  await userEvent.setup().press(reference());
+  expect(option(0)).toBeSelected();
+  expect(onNavigate.mock.calls).toEqual([[0]]);
+  return { frames, onNavigate, onFocusRequest };
+}
+
+function leaveFirst(
+  pointerType: "mouse" | "touch" = "mouse",
+  relatedTarget: object | null = nativePublicHost(reference()),
+) {
+  return fireEvent(option(0), "pointerLeave", { nativeEvent: { pointerType }, relatedTarget });
+}
 
 const fruits = [
   "apple",
@@ -292,14 +311,18 @@ describe("useListNavigation", () => {
 
   describe("prop: focusItemOnOpen", () => {
     it("focuses the first item on click when true", async () => {
-      const { onFocusRequest } = await setup({ focusItemOnOpen: true });
-      await click();
+      const { frames, onFocusRequest } = await openWithPendingFocus();
+      expect(onFocusRequest).not.toHaveBeenCalled();
+      await frames.next();
       requestedFocus(0, onFocusRequest);
+      expect(onFocusRequest).toHaveBeenCalledTimes(1);
     });
 
     it("does not focus the first item on click when false", async () => {
+      const frames = holdFrames();
       const { onFocusRequest } = await setup({ focusItemOnOpen: false });
-      await click();
+      await userEvent.setup().press(reference());
+      await frames.next();
       expect(option(0)).not.toBeSelected();
       expect(onFocusRequest).not.toHaveBeenCalled();
     });
@@ -393,6 +416,24 @@ describe("useListNavigation", () => {
   });
 
   describe("prop: focusItemOnHover", () => {
+    it("cancels pending item focus when the pointer leaves before focus lands", async () => {
+      const { frames, onNavigate, onFocusRequest } = await openWithPendingFocus({
+        pointerLeavesToPopup: true,
+      });
+      const queued = [...frames.pending];
+      expect(queued.length).toBeGreaterThan(0);
+      expect(onFocusRequest).not.toHaveBeenCalled();
+
+      await leaveFirst();
+      await frames.next();
+      expect(onFocusRequest).not.toHaveBeenCalled();
+      expect(option(0)).not.toBeSelected();
+      expect(onNavigate.mock.calls).toEqual([[0], [null]]);
+      for (const [id] of queued) expect(frames.cancel).toHaveBeenCalledWith(id);
+      await act(() => queued.forEach(([, callback]) => callback(0)));
+      expect(onFocusRequest).not.toHaveBeenCalled();
+    });
+
     it("true - focuses item on hover and syncs the active index", async () => {
       const onNavigate = jest.fn();
       const { onFocusRequest } = await setup({ onNavigate, pointerLeavesToPopup: true });
@@ -400,8 +441,9 @@ describe("useListNavigation", () => {
       await mouseMove();
       requestedFocus(1, onFocusRequest);
       await fireEvent(option(1), "pointerLeave", { nativeEvent: { pointerType: "mouse" } });
-      expect(onFocusRequest).toHaveBeenLastCalledWith("floating");
-      expect(onNavigate).toHaveBeenCalledWith(1);
+      expect(option(1)).not.toBeSelected();
+      expect(onFocusRequest.mock.calls).toEqual([["item-1"], ["floating"]]);
+      expect(onNavigate.mock.calls).toEqual([[1], [null]]);
     });
 
     it("true - syncs an item on hover when activeIndex is null but selectedIndex matches", async () => {
@@ -769,5 +811,51 @@ describe("useListNavigation", () => {
     await keyPress("ArrowDown");
     await keyPress("Home");
     highlighted("two");
+  });
+});
+
+describe("native pending list focus", () => {
+  it("keeps initial focus pending across touch leave and transitions between items", async () => {
+    const { frames, onNavigate, onFocusRequest } = await openWithPendingFocus();
+    await leaveFirst("touch");
+    await leaveFirst("mouse", nativePublicHost(option(1)));
+    expect(option(0)).toBeSelected();
+    expect(onNavigate.mock.calls).toEqual([[0]]);
+    expect(onFocusRequest).not.toHaveBeenCalled();
+
+    await frames.next();
+    requestedFocus(0, onFocusRequest);
+    expect(onFocusRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["ArrowDown", 1],
+    ["Home", 0],
+  ] as const)("lets %s supersede the pending initial item focus", async (key, index) => {
+    const { frames, onFocusRequest } = await openWithPendingFocus();
+    const queued = [...frames.pending.values()];
+    expect(onFocusRequest).not.toHaveBeenCalled();
+    await floatingKey(key);
+    requestedFocus(index, onFocusRequest);
+    await frames.next();
+    await act(() => queued.forEach((callback) => callback(0)));
+    expect(onFocusRequest.mock.calls).toEqual([["item-" + index]]);
+  });
+
+  it("ignores a retired focus callback after closing and reopening", async () => {
+    const { frames, onNavigate, onFocusRequest } = await openWithPendingFocus();
+    const retired = [...frames.pending.values()];
+    await floatingKey("Escape");
+    expect(screen.queryByTestId("floating")).toBeNull();
+    expect(onNavigate.mock.calls).toEqual([[0], [null]]);
+    await userEvent.setup().press(reference());
+    expect(option(0)).toBeSelected();
+    expect(onNavigate.mock.calls).toEqual([[0], [null], [0]]);
+    await act(() => retired.forEach((callback) => callback(0)));
+    expect(onFocusRequest).not.toHaveBeenCalled();
+
+    await frames.next();
+    requestedFocus(0, onFocusRequest);
+    expect(onFocusRequest).toHaveBeenCalledTimes(1);
   });
 });
