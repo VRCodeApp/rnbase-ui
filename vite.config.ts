@@ -49,6 +49,7 @@ export default defineConfig({
       "packages/dev/improve/rnbase-ui/testing/host/*.native.test.{jsx,ts,tsx}",
       "packages/dev/improve/rnbase-ui/testing/host/generated.web.test.tsx",
       "packages/dev/improve/rnbase-ui/testing/native-conformance/**/*.native.test.{jsx,ts,tsx}",
+      "packages/dev/improve/rnbase-ui/testing/native-conformance/e2e-*.test.tsx",
     ],
   },
   run: {
