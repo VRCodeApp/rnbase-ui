@@ -1,3 +1,4 @@
+const focusDismiss = require("#private-focus-dismiss-selection");
 const ts = require("typescript-js");
 const { arrayLiteralOf, callName, findAll } = require("#upstream");
 
@@ -402,6 +403,7 @@ const hoverPopupCases = [
 ].map((title) => `useHoverPopupInteraction › ${title}`);
 
 const dedicatedCases = {
+  ...focusDismiss.dedicatedCases,
   [`${pathPrefix}${inlineRectPath}`]: {
     "preview-card-geometry.native.test.tsx": [inlineFocusCase, ...measuredInlineCases],
   },
@@ -414,6 +416,7 @@ const dedicatedCases = {
 };
 
 const behaviorResiduals = [
+  ...focusDismiss.behaviorResiduals,
   ...measuredInlineCases.map((title) => ({
     file: `src/${pathPrefix}${inlineRectPath}`,
     title,
@@ -429,6 +432,7 @@ const behaviorResiduals = [
 
 const hoverIntent = "Preview Card native hover intent";
 const nativeContracts = {
+  ...focusDismiss.nativeContracts,
   "preview-card-hover-intent.native.test.tsx": Object.fromEntries(
     [
       "closes immediately for a pen leaving the measured corridor",
@@ -447,6 +451,8 @@ const nativeContracts = {
 
 function popupUtilityDisposition(file, title) {
   if (!file.startsWith(`src/${pathPrefix}`)) return undefined;
+  const focusDismissResult = focusDismiss.disposition(file, title);
+  if (focusDismissResult) return focusDismissResult;
   const path = file.slice(`src/${pathPrefix}`.length);
   if (path === safePolygonPath && measuredSafePolygonCases.includes(title)) {
     return {

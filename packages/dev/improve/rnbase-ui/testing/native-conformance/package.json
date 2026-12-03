@@ -43,6 +43,8 @@
     "#selection-collections": "./selection-collections.cjs",
     "#selection-controls": "./selection-controls.cjs",
     "#selection-overlays": "./selection-overlays.cjs",
+    "#popup-focus-dismiss-fixture": "./popup-focus-dismiss-fixture.ts",
+    "#private-focus-dismiss-selection": "./private-focus-dismiss-selection.cjs",
     "#selection-popup-utilities": "./selection-popup-utilities.cjs",
     "#selection-preview-card": "./selection-preview-card.cjs",
     "#selection-utilities": "./selection-utilities.cjs",
