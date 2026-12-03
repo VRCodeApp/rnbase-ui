@@ -46,7 +46,14 @@ jest.mock("react-native", () => {
             name === scopeName || native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name) =>
             name === scopeName
-              ? { NativeProps: { menuBindings: "Array", menuTabAnchor: "Map" } }
+              ? {
+                  NativeProps: {
+                    menuBindings: "Array",
+                    menuTabAnchor: "Map",
+                    dialogKeyboardMode: "String",
+                    popoverTabBindings: "Array",
+                  },
+                }
               : native.UIManager.getViewManagerConfig(name),
         };
       }
@@ -195,6 +202,7 @@ export async function renderMenuKeyboard(
     observeText = false,
     observeContainment = false,
     deliverFocusTransitions = false,
+    wrapPortalHost = true,
   } = {},
 ) {
   current = {
@@ -213,12 +221,13 @@ export async function renderMenuKeyboard(
     const target = current.hosts.get(current.focused);
     return target?.input ? target.host : undefined;
   });
-  const result = await renderMeasuredCollection(render, <MenuFixture element={element} />);
+  const wrap = (fixture) => (wrapPortalHost ? <MenuFixture element={fixture} /> : fixture);
+  const result = await renderMeasuredCollection(render, wrap(element));
   current.layout = result.layoutNewPositioners;
   return {
     ...result,
     async rerender(updated) {
-      await result.rerender(<MenuFixture element={updated} />);
+      await result.rerender(wrap(updated));
       await current.layout();
     },
     user: {
@@ -546,6 +555,7 @@ function findScope(tag, key, node) {
     (child) => child.props["data-test-menu-key-scope"] === "",
     {
       includeHidden: true,
+      deep: true,
     },
   );
   const bound = scopes.find((scope) => bindingsFor(scope, tag, key));

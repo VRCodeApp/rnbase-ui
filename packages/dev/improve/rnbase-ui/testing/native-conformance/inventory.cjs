@@ -188,7 +188,12 @@ function behaviorRows(file, source) {
       ) {
         throw new Error(`Expected distinct native parameter titles for ${file} › ${title}`);
       }
-      dedicated.set(node, { nativeFile, nativeTitle, parameterTitles });
+      dedicated.set(node, {
+        nativeFile,
+        nativeTitle,
+        parameterTitles,
+        ...(entry.coverageScope ? { coverageScope: entry.coverageScope } : {}),
+      });
     }
   }
   return cases.map((node) => {

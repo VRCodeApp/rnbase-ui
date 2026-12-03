@@ -11,12 +11,14 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /** Bounded Tab traversal for a Dialog trap-focus portal in the current Android window. */
 final class RnbaseDialogKeyboard {
   private final ViewGroup scope;
   private final Predicate<View> isDialogBoundary;
+  private final BiPredicate<View, View> isTriggerPopup;
   private final Map<Integer, Long> pressed = new HashMap<>();
   private String mode;
   private View popupFallback;
@@ -29,9 +31,11 @@ final class RnbaseDialogKeyboard {
         @Override public void onViewDetachedFromWindow(View view) { restorePopup(); }
       };
 
-  RnbaseDialogKeyboard(ViewGroup scope, Predicate<View> isDialogBoundary) {
+  RnbaseDialogKeyboard(ViewGroup scope, Predicate<View> isDialogBoundary,
+      BiPredicate<View, View> isTriggerPopup) {
     this.scope = scope;
     this.isDialogBoundary = isDialogBoundary;
+    this.isTriggerPopup = isTriggerPopup;
   }
 
   boolean isBoundary() {
@@ -110,14 +114,22 @@ final class RnbaseDialogKeyboard {
   }
 
   boolean handleTab(KeyEvent event) {
-    if (!"trap".equals(mode) || event.getKeyCode() != KeyEvent.KEYCODE_TAB
+    if (mode == null || event.getKeyCode() != KeyEvent.KEYCODE_TAB
         || event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
         || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))) return false;
     View focused = scope.findFocus();
     if (!isInScope(focused) || !focused.hasWindowFocus()) return false;
 
-    pressed.put(event.getDeviceId(), event.getDownTime());
     int direction = event.isShiftPressed() ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
+    // Ordinary modal windows delegate traversal. When Shift+Tab wraps from an open
+    // trigger into its own portaled content, resolve the wrap within the enclosing Dialog.
+    if (!"trap".equals(mode)) {
+      if (direction != View.FOCUS_BACKWARD) return false;
+      View candidate = focused.focusSearch(direction);
+      if (isInScope(candidate) || !isTriggerPopup.test(focused, candidate)) return false;
+    }
+
+    pressed.put(event.getDeviceId(), event.getDownTime());
     Set<View> visited = new HashSet<>();
     visited.add(focused);
     FocusFinder finder = FocusFinder.getInstance();

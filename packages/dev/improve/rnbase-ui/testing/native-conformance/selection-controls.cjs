@@ -1210,6 +1210,15 @@ const detachedViewportAnimation =
   "<ScrollArea.Viewport /> › subtree animations › ignores an animation finishing after its viewport unmounts";
 
 const dedicatedCases = {
+  "number-field/utils/getViewportRect.test.ts": {
+    "number-field-viewport-rect.native.test.tsx": [
+      "pads the element rect by half the teleport distance",
+      "collapses to the element rect for a zero teleport distance",
+    ].map((name) => ({
+      title: `getViewportRect › ${name}`,
+      coverageScope: "native-internal",
+    })),
+  },
   "fieldset/legend/FieldsetLegend.test.tsx": {
     "fieldset-server.native.test.tsx": [
       "<Fieldset.Legend /> › does not set `aria-labelledby` during SSR when legend is absent",

@@ -47,6 +47,10 @@ final class RnbaseMenuKeyboard {
     return anchorTag > 0;
   }
 
+  boolean hasAnchor(int tag) {
+    return isBoundary() && anchorTag == tag;
+  }
+
   boolean handleTab(KeyEvent event, View focused, boolean registered, Dispatch dispatch) {
     int device = event.getDeviceId();
     boolean held = Long.valueOf(event.getDownTime()).equals(pressed.get(device));

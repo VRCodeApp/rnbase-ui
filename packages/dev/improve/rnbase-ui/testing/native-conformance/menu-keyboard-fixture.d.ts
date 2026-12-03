@@ -69,5 +69,6 @@ export function renderMenuKeyboard(
     observeOrder?: boolean;
     observeContainment?: boolean;
     deliverFocusTransitions?: boolean;
+    wrapPortalHost?: boolean;
   },
 ): Promise<Awaited<ReturnType<typeof render>> & { layoutNewPositioners(): Promise<void> }>;
