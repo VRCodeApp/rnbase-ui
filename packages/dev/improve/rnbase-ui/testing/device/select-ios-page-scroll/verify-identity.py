@@ -81,8 +81,11 @@ def verify_package(package, archives, app, mapped):
 
 
 def main():
-    app, archives, runtime_path = (Path(name).resolve() for name in sys.argv[1:])
-    fixture = Path(__file__).resolve().parents[2] / "native-conformance/select-ios-page-scroll-fixture.tsx"
+    app, archives, runtime_path = (Path(name).resolve() for name in sys.argv[1:4])
+    fixture = (
+        Path(sys.argv[4]).resolve() if len(sys.argv) > 4 else
+        Path(__file__).resolve().parents[2] / "native-conformance/select-ios-page-scroll-fixture.tsx"
+    )
     upstream_repo = "repos/com/github/mui/base-ui"
     upstream = git("rev-parse", f"HEAD:{upstream_repo}").decode().strip()
     source_file = "packages/react/src/select/root/SelectRoot.test.tsx"

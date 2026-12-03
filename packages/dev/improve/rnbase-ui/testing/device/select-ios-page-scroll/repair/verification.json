@@ -1,0 +1,45 @@
+{
+  "repairCommit": "3e504158f1ed3d857f11629617d68844092f0e47",
+  "baselineEvidenceCommit": "ca41172bb4dcfa5b592598bbfdad98a3cc6f09d7",
+  "baselineIntegrationCommit": "b2607c25f4551223367cd614654846e867da5a66",
+  "upstreamAudit": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "tests": "packages/react/src/select/root/SelectRoot.test.tsx",
+    "lines": [2344, 2369],
+    "classification": "browser-only",
+    "widthRule": "positioner.offsetWidth >= document.documentElement.clientWidth - 20",
+    "hookSha256": "b221ef284bb6d45361904eadaf30153f8466623ac7d8b56f6c265b0af82e6471"
+  },
+  "device": {
+    "baselineTrials": 17,
+    "repairedTrials": 17,
+    "ownershipActionChecks": 20,
+    "durationMs": 700,
+    "panDeltaPt": [0, -105],
+    "stimErrors": {
+      "stockReplay": 0,
+      "ownershipReplay": 0
+    }
+  },
+  "checks": {
+    "vp check": { "errors": 0, "warnings": 42 },
+    "vp test run": { "passed": 2, "failed": 0 },
+    "vp run check:rn:tooling": { "errors": 0, "warnings": 0 },
+    "vp run test:rn:ast": { "passed": 18, "failed": 0 },
+    "vp run test:rn:package": { "passed": 5, "failed": 0 },
+    "vp run test:rn:native": { "suites": 21, "passed": 227, "failed": 0 },
+    "vp run test:rn:native-conformance": {
+      "testPathPattern": "behavior--select--root|/select(-trigger-release|-popup-lifecycle|-focus-routing|-alignment|-viewport)?\.native\.test",
+      "suites": 7,
+      "passed": 186,
+      "failed": 0
+    },
+    "vp run test:rn:native-react-types": {
+      "passed": true,
+      "compilerModes": ["nodenext", "bundler"],
+      "negativeAssertionsPerMode": 125
+    },
+    "strictNativeFixtureTypecheck": { "passed": true, "fixtures": 2 },
+    "vp run build:rn": { "passed": true }
+  }
+}

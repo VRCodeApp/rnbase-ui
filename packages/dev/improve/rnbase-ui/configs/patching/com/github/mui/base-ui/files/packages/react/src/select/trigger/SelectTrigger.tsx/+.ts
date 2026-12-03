@@ -100,7 +100,7 @@ import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
-import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, resetNativeSelectMouse, startNativeSelectMouse } from '../utils/nativeSelect.native';`,
+import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, resetNativeSelectMouse, startNativeSelectMouse, useNativeSelectTouchScrollLock } from '../utils/nativeSelect.native';`,
     );
     replace("const SELECTED_DELAY = 400;");
     replace(
@@ -127,6 +127,7 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
     after(
       find("const setFocused = useSetFieldFocused(disabled, triggerRef);"),
       `
+  const touchScrollLockProps = useNativeSelectTouchScrollLock(store);
   const fieldLabel = useNativeLabelAction(id, !disabled, () => triggerRef.current?.focus?.(), triggerRef);
   const destination = React.useContext(NativePortalDestinationContext);
   useIsoLayoutEffect(() => () => resetNativeSelectMouse(store), [store, destination]);
@@ -135,9 +136,11 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
     return undefined;
   }, [store, open]);`,
     );
-    after(
-      find("const props = validation.getValidationProps(disabled, mergedProps);"),
+    replace(
+      "const props = validation.getValidationProps(disabled, mergedProps);",
       `
+  const props = validation.getValidationProps(disabled,
+    touchScrollLockProps ? mergeProps(mergedProps, touchScrollLockProps) : mergedProps);
   if (hasNativeSelectAutofill && !render && typeof props.children !== 'function') {
     props.children = <>{props.children}<NativeSelectAutofill triggerRef={triggerRef} disabled={disabled} /></>;
   }`,

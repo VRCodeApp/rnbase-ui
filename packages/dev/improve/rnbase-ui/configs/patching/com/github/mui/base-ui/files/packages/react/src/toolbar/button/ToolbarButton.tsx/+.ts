@@ -7,6 +7,7 @@ export default definePatch({
     const anchor = importFrom("../../internals/use-button");
     edits.push(
       anchor.replace(`${anchor.text()}
+import { Button } from '../../button/Button';
 import { mergeProps } from '../../merge-props';
 import { MenuTrigger } from '../../menu/trigger/MenuTrigger';
 import { SwitchRoot } from '../../switch/root/SwitchRoot';
@@ -42,12 +43,12 @@ import type { HTMLProps } from '../../internals/types';`),
             onKeyDown: disabled ? undefined : merged.onKeyDown,
           });
           const rendersComponent = React.isValidElement(render) && typeof render.type !== 'string';
-          const ownsActivation = renderElement?.type === SwitchRoot ||
+          const ownsActivation = renderElement?.type === Button ||
+            renderElement?.type === SwitchRoot ||
             renderElement?.type === MenuTrigger;
           return {
             ...buttonProps,
-            // Switch and Menu.Trigger activate their own state and call the
-            // composed button callbacks. Keep their handler in charge.
+            // Let the rendered control run its default action and composed callbacks together.
             ...(ownsActivation ? {
               onKeyDown: disabled ? undefined : merged.onKeyDown,
               onKeyUp: merged.onKeyUp,
