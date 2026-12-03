@@ -175,7 +175,9 @@ async function pressNativeTarget(target, eventName) {
 
 async function render(element, { strict, selectFixture } = {}) {
   const wrap = (node) => (strict ? React.createElement(React.StrictMode, null, node) : node);
-  const result = await renderFixture(wrap(element));
+  // Bind screen to the native root before a mount-time Profiler callback can query it.
+  const result = await renderFixture(React.createElement(View));
+  await result.rerender(wrap(element));
   const user = result.user;
   return {
     ...result,

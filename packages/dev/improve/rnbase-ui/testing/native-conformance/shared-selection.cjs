@@ -180,6 +180,12 @@ for (const [part, file] of Object.entries(rootInvocations)) {
       "allows a custom `id` prop",
     ]);
   }
+  addCases(registration, `${popup} › animations`, [
+    "removes the popup when there is no exit animation defined",
+  ]);
+  addCases(registration, `${popup} › prop: onOpenChangeComplete without animations`, [
+    "is called on open in the commit that mounts the popup",
+  ]);
   addCases(registration, `${popup} › prop: onOpenChangeComplete`, [
     "is not called on mount when closed",
     "is called on open when there is no enter animation",
