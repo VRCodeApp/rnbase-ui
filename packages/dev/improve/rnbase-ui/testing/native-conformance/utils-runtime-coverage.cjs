@@ -9,6 +9,7 @@ const replay = [
   "getReactElementRef.test.tsx",
   "mergeCleanups.test.ts",
   "store/Store.test.ts",
+  "store/StoreInspector.test.tsx",
   "store/createSelector.test.ts",
   "store/createSelectorMemoized.test.ts",
   "stringifyLocale.test.ts",
@@ -29,8 +30,6 @@ const open = {
     "Requires DOM form ownership, form.elements ordering and HTML submit controls.",
   "shadowDom.test.ts":
     "Requires DOM ancestry, composed event paths, selector validation and ShadowRoot slotting.",
-  "store/StoreInspector.test.tsx":
-    "The installed native StoreInspector is a null component. The circular-reference label is rendered by the web inspector.",
   "visuallyHidden.test.tsx":
     "Requires CSS scrollWidth/clientWidth, page scrollY after HTML input focus, or getBoundingClientRect at the viewport edge.",
 };

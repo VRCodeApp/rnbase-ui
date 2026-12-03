@@ -2464,7 +2464,7 @@ behaviorResiduals.push({
   file: "src/menu/root/MenuRoot.detached-triggers.test.tsx",
   title: detachedControlled,
   remaining:
-    "The native renderer verifies controlled open and trigger IDs from the public change details with the native StoreInspector export present. The native inspector supplies no UI or browser store serialization.",
+    "The native renderer verifies controlled open and trigger IDs from the public change details and reads the active trigger ID in the live native StoreInspector. The browser inspector's separately positioned portal window, drag, and resizing are browser-specific.",
 });
 behaviorResiduals.push({
   file: "src/menu/root/MenuRoot.detached-triggers.test.tsx",

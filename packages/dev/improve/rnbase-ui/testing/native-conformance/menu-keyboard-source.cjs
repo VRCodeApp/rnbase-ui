@@ -708,13 +708,32 @@ function menuKeyboardEdits(source, _path, wanted) {
     );
     edits.push([submenu.tagName.end, submenu.tagName.end, ' data-testid="submenu-hover-popup"']);
   }
-  if (tests.some((test) => testName(test) === detachedControlled)) {
+  const inspectedMenu = tests.find((test) => testName(test) === detachedControlled);
+  if (inspectedMenu) {
     const inspector = source.statements.find(
       (node) => node.moduleSpecifier?.text === "@base-ui/utils/store",
     );
     replace(inspector.moduleSpecifier, '"@rnbase-ui/utils/store"');
     edits.push([0, 0, 'import { menuEventHostId } from "#menu-keyboard-fixture";\n']);
     const app = findAll(source, ts.isFunctionDeclaration).find((node) => node.name?.text === "App");
+    const inspectorElement = findAll(app, ts.isJsxSelfClosingElement).find(
+      (node) => text(node.tagName) === "StoreInspector",
+    );
+    const lastPlayback = findAll(
+      inspectedMenu,
+      (node) =>
+        ts.isExpressionStatement(node) && text(node) === "await expectOpenWith('Playback');",
+    ).at(-1);
+    if (!inspectorElement || !lastPlayback)
+      throw new Error("Missing detached Menu inspector proof");
+    edits.push([inspectorElement.attributes.end, inspectorElement.attributes.end, " defaultOpen"]);
+    edits.push([
+      lastPlayback.end,
+      lastPlayback.end,
+      `\n      await waitFor(() => {
+        expect(screen.getAllByText(/"activeTriggerId": "second-trigger"/, { includeHiddenElements: true })).not.toHaveLength(0);
+      });`,
+    ]);
     for (const button of findAll(app, ts.isJsxElement).filter(
       (node) => text(node.openingElement.tagName) === "button",
     )) {

@@ -108,6 +108,7 @@ function textOf(node) {
 
 const screen = {
   getByTestId: (...args) => within(current.container).getByTestId(...args),
+  getByText: (...args) => within(current.container).getByText(...args),
 };
 
 module.exports = { act: React.act, createRenderer, renderHook, screen, textOf };

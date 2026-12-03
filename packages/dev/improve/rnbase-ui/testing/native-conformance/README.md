@@ -22,7 +22,9 @@ RNBASE_UTILS_RUNTIME_REPORT_FILE=/tmp/rnbase-utils-jest.json vp run --no-cache t
 
 The utility inventory covers 183 original rows in 27 files. Each row records the pinned declaration and its exact test title, including parameter expansions. The result report adds the native test outcome. Utility counts are independent of the React inventory below.
 
-The audited replay passes 159 rows across 23 suites, including seven partial replays. The inventory gives an open reason for each of the other 24 rows. These cover HTML forms, Shadow DOM, browser geometry and focus, and the web StoreInspector's circular-reference label. The native StoreInspector renders null.
+The audited replay passes 160 rows across 24 suites, including seven partial replays. The other 23 rows cover HTML forms, Shadow DOM, and browser geometry and focus.
+
+The StoreInspector replay checks the circular-reference label for a store reached through a Map. The inline native development panel reads live store and handle updates, labels repeated objects as shared references, and summarizes native host handles. The browser inspector uses a separate window with drag and resize controls.
 
 The hydration cases use the same React server dispatcher as the [native server boundary fixture](native-server-boundaries.native.test.tsx). The current client-only mount starts with `useIsHydrating() === false`. The simulated React 17 fallback starts with `true` and settles to `false` after the mount effect. On the server, both paths report hydrating and return false from `useIsHydrated`.
 
