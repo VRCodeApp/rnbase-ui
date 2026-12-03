@@ -79,19 +79,19 @@ function recordScroll(id: string, instance: NativeScrollView | null) {
   });
 }
 
-function measureField(scroller: string, baseTop: number, second = false) {
+function measureField(scroller: string, baseTop: number, second = false, height = 42) {
   const view = scrollViews.get(scroller)!;
   const input = second ? view.secondInput : view.input;
   if (!input) throw new Error(`ScrollView ${scroller} did not mount its editable field`);
   Object.defineProperty(input, "measureInWindow", {
     configurable: true,
-    value: (callback: Measure) => callback(16, baseTop - view.scroll.scrollTop, 358, 42),
+    value: (callback: Measure) => callback(16, baseTop - view.scroll.scrollTop, 358, height),
   });
   return input;
 }
 
-function focus(scroller: string, baseTop: number, second = false) {
-  field = measureField(scroller, baseTop, second);
+function focus(scroller: string, baseTop: number, second = false, height?: number) {
+  field = measureField(scroller, baseTop, second, height);
 }
 
 function focusHost(id = "scroll") {
@@ -826,6 +826,101 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
   });
 
   describe("alignment on Android", () => {
+    it.each([
+      {
+        name: "leaves a visible field in place on Android",
+        os: "android",
+        top: 430,
+        height: 40,
+        offset: 0,
+      },
+      {
+        name: "leaves a visible field in place on iOS",
+        os: "ios",
+        top: 430,
+        height: 40,
+        offset: 0,
+      },
+      {
+        name: "reveals a covered field by the minimum distance on Android",
+        os: "android",
+        top: 650,
+        height: 40,
+        offset: 198,
+      },
+      {
+        name: "reveals a covered field by the minimum distance on iOS",
+        os: "ios",
+        top: 650,
+        height: 40,
+        offset: 198,
+      },
+      {
+        name: "leaves a tall textarea that fits the visible band in place on Android",
+        os: "android",
+        top: 320,
+        height: 175,
+        offset: 0,
+      },
+      {
+        name: "reveals a covered tall textarea without hiding its bottom on Android",
+        os: "android",
+        top: 350,
+        height: 190,
+        offset: 45,
+      },
+      {
+        name: "aligns the top of a textarea taller than the visible band on Android",
+        os: "android",
+        top: 350,
+        height: 300,
+        offset: 50,
+      },
+    ] as const)("measured focus: $name", async ({ os, top, height, offset }) => {
+      jest.replaceProperty(Platform, "OS", os);
+      const scroller = scrollViews.get("scroll")!;
+      scroller.scroll.measureInWindow = (receive) => receive(0, 300, 390, 420);
+      await render(<Sheet multiline={height === 40 ? undefined : "short"} />);
+      focus("scroll", top, false, height);
+      expect(scroller.scroll.scrollTop).toBe(0);
+      await act(() => setIme(500));
+      await frames();
+
+      expect(scroller.scrollTo.mock.calls.map(([command]) => command.y)).toEqual(
+        offset ? [offset] : [],
+      );
+      expect(scroller.scroll.scrollTop).toBe(offset);
+      expect(field).toBe(scroller.input);
+      if (height <= 200) {
+        expect(top - offset).toBeGreaterThanOrEqual(300);
+        expect(top - offset + height).toBeLessThanOrEqual(500);
+      } else {
+        expect(top - offset).toBe(300);
+      }
+    });
+
+    it.each([
+      { name: "Android layout resize with the IME", os: "android", ime: true, expected: [198] },
+      { name: "iOS layout resize without the IME", os: "ios", ime: false, expected: [] },
+    ] as const)("resizing layout: $name", async ({ os, ime, expected }) => {
+      jest.replaceProperty(Platform, "OS", os);
+      const scroller = scrollViews.get("scroll")!;
+      let height = 520;
+      scroller.scroll.measureInWindow = (receive) => receive(0, 300, 390, height);
+      await render(<Sheet />);
+      focus("scroll", 650, false, 40);
+      await focusHost();
+      await frames();
+      expect(scroller.scrollTo).not.toHaveBeenCalled();
+
+      height = 420;
+      await fireEvent.layout(screen.getByTestId("scroll"), { x: 0, y: 300, width: 390, height });
+      if (ime) await act(() => setIme(500));
+      await frames();
+      expect(scroller.scrollTo.mock.calls.map(([command]) => command.y)).toEqual(expected);
+      expect(Keyboard.isVisible()).toBe(ime);
+    });
+
     it("re-issues a canceled alignment scroll within a few frames", async () => {
       jest.replaceProperty(Platform, "OS", "android");
       await render(<Sheet />);

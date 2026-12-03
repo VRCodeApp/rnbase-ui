@@ -1,7 +1,7 @@
 const { writeFileSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const ts = require("typescript-js");
-const { selectedNames } = require("#behavior-planning");
+const { dedicatedSelection, selectedNames } = require("#behavior-planning");
 const { generateTemporalSupport } = require("#temporal-cases");
 const {
   arrayLiteralOf,
@@ -1134,14 +1134,16 @@ function generate(directory, matchesFile = () => true) {
   }
   generateApiSuites(directory, matchesFile);
   for (const [path, mappings] of Object.entries(dedicatedCases)) {
-    const upstreamTests = findAll(sourceFile(path), isTest).map(testName);
+    const source = sourceFile(path);
+    const upstreamTests = findAll(source, isTest);
     for (const [file, titles] of Object.entries(mappings)) {
       if (!matchesFile(file)) continue;
       const nativeTests = findAll(readSource(join(__dirname, file)), isTest).map(testName);
-      for (const title of titles) {
+      for (const entry of titles) {
+        const { title, nativeTitle, matches } = dedicatedSelection(upstreamTests, source, entry);
         if (
-          upstreamTests.filter((name) => name === title).length !== 1 ||
-          nativeTests.filter((name) => name === title).length !== 1
+          matches.length !== 1 ||
+          nativeTests.filter((name) => name === nativeTitle).length !== 1
         ) {
           throw new Error(`Invalid dedicated mapping: ${path} › ${title} → ${file}`);
         }

@@ -372,6 +372,30 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const reopenTitle = "clears kept-mounted swipe state before descendant layout effects on reopen";
   const androidRetryTitle =
     "alignment on Android › re-issues a canceled alignment scroll within a few frames";
+  const alignmentTableTitle = "<Drawer.VirtualKeyboardProvider /> › alignment on Android › $name";
+  const alignmentTables = [
+    {
+      line: 4663,
+      nativeTitle:
+        "<Drawer.VirtualKeyboardProvider /> › alignment on Android › measured focus: $name",
+      remaining:
+        "All seven native measurements check field position and exact host scroll commands, including three multiline sizes. Native iOS uses minimum reveal too. Browser centering in both non-Android rows, CSS margins, and real OS measurements remain open.",
+    },
+    {
+      line: 4764,
+      nativeTitle:
+        "<Drawer.VirtualKeyboardProvider /> › alignment on Android › resizing layout: $name",
+      remaining:
+        "Both measured resize rows exercise the native path with and without a delivered IME frame. Browser visual and layout viewport inference and OS resize event ordering remain open.",
+    },
+    {
+      line: 4810,
+      nativeTitle:
+        "<Drawer.VirtualKeyboardProvider /> › alignment on Android › rounds keyboard overlap ($name)",
+      remaining:
+        "Both supplied native overlaps check the actual spacer. Browser scroll padding and VisualViewport inference, plus physical fractional layout delivery, remain open.",
+    },
+  ];
   const scrollOwnershipResiduals = {
     "starts a swipe away from the page scroll edge when the body is a scroll container":
       "A native background ScrollView reports overflow at offset zero while the portaled Drawer starts a reverse snap drag. Browser body overflow and device scroll routing remain open.",
@@ -525,6 +549,11 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       ...Object.keys(keyboardResiduals).map(
         (title) => `<Drawer.VirtualKeyboardProvider /> › ${title}`,
       ),
+      ...alignmentTables.map(({ line, nativeTitle }) => ({
+        line,
+        title: alignmentTableTitle,
+        nativeTitle,
+      })),
     ],
   };
   nativeContracts["drawer-scroll-gestures.native.test.tsx"] = {
@@ -534,10 +563,6 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
   nativeContracts["drawer-snap-ownership.native.test.tsx"] = {
     "<Drawer.Viewport /> › discards a rejected swipe close when a controlled drawer reopens before recovery": 1,
-  };
-  nativeContracts[keyboardFixture] = {
-    ...nativeContracts[keyboardFixture],
-    "<Drawer.VirtualKeyboardProvider /> › alignment on Android › rounds keyboard overlap ($name)": 2,
   };
   nativeContracts["drawer-swipe-size.native.test.tsx"] = {
     "<Drawer.SwipeArea /> › uses measured width for a slow %s drawer opening": 2,
@@ -549,6 +574,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
 
   behaviorResiduals.push(
+    ...alignmentTables.map(({ line, remaining }) => ({
+      file: `src/${keyboardProvider}`,
+      title: alignmentTableTitle,
+      line,
+      remaining,
+    })),
     ...[...viewportTitles, ...scrollTitles, ...nestedViewportTitles].map((title) => ({
       file: `src/${viewport}`,
       title: `<Drawer.Viewport /> › ${title}`,
