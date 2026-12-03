@@ -445,7 +445,7 @@ function mappedSharedCases(definitions, registrations) {
     return {
       file,
       line: use[0].line,
-      title: [...use[0].suites, helperTitle].join(" › "),
+      title: [...use[0].suites, mapping.registeredTitle ?? helperTitle].join(" › "),
       family: file.split("/")[1],
       helper: definition.file,
       helperLine: template[0].line,

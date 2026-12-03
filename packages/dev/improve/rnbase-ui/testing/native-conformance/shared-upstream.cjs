@@ -147,6 +147,20 @@ async function focusPointerDown(node, { pointerType }, lastPress) {
   await nativeFocusEvent(control, "focus");
 }
 
+async function pressPopupListKey(listRefs, key) {
+  const focused = focusedPopupListHost(listRefs);
+  if (focused.type === "TextInput" && key === "Enter") {
+    await nativeBubble(focused, "onSubmitEditing", {
+      nativeEvent: {
+        text: focused.props.value ?? "",
+        target: hostInstance(focused)._nativeTag,
+      },
+    });
+  } else {
+    await dispatchListNavigationKey(focused, { key });
+  }
+}
+
 async function dispatchListNavigationKey(target, { key }) {
   const handler = target.type === "TextInput" ? "onKeyPress" : "onKeyDown";
   const event = await nativeBubble(target, handler, { key, type: "keydown", nativeEvent: { key } });
@@ -295,6 +309,12 @@ async function render(element, { strict, selectFixture, listRefs, focusPropsFixt
             })
           : pointer(node, "pointerMove"),
       async keyboard(sequence) {
+        if (listRefs && /^(?:\{\w+\}|\[\w+\])+$/.test(sequence)) {
+          for (const match of sequence.matchAll(/\{(\w+)\}|\[(\w+)\]/g)) {
+            await pressPopupListKey(listRefs, match[1] ?? match[2]);
+          }
+          return;
+        }
         const key = /^\{(\w+)\}$|^\[(\w+)\]$/.exec(sequence)?.slice(1).find(Boolean);
         if (focusPropsFixture && key) {
           const focused = currentPopupFocus(focusPropsFixture);
@@ -310,19 +330,7 @@ async function render(element, { strict, selectFixture, listRefs, focusPropsFixt
           queryRole("queryByRole", "alertdialog");
         const target = trigger?.type === "TextInput" ? trigger : (popup ?? trigger);
         if (!target || !key) throw new Error(`Unsupported native key sequence ${sequence}`);
-        if (listRefs && popup) {
-          const focused = focusedPopupListHost(listRefs);
-          if (focused.type === "TextInput" && key === "Enter") {
-            await nativeBubble(focused, "onSubmitEditing", {
-              nativeEvent: {
-                text: focused.props.value ?? "",
-                target: hostInstance(focused)._nativeTag,
-              },
-            });
-          } else {
-            await dispatchListNavigationKey(focused, { key });
-          }
-        } else await keyDown(target, key);
+        await keyDown(target, key);
       },
     },
   };
