@@ -107,6 +107,39 @@ describe("<NumberField />", () => {
     });
   });
 
+  it.each([7, 77])("does not validate a canceled TextInput edit of %i", async (attempted) => {
+    const validate = jest.fn((_value: unknown) => null);
+    const onValueChange = jest.fn((_value, details: NumberField.Root.ChangeEventDetails) => {
+      details.cancel();
+    });
+    await render(
+      <Field.Root validationMode="onChange" validate={validate}>
+        <NumberField.Root onValueChange={onValueChange}>
+          <NumberField.Input
+            testID="number"
+            autoComplete="postal-code"
+            importantForAutofill="yes"
+          />
+        </NumberField.Root>
+      </Field.Root>,
+    );
+
+    const input = screen.getByTestId("number");
+    expect(input).toHaveProp("autoComplete", "postal-code");
+    expect(input).toHaveProp("importantForAutofill", "yes");
+    await fireEvent(input, "focus", { nativeEvent: {} });
+    await typeNumber(String(attempted));
+    // A visible draft survives cancellation of the numeric value change.
+    expect(input).toHaveDisplayValue(String(attempted));
+    expect(input).not.toHaveAccessibilityValue({ now: attempted });
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith(
+      attempted,
+      expect.objectContaining({ reason: "input-change", isCanceled: true }),
+    );
+    expect(validate).not.toHaveBeenCalled();
+  });
+
   it("blocks submission when step mismatch occurs", async () => {
     const onFormSubmit = jest.fn();
     await render(<QuantityForm min={0} step={0.1} field onFormSubmit={onFormSubmit} />);

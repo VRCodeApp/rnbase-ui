@@ -45,31 +45,28 @@ const behaviorGaps = [
   ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
     / › hidden input › validates the autofilled value even when the change is canceled$/,
-    "Expects a canceled hidden-input autofill of 7 to keep the visible value empty and still validate 7. Native TextInput has no distinct autofill event for this separate validation path.",
-    "unported-behavior",
+    "Expects canceled hidden-input autofill of 7 to leave the editor empty and still validate 7. Native autofill hints configure the OS, but TextInput edits carry no autofill origin. Canceling a visible native edit keeps the draft and does not validate the attempted value.",
+    unported,
   ),
   ...gaps(
     "number-field/input/NumberFieldInput.test.tsx",
     /warns in development when clipboard text cannot be read/,
-    "Expects a clipboardData.getData SecurityError to preserve the text and emit a development warning. Core React Native TextInput does not call a JS clipboard getter.",
-    unported,
+    "Throws SecurityError from the DOM clipboard getter and requires visible 12, an uncanceled paste, and exactly one development warning. Core TextInput receives the text after the system edit and exposes no DOM clipboard getter.",
   ),
   ...gaps(
     "number-field/input/NumberFieldInput.test.tsx",
     /warns without an owner stack when React cannot provide one/,
-    "Expects a warning without a React owner stack when the browser clipboard getter throws. Core React Native TextInput does not reach that warning path.",
-    unported,
+    "Throws from the DOM clipboard getter with React's captureOwnerStack returning null. Requires one exact development warning with its trailing space. Core TextInput exposes no callback for this failure.",
   ),
   ...gaps(
     "number-field/input/NumberFieldInput.test.tsx",
     /reports an unchanged value once when a paste event carries no clipboard data/,
-    "Expects an empty browser clipboard event to emit one unchanged input-paste callback. Core React Native TextInput exposes resulting text edits and has no null-clipboard event.",
-    unported,
+    "Dispatches a DOM paste event with clipboardData set to null. Requires visible 12 and one input-paste callback with 12. Core TextInput exposes the result of an edit and has no null-clipboard event.",
   ),
   ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
     /includes the reason for wheel scrubbing/,
-    "Requires a wheel event on TextInput and a way to prevent native wheel scrolling.",
+    "Requires one wheel-reason change from a focused editor at 4. Android delivered a real mouse wheel event as ancestor ScrollView offset and kept the editor focused at 4 with no change. The RN View and TextInput event specs expose no wheel event.",
     unported,
   ),
   ...gaps(
@@ -95,8 +92,7 @@ const behaviorGaps = [
   ...gaps(
     "number-field/scrub-area/NumberFieldScrubArea.test.tsx",
     /wraps the virtual cursor around the allowed bounds/,
-    "Requires a pointer-locked browser cursor to wrap between the virtual edges at x=50 and x=170. The native scrubber measures responder deltas and has no teleported virtual cursor.",
-    unported,
+    "Requires browser Pointer Lock and an independently positioned virtual cursor that wraps to x=50 and x=170 on opposite relative movements. Native responder movement updates the value, and ScrubAreaCursor has no native host or pointer lock.",
   ),
   ...gaps(
     "number-field/utils/getViewportRect.test.ts",
