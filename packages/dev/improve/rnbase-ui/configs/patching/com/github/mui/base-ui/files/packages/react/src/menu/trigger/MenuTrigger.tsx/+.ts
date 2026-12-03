@@ -174,6 +174,7 @@ import { useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod
     after(
       prop("mouseOnly", "true"),
       `, cancelOpenOnDroppedClose: true,
+        reopenWhileEnding: true,
         onHoverReenter() {
           hoverReentry.current = { event: store.context.openEvent, time: Date.now() };
         }`,

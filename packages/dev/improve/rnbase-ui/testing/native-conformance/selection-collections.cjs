@@ -1446,6 +1446,17 @@ const menuNestedDialogFocus = [
   "keeps focus in a nested alert dialog popup when the pointer leaves the triggering menu item",
   "keeps pending focus in a nested dialog when the pointer leaves the triggering menu item",
 ].map((title) => `<Menu.Root /> › when using $name › nested popups › ${title}`);
+const menuTimedHover = [
+  "reopens on hover after an impatient click closes via item press",
+  "treats hover-opened menus as modal after a click",
+].map(
+  (title) => `<Menu.Root /> › when using $name › prop: openOnHover › modal behavior › ${title}`,
+);
+const menuHoverRequests = [
+  "commits a hover open after the hover event has been dispatched",
+  "reopens immediately when re-hovering the trigger during its close transition",
+  "leaves focus outside the menu when a keepMounted submenu reopens on hover",
+].map((title) => `<Menu.Root /> › open change requests › ${title}`);
 const menuPopupEntryCases = [
   "plays the enter transition for a submenu that is open when its parent opens",
   "plays the enter transition for a controlled-open submenu when its parent opens",
@@ -1799,6 +1810,7 @@ const dedicatedCases = {
   "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
   "menu/root/MenuRoot.test.tsx": {
     "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
+    "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
   },
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -2420,6 +2432,30 @@ behaviorResiduals.push(
     remaining:
       "The renderer observes native display:none, native focus eligibility and the item selected by each key. The browser's tabindex serialization and physical focus traversal are separate checks.",
   })),
+);
+behaviorResiduals.push(
+  ...[
+    [
+      menuTimedHover[0],
+      "The renderer proves mouse movement can reopen the menu without another native enter event, preserving both delay bounds and the item press. Browser compatibility mouse events and physical pointer input remain separate.",
+    ],
+    [
+      menuTimedHover[1],
+      "The renderer observes the native internal modal backdrop before and after a click below the patient-click threshold. Physical modality and browser sibling layout remain separate.",
+    ],
+    [
+      menuHoverRequests[0],
+      "The renderer observes the callback after the native pointer handler in the same dispatch and awaits React's subsequent commit. Browser listener ordering remains separate.",
+    ],
+    [
+      menuHoverRequests[1],
+      "The renderer retains the native ending state and verifies re-entry opens within 200 ms even with a 500 ms entry delay. Browser keyframe timing and physical hover remain separate.",
+    ],
+    [
+      menuHoverRequests[2],
+      "The renderer opens and closes the mounted submenu with native touch presses before reopening by mouse hover without taking outside focus. Browser mousedown sequencing and physical focus remain separate.",
+    ],
+  ].map(([title, remaining]) => ({ file: "src/menu/root/MenuRoot.test.tsx", title, remaining })),
 );
 behaviorResiduals.push(
   ...menuRootHoverHandoffCases.map((title) => ({

@@ -410,6 +410,10 @@ function menuPointer(target, phase, fieldsOverride) {
   return event;
 }
 
+export function dispatchMenuPointerEnter(target) {
+  target.props.onPointerEnter(menuPointer(target, "pointerEnter"));
+}
+
 export async function emitMenuPointer(target, phase, fields) {
   const event = menuPointer(target, phase, fields);
   await fireEvent(target, phase, event);

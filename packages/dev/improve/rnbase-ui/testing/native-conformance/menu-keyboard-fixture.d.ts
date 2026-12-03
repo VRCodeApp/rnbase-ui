@@ -4,6 +4,17 @@ import type { ComponentRef, ReactElement, RefCallback } from "react";
 import type { TextInput } from "react-native";
 
 type Node = ReturnType<typeof screen.getByTestId>;
+type PointerFields = {
+  pointerType?: string;
+  width?: number;
+  height?: number;
+  pressure?: number;
+  detail?: number;
+  button?: number;
+  buttons?: number;
+  pageX?: number;
+  pageY?: number;
+};
 
 export function observeMenuHost(id: string): RefCallback<ComponentRef<typeof Menu.Trigger>>;
 export function observeMenuHost(
@@ -11,20 +22,15 @@ export function observeMenuHost(
   input: true,
 ): RefCallback<ComponentRef<typeof TextInput>>;
 export function expectMenuFocus(element: Node, negated?: boolean): void;
+export function dispatchMenuPointerEnter(element: Node): void;
 export function hoverMenuPointer(element: Node): Promise<void>;
+export function menuBackdropSurfaces(): Node[];
 export function menuCallbackHost(element: Node): ComponentRef<typeof Menu.Trigger>;
+export function moveMenuPointer(element: Node, fields?: PointerFields): Promise<unknown>;
 export function sendMenuPointer(
   element: Node,
   phase: "pointerDown" | "pointerUp" | "pointerCancel" | "pointerEnter" | "pointerLeave",
-  fields?: {
-    pointerType?: string;
-    width?: number;
-    height?: number;
-    pressure?: number;
-    detail?: number;
-    button?: number;
-    buttons?: number;
-  },
+  fields?: PointerFields,
 ): Promise<void>;
 export function waitMenuFrame(): Promise<void>;
 export function focusMenuHost(element: Node): Promise<void>;
