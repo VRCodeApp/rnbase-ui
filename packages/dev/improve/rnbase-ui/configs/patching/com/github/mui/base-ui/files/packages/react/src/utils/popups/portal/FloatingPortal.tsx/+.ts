@@ -62,6 +62,7 @@ export interface NativeFloatingPortalProps<State> extends Omit<
   store?: PopupInteractionStore | undefined;
   modal?: boolean | undefined;
   trapFocus?: boolean | undefined;
+  hideUnderlayForAccessibility?: boolean | undefined;
   hidden?: boolean | undefined;
   /** Keep the subtree on a native surface that can hide it without detaching it. */
   retainContent?: boolean | undefined;
@@ -108,6 +109,7 @@ export interface NativePortalMenuHardware {
     store,
     modal = false,
     trapFocus = false,
+    hideUnderlayForAccessibility = modal || trapFocus,
     hidden,
     retainContent = false,
     hardwareMenu,
@@ -182,7 +184,7 @@ const content = useRenderElement("div", componentProps, {
           ? (event: GestureResponderEvent) => markNativePortalTouch(event, store)
           : undefined,
         pointerEvents: hidden ? "none" : "box-none",
-        accessibilityViewIsModal: modal && retainContent && !hidden ? true : undefined,
+        accessibilityViewIsModal: hideUnderlayForAccessibility && modal && retainContent && !hidden ? true : undefined,
         style: [StyleSheet.absoluteFill, { zIndex: 1 }],
         hidden,
       },
@@ -211,7 +213,7 @@ React.useLayoutEffect(() => {
         key,
         node,
         store,
-        modal: (modal || trapFocus) && !hidden,
+        modal: hideUnderlayForAccessibility && !hidden,
         visible: !hidden,
       });
     }

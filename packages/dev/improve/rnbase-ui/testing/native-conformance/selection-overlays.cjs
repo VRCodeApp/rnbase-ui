@@ -2786,6 +2786,24 @@ behaviorResiduals.push(
   },
 );
 
+const popoverCloseFocusTitle =
+  "<Popover.Close /> › enables modal focus management when `modal=%s` and close is rendered";
+const popoverWithoutCloseFocusTitle =
+  "<Popover.Close /> › does not enable modal focus management when close is not rendered";
+dedicatedCases["popover/close/PopoverClose.test.tsx"] ??= {};
+dedicatedCases["popover/close/PopoverClose.test.tsx"]["popover-close-focus.native.test.tsx"] = [
+  popoverCloseFocusTitle,
+  popoverWithoutCloseFocusTitle,
+];
+for (const title of [popoverCloseFocusTitle, popoverWithoutCloseFocusTitle]) {
+  behaviorResiduals.push({
+    file: "src/popover/close/PopoverClose.test.tsx",
+    title,
+    remaining:
+      "The renderer checks the mounted PortalHost accessibility underlay and the popup's modal accessibility prop. Verify VoiceOver and TalkBack exclusion and hardware focus with and without the Close part on device. The standalone native Modal has its own system focus boundary.",
+  });
+}
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

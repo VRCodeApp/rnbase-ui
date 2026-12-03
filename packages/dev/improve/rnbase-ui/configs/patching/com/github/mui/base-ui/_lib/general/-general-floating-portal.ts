@@ -5,12 +5,15 @@ import { createOverlaysEdits } from "#overlays";
 export default definePatch({
   native: (root, file) => {
     const { edits, findOne, one, findKind, importFrom, addAfter } = createOverlaysEdits(root, file);
-    const portal: { hook?: string; modal?: string } = file.startsWith("dialog/")
+    const portal: { hook?: string; modal?: string; accessibility?: string } = file.startsWith(
+      "dialog/",
+    )
       ? { modal: "modal === true" }
       : file.startsWith("popover/")
         ? {
             modal: "modal === true && openReason !== 'trigger-hover'",
-            hook: "const modal = store.useState('modal'); const openReason = store.useState('openChangeReason');",
+            hook: "const modal = store.useState('modal'); const openReason = store.useState('openChangeReason'); const focusManagerModal = useStore(store, (state) => state.focusManagerModal);",
+            accessibility: "focusManagerModal && openReason !== 'trigger-hover'",
           }
         : {};
     if (portal.hook) {
@@ -29,12 +32,16 @@ export default definePatch({
     addAfter(
       requireNode(opening.field("name"), "name"),
       " store={store} hidden={!mounted}" +
-        (portal.modal ? " modal={" + portal.modal + "} trapFocus={modal === 'trap-focus'}" : ""),
+        (portal.modal ? " modal={" + portal.modal + "} trapFocus={modal === 'trap-focus'}" : "") +
+        (portal.accessibility
+          ? " hideUnderlayForAccessibility={" + portal.accessibility + "}"
+          : ""),
     );
 
     addAfter(
       importFrom("react"),
-      "\nimport type { NativePortalContainer, PortalContextBridge } from '../../utils/popups/portal/NativePortalHost.native';",
+      "\nimport type { NativePortalContainer, PortalContextBridge } from '../../utils/popups/portal/NativePortalHost.native';" +
+        (portal.accessibility ? "\nimport { useStore } from '@base-ui/utils/store';" : ""),
     );
     const container = findKind(
       "property_signature",

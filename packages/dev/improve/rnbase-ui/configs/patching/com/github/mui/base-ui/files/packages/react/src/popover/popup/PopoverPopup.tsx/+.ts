@@ -68,7 +68,8 @@ export default definePatch({
     const key = file.startsWith("dialog/") ? "titleElementId" : "titleId";
     edits.push(
       pair("aria-labelledby", key).replace(
-        "'aria-modal': open && modal !== false, 'aria-labelledby': " + key,
+        "'aria-modal': open && focusManagerModal && openReason !== REASONS.triggerHover, 'aria-labelledby': " +
+          key,
       ),
     );
     addAfter(
