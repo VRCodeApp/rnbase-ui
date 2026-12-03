@@ -2,11 +2,19 @@
 import * as React from "react";
 import { act, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { View } from "react-native";
+import { renderToString } from "react-dom/server";
 import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Button } from "@rnbase-ui/react/button";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Form } from "@rnbase-ui/react/form";
 import type { ComboboxStore } from "../../../../../../npm/@rnbase-ui/react/dist/types/native/combobox/store.js";
 import type { NativeFormContext as FormRegistration } from "../../../../../../npm/@rnbase-ui/react/dist/types/native/internals/form-context/NativeFormContext.native.js";
+import {
+  FormSnapshot,
+  getRegistrations,
+  renderChildren,
+  type ObserveForm,
+} from "#form-owner-fixture";
 import { nativeEscape, nativePublicHost } from "#overlay-fixture";
 
 const { useComboboxRootContext } = jest.requireActual<{
@@ -210,6 +218,89 @@ describe("combobox store synchronization", () => {
       "name",
     );
     expectOneRegistration();
+  });
+
+  it("keeps form value ownership across hydration", async () => {
+    const items = ["alpha", "beta"];
+    const storeRef = { current: null as ComboboxStore | null };
+    const observe = jest.fn<ReturnType<ObserveForm>, Parameters<ObserveForm>>();
+    const editorRef = React.createRef<React.ComponentRef<typeof Autocomplete.Input>>();
+    const onValueChange = jest.fn();
+    const onFormSubmit = jest.fn();
+    const serverEditor = jest.fn(() => <>editor</>);
+
+    function Search({ server = false }: { server?: boolean }) {
+      return (
+        <Form onFormSubmit={onFormSubmit} render={server ? renderChildren : undefined}>
+          <FormSnapshot observe={observe} />
+          <Autocomplete.Root items={items} name="search" onValueChange={onValueChange}>
+            <StoreProbe storeRef={storeRef} />
+            <Autocomplete.Input
+              testID="input"
+              ref={editorRef}
+              render={server ? serverEditor : undefined}
+            />
+            <Autocomplete.Portal>
+              <Autocomplete.Positioner />
+            </Autocomplete.Portal>
+          </Autocomplete.Root>
+          <Button type="submit" render={server ? () => <>Submit</> : undefined}>
+            Submit
+          </Button>
+        </Form>
+      );
+    }
+
+    expect(renderToString(<Search server />)).toBe("editor<!-- -->Submit");
+    expect(serverEditor).toHaveBeenCalledTimes(1);
+    expect(serverEditor).toHaveBeenCalledWith(
+      expect.objectContaining({ testID: "input", role: "combobox", name: "search", value: "" }),
+      expect.any(Object),
+    );
+    expect(observe).toHaveBeenCalledTimes(1);
+    expect(getRegistrations(observe)).toEqual([]);
+    expect(editorRef.current).toBeNull();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    const serverStore = current(storeRef);
+    expect(serverStore.state.inputOwnsFormValue).toBe(true);
+    expect(serverStore.state.inputElement).toBeNull();
+
+    observe.mockClear();
+    await render(<Search />);
+    expect(current(storeRef)).not.toBe(serverStore);
+    const input = screen.getByTestId("input");
+    const host = nativePublicHost(input);
+    expect(screen.queryAllByDisplayValue(/.*/, { includeHiddenElements: true })).toEqual([input]);
+    expect(screen.getByRole("combobox")).toBe(input);
+    expect(input).toHaveProp("name", "search");
+    expect(editorRef.current).toBe(host);
+    expect(current(storeRef).state.inputOwnsFormValue).toBe(true);
+    expect(current(storeRef).state.inputElement).toBe(host);
+
+    function expectOwner(value: string) {
+      const fields = getRegistrations(observe);
+      expect(fields).toHaveLength(1);
+      expect(fields[0].name).toBe("search");
+      expect(fields[0].controlRef.current).toBe(host);
+      expect(fields[0].getValue()).toBe(value);
+    }
+
+    const user = userEvent.setup();
+    const submit = screen.getByRole("button", { name: "Submit" });
+    expectOwner("");
+    await user.press(submit);
+    await user.type(input, "beta");
+    expect(onValueChange).toHaveBeenLastCalledWith(
+      "beta",
+      expect.objectContaining({ reason: "input-change" }),
+    );
+    expect(input).toHaveDisplayValue("beta");
+    expectOwner("beta");
+    await user.press(submit);
+    expect(onFormSubmit.mock.calls.map(([values]) => values)).toEqual([
+      { search: "" },
+      { search: "beta" },
+    ]);
   });
 
   describe("interaction anchor", () => {

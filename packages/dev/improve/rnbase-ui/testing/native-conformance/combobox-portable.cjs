@@ -221,19 +221,6 @@ const comboboxBrowserGaps = [
   {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title:
-      "<Combobox.Root /> › selection behavior › multiple › should create multiple hidden inputs for form submission",
-    reason: "The fixture counts distinct HTML hidden inputs created for a multiple selection.",
-    status: "browser-only",
-  },
-  {
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title: "<Combobox.Root /> › Field › should receive name prop from Field.Root",
-    reason: "The assertion reads the HTML form control name attribute.",
-    status: "browser-only",
-  },
-  {
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title:
       "<Combobox.Root /> › coverage edge cases › falls back to the trigger after an external input unmounts",
     reason:
       "The test transfers focus from the HTML hidden form control after an external input unmounts.",

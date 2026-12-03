@@ -35,6 +35,7 @@
     "#fixture": "./fixture.jsx",
     "#floating-focus-replay-fixture": "./floating-focus-replay-fixture.ts",
     "#floating-focus-selection": "./floating-focus-selection.cjs",
+    "#form-owner-fixture": "./form-owner-fixture.tsx",
     "#generate": "./generate.cjs",
     "#inventory": "./inventory.cjs",
     "#jest-config": "./jest.config.cjs",
