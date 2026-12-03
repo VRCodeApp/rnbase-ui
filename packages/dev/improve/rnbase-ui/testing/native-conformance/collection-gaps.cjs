@@ -40,9 +40,6 @@ function browserReason(file, title, body) {
   if (file.endsWith("/MenuFilterRoot.webkit.test.tsx")) {
     return "WebKit and VoiceOver compatibility branch for DOM aria-selected on virtual focus";
   }
-  if (file.endsWith("/MenuFilterRoot.react17.test.tsx")) {
-    return "React DOM server hydration and the React 17 fallback for generated IDs";
-  }
   if (file.endsWith("/ComboboxStatus.iOS.test.tsx")) {
     return "iOS browser user-agent branch of the DOM live-region text mutation";
   }

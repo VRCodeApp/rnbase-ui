@@ -1975,7 +1975,19 @@ const scopedSubmenuPointerCases = {
     "The measured host model routes excluded parent and stock sibling points to the existing modal backdrop, and retains eligibility on the opening trigger and portaled child. Landing or child close restores sibling eligibility. Re-entry reuses the retained host and reestablishes the scope. CSS inheritance, DOM inline styles, safe-polygon trajectory, and physical OS hit testing remain outside this replay.",
 };
 
+const menuFilterFallbackPath = "menu/filter-root/MenuFilterRoot.react17.test.tsx";
+const menuFilterFallbackCases = [
+  "omits partial ids during SSR and wires relationships after hydration",
+  "registers a submenu trigger after fallback ids resolve",
+].map(
+  (name) =>
+    `<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> with the React 17 id fallback › ${name}`,
+);
+
 const dedicatedCases = {
+  [menuFilterFallbackPath]: {
+    "menu-filter-fallback-ids.native.test.tsx": menuFilterFallbackCases,
+  },
   "combobox/empty/ComboboxEmpty.test.tsx": {
     "combobox-live-regions.native.test.tsx": Object.keys(
       comboboxLiveRegionCases["combobox/empty/ComboboxEmpty.test.tsx"],
@@ -2616,6 +2628,15 @@ const behaviorResiduals = [
   remaining:
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
+behaviorResiduals.push(
+  ...menuFilterFallbackCases.map((title) => ({
+    file: `src/${menuFilterFallbackPath}`,
+    title,
+    remaining:
+      "The React server dispatcher renders the packed native menu with the fallback ID hook, followed by a fresh native mount. Browser hydration of the same tree, physical input and OS accessibility relationship delivery remain open.",
+  })),
+);
+
 behaviorResiduals.push(...autocompleteServerForm);
 for (const [file, cases] of Object.entries(menuNativeParts)) {
   behaviorResiduals.push(
