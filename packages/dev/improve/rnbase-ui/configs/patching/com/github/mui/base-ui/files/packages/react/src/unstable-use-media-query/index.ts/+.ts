@@ -6,7 +6,7 @@ export default definePatch({
       module.before("import from react", '"use client";');
       module.replace(
         "import from @base-ui/utils/addEventListener",
-        `import { AccessibilityInfo, useColorScheme, useWindowDimensions } from "react-native";
+        `import { AccessibilityInfo, Appearance, useWindowDimensions } from "react-native";
 
 import type { UseMediaQueryOptions, UseMediaQueryState } from "./index.ts";
 
@@ -17,6 +17,11 @@ export type NativeMatchMedia = (query: string) => {
   addEventListener(type: "change", listener: () => void): void;
   removeEventListener(type: "change", listener: () => void): void;
 };
+
+function subscribeToAppearance(notify: () => void) {
+  const subscription = Appearance.addChangeListener(notify);
+  return () => subscription.remove();
+}
 
 function evaluate(
   query: string,
@@ -88,7 +93,13 @@ function evaluate(
 
 const { width, height, scale } = useWindowDimensions();
 
-const colorScheme = useColorScheme();
+// React Native's useColorScheme has no server snapshot. Keep the same native
+// subscription while allowing the caller's media snapshot options on a server.
+const colorScheme = React.useSyncExternalStore(
+  subscribeToAppearance,
+  Appearance.getColorScheme,
+  () => null,
+);
 
 const wantsMotion = matchMedia === undefined && normalized.includes("prefers-reduced-motion");
 

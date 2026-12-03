@@ -157,6 +157,10 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
     "media-query.native.test.tsx": [
       "useMediaQuery › returns defaultMatches when matchMedia is unavailable",
     ],
+    "media-query-server.native.test.tsx": [
+      "useMediaQuery › uses ssrMatchMedia for the server snapshot",
+      "useMediaQuery › uses the client matchMedia result as the server snapshot when noSsr is set",
+    ],
   },
 });
 
@@ -317,16 +321,6 @@ module.exports = {
       status: "browser-only",
       reason:
         "The browser fixture checks responsive HTML image request configuration or cached HTML image hydration.",
-    })),
-    ...[
-      "useMediaQuery › uses ssrMatchMedia for the server snapshot",
-      "useMediaQuery › uses the client matchMedia result as the server snapshot when noSsr is set",
-    ].map((title) => ({
-      file: "src/unstable-use-media-query/index.test.tsx",
-      title,
-      status: "unported-behavior",
-      reason:
-        "React Native mounts directly into its native host. The React Native renderer does not render and hydrate a server snapshot.",
     })),
     ...lanes.flatMap((lane) => lane.behaviorGaps ?? []),
   ],
