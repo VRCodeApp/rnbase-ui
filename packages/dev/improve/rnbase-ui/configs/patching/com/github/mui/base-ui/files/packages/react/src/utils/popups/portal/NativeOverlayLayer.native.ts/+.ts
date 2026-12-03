@@ -22,6 +22,7 @@ interface Layer {
   inheritPortalHost?: boolean | undefined;
   escape: (event?: KeyboardEvent) => "blocked" | "dismissed" | "bubble";
   outside: (event: MouseEvent | TouchEvent, backdrop: boolean) => boolean;
+  outsideMousePhase?: () => "click" | "pointerdown";
   dismissOnTouchDrag?: boolean | undefined;
 }
 

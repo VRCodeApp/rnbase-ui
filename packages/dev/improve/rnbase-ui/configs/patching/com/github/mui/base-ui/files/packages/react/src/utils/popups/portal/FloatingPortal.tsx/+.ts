@@ -40,6 +40,7 @@ import {
 import {
   NativePortalDestinationContext,
   PortalHost,
+  markNativePortalEvent,
   markNativePortalTouch,
   subscribeToNativePortalHosts,
   type NativePortalContainer,
@@ -176,6 +177,15 @@ const content = useRenderElement("div", componentProps, {
         },
         onFocus: store
           ? (event: { target: unknown; nativeEvent: object }) => recordNativeOverlayFocus(store, event, modal || trapFocus)
+          : undefined,
+        onPointerDown: store
+          ? (event: React.PointerEvent) => markNativePortalEvent(event, store)
+          : undefined,
+        onPointerUp: store
+          ? (event: React.PointerEvent) => markNativePortalEvent(event, store)
+          : undefined,
+        onClickCapture: store
+          ? (event: React.MouseEvent) => markNativePortalEvent(event, store, true)
           : undefined,
         onTouchStart: store
           ? (event: GestureResponderEvent) => markNativePortalTouch(event, store)

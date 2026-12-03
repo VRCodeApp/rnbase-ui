@@ -13,7 +13,7 @@ const strictOwnerTitle =
 const openingOrderTitle =
   "press ownership across independent non-modal layers › $name layer › $name respects opening order";
 const openingOrderVariants = ["later-opened", "earlier-opened"].flatMap((owner) =>
-  ["sloppy touchend", "sloppy touchmove"].map(
+  ["intentional mouse click", "sloppy pointerdown", "sloppy touchend", "sloppy touchmove"].map(
     (mode) =>
       "press ownership across independent non-modal layers › " +
       owner +
@@ -242,6 +242,26 @@ const dismissLayerCases = new Map([
 
 const dismissInteractionCases = new Map([
   [
+    "useDismiss › outsidePressEvent: intentional › dragging outside the floating element then clicking outside closes with mouse clicks",
+    "The actual PortalHost rejects the native click after an inside-origin pointer drag and accepts a new outside mouse click. Browser compatibility mousedown, mouseup and OS target retargeting remain separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › keyboard-generated outside click without a prior press closes",
+    "The native host accepts the empty click payload used by Android ViewGroup activation and records one outside close without a preceding contact. The physical keyboard or accessibility action that delivers that click remains unobserved.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › pointerdown-only press while open allows the outside click to close",
+    "The native pointer-down establishes ownership and the stock pointer-backed click closes once without compatibility mousedown. OS event delivery remains unobserved.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › non-primary-button press does not count as an outside press",
+    "The native secondary-button sequence and a click without a matching pointer-down leave the popup open. A fresh primary pointer sequence closes once. Context menu and physical mouse delivery remain separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › press start prevented inside suppresses only immediate outside click",
+    "The delivered cancelled inside pointer-down cannot authorize its trailing outside click. A fresh primary pointer sequence closes once. The browser programmatic click and timer-based suppression remain separate.",
+  ],
+  [
     strictOwnerTitle,
     "In both original StrictMode settings, an inside press on the old portaled layer does not suppress a fresh outside touch after the interaction owner unmounts and remounts. The browser's document inside marker remains separate.",
   ],
@@ -291,7 +311,7 @@ const dismissInteractionCases = new Map([
   ],
   [
     openingOrderTitle,
-    "Four of the ten pinned cases run with the source opening orders, exact 6-point touch-end and 12-point touch-move samples, closure timing, and callback identities. The six mouse and compatibility-event variants have no matching PortalHost outside route.",
+    "Eight pinned cases run with both source opening orders, stock mouse pointer-down and click phases, exact 6-point touch-end and 12-point touch-move samples, and callback identities. The two compatibility mousedown rows remain browser-only. Physical event delivery remains separate.",
   ],
 ]);
 
@@ -329,6 +349,10 @@ const behaviorResiduals = [
 const nativeContracts = {
   ...focusReplay.nativeContracts,
   [interactionsFile]: {
+    "public native outside pointer dismissal › honors the Dialog outside phase and consumes a vetoed gesture": 1,
+    "public native outside pointer dismissal › honors the Popover outside phase and consumes a vetoed gesture": 1,
+    "useDismiss › outsidePressEvent: intentional › rejects cancelled mouse input and pairs touch and pointer events without duplicate closes": 1,
+    "useDismiss › outsidePressEvent: intentional › keeps a pointer press inside the current layer and dismisses its child without closing the parent": 1,
     "native touch start cancellation › does not dismiss when an outside start is prevented and still accepts a fresh contact": 1,
     "native Tooltip reference dismissal › honors the trigger pointer-down veto before accepting a primary mouse press": 1,
   },
@@ -450,22 +474,14 @@ function disposition(file, title) {
         "The pinned native popup hardware bridge delivers key, modifiers, and repeat state without IME composition lifecycle samples. The physical keyboard interaction during active composition remains unverified.",
       );
     }
-    if (
-      /keyboard-generated outside click|press-less outside click|programmatic outside click/.test(
-        title,
-      )
-    ) {
-      return unported(
-        "Native PortalHost dismisses on a tracked touch release or drag. This browser assertion needs an outside activation path without a preceding touch, which the shipped native host does not dispatch.",
+    if (title.endsWith("inside click then programmatic outside click closes")) {
+      return browserOnly(
+        "The original dispatches a DOM programmatic click to document.body. The renderer has no public native equivalent for that target and dispatch.",
       );
     }
-    if (
-      /mouse clicks|pointerdown-only|non-primary-button|suppresses only immediate outside click/.test(
-        title,
-      )
-    ) {
+    if (title.endsWith("press-less outside click reporting a pointer type closes")) {
       return unported(
-        "This assertion needs browser outside mouse or compatibility click routing. A delivered native gesture follows PortalHost touch ownership, and the already mapped native press and cancellation paths remain separate.",
+        "Stock React Native pointer-backed clicks report detail zero too. The Android ViewGroup activation route emits no pointer metadata, and a distinct pointer-typed assistive activation without a preceding press has not been observed.",
       );
     }
     return unported(

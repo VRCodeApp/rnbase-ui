@@ -13,6 +13,7 @@ import {
   type PointerEvent,
   type ViewProps,
 } from "react-native";
+import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
 import { NativeToastKeyboardHost } from "../../../internals/NativeHardwareKeyScope.native";
 import {
@@ -116,7 +117,7 @@ export type PortalContextBridge = (children: React.ReactNode) => React.ReactNode
 
 export const NativePortalDestinationContext = React.createContext<PortalDestination | null>(null);
 const hostListeners = new Set<() => void>();
-const portalTouches = new WeakMap<object, PopupInteractionStore>();
+const portalEvents = new WeakMap<object, PopupInteractionStore>();
 const backdropTouches = new WeakSet<object>();
 
 export function subscribeToNativePortalHosts(listener: () => void) {
@@ -134,10 +135,36 @@ export function markNativeBackdropTouch(event: React.TouchEvent) {
   backdropTouches.add(event.nativeEvent);
 }
 
-export function markNativePortalTouch(event: GestureResponderEvent, store: PopupInteractionStore) {
-  if (!portalTouches.has(event.nativeEvent)) {
-    portalTouches.set(event.nativeEvent, store);
+export function markNativePortalEvent(
+  event: { nativeEvent: object },
+  store: PopupInteractionStore,
+  capture = false,
+) {
+  // Click ownership is captured from outer to inner. Bubble handlers mark from inner to outer.
+  if (capture || !portalEvents.has(event.nativeEvent)) {
+    portalEvents.set(event.nativeEvent, store);
   }
+}
+
+export function markNativePortalTouch(event: GestureResponderEvent, store: PopupInteractionStore) {
+  markNativePortalEvent(event, store);
+}
+
+type DismissalLayer = NonNullable<ReturnType<typeof getNativeDismissalLayer>>;
+type PortalClick = Parameters<NonNullable<ViewProps["onClick"]>>[0];
+
+function isMousePointer(sample: Partial<PointerEvent["nativeEvent"]>) {
+  return sample.pointerType === "mouse" || sample.pointerType === "pen";
+}
+
+function matchesTouchStart(sample: PointerEvent["nativeEvent"], x: number, y: number, time: number) {
+  return sample.pageX === x && sample.pageY === y &&
+    (!("timestamp" in sample) || sample.timestamp === time);
+}
+
+function isAnchorTarget(layer: DismissalLayer, target: unknown) {
+  const anchor = layer.store.select("anchorElement");
+  return anchor != null && (anchor === target || anchor.contains?.(target as Node));
 }
 
 export interface PortalHostProps extends ViewProps {
@@ -154,6 +181,13 @@ export const PortalHost = React.forwardRef(function PortalHost(
     onFocusCapture,
     onBlurCapture,
     onKeyDownCapture,
+    onPointerDownCapture,
+    onPointerDown,
+    onPointerUpCapture,
+    onPointerUp,
+    onPointerCancelCapture,
+    onClickCapture,
+    onClick,
     onPointerOver,
     onPointerMove,
     onTouchStart,
@@ -186,7 +220,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     y: number;
     timestamp: number;
     identifier: GestureResponderEvent["nativeEvent"]["identifier"];
-    layer: NonNullable<ReturnType<typeof getNativeDismissalLayer>>;
+    layer: DismissalLayer;
     store: PopupInteractionStore;
     anchor: Element | null;
     dismissOnDrag: boolean;
@@ -194,18 +228,116 @@ export const PortalHost = React.forwardRef(function PortalHost(
     insideStore?: PopupInteractionStore | undefined;
   } | null>(null);
 
+  const pointer = React.useRef<{
+    sample: PointerEvent["nativeEvent"];
+    layer: DismissalLayer | undefined;
+    inside: boolean;
+    accepted: boolean;
+    release: "pending" | "blocked" | "completed";
+  } | null>(null);
+  const clickLayers = React.useRef(new WeakMap<object, DismissalLayer>());
+
+  function hostedLayer() {
+    const hosted = destination.snapshot();
+    // An inline overlay shares the portal entry of its nearest hosted ancestor.
+    return getNativeDismissalLayer((candidate) => hosted.some((entry) => entry.store === candidate));
+  }
+
+  function handlePointerDownCapture(event: PointerEvent) {
+    onPointerDownCapture?.(event);
+    const { nativeEvent } = event;
+    if (!isMousePointer(nativeEvent)) {
+      pointer.current = null;
+      return;
+    }
+    pointer.current = { sample: nativeEvent, layer: hostedLayer(), inside: false, accepted: false, release: "pending" };
+    const start = touch.current;
+    if (start && matchesTouchStart(nativeEvent, start.x, start.y, start.timestamp)) {
+      touch.current = null;
+    }
+  }
+
+  function handlePointerDown(event: PointerEvent) {
+    onPointerDown?.(event);
+    const press = pointer.current;
+    if (!press || press.sample !== event.nativeEvent || !press.layer) return;
+    if (press.sample.button !== 0 || isNativeEventPrevented(event)) return;
+
+    const { layer } = press;
+    const owner = portalEvents.get(event.nativeEvent);
+    press.inside = owner === layer.store || isAnchorTarget(layer, event.target);
+    press.accepted = true;
+    if (!press.inside && layer === getNativeDismissalLayer() &&
+        layer.outsideMousePhase?.() === "pointerdown") {
+      dismissNativeOutside(layer.store, event.nativeEvent as unknown as MouseEvent, undefined, owner);
+    }
+  }
+
+  function handlePointerUpCapture(event: PointerEvent) {
+    onPointerUpCapture?.(event);
+    const press = pointer.current;
+    if (press && press.sample.pointerId === event.nativeEvent.pointerId) {
+      // A release stopped before it bubbles cannot authorize a later native click.
+      press.release = "blocked";
+    }
+  }
+
+  function handlePointerUp(event: PointerEvent) {
+    onPointerUp?.(event);
+    const press = pointer.current;
+    if (!press || press.sample.pointerId !== event.nativeEvent.pointerId || !press.layer) return;
+    // A cancelled or secondary press stays ineligible, even if the click reports button zero.
+    press.release = isNativeEventPrevented(event) ? "blocked" : "completed";
+    press.inside ||= portalEvents.get(event.nativeEvent) === press.layer.store ||
+      isAnchorTarget(press.layer, event.target);
+  }
+
+  function handlePointerCancelCapture(event: PointerEvent) {
+    onPointerCancelCapture?.(event);
+    const press = pointer.current;
+    if (press && press.sample.pointerId === event.nativeEvent.pointerId) pointer.current = null;
+  }
+
+  function handleClickCapture(event: PortalClick) {
+    onClickCapture?.(event);
+    const sample = event.nativeEvent as Partial<PointerEvent["nativeEvent"]>;
+    if (sample.pointerType != null || sample.pointerId != null ||
+        pointer.current?.release === "pending" || touch.current) return;
+    pointer.current = null;
+    const layer = hostedLayer();
+    if (layer) clickLayers.current.set(event.nativeEvent, layer);
+  }
+
+  function handleClick(event: PortalClick) {
+    onClick?.(event);
+    const sample = event.nativeEvent as Partial<PointerEvent["nativeEvent"]>;
+    const press = pointer.current;
+    const matchesPress = press && press.sample.pointerId === sample.pointerId;
+    if (matchesPress) pointer.current = null;
+    if (isNativeEventPrevented(event)) return;
+
+    // Native pointer-backed clicks carry a pointer identity, including when detail is zero.
+    // Android ViewGroup activation sends a separate click without pointer fields.
+    const layer = isMousePointer(sample) && matchesPress
+      ? (press.accepted && press.release !== "blocked" && !press.inside ? press.layer : undefined)
+      : clickLayers.current.get(event.nativeEvent);
+    if (!layer || layer !== getNativeDismissalLayer() || layer.outsideMousePhase?.() !== "click" ||
+        isAnchorTarget(layer, event.target)) return;
+    const owner = portalEvents.get(event.nativeEvent);
+    dismissNativeOutside(layer.store, event.nativeEvent as unknown as MouseEvent, undefined, owner);
+  }
+
   function handleTouchStart(event: GestureResponderEvent) {
     focusScope.current.interactions += 1;
     onTouchStart?.(event);
     destination.notifyInput({ kind: "touchStart", event });
     touch.current = null;
-    const hosted = destination.snapshot();
-    // An inline overlay shares the portal entry of its nearest hosted ancestor.
-    const layer = getNativeDismissalLayer((candidate) => hosted.some((entry) => entry.store === candidate));
+    const layer = hostedLayer();
     const store = layer?.store;
     const { pageX: x, pageY: y, touches, timestamp } = event.nativeEvent;
     if (
       event.defaultPrevented ||
+      (pointer.current?.release === "pending" && matchesTouchStart(pointer.current.sample, x, y, timestamp)) ||
       !layer ||
       !store ||
       backdropTouches.has(event.nativeEvent) ||
@@ -213,7 +345,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     ) {
       return;
     }
-    const insideStore = portalTouches.get(event.nativeEvent);
+    const insideStore = portalEvents.get(event.nativeEvent);
     const gesture = {
       x,
       y,
@@ -258,7 +390,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     }
     if (
       !start.inside &&
-      portalTouches.get(nativeEvent) !== start.store &&
+      portalEvents.get(nativeEvent) !== start.store &&
       start.anchor === start.store.select("anchorElement") &&
       Math.hypot(contact.pageX - start.x, contact.pageY - start.y) > DISMISS_TOUCH_DRAG_DISTANCE &&
       getNativeDismissalLayer() === start.layer
@@ -286,7 +418,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     }
     // Let the target's native press run before considering outside dismissal.
     queueMicrotask(() => {
-      const insideStore = portalTouches.get(nativeEvent) ?? start.insideStore;
+      const insideStore = portalEvents.get(nativeEvent) ?? start.insideStore;
       if (
         !start.inside &&
         insideStore !== start.store &&
@@ -322,6 +454,13 @@ export const PortalHost = React.forwardRef(function PortalHost(
         {...focusEvents}
         toastShortcutsEnabled={openModal < 0}
         style={[styles.root, style]}
+        onPointerDownCapture={handlePointerDownCapture}
+        onPointerDown={handlePointerDown}
+        onPointerUpCapture={handlePointerUpCapture}
+        onPointerUp={handlePointerUp}
+        onPointerCancelCapture={handlePointerCancelCapture}
+        onClickCapture={handleClickCapture}
+        onClick={handleClick}
         onPointerOver={(event) => {
           onPointerOver?.(event);
           destination.notifyInput({ kind: "pointerOver", event });
