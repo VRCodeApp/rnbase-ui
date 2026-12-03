@@ -78,6 +78,7 @@ describe("<NumberField.ScrubArea />", () => {
       expect(root).not.toHaveProp("data-scrubbing");
       expect(scrub.props.onStartShouldSetResponder(contact())).toBe(false);
       await move(10);
+      await fireEvent(scrub, "pointerUp", secondary);
       await release(10);
       expect(input).toHaveDisplayValue("0");
       expect(scrub.props.onStartShouldSetResponder(contact())).toBe(true);

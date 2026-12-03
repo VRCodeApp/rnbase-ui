@@ -152,6 +152,7 @@ const props: React.ComponentProps<typeof View> = {
     },
     onPointerUp: finishPointer,
     onPointerCancel: finishPointer,
+    onPointerLeave: finishPointer,
     onStartShouldSetResponder(event) {
       return !blocked && ignoredPointer.current === undefined && (event?.nativeEvent.touches?.length ?? 1) === 1;
     },
