@@ -37,7 +37,7 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
 '''
 
 
-def stage(deps, archives, app):
+def stage(deps, archives, app, fixture=FIXTURE):
     # Use a standalone consumer's local dependency tree, so Metro has no workspace aliases.
     app.mkdir()
     subprocess.run(["cp", "-cR", str(deps), str(app / "node_modules")], check=True)
@@ -66,7 +66,7 @@ def stage(deps, archives, app):
     )
     (app / "babel.config.js").write_text("module.exports = {presets: ['module:@react-native/babel-preset']};\n")
     (app / "metro.config.js").write_text(METRO_CONFIG)
-    shutil.copyfile(FIXTURE, app / "App.tsx")
+    shutil.copyfile(fixture, app / "App.tsx")
 
 
 if __name__ == "__main__":

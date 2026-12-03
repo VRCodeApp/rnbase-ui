@@ -65,12 +65,18 @@ def replay(args):
             end = now()
             if capture:
                 device("screenshot", args.out / f"{mode.lower()}-after.png")
-            dismiss = device("press", *OUTSIDE) if opened else None
+            trigger_tap = args.expect_wide_lock and opened and mode == "Wide" and route == "trigger" and not capture
+            dismiss = device("press", *(TRIGGER if trigger_tap else OUTSIDE)) if opened else None
             if opened:
-                device("wait", "text", "Open Select", 5000)
+                if trigger_tap:
+                    device("wait", "text", "Wide closed  y=0.00", 5000)
+                else:
+                    device("wait", "text", "Open Select", 5000)
             action = {
                 "route": route, "mode": mode, "opened": opened, "reset": reset,
-                "opening": opening, "drag": drag, "settled": end, "outsideTap": dismiss,
+                "opening": opening, "drag": drag, "settled": end,
+                "outsideTap": dismiss if not trigger_tap else None,
+                **({"triggerTap": dismiss} if trigger_tap else {}),
                 "afterTap": now(),
             }
             actions.append(action)
@@ -139,13 +145,20 @@ def analyze(args):
             target = "host-only"
 
         tap_reasons = []
-        if action["outsideTap"]:
+        trigger_tap = action.get("triggerTap")
+        tap = trigger_tap or action["outsideTap"]
+        if tap:
             tap_reasons = [
                 event["reason"] for event in events
-                if action["outsideTap"]["start"] <= event["ts"] <= action["afterTap"]
+                if tap["start"] <= event["ts"] <= action["afterTap"]
                 and event["kind"] == "open-change" and not event["open"]
             ]
-        if not opened or route == "trigger":
+        locked_trigger = args.expect_wide_lock and opened and mode == "Wide" and route == "trigger"
+        if locked_trigger:
+            assert target == "page" and not page_drag and after_y == before_y and after_open, (
+                action, offsets, contacts,
+            )
+        elif not opened or route == "trigger":
             assert page_drag and target == "page" and after_y > 60, (action, offsets, contacts)
             if opened:
                 assert after_open and all(event["open"] for event in offsets), action
@@ -156,14 +169,18 @@ def analyze(args):
             else:
                 assert after_open and target == ("popup" if mode == "Wide" else "host-only"), action
         if after_open:
-            assert tap_reasons == ["outside-press"], (action, tap_reasons)
+            assert tap_reasons == ["trigger-press" if trigger_tap else "outside-press"], (
+                action, tap_reasons,
+            )
 
         rows.append({
             "trial": trial, "route": route, "mode": mode, "positionerRect": positioner, "itemRect": item,
             "gestureTarget": target, "touchDurationMs": round(duration, 2),
             "touchStartScopes": sorted(start_scopes), "beforeY": before_y, "afterY": after_y,
             "pageDrag": page_drag, "openBefore": opened, "openAfter": after_open,
-            "swipeCloseReasons": close_reasons, "outsideTapCloseReasons": tap_reasons,
+            "swipeCloseReasons": close_reasons,
+            "outsideTapCloseReasons": [] if trigger_tap else tap_reasons,
+            **({"triggerTapCloseReasons": tap_reasons} if trigger_tap else {}),
         })
 
     assert len(rows) == 17, len(rows)
@@ -180,8 +197,10 @@ def main():
     run.add_argument("--udid", required=True)
     run.add_argument("--session", required=True)
     run.add_argument("--state-dir", required=True)
+    run.add_argument("--expect-wide-lock", action="store_true")
     inspect = commands.add_parser("analyze")
     inspect.add_argument("out", type=Path)
+    inspect.add_argument("--expect-wide-lock", action="store_true")
     args = parser.parse_args()
     (replay if args.command == "replay" else analyze)(args)
 

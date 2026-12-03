@@ -16,6 +16,8 @@ A separate tap at `(340,560)` closed each still-open popup with `outside-press`.
 
 Both pinned rows retain their **browser-only** classification. The native Select positioner omits the document scroll-lock hook, and these native results support no width-dependent page lock assertion. The audit changes only the fixture and evidence. [Published-package and Metro identity](identity.json) · [Test and inventory receipts](verification.json) · [Device and Metro restoration](restoration.json)
 
+A follow-up replay verifies the native gesture repair and the 20 pt cutoff. [Repair report](repair-report.md)
+
 ## Reproduce
 
 Use a free iPhone simulator with the retained React Native 0.88.1 Fabric app `dev.improve.rnbase.fabric21dff9`. The staging script takes the `node_modules` directory from a standalone React Native 0.88.1 consumer with React 19.3.1, its Metro config and Babel preset packages, and the React Native CLI. It creates a separate JS-only consumer with the two freshly packed packages. Use Python 3.12 or later. Record the simulator's original boot state, app preferences, and agent-device claim before launching.
