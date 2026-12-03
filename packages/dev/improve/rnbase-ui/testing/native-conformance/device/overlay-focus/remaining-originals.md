@@ -1,26 +1,22 @@
 # Remaining Dialog and Popover assertions
 
-This inventory uses Base UI revision `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. It records the three unported Dialog declarations and 32 unported Popover declarations after this focus pass. Counts refer to the original parameter rows.
+This inventory uses Base UI revision `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. It records two unported Dialog declarations and 31 unported Popover declarations after the Android pass. Counts refer to the original parameter rows.
 
 ## Dialog
 
-- `src/dialog/root/DialogRoot.test.tsx:50` · `<Dialog.Root /> › ignores a native click whose pointerdown opened the dialog` · 1 row
-  - The original requires a Blink-generated click retargeted after pointer-down opens a modal. The iPhone tap replay did not dispatch the DOM pointer-down or document click sequence. Probe a native mouse press that moves the owning surface during pointer-down.
 - `src/dialog/root/DialogRoot.test.tsx:687` · `<Dialog.Root /> › when using $name › outside press event with backdrops › closes when the outside press targets the document` · 3 rows
   - The original dispatches a pressless click directly to Document while the modal backdrop exists. Native has an owning backdrop and a hosted touch route. A backdrop tap on the iPhone verifies outside dismissal and leaves this document-target predicate unresolved.
 - `src/dialog/root/DialogRoot.test.tsx:2125` · `<Dialog.Root /> › keeps focus trapped when dialog content contains a non-scrollable scroll area` · 1 row
-  - Probe Tab and Shift+Tab with a hardware keyboard around a non-scrollable RN ScrollArea in a native modal. The iPhone automation can tap and type but supplied no physical Tab sequence.
+  - The Android replay observed a 200 × 200 viewport with 100-point content. The second forward Tab focused the outside button while the Dialog was open. A closed control and fresh opening reproduced ordinary outside focus and the renewed request. Confinement needs native traversal handling.
 
 ## Popover
 
 - `src/popover/popup/PopoverPopup.test.tsx:111` · `<Popover.Popup /> › focuses the popup when the active element becomes display:none` · 1 row
-  - The active field becomes display:none while its Fabric host stays mounted. The new removal repair checks actual host detachment. A native hide experiment needs to distinguish loss of eligibility, blur delivery, and the popup focus request.
+  - The original active button hides itself with display:none. Android delivered the button press and the button disappeared, while initial direct input focus on that host was absent. Reproduce the same hide from a genuinely focused stock button before evaluating popup restoration.
 - `src/popover/root/PopoverRoot.detached-triggers.test.tsx:468` · `<Popover.Root /> › dismisses a keyboard-reopened popup on a virtual outside click after a touch session` · 1 row
   - Keyboard-reopen followed by a pressless outside activation needs a physical Enter/Escape and virtual activation sequence. The new touch identity check covers an older touch crossing an opening cycle without supplying that virtual activation path.
 - `src/popover/root/PopoverRoot.detached-triggers.test.tsx:816` · `<Popover.Root /> › multiple detached triggers › does not restore the trigger-change instant after a reopen on the same trigger` · 1 row
   - The assertion waits for an in-flight 500 ms positioner-switch animation to finish after a 400 ms exit is interrupted. Native Popup onEnter does not observe the positioner animation lifecycle.
-- `src/popover/root/PopoverRoot.detached-triggers.test.tsx:846` · `<Popover.Root /> › multiple detached triggers › does not apply the trigger-change instant to a prop-driven close after a switch` · 1 row
-  - The controlled trigger switch and closing prop change bypass action callbacks. Verify a real native ending frame while its application-controlled positioning animation is pending.
 - `src/popover/root/PopoverRoot.detached-triggers.test.tsx:973` · `<Popover.Root /> › multiple detached triggers › does not restore the trigger-change instant when a controlled close commits late` · 1 row
   - The original requires trigger-change to return during a 400 ms close delay and disappear again during every later exit frame. An explicit native positioner completion transport remains needed.
 - `src/popover/root/PopoverRoot.detached-triggers.test.tsx:1110` · `<Popover.Root /> › multiple detached triggers › does not restore the trigger-change instant after a hover close has started` · 1 row
@@ -34,33 +30,33 @@ This inventory uses Base UI revision `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`.
 - `src/popover/root/PopoverRoot.test.tsx:553` · `<Popover.Root /> › when using $name › controlled open › cleans up the safe polygon handler after a hover-opened popup becomes click-sticky` · 3 rows
   - The original checks the exact document mousemove listener is removed after a sticky click. Native uses Fabric input and a hover-close timer. A mouse replay must traverse the original gap before and after the sticky click.
 - `src/popover/root/PopoverRoot.test.tsx:731` · `<Popover.Root /> › when using $name › nested menu interactions › keeps the popover content tabbable after closing a nested menu with $name using a shared container` · 6 rows
-  - In each shared-container arrangement, close the nested Menu by both input methods and traverse to the Popover control with physical Tab. The device Menu tap replay tested Dialog source return and leaves this traversal unobserved.
+  - A fresh Android Escape returned focus to the nested Menu trigger and left the Popover open. The all-arrangements Tab sequence after both Menu dismissal methods is pending.
 - `src/popover/root/PopoverRoot.test.tsx:1058` · `<Popover.Root /> › when using $name › focus management › restores temporarily disabled focus before focusing a reopened keepMounted popover` · 3 rows
-  - Capture native focus eligibility through keepMounted hide, reopen, and the resulting focus acquisition. The current kept-mounted animation fixture checks host identity and lifecycle without native Tab eligibility.
+  - Android excluded the hidden child on closed Tab and exposed it on both opens, preserving native tag 712. The reopened snapshot still showed the outside editor focused. The original all-arrangements initial and return keyboard ownership remains unresolved.
 - `src/popover/root/PopoverRoot.test.tsx:1162` · `<Popover.Root /> › when using $name › focus management › with the popup following immediately the only trigger › moves focus to the element following the trigger, excluding the popup, when tabbing forward from the open popup` · 3 rows
-  - Probe forward Tab from the popup to the control following the trigger while the popup appears immediately after the trigger.
+  - The Android adjacent case focused the inside editor and forward Tab landed on the trigger, leaving the popup visible. The original requires the next control and popup closure across all arrangements.
 - `src/popover/root/PopoverRoot.test.tsx:1187` · `<Popover.Root /> › when using $name › focus management › with the popup following immediately the only trigger › closes a nested combobox popup when tabbing out of the popover` · 3 rows
-  - Probe forward Tab out of the parent Popover and check the nested Combobox closes and the outside control owns focus.
+  - On Android the input press opened both options. Forward Tab focused the Combobox dismiss control and left both overlays open on both runs. The original requires the outside control and both dismissals.
 - `src/popover/root/PopoverRoot.test.tsx:1238` · `<Popover.Root /> › when using $name › focus management › with the popup following immediately the only trigger › closes a nested combobox popup when tabbing backward to the trigger` · 3 rows
-  - Probe Shift+Tab from the nested Combobox to the parent trigger and verify nested popup closure.
+  - Android Shift+Tab focused a Combobox dismiss control and left both overlays open on both runs. The original requires the active trigger to receive focus and the list to close.
 - `src/popover/root/PopoverRoot.test.tsx:1287` · `<Popover.Root /> › when using $name › focus management › with the popup following immediately the only trigger › moves focus to the trigger when tabbing backward from the open popup then to the popup when tabbing forward` · 3 rows
-  - Probe Shift+Tab back to the single trigger followed by Tab into the popup with the adjacent placement.
+  - Android Shift+Tab from the adjacent popup editor moved to the outside editor. The next Tab returned to the popup editor. The trigger must own the intermediate step in the original.
 - `src/popover/root/PopoverRoot.test.tsx:1325` · `<Popover.Root /> › when using $name › focus management › with focusable elements between the trigger and the popup › closes and moves focus before the trigger when tabbing backward from the focused trigger` · 3 rows
   - With controls between trigger and popup, probe Shift+Tab from the focused trigger and verify both popup closure and the preceding focus target.
 - `src/popover/root/PopoverRoot.test.tsx:1351` · `<Popover.Root /> › when using $name › focus management › with focusable elements between the trigger and the popup › moves focus to the element following the trigger when tabbing forward from the open popup` · 3 rows
-  - With intervening controls, probe forward Tab from the popup to the element immediately after the trigger.
+  - Android forward Tab from the separated popup editor reached the trigger. The original requires the first control following the trigger.
 - `src/popover/root/PopoverRoot.test.tsx:1378` · `<Popover.Root /> › when using $name › focus management › with focusable elements between the trigger and the popup › moves focus to the trigger when tabbing backward from the open popup then to the popup when tabbing forward` · 3 rows
-  - With intervening controls, probe Shift+Tab back to the trigger and Tab back into the popup.
+  - Android Shift+Tab went to the outside editor and Tab returned to the popup editor. The original requires intermediate trigger focus.
 - `src/popover/root/PopoverRoot.test.tsx:1416` · `<Popover.Root /> › when using $name › focus management › with focusable elements between the trigger and the popup › moves focus to the element preceding the trigger when tabbing backward from the trigger while open` · 3 rows
   - With intervening controls, probe Shift+Tab from the trigger and identify the preceding focus target without skipping the two original placement conditions.
 - `src/popover/root/PopoverRoot.test.tsx:1458` · `<Popover.Root /> › when using $name › focus management › with the popup preceding immediately the only trigger › moves focus to the element following the trigger, excluding the popup, when tabbing forward from the open popup` · 3 rows
-  - With the popup immediately before its trigger in declaration order, probe forward Tab to the element after the trigger.
+  - With the portal declared before the trigger, Android forward Tab went to the trigger and left the Popover open. The original requires the control following the trigger and popup closure.
 - `src/popover/root/PopoverRoot.test.tsx:1484` · `<Popover.Root /> › when using $name › focus management › with the popup preceding immediately the only trigger › moves focus to the trigger when tabbing backward from the open popup then to the popup when tabbing forward` · 3 rows
-  - With the popup before its trigger, probe Shift+Tab back to the trigger and Tab forward into the popup.
+  - With the portal declared before the trigger, Android Shift+Tab reached the outside editor and Tab returned to the popup. The original requires intermediate trigger focus.
 - `src/popover/root/PopoverRoot.test.tsx:1647` · `<Popover.Root /> › when using $name › non-modal focus transitions › closes as soon as focus leaves the popup on pointer down outside` · 3 rows
-  - The original requires closure as focus leaves on outside pointer-down. iPhone events show touch end, then inside blur, outside focus, and outside-press closure. Mouse timing remains unresolved in all three arrangements.
+  - iPhone touch delivered outside touch end, inside blur, outside focus and outside-press closure. Android keyboard traversal demonstrated the missing underlay-dismissal path, now exercised in the renderer. Mouse pointer-down timing remains unresolved across the original arrangements.
 - `src/popover/root/PopoverRoot.test.tsx:1680` · `<Popover.Root /> › when using $name › non-modal focus transitions › moves focus to the next element when tabbing out of a nested menu inside the popover` · 3 rows
-  - Probe native Tab leaving a nested Menu inside a nonmodal Popover and capture both dismissals and the next focusable host.
+  - Android opened and focused the Menu item, then Tab focused the parent trigger and kept both overlays visible. Escape on a fresh opening closed only the Menu and restored its trigger. The original Tab requires the following control inside the Popover and the child close.
 - `src/popover/root/PopoverRoot.test.tsx:1734` · `<Popover.Root /> › when using $name › non-modal focus transitions › during the exit animation › moves focus to the element following the trigger when tabbing forward from the trigger` · 3 rows
   - Probe forward Tab from the trigger while an actual retained native exit is running. Capture the native focus destination and the popup's retained phase.
 - `src/popover/root/PopoverRoot.test.tsx:1800` · `<Popover.Root /> › when using $name › non-modal focus transitions › with no other tabbable element on the page › does not loop focus between guards when tabbing out of the popup` · 3 rows
@@ -84,3 +80,10 @@ This inventory uses Base UI revision `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`.
   - The three native trigger arrangements reproduce removal during pointer down, the popup focus request, and the first outside press. The iPhone 17e Dialog run reproduces the sequence on touch start and records the popup focus request before dismissal. UIKit focus on the fallback View remains unobserved.
 - `src/popover/root/PopoverRoot.test.tsx:1853` · `<Popover.Root /> › when using $name › pointerdown removal › moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses` · 3 partial rows
   - The three native trigger arrangements reproduce removal during pointer down, the popup focus request, and the first outside press. The iPhone 17e Dialog run reproduces the sequence on touch start and records the popup focus request before dismissal. UIKit focus on the fallback View remains unobserved.
+
+## Newly exercised Android pass cases
+
+- `src/dialog/root/DialogRoot.test.tsx:50` · `<Dialog.Root /> › ignores a native click whose pointerdown opened the dialog` · 1 partial row
+  - The same contact begins before opening, pointer-down opens the controlled Dialog, and release at the backdrop leaves it open. A fresh backdrop press closes once. The Blink-specific trusted Document click and retargeting are outside the RN replay.
+- `src/popover/root/PopoverRoot.detached-triggers.test.tsx:846` · `<Popover.Root /> › multiple detached triggers › does not apply the trigger-change instant to a prop-driven close after a switch` · 1 partial row
+  - The controlled switch reaches the second trigger, every native ending state excludes the stale instant, and a new opening on the same trigger clears it without a close callback. CSS animation timing remains web-specific.

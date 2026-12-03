@@ -1,0 +1,396 @@
+import * as React from "react";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+import {
+  AccessibilityInfo,
+  findNodeHandle,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { origin } from "./connection.json";
+
+type Route =
+  | "dialog"
+  | "kept"
+  | "adjacent"
+  | "separated"
+  | "before"
+  | "combo-next"
+  | "combo-prev"
+  | "menu"
+  | "hidden";
+type Trace = (event: string, detail?: unknown) => void;
+type Observation = { target: unknown; currentTarget: unknown };
+type Host = React.ComponentRef<typeof View> | React.ComponentRef<typeof TextInput>;
+
+const cases = {
+  dialog: "Short Dialog ScrollArea",
+  kept: "Kept Popover",
+  adjacent: "Adjacent Popover",
+  separated: "Separated Popover",
+  before: "Popover before trigger",
+  "combo-next": "Nested Combobox forward",
+  "combo-prev": "Nested Combobox backward",
+  menu: "Nested Menu",
+  hidden: "Hidden focused Popover child",
+} satisfies Record<Route, string>;
+
+function useObservations(trace: Trace) {
+  const hosts = React.useRef(new Map<unknown, string>());
+  const observer = React.useCallback(
+    (id: string) => ({
+      testID: id,
+      ref: (node: Host | null) => {
+        if (node) hosts.current.set(node, id);
+        else {
+          for (const [host, name] of hosts.current) {
+            if (name === id) hosts.current.delete(host);
+          }
+        }
+      },
+      onFocus: (event: Observation) => {
+        if (event.target === event.currentTarget) trace("focus", id);
+      },
+      onBlur: (event: Observation) => {
+        if (event.target === event.currentTarget) trace("blur", id);
+      },
+    }),
+    [trace],
+  );
+  React.useEffect(() => {
+    const send = AccessibilityInfo.sendAccessibilityEvent.bind(AccessibilityInfo);
+    AccessibilityInfo.sendAccessibilityEvent = (host, event) => {
+      if (event === "focus") trace("focus-request", hosts.current.get(host) ?? "unlabelled host");
+      send(host, event);
+    };
+    return () => {
+      AccessibilityInfo.sendAccessibilityEvent = send;
+    };
+  }, [trace]);
+  return observer;
+}
+
+type Observe = ReturnType<typeof useObservations>;
+
+function Input({ id, observe }: { id: string; observe: Observe }) {
+  return (
+    <TextInput
+      {...observe(id)}
+      accessibilityLabel={id}
+      defaultValue={id}
+      showSoftInputOnFocus={false}
+      style={styles.input}
+    />
+  );
+}
+
+function Operator({ id, onPress }: { id: string; onPress: () => void }) {
+  return (
+    <View
+      testID={id}
+      accessibilityLabel={id}
+      importantForAccessibility="yes"
+      onTouchEnd={onPress}
+      style={styles.operator}
+    >
+      <Text>{id}</Text>
+    </View>
+  );
+}
+
+function OutsideButton({ id, observe, trace }: { id: string; observe: Observe; trace: Trace }) {
+  return (
+    <Pressable
+      {...observe(id)}
+      accessibilityRole="button"
+      onPress={() => trace("button:press", id)}
+      style={styles.button}
+    >
+      <Text>{id}</Text>
+    </Pressable>
+  );
+}
+
+function ShortDialog({
+  observe,
+  trace,
+  open,
+  setOpen,
+}: {
+  observe: Observe;
+  trace: Trace;
+  open: boolean;
+  setOpen: (value: boolean) => void;
+}) {
+  React.useEffect(() => trace("dialog:state", open), [open, trace]);
+  return (
+    <>
+      <OutsideButton id="dialog-before" observe={observe} trace={trace} />
+      <Dialog.Root
+        modal="trap-focus"
+        open={open}
+        onOpenChange={(next, details) => {
+          trace("dialog:change", [next, details.reason]);
+          setOpen(next);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Popup {...observe("dialog-popup")} style={styles.dialog}>
+            <ScrollArea.Root style={styles.shortViewport}>
+              <ScrollArea.Viewport
+                {...observe("dialog-viewport")}
+                onLayout={(event) => trace("viewport:layout", event.nativeEvent.layout)}
+                onContentSizeChange={(width, height) => trace("viewport:content", [width, height])}
+                style={styles.fill}
+              >
+                <View style={styles.shortContent}>
+                  <Text>Non-scrollable content</Text>
+                </View>
+              </ScrollArea.Viewport>
+            </ScrollArea.Root>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <OutsideButton id="dialog-after" observe={observe} trace={trace} />
+    </>
+  );
+}
+
+function NestedContent({
+  route,
+  observe,
+  trace,
+}: {
+  route: Route;
+  observe: Observe;
+  trace: Trace;
+}) {
+  const [hidden, setHidden] = React.useState(false);
+  if (route === "hidden") {
+    return (
+      <>
+        <Pressable
+          {...observe("hide-button")}
+          accessibilityRole="button"
+          onPress={() => {
+            trace("hide-button:press");
+            setHidden(true);
+          }}
+          style={[styles.button, hidden && { display: "none" }]}
+        >
+          <Text>Hide</Text>
+        </Pressable>
+        <Input id="hide-after" observe={observe} />
+      </>
+    );
+  }
+  if (route === "combo-next" || route === "combo-prev") {
+    return (
+      <Combobox.Root
+        items={["a", "b"]}
+        onOpenChange={(next, details) => trace("combo:change", [next, details.reason])}
+      >
+        <Combobox.Input
+          {...observe("combo-input")}
+          accessibilityLabel="combo-input"
+          showSoftInputOnFocus={false}
+          style={styles.input}
+        />
+        <Combobox.Portal>
+          <Combobox.Positioner side="bottom" align="start" sideOffset={6}>
+            <Combobox.Popup testID="combo-popup" style={styles.nested}>
+              <Combobox.List testID="combo-list">
+                <Combobox.Item testID="combo-a" value="a">
+                  a
+                </Combobox.Item>
+                <Combobox.Item testID="combo-b" value="b">
+                  b
+                </Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    );
+  }
+  if (route === "menu") {
+    return (
+      <>
+        <OutsideButton id="menu-before" observe={observe} trace={trace} />
+        <Menu.Root onOpenChange={(next, details) => trace("menu:change", [next, details.reason])}>
+          <Menu.Trigger {...observe("menu-trigger")} style={styles.button}>
+            Nested Menu
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner sideOffset={6}>
+              <Menu.Popup testID="menu-popup" style={styles.nested}>
+                <Menu.Item {...observe("menu-item")} style={styles.button}>
+                  Nested Menu option
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+        <OutsideButton id="menu-after" observe={observe} trace={trace} />
+      </>
+    );
+  }
+  if (route === "kept") {
+    return (
+      <Pressable
+        {...observe("kept-inside")}
+        accessibilityRole="button"
+        onPress={() => trace("kept:press")}
+        style={styles.button}
+      >
+        <Text>Kept inside</Text>
+      </Pressable>
+    );
+  }
+  return <Input id="popover-inside" observe={observe} />;
+}
+
+function FocusPopover({ route, observe, trace }: { route: Route; observe: Observe; trace: Trace }) {
+  const [open, setOpen] = React.useState(route !== "kept");
+  const popup = React.useRef<Host | null>(null);
+  const popupObservation = observe("popover-popup");
+  const bindPopup = React.useRef(popupObservation.ref);
+  const ref = React.useCallback((node: Host | null) => {
+    popup.current = node;
+    bindPopup.current(node);
+  }, []);
+  React.useEffect(() => {
+    trace("popover:state", { open, tag: findNodeHandle(popup.current) });
+  }, [open, trace]);
+  const trigger = (
+    <Popover.Trigger key="trigger" {...observe("popover-trigger")} style={styles.button}>
+      Popover trigger
+    </Popover.Trigger>
+  );
+  const target = <Input key="after" id="popover-after" observe={observe} />;
+  const content = (
+    <Popover.Portal
+      key="portal"
+      keepMounted={route === "kept" || route === "menu" || route.startsWith("combo-")}
+    >
+      <Popover.Positioner side="right" align="start" sideOffset={12}>
+        <Popover.Popup {...popupObservation} ref={ref} style={styles.panel}>
+          <NestedContent route={route} observe={observe} trace={trace} />
+        </Popover.Popup>
+      </Popover.Positioner>
+    </Popover.Portal>
+  );
+  return (
+    <>
+      {route !== "combo-prev" && <Input id="popover-before" observe={observe} />}
+      <Popover.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          trace("popover:change", [next, details.reason]);
+          setOpen(next);
+        }}
+      >
+        {route === "before" && content}
+        {trigger}
+        {route === "separated" && target}
+        {route !== "before" && content}
+        {route !== "separated" && route !== "combo-prev" && target}
+      </Popover.Root>
+      <Operator id="change-popover" onPress={() => setOpen(!open)} />
+    </>
+  );
+}
+
+export default function App() {
+  const [route, setRoute] = React.useState<Route | null>(null);
+  const [dialogOpen, setDialogOpen] = React.useState(true);
+  const routeRef = React.useRef(route);
+  const sequence = React.useRef(0);
+  const send = React.useRef(Promise.resolve());
+  const trace = React.useCallback<Trace>((event, detail) => {
+    const body = JSON.stringify({
+      seq: ++sequence.current,
+      route: routeRef.current,
+      event,
+      detail,
+    });
+    send.current = send.current
+      .then(async () => {
+        await fetch(origin + "/_rnbase/overlay-focus", { method: "POST", body });
+      })
+      .catch((error: unknown) => console.error("overlay focus trace failed", error));
+  }, []);
+  const select = (value: Route | null) => {
+    routeRef.current = value;
+    setRoute(value);
+    setDialogOpen(true);
+    trace("select");
+  };
+  const observe = useObservations(trace);
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.headline}>Android overlay focus evidence</Text>
+      {route ? (
+        <>
+          <Text testID="active-case">{cases[route]}</Text>
+          <Operator id="cases" onPress={() => select(null)} />
+          {route === "dialog" && (
+            <Operator id="change-dialog" onPress={() => setDialogOpen(!dialogOpen)} />
+          )}
+          <PortalHost style={styles.stage}>
+            {route === "dialog" ? (
+              <ShortDialog
+                observe={observe}
+                trace={trace}
+                open={dialogOpen}
+                setOpen={setDialogOpen}
+              />
+            ) : (
+              <FocusPopover key={route} route={route} observe={observe} trace={trace} />
+            )}
+          </PortalHost>
+        </>
+      ) : (
+        (Object.keys(cases) as Route[]).map((key) => (
+          <Operator key={key} id={key} onPress={() => select(key)} />
+        ))
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white", paddingTop: 48, paddingHorizontal: 18 },
+  stage: { flex: 1 },
+  headline: { color: "#142139", fontSize: 19, fontWeight: "600", marginBottom: 12 },
+  operator: { marginBottom: 6, minHeight: 35, justifyContent: "center" },
+  button: { width: 140, minHeight: 36, padding: 7, backgroundColor: "#d6e1f0", marginVertical: 3 },
+  input: {
+    width: 145,
+    minHeight: 38,
+    borderWidth: 1,
+    borderColor: "#557396",
+    marginVertical: 3,
+    color: "#142139",
+  },
+  panel: { width: 166, minHeight: 46, padding: 9, backgroundColor: "#e9edf4" },
+  nested: { width: 172, minHeight: 46, padding: 5, backgroundColor: "#d6e1f0" },
+  dialog: {
+    position: "absolute",
+    top: 310,
+    left: 30,
+    width: 212,
+    padding: 6,
+    backgroundColor: "#e9edf4",
+  },
+  shortViewport: { height: 200, width: 200 },
+  shortContent: { height: 100, width: 100 },
+  fill: { height: "100%", width: "100%" },
+});
