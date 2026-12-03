@@ -321,7 +321,8 @@ async function render(
             })
           : pointer(node, "pointerMove"),
       async keyboard(sequence) {
-        if (listRefs && sequence === " ") return pressPopupListKey(listRefs, " ", pressEditorSpace);
+        if (listRefs && sequence.length === 1)
+          return pressPopupListKey(listRefs, sequence, pressEditorSpace);
         if (listRefs && /^(?:\{\w+\}|\[\w+\])+$/.test(sequence)) {
           for (const match of sequence.matchAll(/\{(\w+)\}|\[(\w+)\]/g)) {
             await pressPopupListKey(listRefs, match[1] ?? match[2]);
