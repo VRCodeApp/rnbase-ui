@@ -2855,6 +2855,36 @@ for (const [path, mappings] of Object.entries(tooltipRemainingCoverage)) {
   );
 }
 
+const tooltipDetachedRoot = "tooltip/root/TooltipRoot.detached-triggers.test.tsx";
+const tooltipDelayedTriggers = [
+  {
+    line: 37,
+    title: "<Tooltip.Root /> › keeps a default-open root open until its detached trigger hydrates",
+    nativeTitle:
+      "<Tooltip.Root /> › keeps a default-open root open until its detached trigger mounts after Suspense",
+    remaining:
+      "A real server render captures the detached trigger's closed snapshot in the same tree as its default-open root. A fresh native commit keeps the same handle open during Suspense and opens the mounted stock trigger on reveal. Browser stream and Suspense boundary handling, same-tree selective hydration and reuse of the preexisting DOM host remain open.",
+  },
+  {
+    line: 97,
+    title:
+      "<Tooltip.Root /> › keeps an open root open when ownership moves to a trigger that has not hydrated",
+    nativeTitle:
+      "<Tooltip.Root /> › keeps a controlled root open while ownership moves to a trigger awaiting a second native root",
+    remaining:
+      "The controlled native owner removes A, stays open without a request and assigns the open state to stock B in a second independent native root. Server snapshots remain closed, including during the live handoff. Inserting and hydrating B's preexisting browser markup in its separate DOM container and reusing that host remain open.",
+  },
+];
+dedicatedCases[tooltipDetachedRoot]["tooltip-delayed-triggers.native.test.tsx"] =
+  tooltipDelayedTriggers.map(({ line, title, nativeTitle }) => ({ line, title, nativeTitle }));
+behaviorResiduals.push(
+  ...tooltipDelayedTriggers.map(({ title, remaining }) => ({
+    file: `src/${tooltipDetachedRoot}`,
+    title,
+    remaining,
+  })),
+);
+
 behaviorGaps.push({
   file: "src/tooltip/root/TooltipRoot.test.tsx",
   title:

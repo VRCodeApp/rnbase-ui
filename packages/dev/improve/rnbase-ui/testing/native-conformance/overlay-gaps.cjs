@@ -135,15 +135,6 @@ const behaviorGaps = [
     ),
   ),
   ...browser(
-    "tooltip/root/TooltipRoot.detached-triggers.test.tsx",
-    "Requires detached trigger ownership across deferred React DOM hydration.",
-    ...inSuite(
-      "<Tooltip.Root />",
-      "keeps a default-open root open until its detached trigger hydrates",
-      "keeps an open root open when ownership moves to a trigger that has not hydrated",
-    ),
-  ),
-  ...browser(
     "tooltip/root/TooltipRoot.test.tsx",
     "Asserts DOM hit testing and event retargeting for a tooltip trigger within a ShadowRoot.",
     "nested tooltips › should not open the outer tooltip when hovering over a nested trigger inside a shadow root",
