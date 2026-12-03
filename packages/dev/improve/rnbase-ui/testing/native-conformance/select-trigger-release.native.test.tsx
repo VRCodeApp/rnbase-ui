@@ -114,17 +114,21 @@ function isWithin(id: string, ancestor: string) {
 const expanded = () => getHost("trigger").props.accessibilityState.expanded;
 const advance = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 
-async function openHeld(props: Partial<React.ComponentProps<typeof Fixture>> = {}) {
+async function openHeld(
+  props: Partial<React.ComponentProps<typeof Fixture>> = {},
+  triggerRect: Rect = bounds,
+) {
   const onOpenChange = jest.fn<void, Parameters<OpenChange>>(props.onOpenChange);
   const actionsRef = React.createRef<Select.Root.Actions>();
   const fixture = { ...props, actionsRef, onOpenChange };
   const view = await render(<Fixture {...fixture} />);
-  const measure = jest.fn<void, Parameters<Measure>>(anchor.measureInWindow);
+  const measure = jest.fn<void, Parameters<Measure>>((receive) => receive(...triggerRect));
   Object.defineProperty(nativePublicHost(getHost("trigger")), "measureInWindow", {
     configurable: true,
     value: measure,
   });
-  const opening = await pointer("trigger", "PointerDown", 150, 120);
+  const [x, y, width, height] = triggerRect;
+  const opening = await pointer("trigger", "PointerDown", x + width / 2, y + height / 2);
   expect(expanded()).toBe(true);
   expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true]);
   expect(onOpenChange.mock.lastCall?.[1].reason).toBe("trigger-press");
@@ -138,6 +142,7 @@ async function openHeld(props: Partial<React.ComponentProps<typeof Fixture>> = {
   measure.mockClear();
   return {
     measure,
+    unmount: view.unmount,
     onOpenChange,
     actionsRef,
     rerender: (changes: Partial<React.ComponentProps<typeof Fixture>>) =>
@@ -319,4 +324,34 @@ describe("<Select.Trigger />", () => {
       expect(getHost("popup")).toHaveProp("data-open", "");
     },
   );
+});
+
+describe("getPseudoElementBounds", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it("allows up to 5px of mouse drift around element bounds", async () => {
+    const triggerRect: Rect = [100, 50, 20, 10];
+    const samples = [
+      [95, 55, true],
+      [94, 55, false],
+      [125, 55, true],
+      [126, 55, false],
+      [110, 45, true],
+      [110, 44, false],
+      [110, 65, true],
+      [110, 66, false],
+    ] as const;
+    for (const [x, y, within] of samples) {
+      const { measure, onOpenChange, unmount } = await openHeld({}, triggerRect);
+      const release = await pointer("background", "PointerUp", x, y);
+      expect(measure).toHaveBeenCalledTimes(1);
+      expect(expanded()).toBe(within);
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual(
+        within ? [true] : [true, false],
+      );
+      if (!within) expect(onOpenChange.mock.lastCall?.[1].event).toBe(release);
+      await unmount();
+    }
+  });
 });
