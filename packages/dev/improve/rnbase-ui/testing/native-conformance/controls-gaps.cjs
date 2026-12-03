@@ -201,11 +201,6 @@ const behaviorGaps = [
     "Depends on browser Enter keydown and the HTML form's implicit-submission algorithm. Native TextInput submits through submitEditing and its owning Form.",
   ),
   ...gaps(
-    "checkbox/root/CheckboxRoot.test.tsx",
-    /defers an explicit id until hydration/,
-    domHydration,
-  ),
-  ...gaps(
     "checkbox-group/CheckboxGroup.test.tsx",
     /keeps checkbox ids unique in a shared Field.Root during SSR/,
     domHydration,
@@ -220,7 +215,6 @@ const behaviorGaps = [
     /defers badInput during required change revalidation/,
     "The HTML number input exposes transient validity.badInput and valueMissing while its rendered value is empty. A React Native TextInput does not expose that browser number-input state.",
   ),
-  ...gaps("field/root/FieldRoot.test.tsx", /during SSR|after hydration/, domHydration),
   ...gaps(
     "fieldset/root/FieldsetRoot.test.tsx",
     /sets the native disabled attribute/,

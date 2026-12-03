@@ -14,6 +14,16 @@ const cancellation = `${thumb} › prop: thumbAlignment › disconnects its Resi
 
 const sliderValue = "slider/value/SliderValue.test.tsx";
 const sliderThumb = "slider/thumb/SliderThumb.test.tsx";
+const fieldRoot = "field/root/FieldRoot.test.tsx";
+const checkboxRoot = "checkbox/root/CheckboxRoot.test.tsx";
+const fieldLabelCases = [
+  "<Field.Root /> › does not set `aria-labelledby` during SSR when Field.Label is absent",
+  "<Field.Root /> › keeps `aria-labelledby` valid when toggling from Checkbox.Root to Select.Root after hydration",
+  "<Field.Root /> › removes `aria-labelledby` when Field.Label is removed after hydration",
+];
+const checkboxLabel =
+  "<Checkbox.Root /> › id › defers an explicit id until hydration but keeps Field.Label associated during SSR (nativeButton=%s)";
+const fieldCheckboxFixture = "field-checkbox-server.native.test.tsx";
 
 module.exports = {
   dedicatedCases: {
@@ -33,6 +43,8 @@ module.exports = {
         `${combobox} › sets combobox aria attributes on the trigger when input is inside popup`,
       ],
     },
+    [fieldRoot]: { [fieldCheckboxFixture]: fieldLabelCases },
+    [checkboxRoot]: { [fieldCheckboxFixture]: [checkboxLabel] },
   },
   behaviorGaps: [
     {
@@ -49,6 +61,18 @@ module.exports = {
     },
   ],
   behaviorResiduals: [
+    ...fieldLabelCases.slice(1).map((title) => ({
+      file: `src/${fieldRoot}`,
+      title,
+      remaining:
+        "The native server render and fresh mount cover the corresponding accessibility links and live control or label changes. The original hydrates the same browser tree.",
+    })),
+    {
+      file: `src/${checkboxRoot}`,
+      title: checkboxLabel,
+      remaining:
+        "Both nativeButton variants defer the explicit ID on the server and link to the mounted label. The native label registers after mount, so the server props carry no label link. The original checks HTML label-for linkage to the hidden input or button before hydrating the same tree.",
+    },
     ...[...locale.map((title) => [sliderValue, title]), [sliderThumb, thumbText]].map(
       ([file, title]) => ({
         file: `src/${file}`,
