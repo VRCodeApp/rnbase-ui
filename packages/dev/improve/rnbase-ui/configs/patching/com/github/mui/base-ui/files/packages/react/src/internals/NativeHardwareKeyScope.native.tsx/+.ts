@@ -47,6 +47,7 @@ type HardwareKeyEvent = NativeSyntheticEvent<{
   metaKey: boolean;
   shiftKey: boolean;
   repeat: boolean;
+  popoverTabBinding?: number | undefined;
   menuTabTarget?: number;
 }>;
 
@@ -66,6 +67,22 @@ interface ToastViewportRegistration extends ToastViewportBinding {
   onFocusChange: (focusedTag: number) => void;
 }
 
+interface PopoverTabBinding {
+  id: number;
+  popupTag: number;
+  triggerTag: number;
+}
+
+interface PopoverTabRegistration extends PopoverTabBinding {
+  onTab: (event: Event, restoreTrigger: () => void) => void;
+}
+
+export const NativePopoverTabContext = React.createContext<{
+  register: (entry: Omit<PopoverTabRegistration, "id">) => () => void;
+} | null>(null);
+
+let nextPopoverTabBinding = 0;
+
 export const NativeToastKeyboardContext = React.createContext<{
   update: (entry: ToastViewportRegistration) => void;
   remove: (tag: number) => void;
@@ -73,6 +90,7 @@ export const NativeToastKeyboardContext = React.createContext<{
 } | null>(null);
 
 interface ScopeProps extends ViewProps {
+  popoverTabBindings?: readonly PopoverTabBinding[] | undefined;
   inputTag?: number | undefined;
   buttonActivation?: boolean | undefined;
   menuTrigger?: boolean | undefined;
@@ -100,6 +118,7 @@ const scopeProps = hasNativeHardwareInput
 export const hasNativeHardwareMenu = scopeProps?.menuBindings != null;
 export const hasNativeMenuTab = scopeProps?.menuTabAnchor != null;
 export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
+const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const buttonCommands = scopeProps?.buttonActivation != null
   ? codegenNativeCommands<{
       activateButton: (
@@ -566,6 +585,27 @@ export function NativeToastKeyboardHost({
 }: ViewProps & { toastShortcutsEnabled: boolean }) {
   const currentHost = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [entries, setEntries] = React.useState(() => new Map<number, ToastViewportRegistration>());
+  const popoverRegistrations = React.useRef(new Map<number, PopoverTabRegistration>());
+  const [popoverTabBindings, setPopoverTabBindings] = React.useState<PopoverTabBinding[]>([]);
+  const popoverTabRegistry = React.useMemo(() => {
+    if (!hasNativePopoverTab || !menuTabCommands) return null;
+    function publish() {
+      setPopoverTabBindings([...popoverRegistrations.current.values()].map(
+        ({ id, popupTag, triggerTag }) => ({ id, popupTag, triggerTag }),
+      ));
+    }
+    return {
+      register(entry: Omit<PopoverTabRegistration, "id">) {
+        const id = ++nextPopoverTabBinding;
+        popoverRegistrations.current.set(id, { ...entry, id });
+        publish();
+        return () => {
+          popoverRegistrations.current.delete(id);
+          publish();
+        };
+      },
+    };
+  }, []);
   const registry = React.useMemo(() => ({
     update(entry: ToastViewportRegistration) {
       setEntries((current) => {
@@ -599,32 +639,49 @@ export function NativeToastKeyboardHost({
       : [],
     [entries, toastShortcutsEnabled],
   );
-  if (!HardwareScope || !toastCommands) {
+  function handlePopoverTab({ nativeEvent }: HardwareKeyEvent) {
+    if (nativeEvent.key !== "Tab" || nativeEvent.popoverTabBinding == null || !toastShortcutsEnabled) return;
+    const entry = popoverRegistrations.current.get(nativeEvent.popoverTabBinding);
+    if (!entry || nativeEvent.focusedTag !== (nativeEvent.shiftKey ? entry.triggerTag : entry.popupTag)) return;
+    entry.onTab(nativeEvent as unknown as Event, () => {
+      const host = currentHost.current;
+      // The guarded native focus command is shared with Menu. From the trigger,
+      // the key was consumed in place, so no focus request is needed.
+      if (host && nativeEvent.focusedTag !== entry.triggerTag) {
+        menuTabCommands?.focusMenuTabTarget(host, nativeEvent.focusedTag, entry.triggerTag);
+      }
+    });
+  }
+  if (!HardwareScope || (!toastCommands && !popoverTabRegistry)) {
     return <View {...props} />;
   }
   return (
     <NativeToastKeyboardContext.Provider value={registry}>
-      <HardwareScope
-        {...props}
-        ref={currentHost}
-        keyBindings={none}
-        toastViewports={toastViewports}
-        onToastScopeFocus={({ nativeEvent: { previousViewport, viewport, focusedTag } }) => {
-          if (previousViewport !== viewport) entries.get(previousViewport)?.onFocusChange(0);
-          entries.get(viewport)?.onFocusChange(focusedTag);
-        }}
-        onKeyDown={(event: KeyDownEvent) => {
-          props.onKeyDown?.(event);
-          const native = event.nativeEvent as KeyDownEvent["nativeEvent"] & {
-            rnbaseToastKey?: boolean;
-            target?: number;
-          };
-          if (native.rnbaseToastKey && native.target && currentHost.current &&
-              !isNativeEventPrevented(event)) {
-            toastCommands.applyToastShortcut(currentHost.current, native.target, native.key, native.shiftKey);
-          }
-        }}
-      />
+      <NativePopoverTabContext.Provider value={toastShortcutsEnabled ? popoverTabRegistry : null}>
+        <HardwareScope
+          {...props}
+          ref={currentHost}
+          keyBindings={none}
+          toastViewports={toastViewports}
+          popoverTabBindings={hasNativePopoverTab && toastShortcutsEnabled ? popoverTabBindings : undefined}
+          onHardwareKey={popoverTabRegistry ? handlePopoverTab : undefined}
+          onToastScopeFocus={({ nativeEvent: { previousViewport, viewport, focusedTag } }) => {
+            if (previousViewport !== viewport) entries.get(previousViewport)?.onFocusChange(0);
+            entries.get(viewport)?.onFocusChange(focusedTag);
+          }}
+          onKeyDown={(event: KeyDownEvent) => {
+            props.onKeyDown?.(event);
+            const native = event.nativeEvent as KeyDownEvent["nativeEvent"] & {
+              rnbaseToastKey?: boolean;
+              target?: number;
+            };
+            if (native.rnbaseToastKey && native.target && currentHost.current &&
+                !isNativeEventPrevented(event)) {
+              toastCommands?.applyToastShortcut(currentHost.current, native.target, native.key, native.shiftKey);
+            }
+          }}
+        />
+      </NativePopoverTabContext.Provider>
     </NativeToastKeyboardContext.Provider>
   );
 }

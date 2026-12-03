@@ -48,6 +48,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
           && !((RnbaseHardwareKeyScope) view).menuBindings.isEmpty(),
       view -> view instanceof RnbaseHardwareKeyScope
           && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary());
+  final RnbasePopoverKeyboard popoverKeyboard = new RnbasePopoverKeyboard();
   private int inputTag;
   private boolean menuTrigger;
   private boolean buttonActivation;
@@ -112,6 +113,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       Set<String> registered = new HashSet<>();
       for (int j = 0; j < keys.size(); j++) registered.add(keys.getString(j));
       menuBindings.put(target.getInt("tag"), registered);
+    }
+  }
+
+  void setPopoverTabBindings(ReadableArray bindings) {
+    popoverKeyboard.clearBindings();
+    if (bindings == null) return;
+    for (int i = 0; i < bindings.size(); i++) {
+      ReadableMap binding = bindings.getMap(i);
+      if (binding != null) {
+        popoverKeyboard.bind(binding.getInt("id"), binding.getInt("popupTag"), binding.getInt("triggerTag"));
+      }
     }
   }
 
@@ -181,6 +193,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     toastKeyboard.detach();
     dialogKeyboard.reset();
     menuKeyboard.reset();
+    popoverKeyboard.reset();
     stopLookingForInput();
     detachInput();
     pendingFocus = false;
@@ -288,13 +301,33 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   @Override
   public boolean dispatchKeyEventPreIme(KeyEvent event) {
-    return dispatchToScope(event) || super.dispatchKeyEventPreIme(event);
+    return popoverKeyboard.consumeContinuation(event) || dispatchToScope(event)
+        || super.dispatchKeyEventPreIme(event);
   }
 
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
-    return dispatchToScope(event) || dialogKeyboard.consumeContinuation(event)
-        || super.dispatchKeyEvent(event) || dialogKeyboard.handleTab(event);
+    return popoverKeyboard.consumeContinuation(event) || dispatchToScope(event)
+        || dialogKeyboard.consumeContinuation(event) || super.dispatchKeyEvent(event)
+        || dialogKeyboard.handleTab(event) || handlePopoverTab(event);
+  }
+
+  private boolean handlePopoverTab(KeyEvent event) {
+    if (event.getKeyCode() != KeyEvent.KEYCODE_TAB) return false;
+    View focused = findFocus();
+    if (focused == null || focused == this) return false;
+    for (ViewParent parent = focused.getParent(); parent instanceof View; parent = parent.getParent()) {
+      if (parent instanceof RnbaseHardwareKeyScope) {
+        RnbaseHardwareKeyScope scope = (RnbaseHardwareKeyScope) parent;
+        if (scope.dialogKeyboard.isBoundary() || scope.menuKeyboard.isBoundary()) return false;
+      }
+      if (parent == this) break;
+    }
+    return popoverKeyboard.handleTab(event, focused, (key, source, binding) -> {
+      WritableMap data = keyboardPayload(key, source, "Tab");
+      data.putInt("popoverTabBinding", binding);
+      return emitOnView(this, KEY_EVENT, data);
+    });
   }
 
   private boolean dispatchToScope(KeyEvent event) {
