@@ -237,7 +237,12 @@ function behaviorRows(file, source) {
     }
     if (dedicated.has(node)) {
       const { parameterTitles, ...mapping } = dedicated.get(node);
-      const exactTitles = parameterTitles ?? selection?.exactParameterTitles?.(node, title, source);
+      // A case-specific disposition can expand a title that the file-level selector leaves literal.
+      const exactTitles =
+        parameterTitles ??
+        (row.exactNativeTitles
+          ? (row.nativeTitleVariants ?? [mapping.nativeTitle])
+          : selection?.exactParameterTitles?.(node, title, source));
       return {
         ...row,
         status: "dedicated",
