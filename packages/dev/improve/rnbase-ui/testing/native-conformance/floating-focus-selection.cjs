@@ -6,6 +6,7 @@ const boundaries = "floating-focus-boundaries.native.test.tsx";
 const modalOwnership = "floating-focus-modal-ownership.native.test.tsx";
 const hover = "floating-focus-hover.native.test.tsx";
 const fallbacks = "floating-focus-fallbacks.native.test.tsx";
+const triggerClose = "floating-focus-trigger-close.native.test.tsx";
 const focusOut = prefix + "prop: closeOnFocusOut › focus leaving the reference $name";
 
 const hostFocus =
@@ -202,8 +203,8 @@ const gaps = new Map(
     [
       jsdom + "prop: disabled › classifies a click with an empty pointerType: $name",
       [
-        "unported-behavior",
-        "All four exact rows depend on a browser compatibility click with empty pointerType and pointerdown history. The native focus manager does not classify that trigger-close shape into keyboard, touch, pen, and mouse.",
+        "browser-only",
+        "React Native's Android and iOS pointer producers set detail to zero, and Pressability discards clicks carrying a pointerType property, including the empty string. Pressability responder release and Android ViewGroup activation carry no click count. The native contracts separately exercise typed pointer history with responder release, keyboard and accessibility activation, and a stock untyped click.",
       ],
     ],
   ].map(([title, value]) => [prefix + title, value]),
@@ -238,6 +239,16 @@ function disposition(title) {
 }
 
 const nativeContracts = {
+  [triggerClose]: {
+    "native floating trigger close › returns %s after a paired pointer and responder release": 3,
+    "native floating trigger close › lets an explicit Enter activation take precedence over a preceding mouse": 1,
+    "native floating trigger close › keeps an independent responder press separate from a preceding pen close": 1,
+    "native floating trigger close › clears a canceled mouse before an independent responder press": 1,
+    "native floating trigger close › keeps the stock Android click untyped after an unrelated mouse pointerdown": 1,
+    "native floating trigger close › delivers an Android accessibility action independently of a stale mouse pointer": 1,
+    "native floating trigger close › keeps a native pointer click with pointerType %j out of Pressability activation": 4,
+    "native floating trigger close › reports a pen trigger close through the public Popover finalFocus": 1,
+  },
   [fallbacks]: {
     "native focus fallback controls › chooses the first eligible reference child after activation from a later child": 1,
     "native focus fallback controls › closes an opted-in nonmodal popup with the outside native focus event": 1,

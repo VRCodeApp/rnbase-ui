@@ -373,6 +373,7 @@ import {
   type NativeFocusTarget,
 } from "./NativeOverlayFocusContext.native";
 import { nativePopupItemPressType } from "../interactions/nativePopupItemMetadata.native";
+import { nativePopupTriggerPressType } from "../interactions/useClick.native";
 
 export type NativeOverlayFocus =
   | boolean
@@ -609,6 +610,9 @@ React.useLayoutEffect(() => {
         const itemPress = details.reason === "item-press" && event
           ? nativePopupItemPressType.get(event)
           : undefined;
+        const triggerPress = details.reason === "trigger-press" && event
+          ? nativePopupTriggerPressType.get(event)
+          : undefined;
         // A handled Tab close prevents traversal. A native focus-out already has a destination.
         const focusOut = details.reason === "focus-out";
         const tabClose = restoreFocusOnTabClose && focusOut &&
@@ -616,7 +620,7 @@ React.useLayoutEffect(() => {
         const keyboard = tabClose || details.reason === "escape-key" ||
           (details.reason === "item-press" && event != null &&
             (isNativeKeyboardActivation(event) || "key" in event || event.type?.startsWith("key")));
-        closeType.current = itemPress ?? (keyboard ? "keyboard" : "touch");
+        closeType.current = itemPress ?? triggerPress ?? (keyboard ? "keyboard" : "touch");
         focusOutKind.current = tabClose ? "tab" : focusOut ? "outside" : null;
         const pointerType = event && "pointerType" in event ? event.pointerType : undefined;
         // React Native can omit the event type from the pointer payload.
