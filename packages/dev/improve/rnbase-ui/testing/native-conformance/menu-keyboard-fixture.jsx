@@ -32,7 +32,7 @@ jest.mock("react-native", () => {
             name === scopeName || native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name) =>
             name === scopeName
-              ? { NativeProps: { menuBindings: "Array" } }
+              ? { NativeProps: { menuBindings: "Array", menuTabAnchor: "Map" } }
               : native.UIManager.getViewManagerConfig(name),
         };
       }
@@ -52,15 +52,23 @@ jest.mock("react-native", () => {
         };
       }
       if (property === "codegenNativeCommands") {
-        return (options) =>
-          options.supportedCommands.includes("focusMenuTarget")
-            ? {
-                focusMenuTarget(_scope, tag) {
-                  const host = hosts.get(tag)?.deref();
-                  if (host) hostFocus.get(host)?.call(host);
-                },
-              }
-            : native.codegenNativeCommands(options);
+        return (options) => {
+          function focus(tag) {
+            const host = hosts.get(tag)?.deref();
+            if (host) hostFocus.get(host)?.call(host);
+          }
+          if (options.supportedCommands.includes("focusMenuTarget")) {
+            return { focusMenuTarget: (_scope, tag) => focus(tag) };
+          }
+          if (options.supportedCommands.includes("focusMenuTabTarget")) {
+            return {
+              focusMenuTabTarget(_scope, source, target) {
+                if (hosts.get(source)?.deref()?.isFocused()) focus(target);
+              },
+            };
+          }
+          return native.codegenNativeCommands(options);
+        };
       }
       return Reflect.get(target, property, receiver);
     },
@@ -531,6 +539,28 @@ function findScope(tag, key, node) {
     if (scopes.includes(parent) && parent.props.keyBindings.includes(key)) return parent;
   }
   return undefined;
+}
+
+export async function pressBoundMenuTab(source, destination, anchor, backward = false) {
+  await deliverFocus();
+  expectMenuFocus(source);
+  const host = hostOf(source);
+  const focusedTag = findNodeHandle(host);
+  const scope = findScope(focusedTag, "Tab", source);
+  expect(scope?.props.menuTabAnchor).toEqual({
+    tag: findNodeHandle(hostOf(anchor)),
+    backwardOnly: anchor.props.role === "menuitem",
+  });
+  const event = collectionKeyEvent({
+    key: "Tab",
+    shiftKey: backward,
+    focusedTag,
+    menuTabTarget: findNodeHandle(hostOf(destination)),
+    target: host,
+  });
+  await fireEvent(scope, "hardwareKey", event);
+  await current.layout();
+  await deliverFocus();
 }
 
 async function dispatchMenuHostEvent(target, name, event) {

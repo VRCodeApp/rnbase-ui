@@ -22,8 +22,9 @@
     "line": 1307,
     "title": "<Menu.Root /> › when using $name › nested menus › closes submenus when focus is lost by shift-tabbing from a nested menu",
     "parameter": "contained triggers",
-    "status": "unported-behavior",
-    "deviceSteps": ["open", "submenu-item", "submenu-tab"]
+    "status": "dedicated-partial",
+    "deviceSteps": ["open", "submenu-item", "submenu-tab"],
+    "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
   {
     "id": "nested-detached",
@@ -31,8 +32,9 @@
     "line": 1307,
     "title": "<Menu.Root /> › when using $name › nested menus › closes submenus when focus is lost by shift-tabbing from a nested menu",
     "parameter": "detached triggers",
-    "status": "unported-behavior",
-    "deviceSteps": ["open", "submenu-item", "submenu-tab"]
+    "status": "dedicated-partial",
+    "deviceSteps": ["open", "submenu-item", "submenu-tab"],
+    "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
   {
     "id": "dialog-contained",
@@ -58,8 +60,9 @@
     "line": 1877,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the next element when tabbing forward from the open menu",
     "parameter": "contained triggers",
-    "status": "unported-behavior",
-    "deviceSteps": ["focused-first-item", "tab-out", "stock-underlay-control"]
+    "status": "dedicated-partial",
+    "deviceSteps": ["focused-first-item", "tab-out", "stock-underlay-control"],
+    "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
   {
     "id": "forward-detached",
@@ -67,8 +70,9 @@
     "line": 1877,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the next element when tabbing forward from the open menu",
     "parameter": "detached triggers",
-    "status": "unported-behavior",
-    "deviceSteps": ["focused-first-item", "tab-out", "stock-underlay-control"]
+    "status": "dedicated-partial",
+    "deviceSteps": ["focused-first-item", "tab-out", "stock-underlay-control"],
+    "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
   {
     "id": "reverse-contained",
@@ -76,8 +80,9 @@
     "line": 1904,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the trigger when shift-tabbing from the open menu",
     "parameter": "contained triggers",
-    "status": "unported-behavior",
-    "deviceSteps": ["focused-first-item", "tab-out"]
+    "status": "dedicated-partial",
+    "deviceSteps": ["focused-first-item", "tab-out"],
+    "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
   {
     "id": "reverse-detached",
@@ -85,22 +90,24 @@
     "line": 1904,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the trigger when shift-tabbing from the open menu",
     "parameter": "detached triggers",
-    "status": "unported-behavior",
-    "deviceSteps": ["focused-first-item", "tab-out"]
+    "status": "dedicated-partial",
+    "deviceSteps": ["focused-first-item", "tab-out"],
+    "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
   {
     "id": "kept",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 3271,
     "title": "<Menu.Root /> › does not leave a tabbable item after tabbing out of a keepMounted menu before close",
-    "status": "unported-behavior",
+    "status": "dedicated-partial",
     "deviceSteps": [
       "trigger-before-enter",
       "item-after-enter",
       "tab-out",
       "actions-closed",
       "closed-reverse"
-    ]
+    ],
+    "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
   {
     "id": "trigger-modal",

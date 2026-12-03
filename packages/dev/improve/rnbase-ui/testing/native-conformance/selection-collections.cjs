@@ -1888,14 +1888,14 @@ const menuTabLimits = {
   canceled:
     "The renderer establishes popup focus, delivers one canceled Shift+Tab close and checks retained focus and expanded state. Verified Android hardware starts on the item and moves to the popup without a close request. The Android keyboard cancellation remains partial. A separate genuine outside focus move produces one canceled request and leaves the outside editor focused.",
   "nested-contained":
-    "Both stock Shift+Tab variants focused the still-open submenu popup after the touch-opened submenu item. The original mouse-hover opening, dismissal and return to the submenu trigger remain unported.",
+    "Both mounted parameter rows hover-open a portaled submenu, focus its item, and deliver the Menu bridge's backward Tab event. Only the submenu closes and its trigger receives focus. The retained APK predates the Menu Tab bridge and still focuses the open submenu popup. Physical hover, key delivery and focus return with the new bridge remain unverified.",
   "dialog-contained":
     "Physical Shift+Tab blurred the focused native button and left both popups open in both rows. The renderer checks mounted open state after that delivered blur without a destination. Stock button ref focus failed, so the Android replay established the button's focus with a separate keyboard setup.",
   "forward-contained":
-    "Physical first Tab focused the second item and left the menu open in both rows. Dismissal and retention after separately focusing the outside TextInput do not establish the original Tab destination or dismissal.",
+    "Both mounted nonmodal rows deliver the bridge's first forward Tab and verify one close with focus retained by the next stock TextInput. The shipped Java scope resolves the next control from the active trigger; the retained APK predates that path and first Tab still focused the second item. Physical traversal with the new bridge remains unverified.",
   "reverse-contained":
-    "Physical Shift+Tab focused the popup and left the menu open in both rows. Trigger focus and dismissal on that key remain unported.",
-  kept: "Physical first Tab focused the second item. The imperative close and subsequent traversal confirmed that the hidden item did not regain focus, but the original first-Tab destination, focus preservation through close, and browser tabindex and data-open checks remain unported.",
+    "Both mounted modal rows deliver the native backward Tab from a focused item and verify focus returns to the active trigger after exactly one close. The retained APK still focused the open popup. Physical delivery and dismissal with the new bridge remain unverified.",
+  kept: "The mounted detached menu opens with Enter and focuses the highlighted native item. The Menu bridge's first forward Tab moves to the next editor. The subsequent imperative close leaves the retained row unfocusable and the editor focused. The retained APK missed the first-Tab destination. Physical delivery and the original browser tabindex and data-open serialization remain residual.",
   "trigger-modal":
     "Both stock Android Shift+Tab rows reach the preceding button and dismiss once. The renderer verifies native expanded state and dismissal after the accepted destination event. The initial Android pointer opening focuses the item instead of the popup, and the stock snapshot does not expose expanded state.",
 };
@@ -2367,6 +2367,10 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  "menu-tab-boundary.native.test.tsx": {
+    "retains the focused item when the Menu owner cancels the hardware Tab close": 1,
+    "leaves the editor selected by the consumer during a hardware Tab dismissal focused": 1,
+  },
   "combobox-modal-keyboard.native.test.tsx": {
     "does not trap a nonmodal popup or a popup with an external editor": 1,
   },

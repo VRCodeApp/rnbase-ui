@@ -22,6 +22,12 @@ export function observeMenuHost(
   input: true,
 ): RefCallback<ComponentRef<typeof TextInput>>;
 export function expectMenuFocus(element: Node, negated?: boolean): void;
+export function pressBoundMenuTab(
+  source: Node,
+  destination: Node,
+  anchor: Node,
+  backward?: boolean,
+): Promise<void>;
 export function expectNoMenuFocus(): void;
 export function dispatchMenuPointerEnter(element: Node): void;
 export function hoverMenuPointer(element: Node): Promise<void>;

@@ -18,15 +18,22 @@ export default definePatch({
     edits.push(move.field("name").replace("onPointerMove"));
     removeProperty(method("onMouseUp", "store.context.allowMouseUpTriggerRef.current"));
     replace("const tabIndex = !virtualFocus && highlightedWhileOpen ? 0 : -1;");
+    replace(
+      "const highlightedWhileOpen = store.useState('highlightedWhileOpen', highlighted);",
+      "const menuOpen = selectionStore.useState('open');",
+    );
     const property = kind(
       "shorthand_property_identifier",
       (node) => node.text() === "tabIndex",
       "item tabIndex",
     );
-    edits.push(property.replace("focusable: !virtualFocus"));
-    replace("const highlightedWhileOpen = store.useState('highlightedWhileOpen', highlighted);");
+    edits.push(property.replace("focusable: menuOpen && !virtualFocus"));
+    const tabIndexDependency = one(
+      root.findAll({ rule: { pattern: "tabIndex" } }).filter((node) => node.parent()?.is("array")),
+      "item focusability dependency",
+    );
+    edits.push(tabIndexDependency.replace("menuOpen"));
     for (const dependency of [
-      "tabIndex",
       "contextMenuContext",
       "isContextMenu",
       "itemRef",

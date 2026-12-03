@@ -27,3 +27,9 @@ In both modal and nonmodal trigger rows, physical Shift+Tab reached the precedin
 Capture Android accessibility and IME settings, the ADB reverse mapping, and app debug preferences before launching. Restore changed debug preferences and the original mapping after closing the run. Shut down only the emulator booted for this replay, then stop its Stim Metro workspace.
 
 See [stock Android observations](observations.md) for the per-original results, physical residuals, and package verification.
+
+## Native bridge JVM replay
+
+[AndroidMenuTabBridgeTest.java](AndroidMenuTabBridgeTest.java) runs the shipped Java scope and view manager against mounted Android controls with Robolectric API 35. It uses the Android focus finder and substitutes the React event dispatcher and its JNI-backed map constructor. Use JDK 17 and a Gradle Java test project with JUnit 4.13.2, Robolectric 4.14.1, the Android 35 SDK stub, and the classes from the RN 0.88.1 Android AAR and its AndroidX, Kotlin, Fresco fbcore, fbjni, and SoLoader dependencies. Generate the RN `R` resource constants from its AAR symbol table for that classpath. Compile the workspace `RnbaseHardwareKeyScope`, `RnbaseHardwareKeyScopeManager`, `RnbaseMenuKeyboard`, `RnbaseDialogKeyboard`, `RnbaseToastKeyboard`, and `RnbaseReadOnlyInput` sources with the fixture before running `gradle test`.
+
+The mounted renderer replays the validated native payload against public Menu controls. The old installed Debug APK lacks the `menuTabAnchor` capability, so running it again would still exercise the baseline traversal. The JVM and renderer results leave the new bridge's physical device delivery open.

@@ -29,6 +29,7 @@ export default definePatch({
     replace(
       "const itemProps = parentMenuStore.useState('itemProps');",
       `const parentItemProps = parentMenuStore.useState('itemProps');
+  const parentMenuOpen = parentMenuStore.useState('open');
   const itemProps = React.useMemo(() => ({
     ...parentItemProps,
     onPointerMove(event: React.PointerEvent<HTMLElement>) {
@@ -41,7 +42,7 @@ export default definePatch({
     );
     edits.push(
       prop("tabIndex", "parentVirtualFocus || !(open || highlighted) ? -1 : 0").replace(
-        "tabIndex: hasNativeHardwareMenu && !parentVirtualFocus ? (disabled ? -1 : 0) : parentVirtualFocus || !(open || highlighted) ? -1 : 0",
+        "tabIndex: !parentMenuOpen || parentVirtualFocus ? -1 : hasNativeHardwareMenu ? (disabled ? -1 : 0) : open || highlighted ? 0 : -1",
       ),
     );
     removeImports(
