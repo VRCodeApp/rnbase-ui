@@ -143,7 +143,9 @@ At source commit `de99a4de`, all 10,433 native conformance tests passed across 6
 
 The same source passed 219 native family tests, 162 of the 183 pinned utility runtime cases, and all ten end-to-end renderer scenarios. Five of the ten scenarios also passed on the iPhone simulator, including the three Slider gestures, Field validation from text edits and Select validation from option taps. [Per-scenario device evidence](upstream-e2e.md)
 
-At `c352fcb2`, the inventory maps 8,910 upstream declarations, including 8,437 public cases and 473 private implementation cases. Of these, 6,649 have complete native equivalents and 2,261 retain one or more assertions. All 38 checks in six affected suites passed, including 27 upstream executions and 11 native regression tests. Both strict native consumer type checks passed.
+At `dff4d384`, the inventory maps 8,936 upstream declarations, including 8,439 public cases and 497 private implementation cases. Of these, 6,649 have complete native equivalents and 2,287 retain one or more assertions. The 510 tests across 40 affected suites passed, including 455 upstream executions and 55 native regression tests. Both strict native consumer type checks and 219 native family tests passed.
+
+The focus registry tests exercise recovery after a control is hidden or removed and selection of an eligible descendant when focus returns to a reference. One newly identified gap remains. A mounted button inside a wrapper that switches to `display: none` can still appear in the focus registry. The PreviewCard tests exercise line selection and popup placement from native text layout. Two Drawer cases verify that a later pointerless outside activation dismisses the popup after a swipe. [Focus recovery](floating-focus-fallbacks.native.test.tsx) · [Focus eligibility](tabbable-registry.native.test.tsx) · [PreviewCard text layout](preview-card-inline-rect.native.test.tsx) · [Drawer dismissal](drawer-swipe-outside-activation.native.test.tsx)
 
 On the iPhone simulator, the UIKit Paste command committed `Darlinghurst` to a focused Combobox input once and opened the list. A controlled value update displayed the same text and kept the list closed. A horizontal Drawer swipe showed the popup moving before release in both opening directions. The shorter viewport crossing stayed open and the longer crossing dismissed the Drawer. [Combobox clipboard replay](../device/combobox-paste/README.md) · [Drawer opening measurements](drawer-ios-swipe-release-evidence.md) · [Viewport crossing measurements](drawer-ios-ownership-evidence.md)
 
@@ -163,9 +165,9 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |           56 |                     103 |
-| Reviewed, unported private behavior      |           12 |                      15 |
-| Browser-only                             |          648 |                     830 |
+| Unported public behavior                 |           54 |                     101 |
+| Reviewed, unported private behavior      |            9 |                      12 |
+| Browser-only                             |          627 |                     806 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
