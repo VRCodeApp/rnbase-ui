@@ -348,6 +348,7 @@ const behaviorCases = {
     preserveTypingFocus: true,
     textInputValueNames: ["input"],
     only: [
+      "<Field.Control /> › avoids rerendering for uncontrolled input changes",
       "<Field.Control /> › renders once per keystroke for controlled input changes",
       "<Field.Control /> › validates when Enter is pressed outside a form",
 

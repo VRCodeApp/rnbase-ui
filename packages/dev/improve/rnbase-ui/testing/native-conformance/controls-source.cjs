@@ -534,7 +534,10 @@ function fieldValidityEdits(source, _file, wanted) {
 function fieldControlEdits(_source, _file, wanted) {
   const edits = [];
   for (const test of wanted) {
-    if (test.arguments[0].text === "renders once per keystroke for controlled input changes") {
+    if (
+      test.arguments[0].text === "avoids rerendering for uncontrolled input changes" ||
+      test.arguments[0].text === "renders once per keystroke for controlled input changes"
+    ) {
       for (const element of findAll(test, ts.isJsxSelfClosingElement)) {
         if (element.tagName.getText() === "input") {
           edits.push(replace(element.tagName, "TextInput"));
@@ -548,7 +551,7 @@ function fieldControlEdits(_source, _file, wanted) {
       edits.push(
         replace(
           call,
-          `await fireEvent(${control}, "submitEditing", { nativeEvent: { text: ${control}.props.value } })`,
+          `await fireEvent(${control}, "submitEditing", { nativeEvent: { text: ${control}.props.value ?? ${control}.props.defaultValue } })`,
         ),
       );
     }
@@ -797,6 +800,7 @@ function controlFormEdits(source, file, wanted) {
   if (file.endsWith("form/Form.test.tsx")) edits.push(...formDataCallbackEdits(source));
   for (const test of wanted) {
     const title = test.arguments[0].text;
+    let typedText = "";
     if (!file.endsWith("form/Form.test.tsx")) edits.push(...formDataCallbackEdits(test));
     for (const node of findAll(test, ts.isJsxElement)) {
       const { openingElement, closingElement } = node;
@@ -923,8 +927,8 @@ function controlFormEdits(source, file, wanted) {
       }
       if (file.endsWith("form/Form.test.tsx") && name === "user.keyboard") {
         const [key] = node.arguments;
-        const value = key.text === "{Backspace}" ? "input.props.value.slice(0, -1)" : key.getText();
-        edits.push(replace(node, `nativeChangeText(input, ${value})`));
+        typedText = key.text === "{Backspace}" ? typedText.slice(0, -1) : typedText + key.text;
+        edits.push(replace(node, `nativeChangeText(input, ${JSON.stringify(typedText)})`));
       }
     }
     if (title.startsWith("updates duplicate-value")) {

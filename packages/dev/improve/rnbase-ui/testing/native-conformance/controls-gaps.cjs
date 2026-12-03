@@ -159,7 +159,7 @@ const behaviorGaps = [
   ...gaps(
     "field/root/FieldRoot.react17.test.tsx",
     /with the React 17 id fallback › /,
-    "Exercises the React 17 ID and owner-stack compatibility paths. The supported React Native renderer uses React 19 and its native useId.",
+    "Exercises the React 17 ID and owner-stack compatibility paths. Supported React Native starts at 0.88, and the pinned 0.88.1 renderer requires React ^19.3.0 with useId.",
     unported,
   ),
   ...gaps(

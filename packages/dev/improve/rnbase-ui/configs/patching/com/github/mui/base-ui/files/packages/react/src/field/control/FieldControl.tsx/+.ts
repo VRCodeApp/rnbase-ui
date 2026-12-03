@@ -143,20 +143,26 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
   const formOwner = useNativeForm(form, inputRef);
   useNativeFieldForm(form, inputRef);
   const setFocused = useSetFieldFocused(disabled, inputRef);
-  const [editedValue, setValue] = useControlled<string>({
+  const isControlled = React.useRef(valueProp !== undefined).current;
+  const [valueOverride, setValueOverride] = useControlled<string>({
     controlled: valueProp === undefined ? undefined : String(valueProp ?? ""),
     default: undefined,
     name: "Field.Control",
     state: "value",
   });
-  // Follow the supplied default until an uncontrolled input accepts an edit.
-  const value = editedValue ?? String(defaultValue ?? "");
+  const controlledValue = isControlled ? valueOverride : undefined;
+  const editedValue = React.useRef<string | undefined>(undefined);
+  const restoringEdit = React.useRef(false);
+  // Once edited, an uncontrolled input owns its text even when the default changes.
+  const defaultText = String(defaultValue ?? "");
+  const getValue = useStableCallback(() => controlledValue ?? editedValue.current ?? defaultText);
+  const value = controlledValue ?? editedValue.current ?? defaultText;
   const [blurredValue, setBlurredValue] = React.useState<{ value: string }>();
   const focus = useStableCallback(() => inputRef.current?.focus?.());
   const label = useNativeLabelAction(id, !disabled, focus);
 
   const enabled = !disabled;
-  useRegisterFieldControl(inputRef, id, value, undefined, enabled, nameProp);
+  const register = useRegisterFieldControl(inputRef, id, controlledValue, getValue, enabled, nameProp);
   useNativeFieldConstraint(validation, inputRef, enabled, (valueToValidate) => {
     const text = String(valueToValidate ?? "");
     if (text === "") {
@@ -183,15 +189,15 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
   });
 
   React.useLayoutEffect(() => {
-    setFilled(value !== "");
-  }, [value, setFilled]);
-  useValueChanged(editedValue, () => {
-    if (editedValue === undefined) {
+    setFilled(getValue() !== "");
+  }, [controlledValue, defaultText, getValue, setFilled]);
+  useValueChanged(controlledValue, () => {
+    if (controlledValue === undefined) {
       return;
     }
     clearErrors(name);
-    setDirty(value !== (validityData.initialValue ?? ""));
-    validation.change(value);
+    setDirty(controlledValue !== (validityData.initialValue ?? ""));
+    validation.change(controlledValue);
   });
   useValueChanged(blurredValue, () => {
     if (
@@ -217,9 +223,28 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
       onValueChange?.(text, details);
       const nativePrevented =
         "defaultPrevented" in event.nativeEvent && event.nativeEvent.defaultPrevented === true;
-      if (!details.isCanceled && !nativePrevented && !isNativeEventPrevented(event)) {
-        setValue(text);
+      if (isControlled) {
+        return;
       }
+      if (details.isCanceled || nativePrevented || isNativeEventPrevented(event)) {
+        // TextInput reconciles the rejected edit with the native event count when given a value.
+        restoringEdit.current = true;
+        setValueOverride(getValue());
+        return;
+      }
+      if (restoringEdit.current) {
+        restoringEdit.current = false;
+        setValueOverride(undefined);
+      }
+      if (editedValue.current === text) {
+        return;
+      }
+      editedValue.current = text;
+      register(text);
+      clearErrors(name);
+      setDirty(text !== (validityData.initialValue ?? ""));
+      setFilled(text !== "");
+      validation.change(text);
     },
     onFocus() {
       setFocused(true);
@@ -229,10 +254,11 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
       if (!disabled) {
         setTouched(true);
         if (validationMode === "onBlur") {
-          void validation.commit(value);
-          if (valueProp !== undefined) {
+          const text = getValue();
+          void validation.commit(text);
+          if (isControlled) {
             // Reconcile a value normalized by the consumer after React commits the blur update.
-            setBlurredValue({ value });
+            setBlurredValue({ value: text });
           }
         }
       }
@@ -245,7 +271,7 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
       if (formOwner) {
         formOwner.submit(event);
       } else {
-        void validation.commit(value);
+        void validation.commit(getValue());
       }
     },
   };
@@ -258,7 +284,7 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
         ...nativeProps,
         id,
         disabled,
-        value,
+        ...(isControlled || valueOverride !== undefined ? { value } : { defaultValue: value }),
         "aria-labelledby": labelId,
         "aria-required": required,
       } as any,

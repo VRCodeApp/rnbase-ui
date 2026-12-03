@@ -7,6 +7,44 @@ import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
 
+describe("<Field.Control /> native edit registration", () => {
+  it("submits the latest accepted edit from the active control", async () => {
+    const onFormSubmit = jest.fn();
+    await render(
+      <Form onFormSubmit={onFormSubmit}>
+        <Field.Root name="code">
+          <Field.Control
+            id="first"
+            testID="first"
+            defaultValue="a"
+            onValueChange={(text, details) => {
+              if (text.endsWith("x")) details.cancel();
+            }}
+          />
+          <Field.Control id="second" testID="second" defaultValue="b" />
+        </Field.Root>
+        <Button type="submit">Submit</Button>
+      </Form>,
+    );
+
+    const user = userEvent.setup();
+    const first = screen.getByTestId("first");
+    const submit = screen.getByText("Submit");
+    await user.press(submit);
+    expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ code: "b" });
+
+    await user.type(first, "cx");
+    expect(first).toHaveDisplayValue("ac");
+    await user.press(submit);
+    expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ code: "ac" });
+
+    await user.type(first, "de");
+    expect(first).toHaveDisplayValue("acde");
+    await user.press(submit);
+    expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ code: "acde" });
+  });
+});
+
 function observeFocus() {
   const focus = jest.fn();
   const ref = (node: React.ComponentRef<typeof Field.Control> | null) => {

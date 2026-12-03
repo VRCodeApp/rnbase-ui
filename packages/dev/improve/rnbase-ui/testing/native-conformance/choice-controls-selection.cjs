@@ -485,13 +485,7 @@ const behaviorGaps = [
       "assigns the label association once the fallback ids arrive (nativeButton=%s)",
       "wires parent aria-controls once the fallback ids are assigned (nativeButton=%s)",
     ],
-    "The original removes React.useId in a React 17 compatibility fixture. The supported native runtime uses React 19 with useId, and explicit/generated native ID handoff is covered separately.",
-  ),
-  ...unportedCases(
-    "field/control/FieldControl.test.tsx",
-    "<Field.Control />",
-    ["avoids rerendering for uncontrolled input changes"],
-    "The native TextInput uses controlled host text to reconcile accepted edits and restore canceled edits. The baseline public case displays each value but rerenders its custom host for the second and third changes. Removing those renders needs a native text and selection reconciliation design.",
+    "The original removes React.useId in a React 17 compatibility fixture. Supported React Native starts at 0.88, and the pinned 0.88.1 renderer requires React ^19.3.0 with useId. Native ID handoff is covered separately.",
   ),
   ...[
     "errors if nativeLabel=true but ref is not a label",

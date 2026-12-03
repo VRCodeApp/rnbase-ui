@@ -16,11 +16,13 @@ import { nativePatch } from "@-/dev.improve.rnbase-ui.native";
 const patches = await discoverPatches();
 const formPatchTargets = [
   "checkbox-group/CheckboxGroup.tsx",
+  "field/control/FieldControl.tsx",
   "field/description/FieldDescription.tsx",
   "field/error/FieldError.tsx",
   "field/root/FieldRoot.tsx",
   "form/Form.tsx",
   "internals/field-register-control/useFieldControlRegistration.ts",
+  "internals/field-register-control/useRegisterFieldControl.ts",
   "internals/labelable-provider/LabelableProvider.tsx",
 ];
 const collectionPatchTargets = [
@@ -322,6 +324,16 @@ void test("native forms patches survive formatting and additional bindings", () 
       );
       assert.match(control, /fields\.set\(fieldKey,/);
       assert.match(control, /registeredFieldIdRef\.current = fieldKey/);
+      const register = readFileSync(
+        join(target, "internals/field-register-control/useRegisterFieldControl.native.ts"),
+        "utf8",
+      );
+      assert.match(register, /return register;/);
+      const fieldControl = readFileSync(
+        join(target, "field/control/FieldControl.native.tsx"),
+        "utf8",
+      );
+      assert.match(fieldControl, /register\(text\);/);
       const error = readFileSync(join(target, "field/error/FieldError.native.tsx"), "utf8");
       assert.match(error, /lastRenderedMessage,\s*\.\.\.announcementProps,/);
     },
