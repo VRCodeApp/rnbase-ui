@@ -5,6 +5,7 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
+import { OTPField } from "@rnbase-ui/react/otp-field";
 import { Field } from "@rnbase-ui/react/field";
 import { SafeReact } from "@rnbase-ui/utils/safeReact";
 import { useId } from "@rnbase-ui/utils/useId";
@@ -314,5 +315,35 @@ describe("Field.Label native host contract with owner-stack detection hidden", (
     expect(focus).toHaveBeenCalledTimes(1);
     expect(checkbox).not.toBeChecked();
     expect(error).not.toHaveBeenCalledWith(expect.stringContaining("<Field.Label> expected"));
+  });
+});
+
+describe("<OTPField.Root /> with the React 17 id fallback", () => {
+  it("omits generated slot ids during SSR until the client fallback is assigned", async () => {
+    function serverIds(id?: string) {
+      const ids: Array<string | undefined> = [];
+      const capture = ({ nativeID }: ServerProps) => {
+        ids.push(nativeID);
+        return <></>;
+      };
+      renderToStaticMarkup(
+        <OTPField.Root length={2} id={id} render={renderChildren}>
+          <OTPField.Input render={capture} />
+          <OTPField.Input render={capture} />
+        </OTPField.Root>,
+      );
+      return ids;
+    }
+    expect(serverIds()).toEqual([undefined, undefined]);
+    expect(serverIds("code")).toEqual(["code", "code-2"]);
+    await render(
+      <OTPField.Root length={2}>
+        <OTPField.Input testID="first-slot" />
+        <OTPField.Input testID="second-slot" />
+      </OTPField.Root>,
+    );
+    const first = screen.getByTestId("first-slot").props.nativeID;
+    expect(first).toEqual(expect.stringMatching(fallbackId));
+    expect(screen.getByTestId("second-slot")).toHaveProp("nativeID", first + "-2");
   });
 });

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Animated, Pressable, Text, View } from "react-native";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Accordion } from "@rnbase-ui/react/accordion";
 import { Collapsible } from "@rnbase-ui/react/collapsible";
@@ -28,90 +29,281 @@ function AnimatedEntrance({ starting, kind, onStart, style, ...props }: Entrance
   return <Animated.View {...props} style={[style, { opacity }]} />;
 }
 
-async function verifyActivityEntrance(
-  family: "accordion" | "collapsible",
-  kind: EntranceProps["kind"],
-  initiallyOpen: boolean,
-  inline = family === "accordion",
-) {
+const panelHeight = 48;
+const entranceDuration = 100;
+const panelContent = "This is panel content";
+const linear = (progress: number) => Easing.linear(progress);
+
+function renderChildren({ children }: { children?: React.ReactNode }) {
+  return <>{children}</>;
+}
+
+type DisclosureMotionOptions = {
+  family: "accordion" | "collapsible";
+  motion: "animation-test-panel" | "transition-test-panel" | "inline";
+  initiallyOpen: boolean;
+  keepMounted?: boolean;
+};
+
+function createDisclosureMotion({
+  family,
+  motion,
+  initiallyOpen,
+  keepMounted,
+}: DisclosureMotionOptions) {
+  type RenderPanel = Extract<Collapsible.Panel.Props["render"], (...args: never[]) => unknown>;
+  const serverPanel = jest.fn<void, Parameters<RenderPanel>>();
+  const enter = jest.fn();
+  const enterFinished = jest.fn();
+  const exit = jest.fn();
+  const inline = motion === "inline";
+
+  function MotionHost({
+    starting,
+    entrance,
+    startEntrance,
+    ...props
+  }: React.ComponentProps<typeof View> & {
+    starting: boolean;
+    entrance: EntranceProps["kind"] | undefined;
+    startEntrance: (kind: EntranceProps["kind"]) => () => void;
+  }) {
+    const stop = React.useRef<(() => void) | undefined>(undefined);
+    React.useLayoutEffect(() => () => stop.current?.(), []);
+    React.useLayoutEffect(() => {
+      if (!starting || !entrance) return;
+      stop.current?.();
+      stop.current = startEntrance(entrance);
+    }, [entrance, starting, startEntrance]);
+    return <View {...props} />;
+  }
+
+  function Disclosure({ server = false }: { server?: boolean }) {
+    const [height, setHeight] = React.useState(panelHeight);
+    const animate = React.useCallback(
+      (from: number, targets: number[], duration: number, onFinish: () => void) => {
+        const value = new Animated.Value(from);
+        setHeight(from);
+        const listener = value.addListener(({ value: nextHeight }) => setHeight(nextHeight));
+        const segments = targets.map((toValue) =>
+          Animated.timing(value, {
+            toValue,
+            duration: duration / targets.length,
+            easing: linear,
+            useNativeDriver: false,
+          }),
+        );
+        const animation = segments.length === 1 ? segments[0] : Animated.sequence(segments);
+        animation.start(({ finished }) => {
+          value.removeListener(listener);
+          if (finished) onFinish();
+        });
+        return () => animation.stop();
+      },
+      [],
+    );
+    const startEntrance = React.useCallback(
+      (kind: EntranceProps["kind"]) => {
+        enter();
+        const targets = kind === "keyframes" ? [panelHeight / 2, panelHeight] : [panelHeight];
+        return animate(0, targets, entranceDuration, enterFinished);
+      },
+      [animate],
+    );
+    const startExit = (complete: () => void) => {
+      exit();
+      return animate(panelHeight, [0], entranceDuration, complete);
+    };
+    const heightStyle = { height, overflow: "hidden" as const };
+    const panelProps = {
+      testID: "panel",
+      keepMounted,
+      className: inline ? undefined : motion,
+      style: inline ? heightStyle : undefined,
+      onExit: startExit,
+      render: (({ className, style, ...props }, state) => {
+        if (server) {
+          serverPanel({ className, style, ...props }, state);
+          return renderChildren(props);
+        }
+        // The render host consumes class tokens. Inline height flows through the public style prop.
+        const classEntrance =
+          className === "animation-test-panel"
+            ? "keyframes"
+            : className === "transition-test-panel"
+              ? "transition"
+              : undefined;
+        return (
+          <MotionHost
+            {...props}
+            starting={state.transitionStatus === "starting"}
+            entrance={
+              inline && typeof StyleSheet.flatten(style)?.height === "number"
+                ? "keyframes"
+                : classEntrance
+            }
+            startEntrance={startEntrance}
+            style={[style, classEntrance && heightStyle]}
+          />
+        );
+      }) satisfies RenderPanel,
+      children: server ? panelContent : <Text>{panelContent}</Text>,
+    };
+    const renderHost = server ? renderChildren : undefined;
+    return family === "accordion" ? (
+      <Accordion.Root defaultValue={initiallyOpen ? [0] : []} render={renderHost}>
+        <Accordion.Item value={0} render={renderHost}>
+          <Accordion.Header render={renderHost}>
+            <Accordion.Trigger render={renderHost}>Trigger</Accordion.Trigger>
+          </Accordion.Header>
+          <Accordion.Panel {...panelProps} />
+        </Accordion.Item>
+      </Accordion.Root>
+    ) : (
+      <Collapsible.Root defaultOpen={initiallyOpen} render={renderHost}>
+        <Collapsible.Trigger render={renderHost}>Trigger</Collapsible.Trigger>
+        <Collapsible.Panel {...panelProps} />
+      </Collapsible.Root>
+    );
+  }
+
+  return { Disclosure, serverPanel, enter, enterFinished, exit };
+}
+
+async function finishEntrance(motion: ReturnType<typeof createDisclosureMotion>) {
+  const panel = screen.getByTestId("panel");
+  expect(panel).toHaveProp("data-open", "");
+  expect(panel).toHaveProp("data-starting-style", "");
+  expect(panel).toHaveStyle({ height: 0 });
+  expect(motion.enter).toHaveBeenCalledTimes(1);
+  await act(() => jest.advanceTimersByTime(32));
+  const { height } = StyleSheet.flatten(panel.props.style);
+  expect(height).toBeGreaterThan(0);
+  expect(height).toBeLessThan(panelHeight);
+  expect(motion.enterFinished).not.toHaveBeenCalled();
+  await act(() => jest.advanceTimersByTime(128));
+  expect(motion.enterFinished).toHaveBeenCalledTimes(1);
+  expect(panel).not.toHaveProp("data-starting-style");
+  expect(panel).toHaveStyle({ height: panelHeight });
+}
+
+async function verifyServerEntrance(family: DisclosureMotionOptions["family"], inline: boolean) {
+  jest.useFakeTimers();
+  const timing = jest.spyOn(Animated, "timing");
+  try {
+    const motion = inline ? "inline" : "animation-test-panel";
+    const fixture = createDisclosureMotion({ family, motion, initiallyOpen: true });
+    const { Disclosure, serverPanel, enter, exit } = fixture;
+    expect(renderToStaticMarkup(<Disclosure server />)).toBe(`Trigger${panelContent}`);
+    expect(serverPanel).toHaveBeenCalledTimes(1);
+    const [[props, state]] = serverPanel.mock.calls;
+    expect(state).toMatchObject({ open: true, transitionStatus: "idle" });
+    expect(props).toHaveProperty("data-open", "");
+    expect(props).not.toHaveProperty("data-starting-style");
+    if (inline) {
+      expect(props.className).toBeUndefined();
+      expect(StyleSheet.flatten(props.style)).toEqual({ height: panelHeight, overflow: "hidden" });
+    } else {
+      expect(props.className).toBe(motion);
+      expect(props.style).toBeUndefined();
+    }
+    expect(timing).not.toHaveBeenCalled();
+
+    await render(<Disclosure />);
+    const initial = screen.getByTestId("panel");
+    expect(initial).toHaveTextContent(panelContent);
+    expect(initial).toHaveProp("data-open", "");
+    expect(initial).not.toHaveProp("data-starting-style");
+    expect(initial).toHaveStyle({ height: panelHeight });
+    await act(() => jest.advanceTimersByTime(160));
+    expect(enter).not.toHaveBeenCalled();
+    expect(exit).not.toHaveBeenCalled();
+    expect(timing).not.toHaveBeenCalled();
+
+    const trigger = screen.getByRole("button", { name: "Trigger" });
+    await fireEvent.press(trigger);
+    expect(exit).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("panel", { includeHiddenElements: true })).toBe(initial);
+    expect(initial).toHaveProp("data-ending-style", "");
+    expect(initial).not.toHaveStyle({ display: "none" });
+    await act(() => jest.advanceTimersByTime(32));
+    expect(screen.getByTestId("panel", { includeHiddenElements: true })).toBe(initial);
+    const exitHeight = StyleSheet.flatten(initial.props.style).height;
+    expect(exitHeight).toBeLessThan(panelHeight);
+    expect(exitHeight).toBeGreaterThan(0);
+    await act(() => jest.advanceTimersByTime(128));
+    expect(screen.queryByTestId("panel", { includeHiddenElements: true })).toBeNull();
+
+    timing.mockClear();
+    await fireEvent.press(trigger);
+    await finishEntrance(fixture);
+    if (inline) {
+      expect(
+        timing.mock.calls.map(([, { toValue, duration, easing }]) => ({
+          toValue,
+          duration,
+          easing,
+        })),
+      ).toEqual([
+        { toValue: panelHeight / 2, duration: 50, easing: linear },
+        { toValue: panelHeight, duration: 50, easing: linear },
+      ]);
+    }
+  } finally {
+    timing.mockRestore();
+    jest.useRealTimers();
+  }
+}
+
+async function verifyActivityEntrance(options: DisclosureMotionOptions) {
   jest.useFakeTimers();
   try {
-    const onStart = jest.fn();
-    const inlineStyle = jest.fn((state: Collapsible.Panel.State) => ({
-      opacity: state.transitionStatus === "starting" ? 0 : 1,
-    }));
-    const panel = (props: React.ComponentProps<typeof View>, state: Collapsible.Panel.State) => (
-      <AnimatedEntrance
-        {...props}
-        starting={state.transitionStatus === "starting"}
-        kind={kind}
-        onStart={onStart}
-      />
-    );
-    const disclosure =
-      family === "accordion" ? (
-        <Accordion.Root defaultValue={initiallyOpen ? [0] : []}>
-          <Accordion.Item value={0}>
-            <Accordion.Header>
-              <Accordion.Trigger>Trigger</Accordion.Trigger>
-            </Accordion.Header>
-            <Accordion.Panel
-              testID="panel"
-              style={inline ? inlineStyle : undefined}
-              render={(props, state) => panel(props, state)}
-            />
-          </Accordion.Item>
-        </Accordion.Root>
-      ) : (
-        <Collapsible.Root defaultOpen={initiallyOpen}>
-          <Collapsible.Trigger>Trigger</Collapsible.Trigger>
-          <Collapsible.Panel
-            testID="panel"
-            style={inline ? inlineStyle : undefined}
-            render={panel}
-          />
-        </Collapsible.Root>
-      );
+    const fixture = createDisclosureMotion(options);
+    const { Disclosure, enter, exit } = fixture;
     function Example() {
       const [hidden, setHidden] = React.useState(false);
       return (
         <>
-          <Pressable role="button" onPress={() => setHidden(!hidden)}>
+          <Pressable role="button" onPress={() => setHidden((previous) => !previous)}>
             <Text>Toggle activity</Text>
           </Pressable>
-          <React.Activity mode={hidden ? "hidden" : "visible"}>{disclosure}</React.Activity>
+          <React.Activity mode={hidden ? "hidden" : "visible"}>
+            <Disclosure />
+          </React.Activity>
         </>
       );
     }
     await render(<Example />);
-    if (!initiallyOpen) await fireEvent.press(screen.getByRole("button", { name: "Trigger" }));
+    const trigger = screen.getByRole("button", { name: "Trigger" });
+    if (!options.initiallyOpen) {
+      await fireEvent.press(trigger);
+      await finishEntrance(fixture);
+    }
     const panelBeforeHide = screen.getByTestId("panel");
     expect(panelBeforeHide).toHaveProp("data-open", "");
-    expect(onStart).toHaveBeenCalledTimes(initiallyOpen ? 0 : 1);
-    await act(() => jest.advanceTimersByTime(128));
-    expect(panelBeforeHide).toHaveStyle({ opacity: 1 });
+    const initialEntrances = options.initiallyOpen ? 0 : 1;
+    expect(enter).toHaveBeenCalledTimes(initialEntrances);
+    expect(panelBeforeHide).toHaveStyle({ height: panelHeight });
     expect(panelBeforeHide).not.toHaveProp("data-starting-style");
-    if (inline) {
-      expect(inlineStyle).toHaveBeenCalledWith(
-        expect.objectContaining({ transitionStatus: "starting" }),
-      );
-      inlineStyle.mockClear();
-    }
 
     const toggle = screen.getByRole("button", { name: "Toggle activity" });
     await fireEvent.press(toggle);
     expect(screen.queryByTestId("panel")).toBeNull();
     await fireEvent.press(toggle);
     const revealed = screen.getByTestId("panel");
+    expect(revealed).toBe(panelBeforeHide);
     expect(revealed).toHaveProp("data-open", "");
     expect(revealed).not.toHaveProp("data-starting-style");
-    expect(revealed).toHaveStyle({ opacity: 1 });
-    await act(() => jest.advanceTimersByTime(128));
-    expect(onStart).toHaveBeenCalledTimes(initiallyOpen ? 0 : 1);
-    if (inline) {
-      expect(inlineStyle).not.toHaveBeenCalledWith(
-        expect.objectContaining({ transitionStatus: "starting" }),
-      );
+    expect(revealed).toHaveStyle({ height: panelHeight });
+    await act(() => jest.advanceTimersByTime(160));
+    expect(enter).toHaveBeenCalledTimes(initialEntrances);
+    expect(exit).not.toHaveBeenCalled();
+
+    if (options.initiallyOpen) {
+      await fireEvent.press(trigger);
+      await act(() => jest.advanceTimersByTime(160));
+      await fireEvent.press(trigger);
+      await finishEntrance(fixture);
     }
   } finally {
     jest.useRealTimers();
@@ -515,9 +707,20 @@ describe("<Collapsible.Root />", () => {
 });
 
 describe("<Accordion.Panel />", () => {
+  describe("server-side rendering", () => {
+    it("suppresses the initial keyframe animation from inline styles when rendered open", async () => {
+      await verifyServerEntrance("accordion", true);
+    });
+  });
+
   describe("React.Activity", () => {
     it("does not replay open keyframe animations from inline styles when revealing a panel opened by the user", async () => {
-      await verifyActivityEntrance("accordion", "keyframes", false);
+      await verifyActivityEntrance({
+        family: "accordion",
+        motion: "inline",
+        initiallyOpen: false,
+        keepMounted: true,
+      });
     });
   });
 
@@ -597,25 +800,59 @@ describe("<Accordion.Panel />", () => {
 });
 
 describe("<Collapsible.Panel />", () => {
+  describe("server-side rendering", () => {
+    it("suppresses the initial keyframe animation when rendered open", async () => {
+      await verifyServerEntrance("collapsible", false);
+    });
+
+    it("suppresses the initial keyframe animation from inline styles when rendered open", async () => {
+      await verifyServerEntrance("collapsible", true);
+    });
+  });
+
   describe("React.Activity", () => {
     it("does not replay open transitions when revealing an initially open panel", async () => {
-      await verifyActivityEntrance("collapsible", "transition", true);
+      await verifyActivityEntrance({
+        family: "collapsible",
+        motion: "transition-test-panel",
+        initiallyOpen: true,
+      });
     });
 
     it("does not replay open transitions when revealing a panel opened by the user", async () => {
-      await verifyActivityEntrance("collapsible", "transition", false);
+      await verifyActivityEntrance({
+        family: "collapsible",
+        motion: "transition-test-panel",
+        initiallyOpen: false,
+        keepMounted: true,
+      });
     });
 
     it("does not replay open keyframe animations when revealing an initially open panel", async () => {
-      await verifyActivityEntrance("collapsible", "keyframes", true);
+      await verifyActivityEntrance({
+        family: "collapsible",
+        motion: "animation-test-panel",
+        initiallyOpen: true,
+        keepMounted: true,
+      });
     });
 
     it("does not replay open keyframe animations when revealing a panel opened by the user", async () => {
-      await verifyActivityEntrance("collapsible", "keyframes", false);
+      await verifyActivityEntrance({
+        family: "collapsible",
+        motion: "animation-test-panel",
+        initiallyOpen: false,
+        keepMounted: true,
+      });
     });
 
     it("does not replay open keyframe animations from inline styles when revealing a panel opened by the user", async () => {
-      await verifyActivityEntrance("collapsible", "keyframes", false, true);
+      await verifyActivityEntrance({
+        family: "collapsible",
+        motion: "inline",
+        initiallyOpen: false,
+        keepMounted: true,
+      });
     });
   });
 

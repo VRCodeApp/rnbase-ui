@@ -1,0 +1,129 @@
+import * as React from "react";
+import { Pressable, StyleSheet, Text, TextInput, View, NativeModules } from "react-native";
+import { Field } from "@rnbase-ui/react/field";
+
+const stamp = "field-server-autofocus-v1";
+
+function Action({ id, children, onPress }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" onPress={onPress} style={styles.action}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+function Editors({ mode, report }) {
+  const editor = React.useRef(null);
+  const requestedFocus = React.useRef(null);
+  const state = React.useRef({ root: false, label: false, control: false });
+  const events = React.useRef([]);
+  const value = React.useRef("");
+  const record = (event, detail) => events.current.push({ event, detail });
+  const rememberEditor = React.useCallback(
+    (node) => {
+      editor.current = node;
+      if (node && mode === "early" && requestedFocus.current !== node) {
+        requestedFocus.current = node;
+        const before = node.isFocused();
+        node.focus();
+        events.current.push({ event: "ref-focus", detail: [before, node.isFocused()] });
+      }
+    },
+    [mode],
+  );
+
+  React.useLayoutEffect(() => {
+    record("initial-layout", editor.current.isFocused());
+  }, []);
+
+  function styleFor(part, base) {
+    return ({ focused }) => {
+      if (state.current[part] !== focused) {
+        state.current[part] = focused;
+        record(part, focused);
+      }
+      return base;
+    };
+  }
+
+  return (
+    <>
+      <Field.Root style={styleFor("root", styles.field)}>
+        <Field.Label style={styleFor("label", styles.label)} testID="name">
+          Name
+        </Field.Label>
+        <Field.Control
+          ref={rememberEditor}
+          style={styleFor("control", styles.editor)}
+          testID="editor"
+          autoFocus={mode === "auto" || mode === "disabled"}
+          disabled={mode === "disabled"}
+          autoCorrect={false}
+          autoCapitalize="none"
+          onFocus={() => record("focus", editor.current.isFocused())}
+          onBlur={() => record("blur", editor.current.isFocused())}
+          onChangeText={(text) => {
+            value.current = text;
+          }}
+        />
+      </Field.Root>
+      <TextInput testID="outside" accessibilityLabel="Outside editor" style={styles.editor} />
+      <Action
+        id="report"
+        onPress={() =>
+          report({
+            stamp,
+            mode,
+            renderer: global.nativeFabricUIManager ? "Fabric" : "legacy",
+            bundle: NativeModules.SourceCode.getConstants().scriptURL,
+            focused: state.current,
+            editorFocused: editor.current.isFocused(),
+            events: events.current,
+            value: value.current,
+          })
+        }
+      >
+        Report
+      </Action>
+    </>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState("auto");
+  const [report, setReport] = React.useState("");
+  function select(next) {
+    setReport("");
+    setMode(next);
+  }
+  return (
+    <View style={styles.screen}>
+      <View style={styles.actions}>
+        <Action id="early" onPress={() => select("early")}>
+          Early ref
+        </Action>
+        <Action id="plain" onPress={() => select("plain")}>
+          Plain
+        </Action>
+        <Action id="disabled" onPress={() => select("disabled")}>
+          Disabled
+        </Action>
+      </View>
+      <Editors key={mode} mode={mode} report={(value) => setReport(JSON.stringify(value))} />
+      {!!report && (
+        <Text testID={`trace-${mode}`} accessibilityLabel={report} numberOfLines={1}>
+          {report}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingTop: 96, paddingHorizontal: 26, backgroundColor: "white" },
+  actions: { flexDirection: "row", gap: 6 },
+  action: { backgroundColor: "#ddd", padding: 12, alignSelf: "flex-start" },
+  field: { marginTop: 8 },
+  label: { padding: 10, alignSelf: "flex-start" },
+  editor: { minHeight: 40, backgroundColor: "#eee", marginBottom: 8, padding: 8 },
+});

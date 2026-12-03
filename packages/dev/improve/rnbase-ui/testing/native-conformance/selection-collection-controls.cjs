@@ -504,8 +504,6 @@ const disclosureCases = {
   "accordion/panel/AccordionPanel.test.tsx": {
     "<Accordion.Panel /> › CSS transitions › keeps the closing panel visible until its exit transition completes when switching items":
       "The React Native Animated height moves from its starting value to zero while onExit retains the panel, and the panel is hidden at completion. The renderer does not lay out or paint the animation on a device.",
-    "<Accordion.Panel /> › React.Activity › does not replay open keyframe animations from inline styles when revealing a panel opened by the user":
-      "React Activity hides and reveals the opened panel; the native Animated sequence starts only once. The renderer cannot observe device compositor frames or browser inline keyframe styles.",
   },
   "collapsible/root/CollapsibleRoot.test.tsx": {
     "<Collapsible.Root /> › state callbacks › passes state to className and style callbacks":
@@ -544,17 +542,66 @@ const disclosureCases = {
       null,
     "<Collapsible.Panel /> › CSS animations › restores measured dimensions before applying a closing keyframe animation":
       "Native onLayout supplies numeric height and one Animated sequence starts from that height, moves, and closes the panel. Native has no CSS-variable serialization or DOM animation list, and the renderer does not measure Yoga layout.",
-    "<Collapsible.Panel /> › React.Activity › does not replay open transitions when revealing an initially open panel":
-      null,
-    "<Collapsible.Panel /> › React.Activity › does not replay open transitions when revealing a panel opened by the user":
-      null,
-    "<Collapsible.Panel /> › React.Activity › does not replay open keyframe animations when revealing an initially open panel":
-      null,
-    "<Collapsible.Panel /> › React.Activity › does not replay open keyframe animations when revealing a panel opened by the user":
-      null,
-    "<Collapsible.Panel /> › React.Activity › does not replay open keyframe animations from inline styles when revealing a panel opened by the user":
-      null,
   },
+};
+const inlineServerRemaining =
+  "The open native server render supplies the inline height style and a fresh mount stays idle. A later exit and reopen exercise retention and the consumer's 100 ms linear entrance. The original checks the HTML inline animationName override and preserved animationDuration of 100ms. Browser hydration and device paint remain outside this replay.";
+const classTransitionRemaining =
+  "The consumer's class token selects a native Animated height transition and Activity reveals the same open host without replaying it. The CSS height variable, transitionrun events, and device paint remain outside this replay.";
+const classKeyframeRemaining =
+  "The consumer's class token selects a native Animated height sequence and Activity reveals the same open host without replaying it. CSS selector application, the browser animation list, and device paint remain outside this replay.";
+const inlineActivityRemaining =
+  "The public inline native style carries the Animated height updates from the user's open. Activity reveals the same open host without another entrance. The CSS inline keyframe declaration, browser animation list, and device paint remain outside this replay.";
+const disclosurePanelMotionCases = {
+  "accordion/panel/AccordionPanel.test.tsx": [
+    [
+      55,
+      "<Accordion.Panel /> › server-side rendering › suppresses the initial keyframe animation from inline styles when rendered open",
+      inlineServerRemaining,
+    ],
+    [
+      209,
+      "<Accordion.Panel /> › React.Activity › does not replay open keyframe animations from inline styles when revealing a panel opened by the user",
+      inlineActivityRemaining,
+    ],
+  ],
+  "collapsible/panel/CollapsiblePanel.test.tsx": [
+    [
+      873,
+      "<Collapsible.Panel /> › server-side rendering › suppresses the initial keyframe animation when rendered open",
+      "The open native server render forwards the class token and a fresh mount stays idle. The class-aware native host animates a later reopen after a retained exit. The original checks the HTML animationName override for a CSS class rule. Browser hydration and device paint remain outside this replay.",
+    ],
+    [
+      904,
+      "<Collapsible.Panel /> › server-side rendering › suppresses the initial keyframe animation from inline styles when rendered open",
+      inlineServerRemaining,
+    ],
+    [
+      943,
+      "<Collapsible.Panel /> › React.Activity › does not replay open transitions when revealing an initially open panel",
+      classTransitionRemaining,
+    ],
+    [
+      1006,
+      "<Collapsible.Panel /> › React.Activity › does not replay open transitions when revealing a panel opened by the user",
+      classTransitionRemaining,
+    ],
+    [
+      1080,
+      "<Collapsible.Panel /> › React.Activity › does not replay open keyframe animations when revealing an initially open panel",
+      classKeyframeRemaining,
+    ],
+    [
+      1140,
+      "<Collapsible.Panel /> › React.Activity › does not replay open keyframe animations when revealing a panel opened by the user",
+      classKeyframeRemaining,
+    ],
+    [
+      1207,
+      "<Collapsible.Panel /> › React.Activity › does not replay open keyframe animations from inline styles when revealing a panel opened by the user",
+      inlineActivityRemaining,
+    ],
+  ],
 };
 const tabsPanelAnimations = [
   "<Tabs.Panel /> › animations › triggers enter animation via data-starting-style when mounting",
@@ -585,7 +632,16 @@ const dedicatedCases = {
   ...Object.fromEntries(
     Object.entries(disclosureCases).map(([file, titles]) => [
       file,
-      { "disclosure.native.test.tsx": Object.keys(titles) },
+      {
+        "disclosure.native.test.tsx": [
+          ...Object.keys(titles),
+          ...(disclosurePanelMotionCases[file] ?? []).map(([line, title]) => ({
+            line,
+            title,
+            parameterTitles: () => [title],
+          })),
+        ],
+      },
     ]),
   ),
 };
@@ -624,7 +680,7 @@ function browserSuiteGaps(file, suites, reason) {
   const tests = findAll(source, isTest);
   const selected = new Set(selectedNames(tests, behaviorCases[file], source));
   for (const titles of Object.values(dedicatedCases[file] ?? {})) {
-    for (const title of titles) selected.add(title);
+    for (const entry of titles) selected.add(typeof entry === "string" ? entry : entry.title);
   }
   return browserGaps(
     {
@@ -704,6 +760,9 @@ module.exports = {
       Object.entries(titles).flatMap(([title, remaining]) =>
         remaining ? [{ file: `src/${file}`, title, remaining }] : [],
       ),
+    ),
+    ...Object.entries(disclosurePanelMotionCases).flatMap(([file, cases]) =>
+      cases.map(([, title, remaining]) => ({ file: `src/${file}`, title, remaining })),
     ),
     ...Object.entries(indicatorResiduals).map(([title, remaining]) => ({
       file: `src/${indicatorFile}`,
