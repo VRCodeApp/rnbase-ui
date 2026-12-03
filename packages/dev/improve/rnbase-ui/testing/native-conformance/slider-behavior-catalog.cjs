@@ -576,6 +576,9 @@ const behaviorGaps = [
 }));
 
 const nativeContracts = {
+  "slider-drag.native.test.tsx": {
+    "<Slider.Root /> › gives the last used thumb priority when measured thumb bounds overlap": 1,
+  },
   [gestureAndLayoutFixture]: {
     "preserves an exact fractional step gap while pushing a range with measured input": 1,
   },
