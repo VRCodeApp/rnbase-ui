@@ -45,6 +45,7 @@ function Dimensions({
   geometry,
   defaultValue,
   defaultOpen,
+  multiple,
   open,
   onOpenChange,
   direction = "ltr",
@@ -56,8 +57,9 @@ function Dimensions({
   side,
 }: {
   geometry: Geometry;
-  defaultValue?: string;
+  defaultValue?: string | string[];
   defaultOpen?: boolean;
+  multiple?: boolean;
   open?: boolean;
   onOpenChange?: Select.Root.Props<string>["onOpenChange"];
   direction?: "ltr" | "rtl";
@@ -86,10 +88,11 @@ function Dimensions({
   ));
   return (
     <DirectionProvider direction={direction}>
-      <Select.Root
+      <Select.Root<string, boolean>
         open={open}
         defaultOpen={defaultOpen}
         defaultValue={defaultValue}
+        multiple={multiple}
         onOpenChange={onOpenChange}
       >
         <Select.Trigger
@@ -178,6 +181,27 @@ function inlineGeometry(direction: "ltr" | "rtl", padding = false): Geometry {
 }
 
 describe("<Select.Popup />", () => {
+  describe("rtl alignment", () => {
+    it("aligns the selected item with the trigger inline end on first open in the docs-style rtl layout", async () => {
+      const geometry: Geometry = {
+        trigger: [100, 96, 160, 40],
+        value: [135, 104, 97, 24],
+        positioner: [100, 136, 176, 96],
+        options: [
+          { value: "first", label: "الخيار الأول", text: [137, 144, 76, 20] },
+          { value: "selected", label: "الخيار المحدد", text: [133, 176, 89, 20] },
+          { value: "third", label: "الخيار الثالث", text: [137, 208, 76, 20] },
+        ],
+      };
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Dimensions geometry={geometry} defaultValue="selected" direction="rtl" withList />,
+      );
+      await openWithMouse(user);
+      await assertAligned(geometry, "selected", "right");
+    });
+  });
+
   it("aligns the selected item with the trigger inline start in ltr", async () => {
     const geometry = inlineGeometry("ltr");
     await renderSelectKeyboardFixture(
@@ -251,6 +275,50 @@ describe("<Select.Popup />", () => {
     await openWithMouse(user);
     expect(node("banana").props.accessibilityState).toMatchObject({ selected: true });
     await assertAligned(geometry, "banana", "center");
+  });
+});
+
+describe("<Select.Root />", () => {
+  describe("prop: multiple", () => {
+    it("aligns the first selected item with the trigger when alignItemWithTrigger is active", async () => {
+      const geometry: Geometry = {
+        trigger: [32, 120, 160, 36],
+        value: [44, 129, 72, 18],
+        positioner: [32, 156, 172, 400],
+        options: Array.from({ length: 40 }, (_, index) => ({
+          value: `opt-${index}`,
+          label: `opt-${index}`,
+          text: [44, 156 + index * 10, 68, 10] as const,
+        })),
+      };
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Dimensions geometry={geometry} multiple defaultValue={["opt-10", "opt-30"]} />,
+      );
+      await openWithMouse(user);
+      expect(node("opt-10")).toHaveProp("data-highlighted", "");
+      expect(node("popup")).toHaveProp("data-side", "none");
+      await assertAligned(geometry, "opt-10", "center");
+    });
+
+    it("anchors to the first selected item when opened with the keyboard", async () => {
+      const geometry: Geometry = {
+        ...inlineGeometry("ltr"),
+        options: [
+          { value: "a", label: "a", text: [124, 142, 18, 14] },
+          { value: "b", label: "b", text: [124, 162, 18, 14] },
+          { value: "c", label: "c", text: [124, 182, 18, 14] },
+        ],
+      };
+      await renderSelectKeyboardFixture(
+        renderFixture,
+        <Dimensions geometry={geometry} multiple defaultValue={["b", "c"]} />,
+      );
+      await focusSelectKeyboardHost(node("trigger"));
+      await selectKeyboard("{ArrowDown}");
+      expect(node("b")).toHaveProp("data-highlighted", "");
+      expect(node("c")).not.toHaveProp("data-highlighted");
+    });
   });
 });
 

@@ -9,7 +9,12 @@ const popupAlignment = [
   "aligns the selected item with the trigger inline end in rtl",
   "aligns the popup with the trigger inline end in rtl when no selected item text is available",
   "keeps item text aligned with the trigger after reopening",
+  "rtl alignment › aligns the selected item with the trigger inline end on first open in the docs-style rtl layout",
 ].map((title) => `<Select.Popup /> › ${title}`);
+const rootAlignment = [
+  "aligns the first selected item with the trigger when alignItemWithTrigger is active",
+  "anchors to the first selected item when opened with the keyboard",
+].map((title) => `<Select.Root /> › prop: multiple › ${title}`);
 const triggerSides = [
   "sets data-popup-side to the current popup side",
   "sets data-popup-side to the resolved side when alignItemWithTrigger is active",
@@ -20,6 +25,7 @@ const keyboardCases = {
 };
 
 const filterPath = "select/filter-root/SelectFilterRoot.test.tsx";
+const screenReaderPath = "select/filter-root/SelectFilterRoot.screenReaderPress.test.tsx";
 const labelPath = "select/label/SelectLabel.test.tsx";
 const positionerPath = "select/positioner/SelectPositioner.test.tsx";
 const earlyScroll =
@@ -29,6 +35,15 @@ const closedCoordinates =
 const viewportFixture = "select-viewport.native.test.tsx";
 const formFixture = "select-form-state.native.test.tsx";
 const embeddedFixture = "select-embedded.native.test.tsx";
+const selectionsFixture = "select-selection.native.test.tsx";
+const exitFixture = "select-exit.native.test.tsx";
+const exits =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › query lifecycle › keeps externally filtered options while the popup animates out";
+const disabledTrigger = "<Select.Trigger /> › disabled state › cannot be focused when disabled";
+const screenReader = [
+  "does not highlight an option after an ordinary mouse press",
+  "selects an unhighlighted option pressed from the screen reader cursor",
+].map((title) => `<Select.FilterProvider /> with a screen reader press › ${title}`);
 const triggerFocus = [
   "closes an aligned popup when focus lands on the trigger so it is not obscured",
   "keeps a non-aligned popup open when focus lands on the trigger",
@@ -82,9 +97,18 @@ const dedicatedCases = {
     ],
   },
   [positionerPath]: { [alignmentFixture]: [closedCoordinates] },
-  [triggerPath]: { [alignmentFixture]: [...triggerSides, ...triggerFocus] },
-  [filterPath]: { [viewportFixture]: filterViewport, [formFixture]: [filteredForm] },
+  [triggerPath]: {
+    [alignmentFixture]: [...triggerSides, ...triggerFocus],
+    [selectionsFixture]: [disabledTrigger],
+  },
+  [filterPath]: {
+    [viewportFixture]: filterViewport,
+    [formFixture]: [filteredForm],
+    [exitFixture]: [exits],
+  },
+  [screenReaderPath]: { [selectionsFixture]: screenReader },
   [rootPath]: {
+    [alignmentFixture]: rootAlignment,
     [viewportFixture]: rootViewport,
     [embeddedFixture]: rootEmbedded,
     [formFixture]: rootForm,
@@ -121,6 +145,16 @@ const behaviorResiduals = [
     "The renderer checks unequal measured widths. An iOS controlled-open replay verified exact right-edge alignment with equal-width text; differing device widths and browser CSS remain unverified.",
   ),
   ...residual(
+    rootPath,
+    [rootAlignment[0]],
+    "Checks the first selected item's highlight and center alignment after delivered native measurements. Physical viewport and browser layout remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [rootAlignment[1]],
+    "Checks keyboard opening and the first selected highlight through native event replay. Hardware key routing and browser layout remain unverified.",
+  ),
+  ...residual(
     triggerPath,
     [triggerSides[0]],
     "Checks side resolution with native measurements and clears it using the native outside-press backdrop. Browser document and physical outside-hit delivery remain unverified.",
@@ -131,6 +165,26 @@ const behaviorResiduals = [
     "Checks the fallback side and overlapping alignment against delivered native measurements. Native layout and physical mouse delivery remain unverified.",
   ),
   ...residual(triggerPath, triggerFocus, rendererFocus),
+  ...residual(
+    triggerPath,
+    [disabledTrigger],
+    "Checks the original disabled hook and focus eligibility on the actual native host. Hardware Tab and platform focus remain unverified.",
+  ),
+  ...residual(
+    filterPath,
+    [exits],
+    "The renderer holds the native ending phase with preventUnmountOnClose and finishes it with the public unmount action. The browser holds and finishes a CSS exit animation.",
+  ),
+  ...residual(
+    screenReaderPath,
+    [screenReader[0]],
+    "Checks the original nonzero-pressure pointer payload, input focus request and absent highlight. Physical mouse dispatch and focus remain unverified.",
+  ),
+  ...residual(
+    screenReaderPath,
+    [screenReader[1]],
+    "Checks an unhighlighted option's native accessibility activation payload, selection callback and dismissal. Actual screen-reader cursor delivery remains unverified.",
+  ),
   ...residual(filterPath, filterViewport, viewportLayout),
   ...residual(
     rootPath,
