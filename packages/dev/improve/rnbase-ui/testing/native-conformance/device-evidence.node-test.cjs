@@ -21,6 +21,15 @@ void test("accounts for each unported public declaration with a unique device re
       [2150, "native-selection-handle"],
     ],
   );
+  for (const { deviceFixture } of rows.filter(({ file }) => file.includes("/drawer/"))) {
+    assert.equal(deviceFixture.sourceCommit, "cec2d6521372187822f0d0e6ae0aae0e1b405465");
+    assert.deepEqual(deviceFixture.priorReceipts, [
+      {
+        sourceCommit: "d046f53b0be8007400116143d002d8f520a1d554",
+        identity: "../device/drawer-android-selection/retained/identity.json",
+      },
+    ]);
+  }
 
   const drawerCases = JSON.parse(
     readFileSync(join(__dirname, "../device/drawer-android-selection/cases.json"), "utf8"),
@@ -37,6 +46,10 @@ void test("accounts for each unported public declaration with a unique device re
     /duplicate device receipt ID/,
   );
   assert.throws(() => audit(sources, [hold, handle, hold]), /duplicate Drawer trial receipt/);
+  assert.throws(
+    () => audit(sources, [{ ...hold, priorReceipts: [hold.receipt] }, handle]),
+    /duplicate Drawer trial receipt/,
+  );
   assert.throws(
     () => audit(sources.slice(0, -1), drawerCases),
     /unique unported public source.*:2150/,

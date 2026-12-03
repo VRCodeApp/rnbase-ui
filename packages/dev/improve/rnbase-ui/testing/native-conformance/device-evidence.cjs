@@ -101,26 +101,39 @@ function avatarEvidence(upstreamCommit) {
 function attachDeviceEvidence(rows, upstreamCommit, drawerCases = read(drawerManifest)) {
   const trials = new Set();
   const deviceCases = drawerCases.map((entry) => {
-    const receipt = `${drawer}/${entry.receipt}`;
-    const identityPath = `${receipt}/identity.json`;
-    const identity = read(identityPath);
-    const actions = read(`${receipt}/actions.json`);
     const verifier = `${drawer}/${entry.verifier}`;
     const [trial] = entry.deviceSteps;
     if (
       entry.upstreamCommit !== upstreamCommit ||
-      identity.upstreamCommit !== upstreamCommit ||
       entry.rendererStatus !== "unported-behavior" ||
       entry.status !== "device-backed-partial" ||
       entry.platform !== "android-api-36" ||
       trials.has(trial) ||
-      !entry.deviceSteps.every((step) => Object.hasOwn(actions, step)) ||
       !trial ||
       !statSync(join(__dirname, verifier)).isFile()
     ) {
       throw new Error(`Invalid or duplicate Drawer trial receipt for ${entry.id}`);
     }
     trials.add(trial);
+    const sources = new Set();
+    const [latest, ...priorReceipts] = [entry.receipt, ...(entry.priorReceipts ?? [])].map(
+      (name) => {
+        const receipt = `${drawer}/${name}`;
+        const identityPath = `${receipt}/identity.json`;
+        const identity = read(identityPath);
+        const actions = read(`${receipt}/actions.json`);
+        if (
+          identity.upstreamCommit !== upstreamCommit ||
+          !/^[0-9a-f]{40}$/.test(identity.sourceCommit) ||
+          sources.has(identity.sourceCommit) ||
+          !entry.deviceSteps.every((step) => Object.hasOwn(actions, step))
+        ) {
+          throw new Error(`Invalid or duplicate Drawer trial receipt for ${entry.id}: ${name}`);
+        }
+        sources.add(identity.sourceCommit);
+        return { sourceCommit: identity.sourceCommit, identity: identityPath };
+      },
+    );
     return {
       file: entry.file,
       line: entry.line,
@@ -129,8 +142,8 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = read(drawerMan
         id: entry.id,
         platform: entry.platform,
         status: entry.status,
-        sourceCommit: identity.sourceCommit,
-        identity: identityPath,
+        ...latest,
+        priorReceipts,
         manifest: drawerManifest,
         verifier,
         deviceSteps: entry.deviceSteps,

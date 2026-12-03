@@ -1,0 +1,242 @@
+{
+  "drawer-hold": {
+    "toolbarNodes": [
+      {
+        "index": 11,
+        "type": "android.widget.LinearLayout",
+        "label": "Copy",
+        "text": "",
+        "enabled": true,
+        "selected": false,
+        "editable": false,
+        "password": false,
+        "hintShowing": false,
+        "bundleId": "com.helloworld",
+        "rect": {
+          "x": 42,
+          "y": 1360,
+          "width": 156,
+          "height": 126
+        },
+        "visibleToUser": true,
+        "hittable": true,
+        "depth": 5,
+        "parentIndex": 10,
+        "ref": "e12",
+        "kind": "group"
+      },
+      {
+        "index": 12,
+        "type": "android.widget.TextView",
+        "label": "Copy",
+        "enabled": true,
+        "selected": false,
+        "editable": false,
+        "password": false,
+        "hintShowing": false,
+        "identifier": "android:id/floating_toolbar_menu_item_text",
+        "bundleId": "com.helloworld",
+        "rect": {
+          "x": 85,
+          "y": 1360,
+          "width": 84,
+          "height": 126
+        },
+        "visibleToUser": true,
+        "depth": 6,
+        "parentIndex": 11,
+        "ref": "e13",
+        "kind": "text"
+      }
+    ],
+    "response": {
+      "success": true,
+      "data": {
+        "x": 120,
+        "y": 1423,
+        "message": "Tapped (120, 1423)",
+        "targetKind": "point"
+      }
+    }
+  },
+  "drawer-handle": {
+    "toolbarNodes": [
+      {
+        "index": 11,
+        "type": "android.widget.LinearLayout",
+        "label": "Copy",
+        "text": "",
+        "enabled": true,
+        "selected": false,
+        "editable": false,
+        "password": false,
+        "hintShowing": false,
+        "bundleId": "com.helloworld",
+        "rect": {
+          "x": 222,
+          "y": 1360,
+          "width": 156,
+          "height": 126
+        },
+        "visibleToUser": true,
+        "hittable": true,
+        "depth": 5,
+        "parentIndex": 10,
+        "ref": "e12",
+        "kind": "group"
+      },
+      {
+        "index": 12,
+        "type": "android.widget.TextView",
+        "label": "Copy",
+        "enabled": true,
+        "selected": false,
+        "editable": false,
+        "password": false,
+        "hintShowing": false,
+        "identifier": "android:id/floating_toolbar_menu_item_text",
+        "bundleId": "com.helloworld",
+        "rect": {
+          "x": 265,
+          "y": 1360,
+          "width": 84,
+          "height": 126
+        },
+        "visibleToUser": true,
+        "depth": 6,
+        "parentIndex": 11,
+        "ref": "e13",
+        "kind": "text"
+      }
+    ],
+    "response": {
+      "success": true,
+      "data": {
+        "x": 300,
+        "y": 1423,
+        "message": "Tapped (300, 1423)",
+        "targetKind": "point"
+      }
+    }
+  },
+  "plain-hold": {
+    "toolbarNodes": [
+      {
+        "index": 11,
+        "type": "android.widget.LinearLayout",
+        "label": "Copy",
+        "text": "",
+        "enabled": true,
+        "selected": false,
+        "editable": false,
+        "password": false,
+        "hintShowing": false,
+        "bundleId": "com.helloworld",
+        "rect": {
+          "x": 42,
+          "y": 1360,
+          "width": 156,
+          "height": 126
+        },
+        "visibleToUser": true,
+        "hittable": true,
+        "depth": 5,
+        "parentIndex": 10,
+        "ref": "e12",
+        "kind": "group"
+      },
+      {
+        "index": 12,
+        "type": "android.widget.TextView",
+        "label": "Copy",
+        "enabled": true,
+        "selected": false,
+        "editable": false,
+        "password": false,
+        "hintShowing": false,
+        "identifier": "android:id/floating_toolbar_menu_item_text",
+        "bundleId": "com.helloworld",
+        "rect": {
+          "x": 85,
+          "y": 1360,
+          "width": 84,
+          "height": 126
+        },
+        "visibleToUser": true,
+        "depth": 6,
+        "parentIndex": 11,
+        "ref": "e13",
+        "kind": "text"
+      }
+    ],
+    "response": {
+      "success": true,
+      "data": {
+        "x": 120,
+        "y": 1423,
+        "message": "Tapped (120, 1423)",
+        "targetKind": "point"
+      }
+    }
+  },
+  "plain-handle": {
+    "toolbarNodes": [
+      {
+        "index": 11,
+        "type": "android.widget.LinearLayout",
+        "label": "Copy",
+        "text": "",
+        "enabled": true,
+        "selected": false,
+        "editable": false,
+        "password": false,
+        "hintShowing": false,
+        "bundleId": "com.helloworld",
+        "rect": {
+          "x": 222,
+          "y": 1360,
+          "width": 156,
+          "height": 126
+        },
+        "visibleToUser": true,
+        "hittable": true,
+        "depth": 5,
+        "parentIndex": 10,
+        "ref": "e12",
+        "kind": "group"
+      },
+      {
+        "index": 12,
+        "type": "android.widget.TextView",
+        "label": "Copy",
+        "enabled": true,
+        "selected": false,
+        "editable": false,
+        "password": false,
+        "hintShowing": false,
+        "identifier": "android:id/floating_toolbar_menu_item_text",
+        "bundleId": "com.helloworld",
+        "rect": {
+          "x": 265,
+          "y": 1360,
+          "width": 84,
+          "height": 126
+        },
+        "visibleToUser": true,
+        "depth": 6,
+        "parentIndex": 11,
+        "ref": "e13",
+        "kind": "text"
+      }
+    ],
+    "response": {
+      "success": true,
+      "data": {
+        "x": 300,
+        "y": 1423,
+        "message": "Tapped (300, 1423)",
+        "targetKind": "point"
+      }
+    }
+  }
+}

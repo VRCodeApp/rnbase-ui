@@ -8,6 +8,7 @@ import unittest
 
 from PIL import Image
 
+from replay import dispatch_excerpt
 from verify import CROP, HERE, TRACE, verify
 
 
@@ -47,6 +48,16 @@ class SelectionReceipts(unittest.TestCase):
 
     def test_retained_receipts(self):
         self.assertEqual(self.failures(), set())
+
+    def test_current_replay_receipts(self):
+        report = verify(HERE / "cec2d652")
+        self.assertEqual({name for name, passed in report["checks"].items() if not passed}, set())
+
+    def test_dispatch_excerpt_finds_window_after_touch_state(self):
+        expected = (self.root / "drawer-handle-input-dispatch.txt").read_text()
+        window, state = expected.split("\n", 1)
+        dump = f"{state}  CursorStatesByDisplay: <no displays touched by cursor>\n    Windows:\n{window}\n"
+        self.assertEqual(dispatch_excerpt(dump), expected)
 
     def test_highlight_cleared_while_contact_is_held(self):
         self.image_change("drawer-hold-during.png",

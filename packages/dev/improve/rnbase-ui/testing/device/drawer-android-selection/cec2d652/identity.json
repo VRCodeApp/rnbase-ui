@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "cec2d6521372187822f0d0e6ae0aae0e1b405465",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "fixtureSha256": "479d2fd3b680fbbe9f91e0665dfd47e77251c81c7c499684dda8377b0055657a",
+  "packages": {
+    "react": {
+      "archive_sha256": "be90e6dd0747aa534d04fd8bae7471b670f2f5900e10b7a88c4f550ec664f20c",
+      "verified_regular_files": 7519,
+      "runtime": {
+        "dist/native/drawer/content/DrawerContent.native.js": "0fc4057bf264cd787aadeec0bdd9ada11974077a49214702628344904905f6b1",
+        "dist/native/drawer/viewport/DrawerViewport.native.js": "9126a87296ee1b52790f7419165f2c3df67098f8f2e4602cf33eb64e362ae09f",
+        "dist/native/drawer/viewport/useNativeDrawerPan.native.js": "1236d7b69fb0eb02d7ccbc096e728c4f91d7afd8028ee28e3c503c6926e8b5a6"
+      }
+    },
+    "utils": {
+      "archive_sha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verified_regular_files": 476,
+      "runtime": {}
+    }
+  },
+  "serial": "emulator-5556",
+  "avd": "stim-app",
+  "api": 36,
+  "displaySize": [1080, 2400],
+  "density": 420,
+  "app": "com.helloworld",
+  "reactNative": "0.88.1",
+  "renderer": "Fabric",
+  "crop": [0, 1250, 1080, 1800],
+  "apkBefore": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+  "apkAfter": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+  "bundleSha256": "09a0685a9c34cb6c64e6f6a3a54aba44eb565c404fc965fdd6db739e6a95032b"
+}

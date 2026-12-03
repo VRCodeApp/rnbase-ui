@@ -1,0 +1,3 @@
+{"ts":1796302648143,"src":"metro","level":"debug","event":"bundle_response_finished","platform":"android","requestId":"0fd0360f-5acd-49f7-9fd6-f53baedb4818","statusCode":200,"msg":"android bundle response finished"}
+{"ts":1796302651814,"src":"metro","level":"debug","event":"bundle_response_finished","platform":"android","requestId":"2e56d19b-e949-4d2d-bf77-68887fd765e6","statusCode":200,"msg":"android bundle response finished"}
+{"ts":1796302652800,"src":"client","level":"info","msg":"Running \"HelloWorld\" with {\"rootTag\":1,\"initialProps\":{},\"fabric\":true}","event":"client_log"}

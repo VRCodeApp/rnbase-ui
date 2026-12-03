@@ -187,13 +187,15 @@ class EmulatorController:
 
 
 def dispatch_excerpt(raw):
-    before, state = raw.split("TouchStatesByDisplay:", 1)
+    _, state = raw.split("TouchStatesByDisplay:", 1)
     state = state.split("CursorStatesByDisplay:", 1)[0]
     owner = re.search(r"name='([^']+)', targetFlags=FOREGROUND[^\n]*Pointer\(id=\d+, FINGER\)", state)
     if not owner:
         raise ValueError("Android input dispatcher did not identify the foreground finger")
     prefix = f"name={owner[1]},"
-    window = next(line for line in before.splitlines() if prefix in line and "touchableRegion=" in line)
+    window = next((line for line in raw.splitlines() if prefix in line and "touchableRegion=" in line), None)
+    if window is None:
+        raise ValueError("Android input dispatcher did not list the foreground window's touchable region")
     excerpt = window + "\n  TouchStatesByDisplay:" + state.rstrip() + "\n"
     if not right_handle_owned(excerpt, HANDLE_START):
         raise ValueError("Android selection handle did not own the finger at its measured start")
@@ -299,9 +301,12 @@ def capture(app, metro, out, serial):
         raise RuntimeError(f"Stock Text word highlight and right handle did not appear: {stem}")
 
     def copy(stem):
+        agent("wait", "label=Copy visible=true hittable=true", "8000")
         toolbar_nodes = [node for node in agent("snapshot")["data"]["nodes"]
                          if node.get("label") == "Copy"]
-        button = next(node for node in toolbar_nodes if node.get("hittable") and node.get("visibleToUser"))
+        button = next((node for node in toolbar_nodes if node.get("hittable") and node.get("visibleToUser")), None)
+        if button is None:
+            raise RuntimeError(f"Native Copy toolbar disappeared before the tap: {stem}")
         rect = button["rect"]
         # Clear before pressing Copy, so stale fixture clipboard text cannot satisfy the check.
         grpc.clipboard(b"")
@@ -321,12 +326,15 @@ def capture(app, metro, out, serial):
         with grpc.finger(start) as move:
             time.sleep(0.25)
             if handle:
-                receipt = dispatch_excerpt(adb("shell", "dumpsys", "input").decode())
+                raw = adb("shell", "dumpsys", "input").decode()
+                (out / f"{stem}-input-dispatch-full.txt").write_text(raw)
+                receipt = dispatch_excerpt(raw)
                 (out / f"{stem}-input-dispatch.txt").write_text(receipt)
                 for index in range(1, 9):
                     move(tuple(round(left + (right - left) * index / 8)
                                for left, right in zip(HANDLE_START, HANDLE_END, strict=True)))
                     time.sleep(0.15)
+                time.sleep(0.35)
             screenshot(stem + "-during")
         actions[stem] = {"source": SOURCE, "pressuredAtMs": started, "releasedAtMs": milliseconds()}
         if handle:
@@ -339,6 +347,7 @@ def capture(app, metro, out, serial):
     started = milliseconds()
     try:
         agent("open", APP, "--foreground", "--no-test-ime", "--metro-port", str(dev["port"]))
+        agent("wait", "id=paragraph", "15000")
         write_json(out / "drawer-snapshot.json", agent("snapshot"))
         attempt("drawer-hold", handle=False)
         attempt("drawer-handle", handle=True)
@@ -373,8 +382,8 @@ def capture(app, metro, out, serial):
             if grpc.clipboard() != clipboard:
                 raise RuntimeError("Clipboard differs after restoration")
 
-        restore("agent-device claim", lambda: agent("close"))
         restore("retained app", lambda: adb("shell", "am", "force-stop", APP))
+        restore("agent-device claim", lambda: agent("close"))
         restore("clipboard", restore_clipboard)
 
         def restore_setting(key, before):

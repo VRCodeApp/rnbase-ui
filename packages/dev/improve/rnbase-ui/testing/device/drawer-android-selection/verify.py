@@ -13,11 +13,23 @@ HERE = Path(__file__).resolve().parent
 FIXTURE = HERE.parents[1] / "native-conformance/drawer-android-text-selection-fixture.tsx"
 PIN = "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601"
 APK = "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
-GOLDEN_SOURCE = "d046f53b0be8007400116143d002d8f520a1d554"
-GOLDEN_BUNDLE = "9b309edd854cd14b1236a7873381d6bd96e23566e18ef9c8aa07be835112ef6d"
-GOLDEN_PACKS = {
-    "react": "8e38549776aee462e598eca9da252e775305222282e77a83f5ba7bac14938be7",
-    "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+# Checked-in receipts omit the full Metro bundle. Pin the recorded artifacts independently
+# of their identity JSON so the offline verifier can detect source or archive relabeling.
+ARCHIVED_CAPTURES = {
+    "d046f53b0be8007400116143d002d8f520a1d554": {
+        "bundle": "9b309edd854cd14b1236a7873381d6bd96e23566e18ef9c8aa07be835112ef6d",
+        "packs": {
+            "react": "8e38549776aee462e598eca9da252e775305222282e77a83f5ba7bac14938be7",
+            "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+        },
+    },
+    "cec2d6521372187822f0d0e6ae0aae0e1b405465": {
+        "bundle": "09a0685a9c34cb6c64e6f6a3a54aba44eb565c404fc965fdd6db739e6a95032b",
+        "packs": {
+            "react": "be90e6dd0747aa534d04fd8bae7471b670f2f5900e10b7a88c4f550ec664f20c",
+            "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        },
+    },
 }
 RUNTIME = (
     "dist/native/drawer/content/DrawerContent.native.js",
@@ -200,19 +212,23 @@ def verify(root):
           and identity["density"] == DENSITY and tuple(identity["crop"]) == CROP
           and identity["reactNative"] == "0.88.1" and identity["renderer"] == "Fabric")
 
-    retained = (identity["sourceCommit"] == GOLDEN_SOURCE or identity["bundleSha256"] == GOLDEN_BUNDLE
-                or packages["react"]["archive_sha256"] == GOLDEN_PACKS["react"])
+    archived_source, archived = next(
+        ((source, record) for source, record in ARCHIVED_CAPTURES.items()
+         if source == identity["sourceCommit"] or record["bundle"] == identity["bundleSha256"]
+         or record["packs"]["react"] == packages["react"]["archive_sha256"]),
+        (None, None),
+    )
     bundle = root / "android.bundle"
     if bundle.is_file():
         check("identity.bundle", digest(bundle) == identity["bundleSha256"])
     else:
-        check("identity.bundle", retained and identity["bundleSha256"] == GOLDEN_BUNDLE)
+        check("identity.bundle", archived and identity["bundleSha256"] == archived["bundle"])
     check("identity.archives",
           all(is_sha(packages[name]["archive_sha256"]) and packages[name]["verified_regular_files"] > 0
               for name in ("react", "utils"))
-          and (not retained or (identity["sourceCommit"] == GOLDEN_SOURCE
+          and (not archived or (identity["sourceCommit"] == archived_source
                                  and all(packages[name]["archive_sha256"] == sha
-                                         for name, sha in GOLDEN_PACKS.items()))))
+                                         for name, sha in archived["packs"].items()))))
     check("identity.native-public-resolution",
           all(resolved.get(f"node_modules/{name}/dist/native/@exports/{part}/index.js", {}).get("name")
               == f"{name}/{part}" for name, part in (("@rnbase-ui/react", "drawer"), ("@rnbase-ui/react", "host")))

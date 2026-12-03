@@ -8,7 +8,8 @@
     "rendererStatus": "unported-behavior",
     "platform": "android-api-36",
     "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
-    "receipt": "retained",
+    "receipt": "cec2d652",
+    "priorReceipts": ["retained"],
     "verifier": "verify.py",
     "deviceSteps": ["drawer-hold", "plain-hold", "positive-drag"],
     "remaining": [
@@ -25,7 +26,8 @@
     "rendererStatus": "unported-behavior",
     "platform": "android-api-36",
     "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
-    "receipt": "retained",
+    "receipt": "cec2d652",
+    "priorReceipts": ["retained"],
     "verifier": "verify.py",
     "deviceSteps": ["drawer-handle", "plain-handle", "positive-drag"],
     "remaining": [

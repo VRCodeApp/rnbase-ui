@@ -1,0 +1,7 @@
+      8: name=2bb9d27 PopupWindow:85743f6, id=1057, displayId=0, inputConfig=NOT_FOCUSABLE, alpha=1, frame=[400,1599][516,1704], globalScale=1, applicationInfo.name=ActivityRecord{20091022 u0 com.helloworld/.MainActivity t121}, applicationInfo.token=0xb400007bbc3b37b0, touchableRegion=[400,1599][516,1704], ownerPid=11043, ownerUid=10216, dispatchingTimeout=5000ms, token=0xb400007cfc30fb10, touchOcclusionMode=BLOCK_UNTRUSTED, canOccludePresentation
+  TouchStatesByDisplay:
+    0 :     Windows:
+        0 : name='2bb9d27 PopupWindow:85743f6', targetFlags=FOREGROUND | SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, FINGER)], downTimeInTarget=2410412467000, hoveringPointers=[], pilferingPointerIds=<none>]
+        1 : name='[Gesture Monitor] clipboard overlay', targetFlags=SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, FINGER)], downTimeInTarget=2410412467000, hoveringPointers=[], pilferingPointerIds=<none>]
+        2 : name='[Gesture Monitor] swipe-up', targetFlags=SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, FINGER)], downTimeInTarget=2410412467000, hoveringPointers=[], pilferingPointerIds=<none>]
+        3 : name='[Gesture Monitor] edge-swipe', targetFlags=SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, FINGER)], downTimeInTarget=2410412467000, hoveringPointers=[], pilferingPointerIds=<none>]
