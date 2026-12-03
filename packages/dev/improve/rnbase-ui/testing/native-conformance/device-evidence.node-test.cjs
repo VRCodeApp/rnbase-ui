@@ -5,15 +5,18 @@ const { test } = require("node:test");
 const { attachDeviceEvidence, isUnportedPublic } = require("#device-evidence");
 const { inventory } = require("#inventory");
 
-void test("accounts for partial Avatar coverage and each unported public declaration", () => {
+void test("accounts for renderer partials and both unported Drawer declarations", () => {
   const report = inventory();
   const { cases, upstreamCommit } = report;
   const rows = cases.filter(isUnportedPublic);
+  const rendererPartials = cases.filter(
+    ({ status, deviceFixture }) => status === "dedicated-partial" && deviceFixture,
+  );
   assert.deepEqual(report.unportedPublicDeviceEvidence, {
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 1, knownRows: 1, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 4, knownRows: 4, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -46,7 +49,7 @@ void test("accounts for partial Avatar coverage and each unported public declara
     readFileSync(join(__dirname, "../device/drawer-android-selection/cases.json"), "utf8"),
   );
   const [hold, handle] = drawerCases;
-  const sources = [...rows, avatar].map(
+  const sources = [...rows, ...rendererPartials].map(
     ({ file, line, title, status, nativeFile, nativeTitle }) => ({
       file,
       line,
@@ -60,6 +63,7 @@ void test("accounts for partial Avatar coverage and each unported public declara
   const audit = (sourcesToCheck, receipts) =>
     attachDeviceEvidence(structuredClone(sourcesToCheck), upstreamCommit, receipts);
 
+  assert.doesNotThrow(() => audit(sources, drawerCases));
   assert.throws(() => audit(sources, [hold]), /Missing device evidence.*:2150/);
   assert.throws(
     () => audit(sources, [hold, { ...handle, id: hold.id }]),
@@ -82,12 +86,21 @@ void test("accounts for partial Avatar coverage and each unported public declara
     () => audit([...sources, sources[1]], drawerCases),
     /unique unported-behavior public source.*:2150/,
   );
+  const avatarIndex = rows.length + rendererPartials.indexOf(avatar);
   assert.throws(
-    () => audit(sources.with(2, { ...sources[2], status: "unported-behavior" }), drawerCases),
+    () =>
+      audit(
+        sources.with(avatarIndex, { ...sources[avatarIndex], status: "unported-behavior" }),
+        drawerCases,
+      ),
     /unique dedicated-partial public source.*:1133/,
   );
   assert.throws(
-    () => audit(sources.with(2, { ...sources[2], nativeTitle: "unrelated title" }), drawerCases),
+    () =>
+      audit(
+        sources.with(avatarIndex, { ...sources[avatarIndex], nativeTitle: "unrelated title" }),
+        drawerCases,
+      ),
     /unique dedicated-partial public source.*:1133/,
   );
 });
