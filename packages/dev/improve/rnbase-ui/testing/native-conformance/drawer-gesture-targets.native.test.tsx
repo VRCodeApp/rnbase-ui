@@ -376,6 +376,38 @@ describe("<Drawer.Viewport />", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it("treats pen interactions on Drawer.Content as non-touch swipes", async () => {
+    const onTouchMove = jest.fn();
+    const { origin, viewport, backdrop, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <Drawer.Content>
+        <Pressable testID="target" accessibilityRole="button" onTouchMove={onTouchMove} />
+      </Drawer.Content>,
+    );
+    const pointer = { pointerType: "pen", pointerId: 1, button: 0, clientX: 0, clientY: 0 };
+    const start = { clientX: 0, clientY: 0, timeStamp: 100 };
+    const move = { clientX: 0, clientY: 10, timeStamp: 150, bubbleTouches: true };
+    await nativeBubble(origin, "onPointerDown", { nativeEvent: { ...pointer, buttons: 1 } });
+    await nativeDrawerPointer(viewport, "down", start);
+    expectResting();
+    await nativeDrawerPointer(viewport, "move", move);
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
+    expect(onTouchMove.mock.calls[0]![0].defaultPrevented).toBe(false);
+    expectResting();
+    await nativeDrawerPointer(viewport, "up", { ...move, timeStamp: 180 });
+    await nativeBubble(origin, "onPointerUp", { nativeEvent: { ...pointer, buttons: 0 } });
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    // An interrupted pen press must also leave the same button available to a finger.
+    await nativeBubble(origin, "onPointerDown", { nativeEvent: { ...pointer, buttons: 1 } });
+    await nativeBubble(origin, "onPointerCancel", { nativeEvent: { ...pointer, buttons: 0 } });
+    await nativeDrawerPointer(viewport, "down", { ...start, timeStamp: 200 });
+    await nativeDrawerPointer(viewport, "move", { ...move, timeStamp: 250 });
+    expect(backdrop).toHaveProp("data-swiping", "");
+    await nativeDrawerPointer(viewport, "cancel", { ...move, timeStamp: 280 });
+    expectResting();
+  });
+
   it("does not start a mouse drag swipe from an SVG inside scrollable content", async () => {
     const onPointerDown = jest.fn();
     const onPointerMove = jest.fn();

@@ -61,6 +61,10 @@ On the public archives built at `de99a4de`, the focused replay passed 239 tests 
 vp run test:rn:native-conformance -- --testPathPattern 'shared-popup-completion\.native\.test\.tsx$'
 ```
 
+The Menu hover fixture replays the detached trigger handoff and the controlled close whose triggers sit inside the root. It measures distinct anchors, animates the positioner with the pinned 120 ms and 200 ms durations, and feeds the real animation promise into the existing switch hook. The second case observes `trigger-change` after movement completes during the 400 ms pending close, then checks its removal when the closing render starts. Both cases retain the same popup through a 250 ms opacity exit. The renderer evidence leaves browser animation discovery, the CSS `data-instant` rule, and physical mouse delivery and paint open. [Menu hover fixture](menu-detached-hover-close.native.test.tsx)
+
+The packed `c352fcb2` replay passed 211 tests across eight focused Menu, Popover, and shared suites. The exact-title audit matched every test. Both fixtures independently failed against variants that restored `trigger-change` before movement completed or exposed it during the ending render.
+
 The [collection device replay](../device/collections/README.md) checks native Autocomplete scroll offsets and Combobox chip focus on Android and iOS using the built public packages. The [Android Button replay](../device/button/README.md) checks hardware activation, native click propagation, link navigation, and disabled focus behavior.
 
 The pinned [NavigationMenu Positioner test](../../../../../../repos/com/github/mui/base-ui/packages/react/src/navigation-menu/positioner/NavigationMenuPositioner.test.tsx) requires a Portal on the web. The [native placement fixture](navigation-menu-placement.native.test.tsx) verifies that an inline Positioner under Root measures its trigger, positions the popup, and renders the active viewport content. The [native hover fixture](navigation-menu-hover-requests.native.test.tsx) supplies measured rectangles and mouse events to verify that a sibling activates when the cursor leaves the path toward the popup. The pinned assertions about document and list CSS pointer-event locks remain browser coverage. The [Android replay](../device/navigation-menu/README.md) measures both popup layouts and checks focus and dismissal on the emulator.
@@ -143,7 +147,11 @@ At source commit `de99a4de`, all 10,433 native conformance tests passed across 6
 
 The same source passed 219 native family tests, 162 of the 183 pinned utility runtime cases, and all ten end-to-end renderer scenarios. Five of the ten scenarios also passed on the iPhone simulator, including the three Slider gestures, Field validation from text edits and Select validation from option taps. [Per-scenario device evidence](upstream-e2e.md)
 
-At `dff4d384`, the inventory maps 8,936 upstream declarations, including 8,439 public cases and 497 private implementation cases. Of these, 6,649 have complete native equivalents and 2,287 retain one or more assertions. The 510 tests across 40 affected suites passed, including 455 upstream executions and 55 native regression tests. Both strict native consumer type checks and 219 native family tests passed.
+At `a5f750c4`, the inventory maps 8,939 upstream declarations, including 8,442 public cases and 497 private implementation cases. Of these, 6,649 have complete native equivalents and 2,290 retain one or more assertions. The 70 affected tests at this revision passed, with 67 upstream executions and three native controls. The preceding focus and Drawer batch passed 510 tests in 40 suites.
+
+A pen press followed by a compatibility touch move previously started dragging the Drawer. On the repaired package, the 10-point move reached the button and left the popup in place. A fresh finger contact still dragged it. The packed Drawer and Menu run passed 448 cases. Actual stylus event delivery remains a device check. [Drawer gesture tests](drawer-gesture-targets.native.test.tsx)
+
+The Android emulator matched the original Radio focus sequence and checked state after Tab, Right, Left and Left. This brings exact device scenarios to six. Two additional iPhone Menu link scenarios have partial device evidence, including real navigation to both Safari pages. [End-to-end results](upstream-e2e.md)
 
 The focus registry tests exercise recovery after a control is hidden or removed and selection of an eligible descendant when focus returns to a reference. One newly identified gap remains. A mounted button inside a wrapper that switches to `display: none` can still appear in the focus registry. The PreviewCard tests exercise line selection and popup placement from native text layout. Two Drawer cases verify that a later pointerless outside activation dismisses the popup after a swipe. [Focus recovery](floating-focus-fallbacks.native.test.tsx) · [Focus eligibility](tabbable-registry.native.test.tsx) · [PreviewCard text layout](preview-card-inline-rect.native.test.tsx) · [Drawer dismissal](drawer-swipe-outside-activation.native.test.tsx)
 
@@ -165,13 +173,13 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |           54 |                     101 |
+| Unported public behavior                 |           51 |                      98 |
 | Reviewed, unported private behavior      |            9 |                      12 |
 | Browser-only                             |          627 |                     806 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
 
-The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Menu and Combobox account for 20 and three open public declarations respectively. Other gaps include assistive activation, hardware focus traversal, IME composition, and the image cache’s first displayed frame.
+The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Menu and Combobox account for 18 and three open public declarations respectively. Other gaps include assistive activation, hardware focus traversal, IME composition, and the image cache’s first displayed frame.
 
 Generated web results measure fidelity on web. Native Jest results cover the public native exports, and device verification covers physical input and screen-reader behavior. Root `vp test` runs the source-level web host tests in jsdom before the generated package exists.

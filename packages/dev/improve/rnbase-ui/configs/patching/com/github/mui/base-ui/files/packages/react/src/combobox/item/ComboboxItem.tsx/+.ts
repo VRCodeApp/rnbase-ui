@@ -31,6 +31,8 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItem
         : elementProps.children,
     )`,
     );
+    // The editor owns focus while the active option changes.
+    after(pair("tabIndex", "undefined"), ",\n    focusable: false");
     replace(
       "function commitSelection(nativeEvent: MouseEvent) { $$$BODY }",
       `function commitSelection(event: React.MouseEvent) {

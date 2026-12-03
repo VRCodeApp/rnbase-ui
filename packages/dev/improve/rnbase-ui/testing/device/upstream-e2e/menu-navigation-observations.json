@@ -1,0 +1,323 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "sourceCommit": "c352fcb2b0238f9f0262c471d13feb4d85cfb32f",
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "packages": {
+    "react": "7e3698921ff4ce0ec3e60e627c0b16d78f5a106a07f5e95fea61720a7ac1b9ad",
+    "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a"
+  },
+  "metro": {
+    "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "sourceMap": "http://127.0.0.1:8085/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "modules": {
+      "@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
+      "menu/link-item/MenuLinkItem.native.js": "a3b5eb359858d62216e80920e0b72366c56c2bf387997752854133b563da7fc2",
+      "menu/trigger/MenuTrigger.native.js": "7b84dde0e968b13b8f82c2dd787c9209e23c64bc0b5f4737c16e944757020e72",
+      "menu/popup/MenuPopup.native.js": "d73a937aa827b86fd1ebce6c16434930e30de6a1d2eb1569e825daf7ccbce7ed",
+      "menu/item/useNativeMenuItemProps.native.js": "260a8f79e7fe0a39103470a1df8a34196308f21b7e68943f903971d1b622707a",
+      "internals/use-button/useButton.native.js": "73f832b66a72a0290a44793cd8feae2dd8ff526e923185e691ae2e5f8b1cbf41",
+      "rn-host.native.js": "18bc078f32b1c1c2fc486257e18742ad2c99b1f57e82ddcb45a7bb92323a0da9"
+    },
+    "fixtureSha256": "d68262850ee3a26d27ecc4646dc94a025e62df5b9b1ca658e20873cb0a917209"
+  },
+  "handlers": {
+    "web": true,
+    "relative": true,
+    "scheme": "Error: Unable to open URL: rnbase-e2e://fixture/e2e-fixtures/menu/PageOne. Add rnbase-e2e to LSApplicationQueriesSchemes in your Info.plist."
+  },
+  "binary": {
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e"
+  },
+  "cases": {
+    "stock": {
+      "sourceLine": 235,
+      "evidence": "partial",
+      "destinations": [
+        {
+          "url": "http://127.0.0.1:18943/e2e-fixtures/menu/PageOne",
+          "status": 200,
+          "safariUserAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "visibleTitle": "Page one",
+          "screen": {
+            "file": "safari-link-one.png",
+            "sha256": "fec3f7dd78abd0d6408a04424f4a1d031e34c2435b910d8d421b203ea9e38651"
+          },
+          "statusBarReturnPoint": [67, 38],
+          "returnScreen": {
+            "file": "stock-return-link-one.png",
+            "sha256": "39420834479ef0e2a63fbe7cbc6f281067fec87516976605227a4b318b1d5c75"
+          },
+          "menuStillOpenAfterReturn": true
+        },
+        {
+          "url": "http://127.0.0.1:18943/e2e-fixtures/menu/PageTwo",
+          "status": 200,
+          "safariUserAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "visibleTitle": "Page two",
+          "screen": {
+            "file": "safari-link-two.png",
+            "sha256": "b2cc3e3b4e7c4360f6e109d59d8b40caa2e82e0eb20ee94612b398abe168eb2b"
+          },
+          "statusBarReturnPoint": [66, 38],
+          "returnScreen": {
+            "file": "stock-return-link-two.png",
+            "sha256": "2235e35f152765e25834aab776cc43d1f012133f9fa1ab848e81282bee0dd36b"
+          },
+          "menuStillOpenAfterReturn": true
+        }
+      ],
+      "extraCloseAfterFirstReturn": "menu-trigger",
+      "nativeEvents": [
+        {
+          "kind": "touch",
+          "target": "menu-trigger",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 118,
+          "timestamp": 45915908.239792
+        },
+        {
+          "kind": "open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "touch",
+          "target": "link-one",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 164,
+          "timestamp": 45917046.298292
+        },
+        {
+          "kind": "linking",
+          "url": "http://127.0.0.1:18943/e2e-fixtures/menu/PageOne"
+        },
+        {
+          "kind": "app-state",
+          "state": "inactive"
+        },
+        {
+          "kind": "linking-resolved",
+          "url": "http://127.0.0.1:18943/e2e-fixtures/menu/PageOne"
+        },
+        {
+          "kind": "app-state",
+          "state": "background"
+        },
+        {
+          "kind": "app-state",
+          "state": "active"
+        },
+        {
+          "kind": "touch",
+          "target": "menu-trigger",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 118,
+          "timestamp": 45926438.315542
+        },
+        {
+          "kind": "open",
+          "open": false,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "touch",
+          "target": "menu-trigger",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 118,
+          "timestamp": 45927578.699625
+        },
+        {
+          "kind": "open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "touch",
+          "target": "link-two",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 205,
+          "timestamp": 45928731.600958
+        },
+        {
+          "kind": "linking",
+          "url": "http://127.0.0.1:18943/e2e-fixtures/menu/PageTwo"
+        },
+        {
+          "kind": "app-state",
+          "state": "inactive"
+        },
+        {
+          "kind": "linking-resolved",
+          "url": "http://127.0.0.1:18943/e2e-fixtures/menu/PageTwo"
+        },
+        {
+          "kind": "app-state",
+          "state": "background"
+        },
+        {
+          "kind": "app-state",
+          "state": "active"
+        }
+      ]
+    },
+    "custom": {
+      "sourceLine": 283,
+      "evidence": "partial",
+      "router": "fixture-owned native state and Back control",
+      "destinations": [
+        {
+          "path": "/e2e-fixtures/menu/PageOne",
+          "title": "Page one"
+        },
+        {
+          "path": "/e2e-fixtures/menu/PageTwo",
+          "title": "Page two"
+        }
+      ],
+      "nativeEvents": [
+        {
+          "kind": "touch",
+          "target": "menu-trigger",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 118,
+          "timestamp": 45984549.418667
+        },
+        {
+          "kind": "open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "touch",
+          "target": "link-one",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 164,
+          "timestamp": 45986659.619625
+        },
+        {
+          "kind": "router",
+          "path": "/e2e-fixtures/menu/PageOne",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 164,
+          "timestamp": 45986726.286292
+        },
+        {
+          "kind": "router-back",
+          "path": "/e2e-fixtures/menu/PageOne",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 135,
+          "timestamp": 45990370.019542
+        },
+        {
+          "kind": "touch",
+          "target": "menu-trigger",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 118,
+          "timestamp": 45993399.157
+        },
+        {
+          "kind": "open",
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "touch",
+          "target": "link-two",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 205,
+          "timestamp": 45995343.562833
+        },
+        {
+          "kind": "router",
+          "path": "/e2e-fixtures/menu/PageTwo",
+          "identifier": 0,
+          "pageX": 195,
+          "pageY": 205,
+          "timestamp": 45995410.2295
+        }
+      ],
+      "externalLinkRequests": []
+    },
+    "enter": {
+      "sourceLine": 258,
+      "evidence": "attempt with no verified key delivery",
+      "initial": [
+        {
+          "kind": "focus-request",
+          "target": "menu-trigger",
+          "callable": true
+        }
+      ],
+      "attempts": [
+        {
+          "attempt": ["keyboard", "enter"],
+          "toolCode": "KEYBOARD_RETURN_UNAVAILABLE",
+          "dispatch": "unknown",
+          "focusedNodes": [],
+          "nativeKeys": [],
+          "menuOpen": false
+        },
+        {
+          "attempt": ["type", "\uf701"],
+          "toolCode": "TEXT_INPUT_NOT_FOCUSED",
+          "dispatch": "unknown",
+          "focusedNodes": [],
+          "nativeKeys": [],
+          "menuOpen": false
+        },
+        {
+          "attempt": ["keyboard", "enter"],
+          "toolCode": "KEYBOARD_RETURN_UNAVAILABLE",
+          "dispatch": "unknown",
+          "focusedNodes": [],
+          "nativeKeys": [],
+          "menuOpen": false
+        }
+      ]
+    }
+  },
+  "relativeControl": {
+    "nativeEvents": [
+      {
+        "kind": "touch",
+        "target": "menu-trigger",
+        "identifier": 0,
+        "pageX": 195,
+        "pageY": 118,
+        "timestamp": 46004837.363083
+      },
+      {
+        "kind": "open",
+        "open": true,
+        "reason": "trigger-press"
+      },
+      {
+        "kind": "touch",
+        "target": "link-one",
+        "identifier": 0,
+        "pageX": 195,
+        "pageY": 164,
+        "timestamp": 46007430.624208
+      }
+    ],
+    "externalLinkRequests": []
+  }
+}

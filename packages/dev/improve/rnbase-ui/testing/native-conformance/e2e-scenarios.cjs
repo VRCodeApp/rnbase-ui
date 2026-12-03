@@ -21,7 +21,9 @@ module.exports = [
     title: "e2e › <Radio /> › loops focus by default",
     renderer: "partial",
     residual:
-      "OS Tab entry and focus ownership across the exact Right, Left, Left sequence. The renderer supplies the initial focus event and observes native focus requests.",
+      "The retained Android 16 emulator verifies neutral Tab entry and OS focus across the exact Right, Left, Left sequence, with matching app focus and checked state. The renderer supplies the initial focus event and observes focus requests. Other device and browser keyboard routes remain separate.",
+    exactDeviceRuns: 1,
+    exactDeviceEvidence: "../device/upstream-e2e/radio-android-observations.json",
     relatedDeviceEvidence: "./field-radio-device.md",
   },
   {
@@ -60,21 +62,26 @@ module.exports = [
   {
     title: "e2e › <Menu /> › <Menu.LinkItem /> › navigates on click",
     renderer: "partial",
+    partialDeviceRuns: 1,
+    partialDeviceEvidence: "../device/upstream-e2e/menu-navigation-observations.json",
     residual:
-      "Relative browser URL navigation, page markup, and browser Back. The native replay observes exact Linking requests and uses local fixture routes.",
+      "iOS touch opened both original paths in Safari through an absolute fixture origin and returned via the system status bar. The native popup retained its open state and needed an extra close before reopening. Relative browser navigation and browser history Back remain outside this replay.",
   },
   {
     title: "e2e › <Menu /> › <Menu.LinkItem /> › navigates on Enter key press",
     renderer: "partial",
+    relatedDeviceEvidence: "../device/upstream-e2e/menu-navigation-observations.json",
     residual:
-      "OS keyboard delivery and focus ownership, relative browser URL navigation, and page markup. The native replay observes focus requests and a Linking request.",
+      "The iOS probe issued a trigger focus request, but observed no focused host, native key callback, popup opening, or link handoff. The renderer injects the key sequence and observes focus and Linking requests. OS keyboard delivery, relative browser URLs, and page markup remain outside this replay.",
   },
   {
     title:
       "e2e › <Menu /> › <Menu.LinkItem /> › navigates when rendering React Router Link component",
     renderer: "partial",
+    partialDeviceRuns: 1,
+    partialDeviceEvidence: "../device/upstream-e2e/menu-navigation-observations.json",
     residual:
-      "React Router's browser Link and history. A consumer-rendered native link activates the same paths and local Back flow.",
+      "Delivered iOS touches activated both original paths through a consumer-rendered native Pressable, including the fixture's Back route. The local router response is simulated. React Router's browser Link, page URLs, and browser history remain outside this replay.",
   },
   {
     title:

@@ -55,15 +55,34 @@ export interface DrawerContentProps extends Omit<SharedDrawerContentProps, "rend
         body.before(
           "return",
           `useDrawerRootContext();
+  const pendingPen = React.useRef<{ target: EventTarget; id: number } | null>(null);
+  function endPointer(event: React.PointerEvent) {
+    if (pendingPen.current?.id === event.nativeEvent.pointerId) pendingPen.current = null;
+  }
 
 const element = useRenderElement("div", componentProps, {
     ref: forwardedRef,
     props: [
       { [DRAWER_CONTENT_ATTRIBUTE]: "" },
       elementProps,
-      swipeIgnore == null || swipeIgnore === false
-        ? undefined
-        : { onTouchStart: (event) => markDrawerSwipeIgnore(event, swipeIgnore) },
+      {
+        onPointerDown(event) {
+          pendingPen.current = event.nativeEvent.pointerType === "pen"
+            ? { target: event.target, id: event.nativeEvent.pointerId }
+            : null;
+        },
+        onPointerUp: endPointer,
+        onPointerCancel: endPointer,
+        onTouchStart(event) {
+          // Some pen presses also deliver a touch start to the same content child.
+          if (pendingPen.current && pendingPen.current.target === event.target) {
+            pendingPen.current = null;
+            markDrawerSwipeIgnore(event, true);
+          } else if (swipeIgnore != null && swipeIgnore !== false) {
+            markDrawerSwipeIgnore(event, swipeIgnore);
+          }
+        },
+      },
     ],
   });`,
         );

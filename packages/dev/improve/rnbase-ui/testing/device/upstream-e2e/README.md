@@ -57,3 +57,35 @@ The iPhone 17e simulator on iOS 27.2 passed both sequences using the packed `e13
 Pass `--case field` or `--case select` to repeat one original from a fresh launch.
 
 The replay checks the fixture and nine public or implementation modules against the packed bytes from the app's reported bundle source map. Native touch and TextInput events cover the visible validation sequence. HTML constraint validation, browser URLs, and browser focus delivery remain browser-specific.
+
+## Menu link navigation replay
+
+The Menu replay uses the pinned PageOne and PageTwo paths and destination text from `test/e2e/index.test.ts`. It drives the packed public Menu on the retained Fabric app with agent-device. It hashes seven native modules, the app fixture and the archive bytes, and records actual touch targets, Linking calls, app-state changes and the destinations.
+
+- Stock links use an absolute loopback HTTP origin with the original paths. Safari requests each path and displays its page text. The screenshots and HTTP access log are independent evidence of the visible destination and requested URL. Tapping the iOS status-bar return brings back the retained app. That control is distinct from browser history Back. When the popup survives the return, the replay records the extra press that closes it before opening it again.
+- The custom native Pressable uses the same two paths as the pinned React Router Link. Its fixture-owned router returns to the menu through a delivered Back press. The replay checks both route and page text and requires the system Linking and HTTP logs to stay quiet.
+- The keyboard probe requests focus through the actual public trigger ref and attempts Return, Down and Return with agent-device. The trace separately reports native focus and key events, tool delivery errors, and any routing. The renderer's simulated keys stay in its existing suite.
+- The relative-href control delivers a real touch and requires zero Linking calls or HTTP requests. This separates unsupported raw relative URLs from the absolute iOS handoff.
+
+The local HTTP origin serves only the fixture. Screenshot text is read offline with macOS Vision since Safari accessibility capture can stall during a handoff. The fallback system-return coordinates are derived from the observed status-bar text on the current screen. Screenshots and full device actions are retained in the run's evidence directory.
+
+On the iPhone 17e simulator running iOS 27.2, both stock touch activations opened the expected Safari pages and the system return restored the native heading. The first return left the popup open. The custom fixture received both touch activations and returned through its own Back control. The Enter trial produced a focus request, with no focused host or native key event observed. Return delivery could not be confirmed, Down typing found no focused TextInput, and the popup stayed closed. The separate e2e report counts two partial device replays and preserves the five exact device scenarios. [Recorded Menu observations](./menu-navigation-observations.json)
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/device/upstream-e2e"
+run="$(mktemp -d "${TMPDIR:-/tmp}/rnbase-e2e-menu.XXXXXX")"
+bash "$fixture/stage-menu-navigation.sh" "$run/app" "$SEED_APP" "$PACKED_ARCHIVES" "$SOURCE_COMMIT"
+(cd "$run/app" && STIM_METRO_PORT=8085 STIM_METRO_CACHE="$run/metro-cache" \
+  stim start --reset-cache --wait 45 --json > "$run/metro.json")
+python3 "$fixture/menu-navigation.py" --app "$run/app" --metro "$run/metro.json" \
+  --udid "$SIMULATOR_UDID" --bundle-id "$BUNDLE_ID" --evidence "$run/evidence"
+```
+
+The stage command accepts an optional fifth argument for the local HTTP port. To rerun one part, pass `--case stock`, `--case custom`, `--case relative`, or `--case keyboard` and a new evidence directory. After capturing evidence, close the named agent-device session and stop that workspace's Stim Metro.
+
+```sh
+AGENT_DEVICE_STATE_DIR="$(jq -r .agentDevice.stateDir "$run/metro.json")" \
+  agent-device close --shutdown --platform ios --udid "$SIMULATOR_UDID" \
+  --session upstream-e2e-menu-navigation
+(cd "$run/app" && stim stop)
+```

@@ -19,7 +19,15 @@ import type { NativePortalContainer, PortalContextBridge } from '../../utils/pop
     );
     replace(
       "<FloatingPortal ref={forwardedRef} {...portalProps} />",
-      "<FloatingPortal ref={forwardedRef} {...portalProps} store={store.interactions} hidden={!mounted} modal={modal && inputInsidePopup} bridge={bridge} />",
+      `<FloatingPortal
+        ref={forwardedRef}
+        {...portalProps}
+        store={store.interactions}
+        hidden={!mounted}
+        modal={modal && inputInsidePopup}
+        dialogKeyboardMode={modal && inputInsidePopup ? 'trap' : undefined}
+        bridge={bridge}
+      />`,
     );
     const container = property("container");
     edits.push(

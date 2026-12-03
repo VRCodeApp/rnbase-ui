@@ -559,6 +559,8 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "A marked outer native Content vetoes the child Content's cross-axis opt-out and leaves the drawer resting through release. DOM closest traversal and physical responder arbitration remain open.",
     "still allows touch swipes from elements with legacy data-swipe-ignore":
       "The legacy marker leaves the native drawer draggable and a slow 80-point release of a 200-point panel returns to rest without closing. Physical ownership and DOM hit testing remain open.",
+    "treats pen interactions on Drawer.Content as non-touch swipes":
+      "The renderer delivers a pen pointer-down and the original 10-point touch move to the same stock button. The move stays unprevented and the Drawer stays at rest. A fresh finger contact can drag. Physical stylus delivery, OS hit testing and browser event synthesis remain open.",
     "does not start non-touch swipes from Drawer.Content":
       "A delivered native mouse pointerdown reaches Content without starting a drawer contact. Browser pointer emulation and physical mouse delivery remain open.",
     "does not start a mouse drag swipe from an SVG inside scrollable content":

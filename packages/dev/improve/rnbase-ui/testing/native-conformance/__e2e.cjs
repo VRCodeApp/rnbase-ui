@@ -77,6 +77,7 @@ try {
     rendererStatus: results.get(title),
     rendererPasses: Number(results.get(title) === "passed"),
     exactDeviceRuns: 0,
+    partialDeviceRuns: 0,
     baselineDeviceRuns: 0,
     ...scenario,
   }));
@@ -93,6 +94,10 @@ try {
         ({ renderer, rendererPasses }) => renderer === "partial" && rendererPasses,
       ).length,
       exactDeviceRuns: originals.reduce((total, { exactDeviceRuns }) => total + exactDeviceRuns, 0),
+      partialDeviceRuns: originals.reduce(
+        (total, { partialDeviceRuns }) => total + partialDeviceRuns,
+        0,
+      ),
       baselineDeviceRuns: originals.reduce(
         (total, { baselineDeviceRuns }) => total + baselineDeviceRuns,
         0,

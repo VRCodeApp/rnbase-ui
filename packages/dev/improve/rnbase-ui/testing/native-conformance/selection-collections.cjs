@@ -1780,6 +1780,10 @@ const comboboxChipRemovePropagationTitle =
 const comboboxPopupItemModalityTitle =
   "<Combobox.Popup /> › passes the close type of an item press to a finalFocus function";
 const comboboxPasteInputTitle = "<Combobox.Root /> › opens on paste input events";
+const comboboxModalFocusTitle =
+  "<Combobox.Root /> › wraps modal focus from popup controls back to the input";
+const comboboxExternalEditorVisibilityTitle =
+  "<Combobox.Root /> › hides the trigger when popup is open with input outside the popup";
 
 const comboboxFieldBoundaryCases = {
   "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup":
@@ -1865,6 +1869,12 @@ const comboboxNativeLabelCases = {
   },
 };
 
+const menuDetachedHoverCloseFile = "menu/root/MenuRoot.detached-triggers.test.tsx";
+const menuDetachedHoverCloseCases = [
+  "does not apply the trigger-change instant to a hover close after switching triggers",
+  "does not restore the trigger-change instant when a controlled close commits late",
+].map((title) => `<MenuRoot /> › multiple detached triggers › ${title}`);
+
 const dedicatedCases = {
   "combobox/empty/ComboboxEmpty.test.tsx": {
     "combobox-live-regions.native.test.tsx": Object.keys(
@@ -1891,6 +1901,9 @@ const dedicatedCases = {
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
     "menu-hover-gap.native.test.tsx": [menuHoverGap],
     "menu-hover-highlight.native.test.tsx": [menuHoverHighlightDisabled],
+  },
+  [menuDetachedHoverCloseFile]: {
+    "menu-detached-hover-close.native.test.tsx": menuDetachedHoverCloseCases,
   },
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -2072,6 +2085,8 @@ const dedicatedCases = {
           "distinguishes a committed native text notification from a controlled editor update",
       },
     ],
+    "combobox-modal-keyboard.native.test.tsx": [comboboxModalFocusTitle],
+    "combobox-external-editor-a11y.native.test.tsx": [comboboxExternalEditorVisibilityTitle],
     "combobox-native-labels.native.test.tsx": Object.keys(
       comboboxNativeLabelCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -2234,6 +2249,9 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
 }
 
 const nativeContracts = {
+  "combobox-modal-keyboard.native.test.tsx": {
+    "does not trap a nonmodal popup or a popup with an external editor": 1,
+  },
   "autocomplete-server-form.native.test.tsx": {
     "selects the enclosing native server form and keeps a standalone editor out of it": 1,
   },
@@ -2502,6 +2520,14 @@ behaviorResiduals.push({
   remaining:
     "The renderer tests subtree navigation and closure after changing the owning Popover. Physical keyboard delivery and focus in the portaled native subtree still need device evidence.",
 });
+behaviorResiduals.push(
+  ...menuDetachedHoverCloseCases.map((title) => ({
+    file: `src/${menuDetachedHoverCloseFile}`,
+    title,
+    remaining:
+      "The renderer dispatches a mouse-pointer handoff between measured native triggers. A fixture bridge exposes the real React Native translation promise to the shipped switch hook, and public close retention holds the opacity exit. Browser discovery of CSS top, left, transform, and opacity transitions, CSS data-instant suppression, physical mouse delivery, and painted frames remain unverified.",
+  })),
+);
 behaviorResiduals.push({
   file: "src/menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx",
   title: mixedSubmenuClose,
@@ -2779,6 +2805,18 @@ behaviorResiduals.push(
     title: comboboxPasteInputTitle,
     remaining:
       "The renderer verifies the committed native text and resulting open callback. The separate iOS replay verifies the system Paste action on the focused stock TextInput while the list is closed. The browser inputType classifier remains browser-specific.",
+  },
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: comboboxModalFocusTitle,
+    remaining:
+      "The mounted Android bridge registers the shipped Tab trap around the editor and extra control in their original order. Options and accessibility dismiss controls stay out of the keyboard sequence. Physical keyboard and first-responder delivery remain unverified.",
+  },
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: comboboxExternalEditorVisibilityTitle,
+    remaining:
+      "The native trigger leaves accessibility while the focused external editor and list stay available. Closing restores the same trigger host. The unrelated outside control remains reachable in the native underlay. Browser inert interaction semantics are separate.",
   },
   {
     file: "src/combobox/popup/ComboboxPopup.test.tsx",
