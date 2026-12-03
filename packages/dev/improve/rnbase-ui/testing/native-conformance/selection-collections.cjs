@@ -1865,6 +1865,12 @@ const comboboxNativeLabelCases = {
   },
 };
 
+const menuDetachedHoverCloseFile = "menu/root/MenuRoot.detached-triggers.test.tsx";
+const menuDetachedHoverCloseCases = [
+  "does not apply the trigger-change instant to a hover close after switching triggers",
+  "does not restore the trigger-change instant when a controlled close commits late",
+].map((title) => `<MenuRoot /> › multiple detached triggers › ${title}`);
+
 const dedicatedCases = {
   "combobox/empty/ComboboxEmpty.test.tsx": {
     "combobox-live-regions.native.test.tsx": Object.keys(
@@ -1891,6 +1897,9 @@ const dedicatedCases = {
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
     "menu-hover-gap.native.test.tsx": [menuHoverGap],
     "menu-hover-highlight.native.test.tsx": [menuHoverHighlightDisabled],
+  },
+  [menuDetachedHoverCloseFile]: {
+    "menu-detached-hover-close.native.test.tsx": menuDetachedHoverCloseCases,
   },
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -2502,6 +2511,14 @@ behaviorResiduals.push({
   remaining:
     "The renderer tests subtree navigation and closure after changing the owning Popover. Physical keyboard delivery and focus in the portaled native subtree still need device evidence.",
 });
+behaviorResiduals.push(
+  ...menuDetachedHoverCloseCases.map((title) => ({
+    file: `src/${menuDetachedHoverCloseFile}`,
+    title,
+    remaining:
+      "The renderer dispatches a mouse-pointer handoff between measured native triggers. A fixture bridge exposes the real React Native translation promise to the shipped switch hook, and public close retention holds the opacity exit. Browser discovery of CSS top, left, transform, and opacity transitions, CSS data-instant suppression, physical mouse delivery, and painted frames remain unverified.",
+  })),
+);
 behaviorResiduals.push({
   file: "src/menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx",
   title: mixedSubmenuClose,
