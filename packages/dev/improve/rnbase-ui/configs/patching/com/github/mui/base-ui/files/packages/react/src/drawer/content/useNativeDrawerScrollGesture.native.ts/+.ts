@@ -13,7 +13,11 @@ import {
 } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { useDrawerRootContext } from "../root/DrawerRootContext";
-import { isHorizontalDrawer, scrollGesture } from "../viewport/useNativeDrawerPan.native";
+import {
+  isHorizontalDrawer,
+  scrollGesture,
+  scrollTargets,
+} from "../viewport/useNativeDrawerPan.native";
 
 export function useNativeDrawerScrollGesture(props: ScrollViewProps) {
   const { swipeDirection } = useDrawerRootContext();
@@ -58,7 +62,10 @@ export function useNativeDrawerScrollGesture(props: ScrollViewProps) {
 
   function onTouchStart(event: GestureResponderEvent) {
     const { pageX, pageY, touches } = event.nativeEvent;
-    if (scrollGesture.has(event.nativeEvent)) {
+    if (scrollEnabled) {
+      scrollTargets.add(event.nativeEvent);
+    }
+    if (!scrollOnDrawerAxis || scrollGesture.has(event.nativeEvent)) {
       return;
     }
     restoreScroll();
@@ -108,7 +115,7 @@ export function useNativeDrawerScrollGesture(props: ScrollViewProps) {
   return {
     reserved,
     onScroll: scrollOnDrawerAxis ? onScroll : undefined,
-    onTouchStart: scrollOnDrawerAxis ? onTouchStart : undefined,
+    onTouchStart,
     onTouchMove: scrollOnDrawerAxis ? onTouchMove : undefined,
     onTouchEnd: scrollOnDrawerAxis ? restoreScroll : undefined,
     onLayout: scrollOnDrawerAxis

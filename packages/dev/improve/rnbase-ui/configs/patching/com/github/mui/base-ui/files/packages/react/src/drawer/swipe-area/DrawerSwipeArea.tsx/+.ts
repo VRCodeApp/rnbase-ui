@@ -115,6 +115,10 @@ const triggerId = useBaseUiId(id);
 
 const register = useTriggerRegistration(triggerId, store);
 
+React.useLayoutEffect(() => {
+    register(node.current);
+  }, [register, store, triggerId]);
+
 const pan = useNativeDrawerPan({
     direction,
     enabled: !disabled && !open,

@@ -132,6 +132,7 @@ const backdropState = getNativeDrawerBackdropState(store);`,
           "const { swipeDirection",
           `const {
     swipeDirection,
+    snapPoints,
     snapToSequentialPoints,
     frontmostHeight,
     notifyParentSwipingChange,
@@ -264,7 +265,10 @@ const pan = useNativeDrawerPan({
         : Math.max(0, distance);
       setDrag(movement);
     },
-    onRelease({ distance, velocity, releaseVelocity, event }) {
+    onRelease({ distance, velocity, releaseVelocity, attributed, event }) {
+      if (!horizontal && snapPoints?.length && popupHeight <= 0) {
+        return;
+      }
       const nativeEvent = event.nativeEvent as unknown as TouchEvent;
       if (useSnaps) {
         const point = resolveNativeDrawerSnap(
@@ -275,6 +279,7 @@ const pan = useNativeDrawerPan({
           distance,
           velocity,
           releaseVelocity,
+          attributed,
         );
         const snapDetails = createChangeEventDetails(REASONS.swipe, nativeEvent);
         setActiveSnapPoint(point?.value ?? null, snapDetails);
@@ -395,6 +400,7 @@ const viewportStyle =
       className={className}
       style={viewportStyle}
       {...viewportProps}
+      data-nested-dialog-open={undefined}
     >
       <NativeDrawerLayoutContext.Provider
         value={{

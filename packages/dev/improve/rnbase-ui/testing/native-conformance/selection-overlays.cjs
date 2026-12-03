@@ -2062,6 +2062,13 @@ behaviorResiduals.push(
   },
 );
 
+require("#drawer-coverage").registerDrawerCoverage(
+  behaviorCases,
+  behaviorResiduals,
+  dedicatedCases,
+  nativeContracts,
+);
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

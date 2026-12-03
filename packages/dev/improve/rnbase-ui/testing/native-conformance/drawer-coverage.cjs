@@ -1,0 +1,421 @@
+const ts = require("typescript-js");
+const { callName, findAll, testName } = require("#upstream");
+
+const viewport = "drawer/viewport/DrawerViewport.test.tsx";
+const swipeArea = "drawer/swipe-area/DrawerSwipeArea.test.tsx";
+const provider = "drawer/provider/DrawerProvider.test.tsx";
+const popup = "drawer/popup/DrawerPopup.test.tsx";
+const root = "drawer/root/DrawerRoot.test.tsx";
+const nativeModules = "../../../../../../../npm/@rnbase-ui/react/dist/native";
+const viewportTitles = [
+  "keeps damped snap-point styles when a duplicate-coordinate pointermove arrives",
+  "uses regular horizontal dismissal when snap points are configured",
+  "does not dismiss from a fast swipe that was never attributed to the snap point axis",
+  "navigates snap points from a drag that was never attributed to the swipe axis",
+  "clears nested swipe state after an unattributed snap point gesture",
+  "clears nested swipe state after an attributed drag settles on a snap point",
+  "does not dismiss from an unattributed fast swipe with snapToSequentialPoints",
+  "settles on the nearest snap point when an unattributed drag ends past the last snap point",
+  "settles on the nearest snap point when an unattributed drag ends past the last snap point with snapToSequentialPoints",
+  "keeps the resting snap point progress when a press never starts a swipe",
+  "does not resolve snap points before the popup has a measurable height",
+  "falls back to regular dismissal when all snap points are invalid",
+  "ends swipe drag when the primary mouse button is released mid-gesture",
+];
+const swipeAreaTitles = [
+  "does not open a horizontal drawer on a stationary pointer move",
+  "ignores compatibility touch pointer gestures with real displacement",
+  "follows a swipe area id change",
+  "works before a generated swipe area id is available",
+  "registers the swipe area once a generated id becomes available",
+];
+const providerTitles = [
+  "ignores redundant registry updates without disturbing active state",
+  "releases closed drawers once they are removed",
+  "synchronizes and restores visual state on Drawer.Indent",
+];
+const scrollTitles = [
+  "starts swipe-to-dismiss after a scrollable container reaches the dismiss edge",
+  "dismisses from a top-edge scroll container with a touch swipe down",
+  "dismisses from a bottom-edge scroll container with a touch swipe up",
+  "dismisses from a left-edge horizontal scroll container with a touch swipe right",
+  "dismisses from a right-edge horizontal scroll container with a touch swipe left",
+  "allows horizontal swipe dismiss from a vertical scroll container",
+  "does not prevent a sub-slop first touchmove over cross-axis scrollable content",
+  "claims the gesture once the drawer axis passes the slop over cross-axis scrollable content",
+  "keeps tracking the finger when a claimed drag returns inside the slop",
+  "does not lock vertical swipe after minor cross-axis jitter in down drawers",
+  "does not block vertical scrolling in right drawers when only vertical overflow exists",
+  "does not block vertical scrolling in left drawers when only vertical overflow exists",
+  "does not block horizontal scrolling in down drawers when only horizontal overflow exists",
+  "does not block horizontal scrolling in up drawers when only horizontal overflow exists",
+  "does not claim a stationary touch in overflowing content",
+];
+
+function replace(node, text) {
+  return [node.getStart(), node.getEnd(), text];
+}
+
+function calls(node, name) {
+  return findAll(
+    node,
+    (child) => ts.isCallExpression(child) && callName(child.expression) === name,
+  );
+}
+
+function labeledRef(tag, title) {
+  const attributes = tag.attributes.properties.filter(ts.isJsxAttribute);
+  const ref = attributes.find((attribute) => attribute.name.getText() === "ref");
+  if (!ref) return undefined;
+  const height = calls(ref, "setHeight")[0]?.arguments[1]?.getText();
+  if (height != null) return [ref, { height }];
+  const measure = calls(ref, "Object.defineProperty")[0];
+  if (!measure) throw new Error(`Review Drawer measurement setup in ${title}`);
+  const properties = measure.arguments[2].properties;
+  const value = properties
+    .find((property) => property.name.getText() === "value")
+    .initializer.getText();
+  return [ref, { [measure.arguments[1].text === "offsetHeight" ? "height" : "width"]: value }];
+}
+
+function nativeViewportEdits(test) {
+  const title = test.arguments[0].text;
+  const edits = [];
+  const layouts = new Map();
+  for (const tag of findAll(test, ts.isJsxOpeningElement)) {
+    if (!["Drawer.Viewport", "Drawer.Popup"].includes(tag.tagName.getText())) continue;
+    const size = labeledRef(tag, title);
+    if (size) {
+      const testId = tag.attributes.properties.find(
+        (prop) => ts.isJsxAttribute(prop) && prop.name.getText() === "data-testid",
+      ).initializer.text;
+      layouts.set(testId, size[1]);
+      edits.push(replace(size[0], ""));
+    }
+    if (
+      title === "keeps the resting snap point progress when a press never starts a swipe" &&
+      tag.tagName.getText() === "Drawer.Popup"
+    ) {
+      const backdrop = findAll(test, ts.isJsxSelfClosingElement).find(
+        (child) => child.tagName.getText() === "Drawer.Backdrop",
+      );
+      edits.push([
+        backdrop.tagName.end,
+        backdrop.tagName.end,
+        " style={({ swipeProgress }) => ({ opacity: swipeProgress })}",
+      ]);
+    }
+    if (
+      tag.tagName.getText() === "Drawer.Popup" &&
+      tag.attributes.getText().includes('data-testid="parent-popup"')
+    ) {
+      edits.push([
+        tag.tagName.end,
+        tag.tagName.end,
+        " style={({ swipeProgress }) => ({ opacity: swipeProgress })}",
+      ]);
+    }
+  }
+  for (const node of findAll(test, ts.isExpressionStatement)) {
+    const original = node.getText();
+    if (/^document\.elementFromPoint = \(\) => (popup|content|childPopup);$/.test(original)) {
+      const child = original.includes("childPopup");
+      const target = child ? "childViewport" : "viewport";
+      const host = child ? "childPopup" : "popup";
+      // Choose the original contact host. Measure the popup and viewport separately.
+      const origin = original.includes("content") ? "content" : host;
+      const setup = [`await layoutDrawer(${origin}, ${target});`];
+      const viewportSize = layouts.get(child ? "child-viewport" : "viewport");
+      const popupSize = layouts.get(child ? "child-popup" : "popup");
+      if (origin === "content") {
+        setup.unshift(
+          'const viewport = screen.getByTestId("viewport"); const popup = screen.getByTestId("popup");',
+        );
+      }
+      if (viewportSize) setup.push(`await nativeLayout(${target}, 320, ${viewportSize.height});`);
+      if (popupSize)
+        setup.push(
+          `await nativeLayout(${host}, ${popupSize.width ?? 320}, ${popupSize.height ?? 300});`,
+        );
+      if (title.startsWith("keeps damped")) {
+        // At the open edge the 100px upward overshoot must damp to 10px.
+        setup.push("await nativeLayout(popup, 320, 100);");
+      }
+      edits.push(replace(node, setup.join("\n")));
+    }
+    if (original.startsWith("expect(popup.style.transform).toBe('')")) {
+      edits.push(
+        replace(node, 'expect(nativeStyle(popup, "transform")).toEqual([{ translateY: -10 }]);'),
+      );
+    }
+  }
+  for (const call of findAll(test, ts.isCallExpression)) {
+    const [field] = call.arguments;
+    if (field?.text === "--drawer-swipe-movement-y") {
+      edits.push(replace(call, "nativeDrawerTranslation(popup)"));
+    } else if (field?.text === "--drawer-swipe-progress") {
+      const host = call.expression.expression.expression.getText();
+      edits.push(replace(call, `String(nativeStyle(${host}, "opacity"))`));
+    }
+    if (callName(call.expression) === "expect.toBe" && field?.text === "-10px") {
+      edits.push(replace(field, "-10"));
+    }
+  }
+  if (
+    title === "uses regular horizontal dismissal when snap points are configured" ||
+    title === "falls back to regular dismissal when all snap points are invalid"
+  ) {
+    for (const call of calls(test, "flushMicrotasks")) {
+      edits.push(replace(call, "flushOverlayCloseFocus()"));
+    }
+    const source = test.getSourceFile();
+    edits.push([
+      source.end,
+      source.end,
+      '\nimport { flushOverlayCloseFocus } from "#overlay-fixture";\n',
+    ]);
+  }
+  return edits;
+}
+
+function swipeAreaSourceEdits(source, test) {
+  const edits = [];
+  for (const call of calls(test, "dispatchTouchPointerEvent")) {
+    const [target, event, fields] = call.arguments;
+    const nativeName = event.text
+      .replace(/^pointer/, "pointer-")
+      .replace(/-(\w)/, (_, letter) => letter.toUpperCase());
+    edits.push(
+      replace(
+        call,
+        `await nativePointer(${target.getText()}, "${nativeName}", { ...${fields.getText()}, pointerType: "touch" })`,
+      ),
+    );
+  }
+  for (const call of calls(test, "expect.toBe")) {
+    if (call.arguments[0]?.getText() === "swipeArea") {
+      edits.push(replace(call.arguments[0], "nativePublicHost(swipeArea)"));
+    }
+  }
+  for (const property of findAll(
+    test,
+    (node) =>
+      ts.isPropertyAccessExpression(node) &&
+      node.name.text === "id" &&
+      node.expression.getText() === "swipeArea",
+  )) {
+    edits.push(replace(property, "nativePublicHost(swipeArea).props.nativeID"));
+  }
+  if (edits.some(([, , text]) => text.includes("nativePublicHost"))) {
+    edits.push([
+      source.end,
+      source.end,
+      '\nimport { nativePublicHost } from "#overlay-fixture";\n',
+    ]);
+  }
+  return edits;
+}
+
+function delayedDrawerIdFixture(source) {
+  return [
+    source.end,
+    source.end,
+    `
+const mockDrawerIdState = { returnUndefined: false };
+const useIdMockState = mockDrawerIdState;
+jest.mock("@rnbase-ui/utils/useId", () => {
+  const actual = jest.requireActual("@rnbase-ui/utils/useId");
+  return {
+    ...actual,
+    useId(...args) {
+      const id = actual.useId(...args);
+      return mockDrawerIdState.returnUndefined ? undefined : id;
+    },
+  };
+});
+`,
+  ];
+}
+
+function providerSourceEdits(source, test) {
+  if (!testName(test).endsWith("synchronizes and restores visual state on Drawer.Indent"))
+    return [];
+  const indent = findAll(source, ts.isJsxSelfClosingElement).find(
+    (node) =>
+      node.tagName.getText() === "Drawer.Indent" &&
+      node.attributes.getText().includes('data-testid="indent"'),
+  );
+  const edits = [
+    [
+      indent.tagName.end,
+      indent.tagName.end,
+      " style={({ swipeProgress, frontmostHeight }) => ({ opacity: swipeProgress, height: frontmostHeight || undefined })}",
+    ],
+  ];
+  const removeIndent = calls(test, "setProps").find((call) =>
+    call.getText().includes("showIndent: false"),
+  );
+  const cleanup = calls(test, "expect.toBe").filter((call) => call.getStart() > removeIndent.end);
+  if (cleanup.length !== 2) throw new Error("Review the provider unmount assertions");
+  edits.push(replace(cleanup[0], 'expect(screen.queryByTestId("indent")).toBeNull()'));
+  edits.push(replace(cleanup[1].parent, ""));
+  for (const call of findAll(test, ts.isCallExpression)) {
+    if (call.getStart() > removeIndent.end) continue;
+    const [field] = call.arguments;
+    if (field?.text === "--drawer-swipe-progress") {
+      edits.push(replace(call, 'String(nativeStyle(indent, "opacity"))'));
+    } else if (field?.text === "--drawer-height") {
+      edits.push(
+        replace(
+          call,
+          '(nativeStyle(indent, "height") == null ? "" : nativeStyle(indent, "height") + "px")',
+        ),
+      );
+    }
+  }
+  return edits;
+}
+
+function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases, nativeContracts) {
+  function register(path, part, titles, edited) {
+    const previous = behaviorCases[path];
+    const selection = Array.isArray(previous) ? { only: previous } : previous;
+    const added = titles.map((title) => `<Drawer.${part} /> › ${title}`);
+    behaviorCases[path] = {
+      ...selection,
+      lowerBrowserGuards: true,
+      ...(selection.portable
+        ? { include: [...(selection.include ?? []), ...added] }
+        : { only: [...(selection.only ?? []), ...added] }),
+      sourceEdits(source, filename, wanted) {
+        const extra = [...wanted].filter((test) => added.includes(testName(test)));
+        let edits = selection.sourceEdits?.(source, filename, wanted) ?? [];
+        if (path === viewport) {
+          // The original adapter handles pointer and responder conversion. These
+          // cases supply explicit native dimensions and origins for its events.
+          const origins = new Set(
+            extra.flatMap((test) =>
+              findAll(test, ts.isExpressionStatement)
+                .filter((node) =>
+                  /^document\.elementFromPoint = \(\) => (popup|content|childPopup);$/.test(
+                    node.getText(),
+                  ),
+                )
+                .map((node) => node.getStart()),
+            ),
+          );
+          edits = edits
+            .filter(([start]) => !origins.has(start))
+            .map(([start, end, text]) => [
+              start,
+              end,
+              // A native responder loses ownership through termination rather than mouse buttons.
+              text.startsWith("await nativeDrawerPointer") && text.includes("buttons: 2")
+                ? text.replace('"move"', '"cancel"')
+                : text,
+            ]);
+          if (
+            extra.length &&
+            !edits.some(([, , text]) => text.includes("import { nativeLayout }"))
+          ) {
+            edits.push([
+              source.end,
+              source.end,
+              '\nimport { nativeLayout } from "#overlay-fixture";\n',
+            ]);
+          }
+          if (extra.some((test) => testName(test).includes("damped snap-point"))) {
+            edits.push([
+              source.end,
+              source.end,
+              '\nimport { nativeDrawerTranslation } from "#overlay-fixture";\n',
+            ]);
+          }
+        }
+        if (extra.some((test) => test.getText().includes("useIdMockState"))) {
+          edits.push(delayedDrawerIdFixture(source));
+        }
+        const additions = extra.flatMap((test) => edited(source, test));
+        const seen = new Set();
+        return [...edits, ...additions].filter(([start, end, text]) => {
+          const key = JSON.stringify([start, end, text]);
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      },
+    };
+  }
+  register(viewport, "Viewport", viewportTitles, (_source, test) => nativeViewportEdits(test));
+  register(swipeArea, "SwipeArea", swipeAreaTitles, swipeAreaSourceEdits);
+  register(provider, "Provider", providerTitles, providerSourceEdits);
+  register(root, "Root", ["reports and unregisters $label before passive effects"], () => []);
+  behaviorCases[swipeArea].omitDeclarations = behaviorCases[swipeArea].omitDeclarations.filter(
+    (name) => name !== "StoreProbe",
+  );
+  behaviorCases[swipeArea].importReplacements = {
+    ...behaviorCases[swipeArea].importReplacements,
+    "../../dialog/root/DialogRootContext": `${nativeModules}/dialog/root/DialogRootContext.js`,
+  };
+  behaviorCases[provider].omitDeclarations = [];
+  behaviorCases[provider].importReplacements = {
+    ...behaviorCases[provider].importReplacements,
+    "./DrawerProviderContext": `${nativeModules}/drawer/provider/DrawerProviderContext.js`,
+  };
+
+  const nestedViewportTitles = [
+    "does not mark nested drawers as swiping until movement passes the threshold",
+    "clears nested swiping when a nested drawer swipe is reversed before release",
+    "does not start swipe dismissal when closing the snap point is canceled",
+  ];
+  const nestPopupResiduals = {
+    "keeps the last measured popup height while nested content stretches it":
+      "Native checks the parent snap translation at layout, while its nested drawer stretches it, and after an independent resize. Actual Yoga layout delivery remains a device check.",
+    "includes border size in frontmost height CSS variable for nested drawers":
+      "The public native backdrop receives the border-inclusive measured child height. Actual Yoga layout and the browser's separate offsetHeight and scrollHeight are outside this renderer.",
+    "clears parent nested drawer state when a nested drawer starts closing before unmount":
+      "Native asserts the ending state, clears parent ownership and completes the caller-owned exit. The pinned CSS animation timing is browser-specific.",
+    "leaves focus on the trigger when initial focus is disabled":
+      "The packed fixture asserts that opening schedules no imperatively focused popup or accessibility focus request. Actual focus retention on hardware remains a device check.",
+  };
+  dedicatedCases[viewport] = {
+    ...dedicatedCases[viewport],
+    "drawer-scroll-gestures.native.test.tsx": scrollTitles.map(
+      (title) => `<Drawer.Viewport /> › ${title}`,
+    ),
+    "drawer-nested-ownership.native.test.tsx": nestedViewportTitles.map(
+      (title) => `<Drawer.Viewport /> › ${title}`,
+    ),
+  };
+  dedicatedCases[popup] = {
+    ...dedicatedCases[popup],
+    "drawer-nested-ownership.native.test.tsx": Object.keys(nestPopupResiduals).map(
+      (title) => `<Drawer.Popup /> › ${title}`,
+    ),
+  };
+  nativeContracts["drawer-scroll-gestures.native.test.tsx"] = {
+    "keeps an unattributed snap gesture with a cross-axis native ScrollView": 1,
+  };
+
+  behaviorResiduals.push(
+    ...[...viewportTitles, ...scrollTitles, ...nestedViewportTitles].map((title) => ({
+      file: `src/${viewport}`,
+      title: `<Drawer.Viewport /> › ${title}`,
+      remaining:
+        "Verifies the native responder and layout events in the renderer. Device delivery, touch arbitration and measured layout remain unverified.",
+    })),
+    ...Object.entries(nestPopupResiduals).map(([title, remaining]) => ({
+      file: `src/${popup}`,
+      title: `<Drawer.Popup /> › ${title}`,
+      remaining,
+    })),
+    {
+      file: `src/${provider}`,
+      title: "<Drawer.Provider /> › synchronizes and restores visual state on Drawer.Indent",
+      remaining:
+        "Native checks all mounted visual states and the host's removal. Inspecting inline style on the detached host is specific to the DOM.",
+    },
+  );
+}
+
+module.exports = { registerDrawerCoverage };

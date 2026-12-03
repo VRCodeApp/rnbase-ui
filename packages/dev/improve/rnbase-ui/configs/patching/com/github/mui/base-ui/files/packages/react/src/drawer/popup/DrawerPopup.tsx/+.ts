@@ -103,6 +103,8 @@ useDialogPortalContext();`,
           `const {
     swipeDirection,
     frontmostHeight,
+    popupHeight,
+    hasNestedDrawer,
     nestedSwiping,
     nestedSwipeProgressStore,
     onPopupHeightChange,
@@ -217,7 +219,12 @@ React.useLayoutEffect(() => () => onPopupHeightChange(0), [onPopupHeightChange])
           `const onLayout = useStableCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     if (mounted || height > 0) {
-      onPopupHeightChange(height);
+      // A nested drawer can stretch the rendered surface. Keep the popup's
+      // independent height for its snap offsets until its own size changes.
+      const stretched = frontmostHeight > popupHeight && height > popupHeight;
+      if (popupHeight === 0 || (!hasNestedDrawer && !stretched)) {
+        onPopupHeightChange(height);
+      }
       layout?.setPopupWidth(width);
     }
   });`,

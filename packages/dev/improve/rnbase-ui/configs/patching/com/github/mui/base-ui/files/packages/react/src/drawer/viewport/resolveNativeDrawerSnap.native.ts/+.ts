@@ -17,6 +17,7 @@ export function resolveNativeDrawerSnap(
   distance: number,
   velocity: number,
   releaseVelocity: number,
+  canDismiss: boolean,
 ) {
   const direction = Math.sign(distance);
   const reversed = Math.abs(distance) >= 10 && releaseVelocity * direction < 0;
@@ -39,13 +40,14 @@ export function resolveNativeDrawerSnap(
       nearest = adjacent;
       target = adjacent.offset;
     } else if (!adjacent && direction > 0) {
-      return null;
+      return canDismiss ? null : nearest;
     }
   }
 
   if (
-    (!sequential && directionalVelocity >= SNAP_VELOCITY_THRESHOLD && distance > 0) ||
-    popupHeight - target < Math.abs(target - nearest.offset)
+    canDismiss &&
+    ((!sequential && directionalVelocity >= SNAP_VELOCITY_THRESHOLD && distance > 0) ||
+      popupHeight - target < Math.abs(target - nearest.offset))
   ) {
     return null;
   }

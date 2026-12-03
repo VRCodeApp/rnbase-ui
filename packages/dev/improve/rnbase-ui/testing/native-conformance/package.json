@@ -21,6 +21,7 @@
     "#combobox-portable-source": "./combobox-portable-source.cjs",
     "#controls-gaps": "./controls-gaps.cjs",
     "#controls-source": "./controls-source.cjs",
+    "#drawer-coverage": "./drawer-coverage.cjs",
     "#fixture": "./fixture.jsx",
     "#generate": "./generate.cjs",
     "#inventory": "./inventory.cjs",

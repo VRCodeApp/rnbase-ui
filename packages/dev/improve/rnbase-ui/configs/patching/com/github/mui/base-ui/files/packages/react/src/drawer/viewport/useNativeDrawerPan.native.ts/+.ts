@@ -30,12 +30,14 @@ export function drawerTransform(direction: DrawerSwipeDirection, distance: numbe
 const MIN_SAMPLE_DISTANCE = 1;
 const MIN_SAMPLE_DURATION = 4;
 const MAX_SAMPLE_AGE = 80;
+const DRAG_SLOP = 8;
 
 type Gesture = { primary: number; cross: number; time: number };
 type Release = {
   distance: number;
   velocity: number;
   releaseVelocity: number;
+  attributed: boolean;
   event: GestureResponderEvent;
 };
 type Drag = {
@@ -43,6 +45,8 @@ type Drag = {
   sample: Gesture;
   velocity: number;
   stationary: boolean;
+  attributed: boolean;
+  overScrollView: boolean;
   scroll: ScrollGesture | undefined;
 };
 type ScrollGesture = {
@@ -53,6 +57,7 @@ type ScrollGesture = {
 
 // Drawer.Content supplies the current scroll bounds from its native render target.
 export const scrollGesture = new WeakMap<GestureResponderEvent["nativeEvent"], ScrollGesture>();
+export const scrollTargets = new WeakSet<GestureResponderEvent["nativeEvent"]>();
 
 export function useNativeDrawerPan({
   direction,
@@ -123,6 +128,8 @@ export function useNativeDrawerPan({
         sample: origin,
         velocity: 0,
         stationary: false,
+        attributed: false,
+        overScrollView: scrollTargets.has(event.nativeEvent),
         scroll: scrollGesture.get(event.nativeEvent),
       };
     }
@@ -135,10 +142,13 @@ export function useNativeDrawerPan({
     const next = point(event);
     const { origin } = gesture;
     const distance = next.primary - origin.primary;
+    const attributed = Math.abs(distance) > Math.abs(next.cross - origin.cross);
     recordSample(gesture, next);
     return (
-      (allowReverse ? Math.abs(distance) : distance) >= 8 &&
-      Math.abs(distance) > Math.abs(next.cross - origin.cross) &&
+      (allowReverse ? Math.abs(distance) : distance) >= DRAG_SLOP &&
+      // A diagonal gesture on a plain snapping surface can settle on a snap
+      // point. Leave cross-axis gestures from ScrollViews to their own responder.
+      (attributed || (allowReverse && !gesture.overScrollView)) &&
       gesture.scroll?.canStart(distance) !== false
     );
   });
@@ -149,7 +159,10 @@ export function useNativeDrawerPan({
     } else if (gesture && enabled) {
       const next = point(event);
       recordSample(gesture, next);
-      onMove(next.primary - gesture.origin.primary);
+      const distance = next.primary - gesture.origin.primary;
+      gesture.attributed ||= Math.abs(distance) >= DRAG_SLOP &&
+        Math.abs(distance) > Math.abs(next.cross - gesture.origin.cross);
+      onMove(distance);
     }
   });
   const onResponderRelease = useStableCallback((event: GestureResponderEvent) => {
@@ -170,6 +183,7 @@ export function useNativeDrawerPan({
         distance,
         velocity: duration > 0 ? distance / Math.max(duration, 50) : 0,
         releaseVelocity,
+        attributed: gesture.attributed,
         event,
       });
     }
