@@ -159,9 +159,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `8cf564b5` passed 10,987 renderer tests across 729 suites. The audit matched 10,511 upstream product executions, 468 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `0cf7e3a4` passed 11,003 renderer tests across 729 suites. The audit matched 10,523 upstream product executions, 472 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,168 upstream declarations, including 8,658 public and 510 private cases. Of these, 6,661 have complete native equivalents and 2,507 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,180 upstream declarations, including 8,663 public and 517 private cases. Of these, 6,665 have complete native equivalents and 2,515 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+A hidden Tabs indicator now has four tests for deferred measurements. It waits for both dimensions and ignores results from a previous selection. NavigationMenu uses the full layout viewport for its shift calculation. On the iPhone simulator, supplying the same keyboard frame moved the baseline popup to y=425 and left the repaired popup at y=450. The popup registry also runs the original dismissal checks for closed descendants, nested blockers and sibling subtrees. [Tabs measurements](tabs-indicator.native.test.tsx) · [NavigationMenu placement](navigation-menu-placement.native.test.tsx) · [Registry containment](private-popup-tree-registry.native.test.tsx)
 
 On Android, Combobox and Autocomplete can receive an autofill attempt through their mounted text input. The packed tests replay 25 original parameter rows, including cancellation and selection by a serialized value or displayed label. Seven JVM tests cover the framework autofill call, sibling focus, typing, paste and native text commands. Provider discovery and installed Fabric delivery remain open. [Autofill replay](android-number-field-autofill/README.md)
 
@@ -239,7 +241,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          456 |                     592 |
+| Browser-only                             |          444 |                     580 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
