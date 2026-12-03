@@ -264,7 +264,41 @@ function idleSource(text) {
   return `import { stubGlobal, unstubAllGlobals } from "#utils-runtime-idle";\n${text}`;
 }
 
+function eventTargetSource(text) {
+  text = replace(text, "afterEach(() => {\n  document.body.innerHTML = '';\n});", "");
+  text = replace(
+    text,
+    "const parent = document.createElement('div');\n      const child = document.createElement('span');\n      parent.appendChild(child);\n      document.body.appendChild(parent);",
+    `const parent = new NativeEventTarget();
+      class ChildTarget extends NativeEventTarget {
+        [parentKey]() { return parent; }
+      }
+      const child = new ChildTarget();`,
+  );
+  text = replace(
+    text,
+    "const element = document.createElement('div');\n      document.body.appendChild(element);",
+    "const element = new NativeEventTarget();",
+  );
+  text = replace(
+    text,
+    "target = getTarget(event);",
+    `expect(event.currentTarget).toBe(parent);
+        expect(event.composedPath()).toEqual([child, parent]);
+        target = getTarget(event);`,
+  );
+  text = replace(text, "      parent.remove();", "");
+  text = replace(text, "      element.remove();", "");
+  return `const { join, dirname } = require('node:path');
+const events = join(dirname(require.resolve('react-native/package.json')), 'src/private/webapis/dom/events');
+const { default: NativeEventTarget } = jest.requireActual(join(events, 'EventTarget.js'));
+const { default: Event } = jest.requireActual(join(events, 'Event.js'));
+const { EVENT_TARGET_GET_THE_PARENT_KEY: parentKey } = jest.requireActual(join(events, 'internals/EventTargetInternals.js'));
+${text}`;
+}
+
 function adaptSource(file, text) {
+  if (file === "shadowDom.test.ts") text = eventTargetSource(text);
   if (file === "useId.test.tsx" || file === "useId.react17.test.tsx") text = idSource(file, text);
   if (file === "hydration.test.tsx") text = hydrationSource(text);
   if (file === "useIdleCallback.test.tsx" || file === "useIdleCallback.fallback.test.ts")
