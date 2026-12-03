@@ -585,11 +585,18 @@ function retainedCloseClock(helper) {
 }
 
 function registerSharedHelper(file, helper, components, overrides = {}) {
-  const { fixtureTitle, registerNative, nativeOnly = false, ...configOverrides } = overrides;
+  const {
+    fixtureTitle,
+    nativeFile,
+    registerNative,
+    nativeOnly = false,
+    ...configOverrides
+  } = overrides;
   const mappings = sharedCases.filter(
     (row) =>
       row.file === file &&
       row.helper === helper &&
+      (nativeFile === undefined || nativeFile === row.nativeFile) &&
       (row.implementation === "native") === nativeOnly &&
       (fixtureTitle === undefined || fixtureTitle === row.fixtureTitle),
   );

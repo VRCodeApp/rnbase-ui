@@ -375,8 +375,17 @@ function mappedSharedCases(definitions, registrations) {
     ...sharedGaps,
   ];
   return entries.map((mapping) => {
-    const { file, helper, fixtureTitle, helperTitle, nativeFile, nativeTitle, remaining, status } =
-      mapping;
+    const {
+      file,
+      helper,
+      fixtureTitle,
+      helperTitle,
+      nativeFile,
+      nativeTitle,
+      nativeTitleVariants,
+      remaining,
+      status,
+    } = mapping;
     const definition = definitions.get(helper);
     const use = registrations.filter(
       (registration) =>
@@ -417,6 +426,16 @@ function mappedSharedCases(definitions, registrations) {
         `Missing scope or reason for shared gap: ${file} › ${helper} › ${helperTitle}`,
       );
     }
+    const parameterRows = mapping.parameterRows ?? template[0].parameterRows;
+    if (
+      nativeTitleVariants &&
+      (!runsInNative ||
+        !nativeTitleVariants.length ||
+        new Set(nativeTitleVariants).size !== nativeTitleVariants.length ||
+        (parameterRows !== null && nativeTitleVariants.length > parameterRows))
+    ) {
+      throw new Error(`Invalid native variants for shared mapping: ${file} › ${helperTitle}`);
+    }
     return {
       file,
       line: use[0].line,
@@ -424,9 +443,14 @@ function mappedSharedCases(definitions, registrations) {
       family: file.split("/")[1],
       helper: definition.file,
       helperLine: template[0].line,
-      parameterRows: mapping.parameterRows ?? template[0].parameterRows,
+      parameterRows,
       status,
       ...(runsInNative ? { nativeFile, nativeTitle } : { reason: mapping.reason }),
+      ...(nativeTitleVariants && {
+        nativeTitleVariants,
+        exactNativeTitles: true,
+        nativeParameterRows: nativeTitleVariants.length,
+      }),
       ...(remaining === undefined ? {} : { remaining }),
     };
   });

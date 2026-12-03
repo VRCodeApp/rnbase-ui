@@ -20,3 +20,22 @@ The comparison uses Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601` and basel
 - The React Native `KeyDownEvent` type defines optional `isComposing`. The pinned Android generic `KeyEvent.kt` and rnbase-ui `RnbaseHardwareKeyScope.java` serializers do not populate it. The Android stock Modal also handles Escape release through `onRequestClose` without keyboard composition data. The new tests deliver the supported key shape to mounted hosts and leave physical event generation and Modal/IME ordering open.
 
 The archived native modules are exercised by `otp-input.native.test.tsx` and `utility-use-dismiss.native.test.tsx`. Use the existing packed resolver documented in [the Select replay](../device/select-aligned/README.md) with `--testPathPattern '(otp-input|utility-use-dismiss)\.native\.test\.tsx$'`. Its resolution log includes the public OTP export and the private native dismiss and overlay modules from the same installed archive.
+
+## Public popup conformance
+
+`shared-popup-ime.native.test.tsx` reuses each pinned `popupConformanceTests` registration and its default-open public fixture. The `isComposing` sample keeps the same visible native popup and produces no callback. A fresh Escape dismisses once with reason `escape-key` and the same native event. The fixture delivers the key to the popup host, or to Combobox's focused TextInput as observed by the renderer. It checks Select's hidden popup after close and the other families' removed popup.
+
+| Registration                              | Call site line | `isComposing` native row | `keyCode 229` native row |
+| ----------------------------------------- | -------------: | ------------------------ | ------------------------ |
+| `AlertDialogRoot.test.tsx`                |             21 | Executed                 | Open                     |
+| `ComboboxRoot.test.tsx`                   |            251 | Executed                 | Open                     |
+| `DialogRoot.test.tsx`                     |             36 | Executed                 | Open                     |
+| `MenuRoot.test.tsx`                       |            195 | Executed                 | Open                     |
+| `PopoverRoot.test.tsx`                    |            320 | Executed                 | Open                     |
+| `PreviewCardRoot.test.tsx`                |             82 | Executed                 | Open                     |
+| `SelectRoot.test.tsx` under `conformance` |            442 | Executed                 | Open                     |
+| `TooltipRoot.test.tsx`                    |             78 | Executed                 | Open                     |
+
+The shared title at `popupConformanceTests.tsx:90` has two original parameter rows per registration. It now has eight partial declarations, with one exact native row per declaration. The other eight rows use the browser's numeric `keyCode 229`. React Native's documented `KeyDownEvent` has a string `code` and optional `isComposing`.
+
+The separate declaration at `popupConformanceTests.tsx:72` starts composition on the popup itself and sends one ordinary Escape without `compositionend`. Upstream dismissal listens for `compositionend` and applies a short grace period for that event. The stock native popup has no lifecycle event for the original `compositionStart` step, so all eight dropped-composition declarations remain browser-only. The fresh Escape control in the marked-key replay verifies there is no lingering native dismissal veto after the composing sample. Platform IME delivery remains unverified.
