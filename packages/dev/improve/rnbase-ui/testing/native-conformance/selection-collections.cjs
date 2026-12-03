@@ -1959,6 +1959,13 @@ const menuHeldPointerCases = [
   },
 ];
 
+const scopedSubmenuPointerCases = {
+  "<Menu.Root /> › when using $name › prop: openOnHover › does not clear body pointer-events styles when closing a scoped submenu":
+    "Both trigger modes preserve the consumer's native pointerEvents=none boundary through child close. The portal places the menu outside that native subtree. The replay enters the child before moving to the eligible sibling. The original mutates document.body CSS and injects a move that bypasses browser hit testing.",
+  "<Menu.Root /> › when using $name › prop: openOnHover › scopes submenu safePolygon pointer events to the parent menu with keepMounted portal":
+    "The measured host model routes excluded parent and stock sibling points to the existing modal backdrop, and retains eligibility on the opening trigger and portaled child. Landing or child close restores sibling eligibility. Re-entry reuses the retained host and reestablishes the scope. CSS inheritance, DOM inline styles, safe-polygon trajectory, and physical OS hit testing remain outside this replay.",
+};
+
 const dedicatedCases = {
   "combobox/empty/ComboboxEmpty.test.tsx": {
     "combobox-live-regions.native.test.tsx": Object.keys(
@@ -1980,6 +1987,13 @@ const dedicatedCases = {
   },
   "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
   "menu/root/MenuRoot.test.tsx": {
+    "menu-submenu-pointer-boundary.native.test.tsx": Object.keys(scopedSubmenuPointerCases).map(
+      (title) => ({
+        title,
+        parameterTitles: () =>
+          ["contained triggers", "detached triggers"].map((name) => title.replace("$name", name)),
+      }),
+    ),
     "menu-alert-focus.native.test.tsx": [menuAlertFocus],
     "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
@@ -2552,6 +2566,14 @@ behaviorResiduals.push(...comboboxEditorResiduals);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(...selectAlignedResizing.behaviorResiduals);
 behaviorResiduals.push(...menuFilterTail.behaviorResiduals);
+behaviorResiduals.push(
+  ...Object.entries(scopedSubmenuPointerCases).map(([title, remaining]) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining,
+  })),
+);
+
 behaviorResiduals.push(
   ...menuHeldPointerCases.map(({ file, title, remaining }) => ({
     file: `src/${file}`,

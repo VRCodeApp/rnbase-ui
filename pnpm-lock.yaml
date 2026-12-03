@@ -1489,6 +1489,12 @@ importers:
         specifier: workspace:*
         version: link:../../../../../../../_lib/patch
 
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/menu/utils/useNativeMenuHoverBoundary.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
   packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/menu/utils/useNativeMenuOpenMethod.native.ts:
     dependencies:
       '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':

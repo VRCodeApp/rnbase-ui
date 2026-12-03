@@ -7,7 +7,7 @@ export default definePatch({
       createMenusEdits(root, file);
     after(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';",
+      "\nimport { useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';",
     );
     edits.push(
       importFrom("../../internals/useOpenChangeComplete").replace(
@@ -143,7 +143,16 @@ import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/pop
     );
     after(
       find("const listElement = store.useState('listElement');"),
-      "\n  const viewport = useNativeListViewport(store, true);\n  const focusScope = React.useContext(NativeOverlayFocusContext);",
+      `
+  const viewport = useNativeListViewport(store, true);
+  const focusScope = React.useContext(NativeOverlayFocusContext);
+  const hoverBoundary = useNativeMenuHoverBoundary(store);
+  const pointerEvents = (elementProps as { pointerEvents?: string }).pointerEvents;
+  // RN box-none excludes this surface while still admitting the originating row.
+  const scopedPointerEvents = hoverBoundary == null ? undefined
+    : pointerEvents === 'box-only' ? 'none'
+    : pointerEvents == null || pointerEvents === 'auto' ? 'box-none'
+    : pointerEvents;`,
     );
     after(
       find("const isContextMenu = parent.type === 'context-menu';"),
@@ -194,8 +203,23 @@ import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/pop
     );
     edits.push(
       props.replace(
-        "viewport.props, popupProps, nativeHoverProps, { onPointerMove: focusHoveredFilterInput }",
+        `viewport.props, popupProps, nativeHoverProps, {
+          onPointerMove: focusHoveredFilterInput,
+          onPointerEnter(event: React.PointerEvent) {
+            const { pointerType } = event.nativeEvent;
+            if (pointerType === 'mouse' || pointerType === 'pen') landInNativeMenuSubmenu(store);
+          },
+        }`,
       ),
+    );
+    const elementProps = kind(
+      "identifier",
+      (node) => node.text() === "elementProps" && node.parent()?.is("array") === true,
+      "popup consumer host props",
+    );
+    after(
+      elementProps,
+      ", scopedPointerEvents === undefined ? undefined : { pointerEvents: scopedPointerEvents }",
     );
     replace(
       "const activeTriggerId = store.useState('activeTriggerId');",

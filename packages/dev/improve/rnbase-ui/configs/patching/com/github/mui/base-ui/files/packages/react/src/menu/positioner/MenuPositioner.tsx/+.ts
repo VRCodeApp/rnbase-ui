@@ -10,7 +10,7 @@ export default definePatch({
     removeImports("@base-ui/utils/inertValue");
     after(
       importFrom("./MenuPositionerContext"),
-      "\nimport { nativeMenuOrigin } from '../utils/nativeMenuAnchor.native';\nimport { cancelNativeMenuHeldMouse, releaseNativeMenuHeldBackdrop, takeNativeMenuHeldRelease } from '../utils/useNativeMenuOpenMethod.native';",
+      "\nimport { nativeMenuOrigin } from '../utils/nativeMenuAnchor.native';\nimport { cancelNativeMenuHeldMouse, releaseNativeMenuHeldBackdrop, takeNativeMenuHeldRelease } from '../utils/useNativeMenuOpenMethod.native';\nimport { useNativeMenuSubmenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';",
     );
     replace(
       "let anchor = componentProps.anchor;",
@@ -29,6 +29,24 @@ export default definePatch({
       `,
       disableAnchorTracking: componentProps.disableAnchorTracking ??
         (anchor === nativeMenuOrigin || (contextMenu && anchor === contextMenuContext?.anchor))`,
+    );
+    after(
+      kind(
+        "lexical_declaration",
+        (node) =>
+          node.children().some(
+            (child) =>
+              child.is("variable_declarator") &&
+              child.field("value")?.matches({
+                rule: { pattern: "usePopupPositioner(store, componentProps, $OPTIONS)" },
+              }),
+          ),
+        "Menu positioner state",
+      ),
+      `
+  useNativeMenuSubmenuHoverBoundary(
+    store, parent.type === 'menu' ? parent.store : undefined, triggerElement, open, lastOpenChangeReason,
+  );`,
     );
     const inert = kind(
       "jsx_attribute",
