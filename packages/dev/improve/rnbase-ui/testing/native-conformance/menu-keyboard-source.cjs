@@ -34,6 +34,8 @@ const controlledHoverClose = `${root}controlled open interactions › closes aft
 const rootHoverEntersSubmenu = `${hoverRoot}keeps a hover-opened menu open while the pointer moves into its open submenu`;
 const rootHoverKeepsSubmenu = `${hoverRoot}should not close when submenu is hovered after root menu is hovered`;
 const rootHoverWithinTrigger = `${root}submenu hover open › keeps a pending submenu hover-open when mouseout stays within the trigger`;
+const rootPendingSiblingHover =
+  "<Menu.Root /> › sibling submenus › keeps a pending hover open on a closed, kept-mounted submenu when a sibling opens";
 const menuRootHoverHandoffCases = [
   rootHoverEntersSubmenu,
   rootHoverKeepsSubmenu,
@@ -63,6 +65,7 @@ const menuSubscriptionCases = [
 const menuHoverCases = [
   rootHoverEntersSubmenu,
   rootHoverKeepsSubmenu,
+  rootPendingSiblingHover,
   `${root}hover close › does not close after hovering out of a popup opened without trigger hover`,
   `${root}controlled open interactions › does not close after hovering out of a popup opened externally`,
   controlledHoverClose,
@@ -1751,6 +1754,9 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (name === "pressWithTouch" && title === menubarOutsideTouch) {
         const press = text(arg) === "outside" ? "pressOutsideMenu" : "releaseMenuTouch";
         replace(call, `await ${press}(${text(arg)})`);
+      } else if (title === rootPendingSiblingHover && name === "vi.useFakeTimers") {
+        // Keep the hover timeout on the test clock while React Native runs its intervals.
+        replace(call, 'vi.useFakeTimers({ doNotFake: ["setInterval", "clearInterval"] })');
       } else if (menuHoverCases.includes(title) && name === "wait") {
         // The browser wait is already inside act. Keep that scope around the timer.
         replace(call, `new Promise((resolve) => setTimeout(resolve, ${text(arg)}))`);
