@@ -1,8 +1,357 @@
 import * as React from "react";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { Animated, Pressable, Text, View } from "react-native";
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Accordion } from "@rnbase-ui/react/accordion";
+import { Collapsible } from "@rnbase-ui/react/collapsible";
+
+type Host = ReturnType<typeof screen.getByTestId>;
+
+type EntranceProps = React.ComponentProps<typeof View> & {
+  starting: boolean;
+  kind: "transition" | "keyframes";
+  onStart: () => void;
+};
+
+function AnimatedEntrance({ starting, kind, onStart, style, ...props }: EntranceProps) {
+  const opacity = React.useRef(new Animated.Value(1)).current;
+  const motion = React.useRef<Animated.CompositeAnimation | null>(null);
+  React.useLayoutEffect(() => () => motion.current?.stop(), []);
+  React.useLayoutEffect(() => {
+    if (!starting) return;
+    onStart();
+    opacity.setValue(0);
+    const timing = (toValue: number) =>
+      Animated.timing(opacity, { toValue, duration: 32, useNativeDriver: false });
+    motion.current = kind === "keyframes" ? Animated.sequence([timing(0.5), timing(1)]) : timing(1);
+    motion.current.start();
+  }, [kind, onStart, opacity, starting]);
+  return <Animated.View {...props} style={[style, { opacity }]} />;
+}
+
+async function verifyActivityEntrance(
+  family: "accordion" | "collapsible",
+  kind: EntranceProps["kind"],
+  initiallyOpen: boolean,
+  inline = family === "accordion",
+) {
+  jest.useFakeTimers();
+  try {
+    const onStart = jest.fn();
+    const inlineStyle = jest.fn((state: Collapsible.Panel.State) => ({
+      opacity: state.transitionStatus === "starting" ? 0 : 1,
+    }));
+    const panel = (props: React.ComponentProps<typeof View>, state: Collapsible.Panel.State) => (
+      <AnimatedEntrance
+        {...props}
+        starting={state.transitionStatus === "starting"}
+        kind={kind}
+        onStart={onStart}
+      />
+    );
+    const disclosure =
+      family === "accordion" ? (
+        <Accordion.Root defaultValue={initiallyOpen ? [0] : []}>
+          <Accordion.Item value={0}>
+            <Accordion.Header>
+              <Accordion.Trigger>Trigger</Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel
+              testID="panel"
+              style={inline ? inlineStyle : undefined}
+              render={(props, state) => panel(props, state)}
+            />
+          </Accordion.Item>
+        </Accordion.Root>
+      ) : (
+        <Collapsible.Root defaultOpen={initiallyOpen}>
+          <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+          <Collapsible.Panel
+            testID="panel"
+            style={inline ? inlineStyle : undefined}
+            render={panel}
+          />
+        </Collapsible.Root>
+      );
+    function Example() {
+      const [hidden, setHidden] = React.useState(false);
+      return (
+        <>
+          <Pressable role="button" onPress={() => setHidden(!hidden)}>
+            <Text>Toggle activity</Text>
+          </Pressable>
+          <React.Activity mode={hidden ? "hidden" : "visible"}>{disclosure}</React.Activity>
+        </>
+      );
+    }
+    await render(<Example />);
+    if (!initiallyOpen) await fireEvent.press(screen.getByRole("button", { name: "Trigger" }));
+    const panelBeforeHide = screen.getByTestId("panel");
+    expect(panelBeforeHide).toHaveProp("data-open", "");
+    expect(onStart).toHaveBeenCalledTimes(initiallyOpen ? 0 : 1);
+    await act(() => jest.advanceTimersByTime(128));
+    expect(panelBeforeHide).toHaveStyle({ opacity: 1 });
+    expect(panelBeforeHide).not.toHaveProp("data-starting-style");
+    if (inline) {
+      expect(inlineStyle).toHaveBeenCalledWith(
+        expect.objectContaining({ transitionStatus: "starting" }),
+      );
+      inlineStyle.mockClear();
+    }
+
+    const toggle = screen.getByRole("button", { name: "Toggle activity" });
+    await fireEvent.press(toggle);
+    expect(screen.queryByTestId("panel")).toBeNull();
+    await fireEvent.press(toggle);
+    const revealed = screen.getByTestId("panel");
+    expect(revealed).toHaveProp("data-open", "");
+    expect(revealed).not.toHaveProp("data-starting-style");
+    expect(revealed).toHaveStyle({ opacity: 1 });
+    await act(() => jest.advanceTimersByTime(128));
+    expect(onStart).toHaveBeenCalledTimes(initiallyOpen ? 0 : 1);
+    if (inline) {
+      expect(inlineStyle).not.toHaveBeenCalledWith(
+        expect.objectContaining({ transitionStatus: "starting" }),
+      );
+    }
+  } finally {
+    jest.useRealTimers();
+  }
+}
+
+async function deliverKey(host: Host, phase: "keyDown" | "keyUp", key: string) {
+  const event = { nativeEvent: { key, type: phase }, preventDefault: jest.fn() };
+  await fireEvent(host, phase, event);
+  return event.nativeEvent;
+}
+
+async function verifyMeasuredExit(kind: EntranceProps["kind"]) {
+  jest.useFakeTimers();
+  try {
+    const height = new Animated.Value(0);
+    const frames = jest.fn();
+    height.addListener(({ value }) => frames(value));
+    await render(
+      <Collapsible.Root defaultOpen>
+        <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+        <Collapsible.Panel
+          testID="panel"
+          onLayout={(event) => height.setValue(event.nativeEvent.layout.height)}
+          onExit={(complete) => {
+            const timing = (toValue: number) =>
+              Animated.timing(height, {
+                toValue,
+                duration: 100,
+                useNativeDriver: false,
+              });
+            const motion =
+              kind === "keyframes" ? Animated.sequence([timing(20), timing(0)]) : timing(0);
+            motion.start(({ finished }) => {
+              if (finished) complete();
+            });
+            return () => motion.stop();
+          }}
+          render={(props, state) => (
+            <Animated.View
+              {...props}
+              style={[
+                props.style,
+                state.transitionStatus === "ending" ? { height, overflow: "hidden" } : null,
+              ]}
+            />
+          )}
+        >
+          <View style={{ height: 48, width: 120 }} />
+        </Collapsible.Panel>
+      </Collapsible.Root>,
+    );
+
+    const panel = screen.getByTestId("panel");
+    expect(panel).not.toHaveStyle({ height: 48 });
+    await fireEvent(panel, "layout", {
+      nativeEvent: { layout: { x: 0, y: 0, width: 120, height: 48 } },
+    });
+    expect(frames).toHaveBeenLastCalledWith(48);
+    await fireEvent.press(screen.getByRole("button"));
+    expect(panel).toHaveProp("data-ending-style", "");
+    expect(panel).toHaveStyle({ height: 48, overflow: "hidden" });
+    expect(panel).not.toHaveStyle({ display: "none" });
+    await act(() => jest.advanceTimersByTime(48));
+    expect(frames.mock.lastCall?.[0]).toBeLessThan(48);
+    expect(frames.mock.lastCall?.[0]).toBeGreaterThan(0);
+    await act(() => jest.advanceTimersByTime(192));
+    expect(frames).toHaveBeenLastCalledWith(0);
+    expect(screen.queryByTestId("panel", { includeHiddenElements: true })).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
+}
+
+async function verifyKeyframesOnReopen(kind: "removed" | "both" | "enter") {
+  jest.useFakeTimers();
+  try {
+    const onEnter = jest.fn();
+    const height = new Animated.Value(48);
+    const onExit = jest.fn((complete: () => void) => {
+      const motion = Animated.sequence([
+        Animated.timing(height, { toValue: 20, duration: 32, useNativeDriver: false }),
+        Animated.timing(height, { toValue: 0, duration: 32, useNativeDriver: false }),
+      ]);
+      motion.start(({ finished }) => {
+        if (finished) complete();
+      });
+      return () => {
+        motion.stop();
+        height.setValue(48);
+      };
+    });
+    function RemovableEntrance({ open, ...props }: EntranceProps & { open: boolean }) {
+      return open ? <AnimatedEntrance {...props} /> : null;
+    }
+    await render(
+      <Collapsible.Root defaultOpen>
+        <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+        <Collapsible.Panel
+          testID="panel"
+          keepMounted={kind !== "removed"}
+          onExit={kind === "both" ? onExit : undefined}
+          render={(props, state) => {
+            const entrance = {
+              ...props,
+              kind: "keyframes" as const,
+              onStart: onEnter,
+              starting: state.transitionStatus === "starting",
+              style: [props.style, kind === "both" ? { height } : undefined],
+            };
+            return kind === "removed" ? (
+              <RemovableEntrance {...entrance} open={state.open} />
+            ) : (
+              <AnimatedEntrance {...entrance} />
+            );
+          }}
+        />
+      </Collapsible.Root>,
+    );
+    const trigger = screen.getByRole("button");
+    const initiallyOpen = screen.getByTestId("panel");
+    expect(initiallyOpen).not.toHaveProp("data-starting-style");
+    expect(onEnter).not.toHaveBeenCalled();
+    expect(onExit).not.toHaveBeenCalled();
+
+    await fireEvent.press(trigger);
+    if (kind === "removed") {
+      expect(screen.queryByTestId("panel", { includeHiddenElements: true })).toBeNull();
+    } else {
+      const closing = screen.getByTestId("panel", { includeHiddenElements: true });
+      expect(closing).toBe(initiallyOpen);
+      expect(closing).toHaveProp("data-closed", "");
+      if (kind === "both") {
+        expect(onExit).toHaveBeenCalledTimes(1);
+        expect(closing).toHaveProp("data-ending-style", "");
+        expect(closing).toHaveStyle({ height: 48 });
+        await act(() => jest.advanceTimersByTime(32));
+        expect(closing).toHaveStyle({ height: 20 });
+      } else {
+        expect(closing).toHaveStyle({ display: "none" });
+        expect(onExit).not.toHaveBeenCalled();
+      }
+    }
+
+    await fireEvent.press(trigger);
+    const reopened = screen.getByTestId("panel");
+    expect(reopened).toHaveProp("data-open", "");
+    expect(reopened).toHaveProp("data-starting-style", "");
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(reopened).toHaveStyle({ opacity: 0 });
+    await act(() => jest.advanceTimersByTime(128));
+    expect(reopened).toHaveStyle({ opacity: 1 });
+    expect(reopened).not.toHaveProp("data-starting-style");
+  } finally {
+    jest.useRealTimers();
+  }
+}
 
 describe("<Accordion.Root />", () => {
+  it("allows onMouseUp to call preventBaseUIHandler on the trigger", async () => {
+    const pointerUp = jest.fn();
+    await render(
+      <Accordion.Root>
+        <Accordion.Item value={0}>
+          <Accordion.Header>
+            <Accordion.Trigger
+              onPointerUp={(event) => {
+                event.preventBaseUIHandler();
+                pointerUp(event.nativeEvent);
+              }}
+            >
+              Trigger 1
+            </Accordion.Trigger>
+          </Accordion.Header>
+          <Accordion.Panel>Panel contents 1</Accordion.Panel>
+        </Accordion.Item>
+      </Accordion.Root>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Trigger 1" });
+    const nativeEvent = { pointerType: "mouse", pointerId: 1, button: 0 };
+    await fireEvent(trigger, "pointerUp", { nativeEvent });
+    expect(pointerUp).toHaveBeenCalledTimes(1);
+    expect(pointerUp).toHaveBeenCalledWith(nativeEvent);
+  });
+
+  describe("prop: onValueChange", () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(async () => {
+      await act(() => jest.runOnlyPendingTimers());
+      jest.useRealTimers();
+    });
+
+    it("default item value", async () => {
+      const onValueChange = jest.fn();
+      await render(
+        <Accordion.Root multiple onValueChange={onValueChange}>
+          <Accordion.Item value={0}>
+            <Accordion.Header>
+              <Accordion.Trigger>Trigger 1</Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel>1</Accordion.Panel>
+          </Accordion.Item>
+          <Accordion.Item value={1}>
+            <Accordion.Header>
+              <Accordion.Trigger>Trigger 2</Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel>2</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion.Root>,
+      );
+      const [first, second] = screen.getAllByRole("button");
+      expect(onValueChange).not.toHaveBeenCalled();
+
+      const press = { pageX: 8, pageY: 16, timestamp: 1 };
+      await fireEvent.press(first, { nativeEvent: press });
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        [0],
+        expect.objectContaining({
+          reason: "trigger-press",
+          event: expect.objectContaining(press),
+        }),
+      );
+
+      await fireEvent(second, "focus", { nativeEvent: {} });
+      await deliverKey(second, "keyDown", " ");
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      const spaceUp = await deliverKey(second, "keyUp", " ");
+      expect(onValueChange).toHaveBeenCalledTimes(2);
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        [0, 1],
+        expect.objectContaining({
+          reason: "trigger-press",
+          event: spaceUp,
+        }),
+      );
+    });
+  });
+
   describe("BaseUIChangeEventDetails", () => {
     it("onValueChange cancel() prevents closing while uncontrolled", async () => {
       const change = jest.fn<void, Parameters<NonNullable<Accordion.Root.Props["onValueChange"]>>>(
@@ -26,6 +375,488 @@ describe("<Accordion.Root />", () => {
       expect(screen.getByTestId("panel")).toHaveProp("data-open");
       expect(change).toHaveBeenCalledTimes(1);
       expect(change.mock.lastCall?.[0]).toEqual([]);
+    });
+  });
+});
+
+describe("<Accordion.Trigger />", () => {
+  it("renders the disabled attribute when disabled", async () => {
+    await render(
+      <Accordion.Root>
+        <Accordion.Item disabled>
+          <Accordion.Header>
+            <Accordion.Trigger>Trigger</Accordion.Trigger>
+          </Accordion.Header>
+          <Accordion.Panel>Panel</Accordion.Panel>
+        </Accordion.Item>
+      </Accordion.Root>,
+    );
+    const trigger = screen.getByRole("button", { name: "Trigger" });
+    expect(trigger).toBeDisabled();
+    expect(trigger).toHaveProp("accessibilityState", expect.objectContaining({ disabled: true }));
+    expect(trigger).toHaveProp("focusable", false);
+  });
+
+  it("removes a disabled non-native trigger from the tab order", async () => {
+    const onValueChange = jest.fn();
+    await render(
+      <Accordion.Root onValueChange={onValueChange}>
+        <Accordion.Item disabled>
+          <Accordion.Header>
+            <Accordion.Trigger nativeButton={false} render={<View />}>
+              Trigger
+            </Accordion.Trigger>
+          </Accordion.Header>
+        </Accordion.Item>
+      </Accordion.Root>,
+    );
+    const trigger = screen.getByRole("button", { name: "Trigger" });
+    expect(trigger).toBeDisabled();
+    expect(trigger).toHaveProp("focusable", false);
+    await userEvent.setup().press(trigger);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("<Collapsible.Trigger />", () => {
+  it("renders the disabled attribute when disabled", async () => {
+    await render(
+      <Collapsible.Root disabled>
+        <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+      </Collapsible.Root>,
+    );
+    const trigger = screen.getByRole("button", { name: "Trigger" });
+    expect(trigger).toBeDisabled();
+    expect(trigger).toHaveProp("accessibilityState", expect.objectContaining({ disabled: true }));
+    expect(trigger).toHaveProp("focusable", false);
+  });
+
+  it("removes a disabled non-native trigger from the tab order", async () => {
+    const onOpenChange = jest.fn();
+    await render(
+      <Collapsible.Root disabled onOpenChange={onOpenChange}>
+        <Collapsible.Trigger nativeButton={false} render={<View />}>
+          Trigger
+        </Collapsible.Trigger>
+      </Collapsible.Root>,
+    );
+    const trigger = screen.getByRole("button", { name: "Trigger" });
+    expect(trigger).toBeDisabled();
+    expect(trigger).toHaveProp("focusable", false);
+    await userEvent.setup().press(trigger);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("<Collapsible.Root />", () => {
+  describe("state callbacks", () => {
+    it("passes state to className and style callbacks", async () => {
+      const rootClass = jest.fn((state: Collapsible.Root.State) =>
+        state.open ? "root-open" : "root-closed",
+      );
+      const triggerClass = jest.fn((state: Collapsible.Trigger.State) =>
+        state.open ? "trigger-open" : "trigger-closed",
+      );
+      const panelClass = jest.fn((state: Collapsible.Panel.State) =>
+        state.open ? "panel-open" : "panel-closed",
+      );
+      const style = (state: { open: boolean }) => ({ opacity: state.open ? 1 : 0.5 });
+      await render(
+        <Collapsible.Root testID="root" className={rootClass} style={style}>
+          <Collapsible.Trigger className={triggerClass} style={style}>
+            Trigger
+          </Collapsible.Trigger>
+          <Collapsible.Panel keepMounted testID="panel" className={panelClass} style={style}>
+            Panel
+          </Collapsible.Panel>
+        </Collapsible.Root>,
+      );
+
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      const hosts = [
+        screen.getByTestId("root"),
+        trigger,
+        screen.getByTestId("panel", { includeHiddenElements: true }),
+      ];
+      for (const host of hosts) expect(host).toHaveStyle({ opacity: 0.5 });
+      for (const callback of [rootClass, triggerClass, panelClass]) {
+        expect(callback).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }));
+      }
+
+      await userEvent.setup().press(trigger);
+      for (const host of hosts) expect(host).toHaveStyle({ opacity: 1 });
+      for (const callback of [rootClass, triggerClass, panelClass]) {
+        expect(callback).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }));
+      }
+    });
+  });
+
+  describe("keyboard interactions", () => {
+    it.each([{ key: "Enter" }, { key: "Space" }])(
+      "key: $key does not toggle or call onOpenChange when disabled",
+      async ({ key }) => {
+        const onOpenChange = jest.fn();
+        await render(
+          <Collapsible.Root disabled onOpenChange={onOpenChange}>
+            <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+            <Collapsible.Panel>Panel</Collapsible.Panel>
+          </Collapsible.Root>,
+        );
+        const trigger = screen.getByRole("button");
+        expect(trigger).toHaveProp("focusable", false);
+        await deliverKey(trigger, "keyDown", key === "Space" ? " " : key);
+        await deliverKey(trigger, "keyUp", key === "Space" ? " " : key);
+        expect(onOpenChange).not.toHaveBeenCalled();
+        expect(trigger).not.toBeExpanded();
+        expect(screen.queryByText("Panel", { includeHiddenElements: true })).toBeNull();
+      },
+    );
+  });
+});
+
+describe("<Accordion.Panel />", () => {
+  describe("React.Activity", () => {
+    it("does not replay open keyframe animations from inline styles when revealing a panel opened by the user", async () => {
+      await verifyActivityEntrance("accordion", "keyframes", false);
+    });
+  });
+
+  describe("CSS transitions", () => {
+    it("keeps the closing panel visible until its exit transition completes when switching items", async () => {
+      jest.useFakeTimers();
+      try {
+        const height = new Animated.Value(48);
+        const frames = jest.fn();
+        height.addListener(({ value }) => frames(value));
+        const animateExit = jest.fn((complete: () => void) => {
+          const motion = Animated.timing(height, {
+            toValue: 0,
+            duration: 300,
+            useNativeDriver: false,
+          });
+          motion.start(({ finished }) => {
+            if (finished) complete();
+          });
+          return () => motion.stop();
+        });
+        await render(
+          <Accordion.Root defaultValue={[0]} multiple={false}>
+            <Accordion.Item value={0}>
+              <Accordion.Header>
+                <Accordion.Trigger>Trigger 1</Accordion.Trigger>
+              </Accordion.Header>
+              <Accordion.Panel
+                keepMounted
+                testID="panel-1"
+                onExit={animateExit}
+                render={(props) => (
+                  <Animated.View {...props} style={[props.style, { height, overflow: "hidden" }]} />
+                )}
+              >
+                <View style={{ height: 48 }} />
+              </Accordion.Panel>
+            </Accordion.Item>
+            <Accordion.Item value={1}>
+              <Accordion.Header>
+                <Accordion.Trigger>Trigger 2</Accordion.Trigger>
+              </Accordion.Header>
+              <Accordion.Panel keepMounted testID="panel-2">
+                Second panel
+              </Accordion.Panel>
+            </Accordion.Item>
+          </Accordion.Root>,
+        );
+        const first = screen.getByTestId("panel-1");
+        expect(first).toHaveProp("data-open", "");
+        expect(first).toHaveStyle({ height: 48 });
+
+        await fireEvent.press(screen.getByRole("button", { name: "Trigger 2" }));
+        expect(animateExit).toHaveBeenCalledTimes(1);
+        expect(first).toHaveProp("data-ending-style", "");
+        expect(first).not.toHaveStyle({ display: "none" });
+        expect(first).toHaveStyle({ height: 48 });
+        expect(screen.getByTestId("panel-2")).toHaveProp("data-open", "");
+
+        await act(() => jest.advanceTimersByTime(144));
+        const midway = frames.mock.lastCall?.[0];
+        expect(midway).toBeGreaterThan(0);
+        expect(midway).toBeLessThan(48);
+        expect(first).toHaveProp("data-ending-style", "");
+        expect(first).not.toHaveStyle({ display: "none" });
+
+        await act(() => jest.advanceTimersByTime(200));
+        expect(frames).toHaveBeenLastCalledWith(0);
+        expect(first).toHaveStyle({ display: "none" });
+        expect(first).not.toHaveProp("data-ending-style");
+        expect(screen.getByTestId("panel-2")).not.toHaveStyle({ display: "none" });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
+});
+
+describe("<Collapsible.Panel />", () => {
+  describe("React.Activity", () => {
+    it("does not replay open transitions when revealing an initially open panel", async () => {
+      await verifyActivityEntrance("collapsible", "transition", true);
+    });
+
+    it("does not replay open transitions when revealing a panel opened by the user", async () => {
+      await verifyActivityEntrance("collapsible", "transition", false);
+    });
+
+    it("does not replay open keyframe animations when revealing an initially open panel", async () => {
+      await verifyActivityEntrance("collapsible", "keyframes", true);
+    });
+
+    it("does not replay open keyframe animations when revealing a panel opened by the user", async () => {
+      await verifyActivityEntrance("collapsible", "keyframes", false);
+    });
+
+    it("does not replay open keyframe animations from inline styles when revealing a panel opened by the user", async () => {
+      await verifyActivityEntrance("collapsible", "keyframes", false, true);
+    });
+  });
+
+  describe("CSS transitions", () => {
+    it("restores a measured height before applying closing transition styles", async () => {
+      await verifyMeasuredExit("transition");
+    });
+
+    it("unmounts a zero-size panel without waiting for unrelated transitions", async () => {
+      jest.useFakeTimers();
+      try {
+        const opacity = new Animated.Value(1);
+        const finish = jest.fn();
+        const motion = Animated.timing(opacity, {
+          toValue: 0,
+          duration: 10_000,
+          useNativeDriver: false,
+        });
+        await render(
+          <Collapsible.Root defaultOpen>
+            <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+            <Collapsible.Panel
+              testID="panel"
+              render={(props) => (
+                <Animated.View {...props} style={[props.style, { height: 0, width: 0, opacity }]} />
+              )}
+            />
+          </Collapsible.Root>,
+        );
+        expect(screen.getByTestId("panel")).toHaveProp("data-open", "");
+        expect(screen.getByTestId("panel")).toHaveStyle({ height: 0, width: 0, opacity: 1 });
+        await act(() => motion.start(finish));
+        expect(finish).not.toHaveBeenCalled();
+        await fireEvent.press(screen.getByRole("button"));
+        await act(() => jest.advanceTimersByTime(32));
+        expect(screen.queryByTestId("panel", { includeHiddenElements: true })).toBeNull();
+        expect(finish).toHaveBeenCalledTimes(1);
+        expect(finish).toHaveBeenCalledWith({ finished: false });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("finishes closing when the render function removes the panel element", async () => {
+      const onOpenChange = jest.fn();
+      const onExit = jest.fn();
+      function RemovablePanel({
+        open,
+        ...props
+      }: React.ComponentProps<typeof View> & { open: boolean }) {
+        return open ? <View {...props} /> : null;
+      }
+      await render(
+        <Collapsible.Root defaultOpen onOpenChange={onOpenChange}>
+          <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+          <Collapsible.Panel
+            onExit={onExit}
+            testID="panel"
+            render={(props, state) => <RemovablePanel {...props} open={state.open} />}
+          >
+            <Text>Panel</Text>
+          </Collapsible.Panel>
+        </Collapsible.Root>,
+      );
+
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      expect(screen.getByTestId("panel")).toHaveProp("data-open", "");
+      await userEvent.setup().press(trigger);
+      expect(trigger).not.toBeExpanded();
+      expect(screen.queryByTestId("panel", { includeHiddenElements: true })).toBeNull();
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: "trigger-press" }),
+      );
+      expect(onExit).not.toHaveBeenCalled();
+      expect(trigger).not.toHaveProp("data-ending-style");
+    });
+
+    it("applies data-starting-style while opening", async () => {
+      jest.useFakeTimers();
+      try {
+        await render(
+          <Collapsible.Root>
+            <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+            <Collapsible.Panel
+              testID="panel"
+              style={(state) => ({ opacity: state.transitionStatus === "starting" ? 0 : 1 })}
+            >
+              Panel
+            </Collapsible.Panel>
+          </Collapsible.Root>,
+        );
+        expect(screen.queryByTestId("panel", { includeHiddenElements: true })).toBeNull();
+        await fireEvent.press(screen.getByRole("button"));
+        const panel = screen.getByTestId("panel");
+        expect(panel).toHaveProp("data-open", "");
+        expect(panel).toHaveProp("data-starting-style", "");
+        expect(panel).toHaveStyle({ opacity: 0 });
+
+        await act(() => jest.advanceTimersByTime(32));
+        expect(panel).not.toHaveProp("data-starting-style");
+        expect(panel).toHaveStyle({ opacity: 1 });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("keeps exit transitions working after a close is interrupted by reopening", async () => {
+      const completions: (() => void)[] = [];
+      const cancel = jest.fn();
+      const onExit = jest.fn((complete: () => void) => {
+        completions.push(complete);
+        return cancel;
+      });
+      await render(
+        <Collapsible.Root defaultOpen>
+          <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+          <Collapsible.Panel testID="panel" onExit={onExit}>
+            Panel
+          </Collapsible.Panel>
+        </Collapsible.Root>,
+      );
+      const trigger = screen.getByRole("button");
+      const panel = screen.getByTestId("panel");
+
+      await fireEvent.press(trigger);
+      expect(panel).toHaveProp("data-ending-style", "");
+      expect(onExit).toHaveBeenCalledTimes(1);
+      expect(panel).not.toHaveStyle({ display: "none" });
+
+      await fireEvent.press(trigger);
+      expect(cancel).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("panel")).toBe(panel);
+      expect(panel).toHaveProp("data-open", "");
+
+      await fireEvent.press(trigger);
+      expect(onExit).toHaveBeenCalledTimes(2);
+      await act(() => completions[0]());
+      expect(screen.getByTestId("panel", { includeHiddenElements: true })).toBe(panel);
+      expect(panel).toHaveProp("data-ending-style", "");
+      expect(panel).not.toHaveStyle({ display: "none" });
+
+      await act(() => {
+        completions[1]();
+        completions[1]();
+      });
+      expect(screen.queryByTestId("panel", { includeHiddenElements: true })).toBeNull();
+    });
+
+    it("does not restart the entrance transition when a close animation finishes after reopening", async () => {
+      jest.useFakeTimers();
+      try {
+        const onStart = jest.fn();
+        const cancel = jest.fn();
+        let completeExit!: () => void;
+        const onExit = jest.fn((complete: () => void) => {
+          completeExit = complete;
+          return cancel;
+        });
+        await render(
+          <Collapsible.Root defaultOpen>
+            <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+            <Collapsible.Panel
+              testID="panel"
+              onExit={onExit}
+              render={(props, state) => (
+                <AnimatedEntrance
+                  {...props}
+                  kind="transition"
+                  starting={state.transitionStatus === "starting"}
+                  onStart={onStart}
+                />
+              )}
+            />
+          </Collapsible.Root>,
+        );
+        const trigger = screen.getByRole("button");
+        const panel = screen.getByTestId("panel");
+
+        await fireEvent.press(trigger);
+        expect(onExit).toHaveBeenCalledTimes(1);
+        expect(panel).toHaveProp("data-ending-style", "");
+        await fireEvent.press(trigger);
+        expect(cancel).toHaveBeenCalledTimes(1);
+        expect(onStart).toHaveBeenCalledTimes(1);
+        await act(() => jest.advanceTimersByTime(96));
+        expect(panel).not.toHaveProp("data-starting-style");
+
+        await act(() => completeExit());
+        expect(screen.getByTestId("panel")).toBe(panel);
+        expect(panel).toHaveProp("data-open", "");
+        expect(panel).not.toHaveProp("data-starting-style");
+        expect(panel).toHaveStyle({ opacity: 1 });
+        expect(onStart).toHaveBeenCalledTimes(1);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
+
+  describe("CSS animations", () => {
+    it("animates on reopen after an initially open panel is removed by the render function", async () => {
+      await verifyKeyframesOnReopen("removed");
+    });
+
+    it("still animates on close and reopen after being initially open", async () => {
+      await verifyKeyframesOnReopen("both");
+    });
+
+    it("still animates on reopen after being initially open when only open keyframes are defined", async () => {
+      await verifyKeyframesOnReopen("enter");
+    });
+
+    it("restores measured dimensions before applying a closing keyframe animation", async () => {
+      await verifyMeasuredExit("keyframes");
+    });
+
+    it("does not run the mount animation when initially open", async () => {
+      const onStart = jest.fn();
+      await render(
+        <Collapsible.Root defaultOpen>
+          <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+          <Collapsible.Panel
+            testID="panel"
+            render={(props, state) => (
+              <AnimatedEntrance
+                {...props}
+                kind="keyframes"
+                starting={state.transitionStatus === "starting"}
+                onStart={onStart}
+              />
+            )}
+          />
+        </Collapsible.Root>,
+      );
+      const panel = screen.getByTestId("panel");
+      expect(panel).toHaveProp("data-open", "");
+      expect(panel).not.toHaveProp("data-starting-style");
+      expect(panel).toHaveStyle({ opacity: 1 });
+      expect(onStart).not.toHaveBeenCalled();
     });
   });
 });

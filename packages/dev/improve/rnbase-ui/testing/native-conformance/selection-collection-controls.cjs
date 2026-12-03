@@ -182,7 +182,7 @@ function register(path, predicates, options = {}) {
     }
     if (
       path === "collapsible/panel/CollapsiblePanel.test.tsx" &&
-      /unmounts a panel that mounts after|finishes closing when the render function/.test(title)
+      /unmounts a panel that mounts after/.test(title)
     ) {
       remaining.push(
         "The native case follows the ending state through close completion and host removal. CSS transition timing and animation frames are browser-specific.",
@@ -228,7 +228,6 @@ register(
   [
     /› prop: keepMounted ›/,
     /unmounts a panel that mounts after the close has already entered the ending phase$/,
-    /finishes closing when the render function removes the panel element$/,
   ],
   {
     retainedPanel: true,
@@ -415,6 +414,70 @@ const tabsInteractionCases = {
     "activates on focus again once a secondary-button press is cancelled",
   ].map((title) => `<Tabs.Tab /> › pointer interaction › ${title}`),
 };
+const disclosureCases = {
+  "accordion/root/AccordionRoot.test.tsx": {
+    "<Accordion.Root /> › BaseUIChangeEventDetails › onValueChange cancel() prevents closing while uncontrolled":
+      null,
+    "<Accordion.Root /> › prop: onValueChange › default item value": null,
+    "<Accordion.Root /> › allows onMouseUp to call preventBaseUIHandler on the trigger":
+      "The renderer delivers the equivalent React Native mouse pointer-up event and checks the original payload. Physical mouse routing through the native host remains unverified.",
+  },
+  "accordion/trigger/AccordionTrigger.test.tsx": {
+    "<Accordion.Trigger /> › renders the disabled attribute when disabled": null,
+    "<Accordion.Trigger /> › removes a disabled non-native trigger from the tab order":
+      "Checks the custom native host's disabled state, focus eligibility, and suppression of presses. System Tab traversal requires a hardware keyboard on the target platform.",
+  },
+  "accordion/panel/AccordionPanel.test.tsx": {
+    "<Accordion.Panel /> › CSS transitions › keeps the closing panel visible until its exit transition completes when switching items":
+      "The React Native Animated height moves from its starting value to zero while onExit retains the panel, and the panel is hidden at completion. The renderer does not lay out or paint the animation on a device.",
+    "<Accordion.Panel /> › React.Activity › does not replay open keyframe animations from inline styles when revealing a panel opened by the user":
+      "React Activity hides and reveals the opened panel; the native Animated sequence starts only once. The renderer cannot observe device compositor frames or browser inline keyframe styles.",
+  },
+  "collapsible/root/CollapsibleRoot.test.tsx": {
+    "<Collapsible.Root /> › state callbacks › passes state to className and style callbacks":
+      "Native callbacks see the open and closed state and apply their opacity to each host. DOM class membership has no equivalent on a core React Native host.",
+    "<Collapsible.Root /> › keyboard interactions › key: $key does not toggle or call onOpenChange when disabled":
+      "Both Enter and Space payloads are delivered to the disabled trigger. Its focusable flag excludes it from native eligibility; actual system Tab traversal and key delivery require a device.",
+  },
+  "collapsible/trigger/CollapsibleTrigger.test.tsx": {
+    "<Collapsible.Trigger /> › renders the disabled attribute when disabled": null,
+    "<Collapsible.Trigger /> › removes a disabled non-native trigger from the tab order":
+      "Checks the custom native host's disabled state, focus eligibility, and suppression of presses. System Tab traversal requires a hardware keyboard on the target platform.",
+  },
+  "collapsible/panel/CollapsiblePanel.test.tsx": {
+    "<Collapsible.Panel /> › CSS transitions › applies data-starting-style while opening": null,
+    "<Collapsible.Panel /> › CSS transitions › restores a measured height before applying closing transition styles":
+      "Native onLayout supplies numeric height and Animated retains that starting height, progresses, and unmounts on completion. The consumer configures the animation; the renderer does not measure Yoga layout or serialize the browser CSS variable.",
+    "<Collapsible.Panel /> › CSS transitions › unmounts a zero-size panel without waiting for unrelated transitions":
+      null,
+    "<Collapsible.Panel /> › CSS transitions › finishes closing when the render function removes the panel element":
+      null,
+    "<Collapsible.Panel /> › CSS transitions › keeps exit transitions working after a close is interrupted by reopening":
+      null,
+    "<Collapsible.Panel /> › CSS transitions › does not restart the entrance transition when a close animation finishes after reopening":
+      null,
+    "<Collapsible.Panel /> › CSS animations › does not run the mount animation when initially open":
+      null,
+    "<Collapsible.Panel /> › CSS animations › animates on reopen after an initially open panel is removed by the render function":
+      null,
+    "<Collapsible.Panel /> › CSS animations › still animates on close and reopen after being initially open":
+      null,
+    "<Collapsible.Panel /> › CSS animations › still animates on reopen after being initially open when only open keyframes are defined":
+      null,
+    "<Collapsible.Panel /> › CSS animations › restores measured dimensions before applying a closing keyframe animation":
+      "Native onLayout supplies numeric height and one Animated sequence starts from that height, moves, and closes the panel. Native has no CSS-variable serialization or DOM animation list, and the renderer does not measure Yoga layout.",
+    "<Collapsible.Panel /> › React.Activity › does not replay open transitions when revealing an initially open panel":
+      null,
+    "<Collapsible.Panel /> › React.Activity › does not replay open transitions when revealing a panel opened by the user":
+      null,
+    "<Collapsible.Panel /> › React.Activity › does not replay open keyframe animations when revealing an initially open panel":
+      null,
+    "<Collapsible.Panel /> › React.Activity › does not replay open keyframe animations when revealing a panel opened by the user":
+      null,
+    "<Collapsible.Panel /> › React.Activity › does not replay open keyframe animations from inline styles when revealing a panel opened by the user":
+      null,
+  },
+};
 const dedicatedCases = {
   ...Object.fromEntries(
     Object.entries(toolbarInteractionCases).map(([file, titles]) => [
@@ -433,11 +496,12 @@ const dedicatedCases = {
       indicatorTitle,
     ),
   },
-  "accordion/root/AccordionRoot.test.tsx": {
-    "disclosure.native.test.tsx": [
-      "<Accordion.Root /> › BaseUIChangeEventDetails › onValueChange cancel() prevents closing while uncontrolled",
-    ],
-  },
+  ...Object.fromEntries(
+    Object.entries(disclosureCases).map(([file, titles]) => [
+      file,
+      { "disclosure.native.test.tsx": Object.keys(titles) },
+    ]),
+  ),
 };
 
 const hiddenUntilFoundGaps = {
@@ -454,12 +518,6 @@ const hiddenUntilFoundGaps = {
 };
 
 const htmlButtonGaps = {
-  "accordion/trigger/AccordionTrigger.test.tsx": [
-    "<Accordion.Trigger /> › renders the disabled attribute when disabled",
-  ],
-  "collapsible/trigger/CollapsibleTrigger.test.tsx": [
-    "<Collapsible.Trigger /> › renders the disabled attribute when disabled",
-  ],
   "toolbar/button/ToolbarButton.test.tsx": [
     "<Toolbar.Button /> › prop: disabled › uses the disabled attribute when focusableWhenDisabled is false",
     "<Toolbar.Button /> › rendering other Base UI components › Switch › renders a switch",
@@ -481,6 +539,9 @@ function browserSuiteGaps(file, suites, reason) {
   const source = readSource(join(upstreamReact, "src", file));
   const tests = findAll(source, isTest);
   const selected = new Set(selectedNames(tests, behaviorCases[file], source));
+  for (const titles of Object.values(dedicatedCases[file] ?? {})) {
+    for (const title of titles) selected.add(title);
+  }
   return browserGaps(
     {
       [file]: tests
@@ -534,6 +595,11 @@ module.exports = {
               : "The renderer verifies the delivered native events. Mouse dispatch and focus ordering require an emulator or device with a mouse.",
         })),
     ),
+    ...Object.entries(disclosureCases).flatMap(([file, titles]) =>
+      Object.entries(titles).flatMap(([title, remaining]) =>
+        remaining ? [{ file: `src/${file}`, title, remaining }] : [],
+      ),
+    ),
     ...indicatorNativeCases.map((title) => ({
       file: `src/${indicatorFile}`,
       title: indicatorTitle(title),
@@ -582,6 +648,14 @@ module.exports = {
       },
       "The case toggles a browser input with type=checkbox through the HTML click default action. Native Toolbar.Input renders a TextInput.",
     ),
+    {
+      file: "src/accordion/root/AccordionRoot.test.tsx",
+      title:
+        "<Accordion.Root /> › ARIA attributes › preserves generated part associations during hydration",
+      status: "unported-behavior",
+      reason:
+        "React Native has no server HTML hydration phase. Native association and StrictMode remounts are exercised through their separate upstream cases.",
+    },
     ...browserGaps(
       hiddenUntilFoundGaps,
       "HTML hidden=until-found and browser find-in-page behavior",

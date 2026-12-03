@@ -1,18 +1,37 @@
-import { definePatch } from "#patch";
+import { definePatch, editStatements, requireNode } from "#patch";
 
-import { createCollectionsEdits } from "#collections";
 export default definePatch({
-  native: (root, file) => {
-    const { edits, one, importFrom } = createCollectionsEdits(root, file);
-    const anchor = importFrom("../../internals/useBaseUiId");
-    edits.push(
-      anchor.replace(
-        `${anchor.text()}\nimport { useNativeCollapsibleTransition } from './useNativeCollapsibleTransition.native';`,
-      ),
-    );
-    edits.push(
-      one("useTransitionStatus(open, true, true)").replace("useNativeCollapsibleTransition(open)"),
-    );
-    return root.commitEdits(edits);
+  native(root) {
+    return editStatements(root, (module) => {
+      module.replace(
+        'import { useTransitionStatus } from "../../internals/useTransitionStatus" ;',
+        "import { useNativeCollapsibleTransition } from './useNativeCollapsibleTransition.native';",
+      );
+      const body = module.body("export function useCollapsibleRoot");
+      body.replace(
+        "const { mounted",
+        "const { mounted, retainExit, setMounted, transitionStatus } = useNativeCollapsibleTransition(open);",
+      );
+      body.replace(
+        "return React . useMemo",
+        `return React.useMemo(
+    () => ({ defaultPanelId, disabled, handleTrigger, mounted, open, panelId, retainExit,
+      setMounted, setOpen, setPanelIdState, transitionStatus }),
+    [defaultPanelId, disabled, handleTrigger, mounted, open, panelId, retainExit,
+      setMounted, setOpen, setPanelIdState, transitionStatus],
+  );`,
+      );
+      const result = root
+        .findAll({ rule: { kind: "interface_declaration" } })
+        .find((node) => node.field("name")?.text() === "UseCollapsibleRootReturnValue");
+      const declaration = requireNode(result, "UseCollapsibleRootReturnValue");
+      const fields = requireNode(declaration.field("body"), "UseCollapsibleRootReturnValue body");
+      const index = fields.range().start.index - declaration.range().start.index + 1;
+      const source = declaration.text();
+      module.replace(
+        "export interface UseCollapsibleRootReturnValue",
+        source.slice(0, index) + "\n  retainExit: () => () => void;" + source.slice(index),
+      );
+    });
   },
 });
