@@ -1,3 +1,4 @@
+const { touchScrollLockTitles } = require("#collection-gaps");
 const ts = require("typescript-js");
 const { callName, findAll } = require("#upstream");
 
@@ -286,10 +287,7 @@ const fieldValidation = [
 const serializeEmptyMultiple =
   "<Select.Root /> › prop: multiple › should serialize empty array as empty string in multiple mode";
 
-const touchScrollLock = [
-  "applies scroll lock when a touch-opened popup covers the viewport width",
-  "does not apply scroll lock when a touch-opened popup is narrower than the viewport",
-].map((title) => `<Select.Root /> › scroll locking › touch scroll lock › ${title}`);
+const touchScrollLock = touchScrollLockTitles.Select;
 const scrollLockFixture = "select-touch-scroll-lock.native.test.tsx";
 const dedicatedCases = {
   [popupPath]: {
@@ -679,7 +677,6 @@ const nativeContracts = {
 };
 
 module.exports = {
-  touchScrollLock,
   dedicatedCases,
   behaviorResiduals,
   keyboardCases,

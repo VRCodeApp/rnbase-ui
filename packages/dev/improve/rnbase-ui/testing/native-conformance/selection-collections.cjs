@@ -2,7 +2,7 @@ const { join } = require("node:path");
 const { selectedNames } = require("#behavior-planning");
 const { findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
 const { collectionSourceEdits, collectionValueSourceEdits } = require("#collection-source");
-const { collectionBrowserGaps } = require("#collection-gaps");
+const { collectionBrowserGaps, touchScrollLockTitles } = require("#collection-gaps");
 const { behaviorResiduals: privateComboboxResiduals } = require("#combobox-private-selection");
 const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition-cases");
 const menuFilterTail = require("#menu-filter-tail-catalog");
@@ -2330,6 +2330,7 @@ const dedicatedCases = {
       controlledQueryRestoreTitle,
     ],
     "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
+    "combobox-touch-scroll-lock.native.test.tsx": touchScrollLockTitles.Combobox,
     "combobox-filtered-exit.native.test.tsx": [
       {
         line: comboboxFilteredExitResidual.line,
@@ -2523,6 +2524,9 @@ const nativeContracts = {
   },
   "combobox-modal-keyboard.native.test.tsx": {
     "does not trap a nonmodal popup or a popup with an external editor": 1,
+  },
+  "combobox-touch-scroll-lock.native.test.tsx": {
+    "leaves a wide nonmodal Combobox editor free to pan": 1,
   },
   "combobox-filtered-exit.native.test.tsx": {
     "<Combobox.Root /> › prop: multiple › retains a nonempty filtered list until a completed native exit is released": 1,
@@ -2751,6 +2755,15 @@ const behaviorResiduals = [
   remaining:
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
+behaviorResiduals.push(
+  ...touchScrollLockTitles.Combobox.map((title) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title,
+    remaining:
+      "After a stock trigger touch, ReactFabric delivers a contact to the external editor. The owning page responder blocks a 380-point modal and permits a 240-point modal. The iPhone replay measured zero and 93.67 points of scrolling. Browser document lock state and Android behavior remain open.",
+  })),
+);
+
 behaviorResiduals.push(
   ...clearMotionTitles.map((title) => ({
     file: `src/${clearMotionFile}`,
