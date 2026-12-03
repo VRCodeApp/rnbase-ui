@@ -4,31 +4,38 @@ import android.view.FocusFinder;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.EditText;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Handles only the two ends of a Popover with no other native Tab destination. */
+/** Handles popup Tab boundaries and resolves controlled exits against committed host order. */
 final class RnbasePopoverKeyboard {
   interface Dispatch {
-    boolean send(KeyEvent event, View source, int binding);
+    boolean send(KeyEvent event, View source, int binding, boolean legacy, int destination);
   }
 
   private static final class Binding {
     final int id;
     final int popup;
     final int trigger;
+    final boolean backwardOnly;
 
-    Binding(int id, int popup, int trigger) {
+    Binding(int id, int popup, int trigger, boolean backwardOnly) {
       this.id = id;
       this.popup = popup;
       this.trigger = trigger;
+      this.backwardOnly = backwardOnly;
     }
   }
 
   private final Map<Integer, Binding> bindings = new HashMap<>();
+  private final Map<Integer, Binding> popupBoundaries = new HashMap<>();
+  private final Map<Integer, Binding> triggerBoundaries = new HashMap<>();
+  private final Map<Integer, Binding> controlledPopups = new HashMap<>();
+  private final Map<Integer, Binding> controlledTriggers = new HashMap<>();
   private final Map<Integer, Long> pressed = new HashMap<>();
 
   void clearBindings() {
@@ -36,9 +43,31 @@ final class RnbasePopoverKeyboard {
   }
 
   void bind(int id, int popup, int trigger) {
-    Binding binding = new Binding(id, popup, trigger);
+    Binding binding = new Binding(id, popup, trigger, false);
     bindings.put(popup, binding);
     bindings.put(trigger, binding);
+  }
+
+  void clearPopupBoundaries() {
+    popupBoundaries.clear();
+    triggerBoundaries.clear();
+  }
+
+  void bindPopupBoundary(int id, int popup, int trigger, boolean backwardOnly) {
+    Binding binding = new Binding(id, popup, trigger, backwardOnly);
+    popupBoundaries.put(popup, binding);
+    triggerBoundaries.put(trigger, binding);
+  }
+
+  void clearControlledBindings() {
+    controlledPopups.clear();
+    controlledTriggers.clear();
+  }
+
+  void bindControlled(int id, int popup, int trigger, boolean backwardOnly) {
+    Binding binding = new Binding(id, popup, trigger, backwardOnly);
+    controlledPopups.put(popup, binding);
+    controlledTriggers.put(trigger, binding);
   }
 
   void reset() {
@@ -46,10 +75,15 @@ final class RnbasePopoverKeyboard {
   }
 
   boolean isInPopup(int trigger, View candidate) {
-    Binding binding = bindings.get(trigger);
+    return matchesPopup(triggerBoundaries.get(trigger), trigger, candidate)
+        || matchesPopup(controlledTriggers.get(trigger), trigger, candidate)
+        || matchesPopup(bindings.get(trigger), trigger, candidate);
+  }
+
+  private static boolean matchesPopup(Binding binding, int trigger, View candidate) {
     if (binding == null || binding.trigger != trigger) return false;
     for (View view = candidate; view != null;
-        view = view.getParent() instanceof View ? (View) view.getParent() : null) {
+        view = parentView(view)) {
       if (view.getId() == binding.popup) return true;
     }
     return false;
@@ -70,30 +104,128 @@ final class RnbasePopoverKeyboard {
         || event.getRepeatCount() != 0
         || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))) return false;
 
-    Binding binding = bindings.get(focused.getId());
-    if (binding == null || (event.isShiftPressed() ? binding.trigger : binding.popup) != focused.getId()
-        || !(focused.getRootView() instanceof ViewGroup)) return false;
+    if (!(focused.getRootView() instanceof ViewGroup)) return false;
+    Binding boundary = findPopupBoundary(focused, popupBoundaries, triggerBoundaries);
+    Binding controlled = findPopupBoundary(focused, controlledPopups, controlledTriggers);
+    // A registered inner trigger or popup owns its key even if its ancestor is controlled.
+    if (controlled != null && (boundary == null ||
+        (controlled.popup == boundary.popup && controlled.trigger == boundary.trigger))) {
+      ViewGroup root = (ViewGroup) focused.getRootView();
+      View popup = root.findViewById(controlled.popup);
+      View trigger = root.findViewById(controlled.trigger);
+      boolean backward = event.isShiftPressed();
+      if (popup != null && popup.isShown() && isEligible(trigger)
+          && (backward ? focused == trigger
+              : focused != trigger && !controlled.backwardOnly && isLastInside(popup, focused))) {
+        View target = outside(root, trigger, popup, backward);
+        if (target != null) {
+          return send(event, focused, dispatch, controlled.id, true, target.getId());
+        }
+      }
+    }
+
+    Binding binding = boundary != null ? boundary : bindings.get(focused.getId());
+    if (binding == null) return false;
 
     ViewGroup root = (ViewGroup) focused.getRootView();
     View popup = root.findViewById(binding.popup);
     View trigger = root.findViewById(binding.trigger);
-    if (popup == null || !popup.isShown() || trigger == null || !trigger.isShown()
-        || !trigger.isEnabled() || !trigger.isFocusable()) return false;
+    if (popup == null || !popup.isShown() || !isEligible(trigger)) return false;
+    boolean backward = event.isShiftPressed();
+    if (backward ? focused != trigger
+        : focused == trigger || binding.backwardOnly ||
+            (boundary == null ? focused != popup : !isLastInside(popup, focused))) return false;
 
-    // FocusFinder sees raw Android controls as well as RNBase UI controls, and can wrap.
-    // Ignore the two endpoints of this boundary, but never skip a third available destination.
-    int direction = event.isShiftPressed() ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
+    int direction = backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
     FocusFinder finder = FocusFinder.getInstance();
     Set<View> visited = new HashSet<>();
     visited.add(focused);
     for (View next = finder.findNextFocus(root, focused, direction);
         next != null && visited.add(next);
         next = finder.findNextFocus(root, next, direction)) {
-      if (next != popup && next != trigger && next != root) return false;
+      // Android can wrap. All of this popup's controls belong to the same boundary.
+      if (next == popup || next == trigger || next == root) continue;
+      if (boundary == null || (isEligible(next) && !RnbaseHardwareKeyScope.skipsKeyboardTab(next) && !contains(popup, next))) return false;
     }
 
-    if (!dispatch.send(event, focused, binding.id)) return false;
+    return send(event, focused, dispatch, binding.id, boundary == null, 0);
+  }
+
+  private boolean send(KeyEvent event, View focused, Dispatch dispatch, int binding,
+      boolean legacy, int destination) {
+    if (!dispatch.send(event, focused, binding, legacy, destination)) return false;
     pressed.put(event.getDeviceId(), event.getDownTime());
     return true;
+  }
+
+  private static Binding findPopupBoundary(View focused, Map<Integer, Binding> popupBoundaries,
+      Map<Integer, Binding> triggerBoundaries) {
+    if (popupBoundaries.isEmpty()) return null;
+    // An open nested trigger owns the key even when it is inside another popup.
+    Binding triggerBoundary = triggerBoundaries.get(focused.getId());
+    if (triggerBoundary != null) return triggerBoundary;
+    for (View view = focused; view != null; view = parentView(view)) {
+      Binding boundary = popupBoundaries.get(view.getId());
+      if (boundary != null) return boundary;
+    }
+    return null;
+  }
+
+  private static boolean isLastInside(View popup, View focused) {
+    if (!(popup instanceof ViewGroup)) return focused == popup;
+    ViewGroup group = (ViewGroup) popup;
+    FocusFinder finder = FocusFinder.getInstance();
+    Set<View> visited = new HashSet<>();
+    for (View last = finder.findNextFocus(group, null, View.FOCUS_BACKWARD);
+        last != null && visited.add(last);
+        last = finder.findNextFocus(group, last, View.FOCUS_BACKWARD)) {
+      if (last != popup && isEligible(last) && !RnbaseHardwareKeyScope.skipsKeyboardTab(last)) return focused == last;
+    }
+    // FocusFinder returns no relative target when there is only one focusable view.
+    return isEligible(focused) && contains(popup, focused);
+  }
+
+  private static boolean isEligible(View view) {
+    return view != null && view.isShown() && view.isEnabled() && view.isFocusable();
+  }
+
+  private static boolean contains(View parent, View focused) {
+    for (View view = focused; view != null; view = parentView(view)) {
+      if (view == parent) return true;
+    }
+    return false;
+  }
+
+  private static View outside(ViewGroup root, View trigger, View popup, boolean backward) {
+    FocusFinder finder = FocusFinder.getInstance();
+    int direction = backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
+    Set<View> visited = new HashSet<>();
+    visited.add(trigger);
+    for (View next = finder.findNextFocus(root, trigger, direction);
+        next != null && visited.add(next);
+        next = finder.findNextFocus(root, next, direction)) {
+      if (next != root && next.getId() > 0 && isEligible(next)
+          && !RnbaseHardwareKeyScope.skipsKeyboardTab(next)
+          && !contains(trigger, next) && !contains(popup, next)) return next;
+    }
+    return null;
+  }
+
+  static void moveFocus(View scope, int sourceTag, int triggerTag, int popupTag, boolean backward) {
+    if (!(scope.getRootView() instanceof ViewGroup)) return;
+    ViewGroup root = (ViewGroup) scope.getRootView();
+    View focused = root.findFocus();
+    // Android can focus the trigger when the originating popup view is unmounted.
+    if (focused != null && focused.getId() != sourceTag
+        && (focused.getId() != triggerTag || root.findViewById(sourceTag) != null)) return;
+    View trigger = root.findViewById(triggerTag);
+    if (!isEligible(trigger)) return;
+    View target = outside(root, trigger, root.findViewById(popupTag), backward);
+    RnbaseDialogKeyboard.requestFocus(target == null ? trigger : target, false);
+  }
+
+  private static View parentView(View view) {
+    ViewParent parent = view.getParent();
+    return parent instanceof View ? (View) parent : null;
   }
 }

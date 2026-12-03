@@ -7,7 +7,7 @@ export default definePatch({
       createMenusEdits(root, file);
     after(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';",
+      "\nimport { useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu, NativePopupTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';\nimport { getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';",
     );
     edits.push(
       importFrom("../../internals/useOpenChangeComplete").replace(
@@ -49,10 +49,6 @@ export default definePatch({
       "jsx_opening_element",
       (node) => node.field("name")?.text() === "FloatingFocusManager",
       "Menu FocusManager",
-    );
-    after(
-      find("const mounted = store.useState('mounted');"),
-      "\n  const modal = store.useState('modal');",
     );
     after(
       requireNode(manager.field("name"), "name"),
@@ -125,6 +121,35 @@ export default definePatch({
     after(
       find("const listElement = store.useState('listElement');"),
       `
+  const tabBoundary = React.useContext(NativePopupTabContext);
+  const popupElement = store.useState('popupElement');
+  const modal = store.useState('modal');
+  const controlled = store.state.openProp !== undefined &&
+    lastOpenChangeReason !== REASONS.triggerHover;
+  React.useLayoutEffect(() => {
+    if (!tabBoundary || !open || modal || disabled || virtualFocus || parent.type !== undefined) return;
+    const popupTag = nativeHardwareMenuTag(popupElement);
+    const triggerTag = nativeHardwareMenuTag(activeTriggerElement);
+    if (popupTag == null || triggerTag == null) return;
+    return tabBoundary.register({
+      popupTag,
+      triggerTag,
+      backwardOnly: true,
+      resolveCommittedOrder: controlled,
+      onTab(event, moveFocus, controlledExit) {
+        const owner = getNativeDismissalStore();
+        if (!store.select('open') || (owner && owner !== store)) return;
+        const details = createChangeEventDetails(REASONS.focusOut, event as KeyboardEvent);
+        store.setOpen(false, details);
+        if (controlledExit && !details.isCanceled) {
+          requestAnimationFrame(() => {
+            if (!store.select('open') && store.select('lastOpenChangeReason') === REASONS.focusOut) moveFocus();
+          });
+        }
+      },
+    });
+  }, [activeTriggerElement, controlled, disabled, modal, open, parent.type, popupElement, store, tabBoundary, virtualFocus]);
+
   useNativeMenuDefaultInitialFocus(
     store,
     initialFocusProp === true ||

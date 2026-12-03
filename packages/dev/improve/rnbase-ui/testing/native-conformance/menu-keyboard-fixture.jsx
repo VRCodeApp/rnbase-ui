@@ -1,6 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { findNodeHandle, TextInput } from "react-native";
+import { findNodeHandle, StyleSheet, TextInput } from "react-native";
 import { PortalHost } from "@rnbase-ui/react/host";
 import {
   collectionAnchor,
@@ -52,6 +52,11 @@ jest.mock("react-native", () => {
                     menuTabAnchor: "Map",
                     dialogKeyboardMode: "String",
                     popoverTabBindings: "Array",
+                    popupTabBindings: "Array",
+                    ...(process.env.RNBASE_POPUP_TAB_MANAGER !== "popup" && {
+                      controlledPopupTabBindings: "Array",
+                      skipKeyboardTab: "boolean",
+                    }),
                   },
                 }
               : native.UIManager.getViewManagerConfig(name),
@@ -84,8 +89,16 @@ jest.mock("react-native", () => {
           if (options.supportedCommands.includes("focusMenuTabTarget")) {
             return {
               focusMenuTabTarget(scope, source, target) {
+                if (mockRecordTabCommand("focusMenuTabTarget", [source, target])) return;
                 if (hosts.get(source)?.deref()?.isFocused())
                   focus(target || triggerTags.get(scope));
+              },
+            };
+          }
+          if (options.supportedCommands.includes("focusControlledPopupTabTarget")) {
+            return {
+              focusControlledPopupTabTarget(_scope, ...args) {
+                mockRecordTabCommand("focusControlledPopupTabTarget", args);
               },
             };
           }
@@ -99,6 +112,13 @@ jest.mock("react-native", () => {
 
 let current;
 const refs = new Map();
+
+function mockRecordTabCommand(name, args) {
+  if (!current?.captureTabCommands) return false;
+  const { hosts, excluded } = readMenuTabCommit();
+  current.tabCommands.push({ name, args, commit: { hosts, excluded } });
+  return true;
+}
 
 afterEach(() => {
   current = undefined;
@@ -203,6 +223,7 @@ export async function renderMenuKeyboard(
     observeContainment = false,
     deliverFocusTransitions = false,
     wrapPortalHost = true,
+    captureTabCommands = false,
   } = {},
 ) {
   current = {
@@ -216,6 +237,8 @@ export async function renderMenuKeyboard(
     observeText,
     observeContainment,
     deliverFocusTransitions,
+    captureTabCommands,
+    tabCommands: [],
   };
   jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation(() => {
     const target = current.hosts.get(current.focused);
@@ -255,6 +278,52 @@ function observedElement(element) {
 
 function hostOf(element) {
   return current.hosts.get(idOf(observedElement(element))).host;
+}
+
+export function readMenuTabCommit() {
+  const all = (predicate) => screen.container.queryAll(predicate, { includeHidden: true });
+  const hosts = all((node) => current.hosts.has(idOf(node))).map((node) => ({
+    id: idOf(node),
+    tag: findNodeHandle(hostOf(node)),
+    accessible: node.props.accessible,
+    focusable: node.props.focusable,
+    tabIndex: node.props.tabIndex,
+    disabled: node.props.accessibilityState?.disabled,
+    display: StyleSheet.flatten(node.props.style)?.display,
+  }));
+  const scopes = all((node) => node.props["data-test-menu-key-scope"] === "");
+  return {
+    hosts,
+    menu: scopes.find((scope) => scope.props.menuTabAnchor)?.props.menuTabAnchor,
+    menuBindings: scopes.find((scope) => scope.props.menuTabAnchor)?.props.menuBindings,
+    triggerScope: scopes.find((scope) => scope.props.menuTrigger)?.props.inputTag,
+    popover: scopes.flatMap((scope) => scope.props.popoverTabBindings ?? []),
+    popup: scopes.flatMap((scope) => scope.props.popupTabBindings ?? []),
+    controlled: scopes.flatMap((scope) => scope.props.controlledPopupTabBindings ?? []),
+    excluded: scopes
+      .filter((scope) => scope.props.skipKeyboardTab)
+      .map((scope) => scope.props.inputTag),
+    commands: current.tabCommands.slice(),
+  };
+}
+
+export async function deliverCapturedMenuTab(payload) {
+  await deliverFocus();
+  const scopes = screen.container.queryAll(
+    (node) => node.props["data-test-menu-key-scope"] === "",
+    { includeHidden: true },
+  );
+  const source = current.hosts.get(current.focused)?.host;
+  expect(findNodeHandle(source)).toBe(payload.focusedTag);
+  const scope = scopes.find((node) =>
+    payload.popoverTabBinding === undefined
+      ? node.props.menuTabAnchor && bindingsFor(node, payload.focusedTag, "Tab")
+      : node.props.controlledPopupTabBindings?.some(
+          (entry) => entry.id === payload.popoverTabBinding,
+        ),
+  );
+  expect(scope).toBeDefined();
+  await fireEvent(scope, "hardwareKey", collectionKeyEvent({ ...payload, target: source }));
 }
 
 export function expectMenuFocus(element, negated) {
@@ -586,6 +655,33 @@ export async function pressBoundMenuTab(source, destination, anchor, backward = 
   await fireEvent(scope, "hardwareKey", event);
   await current.layout();
   await deliverFocus();
+}
+
+export function bindPopupTab(popup, trigger, backwardOnly) {
+  const popupTag = findNodeHandle(hostOf(popup));
+  const triggerTag = findNodeHandle(hostOf(trigger));
+  const scope = screen.container.queryAll(
+    (child) => child.props["data-test-menu-key-scope"] === "" && !!child.props.popupTabBindings,
+    { includeHidden: true },
+  )[0];
+  const binding = scope?.props.popupTabBindings.find((entry) => entry.popupTag === popupTag);
+  expect(binding).toEqual({ id: expect.any(Number), popupTag, triggerTag, backwardOnly });
+  return async (source, shiftKey) => {
+    await deliverFocus();
+    expectMenuFocus(source);
+    const host = hostOf(source);
+    const event = collectionKeyEvent({
+      key: "Tab",
+      shiftKey,
+      focusedTag: findNodeHandle(host),
+      popupTabBinding: binding.id,
+      target: host,
+    });
+    await fireEvent(scope, "hardwareKey", event);
+    await current.layout();
+    await deliverFocus();
+    return event.nativeEvent;
+  };
 }
 
 async function dispatchMenuHostEvent(target, name, event) {

@@ -18,6 +18,7 @@
     "#collection-controls-source": "./collection-controls-source.cjs",
     "#collection-gaps": "./collection-gaps.cjs",
     "#collection-source": "./collection-source.cjs",
+    "#controlled-trigger-order-keys": "./controlled-trigger-order-keys.json",
     "#combobox-autofill-cases": "./combobox-autofill-cases.cjs",
     "#combobox-autofill-events": "./android-number-field-autofill/combobox-autofill-events.json",
     "#combobox-composing-edits": "./android-number-field-autofill/combobox-composing-edits.json",

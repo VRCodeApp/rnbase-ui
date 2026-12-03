@@ -1,0 +1,54 @@
+{
+  "Menu-backward": {
+    "source": "trigger",
+    "beforeClose": "candidate",
+    "controlled": true,
+    "event": {
+      "shiftKey": true,
+      "ctrlKey": false,
+      "repeat": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Tab"
+    }
+  },
+  "Menu-forward": {
+    "source": "inside",
+    "beforeClose": "candidate",
+    "controlled": false,
+    "event": {
+      "shiftKey": false,
+      "ctrlKey": false,
+      "repeat": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Tab"
+    }
+  },
+  "Popover-backward": {
+    "source": "trigger",
+    "beforeClose": "candidate",
+    "controlled": true,
+    "event": {
+      "shiftKey": true,
+      "ctrlKey": false,
+      "repeat": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Tab"
+    }
+  },
+  "Popover-forward": {
+    "source": "inside",
+    "beforeClose": "candidate",
+    "controlled": true,
+    "event": {
+      "shiftKey": false,
+      "ctrlKey": false,
+      "repeat": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Tab"
+    }
+  }
+}

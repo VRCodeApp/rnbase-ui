@@ -1263,6 +1263,8 @@ const buttonFormSubmit =
 const buttonFormReset =
   "useButton › event handlers › key: Space preserves native reset semantics on composite buttons";
 const buttonFormNativeSubmit = "submits the native Form once on composite Space keydown";
+const buttonFormNativeReset =
+  "dispatches one cancellable native Form reset on composite Space keydown";
 
 const markOthersFile = "utils/popups/focus/markOthers.test.ts";
 const modalSiblingFile = "modal-sibling-exposure.native.test.tsx";
@@ -1363,6 +1365,12 @@ const dedicatedCases = {
         title: buttonFormSubmit,
         nativeTitle: buttonFormNativeSubmit,
         parameterTitles: () => [buttonFormNativeSubmit],
+      },
+      {
+        line: 536,
+        title: buttonFormReset,
+        nativeTitle: buttonFormNativeReset,
+        parameterTitles: () => [buttonFormNativeReset],
       },
     ],
   },
@@ -1772,16 +1780,8 @@ function utilityDisposition(file, title) {
   if (file === `src/${compositeRoot}` && compositeRootGaps.has(title)) {
     return { ...classified, ...compositeRootGaps.get(title) };
   }
-  if (file === `src/${useButton}` && title === buttonFormSubmit) {
+  if (file === `src/${useButton}` && (title === buttonFormSubmit || title === buttonFormReset)) {
     return classified;
-  }
-  if (file === `src/${useButton}` && title === buttonFormReset) {
-    return {
-      ...classified,
-      status: "browser-only",
-      reason:
-        'The native Button and Form accept type="reset" and onReset in their declarations, but the native Form has no reset action or event dispatch. The reset-typed Button can activate without resetting fields or calling onReset.',
-    };
   }
   if (file === `src/${useButton}` && title.includes("dev warnings")) {
     return {
@@ -1845,7 +1845,10 @@ function utilityDisposition(file, title) {
 const nativeContracts = {
   [buttonFormSuite]: {
     "lets consumers cancel composite keyboard activation and the submit action": 1,
-    "activates a reset-typed Button without a native Form reset route": 1,
+    "restores the mounted uncontrolled text fields and preserves app-owned values": 1,
+    "ignores disabled and consumer-cancelled reset activations": 1,
+    "resets only the explicit owner and its associated text fields": 1,
+    "discards validation still pending for the pre-reset edit": 1,
   },
   [compositeDisabledSuite]: {
     "updates disabled eligibility on the same host and clears registration on removal": 1,
@@ -1945,6 +1948,13 @@ const behaviorResiduals = [
     title: buttonFormSubmit,
     remaining:
       "The stock Button registered by Toolbar.Button submits the native Form on delivered Space keydown and does not submit again on keyup. HTML form default actions and platform focus and hardware key delivery remain outside this renderer replay.",
+  },
+  {
+    file: `src/${useButton}`,
+    line: 536,
+    title: buttonFormReset,
+    remaining:
+      "After requested and simulated focus, the stock Button rendered by Toolbar.Button delivers one cancellable reset to its native Form on Space keydown. A separate keyup leaves the reset count and vetoed field value unchanged. Browser form default actions, OS focus, and hardware key delivery remain outside this renderer replay.",
   },
   {
     file: `src/${anchorPositioningFile}`,

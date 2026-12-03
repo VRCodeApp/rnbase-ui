@@ -22,6 +22,7 @@ import com.facebook.react.bridge.JavaOnlyMap;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
+import com.facebook.react.uimanager.ReactStylesDiffMap;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
@@ -40,6 +41,8 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 })
 @LooperMode(LooperMode.Mode.PAUSED)
 public class TriggerFocusDialogTest {
+  private enum TabBinding { LEGACY, BOUNDARY, CONTROLLED, COMBINED }
+
   @Test public void menuForward() { verify(true, false, true); }
   @Test public void menuBackward() { verify(true, true, true); }
   @Test public void popoverForward() { verify(false, false, true); }
@@ -47,7 +50,31 @@ public class TriggerFocusDialogTest {
   @Test public void menuWithUnrelatedAnchorUsesStockTraversal() { verify(true, true, false); }
   @Test public void popoverWithUnrelatedAnchorUsesStockTraversal() { verify(false, true, false); }
 
+  @Test public void menuControlledBackwardKeepsTheDialogTrap() {
+    verify(true, true, true, TabBinding.COMBINED);
+  }
+
+  @Test public void popoverControlledBackwardKeepsTheDialogTrap() {
+    verify(false, true, true, TabBinding.COMBINED);
+  }
+
+  @Test public void popoverBoundaryBackwardKeepsTheDialogTrap() {
+    verify(false, true, true, TabBinding.BOUNDARY);
+  }
+
+  @Test public void popoverWithOnlyControlledBindingKeepsTheDialogTrap() {
+    verify(false, true, true, TabBinding.CONTROLLED);
+  }
+
+  @Test public void popoverWithUnrelatedControlledTriggerUsesStockTraversal() {
+    verify(false, true, false, TabBinding.COMBINED);
+  }
+
   private void verify(boolean menu, boolean backward, boolean matchingTrigger) {
+    verify(menu, backward, matchingTrigger, TabBinding.LEGACY);
+  }
+
+  private void verify(boolean menu, boolean backward, boolean matchingTrigger, TabBinding binding) {
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
         ReactNativeFeatureFlagsLocalAccessor::new);
     var events = AndroidMenuTabBridgeTest.EventBridge.events;
@@ -116,9 +143,19 @@ public class TriggerFocusDialogTest {
               JavaOnlyMap.of("tag", child.getId(), "keys", JavaOnlyArray.of("Tab"))));
           manager.setMenuTabAnchor(popup,
               JavaOnlyMap.of("tag", anchorTag, "backwardOnly", false));
-        } else {
+        } else if (binding == TabBinding.LEGACY) {
           manager.setPopoverTabBindings(host, JavaOnlyArray.of(JavaOnlyMap.of(
               "id", 1, "popupTag", popupHost.getId(), "triggerTag", anchorTag)));
+        }
+        JavaOnlyArray bindings = JavaOnlyArray.of(JavaOnlyMap.of(
+            "id", 1, "popupTag", popupHost.getId(), "triggerTag", anchorTag, "backwardOnly", menu));
+        if (binding == TabBinding.BOUNDARY || binding == TabBinding.COMBINED) {
+          manager.updateProperties(host,
+              new ReactStylesDiffMap(JavaOnlyMap.of("popupTabBindings", bindings)));
+        }
+        if (binding == TabBinding.CONTROLLED || binding == TabBinding.COMBINED) {
+          manager.updateProperties(host,
+              new ReactStylesDiffMap(JavaOnlyMap.of("controlledPopupTabBindings", bindings)));
         }
         layout(host, parent, triggerRegistration, inside, trigger, backward);
         popup.layout(0, 96, 240, 144);

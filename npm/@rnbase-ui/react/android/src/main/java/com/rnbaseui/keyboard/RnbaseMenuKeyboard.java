@@ -103,7 +103,8 @@ final class RnbaseMenuKeyboard {
     for (View next = finder.findNextFocus((ViewGroup) group, anchor, View.FOCUS_FORWARD);
         next != null && visited.add(next);
         next = finder.findNextFocus((ViewGroup) group, next, View.FOCUS_FORWARD)) {
-      if (next != group && eligible(next) && nearestBoundary(next, isMenuBoundary) == anchorMenu
+      if (next != group && eligible(next) && !RnbaseHardwareKeyScope.skipsKeyboardTab(next)
+          && nearestBoundary(next, isMenuBoundary) == anchorMenu
           && nearestBoundary(next, isDialogBoundary) == dialog && next != excludedScope
           && (excludedScope == null || nearestBoundary(next, view -> view == excludedScope) == null)) {
         return next;
@@ -127,8 +128,9 @@ final class RnbaseMenuKeyboard {
   void moveFocus(int sourceTag, int destinationTag, int triggerTag) {
     View root = scope.getRootView();
     View current = root.findFocus();
-    // A consumer can focus an editor while accepting the close.
-    if (current != null && current.getId() != sourceTag) return;
+    // Preserve consumer focus. Android can fall back to the trigger when unmounting the source.
+    if (current != null && current.getId() != sourceTag
+        && (current.getId() != triggerTag || root.findViewById(sourceTag) != null)) return;
     View target;
     if (triggerTag > 0 && destinationTag != triggerTag) {
       // A controlled Menu can change its trigger's neighbors while accepting Tab.

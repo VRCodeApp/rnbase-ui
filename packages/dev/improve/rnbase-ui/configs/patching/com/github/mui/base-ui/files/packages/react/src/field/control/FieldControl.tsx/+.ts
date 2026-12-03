@@ -34,7 +34,11 @@ import { useFieldItemContext } from "../item/FieldItemContext";`,
       );
       module.replace(
         'import type { BaseUIChangeEventDetails } from "../../internals/createBaseUIEventDetails" ;',
-        `import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from "../root/useFieldValidation.native";
+        `import {
+  REQUIRED_CONSTRAINT,
+  resetNativeFieldValidation,
+  useNativeFieldConstraint,
+} from "../root/useFieldValidation.native";
 
 import { NativeStandaloneField } from "../root/NativeStandaloneField.native";
 
@@ -165,6 +169,24 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
 
   const enabled = !disabled;
   const register = useRegisterFieldControl(inputRef, id, controlledValue, getValue, enabled, nameProp);
+  const restoreDefault = useStableCallback(() => {
+    enterValidationTimeout.clear();
+    editedValue.current = undefined;
+    // Reconcile the default with the mounted TextInput's last native edit.
+    restoringEdit.current = true;
+    setValueOverride(defaultText);
+    if (resetNativeFieldValidation(validation, inputRef, defaultText)) {
+      setTouched(false);
+      setDirty(false);
+      setFilled(defaultText !== "");
+    }
+  });
+  const registerResetter = formOwner?.registerResetter;
+  React.useLayoutEffect(() => {
+    if (!isControlled) return registerResetter?.(restoreDefault);
+    return undefined;
+  }, [isControlled, registerResetter, restoreDefault]);
+
   useNativeFieldConstraint(validation, inputRef, enabled, (valueToValidate) => {
     let text = String(valueToValidate ?? "");
     if (componentProps.type === "email") {
@@ -256,7 +278,8 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
         return;
       }
       editedValue.current = text;
-      register(text);
+      // Keep the active registration reading from getValue so reset can restore its value in place.
+      register(undefined);
       clearErrors(name);
       setDirty(text !== (validityData.initialValue ?? ""));
       setFilled(text !== "");

@@ -640,7 +640,8 @@ React.useLayoutEffect(() => {
         // A handled Tab close prevents traversal. A native focus-out already has a destination.
         const focusOut = details.reason === "focus-out";
         const tabClose = restoreFocusOnTabClose && focusOut &&
-          event != null && "key" in event && event.key === "Tab" && !("menuTabTarget" in event);
+          event != null && "key" in event && event.key === "Tab" &&
+          !("menuTabTarget" in event || "popupTabBinding" in event);
         const keyboard = tabClose || details.reason === "escape-key" ||
           (details.reason === "item-press" && event != null &&
             (isNativeKeyboardActivation(event) || "key" in event || event.type?.startsWith("key")));

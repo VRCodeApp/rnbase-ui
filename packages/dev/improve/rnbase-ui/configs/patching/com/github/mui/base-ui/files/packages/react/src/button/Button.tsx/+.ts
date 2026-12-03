@@ -73,7 +73,7 @@ const disabled = Boolean(disabledProp || fieldset?.disabled);`,
         body.replace(
           "const { getButtonProps",
           `const keyboardTarget = React.useRef<HTMLElement>(null);
-const keyboard = useNativeButtonKeyboard(keyboardTarget, !nativeButton && !disabled);
+const keyboard = useNativeButtonKeyboard(keyboardTarget, !nativeButton && !disabled, elementProps.tabIndex === -1);
 const { getButtonProps, buttonRef } = useButton({
     disabled,
     focusableWhenDisabled,
@@ -91,8 +91,11 @@ const element = useRenderElement("button", componentProps, {
     props: [
       {
         onClick(event) {
-          if (type === "submit" && !isNativeEventPrevented(event)) {
+          if (isNativeEventPrevented(event)) return;
+          if (type === "submit") {
             nativeForm?.submit(event, buttonRef.current);
+          } else if (type === "reset") {
+            nativeForm?.reset(event);
           }
         },
       },
