@@ -1,11 +1,14 @@
 import * as React from "react";
-import { Animated } from "react-native";
+import { Animated, StyleSheet } from "react-native";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import {
   act,
   fireEvent,
   isHiddenFromAccessibility,
   render,
   screen,
+  waitFor,
+  within,
 } from "@testing-library/react-native";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Popover } from "@rnbase-ui/react/popover";
@@ -15,6 +18,16 @@ import { registerSharedHelper } from "#shared-upstream";
 
 type ViewportFixture = {
   createComponent: (props: {
+    root?: { open: boolean };
+    positioner?: {
+      "data-testid": string;
+      side: Side;
+      anchor: {
+        measureInWindow(receive: (x: number, y: number, w: number, h: number) => void): void;
+      };
+      collisionAvoidance: { side: "none" };
+    };
+    popup?: { "data-testid": string };
     triggers: Array<{
       children: string;
       payload?: string | number | undefined;
@@ -26,6 +39,25 @@ type ViewportFixture = {
   }) => React.JSX.Element;
   openOn: "click" | "focus";
 };
+
+type Side = "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end";
+type PhysicalSide = "top" | "bottom" | "left" | "right";
+type AnchorCase = { side: Side; direction: "ltr" | "rtl"; edge: PhysicalSide };
+
+const anchorCases: AnchorCase[] = [
+  { side: "top", direction: "ltr", edge: "top" },
+  { side: "top", direction: "rtl", edge: "top" },
+  { side: "bottom", direction: "ltr", edge: "bottom" },
+  { side: "bottom", direction: "rtl", edge: "bottom" },
+  { side: "left", direction: "ltr", edge: "left" },
+  { side: "left", direction: "rtl", edge: "left" },
+  { side: "right", direction: "ltr", edge: "right" },
+  { side: "right", direction: "rtl", edge: "right" },
+  { side: "inline-start", direction: "ltr", edge: "left" },
+  { side: "inline-start", direction: "rtl", edge: "right" },
+  { side: "inline-end", direction: "ltr", edge: "right" },
+  { side: "inline-end", direction: "rtl", edge: "left" },
+];
 
 function registerNative({ createComponent, openOn }: ViewportFixture) {
   const element = (transitionDuration: number) =>
@@ -59,6 +91,52 @@ function registerNative({ createComponent, openOn }: ViewportFixture) {
   }
 
   describe("Viewport conformance", () => {
+    it.each(anchorCases)(
+      "anchors the popup for side=$side in $direction mode",
+      async ({ side, direction, edge }) => {
+        const component = createComponent({
+          root: { open: true },
+          triggers: [
+            {
+              children: "Trigger",
+              "data-testid": "trigger",
+              style: { position: "absolute", left: 140, top: 124 },
+            },
+          ],
+          positioner: {
+            "data-testid": "positioner",
+            side,
+            anchor: { measureInWindow: (receive) => receive(140, 124, 40, 24) },
+            collisionAvoidance: { side: "none" },
+          },
+          popup: { "data-testid": "popup" },
+          viewport: { "data-testid": "viewport", transitionDuration: 0 },
+          renderContent: () => "Content",
+        });
+        await render(<DirectionProvider direction={direction}>{component}</DirectionProvider>);
+        const positioner = screen.getByTestId("positioner");
+        const popup = within(positioner).getByTestId("popup");
+        expect(within(popup).getByTestId("viewport")).toHaveTextContent("Content");
+        for (const { width, height } of [
+          { width: 80, height: 40 },
+          { width: 116, height: 64 },
+        ]) {
+          await fireEvent.layout(positioner, { x: 0, y: 0, width, height });
+          const origin = {
+            top: { left: 160 - width / 2, top: 124 - height },
+            bottom: { left: 160 - width / 2, top: 148 },
+            left: { left: 140 - width, top: 136 - height / 2 },
+            right: { left: 180, top: 136 - height / 2 },
+          }[edge];
+          await waitFor(() => expect(positioner).toHaveStyle({ position: "absolute", ...origin }));
+          const popupStyle = StyleSheet.flatten(popup.props.style) ?? {};
+          for (const inset of ["left", "top", "right", "bottom"] as const) {
+            expect(popupStyle[inset] ?? 0).toBe(0);
+          }
+          expect(popup).toBeVisible();
+        }
+      },
+    );
     describe("morphing containers", () => {
       beforeEach(() => {
         jest.useFakeTimers();
