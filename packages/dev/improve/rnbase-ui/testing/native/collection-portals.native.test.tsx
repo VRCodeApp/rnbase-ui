@@ -436,55 +436,59 @@ describe("explicit native portal destinations", () => {
     },
   );
 
-  it("attaches to a later callback-ref host and reconnects after its removal", async () => {
-    jest.useFakeTimers();
-    const destination = React.createRef<PortalHostHandle>();
-    const publicRef = React.createRef<React.ComponentRef<typeof View>>();
+  it.each([false, true])(
+    "attaches to a later callback-ref host and reconnects after its removal (nearest=%s)",
+    async (nearest) => {
+      jest.useFakeTimers();
+      const destination = React.createRef<PortalHostHandle>();
+      const publicRef = React.createRef<React.ComponentRef<typeof View>>();
 
-    function HostSwitch() {
-      const [visible, setVisible] = React.useState(false);
-      const attach = React.useCallback((handle: PortalHostHandle | null) => {
-        destination.current = handle;
-      }, []);
+      function HostSwitch() {
+        const [visible, setVisible] = React.useState(false);
+        const attach = React.useCallback((handle: PortalHostHandle | null) => {
+          destination.current = handle;
+        }, []);
 
-      return (
+        return (
+          <>
+            <Pressable testID="toggle-destination" onPress={() => setVisible(!visible)} />
+            {visible && <PortalHost ref={attach} testID="later-host" />}
+          </>
+        );
+      }
+
+      const tree = (
         <>
-          <Pressable testID="toggle-destination" onPress={() => setVisible(!visible)} />
-          {visible && <PortalHost ref={attach} testID="later-host" />}
+          <HostSwitch />
+          <AppContext.Provider value="detached portal">
+            <PortalContent container={destination} publicRef={publicRef} />
+          </AppContext.Provider>
         </>
       );
-    }
+      await render(nearest ? <PortalHost>{tree}</PortalHost> : tree);
 
-    await render(
-      <>
-        <HostSwitch />
-        <AppContext.Provider value="detached portal">
-          <PortalContent container={destination} publicRef={publicRef} />
-        </AppContext.Provider>
-      </>,
-    );
+      const toggle = screen.getByTestId("toggle-destination");
+      expect(publicRef.current).toBeNull();
+      expect(screen.queryByText("detached portal")).toBeNull();
+      await fireEvent.press(toggle);
+      const firstDestination = destination.current;
+      const firstPortal = publicRef.current;
+      expect(firstDestination).toBeTruthy();
+      expect(firstPortal).toBeTruthy();
+      expect(within(screen.getByTestId("later-host")).getByText("detached portal")).toBeVisible();
 
-    const toggle = screen.getByTestId("toggle-destination");
-    expect(publicRef.current).toBeNull();
-    expect(screen.queryByText("detached portal")).toBeNull();
-    await fireEvent.press(toggle);
-    const firstDestination = destination.current;
-    const firstPortal = publicRef.current;
-    expect(firstDestination).toBeTruthy();
-    expect(firstPortal).toBeTruthy();
-    expect(within(screen.getByTestId("later-host")).getByText("detached portal")).toBeVisible();
+      await fireEvent.press(toggle);
+      expect(destination.current).toBeNull();
+      expect(publicRef.current).toBeNull();
+      expect(screen.queryByText("detached portal")).toBeNull();
+      expect(firstDestination!.destination.snapshot()).toHaveLength(0);
 
-    await fireEvent.press(toggle);
-    expect(destination.current).toBeNull();
-    expect(publicRef.current).toBeNull();
-    expect(screen.queryByText("detached portal")).toBeNull();
-    expect(firstDestination!.destination.snapshot()).toHaveLength(0);
-
-    await fireEvent.press(toggle);
-    expect(destination.current).not.toBe(firstDestination);
-    expect(publicRef.current).not.toBe(firstPortal);
-    expect(within(screen.getByTestId("later-host")).getByText("detached portal")).toBeVisible();
-  });
+      await fireEvent.press(toggle);
+      expect(destination.current).not.toBe(firstDestination);
+      expect(publicRef.current).not.toBe(firstPortal);
+      expect(within(screen.getByTestId("later-host")).getByText("detached portal")).toBeVisible();
+    },
+  );
 
   it("does not schedule frame checks while an explicit host stays absent", async () => {
     jest.useFakeTimers();

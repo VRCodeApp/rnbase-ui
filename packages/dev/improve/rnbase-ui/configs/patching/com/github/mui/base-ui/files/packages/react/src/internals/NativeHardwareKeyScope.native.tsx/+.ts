@@ -109,6 +109,7 @@ interface ScopeProps extends ViewProps {
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
   inputTag?: number | undefined;
   buttonActivation?: boolean | undefined;
+  sliderThumb?: boolean | undefined;
   menuTrigger?: boolean | undefined;
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
   menuTabAnchor?: NativeMenuTabAnchor | undefined;
@@ -139,6 +140,7 @@ export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const hasNativeOtpComposition = scopeProps?.otpComposition != null;
 const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const hasNativeComboboxTab = scopeProps?.comboboxTabBindings != null;
+const hasNativeSliderThumb = scopeProps?.sliderThumb != null;
 const buttonCommands = scopeProps?.buttonActivation != null
   ? codegenNativeCommands<{
       activateButton: (
@@ -399,6 +401,28 @@ const escape: readonly NativeHardwareKey[] = ["Escape"];
 const none: readonly NativeHardwareKey[] = [];
 const noTargets: readonly NativeHardwareMenuTarget[] = [];
 const buttonActivationKeys: readonly NativeHardwareKey[] = ["Enter", " "];
+
+export function useNativeSliderThumbKeyboard(
+  targetRef: React.RefObject<HTMLElement | null>,
+  enabled: boolean,
+) {
+  const [tag, setTag] = React.useState<number | null>(null);
+  const active = hasNativeSliderThumb && enabled;
+  React.useLayoutEffect(() => {
+    const host = targetRef.current as unknown as React.ComponentRef<typeof View> | null;
+    setTag(active && typeof host?.setNativeProps === "function" ? findNodeHandle(host) : null);
+  });
+  return active && HardwareScope && tag != null ? (
+    <HardwareScope
+      inputTag={tag}
+      sliderThumb
+      keyBindings={none}
+      style={styles.registration}
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+    />
+  ) : null;
+}
 
 /** Deliver real RN key and click events for an opted-in custom Button host. */
 export function useNativeButtonKeyboard(

@@ -1,0 +1,3850 @@
+[
+  {
+    "case": ["Wide", false, "blank"],
+    "control": {
+      "command": ["press", "label=\"Wide keep off\""],
+      "start": 1796321154000,
+      "end": 1796321157182
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321157008,
+        "kind": "rect",
+        "trial": 1,
+        "name": "File-trigger",
+        "tag": 376,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321157008,
+        "kind": "rect",
+        "trial": 1,
+        "name": "Edit-trigger",
+        "tag": 382,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321157007,
+        "kind": "rect",
+        "trial": 1,
+        "name": "bar",
+        "tag": 386,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321157008,
+        "kind": "rect",
+        "trial": 1,
+        "name": "blank",
+        "tag": 384,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321165345,
+        "kind": "rect",
+        "trial": 1,
+        "name": "File-positioner",
+        "tag": 812,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321165347,
+        "kind": "rect",
+        "trial": 1,
+        "name": "File-popup",
+        "tag": 810,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321161740,
+      "end": 1796321165399
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 285, 311, 0, -105, 700],
+      "start": 1796321170093,
+      "end": 1796321174006
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321176867,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321176867,
+      "end": 1796321179865
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321182677
+  },
+  {
+    "case": ["Wide", false, "trigger"],
+    "control": {
+      "command": ["press", "label=\"Wide keep off\""],
+      "start": 1796321182677,
+      "end": 1796321186289
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321185956,
+        "kind": "rect",
+        "trial": 2,
+        "name": "File-trigger",
+        "tag": 870,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321185957,
+        "kind": "rect",
+        "trial": 2,
+        "name": "Edit-trigger",
+        "tag": 876,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321185956,
+        "kind": "rect",
+        "trial": 2,
+        "name": "bar",
+        "tag": 880,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321185957,
+        "kind": "rect",
+        "trial": 2,
+        "name": "blank",
+        "tag": 878,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321192844,
+        "kind": "rect",
+        "trial": 2,
+        "name": "File-positioner",
+        "tag": 1306,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321192845,
+        "kind": "rect",
+        "trial": 2,
+        "name": "File-popup",
+        "tag": 1304,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321188578,
+      "end": 1796321192794
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 65, 311, 0, -105, 700],
+      "start": 1796321196403,
+      "end": 1796321198793
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321200643,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321200643,
+      "end": 1796321203098
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321205382
+  },
+  {
+    "case": ["Wide", false, "list"],
+    "control": {
+      "command": ["press", "label=\"Wide keep off\""],
+      "start": 1796321205388,
+      "end": 1796321208218
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321208040,
+        "kind": "rect",
+        "trial": 3,
+        "name": "File-trigger",
+        "tag": 1364,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321208040,
+        "kind": "rect",
+        "trial": 3,
+        "name": "Edit-trigger",
+        "tag": 1370,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321208040,
+        "kind": "rect",
+        "trial": 3,
+        "name": "bar",
+        "tag": 1374,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321208040,
+        "kind": "rect",
+        "trial": 3,
+        "name": "blank",
+        "tag": 1372,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321213646,
+        "kind": "rect",
+        "trial": 3,
+        "name": "File-positioner",
+        "tag": 1800,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321213646,
+        "kind": "rect",
+        "trial": 3,
+        "name": "File-popup",
+        "tag": 1798,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321210644,
+      "end": 1796321213596
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 500, 0, -105, 700],
+      "start": 1796321215417,
+      "end": 1796321218277
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 93.67,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321220861,
+    "close": {
+      "command": ["press", 65, 311],
+      "start": 1796321220861,
+      "end": 1796321223113
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 93.67,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321226538
+  },
+  {
+    "case": ["Narrow", false, "blank"],
+    "control": {
+      "command": ["press", "label=\"Narrow keep off\""],
+      "start": 1796321226539,
+      "end": 1796321230338
+    },
+    "closedBefore": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321230056,
+        "kind": "rect",
+        "trial": 4,
+        "name": "File-trigger",
+        "tag": 1858,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321230056,
+        "kind": "rect",
+        "trial": 4,
+        "name": "Edit-trigger",
+        "tag": 1864,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321230056,
+        "kind": "rect",
+        "trial": 4,
+        "name": "bar",
+        "tag": 1868,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321230056,
+        "kind": "rect",
+        "trial": 4,
+        "name": "blank",
+        "tag": 1866,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321235228,
+        "kind": "rect",
+        "trial": 4,
+        "name": "File-positioner",
+        "tag": 2294,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321235229,
+        "kind": "rect",
+        "trial": 4,
+        "name": "File-popup",
+        "tag": 2292,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321233084,
+      "end": 1796321235184
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 285, 311, 0, -105, 700],
+      "start": 1796321237004,
+      "end": 1796321238895
+    },
+    "after": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "File",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 243,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321241705,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321241705,
+      "end": 1796321243613
+    },
+    "closedAfter": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321246954
+  },
+  {
+    "case": ["Narrow", false, "trigger"],
+    "control": {
+      "command": ["press", "label=\"Narrow keep off\""],
+      "start": 1796321246958,
+      "end": 1796321250052
+    },
+    "closedBefore": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321249878,
+        "kind": "rect",
+        "trial": 5,
+        "name": "File-trigger",
+        "tag": 2352,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321249878,
+        "kind": "rect",
+        "trial": 5,
+        "name": "Edit-trigger",
+        "tag": 2358,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321249877,
+        "kind": "rect",
+        "trial": 5,
+        "name": "bar",
+        "tag": 2362,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321249878,
+        "kind": "rect",
+        "trial": 5,
+        "name": "blank",
+        "tag": 2360,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321255078,
+        "kind": "rect",
+        "trial": 5,
+        "name": "File-positioner",
+        "tag": 2788,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321255078,
+        "kind": "rect",
+        "trial": 5,
+        "name": "File-popup",
+        "tag": 2786,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321252669,
+      "end": 1796321255023
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 65, 311, 0, -105, 700],
+      "start": 1796321257288,
+      "end": 1796321259713
+    },
+    "after": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321261991,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321261991,
+      "end": 1796321264140
+    },
+    "closedAfter": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321265781
+  },
+  {
+    "case": ["Narrow", false, "list"],
+    "control": {
+      "command": ["press", "label=\"Narrow keep off\""],
+      "start": 1796321265781,
+      "end": 1796321269214
+    },
+    "closedBefore": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321269042,
+        "kind": "rect",
+        "trial": 6,
+        "name": "File-trigger",
+        "tag": 2848,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321269043,
+        "kind": "rect",
+        "trial": 6,
+        "name": "Edit-trigger",
+        "tag": 2854,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321269042,
+        "kind": "rect",
+        "trial": 6,
+        "name": "bar",
+        "tag": 2858,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321269043,
+        "kind": "rect",
+        "trial": 6,
+        "name": "blank",
+        "tag": 2856,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321273613,
+        "kind": "rect",
+        "trial": 6,
+        "name": "File-positioner",
+        "tag": 3284,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321273614,
+        "kind": "rect",
+        "trial": 6,
+        "name": "File-popup",
+        "tag": 3282,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321272075,
+      "end": 1796321273574
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 140, 500, 0, -105, 700],
+      "start": 1796321275019,
+      "end": 1796321277427
+    },
+    "after": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 93.67,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321280179,
+    "close": {
+      "command": ["press", 65, 311],
+      "start": 1796321280179,
+      "end": 1796321282490
+    },
+    "closedAfter": {
+      "mode": "Narrow",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 93.67,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321284802
+  },
+  {
+    "case": ["Nonmodal", false, "blank"],
+    "control": {
+      "command": ["press", "label=\"Nonmodal keep off\""],
+      "start": 1796321284802,
+      "end": 1796321287417
+    },
+    "closedBefore": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321287225,
+        "kind": "rect",
+        "trial": 7,
+        "name": "File-trigger",
+        "tag": 3344,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321287225,
+        "kind": "rect",
+        "trial": 7,
+        "name": "Edit-trigger",
+        "tag": 3350,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321287225,
+        "kind": "rect",
+        "trial": 7,
+        "name": "bar",
+        "tag": 3354,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321287225,
+        "kind": "rect",
+        "trial": 7,
+        "name": "blank",
+        "tag": 3352,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321292978,
+        "kind": "rect",
+        "trial": 7,
+        "name": "File-positioner",
+        "tag": 3778,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321292978,
+        "kind": "rect",
+        "trial": 7,
+        "name": "File-popup",
+        "tag": 3776,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321290399,
+      "end": 1796321292992
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 285, 311, 0, -105, 700],
+      "start": 1796321295043,
+      "end": 1796321297065
+    },
+    "after": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321298628,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321298629,
+      "end": 1796321300237
+    },
+    "closedAfter": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321301678
+  },
+  {
+    "case": ["Nonmodal", false, "trigger"],
+    "control": {
+      "command": ["press", "label=\"Nonmodal keep off\""],
+      "start": 1796321301679,
+      "end": 1796321303393
+    },
+    "closedBefore": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321303205,
+        "kind": "rect",
+        "trial": 8,
+        "name": "File-trigger",
+        "tag": 3828,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321303205,
+        "kind": "rect",
+        "trial": 8,
+        "name": "Edit-trigger",
+        "tag": 3834,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321303205,
+        "kind": "rect",
+        "trial": 8,
+        "name": "bar",
+        "tag": 3838,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321303206,
+        "kind": "rect",
+        "trial": 8,
+        "name": "blank",
+        "tag": 3836,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321306612,
+        "kind": "rect",
+        "trial": 8,
+        "name": "File-positioner",
+        "tag": 4262,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321306612,
+        "kind": "rect",
+        "trial": 8,
+        "name": "File-popup",
+        "tag": 4260,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321305005,
+      "end": 1796321306561
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 65, 311, 0, -105, 700],
+      "start": 1796321308071,
+      "end": 1796321310119
+    },
+    "after": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321311984,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321311984,
+      "end": 1796321313722
+    },
+    "closedAfter": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321315507
+  },
+  {
+    "case": ["Nonmodal", false, "list"],
+    "control": {
+      "command": ["press", "label=\"Nonmodal keep off\""],
+      "start": 1796321315508,
+      "end": 1796321318477
+    },
+    "closedBefore": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321318290,
+        "kind": "rect",
+        "trial": 9,
+        "name": "File-trigger",
+        "tag": 4312,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321318290,
+        "kind": "rect",
+        "trial": 9,
+        "name": "Edit-trigger",
+        "tag": 4318,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321318290,
+        "kind": "rect",
+        "trial": 9,
+        "name": "bar",
+        "tag": 4322,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321318290,
+        "kind": "rect",
+        "trial": 9,
+        "name": "blank",
+        "tag": 4320,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321321362,
+        "kind": "rect",
+        "trial": 9,
+        "name": "File-positioner",
+        "tag": 4746,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321321385,
+        "kind": "rect",
+        "trial": 9,
+        "name": "File-popup",
+        "tag": 4744,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321319968,
+      "end": 1796321321302
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 500, 0, -105, 700],
+      "start": 1796321322729,
+      "end": 1796321324832
+    },
+    "after": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 93.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321326286,
+    "close": {
+      "command": ["press", 65, 311],
+      "start": 1796321326286,
+      "end": 1796321328687
+    },
+    "closedAfter": {
+      "mode": "Nonmodal",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 93.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321331453
+  },
+  {
+    "case": ["Wide", false, "handoff-blank"],
+    "control": {
+      "command": ["press", "label=\"Wide keep off\""],
+      "start": 1796321331457,
+      "end": 1796321334092
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321333824,
+        "kind": "rect",
+        "trial": 10,
+        "name": "File-trigger",
+        "tag": 4796,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321333824,
+        "kind": "rect",
+        "trial": 10,
+        "name": "Edit-trigger",
+        "tag": 4802,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321333824,
+        "kind": "rect",
+        "trial": 10,
+        "name": "bar",
+        "tag": 4806,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321333824,
+        "kind": "rect",
+        "trial": 10,
+        "name": "blank",
+        "tag": 4804,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321339912,
+        "kind": "rect",
+        "trial": 10,
+        "name": "File-positioner",
+        "tag": 5232,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321339912,
+        "kind": "rect",
+        "trial": 10,
+        "name": "File-popup",
+        "tag": 5230,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "Edit-positioner": {
+        "ts": 1796321345245,
+        "kind": "rect",
+        "trial": 10,
+        "name": "Edit-positioner",
+        "tag": 5376,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "Edit-popup": {
+        "ts": 1796321345247,
+        "kind": "rect",
+        "trial": 10,
+        "name": "Edit-popup",
+        "tag": 5374,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321336790,
+      "end": 1796321339893
+    },
+    "handoff": {
+      "command": ["press", 155, 311],
+      "start": 1796321341712,
+      "end": 1796321345243
+    },
+    "before": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "Edit",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 285, 311, 0, -105, 700],
+      "start": 1796321347048,
+      "end": 1796321349269
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "Edit",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321351570,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321351570,
+      "end": 1796321353429
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321355028
+  },
+  {
+    "case": ["Wide", false, "handoff-trigger"],
+    "control": {
+      "command": ["press", "label=\"Wide keep off\""],
+      "start": 1796321355030,
+      "end": 1796321357851
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321357658,
+        "kind": "rect",
+        "trial": 11,
+        "name": "File-trigger",
+        "tag": 5434,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321357658,
+        "kind": "rect",
+        "trial": 11,
+        "name": "Edit-trigger",
+        "tag": 5440,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321357658,
+        "kind": "rect",
+        "trial": 11,
+        "name": "bar",
+        "tag": 5444,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321357658,
+        "kind": "rect",
+        "trial": 11,
+        "name": "blank",
+        "tag": 5442,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321361962,
+        "kind": "rect",
+        "trial": 11,
+        "name": "File-positioner",
+        "tag": 5870,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321361963,
+        "kind": "rect",
+        "trial": 11,
+        "name": "File-popup",
+        "tag": 5868,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "Edit-positioner": {
+        "ts": 1796321364196,
+        "kind": "rect",
+        "trial": 11,
+        "name": "Edit-positioner",
+        "tag": 6014,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "Edit-popup": {
+        "ts": 1796321364196,
+        "kind": "rect",
+        "trial": 11,
+        "name": "Edit-popup",
+        "tag": 6012,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321359846,
+      "end": 1796321361911
+    },
+    "handoff": {
+      "command": ["press", 155, 311],
+      "start": 1796321362779,
+      "end": 1796321364122
+    },
+    "before": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "Edit",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 155, 311, 0, -105, 700],
+      "start": 1796321365151,
+      "end": 1796321366747
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "Edit",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 243,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321367512,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321367512,
+      "end": 1796321368671
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321369544
+  },
+  {
+    "case": ["Wide", false, "handoff-list"],
+    "control": {
+      "command": ["press", "label=\"Wide keep off\""],
+      "start": 1796321369546,
+      "end": 1796321370766
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321370578,
+        "kind": "rect",
+        "trial": 12,
+        "name": "File-trigger",
+        "tag": 6074,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321370578,
+        "kind": "rect",
+        "trial": 12,
+        "name": "Edit-trigger",
+        "tag": 6080,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321370573,
+        "kind": "rect",
+        "trial": 12,
+        "name": "bar",
+        "tag": 6084,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321370578,
+        "kind": "rect",
+        "trial": 12,
+        "name": "blank",
+        "tag": 6082,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321372396,
+        "kind": "rect",
+        "trial": 12,
+        "name": "File-positioner",
+        "tag": 6510,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321372397,
+        "kind": "rect",
+        "trial": 12,
+        "name": "File-popup",
+        "tag": 6508,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "Edit-positioner": {
+        "ts": 1796321374113,
+        "kind": "rect",
+        "trial": 12,
+        "name": "Edit-positioner",
+        "tag": 6654,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "Edit-popup": {
+        "ts": 1796321374116,
+        "kind": "rect",
+        "trial": 12,
+        "name": "Edit-popup",
+        "tag": 6652,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321371255,
+      "end": 1796321372344
+    },
+    "handoff": {
+      "command": ["press", 155, 311],
+      "start": 1796321372872,
+      "end": 1796321374041
+    },
+    "before": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "Edit",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 230, 500, 0, -105, 700],
+      "start": 1796321374496,
+      "end": 1796321376046
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "Edit",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 93.0
+    },
+    "afterFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321376797,
+    "close": {
+      "command": ["press", 155, 311],
+      "start": 1796321376797,
+      "end": 1796321377857
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 93.0
+    },
+    "closedAt": 1796321378298
+  },
+  {
+    "case": ["Wide", true, "blank"],
+    "control": {
+      "command": ["press", "label=\"Wide keep on\""],
+      "start": 1796321378310,
+      "end": 1796321379361
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321379287,
+        "kind": "rect",
+        "trial": 13,
+        "name": "File-trigger",
+        "tag": 6714,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321379287,
+        "kind": "rect",
+        "trial": 13,
+        "name": "Edit-trigger",
+        "tag": 6720,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321379287,
+        "kind": "rect",
+        "trial": 13,
+        "name": "bar",
+        "tag": 6724,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321379288,
+        "kind": "rect",
+        "trial": 13,
+        "name": "blank",
+        "tag": 6722,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321381079,
+        "kind": "rect",
+        "trial": 13,
+        "name": "File-positioner",
+        "tag": 7146,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321381082,
+        "kind": "rect",
+        "trial": 13,
+        "name": "File-popup",
+        "tag": 7144,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321379851,
+      "end": 1796321381036
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 285, 311, 0, -105, 700],
+      "start": 1796321381608,
+      "end": 1796321382980
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321383341,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321383341,
+      "end": 1796321384198
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321384637
+  },
+  {
+    "case": ["Wide", true, "trigger"],
+    "control": {
+      "command": ["press", "label=\"Wide keep on\""],
+      "start": 1796321384638,
+      "end": 1796321385504
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321385444,
+        "kind": "rect",
+        "trial": 14,
+        "name": "File-trigger",
+        "tag": 7332,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321385444,
+        "kind": "rect",
+        "trial": 14,
+        "name": "Edit-trigger",
+        "tag": 7338,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321385444,
+        "kind": "rect",
+        "trial": 14,
+        "name": "bar",
+        "tag": 7342,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321385446,
+        "kind": "rect",
+        "trial": 14,
+        "name": "blank",
+        "tag": 7340,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321387663,
+        "kind": "rect",
+        "trial": 14,
+        "name": "File-positioner",
+        "tag": 7764,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321387667,
+        "kind": "rect",
+        "trial": 14,
+        "name": "File-popup",
+        "tag": 7762,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321386360,
+      "end": 1796321387638
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 65, 311, 0, -105, 700],
+      "start": 1796321388446,
+      "end": 1796321390657
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321392126,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321392126,
+      "end": 1796321393707
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321395027
+  },
+  {
+    "case": ["Wide", true, "list"],
+    "control": {
+      "command": ["press", "label=\"Wide keep on\""],
+      "start": 1796321395028,
+      "end": 1796321396630
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321396577,
+        "kind": "rect",
+        "trial": 15,
+        "name": "File-trigger",
+        "tag": 7948,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321396577,
+        "kind": "rect",
+        "trial": 15,
+        "name": "Edit-trigger",
+        "tag": 7954,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321396577,
+        "kind": "rect",
+        "trial": 15,
+        "name": "bar",
+        "tag": 7958,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321396577,
+        "kind": "rect",
+        "trial": 15,
+        "name": "blank",
+        "tag": 7956,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321398913,
+        "kind": "rect",
+        "trial": 15,
+        "name": "File-positioner",
+        "tag": 8380,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321398913,
+        "kind": "rect",
+        "trial": 15,
+        "name": "File-popup",
+        "tag": 8378,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321397429,
+      "end": 1796321398938
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 500, 0, -105, 700],
+      "start": 1796321400763,
+      "end": 1796321403243
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 93.67,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321404690,
+    "close": {
+      "command": ["press", 65, 311],
+      "start": 1796321404690,
+      "end": 1796321406508
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 93.67,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321407899
+  },
+  {
+    "case": ["Narrow", true, "blank"],
+    "control": {
+      "command": ["press", "label=\"Narrow keep on\""],
+      "start": 1796321407903,
+      "end": 1796321409674
+    },
+    "closedBefore": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321409614,
+        "kind": "rect",
+        "trial": 16,
+        "name": "File-trigger",
+        "tag": 8566,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321409614,
+        "kind": "rect",
+        "trial": 16,
+        "name": "Edit-trigger",
+        "tag": 8572,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321409614,
+        "kind": "rect",
+        "trial": 16,
+        "name": "bar",
+        "tag": 8576,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321409614,
+        "kind": "rect",
+        "trial": 16,
+        "name": "blank",
+        "tag": 8574,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321412346,
+        "kind": "rect",
+        "trial": 16,
+        "name": "File-positioner",
+        "tag": 8998,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321412346,
+        "kind": "rect",
+        "trial": 16,
+        "name": "File-popup",
+        "tag": 8996,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321410911,
+      "end": 1796321412313
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 285, 311, 0, -105, 700],
+      "start": 1796321413227,
+      "end": 1796321414992
+    },
+    "after": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321416327,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321416327,
+      "end": 1796321417872
+    },
+    "closedAfter": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321419760
+  },
+  {
+    "case": ["Narrow", true, "trigger"],
+    "control": {
+      "command": ["press", "label=\"Narrow keep on\""],
+      "start": 1796321419761,
+      "end": 1796321421713
+    },
+    "closedBefore": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321421625,
+        "kind": "rect",
+        "trial": 17,
+        "name": "File-trigger",
+        "tag": 9182,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321421625,
+        "kind": "rect",
+        "trial": 17,
+        "name": "Edit-trigger",
+        "tag": 9188,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321421625,
+        "kind": "rect",
+        "trial": 17,
+        "name": "bar",
+        "tag": 9192,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321421625,
+        "kind": "rect",
+        "trial": 17,
+        "name": "blank",
+        "tag": 9190,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321425797,
+        "kind": "rect",
+        "trial": 17,
+        "name": "File-positioner",
+        "tag": 9614,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321425797,
+        "kind": "rect",
+        "trial": 17,
+        "name": "File-popup",
+        "tag": 9612,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321423307,
+      "end": 1796321425782
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 65, 311, 0, -105, 700],
+      "start": 1796321427304,
+      "end": 1796321429127
+    },
+    "after": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321430275,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321430275,
+      "end": 1796321431497
+    },
+    "closedAfter": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321432256
+  },
+  {
+    "case": ["Narrow", true, "list"],
+    "control": {
+      "command": ["press", "label=\"Narrow keep on\""],
+      "start": 1796321432258,
+      "end": 1796321433654
+    },
+    "closedBefore": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321433592,
+        "kind": "rect",
+        "trial": 18,
+        "name": "File-trigger",
+        "tag": 9800,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321433592,
+        "kind": "rect",
+        "trial": 18,
+        "name": "Edit-trigger",
+        "tag": 9806,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321433592,
+        "kind": "rect",
+        "trial": 18,
+        "name": "bar",
+        "tag": 9810,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321433592,
+        "kind": "rect",
+        "trial": 18,
+        "name": "blank",
+        "tag": 9808,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321436013,
+        "kind": "rect",
+        "trial": 18,
+        "name": "File-positioner",
+        "tag": 10232,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321436013,
+        "kind": "rect",
+        "trial": 18,
+        "name": "File-popup",
+        "tag": 10230,
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321434492,
+      "end": 1796321435981
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 140, 500, 0, -105, 700],
+      "start": 1796321437074,
+      "end": 1796321439282
+    },
+    "after": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 93.67,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321443133,
+    "close": {
+      "command": ["press", 65, 311],
+      "start": 1796321443133,
+      "end": 1796321445521
+    },
+    "closedAfter": {
+      "mode": "Narrow",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 93.67,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321447654
+  },
+  {
+    "case": ["Nonmodal", true, "blank"],
+    "control": {
+      "command": ["press", "label=\"Nonmodal keep on\""],
+      "start": 1796321447655,
+      "end": 1796321449563
+    },
+    "closedBefore": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321449489,
+        "kind": "rect",
+        "trial": 19,
+        "name": "File-trigger",
+        "tag": 10418,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321449489,
+        "kind": "rect",
+        "trial": 19,
+        "name": "Edit-trigger",
+        "tag": 10424,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321449488,
+        "kind": "rect",
+        "trial": 19,
+        "name": "bar",
+        "tag": 10428,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321449489,
+        "kind": "rect",
+        "trial": 19,
+        "name": "blank",
+        "tag": 10426,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321452547,
+        "kind": "rect",
+        "trial": 19,
+        "name": "File-positioner",
+        "tag": 10850,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321452547,
+        "kind": "rect",
+        "trial": 19,
+        "name": "File-popup",
+        "tag": 10848,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321450963,
+      "end": 1796321452551
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 285, 311, 0, -105, 700],
+      "start": 1796321453675,
+      "end": 1796321455731
+    },
+    "after": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321456880,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321456880,
+      "end": 1796321458357
+    },
+    "closedAfter": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321459504
+  },
+  {
+    "case": ["Nonmodal", true, "trigger"],
+    "control": {
+      "command": ["press", "label=\"Nonmodal keep on\""],
+      "start": 1796321459506,
+      "end": 1796321460892
+    },
+    "closedBefore": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321460808,
+        "kind": "rect",
+        "trial": 20,
+        "name": "File-trigger",
+        "tag": 11024,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321460808,
+        "kind": "rect",
+        "trial": 20,
+        "name": "Edit-trigger",
+        "tag": 11030,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321460808,
+        "kind": "rect",
+        "trial": 20,
+        "name": "bar",
+        "tag": 11034,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321460808,
+        "kind": "rect",
+        "trial": 20,
+        "name": "blank",
+        "tag": 11032,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321462897,
+        "kind": "rect",
+        "trial": 20,
+        "name": "File-positioner",
+        "tag": 11456,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321462898,
+        "kind": "rect",
+        "trial": 20,
+        "name": "File-popup",
+        "tag": 11454,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321461708,
+      "end": 1796321462869
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 65, 311, 0, -105, 700],
+      "start": 1796321463929,
+      "end": 1796321466026
+    },
+    "after": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "File",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 243,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321466778,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321466778,
+      "end": 1796321468039
+    },
+    "closedAfter": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321468791
+  },
+  {
+    "case": ["Nonmodal", true, "list"],
+    "control": {
+      "command": ["press", "label=\"Nonmodal keep on\""],
+      "start": 1796321468792,
+      "end": 1796321470485
+    },
+    "closedBefore": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321470342,
+        "kind": "rect",
+        "trial": 21,
+        "name": "File-trigger",
+        "tag": 11628,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321470342,
+        "kind": "rect",
+        "trial": 21,
+        "name": "Edit-trigger",
+        "tag": 11634,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321470342,
+        "kind": "rect",
+        "trial": 21,
+        "name": "bar",
+        "tag": 11638,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321470342,
+        "kind": "rect",
+        "trial": 21,
+        "name": "blank",
+        "tag": 11636,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321473180,
+        "kind": "rect",
+        "trial": 21,
+        "name": "File-positioner",
+        "tag": 12060,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321473181,
+        "kind": "rect",
+        "trial": 21,
+        "name": "File-popup",
+        "tag": 12058,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321471886,
+      "end": 1796321473165
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 500, 0, -105, 700],
+      "start": 1796321474165,
+      "end": 1796321475954
+    },
+    "after": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 93.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321477000,
+    "close": {
+      "command": ["press", 65, 311],
+      "start": 1796321477000,
+      "end": 1796321478111
+    },
+    "closedAfter": {
+      "mode": "Nonmodal",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 93.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321480066
+  },
+  {
+    "case": ["Wide", true, "handoff-blank"],
+    "control": {
+      "command": ["press", "label=\"Wide keep on\""],
+      "start": 1796321480067,
+      "end": 1796321482476
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321482395,
+        "kind": "rect",
+        "trial": 22,
+        "name": "File-trigger",
+        "tag": 12232,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321482395,
+        "kind": "rect",
+        "trial": 22,
+        "name": "Edit-trigger",
+        "tag": 12238,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321482395,
+        "kind": "rect",
+        "trial": 22,
+        "name": "bar",
+        "tag": 12242,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321482395,
+        "kind": "rect",
+        "trial": 22,
+        "name": "blank",
+        "tag": 12240,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321485130,
+        "kind": "rect",
+        "trial": 22,
+        "name": "File-positioner",
+        "tag": 12664,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321485130,
+        "kind": "rect",
+        "trial": 22,
+        "name": "File-popup",
+        "tag": 12662,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "Edit-positioner": {
+        "ts": 1796321488801,
+        "kind": "rect",
+        "trial": 22,
+        "name": "Edit-positioner",
+        "tag": 12796,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "Edit-popup": {
+        "ts": 1796321488801,
+        "kind": "rect",
+        "trial": 22,
+        "name": "Edit-popup",
+        "tag": 12794,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321483955,
+      "end": 1796321485114
+    },
+    "handoff": {
+      "command": ["press", 155, 311],
+      "start": 1796321486497,
+      "end": 1796321488729
+    },
+    "before": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "Edit",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 285, 311, 0, -105, 700],
+      "start": 1796321490177,
+      "end": 1796321491960
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "Edit",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 243,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321493047,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321493047,
+      "end": 1796321494277
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321495112
+  },
+  {
+    "case": ["Wide", true, "handoff-trigger"],
+    "control": {
+      "command": ["press", "label=\"Wide keep on\""],
+      "start": 1796321495113,
+      "end": 1796321496040
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321495908,
+        "kind": "rect",
+        "trial": 23,
+        "name": "File-trigger",
+        "tag": 12862,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321495908,
+        "kind": "rect",
+        "trial": 23,
+        "name": "Edit-trigger",
+        "tag": 12868,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321495908,
+        "kind": "rect",
+        "trial": 23,
+        "name": "bar",
+        "tag": 12872,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321495908,
+        "kind": "rect",
+        "trial": 23,
+        "name": "blank",
+        "tag": 12870,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321497947,
+        "kind": "rect",
+        "trial": 23,
+        "name": "File-positioner",
+        "tag": 13294,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321497950,
+        "kind": "rect",
+        "trial": 23,
+        "name": "File-popup",
+        "tag": 13292,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "Edit-positioner": {
+        "ts": 1796321499454,
+        "kind": "rect",
+        "trial": 23,
+        "name": "Edit-positioner",
+        "tag": 13426,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "Edit-popup": {
+        "ts": 1796321499454,
+        "kind": "rect",
+        "trial": 23,
+        "name": "Edit-popup",
+        "tag": 13424,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321497020,
+      "end": 1796321497909
+    },
+    "handoff": {
+      "command": ["press", 155, 311],
+      "start": 1796321498412,
+      "end": 1796321499374
+    },
+    "before": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "Edit",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 155, 311, 0, -105, 700],
+      "start": 1796321500342,
+      "end": 1796321502015
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "Edit",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321502775,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321502776,
+      "end": 1796321504001
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321504555
+  },
+  {
+    "case": ["Wide", true, "handoff-list"],
+    "control": {
+      "command": ["press", "label=\"Wide keep on\""],
+      "start": 1796321504556,
+      "end": 1796321505479
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321505412,
+        "kind": "rect",
+        "trial": 24,
+        "name": "File-trigger",
+        "tag": 13494,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321505412,
+        "kind": "rect",
+        "trial": 24,
+        "name": "Edit-trigger",
+        "tag": 13500,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321505412,
+        "kind": "rect",
+        "trial": 24,
+        "name": "bar",
+        "tag": 13504,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321505412,
+        "kind": "rect",
+        "trial": 24,
+        "name": "blank",
+        "tag": 13502,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321506847,
+        "kind": "rect",
+        "trial": 24,
+        "name": "File-positioner",
+        "tag": 13926,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321506847,
+        "kind": "rect",
+        "trial": 24,
+        "name": "File-popup",
+        "tag": 13924,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "Edit-positioner": {
+        "ts": 1796321509429,
+        "kind": "rect",
+        "trial": 24,
+        "name": "Edit-positioner",
+        "tag": 14058,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "Edit-popup": {
+        "ts": 1796321509431,
+        "kind": "rect",
+        "trial": 24,
+        "name": "Edit-popup",
+        "tag": 14056,
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321505975,
+      "end": 1796321506809
+    },
+    "handoff": {
+      "command": ["press", 155, 311],
+      "start": 1796321508198,
+      "end": 1796321509381
+    },
+    "before": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "Edit",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 230, 500, 0, -105, 700],
+      "start": 1796321510166,
+      "end": 1796321512096
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "Edit",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 93.0
+    },
+    "afterFrames": {
+      "Edit-popup": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      }
+    },
+    "settled": 1796321513035,
+    "close": {
+      "command": ["press", 155, 311],
+      "start": 1796321513035,
+      "end": 1796321514519
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 93.0
+    },
+    "closedAt": 1796321515422
+  },
+  {
+    "case": ["Wide", false, "inactive-trigger"],
+    "control": {
+      "command": ["press", "label=\"Wide keep off\""],
+      "start": 1796321515423,
+      "end": 1796321516790
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321516630,
+        "kind": "rect",
+        "trial": 25,
+        "name": "File-trigger",
+        "tag": 14124,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321516630,
+        "kind": "rect",
+        "trial": 25,
+        "name": "Edit-trigger",
+        "tag": 14130,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321516630,
+        "kind": "rect",
+        "trial": 25,
+        "name": "bar",
+        "tag": 14134,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321516630,
+        "kind": "rect",
+        "trial": 25,
+        "name": "blank",
+        "tag": 14132,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321518730,
+        "kind": "rect",
+        "trial": 25,
+        "name": "File-positioner",
+        "tag": 14560,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321518731,
+        "kind": "rect",
+        "trial": 25,
+        "name": "File-popup",
+        "tag": 14558,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321517535,
+      "end": 1796321518667
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 155, 311, 0, -105, 700],
+      "start": 1796321519218,
+      "end": 1796321520897
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "File",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 243,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321521515,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321521515,
+      "end": 1796321522772
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": false,
+      "open": "closed",
+      "page": 93.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321523333
+  },
+  {
+    "case": ["Wide", true, "inactive-trigger"],
+    "control": {
+      "command": ["press", "label=\"Wide keep on\""],
+      "start": 1796321523334,
+      "end": 1796321524127
+    },
+    "closedBefore": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "geometry": {
+      "File-trigger": {
+        "ts": 1796321524069,
+        "kind": "rect",
+        "trial": 26,
+        "name": "File-trigger",
+        "tag": 14618,
+        "x": 20,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "Edit-trigger": {
+        "ts": 1796321524069,
+        "kind": "rect",
+        "trial": 26,
+        "name": "Edit-trigger",
+        "tag": 14624,
+        "x": 110,
+        "y": 286,
+        "width": 90,
+        "height": 50
+      },
+      "bar": {
+        "ts": 1796321524069,
+        "kind": "rect",
+        "trial": 26,
+        "name": "bar",
+        "tag": 14628,
+        "x": 20,
+        "y": 286,
+        "width": 350,
+        "height": 50
+      },
+      "blank": {
+        "ts": 1796321524069,
+        "kind": "rect",
+        "trial": 26,
+        "name": "blank",
+        "tag": 14626,
+        "x": 200,
+        "y": 286,
+        "width": 170,
+        "height": 50
+      },
+      "File-positioner": {
+        "ts": 1796321525897,
+        "kind": "rect",
+        "trial": 26,
+        "name": "File-positioner",
+        "tag": 15050,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "File-popup": {
+        "ts": 1796321525902,
+        "kind": "rect",
+        "trial": 26,
+        "name": "File-popup",
+        "tag": 15048,
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "opening": {
+      "command": ["press", 65, 311],
+      "start": 1796321524801,
+      "end": 1796321525852
+    },
+    "handoff": null,
+    "before": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "File",
+      "page": 0.0,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "beforeFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "contact": {
+      "command": ["gesture", "pan", 155, 311, 0, -105, 700],
+      "start": 1796321526507,
+      "end": 1796321527982
+    },
+    "after": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "File",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "afterFrames": {
+      "File-popup": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      }
+    },
+    "settled": 1796321528401,
+    "close": {
+      "command": ["press", 350, 670],
+      "start": 1796321528401,
+      "end": 1796321529331
+    },
+    "closedAfter": {
+      "mode": "Wide",
+      "keepMounted": true,
+      "open": "closed",
+      "page": 93.67,
+      "File": 0.0,
+      "Edit": 0.0
+    },
+    "closedAt": 1796321529751
+  }
+]

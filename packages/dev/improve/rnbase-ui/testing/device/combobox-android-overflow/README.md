@@ -61,3 +61,11 @@ gradle --offline --no-daemon -p "$fixture/jvm" test \
   -PandroidJar="$ANDROID_HOME/platforms/android-35/android.jar" \
   -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir"
 ```
+
+## RTL editor caret
+
+The pinned Gecko input test at line 24 sets the direction provider to RTL, focuses an editor containing `apple`, and expects Home at offset 5 and End at 0. On the retained API 36 Fabric emulator, the public Combobox and the RTL stock TextInput both reached Home at 0 and End at 5. Changing the text to `תפוח` yielded Home at 4 and End at 0 in both editors. The LTR Combobox with `apple` reached 0 and 5. A second Home restored each editor's first endpoint. All five retained input focus and the original text throughout their key sequence. [Recorded OS selections and archive hashes](rtl-caret.json)
+
+The replay sends Android editor Home and End through InputDispatcher and reads the collapsed selection from the focused Android accessibility node. Native selection callbacks agreed with the final Home checkpoint in every case. None of the three public editors emitted a JavaScript key callback. The source row remains browser-only for Gecko's treatment of Latin text under RTL. [Public and stock fixture](../../native-conformance/combobox-android-rtl-caret-fixture.tsx)
+
+Use the staging steps above with `combobox-android-rtl-caret-fixture.tsx` as `App.tsx` and pass `--rtl` to `replay.py`. The captured package came from `6b9a90c3`. The replay uses Python with Pillow available to its shared device helpers. The app-close foreground probe timed out during cleanup. The subsequent checks confirmed that the app was stopped and that its preferences, installed packages, settings, APK identity and device claims matched intake. The simulator returned to its initial stopped state.

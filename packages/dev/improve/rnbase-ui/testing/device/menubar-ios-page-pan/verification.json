@@ -1,0 +1,42 @@
+{
+  "build": {
+    "parent": "58c391edd5046127d79a31e9a037494a6146ae96",
+    "candidate": "7c3d07cb58287acd0af432662d56c613f8ef3efc",
+    "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "command": "vp install --frozen-lockfile && vp run build:rn",
+    "completeArchivesPerCheckout": ["@rnbase-ui/react", "@rnbase-ui/utils"],
+    "retainedConsumerDependencySeed": "/tmp/rnbase-select-device.FMPrNk/app/node_modules",
+    "packageIdentity": ["baseline/identity.json", "candidate/identity.json"]
+  },
+  "checks": [
+    {
+      "revision": "7c3d07cb plus the device fixture",
+      "command": "vp check",
+      "errors": 0,
+      "warnings": 47
+    },
+    {
+      "revision": "7c3d07cb",
+      "command": "vp test run",
+      "passed": 2
+    },
+    {
+      "target": "menubar-ios-page-pan-fixture.tsx",
+      "command": "tsc --noEmit with the native conformance compiler options",
+      "errors": 0
+    },
+    {
+      "revision": "58c391ed",
+      "suites": ["anchored-touch-scroll-lock.native.test.tsx"],
+      "passed": 24
+    },
+    {
+      "revision": "7c3d07cb",
+      "suites": [
+        "anchored-touch-scroll-lock.native.test.tsx",
+        "menubar-touch-scroll.native.test.tsx"
+      ],
+      "passed": 38
+    }
+  ]
+}

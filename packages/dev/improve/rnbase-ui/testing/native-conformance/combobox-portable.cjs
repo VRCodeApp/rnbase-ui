@@ -180,7 +180,8 @@ const comboboxBrowserGaps = [
   {
     file: "src/combobox/input/ComboboxInput.gecko.test.tsx",
     title: "<Combobox.Input /> in Gecko RTL › uses Gecko RTL caret positions for Home and End",
-    reason: "The test asserts Gecko's browser-specific RTL caret positions.",
+    reason:
+      "The pinned Gecko case places Home at 5 and End at 0 for apple in an RTL provider. On Android API 36 both the public Combobox and a stock RTL TextInput placed Home at 0 and End at 5 for apple, and at 4 and 0 for תפוח. See testing/device/combobox-android-overflow/rtl-caret.json.",
     status: "browser-only",
   },
   {

@@ -10,6 +10,7 @@ import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.uimanager.ReactAccessibilityDelegate.AccessibilityRole;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.events.Event;
@@ -53,6 +54,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private int inputTag;
   private boolean menuTrigger;
   private boolean buttonActivation;
+  private boolean sliderThumb;
   private View input;
   private ViewTreeObserver inputObserver;
   private String textInputMode;
@@ -87,6 +89,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setButtonActivation(boolean enabled) {
     buttonActivation = enabled;
+  }
+
+  void setSliderThumb(boolean enabled) {
+    if (sliderThumb != enabled) {
+      detachInput();
+      pressed.clear();
+      sliderThumb = enabled;
+    }
   }
 
   void activateButton(int tag, String key, boolean alt, boolean ctrl, boolean meta, boolean shift) {
@@ -233,9 +243,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (view == null || !view.isAttachedToWindow() || registeredInput(view) != null) {
       return;
     }
+    if (sliderThumb && (view.getClass() != ReactViewGroup.class
+        || AccessibilityRole.fromViewTag(view) != AccessibilityRole.ADJUSTABLE)) {
+      return;
+    }
     stopLookingForInput();
     // Android has one OnKeyListener slot. Register stock RN hosts, which leave it free.
-    Class<?> host = menuTrigger || buttonActivation ? ReactViewGroup.class : ReactEditText.class;
+    Class<?> host = menuTrigger || buttonActivation || sliderThumb
+        ? ReactViewGroup.class : ReactEditText.class;
     if (view.getClass() == host) {
       input = view;
       inputs.put(view, new WeakReference<>(this));
@@ -248,6 +263,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean tracksInput() {
+    if (sliderThumb) {
+      // ReactRootView dispatches its generic events before calling the focused child.
+      return !ReactNativeFeatureFlags.enableKeyEvents();
+    }
     return menuTrigger || textInputMode != null || !bindings.isEmpty();
   }
 
@@ -311,6 +330,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private void detachInput() {
+    if (sliderThumb) {
+      pressed.clear();
+    }
     releaseOtpComposition();
     if (readOnlyInput != null) {
       readOnlyInput.release(null);
@@ -364,15 +386,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private boolean dispatchToScope(KeyEvent event) {
     View focused = findFocus();
-    if (focused == null || focused == this
-        || (keyName(event) == null && event.getKeyCode() != KeyEvent.KEYCODE_F6
-            && event.getKeyCode() != KeyEvent.KEYCODE_TAB)) {
+    if (focused == null || focused == this) {
       return false;
     }
     // Start at the actual focused view so an inner popup or input can own its keys.
-    RnbaseHardwareKeyScope editor = registeredInput(focused);
-    if (editor != null && editor.handle(event, focused)) {
+    RnbaseHardwareKeyScope owner = registeredInput(focused);
+    if (owner != null && owner.handle(event, focused)) {
       return true;
+    }
+    if (keyName(event) == null && event.getKeyCode() != KeyEvent.KEYCODE_F6
+        && event.getKeyCode() != KeyEvent.KEYCODE_TAB) {
+      return false;
     }
     for (ViewParent parent = focused.getParent(); parent instanceof View; parent = parent.getParent()) {
       if (parent instanceof RnbaseHardwareKeyScope) {
@@ -405,12 +429,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         && otpComposition != null && otpComposition.hasActiveMark()) {
       return false;
     }
-    String key = keyName(event);
+    String key = sliderThumb ? sliderKeyName(event) : keyName(event);
     if (key == null) {
       return false;
     }
     long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
+    if (sliderThumb) {
+      return handleSliderKey(event, focused, key, id, tracked);
+    }
     boolean escape = key.equals("Escape");
     if (event.getAction() == KeyEvent.ACTION_UP) {
       if (!tracked) {
@@ -434,6 +461,42 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     pressed.put(id, event.getDownTime());
     return true;
+  }
+
+  private boolean handleSliderKey(KeyEvent event, View focused, String key, long id, boolean tracked) {
+    if (focused != input) {
+      return false;
+    }
+    boolean eligible = focused.isEnabled() && focused.isFocusable() && focused.isShown()
+        && AccessibilityRole.fromViewTag(focused) == AccessibilityRole.ADJUSTABLE;
+    if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
+      pressed.remove(id);
+      if (eligible && !event.isCanceled()) {
+        emitSliderKey(event, focused, key, "topKeyUp");
+      }
+      return true;
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || !eligible || event.isCanceled()) {
+      return false;
+    }
+    if (tracked) {
+      return true;
+    }
+    if (event.getRepeatCount() != 0
+        || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))
+        || !emitSliderKey(event, focused, key, "topKeyDown")) {
+      return false;
+    }
+    pressed.put(id, event.getDownTime());
+    return true;
+  }
+
+  private boolean emitSliderKey(KeyEvent event, View focused, String key, String name) {
+    WritableMap data = keyboardPayload(event, focused, key);
+    data.putInt("target", focused.getId());
+    data.putString("code", key);
+    data.putDouble("timestamp", event.getEventTime());
+    return emitOnView(focused, name, data);
   }
 
   private boolean accepts(KeyEvent event, View focused, String key) {
@@ -503,6 +566,20 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       case KeyEvent.KEYCODE_ESCAPE: return "Escape";
       case KeyEvent.KEYCODE_DEL: return "Backspace";
       case KeyEvent.KEYCODE_FORWARD_DEL: return "Delete";
+      default: return null;
+    }
+  }
+
+  private static String sliderKeyName(KeyEvent event) {
+    switch (event.getKeyCode()) {
+      case KeyEvent.KEYCODE_DPAD_UP:
+      case KeyEvent.KEYCODE_DPAD_DOWN:
+      case KeyEvent.KEYCODE_DPAD_LEFT:
+      case KeyEvent.KEYCODE_DPAD_RIGHT:
+      case KeyEvent.KEYCODE_MOVE_HOME:
+      case KeyEvent.KEYCODE_MOVE_END: return keyName(event);
+      case KeyEvent.KEYCODE_PAGE_UP: return "PageUp";
+      case KeyEvent.KEYCODE_PAGE_DOWN: return "PageDown";
       default: return null;
     }
   }

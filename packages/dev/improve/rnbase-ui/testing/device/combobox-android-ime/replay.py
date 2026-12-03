@@ -51,9 +51,13 @@ class AndroidImeReplay(Replay):
         return self.adb(*args, **options).stdout.decode().strip()
 
     def device(self, *args, **options):
+        # Let agent-device return its own timeout and release the in-flight command.
+        timeout = 60
+        if "--timeout" in args:
+            timeout = max(timeout, int(args[args.index("--timeout") + 1]) / 1000 + 30)
         reply = self.command("agent-device", *map(str, args), "--platform", "android",
                              "--serial", self.args.serial, "--session", self.args.session,
-                             "--json", timeout=60, **options)
+                             "--json", timeout=timeout, **options)
         return json.loads(reply.stdout)
 
     def act(self, *args):

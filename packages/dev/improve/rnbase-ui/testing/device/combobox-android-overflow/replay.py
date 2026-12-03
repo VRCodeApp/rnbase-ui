@@ -39,9 +39,16 @@ ORIGINAL = "packages/react/src/combobox/input/ComboboxInput.test.tsx"
 
 
 class OverflowReplay(ime.AndroidImeReplay):
+    fixture = FIXTURE
+    source = ORIGINAL
+    lines = (505, 524, 543)
+    title = "Combobox hardware Home and End"
+    log_marker = "COMBOBOX_OVERFLOW "
+    modules = ime.MODULES
+
     def events(self):
         log = self.android("logcat", "-d", "--pid", self.pid, "-v", "raw", "ReactNativeJS:I", "*:S")
-        marker = "COMBOBOX_OVERFLOW "
+        marker = self.log_marker
         return [json.loads(line.split(marker, 1)[1].rstrip("'")) for line in log.splitlines() if marker in line]
 
     def key(self, name):
@@ -144,7 +151,7 @@ class OverflowReplay(ime.AndroidImeReplay):
         metro = json.loads(self.args.metro.read_text())
         workspace = parse_qs(urlsplit(metro["links"]["desktop"]).query)["path"][0]
         require(self.app == Path(workspace).resolve(), "Use the staged app's isolated Stim Metro")
-        require((self.app / "App.tsx").read_bytes() == FIXTURE.read_bytes(), "Fixture differs")
+        require((self.app / "App.tsx").read_bytes() == self.fixture.read_bytes(), "Fixture differs")
         require(self.android("emu", "avd", "name").splitlines()[0] == "stim-app"
                 and self.android("shell", "getprop", "ro.build.version.sdk") == "36", "Wrong retained emulator")
         version = self.command("agent-device", "--version").stdout.decode().strip()
@@ -155,24 +162,28 @@ class OverflowReplay(ime.AndroidImeReplay):
                 "Expected the stopped retained app and an unclaimed Android emulator")
         repo = self.command("git", "-C", str(HERE), "rev-parse", "--show-toplevel").stdout.decode().strip()
         pinned = self.command("git", "-C", str(Path(repo) / "repos/com/github/mui/base-ui"),
-                              "show", f"{BASE_UI}:{ORIGINAL}").stdout
-        self.report["source"] = {"revision": BASE_UI, "file": ORIGINAL, "lines": [505, 524, 543],
+                              "show", f"{BASE_UI}:{self.source}").stdout
+        self.report["source"] = {"revision": BASE_UI, "file": self.source, "lines": self.lines,
                                  "sha256": sha256(pinned).hexdigest()}
         self.report["device"] = {"serial": self.args.serial, "api": 36, "apkSha256": APK,
                                  "snapshotHelperVersion": version}
         self.keyboard = controller.EmulatorController(self.args.serial)
         try:
             self.act("open", APP, "--activity", ".MainActivity", "--foreground", "--no-test-ime",
-                     "--metro-host", "10.0.2.2", "--metro-port", self.port, "--timeout", 60000)
-            alert = self.act("alert", "get").get("alert")
-            if alert and alert["title"] == "System UI isn't responding":
+                     "--metro-host", "10.0.2.2", "--metro-port", self.port, "--timeout", 120000)
+            for attempt in range(3):
+                result = self.device("wait", "text", self.title, 25000, check=False)
+                if result["success"]:
+                    break
+                alert = self.act("alert", "get").get("alert")
+                require(attempt < 2 and alert and alert["title"] == "System UI isn't responding",
+                        f"Fixture did not appear: {result}")
                 self.act("alert", "dismiss")
-            self.act("wait", "text", "Combobox hardware Home and End", 25000)
             self.pid = self.android("shell", "pidof", APP)
             ready, = [row for row in self.events() if row["event"] == "ready"]
             require(ready["fabric"], "Expected Fabric")
             self.report["device"]["density"] = ready["density"]
-            self.verify_bundle(ready, ime.MODULES, platform="android", metro_host="10.0.2.2",
+            self.verify_bundle(ready, self.modules, platform="android", metro_host="10.0.2.2",
                                utils_modules=("useStableCallback.js",), fixture_name="App.tsx")
             devices = self.android("shell", "getevent", "-pl")
             keyboard = re.search(r'(/dev/input/event\d+)\n\s*name:\s*"qwerty2"', devices)[1]
@@ -190,6 +201,47 @@ class OverflowReplay(ime.AndroidImeReplay):
             self.restore(before)
 
 
+class RtlCaretReplay(OverflowReplay):
+    fixture = FIXTURE.with_name("combobox-android-rtl-caret-fixture.tsx")
+    source = "packages/react/src/combobox/input/ComboboxInput.gecko.test.tsx"
+    lines = (24,)
+    title = "Combobox RTL Home and End"
+    log_marker = "COMBOBOX_RTL "
+    modules = (*ime.MODULES, "direction-provider/DirectionProvider.js")
+
+    def caret(self, editor, value):
+        node = identified(self.act("snapshot", "--force-full"), editor)
+        require(node.get("focused") and node.get("bundleId") == APP and node.get("value") == value,
+                f"Expected the focused unchanged editor: {node}")
+        start, end = node.get("selectionStart"), node.get("selectionEnd")
+        require(isinstance(start, int) and start == end and 0 <= start <= len(value), f"Invalid selection: {node}")
+        return start
+
+    def trial(self):
+        for editor, value in (("rtl-combobox", "apple"), ("ltr-combobox", "apple"),
+                              ("rtl-stock", "apple"), ("rtl-hebrew", "תפוח"), ("rtl-stock-hebrew", "תפוח")):
+            self.press(editor)
+            row = {"value": value, "focused": self.caret(editor, value)}
+            for name, key in (("home", "Home"), ("end", "End"), ("homeAgain", "Home")):
+                self.key(key)
+                row[name] = self.caret(editor, value)
+            require(row["home"] == row["homeAgain"] and {row["home"], row["end"]} == {0, len(value)},
+                    f"{editor}: Home and End did not reach opposite text boundaries: {row}")
+            events = [event for event in self.events() if event["editor"] == editor]
+            row["selections"] = [[event["start"], event["end"]] for event in events if event["event"] == "selection"]
+            row["textChanges"] = sum(event["event"] == "text" for event in events)
+            row["keyCallbacks"] = [event["key"] for event in events if event["event"] == "keyDown"]
+            require(row["textChanges"] == 0 and row["selections"][-1] == [row["homeAgain"]] * 2,
+                    f"Editor event mismatch: {row}")
+            self.report["cases"][editor] = row
+            self.save()
+            print(editor, row, flush=True)
+        rows = self.report["cases"]
+        for field, stock in (("rtl-combobox", "rtl-stock"), ("rtl-hebrew", "rtl-stock-hebrew")):
+            require(all(rows[field][key] == rows[stock][key] for key in ("home", "end")),
+                    f"Stock and public editors diverged for {field}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, required=True)
@@ -197,10 +249,11 @@ def main():
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--session", default="combobox-overflow")
+    parser.add_argument("--rtl", action="store_true", help="Replay the RTL input case and stock editor controls")
     args = parser.parse_args()
     if not re.fullmatch(r"emulator-\d+", args.serial):
         parser.error("Use the assigned retained Android emulator")
-    OverflowReplay(args).run()
+    (RtlCaretReplay if args.rtl else OverflowReplay)(args).run()
 
 
 if __name__ == "__main__":

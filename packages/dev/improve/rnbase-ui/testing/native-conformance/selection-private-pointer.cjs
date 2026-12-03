@@ -4,6 +4,13 @@ const attachedTitle =
   "mounts directly inside a ref attached later in the commit (ancestor=$ancestor, strict=$strict)";
 const queuedTitle =
   "cancels a queued container check when the container prop changes (clear=$clear)";
+const portalCheckpointTitle =
+  containerSuite +
+  "keeps content connected when an indicator exit removes the container in the same checkpoint";
+const portalCheckpointSuite = "private-floating-portal-checkpoint.native.test.tsx";
+const portalNames = ["FloatingPortal", "FloatingPortalLite"];
+const checkpointTitle = (name, target, fallback) =>
+  `${name} indicator exit checkpoint › resolves a ${target} explicit ref with deliberate fallback=${fallback}`;
 const portalTitles = [
   ...[
     "allows custom containers",
@@ -58,6 +65,17 @@ const clickPhaseResiduals = [
 const clickPhaseTitles = clickPhaseResiduals.map(([, title]) => title);
 const clickPhaseSuite = "private-click-phases.native.test.tsx";
 const nativeContracts = {
+  [portalCheckpointSuite]: Object.fromEntries(
+    portalNames.flatMap((name) => [
+      [checkpointTitle(name, "pending", false), 1],
+      [checkpointTitle(name, "mounted", false), 1],
+      [checkpointTitle(name, "mounted", true), 1],
+      ...[false, true].map((strict) => [
+        `${name} indicator exit checkpoint › waits, replaces, and falls back only when requested inside nested hosts (strict=${strict})`,
+        1,
+      ]),
+    ]),
+  ),
   [clickPhaseSuite]: {
     "retains legacy responder and keyboard activation while ignoring secondary mouse down": 1,
     "keeps the Select, Menu and Combobox trigger opening contacts owned by their public components": 1,
@@ -121,7 +139,16 @@ const dedicatedCases = {
     "utility-hover-popup.native.test.tsx": hoverPopupExisting,
     "private-hover-popup-nesting.native.test.tsx": hoverPopupTitles,
   },
-  [portalPath]: { "private-floating-portal.native.test.tsx": portalTitles },
+  [portalPath]: {
+    "private-floating-portal.native.test.tsx": portalTitles,
+    [portalCheckpointSuite]: [
+      {
+        title: portalCheckpointTitle,
+        line: 448,
+        parameterTitles: () => portalNames.map((name) => checkpointTitle(name, "pending", true)),
+      },
+    ],
+  },
 };
 
 const behaviorResiduals = [
@@ -139,6 +166,13 @@ const behaviorResiduals = [
   ],
 ].map(([title, remaining]) => ({ file: `src/${portalPath}`, title, remaining }));
 behaviorResiduals.push(
+  {
+    file: `src/${portalPath}`,
+    line: 448,
+    title: portalCheckpointTitle,
+    remaining:
+      "The actual Checkbox.Indicator exit and React Native Animated completion precede the portal request in a shared promise checkpoint. Fabric confirms the indicator disconnects and the requested content connects to the nearest PortalHost when the caller omits the container. The original keeps passing the explicit ref. In the native control with that ref, no target ever attaches and the portal waits. CSS Animation.finished, ReactDOM.flushSync, automatic DOM fallback and browser or OS paint remain outside this replay.",
+  },
   ...clickPhaseResiduals.map(([line, title, remaining]) => ({
     file: `src/${clickPath}`,
     line,
@@ -238,7 +272,7 @@ const alternateTitles = new Map([
 ]);
 
 function portalTitleVariants(title) {
-  const suites = ["FloatingPortal", "FloatingPortalLite"];
+  const suites = portalNames;
   if (title === containerSuite + attachedTitle) {
     return suites.flatMap((suite) =>
       [true, false].flatMap((ancestor) =>
@@ -294,6 +328,7 @@ function privatePointerDisposition(file, title) {
     };
   }
   if (file !== `src/${portalPath}`) return undefined;
+  if (title === portalCheckpointTitle) return { coverageScope: "native-internal" };
   if (portalTitles.includes(title)) {
     return {
       coverageScope: "native-internal",
@@ -308,9 +343,6 @@ function privatePointerDisposition(file, title) {
   } else if (title.includes("view transition")) {
     reason =
       "The browser-guarded rows check document.startViewTransition readiness with React ViewTransition. React Native provides no equivalent document transition.";
-  } else if (title.includes("indicator exit removes")) {
-    reason =
-      "The browser-guarded case synchronizes the Checkbox indicator's CSS Animation finished promise with ReactDOM.flushSync. Neither DOM checkpoint exists in React Native.";
   } else if (title.includes("fallback container when a ref stays empty")) {
     reason =
       "The DOM falls back to document.body or a containing portal when the explicit ref stays empty. The native contract waits for an explicit PortalHost ref and selects the nearest destination only when the container is omitted.";

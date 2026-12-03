@@ -3,6 +3,7 @@ const suite = "useSwipeDismiss";
 const fullTitle = (title) => `${suite} › ${title}`;
 const stationary = "handles a stationary move at $trailingTime and release at $releaseTime";
 const frameRates = "measures release velocity from the latest movement ($name)";
+const laggingRender = "keeps the drag transform on a render that lags behind the swiping state";
 
 const velocityTitles = [
   "provides swipe velocity on release",
@@ -56,8 +57,6 @@ const phaseResiduals = {
 const browserOnly = {
   "starts a touch swipe when the page scroller is `body`":
     "The original explicitly measures and scrolls the top-level HTML body. React Native does not have an HTML document scroller.",
-  "keeps the drag transform on a render that lags behind the swiping state":
-    "The original calls a stale web getDragStyles closure and checks the synchronous inline transform during deferred React DOM rendering. The native responder does not expose that closure or an inline style mutation.",
 };
 
 const variants = {
@@ -78,7 +77,7 @@ const variants = {
   ].map((name) => frameRates.replace("$name", name)),
 };
 
-const residuals = {
+const velocityResiduals = {
   "provides swipe velocity on release":
     "The same delivered samples yield 50/300 px/ms in native Drawer, which times the full contact. The browser measures 50/200 from the first move and exposes separate X and Y fields.",
   "does not report a previous gesture velocity for a release without movement":
@@ -88,18 +87,20 @@ const residuals = {
 const pointerSamples =
   "Runs the original positions, timestamp sequence and primary-axis velocity assertions through the packed native Drawer responder. Physical pointer delivery and the browser's separate velocity-axis fields are outside this fixture.";
 
-const behaviorResiduals = [
-  ...velocityTitles.map((title) => ({
-    file,
-    title: fullTitle(title),
-    remaining: residuals[title] ?? pointerSamples,
-  })),
-  ...Object.entries(phaseResiduals).map(([title, remaining]) => ({
-    file,
-    title: fullTitle(title),
-    remaining,
-  })),
-];
+const remainingByTitle = {
+  ...Object.fromEntries(
+    velocityTitles.map((title) => [title, velocityResiduals[title] ?? pointerSamples]),
+  ),
+  ...phaseResiduals,
+  [laggingRender]:
+    "After down at 0, a baseline move at 0 and a move to 40, the saved native DrawerViewport getter still returns translateY 0. The current getter and mounted Drawer.Popup View reach 40 and every Fabric commit through the suspended render's retry keeps 40. The web test reads a live pre-gesture getter, checks transition: none on both the element and returned style, and checks translate3d(0px, 40px, 0) on the returned style. Calling that getter models a lagging ReactDOM commit. Mouse delivery, imperative inline CSS and ReactDOM reconciliation are browser-specific. Screen paint is outside this renderer.",
+};
+
+const behaviorResiduals = Object.entries(remainingByTitle).map(([title, remaining]) => ({
+  file,
+  title: fullTitle(title),
+  remaining,
+}));
 
 function utilityDisposition(path, title) {
   if (path !== file) return undefined;
@@ -108,7 +109,7 @@ function utilityDisposition(path, title) {
   if (Object.hasOwn(browserOnly, nativeTitle)) {
     return { status: "browser-only", reason: browserOnly[nativeTitle] };
   }
-  if (!velocityTitles.includes(nativeTitle) && !Object.hasOwn(phaseResiduals, nativeTitle)) {
+  if (!Object.hasOwn(remainingByTitle, nativeTitle)) {
     return undefined;
   }
   return {
@@ -125,6 +126,7 @@ module.exports = {
     [file.replace(/^src\//, "")]: {
       "utility-swipe-dismiss.native.test.tsx": velocityTitles.map(fullTitle),
       "utility-swipe-dismiss-phases.native.test.tsx": Object.keys(phaseResiduals).map(fullTitle),
+      "utility-swipe-dismiss-render.native.test.tsx": [fullTitle(laggingRender)],
     },
   },
 };
