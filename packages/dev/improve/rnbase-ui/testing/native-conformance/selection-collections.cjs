@@ -1407,6 +1407,43 @@ const comboboxMultipleRestorationCases = {
   },
 };
 
+const comboboxPointerBoundaryCases = {
+  "combobox/chips/ComboboxChips.test.tsx": {
+    "<Combobox.Chips /> › focuses the input when clicking anywhere in the Chips area":
+      "The renderer observes focus through mounted native hosts and dispatches a press. DOM mousedown and physical focus delivery remain unverified.",
+    "<Combobox.Chips /> › does not focus the input when pressing content in a nested React portal":
+      "The renderer dispatches an actual press in the native portal tree and observes editor focus and list state. Physical pointer delivery remains unverified.",
+    "<Combobox.Chips /> › lets onMouseDown prevent the built-in focus and open behavior":
+      "The native onClick callback cancels the translated press, and the mounted input receives no focus command. DOM mousedown delivery remains outside the native assertion.",
+    "<Combobox.Chips /> › lets nested chip onMouseDown prevent the built-in focus and open behavior":
+      "The renderer delivers the translated child press and passes the same canceled public event to the parent press handler. Physical responder routing and DOM mousedown delivery remain unverified.",
+    "<Combobox.Chips /> › lets nested chip onContextMenu call preventBaseUIHandler":
+      "The mounted native host handler makes the callback event preventable. Physical context-menu delivery remains unverified.",
+    "<Combobox.Chips /> › opens and focuses an input rendered inside the popup when the chips area is pressed":
+      "The renderer routes a native mouse pointer and press, then observes the focus command on the input mounted inside the dialog. Physical pointer and focus delivery remain unverified.",
+  },
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › dismisses the popup when clicking a plain wrapper around the input":
+      "The native portal host receives the full touch sequence from the plain wrapper. Physical touch delivery remains unverified.",
+    "<Combobox.Root /> › does not dismiss when pressing portalled content inside the popup but outside the list":
+      "The renderer dispatches the touch sequence to portalled content outside the list and observes popup and callback state. Physical touch delivery remains unverified.",
+    "<Combobox.Root /> › does not navigate the list with arrow keys from portalled controls inside the popup":
+      "The native active option, active-descendant relationship and callback report the unchanged highlight. The private browser probe and physical key delivery remain unverified.",
+    "<Combobox.Root /> › prop: onItemHighlighted › passes native mouse and pointer events for pointer highlights":
+      "The renderer checks the original native payload by identity for pointer move and leave. Browser MouseEvent and PointerEvent classes and physical delivery remain unverified.",
+    "<Combobox.Root /> › prop: onItemHighlighted › reports no keyboard reason when the clear button clears the highlight":
+      "The renderer checks the exact native press event type and none reason. The browser click event class and physical delivery remain unverified.",
+  },
+  "combobox/input/ComboboxInput.test.tsx": {
+    "<Combobox.Input /> › interaction behavior › treats a null selectionStart as the beginning of a custom input":
+      "The native numeric TextInput has no selection notification before ArrowLeft. The renderer observes focus moving to the chip. DOM selectionStart and physical key or focus delivery remain unverified.",
+  },
+  "combobox/trigger/ComboboxTrigger.test.tsx": {
+    "<Combobox.Trigger /> › does not select when closed typeahead matches a sparse label without a value":
+      "The pinned sparse registry is seeded in the same public package's live context. The renderer observes the missing match and the next valid selection. Physical key and focus delivery remain unverified.",
+  },
+};
+
 const dedicatedCases = {
   [menuPopupEntryFile]: { "menu-popup-entry.native.test.tsx": menuPopupEntryCases },
   ...Object.fromEntries(
@@ -1419,7 +1456,15 @@ const dedicatedCases = {
       },
     ]),
   ),
+  "combobox/chips/ComboboxChips.test.tsx": {
+    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
+      comboboxPointerBoundaryCases["combobox/chips/ComboboxChips.test.tsx"],
+    ),
+  },
   "combobox/input/ComboboxInput.test.tsx": {
+    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
+      comboboxPointerBoundaryCases["combobox/input/ComboboxInput.test.tsx"],
+    ),
     "combobox-editor-boundaries.native.test.tsx": Object.keys(
       comboboxEditorBoundaryCases["combobox/input/ComboboxInput.test.tsx"],
     ),
@@ -1433,6 +1478,9 @@ const dedicatedCases = {
     ),
   },
   "combobox/trigger/ComboboxTrigger.test.tsx": {
+    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
+      comboboxPointerBoundaryCases["combobox/trigger/ComboboxTrigger.test.tsx"],
+    ),
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/trigger/ComboboxTrigger.test.tsx"],
     ),
@@ -1524,6 +1572,9 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
+      comboboxPointerBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
     "combobox-multiple-restoration.native.test.tsx": Object.keys(
       comboboxMultipleRestorationCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -1781,6 +1832,11 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...Object.entries(comboboxPointerBoundaryCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
 behaviorResiduals.push(
   ...Object.entries(comboboxMultipleRestorationCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
