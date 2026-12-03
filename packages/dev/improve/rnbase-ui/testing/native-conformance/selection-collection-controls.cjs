@@ -6,6 +6,10 @@ const { collectionControlsEdits } = require("#collection-controls-source");
 
 const behaviorCases = {
   "toolbar/root/ToolbarRoot.test.tsx": {
+    importReplacements: {
+      "./ToolbarRootContext":
+        "../node_modules/@rnbase-ui/react/dist/native/toolbar/root/ToolbarRootContext.js",
+    },
     portable: true,
   },
   "toolbar/group/ToolbarGroup.test.tsx": {
@@ -312,6 +316,7 @@ register(
 register(
   "toolbar/root/ToolbarRoot.test.tsx",
   [
+    /› context › allows optional consumers both outside and inside a toolbar$/,
     /› keyboard navigation ›/,
     /toolbar items can be focused when disabled by default$/,
     /toolbar items can individually disable focusableWhenDisabled$/,
@@ -615,14 +620,6 @@ module.exports = {
     })),
   ],
   behaviorGaps: [
-    {
-      file: "src/toolbar/root/ToolbarRoot.test.tsx",
-      title:
-        "<Toolbar.Root /> › context › allows optional consumers both outside and inside a toolbar",
-      status: "unported-behavior",
-      reason:
-        "The upstream fixture imports useToolbarRootContext directly, which has no public package export. Public toolbar tests exercise inherited orientation through Toolbar.Input and Toolbar.Button.",
-    },
     ...browserGaps(
       {
         "tabs/panel/TabsPanel.test.tsx": [
