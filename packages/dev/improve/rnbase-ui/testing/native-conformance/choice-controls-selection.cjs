@@ -9,6 +9,7 @@ const switchRoot = "switch/root/SwitchRoot.test.tsx";
 const interactions = "choice-interactions.native.test.tsx";
 const labels = "choice-labels.native.test.tsx";
 const field = "choice-field.native.test.tsx";
+const fallback = "choice-id-fallback.native.test.tsx";
 
 const hidden =
   "The native fixture exercises the exposed control and its state. A separate hidden HTML checkbox and its ID, checked state or click target are specific to the browser.";
@@ -445,6 +446,35 @@ const originalCases = [
       ],
     ],
   ],
+  [
+    "checkbox/root/CheckboxRoot.react17.test.tsx",
+    "<Checkbox.Root /> with the React 17 id fallback",
+    fallback,
+    [
+      ["drops an explicit id when the prop is removed (nativeButton=%s)", labelFor],
+      [
+        "does not reuse an unmounted Checkbox id for a keyed id-less Checkbox (nativeButton=%s)",
+        labelFor,
+      ],
+      [
+        "assigns the label association once the fallback ids arrive (nativeButton=%s)",
+        "The native server emits no fallback IDs, and fresh native mounts link the generated label and control IDs. The original checks HTML label-for and hydrates the same browser tree.",
+      ],
+      "wires parent aria-controls once the fallback ids are assigned (nativeButton=%s)",
+    ],
+  ],
+  [
+    "field/root/FieldRoot.react17.test.tsx",
+    "<Field.Root /> with the React 17 id fallback",
+    fallback,
+    [
+      [
+        "falls back to a generated id when an explicit control id is removed",
+        "The native fixture verifies the fallback ID, the label reference and focus routing after clearing the explicit ID. The original checks the HTML label for attribute.",
+      ],
+      "allows mount-time imperative validation before the fallback id is assigned",
+    ],
+  ],
 ];
 
 const dedicatedCases = {};
@@ -459,37 +489,22 @@ for (const [file, suite, testFile, rows] of originalCases) {
   }
 }
 
-function unportedCases(file, suite, titles, reason) {
-  return titles.map((title) => ({
-    file: "src/" + file,
-    title: suite + " › " + title,
-    status: "unported-behavior",
-    reason,
-  }));
-}
-
 const behaviorGaps = [
-  ...unportedCases(
-    "checkbox/root/CheckboxRoot.react17.test.tsx",
-    "<Checkbox.Root /> with the React 17 id fallback",
-    [
-      "drops an explicit id when the prop is removed (nativeButton=%s)",
-      "does not reuse an unmounted Checkbox id for a keyed id-less Checkbox (nativeButton=%s)",
-      "assigns the label association once the fallback ids arrive (nativeButton=%s)",
-      "wires parent aria-controls once the fallback ids are assigned (nativeButton=%s)",
-    ],
-    "The fixture removes React.useId to force the React 17 global-ID branch. The public package requires React 18 or 19, and pinned React Native 0.88.1 requires React ^19.3.0. The shipped native hook captures the available useId.",
-  ),
-  ...[
-    "errors if nativeLabel=true but ref is not a label",
-    "errors if nativeLabel=false but ref is a label",
-  ].map((title) => ({
-    file: "src/" + fieldLabel,
-    title: "<Field.Label /> › dev warnings › " + title,
-    status: "browser-only",
-    reason:
-      "The warnings assert an actual HTML label tag and its implicit association rules. The native label adapter dispatches focus or activation through its registered control and has no HTML label tag.",
-  })),
-];
+  "errors if nativeLabel=true but ref is not a label",
+  "errors if nativeLabel=false but ref is a label",
+].map((title) => ({
+  file: "src/" + fieldLabel,
+  title: "<Field.Label /> › dev warnings › " + title,
+  status: "browser-only",
+  reason:
+    "The warnings assert an actual HTML label tag and its implicit association rules. The native label adapter dispatches focus or activation through its registered control and has no HTML label tag.",
+}));
 
-module.exports = { behaviorGaps, behaviorResiduals, dedicatedCases };
+const nativeContracts = {
+  [fallback]: {
+    "Field.Label native host contract with owner-stack detection hidden › accepts a custom native host with the default activating label": 1,
+    "Field.Label native host contract with owner-stack detection hidden › accepts the default native host with a focus-only label": 1,
+  },
+};
+
+module.exports = { behaviorGaps, behaviorResiduals, dedicatedCases, nativeContracts };
