@@ -234,15 +234,19 @@ describe("inlineRect", () => {
   });
 
   it("reuses the captured line index if client coordinates become stale", async () => {
-    const fixture = geometry({ first: rect(0, 0, 120, 30) });
+    jest.useFakeTimers();
+    const fixture = geometry({ first: rect(0, 0, 120, 30), delay: 100 });
     await render(fixture.scene());
     await fixture.textLines(disjointLines);
     await pointer("pointerEnter", 100, 5);
-    await fixture.expectAnchor(disjointLines[0]);
-    fixture.measureViewport.mockClear();
-
+    expect(screen.queryByTestId("positioner")).toBeNull();
     await fixture.textLines(shiftedLines);
+    await act(() => jest.advanceTimersByTime(100));
     await fixture.expectAnchor(shiftedLines[0]);
+
+    fixture.measureViewport.mockClear();
+    await fixture.textLines(disjointLines);
+    await fixture.expectAnchor(disjointLines[0]);
     expect(fixture.measureViewport).not.toHaveBeenCalled();
     expect(fixture.onOpenChange).toHaveBeenCalledTimes(1);
   });

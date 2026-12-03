@@ -16,7 +16,7 @@ type Line = Readonly<LayoutRectangle>;
 type Contents = {
   origin?: Point;
   lines: Line[];
-  pointer?: Point;
+  pointer?: NativeInlineSelection;
 };
 type MeasurementTarget = {
   measureInWindow?: (callback: (x: number, y: number, width: number, height: number) => void) => void;
@@ -24,6 +24,42 @@ type MeasurementTarget = {
 };
 
 const contentsByTrigger = new WeakMap<object, Contents>();
+
+function triggerLineRects(lines: Line[], origin: Point) {
+  return lines.map((line) => ({
+    left: origin.x + line.x,
+    top: origin.y + line.y,
+    right: origin.x + line.x + line.width,
+    bottom: origin.y + line.y + line.height,
+    width: line.width,
+    height: line.height,
+  }));
+}
+
+function setLocalPoint(
+  sample: NativeInlineSelection,
+  rects: ReturnType<typeof triggerLineRects>,
+  pageX: number,
+  pageY: number,
+) {
+  if (!Number.isFinite(pageX) || !Number.isFinite(pageY)) return;
+  const local = { x: sample.point.x - pageX, y: sample.point.y - pageY };
+  sample.localPoint = local;
+  const index = findLineIndex(rects, local.x, local.y);
+  sample.lineIndex = index === -1 ? undefined : index;
+}
+
+function capturePoint(trigger: object, contents: Contents, point: Point): NativeInlineSelection {
+  const sample: NativeInlineSelection = { trigger, point };
+  if (contents.origin && contents.lines.length > 1) {
+    // Capture the line at pointer delivery. The paragraph can move before a delayed open.
+    const rects = triggerLineRects(contents.lines, contents.origin);
+    (trigger as MeasurementTarget).measure?.((_x, _y, width, height, pageX, pageY) => {
+      if (width > 0 && height > 0) setLocalPoint(sample, rects, pageX, pageY);
+    });
+  }
+  return sample;
+}
 
 function getPoint(event: unknown): Point | undefined {
   const pointer = event as { pointerType?: string; clientX?: number; clientY?: number } | null;
@@ -68,7 +104,10 @@ export function useNativeInlineTrigger(
   }
 
   function rememberPointer(event: PointerEvent) {
-    if (!open) contents.pointer = getPoint(event.nativeEvent);
+    if (open) return;
+    const trigger = triggerRef.current;
+    const point = getPoint(event.nativeEvent);
+    contents.pointer = trigger && point ? capturePoint(trigger, contents, point) : undefined;
   }
 
   function clearPointer() {
@@ -98,7 +137,7 @@ export function captureNativeInlineSelection(
   const contents = trigger && contentsByTrigger.get(trigger);
   const entering = getPoint(event);
   if (!trigger || !contents || !entering) return undefined;
-  return { trigger, point: contents.pointer ?? entering };
+  return contents.pointer ?? capturePoint(trigger, contents, entering);
 }
 
 export function useNativeInlineAnchor(
@@ -126,14 +165,7 @@ export function useNativeInlineAnchor(
             publish(x, y, width, height);
             return;
           }
-          const rects = contents.lines.map((line) => ({
-            left: origin.x + line.x,
-            top: origin.y + line.y,
-            right: origin.x + line.x + line.width,
-            bottom: origin.y + line.y + line.height,
-            width: line.width,
-            height: line.height,
-          }));
+          const rects = triggerLineRects(contents.lines, origin);
           const captured = selection.current?.trigger === trigger ? selection.current : undefined;
           function publishRect() {
             // Select in the React viewport coordinate system once. Scroll and portal layout
@@ -146,13 +178,8 @@ export function useNativeInlineAnchor(
           if (captured && captured.localPoint === undefined && typeof host.measure === "function") {
             host.measure((_localX, _localY, _w, _h, pageX, pageY) => {
               if (captured.localPoint === undefined) {
-                captured.localPoint = Number.isFinite(pageX) && Number.isFinite(pageY)
-                  ? { x: captured.point.x - pageX, y: captured.point.y - pageY }
-                  : null;
-                if (captured.localPoint) {
-                  const index = findLineIndex(rects, captured.localPoint.x, captured.localPoint.y);
-                  captured.lineIndex = index === -1 ? undefined : index;
-                }
+                setLocalPoint(captured, rects, pageX, pageY);
+                captured.localPoint ??= null;
               }
               publishRect();
             });

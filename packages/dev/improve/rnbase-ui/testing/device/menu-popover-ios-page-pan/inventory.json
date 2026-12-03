@@ -1,0 +1,204 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "rendererCommit": "9962570c5a6d2da9913502d375f4287ed7d8f5b6",
+  "cases": [
+    {
+      "file": "src/menu/root/MenuRoot.test.tsx",
+      "line": 2367,
+      "title": "<Menu.Root /> › when using $name › scroll locking › touch scroll lock › should apply scroll lock when a touch-opened popup $name covers the viewport width",
+      "family": "menu",
+      "parameterRows": 4,
+      "status": "dedicated-partial",
+      "nativeFile": "anchored-touch-scroll-lock.native.test.tsx",
+      "nativeTitle": "<Menu.Root /> › when using %s › scroll locking › touch scroll lock › should apply scroll lock when a touch-opened popup %s covers the viewport width",
+      "nativeTitleVariants": [
+        "<Menu.Root /> › when using contained triggers › scroll locking › touch scroll lock › should apply scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+        "<Menu.Root /> › when using contained triggers › scroll locking › touch scroll lock › should apply scroll lock when a touch-opened popup kept mounted while closed covers the viewport width",
+        "<Menu.Root /> › when using detached triggers › scroll locking › touch scroll lock › should apply scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+        "<Menu.Root /> › when using detached triggers › scroll locking › touch scroll lock › should apply scroll lock when a touch-opened popup kept mounted while closed covers the viewport width"
+      ],
+      "exactNativeTitles": true,
+      "remaining": "Stock Fabric delivers trigger contacts for each keepMounted setting. The iPhone confirms the trigger cutout route and measures the enclosing native ScrollView. The HTML document lock and CSS viewport assertions remain browser-specific.",
+      "nativeResults": [
+        {
+          "fullName": "<Menu.Root /> when using contained triggers scroll locking touch scroll lock should apply scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Menu.Root /> when using contained triggers scroll locking touch scroll lock should apply scroll lock when a touch-opened popup kept mounted while closed covers the viewport width",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Menu.Root /> when using detached triggers scroll locking touch scroll lock should apply scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Menu.Root /> when using detached triggers scroll locking touch scroll lock should apply scroll lock when a touch-opened popup kept mounted while closed covers the viewport width",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "src/menu/root/MenuRoot.test.tsx",
+      "line": 2400,
+      "title": "<Menu.Root /> › when using $name › scroll locking › touch scroll lock › should not apply scroll lock when a touch-opened popup $name is narrower than the viewport",
+      "family": "menu",
+      "parameterRows": 4,
+      "status": "dedicated-partial",
+      "nativeFile": "anchored-touch-scroll-lock.native.test.tsx",
+      "nativeTitle": "<Menu.Root /> › when using %s › scroll locking › touch scroll lock › should not apply scroll lock when a touch-opened popup %s is narrower than the viewport",
+      "nativeTitleVariants": [
+        "<Menu.Root /> › when using contained triggers › scroll locking › touch scroll lock › should not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+        "<Menu.Root /> › when using contained triggers › scroll locking › touch scroll lock › should not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport",
+        "<Menu.Root /> › when using detached triggers › scroll locking › touch scroll lock › should not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+        "<Menu.Root /> › when using detached triggers › scroll locking › touch scroll lock › should not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport"
+      ],
+      "exactNativeTitles": true,
+      "remaining": "Stock Fabric delivers trigger contacts for each keepMounted setting. The iPhone confirms the trigger cutout route and measures the enclosing native ScrollView. The HTML document lock and CSS viewport assertions remain browser-specific.",
+      "nativeResults": [
+        {
+          "fullName": "<Menu.Root /> when using contained triggers scroll locking touch scroll lock should not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Menu.Root /> when using contained triggers scroll locking touch scroll lock should not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Menu.Root /> when using detached triggers scroll locking touch scroll lock should not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Menu.Root /> when using detached triggers scroll locking touch scroll lock should not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "src/popover/root/PopoverRoot.test.tsx",
+      "line": 2550,
+      "title": "<Popover.Root /> › when using $name › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup $name covers the viewport width",
+      "family": "popover",
+      "parameterRows": 6,
+      "status": "dedicated-partial",
+      "nativeFile": "anchored-touch-scroll-lock.native.test.tsx",
+      "nativeTitle": "<Popover.Root /> › when using %s › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup %s covers the viewport width",
+      "nativeTitleVariants": [
+        "<Popover.Root /> › when using contained triggers › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+        "<Popover.Root /> › when using contained triggers › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup kept mounted while closed covers the viewport width",
+        "<Popover.Root /> › when using detached triggers › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+        "<Popover.Root /> › when using detached triggers › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup kept mounted while closed covers the viewport width",
+        "<Popover.Root /> › when using multiple detached triggers › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+        "<Popover.Root /> › when using multiple detached triggers › scroll locking › touch scroll lock › applies scroll lock when a touch-opened popup kept mounted while closed covers the viewport width"
+      ],
+      "exactNativeTitles": true,
+      "remaining": "Stock Fabric delivers trigger contacts for each keepMounted setting. The iPhone confirms the trigger cutout route and measures the enclosing native ScrollView. The HTML document lock and CSS viewport assertions remain browser-specific.",
+      "nativeResults": [
+        {
+          "fullName": "<Popover.Root /> when using contained triggers scroll locking touch scroll lock applies scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using contained triggers scroll locking touch scroll lock applies scroll lock when a touch-opened popup kept mounted while closed covers the viewport width",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using detached triggers scroll locking touch scroll lock applies scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using detached triggers scroll locking touch scroll lock applies scroll lock when a touch-opened popup kept mounted while closed covers the viewport width",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using multiple detached triggers scroll locking touch scroll lock applies scroll lock when a touch-opened popup unmounted while closed covers the viewport width",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using multiple detached triggers scroll locking touch scroll lock applies scroll lock when a touch-opened popup kept mounted while closed covers the viewport width",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "src/popover/root/PopoverRoot.test.tsx",
+      "line": 2585,
+      "title": "<Popover.Root /> › when using $name › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup $name is narrower than the viewport",
+      "family": "popover",
+      "parameterRows": 6,
+      "status": "dedicated-partial",
+      "nativeFile": "anchored-touch-scroll-lock.native.test.tsx",
+      "nativeTitle": "<Popover.Root /> › when using %s › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup %s is narrower than the viewport",
+      "nativeTitleVariants": [
+        "<Popover.Root /> › when using contained triggers › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+        "<Popover.Root /> › when using contained triggers › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport",
+        "<Popover.Root /> › when using detached triggers › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+        "<Popover.Root /> › when using detached triggers › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport",
+        "<Popover.Root /> › when using multiple detached triggers › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+        "<Popover.Root /> › when using multiple detached triggers › scroll locking › touch scroll lock › does not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport"
+      ],
+      "exactNativeTitles": true,
+      "remaining": "Stock Fabric delivers trigger contacts for each keepMounted setting. The iPhone confirms the trigger cutout route and measures the enclosing native ScrollView. The HTML document lock and CSS viewport assertions remain browser-specific.",
+      "nativeResults": [
+        {
+          "fullName": "<Popover.Root /> when using contained triggers scroll locking touch scroll lock does not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using contained triggers scroll locking touch scroll lock does not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using detached triggers scroll locking touch scroll lock does not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using detached triggers scroll locking touch scroll lock does not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using multiple detached triggers scroll locking touch scroll lock does not apply scroll lock when a touch-opened popup unmounted while closed is narrower than the viewport",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Popover.Root /> when using multiple detached triggers scroll locking touch scroll lock does not apply scroll lock when a touch-opened popup kept mounted while closed is narrower than the viewport",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "status": "native-contract",
+      "family": "anchored-touch-scroll-lock",
+      "parameterRows": 2,
+      "nativeTitle": "does not hold a nonmodal %s trigger contact",
+      "nativeFile": "anchored-touch-scroll-lock.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "does not hold a nonmodal Menu trigger contact",
+          "status": "passed"
+        },
+        {
+          "fullName": "does not hold a nonmodal Popover trigger contact",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "status": "native-contract",
+      "family": "anchored-touch-scroll-lock",
+      "parameterRows": 2,
+      "nativeTitle": "leaves the parent %s trigger unheld while its nested Popover is open",
+      "nativeFile": "anchored-touch-scroll-lock.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "leaves the parent Menu trigger unheld while its nested Popover is open",
+          "status": "passed"
+        },
+        {
+          "fullName": "leaves the parent Popover trigger unheld while its nested Popover is open",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

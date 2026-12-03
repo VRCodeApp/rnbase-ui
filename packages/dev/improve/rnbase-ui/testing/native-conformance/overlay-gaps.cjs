@@ -112,15 +112,6 @@ const behaviorGaps = [
     "<NavigationMenu.Root /> › tabbing › returns focus to the trigger when no viewport focus guard is rendered",
   ),
   ...browser(
-    "popover/root/PopoverRoot.test.tsx",
-    "Checks document-level DOM scroll locks according to CSS viewport sizing and touch input.",
-    ...inSuite(
-      "<Popover.Root /> › when using $name › scroll locking › touch scroll lock",
-      "applies scroll lock when a touch-opened popup $name covers the viewport width",
-      "does not apply scroll lock when a touch-opened popup $name is narrower than the viewport",
-    ),
-  ),
-  ...browser(
     "tooltip/root/TooltipRoot.test.tsx",
     "Asserts DOM hit testing and event retargeting for a tooltip trigger within a ShadowRoot.",
     "nested tooltips › should not open the outer tooltip when hovering over a nested trigger inside a shadow root",

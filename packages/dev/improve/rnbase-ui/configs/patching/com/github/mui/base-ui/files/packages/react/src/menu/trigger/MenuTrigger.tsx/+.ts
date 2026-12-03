@@ -91,8 +91,12 @@ export default definePatch({
       importFrom("../../internals/useRenderElement"),
       `
 import { NativeHardwareMenuTrigger } from '../../internals/NativeHardwareKeyScope.native';
+import { useNativePortalTouchScrollLock } from '../../utils/popups/portal/NativePortalHost.native';
+import { createNullMenuStore } from '../store/MenuStore';
 import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';
-import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod.native';`,
+import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod.native';
+
+const inactiveTouchStore = createNullMenuStore();`,
     );
     replace(
       "return <React.Fragment key={thisTriggerId}>{element}</React.Fragment>;",
@@ -223,8 +227,27 @@ import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../ut
     const triggerProps = find("const props = [$$$PROPS];").find({
       rule: { kind: "array" },
     })!;
+    after(
+      find("const parent = useMenuParent();"),
+      `
+  const touchStore = isOpenedByThisTrigger ? store : inactiveTouchStore;
+  const hasTriggerCutout = touchStore.useState('parent').type === undefined;
+  const modal = touchStore.useState('modal');
+  const openMethod = touchStore.useState('openMethod');
+  const openReason = touchStore.useState('lastOpenChangeReason');
+  const activeTrigger = touchStore.useState('activeTriggerElement');
+  const positioner = touchStore.useState('positionerElement');
+  const touchScrollLockProps = useNativePortalTouchScrollLock(
+    store,
+    isOpenedByThisTrigger && hasTriggerCutout && modal &&
+      openMethod === 'touch' && openReason !== REASONS.triggerHover,
+    activeTrigger,
+    positioner,
+  );`,
+    );
     for (const part of triggerProps.children()) {
-      if (part.text() === "getButtonProps") after(part, ", trackPointerPress");
+      if (part.text() === "getButtonProps")
+        after(part, ", trackPointerPress, touchScrollLockProps");
       if (["rootTriggerProps", "filterTriggerProps"].includes(part.text())) {
         const name = part.text();
         edits.push(

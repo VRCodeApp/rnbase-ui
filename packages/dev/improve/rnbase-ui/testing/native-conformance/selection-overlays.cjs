@@ -28,6 +28,7 @@ const {
   tooltipDisabledHostSourceEdits,
 } = require("#overlay-behavior");
 const { behaviorGaps } = require("#overlay-gaps");
+const anchoredTouchScroll = require("#anchored-touch-scroll-catalog");
 const { drawerPlatformGaps } = require("#drawer-platform-gaps");
 const { arrayLiteralOf, callName } = require("#upstream");
 const ts = require("typescript-js");
@@ -3637,6 +3638,15 @@ nativeContracts["popover-interactions.native.test.tsx"] = {
   [popoverPortalGroup +
   " › preserves an open native popup after a vetoed activation on the enclosing host"]: 3,
 };
+
+dedicatedCases[anchoredTouchScroll.popoverFile][anchoredTouchScroll.nativeFile] =
+  anchoredTouchScroll.popoverRows;
+behaviorResiduals.push(
+  ...anchoredTouchScroll.residuals(
+    anchoredTouchScroll.popoverFile,
+    anchoredTouchScroll.popoverRows,
+  ),
+);
 
 module.exports = {
   behaviorCases,

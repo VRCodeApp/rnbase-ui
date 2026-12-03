@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "imports": {
+    "#anchored-touch-scroll-catalog": "./anchored-touch-scroll-catalog.cjs",
     "#api": "./api.jsx",
     "#api-fixture": "./api-fixture.jsx",
     "#api-fixture-source": "./api-fixture-source.cjs",

@@ -125,7 +125,7 @@ const recordMousePosition = useStableCallback((event: React.PointerEvent) => {
     const native = event.nativeEvent;
     if (native?.pointerType !== "mouse") return;
     const { pointerId, clientX, clientY } = native;
-    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
+    if (!Number.isFinite(pointerId) || !Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
     const previous = lastMousePosition.current;
     if (previous && previous.id === pointerId && previous.x === clientX && previous.y === clientY) {
       return false;

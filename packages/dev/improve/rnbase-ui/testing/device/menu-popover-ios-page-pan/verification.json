@@ -1,0 +1,79 @@
+{
+  "baselineCommit": "f31aacc38114a88e2c81bc7813f8bd6ef97b3c59",
+  "repairCommit": "7109b3d91e0345813203b1727f8320c79d5782f2",
+  "rendererCommit": "9962570c5a6d2da9913502d375f4287ed7d8f5b6",
+  "sharedFabricFixtureCommit": "2e2955473af2dd1755e9cd4560f46a89c0f8597b",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "runtimeArchiveChanges": {
+    "react": [
+      "dist/native/menu/trigger/MenuTrigger.native.js",
+      "dist/native/popover/trigger/PopoverTrigger.native.js",
+      "dist/menu/trigger/MenuTrigger.native.tsx",
+      "dist/popover/trigger/PopoverTrigger.native.tsx"
+    ],
+    "utils": []
+  },
+  "replay": {
+    "baselineCases": 24,
+    "repairedCases": 24,
+    "requestedPanDeltaPt": [0, -105],
+    "requestedPanDurationMs": 700,
+    "repairExpectationRejectsBaseline": true,
+    "baselineExpectationRejectsRepair": true,
+    "stimErrors": {
+      "baseline": 0,
+      "repaired": 0
+    }
+  },
+  "checks": {
+    "vp check": {
+      "errors": 0,
+      "warnings": 42
+    },
+    "vp test run": {
+      "passed": 2,
+      "failed": 0
+    },
+    "vp run check:rn:tooling": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "vp run test:rn:ast": {
+      "passed": 18,
+      "failed": 0
+    },
+    "vp run test:rn:package": {
+      "passed": 5,
+      "failed": 0
+    },
+    "vp run test:rn:native": {
+      "suites": 21,
+      "passed": 227,
+      "failed": 0
+    },
+    "Stock Fabric touch scroll suites": {
+      "suites": 3,
+      "passed": 32,
+      "failed": 0,
+      "exactUpstreamTitles": {
+        "menu": 8,
+        "popover": 12
+      },
+      "menuAndPopoverNativeContracts": 4
+    },
+    "Menu and Popover interaction conformance with touch scroll suites": {
+      "suites": 12,
+      "passed": 399,
+      "failed": 0
+    },
+    "Native conformance TypeScript": {
+      "passed": true
+    },
+    "Strict fixture TypeScript": {
+      "passed": true
+    },
+    "vp run build:rn": {
+      "passed": true
+    }
+  }
+}
