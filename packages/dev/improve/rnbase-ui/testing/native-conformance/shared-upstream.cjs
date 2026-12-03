@@ -541,8 +541,8 @@ function positionerConfig(config) {
 
 // Preserve the original 50 ms and 100 ms waits. The two Escape events should both reach
 // the still-open popup before the consumer's first asynchronous close is allowed to finish.
-function retainedSelectClock(file, helper) {
-  if (file !== "src/select/root/SelectRoot.test.tsx" || helper !== "popupConformanceTests") {
+function retainedCloseClock(helper) {
+  if (helper !== "popupConformanceTests") {
     return { act, it };
   }
 
@@ -595,7 +595,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
   );
   if (!mappings.length) return;
   const selected = new Set(mappings.map(({ helperTitle }) => helperTitle));
-  const clock = retainedSelectClock(file, helper);
+  const clock = retainedCloseClock(helper);
   const bindings = {
     React,
     View,
