@@ -72,52 +72,6 @@ export function NativeNumberFieldWheel() {
   });
 }
 
-export interface NativeNumberFieldAutofillEvent {
-  inputTag: number;
-  text: string;
-}
-
-interface AutofillRegistrationProps extends ViewProps {
-  inputTag: number;
-  onNumberFieldAutofill: (event: NativeSyntheticEvent<NativeNumberFieldAutofillEvent>) => void;
-}
-
-const autofillManager = "RnbaseNumberFieldAutofill";
-const AutofillRegistration =
-  Platform.OS === "android" &&
-  Platform.Version >= 31 &&
-  UIManager.hasViewManagerConfig?.(autofillManager)
-    ? requireNativeComponent<AutofillRegistrationProps>(autofillManager)
-    : null;
-
-export function NativeNumberFieldAutofill({
-  onAutofill,
-}: {
-  onAutofill: (event: NativeNumberFieldAutofillEvent) => void;
-}) {
-  const { inputRef } = useNumberFieldRootContext();
-  const [tag, setTag] = React.useState<number | null>(null);
-  const getInputTag = () => findNodeHandle(inputRef.current as unknown as React.Component | null);
-
-  React.useLayoutEffect(() => {
-    setTag(AutofillRegistration ? getInputTag() : null);
-  });
-
-  if (!AutofillRegistration || tag === null) return null;
-  return React.createElement(AutofillRegistration, {
-    inputTag: tag,
-    style: styles.registration,
-    pointerEvents: "none",
-    importantForAccessibility: "no-hide-descendants",
-    onNumberFieldAutofill(event) {
-      const { inputTag } = event.nativeEvent;
-      if (inputTag === tag && inputTag === getInputTag()) {
-        onAutofill(event.nativeEvent);
-      }
-    },
-  });
-}
-
 export function useNativeNumberFieldInput(
   inputForm?: string,
   controlledSelection?: TextInputProps["selection"],

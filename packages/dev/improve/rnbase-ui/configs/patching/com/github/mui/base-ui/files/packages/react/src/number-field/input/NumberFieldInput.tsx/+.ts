@@ -11,7 +11,8 @@ export default definePatch({
       `import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
-import { NativeNumberFieldAutofill, NativeNumberFieldWheel, useNativeNumberFieldInput, type NativeNumberFieldAutofillEvent } from './useNativeNumberFieldInput.native';
+import { NativeTextInputAutofill, type NativeTextInputAutofillEvent } from '../../internals/NativeTextInputAutofill.native';
+import { NativeNumberFieldWheel, useNativeNumberFieldInput } from './useNativeNumberFieldInput.native';
 import { useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
 import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     );
@@ -132,7 +133,7 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     if (max != null) hardwareKeys.push('End');
   }
 
-  function handleNativeAutofill(event: NativeNumberFieldAutofillEvent) {
+  function handleNativeAutofill(event: NativeTextInputAutofillEvent) {
     const parsed = parseNumber(event.text, locale, formatOptionsRef.current);
     if (parsed === null && event.text.trim() !== '') return;
 
@@ -164,7 +165,7 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
       </NativeHardwareInput>
       {!textInput.disabled && !textInput.readOnly && <NativeNumberFieldWheel />}
       {validateNativeAutofill && !textInput.disabled && !textInput.readOnly && (
-        <NativeNumberFieldAutofill onAutofill={handleNativeAutofill} />
+        <NativeTextInputAutofill targetRef={inputRef} onAutofill={handleNativeAutofill} />
       )}
     </>
   );`,

@@ -192,6 +192,35 @@ public class NumberFieldAutofillTest {
   }
 
   @Test
+  public void capturesRepeatedAutofillWithoutChangingTheEditorsOrTheirFocus() throws Exception {
+    manager.setInputTag(registration, INPUT_TAG);
+    other.requestFocusFromJS();
+    JSONObject receipt = new JSONObject();
+    View editor = input;
+
+    for (String text : List.of("b", "B", "CA", "Canada", "canada", "US", "2", "Bob", "beta", "apple",
+        "orange")) {
+      EventBridge.events.clear();
+      editor.autofill(AutofillValue.forText(text));
+
+      Event<?> attempt = only("topNumberFieldAutofill");
+      assertEquals(REGISTRATION_TAG, attempt.getViewTag());
+      assertEquals(INPUT_TAG, data(attempt).getInt("inputTag"));
+      assertEquals(text, data(attempt).getString("text"));
+      assertTrue(events("topChange").isEmpty());
+      assertEquals("", input.getText().toString());
+      assertEquals("", other.getText().toString());
+      assertSame(other, layout.findFocus());
+      receipt.put(text, new JSONObject(data(attempt).toHashMap()));
+    }
+
+    String path = System.getProperty("rnbase.autofill.comboboxReceipt");
+    if (path != null) {
+      Files.writeString(Path.of(path), receipt.toString(2) + "\n");
+    }
+  }
+
+  @Test
   public void clipboardAndImeInputContinueThroughTheStockChangeListener() throws Exception {
     manager.setInputTag(registration, INPUT_TAG);
     ClipboardManager clipboard = activity.getSystemService(ClipboardManager.class);
