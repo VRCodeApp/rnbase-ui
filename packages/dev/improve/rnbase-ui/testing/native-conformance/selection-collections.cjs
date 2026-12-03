@@ -1838,6 +1838,9 @@ const nativeContracts = {
   "combobox-chip-activation.native.test.tsx": {
     "does not carry a canceled chip focus request into an external reopen": 1,
   },
+  "select-alignment.native.test.tsx": {
+    "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › opens with a touch press after an unfinished mouse press": 1,
+  },
   "select-focus-routing.native.test.tsx": {
     "<Select.Popup /> › keeps text and navigation keys with an embedded native editor": 1,
   },

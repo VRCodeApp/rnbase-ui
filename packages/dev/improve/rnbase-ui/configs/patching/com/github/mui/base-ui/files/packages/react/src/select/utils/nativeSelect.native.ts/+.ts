@@ -187,8 +187,9 @@ export function useNativeSelectOpenMethod(store: SelectStore, open: boolean) {
     const recorded = nativeSelectInputMethod.get(store);
     nativeSelectInputMethod.delete(store);
     if (open) return;
-    const pointer = recorded ?? (event.nativeEvent as PointerEvent).pointerType;
-    const type = "key" in event.nativeEvent ? "keyboard" : pointer;
+    const native = event.nativeEvent as PointerEvent;
+    const pointer = native.pointerType || recorded;
+    const type = "key" in native ? "keyboard" : pointer;
     setOpenMethod(type === "mouse" || type === "pen" || type === "keyboard" ? type : "touch");
   });
   return React.useMemo(() => ({ openMethod, triggerProps: { onClick } }), [onClick, openMethod]);

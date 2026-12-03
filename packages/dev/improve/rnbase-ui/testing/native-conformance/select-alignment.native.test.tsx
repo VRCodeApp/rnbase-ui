@@ -378,6 +378,82 @@ describe("<Select.Popup />", () => {
 describe("<Select.Root />", () => {
   describe("scroll locking", () => {
     describe("interaction type tracking (openMethod)", () => {
+      it("keeps touch interaction type when reopening quickly after close", async () => {
+        const geometry = inlineGeometry("ltr");
+        const onOpenChange = jest.fn<
+          void,
+          Parameters<NonNullable<Select.Root.Props<string>["onOpenChange"]>>
+        >((open, details) => {
+          if (!open) details.preventUnmountOnClose();
+        });
+        const { user } = await renderSelectKeyboardFixture(
+          renderFixture,
+          <Dimensions geometry={geometry} valuePlaceholder="Open" onOpenChange={onOpenChange} />,
+        );
+
+        await pressWithTouch();
+        await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "bottom"));
+        expect(queryNativeRole("getByRole", "list")).toBe(node("popup"));
+        expect(node("popup")).toHaveProp("scrollEnabled", true);
+
+        await pressWithTouch();
+        await waitFor(() => expect(node("popup")).toHaveProp("data-ending-style", ""));
+        expect(node("trigger").props.accessibilityState.expanded).toBe(false);
+
+        await pressWithTouch();
+        await waitFor(() => {
+          expect(queryNativeRole("getByRole", "list")).toBe(node("popup"));
+          expect(node("popup")).not.toHaveProp("data-ending-style");
+        });
+        await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+        expect(node("positioner")).toHaveProp("data-side", "bottom");
+        expect(node("popup")).toHaveProp("scrollEnabled", true);
+        expect(
+          onOpenChange.mock.calls.map(([open, details]) => [
+            open,
+            details.reason,
+            (details.event as PointerEvent).pointerType,
+          ]),
+        ).toEqual([
+          [true, "trigger-press", "touch"],
+          [false, "trigger-press", "touch"],
+          [true, "trigger-press", "touch"],
+        ]);
+
+        await pressWithTouch();
+        expect(node("popup")).toHaveProp("data-ending-style", "");
+        await openWithMouse(user);
+        await assertAligned(geometry, "with-longer-label", "left");
+      });
+
+      it("opens with a touch press after an unfinished mouse press", async () => {
+        const geometry = inlineGeometry("ltr");
+        const onOpenChange = jest.fn();
+        const { user } = await renderSelectKeyboardFixture(
+          renderFixture,
+          <Dimensions geometry={geometry} onOpenChange={onOpenChange} />,
+        );
+        await selectKeyboardPointer(node("trigger"), "pointerDown", { pointerType: "mouse" });
+        expect(node("trigger").props.accessibilityState.expanded).toBe(false);
+
+        await selectKeyboardPointer(node("trigger"), "press", { pointerType: "touch" });
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        expect(onOpenChange).toHaveBeenCalledWith(
+          true,
+          expect.objectContaining({
+            reason: "trigger-press",
+            event: expect.objectContaining({ pointerType: "touch" }),
+          }),
+        );
+        await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "bottom"));
+        expect(node("popup")).toHaveProp("scrollEnabled", true);
+
+        await pressWithTouch();
+        await waitFor(() => expect(node("popup")).not.toBeVisible());
+        await openWithMouse(user);
+        await assertAligned(geometry, "with-longer-label", "left");
+      });
+
       it("keeps touch positioning during the close transition", async () => {
         const geometry: Geometry = {
           trigger: [40, 80, 108, 30],

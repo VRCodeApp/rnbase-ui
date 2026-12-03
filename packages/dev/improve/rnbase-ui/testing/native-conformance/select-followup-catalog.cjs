@@ -106,6 +106,8 @@ const windowResize =
   "<Select.Popup /> › aligned popup scroll resizing › closes the aligned popup when the window is resized";
 const touchPositioning =
   "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps touch positioning during the close transition";
+const touchReopen =
+  "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps touch interaction type when reopening quickly after close";
 const restoreOpener =
   "<Select.Root /> › select inside popover › returns focus to the opener when a select is opened programmatically inside a popover";
 const triggerSides = [
@@ -268,7 +270,7 @@ const dedicatedCases = {
     [focusRoutingFixture]: [screenReaderOpen],
   },
   [rootPath]: {
-    [alignmentFixture]: [...rootAlignment, firstAlignedHighlight, touchPositioning],
+    [alignmentFixture]: [...rootAlignment, firstAlignedHighlight, touchPositioning, touchReopen],
     [exitFixture]: [initialClose],
     [viewportFixture]: [...rootViewport, ...replacedOptions, alignedHover, alignedGrowth],
     [embeddedFixture]: [...rootEmbedded, restoreOpener],
@@ -335,6 +337,11 @@ const behaviorResiduals = [
     rootPath,
     [touchPositioning],
     "Checks the absolute positioning, resolved side and transform through a retained native ending phase with a touch payload. Physical touch dispatch and browser CSS animation timing remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [touchReopen],
+    "Checks the original rapid touch open, close and reopen sequence across a retained native exit. The popup keeps its offset side and scroll host, and a subsequent mouse open overlaps the trigger. Browser document scroll locking and physical pointer delivery remain unverified.",
   ),
   ...residual(
     rootPath,
