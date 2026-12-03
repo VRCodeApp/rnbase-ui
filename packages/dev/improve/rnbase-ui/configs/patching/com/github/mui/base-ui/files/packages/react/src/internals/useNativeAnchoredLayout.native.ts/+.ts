@@ -13,7 +13,7 @@ import type {
   Placement,
   Side as PhysicalSide,
 } from "@floating-ui/core";
-import { getAlignment, getSide, getSideAxis, getPaddingObject } from "@floating-ui/utils";
+import { clamp, getAlignment, getSide, getSideAxis, getPaddingObject } from "@floating-ui/utils";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { useDirection } from "./direction-context/DirectionContext";
 import type { Align, Side } from "./useAnchorPositioning";
@@ -107,6 +107,7 @@ function intersect(a: NativeRect, b: NativeRect): NativeRect {
 
 const emptyRect = { x: 0, y: 0, width: 0, height: 0 };
 const layoutElement = {};
+type NativeOrigin = [x: number | string, y: number | string, z: number];
 
 interface NativeAnchoredLayout {
   ref: React.RefObject<NativePositionerRef | null>;
@@ -139,17 +140,21 @@ export function useNativeAnchoredLayout({
   lazyFlip = false,
   arrowPadding = 5,
   active = true,
+  transformOrigin,
 }: UseAnchorPositioningSharedParameters & {
   side: Side;
   align: Align;
   active?: boolean;
   shift?: UseAnchorPositioningParameters["shift"];
   lazyFlip?: boolean | "placement";
-}): NativeAnchoredLayout {
+} & Pick<UseAnchorPositioningParameters, "transformOrigin">): NativeAnchoredLayout {
   const { width, height: windowHeight } = useWindowDimensions();
   const [keyboardTop, setKeyboardTop] = React.useState(() => Keyboard.metrics()?.screenY);
   const height = Math.min(windowHeight, keyboardTop ?? windowHeight);
   const rtl = useDirection() === "rtl";
+  const resolvesOrigin = transformOrigin !== undefined;
+  const rtlAlignment =
+    transformOrigin?.direction === undefined ? rtl : transformOrigin.direction === "rtl";
   const ref = React.useRef<NativePositionerRef | null>(null);
   const [arrowElement, setArrow] = React.useState<NativePositionerRef | null>(null);
   const [arrowRect, setArrowRect] = useMeasuredRect();
@@ -386,6 +391,45 @@ export function useNativeAnchoredLayout({
     if (arrowElement && arrowRect) {
       middleware.push(arrow({ element: arrowElement, padding: arrowPadding }));
     }
+    if (resolvesOrigin && floating) {
+      middleware.push({
+        name: "transformOrigin",
+        fn(state) {
+          const renderedSide = getSide(state.placement);
+          const renderedAlign = getAlignment(state.placement);
+          const vertical = getSideAxis(renderedSide) === "y";
+          const crossAxis = vertical ? "x" : "y";
+          const sideAxis = vertical ? "y" : "x";
+          const crossLength = vertical ? "width" : "height";
+          const sideLength = vertical ? "height" : "width";
+          const shiftData = state.middlewareData.shift;
+          const arrowOffset = state.middlewareData.arrow?.[crossAxis];
+          let crossOrigin: number | string;
+          if (arrowRect && arrowOffset !== undefined) {
+            crossOrigin = arrowOffset + arrowRect[crossLength] / 2;
+          } else if (renderedAlign && Math.abs(shiftData?.[crossAxis] ?? 0) <= 1) {
+            const atFarEdge = (renderedAlign === "start") === (vertical && rtlAlignment);
+            crossOrigin = atFarEdge ? "100%" : "0%";
+          } else {
+            const center = reference[crossAxis] + reference[crossLength] / 2;
+            // A virtual arrow contributes a point on the popup without shifting its layout.
+            crossOrigin = clamp(0, center - state[crossAxis], floating[crossLength]);
+          }
+
+          const farSide = renderedSide === "top" || renderedSide === "left";
+          const sideDelta = state.middlewareData.offset?.[sideAxis] ?? 0;
+          const sideOffsetValue = farSide ? -sideDelta : sideDelta;
+          const sideOrigin =
+            vertical && shiftData?.enabled.y && Math.abs(shiftData.y) > sideOffsetValue
+              ? reference.y + reference.height / 2 - state.y
+              : (farSide ? floating[sideLength] : 0) - sideDelta;
+          const value: NativeOrigin = vertical
+            ? [crossOrigin, sideOrigin, 0]
+            : [sideOrigin, crossOrigin, 0];
+          return { data: { value } };
+        },
+      });
+    }
     middleware.push(hide({ padding: collisionPadding }));
 
     // Layout can publish before a positioner ref is committed. The native platform reads the
@@ -399,7 +443,7 @@ export function useNativeAnchoredLayout({
         getElementRects: () => ({ reference, floating: floating ?? emptyRect }),
         getClippingRect: ({ rootBoundary }) => isRect(rootBoundary) ? rootBoundary : visualBoundary,
         getDimensions: (element) => (element === arrowElement ? arrowRect : floating) ?? emptyRect,
-        isRTL: () => rtl,
+        isRTL: () => rtlAlignment,
         isElement: (element) => Boolean(element?.measureInWindow),
       },
     }).then((next) => {
@@ -417,6 +461,8 @@ export function useNativeAnchoredLayout({
         const nextArrow = next.middlewareData.arrow;
         const prevHide = previous?.middlewareData.hide;
         const nextHide = next.middlewareData.hide;
+        const prevOrigin = previous?.middlewareData.transformOrigin?.value as NativeOrigin | undefined;
+        const nextOrigin = next.middlewareData.transformOrigin?.value as NativeOrigin | undefined;
         return previous &&
           previous.x === next.x &&
           previous.y === next.y &&
@@ -424,7 +470,9 @@ export function useNativeAnchoredLayout({
           prevArrow?.x === nextArrow?.x &&
           prevArrow?.y === nextArrow?.y &&
           prevArrow?.centerOffset === nextArrow?.centerOffset &&
-          prevHide?.referenceHidden === nextHide?.referenceHidden
+          prevHide?.referenceHidden === nextHide?.referenceHidden &&
+          prevOrigin?.[0] === nextOrigin?.[0] &&
+          prevOrigin?.[1] === nextOrigin?.[1]
           ? previous
           : next;
       });
@@ -451,7 +499,8 @@ export function useNativeAnchoredLayout({
     positionMethod,
     reference,
     resolveAnchor,
-    rtl,
+    resolvesOrigin,
+    rtlAlignment,
     shiftCrossAxis,
     shiftWithinLayout,
     side,
@@ -467,10 +516,12 @@ export function useNativeAnchoredLayout({
   let style: ViewStyle | undefined;
   let arrowStyle: ViewStyle | undefined;
   if (active && reference && result) {
+    const nativeOrigin = result.middlewareData.transformOrigin?.value as NativeOrigin | undefined;
     style = {
       position: "absolute",
       left: result.x - (origin?.x ?? 0),
       top: result.y - (origin?.y ?? 0),
+      ...(nativeOrigin && { transformOrigin: nativeOrigin }),
     };
     if (arrowData) {
       const dimension = { top: "bottom", bottom: "top", left: "right", right: "left" } as const;

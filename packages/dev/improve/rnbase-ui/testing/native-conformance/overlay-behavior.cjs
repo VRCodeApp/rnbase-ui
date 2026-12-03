@@ -2328,40 +2328,8 @@ function detachedDialogSourceEdits(source, path, wanted) {
 function popoverPositionerSourceEdits(source, path, wanted) {
   const edits = overlayFixtureSourceEdits(source, path, wanted);
   let measured = false;
-  let measuredCollision = false;
   for (const test of wanted) {
     const title = test.arguments[0].text;
-    if (testName(test).includes(" › transform origin › ")) {
-      measuredCollision = true;
-      const body = test.arguments[1].body;
-      for (const node of findAll(test, ts.isJsxOpeningElement)) {
-        if (["Trigger", "Popover.Popup"].includes(node.tagName.getText())) {
-          const id = node.tagName.getText() === "Trigger" ? "trigger" : "popup";
-          edits.push([node.tagName.getEnd(), node.tagName.getEnd(), ` testID="${id}"`]);
-        }
-      }
-      for (const statement of body.statements) {
-        const code = statement.getText();
-        if (code.startsWith("const positioner = screen.getByTestId")) {
-          edits.push([
-            statement.getEnd(),
-            statement.getEnd(),
-            '\nconst measured = await measureFixturePlacement(screen.getByTestId("trigger"), positioner, screen.getByTestId("popup"));',
-          ]);
-        }
-        if (code.startsWith("expect(getTransformOrigin())")) {
-          edits.push([statement.getStart(), statement.getEnd(), ""]);
-        }
-      }
-      for (const call of findAll(test, ts.isCallExpression)) {
-        const replacement = {
-          "positioner.getBoundingClientRect": "measured.positioner",
-          "trigger.getBoundingClientRect": "measured.anchor",
-        }[callName(call.expression)];
-        if (replacement) edits.push([call.getStart(), call.getEnd(), replacement]);
-      }
-      continue;
-    }
     if (!title.startsWith("remains anchored if keepMounted=")) continue;
     measured = true;
     const body = test.arguments[1].body;
@@ -2440,13 +2408,6 @@ function popoverPositionerSourceEdits(source, path, wanted) {
       source.end,
       source.end,
       '\nimport { measureNativeFixture, nativeClock, nativeLayout, nativePositionerRect } from "#overlay-fixture";\n',
-    ]);
-  }
-  if (measuredCollision) {
-    edits.push([
-      source.end,
-      source.end,
-      '\nimport { measureFixturePlacement } from "#overlay-fixture";\n',
     ]);
   }
   return edits;

@@ -9,7 +9,10 @@ export default definePatch({
 
 import { useNativeAnchoredLayout } from "../../../internals/useNativeAnchoredLayout.native";
 
-import type { UseAnchorPositioningSharedParameters } from "../../../internals/useAnchorPositioning.native";`,
+import type {
+  UseAnchorPositioningParameters,
+  UseAnchorPositioningSharedParameters,
+} from "../../../internals/useAnchorPositioning.native";`,
       );
       module.remove(
         'import { useFloating as usePosition } from "@floating-ui/react-dom" ;',
@@ -30,7 +33,9 @@ import type { UseAnchorPositioningSharedParameters } from "../../../internals/us
         `export function useBaseUIFloating(
   options: UseFloatingOptions & {
     rootStore: PopupInteractionStore;
-    layout?: UseAnchorPositioningSharedParameters | undefined;
+    layout?:
+      | (UseAnchorPositioningSharedParameters & Pick<UseAnchorPositioningParameters, "transformOrigin">)
+      | undefined;
   },
 ): UseFloatingReturn & {
   rootStore: PopupInteractionStore;

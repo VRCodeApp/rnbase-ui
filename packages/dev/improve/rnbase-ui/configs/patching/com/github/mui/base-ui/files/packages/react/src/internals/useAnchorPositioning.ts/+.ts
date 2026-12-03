@@ -88,7 +88,9 @@ export type {
         `export interface UseAnchorPositioningParameters
   extends
     UseAnchorPositioningSharedParameters,
-    Omit<SharedParameters, keyof SharedPublicParameters> {}`,
+    Omit<SharedParameters, keyof SharedPublicParameters> {
+  transformOrigin?: { direction?: "ltr" | "rtl" | undefined } | undefined;
+}`,
       );
       module.replace(
         "export interface UseAnchorPositioningReturnValue",

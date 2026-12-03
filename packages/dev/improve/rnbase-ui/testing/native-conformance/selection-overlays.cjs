@@ -1864,32 +1864,27 @@ extendBehaviorCases(
 );
 
 const popoverGeometryFile = "popover/positioner/PopoverPositioner.test.tsx";
-const popoverGeometry = {
-  "keeps the popup start edge as the origin with alignOffset":
-    "The origin must serialize as 0% 0px after the alignment offset.",
-  "does not let the virtual arrow displace the popup on a narrow anchor":
-    "The origin must serialize as 0% 0px while the popup stays aligned to the narrow anchor.",
-  "points to the flipped edge when the alignment flips":
-    "The origin must serialize as 100% 0px after collision flips the alignment.",
-  "keeps the popup start edge as the origin for a 1px cross-axis shift":
-    "The 1px shift must retain the serialized origin 0% 0px.",
-  "points to the anchor center when start alignment is shifted on the cross axis":
-    "The computed CSS x origin must equal anchor x plus half its width minus popup x. The y origin must serialize as 0px.",
-  "points to the anchor center when end alignment is shifted on the cross axis":
-    "The computed CSS x origin must equal anchor x plus half its width minus popup x. The y origin must serialize as 0px.",
-  "points to the anchor center when horizontal alignment is shifted on the cross axis":
-    "The x origin must serialize as 0px. The computed CSS y origin must equal anchor y plus half its height minus popup y.",
-  "points to the anchor center when the popup is shifted to overlap the anchor":
-    "The computed CSS origin must be half the popup width on x and the anchor center relative to the popup on y.",
-};
-extendBehaviorCases(
-  {
-    [popoverGeometryFile]: cases(
-      "<Popover.Positioner /> › transform origin",
-      ...Object.keys(popoverGeometry),
-    ),
-  },
-  {},
+const popoverOriginTitles = cases(
+  "<Popover.Positioner /> › transform origin",
+  "points to the anchor center for center alignment",
+  "points to the popup start edge for start alignment",
+  "points to the popup logical start edge for start alignment in RTL",
+  "uses the floating element direction for RTL alignment",
+  "points to the popup end edge for end alignment",
+  "points to the popup logical end edge for end alignment in RTL",
+  "places the side coordinate first for horizontal sides",
+  "points to the popup end edge for horizontal end alignment",
+  "accounts for sideOffset",
+  "accounts for sideOffset on top side",
+  "keeps the popup start edge as the origin with alignOffset",
+  "does not let the virtual arrow displace the popup on a narrow anchor",
+  "points to the flipped edge when the alignment flips",
+  "keeps the popup start edge as the origin for a 1px cross-axis shift",
+  "points to the anchor center when start alignment is shifted on the cross axis",
+  "points to the anchor center when end alignment is shifted on the cross axis",
+  "points to the anchor center when horizontal alignment is shifted on the cross axis",
+  "points to the arrow when present regardless of alignment",
+  "points to the anchor center when the popup is shifted to overlap the anchor",
 );
 behaviorResiduals.push(
   {
@@ -1917,10 +1912,11 @@ behaviorResiduals.push(
     remaining:
       "The browser moves DOM focus to the Inside parent button before Escape. The native fixture dispatches Escape from that control and checks which overlay closes. OS focus placement remains unverified.",
   })),
-  ...Object.entries(popoverGeometry).map(([title, remaining]) => ({
+  ...popoverOriginTitles.map((title) => ({
     file: `src/${popoverGeometryFile}`,
-    title: `<Popover.Positioner /> › transform origin › ${title}`,
-    remaining: `Browser CSS --transform-origin. ${remaining}`,
+    title,
+    remaining:
+      "Literal CSS --transform-origin serialization remains browser coverage. The native renderer supplies measured rectangles and checks the projected scale about the mounted View's transformOrigin. Fabric paint remains unverified.",
   })),
   {
     file: "src/drawer/root/DrawerRoot.test.tsx",
@@ -2476,14 +2472,24 @@ behaviorResiduals.push({
   remaining:
     "The initially open native popup requests focus for its first button. The same mounted button receives display none and a delivered blur, then the popup receives the imperative and accessibility focus requests. OS focus loss, native focus acquisition, and the layout timing which delivers those events remain device assertions.",
 });
-dedicatedCases["popover/positioner/PopoverPositioner.test.tsx"] = {
-  ...dedicatedCases["popover/positioner/PopoverPositioner.test.tsx"],
+dedicatedCases[popoverGeometryFile] = {
+  ...dedicatedCases[popoverGeometryFile],
+  "popover-transform-origin.native.test.tsx": popoverOriginTitles,
   "popover-positioning.native.test.tsx": cases(
     "<Popover.Positioner />",
     "does not follow the anchor when its ancestor scrolls",
     "observes a custom anchor for keepMounted auto-updates",
     "remains anchored to the trigger when closing from a tooltip trigger close",
   ),
+};
+nativeContracts["popover-transform-origin.native.test.tsx"] = {
+  "native Popover transform origin controls › uses inherited RTL when the positioner has no local direction": 1,
+  "native Popover transform origin controls › uses local native layout direction ahead of inherited direction": 1,
+  "native Popover transform origin controls › follows a clamped arrow center on a horizontal side": 1,
+  "native Popover transform origin controls › uses the measured side and functional offset after a side flip": 1,
+  "native Popover transform origin controls › updates the anchor center when the overlap leaves placement unchanged": 1,
+  "native Popover transform origin controls › keeps a state style callback's explicit origin and transform": 1,
+  "native Popover transform origin controls › keeps a render element's style precedence over the part style": 1,
 };
 dedicatedCases["popover/trigger/PopoverTrigger.test.tsx"]["popover-interactions.native.test.tsx"] =
   ["<Popover.Trigger /> › should toggle closed with Enter or Space when rendering a <div>"];
