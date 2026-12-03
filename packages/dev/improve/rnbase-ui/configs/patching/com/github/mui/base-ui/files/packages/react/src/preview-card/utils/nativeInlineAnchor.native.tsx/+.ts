@@ -107,7 +107,10 @@ export function useNativeInlineTrigger(
     if (open) return;
     const trigger = triggerRef.current;
     const point = getPoint(event.nativeEvent);
-    contents.pointer = trigger && point ? capturePoint(trigger, contents, point) : undefined;
+    // A pointer move on an unwrapped label cannot identify a line for a later hover open.
+    contents.pointer = trigger && point && contents.lines.length !== 1
+      ? capturePoint(trigger, contents, point)
+      : undefined;
   }
 
   function clearPointer() {

@@ -360,6 +360,8 @@ const measuredInlineCases = [
 ].map((title) => `inlineRect › ${title}`);
 
 const nativeInlineCases = {
+  "inlineRect › stores undefined when the trigger does not wrap":
+    "After a closed trigger becomes one measured line, a pointer move clears its previous sample. If the text wraps again before opening, the original enter at (5,25) anchors the popup to line 1. DOM rectangles and physical pointer and layout delivery remain open.",
   "inlineRect › updates stored coords on mouse move while closed":
     "A native pointer move to (5,25) while closed is retained and selects line 1 when the pending hover opens. DOM mouse-event storage and physical text hit testing remain unverified.",
   "inlineRect › does not update stored coords on mouse move while open":
@@ -383,8 +385,6 @@ const nativeInlineCases = {
 };
 
 const browserInlineCases = {
-  "inlineRect › stores undefined when the trigger does not wrap":
-    "Web clears the coordinate record for an unwrapped element. Native retains RN pointer samples independently of line layout and uses the host rect when fewer than two lines are measured. The separate single-line geometry declaration covers that fallback.",
   "inlineRect › updates stored coords from a native mouse event while open":
     "Directly invokes the web updateInlineRectCoords setter on the already-open trigger. Native captures the selection when the trigger opens and preserves it while that trigger stays open.",
   "inlineRect › accepts stored coords from a virtual reference context element":
