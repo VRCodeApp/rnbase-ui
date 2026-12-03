@@ -1483,6 +1483,9 @@ const menuHoverHighlightDisabled =
   "<Menu.Root /> › prop: highlightItemOnHover › does not highlight submenu triggers from mouse enter when disabled";
 const menuAlertFocus =
   "<Menu.Root /> › opening › returns focus to the trigger from an alert dialog opened by an item after a screen reader press";
+const menuScreenReaderMouse =
+  "<Menu.Root /> › opening › moves focus to the first item after a screen reader $name";
+const menuScreenReaderMouseFixture = "menu-zero-button-opening.native.test.tsx";
 const menuPopupEntryCases = [
   "plays the enter transition for a submenu that is open when its parent opens",
   "plays the enter transition for a controlled-open submenu when its parent opens",
@@ -1995,6 +1998,15 @@ const dedicatedCases = {
       }),
     ),
     "menu-alert-focus.native.test.tsx": [menuAlertFocus],
+    [menuScreenReaderMouseFixture]: [
+      {
+        title: menuScreenReaderMouse,
+        parameterTitles: () =>
+          ["a zero-size press", "Chrome's 1x1 pressureless press"].map((name) =>
+            menuScreenReaderMouse.replace("$name", name),
+          ),
+      },
+    ],
     "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
     "menu-hover-gap.native.test.tsx": [menuHoverGap],
@@ -2371,6 +2383,13 @@ const nativeContracts = {
     "retains the focused item when the Menu owner cancels the hardware Tab close": 1,
     "leaves the editor selected by the consumer during a hardware Tab dismissal focused": 1,
   },
+  [menuScreenReaderMouseFixture]: {
+    "native Menu pointer activation › keeps a pressureless primary mouse contact on the held opening route": 1,
+    "native Menu pointer activation › keeps a pressured 1x1 mouse contact on the pointer route": 1,
+    "native Menu pointer activation › preserves %s modality with no depressed button": 2,
+    "native Menu pointer activation › honors a pointer handler veto before the native press arrives": 1,
+    "native Menu pointer activation › clears a cancelled mouse contact before a separate pointerless responder press": 1,
+  },
   "combobox-modal-keyboard.native.test.tsx": {
     "does not trap a nonmodal popup or a popup with an external editor": 1,
   },
@@ -2607,6 +2626,12 @@ behaviorResiduals.push(
     remaining:
       "The renderer delivers Android's registered accessibility activate action to a public native host. Browser-synthesized pointer and click delivery, and physical assistive-technology activation, remain separate assertions.",
   })),
+  {
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title: menuScreenReaderMouse,
+    remaining:
+      "Both original mouse contact geometries run with buttons zero through the public native trigger before a Pressability activation. The renderer checks the original activation payload, one trigger-press request, and first-item focus. Chrome and screen-reader mouse synthesis, compatibility click detail and physical focus remain unverified.",
+  },
 );
 behaviorResiduals.push(
   {

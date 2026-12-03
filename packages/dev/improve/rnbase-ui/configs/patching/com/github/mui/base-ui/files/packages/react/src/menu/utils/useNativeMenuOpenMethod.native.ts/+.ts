@@ -112,13 +112,21 @@ export function releaseNativeMenuHeldBackdrop(store: MenuStore<unknown>, event: 
 }
 
 const touchPresses = new WeakSet<Event>();
+const virtualMouseActivations = new WeakSet<Event>();
+
+function isVirtualMouseDown(sample: PointerEvent) {
+  return sample.pointerType === "mouse" && sample.button === 0 && sample.buttons === 0 &&
+    ((sample.width === 0 && sample.height === 0) ||
+      (sample.width === 1 && sample.height === 1 && sample.pressure === 0));
+}
 
 export function isNativeMenuTouchPress(event: Event | undefined): boolean {
   return event != null && (touchPresses.has(event) || (event as PointerEvent).pointerType === "touch");
 }
 
 export function isNativeMenuKeyboardPress(event: Event | undefined): boolean {
-  if (event && (nativePopupItemPressType.get(event) === "keyboard" || isNativeKeyboardActivation(event))) {
+  if (event && (virtualMouseActivations.has(event) ||
+      nativePopupItemPressType.get(event) === "keyboard" || isNativeKeyboardActivation(event))) {
     return true;
   }
   const press = event as { target?: number; timeStamp?: number } | undefined;
@@ -149,6 +157,7 @@ export function useNativeMenuPressCancellation(
   disabled: boolean,
 ) {
   const canceledMousePress = React.useRef(false);
+  const virtualMouseDown = React.useRef(false);
   const openingClick = React.useRef<PointerEvent | undefined>(undefined);
   const opening = React.useRef<OpeningMouse | undefined>(undefined);
   React.useEffect(() => () => {
@@ -166,6 +175,8 @@ export function useNativeMenuPressCancellation(
       props.onPointerDown?.(event);
       canceledMousePress.current =
         event.nativeEvent.pointerType === "mouse" && isNativeEventPrevented(event);
+      virtualMouseDown.current = enableHeldMouse && !disabled && !canceledMousePress.current &&
+        isVirtualMouseDown(event.nativeEvent);
       if (enableHeldMouse && !disabled && !canceledMousePress.current) {
         opening.current = startNativeMenuHeldMouse(store, event);
         openingClick.current = opening.current?.sample;
@@ -178,6 +189,7 @@ export function useNativeMenuPressCancellation(
     },
     onPointerCancel(event: React.PointerEvent<HTMLElement>) {
       canceledMousePress.current = false;
+      virtualMouseDown.current = false;
       cancelNativeMenuHeldMouse(store, event.nativeEvent);
       props.onPointerCancel?.(event);
     },
@@ -186,10 +198,18 @@ export function useNativeMenuPressCancellation(
     // Pressability delivers activation in a separate event from the pointer down.
     const canceled = canceledMousePress.current;
     canceledMousePress.current = false;
+    const virtual = virtualMouseDown.current;
+    virtualMouseDown.current = false;
     const sample = openingClick.current;
     openingClick.current = undefined;
-    return !matchesNativeMenuMouseClick(event.nativeEvent, sample) &&
-      (!canceled || isNativeMenuKeyboardPress(event.nativeEvent));
+    const native = event.nativeEvent;
+    const pointerType = (native as PointerEvent).pointerType;
+    // The responder activation is separate from pointer down. Keep its original payload
+    // and carry the classification to MenuStore and the initial focus handler by identity.
+    if (virtual && (!pointerType || pointerType === "mouse") && !isNativeEventPrevented(event)) {
+      virtualMouseActivations.add(native);
+    }
+    return !matchesNativeMenuMouseClick(native, sample) && (!canceled || isNativeMenuKeyboardPress(native));
   });
   return { trackPointerPress, allowsClick };
 }
@@ -199,6 +219,9 @@ export function useNativeMenuOpenMethod(open: boolean) {
   const pointerType = React.useRef<string | undefined>(undefined);
   const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     pointerType.current = event.nativeEvent.pointerType;
+  });
+  const onPointerCancel = useStableCallback(() => {
+    pointerType.current = undefined;
   });
   const onClick = useStableCallback((event: React.MouseEvent) => {
     const native = event.nativeEvent;
@@ -216,7 +239,10 @@ export function useNativeMenuOpenMethod(open: boolean) {
       setOpenMethod(null);
     }
   });
-  const triggerProps = React.useMemo(() => ({ onClick, onPointerDown }), [onClick, onPointerDown]);
+  const triggerProps = React.useMemo(
+    () => ({ onClick, onPointerDown, onPointerCancel }),
+    [onClick, onPointerDown, onPointerCancel],
+  );
   return { openMethod, triggerProps };
 }
 `,
