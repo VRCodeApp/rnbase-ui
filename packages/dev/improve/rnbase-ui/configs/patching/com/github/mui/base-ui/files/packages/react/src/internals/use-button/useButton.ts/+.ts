@@ -72,6 +72,7 @@ React.useLayoutEffect(() => {
         onClick,
         onKeyDown,
         onKeyUp,
+        onPointerDown,
         onPress,
         ...rest
       } = externalProps as typeof externalProps & PressableProps;
@@ -229,6 +230,13 @@ React.useLayoutEffect(() => {
             ) {
               activateKey(event);
             }
+          },
+          onPointerDown(event: React.PointerEvent) {
+            if (disabled) {
+              event.preventDefault?.();
+              return;
+            }
+            onPointerDown?.(event as never);
           },
           onPress: disabled ? undefined : onPress,
           onClick(event: React.SyntheticEvent) {

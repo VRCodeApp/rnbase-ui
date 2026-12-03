@@ -77,9 +77,25 @@ const behaviorCases = mergeCatalog("behaviorCases", {
   },
 });
 
+const buttonResiduals = {
+  "prop: disabled › native button: uses the disabled attribute and is not focusable":
+    "The native host reports disabled accessibility state, disallows focus, and suppresses delivered presses and keys. System Tab traversal and the HTML disabled attribute are outside the renderer.",
+  "prop: disabled › custom element: applies aria-disabled and is not focusable":
+    "The custom native host exposes disabled accessibility and focus eligibility and suppresses input. Physical Tab traversal remains unverified for this public Button.",
+  "prop: focusableWhenDisabled › native button: prevents interactions but remains focusable":
+    "The fixture checks native focus eligibility, focus-event delivery, and suppressed input. Physical focus retention and platform keyboard delivery remain device checks.",
+  "prop: focusableWhenDisabled › custom element: prevents interactions but remains focusable":
+    "The custom native host retains focus eligibility and accepts the delivered focus event while blocking activation. Physical Tab traversal remains a device check.",
+  "prop: focusableWhenDisabled › keeps focus and suppresses interactions after becoming disabled":
+    "The same native host remains focusable after disabling itself, emits no blur, and suppresses repeated activation. OS focus retention requires a device run.",
+  "prop: nativeButton › custom element: keyboard activation clicks carry modifier key state":
+    "A Shift+Enter delivered to the native key handler preserves Shift on the click's nativeEvent. The renderer does not establish OS focus traversal, physical modifier delivery, or the DOM MouseEvent accessor.",
+};
+
 const dedicatedCases = mergeCatalog("dedicatedCases", {
   "button/Button.test.tsx": {
     "button.native.test.tsx": [
+      ...Object.keys(buttonResiduals).map((title) => `<Button /> › ${title}`),
       "<Button /> › prop: focusableWhenDisabled › native button: allows hover handlers while blocking activation",
     ],
   },
@@ -135,15 +151,6 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
 
 const familyCases = [
   {
-    file: "src/button/Button.test.tsx",
-    title:
-      "<Button /> › prop: nativeButton › custom element: keyboard activation clicks carry modifier key state",
-    nativeFile: "button.native.test.tsx",
-    nativeTitle:
-      "Button on React Native › activates once per hardware key gesture with nativeButton=%s",
-    remaining: "Device focus traversal through a custom host",
-  },
-  {
     file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
     title:
       "<NavigationMenu.Root /> › prop: actionsRef › keeps the popup mounted until the unmount action completes closing",
@@ -192,6 +199,9 @@ const familyCases = [
 ];
 
 const nativeContracts = mergeCatalog("nativeContracts", {
+  "button.native.test.tsx": {
+    "native Button pointer delivery › delivers the original pointer event once when enabled": 1,
+  },
   "media-query.native.test.tsx": {
     "React Native media queries › updates %s when window dimensions change": 3,
     "React Native media queries › updates for changes in the native color scheme and unsubscribes": 1,
@@ -237,6 +247,11 @@ module.exports = {
   dedicatedCases,
   familyCases: [...familyCases, ...lanes.flatMap((lane) => lane.familyCases ?? [])],
   behaviorResiduals: [
+    ...Object.entries(buttonResiduals).map(([title, remaining]) => ({
+      file: "src/button/Button.test.tsx",
+      title: `<Button /> › ${title}`,
+      remaining,
+    })),
     ...Object.entries(avatarResiduals).flatMap(([file, titles]) =>
       Object.entries(titles).map(([title, remaining]) => ({
         file: `src/avatar/${file}`,
