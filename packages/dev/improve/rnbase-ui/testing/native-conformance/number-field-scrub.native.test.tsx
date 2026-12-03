@@ -70,6 +70,58 @@ describe("<NumberField.ScrubArea />", () => {
   });
 
   describe("pointerdown guards", () => {
+    it("ignores non-primary pointer buttons", async () => {
+      const { scrub, root, input, start, move, release } = await renderScrubber();
+      await start();
+      const secondary = { nativeEvent: { pointerType: "mouse", pointerId: 1, button: 1 } };
+      await fireEvent(scrub, "pointerDown", secondary);
+      expect(root).not.toHaveProp("data-scrubbing");
+      expect(scrub.props.onStartShouldSetResponder(contact())).toBe(false);
+      await move(10);
+      await release(10);
+      expect(input).toHaveDisplayValue("0");
+      expect(scrub.props.onStartShouldSetResponder(contact())).toBe(true);
+    });
+
+    it("keeps a selection the consumer sets in onFocus when a mouse press focuses the input", async () => {
+      let selection: { start: number; end: number } | undefined;
+      let requestedFocus = false;
+      let selectAll: (() => void) | undefined;
+      await render(
+        <NumberField.Root defaultValue={100}>
+          <NumberField.Input
+            testID="number"
+            onFocus={() => selectAll?.()}
+            ref={(host) => {
+              if (!host) return;
+              const setSelection = (start: number, end: number) => {
+                selection = { start, end };
+              };
+              selectAll = () => setSelection(0, 3);
+              Object.defineProperties(host, {
+                setSelection: { configurable: true, value: setSelection },
+                focus: {
+                  configurable: true,
+                  value: () => {
+                    requestedFocus = true;
+                  },
+                },
+              });
+            }}
+          />
+          <NumberField.ScrubArea testID="scrub" />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      await fireEvent(screen.getByTestId("scrub"), "pointerDown", {
+        nativeEvent: { pointerType: "mouse", pointerId: 1, button: 0 },
+      });
+      expect(requestedFocus).toBe(true);
+      expect(selection).toEqual({ start: 3, end: 3 });
+      await fireEvent(input, "focus", { nativeEvent: {} });
+      expect(selection).toEqual({ start: 0, end: input.props.value.length });
+    });
+
     it("does not start scrubbing when the field is read-only", async () => {
       const { scrub, root, input, move } = await renderScrubber({ readOnly: true });
       expect(scrub.props.onStartShouldSetResponder(contact())).toBe(false);

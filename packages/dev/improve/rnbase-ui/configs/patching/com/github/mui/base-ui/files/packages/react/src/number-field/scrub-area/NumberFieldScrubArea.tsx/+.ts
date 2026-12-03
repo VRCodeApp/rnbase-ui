@@ -5,7 +5,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from react-dom",
-        'import type { GestureResponderEvent, View } from "react-native";',
+        'import type { GestureResponderEvent, PointerEvent as NativePointerEvent, View } from "react-native";',
       );
       module.remove(
         "import from @base-ui/utils/addEventListener",
@@ -86,7 +86,8 @@ type Drag = {
           "const { disabled",
           `const step = useNativeNumberFieldStep();
 
-const dragRef = React.useRef<Drag | null>(null);`,
+const dragRef = React.useRef<Drag | null>(null);
+const ignoredPointer = React.useRef<number | undefined>(undefined);`,
         );
         body.remove(
           "const scrubAreaRef",
@@ -123,16 +124,39 @@ const finish = useStableCallback((event?: GestureResponderEvent) => {
 
 React.useEffect(() => {
     if (blocked) finish();
-    return () => finish();
+    return () => {
+      ignoredPointer.current = undefined;
+      finish();
+    };
   }, [blocked, finish]);
+
+function finishPointer(event: NativePointerEvent) {
+    if (ignoredPointer.current === event.nativeEvent.pointerId) {
+      ignoredPointer.current = undefined;
+    }
+  }
 
 const props: React.ComponentProps<typeof View> = {
     role: "presentation",
+    onPointerDown(event) {
+      const { pointerId, pointerType, button } = event.nativeEvent;
+      if (pointerType !== "mouse") return;
+      if (button !== 0 || isNativeEventPrevented(event)) {
+        // The matching responder grant can arrive before or after pointerdown.
+        ignoredPointer.current = pointerId;
+        finish();
+      } else if (!blocked) {
+        ignoredPointer.current = undefined;
+        root.focusInput();
+      }
+    },
+    onPointerUp: finishPointer,
+    onPointerCancel: finishPointer,
     onStartShouldSetResponder(event) {
-      return !blocked && (event?.nativeEvent.touches?.length ?? 1) === 1;
+      return !blocked && ignoredPointer.current === undefined && (event?.nativeEvent.touches?.length ?? 1) === 1;
     },
     onResponderGrant(event) {
-      if (blocked || isNativeEventPrevented(event)) return;
+      if (blocked || ignoredPointer.current !== undefined || isNativeEventPrevented(event)) return;
       dragRef.current = {
         identifier: event.nativeEvent.identifier,
         position: position(event),
@@ -166,11 +190,15 @@ const props: React.ComponentProps<typeof View> = {
         drag.lastValue = root.lastChangedValueRef.current;
       }
     },
-    onResponderRelease: finish,
+    onResponderRelease(event) {
+      ignoredPointer.current = undefined;
+      finish(event);
+    },
     onResponderTerminationRequest(event) {
       return !dragRef.current || (event.nativeEvent.touches?.length ?? 1) > 1;
     },
     onResponderTerminate() {
+      ignoredPointer.current = undefined;
       finish();
     },
   };`,

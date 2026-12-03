@@ -1,4 +1,5 @@
 import * as React from "react";
+import { View } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { NumberField } from "@rnbase-ui/react/number-field";
@@ -6,6 +7,10 @@ import { NumberField } from "@rnbase-ui/react/number-field";
 const settleDelay = 50;
 const startDelay = 400;
 const repeatDelay = 60;
+
+function mouse(button = 0, buttons = 1, pointerId = 1) {
+  return { nativeEvent: { pointerType: "mouse", pointerId, button, buttons } };
+}
 
 function touch(x = 0, y = 0, released = false) {
   const contact = { identifier: 1, pageX: x, pageY: y, locationX: x, locationY: y, target: 1 };
@@ -43,7 +48,7 @@ async function renderStepper(
   });
   const onValueCommitted = jest.fn();
   const Stepper = role === "Increase" ? NumberField.Increment : NumberField.Decrement;
-  function Example({ disabled }: { disabled?: boolean }) {
+  function Example({ disabled, mounted = true }: { disabled?: boolean; mounted?: boolean }) {
     return (
       <NumberField.Root
         defaultValue={0}
@@ -53,7 +58,7 @@ async function renderStepper(
         onValueCommitted={onValueCommitted}
       >
         <NumberField.Input testID="input" />
-        <Stepper disabled={buttonDisabled} />
+        {mounted && <Stepper disabled={buttonDisabled} />}
       </NumberField.Root>
     );
   }
@@ -64,6 +69,7 @@ async function renderStepper(
     onValueChange,
     onValueCommitted,
     setDisabled: (disabled: boolean) => rerender(<Example disabled={disabled} />),
+    removeStepper: () => rerender(<Example mounted={false} />),
   };
 }
 
@@ -72,6 +78,36 @@ afterEach(() => jest.useRealTimers());
 
 describe("<NumberField.Increment />", () => {
   describe("press and hold", () => {
+    it("stops the hold on release when an ancestor stops pointerup propagation", async () => {
+      const stopPropagation = jest.fn();
+      const onValueCommitted = jest.fn();
+      await render(
+        <View testID="ancestor" onPointerUp={(event) => event.stopPropagation()}>
+          <NumberField.Root defaultValue={0} onValueCommitted={onValueCommitted}>
+            <NumberField.Increment />
+            <NumberField.Input testID="input" />
+          </NumberField.Root>
+        </View>,
+      );
+      const button = screen.getByRole("button", { name: "Increase" });
+      const input = screen.getByTestId("input");
+      await fireEvent(button, "responderGrant", touch());
+      await fireEvent(button, "pointerDown", mouse());
+      expect(input).toHaveDisplayValue("1");
+
+      await fireEvent(screen.getByTestId("ancestor"), "pointerUp", {
+        ...mouse(0, 0),
+        stopPropagation,
+      });
+      expect(stopPropagation).toHaveBeenCalledTimes(1);
+      await fireEvent(button, "responderRelease", touch(0, 0, true));
+      expect(onValueCommitted).not.toHaveBeenCalled();
+      await fireEvent(button, "touchEnd", touch(0, 0, true));
+      await tick(startDelay + repeatDelay * 2);
+      expect(input).toHaveDisplayValue("1");
+      expect(onValueCommitted).toHaveBeenCalledTimes(1);
+    });
+
     it("treats a touch press with several small moves as a tap", async () => {
       const { button, input, onValueChange, onValueCommitted } = await renderStepper();
 
@@ -132,6 +168,66 @@ describe("<NumberField.Increment />", () => {
       await fireEvent(button, "responderTerminate", touch(0, 20, true));
       expect(onValueChange).not.toHaveBeenCalled();
       expect(onValueCommitted).not.toHaveBeenCalled();
+    });
+  });
+
+  it("places the caret at the end of the input when a mouse press focuses it", async () => {
+    const commands: Array<[string, ...number[]]> = [];
+    const { button, input } = await renderStepper("Increase", false, {
+      defaultValue: 100,
+      inputRef(host) {
+        if (!host) return;
+        Object.defineProperties(host, {
+          setSelection: {
+            configurable: true,
+            value: (start: number, end: number) => commands.push(["selection", start, end]),
+          },
+          focus: { configurable: true, value: () => commands.push(["focus"]) },
+        });
+      },
+    });
+    await fireEvent(button, "pointerDown", mouse());
+    expect(input).toHaveDisplayValue("101");
+    expect(commands).toEqual([
+      ["selection", input.props.value.length, input.props.value.length],
+      ["focus"],
+    ]);
+  });
+});
+
+describe("<NumberField />", () => {
+  describe("prop: onValueCommitted", () => {
+    it("fires once per press-release even after mouseleave/mouseenter during a hold", async () => {
+      const { button, input, onValueCommitted } = await renderStepper();
+      await fireEvent(button, "responderGrant", touch());
+      await fireEvent(button, "pointerDown", mouse());
+      await fireEvent(button, "pointerLeave", mouse(-1));
+      await fireEvent(button, "pointerEnter", mouse(-1));
+      await fireEvent(button, "pointerUp", mouse(0, 0));
+      await fireEvent(button, "responderRelease", touch(0, 0, true));
+      await tick(startDelay + repeatDelay * 2);
+      expect(input).toHaveDisplayValue("1");
+      expect(onValueCommitted).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("prop: largeStep", () => {
+    it("should not use the `largeStep` prop if no longer holding the shift key", async () => {
+      const { button, input, onValueCommitted } = await renderStepper("Increase", false, {
+        defaultValue: 5,
+        largeStep: 5,
+      });
+      const shifted = { nativeEvent: { ...mouse().nativeEvent, shiftKey: true } };
+      await fireEvent(button, "pointerDown", shifted);
+      expect(input).toHaveDisplayValue("10");
+      await fireEvent(button, "pointerUp", mouse(0, 0));
+      await fireEvent(button, "pointerDown", shifted);
+      expect(input).toHaveDisplayValue("15");
+      await fireEvent(button, "pointerUp", mouse(0, 0));
+      await fireEvent(button, "pointerDown", mouse());
+      expect(input).toHaveDisplayValue("16");
+      await fireEvent(button, "pointerUp", mouse(0, 0));
+      expect(onValueCommitted.mock.calls.map(([value]) => value)).toEqual([10, 15, 16]);
     });
   });
 });
@@ -198,6 +294,25 @@ describe("useNumberFieldStepperButton", () => {
 
   describe.each(steppers)("<$name />", ({ role, Stepper, step, boundary, props, reason }) => {
     describe("dirty input", () => {
+      it("ignores non-primary pointer buttons", async () => {
+        const { input, button, onValueChange, onValueCommitted } = await renderStepper(
+          role,
+          false,
+          { value: 0 },
+        );
+        await fireEvent(input, "focus", { nativeEvent: {} });
+        await fireEvent(input, "change", { nativeEvent: { text: "100" } });
+        onValueChange.mockClear();
+        await fireEvent(button, "responderGrant", touch());
+        await fireEvent(button, "pointerDown", mouse(1, 4));
+        await tick(settleDelay + startDelay + repeatDelay);
+        await fireEvent(button, "pointerUp", mouse(1, 0));
+        await fireEvent(button, "responderRelease", touch(0, 0, true));
+        expect(input).toHaveDisplayValue("100");
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(onValueCommitted).not.toHaveBeenCalled();
+      });
+
       it("steps when input is dirty but not blurred (pointerdown)", async () => {
         const { button, input, onValueChange, onValueCommitted } = await renderStepper(role);
         await fireEvent(input, "focus", { nativeEvent: {} });
@@ -220,6 +335,24 @@ describe("useNumberFieldStepperButton", () => {
     });
 
     describe("touch", () => {
+      it("treats pen pointer as touch-like", async () => {
+        const focus = jest.fn();
+        const { input, button } = await renderStepper(role, false, {
+          inputRef(host) {
+            if (host) Object.defineProperty(host, "focus", { configurable: true, value: focus });
+          },
+        });
+        await fireEvent(button, "responderGrant", touch());
+        await fireEvent(button, "pointerDown", {
+          nativeEvent: { ...mouse().nativeEvent, pointerType: "pen" },
+        });
+        expect(input).toHaveDisplayValue("0");
+        expect(focus).not.toHaveBeenCalled();
+        await tick(settleDelay);
+        expect(input).toHaveDisplayValue(String(step));
+        expect(focus).not.toHaveBeenCalled();
+      });
+
       it.each([
         { order: "click before touchend", clickFirst: true },
         { order: "touchend before click", clickFirst: false },
@@ -253,6 +386,81 @@ describe("useNumberFieldStepperButton", () => {
     });
 
     describe("press and hold", () => {
+      async function startMouseHold() {
+        const fixture = await renderStepper(role);
+        await fireEvent(fixture.button, "pointerDown", mouse());
+        expect(fixture.input).toHaveDisplayValue(String(step));
+        await tick(startDelay + repeatDelay * 3);
+        expect(fixture.input).toHaveDisplayValue(String(step * 4));
+        return fixture;
+      }
+
+      it("stops stepping after mouseleave", async () => {
+        const { button, input, onValueCommitted } = await startMouseHold();
+        await fireEvent(button, "pointerLeave", mouse(-1));
+        await tick(repeatDelay);
+        expect(input).toHaveDisplayValue(String(step * 4));
+        expect(onValueCommitted).not.toHaveBeenCalled();
+      });
+
+      it("starts stepping again after mouseleave then mouseenter", async () => {
+        const { button, input } = await startMouseHold();
+        await fireEvent(button, "pointerLeave", mouse(-1));
+        await tick(repeatDelay);
+        expect(input).toHaveDisplayValue(String(step * 4));
+        await fireEvent(button, "pointerEnter", mouse(-1));
+        await tick(repeatDelay);
+        expect(input).toHaveDisplayValue(String(step * 5));
+      });
+
+      it("does not start stepping again after mouseleave then mouseenter after pointerup", async () => {
+        const { button, input, onValueCommitted } = await startMouseHold();
+        await fireEvent(button, "pointerUp", mouse(0, 0));
+        await tick(repeatDelay);
+        expect(input).toHaveDisplayValue(String(step * 4));
+        await fireEvent(button, "pointerLeave", mouse(-1, 0));
+        await tick(repeatDelay);
+        expect(input).toHaveDisplayValue(String(step * 4));
+        await fireEvent(button, "pointerEnter", mouse(-1, 0));
+        await tick(repeatDelay);
+        expect(input).toHaveDisplayValue(String(step * 4));
+        expect(onValueCommitted).toHaveBeenCalledTimes(1);
+      });
+
+      it("cancels an active mouse press-and-hold interaction when disabled", async () => {
+        const { button, input, setDisabled } = await renderStepper(role);
+        await fireEvent(button, "pointerDown", mouse());
+        expect(input).toHaveDisplayValue(String(step));
+        await setDisabled(true);
+        await tick(startDelay + repeatDelay * 2);
+        expect(input).toHaveDisplayValue(String(step));
+        await setDisabled(false);
+        await fireEvent(button, "pointerLeave", mouse(-1));
+        await fireEvent(button, "pointerEnter", mouse(-1));
+        await tick(repeatDelay);
+        expect(input).toHaveDisplayValue(String(step));
+      });
+
+      it("removes the global release listener when unmounted during a hold", async () => {
+        const { button, input, onValueChange, onValueCommitted, removeStepper } =
+          await renderStepper(role);
+        const schedule = jest.spyOn(globalThis, "setTimeout");
+        const cancel = jest.spyOn(globalThis, "clearTimeout");
+        await fireEvent(button, "pointerDown", mouse());
+        expect(input).toHaveDisplayValue(String(step));
+        const repeatTimer =
+          schedule.mock.results[
+            schedule.mock.calls.findIndex(([, delay]) => delay === startDelay + repeatDelay)
+          ];
+        expect(repeatTimer).toBeDefined();
+        await removeStepper();
+        expect(cancel).toHaveBeenCalledWith(repeatTimer.value);
+        await tick(startDelay + repeatDelay * 2);
+        expect(input).toHaveDisplayValue(String(step));
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueCommitted).not.toHaveBeenCalled();
+      });
+
       it("steps continuously when holding pointerdown", async () => {
         const { button, input, onValueChange, onValueCommitted } = await renderStepper(role);
         await fireEvent(button, "responderGrant", touch());

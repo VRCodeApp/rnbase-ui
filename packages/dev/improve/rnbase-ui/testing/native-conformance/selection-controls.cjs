@@ -1132,6 +1132,13 @@ const dedicatedCases = {
   },
   "number-field/root/useNumberFieldStepperButton.test.tsx": {
     "number-field-hold.native.test.tsx": [
+      "useNumberFieldStepperButton › <$name /> › dirty input › ignores non-primary pointer buttons",
+      "useNumberFieldStepperButton › <$name /> › touch › treats pen pointer as touch-like",
+      "useNumberFieldStepperButton › <$name /> › press and hold › stops stepping after mouseleave",
+      "useNumberFieldStepperButton › <$name /> › press and hold › starts stepping again after mouseleave then mouseenter",
+      "useNumberFieldStepperButton › <$name /> › press and hold › does not start stepping again after mouseleave then mouseenter after pointerup",
+      "useNumberFieldStepperButton › <$name /> › press and hold › cancels an active mouse press-and-hold interaction when disabled",
+      "useNumberFieldStepperButton › <$name /> › press and hold › removes the global release listener when unmounted during a hold",
       "useNumberFieldStepperButton › <$name /> › dirty input › steps when input is dirty but not blurred (pointerdown)",
       "useNumberFieldStepperButton › <$name /> › touch › always steps on quick touch ($order, before TOUCH_TIMEOUT)",
       "useNumberFieldStepperButton › <$name /> › touch › fires onValueCommitted once on first soft tap (touch)",
@@ -1216,6 +1223,8 @@ const dedicatedCases = {
   },
   "number-field/increment/NumberFieldIncrement.test.tsx": {
     "number-field-hold.native.test.tsx": [
+      "<NumberField.Increment /> › press and hold › stops the hold on release when an ancestor stops pointerup propagation",
+      "<NumberField.Increment /> › places the caret at the end of the input when a mouse press focuses it",
       "<NumberField.Increment /> › press and hold › treats a touch press with several small moves as a tap",
       "<NumberField.Increment /> › press and hold › starts the hold once a touch press settles and ignores the compatibility click",
       "<NumberField.Increment /> › press and hold › does not start the hold when the touch moves like a scroll",
@@ -1229,6 +1238,8 @@ const dedicatedCases = {
       "<NumberField.ScrubArea /> › touch input › blocks scrolling for a single-touch scrub",
       "<NumberField.ScrubArea /> › touch input › leaves multi-touch gestures such as pinch-zoom to the browser",
       "<NumberField.ScrubArea /> › pointerdown guards › does not start scrubbing when the field is read-only",
+      "<NumberField.ScrubArea /> › pointerdown guards › ignores non-primary pointer buttons",
+      "<NumberField.ScrubArea /> › pointerdown guards › keeps a selection the consumer sets in onFocus when a mouse press focuses the input",
       "<NumberField.ScrubArea /> › should increment or decrement the value when scrubbing with the pointer",
       "<NumberField.ScrubArea /> › clears the root scrubbing state when the scrub area unmounts mid-scrub",
       "<NumberField.ScrubArea /> › syncs the visible input value when scrubbing after pasting",
@@ -1401,6 +1412,10 @@ const dedicatedCases = {
     ],
   },
   "number-field/root/NumberFieldRoot.test.tsx": {
+    "number-field-hold.native.test.tsx": [
+      "<NumberField /> › prop: onValueCommitted › fires once per press-release even after mouseleave/mouseenter during a hold",
+      "<NumberField /> › prop: largeStep › should not use the `largeStep` prop if no longer holding the shift key",
+    ],
     "number-field-keys.native.test.tsx": [
       "<NumberField /> › integration: exotic inputs and IME › allows composition key events (IME) without preventing default",
       "<NumberField /> › typing behavior (parseable changes) › allows typing a decimal while replacing a selection",
