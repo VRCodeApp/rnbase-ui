@@ -1459,8 +1459,6 @@ const nativeContracts = {
 
 const reviewedNativeGaps = {
   "src/select/root/SelectRoot.test.tsx": {
-    "<Select.Root /> › closing before the popup attaches › finishes closing when a layout effect closes it on mount":
-      "The native renderer has already removed the closing list by the first query, leaving the intermediate mounted state unverified.",
     "<Select.Root /> › prop: multiple › keeps the active index on a deselected item in multiple mode":
       "An RN trigger press does not initially mark the selected option data-highlighted in this fixture.",
   },

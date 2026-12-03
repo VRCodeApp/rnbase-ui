@@ -3,7 +3,7 @@ import { Button } from "@rnbase-ui/react/button";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
 import { Select } from "@rnbase-ui/react/select";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { View } from "react-native";
 
 const { renderFixture, queryNativeRole } = require("#fixture");
@@ -12,6 +12,7 @@ const {
   focusSelectKeyboardHost,
   renderSelectKeyboardFixture,
   selectKeyboard,
+  selectKeyboardPointer,
   selectKeyboardRef,
 } = require("#select-keyboard-fixture");
 
@@ -27,11 +28,13 @@ function StringChoices({
   ],
   id,
   trackFocus = false,
+  alignItemWithTrigger = false,
 }: {
   withList?: boolean;
   options?: [string, string][];
   id?: string;
   trackFocus?: boolean;
+  alignItemWithTrigger?: boolean;
 }) {
   const items = options.map(([value, label], index) => (
     <Select.Item
@@ -53,7 +56,7 @@ function StringChoices({
         <Select.Value testID="value" />
       </Select.Trigger>
       <Select.Portal>
-        <Select.Positioner alignItemWithTrigger={false}>
+        <Select.Positioner alignItemWithTrigger={alignItemWithTrigger}>
           <Select.Popup testID="popup" ref={trackFocus ? selectKeyboardRef("popup") : undefined}>
             {withList ? <Select.List testID="list">{items}</Select.List> : items}
           </Select.Popup>
@@ -66,6 +69,13 @@ function StringChoices({
 async function press(testID: string) {
   await userEvent.setup().press(host(testID));
 }
+
+async function pressWithMouse(user: ReturnType<typeof userEvent.setup>) {
+  await selectKeyboardPointer(trigger(), "pointerDown");
+  await user.press(trigger());
+}
+
+const numberedChoices: [string, string][] = [["1", "Option 1"]];
 
 describe("<Select.Root />", () => {
   describe("prop: disabled", () => {
@@ -271,6 +281,81 @@ describe("<Select.Root />", () => {
   });
 
   describe("Field", () => {
+    it("prop: validateMode=onSubmit", async () => {
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Form>
+          <Field.Root validate={(value) => (value === "2" ? "error" : null)}>
+            <Select.Root required>
+              <StringChoices
+                options={[...numberedChoices, ["2", "Option 2"]]}
+                trackFocus
+                alignItemWithTrigger
+              />
+            </Select.Root>
+          </Field.Root>
+          <Button testID="submit" type="submit">
+            submit
+          </Button>
+        </Form>,
+      );
+      valid();
+      await user.press(host("submit"));
+      expect(trigger()).toHaveProp("aria-invalid", true);
+      expectSelectKeyboardFocus(trigger());
+      await selectKeyboard("{ArrowDown}{Enter}");
+      expect(host("value")).toHaveTextContent("1");
+      valid();
+
+      await pressWithMouse(user);
+      await selectKeyboard("{ArrowDown}{Enter}");
+      expect(host("value")).toHaveTextContent("2");
+      expect(trigger()).toHaveProp("aria-invalid", true);
+
+      await pressWithMouse(user);
+      await selectKeyboard("{ArrowUp}{Enter}");
+      expect(host("value")).toHaveTextContent("1");
+      valid();
+    });
+
+    it("prop: validationMode=onChange", async () => {
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Field.Root
+          validationMode="onChange"
+          validate={(value) => (value === "1" ? "error" : null)}
+        >
+          <Select.Root>
+            <StringChoices options={numberedChoices} trackFocus alignItemWithTrigger />
+          </Select.Root>
+        </Field.Root>,
+      );
+      valid();
+      await pressWithMouse(user);
+      await selectKeyboard("{ArrowDown}{Enter}", () => host("popup"));
+      expect(host("value")).toHaveTextContent("1");
+      expect(trigger()).toHaveProp("aria-invalid", true);
+    });
+
+    it("prop: validationMode=onBlur", async () => {
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Field.Root validationMode="onBlur" validate={(value) => (value === "1" ? "error" : null)}>
+          <Select.Root>
+            <StringChoices options={numberedChoices} trackFocus alignItemWithTrigger />
+          </Select.Root>
+          <Field.Error testID="error" />
+        </Field.Root>,
+      );
+      valid();
+      await pressWithMouse(user);
+      await selectKeyboard("{ArrowDown}{Enter}", () => host("popup"));
+      expect(host("value")).toHaveTextContent("1");
+      await fireEvent(trigger(), "blur", { relatedTarget: null, nativeEvent: {} });
+      expect(trigger()).toHaveProp("aria-invalid", true);
+      expect(host("error")).toHaveTextContent("error");
+    });
+
     async function assertFieldSelection(attribute: "data-dirty" | "data-filled") {
       const onValueChange = jest.fn();
       const { user } = await renderSelectKeyboardFixture(
@@ -352,6 +437,29 @@ describe("<Select.Root />", () => {
   });
 
   describe("prop: multiple", () => {
+    it("should serialize empty array as empty string in multiple mode", async () => {
+      const onFormSubmit = jest.fn();
+      await render(
+        <Form onFormSubmit={onFormSubmit}>
+          <Select.Root multiple name="select">
+            <StringChoices
+              options={[
+                ["a", "a"],
+                ["b", "b"],
+                ["c", "c"],
+              ]}
+              alignItemWithTrigger
+            />
+          </Select.Root>
+          <Button type="submit" testID="submit">
+            Submit
+          </Button>
+        </Form>,
+      );
+      await press("submit");
+      expect(onFormSubmit.mock.calls).toEqual([[{ select: [] }, expect.anything()]]);
+    });
+
     it("does not mark the hidden input as required when selection exists", async () => {
       const onFormSubmit = jest.fn();
       await render(

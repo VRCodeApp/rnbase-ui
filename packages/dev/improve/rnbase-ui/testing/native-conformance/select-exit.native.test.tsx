@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Select } from "@rnbase-ui/react/select";
-import { act, screen } from "@testing-library/react-native";
+import { act, screen, waitFor } from "@testing-library/react-native";
 
-const { renderFixture } = require("#fixture");
+const { queryNativeRole, renderFixture } = require("#fixture");
 const {
   expectSelectKeyboardFocus,
   renderSelectKeyboardFixture,
@@ -20,6 +20,40 @@ const items = [
 const host = (testID: string) => screen.getByTestId(testID, { includeHiddenElements: true });
 const options = () => screen.getAllByRole("option", { includeHiddenElements: true });
 
+describe("<Select.Root />", () => {
+  describe("closing before the popup attaches", () => {
+    it("finishes closing when a layout effect closes it on mount", async () => {
+      const onOpenChangeComplete = jest.fn();
+      function Scenario() {
+        const [open, setOpen] = React.useState(true);
+        React.useLayoutEffect(() => setOpen(false), []);
+        return (
+          <Select.Root
+            open={open}
+            onOpenChange={setOpen}
+            onOpenChangeComplete={onOpenChangeComplete}
+          >
+            <Select.Trigger testID="trigger">Open</Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner>
+                <Select.Popup testID="popup">
+                  <Select.Item value="apple">Apple</Select.Item>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        );
+      }
+      await renderFixture(<Scenario />);
+      await waitFor(() => expect(onOpenChangeComplete).toHaveBeenLastCalledWith(false));
+      const list = queryNativeRole("getByRole", "list", { includeHiddenElements: true });
+      expect(list).toBe(host("popup"));
+      expect(list).not.toHaveProp("data-ending-style");
+      expect(list).not.toBeVisible();
+    });
+  });
+});
+
 type User = { press: (target: ReturnType<typeof host>) => Promise<void> };
 
 async function mouseOpen(user: User) {
@@ -31,14 +65,16 @@ async function mouseOpen(user: User) {
 
 type FilteredProps = {
   actionsRef?: React.RefObject<Select.Root.Actions | null>;
+  defaultValue?: string;
   filtered?: typeof items;
   provider?: Select.FilterProvider.Props;
 };
 
-function Filtered({ actionsRef, filtered = items, provider }: FilteredProps) {
+function Filtered({ actionsRef, defaultValue, filtered = items, provider }: FilteredProps) {
   return (
     <Select.FilterProvider {...provider}>
       <Select.Root
+        defaultValue={defaultValue}
         items={filtered}
         modal={false}
         actionsRef={actionsRef}
@@ -78,6 +114,25 @@ function Filtered({ actionsRef, filtered = items, provider }: FilteredProps) {
 }
 
 describe("<Select.FilterProvider><Select.Root/></Select.FilterProvider>", () => {
+  describe("closing", () => {
+    it("opens at the selected option when reopened during the exit animation", async () => {
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Filtered defaultValue="de" />,
+      );
+      await mouseOpen(user);
+      await user.type(host("input"), "ja", { skipPress: true, skipBlur: true });
+      expect(options().map(({ props }) => props.accessibilityLabel)).toEqual(["Japan"]);
+
+      await selectKeyboard("{Escape}");
+      expect(host("popup")).toHaveProp("data-ending-style", "");
+      await mouseOpen(user);
+
+      expect(host("input")).toHaveProp("value", "");
+      await waitFor(() => expect(host("de")).toHaveProp("data-highlighted", ""));
+    });
+  });
+
   describe("query lifecycle", () => {
     it("keeps externally filtered options while the popup animates out", async () => {
       const actionsRef = React.createRef<Select.Root.Actions>();

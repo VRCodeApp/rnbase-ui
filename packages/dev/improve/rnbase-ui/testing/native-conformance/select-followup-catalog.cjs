@@ -39,6 +39,10 @@ const selectionsFixture = "select-selection.native.test.tsx";
 const exitFixture = "select-exit.native.test.tsx";
 const exits =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › query lifecycle › keeps externally filtered options while the popup animates out";
+const interruptedExit =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › closing › opens at the selected option when reopened during the exit animation";
+const initialClose =
+  "<Select.Root /> › closing before the popup attaches › finishes closing when a layout effect closes it on mount";
 const disabledTrigger = "<Select.Trigger /> › disabled state › cannot be focused when disabled";
 const screenReader = [
   "does not highlight an option after an ordinary mouse press",
@@ -86,6 +90,13 @@ const rootForm = [
   "Field › Field.Label links to trigger when trigger has an explicit id",
   "prop: multiple › does not mark the hidden input as required when selection exists",
 ].map((title) => `<Select.Root /> › ${title}`);
+const fieldValidation = [
+  "prop: validateMode=onSubmit",
+  "prop: validationMode=onChange",
+  "prop: validationMode=onBlur",
+].map((title) => `<Select.Root /> › Field › ${title}`);
+const serializeEmptyMultiple =
+  "<Select.Root /> › prop: multiple › should serialize empty array as empty string in multiple mode";
 
 const dedicatedCases = {
   [popupPath]: {
@@ -104,14 +115,15 @@ const dedicatedCases = {
   [filterPath]: {
     [viewportFixture]: filterViewport,
     [formFixture]: [filteredForm],
-    [exitFixture]: [exits],
+    [exitFixture]: [exits, interruptedExit],
   },
   [screenReaderPath]: { [selectionsFixture]: screenReader },
   [rootPath]: {
     [alignmentFixture]: rootAlignment,
+    [exitFixture]: [initialClose],
     [viewportFixture]: rootViewport,
     [embeddedFixture]: rootEmbedded,
-    [formFixture]: rootForm,
+    [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
   },
   [labelPath]: {
     [formFixture]: [
@@ -176,6 +188,11 @@ const behaviorResiduals = [
     "The renderer holds the native ending phase with preventUnmountOnClose and finishes it with the public unmount action. The browser holds and finishes a CSS exit animation.",
   ),
   ...residual(
+    filterPath,
+    [interruptedExit],
+    "The renderer reopens a popup retained by the public close opt-out, verifies the cleared query and selected highlight, and tracks the focus request. CSS exit timing and physical focus remain unverified.",
+  ),
+  ...residual(
     screenReaderPath,
     [screenReader[0]],
     "Checks the original nonzero-pressure pointer payload, input focus request and absent highlight. Physical mouse dispatch and focus remain unverified.",
@@ -225,6 +242,12 @@ const behaviorResiduals = [
     "Checks the root's native ID and the label-to-trigger relationship. The HTML label for attribute remains browser-specific.",
   ),
   ...residual(rootPath, rootForm.slice(11, 14), labelFocus),
+  ...residual(rootPath, fieldValidation, rendererFocus),
+  ...residual(
+    rootPath,
+    [serializeEmptyMultiple],
+    "Checks that native Form submits a named empty array for the original empty multiple selection. The nameless hidden HTML input and its empty string value remain browser-specific.",
+  ),
 ];
 
 for (const [file, titles] of Object.entries(keyboardCases)) {
