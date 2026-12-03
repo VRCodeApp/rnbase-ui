@@ -1,0 +1,1602 @@
+[
+  {
+    "mode": "Closed",
+    "route": "editor",
+    "reset": {
+      "command": ["press", "label=Closed"],
+      "start": 1796316383432,
+      "end": 1796316384389,
+      "receipt": {
+        "x": 355,
+        "y": 108,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped label=Closed (355, 108)",
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Closed",
+        "selectorChain": ["role=\"button\" label=\"Closed\"", "label=\"Closed\""],
+        "refLabel": "Closed",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": null,
+    "before": {
+      "mode": "Closed",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": false
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 329, 0, -105, 700],
+      "start": 1796316384917,
+      "end": 1796316386199,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 329
+        },
+        "to": {
+          "x": 195,
+          "y": 224
+        },
+        "message": "Panned (195, 329) by (0, -105)",
+        "currentUptimeMs": 83913864.7985,
+        "gestureEndUptimeMs": 83913864.34683333,
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "gestureStartUptimeMs": 83912815.71787502,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Closed",
+      "open": false,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": false
+    },
+    "settled": 1796316386430,
+    "dismiss": null,
+    "afterDismiss": {
+      "mode": "Closed",
+      "open": false,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": false
+    },
+    "closedAt": 1796316386695,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Closed",
+    "route": "trigger",
+    "reset": {
+      "command": ["press", "label=Closed"],
+      "start": 1796316386695,
+      "end": 1796316387381,
+      "receipt": {
+        "x": 355,
+        "y": 108,
+        "message": "Tapped label=Closed (355, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Closed",
+        "selectorChain": ["role=\"button\" label=\"Closed\"", "label=\"Closed\""],
+        "refLabel": "Closed",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": null,
+    "before": {
+      "mode": "Closed",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": false
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 265, 0, -105, 700],
+      "start": 1796316388208,
+      "end": 1796316389514,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 265
+        },
+        "to": {
+          "x": 195,
+          "y": 160
+        },
+        "message": "Panned (195, 265) by (0, -105)",
+        "currentUptimeMs": 83917180.34745835,
+        "gestureEndUptimeMs": 83917179.90654168,
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "gestureStartUptimeMs": 83916130.50354168,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Closed",
+      "open": false,
+      "page": 93.0,
+      "list": 0.0,
+      "focused": false
+    },
+    "settled": 1796316389721,
+    "dismiss": null,
+    "afterDismiss": {
+      "mode": "Closed",
+      "open": false,
+      "page": 93.0,
+      "list": 0.0,
+      "focused": false
+    },
+    "closedAt": 1796316389914,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Closed",
+    "route": "outside",
+    "reset": {
+      "command": ["press", "label=Closed"],
+      "start": 1796316389915,
+      "end": 1796316390551,
+      "receipt": {
+        "x": 355,
+        "y": 108,
+        "message": "Tapped label=Closed (355, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Closed",
+        "selectorChain": ["role=\"button\" label=\"Closed\"", "label=\"Closed\""],
+        "refLabel": "Closed",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": null,
+    "before": {
+      "mode": "Closed",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": false
+    },
+    "contact": {
+      "command": ["gesture", "pan", 340, 478, 0, -105, 700],
+      "start": 1796316390894,
+      "end": 1796316392172,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 340,
+          "y": 478
+        },
+        "to": {
+          "x": 340,
+          "y": 373
+        },
+        "currentUptimeMs": 83919836.70795834,
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "message": "Panned (340, 478) by (0, -105)",
+        "gestureStartUptimeMs": 83918788.65804167,
+        "gestureEndUptimeMs": 83919834.44354166,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Closed",
+      "open": false,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": false
+    },
+    "settled": 1796316392411,
+    "dismiss": null,
+    "afterDismiss": {
+      "mode": "Closed",
+      "open": false,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": false
+    },
+    "closedAt": 1796316392617,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Wide",
+    "route": "editor",
+    "reset": {
+      "command": ["press", "label=Wide"],
+      "start": 1796316392618,
+      "end": 1796316393253,
+      "receipt": {
+        "x": 30,
+        "y": 108,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped label=Wide (30, 108)",
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Wide",
+        "selectorChain": ["role=\"button\" label=\"Wide\"", "label=\"Wide\""],
+        "refLabel": "Wide",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316393406,
+      "end": 1796316394188,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (195, 265)",
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Wide",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 329, 0, -105, 700],
+      "start": 1796316395539,
+      "end": 1796316396830,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 329
+        },
+        "to": {
+          "x": 195,
+          "y": 224
+        },
+        "executionProfile": "timed-pan",
+        "currentUptimeMs": 83924496.99408334,
+        "runnerMainThreadBusy": false,
+        "gestureStartUptimeMs": 83923436.46441668,
+        "message": "Panned (195, 329) by (0, -105)",
+        "gestureEndUptimeMs": 83924496.53879167,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Wide",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316397042,
+    "dismiss": {
+      "command": ["press", 340, 478],
+      "start": 1796316397661,
+      "end": 1796316398600,
+      "receipt": {
+        "x": 340,
+        "y": 478,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (340, 478)",
+        "targetKind": "point"
+      }
+    },
+    "afterDismiss": {
+      "mode": "Wide",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316399059,
+    "panAfterClose": {
+      "contact": {
+        "command": ["gesture", "pan", 340, 478, 0, -105, 700],
+        "start": 1796316399059,
+        "end": 1796316400393,
+        "receipt": {
+          "kind": "pan",
+          "durationMs": 700,
+          "pointerCount": 1,
+          "from": {
+            "x": 340,
+            "y": 478
+          },
+          "to": {
+            "x": 340,
+            "y": 373
+          },
+          "executionProfile": "timed-pan",
+          "runnerMainThreadBusy": false,
+          "gestureStartUptimeMs": 83926989.59504166,
+          "currentUptimeMs": 83928059.94375001,
+          "gestureEndUptimeMs": 83928059.49920833,
+          "message": "Panned (340, 478) by (0, -105)",
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 700
+          }
+        }
+      },
+      "state": {
+        "mode": "Wide",
+        "open": false,
+        "page": 93.67,
+        "list": 0.0,
+        "focused": true
+      },
+      "settled": 1796316400609
+    }
+  },
+  {
+    "mode": "Narrow",
+    "route": "editor",
+    "reset": {
+      "command": ["press", "label=Narrow"],
+      "start": 1796316400610,
+      "end": 1796316401286,
+      "receipt": {
+        "x": 90,
+        "y": 108,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped label=Narrow (90, 108)",
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Narrow",
+        "selectorChain": ["role=\"button\" label=\"Narrow\"", "label=\"Narrow\""],
+        "refLabel": "Narrow",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316401424,
+      "end": 1796316402230,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "message": "Tapped (195, 265)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Narrow",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 329, 0, -105, 700],
+      "start": 1796316403725,
+      "end": 1796316405045,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 329
+        },
+        "to": {
+          "x": 195,
+          "y": 224
+        },
+        "runnerMainThreadBusy": false,
+        "gestureStartUptimeMs": 83931634.202125,
+        "message": "Panned (195, 329) by (0, -105)",
+        "gestureEndUptimeMs": 83932709.25087501,
+        "currentUptimeMs": 83932709.813625,
+        "executionProfile": "timed-pan",
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Narrow",
+      "open": true,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316405332,
+    "dismiss": {
+      "command": ["press", 340, 478],
+      "start": 1796316408060,
+      "end": 1796316408958,
+      "receipt": {
+        "x": 340,
+        "y": 478,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (340, 478)",
+        "targetKind": "point"
+      }
+    },
+    "afterDismiss": {
+      "mode": "Narrow",
+      "open": false,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316409502,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Wide",
+    "route": "editor",
+    "reset": {
+      "command": ["press", "label=Wide"],
+      "start": 1796316409503,
+      "end": 1796316410213,
+      "receipt": {
+        "x": 30,
+        "y": 108,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped label=Wide (30, 108)",
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Wide",
+        "selectorChain": ["role=\"button\" label=\"Wide\"", "label=\"Wide\""],
+        "refLabel": "Wide",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316410406,
+      "end": 1796316411246,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (195, 265)",
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Wide",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 329, 0, -105, 700],
+      "start": 1796316411852,
+      "end": 1796316413201,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 329
+        },
+        "to": {
+          "x": 195,
+          "y": 224
+        },
+        "executionProfile": "timed-pan",
+        "currentUptimeMs": 83940860.51270834,
+        "runnerMainThreadBusy": false,
+        "gestureStartUptimeMs": 83939780.16808334,
+        "message": "Panned (195, 329) by (0, -105)",
+        "gestureEndUptimeMs": 83940860.2395,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Wide",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316413499,
+    "dismiss": {
+      "command": ["press", 340, 478],
+      "start": 1796316413499,
+      "end": 1796316414481,
+      "receipt": {
+        "x": 340,
+        "y": 478,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (340, 478)",
+        "targetKind": "point"
+      }
+    },
+    "afterDismiss": {
+      "mode": "Wide",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316414928,
+    "panAfterClose": {
+      "contact": {
+        "command": ["gesture", "pan", 340, 478, 0, -105, 700],
+        "start": 1796316414928,
+        "end": 1796316416236,
+        "receipt": {
+          "kind": "pan",
+          "durationMs": 700,
+          "pointerCount": 1,
+          "from": {
+            "x": 340,
+            "y": 478
+          },
+          "to": {
+            "x": 340,
+            "y": 373
+          },
+          "executionProfile": "timed-pan",
+          "currentUptimeMs": 83943902.60512501,
+          "runnerMainThreadBusy": false,
+          "gestureStartUptimeMs": 83942837.11979167,
+          "message": "Panned (340, 478) by (0, -105)",
+          "gestureEndUptimeMs": 83943902.18891668,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 700
+          }
+        }
+      },
+      "state": {
+        "mode": "Wide",
+        "open": false,
+        "page": 93.67,
+        "list": 0.0,
+        "focused": true
+      },
+      "settled": 1796316416455
+    }
+  },
+  {
+    "mode": "Narrow",
+    "route": "editor",
+    "reset": {
+      "command": ["press", "label=Narrow"],
+      "start": 1796316416456,
+      "end": 1796316417130,
+      "receipt": {
+        "x": 90,
+        "y": 108,
+        "message": "Tapped label=Narrow (90, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Narrow",
+        "selectorChain": ["role=\"button\" label=\"Narrow\"", "label=\"Narrow\""],
+        "refLabel": "Narrow",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316417293,
+      "end": 1796316418579,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (195, 265)",
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Narrow",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 329, 0, -105, 700],
+      "start": 1796316419110,
+      "end": 1796316420436,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 329
+        },
+        "to": {
+          "x": 195,
+          "y": 224
+        },
+        "executionProfile": "timed-pan",
+        "message": "Panned (195, 329) by (0, -105)",
+        "currentUptimeMs": 83948101.80495834,
+        "gestureEndUptimeMs": 83948101.54904167,
+        "gestureStartUptimeMs": 83947024.06966667,
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Narrow",
+      "open": true,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316420668,
+    "dismiss": {
+      "command": ["press", 340, 478],
+      "start": 1796316420668,
+      "end": 1796316421547,
+      "receipt": {
+        "x": 340,
+        "y": 478,
+        "message": "Tapped (340, 478)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "afterDismiss": {
+      "mode": "Narrow",
+      "open": false,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316421991,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Nonmodal",
+    "route": "editor",
+    "reset": {
+      "command": ["press", "label=Nonmodal"],
+      "start": 1796316421992,
+      "end": 1796316422695,
+      "receipt": {
+        "x": 166,
+        "y": 108,
+        "message": "Tapped label=Nonmodal (166, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Nonmodal",
+        "selectorChain": ["role=\"button\" label=\"Nonmodal\"", "label=\"Nonmodal\""],
+        "refLabel": "Nonmodal",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316422834,
+      "end": 1796316423661,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "message": "Tapped (195, 265)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Nonmodal",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 329, 0, -105, 700],
+      "start": 1796316424162,
+      "end": 1796316425476,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 329
+        },
+        "to": {
+          "x": 195,
+          "y": 224
+        },
+        "executionProfile": "timed-pan",
+        "message": "Panned (195, 329) by (0, -105)",
+        "currentUptimeMs": 83953142.7215,
+        "gestureEndUptimeMs": 83953142.41808334,
+        "gestureStartUptimeMs": 83952072.953875,
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Nonmodal",
+      "open": true,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316425687,
+    "dismiss": {
+      "command": ["press", 340, 478],
+      "start": 1796316425687,
+      "end": 1796316426559,
+      "receipt": {
+        "x": 340,
+        "y": 478,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (340, 478)",
+        "targetKind": "point"
+      }
+    },
+    "afterDismiss": {
+      "mode": "Nonmodal",
+      "open": false,
+      "page": 93.67,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316427012,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Wide",
+    "route": "trigger",
+    "reset": {
+      "command": ["press", "label=Wide"],
+      "start": 1796316427013,
+      "end": 1796316427679,
+      "receipt": {
+        "x": 30,
+        "y": 108,
+        "message": "Tapped label=Wide (30, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Wide",
+        "selectorChain": ["role=\"button\" label=\"Wide\"", "label=\"Wide\""],
+        "refLabel": "Wide",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316427819,
+      "end": 1796316428623,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "message": "Tapped (195, 265)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Wide",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 265, 0, -105, 700],
+      "start": 1796316429045,
+      "end": 1796316430362,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 265
+        },
+        "to": {
+          "x": 195,
+          "y": 160
+        },
+        "message": "Panned (195, 265) by (0, -105)",
+        "executionProfile": "timed-pan",
+        "currentUptimeMs": 83958028.0855,
+        "runnerMainThreadBusy": false,
+        "gestureStartUptimeMs": 83956945.89675,
+        "gestureEndUptimeMs": 83958027.61754167,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Wide",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316430605,
+    "dismiss": null,
+    "afterDismiss": {
+      "mode": "Wide",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316430891,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Narrow",
+    "route": "trigger",
+    "reset": {
+      "command": ["press", "label=Narrow"],
+      "start": 1796316430891,
+      "end": 1796316431688,
+      "receipt": {
+        "x": 90,
+        "y": 108,
+        "message": "Tapped label=Narrow (90, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Narrow",
+        "selectorChain": ["role=\"button\" label=\"Narrow\"", "label=\"Narrow\""],
+        "refLabel": "Narrow",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316431868,
+      "end": 1796316432769,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (195, 265)",
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Narrow",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 265, 0, -105, 700],
+      "start": 1796316433272,
+      "end": 1796316434580,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 265
+        },
+        "to": {
+          "x": 195,
+          "y": 160
+        },
+        "message": "Panned (195, 265) by (0, -105)",
+        "gestureStartUptimeMs": 83961182.2445,
+        "currentUptimeMs": 83962245.57416669,
+        "gestureEndUptimeMs": 83962245.10070835,
+        "runnerMainThreadBusy": false,
+        "executionProfile": "timed-pan",
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Narrow",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316434834,
+    "dismiss": null,
+    "afterDismiss": {
+      "mode": "Narrow",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316435091,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Wide",
+    "route": "outside",
+    "reset": {
+      "command": ["press", "label=Wide"],
+      "start": 1796316435092,
+      "end": 1796316435760,
+      "receipt": {
+        "x": 30,
+        "y": 108,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped label=Wide (30, 108)",
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Wide",
+        "selectorChain": ["role=\"button\" label=\"Wide\"", "label=\"Wide\""],
+        "refLabel": "Wide",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316435894,
+      "end": 1796316436845,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped (195, 265)",
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Wide",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 340, 478, 0, -105, 700],
+      "start": 1796316437303,
+      "end": 1796316438622,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 340,
+          "y": 478
+        },
+        "to": {
+          "x": 340,
+          "y": 373
+        },
+        "gestureEndUptimeMs": 83966286.64779167,
+        "currentUptimeMs": 83966287.30537501,
+        "message": "Panned (340, 478) by (0, -105)",
+        "executionProfile": "timed-pan",
+        "gestureStartUptimeMs": 83965221.43304168,
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Wide",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316438860,
+    "dismiss": null,
+    "afterDismiss": {
+      "mode": "Wide",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316439149,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Narrow",
+    "route": "outside",
+    "reset": {
+      "command": ["press", "label=Narrow"],
+      "start": 1796316439149,
+      "end": 1796316439879,
+      "receipt": {
+        "x": 90,
+        "y": 108,
+        "message": "Tapped label=Narrow (90, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Narrow",
+        "selectorChain": ["role=\"button\" label=\"Narrow\"", "label=\"Narrow\""],
+        "refLabel": "Narrow",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316440080,
+      "end": 1796316440948,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "message": "Tapped (195, 265)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Narrow",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 340, 478, 0, -105, 700],
+      "start": 1796316441522,
+      "end": 1796316442914,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 340,
+          "y": 478
+        },
+        "to": {
+          "x": 340,
+          "y": 373
+        },
+        "gestureStartUptimeMs": 83969518.89337501,
+        "message": "Panned (340, 478) by (0, -105)",
+        "currentUptimeMs": 83970579.458,
+        "gestureEndUptimeMs": 83970578.84854168,
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "Narrow",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316443140,
+    "dismiss": null,
+    "afterDismiss": {
+      "mode": "Narrow",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316443350,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Wide",
+    "route": "edit",
+    "reset": {
+      "command": ["press", "label=Wide"],
+      "start": 1796316443352,
+      "end": 1796316444040,
+      "receipt": {
+        "x": 30,
+        "y": 108,
+        "runnerMainThreadBusy": false,
+        "message": "Tapped label=Wide (30, 108)",
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Wide",
+        "selectorChain": ["role=\"button\" label=\"Wide\"", "label=\"Wide\""],
+        "refLabel": "Wide",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316444194,
+      "end": 1796316444990,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "message": "Tapped (195, 265)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Wide",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["press", 195, 329],
+      "start": 1796316445453,
+      "end": 1796316446321,
+      "receipt": {
+        "x": 195,
+        "y": 329,
+        "message": "Tapped (195, 329)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "typing": {
+      "command": ["type", "A"],
+      "start": 1796316446491,
+      "end": 1796316447003,
+      "receipt": {
+        "textEntryRoute": "synthesized-first-responder",
+        "text": "A",
+        "delayMs": 0,
+        "message": "Typed 1 chars"
+      }
+    },
+    "after": {
+      "mode": "Wide",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316447340,
+    "dismiss": {
+      "command": ["press", 340, 478],
+      "start": 1796316447340,
+      "end": 1796316448281,
+      "receipt": {
+        "x": 340,
+        "y": 478,
+        "message": "Tapped (340, 478)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "afterDismiss": {
+      "mode": "Wide",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316448708,
+    "panAfterClose": null
+  },
+  {
+    "mode": "Narrow",
+    "route": "edit",
+    "reset": {
+      "command": ["press", "label=Narrow"],
+      "start": 1796316448708,
+      "end": 1796316449386,
+      "receipt": {
+        "x": 90,
+        "y": 108,
+        "message": "Tapped label=Narrow (90, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=Narrow",
+        "selectorChain": ["role=\"button\" label=\"Narrow\"", "label=\"Narrow\""],
+        "refLabel": "Narrow",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316449557,
+      "end": 1796316450433,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "message": "Tapped (195, 265)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "Narrow",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["press", 195, 329],
+      "start": 1796316451166,
+      "end": 1796316452150,
+      "receipt": {
+        "x": 195,
+        "y": 329,
+        "message": "Tapped (195, 329)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "typing": {
+      "command": ["type", "A"],
+      "start": 1796316452423,
+      "end": 1796316453040,
+      "receipt": {
+        "textEntryRoute": "synthesized-first-responder",
+        "text": "A",
+        "delayMs": 0,
+        "message": "Typed 1 chars"
+      }
+    },
+    "after": {
+      "mode": "Narrow",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "settled": 1796316453418,
+    "dismiss": {
+      "command": ["press", 340, 478],
+      "start": 1796316453418,
+      "end": 1796316454484,
+      "receipt": {
+        "x": 340,
+        "y": 478,
+        "message": "Tapped (340, 478)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "afterDismiss": {
+      "mode": "Narrow",
+      "open": false,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "closedAt": 1796316455152,
+    "panAfterClose": null
+  },
+  {
+    "mode": "List",
+    "route": "list",
+    "reset": {
+      "command": ["press", "label=List"],
+      "start": 1796316455153,
+      "end": 1796316456136,
+      "receipt": {
+        "x": 231,
+        "y": 108,
+        "message": "Tapped label=List (231, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=List",
+        "selectorChain": ["role=\"button\" label=\"List\"", "label=\"List\""],
+        "refLabel": "List",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316456342,
+      "end": 1796316457254,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "message": "Tapped (195, 265)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "List",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 500, 0, -105, 700],
+      "start": 1796316458106,
+      "end": 1796316459673,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 500
+        },
+        "to": {
+          "x": 195,
+          "y": 395
+        },
+        "gestureStartUptimeMs": 83986235.127875,
+        "message": "Panned (195, 500) by (0, -105)",
+        "currentUptimeMs": 83987336.78425,
+        "gestureEndUptimeMs": 83987336.30320834,
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "List",
+      "open": true,
+      "page": 0.0,
+      "list": 93.67,
+      "focused": true
+    },
+    "settled": 1796316460193,
+    "dismiss": {
+      "command": ["press", 340, 605],
+      "start": 1796316460193,
+      "end": 1796316461349,
+      "receipt": {
+        "x": 340,
+        "y": 605,
+        "message": "Tapped (340, 605)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "afterDismiss": {
+      "mode": "List",
+      "open": false,
+      "page": 0.0,
+      "list": 93.67,
+      "focused": true
+    },
+    "closedAt": 1796316462385,
+    "panAfterClose": null
+  },
+  {
+    "mode": "List240",
+    "route": "list",
+    "reset": {
+      "command": ["press", "label=List240"],
+      "start": 1796316462385,
+      "end": 1796316463527,
+      "receipt": {
+        "x": 287,
+        "y": 108,
+        "message": "Tapped label=List240 (287, 108)",
+        "runnerMainThreadBusy": false,
+        "referenceWidth": 390,
+        "referenceHeight": 844,
+        "targetKind": "selector",
+        "selector": "label=List240",
+        "selectorChain": ["role=\"button\" label=\"List240\"", "label=\"List240\""],
+        "refLabel": "List240",
+        "resolution": {
+          "source": "runtime",
+          "phase": "pre-action",
+          "kind": "unique"
+        }
+      }
+    },
+    "opening": {
+      "command": ["press", 195, 265],
+      "start": 1796316464053,
+      "end": 1796316465197,
+      "receipt": {
+        "x": 195,
+        "y": 265,
+        "message": "Tapped (195, 265)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "before": {
+      "mode": "List240",
+      "open": true,
+      "page": 0.0,
+      "list": 0.0,
+      "focused": true
+    },
+    "contact": {
+      "command": ["gesture", "pan", 195, 500, 0, -105, 700],
+      "start": 1796316466381,
+      "end": 1796316468014,
+      "receipt": {
+        "kind": "pan",
+        "durationMs": 700,
+        "pointerCount": 1,
+        "from": {
+          "x": 195,
+          "y": 500
+        },
+        "to": {
+          "x": 195,
+          "y": 395
+        },
+        "gestureStartUptimeMs": 83994589.70233333,
+        "message": "Panned (195, 500) by (0, -105)",
+        "currentUptimeMs": 83995676.49766667,
+        "gestureEndUptimeMs": 83995676.00004166,
+        "executionProfile": "timed-pan",
+        "runnerMainThreadBusy": false,
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 700
+        }
+      }
+    },
+    "typing": null,
+    "after": {
+      "mode": "List240",
+      "open": true,
+      "page": 0.0,
+      "list": 93.67,
+      "focused": true
+    },
+    "settled": 1796316468798,
+    "dismiss": {
+      "command": ["press", 340, 605],
+      "start": 1796316468798,
+      "end": 1796316469903,
+      "receipt": {
+        "x": 340,
+        "y": 605,
+        "message": "Tapped (340, 605)",
+        "runnerMainThreadBusy": false,
+        "targetKind": "point"
+      }
+    },
+    "afterDismiss": {
+      "mode": "List240",
+      "open": false,
+      "page": 0.0,
+      "list": 93.67,
+      "focused": true
+    },
+    "closedAt": 1796316471078,
+    "panAfterClose": null
+  }
+]
