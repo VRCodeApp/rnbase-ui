@@ -24,6 +24,8 @@ import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.events.Event;
 import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.views.view.ReactViewGroup;
+import com.facebook.react.views.view.ReactViewManager;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
@@ -224,6 +226,58 @@ public class AndroidMenuTabBridgeTest {
     assertTrue(editor.requestFocus());
     manager.receiveCommand(popup, "focusMenuTabTarget", JavaOnlyArray.of(item.getId(), trigger.getId()));
     assertSame(editor, root.findFocus());
+  }
+
+  @Test
+  public void forwardTabUsesTheOrderCommittedDuringControlledClose() {
+    for (String change : new String[] { "disabled", "tabIndex", "hidden", "removed", "inserted", "reordered" }) {
+      EventBridge.events.clear();
+      LinearLayout root = column();
+      ReactViewGroup trigger = new ReactViewGroup(context);
+      trigger.setId(23);
+      ReactViewManager hostManager = new ReactViewManager();
+      hostManager.setAccessible(trigger, true);
+      hostManager.setFocusable(trigger, false);
+      assertTrue(trigger.isFocusable());
+      Button candidate = button(25);
+      Button target = button(27);
+      root.addView(trigger, new LinearLayout.LayoutParams(200, 48));
+      root.addView(candidate);
+      if (!change.equals("inserted")) root.addView(target);
+      RnbaseHardwareKeyScope registration = scope(29);
+      manager.setInputTag(registration, trigger.getId());
+      manager.setMenuTrigger(registration, true);
+      root.addView(registration);
+      RnbaseHardwareKeyScope popup = scope(31);
+      Button inside = button(33);
+      popup.addView(inside);
+      root.addView(popup);
+      arm(popup, trigger, false, inside);
+      mount(root, inside);
+
+      assertTrue(popup.dispatchKeyEvent(tab(501, KeyEvent.ACTION_DOWN, false)));
+      assertTarget(inside, candidate, false);
+      assertTrue(popup.dispatchKeyEvent(tab(501, KeyEvent.ACTION_UP, false)));
+      switch (change) {
+        case "disabled": candidate.setEnabled(false); break;
+        case "tabIndex": candidate.setFocusable(false); break;
+        case "hidden": candidate.setVisibility(View.GONE); break;
+        case "removed": root.removeView(candidate); break;
+        case "inserted": root.addView(target, root.indexOfChild(candidate)); break;
+        case "reordered":
+          root.removeView(target);
+          root.addView(target, root.indexOfChild(candidate));
+          break;
+        default: throw new AssertionError(change);
+      }
+      root.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY));
+      root.layout(0, 0, 360, 640);
+      manager.receiveCommand(registration, "focusMenuTabTarget", JavaOnlyArray.of(inside.getId(), candidate.getId()));
+      assertSame(change, target, root.findFocus());
+      root.removeView(popup);
+      assertSame(change, target, root.findFocus());
+    }
   }
 
   private void assertTarget(View source, View target, boolean backward) {

@@ -599,7 +599,7 @@ const wasModal = React.useRef(false);
 const focusCycle = React.useRef(0);
 
 const closeType = React.useRef<InteractionType>("touch");
-const focusOutKind = React.useRef<"outside" | "tab" | null>(null);
+const focusOutKind = React.useRef<"outside" | "tab" | "menu-tab" | null>(null);
 const closedFromMouseLeave = React.useRef(false);
 
 React.useLayoutEffect(() => {
@@ -615,13 +615,15 @@ React.useLayoutEffect(() => {
           : undefined;
         // A handled Tab close prevents traversal. A native focus-out already has a destination.
         const focusOut = details.reason === "focus-out";
-        const tabClose = restoreFocusOnTabClose && focusOut &&
-          event != null && "key" in event && event.key === "Tab" && !("menuTabTarget" in event);
+        const menuTab = restoreFocusOnTabClose && focusOut &&
+          event != null && "key" in event && event.key === "Tab";
+        const tabDestination = menuTab && "menuTabTarget" in event;
+        const tabClose = menuTab && !tabDestination;
         const keyboard = tabClose || details.reason === "escape-key" ||
           (details.reason === "item-press" && event != null &&
             (isNativeKeyboardActivation(event) || "key" in event || event.type?.startsWith("key")));
         closeType.current = itemPress ?? triggerPress ?? (keyboard ? "keyboard" : "touch");
-        focusOutKind.current = tabClose ? "tab" : focusOut ? "outside" : null;
+        focusOutKind.current = tabDestination ? "menu-tab" : tabClose ? "tab" : focusOut ? "outside" : null;
         const pointerType = event && "pointerType" in event ? event.pointerType : undefined;
         // React Native can omit the event type from the pointer payload.
         closedFromMouseLeave.current = details.reason === "trigger-hover" &&
@@ -730,7 +732,9 @@ const restoreAfterClose = useStableCallback(
         return;
       }
       wasOpen.current = false;
-      if ((preserveFocusOnFocusOut || (!modal && closeOnFocusOut === true)) && focusOutKind.current === "outside") {
+      // A bound Menu Tab already owns the move to its native destination.
+      if (focusOutKind.current === "menu-tab" ||
+          ((preserveFocusOnFocusOut || (!modal && closeOnFocusOut === true)) && focusOutKind.current === "outside")) {
         return;
       }
       const cycle = focusCycle.current;

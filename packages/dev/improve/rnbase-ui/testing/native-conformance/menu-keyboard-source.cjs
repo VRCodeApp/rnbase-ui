@@ -4,6 +4,7 @@ const { callName, findAll, isTest, testName } = require("#upstream");
 const root = "<Menu.Root /> › when using $name › ";
 const keyboard = `${root}keyboard navigation › `;
 const typeahead = `${keyboard}text navigation › `;
+const nonStringifiableTypeahead = `${typeahead}skips the non-stringifiable items`;
 const hiddenArrowItem = `${keyboard}skips items hidden with CSS during keyboard navigation`;
 const hiddenTypeaheadItem = `${typeahead}skips items hidden with CSS in text navigation`;
 const menuHiddenNavigationCases = [hiddenArrowItem, hiddenTypeaheadItem];
@@ -101,7 +102,7 @@ const menuRovingCases = [
   `${typeahead}changes the highlighted item`,
   `${typeahead}skips natively disabled items in text navigation`,
   `${typeahead}changes the highlighted item using text navigation on label prop`,
-  `${typeahead}skips the non-stringifiable items`,
+  nonStringifiableTypeahead,
   `${typeahead}navigate to options with diacritic characters`,
   `${typeahead}navigate to next options that begin with diacritic characters`,
   `${focusManagement}focuses the first item after the menu is opened by keyboard`,
@@ -1293,7 +1294,8 @@ function menuKeyboardEdits(source, _path, wanted) {
       );
     }
     const pointerTiming = menuRootHoverTimers.includes(title) || menuTriggerTimers.includes(title);
-    if (pointerTiming) {
+    // Awaiting renderer work between inputs can let real interaction timers expire.
+    if (pointerTiming || title === nonStringifiableTypeahead || title === rootHoverEntersSubmenu) {
       const body = test.arguments.find(ts.isArrowFunction).body;
       const start = body.getStart(source) + 1;
       edits.push(
@@ -1932,6 +1934,16 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (title === rootPendingSiblingHover && name === "vi.useFakeTimers") {
         // Keep the hover timeout on the test clock while React Native runs its intervals.
         replace(call, 'vi.useFakeTimers({ doNotFake: ["setInterval", "clearInterval"] })');
+      } else if (
+        title === nonStringifiableTypeahead &&
+        name === "user.keyboard" &&
+        arg.text === "c"
+      ) {
+        // Keep the two keys in one typeahead session while asserting the focus after each key.
+        replace(call, `act(() => vi.advanceTimersByTime(100)); await pressMenuKeys(${text(arg)})`);
+      } else if (title === rootHoverEntersSubmenu && name === "wait") {
+        // Deliver the entire pointer crossing before advancing past the close delay.
+        replace(call.parent, `vi.advanceTimersByTime(${text(arg)})`);
       } else if (menuHoverCases.includes(title) && name === "wait") {
         // The browser wait is already inside act. Keep that scope around the timer.
         replace(call, `new Promise((resolve) => setTimeout(resolve, ${text(arg)}))`);

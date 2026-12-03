@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as React from "react";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
-import type { GestureResponderEvent } from "react-native";
+import type { GestureResponderEvent, PointerEvent } from "react-native";
 
 jest.unmock("react-native/Libraries/Components/View/View");
 jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
@@ -28,16 +28,55 @@ const { Platform, StyleSheet, Text, View } =
 
 const surface = 1;
 const paragraph = "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima";
-const ids = ["viewport", "popup", "content", "paragraph", "surface"] as const;
+const ids = [
+  "portal-host",
+  "portal",
+  "viewport",
+  "popup",
+  "content",
+  "paragraph",
+  "surface",
+  "outside-paragraph",
+  "outside-surface",
+] as const;
 type ID = (typeof ids)[number];
-type Touch = { type: string; payload: { target: number; targetSurface: number } };
+type TransportEvent = {
+  type: string;
+  payload: {
+    target: number;
+    targetSurface?: number;
+    pageY: number;
+    pointerType?: string;
+    isPrimary?: boolean;
+    button?: number;
+    buttons?: number;
+  };
+};
 type Layout = { x: number; y: number; width: number; height: number };
+type Range = { owner: number; focused: boolean; start: number; end: number; selected: string };
+type MouseDrag = {
+  target: number;
+  before: Range;
+  phases: Array<{ range: Range; events: TransportEvent[] }>;
+  settled: Range;
+};
+type MouseClick = { down: Range; settled: Range; events: TransportEvent[] };
+type MouseTrials = {
+  selectInside: TransportEvent[];
+  inside: MouseDrag;
+  clearInside: MouseClick;
+  selectOutside: TransportEvent[];
+  outside: MouseDrag;
+  outsideControl: MouseDrag;
+  clearOutside: MouseClick;
+};
 type NativeTrials = {
   layouts: Record<ID, Layout>;
-  setup: Touch[];
-  hold: Touch[];
-  handle: Touch[];
-  pan: Touch[];
+  setup: TransportEvent[];
+  hold: TransportEvent[];
+  handle: TransportEvent[];
+  pan: TransportEvent[];
+  mouse: Record<"default" | "pointerEnabled", MouseTrials>;
 };
 
 const find = (id: ID) => fabric.find(surface, id)!;
@@ -46,14 +85,24 @@ const start = jest.fn((event: GestureResponderEvent) => ({
   target: event.nativeEvent.target,
   prevented: event.isDefaultPrevented(),
 }));
+const move = jest.fn();
+const end = jest.fn();
+const pointer = jest.fn(({ nativeEvent }: PointerEvent) => ({
+  target: nativeEvent.target,
+  pointerType: nativeEvent.pointerType,
+  isPrimary: nativeEvent.isPrimary,
+  button: nativeEvent.button,
+  buttons: nativeEvent.buttons,
+}));
+const outsidePointerMove = jest.fn();
 const popupStates: { y: number; swiping: boolean }[] = [];
 const backdropStates: { swiping: boolean; progress: number }[] = [];
 let trials: NativeTrials;
 
-async function dispatch({ type, payload }: Touch) {
-  expect(payload.targetSurface).toBe(surface);
+async function dispatch({ type, payload }: TransportEvent) {
+  if (type.startsWith("topTouch")) expect(payload.targetSurface).toBe(surface);
   const id = ids.find((candidate) => find(candidate).tag === payload.target);
-  if (!id) throw new Error(`No committed host for Android touch tag ${payload.target}`);
+  if (!id) throw new Error(`No committed host for Android event tag ${payload.target}`);
   await fabric.dispatch(surface, id, type, payload);
 }
 
@@ -68,66 +117,99 @@ beforeAll(async () => {
   expect(require.resolve("@rnbase-ui/utils/clamp")).toContain(join(run, "node_modules"));
   await React.act(async () => {
     fabric.renderer.render(
-      <PortalHost>
-        <Drawer.Root open swipeDirection="down" onOpenChange={changes}>
-          <Drawer.Portal>
-            <Drawer.Backdrop
-              render={(props, state) => {
-                backdropStates.push({
-                  swiping: "data-swiping" in props && props["data-swiping"] !== undefined,
-                  progress: state.swipeProgress,
-                });
-                return <View {...(props as React.ComponentProps<typeof View>)} />;
-              }}
-            />
-            <Drawer.Viewport testID="viewport" onTouchStart={start}>
-              <Drawer.Popup
-                testID="popup"
-                initialFocus={false}
+      <>
+        <PortalHost testID="portal-host">
+          <Drawer.Root open swipeDirection="down" onOpenChange={changes}>
+            <Drawer.Portal testID="portal">
+              <Drawer.Backdrop
                 render={(props, state) => {
-                  const transform = StyleSheet.flatten(
-                    props.style as React.ComponentProps<typeof View>["style"],
-                  )?.transform;
-                  const dy = Array.isArray(transform)
-                    ? transform.find((entry) => "translateY" in entry)?.translateY
-                    : undefined;
-                  popupStates.push({ y: Number(dy ?? 0), swiping: state.swiping });
+                  backdropStates.push({
+                    swiping: "data-swiping" in props && props["data-swiping"] !== undefined,
+                    progress: state.swipeProgress,
+                  });
                   return <View {...(props as React.ComponentProps<typeof View>)} />;
                 }}
+              />
+              <Drawer.Viewport
+                testID="viewport"
+                onTouchStart={start}
+                onTouchMove={move}
+                onTouchEnd={end}
+                onPointerDown={pointer}
+                onPointerMove={pointer}
+                onPointerUp={pointer}
               >
-                <Drawer.Content testID="content">
-                  <Text testID="paragraph" selectable>
-                    {paragraph}
-                  </Text>
-                  <View testID="surface" />
-                </Drawer.Content>
-              </Drawer.Popup>
-            </Drawer.Viewport>
-          </Drawer.Portal>
-        </Drawer.Root>
-      </PortalHost>,
+                <Drawer.Popup
+                  testID="popup"
+                  initialFocus={false}
+                  render={(props, state) => {
+                    const transform = StyleSheet.flatten(
+                      props.style as React.ComponentProps<typeof View>["style"],
+                    )?.transform;
+                    const dy = Array.isArray(transform)
+                      ? transform.find((entry) => "translateY" in entry)?.translateY
+                      : undefined;
+                    popupStates.push({ y: Number(dy ?? 0), swiping: state.swiping });
+                    return <View {...(props as React.ComponentProps<typeof View>)} />;
+                  }}
+                >
+                  <Drawer.Content testID="content">
+                    <Text testID="paragraph" selectable>
+                      {paragraph}
+                    </Text>
+                    <View testID="surface" />
+                  </Drawer.Content>
+                </Drawer.Popup>
+              </Drawer.Viewport>
+            </Drawer.Portal>
+          </Drawer.Root>
+        </PortalHost>
+        <Text testID="outside-paragraph" selectable>
+          {paragraph}
+        </Text>
+        <View testID="outside-surface" onPointerMove={outsidePointerMove} />
+      </>,
       surface,
       null,
       true,
     );
   });
 
-  const hosts = Object.fromEntries(
-    ids.map((id) => {
-      const node = find(id);
-      return [
+  const idsByTag = new Map(ids.map((id) => [find(id).tag, id]));
+  type MountedHost = {
+    id: string;
+    tag: number;
+    name: string;
+    pointerEvents: unknown;
+    onPointerMove: boolean;
+    parent?: string;
+  };
+  // Keep the actual host ancestry between the portal destination and its viewport.
+  function capture(node: ReturnType<typeof find>, parent?: string): MountedHost[] {
+    const knownId = idsByTag.get(node.tag);
+    const id = knownId ?? String(node.tag);
+    const children: MountedHost[] = node.children.flatMap((child) => capture(child, id));
+    if (!knownId && children.length === 0) return [];
+    return [
+      {
         id,
-        {
-          tag: node.tag,
-          name: node.name,
-          parent: ids.find((parent) =>
-            find(parent).children.some((child) => child.tag === node.tag),
-          ),
-        },
-      ];
-    }),
-  );
-  expect(hosts).toMatchObject({
+        tag: node.tag,
+        name: node.name,
+        pointerEvents: node.props?.pointerEvents,
+        onPointerMove: node.props?.onPointerMove != null,
+        parent,
+      },
+      ...children,
+    ];
+  }
+  const hosts = [
+    ...capture(find("portal-host")),
+    ...capture(find("outside-paragraph")),
+    ...capture(find("outside-surface")),
+  ];
+  const hostsById = Object.fromEntries(hosts.map((host) => [host.id, host]));
+  expect(hostsById).toMatchObject({
+    viewport: { parent: "portal" },
     popup: { parent: "viewport" },
     content: { parent: "popup" },
     paragraph: { parent: "content" },
@@ -136,6 +218,9 @@ beforeAll(async () => {
   const text = find("paragraph");
   const textProps = text.props as { selectable?: boolean } | null;
   expect(text.children.map((child) => child.props?.text)).toEqual([paragraph]);
+  const outsideText = find("outside-paragraph");
+  expect(outsideText.props?.selectable).toBe(true);
+  expect(outsideText.children.map((child) => child.props?.text)).toEqual([paragraph]);
   const contract = {
     surface,
     hosts,
@@ -176,6 +261,10 @@ beforeEach(() => {
   expect(lastPopupState()).toEqual({ y: 0, swiping: false });
   changes.mockClear();
   start.mockClear();
+  move.mockClear();
+  end.mockClear();
+  pointer.mockClear();
+  outsidePointerMove.mockClear();
   fabric.setIsJSResponder.mockClear();
   fabric.dispatchCommand.mockClear();
 });
@@ -227,3 +316,133 @@ it("claims the matching application surface and moves Drawer on a downward drag"
   expect(lastPopupState()).toEqual({ y: 0, swiping: false });
   expect(changes).not.toHaveBeenCalled();
 });
+
+const mousePhases = ["topTouchStart", "topTouchMove", "topTouchMove", "topTouchEnd"];
+const pointerPhases = ["topPointerDown", "topPointerMove", "topPointerMove", "topPointerUp"];
+const mouseButtons = [
+  [0, 1],
+  [-1, 1],
+  [-1, 1],
+  [0, 0],
+];
+
+function wordSelection(owner: "paragraph" | "outside-paragraph"): Range {
+  return { owner: find(owner).tag, focused: true, start: 6, end: 11, selected: "bravo" };
+}
+
+async function replayMouseDrag(
+  trial: MouseDrag,
+  owner: "paragraph" | "outside-paragraph",
+  target: "popup" | "outside-surface",
+  pointerEnabled: boolean,
+) {
+  const selection = wordSelection(owner);
+  const targetTag = find(target).tag;
+  expect(trial.target).toBe(targetTag);
+  expect(trial.before).toEqual(selection);
+  expect(trial.phases).toHaveLength(4);
+  const startY = trial.phases[0]!.events[0]!.payload.pageY;
+  for (const [index, { range, events }] of trial.phases.entries()) {
+    expect(range).toEqual(selection);
+    expect(events.map(({ type }) => type)).toEqual(
+      pointerEnabled
+        ? [mousePhases[index], pointerPhases[index], ...(index === 3 ? ["topClick"] : [])]
+        : [mousePhases[index]],
+    );
+    const [touch, pointerEvent] = events;
+    expect(touch!.payload).toMatchObject({
+      target: targetTag,
+      pageY: startY + [0, 20, 40, 40][index]!,
+    });
+    expect(touch!.payload).not.toHaveProperty("pointerType");
+    if (pointerEvent) {
+      expect(pointerEvent.payload).toMatchObject({
+        target: targetTag,
+        pointerType: "mouse",
+        isPrimary: true,
+        button: mouseButtons[index]![0],
+        buttons: mouseButtons[index]![1],
+      });
+    }
+    for (const event of events) await dispatch(event);
+    const y = target === "popup" && index > 0 && index < 3 ? index * 20 : 0;
+    expect(lastPopupState()).toEqual({ y, swiping: y !== 0 });
+    expect(backdropStates.at(-1)).toEqual({
+      swiping: y !== 0,
+      progress: y === 0 ? 0 : expect.any(Number),
+    });
+    if (y !== 0) expect(backdropStates.at(-1)!.progress).toBeGreaterThan(0);
+  }
+  expect(trial.settled).toEqual(selection);
+  expect(changes).not.toHaveBeenCalled();
+  expect(fabric.dispatchCommand).not.toHaveBeenCalled();
+}
+
+it.each([
+  ["default", "inside", "paragraph"],
+  ["default", "outside", "outside-paragraph"],
+  ["pointerEnabled", "inside", "paragraph"],
+  ["pointerEnabled", "outside", "outside-paragraph"],
+] as const)(
+  "%s Android mouse contact on Popup retains the %s Text range",
+  async (mode, trial, owner) => {
+    const enabled = mode === "pointerEnabled";
+    await replayMouseDrag(trials.mouse[mode][trial], owner, "popup", enabled);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(start.mock.results[0]?.value).toEqual({ target: find("popup").tag, prevented: false });
+    expect(move).toHaveBeenCalledTimes(2);
+    expect(end).toHaveBeenCalledTimes(1);
+    expect(
+      fabric.setIsJSResponder.mock.calls.filter(([, claim]) => claim).map(([node]) => node.tag),
+    ).toEqual([find("viewport").tag]);
+    expect(pointer.mock.results.map(({ value }) => value)).toEqual(
+      enabled
+        ? mouseButtons.map(([button, buttons]) => ({
+            target: find("popup").tag,
+            pointerType: "mouse",
+            isPrimary: true,
+            button,
+            buttons,
+          }))
+        : [],
+    );
+  },
+);
+
+it.each(["default", "pointerEnabled"] as const)(
+  "%s Android mouse selects and clears on Text and bypasses Drawer on the outside surface",
+  async (mode) => {
+    const mouse = trials.mouse[mode];
+    for (const [owner, select, clear] of [
+      ["paragraph", mouse.selectInside, mouse.clearInside],
+      ["outside-paragraph", mouse.selectOutside, mouse.clearOutside],
+    ] as const) {
+      expect(
+        select.filter(({ type }) => type.startsWith("topTouch")).map(({ type }) => type),
+      ).toEqual(mousePhases);
+      expect(clear.down).toEqual(wordSelection(owner));
+      expect(clear.settled).toEqual({
+        owner: find(owner).tag,
+        focused: true,
+        start: 2,
+        end: 2,
+        selected: "",
+      });
+      for (const event of [...select, ...clear.events]) {
+        expect(event.payload.target).toBe(find(owner).tag);
+        await dispatch(event);
+        expect(lastPopupState()).toEqual({ y: 0, swiping: false });
+      }
+    }
+    for (const callback of [start, move, end, pointer]) callback.mockClear();
+    await replayMouseDrag(
+      mouse.outsideControl,
+      "outside-paragraph",
+      "outside-surface",
+      mode === "pointerEnabled",
+    );
+    for (const callback of [start, move, end, pointer]) expect(callback).not.toHaveBeenCalled();
+    expect(outsidePointerMove).toHaveBeenCalledTimes(mode === "pointerEnabled" ? 2 : 0);
+    expect(fabric.setIsJSResponder).not.toHaveBeenCalled();
+  },
+);

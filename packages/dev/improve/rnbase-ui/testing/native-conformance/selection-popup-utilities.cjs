@@ -430,9 +430,30 @@ const registryHostCases = [
   "descendantContains checks a closed descendant's trigger only with includeClosed",
 ].map((title) => `PopupTreeRegistry › ${title}`);
 
+const guardPath = "useTriggerFocusGuards.test.tsx";
+const finalFocusCase =
+  "preserves the tab destination after the exit transition with finalFocus as a %s and trigger tabIndex=%s";
+const guardFinalFocus = `useTriggerFocusGuards › $name › tabbing %s › ${finalFocusCase}`;
+const menuForward = "useTriggerFocusGuards › Menu › tabbing forward › ";
+const menuFinalFocusRows = [0, -1].flatMap((index) =>
+  ["ref", "function"].map(
+    (kind) => menuForward + finalFocusCase.replace("%s", kind).replace("%s", String(index)),
+  ),
+);
+
 const dedicatedCases = {
   ...focusDismiss.dedicatedCases,
   ...tabbable.dedicatedCases,
+  [`${pathPrefix}${guardPath}`]: {
+    "menu-tab-exit-focus.native.test.tsx": [
+      {
+        title: guardFinalFocus,
+        line: 106,
+        nativeTitle: menuForward + finalFocusCase,
+        parameterTitles: () => menuFinalFocusRows,
+      },
+    ],
+  },
   [`${pathPrefix}${elementPath}`]: { "popup-target-ancestry.native.test.tsx": elementCases },
   [`${pathPrefix}${hidePath}`]: {
     "anchor-positioning.native.test.tsx": hideCases,
@@ -453,6 +474,13 @@ const dedicatedCases = {
 };
 
 const behaviorResiduals = [
+  {
+    file: `src/${pathPrefix}${guardPath}`,
+    line: 106,
+    title: guardFinalFocus,
+    remaining:
+      "The four forward Menu rows deliver a bound Android Tab from the inside item and keep the following button focused through a 200 ms native Animated exit with both finalFocus forms and both trigger tabIndex values. The renderer supplies the native destination. Backward Menu traversal, all Popover rows, browser document tab guards and CSS transition timing, and installed bridge delivery remain open.",
+  },
   ...focusDismiss.behaviorResiduals,
   ...tabbable.behaviorResiduals,
   {
@@ -525,6 +553,13 @@ function popupUtilityDisposition(file, title) {
   const scopedResult = focusDismiss.disposition(file, title) ?? tabbable.disposition(file, title);
   if (scopedResult) return scopedResult;
   const path = file.slice(`src/${pathPrefix}`.length);
+  if (path === guardPath && title === guardFinalFocus) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: menuFinalFocusRows,
+    };
+  }
   if (path === hidePath && hideCases.includes(title)) {
     return {
       coverageScope: "native-internal",
