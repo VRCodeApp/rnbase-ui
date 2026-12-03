@@ -3,8 +3,11 @@ const positioner = "<PreviewCard.Positioner /> › multiline inline trigger";
 const detached = "preview-card/root/PreviewCardRoot.detached-triggers.test.tsx";
 const rootFile = "preview-card/root/PreviewCardRoot.test.tsx";
 const positionerFile = "preview-card/positioner/PreviewCardPositioner.test.tsx";
+const triggerFile = "preview-card/trigger/PreviewCardTrigger.test.tsx";
 const geometry = "preview-card-geometry.native.test.tsx";
 const lifecycle = "preview-card-lifecycle.native.test.tsx";
+const triggerWindowFocus =
+  "<PreviewCard.Trigger /> › stays closed when focus returns to the trigger after leaving the window, once the card has unmounted";
 
 const geometryTitles = [
   "positions the popup relative to the hovered line of a multiline trigger",
@@ -43,6 +46,7 @@ const rootTitles = [
 const dedicatedCases = {
   [positionerFile]: { [geometry]: geometryTitles },
   [detached]: { [lifecycle]: detachedTitles },
+  [triggerFile]: { "hover-overlay-window-focus.native.test.tsx": [triggerWindowFocus] },
   [rootFile]: {
     "hover-overlay-close-ownership.native.test.tsx": [
       `${root} › close requests › reports the active trigger for an Escape close`,
@@ -105,15 +109,11 @@ const nativeContracts = {
   ),
 };
 
-const behaviorGaps = [
-  {
-    file: "src/preview-card/trigger/PreviewCardTrigger.test.tsx",
-    title:
-      "<PreviewCard.Trigger /> › stays closed when focus returns to the trigger after leaving the window, once the card has unmounted",
-    status: "unported-behavior",
-    reason:
-      "Requires a trigger to retain OS focus across window deactivation and receive the native focus-restoration sequence. A generic renderer focus event represents a new focus and opens the card.",
-  },
-];
+behaviorResiduals.push({
+  file: `src/${triggerFile}`,
+  title: triggerWindowFocus,
+  remaining:
+    "The delivered trigger focus, Escape, AppState blur/focus, and restored trigger focus preserve the dismissed card. The iOS replay recorded app lifecycle changes and stock trigger touch opening. Physical stock-trigger keyboard focus and Escape delivery remain unverified.",
+});
 
-module.exports = { dedicatedCases, behaviorResiduals, behaviorGaps, nativeContracts };
+module.exports = { dedicatedCases, behaviorResiduals, behaviorGaps: [], nativeContracts };

@@ -5,7 +5,9 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @base-ui/utils/addEventListener",
-        'import { useStableCallback } from "@base-ui/utils/useStableCallback";',
+        `import { AppState, Platform, type AppStateStatus } from "react-native";
+
+import { useStableCallback } from "@base-ui/utils/useStableCallback";`,
       );
       module.remove(
         "import from @base-ui/utils/platform",
@@ -39,14 +41,133 @@ export type { UseFocusProps } from "./useFocus.ts";`,
         "export function useFocus",
         `export function useFocus(
   store: PopupInteractionStore,
-  props: UseFocusProps & { triggerElementRef?: React.RefObject<Element | null> } = {},
+  props: UseFocusProps & {
+    triggerElementRef?: React.RefObject<Element | null>;
+    preserveWindowDismissal?: boolean;
+  } = {},
 ): ElementProps `,
+      );
+      module.after(
+        "import from ../types",
+        `
+interface TriggerFocusVisit {
+  element: Element;
+  blurred: boolean;
+  closedOnBlur: boolean;
+  restoring: boolean;
+}
+
+function useTriggerWindowFocus(
+  store: PopupInteractionStore,
+  elementRef: React.RefObject<Element | null> | undefined,
+  enabled: boolean,
+) {
+  const visit = React.useRef<TriggerFocusVisit | null>(null);
+  const frame = React.useRef<number | null>(null);
+  const clearFrame = React.useCallback(() => {
+    if (frame.current !== null) {
+      cancelAnimationFrame(frame.current);
+      frame.current = null;
+    }
+  }, []);
+
+  const expireAfterFrame = React.useCallback((current: TriggerFocusVisit) => {
+    clearFrame();
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      if (visit.current === current) {
+        visit.current = current.blurred ? null : current;
+        current.restoring = false;
+      }
+    });
+  }, [clearFrame]);
+
+  React.useEffect(() => {
+    if (!enabled) {
+      return undefined;
+    }
+    let appInactive = AppState.currentState != null && AppState.currentState !== "active";
+    let windowBlurred = false;
+    let inactive = appInactive;
+
+    function updateWindow() {
+      const next = appInactive || windowBlurred;
+      if (next === inactive) return;
+      inactive = next;
+
+      const current = visit.current;
+      if (!current || current.element !== elementRef?.current) return;
+      if (inactive) {
+        if (!store.select("open") && (!current.blurred || current.closedOnBlur)) {
+          clearFrame();
+          current.restoring = true;
+        }
+      } else if (current.restoring) {
+        expireAfterFrame(current);
+      }
+    }
+
+    const change = AppState.addEventListener("change", (state: AppStateStatus) => {
+      appInactive = state !== "active";
+      updateWindow();
+    });
+    // Android can lose window focus while the activity is still active.
+    const blur = Platform.OS === "android"
+      ? AppState.addEventListener("blur", () => {
+          windowBlurred = true;
+          updateWindow();
+        })
+      : null;
+    const focus = Platform.OS === "android"
+      ? AppState.addEventListener("focus", () => {
+          windowBlurred = false;
+          updateWindow();
+        })
+      : null;
+    return () => {
+      change.remove();
+      blur?.remove();
+      focus?.remove();
+      clearFrame();
+      visit.current = null;
+    };
+  }, [clearFrame, elementRef, enabled, expireAfterFrame, store]);
+
+  return {
+    onFocus(event: React.FocusEvent) {
+      const element = elementRef?.current;
+      if (!enabled || !element || event.target !== event.currentTarget) return false;
+      const restoring =
+        visit.current?.element === element && visit.current.restoring && event.relatedTarget == null;
+      clearFrame();
+      visit.current = { element, blurred: false, closedOnBlur: false, restoring: false };
+      return restoring;
+    },
+    onBlur(event: React.FocusEvent) {
+      const current = visit.current;
+      if (!current || current.element !== elementRef?.current ||
+          event.target !== event.currentTarget) return;
+      if (event.relatedTarget != null) {
+        clearFrame();
+        visit.current = null;
+        return;
+      }
+      current.blurred = true;
+      current.closedOnBlur = !store.select("open");
+      // The host blur and AppState notification may arrive in either order.
+      if (!current.restoring) {
+        expireAfterFrame(current);
+      }
+    },
+  };
+}
+`,
       );
       {
         const body = module.body("export function useFocus");
         body.replace(
           "const { enabled",
-          "const { enabled = true, delay, triggerElementRef } = props;",
+          "const { enabled = true, delay, triggerElementRef, preserveWindowDismissal = false } = props;",
         );
         body.remove(
           "const storeContext",
@@ -57,8 +178,11 @@ export type { UseFocusProps } from "./useFocus.ts";`,
         );
         body.replace(
           "React . useEffect ( ( ) => { const",
-          `const onFocus = useStableCallback((event: React.FocusEvent) => {
-    if (isNativeEventPrevented(event)) {
+          `const windowFocus = useTriggerWindowFocus(
+    store, triggerElementRef, enabled && preserveWindowDismissal,
+  );
+  const onFocus = useStableCallback((event: React.FocusEvent) => {
+    if (windowFocus.onFocus(event) || isNativeEventPrevented(event)) {
       return;
     }
     const trigger = triggerElementRef?.current ?? event.currentTarget;
@@ -71,6 +195,7 @@ export type { UseFocusProps } from "./useFocus.ts";`,
   });
 
 const onBlur = useStableCallback((event: React.FocusEvent) => {
+    windowFocus.onBlur(event);
     timeout.clear();
     const target = event.relatedTarget as HTMLElement | null;
     const positioner = store.select("positionerElement");
