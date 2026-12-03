@@ -1252,6 +1252,12 @@ const anchorGeometryCases = [
 
 const buttonServerRole = "useButton › server-side rendering › should server-side render";
 const buttonServerDisabled = "useButton › server-side rendering › adds disabled attribute";
+const buttonFormSuite = "composite-form-space.native.test.tsx";
+const buttonFormSubmit =
+  "useButton › event handlers › key: Space preserves native submit semantics on composite buttons";
+const buttonFormReset =
+  "useButton › event handlers › key: Space preserves native reset semantics on composite buttons";
+const buttonFormNativeSubmit = "submits the native Form once on composite Space keydown";
 
 const markOthersFile = "utils/popups/focus/markOthers.test.ts";
 const modalSiblingFile = "modal-sibling-exposure.native.test.tsx";
@@ -1346,6 +1352,14 @@ const dedicatedCases = {
   },
   [useButton]: {
     "use-button-server.native.test.tsx": [buttonServerRole, buttonServerDisabled],
+    [buttonFormSuite]: [
+      {
+        line: 507,
+        title: buttonFormSubmit,
+        nativeTitle: buttonFormNativeSubmit,
+        parameterTitles: () => [buttonFormNativeSubmit],
+      },
+    ],
   },
   [useRenderElement]: {
     "use-render-element-class-name.native.test.tsx": renderElementClassCases,
@@ -1747,15 +1761,22 @@ function utilityDisposition(file, title) {
   if (file === `src/${compositeRoot}` && compositeRootGaps.has(title)) {
     return { ...classified, ...compositeRootGaps.get(title) };
   }
-  if (
-    file === `src/${useButton}` &&
-    /native submit semantics|native reset semantics|dev warnings/.test(title)
-  ) {
+  if (file === `src/${useButton}` && title === buttonFormSubmit) {
+    return classified;
+  }
+  if (file === `src/${useButton}` && title === buttonFormReset) {
     return {
       ...classified,
       status: "browser-only",
       reason:
-        "Tests browser form default actions or warnings about matching a real HTML button tag.",
+        'The native Button and Form accept type="reset" and onReset in their declarations, but the native Form has no reset action or event dispatch. The reset-typed Button can activate without resetting fields or calling onReset.',
+    };
+  }
+  if (file === `src/${useButton}` && title.includes("dev warnings")) {
+    return {
+      ...classified,
+      status: "browser-only",
+      reason: "Tests warnings about matching a real HTML button tag.",
     };
   }
   if (
@@ -1811,6 +1832,10 @@ function utilityDisposition(file, title) {
 }
 
 const nativeContracts = {
+  [buttonFormSuite]: {
+    "lets consumers cancel composite keyboard activation and the submit action": 1,
+    "activates a reset-typed Button without a native Form reset route": 1,
+  },
   "modal-sibling-fabric.native.test.tsx": {
     "commits managed modal hiding and preserves the caller's independent Fabric prop": 1,
   },
@@ -1882,6 +1907,13 @@ const behaviorResiduals = [
     title: buttonServerDisabled,
     remaining:
       "The packed native button is disabled in the server snapshot and on a fresh native mount. The browser HTMLButtonElement disabled property and hydration remain separate.",
+  },
+  {
+    file: `src/${useButton}`,
+    line: 507,
+    title: buttonFormSubmit,
+    remaining:
+      "The stock Button registered by Toolbar.Button submits the native Form on delivered Space keydown and does not submit again on keyup. HTML form default actions and platform focus and hardware key delivery remain outside this renderer replay.",
   },
   {
     file: `src/${anchorPositioningFile}`,
