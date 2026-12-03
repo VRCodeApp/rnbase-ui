@@ -1,0 +1,207 @@
+{
+  "androidActiveStylusConfirmation": {
+    "candidateSeparateDiagnostic": [
+      "[0]: id=0, x=5218, y=21148, pressure=350, touchMajor=0, touchMinor=0, toolMajor=0, toolMinor=0, orientation=0, tiltX=0, tiltY=0, distance=0, toolType=STYLUS, isHovering=0",
+      "[0]: id=0, x=171.980, y=1548.926, dx=0.000, dy=0.000, pressure=0.342, touchMajor=0.000, touchMinor=0.000, toolMajor=0.000, toolMinor=0.000, orientation=0.000, tilt=0.000, distance=0.000, toolType=STYLUS, isHovering=false",
+      "0 : name='cfb26f7 com.helloworld/com.helloworld.MainActivity', targetFlags=FOREGROUND | SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, STYLUS)], downTimeInTarget=2973844040000, hoveringPointers=[], pilferingPointerIds=<none>]"
+    ],
+    "baselineKernelToolEvent": "[    2776.475309] /dev/input/event1: EV_ABS       ABS_MT_TOOL_TYPE     MT_TOOL_PEN"
+  },
+  "restoration": {
+    "serial": "emulator-5556",
+    "avd": "stim-app",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "preferencesMatch": true,
+    "imeAndAccessibilitySettingsMatch": true,
+    "reverseMappingsMatch": true,
+    "appStopped": true
+  },
+  "fixtureSha256": "eab034892a39cd0683f5206f948e497f63fb8eea13d1d7243366aae8bef40673",
+  "device": {
+    "avd": "stim-app",
+    "serial": "emulator-5556",
+    "api": 36,
+    "app": "com.helloworld",
+    "nativeRenderer": "Fabric",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "displayPixels": [1080, 2400],
+    "densityDpi": 420
+  },
+  "shellCommand": "adb -s emulator-5556 shell input stylus swipe 172 1549 172 1576 550",
+  "freshFingerCommand": "agent-device gesture pan 172 1549 0 27 550",
+  "fabricCoordinateUnits": "React Native logical points",
+  "baseline": {
+    "packages": {
+      "react": {
+        "archive_sha256": "91deee51b1de666f9f7ad5b60b41e6e626e9cb8c7ef69262c9b78b5c68475f7e",
+        "verified_regular_files": 7504,
+        "runtime": {
+          "dist/native/drawer/content/DrawerContent.native.js": "b6bf2c7b2f0ebd558449b8a58fe054001d0756eb0de55846a64f994a81abf99c",
+          "dist/native/drawer/viewport/DrawerViewport.native.js": "9126a87296ee1b52790f7419165f2c3df67098f8f2e4602cf33eb64e362ae09f",
+          "dist/native/drawer/viewport/useNativeDrawerPan.native.js": "1236d7b69fb0eb02d7ccbc096e728c4f91d7afd8028ee28e3c503c6926e8b5a6"
+        }
+      },
+      "utils": {
+        "archive_sha256": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+        "verified_regular_files": 476,
+        "runtime": {}
+      }
+    },
+    "servedBundleSha256": "80927215ca31c79da4d9a319de22d6e678ebb1dd976486042a923924b5360281",
+    "shellStylus": {
+      "stylus": {
+        "start": [65.52381134033203, 590.09521484375],
+        "end": [65.52381134033203, 600.3809814453125],
+        "contactDeltaY": 10.2857666015625,
+        "actionMoveCount": 31,
+        "peakTranslateY": 9.88360595703125,
+        "peakBackdropProgress": 0.02745446099175347
+      },
+      "freshFinger": {
+        "start": [65.52381134033203, 590.09521484375],
+        "end": [65.52381134033203, 600.530517578125],
+        "contactDeltaY": 10.435302734375,
+        "actionMoveCount": 34,
+        "peakTranslateY": 9.83673095703125,
+        "peakBackdropProgress": 0.027324252658420138
+      }
+    },
+    "emulatorPen": {
+      "stylus": {
+        "start": [65.51637268066406, 590.0669555664062],
+        "end": [65.51637268066406, 600.3348388671875],
+        "contactDeltaY": 10.26788330078125,
+        "actionMoveCount": 5,
+        "peakTranslateY": 10.26788330078125,
+        "peakBackdropProgress": 0.028521898057725696
+      },
+      "freshFinger": {
+        "start": [65.52381134033203, 590.09521484375],
+        "end": [65.52381134033203, 600.530517578125],
+        "contactDeltaY": 10.435302734375,
+        "actionMoveCount": 34,
+        "peakTranslateY": 10.435302734375,
+        "peakBackdropProgress": 0.028986952039930555
+      },
+      "kernelStart": "[    2776.475309] /dev/input/event1: EV_ABS       ABS_MT_TRACKING_ID   0000000a",
+      "kernelEnd": "[    2777.089280] /dev/input/event1: EV_ABS       ABS_MT_TRACKING_ID   ffffffff"
+    },
+    "nativePublicResolution": [
+      {
+        "name": "@rnbase-ui/react/host",
+        "platform": "android",
+        "path": "node_modules/@rnbase-ui/react/dist/native/@exports/host/index.js",
+        "sha256": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a"
+      },
+      {
+        "name": "@rnbase-ui/react/drawer",
+        "platform": "android",
+        "path": "node_modules/@rnbase-ui/react/dist/native/@exports/drawer/index.js",
+        "sha256": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959"
+      }
+    ]
+  },
+  "candidate": {
+    "packages": {
+      "react": {
+        "archive_sha256": "7fb4321e22f0cefa129789b62c5426b501945bc143e6ddba94e965b51c2b06b3",
+        "verified_regular_files": 7504,
+        "runtime": {
+          "dist/native/drawer/content/DrawerContent.native.js": "0fc4057bf264cd787aadeec0bdd9ada11974077a49214702628344904905f6b1",
+          "dist/native/drawer/viewport/DrawerViewport.native.js": "9126a87296ee1b52790f7419165f2c3df67098f8f2e4602cf33eb64e362ae09f",
+          "dist/native/drawer/viewport/useNativeDrawerPan.native.js": "1236d7b69fb0eb02d7ccbc096e728c4f91d7afd8028ee28e3c503c6926e8b5a6"
+        }
+      },
+      "utils": {
+        "archive_sha256": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+        "verified_regular_files": 476,
+        "runtime": {}
+      }
+    },
+    "servedBundleSha256": "4668d5c5504c71876cd71f314dfc7a4c16f03e35f47ad4d06ea5cc433e77b2b1",
+    "shellStylus": {
+      "stylus": {
+        "start": [65.52381134033203, 590.09521484375],
+        "end": [65.52381134033203, 600.3809814453125],
+        "contactDeltaY": 10.2857666015625,
+        "actionMoveCount": 33,
+        "peakTranslateY": 9.89288330078125,
+        "peakBackdropProgress": 0.027480231391059026
+      },
+      "freshFinger": {
+        "start": [65.52381134033203, 590.09521484375],
+        "end": [65.52381134033203, 600.530517578125],
+        "contactDeltaY": 10.435302734375,
+        "actionMoveCount": 34,
+        "peakTranslateY": 10.435302734375,
+        "peakBackdropProgress": 0.028986952039930555
+      }
+    },
+    "emulatorPen": {
+      "stylus": {
+        "start": [65.51637268066406, 590.0669555664062],
+        "end": [65.51637268066406, 600.3348388671875],
+        "contactDeltaY": 10.26788330078125,
+        "actionMoveCount": 5,
+        "peakTranslateY": 10.26788330078125,
+        "peakBackdropProgress": 0.028521898057725696
+      },
+      "freshFinger": {
+        "start": [65.52381134033203, 590.09521484375],
+        "end": [65.52381134033203, 600.530517578125],
+        "contactDeltaY": 10.435302734375,
+        "actionMoveCount": 34,
+        "peakTranslateY": 10.435302734375,
+        "peakBackdropProgress": 0.028986952039930555
+      },
+      "kernelStart": "[    2930.006764] /dev/input/event1: EV_ABS       ABS_MT_TRACKING_ID   0000000a",
+      "kernelEnd": "[    2930.623294] /dev/input/event1: EV_ABS       ABS_MT_TRACKING_ID   ffffffff"
+    },
+    "nativePublicResolution": [
+      {
+        "name": "@rnbase-ui/react/host",
+        "platform": "android",
+        "path": "node_modules/@rnbase-ui/react/dist/native/@exports/host/index.js",
+        "sha256": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a"
+      },
+      {
+        "name": "@rnbase-ui/react/drawer",
+        "platform": "android",
+        "path": "node_modules/@rnbase-ui/react/dist/native/@exports/drawer/index.js",
+        "sha256": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959"
+      }
+    ]
+  },
+  "emulatorPenCommand": {
+    "source": "Android Emulator gRPC streamInputEvent PenEvent",
+    "adb_serial": "emulator-5556",
+    "display": 0,
+    "input_identifier": 700,
+    "interval_ms": 95,
+    "panel_pixels": [
+      [172, 1549, 350],
+      [172, 1554, 350],
+      [172, 1559, 350],
+      [172, 1564, 350],
+      [172, 1570, 350],
+      [172, 1576, 350],
+      [172, 1576, 0]
+    ]
+  },
+  "observedOnAllEightContacts": {
+    "actionBoundsPixels": [47, 1502, 986, 216],
+    "targetAndNativeTargetTag": 24,
+    "touchPhases": ["touch-start", "touch-move", "touch-end"],
+    "touchScopesInOrder": ["action", "content", "viewport", "host"],
+    "fabricPointerPhases": [],
+    "pointerTypeInTouchPayloads": null,
+    "preventedHostMoveCount": 0,
+    "drawerAndBackdropSwiped": true,
+    "dismissalRequests": 0
+  },
+  "apkPointerDispatch": {
+    "ReactFeatureFlags.dispatchPointerEvents": "static boolean with default false",
+    "ReactSurfaceView": "JSPointerDispatcher is constructed only if dispatchPointerEvents is true",
+    "retainedMainApplication": "onCreate calls loadReactNative without setting the pointer flag"
+  }
+}
