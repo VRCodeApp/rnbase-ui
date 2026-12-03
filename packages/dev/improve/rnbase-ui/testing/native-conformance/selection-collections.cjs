@@ -2210,6 +2210,9 @@ const nativeContracts = {
   "combobox-live-regions.native.test.tsx": {
     "lets the Android host announce status changes from a stable live region": 1,
   },
+  "combobox-native-text-origin.native.test.tsx": {
+    "distinguishes a committed native text notification from a controlled editor update": 1,
+  },
   "combobox-trigger-drag.native.test.tsx": {
     "<Combobox.Trigger /> › drag selection › honors controlled open and value vetoes on a native drag": 1,
   },
