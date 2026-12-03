@@ -9,6 +9,14 @@ const hiddenTypeaheadItem = `${typeahead}skips items hidden with CSS in text nav
 const menuHiddenNavigationCases = [hiddenArrowItem, hiddenTypeaheadItem];
 const focusManagement = `${root}focus management › `;
 const closeParent = `${root}prop: closeParentOnEsc › `;
+const simultaneousSubmenu =
+  "<Menu.Root /> › when a submenu opens in the same update as its root › ";
+const simultaneousCanceled = `${simultaneousSubmenu}closes the submenu on Escape from the body when the root cancels its dismissal`;
+const menuOutsideEscapeCases = [
+  `${closeParent}does not close the parent menu when the Escape key is pressed while focus is outside the menus`,
+  `${simultaneousSubmenu}requests the submenu dismissal on Escape from the body`,
+  simultaneousCanceled,
+];
 const collectionHighlightCase =
   "<Menu.Root /> › prop: onItemHighlighted › reporting after the callback or the list changes › does not report a stale highlight reason for a later list change";
 const hoverRoot = `${root}prop: openOnHover › `;
@@ -104,6 +112,7 @@ const menuKeyboardCases = [
   ...menuHiddenNavigationCases,
   ...menuPointerHighlightCases,
   ...menuHoverTailCases,
+  ...menuOutsideEscapeCases,
   ...menuRovingCases,
   ...menuHoverCases,
   ...menuRootHoverTimers,
@@ -659,6 +668,13 @@ function menuKeyboardEdits(source, _path, wanted) {
   if (tests.some((test) => menuPointerHighlightCases.includes(testName(test)))) {
     edits.push([0, 0, 'import { emitMenuPointer } from "#menu-keyboard-fixture";\n']);
   }
+  if (tests.some((test) => menuOutsideEscapeCases.includes(testName(test)))) {
+    edits.push([
+      0,
+      0,
+      'import { observeNativeBack } from "#overlay-fixture";\nimport { expectNoMenuFocus } from "#menu-keyboard-fixture";\n',
+    ]);
+  }
   if (tests.some((test) => testName(test) === menuPopupToolbarCase)) {
     const toolbar = source.statements.find(
       (node) => node.moduleSpecifier?.text === "../../toolbar/root/ToolbarRootContext",
@@ -940,6 +956,30 @@ function menuKeyboardEdits(source, _path, wanted) {
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    if (menuOutsideEscapeCases.includes(title)) {
+      const start = test.arguments[1].body.getStart(source) + 1;
+      edits.push([start, start, "const nativeBack = observeNativeBack();"]);
+    }
+    if (title === simultaneousCanceled) {
+      const callback = test.arguments[1];
+      const start = callback.body.getStart(source) + 1;
+      edits.push([start, start, "const onRootDismiss = vi.fn();"]);
+      const submenu = findAll(test, ts.isJsxOpeningElement).find(
+        (node) => text(node.tagName) === "Menu.SubmenuRoot",
+      );
+      // Android Back begins at the submenu. Request bubbling so this replay tests parent cancellation.
+      edits.push([submenu.tagName.end, submenu.tagName.end, " closeParentOnEsc"]);
+      const cancel = findAll(test, ts.isCallExpression).find(
+        (call) => callName(call.expression) === "eventDetails.cancel",
+      );
+      edits.push([cancel.parent.end, cancel.parent.end, "onRootDismiss(eventDetails.reason);"]);
+      const end = callback.body.end - 1;
+      edits.push([
+        end,
+        end,
+        "expect(onRootDismiss).toHaveBeenCalledTimes(1); expect(onRootDismiss).toHaveBeenCalledWith(REASONS.escapeKey);",
+      ]);
+    }
     if (title === escapeThenLeave) {
       const style = findAll(test, ts.isJsxElement).find(
         (node) => text(node.openingElement.tagName) === "style",
@@ -1414,6 +1454,7 @@ function menuKeyboardEdits(source, _path, wanted) {
           menuAccessibilityCases.has(title) ||
           menuRootHoverHandoffCases.includes(title) ||
           menuHoverTailCases.includes(title) ||
+          menuOutsideEscapeCases.includes(title) ||
           filterHoverOwnershipCases.includes(title) ||
           [initialScreenReader, initialTouch].includes(title) ||
           menuPopupBoundaryCases.includes(title) ||
@@ -1787,6 +1828,24 @@ function menuKeyboardEdits(source, _path, wanted) {
           call.parent.parent.getStart(source),
           "expectMenuFocus(submenuTrigger, false);",
         ]);
+      } else if (
+        menuOutsideEscapeCases.includes(title) &&
+        name === "expect.toBe" &&
+        text(arg) === "document.body"
+      ) {
+        replace(
+          call,
+          'expectNoMenuFocus(); expectNativeAttribute(screen.getByTestId("submenu"), "data-open", false)',
+        );
+      } else if (
+        menuOutsideEscapeCases.includes(title) &&
+        name === "user.keyboard" &&
+        ["{Escape}", "[Escape]"].includes(arg?.text)
+      ) {
+        replace(
+          ts.isAwaitExpression(call.parent) ? call.parent : call,
+          "expect(await nativeBack.request(nativeBack.registeredRequest())).toBe(true)",
+        );
       } else if (
         menuHoverTailCases.includes(title) &&
         ["user.hover", "userEvent.hover"].includes(name)
@@ -2225,6 +2284,7 @@ module.exports = {
   menuHiddenNavigationCases,
   menuPointerHighlightCases,
   menuHoverTailCases,
+  menuOutsideEscapeCases,
   menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,

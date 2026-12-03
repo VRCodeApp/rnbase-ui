@@ -20,6 +20,7 @@ const {
   menuHiddenNavigationCases,
   menuPointerHighlightCases,
   menuHoverTailCases,
+  menuOutsideEscapeCases,
   menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,
@@ -2500,6 +2501,16 @@ behaviorResiduals.push({
   remaining:
     "The renderer measures the positioned native gap, delivers each outside movement and the popup entry, and verifies the menu survives the close timer. Physical pointer travel speed and browser safe-polygon behavior remain separate checks.",
 });
+behaviorResiduals.push(
+  ...menuOutsideEscapeCases.map((title, index) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      index === 2
+        ? "Android Back reaches the submenu first. This replay enables closeParentOnEsc to verify the root actually cancels the propagated request while the submenu closes. Physical Escape and browser dispatch remain separate."
+        : "The renderer invokes the registered native Android Back handler with focus outside the menus and verifies the submenu dismissal. Physical Escape and browser document focus remain separate.",
+  })),
+);
 behaviorResiduals.push({
   file: "src/menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx",
   title: retainedExternalSubmenu,
