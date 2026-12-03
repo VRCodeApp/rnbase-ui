@@ -1228,6 +1228,10 @@ const dedicatedCases = {
     ],
   },
   "field/error/FieldError.test.tsx": {
+    "field-error-animation.native.test.tsx": [
+      "<Field.Error /> › animations › triggers enter animation via data-starting-style when mounting",
+      "<Field.Error /> › animations › applies data-ending-style before unmount",
+    ],
     "field-validation.native.test.tsx": [
       "<Field.Error /> › prop: match › renders Form error arrays as a list",
       "<Field.Error /> › prop: match › renders single-item Form error arrays as text",
@@ -1650,6 +1654,9 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "field-error-animation.native.test.tsx": {
+    "<Field.Error /> › animations › ignores a retained exit completion after a field error reopens": 1,
+  },
   "number-field-form.native.test.tsx": {
     "<NumberField /> › does not validate a canceled TextInput edit of 7": 1,
     "<NumberField /> › does not validate a canceled TextInput edit of 77": 1,
@@ -1756,6 +1763,19 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: "src/field/error/FieldError.test.tsx",
+    title:
+      "<Field.Error /> › animations › triggers enter animation via data-starting-style when mounting",
+    remaining:
+      "A native Animated.View enters with the starting marker and reaches its target opacity. Browser CSS transition discovery, transitionend delivery and physical paint remain open.",
+  },
+  {
+    file: "src/field/error/FieldError.test.tsx",
+    title: "<Field.Error /> › animations › applies data-ending-style before unmount",
+    remaining:
+      "The native error keeps its ending marker and mounted host until its animation completes. Browser keyframe discovery and physical paint remain open.",
+  },
   ...numberFieldParentWheelCases.map((title) => ({
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title,

@@ -10,7 +10,6 @@ function gaps(file, titles, reason, status = "browser-only") {
   return matches.map((title) => ({ file: `src/${file}`, title, status, reason }));
 }
 
-const cssAnimation = "Requires a CSS animation or transition lifecycle on DOM elements.";
 const nativeLabel = "Requires an HTML label's for/implicit association with a browser input.";
 const hiddenInput = "Requires the browser-only hidden HTML input and its native DOM events.";
 const pointerLock = "Requires the browser Pointer Lock API and a software cursor coupled to it.";
@@ -20,7 +19,6 @@ const domPointerCapture = "Asserts the DOM Pointer Capture API or its lost-captu
 const unported = "unported-behavior";
 
 const behaviorGaps = [
-  ...gaps("field/error/FieldError.test.tsx", / › animations › /, cssAnimation),
   ...gaps(
     "checkbox/root/CheckboxRoot.test.tsx",
     / › with native <label> › (should toggle|assigns an input id)/,
