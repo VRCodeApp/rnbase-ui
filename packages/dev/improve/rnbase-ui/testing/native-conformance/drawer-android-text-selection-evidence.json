@@ -1,0 +1,422 @@
+{
+  "base": "d046f53b",
+  "device": {
+    "serial": "emulator-5556",
+    "avd": "stim-app",
+    "api": 36,
+    "densityDpi": 420,
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "app": "com.helloworld",
+    "renderer": "Fabric, RN 0.88.1"
+  },
+  "packages": {
+    "react": {
+      "archive_sha256": "8e38549776aee462e598eca9da252e775305222282e77a83f5ba7bac14938be7",
+      "verified_regular_files": 7507,
+      "runtime": {
+        "dist/native/drawer/content/DrawerContent.native.js": "0fc4057bf264cd787aadeec0bdd9ada11974077a49214702628344904905f6b1",
+        "dist/native/drawer/viewport/DrawerViewport.native.js": "9126a87296ee1b52790f7419165f2c3df67098f8f2e4602cf33eb64e362ae09f",
+        "dist/native/drawer/viewport/useNativeDrawerPan.native.js": "1236d7b69fb0eb02d7ccbc096e728c4f91d7afd8028ee28e3c503c6926e8b5a6"
+      }
+    },
+    "utils": {
+      "archive_sha256": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+      "verified_regular_files": 476,
+      "runtime": {}
+    }
+  },
+  "androidBundleSha256": "9b309edd854cd14b1236a7873381d6bd96e23566e18ef9c8aa07be835112ef6d",
+  "fixtureSha256": "479d2fd3b680fbbe9f91e0665dfd47e77251c81c7c499684dda8377b0055657a",
+  "row204": {
+    "nativeCopy": {
+      "text": "bravo",
+      "characterOffsets": [6, 11]
+    },
+    "drawer": {
+      "input": {
+        "source": "EmulatorController.streamInputEvent TouchEvent",
+        "coordinates": [800, 1950],
+        "pressuredAtMs": 1796289143886.56,
+        "releasedAtMs": 1796289144518.077
+      },
+      "screenshots": [
+        {
+          "file": "drawer-204-before.png",
+          "sha256": "26023bee2fc0a441a31a79ff0c5e0257e4595582268f9fe609f86b9dfcca7afd",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 13653,
+              "inclusiveBounds": [256, 1507, 428, 1598]
+            }
+          ]
+        },
+        {
+          "file": "drawer-204-during.png",
+          "sha256": "67fab3db695193fcf26dd0e69fbd1b322793fe31950e24dc5c507ec8c94f6a11",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 13653,
+              "inclusiveBounds": [256, 1507, 428, 1598]
+            }
+          ]
+        },
+        {
+          "file": "drawer-204-after.png",
+          "sha256": "67fab3db695193fcf26dd0e69fbd1b322793fe31950e24dc5c507ec8c94f6a11",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 13653,
+              "inclusiveBounds": [256, 1507, 428, 1598]
+            }
+          ]
+        }
+      ],
+      "contact": [
+        {
+          "kind": "touch",
+          "jsTime": 2760379.856438,
+          "mode": "drawer",
+          "scope": "plain-surface",
+          "phase": "start",
+          "x": 304.7418212890625,
+          "y": 742.8292236328125,
+          "timestamp": 2760363,
+          "nativeTarget": 46,
+          "target": 46,
+          "currentTarget": 46,
+          "prevented": false
+        },
+        {
+          "kind": "touch",
+          "jsTime": 2760983.482313,
+          "mode": "drawer",
+          "scope": "plain-surface",
+          "phase": "end",
+          "x": 304.7418212890625,
+          "y": 742.8292236328125,
+          "timestamp": 2760980,
+          "nativeTarget": 46,
+          "target": 46,
+          "currentTarget": 46,
+          "prevented": false
+        }
+      ],
+      "peakTranslateY": 0,
+      "popupSwiping": false,
+      "backdropSwiping": false,
+      "openChangeRequests": []
+    },
+    "ordinaryView": {
+      "input": {
+        "source": "EmulatorController.streamInputEvent TouchEvent",
+        "coordinates": [800, 1950],
+        "pressuredAtMs": 1796289384755.5981,
+        "releasedAtMs": 1796289385369.7952
+      },
+      "screenshots": [
+        {
+          "file": "plain-selected.png",
+          "sha256": "d79e025e1d557e6d5aa2cd02b00a4813cf0fe30c5c088bf3300101b1a9207895",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 13653,
+              "inclusiveBounds": [256, 1507, 428, 1598]
+            }
+          ]
+        },
+        {
+          "file": "plain-204-during.png",
+          "sha256": "d79e025e1d557e6d5aa2cd02b00a4813cf0fe30c5c088bf3300101b1a9207895",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 13653,
+              "inclusiveBounds": [256, 1507, 428, 1598]
+            }
+          ]
+        },
+        {
+          "file": "plain-204-after.png",
+          "sha256": "d79e025e1d557e6d5aa2cd02b00a4813cf0fe30c5c088bf3300101b1a9207895",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 13653,
+              "inclusiveBounds": [256, 1507, 428, 1598]
+            }
+          ]
+        }
+      ],
+      "contact": [
+        {
+          "kind": "touch",
+          "jsTime": 3001251.147719,
+          "mode": "plain",
+          "scope": "plain-surface",
+          "phase": "start",
+          "x": 304.7418212890625,
+          "y": 742.8292236328125,
+          "timestamp": 3001234,
+          "nativeTarget": 90,
+          "target": 90,
+          "currentTarget": 90,
+          "prevented": false
+        },
+        {
+          "kind": "touch",
+          "jsTime": 3001847.645845,
+          "mode": "plain",
+          "scope": "plain-surface",
+          "phase": "end",
+          "x": 304.7418212890625,
+          "y": 742.8292236328125,
+          "timestamp": 3001830,
+          "nativeTarget": 90,
+          "target": 90,
+          "currentTarget": 90,
+          "prevented": false
+        }
+      ],
+      "peakTranslateY": 0,
+      "popupSwiping": false,
+      "backdropSwiping": false,
+      "openChangeRequests": []
+    }
+  },
+  "row2150": {
+    "initialRange": {
+      "text": "bravo",
+      "characterOffsets": [6, 11]
+    },
+    "attemptWithoutRangeChange": {
+      "agentDeviceInput": {
+        "kind": "pan",
+        "durationMs": 650,
+        "pointerCount": 1,
+        "from": {
+          "x": 455,
+          "y": 1628
+        },
+        "to": {
+          "x": 455,
+          "y": 1724
+        },
+        "backend": "android-helper",
+        "helperVersion": "0.21.42",
+        "installReason": "current",
+        "helperKind": "swipe",
+        "helperApiVersion": "2",
+        "injectedEvents": 43,
+        "elapsedMs": 8064,
+        "helperTransport": "persistent-session",
+        "executionProfile": "timed-pan",
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 650
+        },
+        "message": "Panned (455, 1628) by (0, 96)"
+      },
+      "screenshots": ["drawer-2150-before.png", "drawer-2150-after.png"]
+    },
+    "drawer": {
+      "input": {
+        "source": "EmulatorController.streamInputEvent TouchEvent",
+        "startPixels": [455, 1628],
+        "endPixels": [515, 1805],
+        "pressuredAtMs": 1796289298257.1467,
+        "releasedAtMs": 1796289302013.298
+      },
+      "screenshots": [
+        {
+          "file": "drawer-2150-after.png",
+          "sha256": "39694e5f6b4494e9d014c4bf9af84ff7a31cb4c70472c44d33469c34f57d56e3",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 13653,
+              "inclusiveBounds": [256, 1507, 428, 1598]
+            }
+          ]
+        },
+        {
+          "file": "drawer-2150-grpc-during.png",
+          "sha256": "83606f16164b0c90ff35c97096eb2d041b34fffc8a35533680b3d3bc867979bb",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 41013,
+              "inclusiveBounds": [256, 1507, 1032, 1598]
+            },
+            {
+              "rowStart": 1599,
+              "pixels": 30211,
+              "inclusiveBounds": [47, 1599, 463, 1690]
+            }
+          ]
+        },
+        {
+          "file": "drawer-2150-grpc-after.png",
+          "sha256": "9d5d7660a3c9b5c6cb94209d5dd2bf1949059b91f9e273a8f3617fff3894e052",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 63833,
+              "inclusiveBounds": [256, 1507, 1032, 1598]
+            },
+            {
+              "rowStart": 1599,
+              "pixels": 30943,
+              "inclusiveBounds": [47, 1599, 463, 1690]
+            }
+          ]
+        }
+      ],
+      "dispatchWindow": "0 : name='78a518f PopupWindow:78d55d9', targetFlags=FOREGROUND | SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, FINGER)], downTimeInTarget=2914734563000, hoveringPointers=[], pilferingPointerIds=<none>]",
+      "copiedRange": {
+        "text": "bravo charlie delta\necho foxtrot",
+        "characterOffsets": [6, 38]
+      },
+      "fabricTouchCallbacks": 0,
+      "peakTranslateY": 0,
+      "popupSwiping": false,
+      "backdropSwiping": false,
+      "openChangeRequests": []
+    },
+    "ordinaryView": {
+      "input": {
+        "source": "EmulatorController.streamInputEvent TouchEvent",
+        "startPixels": [455, 1628],
+        "endPixels": [515, 1805],
+        "pressuredAtMs": 1796289385875.801,
+        "releasedAtMs": 1796289389673.18
+      },
+      "screenshots": [
+        {
+          "file": "plain-204-after.png",
+          "sha256": "d79e025e1d557e6d5aa2cd02b00a4813cf0fe30c5c088bf3300101b1a9207895",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 13653,
+              "inclusiveBounds": [256, 1507, 428, 1598]
+            }
+          ]
+        },
+        {
+          "file": "plain-2150-during.png",
+          "sha256": "b0a6e832ba349bb3cdc39f738165f9e8766c7aa6addf8a2446aea90e292509fa",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 40938,
+              "inclusiveBounds": [256, 1507, 1032, 1598]
+            },
+            {
+              "rowStart": 1599,
+              "pixels": 30139,
+              "inclusiveBounds": [47, 1599, 463, 1690]
+            }
+          ]
+        },
+        {
+          "file": "plain-2150-after.png",
+          "sha256": "da0758019a8b4a38ee8d4a3cf17e3f6e6f17219900f2574fb0a5fa8831f892a1",
+          "panelTop": 1319,
+          "selectionRuns": [
+            {
+              "rowStart": 1507,
+              "pixels": 63833,
+              "inclusiveBounds": [256, 1507, 1032, 1598]
+            },
+            {
+              "rowStart": 1599,
+              "pixels": 30943,
+              "inclusiveBounds": [47, 1599, 463, 1690]
+            }
+          ]
+        }
+      ],
+      "dispatchWindow": "0 : name='babea2c PopupWindow:28e794a', targetFlags=FOREGROUND | SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, FINGER)], downTimeInTarget=3002349395000, hoveringPointers=[], pilferingPointerIds=<none>]",
+      "copiedRange": {
+        "text": "bravo charlie delta\necho foxtrot",
+        "characterOffsets": [6, 38]
+      },
+      "fabricTouchCallbacks": 0,
+      "peakTranslateY": 0,
+      "popupSwiping": false,
+      "backdropSwiping": false,
+      "openChangeRequests": []
+    }
+  },
+  "nonSelectionDrawerDragControl": {
+    "agentDeviceInput": {
+      "kind": "pan",
+      "durationMs": 1300,
+      "pointerCount": 1,
+      "from": {
+        "x": 750,
+        "y": 1940
+      },
+      "to": {
+        "x": 810,
+        "y": 2117
+      },
+      "backend": "android-helper",
+      "helperVersion": "0.21.42",
+      "installReason": "current",
+      "helperKind": "swipe",
+      "helperApiVersion": "2",
+      "injectedEvents": 83,
+      "elapsedMs": 4217,
+      "helperTransport": "persistent-session",
+      "executionProfile": "timed-pan",
+      "timing": {
+        "executionProfile": "timed-pan",
+        "gestureDurationMs": 1300
+      },
+      "message": "Panned (750, 1940) by (60, 177)"
+    },
+    "peakTranslateY": 67.013427734375,
+    "popupSwiping": true,
+    "backdropSwiping": true,
+    "openChangeRequests": []
+  },
+  "editableControlNativeSelectionEvents": [
+    {
+      "start": 25,
+      "end": 25
+    },
+    {
+      "start": 6,
+      "end": 11
+    }
+  ],
+  "restoration": {
+    "serial": "emulator-5556",
+    "avd": "stim-app",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "preferencesMatch": true,
+    "imeAndAccessibilitySettingsMatch": true,
+    "reverseMappingsMatch": true,
+    "appStopped": true,
+    "clipboardRestoredEmpty": true,
+    "autofillServiceMatches": true,
+    "agentDeviceClaimReleased": true,
+    "metroPortReleased": 8087
+  }
+}
