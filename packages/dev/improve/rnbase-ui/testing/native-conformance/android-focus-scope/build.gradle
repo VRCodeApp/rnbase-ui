@@ -55,8 +55,12 @@ dependencies {
 test {
     systemProperty 'robolectric.offline', 'true'
     systemProperty 'robolectric.dependency.dir', robolectricSdk.get()
+    if (providers.gradleProperty('triggerOrderExchange').isPresent()) {
+        systemProperty 'rnbase.triggerOrderExchange', providers.gradleProperty('triggerOrderExchange').get()
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'
+        showStandardStreams = providers.gradleProperty('triggerOrderExchange').isPresent()
     }
 }

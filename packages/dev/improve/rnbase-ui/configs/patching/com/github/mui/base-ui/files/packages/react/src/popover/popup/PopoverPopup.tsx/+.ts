@@ -185,6 +185,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
   const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());
   const popupElement = store.useState('popupElement');
   const tabBoundary = React.useContext(NativePopupTabContext);
+  const controlled = store.state.openProp !== undefined;
   const pendingTabReturn = React.useRef<(() => void) | null>(null);
   React.useLayoutEffect(() => {
     function finishIfClosed() {
@@ -207,17 +208,25 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
       popupTag,
       triggerTag,
       backwardOnly: false,
-      onTab(event, restoreTrigger) {
+      resolveCommittedOrder: modal === false && controlled,
+      onTab(event, moveFocus, controlledExit) {
         const owner = getNativeDismissalStore();
         if (pendingTabReturn.current || !store.select('open') || (owner && owner !== store)) return;
         const details = createChangeEventDetails(REASONS.focusOut, event as KeyboardEvent);
         const interactions = focusScope?.current.interactions;
         store.setOpen(false, details);
-        if (details.isCanceled || finalFocus !== undefined) return;
+        if (details.isCanceled) return;
+        if (controlledExit) {
+          requestAnimationFrame(() => {
+            if (!store.select('open')) moveFocus();
+          });
+          return;
+        }
+        if (finalFocus !== undefined) return;
 
         function finishClose() {
           queueMicrotask(() => {
-            if (!store.select('open') && focusScope?.current.interactions === interactions) restoreTrigger();
+            if (!store.select('open') && focusScope?.current.interactions === interactions) moveFocus();
           });
         }
 
@@ -226,7 +235,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
         else finishClose();
       },
     });
-  }, [activeTriggerElement, disabled, finalFocus, focusScope, hasClosePart, modal, open, openReason, popupElement, store, tabBoundary]);
+  }, [activeTriggerElement, controlled, disabled, finalFocus, focusScope, hasClosePart, modal, open, openReason, popupElement, store, tabBoundary]);
 `,
     );
     const managerElement = findKind(

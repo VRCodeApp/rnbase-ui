@@ -17,6 +17,7 @@ import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
+import com.facebook.react.uimanager.ReactStylesDiffMap;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
@@ -72,6 +73,15 @@ public class PopupTriggerTabTest {
   @After
   public void unmount() {
     controller.close();
+  }
+
+  @Test
+  public void advertisesLegacyBoundaryAndControlledBindings() {
+    var props = manager.getNativeProps();
+    assertEquals("Array", props.get("popoverTabBindings"));
+    assertEquals("Array", props.get("popupTabBindings"));
+    assertEquals("Array", props.get("controlledPopupTabBindings"));
+    assertEquals("boolean", props.get("skipKeyboardTab"));
   }
 
   @Test public void menuBackwardWithTabIndexZero() throws ReflectiveOperationException {
@@ -169,6 +179,10 @@ public class PopupTriggerTabTest {
     layoutHosts();
     focus(inside);
     setBindings(binding(12, childPopup, inside, true), binding(11, popup, trigger, false));
+    if (manager.getNativeProps().containsKey("controlledPopupTabBindings")) {
+      manager.updateProperties(scope, new ReactStylesDiffMap(JavaOnlyMap.of(
+          "controlledPopupTabBindings", JavaOnlyArray.of(binding(11, popup, trigger, false)))));
+    }
     assertFalse(scope.dispatchKeyEvent(tab(300, KeyEvent.ACTION_DOWN, false, 0)));
     assertTrue(events.isEmpty());
     viewManager.setAccessible(childInside, true);
@@ -176,6 +190,45 @@ public class PopupTriggerTabTest {
     trigger.setFocusable(false);
     assertTrue(scope.dispatchKeyEvent(tab(310, KeyEvent.ACTION_DOWN, true, 0)));
     assertPayload(inside, 12, true);
+  }
+
+  @Test
+  public void controlledRegistrationUsesTheSameBoundaryWhenNoOutsideTargetExists()
+      throws ReflectiveOperationException {
+    JavaOnlyMap registration = binding(11, popup, trigger, false);
+    setBindings(registration);
+    manager.updateProperties(scope, new ReactStylesDiffMap(JavaOnlyMap.of(
+        "controlledPopupTabBindings", JavaOnlyArray.of(registration))));
+    for (boolean backward : new boolean[] {false, true}) {
+      events.clear();
+      View origin = backward ? trigger : inside;
+      focus(origin);
+      assertTrue(scope.dispatchKeyEvent(tab(400, KeyEvent.ACTION_DOWN, backward, 0)));
+      assertPayload(origin, 11, backward);
+      assertTrue(scope.dispatchKeyEvent(tab(400, KeyEvent.ACTION_DOWN, backward, 1)));
+      assertTrue(scope.dispatchKeyEvent(tab(400, KeyEvent.ACTION_UP, backward, 0)));
+      assertEquals(1, events.size());
+    }
+  }
+
+  @Test
+  public void legacyEndpointRegistrationStillEmitsTheLegacyEvent() {
+    viewManager.setAccessible(popup, true);
+    viewManager.setFocusable(popup, true);
+    inside.setFocusable(false);
+    manager.setPopoverTabBindings(scope, JavaOnlyArray.of(binding(11, popup, trigger, false)));
+    for (boolean backward : new boolean[] {false, true}) {
+      events.clear();
+      View origin = backward ? trigger : popup;
+      focus(origin);
+      assertTrue(scope.dispatchKeyEvent(tab(410, KeyEvent.ACTION_DOWN, backward, 0)));
+      assertEquals(1, events.size());
+      WritableMap event = events.get(0).internal_getEventData$ReactAndroid();
+      assertEquals(11, event.getInt("popoverTabBinding"));
+      assertFalse(event.hasKey("popupTabBinding"));
+      assertFalse(event.hasKey("menuTabTarget"));
+      assertTrue(scope.dispatchKeyEvent(tab(410, KeyEvent.ACTION_UP, backward, 0)));
+    }
   }
 
   private void setBindings(JavaOnlyMap... entries) throws ReflectiveOperationException {

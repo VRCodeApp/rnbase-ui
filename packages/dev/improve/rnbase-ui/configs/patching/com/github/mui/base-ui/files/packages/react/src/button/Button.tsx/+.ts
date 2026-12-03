@@ -73,7 +73,7 @@ const disabled = Boolean(disabledProp || fieldset?.disabled);`,
         body.replace(
           "const { getButtonProps",
           `const keyboardTarget = React.useRef<HTMLElement>(null);
-const keyboard = useNativeButtonKeyboard(keyboardTarget, !nativeButton && !disabled);
+const keyboard = useNativeButtonKeyboard(keyboardTarget, !nativeButton && !disabled, elementProps.tabIndex === -1);
 const { getButtonProps, buttonRef } = useButton({
     disabled,
     focusableWhenDisabled,

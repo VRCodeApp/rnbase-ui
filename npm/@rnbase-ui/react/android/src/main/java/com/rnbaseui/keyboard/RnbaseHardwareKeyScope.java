@@ -31,6 +31,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   // Keep the lookup weak and use it only from Android's UI thread.
   private static final Map<View, WeakReference<RnbaseHardwareKeyScope>> inputs = new WeakHashMap<>();
   private static final Set<View> installed = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+  private static final Set<RnbaseHardwareKeyScope> excludedFromTab =
+      java.util.Collections.newSetFromMap(new WeakHashMap<>());
   private static final OnKeyListener inputKeys = (view, code, event) -> {
     RnbaseHardwareKeyScope owner = registeredInput(view);
     return owner != null && owner.handle(event, view);
@@ -58,6 +60,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean menuTrigger;
   private boolean buttonActivation;
   private boolean sliderThumb;
+  private boolean skipKeyboardTab;
   private View input;
   private ViewTreeObserver inputObserver;
   private String textInputMode;
@@ -88,6 +91,20 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setMenuTrigger(boolean trigger) {
     menuTrigger = trigger;
+  }
+
+  void setSkipKeyboardTab(boolean skip) {
+    skipKeyboardTab = skip;
+    if (skip && isAttachedToWindow()) excludedFromTab.add(this);
+    else excludedFromTab.remove(this);
+  }
+
+  static boolean skipsKeyboardTab(View target) {
+    View root = target.getRootView();
+    for (RnbaseHardwareKeyScope registration : excludedFromTab) {
+      if (registration.inputTag == target.getId() && registration.getRootView() == root) return true;
+    }
+    return false;
   }
 
   void setButtonActivation(boolean enabled) {
@@ -218,6 +235,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   @Override
   protected void onAttachedToWindow() {
     super.onAttachedToWindow();
+    if (skipKeyboardTab) excludedFromTab.add(this);
     attachInput();
     toastKeyboard.attach();
     popoverFocus.attach();
@@ -226,6 +244,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   @Override
   protected void onDetachedFromWindow() {
     popoverFocus.detach();
+    excludedFromTab.remove(this);
     toastKeyboard.detach();
     dialogKeyboard.reset();
     menuKeyboard.reset();
@@ -408,9 +427,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (parent == this) break;
     }
     if (comboboxKeyboard.handleTab(event, this, focused)) return true;
-    return popoverKeyboard.handleTab(event, focused, (key, source, id, legacy) -> {
+    return popoverKeyboard.handleTab(event, focused, (key, source, id, legacy, destination) -> {
       WritableMap data = keyboardPayload(key, source, "Tab");
       data.putInt(legacy ? "popoverTabBinding" : "popupTabBinding", id);
+      if (destination > 0) data.putInt("menuTabTarget", destination);
       return emitOnView(this, KEY_EVENT, data);
     });
   }

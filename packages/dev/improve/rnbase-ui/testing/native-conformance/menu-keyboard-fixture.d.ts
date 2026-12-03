@@ -34,6 +34,27 @@ export function bindPopupTab(
   backwardOnly: boolean,
 ): (source: Node, shiftKey: boolean) => Promise<KeyboardEvent>;
 export function expectNoMenuFocus(): void;
+export function deliverCapturedMenuTab(payload: { focusedTag: number; key: string }): Promise<void>;
+type MenuTabHost = {
+  id: string;
+  tag: number;
+  accessible?: boolean;
+  focusable?: boolean;
+  disabled?: boolean;
+  display?: string;
+};
+type MenuTabBinding = { id: number; popupTag: number; triggerTag: number; backwardOnly: boolean };
+export function readMenuTabCommit(): {
+  hosts: MenuTabHost[];
+  popover: Omit<MenuTabBinding, "backwardOnly">[];
+  popup: MenuTabBinding[];
+  controlled: MenuTabBinding[];
+  commands: {
+    name: string;
+    args: (boolean | number)[];
+    commit: { hosts: MenuTabHost[]; excluded: number[] };
+  }[];
+};
 export function dispatchMenuPointerEnter(element: Node): void;
 export function hoverMenuPointer(element: Node): Promise<void>;
 export function menuBackdropSurfaces(): Node[];
@@ -75,5 +96,6 @@ export function renderMenuKeyboard(
     observeContainment?: boolean;
     deliverFocusTransitions?: boolean;
     wrapPortalHost?: boolean;
+    captureTabCommands?: boolean;
   },
 ): Promise<Awaited<ReturnType<typeof render>> & { layoutNewPositioners(): Promise<void> }>;

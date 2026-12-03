@@ -451,6 +451,17 @@ const noNeighborRows = ["Menu", "Popover"].flatMap((family) =>
     ),
   ),
 );
+const guardCurrentOrderCase =
+  "uses the current tab order when an adjacent control is %s during close";
+const guardCurrentOrder = `useTriggerFocusGuards › $name › tabbing %s › ${guardCurrentOrderCase}`;
+const currentOrderRows = ["Menu", "Popover"].flatMap((family) =>
+  ["forward", "backward"].flatMap((direction) =>
+    ["disabled", "tabIndex", "hidden", "removed", "inserted", "reordered"].map(
+      (change) =>
+        `useTriggerFocusGuards › ${family} › tabbing ${direction} › ${guardCurrentOrderCase.replace("%s", change)}`,
+    ),
+  ),
+);
 const finalFocusRows = ["Menu", "Popover"].flatMap((family) =>
   ["forward", "backward"].flatMap((direction) =>
     [0, -1].flatMap((index) =>
@@ -479,6 +490,13 @@ const dedicatedCases = {
         line: 239,
         nativeTitle: `useTriggerFocusGuards › Menu › tabbing forward › ${noNeighborCase}`,
         parameterTitles: () => noNeighborRows,
+      },
+    ],
+    "controlled-trigger-order.native.test.tsx": [
+      {
+        title: guardCurrentOrder,
+        line: 157,
+        parameterTitles: () => currentOrderRows,
       },
     ],
     "menu-tab-exit-focus.native.test.tsx": [
@@ -538,6 +556,13 @@ const behaviorResiduals = [
     title: guardModal,
     remaining:
       "Menu forward splits the Android destination event and accepted focus command across the JVM and renderer. Popover forward pairs the JVM's ordinary Tab traversal with a delivered focus transition. Menu backward and Popover backward use the relevant native registration to wrap Shift+Tab inside the parent, then the renderer delivers the resulting focus transition. Each JVM route stays in a separate modal window. Automatic opening focus, physical Fabric delivery, app-hosted modal traversal, iOS and DOM guards remain open.",
+  },
+  {
+    file: `src/${pathPrefix}${guardPath}`,
+    line: 157,
+    title: guardCurrentOrder,
+    remaining:
+      "For Menu and Popover in both directions, the public renderer accepts the mounted Android JVM key payload and records the controlled commit and its native command. The JVM applies the committed order and props to stock Android views and measures focus after the command and popup removal. Physical Fabric delivery and browser DOM guards remain open.",
   },
   {
     file: `src/${pathPrefix}${guardPath}`,
@@ -655,6 +680,13 @@ function popupUtilityDisposition(file, title) {
       coverageScope: "native-internal",
       exactNativeTitles: true,
       nativeTitleVariants: title === guardFinalFocus ? finalFocusRows : noNeighborRows,
+    };
+  }
+  if (path === guardPath && title === guardCurrentOrder) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: currentOrderRows,
     };
   }
   if (path === hidePath && hideCases.includes(title)) {

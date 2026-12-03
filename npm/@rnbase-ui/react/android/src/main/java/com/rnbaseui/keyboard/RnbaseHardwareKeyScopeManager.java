@@ -51,6 +51,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setMenuTrigger(trigger);
   }
 
+  @ReactProp(name = "skipKeyboardTab")
+  public void setSkipKeyboardTab(ReactViewGroup view, boolean skip) {
+    ((RnbaseHardwareKeyScope) view).setSkipKeyboardTab(skip);
+  }
+
   @ReactProp(name = "popoverTabBindings")
   public void setPopoverTabBindings(ReactViewGroup view, ReadableArray bindings) {
     ((RnbaseHardwareKeyScope) view).setPopoverTabBindings(bindings);
@@ -64,6 +69,18 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
   @ReactProp(name = "popoverFocusTag")
   public void setPopoverFocusTag(ReactViewGroup view, int tag) {
     ((RnbaseHardwareKeyScope) view).popoverFocus.setPopupTag(tag);
+  }
+
+  @ReactProp(name = "controlledPopupTabBindings")
+  public void setControlledPopupTabBindings(ReactViewGroup view, ReadableArray bindings) {
+    RnbasePopoverKeyboard keyboard = ((RnbaseHardwareKeyScope) view).popoverKeyboard;
+    keyboard.clearControlledBindings();
+    if (bindings == null) return;
+    for (int i = 0; i < bindings.size(); i++) {
+      ReadableMap binding = bindings.getMap(i);
+      keyboard.bindControlled(binding.getInt("id"), binding.getInt("popupTag"),
+          binding.getInt("triggerTag"), binding.getBoolean("backwardOnly"));
+    }
   }
 
   @ReactProp(name = "comboboxTabBindings")
@@ -126,6 +143,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).focusMenuTarget(args.getInt(0));
     } else if ("focusMenuTabTarget".equals(commandId) && args != null && args.size() == 2) {
       ((RnbaseHardwareKeyScope) view).focusMenuTabTarget(args.getInt(0), args.getInt(1));
+    } else if ("focusControlledPopupTabTarget".equals(commandId) && args != null && args.size() == 4) {
+      RnbasePopoverKeyboard.moveFocus(view, args.getInt(0), args.getInt(1), args.getInt(2), args.getBoolean(3));
     } else if ("focusDialogTarget".equals(commandId) && args != null && args.size() == 2) {
       ((RnbaseHardwareKeyScope) view).dialogKeyboard.focusInitial(args.getInt(0), args.getBoolean(1));
     } else if ("focusPopoverTarget".equals(commandId) && args != null && args.size() == 2) {

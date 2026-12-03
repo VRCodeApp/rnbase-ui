@@ -51,10 +51,6 @@ export default definePatch({
       "Menu FocusManager",
     );
     after(
-      find("const mounted = store.useState('mounted');"),
-      "\n  const modal = store.useState('modal');",
-    );
-    after(
       requireNode(manager.field("name"), "name"),
       `
       retainedEscapeStore={!modal && !virtualFocus && parent.type === undefined && finalFocus === undefined ? store : undefined}
@@ -128,6 +124,8 @@ export default definePatch({
   const tabBoundary = React.useContext(NativePopupTabContext);
   const popupElement = store.useState('popupElement');
   const modal = store.useState('modal');
+  const controlled = store.state.openProp !== undefined &&
+    lastOpenChangeReason !== REASONS.triggerHover;
   React.useLayoutEffect(() => {
     if (!tabBoundary || !open || modal || disabled || virtualFocus || parent.type !== undefined) return;
     const popupTag = nativeHardwareMenuTag(popupElement);
@@ -137,14 +135,20 @@ export default definePatch({
       popupTag,
       triggerTag,
       backwardOnly: true,
-      onTab(event) {
+      resolveCommittedOrder: controlled,
+      onTab(event, moveFocus, controlledExit) {
         const owner = getNativeDismissalStore();
-        if (store.select('open') && (!owner || owner === store)) {
-          store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event as KeyboardEvent));
+        if (!store.select('open') || (owner && owner !== store)) return;
+        const details = createChangeEventDetails(REASONS.focusOut, event as KeyboardEvent);
+        store.setOpen(false, details);
+        if (controlledExit && !details.isCanceled) {
+          requestAnimationFrame(() => {
+            if (!store.select('open') && store.select('lastOpenChangeReason') === REASONS.focusOut) moveFocus();
+          });
         }
       },
     });
-  }, [activeTriggerElement, disabled, modal, open, parent.type, popupElement, store, tabBoundary, virtualFocus]);
+  }, [activeTriggerElement, controlled, disabled, modal, open, parent.type, popupElement, store, tabBoundary, virtualFocus]);
 
   useNativeMenuDefaultInitialFocus(
     store,
