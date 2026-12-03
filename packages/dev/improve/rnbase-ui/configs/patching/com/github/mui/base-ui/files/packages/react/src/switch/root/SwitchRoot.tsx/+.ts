@@ -3,6 +3,7 @@ import { definePatch, editStatements } from "#patch";
 export default definePatch({
   native(root) {
     return editStatements(root, (module) => {
+      module.remove("import from ../../internals/labelable-provider/useLabelableId");
       module.before(
         "import from @base-ui/utils/useControlled",
         'import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";',
@@ -41,7 +42,7 @@ import { useNativeCheckField } from "../../internals/field-root-context/useNativ
       );
       module.before(
         "import from ../../internals/createBaseUIEventDetails",
-        `import { useNativeLabelAction } from "../../internals/labelable-provider/NativeLabelContext.native";
+        `import { useNativeLabelAction, useNativeLabelableId } from "../../internals/labelable-provider/NativeLabelContext.native";
 
 import { resolveNativeChoiceLabel } from "../../internals/labelable-provider/resolveNativeChoiceLabel.native";`,
       );
@@ -155,7 +156,7 @@ export interface SwitchRootProps extends Omit<SharedSwitchRootProps, "inputRef">
     state: "checked",
   });
   const { labelId } = useLabelableContext();
-  const id = useLabelableId({ id: idProp });
+  const id = useNativeLabelableId({ id: idProp });
   const controlRef = React.useRef<HTMLElement>(null);
   const fieldEvents = useNativeCheckField({
     checked,

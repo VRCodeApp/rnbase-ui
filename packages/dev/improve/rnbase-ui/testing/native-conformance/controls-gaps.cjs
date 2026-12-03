@@ -20,12 +20,6 @@ const unported = "unported-behavior";
 
 const behaviorGaps = [
   ...gaps(
-    "checkbox/root/CheckboxRoot.test.tsx",
-    / › with native <label> › (should toggle|assigns an input id)/,
-    nativeLabel,
-  ),
-  ...gaps("switch/root/SwitchRoot.test.tsx", / › with native <label> › should toggle/, nativeLabel),
-  ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
     / › hidden input › (forwards focus|places the caret|keeps a selection)/,
     "Relies on focus delegation and caret selection from a hidden HTML input to a separate visible control.",

@@ -3,6 +3,7 @@ import { definePatch, editStatements } from "#patch";
 export default definePatch({
   native(root) {
     return editStatements(root, (module) => {
+      module.remove("import from ../../internals/labelable-provider/useLabelableId");
       module.replace(
         "import from @base-ui/utils/empty",
         `import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
@@ -46,7 +47,7 @@ import { useNativeForm } from "../../internals/form-context/NativeFormContext.na
       );
       module.before(
         "import from ../../checkbox-group/CheckboxGroupContext",
-        `import { useNativeLabelAction } from "../../internals/labelable-provider/NativeLabelContext.native";
+        `import { useNativeLabelAction, useNativeLabelableId } from "../../internals/labelable-provider/NativeLabelContext.native";
 
 import { resolveNativeChoiceLabel } from "../../internals/labelable-provider/resolveNativeChoiceLabel.native";`,
       );
@@ -179,7 +180,7 @@ export interface CheckboxRootProps extends Omit<SharedCheckboxRootProps, "inputR
   const parentContext = group?.allValues === undefined ? undefined : group.parent;
   const { labelId, registerControlId, getDescriptionProps } = useLabelableContext();
   const ownsControlId = group?.registerControlId !== registerControlId;
-  const id = useLabelableId({ id: idProp || undefined, enabled: ownsControlId });
+  const id = useNativeLabelableId({ id: idProp || undefined, enabled: ownsControlId });
   const disabled = Boolean(
     field.disabled || fieldset?.disabled || item.disabled || group?.disabled || disabledProp,
   );

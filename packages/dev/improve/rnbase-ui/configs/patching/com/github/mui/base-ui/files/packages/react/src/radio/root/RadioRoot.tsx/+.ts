@@ -3,6 +3,7 @@ import { definePatch, editStatements } from "#patch";
 export default definePatch({
   native(root) {
     return editStatements(root, (module) => {
+      module.remove("import from ../../internals/labelable-provider/useLabelableId");
       module.replace(
         "import from @base-ui/utils/useMergedRefs",
         'import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";',
@@ -34,7 +35,7 @@ export default definePatch({
       );
       module.replace(
         "import from ../../radio-group/RadioGroupContext",
-        `import { NativeLabelContext, useNativeLabelAction } from "../../internals/labelable-provider/NativeLabelContext.native";
+        `import { NativeLabelContext, useNativeLabelAction, useNativeLabelableId } from "../../internals/labelable-provider/NativeLabelContext.native";
 
 import { resolveNativeChoiceLabel } from "../../internals/labelable-provider/resolveNativeChoiceLabel.native";
 
@@ -209,7 +210,7 @@ const ownsControlId = group?.registerControlId !== registerControlId;`,
         );
         body.replace(
           "const id",
-          "const id = useLabelableId({ id: idProp, enabled: ownsControlId });",
+          "const id = useNativeLabelableId({ id: idProp, enabled: ownsControlId });",
         );
         body.replace(
           "const inputId",

@@ -8,6 +8,7 @@ const fieldLabel = "field/label/FieldLabel.test.tsx";
 const switchRoot = "switch/root/SwitchRoot.test.tsx";
 const interactions = "choice-interactions.native.test.tsx";
 const labels = "choice-labels.native.test.tsx";
+const labelActions = "choice-label-actions.native.test.tsx";
 const field = "choice-field.native.test.tsx";
 const fallback = "choice-id-fallback.native.test.tsx";
 
@@ -96,7 +97,34 @@ const form = [
   ["should set the name attribute only on the input", name],
   ["Form › matches native checkbox form submission behavior", values],
 ];
+const inlineActivation =
+  "The wrapping stock native Text hosts the choice and dispatches the label press once. HTML label default activation and hidden-input lookup remain browser behavior.";
+const siblingActivation =
+  "A stock Pressable Field.Label activates the explicitly identified sibling through the shared Field.Item registration. The original arbitrary HTML label can target a control by htmlFor without a Field provider.";
+
 const originalCases = [
+  [
+    checkbox,
+    "<Checkbox.Root /> › with native <label>",
+    labelActions,
+    [
+      ["should toggle the checkbox when a wrapping <label> is clicked", inlineActivation],
+      ["should toggle the checkbox when a explicitly linked <label> is clicked", siblingActivation],
+      [
+        "assigns an input id to a valueless child in a parent checkbox group",
+        "The valueless native child has a nonempty host ID and inputRef points to that same host. The original checks the ID on a separate hidden HTML checkbox.",
+      ],
+    ],
+  ],
+  [
+    switchRoot,
+    "<Switch.Root /> › with native <label>",
+    labelActions,
+    [
+      ["should toggle the switch when a wrapping <label> is clicked", inlineActivation],
+      ["should toggle the switch when a explicitly linked <label> is clicked", siblingActivation],
+    ],
+  ],
   [
     fieldLabel,
     "<Field.Label />",
@@ -520,6 +548,16 @@ const behaviorGaps = [
 }));
 
 const nativeContracts = {
+  [labelActions]: {
+    "Native label actions › keeps the selected checkbox action distinct from other explicit IDs": 1,
+    "Native label actions › keeps the selected switch action distinct from other explicit IDs": 1,
+    "Native label actions › keeps the selected radio action distinct from other explicit IDs": 1,
+    "Native label actions › preserves checkbox cancellation, disabled state and external Form ownership": 1,
+    "Native label actions › preserves switch cancellation, disabled state and external Form ownership": 1,
+    "Native label actions › keeps a raw native accessibility association and unregistered label inert": 1,
+    "Native label actions › focuses the stock text editor without changing its value (nativeLabel=%s)": 2,
+    "Native label actions › focuses a choice without activating it when nativeLabel is false": 1,
+  },
   [fallback]: {
     "Field.Label native host contract with owner-stack detection hidden › accepts a custom native host with the default activating label": 1,
     "Field.Label native host contract with owner-stack detection hidden › accepts the default native host with a focus-only label": 1,

@@ -4,6 +4,7 @@ export default createModule(
   "Collect native label text and relay label presses across separate views.",
   `import * as React from "react";
 import { AccessibilityInfo, Platform } from "react-native";
+import { useLabelableId, type UseLabelableIdParameters } from "./useLabelableId";
 
 type LabelAction = (event: React.MouseEvent, activate: boolean) => void;
 
@@ -90,6 +91,13 @@ export function useNativeFieldMessage({
   }, [announce, message]);
 
   return { accessibilityLiveRegion: announce && visible ? "polite" : undefined };
+}
+
+export function useNativeLabelableId(params: UseLabelableIdParameters) {
+  const registeredId = useLabelableId(params);
+  // The provider selects the label target. An explicitly named native host and
+  // its action still belong to that control even when a different ID is selected.
+  return params.id ?? registeredId;
 }
 
 export function useNativeLabelAction(

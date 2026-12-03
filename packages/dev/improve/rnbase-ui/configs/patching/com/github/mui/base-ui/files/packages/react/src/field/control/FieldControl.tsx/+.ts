@@ -3,6 +3,7 @@ import { definePatch, editStatements } from "#patch";
 export default definePatch({
   native(root) {
     return editStatements(root, (module) => {
+      module.remove("import from ../../internals/labelable-provider/useLabelableId");
       module.replace(
         "import from @base-ui/utils/useIsoLayoutEffect",
         `import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
@@ -22,7 +23,7 @@ import { useNativeFieldForm } from "../../internals/form-context/NativeFieldForm
       );
       module.before(
         "import from ../../internals/field-constants/constants",
-        'import { useNativeLabelAction } from "../../internals/labelable-provider/NativeLabelContext.native";',
+        'import { useNativeLabelAction, useNativeLabelableId } from "../../internals/labelable-provider/NativeLabelContext.native";',
       );
       module.remove("import from ../../internals/types");
       module.before(
@@ -135,10 +136,7 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
   const fieldset = useFieldsetRootContext(true);
   const item = useFieldItemContext();
   const { labelId } = useLabelableContext();
-  const registeredId = useLabelableId({ id: idProp });
-  // The selected label action is shared by the field. Each explicitly named
-  // TextInput still needs its own host ID and action during that selection.
-  const id = idProp ?? registeredId;
+  const id = useNativeLabelableId({ id: idProp });
   const disabled = Boolean(fieldDisabled || fieldset?.disabled || item.disabled || disabledProp);
   const name = fieldName ?? nameProp;
   const inputRef = React.useRef<HTMLInputElement>(null);
