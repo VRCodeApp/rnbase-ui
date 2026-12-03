@@ -85,6 +85,12 @@ export default definePatch({
     }
 
     removeImport("@floating-ui/utils/dom");
+    const focusManager = findKind(
+      "jsx_opening_element",
+      (node) => node.field("name")?.text() === "FloatingFocusManager",
+      "Popover focus manager",
+    );
+    addAfter(focusManager.field("name")!, " restorePreviousTrigger");
     replace(
       "isHTMLElement(activeTriggerElement) ? activeTriggerElement : undefined",
       "activeTriggerElement ?? undefined",

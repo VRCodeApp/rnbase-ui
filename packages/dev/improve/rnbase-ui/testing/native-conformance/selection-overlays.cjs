@@ -2259,6 +2259,49 @@ behaviorResiduals.push(
   },
 );
 
+const popoverDetachedRootFile = "popover/root/PopoverRoot.detached-triggers.test.tsx";
+const detachedFocusTitles = cases(
+  "<Popover.Root /> › multiple triggers within Root",
+  "returns focus to the active trigger when opening programmatically from body focus",
+  "returns focus to the previous element when the trigger unmounts while open",
+);
+const nestedPopoverFocusTitles = [
+  "<Popover.Root /> › when using $name › nested popup interactions › returns focus through nested programmatic popovers in close order",
+  "<Popover.Root /> › after a close from a trigger › returns focus to that trigger when a later open started from the body",
+];
+dedicatedCases[popoverDetachedRootFile] = {
+  ...dedicatedCases[popoverDetachedRootFile],
+  "popover-focus-ownership.native.test.tsx": detachedFocusTitles,
+  "popover-positioning.native.test.tsx": cases(
+    "<Popover.Root /> › multiple detached triggers",
+    "keeps positioning correct when conditional triggers unmount and the tree remounts",
+  ),
+  "popover-retained-exit.native.test.tsx": cases(
+    "<Popover.Root /> › multiple detached triggers",
+    "does not apply the trigger-change instant to a hover close after switching triggers",
+    "does not apply the trigger-change instant to a non-hover close after switching triggers",
+    "does not apply the trigger-change instant after switching back to the original trigger",
+  ),
+};
+dedicatedCases["popover/root/PopoverRoot.test.tsx"]["popover-focus-ownership.native.test.tsx"] =
+  nestedPopoverFocusTitles;
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-interactions.native.test.tsx"].push(
+  "<Dialog.Root /> › when using $name › nested popups › should not close the parent menu when Escape is pressed in a nested dialog",
+);
+for (const [file, titles] of [
+  [popoverDetachedRootFile, detachedFocusTitles],
+  ["popover/root/PopoverRoot.test.tsx", nestedPopoverFocusTitles],
+]) {
+  behaviorResiduals.push(
+    ...titles.map((title) => ({
+      file: `src/${file}`,
+      title,
+      remaining:
+        "The native fixture delivers focus and blur through the mounted PortalHost and observes the exact requested return host. Verify actual hardware focus on the corresponding device controls.",
+    })),
+  );
+}
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

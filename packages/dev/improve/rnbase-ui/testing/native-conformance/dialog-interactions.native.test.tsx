@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
 import { Dialog } from "@rnbase-ui/react/dialog";
+import { Menu } from "@rnbase-ui/react/menu";
 import { Popover } from "@rnbase-ui/react/popover";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Pressable, Text, View } from "react-native";
@@ -175,6 +176,61 @@ describe("<Dialog.Popup /> › nested dialog count", () => {
 });
 
 describe("<Dialog.Root />", () => {
+  describe.each([
+    { name: "contained triggers" },
+    { name: "detached triggers" },
+    { name: "multiple detached triggers" },
+  ])("when using $name", ({ name }) => {
+    describe("nested popups", () => {
+      it("should not close the parent menu when Escape is pressed in a nested dialog", async () => {
+        const handle = Dialog.createHandle();
+        const detached = name !== "contained triggers";
+        const trigger = (
+          <Menu.Item
+            closeOnClick={false}
+            nativeButton
+            render={<Dialog.Trigger handle={detached ? handle : undefined} />}
+          >
+            Open dialog
+          </Menu.Item>
+        );
+        await renderUnderPortalHost(
+          <Menu.Root>
+            <Menu.Trigger>Open menu</Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner testID="menu-popup-positioner">
+                <Menu.Popup testID="menu-popup">
+                  {detached && trigger}
+                  {name === "multiple detached triggers" && (
+                    <Dialog.Trigger handle={handle}>Open another</Dialog.Trigger>
+                  )}
+                  <Dialog.Root handle={detached ? handle : undefined}>
+                    {!detached && trigger}
+                    <Dialog.Portal>
+                      <Dialog.Popup testID="nested-dialog">
+                        Dialog content
+                        <Dialog.Close>Close</Dialog.Close>
+                      </Dialog.Popup>
+                    </Dialog.Portal>
+                  </Dialog.Root>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>,
+        );
+        await press("Open menu");
+        await placeNestedFixturePopover("Open menu", "menu-popup");
+        expect(screen.getByRole("menu")).toBeVisible();
+        await fireEvent.press(await screen.findByRole("menuitem", { name: "Open dialog" }));
+        const dialog = await screen.findByTestId("nested-dialog");
+        expect(dialog).toBeVisible();
+        await nativeEscape(dialog);
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        expect(screen.getByRole("menu")).toBeVisible();
+      });
+    });
+  });
+
   it("does not close on a right-button outside press", async () => {
     const onOpenChange = jest.fn();
     await renderUnderPortalHost(

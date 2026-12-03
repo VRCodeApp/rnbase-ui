@@ -2,7 +2,7 @@ import * as React from "react";
 import { Popover } from "@rnbase-ui/react/popover";
 import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { flushOverlayCloseFocus, nativePublicHost } from "#overlay-fixture";
 
 type Host = ReturnType<typeof nativePublicHost>;
@@ -163,5 +163,64 @@ describe("<Popover.Positioner />", () => {
       false,
       expect.objectContaining({ reason: "close-press", trigger }),
     );
+  });
+});
+
+describe("<Popover.Root /> › multiple detached triggers", () => {
+  it("keeps positioning correct when conditional triggers unmount and the tree remounts", async () => {
+    const handle = Popover.createHandle();
+    function Test() {
+      const [key, setKey] = React.useState(1);
+      const [showSecond, setShowSecond] = React.useState(true);
+      return (
+        <React.Fragment key={key}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setShowSecond((value) => !value);
+              setKey((value) => value + 1);
+            }}
+          >
+            <Text>Toggle</Text>
+          </Pressable>
+          <View style={{ flexDirection: "column", alignItems: "flex-start", gap: 48, margin: 50 }}>
+            <Popover.Trigger handle={handle} id="trigger-0">
+              Trigger 0
+            </Popover.Trigger>
+            {showSecond && (
+              <Popover.Trigger handle={handle} id="trigger-1">
+                Trigger 1
+              </Popover.Trigger>
+            )}
+          </View>
+          <Popover.Root handle={handle} triggerId="trigger-0" open>
+            <Popover.Portal>
+              <Popover.Positioner testID="positioner" align="start" sideOffset={4}>
+                <Popover.Popup testID="popup">Content</Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        </React.Fragment>
+      );
+    }
+    async function verifyPosition(trigger: Host, x: number) {
+      const measure = observeRect(trigger, () => ({ x, y: 80, width: 90, height: 32 }));
+      const positioner = screen.getByTestId("positioner", hidden);
+      await fireEvent.layout(positioner, { x: 0, y: 0, width: 80, height: 48 });
+      await waitFor(() => expect(Math.abs(position(positioner).x - x)).toBeLessThanOrEqual(1));
+      expect(measure).toHaveBeenCalled();
+      expect(screen.getByTestId("popup")).toBeVisible();
+    }
+    await render(<Test />);
+    const first = nativePublicHost(screen.getByRole("button", { name: "Trigger 0" }));
+    const oldPopup = screen.getByTestId("popup", hidden);
+    await verifyPosition(first, 50);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Toggle" }));
+    const remounted = nativePublicHost(screen.getByRole("button", { name: "Trigger 0" }));
+    expect(remounted === first).toBe(false);
+    expect(oldPopup).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Trigger 1" })).toBeNull();
+    await verifyPosition(remounted, 76);
   });
 });

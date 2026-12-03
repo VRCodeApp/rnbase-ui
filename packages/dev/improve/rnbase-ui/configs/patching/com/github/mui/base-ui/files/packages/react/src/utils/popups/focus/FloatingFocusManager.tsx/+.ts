@@ -370,7 +370,10 @@ export type FloatingFocusManagerProps = Omit<
   initialFocus?: NativeOverlayFocus | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
   restoreOnUnmount?: boolean | undefined;
+  restorePreviousTrigger?: boolean | undefined;
 };
+
+const previousTriggerByStore = new WeakMap<object, NativeFocusTarget>();
 
 function resolveFocus(
   option: NativeOverlayFocus | undefined,
@@ -436,6 +439,7 @@ export function focusNativeOverlayTarget(node: unknown, accessibilityOnly = fals
   initialFocus,
   returnFocus,
   restoreOnUnmount = false,
+  restorePreviousTrigger = false,
   openInteractionType,
   previousFocusableElement,
 }: FloatingFocusManagerProps) `,
@@ -512,9 +516,12 @@ const restore = useStableCallback(
             : previousFocusableElement,
         ) ?? getNativeFocusTarget(returnTarget.current);
       const previous = getNativeFocusTarget(previousFocus.current);
-      const fallback = preferPreviousFocus.current
+      const rememberedTrigger = restorePreviousTrigger
+        ? getNativeFocusTarget(previousTriggerByStore.get(store))
+        : null;
+      const fallback = (preferPreviousFocus.current
         ? (previous ?? reference)
-        : (reference ?? previous);
+        : (reference ?? previous)) ?? rememberedTrigger;
       const option = hardwareReturnFocus ? hardwareReturnFocus.value : returnFocus;
       const target = resolveFocus(option, closeType.current, fallback);
       if (target) {
@@ -603,10 +610,14 @@ React.useLayoutEffect(() => {
         previousFocus.current = null;
       }
     }
+    if (restorePreviousTrigger && !programmatic) {
+      const trigger = getNativeFocusTarget(anchor);
+      if (trigger) previousTriggerByStore.set(store, trigger);
+    }
     returnTarget.current = anchor;
     preferPreviousFocus.current = programmatic;
     wasModal.current = modal;
-  }, [anchor, disabled, element, focusScope, modal, open, openInteractionType]);
+  }, [anchor, disabled, element, focusScope, modal, open, openInteractionType, restorePreviousTrigger, store]);
 
 React.useLayoutEffect(() => {
     if (open && !disabled && !wasOpen.current) {
