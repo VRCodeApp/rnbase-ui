@@ -1235,6 +1235,14 @@ const comboboxPopupInstantCases = [
   "controlled `open` prop › is removed when the prop reopens the popup during a dismissal",
 ].map((title) => `<Combobox.Popup /> › data-instant › ${title}`);
 
+const comboboxRetainedFilterCases = [
+  'clears the pending filter with the "input-clear" reason when reopening interrupts the close animation',
+  "releases the frozen query when reopening during the close animation with the input outside the popup",
+  "keeps filtered popup content stable when input changes during the close animation",
+  "clears the deferred popup input when reopening during close animation",
+  "does not emit another clear when controlled input is already empty on interrupted close",
+].map((title) => `<Combobox.Root /> › prop: multiple › ${title}`);
+
 const dedicatedCases = {
   "combobox/popup/ComboboxPopup.test.tsx": {
     "combobox-popup-lifecycle.native.test.tsx": comboboxPopupInstantCases,
@@ -1322,6 +1330,7 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
     "combobox-virtualized.native.test.tsx": [
       "<Combobox.Root /> › selection behavior › single › restores the selected item through an externally virtualized list",
       "<Combobox.Root /> › reopening during the close animation › keeps filtering when typing reopens the popup (input outside popup)",
@@ -1561,6 +1570,14 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...comboboxRetainedFilterCases.map((title) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title,
+    remaining:
+      "The public preventUnmountOnClose detail holds the native ending phase. CSS animation timing and physical focus and keyboard delivery remain unverified.",
+  })),
+);
 behaviorResiduals.push(
   ...comboboxPopupInstantCases.map((title) => ({
     file: "src/combobox/popup/ComboboxPopup.test.tsx",
