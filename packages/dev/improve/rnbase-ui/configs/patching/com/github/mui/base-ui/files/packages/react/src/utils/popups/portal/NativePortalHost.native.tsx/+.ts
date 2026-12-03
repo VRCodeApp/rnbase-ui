@@ -40,11 +40,14 @@ type PortalInput =
   | { kind: "touchStart"; event: GestureResponderEvent }
   | { kind: "pointerOver"; event: PointerEvent };
 
+type PortalFocusEvent = Parameters<NonNullable<ViewProps["onFocus"]>>[0];
+
 function createDestination() {
   const slots = new Map<string, PortalEntry>();
   const listeners = new Set<() => void>();
   const inputListeners = new Set<(input: PortalInput) => void>();
   const pointerListeners = new Set<(event: PointerEvent["nativeEvent"]) => void>();
+  const focusListeners = new Set<(event: PortalFocusEvent) => void>();
   let entries: PortalEntry[] = [];
 
   function update() {
@@ -61,6 +64,15 @@ function createDestination() {
     },
     notifyInput(input: PortalInput) {
       inputListeners.forEach((listener) => listener(input));
+    },
+    subscribeToUnderlayFocus(listener: (event: PortalFocusEvent) => void) {
+      focusListeners.add(listener);
+      return () => {
+        focusListeners.delete(listener);
+      };
+    },
+    notifyUnderlayFocus(event: PortalFocusEvent) {
+      focusListeners.forEach((listener) => listener(event));
     },
     subscribe(onChange: () => void) {
       listeners.add(onChange);
@@ -325,6 +337,9 @@ export const PortalHost = React.forwardRef(function PortalHost(
       >
         <View
           style={styles.root}
+          onFocusCapture={(event: PortalFocusEvent) => {
+            if (!touch.current) destination.notifyUnderlayFocus(event);
+          }}
           accessibilityElementsHidden={openModal >= 0 || undefined}
           importantForAccessibility={openModal >= 0 ? "no-hide-descendants" : undefined}
         >

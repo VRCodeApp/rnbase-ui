@@ -4,6 +4,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { Text, View } from "react-native";
 import {
   flushOverlayCloseFocus,
+  measureNestedFixtureAnchor,
   nativePointer,
   placeNestedFixturePopover,
   renderUnderPortalHost,
@@ -15,6 +16,90 @@ const hidden = { includeHiddenElements: true };
 afterAll(flushOverlayCloseFocus);
 
 describe("<Popover.Root /> › multiple detached triggers", () => {
+  it("does not apply the trigger-change instant to a prop-driven close after a switch", async () => {
+    const endingInstants: Instant[] = [];
+    const changes = jest.fn();
+    const controls: {
+      setOpen?: (value: boolean) => void;
+      setTrigger?: (value: string) => void;
+    } = {};
+    const first = React.createRef<React.ComponentRef<typeof Popover.Trigger>>();
+    const second = React.createRef<React.ComponentRef<typeof Popover.Trigger>>();
+    function Example() {
+      const [open, setOpen] = React.useState(false);
+      const [triggerId, setTrigger] = React.useState<string | null>(null);
+      controls.setOpen = setOpen;
+      controls.setTrigger = setTrigger;
+      return (
+        <Popover.Root
+          open={open}
+          triggerId={triggerId}
+          onOpenChange={(next, details) => {
+            changes(next, details.reason, details.trigger);
+            if (next) setTrigger(details.trigger === first.current ? "t1" : "t2");
+            setOpen(next);
+          }}
+        >
+          <Popover.Trigger ref={first} id="t1">
+            Trigger 1
+          </Popover.Trigger>
+          <Popover.Trigger ref={second} id="t2">
+            Trigger 2
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner testID="popup-positioner">
+              <Popover.Popup
+                testID="popup"
+                render={(props, state) => {
+                  if (state.transitionStatus === "ending") endingInstants.push(state.instant);
+                  return <View {...props} />;
+                }}
+              >
+                <Text>Content</Text>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      );
+    }
+    await renderUnderPortalHost(<Example />);
+    const firstButton = screen.getByRole("button", { name: "Trigger 1" });
+    const secondButton = screen.getByRole("button", { name: "Trigger 2" });
+    measureNestedFixtureAnchor(firstButton);
+    measureNestedFixtureAnchor(secondButton);
+    await fireEvent.press(firstButton);
+    await placeNestedFixturePopover("Trigger 1", "popup");
+    expect(changes.mock.calls).toEqual([[true, "trigger-press", first.current]]);
+    expect(firstButton).toHaveProp(
+      "accessibilityState",
+      expect.objectContaining({ expanded: true }),
+    );
+
+    await act(() => controls.setTrigger!("t2"));
+    await placeNestedFixturePopover("Trigger 2", "popup");
+    await waitFor(() =>
+      expect(screen.getByTestId("popup")).toHaveProp("data-instant", "trigger-change"),
+    );
+    expect(secondButton).toHaveProp(
+      "accessibilityState",
+      expect.objectContaining({ expanded: true }),
+    );
+
+    endingInstants.length = 0;
+    await act(() => controls.setOpen!(false));
+    await waitFor(() => expect(endingInstants.length).toBeGreaterThan(0));
+    expect(endingInstants).not.toContain("trigger-change");
+    await waitFor(() => expect(screen.queryByTestId("popup", hidden)).toBeNull());
+    await act(() => controls.setOpen!(true));
+    await placeNestedFixturePopover("Trigger 2", "popup");
+    expect(screen.getByTestId("popup")).not.toHaveProp("data-instant");
+    expect(secondButton).toHaveProp(
+      "accessibilityState",
+      expect.objectContaining({ expanded: true }),
+    );
+    expect(changes.mock.calls).toEqual([[true, "trigger-press", first.current]]);
+  });
+
   async function renderHoverDetachedTriggers(popupChildren?: React.ReactNode) {
     const handle = Popover.createHandle<number>();
     const actionsRef = React.createRef<Popover.Root.Actions>();
