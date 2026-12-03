@@ -131,11 +131,6 @@ const behaviorGaps = [
     "The original diagnostics compare actual HTML tags with the owner-stack API removed. Native Field.Label uses its registered control to activate or focus and accepts both native hosts.",
   ),
   ...gaps(
-    "field/control/FieldControl.test.tsx",
-    /validates when Enter does not implicitly submit the form|validates the latest value when Enter does not submit the form/,
-    "Depends on browser Enter keydown and the HTML form's implicit-submission algorithm. Native TextInput submits through submitEditing and its owning Form.",
-  ),
-  ...gaps(
     "checkbox-group/CheckboxGroup.test.tsx",
     /keeps checkbox ids unique in a shared Field.Root during SSR/,
     domHydration,

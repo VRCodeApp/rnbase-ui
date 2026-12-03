@@ -1256,6 +1256,8 @@ const dedicatedCases = {
   "field/control/FieldControl.test.tsx": {
     "field-validation.native.test.tsx": [
       "<Field.Control /> › does not clear errors or validate when change is prevented",
+      "<Field.Control /> › validates when Enter does not implicitly submit the form",
+      "<Field.Control /> › validates the latest value when Enter does not submit the form",
       "<Field.Control /> › validates when a disabled submit button blocks implicit submission",
       "<Field.Control /> › validates once when Enter implicitly submits a form",
       "<Field.Control /> › id › updates the label association when the control is swapped",
@@ -2410,6 +2412,20 @@ const behaviorResiduals = [
       "The fixture delivers ArrowDown to the disabled host, observes a focus request on the exact enabled sibling, then delivers its host focus event. Physical key delivery and OS focus are outside the renderer.",
   },
   ...choiceControls.behaviorResiduals,
+  {
+    file: "src/field/control/FieldControl.test.tsx",
+    line: 455,
+    title: "<Field.Control /> › validates when Enter does not implicitly submit the form",
+    remaining:
+      "The native substitute delivers TextInput keyPress in multiline newline mode and validates the active editor once without submitting. The Android replay observes the actual editor events from Gboard. Two single-line editors do not suppress an RN submitEditing event as they do in the HTML implicit-submit algorithm.",
+  },
+  {
+    file: "src/field/control/FieldControl.test.tsx",
+    line: 506,
+    title: "<Field.Control /> › validates the latest value when Enter does not submit the form",
+    remaining:
+      "A delivered native Enter keyPress in multiline newline mode reaches the enclosing Form handler and validates its committed controlled value once. This adapts the original synthetic DOM keydown. On Android the stock editor's keyPress depends on IME delivery and is distinct from a raw hardware keydown.",
+  },
   {
     file: "src/field/control/FieldControl.test.tsx",
     title: "<Field.Control /> › validates when a disabled submit button blocks implicit submission",

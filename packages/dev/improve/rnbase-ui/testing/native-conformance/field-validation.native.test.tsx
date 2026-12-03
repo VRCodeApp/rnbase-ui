@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View } from "react-native";
+import { TextInput, View } from "react-native";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
@@ -590,21 +590,99 @@ describe("<Field.Control />", () => {
 
   it("validates once when Enter implicitly submits a form", async () => {
     const validate = jest.fn(() => null);
+    const validateSecond = jest.fn(() => null);
     const onSubmit = jest.fn((event: React.FormEvent) => event.preventDefault());
     await render(
       <Form onSubmit={onSubmit}>
         <Field.Root validate={validate}>
           <Field.Control testID="control" defaultValue="a" />
         </Field.Root>
+        <Field.Root validate={validateSecond}>
+          <Field.Control defaultValue="b" />
+        </Field.Root>
         <Button type="submit">submit</Button>
       </Form>,
     );
-    await fireEvent(screen.getByTestId("control"), "submitEditing", {
+    const control = screen.getByTestId("control");
+    await fireEvent(control, "keyPress", { nativeEvent: { key: "Enter" } });
+    expect(validate).not.toHaveBeenCalled();
+    expect(validateSecond).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+    await fireEvent(control, "submitEditing", {
       nativeEvent: { text: "a" },
       preventDefault: jest.fn(),
     });
     expect(validate).toHaveBeenCalledTimes(1);
+    expect(validateSecond).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("validates when Enter does not implicitly submit the form", async () => {
+    const validate = jest.fn(() => null);
+    const onSubmit = jest.fn();
+    await render(
+      <Form onSubmit={onSubmit}>
+        <Field.Root validate={validate}>
+          <Field.Control defaultValue="a" maxLength={1} multiline testID="control" />
+        </Field.Root>
+        <TextInput />
+      </Form>,
+    );
+
+    const control = screen.getByTestId("control");
+    await fireEvent(control, "focus", { nativeEvent: {} });
+    await fireEvent(control, "keyPress", { nativeEvent: { key: "Backspace" } });
+    expect(validate).not.toHaveBeenCalled();
+    await fireEvent(control, "keyPress", { nativeEvent: { key: "Enter" } });
+    await waitFor(() => expect(validate).toHaveBeenCalledTimes(1));
+    expect(validate).toHaveBeenCalledWith("a", expect.anything());
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("validates the latest value when Enter does not submit the form", async () => {
+    const validate = jest.fn((_value: unknown) => null);
+    const onSubmit = jest.fn();
+    const onKeyDown = jest.fn();
+
+    function App() {
+      const [value, setValue] = React.useState("a");
+      return (
+        <Form
+          onKeyDown={(event) => {
+            onKeyDown(event.nativeEvent.key, event.nativeEvent);
+            setValue("");
+          }}
+          onSubmit={onSubmit}
+        >
+          <Field.Root validate={validate}>
+            <Field.Control
+              value={value}
+              onValueChange={setValue}
+              maxLength={1}
+              multiline
+              submitBehavior="newline"
+              testID="control"
+            />
+          </Field.Root>
+          <TextInput />
+        </Form>
+      );
+    }
+
+    await render(<App />);
+    const control = screen.getByTestId("control");
+    expect(control).toHaveDisplayValue("a");
+    await fireEvent(control, "focus", { nativeEvent: {} });
+    const nativeEvent = { key: "Enter", target: 24, timeStamp: 1 };
+    await fireEvent(control, "keyPress", { nativeEvent });
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onKeyDown.mock.calls[0][0]).toBe("Enter");
+    expect(onKeyDown.mock.calls[0][1]).toBe(nativeEvent);
+    expect(control).toHaveDisplayValue("");
+    await waitFor(() => expect(validate).toHaveBeenCalledTimes(1));
+    expect(validate.mock.lastCall?.[0]).toBe("");
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("validates when a disabled submit button blocks implicit submission", async () => {

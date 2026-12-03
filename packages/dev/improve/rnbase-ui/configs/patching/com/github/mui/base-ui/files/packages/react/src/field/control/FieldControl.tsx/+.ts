@@ -7,6 +7,8 @@ export default definePatch({
         "import from @base-ui/utils/useIsoLayoutEffect",
         `import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
+import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
+
 import type { TextInputProps } from "react-native";
 
 import { useControlled } from "@base-ui/utils/useControlled";`,
@@ -14,7 +16,7 @@ import { useControlled } from "@base-ui/utils/useControlled";`,
       module.remove("import from ../root/FieldRoot");
       module.before(
         "import from ../../internals/labelable-provider/LabelableContext",
-        `import { useNativeForm } from "../../internals/form-context/NativeFormContext.native";
+        `import { NativeFormContext, useNativeForm } from "../../internals/form-context/NativeFormContext.native";
 
 import { useNativeFieldForm } from "../../internals/form-context/NativeFieldFormProvider.native";`,
       );
@@ -140,6 +142,7 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
   const disabled = Boolean(fieldDisabled || fieldset?.disabled || item.disabled || disabledProp);
   const name = fieldName ?? nameProp;
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const enclosingForm = React.useContext(NativeFormContext);
   const formOwner = useNativeForm(form, inputRef);
   const enterValidationTimeout = useTimeout();
   useNativeFieldForm(form, inputRef);
@@ -219,6 +222,11 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
     }
   });
 
+  // React Native coerces a single-line "newline" to "blurAndSubmit".
+  const returnInsertsNewline =
+    elementProps.multiline &&
+    (elementProps.submitBehavior ?? (elementProps.blurOnSubmit ? "blurAndSubmit" : "newline")) ===
+      "newline";
   const nativeProps: TextInputProps = {
     editable: !disabled && !componentProps.readOnly,
     accessibilityLabel: label,
@@ -273,6 +281,27 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
         }
       }
     },
+    ...(returnInsertsNewline && {
+      onKeyPress(event) {
+        if (
+          event.nativeEvent.key !== "Enter" ||
+          disabled ||
+          elementProps.editable === false ||
+          componentProps.readOnly ||
+          isNativeEventPrevented(event)
+        ) {
+          return;
+        }
+        const submitCountRef = formOwner?.context.submitCountRef;
+        const before = submitCountRef?.current;
+        enclosingForm?.relayKeyDown(nativeKeyboardEvent(event, event.nativeEvent.key));
+        setTouched(true);
+        // Read after the parent handler and any newline edit update the controlled value.
+        enterValidationTimeout.start(0, () => {
+          if (submitCountRef?.current === before) void validation.commit(getValue());
+        });
+      },
+    }),
     onSubmitEditing(event) {
       if (disabled || isNativeEventPrevented(event)) {
         return;
