@@ -27,6 +27,8 @@ The modal hides the screen log from accessibility while it is open. Read the rec
 
 On iPhone 17e with iOS 27.2 and the public package built at `7f699bf`, a single outside tap dismissed Share and its parent in the contained, detached and multiple variants. Tapping File in each disabled variant left the popup closed. In the first-disabled modes a tap on Edit opened its menu. Tab traversal and screen-reader activation still need device coverage.
 
-The first tap on **Outside field** in the triggerless case closed the popup with `outside-press` while **Before menu** retained focus. A second tap focused **Outside field**. This records the current focus gap on iOS.
+The first tap on **Outside field** in the triggerless case closed the popup with `outside-press` while **Before menu** retained focus. A second tap focused **Outside field**.
+
+A repeat comparison used the same simulator, fixture, and tap at `(195, 318)` on untouched `7f699bf` and the public package built from `251d3b4`. Both opened the triggerless menu with **Before menu** focused. The untouched package recorded one `outside-press` close and retained **Before menu** focus until the second tap. The patched package focused **Outside field** at 2233 ms, recorded one `outside-press` close at 2234 ms, and kept **Outside field** focused through the second tap.
 
 The ContextMenu opened during a long press. The first backdrop touch started 371 milliseconds after opening and ended 449 milliseconds after opening. The popup stayed open in the post-press snapshot. The later touch closed it with `outside-press`. Secondary clicks and Tab chords remain unverified.
