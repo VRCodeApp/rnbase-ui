@@ -229,6 +229,57 @@ public class AndroidMenuTabBridgeTest {
   }
 
   @Test
+  public void forwardTabReturnsToTheOnlyTriggerWhenNoOutsideControlIsEligible() {
+    for (boolean triggerFocusableProp : new boolean[] { true, false }) {
+      LinearLayout root = column();
+      ReactViewGroup trigger = new ReactViewGroup(context);
+      trigger.setId(23);
+      ReactViewManager hostManager = new ReactViewManager();
+      hostManager.setAccessible(trigger, true);
+      hostManager.setFocusable(trigger, triggerFocusableProp);
+      root.addView(trigger, new LinearLayout.LayoutParams(200, 48));
+      RnbaseHardwareKeyScope registration = scope(25);
+      manager.setInputTag(registration, trigger.getId());
+      manager.setMenuTrigger(registration, true);
+      root.addView(registration);
+      RnbaseHardwareKeyScope popup = scope(27);
+      Button inside = button(29);
+      popup.addView(inside);
+      root.addView(popup);
+      arm(popup, trigger, false, inside);
+      mount(root, inside);
+      EventBridge.events.clear();
+
+      assertTrue(popup.dispatchKeyEvent(tab(502, KeyEvent.ACTION_DOWN, false)));
+      assertTarget(inside, null, false);
+      assertTrue(popup.dispatchKeyEvent(tab(502, KeyEvent.ACTION_UP, false)));
+      manager.receiveCommand(registration, "focusMenuTabTarget", JavaOnlyArray.of(inside.getId(), 0));
+      assertSame(trigger, root.findFocus());
+      root.removeView(popup);
+      assertSame(trigger, root.findFocus());
+
+      root.addView(popup);
+      mount(root, inside);
+      EventBridge.events.clear();
+      assertTrue(popup.dispatchKeyEvent(tab(503, KeyEvent.ACTION_DOWN, false)));
+      assertTarget(inside, null, false);
+      Button inserted = button(31);
+      root.addView(inserted, 1);
+      mount(root, inside);
+      manager.receiveCommand(registration, "focusMenuTabTarget", JavaOnlyArray.of(inside.getId(), 0));
+      assertSame(inserted, root.findFocus());
+
+      mount(root, inside);
+      EventBridge.events.clear();
+      assertTrue(popup.dispatchKeyEvent(tab(504, KeyEvent.ACTION_DOWN, false)));
+      assertTarget(inside, inserted, false);
+      root.removeView(inserted);
+      manager.receiveCommand(registration, "focusMenuTabTarget", JavaOnlyArray.of(inside.getId(), inserted.getId()));
+      assertSame(trigger, root.findFocus());
+    }
+  }
+
+  @Test
   public void forwardTabUsesTheOrderCommittedDuringControlledClose() {
     for (String change : new String[] { "disabled", "tabIndex", "hidden", "removed", "inserted", "reordered" }) {
       EventBridge.events.clear();
@@ -287,7 +338,7 @@ public class AndroidMenuTabBridgeTest {
     WritableMap payload = event.internal_getEventData$ReactAndroid();
     assertEquals("Tab", payload.getString("key"));
     assertEquals(source.getId(), payload.getInt("focusedTag"));
-    assertEquals(target.getId(), payload.getInt("menuTabTarget"));
+    assertEquals(target == null ? 0 : target.getId(), payload.getInt("menuTabTarget"));
     assertEquals(backward, payload.getBoolean("shiftKey"));
     assertFalse(payload.getBoolean("repeat"));
   }

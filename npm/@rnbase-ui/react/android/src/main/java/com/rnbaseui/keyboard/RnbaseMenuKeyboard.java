@@ -65,7 +65,9 @@ final class RnbaseMenuKeyboard {
     View anchor = root.findViewById(anchorTag);
     if (!eligible(anchor)) return false;
     View target = event.isShiftPressed() ? anchor : nextAfter(root, anchor);
-    if (target == null || !dispatch.send(event, focused, target.getId())) return false;
+    // Zero asks the trigger registration to search again when the controlled close commits.
+    // Shift+Tab always sends the actual anchor tag, including when a new neighbor appears.
+    if (!dispatch.send(event, focused, target == null ? 0 : target.getId())) return false;
 
     pressed.put(device, event.getDownTime());
     return true;
@@ -111,6 +113,7 @@ final class RnbaseMenuKeyboard {
       View trigger = root.findViewById(triggerTag);
       if (!eligible(trigger)) return;
       target = nextAfter(root, trigger);
+      if (target == null) target = trigger;
     } else {
       target = root.findViewById(destinationTag);
     }
