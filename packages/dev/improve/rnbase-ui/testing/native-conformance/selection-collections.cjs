@@ -1991,6 +1991,9 @@ const nativeContracts = {
   "combobox-chip-activation.native.test.tsx": {
     "does not carry a canceled chip focus request into an external reopen": 1,
   },
+  "select-held-mouse.native.test.tsx": {
+    "<Select.Item /> › quick selection › honors an item click veto on the held native mouse release": 1,
+  },
   "select-alignment.native.test.tsx": {
     "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › opens with a touch press after an unfinished mouse press": 1,
   },

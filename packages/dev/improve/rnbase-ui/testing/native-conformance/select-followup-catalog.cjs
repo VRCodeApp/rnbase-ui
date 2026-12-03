@@ -148,6 +148,29 @@ const replacedOptions = [
 const formFixture = "select-form-state.native.test.tsx";
 const embeddedFixture = "select-embedded.native.test.tsx";
 const selectionsFixture = "select-selection.native.test.tsx";
+const heldMouseFixture = "select-held-mouse.native.test.tsx";
+const genericVirtualClick =
+  "<Select.Item /> › should ignore an unhighlighted item with a generic virtual click";
+const heldItems = [
+  "should not select an item on quick mouseup when showing a placeholder (no null item)",
+  "should not select an unselected item within the selected delay when aligned with the trigger",
+  "should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)",
+  "does not fire click handlers on a disabled item during drag-to-select",
+  "should not select a disabled item via drag-to-select",
+  "should accumulate drag-to-select movement across items",
+  "should select via drag-to-select when hover highlighting is disabled",
+  "focuses the selected item after drag-to-select so arrow navigation continues from it",
+  "should not treat small pointer movement as drag-to-select",
+  "should allow small pointer movement to select after the opening delay",
+  "should ignore an opening click that did not start on the item",
+].map((title) => `<Select.Item /> › quick selection › ${title}`);
+const heldTrigger = [
+  "ignores a later release when the opening press was released immediately",
+  "keeps the popup open when the press slips up to 5px off the trigger",
+  "closes the popup when the press is dragged off the trigger and released",
+].map((title) => `<Select.Trigger /> › releasing the opening press › ${title}`);
+const heldFilter =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › drag to select › keeps focus on the input after drag-to-select";
 const nativeTouchRelease =
   "<Select.Item /> › quick selection › should not select on mouseup that follows a touch interaction";
 const nativeClickCancellation =
@@ -266,16 +289,19 @@ const dedicatedCases = {
   [triggerPath]: {
     [alignmentFixture]: [...triggerSides, ...triggerFocus],
     [selectionsFixture]: [disabledTrigger],
+    [heldMouseFixture]: heldTrigger,
   },
   [filterPath]: {
     [viewportFixture]: [...filterViewport, filterListClass],
     [formFixture]: [filteredForm],
     [exitFixture]: [exits, interruptedExit, clearedQueryExit, inputDuringExit],
     [focusRoutingFixture]: [...filteredFocus, filteredTab],
+    [heldMouseFixture]: [heldFilter],
   },
   [itemPath]: {
     [highlightFixture]: itemFocus,
     [selectionsFixture]: [nativeTouchRelease, nativeClickCancellation],
+    [heldMouseFixture]: [genericVirtualClick, ...heldItems],
   },
   [screenReaderPath]: {
     [selectionsFixture]: screenReader,
@@ -419,6 +445,26 @@ const behaviorResiduals = [
     "Focus returns to the native trigger during retained exit. The replay delivers a queued text edit to the mounted editor, verifies that the query and selection stay unchanged, and selects successfully after reopening. Browser exit-time focus and physical keyboard delivery remain unverified.",
   ),
   ...residual(itemPath, itemFocus, rendererFocus),
+  ...residual(
+    itemPath,
+    [genericVirtualClick],
+    "An unhighlighted native item ignores the generic detail-zero host click and still accepts an explicit accessibility activation. OS-generated virtual clicks and assistive-technology delivery remain unverified.",
+  ),
+  ...residual(
+    itemPath,
+    heldItems,
+    "Replays the originating mouse pointer through the native trigger and option hosts using screen coordinates and the original timing and motion deltas. Checks the resulting selection, callbacks or fixture focus. Hardware hit testing, compatibility-click synthesis and keyboard delivery remain unverified.",
+  ),
+  ...residual(
+    triggerPath,
+    heldTrigger,
+    "Checks delivered releases against a measured 100-by-40 trigger, including the original four- and six-point slips. Native delivery to the trigger after leaving its bounds remains unverified.",
+  ),
+  ...residual(
+    filterPath,
+    [heldFilter],
+    "Replays the held mouse release on Germany and verifies selection while the filter input retains fixture focus. Hardware pointer and focus delivery remain unverified.",
+  ),
   ...residual(
     itemPath,
     [nativeTouchRelease],

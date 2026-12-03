@@ -98,7 +98,7 @@ export default definePatch({
       `
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
-import { nativeSelectInputMethod, selectPopupContains } from '../utils/nativeSelect.native';`,
+import { nativeSelectInputMethod, selectPopupContains, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, startNativeSelectMouse } from '../utils/nativeSelect.native';`,
     );
     replace("const SELECTED_DELAY = 400;");
     replace(
@@ -140,7 +140,7 @@ import { nativeSelectInputMethod, selectPopupContains } from '../utils/nativeSel
     edits.push(
       method("onFocus").replace(`onFocus(event) {
         setFocused(true);
-        if (open && store.context.alignItemWithTriggerActiveRef.current) {
+        if (open && store.context.alignItemWithTriggerActiveRef.current && !isNativeSelectOpeningMouse(store)) {
           store.setOpen(false, createChangeEventDetails(REASONS.none, event.nativeEvent));
         }
         store.set('forceMounted', true);
@@ -153,6 +153,13 @@ import { nativeSelectInputMethod, selectPopupContains } from '../utils/nativeSel
     edits.push(
       method("onMouseDown").replace(`onPointerDown(event) {
         nativeSelectInputMethod.set(store, event.nativeEvent.pointerType);
+        startNativeSelectMouse(store, event, disabled);
+      },
+      onPointerUp(event) {
+        releaseNativeSelectMouseTrigger(store, event);
+      },
+      onPointerCancel(event) {
+        releaseNativeSelectMouseTrigger(store, event, true);
       }`),
     );
     const triggerProps = find("mergeProps<'button'>(triggerProps, $$$ARGS)").field("arguments");

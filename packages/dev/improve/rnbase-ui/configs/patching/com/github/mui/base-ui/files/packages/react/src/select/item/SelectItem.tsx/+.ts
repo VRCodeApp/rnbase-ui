@@ -16,7 +16,7 @@ export default definePatch({
 import { removeItem } from '../../internals/itemEquality';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { mergeProps } from '../../merge-props';
-import { getNativeSelectItemText, useNativeSelectItemRef } from '../utils/nativeSelect.native';`,
+import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemRef, moveNativeSelectMouse, releaseNativeSelectMouseItem, resetNativeSelectMouse, suppressNativeSelectOpeningPress } from '../utils/nativeSelect.native';`,
     );
     const collection = find("const listItem = useCompositeListItem($PARAMS);");
     edits.push(collection.replace(""));
@@ -43,7 +43,7 @@ import { getNativeSelectItemText, useNativeSelectItemRef } from '../utils/native
     replace("function resetDragMovement() { $$$BODY }");
     replace(
       "[itemProps, defaultProps, elementProps, getButtonProps]",
-      "[itemProps, defaultProps, elementProps, open ? undefined : { focusable: false }, getButtonProps]",
+      "[itemProps, defaultProps, elementProps, open ? undefined : { focusable: false }, getItemButtonProps]",
     );
     replace(
       "if (selectDisabled || readOnly) { return; }",
@@ -64,7 +64,26 @@ import { getNativeSelectItemText, useNativeSelectItemRef } from '../utils/native
       }
     },
     onClick(event) {
+      const native = event.nativeEvent as PointerEvent & { key?: string; actionName?: string };
+      if (!highlighted && native.detail === 0 && native.pointerType === undefined && !native.key && !native.actionName) return;
       commitSelection(event.nativeEvent);
+    },
+    onPointerDown() {
+      resetNativeSelectMouse(store);
+    },
+    onPointerCancel() {
+      resetNativeSelectMouse(store);
+    },
+    onPointerEnter(event) {
+      moveNativeSelectMouse(store, event, true);
+    },
+    onPointerMove(event) {
+      moveNativeSelectMouse(store, event);
+    },
+    onPointerUp(event) {
+      if (!releaseNativeSelectMouseItem(store, event, selected) || disabled) return;
+      if (!store.context.filterable) event.currentTarget.focus();
+      activateNativeSelectItem(event.currentTarget, event);
     },
   };`,
     );
@@ -77,7 +96,16 @@ import { getNativeSelectItemText, useNativeSelectItemRef } from '../utils/native
     };
     handlers.onPress?.(event);
     handlers.onClick?.(event as never);
-  });`,
+  });
+  function getItemButtonProps(props: HTMLProps) {
+    const { onClick, ...rest } = getButtonProps(props);
+    return {
+      ...rest,
+      onClick(event: React.MouseEvent) {
+        if (!suppressNativeSelectOpeningPress(store, event)) onClick?.(event as never);
+      },
+    };
+  }`,
     );
     return root.commitEdits(edits);
   },
