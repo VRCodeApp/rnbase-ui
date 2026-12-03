@@ -272,6 +272,25 @@ describe("FloatingFocusManager", () => {
         await waitFor(() => expectFocusRequest(requests, "reference"));
         expect(choose).toHaveBeenCalledTimes(1);
       });
+
+      it("resets close modality between keep-mounted open sessions", async () => {
+        const requests = observeFocusRequests();
+        const choose = jest.fn(() => true);
+        await render(<FocusApp initialFocus="first" returnFocus={choose} />);
+        await press("reference");
+        await waitFor(() => expectFocusRequest(requests, "one"));
+        await escape();
+        await waitFor(() => expectFocusRequest(requests, "reference"));
+        await press("reference");
+        await waitFor(() => expectFocusRequest(requests, "one"));
+        await press("other");
+        await waitFor(() => expectFocusRequest(requests, "reference"));
+        await press("reference");
+        await waitFor(() => expectFocusRequest(requests, "one"));
+        await escape();
+        await waitFor(() => expectFocusRequest(requests, "reference"));
+        expect(choose.mock.calls).toEqual([["keyboard"], ["touch"], ["keyboard"]]);
+      });
     });
   });
 });
@@ -290,20 +309,5 @@ describe("native floating focus routes", () => {
     await press("reference");
     await waitFor(() => expectFocusRequest(requests, "floating"));
     expect(choose.mock.calls).toEqual([["touch"], ["keyboard"]]);
-  });
-
-  it("resets close modality between kept-mounted native open sessions", async () => {
-    const requests = observeFocusRequests();
-    const choose = jest.fn(() => true);
-    await render(<FocusApp initialFocus="first" returnFocus={choose} />);
-    await press("reference");
-    await waitFor(() => expectFocusRequest(requests, "one"));
-    await escape();
-    await waitFor(() => expectFocusRequest(requests, "reference"));
-    await press("reference");
-    await waitFor(() => expectFocusRequest(requests, "one"));
-    await press("other");
-    await waitFor(() => expectFocusRequest(requests, "reference"));
-    expect(choose.mock.calls).toEqual([["keyboard"], ["touch"]]);
   });
 });

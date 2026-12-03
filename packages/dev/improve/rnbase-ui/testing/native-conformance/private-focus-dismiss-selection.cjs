@@ -3,6 +3,7 @@ const focusPath = prefix + "focus/FloatingFocusManager.test.tsx";
 const dismissPath = prefix + "interactions/useDismiss.test.tsx";
 const focusFile = "utility-floating-focus-manager.native.test.tsx";
 const dismissFile = "utility-use-dismiss.native.test.tsx";
+const hostFile = "utility-popup-native-host.native.test.tsx";
 
 const focusCases = new Map(
   [
@@ -45,6 +46,11 @@ const focusCases = new Map(
       "disabled",
       "when false",
       "The native renderer observes the default request to the floating host. Physical focus delivery remains device-only.",
+    ],
+    [
+      "disabled",
+      "resets close modality between keep-mounted open sessions",
+      "The kept-mounted native manager returns focus with keyboard, touch after a programmatic close, and keyboard after a new Escape in successive sessions. DOM pointerdown and click detail classification, HTMLElement.focus options, and physical focus remain separate.",
     ],
     [
       "disabled",
@@ -145,14 +151,66 @@ const dismissCases = new Map(
   ].map(([title, remaining]) => ["useDismiss › " + title, remaining]),
 );
 
+const focusHostCases = new Map(
+  [
+    [
+      "fallback to floating element when it has no tabbable content",
+      "The packed Dialog requests native accessibility focus for its popup when it contains only text. System Tab and Shift+Tab after the focus request remain device behavior.",
+    ],
+    [
+      "true - applies aria-hidden to outside nodes",
+      "The native modal hides the reference and both outside controls through PortalHost accessibility, then exposes them after Escape. Per-element DOM marking and the browser live-region exception remain separate.",
+    ],
+    [
+      "false - does not apply inert to outside nodes",
+      "The public nonmodal Dialog leaves outside controls exposed and they receive presses. The outside press also dismisses the popup. Browser inert marker placement remains separate.",
+    ],
+  ].map(([title, remaining]) => [
+    "FloatingFocusManager › JSDOM-only coverage › prop: modal › " + title,
+    remaining,
+  ]),
+);
+
+const dismissHostCases = new Map(
+  [
+    [
+      "prop: bubbles › prop: bubbles.escapeKey › without PopupTree",
+      "Focusing the public Tooltip trigger opens a child layer. The delivered Escape closes only that child without an explicit PopupTree. Browser focus dispatch and physical keyboard delivery remain separate.",
+    ],
+    [
+      "outsidePressEvent: intentional › dragging outside the floating element does not close",
+      "A touch beginning inside the public Popover and moving outside leaves it open. Native PortalHost handles the touch sequence. The browser's intentional mouse mode and mouse-up dispatch remain separate.",
+    ],
+    [
+      "outsidePressEvent: intentional › dragging inside the floating element does not close",
+      "A touch starting outside and moving into the Popover does not dismiss it. Browser mouse-up and the follow-on click on the common ancestor remain separate.",
+    ],
+    [
+      "outsidePressEvent: intentional › dragging outside the floating element then clicking outside closes",
+      "The native inside-origin drag preserves the Popover and a separate outside tap dismisses it once. Browser compatibility clicks and intentional mouse press bookkeeping remain separate.",
+    ],
+    [
+      "outsidePressEvent: intentional › cancelled press does not count as an outside press",
+      "The native portal ignores a touch end following cancellation, then dismisses on a new completed outside tap. The original uses browser pointer cancellation and a later mouse click.",
+    ],
+  ].map(([title, remaining]) => ["useDismiss › " + title, remaining]),
+);
+
 const dedicatedCases = {
-  [focusPath]: { [focusFile]: [...focusCases.keys()] },
-  [dismissPath]: { [dismissFile]: [...dismissCases.keys()] },
+  [focusPath]: { [focusFile]: [...focusCases.keys()], [hostFile]: [...focusHostCases.keys()] },
+  [dismissPath]: {
+    [dismissFile]: [...dismissCases.keys()],
+    [hostFile]: [...dismissHostCases.keys()],
+  },
 };
 
 const behaviorResiduals = [
-  ...[...focusCases].map(([title, remaining]) => ({ file: "src/" + focusPath, title, remaining })),
-  ...[...dismissCases].flatMap(([title, remaining]) =>
+  ...[...focusCases, ...focusHostCases].map(([title, remaining]) => ({
+    file: "src/" + focusPath,
+    title,
+    remaining,
+  })),
+  ...[...dismissCases, ...dismissHostCases].flatMap(([title, remaining]) =>
     remaining ? [{ file: "src/" + dismissPath, title, remaining }] : [],
   ),
 ];
@@ -160,7 +218,6 @@ const behaviorResiduals = [
 const nativeContracts = {
   [focusFile]: {
     "native floating focus routes › resolves initial focus with the current open interaction": 1,
-    "native floating focus routes › resets close modality between kept-mounted native open sessions": 1,
   },
   [dismissFile]: {
     "native dismissal routes › consumes Android Back when a bubbling root accepts dismissal": 1,
@@ -182,7 +239,7 @@ function unported(reason) {
 
 function disposition(file, title) {
   if (file === "src/" + focusPath) {
-    if (focusCases.has(title)) {
+    if (focusCases.has(title) || focusHostCases.has(title)) {
       return {
         coverageScope: "native-internal",
         exactNativeTitles: true,
@@ -198,6 +255,23 @@ function disposition(file, title) {
         "Exercises DOM focus guards, iframe navigation, or browser focus markup. The native focus manager does not emit those nodes or attributes.",
       );
     }
+    if (/default behavior focuses the (first tabbable|checked radio)/.test(title)) {
+      return unported(
+        "The native focus manager targets an explicit ref or the floating host. It does not enumerate DOM tabbables or select a checked radio from a named DOM group.",
+      );
+    }
+    if (/same frame as the Tab|prop: modal › when (true|false)/.test(title)) {
+      return unported(
+        "The pinned declaration exercises real forward and reverse Tab, wrapping, or closing on focus leaving the popup. Native accessibility exposure is covered separately, and platform focus traversal remains unverified.",
+      );
+    }
+    if (
+      title.endsWith("uses the latest explicitReturnFocus value without moving focus while open")
+    ) {
+      return unported(
+        "The native manager reads current returnFocus values but has no separate explicitReturnFocus option. The native response to changing returnFocus itself is covered.",
+      );
+    }
     if (/focusVisible|preventScroll/.test(title)) {
       return browserOnly(
         "Asserts options on HTMLElement.focus. The native focus manager issues native host focus and accessibility focus requests.",
@@ -208,7 +282,7 @@ function disposition(file, title) {
     );
   }
   if (file === "src/" + dismissPath) {
-    if (dismissCases.has(title)) {
+    if (dismissCases.has(title) || dismissHostCases.has(title)) {
       return {
         coverageScope: "native-internal",
         exactNativeTitles: true,
@@ -218,6 +292,20 @@ function disposition(file, title) {
     if (/as passive|prop: capture|third party elements|shadow root/.test(title)) {
       return browserOnly(
         "Asserts browser listener capture, a DOM marker, or shadow-root routing absent from the selected native useDismiss module.",
+      );
+    }
+    if (
+      title.endsWith(
+        "does not dismiss with the escape key that ends a composition spanning a reopen",
+      )
+    ) {
+      return browserOnly(
+        "Asserts Safari's ordering of document compositionend before the Escape keydown. The native popup hardware bridge never receives those document composition events.",
+      );
+    }
+    if (/IME|composition spans a reopen/.test(title)) {
+      return unported(
+        "The pinned native popup hardware bridge delivers key, modifiers, and repeat state without IME composition lifecycle samples. The physical keyboard interaction during active composition remains unverified.",
       );
     }
     if (
