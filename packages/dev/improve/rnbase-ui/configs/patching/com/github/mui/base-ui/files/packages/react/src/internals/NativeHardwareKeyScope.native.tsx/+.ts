@@ -91,6 +91,9 @@ export const NativePopoverFocusContext = React.createContext<{
   register: (popupTag: number) => () => void;
   focus: (popupTag: number, targetTag: number) => boolean;
 } | null>(null);
+export const NativeRetainedEscapeTabContext = React.createContext<
+  ((anchorTag: number | undefined) => void) | null
+>(null);
 
 let nextPopoverTabBinding = 0;
 
@@ -119,6 +122,7 @@ interface ScopeProps extends ViewProps {
   menuTrigger?: boolean | undefined;
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
   menuTabAnchor?: NativeMenuTabAnchor | undefined;
+  retainedExitTabAnchor?: number | undefined;
   dialogKeyboardMode?: "trap" | "modal" | undefined;
   textInputMode?: "editable" | "readonly" | "disabled" | undefined;
   readOnlyText?: string | undefined;
@@ -145,6 +149,7 @@ export const hasNativeMenuTab = scopeProps?.menuTabAnchor != null;
 export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const hasNativeOtpComposition = scopeProps?.otpComposition != null;
 const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
+const hasNativeRetainedEscapeTab = scopeProps?.retainedExitTabAnchor != null;
 const hasNativeComboboxTab = scopeProps?.comboboxTabBindings != null;
 const hasNativeSliderThumb = scopeProps?.sliderThumb != null;
 const popoverFocusCommands = scopeProps?.popoverFocusTag != null
@@ -612,6 +617,7 @@ export function NativeHardwarePopup({
       },
     };
   }, []);
+  const [retainedExitTabAnchor, setRetainedExitTabAnchor] = React.useState<number>();
   useMenuFocusRegistration(scopeRef, open ? menuTargets : noTargets);
   const activeDialogMode = dialogCommands && open ? dialogKeyboardMode : undefined;
   React.useLayoutEffect(() => {
@@ -642,6 +648,7 @@ export function NativeHardwarePopup({
       keyBindings={open ? escape : none}
       menuBindings={menuBindings}
       menuTabAnchor={open ? menuTabAnchor : undefined}
+      retainedExitTabAnchor={hasNativeRetainedEscapeTab && !open ? retainedExitTabAnchor : undefined}
       dialogKeyboardMode={activeDialogMode}
       popoverFocusTag={open ? popoverFocusTag : undefined}
       style={StyleSheet.absoluteFill}
@@ -657,7 +664,9 @@ export function NativeHardwarePopup({
       }}
     >
       <NativePopoverFocusContext.Provider value={popoverFocus}>
-        {children}
+        <NativeRetainedEscapeTabContext.Provider value={hasNativeRetainedEscapeTab ? setRetainedExitTabAnchor : null}>
+          {children}
+        </NativeRetainedEscapeTabContext.Provider>
       </NativePopoverFocusContext.Provider>
     </HardwareScope>
   );

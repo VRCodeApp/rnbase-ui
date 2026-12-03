@@ -51,8 +51,13 @@ export default definePatch({
       "Menu FocusManager",
     );
     after(
+      find("const mounted = store.useState('mounted');"),
+      "\n  const modal = store.useState('modal');",
+    );
+    after(
       requireNode(manager.field("name"), "name"),
       `
+      retainedEscapeStore={!modal && !virtualFocus && parent.type === undefined && finalFocus === undefined ? store : undefined}
       preserveFocusOnFocusOut={
         virtualFocus ? finalFocus === undefined : Platform.OS === 'android' && parent.type !== 'context-menu'
       }

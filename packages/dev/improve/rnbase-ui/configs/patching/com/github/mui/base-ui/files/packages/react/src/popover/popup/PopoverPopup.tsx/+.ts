@@ -175,7 +175,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     );
     addAfter(
       focusManager.field("name")!,
-      " restorePreviousTrigger hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates}",
+      " restorePreviousTrigger hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates} retainedEscapeStore={modal === false && finalFocus === undefined ? store : undefined}",
     );
     addAfter(
       one(

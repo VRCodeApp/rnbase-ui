@@ -344,6 +344,7 @@ export default definePatch({
   hasNativeHardwareMenuTarget,
   NativePopoverFocusContext,
   nativeHardwareMenuTag,
+  NativeRetainedEscapeTabContext,
 } from "../../../internals/NativeHardwareKeyScope.native";
 
 import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
@@ -382,6 +383,12 @@ export type NativeOverlayFocus =
   | React.RefObject<NativeFocusTarget | null>
   | ((type: InteractionType) => NativeFocusTarget | boolean | null | void);
 
+interface RetainedEscapeStore {
+  select(key: "mounted" | "preventUnmountingOnClose"): boolean;
+  subscribe(listener: () => void): () => void;
+  context: { popupRef: React.RefObject<HTMLElement | null> };
+}
+
 export type FloatingFocusManagerProps = Omit<
   SharedFocusManagerProps,
   "initialFocus" | "returnFocus"
@@ -396,6 +403,7 @@ export type FloatingFocusManagerProps = Omit<
   restoreItemTrigger?: boolean | undefined;
   preserveFocusOnFocusOut?: boolean | undefined;
   restoreFocusOnTabClose?: boolean | undefined;
+  retainedEscapeStore?: RetainedEscapeStore | undefined;
 };
 
 const previousTriggerByStore = new WeakMap<object, NativeFocusTarget>();
@@ -562,6 +570,7 @@ function useNativeFocusBoundary(
   restoreItemTrigger = false,
   preserveFocusOnFocusOut = false,
   restoreFocusOnTabClose = false,
+  retainedEscapeStore,
   openInteractionType,
   previousFocusableElement,
 }: FloatingFocusManagerProps) `,
@@ -576,6 +585,8 @@ function useNativeFocusBoundary(
 const element = store.useState("positionerElement");
 
 const focusScope = React.useContext(NativeOverlayFocusContext);
+const setRetainedEscapeTab = React.useContext(NativeRetainedEscapeTabContext);
+const cancelRetainedEscape = React.useRef<(() => void) | null>(null);
 const recoveryPopup = restoreFocus === "popup" ? getNativeFocusTarget(hiddenFocusPopup) : null;
 const popoverFocus = React.useContext(NativePopoverFocusContext);
 const recoveryPopupTag = popoverFocus ? nativeHardwareMenuTag(recoveryPopup as HTMLElement | null) : null;
@@ -612,6 +623,8 @@ const focusCycle = React.useRef(0);
 const closeType = React.useRef<InteractionType>("touch");
 const focusOutKind = React.useRef<"outside" | "tab" | null>(null);
 const closedFromMouseLeave = React.useRef(false);
+const closingFromEscape = React.useRef(false);
+const openedByPointer = React.useRef(false);
 
 React.useLayoutEffect(() => {
     const events = store.context.events;
@@ -632,6 +645,8 @@ React.useLayoutEffect(() => {
           (details.reason === "item-press" && event != null &&
             (isNativeKeyboardActivation(event) || "key" in event || event.type?.startsWith("key")));
         closeType.current = itemPress ?? triggerPress ?? (keyboard ? "keyboard" : "touch");
+        closingFromEscape.current = details.reason === REASONS.escapeKey &&
+          event != null && "key" in event && event.key === "Escape";
         focusOutKind.current = tabClose ? "tab" : focusOut ? "outside" : null;
         const pointerType = event && "pointerType" in event ? event.pointerType : undefined;
         // React Native can omit the event type from the pointer payload.
@@ -753,6 +768,37 @@ const restoreAfterClose = useStableCallback(
       const inputAtClose = TextInput.State.currentlyFocusedInput();
       const interactions = focusScope?.current.interactions;
       const run = () => restore(cycle, inputAtClose, interactions, hardwareReturnFocus);
+      if (retainedEscapeStore && setRetainedEscapeTab && focusScope &&
+          closingFromEscape.current && openedByPointer.current && retainedEscapeStore.select("mounted")) {
+        const anchorTag = nativeHardwareMenuTag(returnTarget.current as HTMLElement | null);
+        const popup = retainedEscapeStore.context.popupRef.current;
+        const waitsForExit = retainedEscapeStore.select("preventUnmountingOnClose") ||
+          (!globalThis.BASE_UI_ANIMATIONS_DISABLED && typeof popup?.getAnimations === "function");
+        if (anchorTag != null && waitsForExit) {
+          const focusedAtClose = getNativeFocusTarget(inputAtClose ?? focusScope.current.focused);
+          if (focusedAtClose && popup?.contains && !popup.contains(focusedAtClose as unknown as Node)) return;
+
+          // Only release the default return when the root finishes its retained close.
+          // A delivered focus change may happen without a new input event.
+          const unsubscribe = retainedEscapeStore.subscribe(() => {
+            if (!store.select("open") && retainedEscapeStore.select("mounted")) return;
+            cancelRetainedEscape.current?.();
+            if (!store.select("open")) {
+              queueMicrotask(() => {
+                const focused = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? focusScope.current.focused);
+                if (!focused || focused === focusedAtClose || popup?.contains?.(focused as unknown as Node)) run();
+              });
+            }
+          });
+          cancelRetainedEscape.current = () => {
+            unsubscribe();
+            cancelRetainedEscape.current = null;
+            setRetainedEscapeTab(undefined);
+          };
+          setRetainedEscapeTab(anchorTag);
+          return;
+        }
+      }
       if ((wasModal.current || restoreOnUnmount) && deferNativeOverlayFocus(store, run)) {
         return;
       }
@@ -796,11 +842,15 @@ React.useLayoutEffect(() => {
     };
   }, [restoreAfterClose, restoreOnUnmount]);
 
+React.useLayoutEffect(() => () => cancelRetainedEscape.current?.(), []);
+
 React.useLayoutEffect(() => {
     if (!open || disabled) {
       return;
     }
     const programmatic = openInteractionType === null;
+    openedByPointer.current = openInteractionType === "mouse" || openInteractionType === "touch" ||
+      openInteractionType === "pen";
     const changedAnchor = returnTarget.current !== anchor;
     if (!wasOpen.current) {
       previousItemClose.current = restoreItemTrigger && focusScope
