@@ -165,7 +165,120 @@ it.each([
   },
 );
 
+it("does not let a decisive drawer release overtake a committed cross-axis scroll", async () => {
+  const { start, move, scroll, releaseWithoutMove, onOpenChange, expectSwiping } = await drawer(
+    "right",
+    false,
+  );
+  await start(100, 100);
+  await move(100, 97);
+  await fireEvent(scroll, "scrollBeginDrag", {
+    nativeEvent: { contentOffset: { x: 0, y: 4 } },
+  });
+  await nativeBubble(scroll, "onTouchEnd", { nativeEvent: { touches: [] } });
+  await releaseWithoutMove(245, 96);
+  expectSwiping(false);
+  expect(onOpenChange).not.toHaveBeenCalled();
+});
+
 describe("<Drawer.Viewport />", () => {
+  it("yields the gesture when the browser commits to a native cross-axis scroll", async () => {
+    const { start, move, release, scroll, expectSwiping, onOpenChange } = await drawer(
+      "right",
+      false,
+    );
+    await start(100, 100);
+    await move(100, 97);
+    expectSwiping(false);
+    await fireEvent(scroll, "scrollBeginDrag", {
+      nativeEvent: { contentOffset: { x: 0, y: 4 } },
+    });
+    await move(140, 96);
+    expectSwiping(false);
+    await release(140, 96);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await fireEvent(scroll, "scrollEndDrag", {
+      nativeEvent: { contentOffset: { x: 0, y: 4 } },
+    });
+    await start(100, 100);
+    await move(140, 100);
+    expectSwiping(true);
+    await release(140, 100);
+  });
+
+  it("keeps driving a claimed drag through a non-cancelable touchmove", async () => {
+    const { start, move, release, scroll, expectHorizontalPosition, expectSwiping } = await drawer(
+      "right",
+      false,
+    );
+    await start(100, 100);
+    await move(150, 100);
+    expectSwiping(true);
+    expectHorizontalPosition(50);
+    await move(200, 100);
+    expectHorizontalPosition(100);
+
+    // A native ScrollView can deliver its begin-drag event after responder grant.
+    await fireEvent(scroll, "scrollBeginDrag", {
+      nativeEvent: { contentOffset: { x: 0, y: 1 } },
+    });
+    await move(250, 100);
+    expectHorizontalPosition(150);
+    await move(300, 100);
+    expectHorizontalPosition(200);
+    await release(300, 100);
+    expectSwiping(false);
+  });
+
+  it("prevents touchmove when a scrollable ancestor wraps the popup at the top", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    await render(
+      <Drawer.Root open modal={false} swipeDirection="down">
+        <Drawer.Portal>
+          <Drawer.Backdrop testID="backdrop" />
+          <Drawer.Viewport testID="viewport">
+            <Drawer.Content render={<ScrollView testID="ancestor" style={{ height: 40 }} />}>
+              <Drawer.Popup testID="popup">
+                <Drawer.Content>
+                  <View testID="item" style={{ height: 120 }} />
+                </Drawer.Content>
+              </Drawer.Popup>
+            </Drawer.Content>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>,
+    );
+    const viewport = screen.getByTestId("viewport");
+    const item = screen.getByTestId("item");
+    const scroll = screen.getByTestId("ancestor");
+    const backdrop = screen.getByTestId("backdrop", { includeHiddenElements: true });
+    await layoutDrawer(item, viewport);
+    async function offset(y: number) {
+      await fireEvent.scroll(scroll, {
+        nativeEvent: {
+          contentOffset: { x: 0, y },
+          contentSize: { width: 200, height: 120 },
+          layoutMeasurement: { width: 200, height: 40 },
+        },
+      });
+    }
+    await offset(40);
+    await nativeDrawerPointer(viewport, "down", { clientX: 0, clientY: 0 });
+    await nativeDrawerPointer(viewport, "move", { clientX: 0, clientY: 10 });
+    expect(scroll.props.scrollEnabled).not.toBe(false);
+    expect(backdrop).not.toHaveProp("data-swiping");
+    await nativeDrawerPointer(viewport, "up", { clientX: 0, clientY: 10 });
+
+    await offset(0);
+    await nativeDrawerPointer(viewport, "down", { clientX: 0, clientY: 0 });
+    await nativeDrawerPointer(viewport, "move", { clientX: 0, clientY: 10 });
+    expect(scroll).toHaveProp("scrollEnabled", false);
+    expect(backdrop).toHaveProp("data-swiping", "");
+    await nativeDrawerPointer(viewport, "cancel", { clientX: 0, clientY: 10 });
+    expect(scroll.props.scrollEnabled).not.toBe(false);
+  });
+
   async function plainViewport(onOpenChange?: Drawer.Root.Props["onOpenChange"]) {
     await render(
       <Drawer.Root open modal={false} swipeDirection="down" onOpenChange={onOpenChange}>

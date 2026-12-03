@@ -373,6 +373,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const androidRetryTitle =
     "alignment on Android › re-issues a canceled alignment scroll within a few frames";
   const scrollOwnershipResiduals = {
+    "yields the gesture when the browser commits to a native cross-axis scroll":
+      "The native ScrollView's begin-drag event retains this contact even after a decisive Drawer-axis move. A fresh contact can still claim the Drawer. Browser non-cancelable dispatch and OS responder timing remain open.",
+    "keeps driving a claimed drag through a non-cancelable touchmove":
+      "An already-claimed native Drawer keeps moving with each sample across a late ScrollView begin-drag event. DOM default prevention and OS delivery of the competing event remain open.",
+    "prevents touchmove when a scrollable ancestor wraps the popup at the top":
+      "The Android responder branch leaves an ancestor ScrollView enabled away from the dismiss edge and reserves it at the top until cancellation. Browser default prevention and Android touch interception remain open.",
     "does not hijack cross-axis gestures from mixed-axis scroll containers":
       "Nested native vertical and horizontal ScrollViews retain the cross-dominant drag without a Drawer swipe or snap request. Browser dual-axis overflow and device scroll movement remain open.",
     "leaves pinch-zoom touchmove to the browser":
@@ -497,6 +503,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   nativeContracts["drawer-scroll-gestures.native.test.tsx"] = {
     "keeps an unattributed snap gesture with a cross-axis native ScrollView": 1,
     "honors ScrollView ownership on a release without an earlier move ($name)": 3,
+    "does not let a decisive drawer release overtake a committed cross-axis scroll": 1,
   };
   nativeContracts[keyboardFixture] = {
     ...nativeContracts[keyboardFixture],

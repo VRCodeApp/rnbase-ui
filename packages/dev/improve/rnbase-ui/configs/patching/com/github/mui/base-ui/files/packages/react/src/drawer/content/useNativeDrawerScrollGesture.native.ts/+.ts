@@ -17,11 +17,13 @@ import {
   isHorizontalDrawer,
   scrollGesture,
   scrollTargets,
+  type NativeScrollContact,
 } from "../viewport/useNativeDrawerPan.native";
 
 export function useNativeDrawerScrollGesture(props: ScrollViewProps) {
   const { swipeDirection } = useDrawerRootContext();
   const scroll = React.useRef({ offset: 0, viewportSize: 0, contentSize: 0 });
+  const scrollContact = React.useRef<NativeScrollContact | null>(null);
   const edgeTouch = React.useRef<{ primary: number; cross: number; claimed: boolean } | null>(null);
   const [reserved, setReserved] = React.useState(false);
   const horizontal = isHorizontalDrawer(swipeDirection);
@@ -61,13 +63,21 @@ export function useNativeDrawerScrollGesture(props: ScrollViewProps) {
   });
 
   React.useLayoutEffect(() => {
+    scrollContact.current = null;
     restoreScroll();
   }, [restoreScroll, scrollEnabled, scrollOnDrawerAxis, swipeDirection]);
 
   function onTouchStart(event: GestureResponderEvent) {
     const { pageX, pageY, touches } = event.nativeEvent;
-    if (scrollEnabled) {
-      scrollTargets.add(event.nativeEvent);
+    if (scrollEnabled && (touches?.length ?? 1) === 1) {
+      const contact = { scrolling: false };
+      scrollContact.current = contact;
+      const contacts = scrollTargets.get(event.nativeEvent);
+      if (contacts) {
+        contacts.push(contact);
+      } else {
+        scrollTargets.set(event.nativeEvent, [contact]);
+      }
     }
     if (!scrollOnDrawerAxis || scrollGesture.has(event.nativeEvent)) {
       return;
@@ -119,9 +129,18 @@ export function useNativeDrawerScrollGesture(props: ScrollViewProps) {
   return {
     reserved,
     onScroll: scrollOnDrawerAxis ? onScroll : undefined,
+    onScrollBeginDrag() {
+      // Same-axis content can still hand the gesture back at its dismiss edge.
+      if (!scrollOnDrawerAxis && scrollContact.current) {
+        scrollContact.current.scrolling = true;
+      }
+    },
     onTouchStart,
     onTouchMove: scrollOnDrawerAxis ? onTouchMove : undefined,
-    onTouchEnd: scrollOnDrawerAxis ? restoreScroll : undefined,
+    onTouchEnd() {
+      scrollContact.current = null;
+      restoreScroll();
+    },
     onLayout: scrollOnDrawerAxis
       ? (event: LayoutChangeEvent) => {
           const { width, height } = event.nativeEvent.layout;

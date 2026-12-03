@@ -49,12 +49,11 @@ function NativeDrawerKeyboardScrollView({ element }: { element: ScrollElement })
             keyboard.onFocusChange();
           }
         : props.onBlur,
-      onScrollBeginDrag: enabled
-        ? (event) => {
-            keyboard.onScrollBeginDrag();
-            props.onScrollBeginDrag?.(event);
-          }
-        : props.onScrollBeginDrag,
+      onScrollBeginDrag(event) {
+        gesture.onScrollBeginDrag();
+        if (enabled) keyboard.onScrollBeginDrag();
+        props.onScrollBeginDrag?.(event);
+      },
       onScrollEndDrag: enabled
         ? (event) => {
             keyboard.onScrollEndDrag();
@@ -71,11 +70,11 @@ function NativeDrawerKeyboardScrollView({ element }: { element: ScrollElement })
       },
       onTouchEnd(event) {
         props.onTouchEnd?.(event);
-        gesture.onTouchEnd?.();
+        gesture.onTouchEnd();
       },
       onTouchCancel(event) {
         props.onTouchCancel?.(event);
-        gesture.onTouchEnd?.();
+        gesture.onTouchEnd();
       },
       onScroll(event) {
         keyboard.offset.current = event.nativeEvent.contentOffset.y;

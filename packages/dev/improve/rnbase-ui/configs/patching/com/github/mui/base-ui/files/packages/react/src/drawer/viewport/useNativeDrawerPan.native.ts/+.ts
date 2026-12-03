@@ -46,7 +46,7 @@ type Drag = {
   velocity: number;
   stationary: boolean;
   attributed: boolean;
-  overScrollView: boolean;
+  scrollContacts: NativeScrollContact[] | undefined;
   scroll: ScrollGesture | undefined;
 };
 type ScrollGesture = {
@@ -54,10 +54,18 @@ type ScrollGesture = {
   onClaim(): void;
   onEnd(): void;
 };
+export type NativeScrollContact = { scrolling: boolean };
 
 // Drawer.Content supplies the current scroll bounds from its native render target.
 export const scrollGesture = new WeakMap<GestureResponderEvent["nativeEvent"], ScrollGesture>();
-export const scrollTargets = new WeakSet<GestureResponderEvent["nativeEvent"]>();
+export const scrollTargets = new WeakMap<
+  GestureResponderEvent["nativeEvent"],
+  NativeScrollContact[]
+>();
+
+function hasNativeScrollOwner(gesture: Drag) {
+  return !gesture.attributed && gesture.scrollContacts?.some((contact) => contact.scrolling);
+}
 
 export function useNativeDrawerPan({
   direction,
@@ -129,14 +137,15 @@ export function useNativeDrawerPan({
         velocity: 0,
         stationary: false,
         attributed: false,
-        overScrollView: scrollTargets.has(event.nativeEvent),
+        scrollContacts: scrollTargets.get(event.nativeEvent),
         scroll: scrollGesture.get(event.nativeEvent),
       };
     }
   });
   const onMoveShouldSetResponder = useStableCallback((event: GestureResponderEvent) => {
     const gesture = drag.current;
-    if (!gesture || !enabled || (event.nativeEvent.touches?.length ?? 1) > 1) {
+    if (!gesture || !enabled || (event.nativeEvent.touches?.length ?? 1) > 1 ||
+        hasNativeScrollOwner(gesture)) {
       return false;
     }
     const next = point(event);
@@ -148,7 +157,7 @@ export function useNativeDrawerPan({
       (allowReverse ? Math.abs(distance) : distance) >= DRAG_SLOP &&
       // A diagonal gesture on a plain snapping surface can settle on a snap
       // point. Leave cross-axis gestures from ScrollViews to their own responder.
-      (attributed || (allowReverse && !gesture.overScrollView)) &&
+      (attributed || (allowReverse && !gesture.scrollContacts)) &&
       gesture.scroll?.canStart(distance) !== false
     );
   });
@@ -156,7 +165,7 @@ export function useNativeDrawerPan({
     const gesture = drag.current;
     if ((event.nativeEvent.touches?.length ?? 1) > 1) {
       finish();
-    } else if (gesture && enabled) {
+    } else if (gesture && enabled && !hasNativeScrollOwner(gesture)) {
       const next = point(event);
       recordSample(gesture, next);
       const distance = next.primary - gesture.origin.primary;
@@ -177,8 +186,8 @@ export function useNativeDrawerPan({
         Math.abs(distance) > Math.abs(next.cross - gesture.origin.cross);
       if (
         !gesture.attributed &&
-        (gesture.scroll?.canStart(distance) === false ||
-          (!releaseAttributed && (!allowReverse || gesture.overScrollView)))
+        (hasNativeScrollOwner(gesture) || gesture.scroll?.canStart(distance) === false ||
+          (!releaseAttributed && (!allowReverse || gesture.scrollContacts)))
       ) {
         finish();
         return;
@@ -208,8 +217,11 @@ export function useNativeDrawerPan({
     onTouchCancel: finish,
     onMoveShouldSetResponder,
     onResponderGrant(event: GestureResponderEvent) {
-      drag.current?.scroll?.onClaim();
-      onResponderMove(event);
+      const gesture = drag.current;
+      if (gesture && !hasNativeScrollOwner(gesture)) {
+        gesture.scroll?.onClaim();
+        onResponderMove(event);
+      }
     },
     onResponderMove,
     onResponderRelease,
