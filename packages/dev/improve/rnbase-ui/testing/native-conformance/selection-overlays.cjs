@@ -2725,6 +2725,10 @@ behaviorGaps.push(
   },
 );
 
+nativeContracts["overlay-menu-hover-regression.native.test.tsx"] = {
+  "native controlled Menu hover coordination › respects the request when delayed hover leaves with cancellation=%s": 2,
+};
+
 module.exports = {
   behaviorCases,
   behaviorGaps,
