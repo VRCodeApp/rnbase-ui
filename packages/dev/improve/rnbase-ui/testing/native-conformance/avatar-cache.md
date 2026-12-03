@@ -1,0 +1,17 @@
+# Native Avatar exit and warm image
+
+Native `Avatar.Image` keeps a loaded image's keyed host and source during a caller-owned `onExit(complete)` animation. A replacement starts loading on a separate host. The outgoing host keeps the forwarded ref until it completes or the replacement loads and takes over. Cleanup runs on completion, interruption, or unmount. Changes to the request status still reach the root and `onLoadingStatusChange` during the exit.
+
+The conformance tests reproduce the pinned browser exit assertion with a real React Native Animated opacity sequence and observe the same retained host, ending state, and eventual removal. The tests also exercise failed and replaced requests, stale load and error handlers, and interrupted completion. Both retention tests failed against `cbbdbcf` because the old host was absent before completion. The repaired runtime passed 100 focused conformance tests across seven suites and four native Avatar tests.
+
+## Warm image assertion
+
+The pinned warm-source test runs only in jsdom. Its Image mock sets `complete` and `naturalWidth` synchronously when the URL is assigned. React Native 0.88.1 has no corresponding public mounted Image snapshot. Both `Image.queryCache` implementations return promises. The iOS implementation reports URL response cache storage, and Android checks Fresco's bitmap memory or disk cache. A cache hit establishes residency in the reported cache. The new Image's `onLoad` is a separate event, and the first visible frame with no fallback remains the assertion to verify on each OS.
+
+`avatar-cache.fixture.jsx` can run in a bare React Native 0.88.1 Fabric Debug app through Stim. Replace `__AVATAR_METRO_PORT__` with the assigned port and `__AVATAR_CACHE_MODE__` with `default` or `only-if-cached`. Serve an opaque blue PNG at `/_rnbase/avatar-cache.png` with `Cache-Control: public, max-age=3600`. The probe displays the URI once, calls the public `Image.prefetch` and `Image.queryCache` APIs, and then mounts a fresh Avatar for the same URI. The probe records the cache classification, fallback commit, load event, and exit callback on a source removal. Start an agent-device recording before pressing **Mount warm avatar**. A frame showing the pink fallback establishes that it reached the screen. A JS commit or absence from sampled frames cannot establish first-paint behavior.
+
+## iPhone 17e simulator
+
+The default source policy reported `disk/memory` after successful prefetch. The fallback committed 33 ms after mounting and the Avatar reported loaded at 63 ms. The server logged another image GET in between. The recording's first changed Avatar tile was blue. It recorded 43 frames over 9.237 seconds, so this sample leaves the first actual painted frame open. Source removal ran the native opacity exit, reported successful completion after 647 ms, and left the fallback in the tile.
+
+The `only-if-cached` policy reported `disk/memory` after successful prefetch and loaded without another GET. The fallback committed at 27 ms, and the Avatar reported loaded at 44 ms. The recording's first changed tile was blue again across a 38-frame, 12.747-second recording. The sample shows that a cached source can produce an image in the first captured frame. It leaves the absence of a fallback in every actual display frame open. The recorded cache-only exit completed after 648 ms. Android was outside this device run.
