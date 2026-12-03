@@ -7,7 +7,7 @@ import { PortalHost } from "@rnbase-ui/react/host";
 import { Input } from "@rnbase-ui/react/input";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 
 const { queryNativeRole, renderFixture } = require("#fixture");
 const { collectionKeyEvent } = require("#collection-fixture");
@@ -274,6 +274,70 @@ describe("<Combobox.Root />", () => {
   });
 
   describe("coverage edge cases", () => {
+    it("does not request form submission when requestSubmit is unavailable", async () => {
+      const onFormSubmit = jest.fn();
+      const onInputValueChange = jest.fn();
+      const onItemClick = jest.fn();
+      function Fixture({ connect }: { connect: boolean }) {
+        return (
+          <>
+            <Form id="fruit-form" onFormSubmit={onFormSubmit} />
+            <View testID="raw-form" role="form" accessibilityLabel="search">
+              <Autocomplete.Root
+                key={String(connect)}
+                name="fruit"
+                form={connect ? "fruit-form" : undefined}
+                defaultOpen
+                submitOnItemClick
+                onValueChange={onInputValueChange}
+              >
+                <Autocomplete.Input />
+                <Autocomplete.Portal>
+                  <Autocomplete.Positioner>
+                    <Autocomplete.Popup>
+                      <Autocomplete.List>
+                        <Autocomplete.Item value="apple" onClick={onItemClick}>
+                          apple
+                        </Autocomplete.Item>
+                      </Autocomplete.List>
+                    </Autocomplete.Popup>
+                  </Autocomplete.Positioner>
+                </Autocomplete.Portal>
+              </Autocomplete.Root>
+            </View>
+          </>
+        );
+      }
+      const { setProps } = await renderFixture(<Fixture connect={false} />);
+      const unregistered = screen.getByTestId("raw-form");
+      expect(unregistered).toHaveProp("role", "form");
+      expect(unregistered).toHaveProp("accessibilityLabel", "search");
+      expect(nativePublicHost(unregistered).requestSubmit).toBeUndefined();
+
+      async function chooseApple() {
+        const option = screen.getByRole("option", { name: "apple" });
+        const event = collectionKeyEvent({ target: nativePublicHost(option) });
+        event.type = event.nativeEvent.type = "press";
+        await fireEvent(option, "press", event);
+        expect(screen.getByRole("combobox")).toHaveDisplayValue("apple");
+        expect(onItemClick.mock.lastCall?.[0].nativeEvent === event.nativeEvent).toBe(true);
+        const [value, details] =
+          onInputValueChange.mock.calls.find(
+            ([, change]) => change.reason === "item-press" && change.event === event.nativeEvent,
+          ) ?? [];
+        expect(value).toBe("apple");
+        expect(details?.event === event.nativeEvent).toBe(true);
+      }
+
+      await chooseApple();
+      expect(onFormSubmit).not.toHaveBeenCalled();
+
+      await setProps({ connect: true });
+      await chooseApple();
+      expect(onFormSubmit).toHaveBeenCalledTimes(1);
+      expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ fruit: "apple" });
+    });
+
     it("validates the autocomplete input when focus leaves its popup", async () => {
       const validate = jest.fn();
       const onOpenChange = jest.fn();

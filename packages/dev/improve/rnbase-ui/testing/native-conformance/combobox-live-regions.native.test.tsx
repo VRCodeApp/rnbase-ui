@@ -116,3 +116,20 @@ describe("<Combobox.Status />", () => {
     });
   });
 });
+
+it("lets the Android host announce status changes from a stable live region", async () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockClear();
+  const announceQueued = jest
+    .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")
+    .mockClear();
+  const { setProps, unmount } = await renderFixture(<StatusPopup>Searching…</StatusPopup>);
+  const host = nativePublicHost(expectStatus("status", "Searching…"));
+
+  await setProps({ children: "Found two results" });
+
+  expect(nativePublicHost(expectStatus("status", "Found two results")) === host).toBe(true);
+  await unmount();
+  expect(announce).not.toHaveBeenCalled();
+  expect(announceQueued).not.toHaveBeenCalled();
+});

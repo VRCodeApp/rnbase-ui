@@ -1770,6 +1770,35 @@ const comboboxFieldBoundaryCases = {
     "The renderer verifies submission, keyboard selection, clear focus restoration and validation after Tab. The driver models the platform's Tab traversal and physical focus and keyboard delivery remain unverified.",
   "<Combobox.Root /> › coverage edge cases › validates the autocomplete input when focus leaves its popup":
     "The native portal host receives an outside touch and the Field validates the popup editor's committed query exactly once. Physical touch and focus delivery remain unverified.",
+  "<Combobox.Root /> › coverage edge cases › does not request form submission when requestSubmit is unavailable":
+    "Selecting autocomplete completes with the same item event in a host with no requestSubmit method. An unrelated native Form stays idle and a registered native Form receives the selected payload. The original HTML form method mutation remains browser-specific.",
+};
+
+const comboboxRootResidualCases = {
+  "combobox-dismiss-topology.native.test.tsx": {
+    "<Combobox.Root /> › renders internal dismiss buttons before the input and after the popup":
+      "Native host order, default tab exclusion, modal accessibility isolation and the closing press payload are asserted. Browser sibling and inert semantics and physical assistive activation remain unverified.",
+    "<Combobox.Root /> › renders an internal dismiss button for the input-outside-popup pattern":
+      "Native host order, the single end dismiss control and its exact closing press payload are asserted. Browser sibling relationships and physical assistive activation remain unverified.",
+  },
+  "combobox-reopen-composite.native.test.tsx": {
+    "<Combobox.Root /> › prop: autoHighlight › asynchronous items › discards the request when a controlled close is interrupted":
+      "The renderer retains the mounted host through an interrupted Escape close using preventUnmountOnClose, supplies late options and verifies the preserved query without a highlight on reopen. CSS exit animation and physical key delivery remain unverified.",
+    "<Combobox.Root /> › within Composite › should navigate between combobox and composite items":
+      "The public native Composite and stock editor receive the original two arrow keys, and the renderer verifies each focus destination, source host and default cancellation. Physical keyboard and focus delivery remain unverified.",
+  },
+  "combobox-dialog-async-focus.native.test.tsx": {
+    "<Combobox.Root /> › dialog pattern › does not let pending dialog initial focus steal focus from an async-enabled combobox":
+      "Real native editors remain mounted through async enable and deferred Dialog focus. The renderer verifies that the request preserves the focused Combobox editor and leaves the other editor and popup unfocused. OS first-responder delivery remains unverified.",
+  },
+  "combobox-dialog-single.native.test.tsx": {
+    "<Combobox.Root /> › dialog pattern › single › closes the dialog after selecting an item and updates the trigger value":
+      "The renderer checks the native option press identity, both close callbacks and the retained Dialog trigger text. Physical pointer delivery remains unverified.",
+    "<Combobox.Root /> › dialog pattern › single › clears the filter input when re-opening after a selection":
+      "The renderer reopens the same Dialog trigger after selection, checks the recreated editor host and verifies its empty filter, full list and absent highlight. Physical pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › dialog pattern › single › restores highlight when the input regains focus":
+      "The native editor-to-Done-and-back sequence verifies the exact active option and proves that clearing and restoring the relationship does not select or close. Physical focus delivery remains unverified.",
+  },
 };
 
 const inputGroupNestedPortalTitle =
@@ -2002,6 +2031,12 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    ...Object.fromEntries(
+      Object.entries(comboboxRootResidualCases).map(([fixture, cases]) => [
+        fixture,
+        Object.keys(cases),
+      ]),
+    ),
     "combobox-native-labels.native.test.tsx": Object.keys(
       comboboxNativeLabelCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -2163,6 +2198,9 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
 }
 
 const nativeContracts = {
+  "combobox-live-regions.native.test.tsx": {
+    "lets the Android host announce status changes from a stable live region": 1,
+  },
   "combobox-trigger-drag.native.test.tsx": {
     "<Combobox.Trigger /> › drag selection › honors controlled open and value vetoes on a native drag": 1,
   },
@@ -2710,6 +2748,13 @@ behaviorResiduals.push(
     title,
     remaining,
   })),
+  ...Object.values(comboboxRootResidualCases).flatMap((cases) =>
+    Object.entries(cases).map(([title, remaining]) => ({
+      file: "src/combobox/root/ComboboxRoot.test.tsx",
+      title,
+      remaining,
+    })),
+  ),
   ...Object.entries(comboboxNativeCaretCases).map(([title, remaining]) => ({
     file: "src/combobox/input/ComboboxInput.test.tsx",
     title,
