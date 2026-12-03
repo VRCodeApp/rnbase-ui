@@ -3583,7 +3583,29 @@ behaviorResiduals.push({
     "A mounted Android InputConnection produces stock TextInput changes while the marked spans are active. The packed Combobox publishes both the initial and replacement edits. Browser compositionStart and delivery by an installed IME remain outside this replay.",
 });
 
-const { nativeFile: anchoredTouchFile, menuFile, menuRows } = anchoredTouchScroll;
+const {
+  nativeFile: anchoredTouchFile,
+  menuFile,
+  menuRows,
+  menubarFile,
+  menubarRows,
+} = anchoredTouchScroll;
+dedicatedCases[menubarFile] = {
+  ...dedicatedCases[menubarFile],
+  "menubar-touch-scroll.native.test.tsx": menubarRows,
+};
+behaviorResiduals.push(
+  ...menubarRows.map(({ title }) => ({
+    file: `src/${menubarFile}`,
+    title,
+    remaining:
+      "The iOS Fabric renderer verifies touch ownership at the menubar and its triggers for measured wide and narrow menus and a switch between them. Browser document lock styles, OS scrolling through the menubar cutout, and other platform input routes remain open.",
+  })),
+);
+nativeContracts["menubar-touch-scroll.native.test.tsx"] = {
+  "lets the page pan on the bar beneath a wide nonmodal menu": 1,
+  "leaves an inline menu free to scroll inside the locked menubar cutout": 1,
+};
 dedicatedCases[menuFile][anchoredTouchFile] = menuRows;
 behaviorResiduals.push(...anchoredTouchScroll.residuals(menuFile, menuRows));
 nativeContracts[anchoredTouchFile] = {

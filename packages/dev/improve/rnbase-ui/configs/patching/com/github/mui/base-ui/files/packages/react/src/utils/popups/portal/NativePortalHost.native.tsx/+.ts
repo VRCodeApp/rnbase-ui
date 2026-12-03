@@ -105,13 +105,25 @@ export function useNativePortalTouchScrollLock(
   cutout: HTMLElement | null,
   positioner: HTMLElement | null,
 ) {
+  const positionerFor = React.useCallback(
+    (active: PopupInteractionStore) => active === owner ? positioner : null,
+    [owner, positioner],
+  );
+  return useNativeCutoutTouchScrollLock(enabled, cutout, positionerFor);
+}
+
+export function useNativeCutoutTouchScrollLock(
+  enabled: boolean,
+  cutout: HTMLElement | null,
+  positionerFor: (active: PopupInteractionStore) => HTMLElement | null,
+) {
   const held = React.useRef<{ id: number; release: () => void } | null>(null);
   const release = useStableCallback(() => {
     const previous = held.current;
     held.current = null;
     previous?.release();
   });
-  useIsoLayoutEffect(() => release, [owner, enabled, cutout, positioner, release]);
+  useIsoLayoutEffect(() => release, [enabled, cutout, positionerFor, release]);
 
   function finish(event: React.TouchEvent<HTMLElement>) {
     const contact = held.current;
@@ -124,8 +136,11 @@ export function useNativePortalTouchScrollLock(
   return {
     onTouchStartCapture(event: React.TouchEvent<HTMLElement>) {
       const { touches, changedTouches } = event.nativeEvent;
-      if (held.current || touches.length !== 1 || changedTouches.length !== 1 ||
-          getNativeDismissalStore() !== owner || nativePortalContains(positioner, event.currentTarget)) return;
+      if (held.current || touches.length !== 1 || changedTouches.length !== 1) return;
+      const active = getNativeDismissalStore();
+      const positioner = active && positionerFor(active);
+      if (!positioner || nativePortalContains(positioner, event.currentTarget) ||
+          nativePortalContains(positioner, event.target)) return;
 
       const viewportWidth = Dimensions.get("window").width;
       const popupWidth = positioner?.offsetWidth ?? 0;

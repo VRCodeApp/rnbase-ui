@@ -1,6 +1,6 @@
 const { join } = require("node:path");
 const nativeServer = require("#selection-native-server");
-const { menuFile, menuRows } = require("#anchored-touch-scroll-catalog");
+const { menuFile, menuRows, menubarFile, menubarRows } = require("#anchored-touch-scroll-catalog");
 const {
   findAll,
   isTest,
@@ -91,6 +91,8 @@ function browserReason(file, title, body) {
   }
   if (/\bscroll lock\b/i.test(title) && /\bisScrollLocked\(/.test(body)) {
     if (file === `src/${menuFile}` && menuRows.some((row) => row.title === title)) return undefined;
+    if (file === `src/${menubarFile}` && menubarRows.some((row) => row.title === title))
+      return undefined;
     if (
       Object.entries(touchScrollLockTitles).some(
         ([family, titles]) =>
