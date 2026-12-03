@@ -651,7 +651,9 @@ function popupUtilityDisposition(file, title) {
     return {
       coverageScope: "native-internal",
       exactNativeTitles: true,
-      nativeTitleVariants: triggerGuardFamilies.map((family) => triggerGuardEscape.replace("$name", family)),
+      nativeTitleVariants: triggerGuardFamilies.map((family) =>
+        triggerGuardEscape.replace("$name", family),
+      ),
     };
   }
   if (Object.hasOwn(browserOnlySuites, path)) {
