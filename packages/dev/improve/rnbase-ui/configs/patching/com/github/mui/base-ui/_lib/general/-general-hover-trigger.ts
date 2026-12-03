@@ -16,6 +16,53 @@ export default definePatch({
     if (file.startsWith("tooltip/")) {
       removeImport("@floating-ui/utils/dom");
       removeImport("@base-ui/utils/shadowDom");
+      removeImport("../../utils/popups/interactions/hoverIntent");
+      replace("const hoverIntent = getHoverIntent(store);", "");
+      addAfter(
+        importFrom("../../utils/popups/interactions/useHoverTriggerInteraction"),
+        "\nimport { nativeHoverCancelPendingOpen, nativeHoverOpenEvents } from '../../utils/popups/interactions/useHoverTriggerInteraction.native';",
+      );
+      replace(
+        "hoverIntent.cancelPendingOpen()",
+        "triggerElementRef.current && nativeHoverCancelPendingOpen.get(triggerElementRef.current)?.()",
+      );
+      const nestedHover = findKind(
+        "variable_declarator",
+        (node) => node.field("name")?.text() === "handleNestedTriggerHover",
+        "nested hover declaration",
+      );
+      edits.push(
+        nestedHover
+          .field("value")
+          .field("parameters")
+          .replace("(event: MouseEvent, target: Element | null)"),
+      );
+      replace("const target = getTargetElement(event);", "");
+      replace(
+        "store.setOpen(true, createChangeEventDetails(REASONS.triggerHover, event, triggerEl))",
+        `nativeHoverOpenEvents.add(event);
+          store.setOpen(true, createChangeEventDetails(REASONS.triggerHover, event, triggerEl))`,
+      );
+      const mouseOver = findKind(
+        "method_definition",
+        (node) => node.field("name")?.text() === "onMouseOver",
+        "nested hover pointer handler",
+      );
+      edits.push(
+        mouseOver.replace(`onPointerOver(event: React.PointerEvent) {
+          pointerTypeRef.current = event.nativeEvent.pointerType ?? pointerTypeRef.current;
+          handleNestedTriggerHover(event.nativeEvent as unknown as MouseEvent, getTargetElement(event));
+        }`),
+      );
+      const mouseLeave = findKind(
+        "method_definition",
+        (node) => node.field("name")?.text() === "onMouseLeave",
+        "nested hover leave handler",
+      );
+      edits.push(mouseLeave.field("name").replace("onPointerLeave"));
+      for (const node of root.findAll({ rule: { pattern: "event.pointerType" } })) {
+        edits.push(node.replace("event.nativeEvent.pointerType"));
+      }
       addAfter(
         importFrom("./TooltipTriggerDataAttributes"),
         "\nimport { closestNativeTooltipTrigger, containsNativeTooltipTarget as contains, getNativeTooltipTarget as getTargetElement, useNativeTooltipTriggerRegistration } from './nativeTooltipTargets.native';",

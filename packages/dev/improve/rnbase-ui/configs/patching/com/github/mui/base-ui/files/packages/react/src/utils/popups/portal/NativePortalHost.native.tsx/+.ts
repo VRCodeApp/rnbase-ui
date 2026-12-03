@@ -10,6 +10,7 @@ import {
   View,
   type GestureResponderEvent,
   type KeyDownEvent,
+  type PointerEvent,
   type ViewProps,
 } from "react-native";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
@@ -29,9 +30,14 @@ type PortalEntry = {
   visible: boolean;
 };
 
+type PortalInput =
+  | { kind: "touchStart"; event: GestureResponderEvent }
+  | { kind: "pointerOver"; event: PointerEvent };
+
 function createDestination() {
   const slots = new Map<string, PortalEntry>();
   const listeners = new Set<() => void>();
+  const inputListeners = new Set<(input: PortalInput) => void>();
   let entries: PortalEntry[] = [];
 
   function update() {
@@ -40,6 +46,15 @@ function createDestination() {
   }
 
   return {
+    subscribeToInput(listener: (input: PortalInput) => void) {
+      inputListeners.add(listener);
+      return () => {
+        inputListeners.delete(listener);
+      };
+    },
+    notifyInput(input: PortalInput) {
+      inputListeners.forEach((listener) => listener(input));
+    },
     subscribe(onChange: () => void) {
       listeners.add(onChange);
       return () => {
@@ -112,6 +127,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     onFocusCapture,
     onBlurCapture,
     onKeyDownCapture,
+    onPointerOver,
     onTouchStart,
     onTouchEnd,
     onTouchCancel,
@@ -149,6 +165,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
   function handleTouchStart(event: GestureResponderEvent) {
     focusScope.current.interactions += 1;
     onTouchStart?.(event);
+    destination.notifyInput({ kind: "touchStart", event });
     touch.current = null;
     const store = getNativeDismissalStore();
     const { pageX: x, pageY: y, touches, timestamp } = event.nativeEvent;
@@ -235,6 +252,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
         {...props}
         {...focusEvents}
         style={[styles.root, style]}
+        onPointerOver={(event) => {
+          onPointerOver?.(event);
+          destination.notifyInput({ kind: "pointerOver", event });
+        }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={(event) => {

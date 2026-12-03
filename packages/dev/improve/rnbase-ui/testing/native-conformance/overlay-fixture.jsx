@@ -87,12 +87,12 @@ export function internalBackdropPressTarget(node) {
   return region;
 }
 
-export async function nativeEscape(target) {
+export async function nativeEscape(target, stopPropagation = () => {}) {
   await fireEvent(target, "keyDown", {
     key: "Escape",
     nativeEvent: { key: "Escape" },
     preventDefault() {},
-    stopPropagation() {},
+    stopPropagation,
   });
 }
 
@@ -386,7 +386,7 @@ export async function nativePointer(target, type, fields = {}) {
     event = "pointerMove";
   }
   const relatedTarget = fields.relatedTarget ? nativePublicHost(fields.relatedTarget) : null;
-  await fireEvent(target, event, {
+  const payload = {
     relatedTarget,
     nativeEvent: {
       type: event.toLowerCase(),
@@ -397,7 +397,68 @@ export async function nativePointer(target, type, fields = {}) {
       button: fields.button ?? 0,
       buttons: fields.buttons ?? 0,
     },
-  });
+  };
+  if (fields.direct) {
+    const handler = target.props[`on${event[0].toUpperCase()}${event.slice(1)}`];
+    if (typeof handler !== "function") throw new Error(`No native ${event} handler`);
+    await act(() => handler(payload));
+  } else {
+    await fireEvent(target, event, payload);
+  }
+}
+
+// The test renderer does not expose Fabric's host ancestry. Supply the real
+// rendered parent chain for the duration of a bubbling focus or pointer event.
+async function withTooltipHostAncestors(target, dispatch) {
+  const patched = [];
+  for (let node = target; node?.parent; node = node.parent) {
+    const parent = node.parent.unstable_fiber?.return?.stateNode;
+    if (!parent) break;
+    const host = nativePublicHost(node);
+    if (!("parentElement" in host)) {
+      Object.defineProperty(host, "parentElement", {
+        configurable: true,
+        value: parent,
+      });
+      patched.push(host);
+    }
+  }
+  try {
+    return await dispatch();
+  } finally {
+    for (const host of patched) delete host.parentElement;
+  }
+}
+
+export async function nativeTooltipPointer(target, type, fields = {}) {
+  if (type === "mouseOver") {
+    const host = nativePublicHost(target);
+    const pointerType = fields.pointerType ?? hoverPointers.get(target)?.pointerType ?? "mouse";
+    return withTooltipHostAncestors(target, () =>
+      nativeBubble(target, "onPointerOver", {
+        target: host,
+        nativeEvent: { type: "pointerover", pointerType, target: host._nativeTag },
+      }),
+    );
+  }
+  if (["mouseOut", "mouseLeave", "pointerLeave"].includes(type) && !target.props.onPointerLeave) {
+    return;
+  }
+  return nativePointer(target, type, fields);
+}
+
+export async function nativeTooltipFocus(target, previous) {
+  if (previous) {
+    await withTooltipHostAncestors(previous, () =>
+      nativeBubble(previous, "onBlur", {
+        relatedTarget: nativePublicHost(target),
+        nativeEvent: {},
+      }),
+    );
+  }
+  return withTooltipHostAncestors(target, () =>
+    nativeBubble(target, "onFocus", { nativeEvent: {} }),
+  );
 }
 
 export const nativeClock = {

@@ -1,0 +1,229 @@
+import * as React from "react";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { Toast } from "@rnbase-ui/react/toast";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { AccessibilityInfo, Platform, Pressable, Text, View } from "react-native";
+import { nativeBubble, pointerHover, renderUnderPortalHost, toastClock } from "#overlay-fixture";
+
+function Toasts({ portaled = false }: { portaled?: boolean }) {
+  const { toasts } = Toast.useToastManager();
+  return toasts.map((toast) => (
+    <Toast.Root key={toast.id} toast={toast} testID="root">
+      <Toast.Title testID="title" />
+      <Toast.Description testID="description" />
+      <Toast.Close accessibilityLabel="close-press" />
+      {portaled && (
+        <Toast.Portal>
+          <Pressable testID="portaled" accessibilityRole="button">
+            <Text>portaled</Text>
+          </Pressable>
+        </Toast.Portal>
+      )}
+    </Toast.Root>
+  ));
+}
+
+function requestEscape(target: ReturnType<typeof screen.getByTestId>) {
+  return nativeBubble(target, "onKeyDown", { key: "Escape", nativeEvent: { key: "Escape" } });
+}
+
+describe("<Toast.Root />", () => {
+  it("closes when pressing escape", async () => {
+    const manager = Toast.createToastManager();
+    const onClose = jest.fn();
+    await render(
+      <Toast.Provider toastManager={manager}>
+        <Toast.Viewport>
+          <Toasts />
+        </Toast.Viewport>
+      </Toast.Provider>,
+    );
+    await act(() => {
+      manager.add({ title: "A toast", onClose });
+    });
+    const root = screen.getByTestId("root");
+    await fireEvent(root, "focus", { nativeEvent: {} });
+    expect((await requestEscape(root)).defaultPrevented).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByTestId("root")).toBeNull());
+  });
+
+  it("ignores Escape when focus is in portaled content", async () => {
+    const manager = Toast.createToastManager();
+    const onClose = jest.fn();
+    await renderUnderPortalHost(
+      <Toast.Provider toastManager={manager}>
+        <Toast.Viewport>
+          <Toasts portaled />
+        </Toast.Viewport>
+      </Toast.Provider>,
+    );
+    await act(() => {
+      manager.add({ title: "A toast", onClose });
+    });
+    const portaled = screen.getByTestId("portaled");
+    await fireEvent(portaled, "focus", { nativeEvent: {} });
+    expect((await requestEscape(portaled)).defaultPrevented).toBe(false);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByTestId("root")).toBeOnTheScreen();
+    await requestEscape(screen.getByTestId("root"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useToast", () => {
+  describe("add › option: priority", () => {
+    it("applies correct ARIA attributes for high priority toasts", async () => {
+      const manager = Toast.createToastManager();
+      await render(
+        <Toast.Provider toastManager={manager}>
+          <Toast.Viewport>
+            <Toasts />
+          </Toast.Viewport>
+        </Toast.Provider>,
+      );
+      await act(() => {
+        manager.add({ title: "high priority", priority: "high" });
+      });
+      const root = screen.getByTestId("root");
+      const title = screen.getByTestId("title");
+      expect(root).toHaveProp("role", "alert");
+      expect(root).toHaveProp("accessibilityLiveRegion", "assertive");
+      expect(root.props.accessibilityViewIsModal).not.toBe(true);
+      expect(typeof title.props.nativeID).toBe("string");
+      expect(root).toHaveProp("accessibilityLabelledBy", [title.props.nativeID]);
+      await fireEvent.press(screen.getByLabelText("close-press"));
+      expect(screen.queryByTestId("root")).toBeNull();
+    });
+  });
+
+  describe("promise › timeout handling", () => {
+    toastClock.withFakeTimers();
+
+    it("pauses timers when hovering over toast", async () => {
+      const manager = Toast.createToastManager();
+      await render(
+        <Toast.Provider toastManager={manager}>
+          <Toast.Viewport testID="viewport">
+            <Toasts />
+          </Toast.Viewport>
+        </Toast.Provider>,
+      );
+      const onClose = jest.fn();
+      await act(() => {
+        void manager.promise(
+          new Promise<string>((resolve) => setTimeout(() => resolve("success"), 1000)),
+          {
+            loading: "loading",
+            success: { description: "success", timeout: 3000, onClose },
+            error: "error",
+          },
+        );
+      });
+      await toastClock.tickAsync(1000);
+      expect(screen.getByTestId("description")).toHaveTextContent("success");
+      await toastClock.tickAsync(1000);
+      const viewport = screen.getByTestId("viewport");
+      await pointerHover(viewport, true);
+      await toastClock.tickAsync(5000);
+      expect(screen.getByTestId("root")).toBeOnTheScreen();
+      expect(onClose).not.toHaveBeenCalled();
+      await pointerHover(viewport, false);
+      await toastClock.tickAsync(1999);
+      expect(screen.getByTestId("root")).toBeOnTheScreen();
+      await toastClock.tickAsync(1);
+      expect(screen.queryByTestId("root")).toBeNull();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("in dialog", () => {
+    it("high priority toasts in dialogs have correct accessibility structure", async () => {
+      jest.replaceProperty(Platform, "OS", "ios");
+      const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions");
+      announce.mockClear();
+      const manager = Toast.createToastManager();
+      await render(
+        <Toast.Provider toastManager={manager}>
+          <Toast.Viewport>
+            <Toasts />
+          </Toast.Viewport>
+          <Dialog.Root defaultOpen>
+            <Dialog.Portal>
+              <Dialog.Popup testID="dialog">
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    manager.add({
+                      title: "High priority toast",
+                      description: "This is urgent",
+                      priority: "high",
+                    })
+                  }
+                >
+                  <Text>add</Text>
+                </Pressable>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </Toast.Provider>,
+      );
+      await fireEvent.press(screen.getByRole("button", { name: "add" }));
+      const root = screen.getByTestId("root", { includeHiddenElements: true });
+      expect(root).toHaveProp("role", "alert");
+      expect(root).toHaveProp("accessibilityLiveRegion", "assertive");
+      expect(root.props.accessibilityViewIsModal).not.toBe(true);
+      expect(screen.getByTestId("dialog")).toBeOnTheScreen();
+      await waitFor(() =>
+        expect(announce).toHaveBeenCalledWith("High priority toast. This is urgent", {
+          queue: false,
+        }),
+      );
+      expect(announce).toHaveBeenCalledTimes(1);
+    });
+  });
+});
+
+describe("<Toast.Arrow />", () => {
+  it("mirrors the resolved side of its positioner", async () => {
+    const anchor = React.createRef<React.ComponentRef<typeof View>>();
+    const manager = Toast.createToastManager();
+    function AnchoredToasts() {
+      const { toasts } = Toast.useToastManager();
+      return toasts.map((toast) => (
+        <Toast.Positioner key={toast.id} toast={toast} testID="positioner">
+          <Toast.Root toast={toast}>
+            <Toast.Arrow testID="arrow" />
+            <Toast.Title />
+          </Toast.Root>
+        </Toast.Positioner>
+      ));
+    }
+    await render(
+      <Toast.Provider toastManager={manager}>
+        <View
+          ref={(host) => {
+            anchor.current = host;
+            if (host)
+              jest
+                .spyOn(host, "measureInWindow")
+                .mockImplementation((read) => read(100, 200, 80, 20));
+          }}
+        />
+        <Toast.Viewport>
+          <AnchoredToasts />
+        </Toast.Viewport>
+      </Toast.Provider>,
+    );
+    await act(() => {
+      manager.add({ title: "title", positionerProps: { anchor: anchor.current, side: "bottom" } });
+    });
+    const positioner = screen.getByTestId("positioner", { includeHiddenElements: true });
+    await fireEvent.layout(positioner, { x: 0, y: 0, width: 80, height: 24 });
+    const arrow = screen.getByTestId("arrow", { includeHiddenElements: true });
+    await waitFor(() => expect(positioner).toHaveStyle({ top: 220 }));
+    expect(positioner).toHaveProp("data-side", "bottom");
+    expect(arrow).toHaveProp("data-side", "bottom");
+    expect(arrow).toHaveProp("accessibilityElementsHidden", true);
+  });
+});

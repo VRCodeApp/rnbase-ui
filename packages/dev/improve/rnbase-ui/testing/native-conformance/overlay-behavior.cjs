@@ -1966,7 +1966,138 @@ function popoverDetachedSourceEdits(source, path, wanted) {
 
 function tooltipNativeSourceEdits(source, path, wanted) {
   const edits = anchoredOverlayNativeSourceEdits(source, path, wanted);
+  const nestedTests = [...wanted].filter((test) => testName(test).startsWith("nested tooltips › "));
+  if (nestedTests.length) {
+    edits.push([
+      source.end,
+      source.end,
+      '\nimport { nativeTooltipFocus, nativeTooltipPointer } from "#overlay-fixture";\n',
+    ]);
+  }
+  for (const test of nestedTests) {
+    const title = test.arguments[0].text;
+    if (title === "should not reopen the outer tooltip when hovering the nested tooltip popup") {
+      const render = findAll(test, ts.isCallExpression).find(
+        (call) => callName(call.expression) === "render",
+      );
+      edits.push([
+        render.expression.getStart(),
+        render.expression.getEnd(),
+        "renderUnderPortalHost",
+      ]);
+      edits.push([
+        source.end,
+        source.end,
+        '\nimport { renderUnderPortalHost } from "#overlay-fixture";\n',
+      ]);
+    }
+    for (const edit of edits) {
+      if (edit[0] < test.getStart() || edit[1] > test.getEnd()) continue;
+      edit[2] = edit[2]
+        .replace("nativePointer(", "nativeTooltipPointer(")
+        .replace("relatedTarget: document.body", "relatedTarget: null");
+      if (title.includes("for touch pointers") && edit[2].includes('"mouseOver"')) {
+        edit[2] = edit[2].replace('"mouseOver")', '"mouseOver", { pointerType: "touch" })');
+      }
+    }
+    for (const statement of test.arguments[1].body.statements) {
+      const code = statement.getText();
+      const focus = /await act\(async \(\) => \{\s*(\w+)\.focus\(\);\s*\}\);/.exec(code);
+      if (focus) {
+        const target = focus[1];
+        edits.push([
+          statement.getStart(),
+          statement.getEnd(),
+          `await nativeTooltipFocus(${target}${target === "after" ? ", innerTrigger" : ""});`,
+        ]);
+      }
+      if (
+        title === "should not re-announce an open outer tooltip when the pending reopen fires" &&
+        code === "fireEvent.click(screen.getByTestId('open-outer'));"
+      ) {
+        edits.push([
+          statement.getStart(),
+          statement.getEnd(),
+          'await fireEvent.press(screen.getByTestId("open-outer"));',
+        ]);
+      }
+      if (title === "falls back to the event target when the composed path is empty") {
+        if (/^(?:const mouseOverEvent|Object.defineProperty\(mouseOverEvent)/.test(code)) {
+          edits.push([statement.getStart(), statement.getEnd(), ""]);
+        }
+        if (code === "innerTrigger.dispatchEvent(mouseOverEvent);") {
+          edits.push([
+            statement.getStart(),
+            statement.getEnd(),
+            'await nativeTooltipPointer(innerTrigger, "mouseOver");',
+          ]);
+        }
+      }
+    }
+  }
   for (const test of wanted) {
+    if (
+      test.arguments[0].text ===
+      "toggles instant animations for adjacent tooltips only while opening"
+    ) {
+      const roots = findAll(
+        test,
+        (node) => ts.isJsxOpeningElement(node) && node.tagName.getText() === "Tooltip.Root",
+      );
+      if (roots.length !== 2) throw new Error("The upstream adjacent tooltip fixture changed");
+      edits.push([
+        roots[1].tagName.getEnd(),
+        roots[1].tagName.getEnd(),
+        " onOpenChange={(open, details) => { if (!open) details.preventUnmountOnClose(); }}",
+      ]);
+      for (const statement of test.arguments[1].body.statements) {
+        if (
+          /^(?:const style =|globalThis.BASE_UI_ANIMATIONS_DISABLED =|expect\(secondPopup.getAnimations\(\))/.test(
+            statement.getText(),
+          )
+        ) {
+          edits.push([statement.getStart(), statement.getEnd(), ""]);
+        }
+      }
+      for (const element of findAll(test, ts.isJsxSelfClosingElement)) {
+        if (element.tagName.getText() === "style")
+          edits.push([element.getStart(), element.getEnd(), "{null}"]);
+      }
+      for (const prop of findAll(test, ts.isPropertyAccessExpression)) {
+        if (prop.expression.getText().endsWith(".dataset")) {
+          const node = prop.expression.expression;
+          edits.push([
+            prop.getStart(),
+            prop.getEnd(),
+            `${node.getText()}.props["${prop.name.text === "instant" ? "data-instant" : "data-ending-style"}"]`,
+          ]);
+        }
+      }
+    }
+    const propagation =
+      test.arguments[0].text ===
+      "allowPropagation() prevents stopPropagation on Escape while still closing";
+    if (propagation || test.arguments[0].text === "should close when Escape is pressed") {
+      for (const edit of edits) {
+        if (edit[0] < test.getStart() || edit[1] > test.getEnd()) continue;
+        if (edit[2].includes("nativeEscape(document.body)")) {
+          edit[2] = edit[2].replace(
+            "nativeEscape(document.body)",
+            `nativeEscape(screen.getByTestId("popup")${propagation ? ", stopPropagationSpy" : ""})`,
+          );
+        }
+      }
+    }
+    if (propagation) {
+      for (const call of findAll(test, ts.isCallExpression)) {
+        if (callName(call.expression) === "vi.spyOn") {
+          edits.push([call.getStart(), call.getEnd(), "vi.fn()"]);
+        }
+        if (callName(call.expression) === "stopPropagationSpy.mockRestore") {
+          edits.push([call.parent.getStart(), call.parent.getEnd(), ""]);
+        }
+      }
+    }
     for (const call of findAll(test, ts.isCallExpression)) {
       if (
         callName(call.expression) === "expect.toBe" &&
@@ -2031,6 +2162,58 @@ function tooltipNativeSourceEdits(source, path, wanted) {
           'await nativePointer(popup, "mouseEnter")',
           'if (screen.queryByTestId("popup")) await nativePointer(popup, "mouseEnter")',
         );
+    }
+  }
+  return edits;
+}
+
+function tooltipDisabledHostSourceEdits(source, path, wanted) {
+  const edits = anchoredOverlayNativeSourceEdits(source, path, wanted);
+  for (const test of wanted) {
+    if (
+      test.arguments[0].text ===
+      "does not request an open when its previously active trigger is hovered while the tooltip is open without a trigger"
+    ) {
+      for (const call of findAll(test, ts.isCallExpression)) {
+        if (callName(call.expression) === "wait") {
+          edits.push([
+            call.getStart(),
+            call.getEnd(),
+            `act(() => new Promise((resolve) => setTimeout(resolve, ${call.arguments[0].getText()})))`,
+          ]);
+        }
+      }
+    }
+    if (
+      ![
+        "should switch to a rendered disabled button trigger when trigger hover is enabled",
+        "opens on delayed hover when rendered as a disabled toolbar button",
+      ].includes(test.arguments[0].text)
+    )
+      continue;
+    for (const edit of edits) {
+      if (edit[0] < test.getStart() || edit[1] > test.getEnd()) continue;
+      edit[2] = edit[2]
+        .replace(
+          'nativePointer(trigger2, "mouseEnter")',
+          'nativePointer(trigger2, "mouseEnter", { direct: true })',
+        )
+        .replace(
+          'nativePointer(trigger, "pointerEnter")',
+          'nativePointer(trigger, "pointerEnter", { direct: true })',
+        );
+    }
+    for (const call of findAll(test, ts.isCallExpression)) {
+      if (
+        callName(call.expression) === "expect.not.toHaveAttribute" &&
+        call.arguments[0]?.text === "disabled"
+      ) {
+        edits.push([
+          call.getStart(),
+          call.getEnd(),
+          "expect(trigger.props.disabled).toBeUndefined()",
+        ]);
+      }
     }
   }
   return edits;
@@ -2621,4 +2804,5 @@ module.exports = {
   toastSwipeSourceEdits,
   toastViewportSourceEdits,
   tooltipNativeSourceEdits,
+  tooltipDisabledHostSourceEdits,
 };

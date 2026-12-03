@@ -25,6 +25,7 @@ const {
   toastSwipeSourceEdits,
   toastViewportSourceEdits,
   tooltipNativeSourceEdits,
+  tooltipDisabledHostSourceEdits,
 } = require("#overlay-behavior");
 const { behaviorGaps } = require("#overlay-gaps");
 
@@ -1157,6 +1158,25 @@ const dedicatedCases = {
       "omits the display name in production",
     ),
   },
+  "toast/store.test.ts": {
+    "toast-viewport-interactions.native.test.tsx": cases(
+      "ToastStore › timer pausing",
+      "re-pauses timers after the last toast is closed and a new one is added",
+    ),
+  },
+  "toast/arrow/ToastArrow.test.tsx": {
+    "toast-public-contracts.native.test.tsx": cases(
+      "<Toast.Arrow />",
+      "mirrors the resolved side of its positioner",
+    ),
+  },
+  "toast/root/ToastRoot.test.tsx": {
+    "toast-public-contracts.native.test.tsx": cases(
+      "<Toast.Root />",
+      "closes when pressing escape",
+      "ignores Escape when focus is in portaled content",
+    ),
+  },
   "preview-card/root/PreviewCardRoot.test.tsx": {
     "hover-overlay-close-ownership.native.test.tsx": cases(
       "<PreviewCard.Root /> › close requests",
@@ -1168,6 +1188,18 @@ const dedicatedCases = {
       "<Tooltip.Root /> › close requests",
       "reports the active trigger for an Escape close",
     ),
+    "tooltip-cursor.native.test.tsx": [
+      ...cases(
+        "<Tooltip.Root />",
+        "tracks the cursor on the first delayed hover when trackCursorAxis is x",
+        "stops tracking the cursor after trackCursorAxis is disabled while closed",
+        "updates the tracked cursor position after closing and reopening",
+      ),
+      ...cases(
+        "<Tooltip.Root /> › cursor anchor after a close",
+        "anchors a reopen without a pointer to the last cursor position",
+      ),
+    ],
   },
   "dialog/root/DialogRoot.test.tsx": {
     "dialog-touch-dismissal.native.test.tsx": cases(
@@ -1226,19 +1258,41 @@ const dedicatedCases = {
     "toast.native.test.tsx": [
       "useToast › add › keeps multiple providers isolated when one provider updates",
     ],
+    "toast-public-contracts.native.test.tsx": [
+      "useToast › add › option: priority › applies correct ARIA attributes for high priority toasts",
+      "useToast › promise › timeout handling › pauses timers when hovering over toast",
+      "useToast › in dialog › high priority toasts in dialogs have correct accessibility structure",
+    ],
   },
   "toast/viewport/ToastViewport.test.tsx": {
     "toast-viewport-interactions.native.test.tsx": [
       ...cases(
         "<Toast.Viewport />",
+        "rebinds owner-document listeners once across empty store cycles",
+        "collapses when the pointer moves away after the hovered toast was closed",
+        "sets the measured frontmost toast height CSS variable",
+        "keeps expanded on mouseleave when focus-visible is inside",
         "keeps expanded during an active touch swipe even if mouseleave fires",
+        "keeps expanded when a touch swipe is canceled without leaving the viewport",
         "collapses after a touch swipe is canceled if mouseleave already fired",
       ),
       ...cases(
         "<Toast.Viewport /> › timers",
+        "collapses and resumes timers on a touch outside the viewport",
+        "ignores a mouse pointerdown outside the viewport",
+        "pauses timers when the viewport is focused",
+        "resumes timers when the viewport is blurred",
+        "runs new toast timers after onFocus closes the last toast",
+        "runs the timer of a toast added by a window focus listener after the window blurred while empty",
+        "keeps timers paused on viewport blur while the window is blurred",
+        "collapses a deferred mouseleave after a closing toast is removed while blurred",
         "keeps timers paused while still %s after the other interaction ends",
         "resumes timers when the window regains focus",
         "keeps timers paused on mouseleave while the window is blurred",
+      ),
+      ...cases(
+        "<Toast.Viewport /> › real browser input",
+        "keeps timers paused when the window regains focus while a toast is hovered",
       ),
     ],
   },
@@ -1640,6 +1694,33 @@ behaviorResiduals.push(
   },
 );
 
+behaviorResiduals.push(
+  ...Object.entries({
+    "closes when pressing escape":
+      "Dispatches Escape to the focused toast host callback and observes prevention and dismissal. Physical F6, Tab, and Escape require native keyboard scope delivery.",
+    "ignores Escape when focus is in portaled content":
+      "Dispatches Escape to the real portaled child and the original toast separately. The physical focus transfer and Escape delivery remain device assertions.",
+  }).map(([title, remaining]) => ({
+    file: "src/toast/root/ToastRoot.test.tsx",
+    title: `<Toast.Root /> › ${title}`,
+    remaining,
+  })),
+  {
+    file: "src/toast/useToastManager.test.tsx",
+    title:
+      "useToast › add › option: priority › applies correct ARIA attributes for high priority toasts",
+    remaining:
+      "Native verifies the nonmodal assertive alert and title relationship, followed by dismissal. DOM alertdialog and aria-atomic remain browser assertions. Verify announcement interruption with TalkBack and VoiceOver.",
+  },
+  {
+    file: "src/toast/useToastManager.test.tsx",
+    title:
+      "useToast › in dialog › high priority toasts in dialogs have correct accessibility structure",
+    remaining:
+      "Native verifies the alert is nonmodal and requests an immediate iOS announcement while a dialog is open. DOM aria-hidden alert placement and actual VoiceOver announcement ordering remain unverified.",
+  },
+);
+
 extendBehaviorCases(
   {
     "tooltip/provider/TooltipProvider.test.tsx": [
@@ -1837,6 +1918,147 @@ behaviorResiduals.push(
       "<Toast.Viewport /> › timers › keeps timers paused on mouseleave while the window is blurred",
     remaining:
       "Native dispatches AppState while the viewport is hovered and verifies timers stay paused after pointer leave. OS lifecycle delivery and window-only focus changes remain unverified.",
+  },
+);
+
+for (const [suite, entries] of Object.entries({
+  "<Toast.Viewport />": {
+    "keeps expanded when a touch swipe is canceled without leaving the viewport":
+      "The renderer cancels an owned native swipe while a mouse pointer is still inside, verifies the same toast remains open and expanded, and collapses on later pointer leave. A touch-only native responder termination ends touch ownership, which differs from the browser pointer-capture hover state.",
+    "rebinds owner-document listeners once across empty store cycles":
+      "The portaled viewport handles touch within and outside its own host on each empty-to-populated cycle and keeps one AppState subscription. An iframe owner document and F6 routing remain browser and native hardware concerns respectively.",
+    "sets the measured frontmost toast height CSS variable":
+      "The native viewport's public render/style state receives the measured height of the frontmost toast and restores the previous toast height when the newest closes. Yoga measurement and CSS variable serialization are outside the renderer assertion.",
+    "keeps expanded on mouseleave when focus-visible is inside":
+      "Renderer focus reaches the toast action, holds expansion after pointer leave, and releases it on blur. F6 and Tab hardware focus navigation into the viewport remains unimplemented.",
+  },
+  "<Toast.Viewport /> › timers": {
+    "pauses timers when the viewport is focused":
+      "The actual viewport focus callback pauses expiry. Native global F6 entry and OS focus delivery still need verification.",
+    "resumes timers when the viewport is blurred":
+      "The actual viewport focus and blur callbacks preserve the remaining timeout. F6 entry and physical transfer to the external control still need verification.",
+    "runs new toast timers after onFocus closes the last toast":
+      "A consumer focus callback closes the last toast and the next toast's hover pause and expiry are checked. F6 origin restoration requires native keyboard navigation support.",
+    "runs the timer of a toast added by a window focus listener after the window blurred while empty":
+      "Delivers the registered Android AppState blur/focus callbacks in order and asserts exact expiry. On Android, open and close the notification shade while active to verify real window focus delivery.",
+    "keeps timers paused on viewport blur while the window is blurred":
+      "Dispatches both Android AppState window focus events and native viewport focus callbacks. Verify this with a focused viewport on an Android emulator while opening the notification shade and moving focus outside.",
+    "collapses a deferred mouseleave after a closing toast is removed while blurred":
+      "The renderer holds the exiting toast through onExit, retains expansion on pointer leave until exit completes, and keeps the other timer paused while backgrounded. Verify animated exit completion and actual AppState delivery on device.",
+  },
+  "<Toast.Viewport /> › real browser input": {
+    "keeps timers paused when the window regains focus while a toast is hovered":
+      "Android window blur/focus callbacks preserve hover pause through a 300 ms timeout. Verify mouse hover and window focus delivery with an Android emulator and a connected pointer.",
+  },
+})) {
+  behaviorResiduals.push(
+    ...Object.entries(entries).map(([title, remaining]) => ({
+      file: "src/toast/viewport/ToastViewport.test.tsx",
+      title: `${suite} › ${title}`,
+      remaining,
+    })),
+  );
+}
+
+extendBehaviorCases(
+  {
+    "tooltip/root/TooltipRoot.test.tsx": [
+      ...cases(
+        "<Tooltip.Root /> › when using $name",
+        "animations › toggles instant animations for adjacent tooltips only while opening",
+        "BaseUIChangeEventDetails › allowPropagation() prevents stopPropagation on Escape while still closing",
+        "dismissal › should close when Escape is pressed",
+      ),
+      ...cases(
+        "nested tooltips",
+        "should not open the outer tooltip when hovering over a nested tooltip trigger",
+        "should not open the outer tooltip when moving between sibling nested triggers",
+        "should not open ancestor tooltips when hovering over a third-level nested trigger",
+        "should open the outer tooltip when moving from a nested trigger to the parent area with zero delay",
+        "should not open a disabled outer tooltip when moving from a nested trigger to the parent area with zero delay",
+        "should reopen the delayed outer tooltip when moving from a nested trigger to the parent area",
+        "should not re-announce an open outer tooltip when the pending reopen fires",
+        "should support nested triggers inside a detached parent trigger",
+        "should not reopen the outer tooltip when rapidly moving back to a nested trigger",
+        "should not reopen the outer tooltip when hovering the nested tooltip popup",
+        "should cancel the pending parent reopen when the pointer leaves the parent trigger",
+        "should not open the outer tooltip when the pointer moves onto a nested trigger before the delay expires",
+        "should restart the parent delay when moving from a nested trigger to the parent area",
+        "should close the outer tooltip when the pointer moves from outer area onto a nested trigger",
+        "should not open the outer tooltip when focusing a nested tooltip trigger",
+        "should close a focus-opened inner tooltip when the inner trigger loses focus",
+        "falls back to the event target when the composed path is empty",
+        "should open the outer tooltip when hovering over the non-nested area",
+        "should not reopen the outer tooltip via the local reopen path for touch pointers",
+        "should allow mouse hover after leaving a touch interaction",
+        "should not open the outer tooltip when moving from the outer popup to a nested trigger",
+        "should suppress the safePolygon-driven open while a nested trigger is hovered",
+        "should support nested triggers with a Provider delay={0}",
+      ),
+    ],
+    "tooltip/root/TooltipRoot.detached-triggers.test.tsx": [
+      "<Tooltip.Root /> › closes a cursor-tracking tooltip when an inactive trigger is pressed",
+      "<Tooltip.Root /> › multiple triggers within Root › hands off open state and payload to a trigger with its own DOM id while open",
+      "<Tooltip.Root /> › multiple detached triggers › should switch to a rendered disabled button trigger when trigger hover is enabled",
+    ],
+    "tooltip/trigger/TooltipTrigger.test.tsx": [
+      "<Tooltip.Trigger /> › removes `data-popup-open` as soon as `open` becomes false",
+      "<Tooltip.Trigger /> › opens on delayed hover when rendered as a disabled toolbar button",
+      "<Tooltip.Trigger /> › once the tooltip has unmounted › does not request an open when its previously active trigger is hovered while the tooltip is open without a trigger",
+    ],
+    "tooltip/viewport/TooltipViewport.test.tsx": [
+      "<Tooltip.Viewport /> › should mirror the instant animation type of the tooltip",
+    ],
+  },
+  {
+    "tooltip/trigger/TooltipTrigger.test.tsx": {
+      ...anchorOptions,
+      sourceEdits: tooltipDisabledHostSourceEdits,
+    },
+    "tooltip/root/TooltipRoot.detached-triggers.test.tsx": {
+      sourceEdits: tooltipDisabledHostSourceEdits,
+    },
+    "tooltip/viewport/TooltipViewport.test.tsx": {
+      ...anchorOptions,
+      omitSetup: ["viewportConformanceTests"],
+    },
+  },
+);
+
+behaviorResiduals.push(
+  {
+    file: "src/tooltip/root/TooltipRoot.test.tsx",
+    title:
+      "<Tooltip.Root /> › when using $name › animations › toggles instant animations for adjacent tooltips only while opening",
+    remaining:
+      "The original parameter table verifies the same instant and ending states through the public native host. Native holds exit with preventUnmountOnClose; browser CSS transition counts have no native counterpart.",
+  },
+  {
+    file: "src/tooltip/root/TooltipRoot.detached-triggers.test.tsx",
+    title:
+      "<Tooltip.Root /> › multiple detached triggers › should switch to a rendered disabled button trigger when trigger hover is enabled",
+    remaining:
+      "The renderer dispatches pointer enter to the disabled native host handler and verifies the exact payload and trigger handoff. Verify Fabric pointer delivery to a disabled Pressable with an attached mouse.",
+  },
+  {
+    file: "src/tooltip/trigger/TooltipTrigger.test.tsx",
+    title:
+      "<Tooltip.Trigger /> › opens on delayed hover when rendered as a disabled toolbar button",
+    remaining:
+      "The disabled native toolbar host preserves its accessibility state and opens on delayed pointer enter. Verify pointer delivery to the disabled toolbar control on device.",
+  },
+  {
+    file: "src/tooltip/root/TooltipRoot.test.tsx",
+    title: "nested tooltips › falls back to the event target when the composed path is empty",
+    remaining:
+      "The native replay resolves the event target through the actual mounted trigger ancestry and keeps its parent closed. The original empty DOM composedPath fallback is browser-specific. Verify the numeric target variant on a native host that delivers tags.",
+  },
+  {
+    file: "src/tooltip/root/TooltipRoot.test.tsx",
+    title:
+      "nested tooltips › should suppress the safePolygon-driven open while a nested trigger is hovered",
+    remaining:
+      "Native replays the same parent hover followed by nested pointer over and repeated moves and keeps the parent closed. Native uses measured hover handoff where the browser uses DOM safePolygon event tracking.",
   },
 );
 

@@ -5,23 +5,25 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @base-ui/utils/addEventListener",
-        'import { useRenderElement } from "../../internals/useRenderElement";',
+        `import { useRenderElement } from "../../internals/useRenderElement";
+import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";`,
       );
       module.remove(
         "import from @base-ui/utils/mergeCleanups",
         "import from @base-ui/utils/owner",
         "import from @base-ui/utils/visuallyHidden",
         "import from @base-ui/utils/useTimeout",
-        "import from @base-ui/utils/useStableCallback",
         "import from @base-ui/utils/shadowDom",
         "import from ../../utils/popups/focus/FocusGuard",
         "import from ../../internals/types",
       );
       module.replace(
         "import from ../../internals/useRenderElement",
-        `import type { ToastViewportProps, ToastViewportState } from "./ToastViewport.tsx";
-
-export type { ToastViewportProps, ToastViewportState } from "./ToastViewport.tsx";`,
+        `import type { BaseUIComponentProps } from "../../internals/types";
+import type {
+  ToastViewportProps as SharedToastViewportProps,
+  ToastViewportState as SharedToastViewportState,
+} from "./ToastViewport.tsx";`,
       );
       module.remove("import from ../utils/focusVisible", "import from ./ToastViewportCssVars");
       {
@@ -35,7 +37,6 @@ export type { ToastViewportProps, ToastViewportState } from "./ToastViewport.tsx
           "const markedReadyForMouseLeaveRef",
           "const touchActiveRef",
           "const isEmpty",
-          "const toasts",
           "const focused",
         );
         body.replace(
@@ -44,7 +45,13 @@ export type { ToastViewportProps, ToastViewportState } from "./ToastViewport.tsx
 
 const hover = React.useRef(false);
 
+const pendingLeave = React.useRef(false);
+
 const focusRevision = React.useRef(0);
+
+const insideInput = React.useRef(new WeakSet<object>());
+
+const portal = React.useContext(NativePortalDestinationContext);
 
 function updateHovering() {
     const interacting = touch.current || hover.current;
@@ -55,6 +62,18 @@ function updateHovering() {
       store.resumeTimers();
     }
   }
+
+const leaveHover = useStableCallback(() => {
+    if (!hover.current) {
+      return;
+    }
+    if (store.state.toasts.some((toast) => toast.transitionStatus === "ending")) {
+      pendingLeave.current = true;
+      return;
+    }
+    hover.current = false;
+    updateHovering();
+  });
 
 React.useInsertionEffect(
     () => () => {
@@ -72,8 +91,6 @@ React.useInsertionEffect(
   );`,
         );
         body.remove(
-          "const frontmostHeight",
-          "const hasTransitioningToasts",
           "const highPriorityToasts",
           "React . useEffect ( ( ) => { const viewport = store . state . viewport ; if ( ! viewport",
           "function handleFocusGuard",
@@ -93,16 +110,57 @@ React.useInsertionEffect(
           "const focusGuard",
           "const element",
         );
+        body.after(
+          "const hasTransitioningToasts",
+          `
+React.useLayoutEffect(() => {
+    if (!hasTransitioningToasts && pendingLeave.current) {
+      pendingLeave.current = false;
+      hover.current = false;
+      updateHovering();
+    }
+  }, [hasTransitioningToasts, store]);
+
+const hasActiveToasts = toasts.some((toast) => toast.transitionStatus !== "ending");
+
+React.useEffect(() => {
+    if (!portal || !hasActiveToasts) {
+      return undefined;
+    }
+    return portal.subscribeToInput(({ kind, event }) => {
+      if (insideInput.current.has(event.nativeEvent)) {
+        return;
+      }
+      if (kind === "pointerOver") {
+        if (event.nativeEvent.pointerType !== "touch") {
+          leaveHover();
+        }
+        return;
+      }
+      if (store.state.hovering || store.state.focused) {
+        touch.current = false;
+        hover.current = false;
+        pendingLeave.current = false;
+        focusRevision.current += 1;
+        store.update({ hovering: false, focused: false });
+        if (!store.select("expandedOrOutOfFocus")) {
+          store.resumeTimers();
+        }
+      }
+    });
+  }, [hasActiveToasts, leaveHover, portal, store]);`,
+        );
         body.replace(
           "return",
           `return useRenderElement("div", componentProps, {
-    state: { expanded },
+    state: { expanded, frontmostHeight },
     ref: [forwardedRef, store.setViewport],
     props: [
       {
         role: "region",
         "aria-label": "Notifications",
-        onTouchStart() {
+        onTouchStart(event: React.TouchEvent) {
+          insideInput.current.add(event.nativeEvent);
           touch.current = true;
           updateHovering();
         },
@@ -119,18 +177,20 @@ React.useInsertionEffect(
             event.nativeEvent.pointerType === "mouse" ||
             event.nativeEvent.pointerType === "pen"
           ) {
+            pendingLeave.current = false;
             hover.current = true;
             updateHovering();
           }
         },
-        onPointerLeave() {
-          if (hover.current) {
-            hover.current = false;
-            updateHovering();
-          }
+        onPointerOver(event: React.PointerEvent) {
+          insideInput.current.add(event.nativeEvent);
         },
+        onPointerLeave: leaveHover,
         onFocus() {
           focusRevision.current += 1;
+          if (!store.state.toasts.some((toast) => toast.transitionStatus !== "ending")) {
+            return;
+          }
           store.set("focused", true);
           store.pauseTimers();
         },
@@ -151,7 +211,20 @@ React.useInsertionEffect(
   });`,
         );
       }
-      module.remove("export interface ToastViewportState", "export interface ToastViewportProps");
+      module.replace(
+        "export interface ToastViewportState",
+        `export interface ToastViewportState extends SharedToastViewportState {
+  /** The measured height of the first toast in the stack, in native layout points. */
+  frontmostHeight: number | undefined;
+}`,
+      );
+      module.replace(
+        "export interface ToastViewportProps",
+        `export interface ToastViewportProps
+  extends
+    Omit<SharedToastViewportProps, "className" | "render" | "style">,
+    Pick<BaseUIComponentProps<"div", ToastViewportState>, "className" | "render" | "style"> {}`,
+      );
     });
   },
 });

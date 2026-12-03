@@ -82,7 +82,19 @@ export type { UseClientPointProps } from "./useClientPoint.ts";`,
         );
         body.before(
           "return",
-          `const onPointerMove = useStableCallback((event: PointerEvent) => {
+          `React.useLayoutEffect(() => {
+    if (!enabled) return undefined;
+    if (point.current) {
+      store.set("anchorOverride", reference as unknown as ReferenceType);
+    }
+    return () => {
+      if (store.select("anchor") === reference) {
+        store.set("anchorOverride", null);
+      }
+    };
+  }, [enabled, reference, store]);
+
+const onPointerMove = useStableCallback((event: PointerEvent) => {
     const { pageX, pageY, pointerType } = event.nativeEvent;
     if (pointerType !== "touch") {
       point.current = { x: pageX, y: pageY };

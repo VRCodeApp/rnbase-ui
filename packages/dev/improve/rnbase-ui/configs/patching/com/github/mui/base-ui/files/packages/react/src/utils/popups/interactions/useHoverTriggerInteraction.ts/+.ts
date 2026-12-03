@@ -48,6 +48,8 @@ export const nativeHoverClose = new WeakMap<PopupInteractionStore, () => void>()
 
 export const nativeHoverOpenEvents = new WeakSet<Event>();
 
+export const nativeHoverCancelPendingOpen = new WeakMap<Element, () => void>();
+
 const hoverTransitDelay = 40;
 
 function reachesPopup(event: PointerEvent, popup: HTMLElement) {
@@ -146,9 +148,11 @@ const open = useStableCallback((event: PointerEvent | GestureResponderEvent, wai
       trigger ?? undefined,
     );
     const show = () => {
+      const anchor = store.select("anchorElement");
       if (
         shouldOpen?.() === false ||
-        (store.select("open") && trigger != null && store.select("anchorElement") === trigger)
+        (store.select("open") &&
+          ((trigger != null && anchor === trigger) || (tooltip && anchor === null)))
       ) {
         return;
       }
@@ -156,6 +160,7 @@ const open = useStableCallback((event: PointerEvent | GestureResponderEvent, wai
       store.setOpen(true, details);
     };
     if (wait > 0) {
+      if (trigger) nativeHoverCancelPendingOpen.set(trigger, openTimeout.clear);
       openTimeout.start(wait, show);
     } else {
       show();

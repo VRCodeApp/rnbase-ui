@@ -4,7 +4,7 @@ export default createModule(
   "Drive toast expiry and exit from native app and view lifecycle events.",
   `"use client";
 import * as React from "react";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import type { ToastStore } from "../store";
 
@@ -79,19 +79,38 @@ export function ToastNativeLifecycle({ store }: { store: ToastStore }) {
   }, [store, toasts, hasViewport]);
 
   React.useEffect(() => {
-    const syncAppState = (state: string | null) => {
-      const foreground = state == null || state === "active";
-      store.set("isWindowFocused", foreground);
-      if (!foreground) {
+    let foreground = false;
+    let windowFocused = true;
+    const syncVisibility = () => {
+      const active = foreground && windowFocused;
+      store.set("isWindowFocused", active);
+      if (!active) {
         store.pauseTimers();
       } else if (!store.select("expandedOrOutOfFocus")) {
         store.resumeTimers();
       }
     };
+    const syncAppState = (state: string | null) => {
+      foreground = state == null || state === "active";
+      syncVisibility();
+    };
 
     syncAppState(AppState.currentState);
     const subscription = AppState.addEventListener("change", syncAppState);
-    return () => subscription.remove();
+    const android = Platform.OS === "android";
+    const focus = android ? AppState.addEventListener("focus", () => {
+      windowFocused = true;
+      syncVisibility();
+    }) : undefined;
+    const blur = android ? AppState.addEventListener("blur", () => {
+      windowFocused = false;
+      syncVisibility();
+    }) : undefined;
+    return () => {
+      subscription.remove();
+      focus?.remove();
+      blur?.remove();
+    };
   }, [store]);
   return null;
 }

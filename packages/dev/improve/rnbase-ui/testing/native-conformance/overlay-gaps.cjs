@@ -319,11 +319,6 @@ const behaviorGaps = [
       "does not start swiping from elements with the legacy data-swipe-ignore attribute",
     ),
   ),
-  ...native(
-    "toast/useToastManager.test.tsx",
-    "Web hides the toast root and exposes a separate alert live region. Native marks the toast itself as an alert and uses the platform announcement path. A native accessibility fixture must assert exactly one urgent announcement surface while the dialog is open.",
-    "useToast › in dialog › high priority toasts in dialogs have correct accessibility structure",
-  ),
 ];
 
 module.exports = { behaviorGaps };
