@@ -1,0 +1,1155 @@
+{
+  "baseline": {
+    "packed": {
+      "sourceCommit": "0635d346040523f59e2cd20a530d75106d5450aa",
+      "archives": {
+        "react": "b1c2a9eea790afffb78e707f289a91baad1164fc267903e12f6aeed2550d727f",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "fixtureSha256": "8ac3f8b851dc3b5aba402a09252b24dc1abefa40583208efd6fc9eb86216790a",
+      "checkedNativeModules": 231,
+      "regionModules": {
+        "react/dist/native/@exports/combobox/index.js": "f3ee1071e17820845b8427797cf177c6cc108a322c33e7f743e0f72c8b77a7c7",
+        "react/dist/native/combobox/empty/ComboboxEmpty.native.js": "88b6ef79bb665677e0ec24106aef19aa72e114b3313f8f8bf08434c91199d428",
+        "react/dist/native/combobox/status/ComboboxStatus.native.js": "43c49c9f7a37a532cec2ab705f8f6d3e26a0fab18298718e58d5fa3ec22ab77d",
+        "react/dist/native/internals/useNativeLiveRegionAnnouncement.native.js": "8fba91cf207936201bd2b5c87770a2ae7e4ad0bc2f437c371f53f209c3810552",
+        "react/dist/native/rn-host.native.js": "b5a83abe1b0af91cc231be587fb307a8dedaf5e6b78f541f93451c2932287f0c"
+      }
+    },
+    "screenReaderEnabled": true,
+    "appsHadNoStimErrors": true,
+    "applicationRequests": [
+      {
+        "event": "request",
+        "ms": 1796318057920,
+        "text": "Topaz thunder control"
+      }
+    ],
+    "trials": {
+      "stock-text": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318008759,
+            "name": "stock-text",
+            "step": 0,
+            "text": "Saffron island baseline",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 15.035624999960419
+          },
+          {
+            "event": "commit",
+            "ms": 1796318008763,
+            "name": "stock-text",
+            "step": 0,
+            "text": "Saffron island baseline",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 19.045417000015732
+          },
+          {
+            "event": "commit",
+            "ms": 1796318010434,
+            "name": "stock-text",
+            "step": 1,
+            "text": "Cedar valley changed",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1689.7816679999814
+          },
+          {
+            "event": "commit",
+            "ms": 1796318012234,
+            "name": "stock-text",
+            "step": 2,
+            "text": "Cedar valley changed",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3490.152085000009
+          }
+        ],
+        "contentChangeEvents": 5,
+        "speech": [
+          {
+            "text": "Saffron island baseline",
+            "utteranceId": "talkback_8",
+            "spokenMs": 1796318009146,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 317774,
+            "eventEpochMs": 1796318008843,
+            "eventClass": "android.widget.TextView",
+            "contentChangeTypes": [],
+            "eventDetails": "enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          },
+          {
+            "text": "Cedar valley changed",
+            "utteranceId": "talkback_10",
+            "spokenMs": 1796318013018,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 319436,
+            "eventEpochMs": 1796318010448,
+            "eventClass": "android.widget.TextView",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_TEXT"],
+            "eventDetails": "enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "empty-initial": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318014466,
+            "name": "empty-initial",
+            "step": 0,
+            "text": "Juniper orchard empty",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318014601,
+            "name": "empty-initial",
+            "step": 0,
+            "text": "Juniper orchard empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 42.952458999992814
+          },
+          {
+            "event": "commit",
+            "ms": 1796318016272,
+            "name": "empty-initial",
+            "step": 1,
+            "text": "Juniper orchard empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1713.2493350000004
+          },
+          {
+            "event": "commit",
+            "ms": 1796318018069,
+            "name": "empty-initial",
+            "step": 2,
+            "text": "Juniper orchard empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3510.8259600000456
+          }
+        ],
+        "contentChangeEvents": 4,
+        "speech": []
+      },
+      "empty-appears": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318019921,
+            "name": "empty-appears",
+            "step": 0,
+            "text": "",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318019944,
+            "name": "empty-appears",
+            "step": 0,
+            "text": "",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 11.242374999972526
+          },
+          {
+            "event": "commit",
+            "ms": 1796318021615,
+            "name": "empty-appears",
+            "step": 1,
+            "text": "Cobalt glacier vacant",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1682.4923340000096
+          },
+          {
+            "event": "commit",
+            "ms": 1796318023424,
+            "name": "empty-appears",
+            "step": 2,
+            "text": "Cobalt glacier vacant",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3491.3223349999753
+          }
+        ],
+        "contentChangeEvents": 6,
+        "speech": []
+      },
+      "empty-custom": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318025335,
+            "name": "empty-custom",
+            "step": 0,
+            "text": "Velvet canyon empty",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318025358,
+            "name": "empty-custom",
+            "step": 0,
+            "text": "Velvet canyon empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 10.984875000023749
+          },
+          {
+            "event": "commit",
+            "ms": 1796318027021,
+            "name": "empty-custom",
+            "step": 1,
+            "text": "Velvet canyon empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1674.7069999999949
+          },
+          {
+            "event": "commit",
+            "ms": 1796318028821,
+            "name": "empty-custom",
+            "step": 2,
+            "text": "Velvet canyon empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3474.217376000015
+          }
+        ],
+        "contentChangeEvents": 4,
+        "speech": [
+          {
+            "text": "Velvet canyon empty",
+            "utteranceId": "talkback_11",
+            "spokenMs": 1796318025406,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 334371,
+            "eventEpochMs": 1796318025395,
+            "eventClass": "android.widget.TextView",
+            "contentChangeTypes": [],
+            "eventDetails": "enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "status-initial": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318030759,
+            "name": "status-initial",
+            "step": 0,
+            "text": "Marble lantern ready",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318030792,
+            "name": "status-initial",
+            "step": 0,
+            "text": "Marble lantern ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 16.760375000012573
+          },
+          {
+            "event": "commit",
+            "ms": 1796318032482,
+            "name": "status-initial",
+            "step": 1,
+            "text": "Marble lantern ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1706.5585009999922
+          },
+          {
+            "event": "commit",
+            "ms": 1796318034270,
+            "name": "status-initial",
+            "step": 2,
+            "text": "Marble lantern ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3494.8312940000324
+          }
+        ],
+        "contentChangeEvents": 3,
+        "speech": []
+      },
+      "status-appears": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318036201,
+            "name": "status-appears",
+            "step": 0,
+            "text": "",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318036249,
+            "name": "status-appears",
+            "step": 0,
+            "text": "",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 23.852332999987993
+          },
+          {
+            "event": "commit",
+            "ms": 1796318037920,
+            "name": "status-appears",
+            "step": 1,
+            "text": "Copper harbor searching",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1694.8423339999863
+          },
+          {
+            "event": "commit",
+            "ms": 1796318039722,
+            "name": "status-appears",
+            "step": 2,
+            "text": "Copper harbor searching",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3497.270584999991
+          }
+        ],
+        "contentChangeEvents": 6,
+        "speech": []
+      },
+      "status-custom": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318041630,
+            "name": "status-custom",
+            "step": 0,
+            "text": "Silver meadow ready",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318041661,
+            "name": "status-custom",
+            "step": 0,
+            "text": "Silver meadow ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 14.086583999975119
+          },
+          {
+            "event": "commit",
+            "ms": 1796318043334,
+            "name": "status-custom",
+            "step": 1,
+            "text": "Silver meadow ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1687.6320429999614
+          },
+          {
+            "event": "commit",
+            "ms": 1796318045134,
+            "name": "status-custom",
+            "step": 2,
+            "text": "Silver meadow ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3486.9511269999784
+          }
+        ],
+        "contentChangeEvents": 5,
+        "speech": [
+          {
+            "text": "Silver meadow ready",
+            "utteranceId": "talkback_12",
+            "spokenMs": 1796318041775,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 350674,
+            "eventEpochMs": 1796318041736,
+            "eventClass": "android.widget.TextView",
+            "contentChangeTypes": [],
+            "eventDetails": "enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "status-rapid": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318047062,
+            "name": "status-rapid",
+            "step": 0,
+            "text": "Apricot river starting",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318047097,
+            "name": "status-rapid",
+            "step": 0,
+            "text": "Apricot river starting",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 11.199124999984633
+          },
+          {
+            "event": "commit",
+            "ms": 1796318047200,
+            "name": "status-rapid",
+            "step": 1,
+            "text": "Indigo summit finished",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 114.31883300002664
+          },
+          {
+            "event": "commit",
+            "ms": 1796318050572,
+            "name": "status-rapid",
+            "step": 2,
+            "text": "Indigo summit finished",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3486.022127000033
+          }
+        ],
+        "contentChangeEvents": 5,
+        "speech": []
+      },
+      "status-unmount": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318052488,
+            "name": "status-unmount",
+            "step": 0,
+            "text": "Quartz forest brief",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318052527,
+            "name": "status-unmount",
+            "step": 0,
+            "text": "Quartz forest brief",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 15.286666999978479
+          },
+          {
+            "event": "commit",
+            "ms": 1796318052629,
+            "name": "status-unmount",
+            "step": 1,
+            "text": null,
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 117.01162499998463
+          },
+          {
+            "event": "commit",
+            "ms": 1796318055996,
+            "name": "status-unmount",
+            "step": 2,
+            "text": null,
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": 3484.714960000012
+          }
+        ],
+        "contentChangeEvents": 4,
+        "speech": []
+      },
+      "stock-request": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318057918,
+            "name": "stock-request",
+            "step": 0,
+            "text": "Topaz thunder control",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          }
+        ],
+        "contentChangeEvents": 2,
+        "speech": [
+          {
+            "text": "Topaz thunder control",
+            "utteranceId": "talkback_13",
+            "spokenMs": 1796318057929,
+            "event": "TYPE_ANNOUNCEMENT",
+            "eventUptimeMs": 366913,
+            "eventEpochMs": 1796318057923,
+            "eventClass": "com.facebook.react.modules.accessibilityinfo.AccessibilityInfoModule",
+            "contentChangeTypes": [],
+            "eventDetails": "text=\"text=[Topaz thunder control]\"  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      }
+    }
+  },
+  "candidate": {
+    "packed": {
+      "sourceCommit": "687873c50d537b0471cf8228352074794c89d968",
+      "archives": {
+        "react": "adc841621cf7ab961f0524668c2a48d344ca0a761356e05c3d03dbdc7e550188",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "fixtureSha256": "8ac3f8b851dc3b5aba402a09252b24dc1abefa40583208efd6fc9eb86216790a",
+      "checkedNativeModules": 231,
+      "regionModules": {
+        "react/dist/native/@exports/combobox/index.js": "f3ee1071e17820845b8427797cf177c6cc108a322c33e7f743e0f72c8b77a7c7",
+        "react/dist/native/rn-host.native.js": "b5a83abe1b0af91cc231be587fb307a8dedaf5e6b78f541f93451c2932287f0c",
+        "react/dist/native/combobox/empty/ComboboxEmpty.native.js": "f13d9c809c63ba9f25e48fdc80b8f0b1319d8443092e777d7684034186cf55c7",
+        "react/dist/native/combobox/status/ComboboxStatus.native.js": "5b15523261865907f9307c3fcd5aa05291cb72ed0f173e5f9604c442cc5b8736",
+        "react/dist/native/internals/useNativeLiveRegionAnnouncement.native.js": "978a4592c2537b859dee55ab454cc9a839e79c677617954b26252dac1a5293f3"
+      }
+    },
+    "screenReaderEnabled": true,
+    "appsHadNoStimErrors": true,
+    "applicationRequests": [
+      {
+        "event": "request",
+        "ms": 1796318740238,
+        "text": "Topaz thunder control"
+      }
+    ],
+    "trials": {
+      "stock-text": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318691281,
+            "name": "stock-text",
+            "step": 0,
+            "text": "Saffron island baseline",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 0.5678329999791458
+          },
+          {
+            "event": "commit",
+            "ms": 1796318691291,
+            "name": "stock-text",
+            "step": 0,
+            "text": "Saffron island baseline",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 10.308916999958456
+          },
+          {
+            "event": "commit",
+            "ms": 1796318692950,
+            "name": "stock-text",
+            "step": 1,
+            "text": "Cedar valley changed",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1669.3181669999612
+          },
+          {
+            "event": "commit",
+            "ms": 1796318694749,
+            "name": "stock-text",
+            "step": 2,
+            "text": "Cedar valley changed",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3468.3910019999603
+          }
+        ],
+        "contentChangeEvents": 4,
+        "speech": [
+          {
+            "text": "Saffron island baseline",
+            "utteranceId": "talkback_19",
+            "spokenMs": 1796318691328,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 366106,
+            "eventEpochMs": 1796318691303,
+            "eventClass": "android.widget.TextView",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_TEXT"],
+            "eventDetails": "enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          },
+          {
+            "text": "Cedar valley changed",
+            "utteranceId": "talkback_20",
+            "spokenMs": 1796318693119,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 367776,
+            "eventEpochMs": 1796318692992,
+            "eventClass": "android.widget.TextView",
+            "contentChangeTypes": [],
+            "eventDetails": "enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "empty-initial": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318696852,
+            "name": "empty-initial",
+            "step": 0,
+            "text": "Juniper orchard empty",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318696909,
+            "name": "empty-initial",
+            "step": 0,
+            "text": "Juniper orchard empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 15.744458000001032
+          },
+          {
+            "event": "commit",
+            "ms": 1796318698585,
+            "name": "empty-initial",
+            "step": 1,
+            "text": "Juniper orchard empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1691.4359589999658
+          },
+          {
+            "event": "commit",
+            "ms": 1796318700391,
+            "name": "empty-initial",
+            "step": 2,
+            "text": "Juniper orchard empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3497.1108349999995
+          }
+        ],
+        "contentChangeEvents": 4,
+        "speech": [
+          {
+            "text": "Juniper orchard empty",
+            "utteranceId": "talkback_21",
+            "spokenMs": 1796318696985,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 371758,
+            "eventEpochMs": 1796318696967,
+            "eventClass": "android.view.ViewGroup",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION"],
+            "eventDetails": "description=\"Juniper orchard empty\"  enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "empty-appears": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318702289,
+            "name": "empty-appears",
+            "step": 0,
+            "text": "",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318702312,
+            "name": "empty-appears",
+            "step": 0,
+            "text": "",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 11.653749999997672
+          },
+          {
+            "event": "commit",
+            "ms": 1796318703989,
+            "name": "empty-appears",
+            "step": 1,
+            "text": "Cobalt glacier vacant",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1688.1991259999922
+          },
+          {
+            "event": "commit",
+            "ms": 1796318705787,
+            "name": "empty-appears",
+            "step": 2,
+            "text": "Cobalt glacier vacant",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3485.8235439999844
+          }
+        ],
+        "contentChangeEvents": 6,
+        "speech": [
+          {
+            "text": "Cobalt glacier vacant",
+            "utteranceId": "talkback_22",
+            "spokenMs": 1796318704003,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 378806,
+            "eventEpochMs": 1796318703999,
+            "eventClass": "android.view.ViewGroup",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION"],
+            "eventDetails": "description=\"Cobalt glacier vacant\"  enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "empty-custom": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318707709,
+            "name": "empty-custom",
+            "step": 0,
+            "text": "Velvet canyon empty",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318707734,
+            "name": "empty-custom",
+            "step": 0,
+            "text": "Velvet canyon empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 10.879415999981575
+          },
+          {
+            "event": "commit",
+            "ms": 1796318709401,
+            "name": "empty-custom",
+            "step": 1,
+            "text": "Velvet canyon empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1677.6898759999895
+          },
+          {
+            "event": "commit",
+            "ms": 1796318711210,
+            "name": "empty-custom",
+            "step": 2,
+            "text": "Velvet canyon empty",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3486.688500999997
+          }
+        ],
+        "contentChangeEvents": 3,
+        "speech": [
+          {
+            "text": "Velvet canyon empty",
+            "utteranceId": "talkback_23",
+            "spokenMs": 1796318707772,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 382557,
+            "eventEpochMs": 1796318707761,
+            "eventClass": "android.widget.TextView",
+            "contentChangeTypes": [],
+            "eventDetails": "enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "status-initial": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318713125,
+            "name": "status-initial",
+            "step": 0,
+            "text": "Marble lantern ready",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318713153,
+            "name": "status-initial",
+            "step": 0,
+            "text": "Marble lantern ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 12.34745900001144
+          },
+          {
+            "event": "commit",
+            "ms": 1796318714826,
+            "name": "status-initial",
+            "step": 1,
+            "text": "Marble lantern ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1685.040168000036
+          },
+          {
+            "event": "commit",
+            "ms": 1796318716618,
+            "name": "status-initial",
+            "step": 2,
+            "text": "Marble lantern ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3476.7352100000135
+          }
+        ],
+        "contentChangeEvents": 4,
+        "speech": [
+          {
+            "text": "Marble lantern ready",
+            "utteranceId": "talkback_24",
+            "spokenMs": 1796318713224,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 387997,
+            "eventEpochMs": 1796318713205,
+            "eventClass": "android.view.ViewGroup",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION"],
+            "eventDetails": "description=\"Marble lantern ready\"  enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "status-appears": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318718541,
+            "name": "status-appears",
+            "step": 0,
+            "text": "",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318718565,
+            "name": "status-appears",
+            "step": 0,
+            "text": "",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 11.066125000012107
+          },
+          {
+            "event": "commit",
+            "ms": 1796318720239,
+            "name": "status-appears",
+            "step": 1,
+            "text": "Copper harbor searching",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1684.8754179999814
+          },
+          {
+            "event": "commit",
+            "ms": 1796318722034,
+            "name": "status-appears",
+            "step": 2,
+            "text": "Copper harbor searching",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3480.2345440000063
+          }
+        ],
+        "contentChangeEvents": 5,
+        "speech": [
+          {
+            "text": "Copper harbor searching",
+            "utteranceId": "talkback_25",
+            "spokenMs": 1796318720256,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 395057,
+            "eventEpochMs": 1796318720252,
+            "eventClass": "android.widget.TextView",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_TEXT"],
+            "eventDetails": "enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "status-custom": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318723962,
+            "name": "status-custom",
+            "step": 0,
+            "text": "Silver meadow ready",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318724010,
+            "name": "status-custom",
+            "step": 0,
+            "text": "Silver meadow ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 16.70354200003203
+          },
+          {
+            "event": "commit",
+            "ms": 1796318725669,
+            "name": "status-custom",
+            "step": 1,
+            "text": "Silver meadow ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 1674.9037920000264
+          },
+          {
+            "event": "commit",
+            "ms": 1796318727471,
+            "name": "status-custom",
+            "step": 2,
+            "text": "Silver meadow ready",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3477.309418000048
+          }
+        ],
+        "contentChangeEvents": 6,
+        "speech": [
+          {
+            "text": "Silver meadow ready",
+            "utteranceId": "talkback_26",
+            "spokenMs": 1796318724059,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 398846,
+            "eventEpochMs": 1796318724052,
+            "eventClass": "android.widget.TextView",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_TEXT"],
+            "eventDetails": "enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "status-rapid": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318729395,
+            "name": "status-rapid",
+            "step": 0,
+            "text": "Apricot river starting",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318729428,
+            "name": "status-rapid",
+            "step": 0,
+            "text": "Apricot river starting",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 15.320708000042941
+          },
+          {
+            "event": "commit",
+            "ms": 1796318729585,
+            "name": "status-rapid",
+            "step": 1,
+            "text": "Indigo summit finished",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 172.155167000019
+          },
+          {
+            "event": "commit",
+            "ms": 1796318732902,
+            "name": "status-rapid",
+            "step": 2,
+            "text": "Indigo summit finished",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 3488.8537930000457
+          }
+        ],
+        "contentChangeEvents": 7,
+        "speech": [
+          {
+            "text": "Apricot river starting",
+            "utteranceId": "talkback_27",
+            "spokenMs": 1796318729476,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 404274,
+            "eventEpochMs": 1796318729469,
+            "eventClass": "android.view.ViewGroup",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION"],
+            "eventDetails": "description=\"Apricot river starting\"  enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          },
+          {
+            "text": "Indigo summit finished",
+            "utteranceId": "talkback_28",
+            "spokenMs": 1796318731393,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 404441,
+            "eventEpochMs": 1796318729721,
+            "eventClass": "android.view.ViewGroup",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION"],
+            "eventDetails": "description=\"Indigo summit finished\"  enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "status-unmount": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318734824,
+            "name": "status-unmount",
+            "step": 0,
+            "text": "Quartz forest brief",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          },
+          {
+            "event": "commit",
+            "ms": 1796318734847,
+            "name": "status-unmount",
+            "step": 0,
+            "text": "Quartz forest brief",
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 10.3238330000313
+          },
+          {
+            "event": "commit",
+            "ms": 1796318734948,
+            "name": "status-unmount",
+            "step": 1,
+            "text": null,
+            "hostAttached": true,
+            "sameHost": true,
+            "elapsedSinceAttach": 112.07558300002711
+          },
+          {
+            "event": "commit",
+            "ms": 1796318738315,
+            "name": "status-unmount",
+            "step": 2,
+            "text": null,
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": 3478.958542999986
+          }
+        ],
+        "contentChangeEvents": 4,
+        "speech": [
+          {
+            "text": "Quartz forest brief",
+            "utteranceId": "talkback_29",
+            "spokenMs": 1796318734880,
+            "event": "TYPE_WINDOW_CONTENT_CHANGED",
+            "eventUptimeMs": 409674,
+            "eventEpochMs": 1796318734877,
+            "eventClass": "android.view.ViewGroup",
+            "contentChangeTypes": ["CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION"],
+            "eventDetails": "description=\"Quartz forest brief\"  enabled  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      },
+      "stock-request": {
+        "commits": [
+          {
+            "event": "commit",
+            "ms": 1796318740237,
+            "name": "stock-request",
+            "step": 0,
+            "text": "Topaz thunder control",
+            "hostAttached": false,
+            "sameHost": false,
+            "elapsedSinceAttach": null
+          }
+        ],
+        "contentChangeEvents": 2,
+        "speech": [
+          {
+            "text": "Topaz thunder control",
+            "utteranceId": "talkback_30",
+            "spokenMs": 1796318740243,
+            "event": "TYPE_ANNOUNCEMENT",
+            "eventUptimeMs": 415048,
+            "eventEpochMs": 1796318740239,
+            "eventClass": "com.facebook.react.modules.accessibilityinfo.AccessibilityInfoModule",
+            "contentChangeTypes": [],
+            "eventDetails": "text=\"text=[Topaz thunder control]\"  ScrollX=0  ScrollY=0  scrollDelta=-1,-1  MaxScrollX=0  MaxScrollY=0",
+            "ttsCompleted": true
+          }
+        ]
+      }
+    }
+  },
+  "changedBundledModules": [
+    "react/dist/native/combobox/empty/ComboboxEmpty.native.js",
+    "react/dist/native/combobox/status/ComboboxStatus.native.js",
+    "react/dist/native/internals/useNativeLiveRegionAnnouncement.native.js"
+  ],
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "restoration": {
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "clipboardRestored": true,
+    "secureSettingsRestored": true,
+    "changedSecureKeysAfterDisablingTalkBack": [],
+    "appPreferencesRestored": true,
+    "reverseRoutesRestored": true,
+    "appStopped": true,
+    "claimReleased": true,
+    "readOnlyDiskMatched": true
+  }
+}

@@ -1903,15 +1903,15 @@ const comboboxNativeCaretCases = {
 const comboboxLiveRegionCases = {
   "combobox/empty/ComboboxEmpty.test.tsx": {
     "<Combobox.Empty /> › a11y › updates the live region immediately when the empty content appears after mount":
-      "The existing native status host receives the new text immediately without advancing timers and issues one queued iOS announcement request. Physical accessibility delivery remains unverified.",
+      "The existing native status host receives the new text without advancing renderer timers and issues one queued iOS announcement request. Retained Android TalkBack selected one Cobalt glacier vacant utterance from the default host after the items were removed. Audible output remains unverified.",
     "<Combobox.Empty /> › a11y › preserves a custom render prop on the visible element":
-      "The custom native Text is the exact visible status host and issues the plain-text announcement. The browser paragraph tag and its transient word-joiner mutation remain browser-specific.",
+      "The custom native Text is the exact visible status host and issues a queued iOS announcement request. Retained Android TalkBack selected one Velvet canyon empty utterance from the custom Text. The browser paragraph and its transient word joiner remain browser assertions.",
   },
   "combobox/status/ComboboxStatus.test.tsx": {
     "<Combobox.Status /> › a11y › updates content immediately after the live region has mounted":
-      "The existing native status host receives the new text immediately without advancing timers and issues one queued iOS announcement request. Physical accessibility delivery remains unverified.",
+      "The existing native status host receives the new text without advancing renderer timers and issues one queued iOS announcement request. Retained Android TalkBack selected one Copper harbor searching utterance after the default host received text. Audible output remains unverified.",
     "<Combobox.Status /> › a11y › preserves a custom render prop on the visible element":
-      "The custom native Text is the exact visible status host and issues the plain-text announcement. The browser paragraph tag and its transient word-joiner mutation remain browser-specific.",
+      "The custom native Text is the exact visible status host and issues a queued iOS announcement request. Retained Android TalkBack selected one Silver meadow ready utterance from the custom Text. The browser paragraph and its transient word joiner remain browser assertions.",
   },
 };
 
