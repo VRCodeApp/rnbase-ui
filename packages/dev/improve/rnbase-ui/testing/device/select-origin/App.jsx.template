@@ -1,0 +1,113 @@
+import * as React from "react";
+import { I18nManager, NativeModules, Platform, Pressable, Text, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
+
+const options = ["Top", "Middle", "Bottom"];
+const tallOptions = Array.from({ length: 10 }, (_, index) => `Row ${index + 1}`);
+const cases = [
+  { id: "top", label: "Top row", selected: 0, top: 163 },
+  { id: "bottom", label: "Bottom row", selected: 2, top: 301, right: true },
+  { id: "center", label: "Zero height", selected: 0, top: 439, zero: true },
+  { id: "override", label: "Caller pivot", selected: 0, top: 577, right: true, override: true },
+  { id: "unaligned", label: "No alignment", selected: 0, top: 705, unaligned: true },
+];
+const transform = [{ scaleX: 0.5 }, { scaleY: 1.5 }];
+const popupStyle = { width: 112, height: 72, backgroundColor: "#11aa22" };
+const triggerStyle = { width: 88, height: 24, paddingLeft: 8, justifyContent: "center" };
+
+function measure(ref) {
+  const host = ref.current?.getNativeScrollRef?.() ?? ref.current;
+  return new Promise((resolve) => host.measureInWindow((...rect) => resolve(rect)));
+}
+
+function Sample({ sample, refs, scaled }) {
+  const { id, label, selected, top, zero, override, right, unaligned } = sample;
+  const left = right ? 245 : 105;
+  const choices = zero ? tallOptions : options;
+  const style = [popupStyle, zero && { position: "absolute", top: 0, left: 0, height: 200 }, scaled && { transform }];
+  const items = choices.map((option, index) => (
+    <Select.Item value={option} key={option}
+      style={{ height: zero ? 40 : 24, paddingLeft: 8, justifyContent: "center", alignItems: "flex-start" }}>
+      <Select.ItemText ref={index === selected ? refs.text : undefined}
+        style={{ backgroundColor: index === selected ? "#ff00ff" : "transparent" }}>
+        {option}
+      </Select.ItemText>
+    </Select.Item>
+  ));
+  return (
+    <>
+      <Text style={{ position: "absolute", top, left: 14 }}>{label}</Text>
+      <View style={{ position: "absolute", top, left: left - 15, width: 6, height: 24, backgroundColor: "#ff8800" }} />
+      <View style={{ position: "absolute", top, left }}>
+        <Select.Root defaultOpen defaultValue={choices[selected]} modal={false}
+          onOpenChange={(open, details) => { if (!open) details.cancel(); }}>
+          <Select.Trigger ref={refs.trigger} style={triggerStyle}>
+            <Select.Value ref={refs.value} />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner ref={refs.positioner} alignItemWithTrigger={!unaligned}
+              side="bottom" align="start" sideOffset={4}
+              style={{ width: 112, overflow: "visible", ...(zero && { height: 0 }) }}>
+              <Select.Popup ref={refs.popup} testID={`popup-${id}`} initialFocus={false}
+                style={override ? (state) => [style, {
+                  transformOrigin: state.side === "none" ? [22, 52, 0] : [84, 8, 0],
+                }] : style}>
+                {zero ? (
+                  <Select.List ref={refs.list} style={{ height: 200 }}
+                    onContentSizeChange={(_, height) => { refs.contentHeight.current = height; }}>
+                    {items}
+                  </Select.List>
+                ) : items}
+                <View pointerEvents="none" style={{ position: "absolute", top: 41,
+                  left: 83, width: 12, height: 8, backgroundColor: "#00ddff" }} />
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </View>
+    </>
+  );
+}
+
+export default function App() {
+  const [scaled, setScaled] = React.useState(false);
+  const [geometry, setGeometry] = React.useState(null);
+  const [refs] = React.useState(() => cases.map(({ zero }) => Object.fromEntries(
+    ["trigger", "value", "positioner", "popup", "text", ...(zero ? ["list", "contentHeight"] : [])]
+      .map((part) => [part, React.createRef()]),
+  )));
+  async function sampleGeometry() {
+    const rows = await Promise.all(cases.map(async ({ id }, index) => {
+      const parts = await Promise.all(Object.entries(refs[index]).map(async ([key, ref]) =>
+        [key, key === "contentHeight" ? ref.current : await measure(ref)]));
+      return [id, Object.fromEntries(parts)];
+    }));
+    setGeometry(Object.fromEntries(rows));
+  }
+  const receipt = JSON.stringify({
+    bundle: NativeModules.SourceCode.getConstants().scriptURL,
+    fabric: globalThis.nativeFabricUIManager != null,
+    nativeVersion: Platform.constants.reactNativeVersion,
+    globalRTL: I18nManager.isRTL,
+  });
+  return (
+    <PortalHost style={{ flex: 1, backgroundColor: "white" }}>
+      <Text testID="select-origin-runtime" accessibilityLabel={receipt}
+        style={{ position: "absolute", top: 64, left: 14, fontWeight: "bold" }}>
+        Select Popup origin
+      </Text>
+      <Pressable testID="measure" accessibilityRole="button" onPress={sampleGeometry}
+        style={{ position: "absolute", top: 96, left: 14 }}>
+        <Text>{geometry ? "Geometry captured" : "Measure geometry"}</Text>
+      </Pressable>
+      {geometry && <Text testID="select-origin-geometry" accessibilityLabel={JSON.stringify(geometry)}
+        style={{ position: "absolute", top: 115, left: 14 }}>Fabric bounds</Text>}
+      <Pressable testID="scale" accessibilityRole="button" onPress={() => setScaled(!scaled)}
+        style={{ position: "absolute", top: 96, left: 165 }}>
+        <Text>{scaled ? "Scaled popup" : "Apply fixture scale"}</Text>
+      </Pressable>
+      {cases.map((sample, index) => <Sample key={sample.id} sample={sample} refs={refs[index]} scaled={scaled} />)}
+    </PortalHost>
+  );
+}

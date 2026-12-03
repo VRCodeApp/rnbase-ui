@@ -2,6 +2,8 @@
 
 The public Select fixture measures the positioner and scrolling host with Fabric `measureInWindow`. Agent-device delivers the swipes. The fixture records the native `ScrollView` events and uses `scrollToEnd` to set up the top-pinned case before swiping toward the start of the list.
 
+The iPhone replay measures the painted pivot, including a zero-height Positioner with a visible 200-point Popup. [Select Popup origin replay](../select-origin/README.md)
+
 ## Replay
 
 Use the pinned React Native 0.88.1 Fabric Debug host and a reserved iOS simulator. The common [staging instructions](../collections/README.md) install the exact local tarballs and record Metro’s native package resolution.

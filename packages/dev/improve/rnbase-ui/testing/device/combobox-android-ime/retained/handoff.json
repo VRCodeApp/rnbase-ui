@@ -1,0 +1,30 @@
+{
+  "avd": "stim-app",
+  "serial": "emulator-5556",
+  "intake": {
+    "power": "stopped",
+    "stimWorkspaceActive": false,
+    "agentDeviceClaim": false,
+    "mode": "read-only",
+    "snapshotLoad": false,
+    "snapshotSave": false
+  },
+  "handoff": {
+    "power": "stopped",
+    "agentDeviceClaim": false,
+    "agentDeviceDaemonStopped": true,
+    "retainedAppStopped": true,
+    "launcherRestored": true,
+    "availableKeyboardLayouts": ["English (US), QWERTY"],
+    "pinyinInlineComposingRestored": false,
+    "removedTrialKeyboardLayouts": ["Vietnamese (Vietnam), QWERTY", "Simplified Chinese, Pinyin"],
+    "secureSettingsMatchIntake": true,
+    "androidReverseRoutesMatchIntake": true,
+    "appPreferencesMatchIntake": true,
+    "installedPackageVersionsMatchIntake": true,
+    "retainedApkMatchesIntake": true,
+    "versionMatchedPreinstalledSnapshotHelper": "0.21.42",
+    "releasedListenerPorts": [5556, 5557, 8084],
+    "stimErrorsInFinalCaptureWindow": 0
+  }
+}

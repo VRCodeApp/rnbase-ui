@@ -1,0 +1,236 @@
+{
+  "sourceCommit": "768856334f8938cbeba20f25169d699a9a69cd4c",
+  "packages": {
+    "react": "a9c5e9c1630ab85157a9ba7dd7ebaf2b5dbb16b67651b2b352cea559031e7f4f",
+    "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+  },
+  "cases": {
+    "initial": {
+      "editor": {
+        "label": "Combobox editor",
+        "value": "",
+        "hintShowing": true,
+        "rect": {
+          "x": 63,
+          "y": 229,
+          "width": 954,
+          "height": 168
+        }
+      },
+      "callbacks": []
+    },
+    "pinyin-focused": {
+      "editor": {
+        "label": "Combobox editor",
+        "value": "",
+        "focused": true,
+        "hintShowing": true,
+        "rect": {
+          "x": 63,
+          "y": 229,
+          "width": 954,
+          "height": 168
+        }
+      },
+      "callbacks": [],
+      "inputMethod": {
+        "service": "com.android.inputmethod.latin.LatinIME@7a21ec3",
+        "servedView": "com.facebook.react.views.textinput.ReactEditText{fce8b18}",
+        "inputType": "0x80001",
+        "fieldId": 6,
+        "fingerprint": "com.helloworld/6/524289",
+        "language": "zh-CN",
+        "layout": "qwerty",
+        "gboardVersion": "15.1.08.726012951-preload-arm64-v8a",
+        "chineseInlineComposing": true,
+        "selection": [0, 0],
+        "composingStart": -1,
+        "composingText": null,
+        "reportedCandidateRange": [-1, -1]
+      }
+    },
+    "pinyin-first-a": {
+      "editor": {
+        "label": "a",
+        "value": "a",
+        "focused": true,
+        "hintShowing": false,
+        "rect": {
+          "x": 63,
+          "y": 229,
+          "width": 954,
+          "height": 168
+        }
+      },
+      "callbacks": [
+        {
+          "value": "a",
+          "reason": "input-change"
+        }
+      ],
+      "inputMethod": {
+        "service": "com.android.inputmethod.latin.LatinIME@7a21ec3",
+        "servedView": "com.facebook.react.views.textinput.ReactEditText{fce8b18}",
+        "inputType": "0x80001",
+        "fieldId": 6,
+        "fingerprint": "com.helloworld/6/524289",
+        "language": "zh-CN",
+        "layout": "qwerty",
+        "gboardVersion": "15.1.08.726012951-preload-arm64-v8a",
+        "chineseInlineComposing": true,
+        "selection": [1, 1],
+        "composingStart": 0,
+        "composingText": "a",
+        "reportedCandidateRange": [0, 1]
+      }
+    },
+    "pinyin-no-input": {
+      "editor": {
+        "label": "a",
+        "value": "a",
+        "focused": true,
+        "hintShowing": false,
+        "rect": {
+          "x": 63,
+          "y": 229,
+          "width": 954,
+          "height": 168
+        }
+      },
+      "callbacks": [
+        {
+          "value": "a",
+          "reason": "input-change"
+        }
+      ],
+      "inputMethod": {
+        "service": "com.android.inputmethod.latin.LatinIME@7a21ec3",
+        "servedView": "com.facebook.react.views.textinput.ReactEditText{fce8b18}",
+        "inputType": "0x80001",
+        "fieldId": 6,
+        "fingerprint": "com.helloworld/6/524289",
+        "language": "zh-CN",
+        "layout": "qwerty",
+        "gboardVersion": "15.1.08.726012951-preload-arm64-v8a",
+        "chineseInlineComposing": true,
+        "selection": [1, 1],
+        "composingStart": 0,
+        "composingText": "a",
+        "reportedCandidateRange": [0, 1]
+      }
+    },
+    "pinyin-candidate": {
+      "editor": {
+        "label": "\u554a",
+        "value": "\u554a",
+        "focused": true,
+        "hintShowing": false,
+        "rect": {
+          "x": 63,
+          "y": 229,
+          "width": 954,
+          "height": 168
+        }
+      },
+      "callbacks": [
+        {
+          "value": "a",
+          "reason": "input-change"
+        },
+        {
+          "value": "\u554a",
+          "reason": "input-change"
+        }
+      ],
+      "inputMethod": {
+        "service": "com.android.inputmethod.latin.LatinIME@7a21ec3",
+        "servedView": "com.facebook.react.views.textinput.ReactEditText{fce8b18}",
+        "inputType": "0x80001",
+        "fieldId": 6,
+        "fingerprint": "com.helloworld/6/524289",
+        "language": "zh-CN",
+        "layout": "qwerty",
+        "gboardVersion": "15.1.08.726012951-preload-arm64-v8a",
+        "chineseInlineComposing": true,
+        "selection": [1, 1],
+        "composingStart": -1,
+        "composingText": null,
+        "reportedCandidateRange": [-1, -1]
+      }
+    }
+  },
+  "original": {
+    "baseUi": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/combobox/input/ComboboxInput.android.test.tsx",
+    "line": 23,
+    "sha256": "c956a83bf7f61507867e75ef2da0131def8c248464c4a84a3d6930b053c4edca"
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "api": 36,
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "ime": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "unclaimedAtIntake": true,
+    "androidSnapshotHelperAtOpen": "current"
+  },
+  "metro": {
+    "bundle": "http://10.0.2.2:8084/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8084/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "@exports/combobox/index.js": "f3ee1071e17820845b8427797cf177c6cc108a322c33e7f743e0f72c8b77a7c7",
+      "combobox/input/ComboboxInput.native.js": "7dcb3f8d8ed24be8e840e7e0ef0a8d7ac5cc7b4b19cad0e687f3ccb36a11a023",
+      "combobox/input/nativeComboboxInputProps.native.js": "5d69126ec80ab12de485dcabe2c9e29dbb134a17c5b29fbfc91d2471abc87e5a",
+      "combobox/root/ComboboxRoot.js": "38b6522f835f68969d2bd8b70fc810fa8057de4a326413945e99f6d9f6c22bf9",
+      "combobox/root/AriaCombobox.native.js": "9b614884f4268bfc3c72804c43d054aefed46a572bd4a81fc09efa38b7610e66",
+      "utils/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+    },
+    "fixtureSha256": "adb5dc758123673396daa79eec8dad36bde3b303cc3c2f8df38bf428b7285ff6"
+  },
+  "gboardTouches": [
+    {
+      "label": "a",
+      "identifier": "com.google.android.inputmethod.latin:id/key_pos_1_0",
+      "owner": "com.google.android.inputmethod.latin",
+      "rect": {
+        "x": 5,
+        "y": 1808,
+        "width": 160,
+        "height": 155
+      },
+      "point": [85, 1886]
+    },
+    {
+      "label": "\u554a",
+      "identifier": null,
+      "owner": "com.google.android.inputmethod.latin",
+      "rect": {
+        "x": 5,
+        "y": 1517,
+        "width": 158,
+        "height": 116
+      },
+      "point": [84, 1575]
+    }
+  ],
+  "firstA": {
+    "pinyin": {
+      "start": 0,
+      "text": "a"
+    }
+  },
+  "restoration": {
+    "closeSuccessful": true,
+    "closeError": null,
+    "matchedIntake": {
+      "apk": true,
+      "preferences": true,
+      "reverse": true,
+      "secureSettings": true,
+      "packages": true,
+      "foreground": true,
+      "appPid": true,
+      "claims": true
+    },
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+  }
+}

@@ -7,6 +7,7 @@ export default createModule(
 import * as React from "react";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import {
+  findNodeHandle,
   Platform,
   StyleSheet,
   View,
@@ -38,6 +39,61 @@ import {
 
 const TAP_DISTANCE = 8;
 const DISMISS_TOUCH_DRAG_DISTANCE = 10;
+
+const scrollBoundaries = new WeakSet<object>();
+const scrollContacts = new WeakMap<HTMLElement, { count: number; release: () => void }>();
+
+function registerScrollBoundary(view: React.ComponentRef<typeof View> | null) {
+  if (view) scrollBoundaries.add(view);
+}
+
+const scrollBoundaryProps = Platform.OS === "ios"
+  ? { ref: registerScrollBoundary, collapsable: false }
+  : undefined;
+
+export function holdNativePortalScrollForTouch(trigger: HTMLElement) {
+  if (Platform.OS !== "ios") return undefined;
+  let hasScrollView = false;
+  let boundary: HTMLElement | undefined;
+  for (let host = trigger.parentElement; host; host = host.parentElement) {
+    if (host.tagName === "RN:ScrollView") hasScrollView = true;
+    if (hasScrollView && scrollBoundaries.has(host)) {
+      boundary = host;
+      hasScrollView = false;
+    }
+  }
+  if (!boundary) return undefined;
+
+  let contact = scrollContacts.get(boundary);
+  if (!contact) {
+    const manager = Reflect.get(globalThis, "nativeFabricUIManager") as
+      | {
+          findShadowNodeByTag_DEPRECATED?: (tag: number) => object | null;
+          setIsJSResponder?: (node: object, enabled: boolean, blockNativeResponder: boolean) => void;
+        }
+      | undefined;
+    const tag = findNodeHandle(boundary as unknown as React.Component);
+    const node = tag == null ? null : manager?.findShadowNodeByTag_DEPRECATED?.(tag);
+    if (!node || !manager?.setIsJSResponder) return undefined;
+
+    // iOS Fabric ScrollView checks its native ancestors before taking a pan.
+    // Mark a host-owned ancestor so the real trigger keeps its Pressability responder.
+    const setResponder = manager.setIsJSResponder.bind(manager, node);
+    setResponder(true, true);
+    contact = { count: 0, release: () => setResponder(false, true) };
+    scrollContacts.set(boundary, contact);
+  }
+  const heldBoundary = boundary;
+  const heldContact = contact;
+  heldContact.count += 1;
+  return () => {
+    heldContact.count -= 1;
+    if (heldContact.count === 0) {
+      scrollContacts.delete(heldBoundary);
+      heldContact.release();
+    }
+  };
+}
 
 type PortalEntry = {
   key: string;
@@ -645,6 +701,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
         }}
       >
         <View
+          {...scrollBoundaryProps}
           style={styles.root}
           onFocusCapture={(event: PortalFocusEvent) => {
             destination.notifyAcceptedFocus(event);
@@ -661,6 +718,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
           {entries.map(({ key, node, store }, index) => (
             <View
               key={key}
+              {...scrollBoundaryProps}
               pointerEvents="box-none"
               onFocusCapture={(event: PortalFocusEvent) => {
                 destination.notifyAcceptedFocus(event, store);

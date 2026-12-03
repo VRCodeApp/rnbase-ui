@@ -1,0 +1,61 @@
+import * as React from "react";
+import { NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+
+export default function App() {
+  const [autoCorrect, setAutoCorrect] = React.useState(false);
+
+  return (
+    <View style={styles.screen}>
+      <Text>Gboard composition replay</Text>
+      <Trial key={String(autoCorrect)} autoCorrect={autoCorrect} />
+      {!autoCorrect && (
+        <Pressable testID="enable-autocorrect" onPress={() => setAutoCorrect(true)}>
+          <Text>Enable autocorrect for the comparison</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+function Trial({ autoCorrect }) {
+  const [changes, setChanges] = React.useState([]);
+  const onInputValueChange = React.useCallback((value, details) => {
+    setChanges((current) => [...current, { value, reason: details.reason }]);
+  }, []);
+  const trace = JSON.stringify({
+    renderer: globalThis.nativeFabricUIManager ? "Fabric" : "legacy",
+    bundle: NativeModules.SourceCode?.getConstants?.()?.scriptURL,
+    autoCorrect,
+    changes,
+  });
+
+  return (
+    <>
+      <Combobox.Root onInputValueChange={onInputValueChange}>
+        <Combobox.Input
+          testID="ime-editor"
+          placeholder="Combobox editor"
+          {...(autoCorrect ? { autoCorrect: true } : {})}
+          style={styles.editor}
+        />
+      </Combobox.Root>
+      <Text testID="ime-trace" accessibilityLabel={trace}>
+        Callbacks {JSON.stringify(changes.map(({ value }) => value))}
+      </Text>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white", padding: 24, paddingTop: 56, gap: 12 },
+  editor: {
+    height: 64,
+    borderWidth: 1,
+    borderColor: "#444",
+    paddingHorizontal: 12,
+    paddingVertical: 0,
+    fontSize: 32,
+    color: "black",
+  },
+});

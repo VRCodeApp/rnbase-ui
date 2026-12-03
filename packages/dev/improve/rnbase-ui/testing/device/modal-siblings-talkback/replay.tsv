@@ -1,0 +1,51 @@
+baseline-before	swipe	523 170 553 170
+baseline-next	swipe	350 1940 720 1940
+baseline-hidden	swipe	523 290 553 290
+baseline-activation	double-tap	540 1940
+nonmodal-open	direct	540 651
+nonmodal-before	swipe	523 170 553 170
+nonmodal-next	swipe	350 1940 720 1940
+nonmodal-close	direct	540 1300
+modal-trigger	swipe	523 774 553 774
+modal-open	double-tap	540 1940
+modal-choice	swipe	523 1058 553 1058
+modal-try-before	swipe	523 170 553 170
+modal-try-after	swipe	523 410 553 410
+modal-next	swipe	350 1940 720 1940
+modal-close-next	swipe	350 1940 720 1940
+modal-edge	swipe	350 1940 720 1940
+nested-open	direct	540 1175
+nested-choice	swipe	523 1558 553 1558
+nested-try-first	swipe	523 1058 553 1058
+nested-try-before	swipe	523 170 553 170
+nested-next	swipe	350 1940 720 1940
+nested-close-next	swipe	350 1940 720 1940
+nested-edge	swipe	350 1940 720 1940
+nested-close	direct	540 1799
+parent-return	swipe	523 1058 553 1058
+parent-try-before	swipe	523 170 553 170
+parent-close	direct	540 1300
+recovery-before	swipe	523 170 553 170
+recovery-next	swipe	350 1940 720 1940
+recovery-caller	swipe	523 290 553 290
+caller-show	direct	540 530
+caller-exposed-before	swipe	523 170 553 170
+caller-exposed-next	swipe	350 1940 720 1940
+caller-exposed-click	double-tap	540 1940
+caller-modal-open	direct	540 774
+caller-modal-choice	swipe	523 1058 553 1058
+caller-modal-try-hidden	swipe	523 290 553 290
+caller-modal-close	direct	540 1300
+caller-recovered-before	swipe	523 170 553 170
+caller-recovered-next	swipe	350 1940 720 1940
+caller-hide	direct	540 530
+out-order-first	direct	540 774
+out-order-alert	direct	540 1175
+out-order-release-focus	swipe	523 1678 553 1678
+out-order-release	direct	540 1678
+out-order-alert-choice	swipe	523 1558 553 1558
+out-order-try-before	swipe	523 170 553 170
+out-order-close-focus	swipe	523 1799 553 1799
+out-order-closed	direct	540 1799
+out-order-background-return	swipe	523 170 553 170
+out-order-caller-hidden	swipe	523 290 553 290

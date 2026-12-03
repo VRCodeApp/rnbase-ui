@@ -1,0 +1,316 @@
+{
+  "baseline": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "product": {
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e"
+    },
+    "runtime": {
+      "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "fabric": true,
+      "nativeVersion": {
+        "major": 0,
+        "minor": 88,
+        "patch": 1
+      },
+      "globalRTL": false
+    },
+    "identity": {
+      "source": "f1dfad5d13c71fc1a7b452d022cad6a729362cd5",
+      "archives": {
+        "react": {
+          "sha256": "d2bc4bcd83372765cc3d6261811e35e05644cf75fb0773e2c15e44d38394f396",
+          "regularFiles": 7525
+        },
+        "utils": {
+          "sha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "regularFiles": 476
+        }
+      },
+      "fixture": "dd75e2f283b2fd59bb01dc13c153fdfef84578749b84654643fd930f07edd048",
+      "bundle": "f5d6061061d245f7f222165a56260c49e02b8d8b6be286f30b3fd7ccd27ba411",
+      "sourceMap": "19fe16c212d999fb76a98b4f2dce0afc684e7a848a3a37bf0e1397be3e6f3584",
+      "matchedNativeModules": {
+        "react": 202,
+        "utils": 38
+      },
+      "modules": {
+        "react/dist/native/@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+        "react/dist/native/@exports/select/index.js": "0502d8b0639a38a1e0426bcc35eeeeef316e808d1254072fa5f836e979a3d6f2",
+        "react/dist/native/select/popup/SelectPopup.native.js": "e1d61c25819b287d40ced8c29bb25e8a7c922bc9c28f4992837a5a1481edbc47",
+        "react/dist/native/select/positioner/SelectPositioner.native.js": "131aa5ad79f862d74d4357fbcbaa68251ea20c7489b1dc1495dca24672259f1b",
+        "react/dist/native/select/utils/useNativeSelectAlignment.native.js": "f450c3c4252cddb25119592b00dbf37b9986b78213b8a9b8054ff37b5ae9762b",
+        "utils/dist/native/platform/parts.native.js": "4d092aadb08ce032f87c4dd89e9447ada11e03337b77a3540f14b64504ed9fd4"
+      }
+    },
+    "unscaledFabricBounds": {
+      "top": {
+        "trigger": [105, 163, 88, 24],
+        "value": [113, 166.33333325386047, 80, 17],
+        "positioner": [105, 162.6666717529297, 112, 72],
+        "popup": [105, 162.6666717529297, 112, 72],
+        "text": [113, 166.3333384990692, 24, 17]
+      },
+      "bottom": {
+        "trigger": [245, 301, 88, 24],
+        "value": [253, 304.3333332538605, 80, 17],
+        "positioner": [245, 252.6666717529297, 112, 72],
+        "popup": [245, 252.6666717529297, 112, 72],
+        "text": [253, 304.3333384990692, 47.33333206176758, 17]
+      },
+      "center": {
+        "trigger": [105, 439, 88, 24],
+        "value": [113, 442.3333332538605, 80, 17],
+        "positioner": [105, 430.6666564941406, 112, 0],
+        "popup": [105, 430.6666564941406, 112, 200],
+        "text": [113, 442.33332347869873, 37.66666793823242, 17],
+        "list": [105, 430.6666564941406, 112, 200],
+        "contentHeight": 400
+      },
+      "override": {
+        "trigger": [245, 577, 88, 24],
+        "value": [253, 580.3333332538605, 80, 17],
+        "positioner": [245, 576.6666870117188, 112, 72],
+        "popup": [245, 576.6666870117188, 112, 72],
+        "text": [253, 580.3333537578583, 24, 17]
+      },
+      "unaligned": {
+        "trigger": [105, 705, 88, 24],
+        "value": [113, 708.3333332538605, 80, 17],
+        "positioner": [105, 733, 112, 72],
+        "popup": [105, 733, 112, 72],
+        "text": [113, 736.6666667461395, 24, 17]
+      }
+    },
+    "screenshots": {
+      "unscaled": "d78a298bdd1c21521c23acf233243115c9a0005f430ac0293b21b912dafe6d52",
+      "scaled": "30c2c3ba2ed5bcaf3269cf519d1dd71b2e2446bdf12d758405a2cd24cb426f0d"
+    },
+    "stimLogErrors": 0,
+    "shutdownRecovery": "Agent-device rejected an unsupported close flag. Stopping the owned daemon released the claim, then simctl initiated shutdown. Verified Shutdown and the product and preference hashes after it completed.",
+    "metroStop": {
+      "status": "freed",
+      "port": 8085
+    },
+    "restored": {
+      "simulator": "Shutdown",
+      "claimReleased": true,
+      "preferences": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "product": true
+    },
+    "pixels": {
+      "top": {
+        "selectedTextCenterY": 12.167,
+        "popupBefore": [105.0, 162.667, 112.0, 72.0],
+        "popupAfter": [133.0, 144.667, 56.0, 108.0],
+        "pivotByShape": {
+          "popup": [56.0, 36.0],
+          "marker": [55.667, 36.333],
+          "selectedText": [56.0, 36.333]
+        }
+      },
+      "bottom": {
+        "selectedTextCenterY": 60.167,
+        "popupBefore": [245.0, 252.667, 112.0, 72.0],
+        "popupAfter": [273.0, 234.667, 56.0, 108.0],
+        "pivotByShape": {
+          "popup": [56.0, 36.0],
+          "marker": [55.667, 36.333],
+          "selectedText": [56.0, 36.333]
+        }
+      },
+      "center": {
+        "selectedTextCenterY": 20.167,
+        "popupBefore": [105.0, 430.667, 112.0, 200.0],
+        "popupAfter": [133.0, 380.667, 56.0, 300.0],
+        "pivotByShape": {
+          "popup": [56.0, 100.0],
+          "marker": [55.667, 100.333],
+          "selectedText": [56.0, 100.333]
+        }
+      },
+      "override": {
+        "selectedTextCenterY": 12.167,
+        "popupBefore": [245.0, 576.667, 112.0, 72.0],
+        "popupAfter": [256.0, 550.667, 56.0, 108.0],
+        "pivotByShape": {
+          "popup": [22.0, 52.0],
+          "marker": [21.667, 52.333],
+          "selectedText": [22.0, 52.333]
+        }
+      },
+      "unaligned": {
+        "selectedTextCenterY": 12.167,
+        "popupBefore": [105.0, 733.0, 112.0, 72.0],
+        "popupAfter": [133.0, 715.0, 56.0, 108.0],
+        "pivotByShape": {
+          "popup": [56.0, 36.0],
+          "marker": [55.667, 36.333],
+          "selectedText": [56.0, 36.333]
+        }
+      }
+    }
+  },
+  "candidate": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "product": {
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e"
+    },
+    "runtime": {
+      "bundle": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "fabric": true,
+      "nativeVersion": {
+        "major": 0,
+        "minor": 88,
+        "patch": 1
+      },
+      "globalRTL": false
+    },
+    "identity": {
+      "source": "084eb5e5137095ba3fd94dddafcbcb85e3dc728a",
+      "archives": {
+        "react": {
+          "sha256": "81a43b5127469bfebedacef1d2aa1ca7a16862b0e0b31312b5581d967f891f83",
+          "regularFiles": 7525
+        },
+        "utils": {
+          "sha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "regularFiles": 476
+        }
+      },
+      "fixture": "dd75e2f283b2fd59bb01dc13c153fdfef84578749b84654643fd930f07edd048",
+      "bundle": "f962098661c2548a99866f2e296ba7f098059102d9b15947fc6dc9d7b3636ee2",
+      "sourceMap": "f3dfb0c6743f3fc583acbbe1469e751ef9f3de49051ab452c237cae59131d7a6",
+      "matchedNativeModules": {
+        "react": 202,
+        "utils": 38
+      },
+      "modules": {
+        "react/dist/native/@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+        "react/dist/native/@exports/select/index.js": "0502d8b0639a38a1e0426bcc35eeeeef316e808d1254072fa5f836e979a3d6f2",
+        "react/dist/native/select/popup/SelectPopup.native.js": "164783ae06c481937c93ea77bc66d29ab30ca3f64e8283d98e7f52dee2380e08",
+        "react/dist/native/select/positioner/SelectPositioner.native.js": "88370b9e9387829b535a95cad5a66d40b86b5701f86e579640417de3ec9e085a",
+        "react/dist/native/select/utils/useNativeSelectAlignment.native.js": "d5be33fe986a01eca462d182caf40947de9d919ad33cc1eaf5571095dc4d59b0",
+        "utils/dist/native/platform/parts.native.js": "4d092aadb08ce032f87c4dd89e9447ada11e03337b77a3540f14b64504ed9fd4"
+      }
+    },
+    "unscaledFabricBounds": {
+      "top": {
+        "trigger": [105, 163, 88, 24],
+        "value": [113, 166.33333325386047, 80, 17],
+        "positioner": [105, 162.6666717529297, 112, 72],
+        "popup": [105, 162.6666717529297, 112, 72],
+        "text": [113, 166.3333384990692, 24, 17]
+      },
+      "bottom": {
+        "trigger": [245, 301, 88, 24],
+        "value": [253, 304.3333332538605, 80, 17],
+        "positioner": [245, 252.6666717529297, 112, 72],
+        "popup": [245, 252.6666717529297, 112, 72],
+        "text": [253, 304.3333384990692, 47.33333206176758, 17]
+      },
+      "center": {
+        "trigger": [105, 439, 88, 24],
+        "value": [113, 442.3333332538605, 80, 17],
+        "positioner": [105, 430.6666564941406, 112, 0],
+        "popup": [105, 430.6666564941406, 112, 200],
+        "text": [113, 442.33332347869873, 37.66666793823242, 17],
+        "list": [105, 430.6666564941406, 112, 200],
+        "contentHeight": 400
+      },
+      "override": {
+        "trigger": [245, 577, 88, 24],
+        "value": [253, 580.3333332538605, 80, 17],
+        "positioner": [245, 576.6666870117188, 112, 72],
+        "popup": [245, 576.6666870117188, 112, 72],
+        "text": [253, 580.3333537578583, 24, 17]
+      },
+      "unaligned": {
+        "trigger": [105, 705, 88, 24],
+        "value": [113, 708.3333332538605, 80, 17],
+        "positioner": [105, 733, 112, 72],
+        "popup": [105, 733, 112, 72],
+        "text": [113, 736.6666667461395, 24, 17]
+      }
+    },
+    "screenshots": {
+      "unscaled": "272055fb5d97d350883e1c70378c2b63521e88fe12c221423f05a6fcd16e791b",
+      "scaled": "12f8636213766d175ecb017334e5cc5b848a998a270e01c0010ce866a018cf5c"
+    },
+    "stimLogErrors": 0,
+    "metroStop": {
+      "status": "freed",
+      "port": 8084
+    },
+    "restored": {
+      "simulator": "Shutdown",
+      "claimReleased": true,
+      "preferences": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "product": true
+    },
+    "shutdownRecovery": "Agent-device close returned unsuccessfully. Stopping the owned daemon released the claim, then simctl shut down this simulator. Verified product and preference hashes after shutdown.",
+    "pixels": {
+      "top": {
+        "selectedTextCenterY": 12.167,
+        "popupBefore": [105.0, 162.667, 112.0, 72.0],
+        "popupAfter": [133.0, 156.667, 56.0, 108.0],
+        "pivotByShape": {
+          "popup": [56.0, 12.0],
+          "marker": [55.667, 12.333],
+          "selectedText": [56.0, 12.333]
+        }
+      },
+      "bottom": {
+        "selectedTextCenterY": 60.167,
+        "popupBefore": [245.0, 252.667, 112.0, 72.0],
+        "popupAfter": [273.0, 222.667, 56.0, 108.0],
+        "pivotByShape": {
+          "popup": [56.0, 60.0],
+          "marker": [55.667, 60.333],
+          "selectedText": [56.0, 60.333]
+        }
+      },
+      "center": {
+        "selectedTextCenterY": 20.167,
+        "popupBefore": [105.0, 430.667, 112.0, 200.0],
+        "popupAfter": [133.0, 380.667, 56.0, 300.0],
+        "pivotByShape": {
+          "popup": [56.0, 100.0],
+          "marker": [55.667, 100.333],
+          "selectedText": [56.0, 100.333]
+        }
+      },
+      "override": {
+        "selectedTextCenterY": 12.167,
+        "popupBefore": [245.0, 576.667, 112.0, 72.0],
+        "popupAfter": [256.0, 550.667, 56.0, 108.0],
+        "pivotByShape": {
+          "popup": [22.0, 52.0],
+          "marker": [21.667, 52.333],
+          "selectedText": [22.0, 52.333]
+        }
+      },
+      "unaligned": {
+        "selectedTextCenterY": 12.167,
+        "popupBefore": [105.0, 733.0, 112.0, 72.0],
+        "popupAfter": [133.0, 715.0, 56.0, 108.0],
+        "pivotByShape": {
+          "popup": [56.0, 36.0],
+          "marker": [55.667, 36.333],
+          "selectedText": [56.0, 36.333]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "replayCheckout": "b2607c25f4551223367cd614654846e867da5a66",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFileSha256": "ffdd83f617e81f61fc0628a317dc068483310f76696e5350939bf305f77d5b4c",
+  "fixtureSha256": "c0a9b0b4571f281302be3ed1f74d439854b8da674d578b0ac921274718c60d02",
+  "bundleSha256": "e3e04f352e3ed4eceab91d8831635e2e6e9827cdd6ee0ccee869e8adc3a3d9ab",
+  "sourceMapSha256": "6e1440c08f430e3d4c2c12c879871351152941c9651bc1f63b6925e1439007b0",
+  "runtime": {
+    "kind": "runtime",
+    "scriptURL": "http://127.0.0.1:18195/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "reactNative": {
+      "major": 0,
+      "minor": 88,
+      "patch": 1
+    },
+    "fabric": true
+  },
+  "packages": {
+    "react": {
+      "archiveSha256": "6ca2bd274e76801d7175d69a6c8033712d5f28450bc81686d98d5295b48ca024",
+      "verifiedRegularFiles": 7525,
+      "metroMatchedNativeModules": 202,
+      "publicNativeExports": {
+        "@rnbase-ui/react/select": "dist/native/@exports/select/index.js",
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 38,
+      "publicNativeExports": {
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/usePreviousValue": "dist/native/usePreviousValue.js",
+        "@rnbase-ui/utils/useValueAsRef": "dist/native/useValueAsRef.js",
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/useOnFirstRender": "dist/native/useOnFirstRender.js",
+        "@rnbase-ui/utils/stringifyLocale": "dist/native/stringifyLocale.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/store": "dist/native/store/index.js",
+        "@rnbase-ui/utils/platform": "dist/native/platform/index.js",
+        "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+        "@rnbase-ui/utils/owner": "dist/native/owner.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/areArraysEqual": "dist/native/areArraysEqual.js",
+        "@rnbase-ui/utils/useAnimationFrame": "dist/native/useAnimationFrame.native.js",
+        "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js",
+        "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+        "@rnbase-ui/utils/hydration": "dist/native/hydration.js",
+        "@rnbase-ui/utils/clamp": "dist/native/clamp.js"
+      }
+    }
+  }
+}
