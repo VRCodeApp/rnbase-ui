@@ -14,6 +14,10 @@ const {
 } = require("#combobox-portable");
 const {
   menuKeyboardCases,
+  menuFilteredItemCases,
+  menuDetachedCases,
+  menuSubmenuTriggerCases,
+  menuPopupLabelCase,
   menuFilterKeyboardCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
@@ -505,7 +509,7 @@ const collectionCaseOptions = {
   },
   "menu/filter-root/useMenuFilterItem.test.tsx": {
     omitSetup: ["beforeEach", "afterEach"],
-    sourceEdits: collectionSourceEdits({ searchbox: true }),
+    sourceEdits: withMenuKeyboard({ searchbox: true }),
   },
   "menu/group/MenuGroup.test.tsx": {
     sourceEdits: collectionSourceEdits({ hostRoles: ["group"] }),
@@ -522,7 +526,10 @@ const collectionCaseOptions = {
   "menu/portal/MenuPortal.test.tsx": {
     sourceEdits: collectionSourceEdits({ nativePortalContainers: ["container"] }),
   },
-  "menu/popup/MenuPopup.test.tsx": { omitSetup: ["popupFocusPropsTests"] },
+  "menu/popup/MenuPopup.test.tsx": {
+    omitSetup: ["popupFocusPropsTests"],
+    sourceEdits: withMenuKeyboard({}),
+  },
   "menu/positioner/MenuPositioner.test.tsx": {
     omitSetup: ["beforeEach", "afterEach", "vi.mock", "positionerConformanceTests"],
     omitDeclarations: ["useAnchorPositioningSpy"],
@@ -554,9 +561,13 @@ const collectionCaseOptions = {
     omitSetup: ["beforeEach"],
     sourceEdits: withMenuKeyboard({}),
   },
+  "menu/root/MenuRoot.detached-triggers.test.tsx": {
+    omitSetup: ["beforeEach", "afterEach"],
+    sourceEdits: withMenuKeyboard({}),
+  },
   "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx": {
     omitSetup: ["beforeEach", "afterEach"],
-    sourceEdits: collectionSourceEdits({ nativeHover: true }),
+    sourceEdits: withMenuKeyboard({ nativeHover: true }),
   },
   "menubar/Menubar.test.tsx": {
     sourceEdits: withMenuKeyboard({
@@ -931,6 +942,7 @@ const additionalCollectionCases = {
     "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › accessible names › omits the list label when the trigger renders with an explicitly empty id",
   ],
   "menu/filter-root/useMenuFilterItem.test.tsx": [
+    ...menuFilteredItemCases,
     "filtered Menu items › item text resolution › matches the new children of an item that changed while it was filtered out",
     "filtered Menu items › item text resolution › matches the updated text of an item rendered through its render element",
     "filtered Menu items › item text resolution › matches a render element whose text changed while the item was filtered out",
@@ -957,6 +969,7 @@ const additionalCollectionCases = {
     "<Menu.List /> in a plain menu › does not re-render an inactive trigger when the list mounts",
   ],
   "menu/popup/MenuPopup.test.tsx": [
+    menuPopupLabelCase,
     "<Menu.Popup /> › throws when rendered outside Menu.Positioner",
     "<Menu.Popup /> › uses an aria-label instead of the trigger label",
   ],
@@ -988,7 +1001,9 @@ const additionalCollectionCases = {
     "<Menu.Root /> › when using $name › BaseUIChangeEventDetails › unmounts on a later normal close after a preventUnmountOnClose cycle and reopen",
   ],
   "menu/root/MenuRoot.triggerless.test.tsx": menuTriggerlessCases,
+  "menu/root/MenuRoot.detached-triggers.test.tsx": menuDetachedCases,
   "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx": [
+    ...menuSubmenuTriggerCases,
     "<Menu.SubmenuTrigger /> › throws when rendered outside Menu.SubmenuRoot",
     "<Menu.SubmenuTrigger /> › throws when Menu.SubmenuRoot is rendered outside a menu",
     "<Menu.SubmenuTrigger /> › prop: disabled › should render with disabled attributes when disabled prop is set",

@@ -24,7 +24,7 @@ export default definePatch({
 import { refreshNativeListViewport } from '../../utils/popups/viewport/nativeListViewport.native';
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
 import { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
-import { isDisabledNativeMenuItem, isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
+import { isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
 import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/useNativeContextMenuTrigger.native';`,
     );
     after(
@@ -53,9 +53,7 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       prop("disabledIndices", "EMPTY_ARRAY")
-        .replace(`disabledIndices: virtualFocus && hasNativeHardwareMenu
-      ? (index) => isDisabledNativeMenuItem(store.context.itemDomElements.current[index])
-      : (index) => isUnavailableNativeMenuItem(store.context.itemDomElements.current[index]),
+        .replace(`disabledIndices: (index) => isUnavailableNativeMenuItem(store.context.itemDomElements.current[index]),
     nativeInitialItem: hardwareMenu ? nativeMenuHardwareState(store) : undefined`),
     );
     after(

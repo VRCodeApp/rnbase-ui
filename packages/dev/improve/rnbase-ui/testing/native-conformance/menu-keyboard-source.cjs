@@ -86,6 +86,25 @@ const filtering = `${filter}filtering › `;
 const filterNavigation = `${filter}keyboard navigation › `;
 const filterQueryNavigation = `${filterNavigation}resets the highlight when the query changes and rebuilds it from the first match`;
 const filterConsumerHandlers = `${filter}consumer props › runs a consumer handler once per interaction on each composed part`;
+const disabledFilterActivation =
+  "filtered Menu items › disabled items › does not activate a highlighted disabled item with Enter";
+const menuFilteredItemCases = [
+  "filtered Menu items › keeps focus on the input when items are pressed",
+  "filtered Menu items › item text resolution › matches an item whose children are an array while it is filtered out",
+  "filtered Menu items › disabled items › keeps a disabled item reachable with the arrow keys",
+  disabledFilterActivation,
+];
+const detachedMenu = "<MenuRoot /> › nested menus › with $mode triggers › ";
+const mouseDetachedKeyboard = `${detachedMenu}supports keyboard navigation regardless of which trigger opened the menu`;
+const clickDetachedSubmenu = `${detachedMenu}opens a submenu on click when hover is disabled`;
+const menuDetachedCases = [mouseDetachedKeyboard, clickDetachedSubmenu];
+const submenuTouchToggle =
+  "<Menu.SubmenuTrigger /> › closes a touch-opened submenu on a second tap";
+const menuPopupLabelCase = "<Menu.Popup /> › uses aria-labelledby from a render element";
+const menuSubmenuTriggerCases = [
+  submenuTouchToggle,
+  "<Menu.SubmenuTrigger /> › uses the label prop for text navigation",
+];
 const filterClickFocus = `${filtering}focuses a click-opened filterable submenu input so typing filters the submenu`;
 const filterSelectOnInput = `${filtering}filters items and selects the active item while focus remains on the input`;
 const menuFilterKeyboardCases = [
@@ -276,6 +295,10 @@ const menubarKeyboardCases = [
 const menuNativeKeyboardCases = new Set([
   ...menuKeyboardCases,
   ...menuFilterKeyboardCases,
+  ...menuFilteredItemCases,
+  ...menuDetachedCases,
+  ...menuSubmenuTriggerCases,
+  menuPopupLabelCase,
   ...menuScopingKeyboardCases,
   ...menuSubmenuKeyboardCases,
   ...menuItemKeyboardCases,
@@ -296,6 +319,7 @@ const menuNativeKeyboardCases = new Set([
 const pointerPressCases = new Set([
   triggerPointerCancellation,
   pointerListUp,
+  mouseDetachedKeyboard,
   filterClickFocus,
   filterSelectOnInput,
   filterConsumerHandlers,
@@ -448,6 +472,12 @@ function menuKeyboardEdits(source, _path, wanted) {
       ]);
       replace(handler, "onPointerDown={onPointerDown}");
     }
+    if (title === menuPopupLabelCase) {
+      const renderElement = findAll(test, ts.isJsxSelfClosingElement).find(
+        (node) => text(node.tagName) === "section",
+      );
+      replace(renderElement.tagName, "View");
+    }
     if (title === filterSelectOnInput) {
       const scrollShim = findAll(test, ts.isIfStatement).find(
         (node) => text(node.expression) === "isJSDOM",
@@ -546,6 +576,19 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, `await sendMenuPointer(${text(arg)}, ${JSON.stringify(phase)})`);
       } else if (name === "waitSingleFrame") {
         replace(call.expression, "waitMenuFrame");
+      } else if (title === submenuTouchToggle && name === "waitForAnimationFrame") {
+        replace(call.expression, "waitMenuFrame");
+      } else if (title === submenuTouchToggle && name === "user.pointer") {
+        const target = arg.properties.find((part) => text(part.name) === "target");
+        replace(call, `releaseMenuTouch(${text(target.initializer)})`);
+      } else if (menuSubmenuTriggerCases.includes(title) && name === "fireEvent.focus") {
+        replace(call, `await focusMenuHost(${text(arg)})`);
+      } else if (
+        title === clickDetachedSubmenu &&
+        name === "expect.toBe" &&
+        text(call.expression.expression.arguments[0]) === "submenuItem.textContent"
+      ) {
+        replace(call, "expect(submenuItem).toHaveTextContent(/^Nested$/)");
       } else if (name === "wait" && menubarNestedPointerCases.includes(title)) {
         replace(call.expression, "waitForNativeTimer");
       } else if (name === "user.hover" && menubarNestedPointerCases.includes(title)) {
@@ -600,7 +643,16 @@ function menuKeyboardEdits(source, _path, wanted) {
       ) {
         replace(call, 'dispatchMenuHostKey(trigger, { key: "r", ctrlKey: true }, "keyDown")');
       } else if (name === "user.keyboard" || name === "userEvent.keyboard") {
-        replace(call.expression, "pressMenuKeys");
+        if (title === disabledFilterActivation && arg.text === "[ArrowDown][ArrowDown][Enter]") {
+          replace(
+            call,
+            `pressMenuKeys("[ArrowDown][ArrowDown]");
+            expect(input).toHaveAttribute("aria-activedescendant", screen.getByRole("menuitem", { name: "Archive" }).props.nativeID);
+            await pressMenuKeys("[Enter]")`,
+          );
+        } else {
+          replace(call.expression, "pressMenuKeys");
+        }
         if (call === afterQuery) {
           edits.push([arg.end, arg.end, ", { requireEditorBinding: true }"]);
         }
@@ -732,6 +784,10 @@ function menuKeyboardEdits(source, _path, wanted) {
 
 module.exports = {
   menuKeyboardCases,
+  menuFilteredItemCases,
+  menuDetachedCases,
+  menuSubmenuTriggerCases,
+  menuPopupLabelCase,
   menuFilterKeyboardCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
