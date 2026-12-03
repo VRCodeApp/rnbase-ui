@@ -504,6 +504,7 @@ const focusCycle = React.useRef(0);
 
 const closeType = React.useRef<InteractionType>("touch");
 const closedFromFocusOut = React.useRef(false);
+const closedFromMouseLeave = React.useRef(false);
 
 React.useLayoutEffect(() => {
     const events = store.context.events;
@@ -517,6 +518,11 @@ React.useLayoutEffect(() => {
           (details.reason === "item-press" && event != null && ("key" in event || event.type?.startsWith("key")));
         closeType.current = itemPress ?? (keyboard ? "keyboard" : "touch");
         closedFromFocusOut.current = details.reason === "focus-out";
+        const pointerType = event && "pointerType" in event ? event.pointerType : undefined;
+        // React Native can omit the event type from the pointer payload.
+        closedFromMouseLeave.current = details.reason === "trigger-hover" &&
+          ((event?.type === "mouseleave" && (pointerType == null || pointerType === "mouse")) ||
+            (pointerType === "mouse" && (!event?.type || event.type === "pointerleave")));
         if (details.reason === "item-press" && focusScope) {
           recordNativeItemClose(focusScope.current, store, returnTarget.current);
         }
@@ -578,6 +584,9 @@ const restore = useStableCallback(
         : (reference ?? previous)) ?? getNativeFocusTarget(previousItemTrigger.current) ??
         rememberedTrigger ?? getNativeParentModalFocus(store);
       const option = hardwareReturnFocus ? hardwareReturnFocus.value : returnFocus;
+      if (option === undefined && closedFromMouseLeave.current) {
+        return;
+      }
       const target = resolveFocus(option, closeType.current, fallback);
       if (target) {
         focusNativeOverlayTarget(
@@ -688,6 +697,7 @@ React.useLayoutEffect(() => {
       focusCycle.current += 1;
       closeType.current = "touch";
       closedFromFocusOut.current = false;
+      closedFromMouseLeave.current = false;
       const frame = requestAnimationFrame(runInitialFocus);
       return () => cancelAnimationFrame(frame);
     }
