@@ -1882,6 +1882,8 @@ const nativeContracts = {
     "serializeValue › preserves strings, serializes values, and falls back for circular objects": 1,
   },
   "utility-filter-dropdown.native.test.tsx": {
+    "<FilterDropdown.Root /> › discards the list press after pointer cancellation": 1,
+    "<FilterDropdown.Root /> › discards the list press after focus on a different editor": 1,
     "native filter key delivery › moves a Select filter with a query onto the first matching item on ArrowDown": 1,
   },
 };

@@ -4,6 +4,7 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { Select } from "@rnbase-ui/react/select";
 import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { TextInput, View } from "react-native";
+import { deliverAcceptedNativeFocus, deliverPressEvent, focusFixtureInput } from "#overlay-fixture";
 
 const includeHidden = { includeHiddenElements: true };
 
@@ -176,6 +177,45 @@ describe("<FilterDropdown.Clear />", () => {
 });
 
 describe("<FilterDropdown.Root />", () => {
+  it.each(["pointer cancellation", "focus on a different editor"] as const)(
+    "discards the list press after %s",
+    async (interruption) => {
+      const refs = focusRefs();
+      await render(
+        <PortalHost>
+          <FocusPopup name="Letters" hosts={refs} portal>
+            <TextInput testID="another-editor" />
+          </FocusPopup>
+        </PortalHost>,
+      );
+      const input = screen.getByTestId("Letters-input");
+      const list = screen.getByTestId("Letters-list");
+      await focusBeforeInteraction(refs.input.current!);
+      try {
+        await deliverAcceptedNativeFocus(input);
+        const requested = observeFocus(refs.input.current!);
+        const contact = { pointerType: "mouse", pointerId: 1, button: 0, buttons: 1 };
+        await deliverPressEvent(list, "PointerDown", contact);
+        if (interruption === "pointer cancellation") {
+          await deliverPressEvent(list, "PointerCancel", { ...contact, buttons: 0 });
+        } else {
+          const another = screen.getByTestId("another-editor");
+          const blur = await focusFixtureInput(another);
+          await deliverAcceptedNativeFocus(another);
+          await blur();
+        }
+        await deliverAcceptedNativeFocus(list);
+        expect(requested).not.toHaveBeenCalled();
+        focusRegistry.focusInput(refs.input.current!);
+        await deliverAcceptedNativeFocus(input);
+        await deliverPressEvent(list, "PointerDown", contact);
+        await deliverAcceptedNativeFocus(list);
+        expect(requested).toHaveBeenCalledTimes(1);
+      } finally {
+        focusRegistry.blurInput(refs.input.current!);
+      }
+    },
+  );
   it("keeps focus on the input when the list or popup background is clicked", async () => {
     const hosts = focusRefs();
     await render(
