@@ -1,0 +1,291 @@
+{
+  "device": {
+    "model": "iPhone 17e",
+    "runtime": "iOS 27.2",
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "app": "dev.improve.rnbase.fabric21dff9",
+    "fabric": true
+  },
+  "baselineCommit": "385c944afc34611a2bc169358866b4a78b8deaec",
+  "packages": {
+    "baselineReact": "2f687cf3f55dac104f380ab7c97e5c9d9755952ee96dd79fae6bea5fa8485a89",
+    "repairedReact": "420db389d827406574e083f0c03a3beb9e026efeb5c25927444eb055b4c0ef8b",
+    "utils": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3",
+    "baselineBundle": "854ccd4cb5e67d83d9ddf80ed383553958800bf8eef29bcdaa7fefe45f2885ba",
+    "repairedBundle": "8066fb4d6cce7472e1adbf2424568ca112540f736b518680e6589ff45fac2c1e",
+    "fixture": "94fa42ca277623b8befdc0dbf6df1c373f5b054828bedbb4affd705c50343ce2"
+  },
+  "source": "Base UI DrawerSwipeArea.test.tsx:383 and :461 at ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "intermediateHiddenViewport": {
+    "react": "117b8ebabd50fb926b830b815666c1783fe61570aebcb8f7ae898ef9766e04b5",
+    "bundle": "b084df65ae5cddc9e68beb0e29475d4468fab5aba112e7f6901ed7074fab7134",
+    "overshoot": {
+      "nativeTouchStartMs": 44486867.826125,
+      "nativeTouchEndMs": 44487867.826125,
+      "identifier": 0,
+      "nativeMoveCount": 58,
+      "movesWithHostBounds": 55,
+      "localLayout": [145, 374, 100, 100],
+      "popupBoundsAtFirstLayout": [145, 374, 100, 100],
+      "popupBoundsAtRelease": [0, 0, 0, 0],
+      "finalPreviewTranslateX": 0,
+      "backdropWasSwiping": false,
+      "backdropMaxHeight": 0,
+      "backdropLastSeenProgressAndHeight": [0, 0],
+      "indentMaxProgressAndHeight": [0, 0],
+      "indentAfterReleaseProgressAndHeight": [0, 0],
+      "openRequests": [
+        {
+          "open": true,
+          "reason": "swipe",
+          "canceled": false,
+          "bounds": [0, 0, 0, 0]
+        }
+      ],
+      "openAfterRelease": true
+    }
+  },
+  "measurements": {
+    "measured-right": {
+      "input": {
+        "kind": "pan",
+        "pointerCount": 1,
+        "executionProfile": "timed-pan",
+        "durationMs": 520,
+        "from": [80, 275],
+        "to": [120, 275]
+      },
+      "baseline": {
+        "nativeTouchStartMs": 44313942.453333,
+        "nativeTouchEndMs": 44314459.12,
+        "identifier": 0,
+        "nativeMoveCount": 30,
+        "movesWithHostBounds": 0,
+        "localLayout": [145, 374, 100, 100],
+        "popupBoundsAtFirstLayout": [205, 374, 100, 100],
+        "popupBoundsAtRelease": null,
+        "finalPreviewTranslateX": null,
+        "backdropWasSwiping": false,
+        "backdropMaxHeight": 0,
+        "backdropLastSeenProgressAndHeight": [0, 0],
+        "indentMaxProgressAndHeight": [0, 0],
+        "indentAfterReleaseProgressAndHeight": [0, 0],
+        "openRequests": [
+          {
+            "open": true,
+            "reason": "swipe",
+            "canceled": false,
+            "bounds": null
+          }
+        ],
+        "openAfterRelease": true
+      },
+      "repaired": {
+        "nativeTouchStartMs": 44597041.059292,
+        "nativeTouchEndMs": 44597557.725958,
+        "identifier": 0,
+        "nativeMoveCount": 30,
+        "movesWithHostBounds": 23,
+        "localLayout": [145, 374, 100, 100],
+        "popupBoundsAtFirstLayout": [205, 374, 100, 100],
+        "popupBoundsAtRelease": [124, 374, 100, 100],
+        "finalPreviewTranslateX": -21,
+        "backdropWasSwiping": true,
+        "backdropMaxHeight": 100,
+        "backdropLastSeenProgressAndHeight": [0, 0],
+        "indentMaxProgressAndHeight": [0.65, 100],
+        "indentAfterReleaseProgressAndHeight": [0, 0],
+        "openRequests": [
+          {
+            "open": true,
+            "reason": "swipe",
+            "canceled": false,
+            "bounds": [124, 374, 100, 100]
+          }
+        ],
+        "openAfterRelease": true
+      }
+    },
+    "measured-left": {
+      "input": {
+        "kind": "pan",
+        "pointerCount": 1,
+        "executionProfile": "timed-pan",
+        "durationMs": 520,
+        "from": [300, 275],
+        "to": [260, 275]
+      },
+      "baseline": {
+        "nativeTouchStartMs": 44321540.604458,
+        "nativeTouchEndMs": 44322057.271125,
+        "identifier": 0,
+        "nativeMoveCount": 30,
+        "movesWithHostBounds": 0,
+        "localLayout": [145, 374, 100, 100],
+        "popupBoundsAtFirstLayout": [85, 374, 100, 100],
+        "popupBoundsAtRelease": null,
+        "finalPreviewTranslateX": null,
+        "backdropWasSwiping": false,
+        "backdropMaxHeight": 0,
+        "backdropLastSeenProgressAndHeight": [0, 0],
+        "indentMaxProgressAndHeight": [0, 0],
+        "indentAfterReleaseProgressAndHeight": [0, 0],
+        "openRequests": [
+          {
+            "open": true,
+            "reason": "swipe",
+            "canceled": false,
+            "bounds": null
+          }
+        ],
+        "openAfterRelease": true
+      },
+      "repaired": {
+        "nativeTouchStartMs": 44606358.91275,
+        "nativeTouchEndMs": 44606875.579417,
+        "identifier": 0,
+        "nativeMoveCount": 30,
+        "movesWithHostBounds": 23,
+        "localLayout": [145, 374, 100, 100],
+        "popupBoundsAtFirstLayout": [85, 374, 100, 100],
+        "popupBoundsAtRelease": [166, 374, 100, 100],
+        "finalPreviewTranslateX": 21,
+        "backdropWasSwiping": true,
+        "backdropMaxHeight": 100,
+        "backdropLastSeenProgressAndHeight": [0, 0],
+        "indentMaxProgressAndHeight": [0.65, 100],
+        "indentAfterReleaseProgressAndHeight": [0, 0],
+        "openRequests": [
+          {
+            "open": true,
+            "reason": "swipe",
+            "canceled": false,
+            "bounds": [166, 374, 100, 100]
+          }
+        ],
+        "openAfterRelease": true
+      }
+    },
+    "overshoot-left": {
+      "input": {
+        "kind": "pan",
+        "pointerCount": 1,
+        "executionProfile": "timed-pan",
+        "durationMs": 1000,
+        "from": [320, 275],
+        "to": [70, 275]
+      },
+      "baseline": {
+        "nativeTouchStartMs": 44332355.682875,
+        "nativeTouchEndMs": 44333355.682875,
+        "identifier": 0,
+        "nativeMoveCount": 59,
+        "movesWithHostBounds": 0,
+        "localLayout": [145, 374, 100, 100],
+        "popupBoundsAtFirstLayout": [145, 374, 100, 100],
+        "popupBoundsAtRelease": null,
+        "finalPreviewTranslateX": null,
+        "backdropWasSwiping": false,
+        "backdropMaxHeight": 0,
+        "backdropLastSeenProgressAndHeight": [0, 0],
+        "indentMaxProgressAndHeight": [0, 0],
+        "indentAfterReleaseProgressAndHeight": [0, 0],
+        "openRequests": [
+          {
+            "open": true,
+            "reason": "swipe",
+            "canceled": false,
+            "bounds": null
+          }
+        ],
+        "openAfterRelease": true
+      },
+      "repaired": {
+        "nativeTouchStartMs": 44616169.885125,
+        "nativeTouchEndMs": 44617169.885125,
+        "identifier": 0,
+        "nativeMoveCount": 59,
+        "movesWithHostBounds": 56,
+        "localLayout": [145, 374, 100, 100],
+        "popupBoundsAtFirstLayout": [145, 374, 100, 100],
+        "popupBoundsAtRelease": [132.83447456359863, 374, 100, 100],
+        "finalPreviewTranslateX": -12.165525060596439,
+        "backdropWasSwiping": true,
+        "backdropMaxHeight": 100,
+        "backdropLastSeenProgressAndHeight": [0, 0],
+        "indentMaxProgressAndHeight": [1, 100],
+        "indentAfterReleaseProgressAndHeight": [0, 0],
+        "openRequests": [
+          {
+            "open": true,
+            "reason": "swipe",
+            "canceled": false,
+            "bounds": [132.83447456359863, 374, 100, 100]
+          }
+        ],
+        "openAfterRelease": true
+      }
+    },
+    "cancel-right": {
+      "input": {
+        "kind": "pan",
+        "pointerCount": 1,
+        "executionProfile": "timed-pan",
+        "durationMs": 900,
+        "from": [80, 275],
+        "to": [210, 275]
+      },
+      "baseline": {
+        "nativeTouchStartMs": 44345684.196625,
+        "nativeTouchEndMs": 44346584.196625,
+        "identifier": 0,
+        "nativeMoveCount": 53,
+        "movesWithHostBounds": 0,
+        "localLayout": null,
+        "popupBoundsAtFirstLayout": null,
+        "popupBoundsAtRelease": null,
+        "finalPreviewTranslateX": null,
+        "backdropWasSwiping": false,
+        "backdropMaxHeight": 0,
+        "backdropLastSeenProgressAndHeight": null,
+        "indentMaxProgressAndHeight": [0, 0],
+        "indentAfterReleaseProgressAndHeight": [0, 0],
+        "openRequests": [
+          {
+            "open": true,
+            "reason": "swipe",
+            "canceled": true,
+            "bounds": null
+          }
+        ],
+        "openAfterRelease": false
+      },
+      "repaired": {
+        "nativeTouchStartMs": 44625261.491083,
+        "nativeTouchEndMs": 44626160.69525,
+        "identifier": 0,
+        "nativeMoveCount": 48,
+        "movesWithHostBounds": 43,
+        "localLayout": [145, 374, 100, 100],
+        "popupBoundsAtFirstLayout": [205, 374, 100, 100],
+        "popupBoundsAtRelease": [153.28653526306152, 374, 100, 100],
+        "finalPreviewTranslateX": 8.286535263104035,
+        "backdropWasSwiping": true,
+        "backdropMaxHeight": 100,
+        "backdropLastSeenProgressAndHeight": [0, 100],
+        "indentMaxProgressAndHeight": [1, 100],
+        "indentAfterReleaseProgressAndHeight": [0, 0],
+        "openRequests": [
+          {
+            "open": true,
+            "reason": "swipe",
+            "canceled": true,
+            "bounds": [153.28653526306152, 374, 100, 100]
+          }
+        ],
+        "openAfterRelease": false
+      }
+    }
+  },
+  "geometry": "All rectangles are [x, y, width, height] in iOS points"
+}

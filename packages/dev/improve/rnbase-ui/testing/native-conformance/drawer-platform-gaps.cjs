@@ -16,14 +16,6 @@ const drawerPlatformGaps = [
       browser,
       "The original requires canceling a cancelable mouse pointerdown's browser default. The native opening gesture negotiates from contact samples and does not cancel a browser pointer event.",
     ],
-    "synchronizes overshoot styles across the popup, backdrop, and provider indent": [
-      native,
-      "A 245-point iPhone opening drag on a 200-point panel swiped the area and opened on release. The popup did not move during the gesture, and the backdrop and Indent did not report opening progress or height. The source's three-surface overshoot preview and cleanup remain open.",
-    ],
-    "opens from the rendered transform distance in either horizontal direction": [
-      native,
-      "Both iPhone directions already had an open popup after the 70-point release, before the first reported 200-point layout. The longer follow-up contact did not issue another open. The fixture and renderer separately verify threshold behavior after measurement. The source's live transform before release remains open.",
-    ],
     "does not prevent a non-cancelable pointer start": [
       browser,
       "The browser dispatch return value depends on the DOM cancelable flag. React Native's gesture responder negotiation has no equivalent non-cancelable pointerdown contract.",

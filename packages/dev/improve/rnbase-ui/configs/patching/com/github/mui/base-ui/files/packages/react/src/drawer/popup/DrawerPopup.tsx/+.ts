@@ -48,7 +48,9 @@ import { useDialogPortalContext } from "../../dialog/portal/DialogPortalContext"
         "import from ../../utils/popups/popupStoreUtils",
         `import { NativeDrawerLayoutContext } from "../viewport/DrawerViewport.native";
 
-import { drawerTransform, markDrawerSwipeIgnore } from "../viewport/useNativeDrawerPan.native";
+import { drawerTransform, markDrawerSwipeIgnore, oppositeDrawerDirection } from "../viewport/useNativeDrawerPan.native";
+
+import { getNativeDrawerOpeningState, useNativeDrawerOpening } from "../viewport/nativeDrawerBackdropState.native";
 
 import type { DrawerPopupState as SharedDrawerPopupState } from "./DrawerPopup.tsx";
 
@@ -199,6 +201,10 @@ const open = store.useState("open");
 
 const mounted = store.useState("mounted");
 
+const preview = useNativeDrawerOpening(store);
+const opening = open ? null : preview;
+const openingState = getNativeDrawerOpeningState(store);
+
 const modal = store.useState("modal");
 
 const nested = store.useState("nested");
@@ -318,7 +324,7 @@ React.useLayoutEffect(() => () => {
     nestedDrawerSwiping: nestedSwiping,
     swipeProgress,
     expanded: activeSnapPoint === 1,
-    swiping: swipe?.swiping ?? false,
+    swiping: Boolean(opening) || (swipe?.swiping ?? false),
   };`,
         );
         body.replace(
@@ -328,7 +334,41 @@ React.useLayoutEffect(() => () => {
 const fallbackSnap =
     swipeDirection === "up" || swipeDirection === "down"
       ? drawerTransform(swipeDirection, activeSnapPointOffset ?? 0)
-      : undefined;`,
+      : undefined;
+
+const openingSize = layout?.popupWidth ?? 0;
+const openingStyle = opening
+    ? StyleSheet.flatten((typeof style === "function" ? style(state) : style) as ViewStyle)
+    : undefined;
+const transforms = Array.isArray(openingStyle?.transform) ? openingStyle.transform : [];
+const initialTranslation = transforms.reduce((distance, transform) => {
+    const value = "translateX" in transform ? transform.translateX : undefined;
+    return typeof value === "number" ? distance + value : distance;
+  }, 0);
+const closedOffset = Math.abs(initialTranslation) > 0.5
+    ? Math.min(openingSize, Math.abs(initialTranslation))
+    : openingSize;
+const openingOwner = opening?.owner;
+React.useLayoutEffect(() => {
+    if (openingOwner) openingState.setClosedOffset(openingOwner, closedOffset || null);
+  }, [openingOwner, openingState, closedOffset]);
+
+let previewStyle = openingStyle;
+if (opening) {
+    const displacement = opening.distance;
+    const movement = displacement > closedOffset
+      ? -Math.sqrt(displacement - closedOffset)
+      : closedOffset - displacement;
+    previewStyle = openingSize > 0
+      ? {
+          ...openingStyle,
+          transform: [
+            ...transforms.filter((transform) => !("translateX" in transform)),
+            ...drawerTransform(oppositeDrawerDirection[opening.direction], movement),
+          ] as ViewStyle["transform"],
+        }
+      : { ...openingStyle, opacity: 0 };
+  }`,
         );
         body.remove(
           "const shouldUseAutoHeight",
@@ -341,7 +381,7 @@ const fallbackSnap =
         );
         body.replace(
           "const element",
-          `const element = useRenderElement("div", componentProps, {
+          `const element = useRenderElement("div", opening ? { ...componentProps, style: previewStyle } : componentProps, {
     state,
     ref: [forwardedRef, popupRef, setPopupElement, registerIdRef],
     props: [
@@ -357,7 +397,10 @@ const fallbackSnap =
             event.stopPropagation();
           }
         },
-        hidden: !mounted,
+        hidden: !mounted && !opening,
+        pointerEvents: opening ? "none" : undefined,
+        accessibilityElementsHidden: opening ? true : undefined,
+        importantForAccessibility: opening ? "no-hide-descendants" : undefined,
         collapsable: false,
         id: popupId,
         onLayout,
