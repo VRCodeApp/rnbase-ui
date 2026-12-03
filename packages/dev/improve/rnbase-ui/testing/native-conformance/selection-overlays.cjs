@@ -2798,6 +2798,11 @@ nativeContracts["overlay-menu-hover-regression.native.test.tsx"] = {
   "native controlled Menu hover coordination › respects the request when delayed hover leaves with cancellation=%s": 2,
 };
 
+nativeContracts["menu-accepted-focus.native.test.tsx"] = {
+  "keeps a standalone Menu open across a portaled submenu handoff and closes both on outside focus": 1,
+  "requests a filtered Menu close once when outside focus is accepted and the close is vetoed": 1,
+};
+
 const dialogDefaultPopoverFocus =
   "<Dialog.Popup /> › does not return focus to the trigger of a popover that opened by default";
 const dialogNestedConfirmationFocus =

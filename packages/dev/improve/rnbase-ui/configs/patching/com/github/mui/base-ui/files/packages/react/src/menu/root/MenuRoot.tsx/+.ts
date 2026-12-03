@@ -42,6 +42,7 @@ import { refreshNativeListViewport } from '../../utils/popups/viewport/nativeLis
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
 import { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
 import { nativePortalContains, useAcceptedNativePortalFocusOut } from '../../utils/popups/portal/NativePortalHost.native';
+import { nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
 import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/useNativeContextMenuTrigger.native';`,
     );
@@ -54,13 +55,19 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     input: store.context.virtualFocusRef?.current ?? null,
     item: store.context.itemDomElements.current[store.state.activeIndex ?? -1] ?? null,
   }));
-  useAcceptedNativePortalFocusOut(store, !disabled && parent.type !== 'context-menu', (target) =>
-    [
+  useAcceptedNativePortalFocusOut(
+    store,
+    !disabled && parent.type !== 'context-menu',
+    (target) => [
       store.context.popupRef.current,
       store.context.virtualFocusRef?.current,
       store.select('positionerElement'),
       store.select('activeTriggerElement'),
     ].some((element) => nativePortalContains(element, target)),
+    // A hover submenu can hand focus back to the parent input while its pointer session stays open.
+    (owner) => parent.type === 'menu' &&
+      store.select('lastOpenChangeReason') === REASONS.triggerHover &&
+      nativeOverlayOwnsStore(parent.store, owner),
   );`,
     );
     after(

@@ -53,7 +53,10 @@ export default definePatch({
     after(
       requireNode(manager.field("name"), "name"),
       `
-      preserveFocusOnFocusOut={(virtualFocus || Platform.OS === 'android') && finalFocus === undefined}
+      preserveFocusOnFocusOut={
+        (virtualFocus || (Platform.OS === 'android' && parent.type !== 'context-menu')) &&
+        finalFocus === undefined
+      }
       restoreOnUnmount={
         (parent.type === undefined && activeTriggerElement == null) ||
         (hasNativeHardwareMenu && Boolean(store.context.virtualFocusRef))

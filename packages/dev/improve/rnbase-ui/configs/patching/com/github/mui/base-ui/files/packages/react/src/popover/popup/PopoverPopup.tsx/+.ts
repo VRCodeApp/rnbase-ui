@@ -58,7 +58,7 @@ export default definePatch({
 import { Platform } from 'react-native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';
 import { getNativeFocusTarget, NativeInitialFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
-import { dismissNativeKeyboardEscape, getNativeDismissalStore, nativeOverlayDescendantContains } from '../../utils/popups/portal/NativeOverlayLayer.native';
+import { dismissNativeKeyboardEscape, getNativeDismissalStore, nativeOverlayDescendantContains, nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { PreviewCardStore } from '../../preview-card/store/PreviewCardStore';
 import { isNativePopupTriggerHost } from '../../rn-host.native';
 import { nativeHoverClose, nativeHoverOpenEvents } from '../../utils/popups/interactions/useHoverTriggerInteraction.native';
@@ -77,9 +77,10 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
         openReason === REASONS.triggerHover) {
       return undefined;
     }
-    const unsubscribeFocus = destination.subscribeToAcceptedFocus((event) => {
+    const unsubscribeFocus = destination.subscribeToAcceptedFocus((event, owner) => {
       const target = getNativeFocusTarget(event.target);
-      if (target && nativeOverlayDescendantContains(store, (host) => nativePortalContains(host, target))) {
+      if (target && (nativeOverlayOwnsStore(store, owner) ||
+          nativeOverlayDescendantContains(store, (host) => nativePortalContains(host, target)))) {
         focusedWithin.current = true;
       }
     });
