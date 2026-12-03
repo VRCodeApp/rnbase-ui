@@ -1,0 +1,234 @@
+import * as React from "react";
+import { Pressable, StyleSheet, Text, TurboModuleRegistry, View } from "react-native";
+import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const collisionPadding = { top: 5, bottom: 5, left: 20, right: 20 };
+const source = TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL;
+const refs = new Map();
+let order = 0;
+
+function log(event, fields = {}) {
+  console.info("NAV_HOVER " + JSON.stringify({ order: ++order, event, ...fields }));
+}
+
+function pointerProbe(target) {
+  function observe(phase, { nativeEvent }) {
+    const { pointerType, buttons, clientX, clientY, pageX, pageY } = nativeEvent;
+    log("input", { target, phase, pointerType, buttons, clientX, clientY, pageX, pageY });
+  }
+  return {
+    onPointerEnter: (event) => observe("pointer-enter", event),
+    onPointerLeave: (event) => observe("pointer-leave", event),
+    onPointerMove: (event) => observe("pointer-move", event),
+    onPointerDown: (event) => observe("pointer-down", event),
+    onPointerUp: (event) => observe("pointer-up", event),
+    onTouchStart: (event) => observe("touch-start", event),
+    onTouchEnd: (event) => observe("touch-end", event),
+  };
+}
+
+let pendingMeasure;
+function scheduleMeasure() {
+  clearTimeout(pendingMeasure);
+  pendingMeasure = setTimeout(() => {
+    const entries = Array.from(refs);
+    void Promise.all(
+      entries.map(([id, node]) =>
+        new Promise((resolve) =>
+          node.measureInWindow((x, y, width, height) => resolve([id, { x, y, width, height }])),
+        ),
+      ),
+    ).then((measured) => log("bounds", { rects: Object.fromEntries(measured) }));
+  }, 180);
+}
+
+function measured(id) {
+  return {
+    testID: id,
+    onLayout: scheduleMeasure,
+    ref(node) {
+      if (node) refs.set(id, node);
+      else refs.delete(id);
+      scheduleMeasure();
+    },
+  };
+}
+
+function rootProbe(target) {
+  return {
+    onValueChange(value, details) {
+      log("value", { target, value, reason: details.reason });
+      scheduleMeasure();
+    },
+    onOpenChangeComplete(open) {
+      log("complete", { target, open });
+      scheduleMeasure();
+    },
+  };
+}
+
+function Link({ name, href }) {
+  return <NavigationMenu.Link href={href} style={styles.link}>{name}</NavigationMenu.Link>;
+}
+
+function Composition() {
+  return (
+    <NavigationMenu.Root {...rootProbe("composition")}>
+      <NavigationMenu.List>
+        <NavigationMenu.Item value="composition">
+          <NavigationMenu.Trigger
+            {...measured("trigger-composition")}
+            {...pointerProbe("trigger-composition")}
+            style={styles.trigger}
+          >
+            Composition
+          </NavigationMenu.Trigger>
+          <NavigationMenu.Content
+            {...measured("content-composition")}
+            {...pointerProbe("content-composition")}
+            style={styles.submenu}
+          >
+            <Text>Composition popup</Text>
+            <Link name="Composition handbook" href="#composition-handbook" />
+            <Link name="Navigation Menu docs" href="#navigation-menu-docs" />
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+      <NavigationMenu.Portal>
+        <NavigationMenu.Positioner
+          {...measured("positioner-composition")}
+          side="right"
+          sideOffset={10}
+          collisionPadding={collisionPadding}
+        >
+          <NavigationMenu.Popup style={styles.popup}>
+            <NavigationMenu.Viewport {...pointerProbe("viewport-composition")} />
+          </NavigationMenu.Popup>
+        </NavigationMenu.Positioner>
+      </NavigationMenu.Portal>
+    </NavigationMenu.Root>
+  );
+}
+
+function InlineBranch() {
+  return (
+    <NavigationMenu.Root defaultValue="developers" orientation="vertical" {...rootProbe("inline")}>
+      <View style={styles.columns}>
+        <NavigationMenu.List style={styles.branches}>
+          <NavigationMenu.Item value="developers">
+            <NavigationMenu.Trigger
+              {...measured("trigger-developers")}
+              {...pointerProbe("trigger-developers")}
+              style={styles.trigger}
+            >
+              Developers
+            </NavigationMenu.Trigger>
+            <NavigationMenu.Content {...measured("content-developers")} style={styles.panel}>
+              <Text>Build product UI without giving up control</Text>
+              <Link name="Quick start" href="#quick-start" />
+              <Link name="Accessibility" href="#accessibility" />
+              <Composition />
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+          <NavigationMenu.Item value="systems">
+            <NavigationMenu.Trigger
+              {...measured("trigger-systems")}
+              {...pointerProbe("trigger-systems")}
+              style={styles.trigger}
+            >
+              Design systems
+            </NavigationMenu.Trigger>
+            <NavigationMenu.Content {...measured("content-systems")} style={styles.panel}>
+              <Text>Sibling panel</Text>
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+        <NavigationMenu.Viewport
+          {...measured("viewport-inline")}
+          {...pointerProbe("viewport-inline")}
+          style={styles.inline}
+        />
+      </View>
+    </NavigationMenu.Root>
+  );
+}
+
+export default function App() {
+  React.useEffect(() => {
+    log("ready", { renderer: global.nativeFabricUIManager ? "Fabric" : "legacy", bundle: source });
+  }, []);
+  return (
+    <PortalHost style={styles.screen}>
+      <View {...measured("screen")} {...pointerProbe("screen")} style={styles.screen}>
+        <Text style={styles.heading}>Navigation hover replay ready</Text>
+        <Pressable
+          {...measured("outside-probe")}
+          {...pointerProbe("outside-probe")}
+          onHoverIn={() => log("pressable", { phase: "hover-in" })}
+          onHoverOut={() => log("pressable", { phase: "hover-out" })}
+          onPress={() => log("pressable", { phase: "press" })}
+          style={styles.outside}
+        >
+          <Text>Input control</Text>
+        </Pressable>
+        <NavigationMenu.Root {...rootProbe("product")} style={styles.root}>
+          <NavigationMenu.List>
+            <NavigationMenu.Item value="product">
+              <NavigationMenu.Trigger
+                {...measured("trigger-product")}
+                {...pointerProbe("trigger-product")}
+                style={styles.product}
+              >
+                Product
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content {...measured("content-product")} style={styles.popup}>
+                <InlineBranch />
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+          <NavigationMenu.Portal>
+            <NavigationMenu.Positioner
+              {...measured("positioner-product")}
+              align="start"
+              sideOffset={10}
+              collisionPadding={collisionPadding}
+            >
+              <NavigationMenu.Popup style={styles.popup}>
+                <NavigationMenu.Viewport {...pointerProbe("viewport-product")} />
+              </NavigationMenu.Popup>
+            </NavigationMenu.Positioner>
+          </NavigationMenu.Portal>
+        </NavigationMenu.Root>
+      </View>
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white" },
+  heading: { position: "absolute", left: 40, top: 8 },
+  outside: { position: "absolute", right: 24, top: 404, padding: 12, backgroundColor: "#f3f4f6" },
+  root: { alignSelf: "flex-start", marginTop: 40, marginLeft: 40 },
+  product: {
+    height: 40,
+    paddingHorizontal: 14,
+    justifyContent: "center",
+    borderRadius: 6,
+    backgroundColor: "#e5e7eb",
+  },
+  columns: { width: 216, minHeight: 180, flexDirection: "row" },
+  branches: { width: 86, backgroundColor: "#f3f4f6" },
+  inline: { width: 130 },
+  panel: { width: 130, minHeight: 180, padding: 8, gap: 6 },
+  trigger: {
+    minHeight: 40,
+    paddingHorizontal: 5,
+    justifyContent: "center",
+    borderRadius: 6,
+    backgroundColor: "#e5e7eb",
+  },
+  link: { paddingVertical: 4 },
+  submenu: { width: 122, minHeight: 112, padding: 8, gap: 4 },
+  popup: { borderRadius: 8, backgroundColor: "#f9fafb" },
+});

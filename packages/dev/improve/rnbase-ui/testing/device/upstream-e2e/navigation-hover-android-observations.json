@@ -1,0 +1,513 @@
+{
+  "sourceCommit": "526114790b40d99081489257012459e1892dfc27",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamPath": "test/e2e/index.test.ts",
+  "upstreamPathBlob": "b9203992ec3ccbb5ded2c15230778ca4ba70f91f",
+  "upstreamFixture": "test/e2e/fixtures/navigation-menu/InlineSubmenuHoverHandoff.tsx",
+  "upstreamFixtureBlob": "a7a79900d8980d24b7566139e31fa9a2750d8dbb",
+  "sourceLine": 311,
+  "title": "e2e › <NavigationMenu /> › keeps the inline branch open while moving across the submenu gap into the popup",
+  "device": {
+    "avd": "stim-app",
+    "serial": "emulator-5556",
+    "model": "Pixel 6",
+    "androidApi": 36,
+    "androidBuild": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "emulator": "36.2.12.0",
+    "stim": "1.16.0",
+    "agentDevice": "0.21.42",
+    "reactNative": "0.88.1",
+    "renderer": "Fabric",
+    "applicationId": "com.helloworld",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+  },
+  "archives": {
+    "react": "29f92a57514366f8e0a340e1dceb0b00ab6c31ee261486e3479f54e1b15dd91c",
+    "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+  },
+  "metro": {
+    "bundle": "http://10.0.2.2:8084/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8084/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "dist/native/@exports/navigation-menu/index.js": "612a82d5c5c9c237187e384a36f1d06ac6966acc15e6f47bc7004f6bdcb2b001",
+      "dist/native/@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+      "dist/native/host/index.native.js": "a8d73b0f041f69a6901e957f3e7fb0b4d240e288a931a3e5dd2e9a2ed0fea8da",
+      "dist/native/navigation-menu/index.js": "2323f8ff8eb15339cc356d31d535f41e2a8c36281380eaab4d2f2bc76165b723",
+      "dist/native/utils/popups/portal/NativePortalHost.native.js": "2e218425c7fd13f23bea93f4b02a52871099e560c4bf03e202a704c33caa630f",
+      "dist/native/rn-host.native.js": "c52cf57b1259386f3aa2d586ff6c1e39d0b5fb0cc73109e82237c30f8ef069b1",
+      "dist/native/navigation-menu/index.parts.js": "3d591524375236938347d0b28b572c93586a9bf05c3b4217ddf82518dc44c292",
+      "dist/native/navigation-menu/content/NavigationMenuContentDataAttributes.js": "ab8ab8ca5bf379820251f604cb082aa9ae558975383e2f21fa1c0bd83823d16d",
+      "dist/native/navigation-menu/trigger/NavigationMenuTriggerDataAttributes.js": "fc4f9cb3758f5d6364f5c20470dffb13bcaa44f5defcc8e94a37281f92659e2b",
+      "dist/native/navigation-menu/positioner/NavigationMenuPositionerCssVars.js": "84ea53255177ace917bc12437ba4a4f8d0d8783c50b122c6a17bcc9d42ef2e03",
+      "dist/native/navigation-menu/positioner/NavigationMenuPositionerDataAttributes.js": "c90851343a0bbcafb52f053173a0c27498efe371cd2e3e82ca60fdce2673f5d8",
+      "dist/native/navigation-menu/backdrop/NavigationMenuBackdropDataAttributes.js": "98cb909bacdf7fb210544eea9cca60d2cbffbb565bcdf16916772d2e5c5fedca",
+      "dist/native/navigation-menu/popup/NavigationMenuPopupCssVars.js": "a85fe6f73ce4c1121aadf057f26525c0d0e28adb6af3b31fe549e497837b9c40",
+      "dist/native/navigation-menu/popup/NavigationMenuPopupDataAttributes.js": "2f2fb065fc2f1dfa289bde1ce557377a7281d6caddc9fa17d1fcc05c2b0f6c7e",
+      "dist/native/navigation-menu/arrow/NavigationMenuArrowDataAttributes.js": "7e7e3a2185878cce8a81fe6a35c6d60e79f6be0dee757a359978cb78a5fb57ac",
+      "dist/native/navigation-menu/link/NavigationMenuLinkDataAttributes.js": "114fab049b1ff0ad656685f64117d9025ec696b41a48d392fece543307e5def8",
+      "dist/native/navigation-menu/icon/NavigationMenuIconDataAttributes.js": "9f6a9f845ad7e9ff875af596a1c94fb999edc30c6c41e57aaa60bae7bf897466",
+      "dist/native/navigation-menu/arrow/NavigationMenuArrow.js": "7959866cf0e1c04950a08c69a7501eaa9594fc08234705853a8d79d60cf2a587",
+      "dist/native/navigation-menu/backdrop/NavigationMenuBackdrop.native.js": "689b14c787e1cf6643edb1f2caaccf055ac9672b35033f7587e8b58c56cd2e50",
+      "dist/native/navigation-menu/content/NavigationMenuContent.native.js": "0390e6c042562a56062b928d9561f8deb5a1e8f2c2c474252a360ca3308715f6",
+      "dist/native/navigation-menu/icon/NavigationMenuIcon.js": "dbe29ecd33c70bbfee14a87963c90834d7cf639d71a131a45ae8c68b12316363",
+      "dist/native/navigation-menu/item/NavigationMenuItem.js": "3c789158a3e0299a149cc2797a6eadc3bed95da8f79537e84ddca34d26f66eb6",
+      "dist/native/navigation-menu/link/NavigationMenuLink.native.js": "fa15206fa3ccd99dbb3d05d45593ec594da29409ddf18b75d75abaa33ce98b53",
+      "dist/native/navigation-menu/list/NavigationMenuList.native.js": "3953c7400dd5712fc6c5d5fa0716248e89567c157bad8b6ed452c9f615a0b94d",
+      "dist/native/navigation-menu/popup/NavigationMenuPopup.native.js": "2aaddc194af53f2141c36f795717a98286b2363af6aa23ed164e9cace38fc707",
+      "dist/native/navigation-menu/portal/NavigationMenuPortal.native.js": "beea56ea7f8053c4237a09fe6419eed5a657d60c78b52358fd6f58e5aa81c82e",
+      "dist/native/navigation-menu/positioner/NavigationMenuPositioner.native.js": "3c653ac8b9189457fc9b0b158388db68398a6e14089a08411692fbb7b010935e",
+      "dist/native/navigation-menu/root/NavigationMenuRoot.native.js": "bad46c3ced10421141c70bf773223ebae02cffbf18fbb6c359456d1380ecbcf3",
+      "dist/native/navigation-menu/trigger/NavigationMenuTrigger.native.js": "d9034f97472ac464ec6e704576c634877f8d097b9768120a96714aecac121115",
+      "dist/native/navigation-menu/viewport/NavigationMenuViewport.native.js": "2692482f23f47ce1b4b77e8b80c72490e1ff84cc911e8e66ce0af5062f2b807a",
+      "dist/native/navigation-menu/root/NavigationMenuRootContext.native.js": "d5bf8d2c7e0866a975ae42e943591fbe918fbd450701773d5787ca1deebef764",
+      "dist/native/navigation-menu/positioner/NavigationMenuPositionerContext.native.js": "c5097b95309bc1d8b39662b1c157e1b311a94c03d6550e8f77d0857fbf64f2d9",
+      "dist/native/navigation-menu/item/NavigationMenuItemContext.js": "c10d2076d77a3438ce25408ebe70b5b3a32b0b5ee136671fc2735228de5a6f18",
+      "dist/native/navigation-menu/portal/NavigationMenuPortalContext.js": "d8e43a94ae9db5d23cd2f9c4e7dd1912bbfb5eaf4387c853d360b94dff31e327",
+      "@rnbase-ui/utils/dist/native/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+    },
+    "fixtureSha256": "1d0cfe4102460d5509928ad48ddd3e89376f856aa7e9d954429e36591250b18f"
+  },
+  "coordinates": {
+    "densityScale": 2.625,
+    "originPx": [0, 0],
+    "productOSRectPx": {
+      "x": 105,
+      "y": 105,
+      "width": 203,
+      "height": 105
+    }
+  },
+  "transports": {
+    "default": "Successful mouse RPCs did not produce Android mouse hover on the touchscreen configuration.",
+    "dualMode": "EV_ABS reached QEMU Virtio Dual Mode Mouse. Android InputDispatcher exposed no mouse position in the app window.",
+    "tested": "Authenticated emulator gRPC sendMouse via the boot-scoped VirtioMouse feature. Unauthenticated requests were rejected. Kernel EV_REL, InputDispatcher mouse hover and app-window target were independently observed.",
+    "kernelPrimaryTransitions": [
+      ["BTN_MOUSE", "DOWN"],
+      ["BTN_MOUSE", "UP"],
+      ["BTN_MOUSE", "DOWN"],
+      ["BTN_MOUSE", "UP"]
+    ],
+    "kernelRelativeFrames": 37
+  },
+  "checkpoints": [
+    {
+      "checkpoint": "initial",
+      "visiblePanels": [],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [],
+      "appTouchPhases": []
+    },
+    {
+      "checkpoint": "raw-host-hover",
+      "osMousePx": [881.971, 1118.8],
+      "visiblePanels": [],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [],
+      "appTouchPhases": []
+    },
+    {
+      "checkpoint": "product-hover",
+      "osMousePx": [206.201, 157.203],
+      "visiblePanels": [],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [],
+      "appTouchPhases": []
+    },
+    {
+      "checkpoint": "mouse-press-initial",
+      "visiblePanels": [],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [],
+      "appTouchPhases": []
+    },
+    {
+      "checkpoint": "raw-host-mouse-press",
+      "osMousePx": [881.971, 1118.8],
+      "visiblePanels": [],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [["Raw Pressable", "press"]],
+      "appTouchPhases": [
+        ["outside-probe", "touch-start"],
+        ["screen", "touch-start"],
+        ["outside-probe", "touch-end"],
+        ["screen", "touch-end"]
+      ]
+    },
+    {
+      "checkpoint": "product-mouse-press",
+      "osMousePx": [206.201, 157.203],
+      "visiblePanels": ["content-product", "content-developers"],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [
+        ["Raw Pressable", "press"],
+        ["product", "product", "trigger-press"]
+      ],
+      "appTouchPhases": [
+        ["outside-probe", "touch-start"],
+        ["screen", "touch-start"],
+        ["outside-probe", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-product", "touch-start"],
+        ["screen", "touch-start"],
+        ["trigger-product", "touch-end"],
+        ["screen", "touch-end"]
+      ]
+    },
+    {
+      "checkpoint": "touch-initial",
+      "visiblePanels": [],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [],
+      "appTouchPhases": []
+    },
+    {
+      "checkpoint": "raw-host-touch",
+      "visiblePanels": [],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [["Raw Pressable", "press"]],
+      "appTouchPhases": [
+        ["outside-probe", "touch-start"],
+        ["screen", "touch-start"],
+        ["outside-probe", "touch-end"],
+        ["screen", "touch-end"]
+      ]
+    },
+    {
+      "checkpoint": "product-touch",
+      "visiblePanels": ["content-product", "content-developers"],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [
+        ["Raw Pressable", "press"],
+        ["product", "product", "trigger-press"]
+      ],
+      "appTouchPhases": [
+        ["outside-probe", "touch-start"],
+        ["screen", "touch-start"],
+        ["outside-probe", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-product", "touch-start"],
+        ["screen", "touch-start"],
+        ["trigger-product", "touch-end"],
+        ["screen", "touch-end"]
+      ]
+    },
+    {
+      "checkpoint": "composition-touch",
+      "visiblePanels": ["content-product", "content-developers", "content-composition"],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [
+        ["Raw Pressable", "press"],
+        ["product", "product", "trigger-press"],
+        ["composition", "composition", "trigger-press"]
+      ],
+      "appTouchPhases": [
+        ["outside-probe", "touch-start"],
+        ["screen", "touch-start"],
+        ["outside-probe", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-product", "touch-start"],
+        ["screen", "touch-start"],
+        ["trigger-product", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-composition", "touch-start"],
+        ["viewport-inline", "touch-start"],
+        ["viewport-product", "touch-start"],
+        ["trigger-composition", "touch-end"],
+        ["viewport-inline", "touch-end"],
+        ["viewport-product", "touch-end"]
+      ]
+    },
+    {
+      "checkpoint": "press-opened-gap",
+      "osMousePx": [698.235, 636.979],
+      "visiblePanels": ["content-product", "content-developers", "content-composition"],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [
+        ["Raw Pressable", "press"],
+        ["product", "product", "trigger-press"],
+        ["composition", "composition", "trigger-press"]
+      ],
+      "appTouchPhases": [
+        ["outside-probe", "touch-start"],
+        ["screen", "touch-start"],
+        ["outside-probe", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-product", "touch-start"],
+        ["screen", "touch-start"],
+        ["trigger-product", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-composition", "touch-start"],
+        ["viewport-inline", "touch-start"],
+        ["viewport-product", "touch-start"],
+        ["trigger-composition", "touch-end"],
+        ["viewport-inline", "touch-end"],
+        ["viewport-product", "touch-end"]
+      ]
+    },
+    {
+      "checkpoint": "systems-hover",
+      "osMousePx": [218.459, 394.029],
+      "visiblePanels": ["content-product", "content-developers", "content-composition"],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [
+        ["Raw Pressable", "press"],
+        ["product", "product", "trigger-press"],
+        ["composition", "composition", "trigger-press"]
+      ],
+      "appTouchPhases": [
+        ["outside-probe", "touch-start"],
+        ["screen", "touch-start"],
+        ["outside-probe", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-product", "touch-start"],
+        ["screen", "touch-start"],
+        ["trigger-product", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-composition", "touch-start"],
+        ["viewport-inline", "touch-start"],
+        ["viewport-product", "touch-start"],
+        ["trigger-composition", "touch-end"],
+        ["viewport-inline", "touch-end"],
+        ["viewport-product", "touch-end"]
+      ]
+    },
+    {
+      "checkpoint": "systems-touch",
+      "osMousePx": [218.459, 394.029],
+      "visiblePanels": ["content-product", "content-systems"],
+      "appPointerCallbacks": [],
+      "appPressCallbacks": [
+        ["Raw Pressable", "press"],
+        ["product", "product", "trigger-press"],
+        ["composition", "composition", "trigger-press"],
+        ["inline", "systems", "trigger-press"]
+      ],
+      "appTouchPhases": [
+        ["outside-probe", "touch-start"],
+        ["screen", "touch-start"],
+        ["outside-probe", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-product", "touch-start"],
+        ["screen", "touch-start"],
+        ["trigger-product", "touch-end"],
+        ["screen", "touch-end"],
+        ["trigger-composition", "touch-start"],
+        ["viewport-inline", "touch-start"],
+        ["viewport-product", "touch-start"],
+        ["trigger-composition", "touch-end"],
+        ["viewport-inline", "touch-end"],
+        ["viewport-product", "touch-end"],
+        ["trigger-systems", "touch-start"],
+        ["viewport-product", "touch-start"],
+        ["trigger-systems", "touch-end"],
+        ["viewport-product", "touch-end"]
+      ]
+    }
+  ],
+  "pressOpenedGap": {
+    "gapDp": 9.904754638671875,
+    "startDp": [246.0, 242.85714721679688],
+    "endDp": [265.9047546386719, 242.8571319580078],
+    "steps": 24,
+    "gapSamples": 12,
+    "gapSpanMs": 819.6,
+    "triggerRectDp": {
+      "x": 134.09524536132812,
+      "y": 222.85714721679688,
+      "width": 113.90475463867188,
+      "height": 40
+    },
+    "positionerRectDp": {
+      "x": 257.9047546386719,
+      "y": 169.14285278320312,
+      "width": 122.28570556640625,
+      "height": 147.42855834960938
+    },
+    "actualSamplesScreenPx": [
+      [645.146, 636.979],
+      [647.188, 636.979],
+      [649.229, 636.979],
+      [651.271, 636.979],
+      [655.354, 636.979],
+      [657.396, 636.979],
+      [659.438, 636.979],
+      [661.48, 636.979],
+      [663.522, 636.979],
+      [665.564, 636.979],
+      [667.606, 636.979],
+      [669.648, 636.979],
+      [671.69, 636.979],
+      [673.732, 636.979],
+      [675.774, 636.979],
+      [677.816, 636.979],
+      [679.858, 636.979],
+      [681.9, 636.979],
+      [683.942, 636.979],
+      [688.025, 636.979],
+      [690.067, 636.979],
+      [692.109, 636.979],
+      [694.151, 636.979],
+      [696.193, 636.979],
+      [698.235, 636.979]
+    ],
+    "sampleTimesMs": [
+      0.0, 71.6, 151.6, 233.1, 306.8, 380.1, 457.0, 529.9, 609.7, 677.6, 756.1, 829.9, 897.2, 977.5,
+      1052.7, 1127.4, 1212.0, 1293.9, 1365.8, 1447.2, 1524.7, 1593.1, 1668.1, 1739.9, 1816.0
+    ],
+    "buttons": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "visibleAccessibilityNodes": [
+      {
+        "label": "Product",
+        "rectPx": {
+          "x": 105,
+          "y": 105,
+          "width": 203,
+          "height": 105
+        }
+      },
+      {
+        "label": "Product",
+        "rectPx": {
+          "x": 141,
+          "y": 132,
+          "width": 129,
+          "height": 51
+        }
+      },
+      {
+        "label": "Developers",
+        "rectPx": {
+          "x": 105,
+          "y": 236,
+          "width": 226,
+          "height": 105
+        }
+      },
+      {
+        "label": "Developers",
+        "rectPx": {
+          "x": 118,
+          "y": 263,
+          "width": 200,
+          "height": 51
+        }
+      },
+      {
+        "label": "Design systems",
+        "rectPx": {
+          "x": 105,
+          "y": 341,
+          "width": 226,
+          "height": 105
+        }
+      },
+      {
+        "label": "Design systems",
+        "rectPx": {
+          "x": 118,
+          "y": 346,
+          "width": 200,
+          "height": 94
+        }
+      },
+      {
+        "label": "Build product UI without giving up control",
+        "rectPx": {
+          "x": 352,
+          "y": 257,
+          "width": 300,
+          "height": 137
+        }
+      },
+      {
+        "label": "Composition",
+        "rectPx": {
+          "x": 352,
+          "y": 585,
+          "width": 299,
+          "height": 105
+        }
+      },
+      {
+        "label": "Composition",
+        "rectPx": {
+          "x": 365,
+          "y": 612,
+          "width": 273,
+          "height": 51
+        }
+      },
+      {
+        "label": "Composition popup",
+        "rectPx": {
+          "x": 698,
+          "y": 465,
+          "width": 279,
+          "height": 94
+        }
+      },
+      {
+        "label": "Composition handbook",
+        "rectPx": {
+          "x": 698,
+          "y": 570,
+          "width": 278,
+          "height": 115
+        }
+      },
+      {
+        "label": "Composition handbook",
+        "rectPx": {
+          "x": 698,
+          "y": 580,
+          "width": 278,
+          "height": 94
+        }
+      },
+      {
+        "label": "Navigation Menu docs",
+        "rectPx": {
+          "x": 698,
+          "y": 695,
+          "width": 278,
+          "height": 115
+        }
+      },
+      {
+        "label": "Navigation Menu docs",
+        "rectPx": {
+          "x": 698,
+          "y": 705,
+          "width": 278,
+          "height": 94
+        }
+      }
+    ],
+    "screenshot": "navigation-hover-android-gap.png",
+    "screenshotSha256": "e43b8ad125bbecf1ec7f36e8a255c59b174e2700e95b56436326803bee250fdd"
+  },
+  "outcome": {
+    "exactHover": false,
+    "pressOpenedBranchVisibleAfterCrossing": true,
+    "mousePressControlsPassed": true,
+    "touchControlsPassed": true,
+    "exactDeviceRuns": 0,
+    "partialDeviceRuns": 1
+  },
+  "restoration": {
+    "serial": "emulator-5556",
+    "avd": "stim-app",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "preferencesMatch": true,
+    "imeAndAccessibilitySettingsMatch": true,
+    "reverseMappingsMatch": true,
+    "appStopped": true,
+    "launcherRestored": true,
+    "emulatorReturnedToPoweredOff": true,
+    "agentDeviceClaimsRemaining": 0,
+    "agentDeviceDaemonStopped": true,
+    "metroPortReleased": 8084,
+    "emulatorControllerPortReleased": 8556,
+    "metroErrors": 0
+  }
+}

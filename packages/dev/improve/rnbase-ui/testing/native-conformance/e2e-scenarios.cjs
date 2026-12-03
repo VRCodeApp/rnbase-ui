@@ -89,8 +89,10 @@ module.exports = [
     title:
       "e2e › <NavigationMenu /> › keeps the inline branch open while moving across the submenu gap into the popup",
     renderer: "partial",
+    partialDeviceRuns: 1,
+    partialDeviceEvidence: "../device/upstream-e2e/navigation-hover-android-observations.json",
     residual:
-      "Measured OS layout, pointer hit testing, and physical hover across the gap. The native replay delivers 24 points through the committed host tree.",
+      "Android routed authentic mouse hover to the app window at the Product trigger, across the measured 24-step Composition gap, and at the sibling trigger. The stock Fabric runtime emitted no pointer or hover callbacks. The press-opened branch remained visible after crossing. Hover-driven opening and handoff still need a native runtime with pointer delivery.",
     relatedDeviceEvidence: "../device/navigation-menu/README.md",
   },
 ];
