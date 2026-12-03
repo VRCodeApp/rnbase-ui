@@ -42,6 +42,8 @@ const {
   triggerPointerCancellation,
   menuTriggerTimers,
   menuInitialHighlightCases,
+  initialScreenReader,
+  initialTouch,
   menuRovingCases,
   menuListKeyboardCases,
   menuPositionerCases,
@@ -2095,6 +2097,20 @@ behaviorResiduals.push(
     remaining:
       "The native renderer holds the ending subtree with preventUnmountOnClose and observes its retained hosts through reopening or imperative unmount. Browser CSS keyframes are a separate assertion.",
   })),
+);
+behaviorResiduals.push(
+  {
+    file: "src/menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx",
+    title: initialScreenReader,
+    remaining:
+      "The native renderer routes Android accessibility activation to the submenu and checks TextInput focus. The original simulates an iOS browser VoiceOver touch sequence, and physical assistive-technology focus delivery remains separate.",
+  },
+  {
+    file: "src/menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx",
+    title: initialTouch,
+    remaining:
+      "The native renderer verifies the editor focus observer across touch pointer contact and movement. Browser-generated compatibility mouse events and native delivery on a device remain separate checks.",
+  },
 );
 behaviorResiduals.push(
   ...menuPopupBoundaryCases.map((title) => ({

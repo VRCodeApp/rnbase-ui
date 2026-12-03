@@ -375,7 +375,11 @@ const menuTriggerTimers = [
 ];
 
 const initialHighlight = "filterable menu initial highlight › ";
+const initialScreenReader = `${initialHighlight}focuses a submenu input when a screen reader press opens the submenu`;
+const initialTouch = `${initialHighlight}does not focus the input when an item is tapped after a touch open`;
 const menuInitialHighlightCases = [
+  initialScreenReader,
+  initialTouch,
   `${initialHighlight}highlights the first enabled action and keeps the input in the arrow loop`,
   `${initialHighlight}highlights the $position enabled action when $key opens the menu`,
   `${initialHighlight}clears the initial highlight when typing and permits an empty result`,
@@ -557,10 +561,20 @@ function menuKeyboardEdits(source, _path, wanted) {
       'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, pressOutsideMenu, hoverMenuPointer, moveMenuPointer, sendMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
     ],
   ];
-  if (tests.some((test) => menuAccessibilityCases.has(testName(test)))) {
+  if (
+    tests.some(
+      (test) =>
+        menuAccessibilityCases.has(testName(test)) || testName(test) === initialScreenReader,
+    )
+  ) {
     edits.push([0, 0, 'import { activateMenuAccessibility } from "#menu-keyboard-fixture";\n']);
   }
-  if (tests.some((test) => menubarNestedPointerCases.includes(testName(test)))) {
+  if (
+    tests.some(
+      (test) =>
+        menubarNestedPointerCases.includes(testName(test)) || testName(test) === initialTouch,
+    )
+  ) {
     edits.push([0, 0, 'import { pressMenuPointerType } from "#menu-keyboard-fixture";\n']);
   }
   if (
@@ -791,6 +805,12 @@ function menuKeyboardEdits(source, _path, wanted) {
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    if (title === initialTouch) {
+      const touch = findAll(test, ts.isVariableDeclaration).find(
+        (node) => text(node.name) === "touch",
+      );
+      replace(touch.parent.parent, "");
+    }
     if (menuPopupBoundaryCases.includes(title)) {
       const custom = findAll(test, ts.isJsxElement).find((node) =>
         ["button", "a"].includes(text(node.openingElement.tagName)),
@@ -1119,6 +1139,7 @@ function menuKeyboardEdits(source, _path, wanted) {
             filterPopupCloseKeyMatrix,
           ].includes(title) ||
           menuAccessibilityCases.has(title) ||
+          [initialScreenReader, initialTouch].includes(title) ||
           menuPopupBoundaryCases.includes(title) ||
           menuRetainedScopingCases.includes(title)
         ) {
@@ -1199,6 +1220,33 @@ function menuKeyboardEdits(source, _path, wanted) {
         );
       } else if (menuAccessibilityCases.has(title) && name === "waitForFrames") {
         replace(call.parent, "await waitMenuFrame(); await waitMenuFrame()");
+      } else if (title === initialScreenReader && name === "pressLikeIOSVoiceOver") {
+        replace(call, `await activateMenuAccessibility(${text(arg)})`);
+      } else if (title === initialTouch && name === "firePointer.down") {
+        if (text(arg) === "trigger") {
+          replace(call, 'await pressMenuPointerType(trigger, "touch")');
+        } else {
+          replace(
+            call,
+            'await sendMenuPointer(item, "pointerDown", { pointerType: "touch", button: 0, buttons: 1, timeStamp: 30 })',
+          );
+        }
+      } else if (title === initialTouch && name === "firePointer.up") {
+        replace(
+          call,
+          text(arg) === "trigger"
+            ? ""
+            : 'await sendMenuPointer(item, "pointerUp", { pointerType: "touch", button: 0, buttons: 0, timeStamp: 40 })',
+        );
+      } else if (
+        title === initialTouch &&
+        ["fireEvent.mouseDown", "fireEvent.mouseUp", "fireEvent.click"].includes(name)
+      ) {
+        replace(call, "");
+      } else if (title === initialTouch && name === "fireEvent.mouseOver") {
+        replace(call, 'await sendMenuPointer(item, "pointerEnter", { pointerType: "touch" })');
+      } else if (title === initialTouch && name === "fireEvent.mouseMove") {
+        replace(call, 'await moveMenuPointer(item, { pointerType: "touch" })');
       } else if (title === retainedPlainPointerFocus && name === "userEvent.hover") {
         if (text(arg).includes("'Rename'")) {
           edits.push([
@@ -1738,6 +1786,8 @@ module.exports = {
   triggerPointerCancellation,
   menuTriggerTimers,
   menuInitialHighlightCases,
+  initialScreenReader,
+  initialTouch,
   menuRovingCases,
   menuListKeyboardCases,
   menuPositionerCases,
