@@ -20,7 +20,7 @@ function mergeCatalog(name, core) {
   return merged;
 }
 
-const rangeCases = {
+const rangeLocaleCases = {
   "progress/root/ProgressRoot.test.tsx": [
     "<Progress.Root /> › server-side rendering › formats with en-US until hydrated, then with the runtime locale",
   ],
@@ -33,6 +33,10 @@ const rangeCases = {
   "meter/value/MeterValue.test.tsx": [
     "<Meter.Value /> › server-side rendering › hydrates $name without a mismatch, then uses the runtime locale",
   ],
+};
+
+const rangeCases = {
+  ...rangeLocaleCases,
   "meter/indicator/MeterIndicator.test.tsx": [
     "<Meter.Indicator /> › internal styles › sets positioning styles",
     "<Meter.Indicator /> › internal styles › sets zero width when value is 0",
@@ -275,13 +279,12 @@ module.exports = {
   dedicatedCases,
   familyCases: [...familyCases, ...lanes.flatMap((lane) => lane.familyCases ?? [])],
   behaviorResiduals: [
-    ...Object.entries(rangeCases).flatMap(([file, titles]) =>
+    ...Object.entries(rangeLocaleCases).flatMap(([file, titles]) =>
       titles.map((title) => ({
         file: `src/${file}`,
         title,
-        remaining: file.includes("/indicator/")
-          ? "The native host has a zero logical inset and the expected percentage width. The renderer does not measure the resolved position or width."
-          : "The native server render uses en-US and a fresh native mount uses the runtime locale. The original also hydrates the same server tree.",
+        remaining:
+          "The native server render uses en-US and a fresh native mount uses the runtime locale. The original also hydrates the same server tree.",
       })),
     ),
     ...Object.entries({ ...buttonResiduals, ...buttonHardwareResiduals }).map(
