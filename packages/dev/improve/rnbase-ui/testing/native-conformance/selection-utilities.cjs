@@ -149,6 +149,8 @@ const nativeUtility = (path) => `../node_modules/@rnbase-ui/react/dist/native/${
 const formatLocaleFile = "utils/useFormatLocale.test.tsx";
 const formatLocaleClient =
   "useFormatLocale › returns the runtime locale on the first client-only render";
+const isHydratingFile = "utils/useIsHydrating.test.tsx";
+const isHydratingClient = "useIsHydrating › returns false for client-only mounts";
 const listboxSeparatorFile = "utils/listbox-separator/ListboxSeparator.test.tsx";
 const separatorTitles = {
   "<ListboxSeparator /> › prop: orientation › sets data-orientation to $orientation": [
@@ -197,6 +199,10 @@ const nativePrivateCases = {
   [formatLocaleFile]: {
     only: [formatLocaleClient],
     importReplacements: { "./useFormatLocale": nativeUtility("utils/useFormatLocale.js") },
+  },
+  [isHydratingFile]: {
+    only: [isHydratingClient],
+    importReplacements: { "./useIsHydrating": nativeUtility("utils/useIsHydrating.js") },
   },
   [listboxSeparatorFile]: {
     importReplacements: {
@@ -1255,7 +1261,6 @@ const browserFiles = new Map([
     "src/utils/popups/interactions/useListNavigation.webkit.test.tsx",
     "WebKit keyboard and focus event behavior.",
   ],
-  ["src/utils/useIsHydrating.test.tsx", "Server-rendered HTML hydration in the browser."],
 ]);
 
 const filterEntries = ["@rnbase-ui/react/menu", "@rnbase-ui/react/select"];
@@ -1281,11 +1286,14 @@ const compositeRootGaps = new Map([
 
 function utilityDisposition(file, title) {
   const path = file.replace(/^src\//, "");
-  if (path === formatLocaleFile && title !== formatLocaleClient) {
+  if (
+    (path === formatLocaleFile && title !== formatLocaleClient) ||
+    (path === isHydratingFile && title !== isHydratingClient)
+  ) {
     return {
       status: "browser-only",
       reason:
-        "Requires ReactDOM server rendering and hydration. The native locale hook handles client rendering.",
+        "Requires server-rendered HTML and ReactDOM hydration. The native hook is mounted on the client.",
     };
   }
   if (Object.hasOwn(nativePrivateCases, path)) return { coverageScope: "native-internal" };

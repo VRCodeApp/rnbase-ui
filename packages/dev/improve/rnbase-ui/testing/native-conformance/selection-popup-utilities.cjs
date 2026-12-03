@@ -395,12 +395,21 @@ const safePolygonCases = [
 ];
 const measuredSafePolygonCases = safePolygonCases.map(([title]) => `safePolygon › ${title}`);
 
+const hoverPopupPath = "interactions/useHoverPopupInteraction.test.tsx";
+const hoverPopupCases = [
+  "closes after the close delay when the pointer leaves the floating element",
+  "keeps the popup open when the floating element is entered before closeDelay elapses",
+].map((title) => `useHoverPopupInteraction › ${title}`);
+
 const dedicatedCases = {
   [`${pathPrefix}${inlineRectPath}`]: {
     "preview-card-geometry.native.test.tsx": [inlineFocusCase, ...measuredInlineCases],
   },
   [`${pathPrefix}${safePolygonPath}`]: {
     "preview-card-hover-intent.native.test.tsx": measuredSafePolygonCases,
+  },
+  [`${pathPrefix}${hoverPopupPath}`]: {
+    "utility-hover-popup.native.test.tsx": hoverPopupCases,
   },
 };
 
@@ -446,6 +455,13 @@ function popupUtilityDisposition(file, title) {
       nativeTitleVariants: title.includes("%s")
         ? ["top", "bottom", "left", "right"].map((side) => title.replace("%s", side))
         : [title],
+    };
+  }
+  if (path === hoverPopupPath && hoverPopupCases.includes(title)) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: [title],
     };
   }
   if (Object.hasOwn(browserOnlySuites, path)) {
