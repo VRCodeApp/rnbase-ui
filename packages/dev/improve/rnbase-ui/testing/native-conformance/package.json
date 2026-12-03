@@ -117,6 +117,7 @@
   },
   "scripts": {
     "test": "node ./__run.cjs",
+    "test:drawer-selection": "node ./__run-drawer-selection.cjs",
     "test:e2e": "node ./__e2e.cjs",
     "inventory": "node ./__inventory.cjs",
     "typecheck": "node ./node_modules/typescript-js/bin/tsc -p tsconfig.json",
