@@ -52,7 +52,7 @@ import { getNativeSelectItemText, useNativeSelectItemRef } from '../utils/native
     'aria-label': itemText,
     'aria-selected': selected,
     'aria-disabled': disabled || undefined,
-    focusable: !store.context.filterable && !disabled,
+    focusable: !store.context.filterable && !selectDisabled,
     onKeyDown(event) {
       if ((event.key ?? event.nativeEvent.key) === ' ' && store.context.typingRef.current) {
         event.preventDefault();

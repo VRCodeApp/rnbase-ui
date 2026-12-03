@@ -133,6 +133,11 @@ const { height } = useWindowDimensions();
 
 const popupId = resolveRenderedId(componentProps, id ? id + (listElement ? "-popup" : "-list") : undefined);
 
+const focusList = () => {
+  if (store.select("openMethod") === "touch") return true;
+  return store.state.activeIndex === null ? store.context.popupRef.current : false;
+};
+
 const keyRouting = {
   onKeyDown(event: React.KeyboardEvent) {
     const key = event.key ?? event.nativeEvent.key;
@@ -219,7 +224,7 @@ const ref = React.useCallback(
       modal={false}
       disabled={!mounted}
       openInteractionType={openMethod}
-      initialFocus={initialFocus}
+      initialFocus={initialFocus ?? focusList}
       returnFocus={finalFocus}
       restoreFocus
     >

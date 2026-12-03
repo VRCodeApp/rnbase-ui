@@ -105,9 +105,14 @@ export async function pressSelectKeyboardHost(node) {
   await deliverFocus();
 }
 
-export async function selectKeyboardPointer(node, type) {
+export async function selectKeyboardPointer(node, type, fields) {
   const { host } = fixture.refs.get(node.props.testID);
-  const event = collectionKeyEvent({ pointerType: "mouse", target: host, currentTarget: host });
+  const event = collectionKeyEvent({
+    pointerType: "mouse",
+    target: host,
+    currentTarget: host,
+    ...fields,
+  });
   event.type = type.toLowerCase();
   event.nativeEvent.type = event.type;
   await fireEvent(node, type, event);

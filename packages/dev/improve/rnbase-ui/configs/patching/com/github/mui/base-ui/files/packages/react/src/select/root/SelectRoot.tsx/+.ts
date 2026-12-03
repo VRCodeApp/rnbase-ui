@@ -54,8 +54,9 @@ import { normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, use
     replace("getHighlightReason(event)", "selectHighlightReason(event)");
     replace(
       "highlightEventRef.current = event?.nativeEvent;",
-      "highlightEventRef.current = filterable && event?.nativeEvent === store.context.openEvent ? undefined : event?.nativeEvent;",
+      "highlightEventRef.current = event?.nativeEvent === store.context.openEvent ? undefined : event?.nativeEvent;",
     );
+    replace("nextActiveIndex === null && !open", "!store.select('open')");
     after(
       kind(
         "function_declaration",
@@ -68,12 +69,10 @@ import { normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, use
       "store.useContextCallback('syncHighlight', syncHighlight);",
       "store.useContextCallback('syncHighlight', syncNativeHighlight);",
     );
-    edits.push(
-      pair("disabledIndices", "EMPTY_ARRAY").replace(
-        "disabledIndices: filterable ? EMPTY_ARRAY : (index) => selectItemDisabled(listRef.current[index])",
-      ),
+    after(
+      pair("focusItemOnHover", "highlightItemOnHover"),
+      ",\n    closeOnTab: true,\n    focusOnPointerLeave: filterable ? undefined : () => popupRef.current?.focus()",
     );
-    after(pair("focusItemOnHover", "highlightItemOnHover"), ",\n    closeOnTab: true");
     replace(
       "const openTriggerProps = React.useMemo($FN, $DEPS);",
       `const triggerNavigationKeyDown = listNavigation.trigger?.onKeyDown;

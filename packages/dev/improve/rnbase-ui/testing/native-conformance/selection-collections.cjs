@@ -1505,25 +1505,7 @@ const nativeContracts = {
   },
 };
 
-const reviewedNativeGaps = {
-  "src/select/root/SelectRoot.test.tsx": {
-    "<Select.Root /> › prop: multiple › keeps the active index on a deselected item in multiple mode":
-      "An RN trigger press does not initially mark the selected option data-highlighted in this fixture.",
-  },
-};
-
-const behaviorGaps = [
-  ...collectionBrowserGaps(),
-  ...comboboxBrowserGaps,
-  ...Object.entries(reviewedNativeGaps).flatMap(([file, cases]) =>
-    Object.entries(cases).map(([title, reason]) => ({
-      file,
-      title,
-      reason,
-      status: "unported-behavior",
-    })),
-  ),
-];
+const behaviorGaps = [...collectionBrowserGaps(), ...comboboxBrowserGaps];
 
 const behaviorResiduals = [
   "keeps filtering when typing reopens the popup (input outside popup)",

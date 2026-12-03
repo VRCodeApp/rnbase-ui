@@ -90,9 +90,11 @@ export type { UseListNavigationProps };`,
     nestedReturnFocusRef,
     grid,
     closeOnTab = false,
+    focusOnPointerLeave,
     nativeInitialItem,
     navigateUnmounted = false,
   }: UseListNavigationProps & {
+    focusOnPointerLeave?: (() => void) | undefined;
     nativeInitialItem?:
       | {
           initial: boolean;
@@ -113,6 +115,8 @@ export type { UseListNavigationProps };`,
 const lastOpenKey = React.useRef<React.KeyboardEvent | null>(null);
 
 const initialized = React.useRef(false);
+
+const pointerModality = React.useRef(false);
 
 const navigableDisabledIndices = navigateUnmounted
     ? Object.assign(
@@ -176,6 +180,7 @@ React.useLayoutEffect(() => {
       return undefined;
     }
     if (!open) {
+      pointerModality.current = false;
       if (initialized.current || activeIndex != null) {
         initialized.current = false;
         lastOpenKey.current = null;
@@ -286,6 +291,7 @@ React.useLayoutEffect(() => {
     if (key !== "Home" && key !== "End" && !gridRowMove && !isMainOrientationKey(key, orientation)) {
       return;
     }
+    pointerModality.current = false;
     const items = listRef.current;
     const minIndex = getMinListIndex(listRef, navigableDisabledIndices);
     const maxIndex = getMaxListIndex(listRef, navigableDisabledIndices);
@@ -358,15 +364,25 @@ const onItemFocus = useStableCallback((event: React.FocusEvent) => {
   });
 
 const onPointerMove = useStableCallback((event: React.PointerEvent) => {
+    if (event.nativeEvent?.pointerType === "touch") return;
+    pointerModality.current = true;
     const index = listRef.current.indexOf(event.currentTarget);
-    if (event.nativeEvent?.pointerType !== "touch" && index >= 0 && index !== activeIndex) {
+    if (index >= 0 && index !== activeIndex) {
       navigate(index, event);
     }
   });
 
 const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
-    if (event.nativeEvent?.pointerType !== "touch" && virtual) {
+    if (event.nativeEvent?.pointerType === "touch") return;
+    if (virtual) {
       navigate(null, event);
+    } else if (focusOnPointerLeave && focusItemOnHover && pointerModality.current && store.select("open")) {
+      const activeItem = listRef.current[activeIndex ?? -1];
+      if (activeItem !== event.currentTarget) return;
+      const related = event.relatedTarget;
+      if (related && listRef.current.some((item) => item === related || item?.contains?.(related as Node))) return;
+      navigate(null, event);
+      focusOnPointerLeave();
     }
   });`,
         );

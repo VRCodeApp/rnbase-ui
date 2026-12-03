@@ -67,10 +67,17 @@ type FilteredProps = {
   actionsRef?: React.RefObject<Select.Root.Actions | null>;
   defaultValue?: string;
   filtered?: typeof items;
+  onItemHighlighted?: Select.Root.Props<string>["onItemHighlighted"];
   provider?: Select.FilterProvider.Props;
 };
 
-function Filtered({ actionsRef, defaultValue, filtered = items, provider }: FilteredProps) {
+function Filtered({
+  actionsRef,
+  defaultValue,
+  filtered = items,
+  onItemHighlighted,
+  provider,
+}: FilteredProps) {
   return (
     <Select.FilterProvider {...provider}>
       <Select.Root
@@ -78,6 +85,7 @@ function Filtered({ actionsRef, defaultValue, filtered = items, provider }: Filt
         items={filtered}
         modal={false}
         actionsRef={actionsRef}
+        onItemHighlighted={onItemHighlighted}
         onOpenChange={(open, details) => {
           if (!open) details.preventUnmountOnClose();
         }}
@@ -130,6 +138,31 @@ describe("<Select.FilterProvider><Select.Root/></Select.FilterProvider>", () => 
 
       expect(host("input")).toHaveProp("value", "");
       await waitFor(() => expect(host("de")).toHaveProp("data-highlighted", ""));
+    });
+
+    it("does not highlight the selected option during the exit after the query was cleared", async () => {
+      const actionsRef = React.createRef<Select.Root.Actions>();
+      const onItemHighlighted = jest.fn();
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Filtered
+          defaultValue="de"
+          actionsRef={actionsRef}
+          onItemHighlighted={onItemHighlighted}
+        />,
+      );
+      await mouseOpen(user);
+      await user.type(host("input"), "a{Backspace}", { skipPress: true, skipBlur: true });
+      expect(host("input")).toHaveProp("value", "");
+      expect(host("de")).not.toHaveProp("data-highlighted");
+      onItemHighlighted.mockClear();
+
+      await selectKeyboard("{Escape}");
+      expect(host("popup")).toHaveProp("data-ending-style", "");
+      expect(options().filter(({ props }) => props["data-highlighted"] === "")).toEqual([]);
+      await act(() => actionsRef.current?.unmount());
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(onItemHighlighted.mock.calls.filter(([value]) => value !== undefined)).toEqual([]);
     });
   });
 

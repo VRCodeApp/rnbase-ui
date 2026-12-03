@@ -1,7 +1,9 @@
 const popupPath = "select/popup/SelectPopup.test.tsx";
 const triggerPath = "select/trigger/SelectTrigger.test.tsx";
 const rootPath = "select/root/SelectRoot.test.tsx";
+const itemPath = "select/item/SelectItem.test.tsx";
 const alignmentFixture = "select-alignment.native.test.tsx";
+const highlightFixture = "select-highlight.native.test.tsx";
 
 const popupAlignment = [
   "aligns the selected item with the trigger inline start in ltr",
@@ -41,6 +43,8 @@ const exits =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › query lifecycle › keeps externally filtered options while the popup animates out";
 const interruptedExit =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › closing › opens at the selected option when reopened during the exit animation";
+const clearedQueryExit =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › closing › does not highlight the selected option during the exit after the query was cleared";
 const initialClose =
   "<Select.Root /> › closing before the popup attaches › finishes closing when a layout effect closes it on mount";
 const disabledTrigger = "<Select.Trigger /> › disabled state › cannot be focused when disabled";
@@ -72,6 +76,17 @@ const popupEmbedded = [
   "moves focus into the items when the boundary item is already highlighted",
   "passes the keyboard close type of an item press to a finalFocus function",
 ].map((title) => `<Select.Popup /> › ${title}`);
+const rootHighlight = [
+  "prop: multiple › keeps the active index on a deselected item in multiple mode",
+  "prop: onItemHighlighted › reports the highlighted value and index with the reason for each change",
+  "opening › does not carry an ArrowUp opening over to a later pointer opening",
+  "prop: highlightItemOnHover › does not remove highlight when mousing out of popup when disabled",
+  "closing › keeps the highlight on the item while the popup animates out",
+].map((title) => `<Select.Root /> › ${title}`);
+const itemFocus = [
+  "should focus disabled items",
+  "should not select disabled item when Enter is pressed",
+].map((title) => `<Select.Item /> › ${title}`);
 
 const rootForm = [
   "prop: disabled › sets the disabled state",
@@ -115,8 +130,9 @@ const dedicatedCases = {
   [filterPath]: {
     [viewportFixture]: filterViewport,
     [formFixture]: [filteredForm],
-    [exitFixture]: [exits, interruptedExit],
+    [exitFixture]: [exits, interruptedExit, clearedQueryExit],
   },
+  [itemPath]: { [highlightFixture]: itemFocus },
   [screenReaderPath]: { [selectionsFixture]: screenReader },
   [rootPath]: {
     [alignmentFixture]: rootAlignment,
@@ -124,6 +140,7 @@ const dedicatedCases = {
     [viewportFixture]: rootViewport,
     [embeddedFixture]: rootEmbedded,
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
+    [highlightFixture]: rootHighlight,
   },
   [labelPath]: {
     [formFixture]: [
@@ -191,6 +208,18 @@ const behaviorResiduals = [
     filterPath,
     [interruptedExit],
     "The renderer reopens a popup retained by the public close opt-out, verifies the cleared query and selected highlight, and tracks the focus request. CSS exit timing and physical focus remain unverified.",
+  ),
+  ...residual(
+    filterPath,
+    [clearedQueryExit],
+    "Replays typing and Backspace, observes the complete public highlight callback during a retained native exit, and verifies the absence of a highlighted row before public unmount. CSS timing and DOM mutation delivery remain unverified.",
+  ),
+  ...residual(itemPath, itemFocus, rendererFocus),
+  ...residual(rootPath, rootHighlight.slice(0, 4), rendererFocus),
+  ...residual(
+    rootPath,
+    [rootHighlight[4]],
+    "Checks the highlighted host during a retained native ending phase and replayed mouse movement. Browser CSS timing and physical pointer delivery remain unverified.",
   ),
   ...residual(
     screenReaderPath,
