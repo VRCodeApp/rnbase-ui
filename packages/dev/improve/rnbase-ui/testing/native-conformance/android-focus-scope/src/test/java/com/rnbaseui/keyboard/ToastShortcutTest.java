@@ -2,10 +2,16 @@ package com.rnbaseui.keyboard;
 
 import static com.rnbaseui.keyboard.AndroidMenuTabBridgeTest.EventBridge.events;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.os.Looper;
+import android.view.InputDevice;
+import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,10 +19,13 @@ import android.widget.LinearLayout;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
+import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
+import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.views.textinput.ReactEditText;
 import com.facebook.react.views.view.ReactViewGroup;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,13 +38,29 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, shadows = {
     AndroidMenuTabBridgeTest.EventBridge.class, AndroidMenuTabBridgeTest.MapFactory.class,
 })
 public class ToastShortcutTest {
-  private ActivityController<Activity> controller;
+  public static class KeyboardActivity extends Activity {
+    private final List<Integer> delegatedF6 = new ArrayList<>();
+
+    @Override public boolean onKeyDown(int code, KeyEvent event) {
+      if (code == KeyEvent.KEYCODE_F6) delegatedF6.add(KeyEvent.ACTION_DOWN);
+      return super.onKeyDown(code, event);
+    }
+
+    @Override public boolean onKeyUp(int code, KeyEvent event) {
+      if (code == KeyEvent.KEYCODE_F6) delegatedF6.add(KeyEvent.ACTION_UP);
+      return super.onKeyUp(code, event);
+    }
+  }
+
+  private ActivityController<KeyboardActivity> controller;
   private ThemedReactContext react;
   private RnbaseHardwareKeyScopeManager manager;
   private RnbaseHardwareKeyScope scope;
@@ -46,9 +71,15 @@ public class ToastShortcutTest {
   public void mount() {
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
         ReactNativeFeatureFlagsLocalAccessor::new);
-    controller = Robolectric.buildActivity(Activity.class).setup().visible();
+    controller = Robolectric.buildActivity(KeyboardActivity.class).setup().visible();
     Activity activity = controller.get();
-    react = new ThemedReactContext(new BridgeReactContext(activity), activity, "ToastTest", 1);
+    DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
+    BridgeReactContext context = new BridgeReactContext(activity) {
+      @Override public <T extends NativeModule> T getNativeModule(Class<T> module) {
+        return null;
+      }
+    };
+    react = new ThemedReactContext(context, activity, "ToastTest", 1);
     manager = new RnbaseHardwareKeyScopeManager();
     scope = (RnbaseHardwareKeyScope) manager.createViewInstance(react);
     scope.setId(View.generateViewId());
@@ -133,6 +164,180 @@ public class ToastShortcutTest {
     assertTrue(events.isEmpty());
     assertSame(focused, scope.findFocus());
     focused.setOnKeyListener(null);
+  }
+
+  private View decor() {
+    return controller.get().getWindow().getDecorView();
+  }
+
+  private Object viewRoot() {
+    return ReflectionHelpers.callInstanceMethod(decor(), "getViewRootImpl");
+  }
+
+  private void dispatchWindow(int code, int action, int modifiers) {
+    KeyEvent event = new KeyEvent(time, time, action, code, 0, modifiers, -1, 0, 0,
+        InputDevice.SOURCE_KEYBOARD);
+    ReflectionHelpers.callInstanceMethod(viewRoot(), "dispatchInputEvent",
+        ClassParameter.from(InputEvent.class, event));
+    shadowOf(Looper.getMainLooper()).idle();
+  }
+
+  private void startWithNoFocusedControl(boolean keepSecondProvider) {
+    if (keepSecondProvider) other.setFocusableInTouchMode(false);
+    else scope.removeView(other);
+    viewport.setFocusable(false);
+    toast.setFocusableInTouchMode(false);
+    ReflectionHelpers.callInstanceMethod(viewRoot(), "ensureTouchModeLocally",
+        ClassParameter.from(boolean.class, true));
+    scope.removeView(originParent);
+    assertTrue(decor().hasWindowFocus());
+    assertNull(decor().findFocus());
+    assertNull(controller.get().getCurrentFocus());
+    events.clear();
+  }
+
+  private void windowShortcut(int code, View expectedSource, String key) {
+    events.clear();
+    controller.get().delegatedF6.clear();
+    time++;
+    dispatchWindow(code, KeyEvent.ACTION_DOWN, 0);
+    assertTrue(events.isEmpty());
+    dispatchWindow(code, KeyEvent.ACTION_UP, 0);
+    assertEquals("Delivered " + key + " shortcut, Activity F6 phases "
+        + controller.get().delegatedF6, 1, events.size());
+    assertTrue(controller.get().delegatedF6.isEmpty());
+    assertEquals("topKeyDown", events.get(0).getEventName());
+    WritableMap payload = events.get(0).internal_getEventData$ReactAndroid();
+    assertEquals(expectedSource.getId(), payload.getInt("target"));
+    assertTrue(payload.getBoolean("rnbaseToastKey"));
+    assertEquals(key, payload.getString("key"));
+  }
+
+  private void apply(View source, String key) {
+    manager.receiveCommand(scope, "applyToastShortcut",
+        JavaOnlyArray.of(source.getId(), key, false));
+  }
+
+  private void expectScopeFocus(View previous, View next, View focused) {
+    var event = events.get(events.size() - 1);
+    assertEquals(RnbaseToastKeyboard.FOCUS_EVENT, event.getEventName());
+    WritableMap payload = event.internal_getEventData$ReactAndroid();
+    assertEquals(previous == null ? 0 : previous.getId(), payload.getInt("previousViewport"));
+    assertEquals(next == null ? 0 : next.getId(), payload.getInt("viewport"));
+    assertEquals(focused == null ? 0 : focused.getId(), payload.getInt("focusedTag"));
+  }
+
+  @Test public void windowF6VisitsTheToastAndReturnsToNoFocusedControl() {
+    for (int index = 0; index < 2; index++) {
+      View action = child(toast);
+      action.setFocusableInTouchMode(false);
+      action.layout(index * 40, 0, (index + 1) * 40, 30);
+    }
+    startWithNoFocusedControl(false);
+    windowShortcut(KeyEvent.KEYCODE_F6, scope, "F6");
+    assertNull(decor().findFocus());
+    apply(scope, "F6");
+    assertSame(viewport, decor().findFocus());
+    expectScopeFocus(null, viewport, viewport);
+
+    windowShortcut(KeyEvent.KEYCODE_TAB, viewport, "Tab");
+    apply(viewport, "Tab");
+    assertSame(toast, decor().findFocus());
+    assertFalse(decor().isInTouchMode());
+
+    windowShortcut(KeyEvent.KEYCODE_F6, toast, "F6");
+    apply(toast, "F6");
+    assertNull(decor().findFocus());
+    assertNull(controller.get().getCurrentFocus());
+    assertTrue(decor().hasWindowFocus());
+    expectScopeFocus(viewport, null, null);
+  }
+
+  @Test public void noFocusVisitWithTwoProvidersCanBeCanceledAndDoesNotLeakIntoManualFocus() {
+    startWithNoFocusedControl(true);
+    windowShortcut(KeyEvent.KEYCODE_F6, scope, "F6");
+    // Withholding the command models the renderer's canceled entry.
+    assertNull(decor().findFocus());
+    windowShortcut(KeyEvent.KEYCODE_F6, scope, "F6");
+    apply(viewport, "F6");
+    assertNull(decor().findFocus());
+    apply(scope, "F6");
+    assertSame(viewport, decor().findFocus());
+    windowShortcut(KeyEvent.KEYCODE_TAB, viewport, "Tab");
+    apply(viewport, "Tab");
+    assertSame(toast, decor().findFocus());
+
+    windowShortcut(KeyEvent.KEYCODE_F6, toast, "F6");
+    assertSame(toast, decor().findFocus());
+    windowShortcut(KeyEvent.KEYCODE_F6, toast, "F6");
+    apply(toast, "F6");
+    assertNull(decor().findFocus());
+    focus(toast);
+    expectDelegated(KeyEvent.KEYCODE_F6, 0, toast);
+  }
+
+  @Test public void noFocusFallbackLeavesEmptyAndModifiedF6WithTheWindow() {
+    startWithNoFocusedControl(false);
+    manager.setToastViewports(scope, JavaOnlyArray.of(
+        JavaOnlyMap.of("tag", viewport.getId(), "active", false, "firstTag", 0)));
+    expectWindowDelegation(0);
+    manager.setToastViewports(scope, JavaOnlyArray.of(
+        JavaOnlyMap.of("tag", viewport.getId(), "active", true, "firstTag", toast.getId())));
+    expectWindowDelegation(KeyEvent.META_CTRL_ON);
+
+    controller.windowFocusChanged(false);
+    assertNull(decor().findFocus());
+    apply(scope, "F6");
+    assertNull(decor().findFocus());
+  }
+
+  @Test public void aFocusedSiblingOutsideTheHostIsNotAnAbsentOrigin() {
+    startWithNoFocusedControl(false);
+    windowShortcut(KeyEvent.KEYCODE_F6, scope, "F6");
+    View outside = child((ViewGroup) scope.getParent());
+    outside.layout(0, 0, 200, 60);
+    assertTrue(outside.requestFocus());
+    assertSame(outside, decor().findFocus());
+    assertNull(scope.findFocus());
+    apply(scope, "F6");
+    assertSame(outside, decor().findFocus());
+    expectWindowDelegation(0);
+    assertSame(outside, decor().findFocus());
+
+    scope.setFocusableInTouchMode(true);
+    focus(scope);
+    apply(scope, "F6");
+    assertSame(scope, decor().findFocus());
+  }
+
+  @Test public void windowF6StillReturnsToTheExactFocusedReactEditor() {
+    ReactEditText editor = new ReactEditText(react);
+    editor.setId(View.generateViewId());
+    editor.setShowSoftInputOnFocus(false);
+    originParent.addView(editor);
+    editor.layout(0, 0, 200, 60);
+    editor.requestFocusFromJS();
+    assertSame(editor, decor().findFocus());
+    windowShortcut(KeyEvent.KEYCODE_F6, editor, "F6");
+    apply(editor, "F6");
+    assertSame(viewport, decor().findFocus());
+    windowShortcut(KeyEvent.KEYCODE_TAB, viewport, "Tab");
+    apply(viewport, "Tab");
+    assertSame(toast, decor().findFocus());
+    windowShortcut(KeyEvent.KEYCODE_F6, toast, "F6");
+    apply(toast, "F6");
+    assertSame(editor, decor().findFocus());
+  }
+
+  private void expectWindowDelegation(int modifiers) {
+    events.clear();
+    controller.get().delegatedF6.clear();
+    time++;
+    dispatchWindow(KeyEvent.KEYCODE_F6, KeyEvent.ACTION_DOWN, modifiers);
+    dispatchWindow(KeyEvent.KEYCODE_F6, KeyEvent.ACTION_UP, modifiers);
+    assertTrue(events.isEmpty());
+    assertEquals(Arrays.asList(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP),
+        controller.get().delegatedF6);
   }
 
   @Test public void manuallyFocusedToastAndViewportDelegateF6EvenWithAnotherActiveProvider() {

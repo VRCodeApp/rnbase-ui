@@ -2725,6 +2725,8 @@ for (const [path, mappings] of Object.entries(toastFocusCoverage)) {
 
 const scopedToastViewportFile = "toast/viewport/ToastViewport.test.tsx";
 const scopedToastViewport = "<Toast.Viewport /> › ";
+const noOriginToastTitle =
+  scopedToastViewport + "returns focus to the body on F6 when nothing had focus before entering";
 const scopedToastCases = {
   "leaves F6 to the browser when the viewport was entered without F6":
     "A manually focused mounted Android toast receives both F6 phases and keeps focus. The public renderer preserves the expanded viewport without sending a shortcut command. Device keyboard delivery and the DOM dispatch result remain open.",
@@ -2770,9 +2772,10 @@ const scopedToastCases = {
 
 dedicatedCases[scopedToastViewportFile] = {
   ...dedicatedCases[scopedToastViewportFile],
-  "toast-scoped-keyboard.native.test.tsx": Object.keys(scopedToastCases).map(
-    (title) => scopedToastViewport + title,
-  ),
+  "toast-scoped-keyboard.native.test.tsx": [
+    ...Object.keys(scopedToastCases).map((title) => scopedToastViewport + title),
+    { title: noOriginToastTitle, parameterTitles: () => [noOriginToastTitle] },
+  ],
 };
 behaviorResiduals.push(
   ...Object.entries(scopedToastCases).map(([title, remaining]) => ({
@@ -2786,13 +2789,11 @@ nativeContracts["toast-scoped-keyboard.native.test.tsx"] = {
   "<Toast.Viewport /> › focus management › keeps the current focus when a sibling survives or focus has already left": 1,
 };
 
-behaviorGaps.push({
+behaviorResiduals.push({
   file: "src/toast/viewport/ToastViewport.test.tsx",
-  title:
-    "<Toast.Viewport /> › returns focus to the body on F6 when nothing had focus before entering",
-  status: "browser-only",
-  reason:
-    "The original checks document.body as the default active element before and after a browser F6 visit.",
+  title: noOriginToastTitle,
+  remaining:
+    "A focused Android Activity window with no focused View receives F6, Tab and F6. The mounted Android replay observes viewport focus, toast focus and no focused View again. The packed renderer verifies the matching PortalHost, viewport and toast commands. Physical delivery on a build with this bridge and the browser's document.body identity remain open.",
 });
 
 const tooltipRemainingCoverage = {

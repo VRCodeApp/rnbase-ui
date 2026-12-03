@@ -137,12 +137,17 @@ function deliverKey(target: Node, key: string, scoped: boolean, shiftKey = false
   });
 }
 
-function reportFocus(scope: Node, previous: Node | null, viewport: Node | null, target: Node) {
+function reportFocus(
+  scope: Node,
+  previous: Node | null,
+  viewport: Node | null,
+  target: Node | null,
+) {
   return fireEvent(scope, "toastScopeFocus", {
     nativeEvent: {
       previousViewport: previous ? tag(previous) : 0,
       viewport: viewport ? tag(viewport) : 0,
-      focusedTag: tag(target),
+      focusedTag: target ? tag(target) : 0,
     },
   });
 }
@@ -409,6 +414,62 @@ describe("<Toast.Viewport />", () => {
 
   it("returns focus to previous element when F6 is pressed from inside the viewport", async () => {
     await expectReturnFromFirstToast("F6", false);
+  });
+
+  it("returns focus to the body on F6 when nothing had focus before entering", async () => {
+    const manager = Toast.createToastManager();
+    const pageKey = jest.fn();
+    function List() {
+      const { toasts } = Toast.useToastManager();
+      return toasts.map((toast) => (
+        <Toast.Root key={toast.id} toast={toast} testID="root">
+          <Toast.Title testID="title" />
+          <Toast.Description testID="description" />
+          <Toast.Close aria-label="close-press" />
+          <Toast.Action testID="action" />
+        </Toast.Root>
+      ));
+    }
+    await render(
+      <PortalHost onKeyDown={pageKey}>
+        <Toast.Provider toastManager={manager}>
+          <Toast.Viewport testID="viewport">
+            <List />
+          </Toast.Viewport>
+        </Toast.Provider>
+      </PortalHost>,
+    );
+    await act(() => {
+      manager.add({ title: "title" });
+    });
+    const scope = screen.getByTestId("portal-keyboard-scope");
+    const viewport = screen.getByTestId("viewport");
+    const toast = screen.getByTestId("root");
+    expect(scope).toHaveProp("toastViewports", [
+      { tag: tag(viewport), active: true, firstTag: tag(toast) },
+    ]);
+    expect(viewport).not.toHaveProp("data-expanded");
+
+    // Without a focused view Android sends the event on the PortalHost itself.
+    await deliverKey(scope, "F6", true);
+    expect(pageKey).toHaveBeenCalledTimes(1);
+    await reportFocus(scope, null, viewport, viewport);
+    expect(viewport).toHaveProp("data-expanded", "");
+
+    await deliverKey(viewport, "Tab", true);
+    await reportFocus(scope, viewport, viewport, toast);
+    expect(viewport).toHaveProp("data-expanded", "");
+
+    await deliverKey(toast, "F6", true);
+    expect(
+      mockApplyShortcut.mock.calls.map(([, target, key, shift]) => [target, key, shift]),
+    ).toEqual([
+      [tag(scope), "F6", false],
+      [tag(viewport), "Tab", false],
+      [tag(toast), "F6", false],
+    ]);
+    await reportFocus(scope, viewport, null, null);
+    expect(viewport).not.toHaveProp("data-expanded");
   });
 
   it.each([
