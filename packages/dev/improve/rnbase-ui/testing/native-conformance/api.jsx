@@ -18,7 +18,15 @@ const extraProps = { accessibilityLanguage: "fr", accessibilityHint: "Save chang
 const customStyle = { opacity: 0.375 };
 
 export function describeNativeConformance(element, options) {
-  const { render, refKind, renderTag, button, wrappingAllowed, assertDefaultRef } = options;
+  const {
+    render,
+    refKind,
+    renderTag,
+    button,
+    wrappingAllowed,
+    assertDefaultRef,
+    observeClassName,
+  } = options;
 
   function withRenderTag(tag, primary) {
     const Host = hostByTag[tag];
@@ -49,6 +57,11 @@ export function describeNativeConformance(element, options) {
         </Host>
       );
       return wrappingAllowed ? <View testID="base-ui-wrapper">{host}</View> : host;
+    }
+
+    function ClassNameProbe({ className, recordClassName, ...props }) {
+      recordClassName(className);
+      return <Wrapper {...props} />;
     }
 
     describe("prop forwarding", () => {
@@ -115,6 +128,40 @@ export function describeNativeConformance(element, options) {
         return screen.getByTestId("wrapped", { includeHiddenElements: true });
       }
 
+      if (observeClassName) {
+        async function expectClassNameMerge(className, componentToken) {
+          const recordClassName = jest.fn();
+          await render(
+            React.cloneElement(element, {
+              ...override,
+              className,
+              render: (
+                <ClassNameProbe
+                  className="render-prop-classname"
+                  recordClassName={recordClassName}
+                />
+              ),
+            }),
+          );
+          checkRenderedRoot();
+          const received = recordClassName.mock.lastCall?.[0];
+          expect(received).toEqual(expect.any(String));
+          expect(received.split(/\s+/)).toEqual(
+            expect.arrayContaining([componentToken, "render-prop-classname"]),
+          );
+        }
+
+        it("should merge the rendering element className with the custom component className", async () => {
+          await expectClassNameMerge("component-classname", "component-classname");
+        });
+
+        it("should merge the rendering element resolved className with the custom component className", async () => {
+          const resolve = jest.fn(() => "conditional-component-classname");
+          await expectClassNameMerge(resolve, "conditional-component-classname");
+          expect(resolve).toHaveBeenCalledWith(expect.any(Object));
+        });
+      }
+
       for (const { variant, custom } of [
         {
           variant: "a function",
@@ -163,6 +210,15 @@ export function describeNativeConformance(element, options) {
         expect(renderRef.current).toBe(componentRef.current);
       });
     });
+    if (primary && observeClassName) {
+      describe("prop: className", () => {
+        it("should apply the className to the root element when passed as a string", async () => {
+          await render(React.cloneElement(element, { className: "test-class", testID: "root" }));
+          const root = screen.getByTestId("root", { includeHiddenElements: true });
+          expect(root).toHaveProp("className", "test-class");
+        });
+      });
+    }
   }
 
   withRenderTag(renderTag, true);
