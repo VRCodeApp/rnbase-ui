@@ -7,6 +7,9 @@ const modalOwnership = "floating-focus-modal-ownership.native.test.tsx";
 const hover = "floating-focus-hover.native.test.tsx";
 const fallbacks = "floating-focus-fallbacks.native.test.tsx";
 const triggerClose = "floating-focus-trigger-close.native.test.tsx";
+const combobox = "floating-focus-combobox.native.test.tsx";
+const comboboxAndHover =
+  "JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › ";
 const focusOut = prefix + "prop: closeOnFocusOut › focus leaving the reference $name";
 
 const hostFocus =
@@ -190,6 +193,36 @@ record(hover, jsdom + "Navigation › ", [
   ],
 ]);
 
+record(combobox, comboboxAndHover, [
+  [
+    "trapped combobox prevents focus moving outside floating element",
+    "A public modal Combobox with an external editor opts into popup focus with initialFocus=true. The renderer verifies the request to the first button and the trap around only the popup. The packed Android JVM dispatches Tab from One to Two and back to One. The DOM manager defaults to moving focus for this authored role; the public native Combobox defaults to keeping the external editor. Browser guards and physical Fabric key and focus delivery remain separate.",
+  ],
+  [
+    "untrapped combobox creates non-modal focus management",
+    "A nonmodal public Combobox retains the external editor with initialFocus=false. The packed Android JVM follows the registered editor-to-popup Tab and Shift+Tab back to that editor while the renderer retains the same popup and one open callback through both accepted focus events. DOM portal guards, iOS traversal and physical Fabric delivery remain separate.",
+  ],
+  [
+    "focus is placed on element with floating props when floating element is a wrapper",
+    "The modal public Popover requests focus once on the marked inner Popup rather than the outer Positioner. A keyboard-ineligible Close part enables the public modal. Browser floating-prop marker discovery and physical View focus delivery remain separate.",
+  ],
+  [
+    "floating element closes upon tabbing out of modal combobox",
+    "The external editor in a public modal Combobox remains focused on open and the option is excluded from Tab. Android FocusFinder resolves the following outside control. The renderer accepts that focus, sends one focus-out callback with the same event and releases the popup without restoring the editor. Browser focus guards and physical Fabric traversal remain separate.",
+  ],
+  [
+    "untrapped typeable combobox closes on second tab sequence (click -> tab -> click -> tab)",
+    "With modal=true and initialFocus=false, both cycles use the same editor and outside control and a fresh popup. Each accepted outside focus closes once with its event. The packed Android JVM resolves the same outside control in both cycles. Browser activeElement and physical Fabric traversal remain separate.",
+  ],
+]);
+
+record(hover, comboboxAndHover, [
+  [
+    "focus does not return to reference when floating element is triggered by hover",
+    "A mounted native shared-manager consumer begins at the accepted reference, requests the empty floating host, accepts it, and closes on mouse leave without requesting return focus. A public Popover control keeps focus on the reference from the start of hover. Physical pointer dispatch and focus on the empty host remain separate.",
+  ],
+]);
+
 const gaps = new Map(
   [
     [
@@ -239,6 +272,9 @@ function disposition(title) {
 }
 
 const nativeContracts = {
+  [combobox]: {
+    "native Combobox focus transitions › reports a single canceled focus-out and leaves the accepted outside control focused": 1,
+  },
   [triggerClose]: {
     "native floating trigger close › returns %s after a paired pointer and responder release": 3,
     "native floating trigger close › lets an explicit Enter activation take precedence over a preceding mouse": 1,
@@ -261,6 +297,8 @@ const nativeContracts = {
     "native radio initial focus › keeps an eligible radio ahead of the checked selection in another group": 1,
   },
   [hover]: {
+    "native mouse hover focus return › restores the initially focused reference after hover with an explicit return option": 1,
+    "native mouse hover focus return › keeps pointer hover from stealing focus in a public Popover": 1,
     "native mouse hover focus return › uses the mouse pointer payload when native omits the event type": 1,
     "native mouse hover focus return › honors an explicit focus resolver after a mouse leave": 1,
   },
