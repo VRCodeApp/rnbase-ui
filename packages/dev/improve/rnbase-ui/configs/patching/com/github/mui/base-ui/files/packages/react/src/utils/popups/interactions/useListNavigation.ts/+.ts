@@ -23,6 +23,8 @@ export default definePatch({
 } from "../../../internals/composite/listIndex";
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
+import { getNativeFocusTarget } from "../focus/NativeOverlayFocusContext.native";
+import { nativePortalContains } from "../portal/NativePortalHost.native";
 import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
 import { focusNativeHardwareMenuTarget } from "../../../internals/NativeHardwareKeyScope.native";`,
@@ -446,16 +448,15 @@ const onPointerMove = useStableCallback((event: React.PointerEvent) => {
 
 const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
     if (event.nativeEvent?.pointerType === "touch") return;
+    const related = getNativeFocusTarget(event.relatedTarget ?? event.nativeEvent?.relatedTarget);
+    if (related && listRef.current.some((item) => nativePortalContains(item, related))) return;
     if (virtual) {
-      navigate(null, event);
+      if (pointerModality.current && store.select("open")) navigate(null, event);
     } else if (focusItemOnHover && store.select("open")) {
       const pending = pendingInitialFocus.current?.index === activeIndex;
       if (!pending && (!focusOnPointerLeave || !pointerModality.current)) return;
       const activeItem = listRef.current[activeIndex ?? -1];
       if (activeItem !== event.currentTarget) return;
-      const related = event.relatedTarget ?? event.nativeEvent?.relatedTarget;
-      if (related && typeof related === "object" &&
-          listRef.current.some((item) => item === related || item?.contains?.(related as Node))) return;
       cancelInitialFocus();
       navigate(null, event);
       // No focus had landed inside the list when this request was cancelled.
@@ -486,6 +487,8 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
     const reference = {
       ...trigger,
       onFocus: virtual ? undefined : onReferenceFocus,
+      // Filtering can move a row away from a stationary mouse while the editor holds focus.
+      onChange: virtual ? () => { pointerModality.current = false; } : undefined,
       "aria-activedescendant": ariaActiveDescendant,
     };
     const floating = { onKeyDown: onListKeyDown, onPointerMove: onFloatingPointerMove };
