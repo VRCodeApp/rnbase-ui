@@ -1,0 +1,62 @@
+import React from "react";
+import { Pressable, Text, View, PixelRatio, Dimensions } from "react-native";
+import { NumberField } from "@rnbase-ui/react/number-field";
+import { getViewportRect } from "./node_modules/@rnbase-ui/react/dist/native/number-field/utils/getViewportRect";
+
+export default function App() {
+  const [moved, setMoved] = React.useState(false);
+  const [result, setResult] = React.useState(null);
+  const host = React.useRef(null);
+  const geometry = moved
+    ? { left: 64, top: 160, width: 48, height: 32 }
+    : { left: 100, top: 100, width: 20, height: 20 };
+
+  function measure() {
+    const current = host.current;
+    if (!current) return;
+    const { x, y, width, height } = current.getBoundingClientRect();
+    const zero = getViewportRect(0, current);
+    const padded = getViewportRect(100, current);
+    const root = current.ownerDocument?.documentElement;
+    const { width: windowWidth, height: windowHeight } = Dimensions.get("window");
+    const viewport = {
+      windowWidth, windowHeight,
+      surfaceWidth: root?.clientWidth ?? null,
+      surfaceHeight: root?.clientHeight ?? null,
+      hasVisualViewport: !!globalThis.visualViewport,
+    };
+    try {
+      viewport.bounds = getViewportRect(undefined, current);
+    } catch (error) {
+      viewport.error = error.message;
+    }
+    current.measureInWindow((left, top, widthInWindow, heightInWindow) => {
+      const sample = {
+        moved, fabric: !!global.nativeFabricUIManager, density: PixelRatio.get(),
+        rect: { x, y, width, height }, window: { left, top, width: widthInWindow, height: heightInWindow },
+        zero, padded, viewport,
+      };
+      console.log("RNBASE_RECT " + JSON.stringify(sample));
+      setResult(sample);
+    });
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: "white", paddingTop: 48 }}>
+      <Text>NumberField bounds</Text>
+      <NumberField.Root style={{ flex: 1 }}>
+        <NumberField.ScrubArea
+          ref={host}
+          testID="rect-scrub"
+          accessibilityLabel="Measured scrub area"
+          style={{ position: "absolute", ...geometry, backgroundColor: "#344a87" }}
+          onLayout={measure}
+        />
+      </NumberField.Root>
+      <Text>{result && (result.moved ? "Moved bounds ready" : "Initial bounds ready")}</Text>
+      <Pressable accessibilityRole="button" onPress={() => setMoved((value) => !value)} style={{ padding: 20 }}>
+        <Text>Move scrub area</Text>
+      </Pressable>
+    </View>
+  );
+}
