@@ -247,10 +247,14 @@ const commitValidation = async (
     let { constraint, nextState, errors } = readConstraint();
 
     if (revalidate) {
-      if (state.valid === false && constraints.size > 0 && !constraint) {
-        publish(nextState, [], false);
-      } else if (state.valid === false && constraint?.flag === "valueMissing") {
+      if (state.valid !== false || constraints.size === 0) {
+        return;
+      }
+      if (constraint?.flag === "valueMissing") {
         publish(nextState, errors);
+      } else if (!constraint || validityData.state.valueMissing) {
+        // Clearing a published required error defers other constraints until the next blur or submit.
+        publish({ ...DEFAULT_VALIDITY_STATE, valid: true }, [], false);
       }
       return;
     }

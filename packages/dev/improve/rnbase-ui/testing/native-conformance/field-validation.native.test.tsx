@@ -552,6 +552,42 @@ describe("<Field.Error />", () => {
 });
 
 describe("<Field.Control />", () => {
+  it("validates comma-separated email addresses only when multiple is enabled", async () => {
+    const validList = " jane+home@example.com, user@local ";
+    function Emails({ multiple }: { multiple: boolean }) {
+      return (
+        <Field.Root validationMode="onBlur">
+          <Field.Control
+            type="email"
+            multiple={multiple}
+            defaultValue={validList}
+            testID="editor"
+          />
+          <Field.Error match="typeMismatch">Invalid address</Field.Error>
+        </Field.Root>
+      );
+    }
+    const view = await render(<Emails multiple={false} />);
+    async function blurEditor() {
+      const editor = screen.getByTestId("editor");
+      await fireEvent(editor, "focus");
+      await fireEvent(editor, "blur");
+    }
+    await blurEditor();
+    expect(screen.getByText("Invalid address")).toBeTruthy();
+
+    await view.rerender(<Emails multiple />);
+    await blurEditor();
+    expect(screen.queryByText("Invalid address")).toBeNull();
+    expect(screen.getByTestId("editor")).toHaveDisplayValue(validList);
+    await change("editor", "jane@example.com,user@-local");
+    await blurEditor();
+    expect(screen.getByText("Invalid address")).toBeTruthy();
+    await change("editor", "   ");
+    await blurEditor();
+    expect(screen.queryByText("Invalid address")).toBeNull();
+  });
+
   it("validates once when Enter implicitly submits a form", async () => {
     const validate = jest.fn(() => null);
     const onSubmit = jest.fn((event: React.FormEvent) => event.preventDefault());

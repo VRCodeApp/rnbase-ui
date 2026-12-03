@@ -164,7 +164,16 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
   const enabled = !disabled;
   const register = useRegisterFieldControl(inputRef, id, controlledValue, getValue, enabled, nameProp);
   useNativeFieldConstraint(validation, inputRef, enabled, (valueToValidate) => {
-    const text = String(valueToValidate ?? "");
+    let text = String(valueToValidate ?? "");
+    if (componentProps.type === "email") {
+      // Normalize the constraint input without modifying the text the editor owns.
+      const parts = componentProps.multiple ? text.split(",") : [text.replace(/[\\r\\n]/g, "")];
+      const addresses = parts.map((part) => part.replace(/^[\\t\\n\\f\\r ]+|[\\t\\n\\f\\r ]+$/g, ""));
+      text = addresses.join(",");
+      if (text && addresses.some((address) => !EMAIL_ADDRESS.test(address))) {
+        return { flag: "typeMismatch", message: "Enter a valid email address." };
+      }
+    }
     if (text === "") {
       return required ? REQUIRED_CONSTRAINT : undefined;
     }
@@ -294,6 +303,9 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
     stateAttributesMapping: fieldValidityMapping,
   });
 });
+
+// HTML email local-part characters and DNS labels (up to 63 characters per label).
+const EMAIL_ADDRESS = /^[a-z0-9.!#$%&'*+\\x2f=?^_\\x60{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i;
 
 function getKeyboardType(type: FieldControlProps["type"]): TextInputProps["keyboardType"] {
   switch (type) {

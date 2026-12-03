@@ -137,11 +137,6 @@ const behaviorGaps = [
   ),
   ...gaps(
     "field/root/FieldRoot.test.tsx",
-    / › .*typeMismatch| › .*type mismatch/,
-    "Native TextInput does not provide the HTML email validity flag needed for this constraint combination.",
-  ),
-  ...gaps(
-    "field/root/FieldRoot.test.tsx",
     /custom validity ownership › (keeps|restores|does not restore|does not adopt|ignores|does not write)/,
     "Uses HTML constraint validation to set, read, or restore custom messages on an individual DOM input. TextInput has no setCustomValidity or validationMessage API.",
   ),

@@ -502,6 +502,10 @@ const behaviorCases = {
       "<Field.Root /> › prop: validationMode › onBlur › supports async validation",
       "<Field.Root /> › prop: validationMode › onBlur › ignores stale async validation results",
       "<Field.Root /> › prop: validationMode › onBlur › revalidation › revalidates on change for `valueMissing`",
+      "<Field.Root /> › prop: validationMode › onBlur › revalidation › handles both `required` and `typeMismatch`",
+      "<Field.Root /> › prop: validationMode › onBlur › revalidation › revalidates on change when clearing a type mismatch leaves only `valueMissing`",
+      "<Field.Root /> › prop: validationMode › onBlur › revalidation › clears valueMissing on change but defers other native errors like typeMismatch until blur when both are active",
+      "<Field.Root /> › prop: validationMode › onBlur › computed validity state › should mark field as invalid for other errors (e.g., typeMismatch) even if not dirty",
       "<Field.Root /> › prop: validationMode › onBlur › computed validity state › should not mark field as invalid for valueMissing if not dirty",
       "<Field.Root /> › prop: validationMode › onBlur › computed validity state › should mark field as invalid for valueMissing if dirty",
       "<Field.Root /> › prop: validateDebounceTime › should debounce validation",
@@ -1690,6 +1694,7 @@ const nativeContracts = {
     "<Field.Control /> native edit registration › submits the latest accepted edit from the active control": 1,
   },
   "field-validation.native.test.tsx": {
+    "<Field.Control /> › validates comma-separated email addresses only when multiple is enabled": 1,
     "<Field.Root /> › prop: validate › publishes an imperative mount validation before any control registers": 1,
     "<Field.Root /> › prop: validate › async validation pending state › reads the current native constraint when asynchronous validation settles": 1,
   },
