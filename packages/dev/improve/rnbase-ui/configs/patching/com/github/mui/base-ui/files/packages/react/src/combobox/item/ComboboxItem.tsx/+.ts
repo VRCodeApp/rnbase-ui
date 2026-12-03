@@ -9,9 +9,12 @@ export default definePatch({
     after(
       from("react"),
       `
+import type { GestureResponderEvent } from 'react-native';
 import { nativePopupItemMetadata, nativePopupItemPressType } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { isNativeKeyboardActivation } from '../../internals/nativeKeyboardEvent.native';
 import { getNativeLabelText } from '../../internals/labelable-provider/NativeLabelContext.native';
+import { makeEventPreventable } from '../../merge-props/mergeProps';
+import { host, prepareHostRenderProps } from '../../rn-host';
 import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItemActivation, recordNativeComboboxItemPointer, releaseNativeComboboxDragItem, suppressNativeComboboxDragPress, useNativeComboboxItemOrder } from '../utils/nativeCombobox.native';`,
     );
     after(
@@ -52,6 +55,11 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItem
   }`,
     );
     const click = method("onClick");
+    const clickGuard = one(
+      click.findAll({ rule: { pattern: "disabled || readOnly" } }),
+      "item click guard",
+    );
+    edits.push(clickGuard.replace("disabled || readOnly || navigable"));
     const clickCommit = one(
       click.findAll({ rule: { pattern: "commitSelection(event.nativeEvent);" } }),
       "item click selection",
@@ -74,35 +82,68 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItem
       hoverNativeComboboxDrag(store, event);
     },
     onPointerUp(event) {
-      if (!releaseNativeComboboxDragItem(store, event, highlighted) || disabled || readOnly) return;
+      if (!releaseNativeComboboxDragItem(store, event, highlighted) || disabled || readOnly || navigable) return;
       activateNativeComboboxItem(event.currentTarget, event);
     }`),
     );
     replace(
       "[itemProps, defaultProps, elementProps, getButtonProps]",
       `[itemProps, defaultProps, elementProps, (props: HTMLProps) => {
-      const { onClick, ...rest } = getButtonProps(props);
-      return { ...rest, onClick(event: React.MouseEvent) {
-        if (!suppressNativeComboboxDragPress(store, event)) onClick?.(event as never);
-      } };
+      const { onClick, ...rest } = getButtonProps({
+        ...props,
+        onPress(event: GestureResponderEvent) {
+          if (navigable) {
+            activationPress?.(event);
+            makeEventPreventable(event).preventBaseUIHandler();
+          } else {
+            props.onPress?.(event as never);
+          }
+        },
+      });
+      return {
+        ...rest,
+        // The button's synthesized activations delegate to the anchor. The host's own
+        // responder already supplies that default, so forward the original press there.
+        onPress: disabled ? undefined : props.onPress,
+        onClick(event: React.MouseEvent) {
+          if (!suppressNativeComboboxDragPress(store, event)) onClick?.(event as never);
+        },
+      };
     }]`,
     );
     after(
       find("const element = useRenderElement('div', componentProps, $PARAMS);"),
       `
-  const { onClick, onPress } = element.props;
+  // Inspect the evaluated render prop so a render callback can also return the stock anchor.
+  // The host decides which destinations have an actual native default action.
+  const navigable = element.type === host('a') &&
+    Boolean(prepareHostRenderProps('a', { href: element.props.href }).onPress);
+  const renderedItem = navigable ? React.cloneElement(element, {
+    onPress(event: GestureResponderEvent) {
+      pressedPointer.current = undefined;
+      if (suppressNativeComboboxDragPress(store, event as unknown as React.MouseEvent)) {
+        event.preventDefault();
+        return;
+      }
+      element.props.onPress?.(event);
+    },
+  }) : element;
+  // Editor activation dispatches the same press and default action as the rendered host.
+  const { onClick, onPress: activationPress } = navigable
+    ? prepareHostRenderProps('a', renderedItem.props)
+    : renderedItem.props;
   useIsoLayoutEffect(() => {
     const node = itemRef.current;
     if (!node) {
       return undefined;
     }
     nativePopupItemMetadata.set(node, { id, disabled, row: isRow ?? undefined });
-    nativeComboboxItemActivation.set(node, { onClick, onPress });
+    nativeComboboxItemActivation.set(node, { onClick, onPress: activationPress });
     return () => {
       nativePopupItemMetadata.delete(node);
       nativeComboboxItemActivation.delete(node);
     };
-  }, [disabled, id, isRow, onClick, onPress]);
+  }, [disabled, id, isRow, onClick, activationPress]);
   useIsoLayoutEffect(() => {
     if (!highlighted || !id) {
       return undefined;
@@ -114,6 +155,10 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItem
       }
     };
   }, [highlighted, id, store]);`,
+    );
+    replace(
+      "<ComboboxItemContext.Provider value={contextValue}>{element}</ComboboxItemContext.Provider>",
+      "<ComboboxItemContext.Provider value={contextValue}>{renderedItem}</ComboboxItemContext.Provider>",
     );
     return root.commitEdits(edits);
   },
