@@ -32,7 +32,11 @@ beforeAll(() => {
   Avatar = require("@rnbase-ui/react/avatar").Avatar;
 });
 afterAll(() => jest.restoreAllMocks());
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.useFakeTimers();
+});
+afterEach(() => jest.useRealTimers());
 
 function FallbackContent() {
   React.useLayoutEffect(() => {
@@ -112,16 +116,11 @@ it("restores the fallback when a claim is lost before the stock load arrives", a
 });
 
 it("restores the fallback if neither the miss event nor the stock load arrives", async () => {
-  jest.useFakeTimers();
-  try {
-    await render(fixture({ uri: warmUri }));
-    expect(screen.getByRole("img")).toBeOnTheScreen();
-    await act(() => jest.advanceTimersByTime(100));
-    expect(screen.getByText("JD")).toBeOnTheScreen();
-    expect(screen.queryByRole("img")).toBeNull();
-  } finally {
-    jest.useRealTimers();
-  }
+  await render(fixture({ uri: warmUri }));
+  expect(screen.getByRole("img")).toBeOnTheScreen();
+  await act(() => jest.advanceTimersByTime(100));
+  expect(screen.getByText("JD")).toBeOnTheScreen();
+  expect(screen.queryByRole("img")).toBeNull();
 });
 
 it.each([

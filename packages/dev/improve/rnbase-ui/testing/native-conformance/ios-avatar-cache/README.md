@@ -13,6 +13,6 @@ python3 packages/dev/improve/rnbase-ui/testing/native-conformance/ios-avatar-cac
   --runtime-frameworks "$APP_FRAMEWORKS_DIR"
 ```
 
-Use the arm64 simulator headers from `React-Core-prebuilt` and `ReactNativeDependenciesHeaders.xcframework`. The compiler framework directory supplies the matching `React.framework` headers. The runtime framework directory supplies `React.framework`, `ReactNativeDependencies.framework` and `hermesvm.framework`. The replay loads the test bundle through Xcode's simulator XCTest agent. It does not install or launch a product app.
+Use the arm64 simulator headers from `React-Core-prebuilt` and `ReactNativeDependenciesHeaders.xcframework`. The compiler framework directory supplies the matching `React.framework` headers. The runtime framework directory supplies `React.framework`, `ReactNativeDependencies.framework` and `hermesvm.framework`. Xcode's simulator XCTest agent loads the standalone test bundle.
 
 The framework replay applies Fabric's mount operations directly. The packed renderer replay in `testing/native/avatar-ios-decoded-cache.native.test.tsx` instead exercises the public Avatar tree, the real RN view config, the absence of a fallback mount, stock event forwarding and fallback recovery. It supplies the optional synchronous capability at its module boundary. The two results leave the combined, module-enabled app presentation to be observed separately.
