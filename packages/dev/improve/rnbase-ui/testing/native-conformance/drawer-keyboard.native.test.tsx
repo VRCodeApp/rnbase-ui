@@ -1255,6 +1255,36 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     }
   });
 
+  it("defers alignment while a reopened keyboard overlaps an active native scroll drag", async () => {
+    await render(<Sheet />);
+    const scroller = scrollViews.get("scroll")!;
+    const scroll = screen.getByTestId("scroll");
+    focus("scroll", 645);
+    await act(() => setIme(450));
+    await frames();
+    expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 245, animated: false });
+
+    await act(() => setIme());
+    await frames();
+    expect(spacers()).toEqual([]);
+    await fireEvent(scroll, "scrollBeginDrag", { nativeEvent: {} });
+    scroller.scroll.scrollTop = 120;
+    await fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { x: 0, y: 120 } } });
+    await act(() => setIme(450));
+    await frames();
+
+    expect(spacers()).toEqual([258]);
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    expect(scroller.scroll.scrollTop).toBe(120);
+    await fireEvent(scroll, "scrollEndDrag", { nativeEvent: {} });
+    await frames();
+
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(2);
+    expect(scroller.scrollTo).toHaveBeenLastCalledWith({ y: 245, animated: false });
+    expect(645 + 42 - scroller.scroll.scrollTop).toBe(442);
+    expect(field).toBe(scroller.input);
+  });
+
   it("stops pending realignment once the user starts scrolling while geometry is changing", async () => {
     await render(<Sheet />);
     focus("scroll", 330);
