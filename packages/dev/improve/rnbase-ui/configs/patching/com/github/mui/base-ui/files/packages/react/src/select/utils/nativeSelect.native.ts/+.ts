@@ -24,6 +24,7 @@ const nativeSelectItems = new WeakMap<
   }
 >();
 export const nativeSelectInputMethod = new WeakMap<SelectStore, string>();
+export const nativeSelectPointerIndex = new WeakMap<SelectStore, number>();
 const filteredCollections = new WeakMap<SelectStore, { nextOrdinal: number }>();
 
 export function useNativeSelectFilterItemOrder() {

@@ -11,6 +11,7 @@ import {
   useNativeListViewport,
 } from "../../utils/popups/viewport/nativeListViewport.native";
 import type { SelectStore } from "../store";
+import { nativeSelectPointerIndex } from "./nativeSelect.native";
 
 type Viewport = {
   scrollBy: (direction: "up" | "down") => void;
@@ -95,6 +96,14 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     if (!enabled || !store.select("open")) return;
     const activePart = viewports.get(store)?.list ? "list" : "popup";
     if (part !== activePart) return;
+    // Hovering a partially visible row must leave it under the pointer in an aligned popup.
+    if (
+      store.context.alignItemWithTriggerActiveRef.current &&
+      nativeSelectPointerIndex.get(store) === store.state.activeIndex
+    ) {
+      needsReveal.current = false;
+      return;
+    }
     const currentItem = () => {
       const index = store.state.activeIndex ?? (initialReveal.current ? null : store.state.selectedIndex);
       return store.context.listRef.current[index ?? -1];

@@ -46,6 +46,8 @@ const earlyScroll =
 const closedCoordinates =
   "<Select.Positioner /> › kept-mounted positioner › does not retain stale coordinates while closed";
 const viewportFixture = "select-viewport.native.test.tsx";
+const alignedHover =
+  "<Select.Root /> › item-aligned popup interaction › does not move the popup or its list when hovering items at its edges";
 const replacedOptions = [
   "resets aligned positioning after controlled value reset and option replacement",
   "resets aligned positioning when value reset, option replacement, and controlled open happen together",
@@ -174,7 +176,7 @@ const dedicatedCases = {
   [rootPath]: {
     [alignmentFixture]: [...rootAlignment, firstAlignedHighlight, touchPositioning],
     [exitFixture]: [initialClose],
-    [viewportFixture]: [...rootViewport, ...replacedOptions],
+    [viewportFixture]: [...rootViewport, ...replacedOptions, alignedHover],
     [embeddedFixture]: [...rootEmbedded, restoreOpener],
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
     [highlightFixture]: rootHighlight,
@@ -310,6 +312,11 @@ const behaviorResiduals = [
     rootPath,
     replacedOptions,
     "Verifies the original replacement transactions, expanded state, zero scroll offset and first visible option with native measurements. React Native Modal attaches a fresh ScrollView. Physical viewport geometry and the browser layout remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [alignedHover],
+    "Verifies measured native popup geometry and ScrollView commands at both edges, then checks that ArrowUp still reveals its focus target. Physical mouse movement, platform focus and browser geometry remain unverified.",
   ),
   ...residual(rootPath, [rootViewport[1]], viewportLayout),
   ...residual(

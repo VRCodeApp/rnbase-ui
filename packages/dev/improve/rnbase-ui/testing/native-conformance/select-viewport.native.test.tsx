@@ -37,6 +37,12 @@ function measureHost(host: object | null, receiveRect: (receive: Measure) => voi
   }
 }
 
+function measureViewportPositioner(host: object | null, parent: React.RefObject<object | null>) {
+  if (!host) return;
+  measureHost(host, (receive) => receive(32, 126, 180, 200));
+  Object.defineProperty(host, "parentElement", { configurable: true, get: () => parent.current });
+}
+
 function measuredViewport(height: number, rowHeight: number) {
   const width = 180;
   const viewportY = 126;
@@ -295,15 +301,7 @@ async function verifyAlignedReplacement(replacement: Replacement, modal = true) 
           <Select.Portal>
             <Select.Positioner
               testID="positioner"
-              ref={(host) => {
-                measureHost(host, (receive) => receive(32, 126, 180, 200));
-                if (host) {
-                  Object.defineProperty(host, "parentElement", {
-                    configurable: true,
-                    get: () => parent.current,
-                  });
-                }
-              }}
+              ref={(host) => measureViewportPositioner(host, parent)}
             >
               <Select.Popup
                 testID="list"
@@ -382,6 +380,108 @@ async function verifyAlignedReplacement(replacement: Replacement, modal = true) 
 }
 
 describe("<Select.Root />", () => {
+  describe("item-aligned popup interaction", () => {
+    it("does not move the popup or its list when hovering items at its edges", async () => {
+      const viewport = measuredViewport(200, 30);
+      const parent = React.createRef<React.ComponentRef<typeof View>>();
+      const items = Array.from({ length: 30 }, (_, index) => `Item ${index}`);
+      function AlignedSelect() {
+        const triggerFocus = selectKeyboardRef("trigger");
+        return (
+          <View
+            ref={(host) => {
+              parent.current = host;
+              measureHost(host, (receive) => receive(0, 0, 390, 640));
+            }}
+          >
+            <Select.Root defaultValue="Item 15">
+              <Select.Trigger
+                testID="trigger"
+                ref={(host) => {
+                  measureHost(host, (receive) => receive(32, 240, 160, 30));
+                  triggerFocus(host);
+                }}
+              >
+                <Select.Value
+                  ref={(host) => measureHost(host, (receive) => receive(40, 246, 72, 18))}
+                />
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner
+                  testID="positioner"
+                  ref={(host) => measureViewportPositioner(host, parent)}
+                >
+                  <Select.Popup
+                    testID="list"
+                    render={<ScrollView ref={viewport.ref} />}
+                    style={{ maxHeight: 200 }}
+                  >
+                    {items.map((item, index) => {
+                      const testID = `edge-${index}`;
+                      const focus = selectKeyboardRef(testID);
+                      const measure = viewport.item(index);
+                      return (
+                        <Select.Item
+                          key={item}
+                          value={item}
+                          testID={testID}
+                          style={{ height: 30 }}
+                          ref={(host) => {
+                            measure(host);
+                            focus(host);
+                          }}
+                        >
+                          {item}
+                        </Select.Item>
+                      );
+                    })}
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </View>
+        );
+      }
+
+      const { user } = await renderSelectKeyboardFixture(renderFixture, <AlignedSelect />);
+      await selectKeyboardPointer(node("trigger"), "pointerDown");
+      await user.press(node("trigger"));
+      await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "none"));
+      expectSelectKeyboardFocus(node("edge-15"));
+      await viewport.report(900);
+      await waitFor(() => expect(viewport.offset()).toBe(280));
+
+      const geometry = () => ({
+        top: StyleSheet.flatten(node("positioner").props.style).top,
+        height: StyleSheet.flatten(node("list").props.style).maxHeight,
+        offset: viewport.offset(),
+      });
+      const before = geometry();
+      const top = items.findIndex((_, index) => viewport.visibleBounds(index).bottom > 0);
+      const bottom = items
+        .map((_, index) => index)
+        .filter((index) => viewport.visibleBounds(index).top < 200)
+        .at(-1);
+      expect([top, bottom]).toEqual([9, 15]);
+
+      for (const edge of [bottom, top]) {
+        await selectKeyboardPointer(node(`edge-${edge}`), "pointerMove", { movementX: 1 });
+        await waitFor(() => expect(node(`edge-${edge}`)).toHaveProp("data-highlighted", ""));
+        await act(async () => {
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        });
+        expect(geometry()).toEqual(before);
+      }
+      expect(viewport.scroll.mock.calls).toEqual([[280]]);
+
+      await selectKeyboard("{ArrowUp}");
+      expectSelectKeyboardFocus(node("edge-8"));
+      await waitFor(() => expect(viewport.offset()).toBe(240));
+      expect(viewport.scroll.mock.calls).toEqual([[280], [240]]);
+    });
+  });
+
   describe("dynamic items", () => {
     it("resets aligned positioning after controlled value reset and option replacement", () =>
       verifyAlignedReplacement("while-closed"));

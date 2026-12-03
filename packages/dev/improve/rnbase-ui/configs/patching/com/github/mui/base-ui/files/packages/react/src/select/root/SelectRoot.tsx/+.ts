@@ -28,7 +28,7 @@ export default definePatch({
       `
 import { useNativeValueForm } from '../../slider/root/useNativeValueForm.native';
 import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
-import { normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, useNativeSelectOpenMethod, useSettledNativeSelectHighlight } from '../utils/nativeSelect.native';`,
+import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, useNativeSelectOpenMethod, useSettledNativeSelectHighlight } from '../utils/nativeSelect.native';`,
     );
     edits.push(from("../../utils/getHighlightReason").replace(""));
     after(
@@ -37,6 +37,8 @@ import { normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, use
   useIsoLayoutEffect(() => {
     if (open) {
       store.set('forceMounted', true);
+    } else {
+      nativeSelectPointerIndex.delete(store);
     }
   }, [open, store]);`,
     );
@@ -54,7 +56,16 @@ import { normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, use
     replace("getHighlightReason(event)", "selectHighlightReason(event)");
     replace(
       "highlightEventRef.current = event?.nativeEvent;",
-      "highlightEventRef.current = event?.nativeEvent === store.context.openEvent ? undefined : event?.nativeEvent;",
+      `highlightEventRef.current = event?.nativeEvent === store.context.openEvent ? undefined : event?.nativeEvent;
+        if (nextActiveIndex !== null && selectHighlightReason(event?.nativeEvent) === REASONS.pointer) {
+          nativeSelectPointerIndex.set(store, nextActiveIndex);
+        } else {
+          nativeSelectPointerIndex.delete(store);
+        }`,
+    );
+    replace(
+      "highlightEventRef.current = event.nativeEvent;",
+      "nativeSelectPointerIndex.delete(store);\n          highlightEventRef.current = event.nativeEvent;",
     );
     replace("nextActiveIndex === null && !open", "!store.select('open')");
     replace(
