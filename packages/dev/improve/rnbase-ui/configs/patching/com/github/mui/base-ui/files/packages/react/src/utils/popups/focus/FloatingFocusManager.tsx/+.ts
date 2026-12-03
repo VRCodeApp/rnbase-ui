@@ -806,12 +806,23 @@ React.useLayoutEffect(() => {
   }, [anchor, disabled, element, focusScope, modal, open, openInteractionType, restoreItemTrigger, restorePreviousTrigger, store]);
 
 React.useLayoutEffect(() => {
-    if (open && !disabled && !wasOpen.current) {
-      wasOpen.current = true;
-      focusCycle.current += 1;
-      closeType.current = "touch";
-      focusOutKind.current = null;
-      closedFromMouseLeave.current = false;
+    if (open && !disabled) {
+      if (!wasOpen.current) {
+        wasOpen.current = true;
+        focusCycle.current += 1;
+        closeType.current = "touch";
+        focusOutKind.current = null;
+        closedFromMouseLeave.current = false;
+      }
+      // Accessibility services may return their cursor to the trigger before the next frame.
+      const openingEvent = store.context.openEvent;
+      if (openingEvent && "actionName" in openingEvent && openingEvent.actionName === "activate") {
+        let canceled = false;
+        queueMicrotask(() => {
+          if (!canceled && store.select("open")) runInitialFocus();
+        });
+        return () => { canceled = true; };
+      }
       const frame = requestAnimationFrame(runInitialFocus);
       return () => cancelAnimationFrame(frame);
     }
@@ -819,7 +830,7 @@ React.useLayoutEffect(() => {
       restoreAfterClose();
     }
     return undefined;
-  }, [disabled, open, restoreAfterClose, runInitialFocus]);`,
+  }, [disabled, open, restoreAfterClose, runInitialFocus, store]);`,
         );
         body.remove(
           "const floating",

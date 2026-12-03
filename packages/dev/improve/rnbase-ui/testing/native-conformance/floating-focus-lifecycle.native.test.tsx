@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Button } from "@rnbase-ui/react/button";
+import { Dialog } from "@rnbase-ui/react/dialog";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Input } from "@rnbase-ui/react/input";
 import { Radio } from "@rnbase-ui/react/radio";
@@ -191,6 +192,34 @@ describe("FloatingFocusManager", () => {
         expect(TextInput.State.currentlyFocusedInput()).toBe(nativePublicHost(input));
         expectRequests(requests);
         await blur();
+      });
+
+      it("focuses without a frame delay when a screen reader press opens it", async () => {
+        const requests = observeFocusRequests();
+        const frames = holdFrames();
+        const changed = jest.fn();
+        await render(
+          <React.StrictMode>
+            <PortalHost>
+              <Dialog.Root onOpenChange={changed}>
+                <Dialog.Trigger testID="reference">Open</Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Popup testID="floating">
+                    <Button testID="one">First</Button>
+                    <Button testID="two">Second</Button>
+                  </Dialog.Popup>
+                </Dialog.Portal>
+              </Dialog.Root>
+            </PortalHost>
+          </React.StrictMode>,
+        );
+        const activation = { actionName: "activate" };
+        await fireEvent(node("reference"), "accessibilityAction", { nativeEvent: activation });
+        expect(node("floating")).toBeVisible();
+        expect(changed.mock.calls[0]?.[1].event).toBe(activation);
+        expectRequests(requests, "one");
+        await frames.next();
+        expectRequests(requests, "one");
       });
 
       it("keeps the frame delay for a real mouse press", async () => {

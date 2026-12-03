@@ -36,6 +36,10 @@ record(lifecycle, jsdom + "prop: initialFocus › ", [
     "An autoFocus TextInput delivers its focus before the pending initial request. The manager leaves the editor focused. Fabric autoFocus event timing remains device-only.",
   ],
   [
+    "focuses without a frame delay when a screen reader press opens it",
+    "Opening a public Dialog with the native accessibility activate action requests focus on the first eligible button before the next frame. Browser synthesized mousedown and physical screen-reader focus delivery remain unverified.",
+  ],
+  [
     "keeps the frame delay for a real mouse press",
     "A delivered primary native mouse click preserves event identity and defers the first focus request until the held frame. Browser mousedown and OS mouse/focus delivery remain separate.",
   ],
@@ -175,14 +179,6 @@ record(hover, jsdom + "Navigation › ", [
 
 const gaps = new Map(
   [
-    [
-      jsdom +
-        "prop: initialFocus › focuses without a frame delay when a screen reader press opens it",
-      [
-        "unported-behavior",
-        "The native manager schedules initial focus on a frame for the delivered keyboard-equivalent activation too. The browser mousedown with detail 0 and actual VoiceOver/TalkBack delivery remain unverified.",
-      ],
-    ],
     [
       jsdom + "prop: modal › wraps focus within the same frame as the Tab",
       [
