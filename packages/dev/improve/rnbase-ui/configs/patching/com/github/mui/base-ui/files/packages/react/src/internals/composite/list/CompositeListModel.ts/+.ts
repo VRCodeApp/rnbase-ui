@@ -15,18 +15,26 @@ export default definePatch({
       one("a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1").replace(
         "compareNativeOrder(a, b)",
       ),
-      one("this.#registrations ??= new Map();").replace(`this.#registrations ??= new Map();
-        if (!this.#registrationOrder.has(node)) {
-          this.#registrationOrder.set(node, this.#nextRegistrationOrder++);
-        }`),
-      one("getCompositeListSnapshot(this.#registrations)").replace(`getCompositeListSnapshot(
-      this.#registrations,
-      (a, b) => sortByDocumentPosition(a, b) ||
-        this.#registrationOrder.get(a)! - this.#registrationOrder.get(b)!,
-    )`),
       one("automaticItems.sort((a, b) => sortByDocumentPosition(a.element, b.element));").replace(
         "automaticItems.sort((a, b) => compare(a.element, b.element));",
       ),
+    );
+    edits.push(
+      one("const [items, automaticNodes] = getCompositeListSnapshot(this.#registrations);")
+        .replace(`
+    // On hosts without document order, ref updates can reorder the registrations even
+    // when the items are unchanged. Preserve the last snapshot for those updates, but
+    // let a changed set of items take its order from the newly committed registrations.
+    const registrations = this.#registrations;
+    const previousOrder = previousItems && previousItems.length === registrations.size &&
+      previousItems.every((item) => registrations.has(item.element))
+      ? new Map<Element, number>(previousItems.map((item) => [item.element, item.index]))
+      : null;
+    const [items, automaticNodes] = getCompositeListSnapshot(
+      registrations,
+      (a, b) => sortByDocumentPosition(a, b) ||
+        (previousOrder ? previousOrder.get(a)! - previousOrder.get(b)! : 0),
+    );`),
     );
     const snapshot = root.findAll({
       rule: {
@@ -66,10 +74,7 @@ export default definePatch({
     edits.push({
       startPos: flush.range().start.index,
       endPos: flush.range().start.index,
-      insertedText: `#registrationOrder = new WeakMap<Element, number>();
-  #nextRegistrationOrder = 0;
-
-  hasNativeReorder() {
+      insertedText: `hasNativeReorder() {
     return !isInDocumentOrder(this.#observedNodes);
   }
 
