@@ -1,0 +1,311 @@
+{
+  "identity": {
+    "source": "a3492d66e900584e850fb383b95f8af5b3acc235",
+    "archive": "641e5a5a2b8391da2387c8d7987772127d430e6eaecf24444fcefc0d7617fdd6",
+    "utilsArchive": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+    "fixture": "619f7960f5ac52397a0e7f96729711fab3a4449ea732132a95eba8527060b7ca",
+    "modules": {
+      "dist/native/@exports/tabs/index.js": "bd061c37d88b17a0d25a8e70306a54d9578e611952a988511112cdeb58556b2a",
+      "dist/native/tabs/indicator/TabsIndicator.native.js": "b3b4f80e84243ed8d76af8edbe0617aa10a5c69acbbc5fee2f6336b31ecec5bf"
+    },
+    "device": {
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "executable": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601"
+  },
+  "samples": {
+    "longhands-baseline": {
+      "sequence": 1,
+      "renderer": "Fabric",
+      "bundle": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "transformed": false,
+      "rows": {
+        "382": {
+          "active": {
+            "x": 235,
+            "y": 322.6666717529297,
+            "width": 80,
+            "height": 32
+          },
+          "inactive": {
+            "x": 75,
+            "y": 322.6666717529297,
+            "width": 80,
+            "height": 32
+          },
+          "indicator": {
+            "x": 235,
+            "y": 322.6666717529297,
+            "width": 80,
+            "height": 32
+          },
+          "layout": {
+            "x": 160,
+            "y": 0,
+            "width": 80,
+            "height": 32
+          },
+          "state": {
+            "position": {
+              "left": 160,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "size": {
+              "width": 80,
+              "height": 32
+            }
+          }
+        },
+        "392": {
+          "active": {
+            "x": 235,
+            "y": 471.6666564941406,
+            "width": 80,
+            "height": 32
+          },
+          "inactive": {
+            "x": 75,
+            "y": 471.6666564941406,
+            "width": 80,
+            "height": 32
+          },
+          "indicator": {
+            "x": 235,
+            "y": 471.6666564941406,
+            "width": 80,
+            "height": 32
+          },
+          "layout": {
+            "x": 160,
+            "y": 0,
+            "width": 80,
+            "height": 32
+          },
+          "state": {
+            "position": {
+              "left": 160,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "size": {
+              "width": 80,
+              "height": 32
+            }
+          }
+        },
+        "446": {
+          "active": {
+            "x": 235,
+            "y": 554.6666870117188,
+            "width": 80,
+            "height": 32
+          },
+          "inactive": {
+            "x": 75,
+            "y": 554.6666870117188,
+            "width": 80,
+            "height": 32
+          },
+          "indicator": {
+            "x": 235,
+            "y": 554.6666870117188,
+            "width": 80,
+            "height": 32
+          },
+          "layout": {
+            "x": 160,
+            "y": 0,
+            "width": 80,
+            "height": 32
+          },
+          "state": {
+            "position": {
+              "left": 160,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "size": {
+              "width": 80,
+              "height": 32
+            }
+          }
+        }
+      }
+    },
+    "longhands-transformed": {
+      "sequence": 2,
+      "renderer": "Fabric",
+      "bundle": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "transformed": true,
+      "rows": {
+        "382": {
+          "active": {
+            "x": 215.3571767408765,
+            "y": 352.1214642193078,
+            "width": 81.8527595059982,
+            "height": 75.93643012785674
+          },
+          "inactive": {
+            "x": 92.79006375312532,
+            "y": 249.2754491586948,
+            "width": 81.85275950599818,
+            "height": 75.93643012785674
+          },
+          "indicator": {
+            "x": 215.3571767408765,
+            "y": 352.1214642193078,
+            "width": 81.8527595059982,
+            "height": 75.93643012785674
+          },
+          "layout": {
+            "x": 160,
+            "y": 0,
+            "width": 80,
+            "height": 32
+          },
+          "state": {
+            "position": {
+              "left": 160,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "size": {
+              "width": 80,
+              "height": 32
+            }
+          }
+        },
+        "392": {
+          "active": {
+            "x": 75,
+            "y": 471.6666564941406,
+            "width": 80,
+            "height": 32
+          },
+          "inactive": {
+            "x": 235,
+            "y": 471.6666564941406,
+            "width": 80,
+            "height": 32
+          },
+          "indicator": {
+            "x": 75,
+            "y": 471.6666564941406,
+            "width": 80,
+            "height": 32
+          },
+          "layout": {
+            "x": 160,
+            "y": 0,
+            "width": 80,
+            "height": 32
+          },
+          "state": {
+            "position": {
+              "left": 160,
+              "top": 0,
+              "right": 0,
+              "bottom": 0
+            },
+            "size": {
+              "width": 80,
+              "height": 32
+            }
+          }
+        },
+        "446": {
+          "active": {
+            "x": 247,
+            "y": 558.6666870117188,
+            "width": 80,
+            "height": 32
+          },
+          "inactive": {
+            "x": 75,
+            "y": 554.6666870117188,
+            "width": 80,
+            "height": 32
+          },
+          "indicator": {
+            "x": 247,
+            "y": 558.6666870117188,
+            "width": 80,
+            "height": 32
+          },
+          "layout": {
+            "x": 160,
+            "y": 0,
+            "width": 80,
+            "height": 32
+          },
+          "state": {
+            "position": {
+              "left": 172,
+              "top": 4,
+              "right": 0,
+              "bottom": 0
+            },
+            "size": {
+              "width": 80,
+              "height": 32
+            }
+          }
+        }
+      }
+    }
+  },
+  "failures": [],
+  "screenshot": {
+    "sha256": "da334810f2e29056ab5591881523cbd95fde233f2d13f014478ab2a283b254e6",
+    "width": 390,
+    "height": 844,
+    "indicator_border_rgb": "#6032c4",
+    "indicator_border": {
+      "382": {
+        "bounds": [216, 354, 295, 426],
+        "solid_border_pixels": 136
+      },
+      "392": {
+        "bounds": [75, 472, 154, 502],
+        "solid_border_pixels": 276
+      },
+      "446": {
+        "bounds": [247, 559, 326, 589],
+        "solid_border_pixels": 276
+      }
+    }
+  },
+  "negativeControls": {
+    "382-stale": [
+      "upstream line 382 matches all four transformed edges within one point",
+      "upstream line 382 has a visible indicator with the expected transformed size"
+    ],
+    "392-inactive": ["upstream line 392 matches all four transformed edges within one point"],
+    "392-hidden": [
+      "upstream line 392 matches all four transformed edges within one point",
+      "upstream line 392 has a visible indicator with the expected transformed size"
+    ],
+    "446-wrong-size": [
+      "upstream line 446 matches all four transformed edges within one point",
+      "upstream line 446 has a visible indicator with the expected transformed size"
+    ],
+    "446-missing-vertical-translation": ["upstream line 446 measures the expected native transform"]
+  },
+  "release": {
+    "retained_app_executable_unchanged": true,
+    "simulator": "Shutdown",
+    "original_app_preferences_restored": true,
+    "metro": {
+      "status": "freed",
+      "port": 8084
+    }
+  }
+}

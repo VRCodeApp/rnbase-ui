@@ -9,6 +9,53 @@ import subprocess
 import time
 
 
+def verify_longhands(check, before, after):
+    def close(actual, expected):
+        return math.isfinite(actual) and abs(actual - expected) <= 1
+
+    def edges(box):
+        return box["x"], box["y"], box["x"] + box["width"], box["y"] + box["height"]
+
+    def same_edges(a, b):
+        return a is not None and b is not None and all(close(x, y) for x, y in zip(edges(a), edges(b)))
+
+    def offset(row):
+        return tuple(row["active"][axis] - row["inactive"][axis] for axis in ("x", "y"))
+
+    check("both receipts come from the same Fabric bundle",
+          before["renderer"] == after["renderer"] == "Fabric" and before["bundle"] == after["bundle"])
+    check("the candidates mount with their transforms applied", not before["transformed"] and after["transformed"])
+    angle = math.radians(40)
+    for line, dx, dy in (("382", 160 * math.cos(angle), 160 * math.sin(angle)),
+                         ("392", -160, 0), ("446", 172, 4)):
+        label = f"upstream line {line}"
+        baseline, row = before["rows"][line], after["rows"][line]
+        check(f"{label} measures an overlapping untransformed indicator",
+              same_edges(baseline["active"], baseline["indicator"]) and offset(baseline) == (160, 0))
+        check(f"{label} retains the third tab's 160,0,80,32 native layout",
+              baseline["layout"] == row["layout"] == {"x": 160, "y": 0, "width": 80, "height": 32})
+        check(f"{label} matches all four transformed edges within one point",
+              same_edges(row["active"], row["indicator"]))
+        check(f"{label} measures the expected native transform",
+              all(close(actual, expected) for actual, expected in zip(offset(row), (dx, dy))))
+        check(f"{label} rejects the inactive tab and the stale indicator rectangle",
+              not same_edges(row["inactive"], row["active"])
+              and not same_edges(baseline["indicator"], row["active"]))
+        target_size = (80, 32)
+        if line == "382":
+            target_size = (80 * math.cos(angle) + 32 * math.sin(angle),
+                           80 * math.sin(angle) + 32 * math.cos(angle))
+        check(f"{label} has a visible indicator with the expected transformed size",
+              row["indicator"] is not None and
+              all(close(row["indicator"][dim], expected) for dim, expected in zip(("width", "height"), target_size)))
+        left, top = (172, 4) if line == "446" else (160, 0)
+        check(f"{label} reports the expected native indicator position and size",
+              row["state"]["size"] == {"width": 80, "height": 32}
+              and row["state"]["position"] is not None
+              and all(close(row["state"]["position"][edge], expected)
+                      for edge, expected in (("left", left), ("top", top))))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, required=True)
@@ -17,7 +64,7 @@ def main():
     parser.add_argument("--bundle-id", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--reuse-session", action="store_true")
-    parser.add_argument("--probe", action="append", choices=("layout", "transforms", "scroll", "perf"))
+    parser.add_argument("--probe", action="append", choices=("layout", "transforms", "scroll", "perf", "longhands"))
     args = parser.parse_args()
     metro = json.loads(args.metro.read_text())
     out = args.evidence.resolve()
@@ -26,8 +73,9 @@ def main():
     summary = {"samples": {}, "failures": []}
 
     def device(*command):
+        command = tuple(map(str, command))
         reply = subprocess.run([
-            "agent-device", *map(str, command), "--platform", "ios", "--udid", args.udid,
+            "agent-device", *command, "--platform", "ios", "--udid", args.udid,
             "--session", "rnbase-tabs-geometry", "--json",
         ], cwd=args.app, env=env, text=True, capture_output=True, timeout=110)
         payload = json.loads(reply.stdout) if reply.stdout.startswith("{") else reply.stdout
@@ -278,7 +326,16 @@ def main():
         check("each native indicator renders fewer than five times after one resize",
               all(a - b < 5 for a, b in zip(after["renderCounts"], baseline["renderCounts"])))
 
-    probes = {"layout": layout, "transforms": transforms, "scroll": scroll, "perf": perf}
+    def longhands():
+        tap("longhands")
+        before = sample("longhands-baseline")
+        tap("longhands-apply")
+        after = sample("longhands-transformed")
+        verify_longhands(check, before, after)
+        device("screenshot", out / "longhands.png")
+
+    probes = {"layout": layout, "transforms": transforms, "scroll": scroll, "perf": perf,
+              "longhands": longhands}
     if not args.reuse_session:
         device("open", args.bundle_id, "--relaunch", "--foreground", "--metro-host", "127.0.0.1",
                "--metro-port", metro["port"], "--timeout", 90000)

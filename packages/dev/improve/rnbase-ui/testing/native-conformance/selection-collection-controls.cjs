@@ -392,7 +392,10 @@ const indicatorMeasurementCases = [
   "overlays the active tab when an ancestor has a 2D rotation",
   "overlays the active tab when an ancestor has a size-preserving flip",
   "sets transformed offsets relative to the tab list when the list is not the offset parent",
+  "overlays the active tab when an ancestor uses the rotate longhand",
+  "overlays the active tab when an ancestor uses a flipping scale longhand",
   "overlays the active tab when an ancestor has a 3D rotation (#4837)",
+  "follows the active tab when it uses the translate longhand",
   "falls back to offset positions when the tab list is scaled to zero",
 ];
 // Native device checkpoints and the exact upstream declarations are paired in testing/device/tabs.
@@ -407,6 +410,12 @@ const indicatorResiduals = {
     "The bordered native ScrollView list under an ancestor scale scrolls on both axes. Its indicator overlaps the selected tab and retains all four content-relative offsets. Computed CSS custom properties remain browser-only.",
   "sets transformed offsets relative to the tab list when the list is not the offset parent":
     "The device fixture measures a rotated, offset static list and a distinct indicator containing block. Computed CSS custom properties remain browser-only.",
+  "overlays the active tab when an ancestor uses the rotate longhand":
+    "The iPhone Fabric indicator remains visible and matches all four active tab edges within one point under a native 40-degree ancestor rotation. Browser CSS rotate longhand and the HTML hidden attribute remain browser-specific. Physical-device verification remains open.",
+  "overlays the active tab when an ancestor uses a flipping scale longhand":
+    "The iPhone Fabric indicator remains visible and matches all four active tab edges within one point under a native horizontal ancestor flip. Browser CSS scale longhand and the HTML hidden attribute remain browser-specific. Physical-device verification remains open.",
+  "follows the active tab when it uses the translate longhand":
+    "The iPhone Fabric indicator matches all four active tab edges within one point after a native 12-point horizontal and 4-point vertical tab translation. Browser CSS translate longhand remains browser-specific. Physical-device verification remains open.",
   "follows the active tab when the translate longhand uses percentages":
     "Fabric resolves 50% horizontal and 25% vertical translations against the tab dimensions and both indicator frames follow. CSS percentage translate longhand remains browser-only.",
   "updates position when a different tab resizes":
@@ -706,16 +715,6 @@ module.exports = {
         "<Tabs.Indicator /> › pre-hydration script execution ›",
       ],
       "Browser HTML hydration and inline indicator script execution",
-    ),
-    ...browserGaps(
-      {
-        [indicatorFile]: [
-          "overlays the active tab when an ancestor uses the rotate longhand",
-          "overlays the active tab when an ancestor uses a flipping scale longhand",
-          "follows the active tab when it uses the translate longhand",
-        ].map(indicatorTitle),
-      },
-      "CSS standalone transform properties and computed styles. React Native represents these transformations in its transform array.",
     ),
     ...browserSuiteGaps(
       "collapsible/panel/CollapsiblePanel.test.tsx",

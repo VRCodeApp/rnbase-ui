@@ -15,7 +15,7 @@ stim logs --errors
 stim stop
 ```
 
-Pass `--probe layout`, `--probe transforms`, `--probe scroll`, or `--probe perf` to replay particular sections. The fixture uses real agent-device taps for selection and real swipes in the nested scroller. For the transformed list it calls the native ScrollView's `scrollTo` command, matching the pinned test's programmatic scroll. Each sample reads the current Fabric viewport rectangles, public indicator state, native layout, content extent and scroll offset. The sample control updates a separate status component so sampling leaves the Tabs tree alone.
+Pass `--probe layout`, `--probe transforms`, `--probe scroll`, `--probe perf`, or `--probe longhands` to replay particular sections. The fixture uses real agent-device taps for selection and real swipes in the nested scroller. For the transformed list it calls the native ScrollView's `scrollTo` command, matching the pinned test's programmatic scroll. Each sample reads the current Fabric viewport rectangles and public indicator state. The layout and scroll probes also capture native layout, content extent and scroll offset. The sample control updates a separate status component so sampling leaves the Tabs tree alone.
 
 In each axis the inactive tab supplies a negative control for overlap. The previous indicator rectangle supplies a second control when the active tab moves. Clearing the selection removes both indicators' measured state. The 100-tab performance fixture resizes one inactive tab from its own state under StrictMode, keeping the rest of the fixture out of that update.
 The frame and offset assertions allow one point for layout rounding.
@@ -44,7 +44,19 @@ The source is `tabs/indicator/TabsIndicator.test.tsx` at the pinned Base UI revi
 | updates all indicators when a different tab resizes                                      | Both indicators track the selected tab in the sibling resize checkpoints                                                                          | Computed CSS custom properties                               |
 | perf: single tab resize does not fan out excessive indicator rerenders                   | Two indicators each render fewer than five times when one of 100 tabs resizes under StrictMode                                                    | Computed CSS custom properties                               |
 
-The other CSS transform longhands, inline pre-hydration script, CSP and browser hydration rows keep their browser-only status. Tabs List keyboard traversal, disabled focus, and accessibility name announcements retain their existing residuals. The RTL replay verifies touch selection and frame direction, while the upstream RTL keyboard tests still require independent OS focus evidence.
+The inline pre-hydration script, CSP and browser hydration rows remain browser-only. Tabs List keyboard traversal, disabled focus, and accessibility name announcements retain their existing residuals. The RTL replay verifies touch selection and frame direction, while the upstream RTL keyboard tests still require independent OS focus evidence.
+
+## Standalone CSS transforms
+
+The `longhands` probe mounts three 80 × 32 point tabs and selects the third, whose native layout starts at `(160, 0)`. It samples an untransformed mount, then mounts the three candidate lists with their native transforms already applied. The replay preserves the pinned requirement that each indicator edge be within one point of the corresponding active tab edge. The first two cases also confirm that the indicator has a visible, nonzero frame. The inactive first tab and the previous, untransformed indicator frame are negative controls for each case.
+
+| Pinned declaration                                                            | Fabric result                                                                                                         | Browser residual                                    |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 382 · overlays the active tab when an ancestor uses the rotate longhand       | Native 40° ancestor rotation. The tab and indicator measure 81.85 × 75.94 points at the same position.                | CSS `rotate: 40deg` and the HTML `hidden` attribute |
+| 392 · overlays the active tab when an ancestor uses a flipping scale longhand | Native horizontal ancestor flip. The active tab and indicator move 160 points left and keep their 80 × 32 point size. | CSS `scale: -1 1` and the HTML `hidden` attribute   |
+| 446 · follows the active tab when it uses the translate longhand              | The active tab and indicator move 12 points right and 4 points down, with both dimensions unchanged.                  | CSS `translate: 12px 4px`                           |
+
+The iPhone 17e simulator ran the retained iOS 27.2 Fabric app. Its Metro source map matched the installed public Tabs export and native indicator implementation byte for byte to the React archive. The screenshot shows the indicator border over all three active tabs. Physical-device verification remains open. [Fabric measurements, screen samples and package identity](./longhand-observations.json)
 
 ## Regression
 

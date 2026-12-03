@@ -99,12 +99,14 @@ async function renderMeasuredTabs({
   borderedScrollList = false,
   outerOffsetParent = false,
   scaleZero = false,
+  initialTranslation,
 }: {
   transform: ViewStyle["transform"];
   nestedScroll?: boolean;
   borderedScrollList?: boolean;
   outerOffsetParent?: boolean;
   scaleZero?: boolean;
+  initialTranslation?: ViewStyle["transform"];
 }) {
   const parts = new Map<LayoutPart, LayoutRef>();
   const frames = new Map<LayoutPart, ReturnType<typeof rect>>([
@@ -187,7 +189,7 @@ async function renderMeasuredTabs({
 
   const attachTab = attach("tab", nestedScroll ? "scroller" : "list");
   function ActiveTab() {
-    const [translation, set] = React.useState<ViewStyle["transform"]>([]);
+    const [translation, set] = React.useState<ViewStyle["transform"]>(initialTranslation ?? []);
     React.useLayoutEffect(() => {
       setTranslation = set;
     }, [set]);
@@ -283,6 +285,18 @@ describe("<Tabs.Indicator />", () => {
       await expectLayout(160, 8, 200, 20);
     });
 
+    it("overlays the active tab when an ancestor uses the rotate longhand", async () => {
+      const { expectLayout } = await renderMeasuredTabs({ transform: [{ rotate: "40deg" }] });
+      await expectLayout(160, 8);
+    });
+
+    it("overlays the active tab when an ancestor uses a flipping scale longhand", async () => {
+      const { expectLayout } = await renderMeasuredTabs({
+        transform: [{ scaleX: -1 }, { scaleY: 1 }],
+      });
+      await expectLayout(160, 8);
+    });
+
     it("overlays the active tab when an ancestor has a 3D rotation (#4837)", async () => {
       const { expectLayout } = await renderMeasuredTabs({
         transform: [{ perspective: 600 }, { rotateY: "35deg" }],
@@ -338,6 +352,14 @@ describe("<Tabs.Indicator />", () => {
         <Fixture indicators={indicators} transform={[{ translateX: 12 }, { translateY: 7 }]} />,
       );
       expectPosition(indicators, 112, 100, 300, 15);
+    });
+
+    it("follows the active tab when it uses the translate longhand", async () => {
+      const { expectLayout } = await renderMeasuredTabs({
+        transform: [],
+        initialTranslation: [{ translateX: 12 }, { translateY: 4 }],
+      });
+      await expectLayout(172, 12);
     });
 
     it("follows the active tab when the translate longhand uses percentages", async () => {

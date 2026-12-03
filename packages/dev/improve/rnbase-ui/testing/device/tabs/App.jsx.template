@@ -1,5 +1,13 @@
 import * as React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, findNodeHandle } from "react-native";
+import {
+  NativeModules,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  findNodeHandle,
+} from "react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { Tabs } from "@rnbase-ui/react/tabs";
@@ -46,6 +54,117 @@ function box(element) {
   if (!rect) return null;
   const { x, y, width, height } = rect;
   return { x, y, width, height };
+}
+
+const longhandCases = [
+  { line: 382, label: "Rotate 40°", ancestor: [{ rotate: "40deg" }] },
+  { line: 392, label: "Flip horizontally", ancestor: [{ scaleX: -1 }, { scaleY: 1 }] },
+  { line: 446, label: "Translate (12, 4)", tab: [{ translateX: 12 }, { translateY: 4 }] },
+];
+
+function LonghandProbe() {
+  const [transformed, applyTransforms] = React.useState(false);
+  const parts = React.useRef({});
+  const status = React.useRef(null);
+  const sequence = React.useRef(0);
+
+  function sample() {
+    const result = {
+      sequence: ++sequence.current,
+      renderer: global.nativeFabricUIManager ? "Fabric" : "Legacy",
+      bundle: NativeModules.SourceCode.getConstants().scriptURL,
+      transformed,
+      rows: Object.fromEntries(
+        longhandCases.map(({ line }) => {
+          const { active, inactive, indicator, layout, state } = parts.current[line];
+          return [
+            line,
+            {
+              active: box(active),
+              inactive: box(inactive),
+              indicator: box(indicator),
+              layout,
+              state,
+            },
+          ];
+        }),
+      ),
+    };
+    console.info(`[tabs-geometry] ${JSON.stringify(result)}`);
+    status.current.setSample(result);
+  }
+
+  return (
+    <>
+      <View style={styles.controls}>
+        <Command name="sample" onPress={sample}>
+          Sample
+        </Command>
+        <Command name="longhands-apply" onPress={() => applyTransforms(true)}>
+          Apply transforms
+        </Command>
+      </View>
+      <SampleStatus ref={status} />
+      {longhandCases.map(({ line, label, ancestor, tab }) => {
+        const row = (parts.current[line] ??= {});
+        return (
+          <View key={`${line}:${transformed}`}>
+            <Text>{label}</Text>
+            <View
+              style={{
+                height: ancestor?.[0].rotate ? 190 : 58,
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <View collapsable={false} style={{ transform: (transformed && ancestor) || [] }}>
+                <Tabs.Root value={3}>
+                  <Tabs.List
+                    style={{ flexDirection: "row", position: "relative", width: 240, height: 32 }}
+                  >
+                    {["One", "Two", "Three"].map((name, index) => (
+                      <Tabs.Tab
+                        key={name}
+                        value={index + 1}
+                        ref={(node) => {
+                          if (index === 0) row.inactive = node;
+                          if (index === 2) row.active = node;
+                        }}
+                        onLayout={
+                          index === 2
+                            ? (event) => {
+                                row.layout = event.nativeEvent.layout;
+                              }
+                            : undefined
+                        }
+                        style={[
+                          styles.tab,
+                          { width: 80, height: 32 },
+                          index === 2 && transformed && tab && { transform: tab },
+                        ]}
+                      >
+                        <Text>{name}</Text>
+                      </Tabs.Tab>
+                    ))}
+                    <Tabs.Indicator
+                      ref={(node) => {
+                        row.indicator = node;
+                      }}
+                      pointerEvents="none"
+                      style={({ activeTabPosition, activeTabSize }) => {
+                        row.state = { position: activeTabPosition, size: activeTabSize };
+                        return styles.indicator;
+                      }}
+                    />
+                  </Tabs.List>
+                </Tabs.Root>
+              </View>
+            </View>
+          </View>
+        );
+      })}
+    </>
+  );
 }
 
 function FirstTabHost(props) {
@@ -403,14 +522,21 @@ export default function App() {
         <Command name="direction" onPress={flipDirection}>
           {direction}
         </Command>
+        <Command name="longhands" onPress={() => setMode("longhands")}>
+          Longhands
+        </Command>
       </View>
       <React.StrictMode>
-        <Probe
-          key={[mode, orientation, direction, revision].join(":")}
-          mode={mode}
-          orientation={orientation}
-          direction={direction}
-        />
+        {mode === "longhands" ? (
+          <LonghandProbe />
+        ) : (
+          <Probe
+            key={[mode, orientation, direction, revision].join(":")}
+            mode={mode}
+            orientation={orientation}
+            direction={direction}
+          />
+        )}
       </React.StrictMode>
     </View>
   );
