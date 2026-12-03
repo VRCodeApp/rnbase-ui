@@ -5,7 +5,11 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from ../../internals/types",
-        `import { useBaseUiId } from "../../internals/useBaseUiId";
+        `import { useStableCallback } from "@base-ui/utils/useStableCallback";
+
+import { useBaseUiId } from "../../internals/useBaseUiId";
+
+import type { NativeAnimation } from "../../internals/useNativeAnimation.native";
 
 import { resolveRenderedId } from "../../internals/resolveRenderedId";`,
       );
@@ -17,9 +21,17 @@ import { useNavigationMenuPositionerContext } from "../positioner/NavigationMenu
       );
       module.replace(
         "import from ../../internals/useTransitionStatus",
-        `import type { NavigationMenuPopupProps, NavigationMenuPopupState } from "./NavigationMenuPopup.tsx";
+        `import type {
+  NavigationMenuPopupProps as SharedNavigationMenuPopupProps,
+  NavigationMenuPopupState,
+} from "./NavigationMenuPopup.tsx";
 
-export type { NavigationMenuPopupProps, NavigationMenuPopupState } from "./NavigationMenuPopup.tsx";`,
+export type { NavigationMenuPopupState } from "./NavigationMenuPopup.tsx";
+
+export interface NavigationMenuPopupProps extends SharedNavigationMenuPopupProps {
+  /** Starts the native exit. Call complete to release the popup and return a cleanup to stop it if interrupted. */
+  onExit?: NativeAnimation | undefined;
+}`,
       );
       module.remove(
         "import from ../../internals/useBaseUiId",
@@ -38,12 +50,13 @@ export type { NavigationMenuPopupProps, NavigationMenuPopupState } from "./Navig
     className: _className,
     style: _style,
     id: idProp,
+    onExit,
     ...elementProps
   } = componentProps;`,
         );
         body.replace(
           "const { open",
-          `const { open, transitionStatus, setPopupId, setPopupElement, popupFocusProps } =
+          `const { open, transitionStatus, setPopupId, setPopupElement, setExitAnimation, popupFocusProps } =
     useNavigationMenuRootContext();`,
         );
         body.replace(
@@ -57,7 +70,15 @@ export type { NavigationMenuPopupProps, NavigationMenuPopupState } from "./Navig
         );
         body.before(
           "const state",
-          `React.useLayoutEffect(() => {
+          `const runExit = useStableCallback(onExit);
+  const hasExit = onExit != null;
+  React.useLayoutEffect(() => {
+    if (!hasExit) return undefined;
+    setExitAnimation(() => runExit);
+    return () => setExitAnimation((current) => current === runExit ? undefined : current);
+  }, [hasExit, runExit, setExitAnimation]);
+
+  React.useLayoutEffect(() => {
     setPopupId(id);
     return () => setPopupId((previous) => (previous === id ? undefined : previous));
   }, [id, setPopupId]);`,

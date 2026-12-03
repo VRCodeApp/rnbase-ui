@@ -6,7 +6,8 @@ export default definePatch({
       module.remove("import from ../../utils/popups/floating-root/FloatingRootStore");
       module.before(
         "import from ./NavigationMenuRoot",
-        'import type { PopupInteractionStore } from "../../utils/popups/types";',
+        `import type { NativeAnimation } from "../../internals/useNativeAnimation.native";
+import type { PopupInteractionStore } from "../../utils/popups/types";`,
       );
       module.replace(
         "export type NavigationMenuPopupAutoSizeResetState",
@@ -41,6 +42,7 @@ export default definePatch({
   popupId: string | undefined;
   setPopupId: React.Dispatch<React.SetStateAction<string | undefined>>;
   setPopupElement: React.RefCallback<HTMLElement>;
+  setExitAnimation: React.Dispatch<React.SetStateAction<NativeAnimation | undefined>>;
   positionerElement: HTMLElement | null;
   setPositionerElement: React.RefCallback<HTMLElement>;
   viewport: HTMLElement | null;

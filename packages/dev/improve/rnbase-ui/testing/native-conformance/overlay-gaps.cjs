@@ -114,11 +114,6 @@ const behaviorGaps = [
     ),
   ),
   ...browser(
-    "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "Mocks Element.getAnimations() and a Web Animations completion promise to keep a DOM exit pending.",
-    "<NavigationMenu.Root /> › prop: actionsRef › unmounts immediately when called while the popup is closing",
-  ),
-  ...browser(
     "navigation-menu/root/NavigationMenuRoot.webkit.test.tsx",
     "Exercises WebKit hit testing after safePolygon mutates the DOM pointer-events style.",
     ...inSuite(

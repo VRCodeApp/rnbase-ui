@@ -32,6 +32,8 @@ import { useDirection } from "../../internals/direction-context/DirectionContext
 
 import { PATIENT_CLICK_THRESHOLD } from "../../internals/constants";
 
+import { useNativeAnimation, type NativeAnimation } from "../../internals/useNativeAnimation.native";
+
 import { useTransitionStatus } from "../../internals/useTransitionStatus";`,
       );
       module.replace(
@@ -234,10 +236,18 @@ const [retainOnClose, setRetainOnClose] = React.useState(false);
 
 const [lastOpenValue, setLastOpenValue] = React.useState(() => value);
 
+const [exitAnimation, setExitAnimation] = React.useState<NativeAnimation>();
+// A caller-owned hold can outlast the registered animation.
+const [exitFinished, setExitFinished] = React.useState(false);
+const pendingExit = !open && lastOpenValue != null && !exitFinished ? exitAnimation : undefined;
+const mounted = open || retainOnClose || pendingExit != null;
+
+useNativeAnimation(pendingExit, () => setExitFinished(true));
+
 const [activationDirection, setActivationDirection] =
     React.useState<NavigationMenuRootContext["activationDirection"]>(null);
 
-const displayedValue = open ? value : retainOnClose ? lastOpenValue : null;
+const displayedValue = open ? value : mounted ? lastOpenValue : null;
 
 const [contents, setContents] = React.useState(() => new Map<string, ContentEntry>());
 
@@ -521,15 +531,21 @@ const popupFocusProps: NavigationMenuRootContext["popupFocusProps"] = {
     onBlur: handleBlur,
   };
 
-const mounted = open || retainOnClose;
-
 const previouslyMounted = React.useRef(mounted);
+
+const unmount = useStableCallback(() => {
+    if (!open && mounted) {
+      setRetainOnClose(false);
+      setExitFinished(true);
+    }
+  });
 
 const closeCompleted = useStableCallback(() => onOpenChangeComplete?.(false));
 
 React.useLayoutEffect(() => {
     if (open) {
       setRetainOnClose(false);
+      setExitFinished(false);
       closeFocusRef.current = undefined;
     }
   }, [open, value]);
@@ -558,13 +574,9 @@ React.useLayoutEffect(() => {
       close() {
         setValue(null, createChangeEventDetails(REASONS.imperativeAction));
       },
-      unmount() {
-        if (!open) {
-          setRetainOnClose(false);
-        }
-      },
+      unmount,
     }),
-    [open, setValue],
+    [setValue, unmount],
   );`,
         );
         body.replace(
@@ -578,7 +590,9 @@ React.useLayoutEffect(() => {
     store,
     nested,
     orientation,
-    transitionStatus: open ? transitionStatus : retainOnClose ? "ending" : undefined,
+    transitionStatus: !open && mounted
+      ? "ending"
+      : open && transitionStatus !== "ending" ? transitionStatus : undefined,
     activationDirection: open ? activationDirection : null,
     delay,
     closeDelay,
@@ -589,6 +603,7 @@ React.useLayoutEffect(() => {
     popupId,
     setPopupId,
     setPopupElement,
+    setExitAnimation,
     positionerElement,
     setPositionerElement,
     viewport,

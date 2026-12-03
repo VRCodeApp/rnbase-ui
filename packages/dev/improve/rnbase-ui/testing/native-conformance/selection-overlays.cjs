@@ -1178,6 +1178,8 @@ const navigationCloseSizeCases = cases(
   "preserves popup size when controlled value closes externally",
   "preserves popup size when controlled value closes externally with keepMounted portal",
 );
+const navigationAnimatedUnmount =
+  "<NavigationMenu.Root /> › prop: actionsRef › unmounts immediately when called while the popup is closing";
 const navigationTriggerSizeCases = cases(
   "<NavigationMenu.Trigger />",
   "handles positioner width correctly",
@@ -1243,6 +1245,7 @@ const dedicatedCases = {
     "navigation-menu-hover-requests.native.test.tsx": navigationTriggerHoverCases,
   },
   "navigation-menu/root/NavigationMenuRoot.test.tsx": {
+    "navigation-menu-exit.native.test.tsx": [navigationAnimatedUnmount],
     "navigation-menu-direction.native.test.tsx": cases(
       "<NavigationMenu.Root /> › interactions",
       "reports %s activation direction when switching in either direction",
@@ -1430,6 +1433,10 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "navigation-menu-exit.native.test.tsx": {
+    "native NavigationMenu exit › finishes automatically after a canceled exit and a subsequent controlled close": 1,
+    "native NavigationMenu exit › honors a controlled close request's manual hold after the native animation finishes": 1,
+  },
   "navigation-menu-placement.native.test.tsx": {
     "native inline NavigationMenu.Positioner › positions a popup under the Root without a Portal": 1,
   },
@@ -1521,6 +1528,12 @@ for (const [file, titles] of Object.entries(navigationFocusResiduals)) {
   }
 }
 for (const { file, titles, remaining } of [
+  {
+    file: "root/NavigationMenuRoot.test.tsx",
+    titles: [navigationAnimatedUnmount],
+    remaining:
+      "The native renderer clears the controlled value, drives a React Native Animated exit, and verifies immediate removal through unmount. DOM Element.getAnimations() and its Web Animations completion promise remain browser assertions. Device animation and removal have not been replayed.",
+  },
   {
     file: "content/NavigationMenuContent.test.tsx",
     titles: navigationContentAfterHydration,
