@@ -3003,7 +3003,7 @@ for (const [file, fixtures] of [
 
 module.exports = {
   behaviorCases,
-  behaviorGaps: [...behaviorGaps, ...sliderCatalog.behaviorGaps],
+  behaviorGaps,
   behaviorResiduals: [
     ...behaviorResiduals,
     ...sliderCatalog.behaviorResiduals,

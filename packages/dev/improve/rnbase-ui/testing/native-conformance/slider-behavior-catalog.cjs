@@ -12,6 +12,7 @@ const controlPath = "slider/control/SliderControl.test.tsx";
 const keyboardFixture = "slider-keyboard.native.test.tsx";
 const behaviorFixture = "slider-behavior.native.test.tsx";
 const focusFixture = "slider-focus.native.test.tsx";
+const labelDestinations = "slider-label-destinations.native.test.tsx";
 const gestureAndLayoutFixture = "slider-remaining.native.test.tsx";
 
 const root = "<Slider.Root />";
@@ -207,6 +208,19 @@ const beforePaint = inSuite(path(alignment, "updates inset positions before the 
 ]);
 const valuePath = "slider/value/SliderValue.test.tsx";
 const associatedValue = path("<Slider.Value />", "associates the output with every thumb input");
+const keyboardInDestination = path(change, "should handle keyboard changes inside a shadow root");
+const labelWithDuplicateId = path(
+  label,
+  "focuses the thumb in its shadow root when the outer document has a matching ID",
+);
+const labelInSeparateDestination = path(
+  label,
+  "focuses a thumb in the light DOM from a label in a shadow root",
+);
+const labelInDetachedRoot = path(
+  label,
+  "does not throw when the label is clicked in a detached React root",
+);
 
 const dedicatedCases = {
   [rootPath]: {
@@ -235,6 +249,7 @@ const dedicatedCases = {
     ],
     [focusFixture]: rootFocus,
     [keyboardFixture]: [...keyboardMappings, ...fixedKeyTitles],
+    [labelDestinations]: [keyboardInDestination],
     [behaviorFixture]: [
       path(root, "warns when max is not greater than min"),
       path(root, "should not break when initial value is out of range"),
@@ -346,6 +361,7 @@ const dedicatedCases = {
     ]),
   },
   [labelPath]: {
+    [labelDestinations]: [labelWithDuplicateId, labelInSeparateDestination, labelInDetachedRoot],
     [behaviorFixture]: inSuite(label, [
       "focuses the registered thumb when composed within a Field",
       "does nothing when a Field slider has no thumb to focus",
@@ -371,6 +387,26 @@ const inputDispatch =
 const validationState =
   "Native error content and the thumb's data-invalid state preserve the validity transitions. The original aria-invalid projection on the nested HTML range input is browser-specific.";
 const behaviorResiduals = [
+  ...residual(
+    labelPath,
+    [labelWithDuplicateId],
+    "Fabric dispatches a focus command to the thumb in the mounted destination despite a matching nativeID in a second root. ShadowRoot.activeElement, browser ID precedence, and OS focus delivery remain open.",
+  ),
+  ...residual(
+    labelPath,
+    [labelInSeparateDestination],
+    "A mounted portaled label requests focus on its owning slider thumb in a separate Fabric root. DOM ShadowRoot portal retargeting, HTML range focus, and OS focus delivery remain open.",
+  ),
+  ...residual(
+    labelPath,
+    [labelInDetachedRoot],
+    "A separate Fabric root exercises the mounted thumb, removal and replacement, and disposal. A click in a detached DOM container and the window ErrorEvent assertion remain browser-only.",
+  ),
+  ...residual(
+    rootPath,
+    [keyboardInDestination],
+    "The destination's mounted thumb receives the Fabric focus and ArrowRight notifications and calls onValueChange once. ShadowRoot KeyboardEvent routing, HTML range focus, and OS keyboard delivery remain open.",
+  ),
   {
     file: `src/${rootPath}`,
     title: path(root, "events", "should not override the event.target on mouse events"),
@@ -536,34 +572,6 @@ const behaviorResiduals = [
   ),
 ];
 
-const behaviorGaps = [
-  [
-    labelPath,
-    path(label, "focuses the thumb in its shadow root when the outer document has a matching ID"),
-    "Requires a DOM shadow root, a duplicate document ID, and ShadowRoot.activeElement.",
-  ],
-  [
-    labelPath,
-    path(label, "focuses a thumb in the light DOM from a label in a shadow root"),
-    "Requires a DOM portal crossing the shadow root to a light-DOM range input.",
-  ],
-  [
-    labelPath,
-    path(label, "does not throw when the label is clicked in a detached React root"),
-    "Clicks a DOM subtree detached from the document and observes window ErrorEvent delivery.",
-  ],
-  [
-    rootPath,
-    path(change, "should handle keyboard changes inside a shadow root"),
-    "Requires DOM shadow-root keyboard and activeElement dispatch.",
-  ],
-].map(([file, title, reason]) => ({
-  file: `src/${file}`,
-  title,
-  status: "browser-only",
-  reason,
-}));
-
 const nativeContracts = {
   "slider-drag.native.test.tsx": {
     "<Slider.Root /> › gives the last used thumb priority when measured thumb bounds overlap": 1,
@@ -582,7 +590,6 @@ const nativeContracts = {
 };
 
 module.exports = {
-  behaviorGaps,
   behaviorResiduals,
   dedicatedCases,
   nativeContracts,

@@ -2797,6 +2797,9 @@ importers:
 
   packages/dev/improve/rnbase-ui/testing/native-conformance:
     devDependencies:
+      '@-/dev.improve.rnbase-ui.testing.native':
+        specifier: workspace:*
+        version: link:../native
       '@babel/core':
         specifier: ^7.29.0
         version: 7.29.16(supports-color@8.1.1)
