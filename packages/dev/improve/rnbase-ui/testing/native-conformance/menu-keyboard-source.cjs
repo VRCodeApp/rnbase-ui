@@ -358,7 +358,10 @@ const menuSubmenuPointerCases = [
 ];
 const submenuHoverKeepsHighlight = `${submenu}keeps the automatic highlight when the keyboard enters a hover-opened submenu`;
 const submenuKeepsTypingOnHover = `${submenu}keeps focus in the submenu input when the pointer crosses the trigger again`;
+const retainedExternalSubmenu =
+  "<Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › prop: filter › keeps externally filtered items while the submenu animates out";
 const menuSubmenuKeyboardCases = [
+  retainedExternalSubmenu,
   submenuHoverKeepsHighlight,
   submenuKeepsTypingOnHover,
   `${submenu}closes with Escape and returns focus to the highlighted trigger`,
@@ -952,7 +955,11 @@ function menuKeyboardEdits(source, _path, wanted) {
         `<Pressable accessibilityRole="${role}" focusable data-test-menu-host="popup-content" ref={observeMenuHost("popup-content", false)}><Text>${custom.children.map(text).join("")}</Text></Pressable>`,
       );
     }
-    if ([...menuRetainedScopingCases, ...menuRetainedQueryCases].includes(title)) {
+    if (
+      [...menuRetainedScopingCases, ...menuRetainedQueryCases, retainedExternalSubmenu].includes(
+        title,
+      )
+    ) {
       const body = test.arguments.find(ts.isArrowFunction).body;
       for (const statement of body.statements) {
         if (text(statement).startsWith("globalThis.BASE_UI_ANIMATIONS_DISABLED")) {
@@ -985,6 +992,33 @@ function menuKeyboardEdits(source, _path, wanted) {
       replace(
         itemNames.body,
         '{ return screen.getAllByRole("menuitem", { includeHiddenElements: true }).map(nativeText); }',
+      );
+    }
+    if (title === retainedExternalSubmenu) {
+      const body = test.arguments.find(ts.isArrowFunction).body;
+      edits.push([
+        body.getStart(source) + 1,
+        body.getStart(source) + 1,
+        "const actionsRef = React.createRef();",
+      ]);
+      const style = findAll(test, ts.isJsxElement).find(
+        (node) => text(node.openingElement.tagName) === "style",
+      );
+      replace(style, "");
+      const submenu = findAll(test, ts.isJsxOpeningElement).find(
+        (node) => text(node.tagName) === "Menu.SubmenuRoot",
+      );
+      edits.push([
+        submenu.tagName.end,
+        submenu.tagName.end,
+        " actionsRef={actionsRef} onOpenChange={(open, details) => { if (!open) details.preventUnmountOnClose(); }}",
+      ]);
+      const folderNames = findAll(test, ts.isFunctionDeclaration).find(
+        (node) => node.name?.text === "getFolderNames",
+      );
+      replace(
+        folderNames.body,
+        '{ return within(screen.getByTestId("submenu-list", { includeHiddenElements: true })).getAllByRole("menuitem", { includeHiddenElements: true }).map(nativeText); }',
       );
     }
     if (filterRenderedTextCases.includes(title)) {
@@ -1393,7 +1427,7 @@ function menuKeyboardEdits(source, _path, wanted) {
             : `pressMenuPointer(${text(arg)}, true)`,
         );
       } else if (
-        title === retainedExternalResults &&
+        (title === retainedExternalResults || title === retainedExternalSubmenu) &&
         ts.isPropertyAccessExpression(call.expression) &&
         call.expression.name.text === "forEach" &&
         text(call.expression.expression) === "popup.getAnimations()"
@@ -1995,6 +2029,7 @@ module.exports = {
   menuScopingKeyboardCases,
   menuRetainedScopingCases,
   menuSubmenuKeyboardCases,
+  retainedExternalSubmenu,
   menuSubmenuPointerCases,
   menuItemKeyboardCases,
   itemPointerCancellation,

@@ -39,6 +39,7 @@ const {
   menuScopingKeyboardCases,
   menuRetainedScopingCases,
   menuSubmenuKeyboardCases,
+  retainedExternalSubmenu,
   menuSubmenuPointerCases,
   menuItemKeyboardCases,
   itemPointerCancellation,
@@ -2250,6 +2251,12 @@ behaviorResiduals.push(
       "Native pointer boundaries and timers run on the rendered menu and submenu. Physical pointer travel and browser mouseout and safe-polygon behavior remain separate checks.",
   })),
 );
+behaviorResiduals.push({
+  file: "src/menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx",
+  title: retainedExternalSubmenu,
+  remaining:
+    "The native renderer holds the ending submenu through preventUnmountOnClose, checks externally filtered rows and the query, and releases through the public unmount action. Browser CSS keyframes and animation completion remain separate.",
+});
 behaviorResiduals.push(
   ...menuPopupBoundaryCases.map((title) => ({
     file: "src/menu/popup/MenuPopup.test.tsx",
