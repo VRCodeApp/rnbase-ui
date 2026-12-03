@@ -1,0 +1,207 @@
+import * as React from "react";
+import { Animated, Easing, NativeModules, Text, View, findNodeHandle } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Tabs } from "@rnbase-ui/react/tabs";
+
+globalThis.BASE_UI_ANIMATIONS_DISABLED = false;
+
+const duration = 2000;
+const cancelDuration = 7200;
+const stamp = "field-tabs-presence-v1";
+
+function useProbe(name, initialOpacity, write) {
+  const [opacity] = React.useState(() => new Animated.Value(initialOpacity));
+  const current = React.useRef(initialOpacity);
+  const host = React.useRef(null);
+  React.useEffect(() => {
+    const id = opacity.addListener(({ value }) => (current.current = value));
+    return () => opacity.removeListener(id);
+  }, [opacity]);
+
+  const record = React.useCallback((event, detail) => write(name, event, detail), [name, write]);
+  const ref = React.useCallback((node) => {
+    if (node === host.current) return;
+    record(node ? "attach" : "detach", findNodeHandle(node ?? host.current));
+    host.current = node;
+  }, [record]);
+
+  function measure(phase) {
+    const node = host.current;
+    if (!node) {
+      record(phase, null);
+      return;
+    }
+    const tag = findNodeHandle(node);
+    const opacityAtRequest = current.current;
+    node.measureInWindow((x, y, width, height) => {
+      record(phase, { tag, x, y, width, height, opacity: Number(opacityAtRequest.toFixed(3)) });
+    });
+  }
+
+  function track(prefix, time = duration) {
+    for (const [phase, delay] of [["early", 200], ["middle", 1050], ["settled", time + 250]]) {
+      setTimeout(() => measure(prefix + "-" + phase), delay);
+    }
+  }
+
+  const animate = React.useCallback((phase, time, replayStale) => (complete) => {
+    record(phase + "-start", Number(current.current.toFixed(3)));
+    const animation = Animated.timing(opacity, {
+      toValue: phase === "enter" ? 1 : 0,
+      duration: time,
+      easing: Easing.linear,
+      useNativeDriver: false,
+    });
+    animation.start(({ finished }) => {
+      record(phase + "-finish", { finished, opacity: Number(current.current.toFixed(3)) });
+      if (finished) complete();
+    });
+    return () => {
+      record(phase + "-cleanup", Number(current.current.toFixed(3)));
+      animation.stop();
+      if (replayStale) {
+        setTimeout(() => {
+          record("stale-complete", null);
+          complete();
+        }, 350);
+      }
+    };
+  }, [opacity, record]);
+
+  return { opacity, record, ref, track, animate };
+}
+
+function Patch({ probe, hostProps, left }) {
+  const { onEnter, onExit, style, ...props } = hostProps;
+  const starting = props["data-starting-style"] !== undefined;
+  const ending = props["data-ending-style"] !== undefined;
+  const { record, opacity } = probe;
+  React.useLayoutEffect(() => {
+    if (starting || ending) record("marker", starting ? "starting" : "ending");
+  }, [starting, ending, record]);
+  return (
+    <Animated.View
+      {...props}
+      collapsable={false}
+      style={[style, {
+        position: "absolute", left, top: 0, width: 96, height: 28,
+        backgroundColor: "black", opacity,
+      }]}
+    />
+  );
+}
+
+function Calibration({ phase }) {
+  return (
+    <View pointerEvents="none">
+      {[phase % 2 ? "black" : "white", "black", "white"].map((backgroundColor, index) => (
+        <View key={index} style={{
+          position: "absolute", left: 12 + 24 * index, top: 0, width: 16, height: 28, backgroundColor,
+        }} />
+      ))}
+    </View>
+  );
+}
+
+function Action({ children, ...props }) {
+  return <Button {...props} style={buttonStyle}><Text>{children}</Text></Button>;
+}
+
+function ErrorLane({ write }) {
+  const [shown, setShown] = React.useState(false);
+  const [phase, setPhase] = React.useState(0);
+  const probe = useProbe("field", 0, write);
+  const { animate } = probe;
+  const enter = React.useMemo(() => animate("enter", duration), [animate]);
+  const exit = React.useMemo(() => animate("exit", duration), [animate]);
+  const activate = (open) => {
+    const action = open ? "show" : "hide";
+    probe.record("tap", action);
+    probe.track(action);
+    setPhase((previous) => previous + 1);
+    setShown(open);
+  };
+  return (
+    <Field.Root>
+        <Calibration phase={phase} />
+        <Field.Control required style={{ position: "absolute", top: 0, left: 344, width: 24, height: 28 }} />
+        <Field.Error
+          match={shown}
+          testID="error-host"
+          ref={probe.ref}
+          onEnter={enter}
+          onExit={exit}
+          render={(hostProps) => <Patch probe={probe} hostProps={hostProps} left={104} />}
+        >
+          <Text style={patchText}>Validation message</Text>
+        </Field.Error>
+        <View style={controlsStyle}>
+          <Action testID="field-show" onPress={() => activate(true)}>Show error</Action>
+          <Action testID="field-hide" onPress={() => activate(false)}>Hide error</Action>
+        </View>
+    </Field.Root>
+  );
+}
+
+function TabsLane({ name, write, cancel = false }) {
+  const [phase, setPhase] = React.useState(0);
+  const one = useProbe(name + "-one", 1, write);
+  const two = useProbe(name + "-two", 0, write);
+  const { animate: animateOne } = one;
+  const { animate: animateTwo } = two;
+  const exit = React.useMemo(() => animateOne("exit", cancel ? cancelDuration : duration, cancel), [animateOne, cancel]);
+  const enter = React.useMemo(() => animateTwo("enter", duration), [animateTwo]);
+
+  return (
+    <Tabs.Root defaultValue="one" onValueChange={(value, details) => {
+      write(name, "tap", { value, reason: details.reason });
+      const action = value === "two" ? "away" : "back";
+      one.track(action, cancel && value === "two" ? cancelDuration : duration);
+      two.track(action);
+      setPhase((previous) => previous + 1);
+    }}>
+      <Calibration phase={phase} />
+      <Tabs.Panel value="one" testID={name + "-one-host"} ref={one.ref} onExit={exit}
+        render={(hostProps) => <Patch probe={one} hostProps={hostProps} left={104} />}>
+        <Text style={patchText}>Panel one</Text>
+      </Tabs.Panel>
+      <Tabs.Panel value="two" testID={name + "-two-host"} ref={two.ref} onEnter={enter}
+        render={(hostProps) => <Patch probe={two} hostProps={hostProps} left={232} />}>
+        <Text style={patchText}>Panel two</Text>
+      </Tabs.Panel>
+      <Tabs.List style={controlsStyle}>
+        <Tabs.Tab value="one" testID={name + "-one"} style={buttonStyle}><Text>One</Text></Tabs.Tab>
+        <Tabs.Tab value="two" testID={name + "-two"} style={buttonStyle}><Text>Two</Text></Tabs.Tab>
+      </Tabs.List>
+    </Tabs.Root>
+  );
+}
+
+const buttonStyle = {
+  backgroundColor: "#e3ecff", paddingHorizontal: 16, height: 42, justifyContent: "center", borderRadius: 5,
+};
+const controlsStyle = { position: "absolute", top: 40, left: 12, right: 12, flexDirection: "row", gap: 12 };
+const patchText = { color: "white", fontSize: 9, position: "absolute", bottom: 2, left: 4 };
+
+export default function App() {
+  const events = React.useRef([]);
+  const start = React.useRef(performance.now());
+  const [report, setReport] = React.useState(null);
+  const write = React.useCallback((row, event, detail) => {
+    events.current.push([row, event, Math.round(performance.now() - start.current), detail]);
+  }, []);
+  return (
+    <View style={{ flex: 1, backgroundColor: "white", paddingTop: 90 }}>
+      <View style={{ height: 126 }}><ErrorLane write={write} /></View>
+      <View style={{ height: 126 }}><TabsLane name="tabs" write={write} /></View>
+      <View style={{ height: 126 }}><TabsLane name="cancel" write={write} cancel /></View>
+      <Action testID="report" onPress={() => setReport(JSON.stringify({
+        stamp, bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
+        renderer: globalThis.nativeFabricUIManager ? "Fabric" : "other",
+        events: events.current,
+      }))}>Report</Action>
+      {report && <Text testID="receipt" accessibilityLabel={report}>Capture ready</Text>}
+    </View>
+  );
+}

@@ -1,0 +1,1186 @@
+{
+  "baseline": {
+    "identity": {
+      "source": "5f9498c30541a7578937830af0e623fee9188a14",
+      "reactArchive": "29f92a57514366f8e0a340e1dceb0b00ab6c31ee261486e3479f54e1b15dd91c",
+      "utilsArchive": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "fixture": "650a080a72e389a482f2c0fef3fa638873feabb47ae4ce5a812bea6ac9c2035a",
+      "modules": {
+        "dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+        "dist/native/field/error/FieldError.native.js": "c7ad04c46d6d0a040cca7235e7dbaad58f6e19e2596bb6ca3d715ac62132e7d4",
+        "dist/native/@exports/tabs/index.js": "bd061c37d88b17a0d25a8e70306a54d9578e611952a988511112cdeb58556b2a",
+        "dist/native/tabs/tab/TabsTab.native.js": "1af1ca6ebd570a62ae60e1cfcc4a6fb76b28528b9d004b2fdb9b07b6c934b4b8",
+        "dist/native/tabs/panel/TabsPanel.native.js": "57b115ccfc41eaa43d883ec96b531ad64a445ded51d7dddb56f1747d2f875fe8"
+      },
+      "device": {
+        "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+        "model": "iPhone 17e",
+        "osVersion": "27.2",
+        "appBundleId": "dev.improve.rnbase.fabric21dff9"
+      },
+      "executable": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322"
+    },
+    "restoration": {
+      "simulator": "Shutdown",
+      "originalAppPreferencesRestored": true,
+      "retainedExecutableUnchanged": true,
+      "metroPort": {
+        "status": "freed",
+        "port": 8087
+      }
+    },
+    "stimLogErrors": 0,
+    "renderer": "Fabric",
+    "fixtureStamp": "field-tabs-presence-v1",
+    "recordingBackend": "simctl recordVideo",
+    "taps": [
+      {
+        "selector": "id=field-show",
+        "x": 63,
+        "y": 151,
+        "gestureMs": 1303
+      },
+      {
+        "selector": "id=field-hide",
+        "x": 175,
+        "y": 151,
+        "gestureMs": 5022
+      },
+      {
+        "selector": "id=tabs-two",
+        "x": 112,
+        "y": 277,
+        "gestureMs": 8732
+      },
+      {
+        "selector": "id=cancel-two",
+        "x": 112,
+        "y": 403,
+        "gestureMs": 12159
+      },
+      {
+        "selector": "id=cancel-one",
+        "x": 41,
+        "y": 403,
+        "gestureMs": 13606
+      },
+      {
+        "selector": "id=report",
+        "x": 195,
+        "y": 489,
+        "gestureMs": 21935
+      }
+    ],
+    "finalSnapshotHosts": {
+      "cancel-one-host": {
+        "x": 104,
+        "y": 342,
+        "width": 96,
+        "height": 28
+      }
+    },
+    "events": [
+      ["tabs-one", "attach", 92, 42],
+      ["cancel-one", "attach", 94, 74],
+      ["tabs-one", "detach", 115, 42],
+      ["cancel-one", "detach", 115, 74],
+      ["tabs-one", "attach", 115, 42],
+      ["cancel-one", "attach", 115, 74],
+      ["field", "tap", 9147, "show"],
+      ["field", "attach", 9154, 114],
+      ["field", "marker", 9154, "starting"],
+      [
+        "field",
+        "show-early",
+        9363,
+        {
+          "tag": 114,
+          "x": 104,
+          "y": 90,
+          "width": 96,
+          "height": 28,
+          "opacity": 0
+        }
+      ],
+      [
+        "field",
+        "show-middle",
+        10214,
+        {
+          "tag": 114,
+          "x": 104,
+          "y": 90,
+          "width": 96,
+          "height": 28,
+          "opacity": 0
+        }
+      ],
+      [
+        "field",
+        "show-settled",
+        11398,
+        {
+          "tag": 114,
+          "x": 104,
+          "y": 90,
+          "width": 96,
+          "height": 28,
+          "opacity": 0
+        }
+      ],
+      ["field", "tap", 12763, "hide"],
+      ["field", "marker", 12768, "ending"],
+      ["field", "detach", 12771, 114],
+      ["field", "hide-early", 12979, null],
+      ["field", "hide-middle", 13814, null],
+      ["field", "hide-settled", 15014, null],
+      [
+        "tabs",
+        "tap",
+        16465,
+        {
+          "value": "two",
+          "reason": "none"
+        }
+      ],
+      ["tabs-one", "detach", 16471, 42],
+      ["tabs-one", "attach", 16471, 42],
+      ["tabs-one", "marker", 16471, "ending"],
+      ["tabs-two", "attach", 16471, 120],
+      ["tabs-two", "marker", 16471, "starting"],
+      ["tabs-one", "detach", 16476, 42],
+      ["tabs-two", "detach", 16476, 120],
+      ["tabs-two", "attach", 16476, 120],
+      ["tabs-two", "detach", 16479, 120],
+      ["tabs-two", "attach", 16479, 120],
+      ["tabs-two", "detach", 16481, 120],
+      ["tabs-two", "attach", 16481, 120],
+      ["tabs-one", "away-early", 16679, null],
+      [
+        "tabs-two",
+        "away-early",
+        16679,
+        {
+          "tag": 120,
+          "x": 232,
+          "y": 216,
+          "width": 96,
+          "height": 28,
+          "opacity": 0
+        }
+      ],
+      ["tabs-one", "away-middle", 17529, null],
+      [
+        "tabs-two",
+        "away-middle",
+        17529,
+        {
+          "tag": 120,
+          "x": 232,
+          "y": 216,
+          "width": 96,
+          "height": 28,
+          "opacity": 0
+        }
+      ],
+      ["tabs-one", "away-settled", 18716, null],
+      [
+        "tabs-two",
+        "away-settled",
+        18716,
+        {
+          "tag": 120,
+          "x": 232,
+          "y": 216,
+          "width": 96,
+          "height": 28,
+          "opacity": 0
+        }
+      ],
+      [
+        "cancel",
+        "tap",
+        19864,
+        {
+          "value": "two",
+          "reason": "none"
+        }
+      ],
+      ["cancel-one", "detach", 19869, 74],
+      ["cancel-one", "attach", 19870, 74],
+      ["cancel-one", "marker", 19870, "ending"],
+      ["cancel-two", "attach", 19870, 126],
+      ["cancel-two", "marker", 19870, "starting"],
+      ["cancel-one", "detach", 19874, 74],
+      ["cancel-two", "detach", 19874, 126],
+      ["cancel-two", "attach", 19874, 126],
+      ["cancel-two", "detach", 19878, 126],
+      ["cancel-two", "attach", 19878, 126],
+      ["cancel-two", "detach", 19880, 126],
+      ["cancel-two", "attach", 19880, 126],
+      ["cancel-one", "away-early", 20079, null],
+      [
+        "cancel-two",
+        "away-early",
+        20079,
+        {
+          "tag": 126,
+          "x": 232,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0
+        }
+      ],
+      ["cancel-one", "away-middle", 20930, null],
+      [
+        "cancel-two",
+        "away-middle",
+        20930,
+        {
+          "tag": 126,
+          "x": 232,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0
+        }
+      ],
+      [
+        "cancel",
+        "tap",
+        21313,
+        {
+          "value": "one",
+          "reason": "none"
+        }
+      ],
+      ["cancel-two", "detach", 21318, 126],
+      ["cancel-one", "attach", 21318, 132],
+      ["cancel-one", "marker", 21318, "starting"],
+      ["cancel-two", "attach", 21318, 126],
+      ["cancel-two", "marker", 21318, "ending"],
+      ["cancel-one", "detach", 21322, 132],
+      ["cancel-two", "detach", 21322, 126],
+      ["cancel-one", "attach", 21322, 132],
+      ["cancel-one", "detach", 21326, 132],
+      ["cancel-one", "attach", 21326, 132],
+      ["cancel-one", "detach", 21328, 132],
+      ["cancel-one", "attach", 21328, 132],
+      [
+        "cancel-one",
+        "back-early",
+        21529,
+        {
+          "tag": 132,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 1
+        }
+      ],
+      ["cancel-two", "back-early", 21529, null],
+      ["cancel-two", "away-settled", 22129, null],
+      [
+        "cancel-one",
+        "back-middle",
+        22364,
+        {
+          "tag": 132,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 1
+        }
+      ],
+      ["cancel-two", "back-middle", 22364, null],
+      [
+        "cancel-one",
+        "back-settled",
+        23564,
+        {
+          "tag": 132,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 1
+        }
+      ],
+      ["cancel-two", "back-settled", 23564, null],
+      [
+        "cancel-one",
+        "away-settled",
+        27314,
+        {
+          "tag": 132,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 1
+        }
+      ]
+    ],
+    "pixels": {
+      "sha256": "a376fc744e555949e66f36a1267da0bf3abc8168b4704f510063eee9e1ef2312",
+      "tapMarkerFrameMs": {
+        "field-show": 2323,
+        "field-hide": 5942,
+        "tabs-away": 9658,
+        "cancel-away": 13047,
+        "cancel-back": 14492
+      },
+      "before": {
+        "field-show": {
+          "requestedMs": 2223,
+          "frameMs": 0,
+          "luma": [253.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "field-hide": {
+          "requestedMs": 5842,
+          "frameMs": 2323,
+          "luma": [0.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "tabs-away": {
+          "requestedMs": 9558,
+          "frameMs": 8370,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-away": {
+          "requestedMs": 12947,
+          "frameMs": 9658,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-back": {
+          "requestedMs": 14392,
+          "frameMs": 13047,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        }
+      },
+      "measuredFrames": {
+        "field-show-early": {
+          "requestedMs": 2539,
+          "frameMs": 2323,
+          "luma": [0.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "field-show-middle": {
+          "requestedMs": 3390,
+          "frameMs": 2323,
+          "luma": [0.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "field-show-settled": {
+          "requestedMs": 4574,
+          "frameMs": 2323,
+          "luma": [0.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "field-hide-early": {
+          "requestedMs": 6158,
+          "frameMs": 5942,
+          "luma": [253.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "field-hide-middle": {
+          "requestedMs": 6993,
+          "frameMs": 5942,
+          "luma": [253.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "field-hide-settled": {
+          "requestedMs": 8193,
+          "frameMs": 5942,
+          "luma": [253.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "tabs-one-away-early": {
+          "requestedMs": 9872,
+          "frameMs": 9658,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "tabs-two-away-early": {
+          "requestedMs": 9872,
+          "frameMs": 9658,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "tabs-one-away-middle": {
+          "requestedMs": 10722,
+          "frameMs": 9658,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "tabs-two-away-middle": {
+          "requestedMs": 10722,
+          "frameMs": 9658,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "tabs-one-away-settled": {
+          "requestedMs": 11909,
+          "frameMs": 9658,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "tabs-two-away-settled": {
+          "requestedMs": 11909,
+          "frameMs": 9658,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "cancel-one-away-early": {
+          "requestedMs": 13262,
+          "frameMs": 13047,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "cancel-two-away-early": {
+          "requestedMs": 13262,
+          "frameMs": 13047,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "cancel-one-away-middle": {
+          "requestedMs": 14113,
+          "frameMs": 13047,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "cancel-two-away-middle": {
+          "requestedMs": 14113,
+          "frameMs": 13047,
+          "luma": [0.0, 0.0, 253.0, 253.0, 253.0],
+          "opacity": [0.0, 0.0]
+        },
+        "cancel-one-back-early": {
+          "requestedMs": 14708,
+          "frameMs": 14492,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-two-back-early": {
+          "requestedMs": 14708,
+          "frameMs": 14492,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-two-away-settled": {
+          "requestedMs": 15312,
+          "frameMs": 14492,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-one-back-middle": {
+          "requestedMs": 15543,
+          "frameMs": 14492,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-two-back-middle": {
+          "requestedMs": 15543,
+          "frameMs": 14492,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-one-back-settled": {
+          "requestedMs": 16743,
+          "frameMs": 14492,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-two-back-settled": {
+          "requestedMs": 16743,
+          "frameMs": 14492,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-one-away-settled": {
+          "requestedMs": 20497,
+          "frameMs": 14492,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        }
+      }
+    }
+  },
+  "candidate": {
+    "identity": {
+      "source": "74e9dd6f22e8c91a0636f00fdcd27b0c0c2ec551",
+      "reactArchive": "a6837f876e291f1d3012be06da1e3c8b24b084744e8cab150f6ffcc799d14d28",
+      "utilsArchive": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "fixture": "650a080a72e389a482f2c0fef3fa638873feabb47ae4ce5a812bea6ac9c2035a",
+      "modules": {
+        "dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+        "dist/native/field/error/FieldError.native.js": "a760189443bbcbe112993459f8bdeca272f54e5574cf84f6a25f812ea5378d44",
+        "dist/native/@exports/tabs/index.js": "bd061c37d88b17a0d25a8e70306a54d9578e611952a988511112cdeb58556b2a",
+        "dist/native/tabs/tab/TabsTab.native.js": "1af1ca6ebd570a62ae60e1cfcc4a6fb76b28528b9d004b2fdb9b07b6c934b4b8",
+        "dist/native/tabs/panel/TabsPanel.native.js": "f320e52e21fde756459af34a4d713fb6c1c262291a83499cfd23a746a19a7620",
+        "dist/native/internals/useNativeAnimation.native.js": "98fe29035f700062ade0ddc604c2b0593d5bb0ab1de36337e08227b5689b2a13"
+      },
+      "device": {
+        "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+        "model": "iPhone 17e",
+        "osVersion": "27.2",
+        "appBundleId": "dev.improve.rnbase.fabric21dff9"
+      },
+      "executable": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322"
+    },
+    "restoration": {
+      "simulator": "Shutdown",
+      "originalAppPreferencesRestored": true,
+      "retainedExecutableUnchanged": true,
+      "metroPort": {
+        "status": "freed",
+        "port": 8085
+      }
+    },
+    "stimLogErrors": 0,
+    "renderer": "Fabric",
+    "fixtureStamp": "field-tabs-presence-v1",
+    "recordingBackend": "simctl recordVideo",
+    "taps": [
+      {
+        "selector": "id=field-show",
+        "x": 63,
+        "y": 151,
+        "gestureMs": 246
+      },
+      {
+        "selector": "id=field-hide",
+        "x": 175,
+        "y": 151,
+        "gestureMs": 4565
+      },
+      {
+        "selector": "id=tabs-two",
+        "x": 112,
+        "y": 277,
+        "gestureMs": 8741
+      },
+      {
+        "selector": "id=cancel-two",
+        "x": 112,
+        "y": 403,
+        "gestureMs": 13084
+      },
+      {
+        "selector": "id=cancel-one",
+        "x": 41,
+        "y": 403,
+        "gestureMs": 16364
+      },
+      {
+        "selector": "id=report",
+        "x": 195,
+        "y": 489,
+        "gestureMs": 24733
+      }
+    ],
+    "finalSnapshotHosts": {
+      "tabs-two-host": {
+        "x": 232,
+        "y": 216,
+        "width": 96,
+        "height": 28
+      },
+      "cancel-one-host": {
+        "x": 104,
+        "y": 342,
+        "width": 96,
+        "height": 28
+      }
+    },
+    "events": [
+      ["tabs-one", "attach", 101, 42],
+      ["cancel-one", "attach", 103, 74],
+      ["tabs-one", "detach", 124, 42],
+      ["cancel-one", "detach", 124, 74],
+      ["tabs-one", "attach", 125, 42],
+      ["cancel-one", "attach", 125, 74],
+      ["field", "tap", 2711, "show"],
+      ["field", "attach", 2717, 114],
+      ["field", "marker", 2717, "starting"],
+      ["field", "enter-start", 2717, 0],
+      [
+        "field",
+        "show-early",
+        2928,
+        {
+          "tag": 114,
+          "x": 104,
+          "y": 90,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.104
+        }
+      ],
+      [
+        "field",
+        "show-middle",
+        3777,
+        {
+          "tag": 114,
+          "x": 104,
+          "y": 90,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.529
+        }
+      ],
+      [
+        "field",
+        "enter-finish",
+        4727,
+        {
+          "finished": true,
+          "opacity": 1
+        }
+      ],
+      [
+        "field",
+        "show-settled",
+        4978,
+        {
+          "tag": 114,
+          "x": 104,
+          "y": 90,
+          "width": 96,
+          "height": 28,
+          "opacity": 1
+        }
+      ],
+      ["field", "tap", 7044, "hide"],
+      ["field", "marker", 7051, "ending"],
+      ["field", "exit-start", 7051, 1],
+      [
+        "field",
+        "hide-early",
+        7261,
+        {
+          "tag": 114,
+          "x": 104,
+          "y": 90,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.895
+        }
+      ],
+      [
+        "field",
+        "hide-middle",
+        8111,
+        {
+          "tag": 114,
+          "x": 104,
+          "y": 90,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.471
+        }
+      ],
+      [
+        "field",
+        "exit-finish",
+        9060,
+        {
+          "finished": true,
+          "opacity": 0
+        }
+      ],
+      ["field", "detach", 9062, 114],
+      ["field", "hide-settled", 9294, null],
+      [
+        "tabs",
+        "tap",
+        11263,
+        {
+          "value": "two",
+          "reason": "none"
+        }
+      ],
+      ["tabs-one", "detach", 11268, 42],
+      ["tabs-one", "attach", 11269, 42],
+      ["tabs-one", "marker", 11269, "ending"],
+      ["tabs-one", "exit-start", 11269, 1],
+      ["tabs-two", "attach", 11269, 120],
+      ["tabs-two", "marker", 11269, "starting"],
+      ["tabs-two", "enter-start", 11269, 0],
+      ["tabs-one", "detach", 11273, 42],
+      ["tabs-two", "detach", 11273, 120],
+      ["tabs-one", "attach", 11273, 42],
+      ["tabs-two", "attach", 11273, 120],
+      ["tabs-two", "detach", 11278, 120],
+      ["tabs-two", "attach", 11278, 120],
+      [
+        "tabs-one",
+        "away-early",
+        11477,
+        {
+          "tag": 42,
+          "x": 104,
+          "y": 216,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.896
+        }
+      ],
+      [
+        "tabs-two",
+        "away-early",
+        11478,
+        {
+          "tag": 120,
+          "x": 232,
+          "y": 216,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.104
+        }
+      ],
+      [
+        "tabs-one",
+        "away-middle",
+        12327,
+        {
+          "tag": 42,
+          "x": 104,
+          "y": 216,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.471
+        }
+      ],
+      [
+        "tabs-two",
+        "away-middle",
+        12327,
+        {
+          "tag": 120,
+          "x": 232,
+          "y": 216,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.529
+        }
+      ],
+      [
+        "tabs-one",
+        "exit-finish",
+        13278,
+        {
+          "finished": true,
+          "opacity": 0
+        }
+      ],
+      [
+        "tabs-two",
+        "enter-finish",
+        13279,
+        {
+          "finished": true,
+          "opacity": 1
+        }
+      ],
+      ["tabs-one", "detach", 13281, 42],
+      ["tabs-two", "detach", 13286, 120],
+      ["tabs-two", "attach", 13286, 120],
+      ["tabs-two", "detach", 13288, 120],
+      ["tabs-two", "attach", 13288, 120],
+      ["tabs-one", "away-settled", 13527, null],
+      [
+        "tabs-two",
+        "away-settled",
+        13527,
+        {
+          "tag": 120,
+          "x": 232,
+          "y": 216,
+          "width": 96,
+          "height": 28,
+          "opacity": 1
+        }
+      ],
+      [
+        "cancel",
+        "tap",
+        15461,
+        {
+          "value": "two",
+          "reason": "none"
+        }
+      ],
+      ["cancel-one", "detach", 15466, 74],
+      ["cancel-one", "attach", 15467, 74],
+      ["cancel-one", "marker", 15467, "ending"],
+      ["cancel-one", "exit-start", 15467, 1],
+      ["cancel-two", "attach", 15467, 126],
+      ["cancel-two", "marker", 15467, "starting"],
+      ["cancel-two", "enter-start", 15467, 0],
+      ["cancel-one", "detach", 15472, 74],
+      ["cancel-two", "detach", 15473, 126],
+      ["cancel-one", "attach", 15473, 74],
+      ["cancel-two", "attach", 15473, 126],
+      ["cancel-two", "detach", 15478, 126],
+      ["cancel-two", "attach", 15478, 126],
+      [
+        "cancel-one",
+        "away-early",
+        15678,
+        {
+          "tag": 74,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.971
+        }
+      ],
+      [
+        "cancel-two",
+        "away-early",
+        15678,
+        {
+          "tag": 126,
+          "x": 232,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.105
+        }
+      ],
+      [
+        "cancel-one",
+        "away-middle",
+        16528,
+        {
+          "tag": 74,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.853
+        }
+      ],
+      [
+        "cancel-two",
+        "away-middle",
+        16528,
+        {
+          "tag": 126,
+          "x": 232,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.53
+        }
+      ],
+      [
+        "cancel-two",
+        "enter-finish",
+        17478,
+        {
+          "finished": true,
+          "opacity": 1
+        }
+      ],
+      [
+        "cancel-two",
+        "away-settled",
+        17727,
+        {
+          "tag": 126,
+          "x": 232,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 1
+        }
+      ],
+      [
+        "cancel",
+        "tap",
+        18794,
+        {
+          "value": "one",
+          "reason": "none"
+        }
+      ],
+      ["cancel-one", "detach", 18800, 74],
+      ["cancel-one", "exit-cleanup", 18801, 0.538],
+      [
+        "cancel-one",
+        "exit-finish",
+        18801,
+        {
+          "finished": false,
+          "opacity": 0.538
+        }
+      ],
+      ["cancel-two", "detach", 18801, 126],
+      ["cancel-one", "attach", 18801, 74],
+      ["cancel-two", "attach", 18801, 126],
+      ["cancel-two", "marker", 18801, "ending"],
+      ["cancel-one", "detach", 18809, 74],
+      ["cancel-two", "detach", 18810, 126],
+      ["cancel-one", "attach", 18810, 74],
+      ["cancel-one", "detach", 18813, 74],
+      ["cancel-one", "attach", 18813, 74],
+      ["cancel-one", "detach", 18815, 74],
+      ["cancel-one", "attach", 18815, 74],
+      [
+        "cancel-one",
+        "back-early",
+        19010,
+        {
+          "tag": 74,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.538
+        }
+      ],
+      ["cancel-two", "back-early", 19010, null],
+      ["cancel-one", "stale-complete", 19160, null],
+      [
+        "cancel-one",
+        "back-middle",
+        19860,
+        {
+          "tag": 74,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.538
+        }
+      ],
+      ["cancel-two", "back-middle", 19860, null],
+      [
+        "cancel-one",
+        "back-settled",
+        21045,
+        {
+          "tag": 74,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.538
+        }
+      ],
+      ["cancel-two", "back-settled", 21045, null],
+      [
+        "cancel-one",
+        "away-settled",
+        22913,
+        {
+          "tag": 74,
+          "x": 104,
+          "y": 342,
+          "width": 96,
+          "height": 28,
+          "opacity": 0.538
+        }
+      ]
+    ],
+    "pixels": {
+      "sha256": "df7f5dfe302baa9e146c823cd1857b5cd598aa156ee74911afcf063b6386f845",
+      "tapMarkerFrameMs": {
+        "field-show": 768,
+        "field-hide": 5092,
+        "tabs-away": 9307,
+        "cancel-away": 13522,
+        "cancel-back": 16850
+      },
+      "before": {
+        "field-show": {
+          "requestedMs": 668,
+          "frameMs": 0,
+          "luma": [253.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "field-hide": {
+          "requestedMs": 4992,
+          "frameMs": 2763,
+          "luma": [0.0, 0.0, 253.0, 0.0],
+          "opacity": [1.0]
+        },
+        "tabs-away": {
+          "requestedMs": 9207,
+          "frameMs": 7098,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-away": {
+          "requestedMs": 13422,
+          "frameMs": 11315,
+          "luma": [253.0, 0.0, 253.0, 0.0, 253.0],
+          "opacity": [1.0, 0.0]
+        },
+        "cancel-back": {
+          "requestedMs": 16750,
+          "frameMs": 16747,
+          "luma": [0.0, 0.0, 253.0, 113.0, 0.0],
+          "opacity": [0.553, 1.0]
+        }
+      },
+      "measuredFrames": {
+        "field-show-early": {
+          "requestedMs": 985,
+          "frameMs": 980,
+          "luma": [0.0, 0.0, 253.0, 224.0],
+          "opacity": [0.115]
+        },
+        "field-show-middle": {
+          "requestedMs": 1834,
+          "frameMs": 1830,
+          "luma": [0.0, 0.0, 253.0, 116.0],
+          "opacity": [0.542]
+        },
+        "field-show-settled": {
+          "requestedMs": 3035,
+          "frameMs": 2763,
+          "luma": [0.0, 0.0, 253.0, 0.0],
+          "opacity": [1.0]
+        },
+        "field-hide-early": {
+          "requestedMs": 5309,
+          "frameMs": 5297,
+          "luma": [253.0, 0.0, 253.0, 25.0],
+          "opacity": [0.901]
+        },
+        "field-hide-middle": {
+          "requestedMs": 6159,
+          "frameMs": 6147,
+          "luma": [253.0, 0.0, 253.0, 133.0],
+          "opacity": [0.474]
+        },
+        "field-hide-settled": {
+          "requestedMs": 7342,
+          "frameMs": 7098,
+          "luma": [253.0, 0.0, 253.0, 253.0],
+          "opacity": [0.0]
+        },
+        "tabs-one-away-early": {
+          "requestedMs": 9521,
+          "frameMs": 9513,
+          "luma": [0.0, 0.0, 253.0, 25.0, 226.0],
+          "opacity": [0.901, 0.107]
+        },
+        "tabs-two-away-early": {
+          "requestedMs": 9522,
+          "frameMs": 9513,
+          "luma": [0.0, 0.0, 253.0, 25.0, 226.0],
+          "opacity": [0.901, 0.107]
+        },
+        "tabs-one-away-middle": {
+          "requestedMs": 10371,
+          "frameMs": 10363,
+          "luma": [0.0, 0.0, 253.0, 133.0, 118.0],
+          "opacity": [0.474, 0.534]
+        },
+        "tabs-two-away-middle": {
+          "requestedMs": 10371,
+          "frameMs": 10363,
+          "luma": [0.0, 0.0, 253.0, 133.0, 118.0],
+          "opacity": [0.474, 0.534]
+        },
+        "tabs-one-away-settled": {
+          "requestedMs": 11571,
+          "frameMs": 11315,
+          "luma": [0.0, 0.0, 253.0, 253.0, 0.0],
+          "opacity": [0.0, 1.0]
+        },
+        "tabs-two-away-settled": {
+          "requestedMs": 11571,
+          "frameMs": 11315,
+          "luma": [0.0, 0.0, 253.0, 253.0, 0.0],
+          "opacity": [0.0, 1.0]
+        },
+        "cancel-one-away-early": {
+          "requestedMs": 13739,
+          "frameMs": 13730,
+          "luma": [0.0, 0.0, 253.0, 6.0, 224.0],
+          "opacity": [0.976, 0.115]
+        },
+        "cancel-two-away-early": {
+          "requestedMs": 13739,
+          "frameMs": 13730,
+          "luma": [0.0, 0.0, 253.0, 6.0, 224.0],
+          "opacity": [0.976, 0.115]
+        },
+        "cancel-one-away-middle": {
+          "requestedMs": 14589,
+          "frameMs": 14580,
+          "luma": [0.0, 0.0, 253.0, 37.0, 116.0],
+          "opacity": [0.854, 0.542]
+        },
+        "cancel-two-away-middle": {
+          "requestedMs": 14589,
+          "frameMs": 14580,
+          "luma": [0.0, 0.0, 253.0, 37.0, 116.0],
+          "opacity": [0.854, 0.542]
+        },
+        "cancel-two-away-settled": {
+          "requestedMs": 15788,
+          "frameMs": 15780,
+          "luma": [0.0, 0.0, 253.0, 80.0, 0.0],
+          "opacity": [0.684, 1.0]
+        },
+        "cancel-one-back-early": {
+          "requestedMs": 17066,
+          "frameMs": 16850,
+          "luma": [253.0, 0.0, 253.0, 116.0, 253.0],
+          "opacity": [0.542, 0.0]
+        },
+        "cancel-two-back-early": {
+          "requestedMs": 17066,
+          "frameMs": 16850,
+          "luma": [253.0, 0.0, 253.0, 116.0, 253.0],
+          "opacity": [0.542, 0.0]
+        },
+        "cancel-one-back-middle": {
+          "requestedMs": 17916,
+          "frameMs": 16850,
+          "luma": [253.0, 0.0, 253.0, 116.0, 253.0],
+          "opacity": [0.542, 0.0]
+        },
+        "cancel-two-back-middle": {
+          "requestedMs": 17916,
+          "frameMs": 16850,
+          "luma": [253.0, 0.0, 253.0, 116.0, 253.0],
+          "opacity": [0.542, 0.0]
+        },
+        "cancel-one-back-settled": {
+          "requestedMs": 19101,
+          "frameMs": 16850,
+          "luma": [253.0, 0.0, 253.0, 116.0, 253.0],
+          "opacity": [0.542, 0.0]
+        },
+        "cancel-two-back-settled": {
+          "requestedMs": 19101,
+          "frameMs": 16850,
+          "luma": [253.0, 0.0, 253.0, 116.0, 253.0],
+          "opacity": [0.542, 0.0]
+        },
+        "cancel-one-away-settled": {
+          "requestedMs": 20974,
+          "frameMs": 16850,
+          "luma": [253.0, 0.0, 253.0, 116.0, 253.0],
+          "opacity": [0.542, 0.0]
+        }
+      }
+    }
+  }
+}
