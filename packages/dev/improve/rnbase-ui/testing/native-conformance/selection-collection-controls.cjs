@@ -174,7 +174,7 @@ function register(path, predicates, options = {}) {
     }
     if (
       path === "toolbar/button/ToolbarButton.test.tsx" &&
-      /(?:Switch|Select) › disabled state$/.test(title)
+      /(?:(?:Switch|Select) › disabled state|Switch › handles interactions)$/.test(title)
     ) {
       remaining.push(
         "The intrinsic HTML button warning applies to the web component. This case checks disabled interaction, native accessibility state and focus eligibility.",
@@ -254,6 +254,8 @@ register(
     /› nested tabs ›/,
     /› popups › works inside/,
     /› keyboard navigation when focus is on a tab ›/,
+    /keeps controlled async activation and focus aligned/,
+    /when focus is inside the tablist, highlight stays put/,
   ],
   {
     keyboard: true,
@@ -276,6 +278,7 @@ register(
     /can fall back to a tab that is focusable when disabled$/,
     /keeps the tab stop on the selected tab when focus is inside the list$/,
     /keeps tracking a successor through subsequent removals$/,
+    /moves the tab stop off a hidden successor/,
   ],
   {
     keyboard: true,
@@ -288,6 +291,7 @@ register(
   "tabs/tab/TabsTab.test.tsx",
   [
     /› keyboard activation ›/,
+    /renders as an anchor and toggles selection/,
     /exposes tab activation direction through the render prop$/,
     /settles when the rendered component recreates its merged ref$/,
   ],
@@ -314,9 +318,14 @@ register(
     /toolbar items can individually disable focusableWhenDisabled$/,
     /keeps an enabled item with focusableWhenDisabled=\{false\} navigable$/,
     /skips a disabled Toolbar.Input with focusableWhenDisabled=\{false\}$/,
+    /moves the initial tab stop off a disabled/,
   ],
   { keyboard: true, textHostQueries: { Link: "link" } },
 );
+
+register("toolbar/link/ToolbarLink.test.tsx", [/renders an anchor$/], {
+  omitDeclarations: ["testCompositeContext", "testToolbarContext"],
+});
 
 register("toolbar/separator/ToolbarSeparator.test.tsx", [
   /uses a %s separator in a %s toolbar$/,
@@ -328,7 +337,7 @@ register(
   [
     /› prop: disabled › disables the button$/,
     /› (Switch|Menu|Select|Dialog|Popover|Toggle and ToggleGroup) › disabled state$/,
-    /› (?:Dialog|Popover|Toggle and ToggleGroup) › handles interactions$/,
+    /› (?:Switch|Dialog|Popover|Toggle and ToggleGroup) › handles interactions$/,
     /› (?:Menu|Select|Popover) › renders a .* trigger$/,
     /› Toggle and ToggleGroup › (?:navigates|skips|supports|disables)/,
   ],
@@ -340,6 +349,7 @@ register(
   [
     /respects caret and selection boundaries in horizontal %s toolbars$/,
     /does not block vertical roving focus when disabled$/,
+    /› rendering NumberField ›/,
   ],
   {
     keyboard: true,
@@ -363,9 +373,65 @@ const indicatorNativeCases = [
   "updates all indicators when a different tab resizes",
   "perf: single tab resize does not fan out excessive indicator rerenders",
 ];
+const indicatorMeasurementCases = [
+  "should account for scroll and border when the tab list is transformed",
+  "accounts for a scrolled container between the tab list and the active tab",
+  "overlays the active tab when an ancestor has a 2D rotation",
+  "overlays the active tab when an ancestor has a size-preserving flip",
+  "sets transformed offsets relative to the tab list when the list is not the offset parent",
+  "overlays the active tab when an ancestor has a 3D rotation (#4837)",
+  "falls back to offset positions when the tab list is scaled to zero",
+];
+const toolbarInteractionCases = {
+  "toolbar/button/ToolbarButton.test.tsx": [
+    "<Toolbar.Button /> › prop: nativeButton › custom element: dispatches real clicks from Space keyboard activation",
+    "<Toolbar.Button /> › prop: nativeButton › custom element: dispatches real clicks from Enter keyboard activation",
+    "<Toolbar.Button /> › prop: disabled › allows hover handlers while blocking activation",
+    "<Toolbar.Button /> › rendering other Base UI components › Dialog › prevents composite keydowns from escaping",
+    "<Toolbar.Button /> › rendering other Base UI components › AlertDialog › handles interactions",
+    "<Toolbar.Button /> › rendering other Base UI components › AlertDialog › prevents composite keydowns from escaping",
+    "<Toolbar.Button /> › rendering other Base UI components › Menu › handles interactions",
+    "<Toolbar.Button /> › rendering other Base UI components › Select › handles interactions",
+  ],
+  "toolbar/input/ToolbarInput.test.tsx": [
+    "<Toolbar.Input /> › pointer interactions › does not steal focus while disabled and becomes pointer-focusable when enabled",
+    "<Toolbar.Input /> › keyboard navigation › orientation: $orientation",
+    "<Toolbar.Input /> › disabled › does not trap keyboard focus when disabled",
+  ],
+};
+const tabsInteractionCases = {
+  "tabs/list/TabsList.test.tsx": ["<Tabs.List /> › can be named via `aria-labelledby`"],
+  "tabs/panel/TabsPanel.test.tsx": [
+    "<Tabs.Panel /> › Suspense integration › renders a panel that suspends when opened with the boundary outside the root",
+  ],
+  "tabs/root/TabsRoot.test.tsx": [
+    "<Tabs.Root /> › prop: onValueChange › when `activateOnFocus = true` should call onValueChange on pointerdown",
+    "<Tabs.Root /> › prop: onValueChange › should not call onValueChange on non-main button clicks",
+  ],
+  "tabs/tab/TabsTab.test.tsx": [
+    "does not activate a disabled tab that is pressed and focused",
+    "does not activate a tab focused by a held secondary-button press",
+    "activates on focus again once a secondary-button press has ended",
+    "activates on focus again once a secondary-button press is cancelled",
+  ].map((title) => `<Tabs.Tab /> › pointer interaction › ${title}`),
+};
 const dedicatedCases = {
+  ...Object.fromEntries(
+    Object.entries(toolbarInteractionCases).map(([file, titles]) => [
+      file,
+      { "toolbar-interactions.native.test.tsx": titles },
+    ]),
+  ),
+  ...Object.fromEntries(
+    Object.entries(tabsInteractionCases).map(([file, titles]) => [
+      file,
+      { "tabs-interactions.native.test.tsx": titles },
+    ]),
+  ),
   [indicatorFile]: {
-    "tabs-indicator.native.test.tsx": indicatorNativeCases.map(indicatorTitle),
+    "tabs-indicator.native.test.tsx": [...indicatorNativeCases, ...indicatorMeasurementCases].map(
+      indicatorTitle,
+    ),
   },
   "accordion/root/AccordionRoot.test.tsx": {
     "disclosure.native.test.tsx": [
@@ -436,6 +502,38 @@ module.exports = {
   },
   behaviorResiduals: [
     ...behaviorResiduals,
+    {
+      file: "src/tabs/tab/TabsTab.test.tsx",
+      title:
+        "<Tabs.Tab /> › prop: nativeButton › renders as an anchor and toggles selection when `nativeButton` is false",
+      remaining:
+        "The native fixture renders the supplied link hosts and verifies selection after pressing one. The HTML anchor tag identity is browser-specific.",
+    },
+    ...Object.entries(toolbarInteractionCases).flatMap(([file, titles]) =>
+      titles.map((title) => ({
+        file: `src/${file}`,
+        title,
+        remaining: title.includes("dispatches real clicks")
+          ? "Both native press callbacks run once. HTML click capture and bubbling and OS keyboard action delivery remain outside the renderer."
+          : / › (?:Dialog|AlertDialog|Menu|Select) › /.test(title)
+            ? "Checks native focus requests, activation and key delivery. System focus transfer and restoration need an emulator run."
+            : title.includes("orientation:") || title.includes("does not trap")
+              ? "Checks native focus requests and delivered key and selection events. System Tab traversal, text selection and hardware key delivery need an emulator run."
+              : "The renderer exercises native handler delivery and state. Real mouse targeting and focus arbitration need a mouse on a device or emulator.",
+      })),
+    ),
+    ...Object.entries(tabsInteractionCases).flatMap(([file, titles]) =>
+      titles
+        .filter(() => file !== "tabs/panel/TabsPanel.test.tsx")
+        .map((title) => ({
+          file: `src/${file}`,
+          title,
+          remaining:
+            file === "tabs/list/TabsList.test.tsx"
+              ? "The label reference resolves to an existing nativeID in the renderer. Confirm the name announced by the platform accessibility service."
+              : "The renderer verifies the delivered native events. Mouse dispatch and focus ordering require an emulator or device with a mouse.",
+        })),
+    ),
     ...indicatorNativeCases.map((title) => ({
       file: `src/${indicatorFile}`,
       title: indicatorTitle(title),
@@ -443,8 +541,47 @@ module.exports = {
         ? "CSS percentage translate longhand and styling variables. Native transform percentages and public position and size are exercised."
         : "Computed CSS custom properties. Native runs assert the same position and dimensions through indicator state and layout props.",
     })),
+    ...indicatorMeasurementCases.map((title) => ({
+      file: `src/${indicatorFile}`,
+      title: indicatorTitle(title),
+      remaining:
+        "Observes resolved indicator size and offsets through the Fabric host measurement contract. Actual transformed layout, scrolling and visual overlap need a device run.",
+    })),
   ],
   behaviorGaps: [
+    {
+      file: "src/toolbar/root/ToolbarRoot.test.tsx",
+      title:
+        "<Toolbar.Root /> › context › allows optional consumers both outside and inside a toolbar",
+      status: "unported-behavior",
+      reason:
+        "The upstream fixture imports useToolbarRootContext directly, which has no public package export. Public toolbar tests exercise inherited orientation through Toolbar.Input and Toolbar.Button.",
+    },
+    ...browserGaps(
+      {
+        "tabs/panel/TabsPanel.test.tsx": [
+          "<Tabs.Panel /> › animations › triggers enter animation via data-starting-style when mounting",
+          "<Tabs.Panel /> › animations › applies data-ending-style before unmount",
+        ],
+      },
+      "The fixtures install CSS transitions and keyframes, observe a DOM transition event and inspect animation attributes before unmount.",
+    ),
+    ...browserGaps(
+      {
+        "tabs/tab/TabsTab.test.tsx": [
+          "<Tabs.Tab /> › prop: nativeButton › renders a react-router Link",
+        ],
+      },
+      "The pinned react-router Link renders an HTML anchor and this fixture queries its href attribute.",
+    ),
+    ...browserGaps(
+      {
+        "toolbar/input/ToolbarInput.test.tsx": [
+          "<Toolbar.Input /> › pointer interactions › prevents click default actions while disabled",
+        ],
+      },
+      "The case toggles a browser input with type=checkbox through the HTML click default action. Native Toolbar.Input renders a TextInput.",
+    ),
     ...browserGaps(
       hiddenUntilFoundGaps,
       "HTML hidden=until-found and browser find-in-page behavior",

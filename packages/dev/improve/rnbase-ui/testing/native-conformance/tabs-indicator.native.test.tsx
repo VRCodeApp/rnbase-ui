@@ -1,6 +1,6 @@
 import * as React from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Tabs } from "@rnbase-ui/react/tabs";
 
 function rect(x: number, y: number, width: number, height: number) {
@@ -90,8 +90,191 @@ function expectPosition(
   });
 }
 
+type LayoutRef = React.ComponentRef<typeof View>;
+type LayoutPart = "outer" | "list" | "scroller" | "tab" | "indicator";
+
+async function renderMeasuredTabs({
+  transform,
+  nestedScroll = false,
+  borderedScrollList = false,
+  outerOffsetParent = false,
+  scaleZero = false,
+}: {
+  transform: ViewStyle["transform"];
+  nestedScroll?: boolean;
+  borderedScrollList?: boolean;
+  outerOffsetParent?: boolean;
+  scaleZero?: boolean;
+}) {
+  const parts = new Map<LayoutPart, LayoutRef>();
+  const frames = new Map<LayoutPart, ReturnType<typeof rect>>([
+    ["outer", rect(0, 0, 430, 120)],
+    ["list", rect(40, 12, 300, 64)],
+    ["scroller", rect(40, 12, 200, 64)],
+    ["tab", rect(200, 20, 80, 32)],
+  ]);
+  const scroll = { list: 0, scroller: 0 };
+  const layoutState = callback();
+
+  // Jest has no Fabric layout. Supply untransformed measurements and separate
+  // viewport rectangles so the indicator drives its real relative layout path.
+  function attach(part: LayoutPart, parent?: LayoutPart) {
+    return (node: LayoutRef | null) => {
+      if (!node) return;
+      parts.set(part, node);
+      const isList = part === "list";
+      const isScroller = part === "scroller";
+      Object.defineProperties(node, {
+        parentElement: { configurable: true, get: () => parent && parts.get(parent) },
+        offsetParent: {
+          configurable: true,
+          get: () => part === "indicator" && parts.get(outerOffsetParent ? "outer" : "list"),
+        },
+        isConnected: { configurable: true, value: true },
+        tagName: {
+          configurable: true,
+          value: isScroller || (isList && borderedScrollList) ? "RCTScrollView" : "RCTView",
+        },
+        scrollLeft: {
+          configurable: true,
+          get: () => (isList ? scroll.list : isScroller ? scroll.scroller : 0),
+        },
+        clientLeft: { configurable: true, value: isList && borderedScrollList ? 6 : 0 },
+        clientTop: { configurable: true, value: isList && borderedScrollList ? 4 : 0 },
+        scrollWidth: { configurable: true, value: isList && borderedScrollList ? 504 : 300 },
+        scrollHeight: { configurable: true, value: 64 },
+        getBoundingClientRect: {
+          configurable: true,
+          value: () => (scaleZero ? rect(0, 0, 0, 0) : rect(400, 300, 180, 110)),
+        },
+        measureLayout: {
+          configurable: true,
+          value(
+            relative: LayoutRef,
+            success: (x: number, y: number, width: number, height: number) => void,
+            failure: () => void,
+          ) {
+            const originPart = [...parts.entries()].find(([, node]) => relative === node)?.[0];
+            const origin = originPart && frames.get(originPart);
+            const measured = frames.get(part);
+            if (origin && measured) {
+              success(
+                measured.x - origin.x,
+                measured.y - origin.y,
+                measured.width,
+                measured.height,
+              );
+            } else {
+              failure();
+            }
+          },
+        },
+      });
+    };
+  }
+
+  const tabs = (
+    <>
+      <Tabs.Tab value={1}>One</Tabs.Tab>
+      <Tabs.Tab value={2}>Two</Tabs.Tab>
+      <Tabs.Tab value={3} ref={attach("tab", nestedScroll ? "scroller" : "list")}>
+        Three
+      </Tabs.Tab>
+    </>
+  );
+  await render(
+    <View ref={attach("outer")} style={{ transform }}>
+      <Tabs.Root value={3}>
+        <Tabs.List ref={attach("list", "outer")} testID="list">
+          {nestedScroll ? <View ref={attach("scroller", "list")}>{tabs}</View> : tabs}
+          <Tabs.Indicator
+            ref={attach("indicator", "list")}
+            style={layoutState}
+            testID="indicator"
+          />
+        </Tabs.List>
+      </Tabs.Root>
+    </View>,
+  );
+
+  async function expectLayout(left: number, top: number, x = left, y = top) {
+    await waitFor(() => {
+      expect(layoutState.mock.lastCall?.[0]).toMatchObject({
+        activeTabPosition: { left, top },
+        activeTabSize: { width: 80, height: 32 },
+      });
+      const indicator = screen.getByTestId("indicator", { includeHiddenElements: true });
+      const style = StyleSheet.flatten(indicator.props.style);
+      expect(style?.display).not.toBe("none");
+      expect(style).toMatchObject({
+        position: "absolute",
+        left: x,
+        top: y,
+        width: 80,
+        height: 32,
+      });
+    });
+  }
+  return { scroll, expectLayout, layoutState };
+}
+
 describe("<Tabs.Indicator />", () => {
   describe("rendering", () => {
+    it("should account for scroll and border when the tab list is transformed", async () => {
+      const { scroll, expectLayout, layoutState } = await renderMeasuredTabs({
+        transform: [{ scale: 1.5 }],
+        borderedScrollList: true,
+      });
+      await expectLayout(154, 4);
+      scroll.list = 80;
+      await layout("list", rect(40, 12, 300, 64));
+      await expectLayout(154, 4);
+      expect(layoutState.mock.lastCall?.[0].activeTabPosition?.right).toBe(270);
+    });
+
+    it("accounts for a scrolled container between the tab list and the active tab", async () => {
+      const { scroll, expectLayout } = await renderMeasuredTabs({
+        transform: [],
+        nestedScroll: true,
+      });
+      await expectLayout(160, 8);
+      scroll.scroller = 40;
+      await expectLayout(120, 8);
+    });
+
+    it("overlays the active tab when an ancestor has a 2D rotation", async () => {
+      const { expectLayout } = await renderMeasuredTabs({ transform: [{ rotate: "40deg" }] });
+      await expectLayout(160, 8);
+    });
+
+    it("overlays the active tab when an ancestor has a size-preserving flip", async () => {
+      const { expectLayout } = await renderMeasuredTabs({ transform: [{ scaleX: -1 }] });
+      await expectLayout(160, 8);
+    });
+
+    it("sets transformed offsets relative to the tab list when the list is not the offset parent", async () => {
+      const { expectLayout } = await renderMeasuredTabs({
+        transform: [{ rotate: "40deg" }],
+        outerOffsetParent: true,
+      });
+      await expectLayout(160, 8, 200, 20);
+    });
+
+    it("overlays the active tab when an ancestor has a 3D rotation (#4837)", async () => {
+      const { expectLayout } = await renderMeasuredTabs({
+        transform: [{ perspective: 600 }, { rotateY: "35deg" }],
+      });
+      await expectLayout(160, 8);
+    });
+
+    it("falls back to offset positions when the tab list is scaled to zero", async () => {
+      const { expectLayout } = await renderMeasuredTabs({
+        transform: [{ scale: 0 }],
+        scaleZero: true,
+      });
+      await expectLayout(160, 8);
+    });
+
     it("should set CSS variables corresponding to the active tab", async () => {
       const indicators = [callback()];
       await render(<Fixture indicators={indicators} />);

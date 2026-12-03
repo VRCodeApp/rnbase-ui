@@ -1,5 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { useRender } from "@rnbase-ui/react/use-render";
+import { Platform } from "react-native";
+import { nativePress } from "#fixture";
 
 export const ARROW_UP = "ArrowUp";
 export const ARROW_DOWN = "ArrowDown";
@@ -169,5 +171,14 @@ export async function controlKeyboard(sequence) {
     const from = focused;
     if (!release) await controlKeyDown(from, { ...modifiers, key });
     if (!hold) await bubbleKey(from, "keyUp", { ...modifiers, key });
+  }
+}
+
+export async function controlEnter() {
+  const target = focused;
+  await controlKeyboard("[Enter]");
+  if (Platform.OS === "android") {
+    // Android delivers a native press after Enter on focusable clickable views.
+    await nativePress(target);
   }
 }

@@ -1,5 +1,5 @@
 const ts = require("typescript-js");
-const { callName, findAll } = require("#upstream");
+const { callName, findAll, testName } = require("#upstream");
 
 function collectionControlsEdits({
   retainedPanel,
@@ -72,6 +72,14 @@ function collectionControlsEdits({
           replace(node, `nativeHostId(${node.expression.getText(source)}, true)`);
         }
 
+        if (
+          path.startsWith("tabs/") &&
+          ts.isPropertyAccessExpression(node) &&
+          node.name.text === "tabIndex"
+        ) {
+          replace(node, `nativeTabStop(${node.expression.getText(source)})`);
+        }
+
         if (!ts.isCallExpression(node)) continue;
         const name = callName(node.expression);
         const args = node.arguments.map((arg) => arg.getText(source)).join(", ");
@@ -93,6 +101,13 @@ function collectionControlsEdits({
           if (ts.isCallExpression(assertion) && callName(assertion.expression) === "expect") {
             const host = assertion.arguments[0].getText(source);
             const attr = node.arguments[0].text;
+            if (path.startsWith("tabs/") && attr === "tabIndex") {
+              replace(
+                node,
+                `expect(nativeTabStop(${host})).toBe(${node.arguments[1].getText(source)})`,
+              );
+              continue;
+            }
             if (path.startsWith("toolbar/") && attr === "disabled") {
               helpers.add("hasNativeFocusEligibility");
               replace(node, `expect(hasNativeFocusEligibility(${host})).toBe(${not})`);
@@ -112,7 +127,8 @@ function collectionControlsEdits({
         if (
           path.startsWith("toolbar/button/") &&
           node.getText(source).startsWith("expect(console.error)") &&
-          test.arguments[0]?.text === "disabled state"
+          (test.arguments[0]?.text === "disabled state" ||
+            testName(test).endsWith("Switch › handles interactions"))
         ) {
           replace(node, "undefined");
           continue;
@@ -144,6 +160,16 @@ function collectionControlsEdits({
           replace(node, "flushMicrotasks()");
           continue;
         }
+        if (
+          path === "tabs/tab/TabsTab.test.tsx" &&
+          node.getText(source) === "expect(tabs[0].tagName).toBe('A')"
+        ) {
+          replace(
+            node,
+            `expect(tabs.map((tab) => tab.props.testID)).toEqual(["#overview", "#details"])`,
+          );
+          continue;
+        }
         if (!keyboard) continue;
         if (
           path === "tabs/root/TabsRoot.test.tsx" &&
@@ -162,7 +188,23 @@ function collectionControlsEdits({
           const start = node.parent.getStart(source);
           edits.push([start, start, "await controlFocus(button);\n"]);
         }
-        if (name === "user.keyboard" || name === "user.tab") {
+        if (
+          name === "user.keyboard" &&
+          path === "toolbar/button/ToolbarButton.test.tsx" &&
+          testName(test).endsWith("Switch › handles interactions") &&
+          node.arguments[0]?.text === "[Enter]"
+        ) {
+          helpers.add("controlEnter");
+          replace(node, awaited(node, "controlEnter()"));
+        } else if (
+          name === "user.keyboard" &&
+          path === "toolbar/input/ToolbarInput.test.tsx" &&
+          testName(test).includes("› rendering NumberField ›") &&
+          node.arguments[0]?.getText(source).startsWith("`[${ARROW_")
+        ) {
+          const key = node.arguments[0].templateSpans[0].expression.getText(source);
+          replace(node, awaited(node, `nativeKeyPress(input, { key: ${key} })`));
+        } else if (name === "user.keyboard" || name === "user.tab") {
           replace(
             node,
             awaited(node, `controlKeyboard(${name === "user.tab" ? '"[Tab]"' : args})`),
@@ -294,6 +336,12 @@ function collectionControlsEdits({
         (node) => ts.isJsxSelfClosingElement(node) && node.tagName.getText(source) === "a",
       )) {
         replace(node.tagName, "ControlAnchor");
+        const href = node.attributes.properties.find(
+          (prop) => ts.isJsxAttribute(prop) && prop.name.getText(source) === "href",
+        )?.initializer;
+        if (href && ts.isStringLiteral(href)) {
+          edits.push([node.attributes.end, node.attributes.end, ` testID=${href.getText(source)}`]);
+        }
       }
     }
     if (path === "tabs/indicator/TabsIndicator.test.tsx") {

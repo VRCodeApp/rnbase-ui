@@ -141,11 +141,13 @@ const metadata = React.useMemo(
           "const tabPanelId",
           `const layoutRevision = React.useRef(0);
 
+const pointer = React.useRef<{ id: number; button: number; activated: boolean } | null>(null);
+
 React.useLayoutEffect(() => {
-    if (active && !disabled && index >= 0 && focusedTab.current == null) {
+    if (active && !disabled && !hidden && index >= 0 && focusedTab.current == null) {
       onHighlightedIndexChange(index);
     }
-  }, [active, disabled, focusedTab, index, onHighlightedIndexChange]);
+  }, [active, disabled, hidden, focusedTab, index, onHighlightedIndexChange]);
 
 React.useLayoutEffect(
     () => () => {
@@ -169,6 +171,14 @@ React.useLayoutEffect(
           activationDirection: "none",
         }),
       );
+      return true;
+    }
+    return false;
+  }
+
+function releasePointer(event: React.PointerEvent<HTMLElement>) {
+    if (pointer.current?.id === event.nativeEvent.pointerId) {
+      pointer.current = null;
     }
   }`,
         );
@@ -190,8 +200,33 @@ React.useLayoutEffect(
         id,
         "aria-controls": getTabPanelIdByValue(value),
         "aria-selected": active,
-        onClick: activate,
+        onClick(event: React.SyntheticEvent) {
+          const button = (event.nativeEvent as Partial<React.MouseEvent>).button;
+          const gesture = pointer.current;
+          pointer.current = null;
+          if ((button == null || button === 0) && !gesture?.activated && !gesture?.button) {
+            activate(event);
+          }
+        },
+        onPointerDown(event: React.PointerEvent<HTMLElement>) {
+          const { button, pointerId, pointerType } = event.nativeEvent;
+          if (pointerType !== "mouse") return;
+          pointer.current = {
+            id: pointerId,
+            button,
+            activated: button === 0 && activateOnFocus && activate(event),
+          };
+        },
+        onPointerCancel: releasePointer,
+        onPointerLeave(event: React.PointerEvent<HTMLElement>) {
+          // A mouse released elsewhere won't emit pointerup here.
+          releasePointer(event);
+        },
+        onPointerUp(event: React.PointerEvent<HTMLElement>) {
+          if (!pointer.current?.activated) releasePointer(event);
+        },
         onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+          pointer.current = null;
           const key = event.nativeEvent?.key ?? event.key;
           if (
             COMPOSITE_KEYS.has(key) &&
@@ -205,11 +240,12 @@ React.useLayoutEffect(
         },
         onFocus(event: React.FocusEvent<HTMLElement>) {
           focusedTab.current = value;
-          if (activateOnFocus) {
+          if (activateOnFocus && !pointer.current) {
             activate(event);
           }
         },
         onBlur() {
+          pointer.current = null;
           if (focusedTab.current === value) {
             focusedTab.current = null;
           }
