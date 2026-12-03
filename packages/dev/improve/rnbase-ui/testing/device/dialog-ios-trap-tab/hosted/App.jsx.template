@@ -1,0 +1,116 @@
+import * as React from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Input } from "@rnbase-ui/react/input";
+
+function Fixture({ phase }) {
+  const [events, setEvents] = React.useState([]);
+  const [focused, setFocused] = React.useState(false);
+  const log = (name) => setEvents((previous) => [...previous, name]);
+  const trap = phase !== "nonmodal";
+  const outsideEditor = !trap || phase === "outside-control";
+  return (
+    <View style={styles.screen}>
+      <PortalHost>
+        <Button testID="outside-before" onClick={() => log("outside-before")}>
+          Outside before
+        </Button>
+        <Dialog.Root defaultOpen modal={trap ? "trap-focus" : false}>
+          <Dialog.Portal>
+            <View style={{ display: "contents" }}>
+              <Dialog.Popup testID="dialog-popup" style={styles.popup}>
+                <Input
+                  testID="first-input"
+                  accessibilityLabel="First input"
+                  style={styles.editor}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                {phase === "disabled" && (
+                  <Button disabled testID="disabled-button" onClick={() => log("disabled-click")}>
+                    Disabled
+                  </Button>
+                )}
+                {phase !== "removed" && (
+                  <Button
+                    testID="second-button"
+                    accessibilityLabel="Second"
+                    style={[styles.button, focused && styles.focused]}
+                    onFocus={() => {
+                      setFocused(true);
+                      log("focus");
+                    }}
+                    onBlur={() => {
+                      setFocused(false);
+                      log("blur");
+                    }}
+                    onKeyDown={(event) => {
+                      log(`key:${event.nativeEvent.key ?? event.key}`);
+                      if (phase === "key-canceled") event.preventDefault();
+                    }}
+                    onAccessibilityTap={() => log("accessibility-tap")}
+                    onPress={(event) => {
+                      log("press");
+                      if (phase === "press-canceled") event.preventDefault();
+                    }}
+                    onClick={() => log("click")}
+                  >
+                    Second
+                  </Button>
+                )}
+              </Dialog.Popup>
+            </View>
+          </Dialog.Portal>
+        </Dialog.Root>
+        <Button testID="outside-after" onClick={() => log("outside-after")}>
+          Outside after
+        </Button>
+        <Text
+          testID={`phase-${phase}`}
+          accessible
+          accessibilityLabel={JSON.stringify({
+            events,
+            focused,
+            fabric: !!global.nativeFabricUIManager,
+          })}
+        >
+          {phase}
+        </Text>
+        {focused && <View testID="button-focus-style" style={styles.marker} />}
+        {outsideEditor && (
+          <TextInput
+            testID="outside-editor"
+            accessibilityLabel="Outside editor"
+            multiline
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={styles.editor}
+          />
+        )}
+      </PortalHost>
+    </View>
+  );
+}
+
+export default function App({ phase }) {
+  return phase === "idle" ? null : <Fixture key={phase} phase={phase} />;
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingTop: 74, paddingHorizontal: 20, gap: 8, backgroundColor: "white" },
+  popup: {
+    position: "absolute",
+    top: 248,
+    left: 20,
+    right: 20,
+    gap: 6,
+    padding: 12,
+    backgroundColor: "#dbeafe",
+  },
+  editor: { minHeight: 42, padding: 8, borderWidth: 1, backgroundColor: "white" },
+  button: { minHeight: 38, padding: 6, borderWidth: 1 },
+  focused: { backgroundColor: "#00ff00" },
+  marker: { width: 12, height: 12, backgroundColor: "#00ff00" },
+});
