@@ -3056,12 +3056,18 @@ const popoverFocusOut =
   "<Popover.Root /> › when using $name › non-modal focus transitions › closes as soon as focus leaves the popup on pointer down outside";
 const popoverNestedMenu =
   "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover content tabbable after closing a nested menu with $name using a shared container";
+const popoverRetainedFocus =
+  "<Popover.Root /> › when using $name › focus management › restores temporarily disabled focus before focusing a reopened keepMounted popover";
 const popoverDetachedGuards =
   "<Popover.Root /> › multiple detached triggers › renders focus guards around the active detached trigger and reports it on close";
 Object.assign(dedicatedCases[popoverRootFile], {
   "popover-attachment-races.native.test.tsx": popoverAttachment,
   "popover-hover-sessions.native.test.tsx": popoverHoverSessions,
-  "popover-focus-boundaries.native.test.tsx": [popoverFocusOut, popoverNestedMenu],
+  "popover-focus-boundaries.native.test.tsx": [
+    popoverFocusOut,
+    popoverNestedMenu,
+    popoverRetainedFocus,
+  ],
 });
 Object.assign(dedicatedCases[popoverDetachedRootFile], {
   "popover-attachment-races.native.test.tsx": popoverTriggerRaces,
@@ -3112,6 +3118,12 @@ for (const { file, titles, remaining } of [
     titles: [popoverNestedMenu],
     remaining:
       "All three trigger arrangements and both dismissal keys use a shared PortalHost, explicitly focus the item, and verify dismissal, focus return to the nested trigger, and the visible Save control. Automatic initial item focus and physical Tab to Save remain unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverRetainedFocus],
+    remaining:
+      "All three arrangements check that the retained native popup closes when the following input gains focus and issues a fresh focus request for the same inside button after a mouse reopen. The fixture delivers the outside focus event directly. Physical forward Tab and OS focus delivery remain unverified.",
   },
   {
     file: popoverDetachedRootFile,

@@ -57,7 +57,7 @@ export default definePatch({
       `
 import { Platform } from 'react-native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';
-import { getNativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
+import { getNativeFocusTarget, NativeInitialFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { dismissNativeKeyboardEscape, getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { PreviewCardStore } from '../../preview-card/store/PreviewCardStore';
 import { isNativePopupTriggerHost } from '../../rn-host.native';
@@ -150,7 +150,28 @@ import { NativePortalDestinationContext } from '../../utils/popups/portal/Native
       (node) => node.field("name")?.text() === "FloatingFocusManager",
       "Popover focus manager",
     );
-    addAfter(focusManager.field("name")!, " restorePreviousTrigger");
+    addAfter(
+      focusManager.field("name")!,
+      " restorePreviousTrigger initialFocusCandidates={focusCandidates}",
+    );
+    addAfter(
+      one(
+        "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
+      ),
+      "\n  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());",
+    );
+    const managerElement = findKind(
+      "jsx_element",
+      (node) => node.text().startsWith("<FloatingFocusManager"),
+      "Popover focus manager element",
+    );
+    const managerStart = managerElement.range().start.index;
+    edits.push({
+      startPos: managerStart,
+      endPos: managerStart,
+      insertedText: "<NativeInitialFocusContext.Provider value={focusCandidates}>",
+    });
+    addAfter(managerElement, "</NativeInitialFocusContext.Provider>");
     addAfter(
       focusManager.field("name")!,
       " preserveFocusOnFocusOut={Platform.OS === 'android' && finalFocus === undefined}",

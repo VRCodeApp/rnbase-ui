@@ -1,9 +1,10 @@
 import * as React from "react";
+import { Button } from "@rnbase-ui/react/button";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Popover } from "@rnbase-ui/react/popover";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { Platform, TextInput } from "react-native";
+import { AccessibilityInfo, Platform, TextInput } from "react-native";
 import {
   flushOverlayCloseFocus,
   focusFixtureInput,
@@ -25,6 +26,84 @@ afterAll(flushOverlayCloseFocus);
 
 describe("<Popover.Root />", () => {
   describe.each(arrangements)("when using $name", ({ detached, multiple }) => {
+    describe("focus management", () => {
+      it("restores temporarily disabled focus before focusing a reopened keepMounted popover", async () => {
+        jest.replaceProperty(Platform, "OS", "android");
+        const focusRequests = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent");
+        const handle = detached ? Popover.createHandle() : undefined;
+        const anchor = <Popover.Trigger handle={handle}>Toggle</Popover.Trigger>;
+        const nextInput = <TextInput testID="after" />;
+        const change = jest.fn();
+        await renderUnderPortalHost(
+          <>
+            <TextInput accessibilityLabel="Before" />
+            {detached && anchor}
+            {detached && nextInput}
+            {multiple && <Popover.Trigger handle={handle}>Another trigger</Popover.Trigger>}
+            <Popover.Root handle={handle} onOpenChange={change}>
+              {!detached && anchor}
+              {!detached && nextInput}
+              <Popover.Portal keepMounted>
+                <Popover.Positioner testID="popup-positioner">
+                  <Popover.Popup testID="popup">
+                    <Button testID="inside">Inside</Button>
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          </>,
+        );
+        const trigger = screen.getByRole("button", { name: "Toggle" });
+        const after = screen.getByTestId("after");
+        async function pressTrigger() {
+          await nativePointer(trigger, "pointerDown", { pointerType: "mouse" });
+          await fireEvent.press(trigger, {
+            nativeEvent: { type: "click", pointerType: "mouse", detail: 1 },
+          });
+        }
+        async function expectInsideFocus(inside: ReturnType<typeof screen.getByTestId>) {
+          const insideHost = nativePublicHost(inside);
+          await waitFor(() => {
+            const [target, event] = focusRequests.mock.calls.at(-1) ?? [];
+            expect(target === insideHost).toBe(true);
+            expect(event).toBe("focus");
+          });
+        }
+
+        await pressTrigger();
+        await placeNestedFixturePopover("Toggle", "popup");
+        const inside = screen.getByTestId("inside");
+        const popup = screen.getByTestId("popup");
+        await expectInsideFocus(inside);
+        await nativeBubble(inside, "onFocusCapture", { nativeEvent: {} });
+        await nativeBubble(inside, "onFocus", { nativeEvent: {} });
+
+        // The renderer has no Tab traversal. Deliver the focus event on the
+        // same outside host that the upstream case reaches using forward Tab.
+        const blur = await focusFixtureInput(after);
+        try {
+          await nativeBubble(after, "onFocusCapture", { nativeEvent: { type: "focus" } });
+          expect(nativeFocusObserved(after)).toBe(true);
+          await waitFor(() => expect(popup).not.toHaveProp("data-open"));
+          expect(screen.getByTestId("popup", { includeHiddenElements: true })).toBe(popup);
+          expect(change).toHaveBeenLastCalledWith(
+            false,
+            expect.objectContaining({ reason: "focus-out" }),
+          );
+        } finally {
+          await blur();
+        }
+
+        focusRequests.mockClear();
+        await pressTrigger();
+        expect(screen.getByTestId("inside")).toBe(inside);
+        expect(screen.getByTestId("popup")).toBe(popup);
+        expect(popup).toHaveProp("data-open", "");
+        expect(inside).not.toHaveProp("focusable", false);
+        await expectInsideFocus(inside);
+      });
+    });
+
     describe("nested menu interactions", () => {
       it.each([
         { name: "Escape", closeKey: "Escape" },
