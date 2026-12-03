@@ -1551,6 +1551,9 @@ const submenuTriggerRemainingCases = {
 const submenuTriggerSuite = "<Menu.SubmenuTrigger />";
 const submenuScreenReaderSuite = `${submenuTriggerSuite} with a screen reader press`;
 const submenuNativeFixture = "menu-submenu-trigger.native.test.tsx";
+const submenuFixtureTitles = Object.keys(submenuScreenReaderCases).map(
+  (title) => `${submenuScreenReaderSuite} › ${title}`,
+);
 
 const dedicatedCases = {
   [submenuTriggerPath]: {
@@ -1559,8 +1562,8 @@ const dedicatedCases = {
     ),
   },
   [submenuScreenReaderPath]: {
-    [submenuNativeFixture]: Object.keys(submenuScreenReaderCases).map(
-      (title) => `${submenuScreenReaderSuite} › ${title}`,
+    [submenuNativeFixture]: submenuFixtureTitles.filter(
+      (title) => !menuSubmenuAccessibilityCases.includes(title),
     ),
   },
   [menuPopupEntryFile]: { "menu-popup-entry.native.test.tsx": menuPopupEntryCases },
@@ -1832,6 +1835,12 @@ for (const [path, fixtures] of Object.entries(selectFollowup.dedicatedCases)) {
 }
 
 const nativeContracts = {
+  // The generated upstream tests own these mappings. Keep the separate native responder replays.
+  [submenuNativeFixture]: Object.fromEntries(
+    submenuFixtureTitles
+      .filter((title) => menuSubmenuAccessibilityCases.includes(title))
+      .map((title) => [title, 1]),
+  ),
   "menu-indicator-exit.native.test.tsx": Object.fromEntries(
     menuIndicatorEntries.map(({ suite }) => [`${suite} › ${menuIndicatorInterruption}`, 1]),
   ),
@@ -1945,20 +1954,12 @@ behaviorResiduals.push(
   },
 );
 behaviorResiduals.push(
-  ...[
-    ["src/menu/root/MenuRoot.test.tsx", menuRootAccessibilityCases],
-    [
-      "src/menu/submenu-trigger/MenuSubmenuTrigger.screenReaderPress.test.tsx",
-      menuSubmenuAccessibilityCases,
-    ],
-  ].flatMap(([file, titles]) =>
-    titles.map((title) => ({
-      file,
-      title,
-      remaining:
-        "The renderer delivers Android's registered accessibility activate action to a public native host. Browser-synthesized pointer and click delivery, and physical assistive-technology activation, remain separate assertions.",
-    })),
-  ),
+  ...menuRootAccessibilityCases.map((title) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer delivers Android's registered accessibility activate action to a public native host. Browser-synthesized pointer and click delivery, and physical assistive-technology activation, remain separate assertions.",
+  })),
 );
 behaviorResiduals.push(
   {
