@@ -1457,6 +1457,8 @@ const menuHoverRequests = [
   "reopens immediately when re-hovering the trigger during its close transition",
   "leaves focus outside the menu when a keepMounted submenu reopens on hover",
 ].map((title) => `<Menu.Root /> › open change requests › ${title}`);
+const menuHoverGap =
+  "<Menu.Root /> › hover opening › stays open while the pointer crosses the gap from the trigger to the popup";
 const menuPopupEntryCases = [
   "plays the enter transition for a submenu that is open when its parent opens",
   "plays the enter transition for a controlled-open submenu when its parent opens",
@@ -1826,6 +1828,7 @@ const dedicatedCases = {
   "menu/root/MenuRoot.test.tsx": {
     "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
+    "menu-hover-gap.native.test.tsx": [menuHoverGap],
   },
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -2491,6 +2494,12 @@ behaviorResiduals.push(
       "Native pointer boundaries and timers run on the rendered menu and submenu. Physical pointer travel and browser mouseout and safe-polygon behavior remain separate checks.",
   })),
 );
+behaviorResiduals.push({
+  file: "src/menu/root/MenuRoot.test.tsx",
+  title: menuHoverGap,
+  remaining:
+    "The renderer measures the positioned native gap, delivers each outside movement and the popup entry, and verifies the menu survives the close timer. Physical pointer travel speed and browser safe-polygon behavior remain separate checks.",
+});
 behaviorResiduals.push({
   file: "src/menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx",
   title: retainedExternalSubmenu,
