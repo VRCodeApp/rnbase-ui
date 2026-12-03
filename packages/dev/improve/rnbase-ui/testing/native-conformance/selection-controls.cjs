@@ -1148,7 +1148,16 @@ const behaviorCases = {
   },
 };
 
+const fieldsetLegendHydration =
+  "<Fieldset.Legend /> › sets `aria-labelledby` after hydration without a custom legend id";
+
 const dedicatedCases = {
+  "fieldset/legend/FieldsetLegend.test.tsx": {
+    "fieldset-server.native.test.tsx": [
+      "<Fieldset.Legend /> › does not set `aria-labelledby` during SSR when legend is absent",
+      fieldsetLegendHydration,
+    ],
+  },
   ...choiceControls.dedicatedCases,
   "number-field/input/NumberFieldInput.test.tsx": {
     "number-field-form.native.test.tsx": [
@@ -1670,6 +1679,12 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: "src/fieldset/legend/FieldsetLegend.test.tsx",
+    title: fieldsetLegendHydration,
+    remaining:
+      "The server assigns the legend an ID before the group links to it. A fresh native mount links the group to its generated legend ID. Hydration of the same server tree remains open.",
+  },
   {
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title: "<NumberField /> › prop: inputMode › should set the inputMode to numeric",
