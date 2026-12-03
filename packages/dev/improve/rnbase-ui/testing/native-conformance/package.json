@@ -51,6 +51,7 @@
     "#select-scroll-fixture": "./select-scroll-fixture.jsx",
     "#select-scroll-source": "./select-scroll-source.cjs",
     "#selection-collection-controls": "./selection-collection-controls.cjs",
+    "#selection-focus-test-helpers": "./selection-focus-test-helpers.cjs",
     "#selection-collections": "./selection-collections.cjs",
     "#selection-controls": "./selection-controls.cjs",
     "#selection-overlays": "./selection-overlays.cjs",

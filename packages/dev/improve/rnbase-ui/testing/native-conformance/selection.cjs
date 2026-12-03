@@ -9,6 +9,7 @@ const lanes = [
   require("#selection-private-list"),
   require("#combobox-private-selection"),
   require("#selection-private-pointer"),
+  require("#selection-focus-test-helpers"),
 ];
 
 function mergeCatalog(name, core) {

@@ -18,6 +18,7 @@ const { privateComboboxDisposition } = require("#combobox-private-selection");
 const { popupUtilityDisposition } = require("#selection-popup-utilities");
 const { privateListDisposition } = require("#selection-private-list");
 const { privatePointerDisposition } = require("#selection-private-pointer");
+const { focusTestHelperDisposition } = require("#selection-focus-test-helpers");
 const { sharedCases, sharedGaps } = require("#shared-selection");
 const { temporalRows } = require("#temporal-cases");
 const {
@@ -192,6 +193,7 @@ function behaviorRows(file, source) {
       privateComboboxDisposition(file, title) ??
       privateListDisposition(file, title) ??
       privatePointerDisposition(file, title) ??
+      focusTestHelperDisposition(file, title) ??
       popupUtilityDisposition(file, title) ??
       (!families.has(family) || family === "use-render" ? utilityDisposition(file, title) : {});
     const row = {
@@ -610,10 +612,15 @@ function attachNativeResults(report, results) {
     failed: results.numFailedTests,
     pending: results.numPendingTests + (results.numTodoTests ?? 0),
     mappedRuns: report.cases
-      .filter((row) => row.status !== "native-contract")
+      .filter(
+        (row) => row.status !== "native-contract" && row.coverageScope !== "test-infrastructure",
+      )
       .reduce((sum, row) => sum + (row.nativeResults?.length ?? 0), 0),
     nativeContractRuns: report.cases
       .filter((row) => row.status === "native-contract")
+      .reduce((sum, row) => sum + (row.nativeResults?.length ?? 0), 0),
+    testInfrastructureRuns: report.cases
+      .filter((row) => row.coverageScope === "test-infrastructure")
       .reduce((sum, row) => sum + (row.nativeResults?.length ?? 0), 0),
     mappingMismatches: report.cases.filter((row) => row.runMismatch).length,
     duplicateMappings,
@@ -637,12 +644,14 @@ function checkResults(results) {
     pending,
     mappedRuns,
     nativeContractRuns,
+    testInfrastructureRuns,
     mappingMismatches,
     duplicateMappings,
     unmatchedTests,
   } = report.jest;
   console.log(
-    `Native conformance mapped ${mappedRuns} upstream runs and ${nativeContractRuns} native-only runs ` +
+    `Native conformance mapped ${mappedRuns} upstream product runs, ${nativeContractRuns} native-only runs, ` +
+      `and ${testInfrastructureRuns} test infrastructure runs ` +
       `(${passed} passed, ${failed} failed, ${pending} pending).`,
   );
   if (
@@ -650,7 +659,7 @@ function checkResults(results) {
     pending ||
     duplicateMappings ||
     unmatchedTests.length ||
-    mappedRuns + nativeContractRuns !== passed + failed + pending
+    mappedRuns + nativeContractRuns + testInfrastructureRuns !== passed + failed + pending
   ) {
     const files = new Set(
       report.cases.filter((row) => row.runMismatch).map((row) => row.nativeFile),

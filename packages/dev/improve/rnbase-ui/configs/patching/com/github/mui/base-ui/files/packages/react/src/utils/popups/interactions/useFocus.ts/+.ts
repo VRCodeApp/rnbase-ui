@@ -61,6 +61,7 @@ function useTriggerWindowFocus(
   store: PopupInteractionStore,
   elementRef: React.RefObject<Element | null> | undefined,
   enabled: boolean,
+  cancelPendingFocus: () => void,
 ) {
   const visit = React.useRef<TriggerFocusVisit | null>(null);
   const frame = React.useRef<number | null>(null);
@@ -99,6 +100,8 @@ function useTriggerWindowFocus(
       if (!current || current.element !== elementRef?.current) return;
       if (inactive) {
         if (!store.select("open") && (!current.blurred || current.closedOnBlur)) {
+          // AppState can arrive without a host blur, leaving an earlier focus delay pending.
+          cancelPendingFocus();
           clearFrame();
           current.restoring = true;
         }
@@ -131,7 +134,7 @@ function useTriggerWindowFocus(
       clearFrame();
       visit.current = null;
     };
-  }, [clearFrame, elementRef, enabled, expireAfterFrame, store]);
+  }, [cancelPendingFocus, clearFrame, elementRef, enabled, expireAfterFrame, store]);
 
   return {
     onFocus(event: React.FocusEvent) {
@@ -179,7 +182,7 @@ function useTriggerWindowFocus(
         body.replace(
           "React . useEffect ( ( ) => { const",
           `const windowFocus = useTriggerWindowFocus(
-    store, triggerElementRef, enabled && preserveWindowDismissal,
+    store, triggerElementRef, enabled && preserveWindowDismissal, timeout.clear,
   );
   const onFocus = useStableCallback((event: React.FocusEvent) => {
     if (windowFocus.onFocus(event) || isNativeEventPrevented(event)) {
