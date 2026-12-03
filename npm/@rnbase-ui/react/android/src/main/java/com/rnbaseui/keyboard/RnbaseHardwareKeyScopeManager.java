@@ -46,6 +46,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setMenuTrigger(trigger);
   }
 
+  @ReactProp(name = "popoverTabBindings")
+  public void setPopoverTabBindings(ReactViewGroup view, ReadableArray bindings) {
+    ((RnbaseHardwareKeyScope) view).setPopoverTabBindings(bindings);
+  }
+
   @ReactProp(name = "dialogKeyboardMode")
   public void setDialogKeyboardMode(ReactViewGroup view, String mode) {
     ((RnbaseHardwareKeyScope) view).dialogKeyboard.setMode(mode);

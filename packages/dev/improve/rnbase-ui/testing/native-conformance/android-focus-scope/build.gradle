@@ -17,6 +17,9 @@ tasks.register('unpackFocusScope', Sync) {
     from(tarTree(resources.gzip(tarball.get()))) {
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseDialogKeyboard.java'
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScope.java'
+        include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScopeManager.java'
+        include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseMenuKeyboard.java'
+        include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbasePopoverKeyboard.java'
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseToastKeyboard.java'
         include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseReadOnlyInput.java'
     }
@@ -24,6 +27,7 @@ tasks.register('unpackFocusScope', Sync) {
 }
 
 sourceSets.test.java.srcDir(nativeSources.map { it.dir('package/android/src/main/java') })
+sourceSets.test.java.srcDir('../device/menu-tab')
 tasks.named('compileTestJava') {
     dependsOn 'unpackFocusScope'
 }

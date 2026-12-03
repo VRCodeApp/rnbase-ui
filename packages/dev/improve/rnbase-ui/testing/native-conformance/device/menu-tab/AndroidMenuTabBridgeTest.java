@@ -45,7 +45,7 @@ import org.robolectric.annotation.Implements;
 public class AndroidMenuTabBridgeTest {
   @Implements(value = UIManagerHelper.class, isInAndroidSdk = false)
   public static class EventBridge {
-    private static final List<Event<?>> events = new ArrayList<>();
+    static final List<Event<?>> events = new ArrayList<>();
 
     @Implementation
     protected static EventDispatcher getEventDispatcherForReactTag(ReactContext context, int tag) {

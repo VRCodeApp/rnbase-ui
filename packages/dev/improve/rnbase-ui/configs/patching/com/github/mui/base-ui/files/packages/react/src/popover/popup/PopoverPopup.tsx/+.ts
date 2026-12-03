@@ -56,6 +56,7 @@ export default definePatch({
       importFrom("../../utils/popups/focus/FloatingFocusManager"),
       `
 import { Platform } from 'react-native';
+import { NativePopoverTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';
 import { getNativeFocusTarget, NativeInitialFocusContext, NativeOverlayFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { dismissNativeKeyboardEscape, getNativeDismissalStore, nativeOverlayDescendantContains, nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
@@ -180,7 +181,52 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
       one(
         "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
       ),
-      "\n  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());\n  const popupElement = store.useState('popupElement');",
+      `
+  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());
+  const popupElement = store.useState('popupElement');
+  const tabBoundary = React.useContext(NativePopoverTabContext);
+  const pendingTabReturn = React.useRef<(() => void) | null>(null);
+  React.useLayoutEffect(() => {
+    function finishIfClosed() {
+      if (store.select('open')) return;
+      const finish = pendingTabReturn.current;
+      pendingTabReturn.current = null;
+      if (store.select('openChangeReason') === REASONS.focusOut) finish?.();
+    }
+    finishIfClosed();
+    return finishIfClosed;
+  }, [open, store]);
+  React.useLayoutEffect(() => {
+    if (!tabBoundary || !open || disabled || openReason === REASONS.triggerHover ||
+        (modal !== false && hasClosePart)) return undefined;
+    const popupTag = nativeHardwareMenuTag(popupElement);
+    const triggerTag = nativeHardwareMenuTag(activeTriggerElement);
+    if (popupTag == null || triggerTag == null) return undefined;
+
+    return tabBoundary.register({
+      popupTag,
+      triggerTag,
+      onTab(event, restoreTrigger) {
+        const owner = getNativeDismissalStore();
+        if (pendingTabReturn.current || !store.select('open') || (owner && owner !== store)) return;
+        const details = createChangeEventDetails(REASONS.focusOut, event as KeyboardEvent);
+        const interactions = focusScope?.current.interactions;
+        store.setOpen(false, details);
+        if (details.isCanceled || finalFocus !== undefined) return;
+
+        function finishClose() {
+          queueMicrotask(() => {
+            if (!store.select('open') && focusScope?.current.interactions === interactions) restoreTrigger();
+          });
+        }
+
+        // An accepted controlled close may wait for the next open prop.
+        if (store.select('open')) pendingTabReturn.current = finishClose;
+        else finishClose();
+      },
+    });
+  }, [activeTriggerElement, disabled, finalFocus, focusScope, hasClosePart, modal, open, openReason, popupElement, store, tabBoundary]);
+`,
     );
     const managerElement = findKind(
       "jsx_element",

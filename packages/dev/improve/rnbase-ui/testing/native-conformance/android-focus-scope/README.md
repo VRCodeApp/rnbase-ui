@@ -1,4 +1,4 @@
-# Android same-frame popup focus
+# Android popup keyboard focus
 
 This JVM replay covers the Android trap variant of the pinned FloatingFocusManager declaration at line 982. The renderer test in the parent directory checks that opening the public Dialog mounts the three controls under the armed trap and closing it disarms the scope.
 
@@ -17,3 +17,11 @@ gradle --offline --no-daemon -p packages/dev/improve/rnbase-ui/testing/native-co
 ```
 
 The JVM replay establishes dispatched focus in the mounted Android model. Physical key delivery through a Fabric Activity, native drawing and screen readers, default modal window traversal, and the browser's DOM focus guards remain separate assertions.
+
+## Empty Popover keyboard chain
+
+The same command also runs the Menu boundary tests and the Popover empty-chain tests. It extracts the shared scope, manager, and each keyboard policy from the packed React tarball. The dependency jars used for the combined check include RN's resource classes, React Android, Kotlin stdlib, FBJNI, NativeLoader, SoLoader, Fresco's fbcore, infer annotation, Guava, and the AndroidX and test jars listed above.
+
+The JVM mounts focusable RN hosts representing an already focused popup and trigger. It dispatches ordinary Tab and Shift+Tab through the real Android scope. A forward close runs the guarded native return command and focuses the trigger once. A backward close retains trigger focus without that command. A held key and the release after disarming the registration cannot dispatch a second close. Additional controls cover a populated chain with a raw EditText, explicit editor focus after a close request, wrong direction, and modified Tab. The combined Menu and Dialog suites check their existing boundary precedence.
+
+The packed renderer covers the component half in both applicable trigger arrangements. It checks the native registration, the exact close event, the same popup during a held exit, one return from the popup, and zero requests from the focused trigger. Independent controls cover vetoes in both directions and a controlled close awaiting the new prop. The retained APK predates this capability. Physical delivery with the new bridge, automatic Android input focus at opening, same-tree hosts outside PortalHost, and the pinned browser focus guards remain separate.

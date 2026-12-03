@@ -3130,6 +3130,13 @@ const popoverReverseExit = cases(
   "closes and moves focus before the trigger when tabbing backward from the focused trigger",
   "moves focus to the element preceding the trigger when tabbing backward from the trigger while open",
 );
+const popoverEmptyFocusGroup =
+  "non-modal focus transitions › with no other tabbable element on the page";
+const popoverEmptyFocus = cases(
+  "<Popover.Root /> › when using $name › " + popoverEmptyFocusGroup,
+  "does not loop focus between guards when tabbing out of the popup",
+  "does not loop focus between guards when shift-tabbing out of the trigger",
+);
 const popoverTriggerFile = "popover/trigger/PopoverTrigger.test.tsx";
 const popoverHoverTraversal = cases(
   "<Popover.Trigger /> › opened by hover",
@@ -3149,6 +3156,12 @@ dedicatedCases[popoverTriggerFile][popoverTraversalFixture] = [
   },
 ];
 Object.assign(dedicatedCases[popoverRootFile], {
+  "popover-empty-tab.native.test.tsx": popoverEmptyFocus.map((title, index) => ({
+    title,
+    line: index === 0 ? 1800 : 1823,
+    parameterTitles: () =>
+      ["contained triggers", "detached triggers"].map((name) => title.replace("$name", name)),
+  })),
   [popoverTraversalFixture]: [
     ...popoverForwardTraversal,
     ...popoverReverseReentry,
@@ -3172,6 +3185,10 @@ nativeContracts[popoverTraversalFixture] = {
   "<Popover.Root /> › when using $name › accepted trigger focus › keeps the popup open when the outside focus dismissal is canceled": 3,
   "<Popover.Root /> › when using $name › accepted trigger focus › does not close when focus moves entirely within the underlay": 3,
   "native Popover with no other focusable host › $name › leaves Tab unconsumed at $origin without a destination": 4,
+};
+nativeContracts["popover-empty-tab.native.test.tsx"] = {
+  "native Popover empty keyboard boundary › honors a veto for Tab from the %s": 2,
+  "native Popover empty keyboard boundary › waits for a controlled close before returning focus": 1,
 };
 nativeContracts["popover-subtree-focus.native.test.tsx"] = {
   "<Popover.Root /> › when using $name › nested focus vetoes › keeps the popover open when it vetoes an accepted transition out of both popups": 3,
@@ -3211,6 +3228,12 @@ for (const { file, titles, remaining } of [
     titles: popoverReverseExit,
     remaining:
       "All three arrangements close on the preceding input's accepted focus after the pinned one- or two-step reverse sequence. They preserve that input focus, and the one-step exit has an independent veto. Physical reverse traversal and the browser focus-guard checkpoint remain open.",
+  },
+  {
+    file: popoverRootFile,
+    titles: popoverEmptyFocus,
+    remaining:
+      "Both applicable arrangements close through the mounted hardware callback with the expected trigger focus and without a repeated request during exit. The API 35 JVM replays ordinary Tab and Shift+Tab from the two focused hosts. The source skips multiple detached triggers. Physical delivery with the new Android bridge, automatic Android input focus on open, hosts outside PortalHost, and DOM guard behavior remain unverified.",
   },
   {
     file: popoverTriggerFile,
