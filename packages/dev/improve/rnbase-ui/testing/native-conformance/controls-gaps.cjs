@@ -135,11 +135,6 @@ const behaviorGaps = [
     "Requires temporarily disabling CSS scroll-snap during a DOM track press.",
   ),
   ...gaps(
-    "scroll-area/thumb/ScrollAreaThumb.test.tsx",
-    / › scroll snap › .*viewport scroll snap/,
-    "Requires reading and restoring a viewport's CSS scroll-snap-type during pointer capture.",
-  ),
-  ...gaps(
     "scroll-area/viewport/ScrollAreaViewport.test.tsx",
     / › subtree animations › | › without the Web Animations API › /,
     "Requires DOM subtree animations and the Web Animations API.",

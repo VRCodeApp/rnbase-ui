@@ -1247,6 +1247,8 @@ const dedicatedCases = {
       "<ScrollArea.Thumb /> › horizontal dragging › uses the negative RTL range and clears scrolling on pointer cancel",
       "<ScrollArea.Thumb /> › ends a drag whose release was missed instead of scrolling on hover",
       "<ScrollArea.Thumb /> › clears horizontal scrolling state on pointer cancel",
+      "<ScrollArea.Thumb /> › scroll snap › disables viewport scroll snap while dragging and restores it on release",
+      "<ScrollArea.Thumb /> › scroll snap › restores viewport scroll snap on pointer cancel",
       "<ScrollArea.Thumb /> › scroll snap › ignores a second pointer while a drag is active",
     ],
   },
@@ -1654,6 +1656,7 @@ const nativeContracts = {
     "Slider native touch ownership › preserves responder transfer to an ancestor after a second contact": 1,
   },
   "scroll-area-gestures.native.test.tsx": {
+    "<ScrollArea.Thumb /> › scroll snap › restores the latest snap offsets and paging policy when the thumb detaches": 1,
     "<ScrollArea.Scrollbar /> › track pointer down › keeps the measured overflowing viewport stationary without a mounted thumb": 1,
     "<ScrollArea.Scrollbar /> › track pointer down › finishes an active gesture when the thumb detaches from its mounted track": 1,
     "<ScrollArea.Scrollbar /> › track pointer down › finishes an active track gesture when its viewport detaches": 1,
@@ -2364,9 +2367,22 @@ const behaviorResiduals = [
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    title:
+      "<ScrollArea.Thumb /> › scroll snap › disables viewport scroll snap while dragging and restores it on release",
+    remaining:
+      "The mounted ScrollView suspends its snap interval for the owning scrollbar responder and restores it on release. Browser pointer capture and CSS scroll-snap, and the platform’s final settled offset, remain open.",
+  },
+  {
+    file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    title: "<ScrollArea.Thumb /> › scroll snap › restores viewport scroll snap on pointer cancel",
+    remaining:
+      "The mounted ScrollView suspends its snap interval for the owning scrollbar responder and restores it on termination. Browser pointer capture and CSS scroll-snap, and the platform’s final settled offset, remain open.",
+  },
+  {
+    file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
     title: "<ScrollArea.Thumb /> › scroll snap › ignores a second pointer while a drag is active",
     remaining:
-      "Second-contact grant and release do not replace the active native responder. CSS snap changes during DOM pointer capture are a browser assertion.",
+      "Second-contact grant and release leave native snapping disabled until the owning contact releases. Browser pointer capture and CSS snap restoration remain open.",
   },
   {
     file: "src/scroll-area/viewport/ScrollAreaViewport.test.tsx",

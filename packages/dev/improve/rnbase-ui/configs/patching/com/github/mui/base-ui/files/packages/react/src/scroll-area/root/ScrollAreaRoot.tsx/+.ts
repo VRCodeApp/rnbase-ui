@@ -106,7 +106,17 @@ const relevantOffset = React.useRef({ x: 0, y: 0 });
 
 const commands = React.useRef<ScrollAreaRootContext["commands"]["current"]>({});
 
-const scrollbarGestures = React.useRef({ x: 0, y: 0 });
+const [scrollbarDragCounts, setScrollbarDragCounts] = React.useState({ x: 0, y: 0 });
+
+// Momentum callbacks can arrive before React commits the responder change.
+const scrollbarGestures = React.useRef(scrollbarDragCounts);
+
+const changeScrollbarGesture = useStableCallback((axis: Axis, delta: 1 | -1) => {
+    const previous = scrollbarGestures.current;
+    const next = { ...previous, [axis]: previous[axis] + delta };
+    scrollbarGestures.current = next;
+    setScrollbarDragCounts(next);
+  });
 
 const xTimeout = useTimeout();
 
@@ -265,6 +275,8 @@ const showEdge = (distance: number, key: "xStart" | "xEnd" | "yStart" | "yEnd") 
         direction,
         commands,
         scrollbarGestures,
+        scrollbarDragCounts,
+        changeScrollbarGesture,
         update,
         beginScroll,
         endScroll,

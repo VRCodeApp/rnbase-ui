@@ -109,11 +109,14 @@ type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;`,
     onMomentumScrollEnd,
     onScrollEndDrag,
     scrollEnabled,
+    pagingEnabled,
+    snapToInterval,
+    snapToOffsets,
     nestedScrollEnabled = true,
     ...elementProps
   } = componentProps;
 
-const { commands, direction, metrics, scrollbarGestures, update, beginScroll, endScroll, state } =
+const { commands, direction, metrics, scrollbarGestures, scrollbarDragCounts, update, beginScroll, endScroll, state } =
     useScrollAreaRootContext();
 
 const twoAxes = horizontal === undefined;
@@ -266,6 +269,9 @@ const inner = twoAxes ? (
     props: [
       {
         ...scrollProps(outerAxis),
+        ...(scrollbarDragCounts[outerAxis] > 0
+          ? { pagingEnabled: false }
+          : { pagingEnabled, snapToInterval, snapToOffsets }),
         style: { direction },
         children: inner,
         contentContainerStyle: twoAxes ? undefined : contentContainerStyle,
