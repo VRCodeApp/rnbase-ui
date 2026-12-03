@@ -131,7 +131,10 @@ function convertSource(file, source, omittedTests) {
       ]);
       continue;
     }
-    if (specifier === "./testUtils" && file === "hydration.test.tsx") {
+    if (
+      specifier === "./testUtils" &&
+      ["hydration.test.tsx", "visuallyHidden.test.tsx"].includes(file)
+    ) {
       edits.push([node.getStart(source), node.end, ""]);
       continue;
     }
@@ -187,14 +190,27 @@ function plan(directory) {
     const omittedTests = [];
     for (const test of tests) {
       const titles = exactTitles(test, source);
-      const exception = fileExceptions.get(titles[0]);
-      if (exception && titles.length !== 1) {
-        throw new Error(`Expected one utility title for exception ${titles[0]}`);
+      if (!titles.length) throw new Error(`No title rows for ${file}:${lineOf(test, source)}`);
+      const dispositions = titles.map((title) => {
+        const exception = fileExceptions.get(title);
+        fileExceptions.delete(title);
+        const openReason = reason ?? exception?.open;
+        return {
+          status: openReason ? "open" : exception?.partial ? "partial" : "native",
+          reason: openReason ?? exception?.partial,
+        };
+      });
+      const [disposition] = dispositions;
+      const mismatchedRow = dispositions.findIndex(
+        (row) => row.status !== disposition.status || row.reason !== disposition.reason,
+      );
+      if (mismatchedRow !== -1) {
+        throw new Error(
+          `Different utility dispositions in one declaration in ${file}: ${titles[0]} and ${titles[mismatchedRow]}`,
+        );
       }
-      fileExceptions.delete(titles[0]);
-      const openReason = reason ?? exception?.open;
-      const status = openReason ? "open" : exception?.partial ? "partial" : "native";
-      if (openReason) omittedTests.push(test);
+      const { status, reason: caseReason } = disposition;
+      if (status === "open") omittedTests.push(test);
       cases.push({
         file: `${prefix}${file}`,
         line: lineOf(test, source),
@@ -202,8 +218,12 @@ function plan(directory) {
         parameterRows: titles.length,
         originalTitles: titles,
         status,
-        ...(!openReason && { nativeFile, nativeTitleVariants: titles, exactNativeTitles: true }),
-        ...((openReason ?? exception?.partial) && { reason: openReason ?? exception.partial }),
+        ...(status !== "open" && {
+          nativeFile,
+          nativeTitleVariants: titles,
+          exactNativeTitles: true,
+        }),
+        ...(caseReason && { reason: caseReason }),
       });
     }
     if (fileExceptions.size) {

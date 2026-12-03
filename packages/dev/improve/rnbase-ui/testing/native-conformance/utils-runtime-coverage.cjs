@@ -25,12 +25,29 @@ const replay = [
   "useMergedRefs.test.tsx",
   "useControlled.test.tsx",
   "store/ReactStore.test.tsx",
+  "visuallyHidden.test.tsx",
 ];
 
-const open = {
-  "visuallyHidden.test.tsx":
-    "Requires CSS scrollWidth/clientWidth, page scrollY after HTML input focus, or getBoundingClientRect at the viewport edge.",
-};
+const open = {};
+
+const visuallyHiddenDevice = "See ../device/visually-hidden/README.md for iPhone measurements.";
+const visuallyHiddenRows = {};
+const directions = ["ltr", "rtl"];
+for (const name of ["visuallyHidden", "visuallyHiddenInputPinned"]) {
+  const suite = `visuallyHidden › ${name}`;
+  for (const scroller of directions) {
+    for (const content of directions) {
+      visuallyHiddenRows[
+        `${suite} › does not overflow a ${scroller} scroller with ${content} content`
+      ] = {
+        partial: `Checks native host styles for this pair of layout directions. The original browser scrollWidth and clientWidth assertions require CSS layout. ${visuallyHiddenDevice}`,
+      };
+    }
+  }
+  visuallyHiddenRows[`${suite} › does not scroll the page when focused`] = {
+    partial: `Checks programmatic focus and blur in React Native TextInput state with the hidden style applied. The original window.scrollY assertion requires browser page scrolling. ${visuallyHiddenDevice}`,
+  };
+}
 
 const fabricHydration =
   "Checks the server ID and a fresh native mount. Same-tree Fabric hydration remains open.";
@@ -82,6 +99,12 @@ const exceptions = {
     "useId with the React 17 id fallback › matches the server markup on the first client render": {
       partial:
         "Checks absence of the server ID and the first native render, then observes the generated ID after mount. Same-tree Fabric hydration and execution on React 17 remain open.",
+    },
+  },
+  "visuallyHidden.test.tsx": {
+    ...visuallyHiddenRows,
+    "visuallyHidden › places visuallyHidden just above the viewport": {
+      partial: `Checks absolute positioning, a top of -1 and height of 1 on a native Text host. The original viewport-relative getBoundingClientRect assertion requires browser geometry. ${visuallyHiddenDevice}`,
     },
   },
 };

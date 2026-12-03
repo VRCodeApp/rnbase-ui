@@ -277,6 +277,115 @@ function idleSource(text) {
   return `import { stubGlobal, unstubAllGlobals } from "#utils-runtime-idle";\n${text}`;
 }
 
+function visuallyHiddenSource(text) {
+  text = replace(
+    text,
+    "import { createRenderer, screen } from '@mui/internal-test-utils';",
+    `import { render, screen } from "@testing-library/react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { focusFixtureInput, nativePublicHost } from "#overlay-fixture";`,
+  );
+  text = replace(text, "describe.skipIf(isJSDOM)(", "describe(");
+  text = replace(
+    text,
+    "  const { render } = createRenderer();\n",
+    `  // Renderer assertions concern host styles and TextInput state. See the device fixture for measurements.
+  function expectHiddenHostStyle(testID, pinned) {
+    const style = StyleSheet.flatten(screen.getByTestId(testID).props.style);
+    expect(style.position).toBe("absolute");
+    expect(style).toMatchObject({
+      left: 0,
+      top: pinned ? 0 : -1,
+      margin: 0,
+      width: pinned ? 0 : 1,
+      height: pinned ? 0 : 1,
+      padding: 0,
+      borderWidth: 0,
+      overflow: "hidden",
+    });
+    expect(style.display).not.toBe("none");
+  }
+`,
+  );
+  text = replace(text, "('$name', ({ style }) => {", "('$name', ({ name, style }) => {");
+  text = replace(
+    text,
+    `        await render(
+          <div
+            data-testid="scroller"
+            dir={scrollerDirection}
+            style={{ width: 100, height: 100, overflow: 'auto' }}
+          >
+            {/* Establish a fixed-position containing block below the scroller's top edge. */}
+            <div dir={contentDirection} style={{ transform: 'translateY(20px)' }}>
+              <input type="radio" style={style} />
+            </div>
+          </div>,
+        );
+
+        const scroller = screen.getByTestId('scroller');
+        expect(scroller.scrollWidth).toBe(scroller.clientWidth);`,
+    `        await render(
+          <ScrollView horizontal testID="scroller" style={{ width: 100, height: 100, direction: scrollerDirection }}>
+            <View testID="content" style={{ direction: contentDirection, transform: [{ translateY: 20 }] }}>
+              <TextInput testID="input" style={style} showSoftInputOnFocus={false} />
+            </View>
+          </ScrollView>,
+        );
+
+        expect(StyleSheet.flatten(screen.getByTestId('scroller').props.style)).toMatchObject({
+          width: 100, height: 100, direction: scrollerDirection,
+        });
+        expect(StyleSheet.flatten(screen.getByTestId('content').props.style)).toMatchObject({
+          direction: contentDirection, transform: [{ translateY: 20 }],
+        });
+        expectHiddenHostStyle('input', name === 'visuallyHiddenInputPinned');`,
+  );
+  text = replace(
+    text,
+    `    // Label clicks and native validation focus hidden inputs.
+    it('does not scroll the page when focused', async ({ onTestFinished }) => {
+      onTestFinished(() => window.scrollTo(0, 0));
+      await render(
+        <div style={{ paddingTop: 2000, height: 5000 }}>
+          <input type="checkbox" data-testid="input" style={style} />
+        </div>,
+      );
+      window.scrollTo(0, 1500);
+      expect(window.scrollY).toBe(1500);
+
+      screen.getByTestId('input').focus();
+      expect(window.scrollY).toBe(1500);`,
+    `    it('does not scroll the page when focused', async () => {
+      await render(
+        <ScrollView>
+          <View style={{ paddingTop: 2000, height: 5000 }}>
+            <TextInput testID="input" style={style} showSoftInputOnFocus={false} />
+          </View>
+        </ScrollView>,
+      );
+
+      const input = screen.getByTestId('input');
+      const host = nativePublicHost(input);
+      expect(TextInput.State.currentlyFocusedInput()).not.toBe(host);
+      const blur = await focusFixtureInput(input);
+      try {
+        expect(TextInput.State.currentlyFocusedInput()).toBe(host);
+        expectHiddenHostStyle('input', name === 'visuallyHiddenInputPinned');
+      } finally {
+        await blur();
+      }
+      expect(TextInput.State.currentlyFocusedInput()).not.toBe(host);`,
+  );
+  return replace(
+    text,
+    `    await render(<span data-testid="hidden" style={visuallyHidden} />);
+    expect(screen.getByTestId('hidden').getBoundingClientRect().bottom).toBe(0);`,
+    `    await render(<Text testID="hidden" style={visuallyHidden} />);
+    expectHiddenHostStyle('hidden', false);`,
+  );
+}
+
 function eventTargetSource(text) {
   text = replace(text, "afterEach(() => {\n  document.body.innerHTML = '';\n});", "");
   text = replace(
@@ -472,6 +581,7 @@ function adaptSource(file, text) {
     callbacks[1](0);`,
     );
   }
+  if (file === "visuallyHidden.test.tsx") text = visuallyHiddenSource(text);
   return text
     .replaceAll("from '@mui/internal-test-utils';", 'from "#utils-runtime-react";')
     .replaceAll("from '@testing-library/react';", 'from "#utils-runtime-react";');

@@ -1,5 +1,10 @@
 import * as React from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View, type ViewStyle } from "react-native";
+import {
+  visuallyHidden,
+  visuallyHiddenInput,
+  visuallyHiddenInputPinned,
+} from "@rnbase-ui/utils/visuallyHidden";
 import { Accordion } from "@rnbase-ui/react";
 import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
 import { Autocomplete } from "@rnbase-ui/react/autocomplete";
@@ -34,6 +39,19 @@ import {
 
 function recordPoint(event: { nativeEvent: { pageX: number; pageY: number } }) {
   return [event.nativeEvent.pageX, event.nativeEvent.pageY];
+}
+
+export function NativeVisuallyHiddenStyles() {
+  const hidden: ViewStyle = visuallyHidden;
+  const input: ViewStyle = visuallyHiddenInput;
+  const pinned: ViewStyle = visuallyHiddenInputPinned;
+  return (
+    <>
+      <View style={hidden} />
+      <TextInput style={input} />
+      <TextInput style={pinned} />
+    </>
+  );
 }
 
 export function NativeControls({ onText }: { onText: (text: string) => void }) {
