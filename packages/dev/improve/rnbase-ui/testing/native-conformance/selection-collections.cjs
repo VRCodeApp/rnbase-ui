@@ -2539,10 +2539,32 @@ const nativeContracts = {
   },
 };
 
+const menuExitResiduals = [
+  {
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title: menuExitReopen,
+    remaining:
+      "A controlled native Menu receives the public close action, finishes its Animated opacity exit after the second trigger's reopen request, and retains that trigger when the open prop commits. The browser drives closure directly through the prop and waits on getAnimations().",
+  },
+  {
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title: filterDuringExit,
+    remaining:
+      "The native submenu holds the query and reconciles new items during an Animated opacity exit, then resets on reopening. The browser starts its CSS keyframes from an external prop change and inspects computed visibility.",
+  },
+  ...menuRetainedQueryCases.map((title) => ({
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title,
+    remaining:
+      "The native renderer holds the ending subtree with preventUnmountOnClose and observes its retained hosts through reopening or imperative unmount. Browser CSS keyframes are a separate assertion.",
+  })),
+];
+
 const behaviorGaps = [
   ...collectionBrowserGaps().filter(
     ({ file, title }) =>
       ![
+        ...menuExitResiduals,
         ...menuTransitionResiduals,
         ...menuFilterTail.behaviorResiduals,
         ...autocompleteServerForm,
@@ -2604,20 +2626,7 @@ behaviorResiduals.push({
 behaviorResiduals.push(...comboboxEditorResiduals);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(...selectAlignedResizing.behaviorResiduals);
-behaviorResiduals.push(
-  {
-    file: "src/menu/root/MenuRoot.test.tsx",
-    title: menuExitReopen,
-    remaining:
-      "A controlled native Menu receives the public close action, finishes its Animated opacity exit after the second trigger's reopen request, and retains that trigger when the open prop commits. The browser drives closure directly through the prop and waits on getAnimations().",
-  },
-  {
-    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
-    title: filterDuringExit,
-    remaining:
-      "The native submenu holds the query and reconciles new items during an Animated opacity exit, then resets on reopening. The browser starts its CSS keyframes from an external prop change and inspects computed visibility.",
-  },
-);
+behaviorResiduals.push(...menuExitResiduals);
 behaviorResiduals.push(...menuFilterTail.behaviorResiduals);
 behaviorResiduals.push(
   ...Object.entries(scopedSubmenuPointerCases).map(([title, remaining]) => ({
@@ -2686,14 +2695,7 @@ behaviorResiduals.push(
       "The native renderer holds the ending state with the public preventUnmountOnClose event detail and checks focus before release. Browser CSS opacity timing remains a separate assertion.",
   })),
 );
-behaviorResiduals.push(
-  ...menuRetainedQueryCases.map((title) => ({
-    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
-    title,
-    remaining:
-      "The native renderer holds the ending subtree with preventUnmountOnClose and observes its retained hosts through reopening or imperative unmount. Browser CSS keyframes are a separate assertion.",
-  })),
-);
+
 behaviorResiduals.push(
   {
     file: "src/menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx",
