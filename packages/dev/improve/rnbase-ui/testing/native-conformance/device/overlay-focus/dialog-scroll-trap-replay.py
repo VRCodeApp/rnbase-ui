@@ -14,6 +14,8 @@ def main():
     parser.add_argument("--bundle-id", default="com.helloworld")
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--session", default="rnbase-dialog-scroll-trap")
+    parser.add_argument("--no-relaunch", action="store_true",
+                        help="Skip the forced close when the retained app is already stopped.")
     parser.add_argument("--expect-contained", action="store_true")
     args = parser.parse_args()
     if not args.serial.startswith("emulator-"):
@@ -64,10 +66,13 @@ def main():
         checkpoints.append(checkpoint)
         print(json.dumps(checkpoint), flush=True)
 
+    opened = False
     try:
-        agent("open", args.bundle_id, "--foreground", "--relaunch", "--no-test-ime",
+        relaunch = [] if args.no_relaunch else ["--relaunch"]
+        agent("open", args.bundle_id, "--foreground", *relaunch, "--no-test-ime",
               "--metro-host", "10.0.2.2", "--metro-port", str(metro["port"]),
               "--timeout", "120000")
+        opened = True
         agent("wait", "text", "Non-scrollable content", "90000")
         capture("initial")
         for name, keys in [
@@ -80,7 +85,8 @@ def main():
             capture(name)
     finally:
         try:
-            agent("close")
+            if opened:
+                agent("close")
         finally:
             (args.evidence / "checkpoints.json").write_text(json.dumps(checkpoints, indent=2) + "\n")
 

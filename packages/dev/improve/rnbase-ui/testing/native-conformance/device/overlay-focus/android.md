@@ -32,3 +32,18 @@ The replay uses agent-device for taps and snapshots and Android's `input keyboar
 The scoped JSSG repair handles the demonstrated Android transfer from an observed focused Popover to the hosted app underlay. The public renderer checks accepted and canceled dismissal, the native event identity, continued outside input focus, and a fresh opening without a stale focus owner. Popup traversal direction and modal focus confinement need the native keyboard traversal path. The installed keyboard scope does not dispatch KEYCODE_TAB to JavaScript.
 
 [Stock snapshots](android-baseline-checkpoints.ndjson) and [native event traces](android-baseline-events.ndjson) preserve the baseline. [The per-original audit](remaining-originals.md) records conditions and residuals.
+
+## Exact default-open Dialog with short ScrollArea
+
+The packed public native package at `7be2f4b` reproduced DialogRoot line 2125 on the same retained Debug APK. This fixture starts open with `modal="trap-focus"`, two outside buttons, and no trigger. Its 200 × 200 viewport enclosed a 100 × 100 styled child, measured as about 100.19 × 100.19 after Android pixel rounding. The [baseline capture](android-dialog-scroll-trap-baseline.json) contains the package and APK digests, checkpoint focus targets and ordered native event trace.
+
+| Step      | Observed Android input focus                                                         |
+| --------- | ------------------------------------------------------------------------------------ |
+| Open      | The popup received an accessibility focus request. No focused app node was reported. |
+| Tab       | Outside before                                                                       |
+| Tab       | Outside after                                                                        |
+| Shift+Tab | Outside before                                                                       |
+
+The three keyboard steps had corresponding app focus events from the outside controls. The passive native JavaScript capture recorded no key-down or key-up phases. The popup remained present through the replay. The installed Android bridge exposes Tab to the Toast keyboard path and leaves Dialog's Tab to the normal Android window focus search.
+
+For this case, use `AndroidDialogScrollTrapApp.tsx.txt` in place of `AndroidApp.tsx.txt` and run `dialog-scroll-trap-replay.py` with the same Metro and serial arguments. `--no-relaunch` skips the tool's forced-close preflight if that check times out. The replay waits for the fixture's unique content text. Add `--expect-contained` to require an observed in-popup focus owner at each checkpoint. A final foreground timeout in `agent-device close` occurred after all four snapshots. The isolated daemon released the claim, the app process was stopped, and the original debug preferences, IME, accessibility settings and reverse mapping were verified before handoff.

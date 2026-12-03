@@ -3145,7 +3145,7 @@ behaviorResiduals.push({
   file: "src/dialog/root/DialogRoot.test.tsx",
   title: dialogShortScrollTrap,
   remaining:
-    "The contained default-open native Dialog requests accessibility focus for its popup host, with a measured 200 by 200 viewport and 100 by 100 content. Two delivered forward Tabs and one reverse Tab leave the popup open and the outside controls excluded from accessibility. Android window focus search and the real hardware focus target remain device assertions.",
+    "The renderer observes the popup accessibility focus target and keeps outside controls excluded through the three delivered Tabs. In the exact default-open Android fixture, the 200 by 200 viewport and short content leave no focused app node at open, then physical Tab, Tab and Shift+Tab focus the outside before, after and before controls. Actual initial keyboard focus and hardware Tab containment remain unresolved.",
 });
 
 module.exports = {
