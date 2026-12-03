@@ -54,8 +54,7 @@ export default definePatch({
       requireNode(manager.field("name"), "name"),
       `
       preserveFocusOnFocusOut={
-        (virtualFocus || (Platform.OS === 'android' && parent.type !== 'context-menu')) &&
-        finalFocus === undefined
+        virtualFocus ? finalFocus === undefined : Platform.OS === 'android' && parent.type !== 'context-menu'
       }
       restoreFocusOnTabClose={Platform.OS === 'android' && !virtualFocus && parent.type !== 'context-menu'}
       restoreOnUnmount={
