@@ -22,11 +22,12 @@ export default definePatch({
 export type { AvatarImageProps, AvatarImageState } from "./AvatarImage.tsx";`,
       );
       module.remove(
-        "import from ../../internals/stateAttributesMapping",
-        'import { useTransitionStatus } from "../../internals/useTransitionStatus" ;',
         'import type { TransitionStatus } from "../../internals/useTransitionStatus" ;',
         "import from ./useImageLoadingStatus",
+      );
+      module.replace(
         "const stateAttributesMapping",
+        "const stateAttributesMapping = { ...avatarStateAttributesMapping, ...transitionStatusMapping };",
       );
       module.signature(
         "export const AvatarImage",
@@ -131,7 +132,16 @@ const enabled = keepMounted || (hasSource && status !== "error");`,
         );
         body.replace(
           "const state",
-          "const state: AvatarImageState = { imageLoadingStatus: status, transitionStatus: undefined };",
+          `const { mounted, setMounted, transitionStatus } = useTransitionStatus(visible);
+
+React.useLayoutEffect(() => {
+    if (!visible && mounted) setMounted(false);
+  }, [mounted, setMounted, visible]);
+
+const state: AvatarImageState = {
+    imageLoadingStatus: status,
+    transitionStatus: visible ? transitionStatus : undefined,
+  };`,
         );
         body.replace(
           "const shouldRender",
@@ -183,7 +193,7 @@ const probeStyle = { position: "absolute", width: 1, height: 1, opacity: 0 } as 
         elementProps,
         hiddenProbe ? { "aria-hidden": true } : undefined,
       ],
-      stateAttributesMapping: avatarStateAttributesMapping,
+      stateAttributesMapping,
     },
   );
 

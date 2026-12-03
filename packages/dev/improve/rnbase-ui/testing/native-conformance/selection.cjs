@@ -29,6 +29,7 @@ const behaviorCases = mergeCatalog("behaviorCases", {
     omitDeclarations: ["mockImageLoading", "installImageMock"],
     except: [
       "<Avatar.Image /> › prop: keepMounted › resets the status when the source changes to an unloaded one",
+      "<Avatar.Image /> › animations › triggers enter animation via data-starting-style when mounting",
     ],
   },
   "unstable-use-media-query/index.test.tsx": [
@@ -216,6 +217,8 @@ const avatarResiduals = {
       "The source and srcSet survive the render prop spread and load on the same host. Native Image does not implement HTML sizes.",
     "prop: keepMounted › resets the status when the source changes to an unloaded one":
       "The renderer verifies the complete native load-to-error status sequence, including fallback visibility during the new request. It cannot resolve a warm cache at first paint or reproduce synchronous HTMLImageElement.complete.",
+    "animations › triggers enter animation via data-starting-style when mounting":
+      "The load event reveals the same Image, and its starting state drives one React Native Animated opacity transition to completion. The HTML getAnimations inspection and actual device paint frames are outside the renderer.",
     "animations › does not apply the not-loaded state attributes without keepMounted":
       "The renderer checks that the loading probe and loaded Image have neither keepMounted-only attribute. Native currently removes the Image immediately on error, leaving no exit phase to inspect.",
     "animations › does not apply data-ending-style with keepMounted":
@@ -251,8 +254,29 @@ module.exports = {
       status: "browser-only",
       reason: "The fixture relies on a synchronously complete HTML image with zero natural width.",
     },
+    {
+      file: "src/avatar/image/AvatarImage.test.tsx",
+      title:
+        "<Avatar.Image /> › prop: keepMounted › applies the source props after the ones configuring the request",
+      status: "browser-only",
+      reason:
+        "The browser can start a request on its first src attribute write. Native Image receives the props together and resolves srcSet, src, source and request headers from that snapshot.",
+    },
+    {
+      file: "src/avatar/image/AvatarImage.test.tsx",
+      title: "<Avatar.Image /> › shows the image immediately for a cached src",
+      status: "unported-behavior",
+      reason:
+        "Only the native Image loader can establish warm-cache decode and delivery before the fallback's first visible frame. The renderer observes injected load events and provides no synchronous decoded-image snapshot.",
+    },
+    {
+      file: "src/avatar/image/AvatarImage.test.tsx",
+      title: "<Avatar.Image /> › animations › applies data-ending-style before unmount",
+      status: "unported-behavior",
+      reason:
+        "Native Avatar does not expose a completion barrier to retain the previous Image source and host after removal or error. Handling an old-source exit concurrently with a replacement Image request requires a separate retained host.",
+    },
     ...[
-      "<Avatar.Image /> › prop: keepMounted › applies the source props after the ones configuring the request",
       "<Avatar.Image /> › prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration",
       "<Avatar.Image /> › animations › does not replay the enter animation for a cached image on hydration",
       "<Avatar.Image /> › cached images › does not flash fallback for a cached image during SSR hydration",

@@ -30,7 +30,10 @@ export default definePatch({
       const source = declaration.text();
       module.replace(
         "export interface UseCollapsibleRootReturnValue",
-        source.slice(0, index) + "\n  retainExit: () => () => void;" + source.slice(index),
+        "export " +
+          source.slice(0, index) +
+          "\n  retainExit: () => () => void;" +
+          source.slice(index),
       );
     });
   },

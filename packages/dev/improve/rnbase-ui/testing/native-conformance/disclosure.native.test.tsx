@@ -6,7 +6,7 @@ import { Collapsible } from "@rnbase-ui/react/collapsible";
 
 type Host = ReturnType<typeof screen.getByTestId>;
 
-type EntranceProps = React.ComponentProps<typeof View> & {
+type EntranceProps = React.ComponentProps<typeof Animated.View> & {
   starting: boolean;
   kind: "transition" | "keyframes";
   onStart: () => void;

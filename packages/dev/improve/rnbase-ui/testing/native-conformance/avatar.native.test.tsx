@@ -1,9 +1,15 @@
 import * as React from "react";
-import { Image, Pressable, Text } from "react-native";
+import { Animated, Image, Pressable, Text } from "react-native";
 import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { Avatar } from "@rnbase-ui/react/avatar";
 
 const source = { uri: "https://example.test/avatar.png" };
+
+beforeEach(() => jest.useFakeTimers());
+afterEach(async () => {
+  await act(() => jest.runOnlyPendingTimers());
+  jest.useRealTimers();
+});
 
 async function deliverImageEvent(event: "load" | "error", imageSource = source) {
   const nativeEvent =
@@ -291,6 +297,62 @@ describe("<Avatar.Image />", () => {
   });
 
   describe("animations", () => {
+    it("triggers enter animation via data-starting-style when mounting", async () => {
+      const opacity = new Animated.Value(0);
+      const finish = jest.fn();
+      function AnimatedAvatar({
+        starting,
+        ...props
+      }: React.ComponentProps<typeof Image> & { starting: boolean }) {
+        React.useLayoutEffect(() => {
+          if (!starting) return;
+          Animated.timing(opacity, { toValue: 1, duration: 64, useNativeDriver: false }).start(
+            finish,
+          );
+        }, [starting]);
+        return <Animated.Image {...props} style={[props.style, { opacity }]} />;
+      }
+      function Test() {
+        const [show, setShow] = React.useState(false);
+        return (
+          <>
+            <Pressable role="button" onPress={() => setShow(true)}>
+              <Text>Show image</Text>
+            </Pressable>
+            <Avatar.Root>
+              <Avatar.Image
+                source={show ? source : undefined}
+                testID="image"
+                render={({ children: _children, ...props }, state) => (
+                  <AnimatedAvatar {...props} starting={state.transitionStatus === "starting"} />
+                )}
+              />
+              <Avatar.Fallback>JD</Avatar.Fallback>
+            </Avatar.Root>
+          </>
+        );
+      }
+
+      await render(<Test />);
+      expect(screen.queryByTestId("image", { includeHiddenElements: true })).toBeNull();
+      await fireEvent.press(screen.getByRole("button", { name: "Show image" }));
+      const image = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(image).not.toHaveProp("data-starting-style");
+      expect(screen.getByText("JD")).toBeVisible();
+      await deliverImageEvent("load");
+      expect(image).toHaveProp("data-starting-style", "");
+      expect(image).toHaveStyle({ opacity: 0 });
+      expect(finish).not.toHaveBeenCalled();
+
+      await act(() => jest.advanceTimersByTime(96));
+      expect(finish).toHaveBeenCalledTimes(1);
+      expect(finish).toHaveBeenCalledWith({ finished: true });
+      expect(screen.getByTestId("image")).toBe(image);
+      expect(image).toHaveStyle({ opacity: 1 });
+      expect(image).not.toHaveProp("data-starting-style");
+      expect(screen.queryByText("JD")).toBeNull();
+    });
+
     it("does not apply the not-loaded state attributes without keepMounted", async () => {
       const onLoadingStatusChange = jest.fn();
       await render(
@@ -443,9 +505,6 @@ describe("<Avatar.Fallback />", () => {
   });
 
   describe("prop: delay", () => {
-    beforeEach(() => jest.useFakeTimers());
-    afterEach(() => jest.useRealTimers());
-
     it("shows the fallback when the delay has elapsed", async () => {
       await render(<DelayedFallback delay={100} />);
       expect(screen.queryByText("AC")).toBeNull();
