@@ -320,6 +320,28 @@ async function render(
               nativeEvent: { pointerType: "mouse" },
             })
           : pointer(node, "pointerMove"),
+      async pointer({ keys, target }) {
+        if (!listRefs || keys !== "[MouseRight]")
+          throw new Error(`Unsupported native pointer sequence ${keys}`);
+        const mouse = { pointerType: "mouse", pointerId: 3, button: 2, isPrimary: true };
+        await deliverPressEvent(target, "PointerDown", {
+          ...mouse,
+          type: "pointerdown",
+          buttons: 2,
+        });
+        await deliverPressEvent(target, "PointerUp", { ...mouse, type: "pointerup", buttons: 0 });
+        // Unmounting during pointerup removes this host as a click destination.
+        let root = target;
+        while (root.parent) root = root.parent;
+        if (root !== testing.screen.container) return;
+        // Android marks the pointer-backed compatibility click as non-primary.
+        await deliverPressEvent(target, "Click", {
+          ...mouse,
+          type: "click",
+          buttons: 0,
+          isPrimary: false,
+        });
+      },
       async keyboard(sequence) {
         if (listRefs && sequence.length === 1)
           return pressPopupListKey(listRefs, sequence, pressEditorSpace);
