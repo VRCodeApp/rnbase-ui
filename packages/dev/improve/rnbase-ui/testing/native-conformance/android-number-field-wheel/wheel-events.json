@@ -1,0 +1,46 @@
+[
+  {
+    "shiftKey": false,
+    "deltaX": -0,
+    "deltaY": -100,
+    "ctrlKey": false,
+    "defaultPrevented": true,
+    "metaKey": false,
+    "altKey": false,
+    "inputTag": 21,
+    "direction": 1
+  },
+  {
+    "shiftKey": false,
+    "deltaX": -0.5,
+    "deltaY": 1,
+    "ctrlKey": false,
+    "defaultPrevented": true,
+    "metaKey": false,
+    "altKey": false,
+    "inputTag": 21,
+    "direction": -1
+  },
+  {
+    "shiftKey": true,
+    "deltaX": -1,
+    "deltaY": -0,
+    "ctrlKey": false,
+    "defaultPrevented": true,
+    "metaKey": false,
+    "altKey": false,
+    "inputTag": 21,
+    "direction": 1
+  },
+  {
+    "shiftKey": false,
+    "deltaX": -0,
+    "deltaY": 1,
+    "ctrlKey": false,
+    "defaultPrevented": true,
+    "metaKey": false,
+    "altKey": true,
+    "inputTag": 21,
+    "direction": -1
+  }
+]

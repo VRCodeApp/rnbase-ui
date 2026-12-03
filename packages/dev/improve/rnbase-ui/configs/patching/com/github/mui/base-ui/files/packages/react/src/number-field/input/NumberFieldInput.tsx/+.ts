@@ -11,7 +11,7 @@ export default definePatch({
       `import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
-import { useNativeNumberFieldInput } from './useNativeNumberFieldInput.native';
+import { NativeNumberFieldWheel, useNativeNumberFieldInput } from './useNativeNumberFieldInput.native';
 import { useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
 import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     );
@@ -111,19 +111,22 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
   }
 
   return (
-    <NativeHardwareInput<HTMLInputElement>
-      targetRef={inputRef}
-      keys={hardwareKeys}
-      textInput={textInput}
-      onKeyDown={(event) => {
-        // The Android scope handles keys that the TextInput does not emit as keypress events.
-        const props = element?.props as import('react-native').TextInputProps | undefined;
-        const handle = props?.onKeyPress ?? inputProps.onKeyPress;
-        handle(event as unknown as import('react-native').TextInputKeyPressEvent);
-      }}
-    >
-      {element}
-    </NativeHardwareInput>
+    <>
+      <NativeHardwareInput<HTMLInputElement>
+        targetRef={inputRef}
+        keys={hardwareKeys}
+        textInput={textInput}
+        onKeyDown={(event) => {
+          // The Android scope handles keys that the TextInput does not emit as keypress events.
+          const props = element?.props as import('react-native').TextInputProps | undefined;
+          const handle = props?.onKeyPress ?? inputProps.onKeyPress;
+          handle(event as unknown as import('react-native').TextInputKeyPressEvent);
+        }}
+      >
+        {element}
+      </NativeHardwareInput>
+      {!textInput.disabled && !textInput.readOnly && <NativeNumberFieldWheel />}
+    </>
   );`,
     );
     replace(

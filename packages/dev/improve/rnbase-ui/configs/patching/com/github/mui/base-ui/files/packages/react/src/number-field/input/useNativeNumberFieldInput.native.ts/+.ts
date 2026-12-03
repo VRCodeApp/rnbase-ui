@@ -3,7 +3,17 @@ import { createModule } from "#patch";
 export default createModule(
   "Connect TextInput edits, focus and selection to the NumberField input contract.",
   `import * as React from "react";
-import type { AccessibilityActionEvent, TextInputProps } from "react-native";
+import {
+  findNodeHandle,
+  Platform,
+  requireNativeComponent,
+  StyleSheet,
+  UIManager,
+  type AccessibilityActionEvent,
+  type NativeSyntheticEvent,
+  type TextInputProps,
+  type ViewProps,
+} from "react-native";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import {
   NativeLabelContext,
@@ -19,6 +29,48 @@ import {
   commitNativeNumberFieldStep,
   useNativeNumberFieldStep,
 } from "../root/useNativeNumberFieldStep.native";
+
+interface WheelRegistrationProps extends ViewProps {
+  inputTag: number;
+  onNumberFieldWheel: (
+    event: NativeSyntheticEvent<{ inputTag: number; direction: -1 | 1 }>,
+  ) => void;
+}
+
+const wheelManager = "RnbaseNumberFieldWheel";
+const WheelRegistration =
+  Platform.OS === "android" && UIManager.hasViewManagerConfig?.(wheelManager)
+    ? requireNativeComponent<WheelRegistrationProps>(wheelManager)
+    : null;
+
+const styles = StyleSheet.create({
+  wheelRegistration: { position: "absolute", width: 0, height: 0 },
+});
+
+export function NativeNumberFieldWheel() {
+  const { inputRef, onNativeWheel } = useNumberFieldRootContext();
+  const [tag, setTag] = React.useState<number | null>(null);
+  const active = WheelRegistration !== null && onNativeWheel !== undefined;
+  const getInputTag = () => findNodeHandle(inputRef.current as unknown as React.Component | null);
+
+  React.useLayoutEffect(() => {
+    setTag(active ? getInputTag() : null);
+  });
+
+  if (!WheelRegistration || !onNativeWheel || tag === null) return null;
+  return React.createElement(WheelRegistration, {
+    inputTag: tag,
+    style: styles.wheelRegistration,
+    pointerEvents: "none",
+    importantForAccessibility: "no-hide-descendants",
+    onNumberFieldWheel(event) {
+      const { inputTag, direction } = event.nativeEvent;
+      if (inputTag === tag && inputTag === getInputTag()) {
+        onNativeWheel(event.nativeEvent as unknown as WheelEvent, direction);
+      }
+    },
+  });
+}
 
 export function useNativeNumberFieldInput(
   inputForm?: string,

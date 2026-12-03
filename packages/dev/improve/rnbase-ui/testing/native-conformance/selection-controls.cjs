@@ -1503,6 +1503,9 @@ const dedicatedCases = {
       "<NumberField /> › prop: inputMode › should set the inputMode to numeric",
       "<NumberField /> › pasting at the caret › keeps the caret just after the pasted text",
     ],
+    "number-field-wheel.native.test.tsx": [
+      "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
+    ],
     "number-field-form.native.test.tsx": [
       "<NumberField /> › prop: required › should mark the input as required",
       "<NumberField /> › prop: name › should set the name attribute on the hidden input",
@@ -1691,6 +1694,12 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title: "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
+    remaining:
+      "A JVM Android mouse MotionEvent reaches the mounted stock ReactEditText, prevents ScrollView motion and emits the direct payload. The packed NumberField uses it for one wheel change from 4 to 5 and one wheel commit. Physical delivery through a rebuilt Fabric app remains unverified. The retained binary still scrolls the ancestor.",
+  },
   {
     file: "src/fieldset/legend/FieldsetLegend.test.tsx",
     title: fieldsetLegendHydration,

@@ -28,19 +28,36 @@ export default definePatch({
       "const focusInput = useStableCallback(() => { $$$BODY });",
       "const focusInput = useStableCallback(() => focusNativeNumberInput(inputRef.current, inputValue.length));",
     );
-    replace("React.useEffect(function registerElementWheelListener() { $$$BODY }, $DEPS);");
+    replace(
+      "React.useEffect(function registerElementWheelListener() { $$$BODY }, $DEPS);",
+      `const handleNativeWheel = useStableCallback((event: WheelEvent, direction: -1 | 1) => {
+        if (!allowWheelScrub || readOnly || disabled) return;
+        allowInputSyncRef.current = true;
+        const amount = getStepAmount(event);
+        const changed = incrementValue(amount, { direction, event, reason: REASONS.wheel });
+        if (changed) {
+          onValueCommitted(
+            lastChangedValueRef.current,
+            createGenericEventDetails(REASONS.wheel, event),
+          );
+        }
+      });
+      const onNativeWheel = allowWheelScrub && !readOnly && !disabled ? handleNativeWheel : undefined;`,
+    );
     const refProperty = root.find({
       rule: { kind: "shorthand_property_identifier", regex: "^inputRef$" },
     });
     if (!refProperty)
       throw new Error(`Native range patch drift in ${file}: missing inputRef property`);
-    edits.push(refProperty.replace("inputRef, attachInput, validationStep: stepProp"));
+    edits.push(
+      refProperty.replace("inputRef, attachInput, validationStep: stepProp, onNativeWheel"),
+    );
     const refDependency = root
       .findAll({ rule: { kind: "identifier", regex: "^inputRef$" } })
       .find((node) => node.parent()?.is("array"));
     if (!refDependency)
       throw new Error(`Native range patch drift in ${file}: missing inputRef dependency`);
-    edits.push(refDependency.replace("inputRef, attachInput, stepProp"));
+    edits.push(refDependency.replace("inputRef, attachInput, stepProp, onNativeWheel"));
     edits.push(hiddenField().replace(""));
     return root.commitEdits(edits);
   },

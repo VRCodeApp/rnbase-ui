@@ -64,12 +64,6 @@ const behaviorGaps = [
     "Dispatches a DOM paste event with clipboardData set to null. Requires visible 12 and one input-paste callback with 12. Core TextInput exposes the result of an edit and has no null-clipboard event.",
   ),
   ...gaps(
-    "number-field/root/NumberFieldRoot.test.tsx",
-    /includes the reason for wheel scrubbing/,
-    "Requires one wheel-reason change from a focused editor at 4. Android delivered a real mouse wheel event as ancestor ScrollView offset and kept the editor focused at 4 with no change. The RN View and TextInput event specs expose no wheel event.",
-    unported,
-  ),
-  ...gaps(
     "checkbox/root/CheckboxRoot.test.tsx",
     /sets the native input state when indeterminate|keeps the native input state when checked changes|sets grouped parent native input state/,
     hiddenInput,
