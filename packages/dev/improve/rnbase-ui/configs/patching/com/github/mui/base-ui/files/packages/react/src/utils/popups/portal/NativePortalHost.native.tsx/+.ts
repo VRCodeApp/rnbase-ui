@@ -38,6 +38,7 @@ function createDestination() {
   const slots = new Map<string, PortalEntry>();
   const listeners = new Set<() => void>();
   const inputListeners = new Set<(input: PortalInput) => void>();
+  const pointerListeners = new Set<(event: PointerEvent["nativeEvent"]) => void>();
   let entries: PortalEntry[] = [];
 
   function update() {
@@ -62,6 +63,13 @@ function createDestination() {
       };
     },
     snapshot: () => entries,
+    subscribePointerMove(listener: (event: PointerEvent["nativeEvent"]) => void) {
+      pointerListeners.add(listener);
+      return () => { pointerListeners.delete(listener); };
+    },
+    publishPointerMove(event: PointerEvent["nativeEvent"]) {
+      for (const listener of pointerListeners) listener(event);
+    },
     set(entry: PortalEntry) {
       if (entry.visible && slots.get(entry.key)?.visible === false) {
         slots.delete(entry.key);
@@ -128,6 +136,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     onBlurCapture,
     onKeyDownCapture,
     onPointerOver,
+    onPointerMove,
     onTouchStart,
     onTouchEnd,
     onTouchCancel,
@@ -255,6 +264,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
         onPointerOver={(event) => {
           onPointerOver?.(event);
           destination.notifyInput({ kind: "pointerOver", event });
+        }}
+        onPointerMove={(event) => {
+          onPointerMove?.(event);
+          if (!event.defaultPrevented) destination.publishPointerMove(event.nativeEvent);
         }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}

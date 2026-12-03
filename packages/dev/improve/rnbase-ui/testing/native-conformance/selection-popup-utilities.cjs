@@ -365,35 +365,69 @@ const measuredInlineCases = [
   "uses the edge-aligned rect for right placements",
 ].map((title) => `inlineRect › ${title}`);
 
+const safePolygonPath = "interactions/safePolygon.test.ts";
+const safePolygonCases = [
+  [
+    "does not close when a nested child is open",
+    "Exercises an open nested Preview Card in the native popup tree with delivered pointer movement. OS delivery across the trigger, popup and nested hosts remains unverified.",
+  ],
+  [
+    "does not close when an open nested child is behind a contextless intermediary node",
+    "Exercises traversal across the native registry's contextless node. OS delivery while crossing into the nested popup remains unverified.",
+  ],
+  [
+    "closes after intent timeout when no nested child is open",
+    "Exercises the pinned movement and 40 ms timeout with a kept-mounted closed child. Physical pointer delivery and timing remain unverified.",
+  ],
+  [
+    "keeps open while moving through the trough on %s placement",
+    "Exercises each pinned placement and trough point using delivered native host events and viewport measurements. Physical movement between hosts and dwelling in the trough remain unverified.",
+  ],
+  [
+    "closes when moving away from corridor on %s placement",
+    "Exercises all four pinned movement points and verifies closure before the renderer clock advances. Physical coordinate delivery and routing across the host remain unverified.",
+  ],
+  [
+    "resets traversal state for a new handler invocation",
+    "Exercises landing and a new native hover gesture. The web assertion also supplies a DOM target to two handlers created by the same factory, while native creates a new corridor for each gesture.",
+  ],
+];
+const measuredSafePolygonCases = safePolygonCases.map(([title]) => `safePolygon › ${title}`);
+
 const dedicatedCases = {
   [`${pathPrefix}${inlineRectPath}`]: {
     "preview-card-geometry.native.test.tsx": measuredInlineCases,
   },
+  [`${pathPrefix}${safePolygonPath}`]: {
+    "preview-card-hover-intent.native.test.tsx": measuredSafePolygonCases,
+  },
 };
 
-const behaviorResiduals = measuredInlineCases.map((title) => ({
-  file: `src/${pathPrefix}${inlineRectPath}`,
-  title,
-  remaining:
-    "Native Preview Card invokes the same line-selection geometry and verifies measured placement. The browser Floating UI middleware reset and platform rect conversion are web-specific.",
-}));
+const behaviorResiduals = [
+  ...measuredInlineCases.map((title) => ({
+    file: `src/${pathPrefix}${inlineRectPath}`,
+    title,
+    remaining:
+      "Native Preview Card invokes the same line-selection geometry and verifies measured placement. The browser Floating UI middleware reset and platform rect conversion are web-specific.",
+  })),
+  ...safePolygonCases.map(([title, remaining]) => ({
+    file: `src/${pathPrefix}${safePolygonPath}`,
+    title: `safePolygon › ${title}`,
+    remaining,
+  })),
+];
 
 const hoverIntent = "Preview Card native hover intent";
-const placements = ["top", "bottom", "left", "right"];
 const nativeContracts = {
   "preview-card-hover-intent.native.test.tsx": Object.fromEntries(
     [
-      ...placements.map(
-        (side) =>
-          `hands off through the trough on ${side} placement within the native grace period`,
-      ),
-      ...placements.map(
-        (side) => `waits for the native timeout when moving away on ${side} placement`,
-      ),
-      "resets handoff timing for a later hover gesture",
+      "closes immediately for a pen leaving the measured corridor",
+      "ignores touch and a different mouse pointer during an active corridor",
+      "keeps a touch-opened card under its existing dismissal rules",
+      "falls back to the leave timeout without valid viewport measurement",
+      "honors a controlled veto without retrying a dismissed corridor",
       "holds a direct open descendant after the pointer enters its native host",
       "holds a contextless open descendant after the pointer enters its native host",
-      "closes after the hover timeout with a kept-mounted closed descendant",
       "does not infer a descendant target from unrelated coordinates alone",
       "routes Escape to the open child before the parent across a contextless node",
       "lets Escape dismiss a parent with a kept-mounted closed child",
@@ -401,44 +435,17 @@ const nativeContracts = {
   ),
 };
 
-const safePolygonDispositions = {
-  "does not close when a nested child is open": {
-    status: "unported-behavior",
-    reason:
-      "Native Preview Card retains the parent for a pointer leave that identifies the open child. The renderer also verifies that coordinates alone still take the native timeout path, so an open child alone does not block unrelated movement.",
-  },
-  "does not close when an open nested child is behind a contextless intermediary node": {
-    status: "unported-behavior",
-    reason:
-      "The native hover fixture verifies child ownership through a contextless popup node using the child's delivered enter event without relatedTarget. Native does not infer that handoff from document-level movement alone.",
-  },
-  "closes after intent timeout when no nested child is open": {
-    status: "browser-only",
-    reason:
-      "Exercises the browser safePolygon close handler. A native Preview Card fixture independently verifies the native timeout and a kept-mounted closed child.",
-  },
-  "keeps open while moving through the trough on %s placement": {
-    status: "unported-behavior",
-    reason:
-      "Native measurements and all four pinned trough points hand off to the popup within the grace period. The native trigger gives the same grace period to points outside the corridor and does not track the intervening pointer path.",
-  },
-  "closes when moving away from corridor on %s placement": {
-    status: "unported-behavior",
-    reason:
-      "All four native trials with the pinned move-away points stay open until the 40 ms hover timeout. Native Preview Card does not dismiss immediately based on the movement corridor.",
-  },
-  "resets traversal state for a new handler invocation": {
-    status: "browser-only",
-    reason:
-      "Checks traversal state in the browser safePolygon closure. The separate native renderer fixture verifies grace-period reset between two right-side hover gestures.",
-  },
-};
-
 function popupUtilityDisposition(file, title) {
   if (!file.startsWith(`src/${pathPrefix}`)) return undefined;
   const path = file.slice(`src/${pathPrefix}`.length);
-  if (path === "interactions/safePolygon.test.ts") {
-    return safePolygonDispositions[title.split(" › ").at(-1)];
+  if (path === safePolygonPath && measuredSafePolygonCases.includes(title)) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: title.includes("%s")
+        ? ["top", "bottom", "left", "right"].map((side) => title.replace("%s", side))
+        : [title],
+    };
   }
   if (Object.hasOwn(browserOnlySuites, path)) {
     return { status: "browser-only", reason: browserOnlySuites[path] };

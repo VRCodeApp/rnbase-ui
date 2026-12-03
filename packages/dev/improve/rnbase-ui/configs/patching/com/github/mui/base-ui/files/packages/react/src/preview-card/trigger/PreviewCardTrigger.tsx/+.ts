@@ -3,12 +3,27 @@ import { definePatch } from "#patch";
 
 export default definePatch({
   native: (root, file) => {
-    const { edits, replace, importFrom, findKind } = createOverlaysEdits(root, file);
+    const { edits, replace, importFrom, findKind, value, pair } = createOverlaysEdits(root, file);
     edits.push(
       importFrom("../../utils/popups/inlineRect").replace(
         "import { useNativeInlineTrigger } from '../utils/nativeInlineAnchor.native';",
       ),
+      importFrom("../../utils/popups/interactions/useHoverTriggerInteraction").replace(
+        "import { useNativePreviewCardTriggerHover } from '../utils/useNativePreviewCardTriggerHover.native';",
+      ),
+      importFrom("../../utils/popups/interactions/safePolygon").replace(""),
     );
+    const hoverHook = value("hoverProps")?.field("function");
+    const handleClose = pair("handleClose", "safePolygon()");
+    const comma = handleClose.next();
+    if (hoverHook?.text() !== "useHoverTriggerInteraction" || !comma?.is(",")) {
+      throw new Error(`Native Preview Card hover patch drift in ${file}`);
+    }
+    edits.push(hoverHook.replace("useNativePreviewCardTriggerHover"), {
+      startPos: handleClose.range().start.index,
+      endPos: comma.range().end.index,
+      insertedText: "",
+    });
     replace("const inlineRectCoordsRef = store.context.inlineRectCoordsRef;", "");
     replace(
       "getInlineRectTriggerProps(\n    inlineRectCoordsRef,\n    isOpenedByThisTrigger,\n  )",
