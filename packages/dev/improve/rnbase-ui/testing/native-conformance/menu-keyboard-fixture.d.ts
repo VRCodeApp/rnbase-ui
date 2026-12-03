@@ -38,6 +38,12 @@ export function sendMenuPointer(
 export function waitMenuFrame(): Promise<void>;
 export function focusMenuHost(element: Node): Promise<void>;
 export function blurMenuHost(element: Node): Promise<void>;
+export function requestMenuHostFocus(element: Node): void;
+export function dispatchMenuHostKey(
+  element: Node,
+  fields: { key: string; shiftKey?: boolean },
+  phase: "keyDown" | "keyUp",
+): Promise<boolean>;
 export function pressMenuPointer(element: Node, settleFocus?: boolean): Promise<void>;
 export function releaseMenuTouch(element: Node): Promise<void>;
 export function pressMenuPointerType(

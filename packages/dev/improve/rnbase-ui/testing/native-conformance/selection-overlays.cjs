@@ -2817,6 +2817,10 @@ nativeContracts["overlay-menu-hover-regression.native.test.tsx"] = {
 nativeContracts["menu-accepted-focus.native.test.tsx"] = {
   "keeps a standalone Menu open across a portaled submenu handoff and closes both on outside focus": 1,
   "requests a filtered Menu close once when outside focus is accepted and the close is vetoed": 1,
+  "returns focus to the trigger when an explicitly delivered Shift+Tab closes the Menu": 1,
+  "preserves explicit editor focus requested during a delivered Shift+Tab close": 1,
+  "keeps the menu open when its item hands focus to its own popup after reverse traversal": 1,
+  "keeps the explicit outside editor focused when the Menu close is $name": 2,
 };
 
 const dialogDefaultPopoverFocus =

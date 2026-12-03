@@ -1919,6 +1919,9 @@ const dedicatedCases = {
   },
   "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
   "menu/root/MenuRoot.test.tsx": {
+    "menu-accepted-focus.native.test.tsx": [
+      "<Menu.Root /> › keeps focus in the menu when a Shift+Tab close is canceled",
+    ],
     "menu-alert-focus.native.test.tsx": [menuAlertFocus],
     "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
@@ -2641,6 +2644,12 @@ behaviorResiduals.push(
       "Native pointer boundaries and timers run on the rendered menu and submenu. Physical pointer travel and browser mouseout and safe-polygon behavior remain separate checks.",
   })),
 );
+behaviorResiduals.push({
+  file: "src/menu/root/MenuRoot.test.tsx",
+  title: "<Menu.Root /> › keeps focus in the menu when a Shift+Tab close is canceled",
+  remaining:
+    "The renderer establishes popup focus, delivers one canceled Shift+Tab close and checks retained focus and expanded state. Verified Android hardware starts on the item and moves to the popup without a close request. The Android keyboard cancellation remains partial. A separate genuine outside focus move produces one canceled request and leaves the outside editor focused.",
+});
 behaviorResiduals.push({
   file: "src/menu/root/MenuRoot.test.tsx",
   title: menuHoverGap,

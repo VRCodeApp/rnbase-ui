@@ -392,6 +392,7 @@ export type FloatingFocusManagerProps = Omit<
   restorePreviousTrigger?: boolean | undefined;
   restoreItemTrigger?: boolean | undefined;
   preserveFocusOnFocusOut?: boolean | undefined;
+  restoreFocusOnTabClose?: boolean | undefined;
 };
 
 const previousTriggerByStore = new WeakMap<object, NativeFocusTarget>();
@@ -557,6 +558,7 @@ function useNativeFocusBoundary(
   restorePreviousTrigger = false,
   restoreItemTrigger = false,
   preserveFocusOnFocusOut = false,
+  restoreFocusOnTabClose = false,
   openInteractionType,
   previousFocusableElement,
 }: FloatingFocusManagerProps) `,
@@ -596,7 +598,7 @@ const wasModal = React.useRef(false);
 const focusCycle = React.useRef(0);
 
 const closeType = React.useRef<InteractionType>("touch");
-const closedFromFocusOut = React.useRef(false);
+const focusOutKind = React.useRef<"outside" | "tab" | null>(null);
 const closedFromMouseLeave = React.useRef(false);
 
 React.useLayoutEffect(() => {
@@ -607,11 +609,15 @@ React.useLayoutEffect(() => {
         const itemPress = details.reason === "item-press" && event
           ? nativePopupItemPressType.get(event)
           : undefined;
-        const keyboard = details.reason === "escape-key" ||
+        // A handled Tab close prevents traversal. A native focus-out already has a destination.
+        const focusOut = details.reason === "focus-out";
+        const tabClose = restoreFocusOnTabClose && focusOut &&
+          event != null && "key" in event && event.key === "Tab";
+        const keyboard = tabClose || details.reason === "escape-key" ||
           (details.reason === "item-press" && event != null &&
             (isNativeKeyboardActivation(event) || "key" in event || event.type?.startsWith("key")));
         closeType.current = itemPress ?? (keyboard ? "keyboard" : "touch");
-        closedFromFocusOut.current = details.reason === "focus-out";
+        focusOutKind.current = tabClose ? "tab" : focusOut ? "outside" : null;
         const pointerType = event && "pointerType" in event ? event.pointerType : undefined;
         // React Native can omit the event type from the pointer payload.
         closedFromMouseLeave.current = details.reason === "trigger-hover" &&
@@ -624,7 +630,7 @@ React.useLayoutEffect(() => {
     }
     events.on("openChange", onChange);
     return () => events.off("openChange", onChange);
-  }, [focusScope, store]);
+  }, [focusScope, restoreFocusOnTabClose, store]);
 
 const runInitialFocus = useStableCallback(() => {
     // A sibling Dialog opened by an item has no trigger event of its own.
@@ -667,6 +673,14 @@ const restore = useStableCallback(
         (currentInput && currentInput !== inputAtClose)
       ) {
         return;
+      }
+      if (focusOutKind.current === "tab") {
+        // An onOpenChange handler can choose a different destination before restoration.
+        const focused = getNativeFocusTarget(currentInput ?? focusScope?.current.focused);
+        if (focused && focused !== element &&
+            (element?.contains ? !element.contains(focused) : focused === currentInput)) {
+          return;
+        }
       }
       const reference =
         getNativeFocusTarget(
@@ -711,7 +725,7 @@ const restoreAfterClose = useStableCallback(
         return;
       }
       wasOpen.current = false;
-      if ((preserveFocusOnFocusOut || (!modal && closeOnFocusOut === true)) && closedFromFocusOut.current) {
+      if ((preserveFocusOnFocusOut || (!modal && closeOnFocusOut === true)) && focusOutKind.current === "outside") {
         return;
       }
       const cycle = focusCycle.current;
@@ -796,7 +810,7 @@ React.useLayoutEffect(() => {
       wasOpen.current = true;
       focusCycle.current += 1;
       closeType.current = "touch";
-      closedFromFocusOut.current = false;
+      focusOutKind.current = null;
       closedFromMouseLeave.current = false;
       const frame = requestAnimationFrame(runInitialFocus);
       return () => cancelAnimationFrame(frame);
