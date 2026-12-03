@@ -360,7 +360,7 @@ const nativeInlineCases = {
   "inlineRect › does not update stored coords on mouse enter while open":
     "A delivered RN pointer enter at (5,25) preserves the stored point (1,1) and the open popup's line 0 anchor. DOM mouse-event dispatch remains outside this fixture.",
   "inlineRect › reuses the captured line index if client coordinates become stale":
-    "Captures line 0 at (100,5) at the initial native measurement and retains it when the reported lines move down by 100. Moving the lines before that first measurement produces the (0,100,120,30) fallback. The web middleware reset remains outside this fixture.",
+    "Captures line 0 at (100,5) on pointer entry. When the lines move down 100 points before the delayed open, the popup anchors at (80,100,40,10) and follows the same line on later layout. Physical text hit testing and the DOM middleware reset remain open.",
   "inlineRect › uses the fallback rect for disjoint two-line rects when coords miss":
     "The native anchor uses the combined (0,0,120,30) rectangle after a delivered (200,200) miss. The renderer chooses the event recipient and supplies the line metrics. DOM getClientRects, hardware hit testing and the middleware reset remain unverified.",
   "inlineRect › does not create inline rects when the reference does not wrap":
