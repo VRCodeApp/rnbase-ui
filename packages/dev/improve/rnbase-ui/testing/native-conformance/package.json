@@ -34,6 +34,7 @@
     "#jest-results": "./jest-results.cjs",
     "#menu-keyboard-fixture": "./menu-keyboard-fixture.jsx",
     "#menu-keyboard-source": "./menu-keyboard-source.cjs",
+    "#menu-transition-cases": "./menu-transition-cases.cjs",
     "#number-field-source": "./number-field-source.cjs",
     "#overlay-behavior": "./overlay-behavior.cjs",
     "#overlay-fixture": "./overlay-fixture.jsx",

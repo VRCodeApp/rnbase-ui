@@ -1,9 +1,10 @@
 const { join } = require("node:path");
 const ts = require("typescript-js");
-const { findAll, readSource, upstreamReact } = require("#upstream");
+const { callName, findAll, readSource, upstreamReact } = require("#upstream");
 
 const rootPath = "slider/root/SliderRoot.test.tsx";
 const indicatorPath = "slider/indicator/SliderIndicator.test.tsx";
+const compositePath = "internals/composite/composite.ts";
 
 function variable(file, name) {
   const source = readSource(join(upstreamReact, "src", file));
@@ -28,9 +29,8 @@ function string(node) {
 
 function arrow(node) {
   const key = node.getText();
-  const match = /^ARROW_(LEFT|RIGHT|UP|DOWN)$/.exec(key);
-  if (!match) throw new Error(`Unexpected Slider arrow ${key}`);
-  return `Arrow${match[1][0]}${match[1].slice(1).toLowerCase()}`;
+  if (!/^ARROW_(LEFT|RIGHT|UP|DOWN)$/.test(key)) throw new Error(`Unexpected Slider arrow ${key}`);
+  return string(variable(compositePath, key));
 }
 
 const keyboardCases = array(variable(rootPath, "keyboardCases"), (row) => {
@@ -72,4 +72,22 @@ const parityCases = axes.values.flatMap((axis) =>
   ),
 );
 
-module.exports = { indicatorPath, keyboardCases, parityCases, rootPath };
+function assertParameterSources(node, expected) {
+  const actual = [];
+  for (let ancestor = node; ancestor; ancestor = ancestor.parent) {
+    if (
+      ts.isCallExpression(ancestor) &&
+      callName(ancestor.expression)?.endsWith(".each") &&
+      ts.isCallExpression(ancestor.expression)
+    ) {
+      actual.unshift(ancestor.expression.arguments[0]?.getText().replace(/\s/g, ""));
+    }
+  }
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(
+      `Changed upstream parameter sources for ${node.arguments[0].getText()}: ${actual.join(", ")}`,
+    );
+  }
+}
+
+module.exports = { assertParameterSources, indicatorPath, keyboardCases, parityCases, rootPath };

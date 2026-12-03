@@ -1,4 +1,10 @@
-const { indicatorPath, keyboardCases, parityCases, rootPath } = require("#slider-tables");
+const {
+  indicatorPath,
+  keyboardCases,
+  parityCases,
+  rootPath,
+  assertParameterSources,
+} = require("#slider-tables");
 
 const thumbPath = "slider/thumb/SliderThumb.test.tsx";
 const labelPath = "slider/label/SliderLabel.test.tsx";
@@ -81,6 +87,43 @@ const indicatorTitle = path(
   "<Slider.Indicator />",
   "preserves keyboard and indicator parity for $axis $alignment $valueShape sliders",
 );
+
+const keyboardMappings = keyboardGroups.flatMap(([key, field, names]) =>
+  names.map((name) => {
+    const title = path(directionSuite, `key: ${key}`, name);
+    if (!field) return title;
+    return {
+      title,
+      parameterTitles(node) {
+        assertParameterSources(node, ["keyboardCases", `${field}.map((key)=>({key}))`]);
+        return keyboardCases.flatMap(({ direction, orientation, ...row }) =>
+          row[field].map((arrowKey) =>
+            path(
+              root,
+              "keyboard interactions",
+              `${direction}, orientation: ${orientation}`,
+              `key: ${arrowKey}`,
+              name,
+            ),
+          ),
+        );
+      },
+    };
+  }),
+);
+
+const indicatorMapping = {
+  title: indicatorTitle,
+  parameterTitles(node) {
+    assertParameterSources(node, ["parityCases"]);
+    return parityCases.map(({ axis, alignment, valueShape }) =>
+      path(
+        "<Slider.Indicator />",
+        `preserves keyboard and indicator parity for ${axis} ${alignment} ${valueShape} sliders`,
+      ),
+    );
+  },
+};
 
 const fieldValidation = path(root, "Field", "prop: validate");
 const rootForm = path(root, "Form");
@@ -196,7 +239,7 @@ const dedicatedCases = {
       path(change, "should not react to right clicks"),
     ],
     [focusFixture]: rootFocus,
-    [keyboardFixture]: [...keyboardTitles, ...fixedKeyTitles],
+    [keyboardFixture]: [...keyboardMappings, ...fixedKeyTitles],
     [behaviorFixture]: [
       path(root, "warns when max is not greater than min"),
       path(root, "should not break when initial value is out of range"),
@@ -295,7 +338,7 @@ const dedicatedCases = {
       ),
     ],
   },
-  [indicatorPath]: { [keyboardFixture]: [indicatorTitle] },
+  [indicatorPath]: { [keyboardFixture]: [indicatorMapping] },
   [valuePath]: { [gestureAndLayoutFixture]: [associatedValue] },
   "slider/utils/resolveThumbCollision.test.ts": {
     [gestureAndLayoutFixture]: inSuite("resolveThumbCollision", [
@@ -545,36 +588,9 @@ const nativeContracts = {
   },
 };
 
-const expandedTitles = new Map();
-for (const [key, field, names] of keyboardGroups) {
-  for (const name of names) {
-    const original = path(directionSuite, `key: ${key}`, name);
-    const variants = keyboardCases.flatMap(({ direction, orientation, ...row }) =>
-      (field ? row[field] : [key]).map((value) =>
-        [
-          root,
-          "keyboard interactions",
-          `${direction}, orientation: ${orientation}`,
-          `key: ${value}`,
-          name,
-        ].join(" "),
-      ),
-    );
-    expandedTitles.set(original, variants);
-  }
-}
-expandedTitles.set(
-  indicatorTitle,
-  parityCases.map(
-    ({ axis, alignment, valueShape }) =>
-      `<Slider.Indicator /> preserves keyboard and indicator parity for ${axis} ${alignment} ${valueShape} sliders`,
-  ),
-);
-
 module.exports = {
   behaviorGaps,
   behaviorResiduals,
   dedicatedCases,
-  expandedTitles,
   nativeContracts,
 };

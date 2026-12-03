@@ -1,6 +1,7 @@
 const lanes = [
   require("#selection-collections"),
   require("#selection-collection-controls"),
+  require("#menu-transition-cases"),
   require("#selection-controls"),
   require("#selection-overlays"),
   require("#selection-preview-card"),
