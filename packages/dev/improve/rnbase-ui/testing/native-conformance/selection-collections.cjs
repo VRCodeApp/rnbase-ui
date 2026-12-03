@@ -1416,6 +1416,9 @@ const comboboxTriggerAnchorCases = {
   },
 };
 
+const comboboxTriggerMultilineTitle =
+  "<Combobox.Trigger /> › interaction behavior › does not open on ArrowDown/ArrowUp when reference is a textarea";
+
 const menuPopupEntryFile = "menu/popup/MenuPopupEnterTransition.test.tsx";
 const menuPopupEntryCases = [
   "plays the enter transition for a submenu that is open when its parent opens",
@@ -1749,6 +1752,7 @@ const dedicatedCases = {
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/trigger/ComboboxTrigger.test.tsx"],
     ),
+    "combobox-trigger-editor.native.test.tsx": [comboboxTriggerMultilineTitle],
   },
   "combobox/popup/ComboboxPopup.test.tsx": {
     "combobox-popup-lifecycle.native.test.tsx": [
@@ -2424,6 +2428,12 @@ behaviorResiduals.push(
   ...Object.entries(comboboxTriggerAnchorCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
   ),
+  {
+    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
+    title: comboboxTriggerMultilineTitle,
+    remaining:
+      "Checks forwarded ArrowDown and ArrowUp on the public multiline TextInput, its focus and unprevented editor default, and a separate trigger arrow opening. Actual multiline caret motion, hardware delivery and the browser textarea remain unverified.",
+  },
 );
 behaviorResiduals.push(
   ...comboboxInlineRegistrationCases.map((title) => ({

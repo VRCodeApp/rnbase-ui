@@ -114,6 +114,11 @@ import { nativeComboboxInputProps } from './nativeComboboxInputProps.native';`,
             return;
           }
 
+          if (multiline && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+            event.preventBaseUIHandler();
+            return;
+          }
+
           `,
     });
     replace("const scrollAmount = input.scrollWidth - input.clientWidth;");
@@ -180,9 +185,10 @@ import { nativeComboboxInputProps } from './nativeComboboxInputProps.native';`,
     after(
       renderedInput,
       `
+  const multiline = Boolean((element?.props as { multiline?: boolean } | undefined)?.multiline);
   const hardwareKeys: NativeHardwareKey[] = [];
   if (!disabled && !readOnly) {
-    hardwareKeys.push('ArrowUp', 'ArrowDown');
+    if (!multiline) hardwareKeys.push('ArrowUp', 'ArrowDown');
     if (grid && open && activeIndex != null) {
       hardwareKeys.push('ArrowLeft', 'ArrowRight');
     }
