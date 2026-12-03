@@ -1,0 +1,25 @@
+{
+  "sourceCommit": "c14b0dc4e0ac9a3886f8cf78b9a49c4fba73c46c",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamDeclaration": "packages/react/src/dialog/popup/DialogPopup.test.tsx:193",
+  "upstreamSha256": "f146c736efcc9f45b40db84473532f537cee72bf253a48696be317c66d3e01a0",
+  "runtime": {
+    "url": "http://127.0.0.1:18241/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "fabric": true
+  },
+  "fixtureSha256": "160873b8c69e55ebf1b4a23fde22dbecf4c2fb7740ee7f1eede5b82e16c855f4",
+  "bundleSha256": "9f8bd581d3206783fb55aa682918d9c34debc80b0f0d4ea15e7feb05671461bc",
+  "sourceMapSha256": "810b72b5d6c82f734de1c4aeb80a28551dda2cb0a3da6ea812666c5424c4afad",
+  "packages": {
+    "react": {
+      "archiveSha256": "22a13e1de6122309b8dfa6f2f353664e50bd1f6f4f4563fa339db6d3667036e1",
+      "sourceMapModulesMatched": 138,
+      "sortedModuleDigestSha256": "33dab27cf48194c28ef0acc25df5ac25cb8a1700ecae79e260d25c13420c48af"
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "sourceMapModulesMatched": 34,
+      "sortedModuleDigestSha256": "18d4bcacb07ce83ee41dd7a6cbf35be2d968964353e72a63db2e32950a681ef8"
+    }
+  }
+}

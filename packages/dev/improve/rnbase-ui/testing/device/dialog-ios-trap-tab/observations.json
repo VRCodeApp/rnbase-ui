@@ -1,0 +1,1177 @@
+{
+  "device": {
+    "model": "iPhone 17e",
+    "runtime": "iOS 27.2 (24B8117)",
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0"
+  },
+  "defaultFullKeyboardAccessCommands": {
+    "Move forward": "⇥",
+    "Move backward": "⇧ ⇥",
+    "Activate": "Space"
+  },
+  "retained": {
+    "off": {
+      "trap": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": ""
+            }
+          },
+          {
+            "step": "a",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t"
+            }
+          },
+          {
+            "step": "Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t\t"
+            }
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t\t\t"
+            }
+          },
+          {
+            "step": "Shift+Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t\t\t\t"
+            }
+          },
+          {
+            "step": "b",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t\t\t\tb"
+            }
+          }
+        ]
+      },
+      "raw": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": null,
+            "firstResponderClass": null,
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": ""
+            }
+          },
+          {
+            "step": "touched-raw-editor",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": ""
+            }
+          },
+          {
+            "step": "a",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t"
+            }
+          },
+          {
+            "step": "Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t\t"
+            }
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t\t\t"
+            }
+          },
+          {
+            "step": "Shift+Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t\t\t\t"
+            }
+          },
+          {
+            "step": "b",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "a\t\t\t\tb"
+            }
+          }
+        ]
+      },
+      "explicit": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": "chosen-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "chosen-input": "",
+              "first-input": ""
+            }
+          },
+          {
+            "step": "a",
+            "firstResponder": "chosen-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "chosen-input": "a",
+              "first-input": ""
+            }
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "chosen-input": "a",
+              "first-input": ""
+            }
+          }
+        ]
+      },
+      "nonmodal": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": null,
+            "firstResponderClass": null,
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            }
+          },
+          {
+            "step": "outside multiline focused",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "RCTUITextView",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "outside-editor": ""
+            }
+          },
+          {
+            "step": "a",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "RCTUITextView",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "outside-editor": "a"
+            }
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "RCTUITextView",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "outside-editor": "a\t"
+            }
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "RCTUITextView",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "outside-editor": "a\t\t"
+            }
+          }
+        ]
+      },
+      "nested": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": ""
+            }
+          },
+          {
+            "step": "nested open",
+            "firstResponder": "nested-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "",
+              "nested-input": ""
+            }
+          },
+          {
+            "step": "nested Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "",
+              "nested-input": ""
+            }
+          },
+          {
+            "step": "nested Shift+Tab",
+            "firstResponder": "nested-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "",
+              "nested-input": ""
+            }
+          },
+          {
+            "step": "nested closed",
+            "firstResponder": null,
+            "firstResponderClass": null,
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": ""
+            }
+          }
+        ]
+      },
+      "eligibility": {
+        "initialButtons": {
+          "disabled-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": ""
+            }
+          },
+          {
+            "step": "Tab with disabled button",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "\t"
+            }
+          },
+          {
+            "step": "second unmounted",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "\t"
+            }
+          },
+          {
+            "step": "Tab after unmount",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "\t\t"
+            }
+          },
+          {
+            "step": "Shift+Tab after unmount",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "\t\t\t"
+            }
+          }
+        ],
+        "buttonsAfterUnmount": {
+          "disabled-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        }
+      }
+    },
+    "on": {
+      "trap": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": ""
+            }
+          },
+          {
+            "step": "a",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Shift+Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "b",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          }
+        ]
+      },
+      "raw": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": null,
+            "firstResponderClass": null,
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": ""
+            }
+          },
+          {
+            "step": "touched-raw-editor",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": ""
+            }
+          },
+          {
+            "step": "a",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "Shift+Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          },
+          {
+            "step": "b",
+            "firstResponder": "first-input",
+            "firstResponderClass": "RCTUITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "RCTUITextField",
+            "editors": {
+              "first-input": "a"
+            }
+          }
+        ]
+      },
+      "nonmodal": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": null,
+            "firstResponderClass": null,
+            "focusedItem": "outside-before",
+            "focusedItemClass": "RCTViewComponentView",
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            }
+          },
+          {
+            "step": "outside multiline focused",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "RCTUITextView",
+            "focusedItem": "outside-before",
+            "focusedItemClass": "RCTViewComponentView",
+            "editors": {
+              "outside-editor": ""
+            }
+          },
+          {
+            "step": "a",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "RCTUITextView",
+            "focusedItem": "outside-editor",
+            "focusedItemClass": "RCTUITextView",
+            "editors": {
+              "outside-editor": "a"
+            }
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "RCTUITextView",
+            "focusedItem": "outside-editor",
+            "focusedItemClass": "RCTUITextView",
+            "editors": {
+              "outside-editor": "a"
+            }
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "RCTUITextView",
+            "focusedItem": "outside-editor",
+            "focusedItemClass": "RCTUITextView",
+            "editors": {
+              "outside-editor": "a"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "standaloneUIKit": {
+    "off": {
+      "baseline": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": false
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": false
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": false
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "touched editor",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "a",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "UITextView",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Tab again",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "UITextView",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": "\t"
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": "\t"
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Shift+Tab again",
+            "firstResponder": "outside-editor",
+            "firstResponderClass": "UITextView",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": "\t"
+            },
+            "commandStatus": "commands=0"
+          }
+        ]
+      },
+      "scope": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": false
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": false
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": false
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "touched editor",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "a",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=1 target=second-button focus=nil"
+          },
+          {
+            "step": "Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=2 target=second-button focus=nil"
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=3 target=second-button focus=nil"
+          },
+          {
+            "step": "Shift+Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": null,
+            "focusedItemClass": null,
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=4 target=second-button focus=nil"
+          }
+        ]
+      }
+    },
+    "on": {
+      "baseline": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "outside-before",
+            "focusedItemClass": "UIButton",
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "touched editor",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "outside-before",
+            "focusedItemClass": "UIButton",
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "a",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Shift+Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          }
+        ]
+      },
+      "scope": {
+        "initialButtons": {
+          "outside-after": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "outside-before": {
+            "firstResponderCapable": false,
+            "focusable": true
+          },
+          "second-button": {
+            "firstResponderCapable": false,
+            "focusable": true
+          }
+        },
+        "steps": [
+          {
+            "step": "initial",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "outside-before",
+            "focusedItemClass": "UIButton",
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "touched editor",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "outside-before",
+            "focusedItemClass": "UIButton",
+            "editors": {
+              "first-input": "",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "a",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Shift+Tab",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          },
+          {
+            "step": "Shift+Tab again",
+            "firstResponder": "first-input",
+            "firstResponderClass": "UITextField",
+            "focusedItem": "first-input",
+            "focusedItemClass": "UITextField",
+            "editors": {
+              "first-input": "A",
+              "outside-editor": ""
+            },
+            "commandStatus": "commands=0"
+          }
+        ]
+      }
+    }
+  },
+  "directFabricButtonFocusRequestOff": {
+    "response": {
+      "accepted": 0,
+      "canBecomeFirstResponder": false,
+      "canBecomeFocused": true,
+      "focusSystemPresent": 0,
+      "targetClass": "RCTViewComponentView"
+    },
+    "before": {
+      "firstResponder": "first-input",
+      "firstResponderClass": "RCTUITextField",
+      "focusedItem": null,
+      "focusedItemClass": null,
+      "editors": {
+        "first-input": ""
+      }
+    },
+    "after": {
+      "firstResponder": "first-input",
+      "firstResponderClass": "RCTUITextField",
+      "focusedItem": null,
+      "focusedItemClass": null,
+      "editors": {
+        "first-input": ""
+      }
+    }
+  }
+}

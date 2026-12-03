@@ -1,0 +1,119 @@
+import * as React from 'react';
+import { NativeModules, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Button } from '@rnbase-ui/react/button';
+import { Dialog } from '@rnbase-ui/react/dialog';
+import { PortalHost } from '@rnbase-ui/react/host';
+import { Input } from '@rnbase-ui/react/input';
+
+const cases = ['trap', 'raw', 'explicit', 'nonmodal', 'nested', 'eligibility'];
+
+function Fixture({ mode }) {
+  const [mountSecond, setMountSecond] = React.useState(true);
+  const [nested, setNested] = React.useState(false);
+  const first = React.useRef(null);
+  const chosen = React.useRef(null);
+
+  function editor(id, ref, Component = Input, props = {}) {
+    return (
+      <Component
+        {...props}
+        ref={ref}
+        testID={id}
+        accessibilityLabel={id}
+        style={styles.editor}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+    );
+  }
+
+  function button(id, label, props = {}) {
+    return (
+      <Button
+        testID={id}
+        style={styles.button}
+        {...props}
+      >
+        {label}
+      </Button>
+    );
+  }
+
+  return (
+    <PortalHost>
+      {button('outside-before', 'Outside before')}
+      <Dialog.Root defaultOpen modal={mode === 'nonmodal' ? false : 'trap-focus'}>
+        <Dialog.Portal>
+          <View style={{ display: 'contents' }}>
+            <Dialog.Popup
+              testID="dialog-popup"
+              style={styles.popup}
+              initialFocus={mode === 'explicit' ? chosen : undefined}
+            >
+              {editor('first-input', first, mode === 'raw' ? TextInput : Input)}
+              {mode === 'explicit' && editor('chosen-input', chosen)}
+              {mode === 'eligibility' && button('disabled-button', 'Disabled', { disabled: true })}
+              {mountSecond && button('second-button', 'Second')}
+              {mode === 'eligibility' && (
+                <Pressable testID="remove-second" onPress={() => setMountSecond(false)}>
+                  <Text>Remove second</Text>
+                </Pressable>
+              )}
+              {mode === 'nested' && button('open-nested', 'Open nested', { onClick: () => setNested(true) })}
+              {nested && (
+                <Dialog.Root defaultOpen modal="trap-focus" onOpenChange={setNested}>
+                  <Dialog.Portal>
+                    <Dialog.Popup testID="nested-popup" style={[styles.popup, styles.inner]}>
+                      {editor('nested-input', null)}
+                      {button('nested-button', 'Nested second')}
+                      <Dialog.Close testID="close-nested">Close nested</Dialog.Close>
+                    </Dialog.Popup>
+                  </Dialog.Portal>
+                </Dialog.Root>
+              )}
+            </Dialog.Popup>
+          </View>
+        </Dialog.Portal>
+      </Dialog.Root>
+      {button('outside-after', 'Outside after')}
+      {mode === 'nonmodal' && editor('outside-editor', null, TextInput, { multiline: true })}
+    </PortalHost>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState(null);
+  return (
+    <View style={styles.screen}>
+      {mode === null ? (
+        <>
+          <Text
+            testID="bundle"
+            accessible
+            accessibilityLabel={JSON.stringify({
+              url: NativeModules.SourceCode.getConstants().scriptURL,
+              fabric: Boolean(global.nativeFabricUIManager),
+            })}
+          >
+            Dialog Tab replay
+          </Text>
+          {cases.map((id) => (
+            <Pressable key={id} testID={id} style={styles.button} onPress={() => setMode(id)}>
+              <Text>{id}</Text>
+            </Pressable>
+          ))}
+        </>
+      ) : (
+        <Fixture mode={mode} />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingTop: 74, paddingHorizontal: 20, gap: 6, backgroundColor: 'white' },
+  popup: { position: 'absolute', top: 196, left: 20, right: 20, gap: 6, padding: 12, backgroundColor: '#dbeafe' },
+  inner: { top: 360, backgroundColor: '#fee2e2' },
+  button: { minHeight: 38, padding: 6, borderWidth: 1 },
+  editor: { minHeight: 42, padding: 8, borderWidth: 1, backgroundColor: 'white' },
+});
