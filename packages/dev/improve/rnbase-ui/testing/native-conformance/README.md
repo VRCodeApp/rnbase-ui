@@ -91,15 +91,15 @@ The replacement Drawer keyboard fixture passed 4 of 11 tests on `344137de` and t
 
 ## Remaining coverage
 
-At source commit `78b965a`, the generated native package passed all 8,246 conformance tests across 535 suites and all 214 family tests across 19 suites. The inventory maps 8,114 runs to pinned upstream assertions and 132 to native-only tests. The first audit identified an unregistered native Field submission test. Registering that title reconciled the complete Jest results.
+At source commit `b0e9835`, the generated native package passed 8,381 conformance tests across 549 suites and 215 family tests across 19 suites. The inventory maps 8,241 runs to pinned upstream assertions and 140 to native-only tests. Replaying the full Jest report with the Field submission test registered accounted for every result exactly once.
 
-The 7,105 mapped upstream declarations include 6,950 public cases and 155 private implementation cases. Of these, 762 retain explicit gaps in their native assertions. The inventory distinguishes a delivered event or focus request observed in the renderer from physical focus, scrolling, or input delivery observed on a particular platform.
+The 7,206 mapped upstream declarations include 7,051 public cases and 155 private implementation cases. Of these, 817 retain explicit gaps in their native assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) checks the final host coordinates for six previously partial tests, including when a popup shrinks or its arrow mounts or unmounts.
 
 The inventory classifies source cases and lists the operation dependencies of every unported behavior. For example, DOM focus assertions often need native focus and device accessibility verification, DOM geometry needs native layout measurements, and HTML form serialization needs assertions against the native form registry and submission payload. A declaration can have several dependencies. A case marked for native fixture review has no dependency the classifier recognized.
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |          863 |                   1,099 |
+| Unported public behavior                 |          762 |                     972 |
 | Browser-only                             |        1,309 |                   1,477 |
 | Internal                                 |          358 |                     420 |
 | Upstream adapter guard excludes the case |            3 |                       3 |

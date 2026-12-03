@@ -1234,7 +1234,9 @@ function utilityDisposition(file, title) {
     };
   }
   if (file === `src/${anchorPositioningFile}`) {
-    if (dedicatedCases[anchorPositioningFile]["anchor-positioning.native.test.tsx"].includes(title)) {
+    if (
+      dedicatedCases[anchorPositioningFile]["anchor-positioning.native.test.tsx"].includes(title)
+    ) {
       return {
         ...classified,
         reason:
