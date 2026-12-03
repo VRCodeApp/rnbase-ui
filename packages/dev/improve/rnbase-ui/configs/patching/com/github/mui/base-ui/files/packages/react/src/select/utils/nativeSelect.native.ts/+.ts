@@ -3,7 +3,7 @@ import { createModule } from "#patch";
 export default createModule(
   "Connect native option registration, activation and input modality to Select.",
   `import * as React from "react";
-import { findNodeHandle, Platform, requireNativeComponent, StyleSheet, UIManager, type NativeSyntheticEvent, type ViewProps } from "react-native";
+import { Dimensions, findNodeHandle, Platform, requireNativeComponent, StyleSheet, UIManager, type NativeSyntheticEvent, type ViewProps } from "react-native";
 import { useIsoLayoutEffect } from "@base-ui/utils/useIsoLayoutEffect";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
@@ -16,8 +16,8 @@ import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native"
 import { REASONS } from "../../internals/reasons";
 import type { HTMLProps } from "../../internals/types";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
-import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
-import type { PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
+import { getNativeDismissalStore, nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
+import { holdNativePortalScrollForTouch, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import { SelectItemIndicator } from "../item-indicator/SelectItemIndicator";
 import { useSelectRootContext, useSelectSelectionContext } from "../root/SelectRootContext";
 import type { SelectStore } from "../store";
@@ -126,6 +126,49 @@ function SelectAutofillRegistration({ triggerRef, hint, options, store, locked, 
 const SELECTED_DELAY = 400;
 const DRAG_THRESHOLD = 8;
 const TRIGGER_TOLERANCE = 5;
+// Match the total gutter allowed by the browser's anchored popup scroll lock.
+const VIEWPORT_WIDTH_TOLERANCE = 20;
+
+export function useNativeSelectTouchScrollLock(store: SelectStore) {
+  const open = store.useState("open");
+  const modal = store.useState("modal");
+  const openMethod = store.useState("openMethod");
+  const trigger = store.useState("triggerElement");
+  const positioner = store.useState("positionerElement");
+  const held = React.useRef<{ id: number; release: () => void } | null>(null);
+
+  const release = useStableCallback(() => {
+    const previous = held.current;
+    held.current = null;
+    previous?.release();
+  });
+  useIsoLayoutEffect(() => release, [store, open, modal, openMethod, trigger, positioner, release]);
+
+  function onTouchFinish(event: React.TouchEvent<HTMLElement>) {
+    const contact = held.current;
+    if (contact && Array.from(event.nativeEvent.changedTouches).some((touch) => touch.identifier === contact.id)) {
+      release();
+    }
+  }
+
+  if (Platform.OS !== "ios" || !open || !modal || openMethod !== "touch") return undefined;
+  return {
+    onTouchStartCapture(event: React.TouchEvent<HTMLElement>) {
+      const { touches, changedTouches } = event.nativeEvent;
+      if (held.current || touches.length !== 1 || changedTouches.length !== 1 ||
+          getNativeDismissalStore() !== store) return;
+
+      const viewportWidth = Dimensions.get("window").width;
+      const popupWidth = positioner?.offsetWidth ?? 0;
+      if (!(viewportWidth > 0 && popupWidth > 0 && popupWidth >= viewportWidth - VIEWPORT_WIDTH_TOLERANCE)) return;
+
+      const releaseScroll = holdNativePortalScrollForTouch(event.currentTarget);
+      if (releaseScroll) held.current = { id: changedTouches[0].identifier, release: releaseScroll };
+    },
+    onTouchEndCapture: onTouchFinish,
+    onTouchCancelCapture: onTouchFinish,
+  };
+}
 
 type MousePointer = React.PointerEvent<HTMLElement>;
 type Position = { pageX: number; pageY: number };
