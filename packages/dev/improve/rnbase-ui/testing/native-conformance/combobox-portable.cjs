@@ -134,6 +134,15 @@ const comboboxPortableCases = {
     "<Combobox.Root /> › prop: loopFocus › loops focus from first to last item with ArrowUp by default",
     "<Combobox.Root /> › prop: loopFocus › does not loop focus from last to first with ArrowDown when loopFocus={false}",
     "<Combobox.Root /> › prop: loopFocus › does not loop focus from first to last with ArrowUp when loopFocus={false}",
+    "<Combobox.Root /> › prop: grid › sets grid roles when grid is enabled and rows are used",
+    "<Combobox.Root /> › prop: grid › arrow keys navigate across rows and columns in grid mode",
+    "<Combobox.Root /> › prop: grid › does not re-report the highlight on keys the grid does not handle",
+    "<Combobox.Root /> › prop: grid › moves the input caret on ArrowLeft when no item is highlighted in grid mode",
+    "<Combobox.Root /> › prop: grid › moves the input caret on ArrowRight when no item is highlighted in grid mode",
+    "<Combobox.Root /> › prop: grid › keeps grid navigation when autoHighlight surfaces an item before typing arrow keys",
+    "<Combobox.Root /> › prop: grid › mirrors horizontal grid navigation in RTL mode",
+    "<Combobox.Root /> › prop: grid › supports uneven rows navigation",
+    "<Combobox.Root /> › prop: grid › supports uneven rows navigation within groups",
   ],
   "combobox/trigger/ComboboxTrigger.test.tsx": [
     "<Combobox.Trigger /> › prop: disabled › ignores native keydown events on a disabled non-native trigger",
@@ -301,6 +310,17 @@ const comboboxEditorResiduals = [
   remaining:
     "The native editor exposes editable=false. The separate DOM aria-readonly attribute has no stock TextInput equivalent.",
 }));
+comboboxEditorResiduals.push(
+  ...comboboxPortableCases["combobox/root/ComboboxRoot.test.tsx"]
+    .filter((title) => title.includes(" › prop: grid › ") && !title.includes("sets grid roles"))
+    .map((title) => ({
+      file: "src/combobox/root/ComboboxRoot.test.tsx",
+      title,
+      remaining: title.includes("input caret")
+        ? "The fixture delivers the native key and models the default selection notification. Physical caret movement remains unverified."
+        : "The renderer delivers native keyboard events and asserts the highlighted values. Physical key delivery in a native grid remains unverified.",
+    })),
+);
 comboboxEditorResiduals.push(
   ...[
     "should browse the items with the arrow keys when readOnly",

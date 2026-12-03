@@ -9,7 +9,8 @@ export default definePatch({
       "\nimport { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';",
     );
     replace("element.matches(':disabled')", "element.matches?.(':disabled')");
-    replace("closest(el, '[role=\"row\"]')", "null as Element | null");
+    replace("let currentRowEl: Element | null = null;", "let currentRowEl: object | null = null;");
+    replace("closest(el, '[role=\"row\"]')", "nativePopupItemMetadata.get(el)?.row ?? null");
     replace(
       "!disabledIndices && isElementDisabled(element)",
       "!disabledIndices && (nativePopupItemMetadata.get(element)?.disabled ?? false)",

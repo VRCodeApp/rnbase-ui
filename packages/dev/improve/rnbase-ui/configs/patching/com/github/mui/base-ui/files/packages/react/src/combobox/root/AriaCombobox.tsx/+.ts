@@ -16,6 +16,10 @@ export default definePatch({
       pair,
       highlightReason,
     } = createComboboxesEdits(root, file);
+    after(
+      pair("orientation", "grid ? 'horizontal' : undefined"),
+      ",\n    triggerOrientation: grid ? 'vertical' : undefined",
+    );
     removeImports(
       "@base-ui/utils/visuallyHidden",
       "@floating-ui/utils/dom",

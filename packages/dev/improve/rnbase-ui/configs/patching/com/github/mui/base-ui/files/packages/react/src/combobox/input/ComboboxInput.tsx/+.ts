@@ -160,9 +160,8 @@ import { nativeComboboxInputProps } from './nativeComboboxInputProps.native';`,
       `
   const hardwareKeys: NativeHardwareKey[] = [];
   if (!disabled && !readOnly) {
-    if (!grid) {
-      hardwareKeys.push('ArrowUp', 'ArrowDown');
-    } else if (open && activeIndex != null) {
+    hardwareKeys.push('ArrowUp', 'ArrowDown');
+    if (grid && open && activeIndex != null) {
       hardwareKeys.push('ArrowLeft', 'ArrowRight');
     }
     if (open) {

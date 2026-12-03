@@ -209,7 +209,9 @@ function comboboxPortableSource(path) {
       }
       for (const call of findAll(fixture, ts.isCallExpression)) {
         const name = callName(call.expression);
-        if (
+        if (name === "screen.getAllByRole" && call.arguments[0]?.text === "gridcell") {
+          replace(call, 'queryNativeRole("getAllByRole", "cell")');
+        } else if (
           popupRelation &&
           name === "screen.getAllByRole.find" &&
           call.expression.expression.arguments[0]?.text === "combobox"

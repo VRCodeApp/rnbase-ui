@@ -8,6 +8,7 @@ interface NativePopupItemMetadata {
   id?: string | undefined;
   disabled?: boolean | undefined;
   hidden?: boolean | undefined;
+  row?: object | undefined;
 }
 
 export const nativePopupItemMetadata = new WeakMap<Element, NativePopupItemMetadata>();

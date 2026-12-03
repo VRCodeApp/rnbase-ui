@@ -23,6 +23,7 @@ export default definePatch({
 } from "../../../internals/composite/listIndex";
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
+import { nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
 import { focusNativeHardwareMenuTarget } from "../../../internals/NativeHardwareKeyScope.native";`,
       );
@@ -281,12 +282,29 @@ React.useLayoutEffect(() => {
       }
       return;
     }
-    if (key !== "Home" && key !== "End" && !isMainOrientationKey(key, orientation)) {
+    const gridRowMove = grid != null && isMainOrientationKey(key, "vertical");
+    if (key !== "Home" && key !== "End" && !gridRowMove && !isMainOrientationKey(key, orientation)) {
       return;
     }
     const items = listRef.current;
     const minIndex = getMinListIndex(listRef, navigableDisabledIndices);
     const maxIndex = getMaxListIndex(listRef, navigableDisabledIndices);
+    if (gridRowMove) {
+      const from = activeIndex ?? -1;
+      const next = grid(
+        nativeKeyboardEvent(event, key),
+        from,
+        listRef,
+        orientation,
+        loopFocus,
+        rtl,
+        navigableDisabledIndices,
+        minIndex,
+        maxIndex,
+      );
+      if (next != null && next !== from && hasNavigableIndex(next)) navigate(next, event);
+      return;
+    }
     const decrement = !isMainOrientationToEndKey(key, orientation, rtl);
     const from = activeIndex ?? (decrement ? items.length : -1);
     const next =
@@ -294,25 +312,14 @@ React.useLayoutEffect(() => {
         ? minIndex
         : key === "End"
           ? maxIndex
-          : (grid?.(
-              event,
-              from,
-              listRef,
-              orientation,
-              loopFocus,
-              rtl,
-              navigableDisabledIndices,
-              minIndex,
-              maxIndex,
-            ) ??
-            getNextListIndex(items, from, {
+          : getNextListIndex(items, from, {
               decrement,
               loopFocus,
               allowEscape,
               disabledIndices: navigableDisabledIndices,
               minIndex,
               maxIndex,
-            }).index);
+            }).index;
     stopEvent(event);
     navigate(hasNavigableIndex(next) ? next : null, event);
   });

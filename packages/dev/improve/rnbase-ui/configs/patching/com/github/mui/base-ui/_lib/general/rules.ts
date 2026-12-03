@@ -42,6 +42,10 @@ export const nativeRules = [
     patch: new URL("./-general-combobox-input-container.ts", import.meta.url),
   },
   {
+    matches: /^combobox\/row\/(?:ComboboxRow\.tsx|ComboboxRowContext\.ts)$/,
+    patch: new URL("./-general-combobox-row.ts", import.meta.url),
+  },
+  {
     matches: /^(?:accordion|collapsible)\/panel\/\w+Panel\.tsx$/,
     patch: new URL("./-general-collapsible-panel.ts", import.meta.url),
   },

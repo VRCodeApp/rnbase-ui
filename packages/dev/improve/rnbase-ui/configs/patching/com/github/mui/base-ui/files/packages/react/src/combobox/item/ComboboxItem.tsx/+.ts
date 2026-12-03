@@ -49,13 +49,13 @@ import { nativeComboboxItemActivation } from '../utils/nativeCombobox.native';`,
     if (!node) {
       return undefined;
     }
-    nativePopupItemMetadata.set(node, { id, disabled });
+    nativePopupItemMetadata.set(node, { id, disabled, row: isRow ?? undefined });
     nativeComboboxItemActivation.set(node, { onClick, onPress });
     return () => {
       nativePopupItemMetadata.delete(node);
       nativeComboboxItemActivation.delete(node);
     };
-  }, [disabled, id, onClick, onPress]);
+  }, [disabled, id, isRow, onClick, onPress]);
   useIsoLayoutEffect(() => {
     if (!highlighted || !id) {
       return undefined;

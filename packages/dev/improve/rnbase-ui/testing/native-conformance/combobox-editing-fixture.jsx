@@ -279,13 +279,13 @@ export async function comboboxKeyboard(sequence, bubble = false) {
       target.type === "TextInput" &&
       target.props.editable !== false &&
       !event.defaultPrevented &&
-      !event.baseUIHandlerPrevented &&
       !Object.values(modifiers).some(Boolean) &&
       targetForKeyboard().props.testID === target.props.testID
     ) {
       const current = target.props.value ?? "";
       const { start, end } = comboboxSelection(target);
       // Simulate the editor's own selection and text notifications after an unhandled key.
+      // Preventing the Base UI navigation handler leaves the native caret default intact.
       if (key === "ArrowLeft" || key === "ArrowRight") {
         const offset =
           key === "ArrowLeft"
@@ -294,7 +294,7 @@ export async function comboboxKeyboard(sequence, bubble = false) {
         await setComboboxSelection(target, offset, offset);
         continue;
       }
-      if (key !== "Backspace" && key.length !== 1) continue;
+      if (event.baseUIHandlerPrevented || (key !== "Backspace" && key.length !== 1)) continue;
       const before = key === "Backspace" && start === end ? Math.max(0, start - 1) : start;
       const text = key === "Backspace" ? "" : key;
       const value = current.slice(0, before) + text + current.slice(end);
