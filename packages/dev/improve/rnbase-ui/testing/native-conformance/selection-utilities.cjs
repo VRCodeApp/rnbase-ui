@@ -158,24 +158,6 @@ const isHydratingFile = "utils/useIsHydrating.test.tsx";
 const isHydratingClient = "useIsHydrating › returns false for client-only mounts";
 const isHydratingServer =
   "useIsHydrating › returns true before hydration for server-rendered markup";
-const listboxSeparatorFile = "utils/listbox-separator/ListboxSeparator.test.tsx";
-const separatorTitles = {
-  "<ListboxSeparator /> › prop: orientation › sets data-orientation to $orientation": [
-    "horizontal",
-    "vertical",
-  ].map(
-    (orientation) =>
-      `<ListboxSeparator /> › prop: orientation › sets data-orientation to ${orientation}`,
-  ),
-  "<ListboxSeparator /> › %s › exposes the listbox separator behavior": [
-    "Autocomplete",
-    "Combobox",
-    "Select",
-  ].map(
-    (name) => `<ListboxSeparator /> › ${name}.Separator › exposes the listbox separator behavior`,
-  ),
-};
-
 const nativePrivateCases = {
   "utils/scrollEdges.test.ts": {
     importReplacements: { "./scrollEdges": nativeUtility("utils/scrollEdges.js") },
@@ -210,12 +192,6 @@ const nativePrivateCases = {
   [isHydratingFile]: {
     only: [isHydratingClient],
     importReplacements: { "./useIsHydrating": nativeUtility("utils/useIsHydrating.js") },
-  },
-  [listboxSeparatorFile]: {
-    importReplacements: {
-      "./ListboxSeparator": nativeUtility("utils/listbox-separator/ListboxSeparator.js"),
-    },
-    exactParameterTitles: (_node, title) => separatorTitles[title] ?? [title],
   },
 };
 
@@ -1270,10 +1246,6 @@ const browserFiles = new Map([
     "DOM aria-hidden and inert mutations across separate document/shadow roots.",
   ],
   ["src/utils/popups/focus/tabbable.test.ts", "Browser tab order and HTML visibility rules."],
-  [
-    "src/utils/popups/interactions/useListNavigation.webkit.test.tsx",
-    "WebKit keyboard and focus event behavior.",
-  ],
 ]);
 
 const filterEntries = ["@rnbase-ui/react/menu", "@rnbase-ui/react/select"];

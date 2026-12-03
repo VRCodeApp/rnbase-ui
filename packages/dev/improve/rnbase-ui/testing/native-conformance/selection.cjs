@@ -6,6 +6,7 @@ const lanes = [
   require("#selection-preview-card"),
   require("#selection-utilities"),
   require("#selection-popup-utilities"),
+  require("#selection-private-list"),
 ];
 
 function mergeCatalog(name, core) {

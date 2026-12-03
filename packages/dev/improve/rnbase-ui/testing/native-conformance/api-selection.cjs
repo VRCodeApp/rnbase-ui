@@ -1,5 +1,6 @@
 const { readFileSync } = require("node:fs");
 const { fixtureName } = require("#upstream");
+const { privateListApiImport } = require("#selection-private-list");
 
 const publicExports = JSON.parse(
   readFileSync(require.resolve("@rnbase-ui/react/package.json"), "utf8"),
@@ -13,6 +14,9 @@ const browserFixtures = new Map([
 ]);
 
 function apiFixtureDisposition(file, source, node) {
+  if (privateListApiImport(file, fixtureName(node, source), "./ListboxSeparator")) {
+    return { status: "generated-api", coverageScope: "native-internal" };
+  }
   if (
     file === "src/filter-dropdown/clear/FilterDropdownClear.test.tsx" &&
     fixtureName(node, source) === "FilterDropdown.Clear" &&

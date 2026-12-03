@@ -25,6 +25,7 @@ const { behaviorCases, dedicatedCases } = require("#selection");
 const { apiFixtureDisposition } = require("#api-selection");
 const { createApiFixtureCompiler } = require("#api-registration");
 const { adaptApiFixtureSource } = require("#api-fixture-source");
+const { privateListApiImport } = require("#selection-private-list");
 
 const publicExports = Object.keys(
   JSON.parse(readFileSync(require.resolve("@rnbase-ui/react/package.json"), "utf8")).exports,
@@ -1081,7 +1082,14 @@ function generateApi(directory, filename) {
         imports.add(statement.getText(source));
         continue;
       }
-      const replacement = nativeImport(statement);
+      const privateImport = privateListApiImport(
+        file,
+        fixtureName(node, source),
+        statement.moduleSpecifier.text,
+      );
+      const replacement = privateImport
+        ? replaceModule(statement, privateImport)
+        : nativeImport(statement);
       if (!replacement) {
         throw new Error(
           `No public native import for API fixture: ${title} › ${statement.getText(source)}`,
