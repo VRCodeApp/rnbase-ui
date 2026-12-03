@@ -143,9 +143,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-At source commit `52335d11`, all 10,586 native conformance tests passed across 696 suites. The audit matched 10,244 upstream product executions, 334 native regression tests and eight test infrastructure checks. Every result matched once. All previously mapped declarations and test titles from the 10,581-test run on `d046f53b` were present.
+All 10,600 native conformance tests passed across 698 suites on `08108e95`. Catalog revision `c1769bac` registers two NumberField cancellation controls from that run. The audit matched 10,256 upstream product executions, 336 supplemental native runs and eight infrastructure checks. Every declaration and test title from the preceding 10,586-test run was present.
 
-The inventory maps 8,965 upstream declarations, including 8,463 public cases and 502 private implementation cases. Of these, 6,649 have complete native equivalents and 2,316 retain one or more assertions. The same source passed 219 native family tests, 162 of the 183 pinned utility runtime cases, and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 8,977 upstream declarations, including 8,475 public cases and 502 private implementation cases. Of these, 6,652 have complete native equivalents and 2,325 retain one or more assertions. All 224 native family tests passed. The independent utility lane covers 162 of 183 pinned rows. All ten end-to-end renderer scenarios have passed, and six have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+
+The shared popup-list tests verify that Menu, Select and Combobox prevent the default action on the navigation keys each handles. Eight popup families keep an open popup when a delivered Escape is marked as composing. Numeric browser key code 229 and stock editor composition delivery remain open. [Shared popup tests](shared-upstream.cjs) · [Composing Escape tests](shared-popup-ime.native.test.tsx)
 
 A Dialog opened through the native accessibility activate action requests focus on its first eligible button before the next animation frame, including in React Strict Mode. A mouse opening still waits for a frame. OTP and popup handlers preserve the value or open popup when a delivered key is marked as composing. Stock editor composition buffering and physical screen-reader delivery remain open. [Focus timing](floating-focus-lifecycle.native.test.tsx) · [IME evidence](ime-composition-coverage.md)
 
@@ -177,13 +179,15 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |           30 |                      58 |
+| Unported public behavior                 |           25 |                      53 |
 | Reviewed, unported private behavior      |            4 |                       7 |
-| Browser-only                             |          627 |                     806 |
+| Browser-only                             |          620 |                     791 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
 
-The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Menu has seven open public declarations. The remaining Combobox declaration checks the origin of a programmatic DOM input event. Other gaps include assistive activation, hardware focus traversal, IME composition, and the cached Avatar’s first displayed frame. The iPhone replay observed a fallback frame before the cached image appeared in three launches. [Avatar presentation evidence](../device/avatar-presentation/README.md)
+Combobox has a native replay for every upstream declaration. On iPhone, updating a stock editor through its native text command displayed the new value and kept the list closed. Typing on the same host opened the list. On Android, clipboard replacement and selection measurements completed three NumberField paste cases. Canceled OS autofill and focused wheel scrubbing remain open. [Combobox text command](../device/combobox-programmatic-input/README.md) · [NumberField transport evidence](../device/number-field/README.md)
+
+After a confirmed Avatar load, an iPhone remount displayed the image in the first sampled frame in all three candidate launches for both cache policies. Warming the URL through a separate stock Image still produced a fallback frame, leaving the broader upstream assertion open. Other open cases include screen-reader activation, hardware focus traversal, and IME composition. [Avatar presentation evidence](../device/avatar-presentation/README.md)
 
 Generated web results measure fidelity on web. Native Jest results cover the public native exports, and device verification covers physical input and screen-reader behavior. Root `vp test` runs the source-level web host tests in jsdom before the generated package exists.
