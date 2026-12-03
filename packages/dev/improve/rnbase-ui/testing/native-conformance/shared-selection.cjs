@@ -2,7 +2,13 @@ const sharedCases = [];
 const sharedGaps = [];
 
 function addCases(registration, suite, titles, parameterRows) {
-  const { file, fixtureTitle, nativeParameterNames, ...mapping } = registration;
+  const {
+    file,
+    fixtureTitle,
+    nativeParameterNames,
+    nativeParameter = "name",
+    ...mapping
+  } = registration;
   for (const title of titles) {
     const helperTitle = [suite, title].filter(Boolean).join(" › ");
     const nativeTitle = `${file} › ${fixtureTitle} › ${helperTitle}`;
@@ -13,7 +19,9 @@ function addCases(registration, suite, titles, parameterRows) {
       helperTitle,
       nativeTitle,
       ...(nativeParameterNames && {
-        nativeTitleVariants: nativeParameterNames.map((name) => nativeTitle.replace("$name", name)),
+        nativeTitleVariants: nativeParameterNames.map((name) =>
+          nativeTitle.replace(`$${nativeParameter}`, name),
+        ),
       }),
       ...(parameterRows === undefined ? {} : { parameterRows }),
     });
@@ -42,6 +50,15 @@ const rootInvocations = {
   PreviewCard: "src/preview-card/root/PreviewCardRoot.test.tsx",
   Select: "src/select/root/SelectRoot.test.tsx",
   Tooltip: "src/tooltip/root/TooltipRoot.test.tsx",
+};
+
+const popupRoles = {
+  AlertDialog: "alertdialog",
+  Combobox: "listbox",
+  Dialog: "dialog",
+  Menu: "menu",
+  Popover: "dialog",
+  Select: "listbox",
 };
 
 const newPopupEntryParts = new Set(["PreviewCard", "Select", "Tooltip"]);
@@ -172,6 +189,21 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     "closes normally after a canceled close that asked to keep the popup mounted",
     "keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name",
   ]);
+  if (popupRoles[part]) {
+    addCases(
+      {
+        ...registration,
+        nativeParameter: "expectedPopupRole",
+        nativeParameterNames: [popupRoles[part]],
+        ...(popupRoles[part] === "listbox" && {
+          remaining:
+            "React Native exposes the popup as a list. The original checks the more specific HTML listbox role.",
+        }),
+      },
+      `${popup} › ARIA attributes`,
+      ["has the $expectedPopupRole role on the popup"],
+    );
+  }
   if (part !== "PreviewCard" && part !== "Tooltip") {
     addCases(registration, `${popup} › ARIA attributes`, [
       "has the `aria-controls` attribute on the trigger",
