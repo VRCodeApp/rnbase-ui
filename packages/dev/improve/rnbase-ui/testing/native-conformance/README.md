@@ -11,6 +11,16 @@ RNBASE_CONFORMANCE_REPORT_FILE=/tmp/rnbase-native-jest.json vp run --no-cache te
 vp run @-/dev.improve.rnbase-ui.testing.native-conformance#inventory -- --results /tmp/rnbase-native-jest.json
 ```
 
+## Slider mouse capture
+
+The packed React package built from `82e57a9f` produced no value changes for the mouse sequence from `SliderRoot.test.tsx:1734` and no release call for pointer `7` from `SliderControl.test.tsx:203`. The repaired package changes to `[1, 10]` after a primary press at `1`, a held move to `10`, and a buttons-zero move to `11`. It then commits `10` once. A separate press and release for pointer `7` requests capture and releases it once on the mounted native control. [Fabric replay](slider-mouse-capture.native.test.tsx)
+
+The compatibility cases deliver both orders through ReactFabric on React Native 0.88.1. Payloads carrying an Android MotionEvent timestamp share a contact ID. For iOS-style payloads with separate IDs and no pointer timestamp, the handoff uses the original target and position. Both orders retain one responder claim, one change per value and one commit. Standalone touch and pen continue through the responder. [Exact upstream mappings](slider-behavior-catalog.cjs)
+
+The packed React archive hashes were `6ca2bd274e76801d7175d69a6c8033712d5f28450bc81686d98d5295b48ca024` for the baseline and `d9799f0fb5f6bf629880a135fff1bc34a707906b046ac0b0db93bc648d1a0dfc` for the repair. In separate repacked controls, bypassing the buttons check produced `[1, 10, 11]` and omitting the native release produced zero release calls. Each control failed only its corresponding pinned test.
+
+The fixture uses the real public View methods and records their NativeDOMCxx calls against a stub backed by the committed Fabric tree. Device pointer delivery, capture retargeting, physical hit testing, and browser document routing remain outside this replay. Stock device configurations that deliver only responder events have no pointer button state for the dropped-release check.
+
 ## Upstream utility runtime tests
 
 After `vp run build:rn`, run `vp run test:rn:native-utils` to replay the runtime suites pinned under upstream `packages/utils/src`. The parity gate runs this command alongside the React conformance lane. It reads the originals at the tracked upstream commit and checks the resolved native entry of every utility imported by a fixture.

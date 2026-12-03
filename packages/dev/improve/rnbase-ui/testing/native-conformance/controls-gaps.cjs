@@ -13,7 +13,6 @@ function gaps(file, titles, reason, status = "browser-only") {
 const nativeLabel = "Requires an HTML label's for/implicit association with a browser input.";
 const hiddenInput = "Requires the browser-only hidden HTML input and its native DOM events.";
 const pointerLock = "Requires the browser Pointer Lock API and a software cursor coupled to it.";
-const domPointerCapture = "Asserts the DOM Pointer Capture API or its lost-capture lifecycle.";
 const unported = "unported-behavior";
 
 const behaviorGaps = [
@@ -138,19 +137,14 @@ const behaviorGaps = [
     nativeLabel,
   ),
   ...gaps(
-    "slider/control/SliderControl.test.tsx",
-    /releases pointer capture when the interaction ends/,
-    domPointerCapture,
-  ),
-  ...gaps(
     "slider/root/SliderRoot.test.tsx",
     /does not set the orientation via appearance for WebKit browsers|shows :focus-visible after keyboard interaction following a pointer press/,
     "Inspects a browser CSS appearance or :focus-visible pseudo-class on a hidden range input.",
   ),
   ...gaps(
     "slider/root/SliderRoot.test.tsx",
-    /removes the document touchend listener|should hedge against a dropped mouseup event/,
-    "Inspects browser document listeners or synthesizes a mouse event with cleared buttons after an undelivered mouseup.",
+    /removes the document touchend listener/,
+    "Inspects the removal of a browser document touchend listener.",
   ),
 ];
 
