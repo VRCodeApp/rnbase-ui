@@ -20,12 +20,6 @@ const domPointerCapture = "Asserts the DOM Pointer Capture API or its lost-captu
 const unported = "unported-behavior";
 
 const behaviorGaps = [
-  ...gaps("checkbox/indicator/CheckboxIndicator.test.tsx", / › animations › /, cssAnimation),
-  ...gaps(
-    "radio/indicator/RadioIndicator.test.tsx",
-    / › animations › |animation finishes/,
-    cssAnimation,
-  ),
   ...gaps("field/error/FieldError.test.tsx", / › animations › /, cssAnimation),
   ...gaps(
     "checkbox/root/CheckboxRoot.test.tsx",

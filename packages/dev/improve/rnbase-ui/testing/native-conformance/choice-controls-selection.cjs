@@ -469,13 +469,6 @@ function unportedCases(file, suite, titles, reason) {
 }
 
 const behaviorGaps = [
-  {
-    file: "src/" + indicator,
-    title: "<Checkbox.Indicator /> › should remove the indicator when the animation finishes",
-    status: "browser-only",
-    reason:
-      "The original test waits for a CSS keyframe animationend on the indicator, which React Native View does not emit.",
-  },
   ...unportedCases(
     "checkbox/root/CheckboxRoot.react17.test.tsx",
     "<Checkbox.Root /> with the React 17 id fallback",

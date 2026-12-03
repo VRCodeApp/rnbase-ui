@@ -26,6 +26,7 @@ const {
 } = require("#controls-source");
 const { behaviorGaps: controlGaps } = require("#controls-gaps");
 const choiceControls = require("#choice-controls-selection");
+const choiceIndicator = require("#choice-indicator-catalog");
 const behaviorGaps = [...controlGaps, ...choiceControls.behaviorGaps];
 
 // Generated suites run one level below this configuration, just like popup utility suites.
@@ -2642,14 +2643,25 @@ const behaviorResiduals = [
 ];
 
 const sliderCatalog = require("#slider-behavior-catalog");
-for (const [file, fixtures] of Object.entries(sliderCatalog.dedicatedCases)) {
+for (const [file, fixtures] of [
+  ...Object.entries(sliderCatalog.dedicatedCases),
+  ...Object.entries(choiceIndicator.dedicatedCases),
+]) {
   dedicatedCases[file] = { ...dedicatedCases[file], ...fixtures };
 }
 
 module.exports = {
   behaviorCases,
   behaviorGaps: [...behaviorGaps, ...sliderCatalog.behaviorGaps],
-  behaviorResiduals: [...behaviorResiduals, ...sliderCatalog.behaviorResiduals],
+  behaviorResiduals: [
+    ...behaviorResiduals,
+    ...sliderCatalog.behaviorResiduals,
+    ...choiceIndicator.behaviorResiduals,
+  ],
   dedicatedCases,
-  nativeContracts: { ...nativeContracts, ...sliderCatalog.nativeContracts },
+  nativeContracts: {
+    ...nativeContracts,
+    ...sliderCatalog.nativeContracts,
+    ...choiceIndicator.nativeContracts,
+  },
 };
