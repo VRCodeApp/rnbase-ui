@@ -214,9 +214,13 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `6a201121` passed 11,346 renderer tests across 770 suites. The audit matched 10,729 upstream product executions, 609 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `d3677d2d` passed 11,351 renderer tests across 771 suites. The audit matched 10,734 upstream product executions, 609 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,321 upstream declarations, including 8,760 public and 561 private cases. Of these, 6,675 have complete native equivalents and 2,646 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,326 upstream declarations, including 8,760 public and 566 private cases. Of these, 6,676 have complete native equivalents and 2,650 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+All four initial live-region declarations have native tests. The unattached ref preserves the original status text. A delayed iOS region queues its message once, and Android exposes the nonempty status label and retains updated text across first layout and the 200 ms checkpoint. Three declarations retain DOM text-node assertions. [Live-region tests](utility-initial-live-region.native.test.tsx)
+
+A Preview Card that unwraps and then wraps again during a delayed opening now anchors to the original entry at (5,25). A mouse move on the intervening single line previously selected the top line at y=0. The native test checks the second line at y=20 using delivered pointer and layout events. Physical hit testing remains open. [Preview Card line selection](preview-card-inline-rect.native.test.tsx)
 
 When Escape closed a pointer-opened Menu or Popover, the focused child stayed inside for the retained exit. A subsequent forward Tab moved focus to the next button and left it there after unmount. Both original rows had returned focus early in the packed baseline. The packed renderer and mounted Android manager cover the two sides of the transfer. Installed input delivery, iOS traversal and browser animation timing remain open. [Escape and Tab sequences](trigger-guards-escape-tab.native.test.tsx)
 
@@ -346,7 +350,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          303 |                     369 |
+| Browser-only                             |          298 |                     364 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
