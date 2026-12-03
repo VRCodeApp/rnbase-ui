@@ -187,11 +187,6 @@ const dragStyling = path(
   "dragging state",
   "should apply data-dragging for dragging modality",
 );
-const valueText = path(
-  thumb,
-  "ARIA attributes",
-  "formats aria-valuetext with en-US until hydrated, then with the runtime locale",
-);
 const [restoresFocus, focusTarget] = inSuite(path(thumb, "events", "focus and blur"), [
   "does not emit extra blur and focus events when restoring focus-visible",
   "forwards focus and blur to the input so `currentTarget` is the input",
@@ -285,7 +280,6 @@ const dedicatedCases = {
   },
   [thumbPath]: {
     [gestureAndLayoutFixture]: [
-      valueText,
       restoresFocus,
       focusTarget,
       ...thumbTraversal,
@@ -408,11 +402,6 @@ const behaviorResiduals = [
     rootPath,
     [dragStyling],
     "Checks the flag after measured responder movement and its removal at release. The browser's three touchmove sample threshold remains specific to its event sequence.",
-  ),
-  ...residual(
-    thumbPath,
-    [valueText],
-    "Checks the same value and format with one explicit locale before and another after a native rerender. The implicit locale change at browser hydration remains unverified.",
   ),
   ...residual(
     thumbPath,

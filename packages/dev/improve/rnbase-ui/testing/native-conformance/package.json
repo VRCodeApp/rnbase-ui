@@ -59,6 +59,7 @@
     "#selection-focus-test-helpers": "./selection-focus-test-helpers.cjs",
     "#selection-collections": "./selection-collections.cjs",
     "#selection-controls": "./selection-controls.cjs",
+    "#selection-native-server": "./selection-native-server.cjs",
     "#selection-overlays": "./selection-overlays.cjs",
     "#popup-focus-dismiss-fixture": "./popup-focus-dismiss-fixture.ts",
     "#private-focus-dismiss-selection": "./private-focus-dismiss-selection.cjs",

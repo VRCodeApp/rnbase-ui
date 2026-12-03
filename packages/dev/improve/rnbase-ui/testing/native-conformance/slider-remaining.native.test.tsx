@@ -57,30 +57,6 @@ function expectEdge(edge: "start" | "end", thumbNode: Host) {
 }
 
 describe("<Slider.Root />", () => {
-  describe("ARIA attributes", () => {
-    it("has the correct aria attributes", async () => {
-      await render(<MeasuredSlider defaultValue={30} label="labelId" />);
-      const slider = screen.getByRole("adjustable");
-      expect(slider).toHaveProp("accessibilityLabelledBy", ["labelId"]);
-      expect(screen.getByTestId("root")).toHaveProp("accessibilityLabelledBy", ["labelId"]);
-      expect(slider).toHaveAccessibilityValue({ now: 30, min: 0, max: 100 });
-      expect(slider).toHaveProp("data-orientation", "horizontal");
-      await fireEvent(slider, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
-      expect(slider).toHaveAccessibilityValue({ now: 31 });
-    });
-  });
-
-  describe("prop: orientation", () => {
-    it("sets the `aria-orientation` attribute", async () => {
-      await render(<MeasuredSlider orientation="vertical" />);
-      await layout(control(), 10, 100);
-      expect(thumb()).toHaveProp("data-orientation", "vertical");
-      await fireEvent(control(), "responderGrant", contact(5, 25));
-      expect(thumb()).toHaveAccessibilityValue({ now: 75 });
-      await fireEvent(control(), "responderRelease", contact(5, 25));
-    });
-  });
-
   describe("events", () => {
     async function observeFocus(pressOnThumb: boolean) {
       const focus = jest.fn();

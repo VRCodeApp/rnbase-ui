@@ -263,12 +263,6 @@ const behaviorGaps = [
     unported,
   ),
   ...gaps(
-    "slider/thumb/SliderThumb.test.tsx",
-    /disconnects its ResizeObserver when the slider unmounts during the mount measurement/,
-    "The original records every DOM ResizeObserver registered for the control and checks cancellation during synchronous mount measurement. Native Slider measures through mounted View onLayout callbacks and creates no ResizeObserver to disconnect.",
-    unported,
-  ),
-  ...gaps(
     "slider/control/SliderControl.test.tsx",
     /releases pointer capture when the interaction ends/,
     domPointerCapture,

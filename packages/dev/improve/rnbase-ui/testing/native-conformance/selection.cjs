@@ -1,3 +1,5 @@
+const nativeServer = require("#selection-native-server");
+
 const lanes = [
   require("#selection-collections"),
   require("#selection-collection-controls"),
@@ -278,6 +280,16 @@ const avatarResiduals = {
   },
 };
 
+for (const [file, fixtures] of Object.entries(nativeServer.dedicatedCases)) {
+  const existing = dedicatedCases[file] ?? {};
+  for (const fixture of Object.keys(fixtures)) {
+    if (Object.hasOwn(existing, fixture)) {
+      throw new Error(`Duplicate native server fixture: ${file} › ${fixture}`);
+    }
+  }
+  dedicatedCases[file] = { ...existing, ...fixtures };
+}
+
 module.exports = {
   behaviorCases,
   dedicatedCases,
@@ -305,6 +317,7 @@ module.exports = {
         remaining,
       })),
     ),
+    ...nativeServer.behaviorResiduals,
     ...lanes.flatMap((lane) => lane.behaviorResiduals ?? []),
   ],
   behaviorGaps: [
@@ -341,6 +354,7 @@ module.exports = {
       reason:
         "The browser fixture checks responsive HTML image request configuration or cached HTML image hydration.",
     })),
+    ...nativeServer.behaviorGaps,
     ...lanes.flatMap((lane) => lane.behaviorGaps ?? []),
   ],
   nativeContracts,
