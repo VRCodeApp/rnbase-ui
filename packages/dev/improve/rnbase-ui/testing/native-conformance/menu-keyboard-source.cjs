@@ -12,8 +12,12 @@ const hoverRoot = `${root}prop: openOnHover › `;
 const hoverHighlight = "<Menu.Root /> › prop: highlightItemOnHover › ";
 const highlightOnMove = `${hoverHighlight}highlights an item on mouse move by default`;
 const controlledHoverClose = `${root}controlled open interactions › closes after hovering out of a popup opened by its trigger`;
+const nestedSingleClose = `${root}nested menus › calls onOpenChange with false exactly once per menu when a submenu item is clicked`;
+const nestedReturnFocus = `${root}nested menus › returns focus to submenu triggers when closing nested menus`;
 const menuRootHoverTimers = [
   `${root}prop: closeDelay › should close after delay`,
+  `${root}prop: closeDelay › should close submenu after delay when hovering a sibling item`,
+  `${root}prop: closeDelay › should not restart closeDelay on repeated mousemove over sibling items`,
   `${root}submenu hover open › opens a submenu after a plain delay without waiting for the pointer to rest`,
   `${root}submenu hover open › cancels a pending submenu hover-open when the pointer leaves via mouseout`,
 ];
@@ -35,6 +39,7 @@ const menuHoverCases = [
   `${hoverRoot}opens the submenu on hover with zero delay`,
   highlightOnMove,
   `${hoverHighlight}does not highlight items from mouse movement when disabled`,
+  nestedSingleClose,
   `${openRequests}reports a close after the parent declined a hover open without canceling it`,
   `${openRequests}does not report a close after the parent canceled a hover open`,
 ];
@@ -53,6 +58,7 @@ const menuKeyboardCases = [
   ...menuRovingCases,
   ...menuHoverCases,
   ...menuRootHoverTimers,
+  nestedReturnFocus,
   ...menuSubscriptionCases,
   menuOpeningContainer,
   "<Menu.Root /> › opening › highlights the first item when the items render a microtask after a keyboard opening",
@@ -335,6 +341,8 @@ const menuNativeKeyboardCases = new Set([
 
 const pointerPressCases = new Set([
   triggerPointerCancellation,
+  nestedReturnFocus,
+  nestedSingleClose,
   pointerListUp,
   mouseDetachedKeyboard,
   menuPopupFinalFocus,
@@ -363,7 +371,12 @@ function menuKeyboardEdits(source, _path, wanted) {
       'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, pressOutsideMenu, hoverMenuPointer, moveMenuPointer, sendMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
     ],
   ];
-  if (tests.some((test) => menubarNestedPointerCases.includes(testName(test)))) {
+  if (
+    tests.some(
+      (test) =>
+        menubarNestedPointerCases.includes(testName(test)) || testName(test) === nestedSingleClose,
+    )
+  ) {
     edits.push([0, 0, 'import { waitForNativeTimer } from "#collection-fixture";\n']);
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
@@ -646,6 +659,12 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, "expect(submenuItem).toHaveTextContent(/^Nested$/)");
       } else if (name === "wait" && menubarNestedPointerCases.includes(title)) {
         replace(call.expression, "waitForNativeTimer");
+      } else if (title === nestedSingleClose && name === "wait") {
+        replace(call.expression, "waitForNativeTimer");
+      } else if (title === nestedSingleClose && name === "user.hover") {
+        replace(call.expression, "hoverMenuPointer");
+      } else if (title === nestedSingleClose && name === "fireEvent.click") {
+        replace(call, `await releaseMenuTouch(${text(arg)})`);
       } else if (name === "user.hover" && menubarNestedPointerCases.includes(title)) {
         replace(call.expression, "hoverMenuPointer");
       } else if (name === "user.hover" && triggerHoverHelper) {
