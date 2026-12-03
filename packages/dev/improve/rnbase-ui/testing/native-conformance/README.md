@@ -153,9 +153,13 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packages built at `899c86be` passed all 10,813 renderer tests across 716 suites. The audit matched 10,386 upstream product executions, 419 supplemental native runs and eight infrastructure checks to their expected titles.
+The packages tested at `35525a81` passed all 10,840 renderer tests across 718 suites. The audit matched 10,405 upstream product executions, 427 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,072 upstream declarations, including 8,562 public and 510 private cases. Of these, 6,658 have complete native equivalents and 2,414 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,090 upstream declarations, including 8,580 public and 510 private cases. Of these, 6,658 have complete native equivalents and 2,432 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+A retained Menu waits for the controlled open state to commit before relinquishing its exit animation. During exit the filtered menu still shows a newly added match and hides the nonmatching item. When the menu reopens, its cleared query exposes both. [Menu exit tests](menu-retained-exit.native.test.tsx)
+
+On iPhone, the painted Popover pivot followed the locally specified RTL start edge. Two pivots beyond the popup bounds matched the expected coordinates within one point, and an explicit caller pivot remained in effect. ScrollArea thumb sizes and endpoint clearances also matched the scrollbar padding and thumb margins on both axes. [Popover paint and screenshots](../device/popover-origin/README.md) · [ScrollArea geometry](../device/scroll-area-insets/README.md)
 
 Four Field email cases verify when errors appear and clear as the user edits, blurs and submits. Editor submission honors the first registered Form submitter, including a disabled button or one whose click handler cancels submission. A Toast swipe starts on a primary pointer and rejects secondary buttons and canceled contacts. [Field validation](field-validation.native.test.tsx) · [Toast pointer tests](toast-pointer-swipe.native.test.tsx)
 
@@ -213,7 +217,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            3 |                       3 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          551 |                     716 |
+| Browser-only                             |          533 |                     697 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 Two of the three public declarations without a renderer replay have Android device evidence. DrawerViewport lines 204 and 2150 retained the selected word during a swipe start and let the native selection handle extend the range with zero Drawer movement. Each inventory row links its pinned source, device observations and verifier. [Drawer selection replay](../device/drawer-android-selection/README.md)
@@ -222,6 +226,6 @@ The browser-only cases include DOM class-list assertions, computed CSS placement
 
 Combobox has a native replay for every upstream declaration. On iPhone, updating a stock editor through its native text command displayed the new value and kept the list closed. Typing on the same host opened the list. On Android, clipboard replacement and selection measurements completed three NumberField paste cases. For all 13 wheel-policy cases, Android JVM tests dispatched mouse wheel input through a stock editor and its scroll parent. The packed renderer verified stepping, clamping, commits and the six cases where the parent handles the event. With Android autofill validation enabled, canceling an attempted `7` leaves the editor empty and validates `7` once. The JVM tests used the stock editor’s autofill entry point. Provider discovery and installed-device delivery for both new managers remain open. [Autofill coverage](android-number-field-autofill/README.md) [Wheel dispatch and captured events](android-number-field-wheel/README.md) [Combobox text command](../device/combobox-programmatic-input/README.md) · [NumberField transport evidence](../device/number-field/README.md)
 
-After a confirmed Avatar load, an iPhone remount displayed the image in the first sampled frame in all three candidate launches for both cache policies. Warming the URL through a separate stock Image still produced a fallback frame, leaving the broader upstream assertion open. Other open cases include audible announcements, hardware focus traversal and IME composition. [Avatar presentation evidence](../device/avatar-presentation/README.md)
+After a confirmed Avatar load, an iPhone remount displayed the image in the first sampled frame in all three candidate launches for both cache policies. Warming the URL through a separate stock Image still produced a fallback frame on both iOS and Android, leaving the broader upstream assertion open. The Android replay also captured the fallback through a partially transparent image. Other open cases include audible announcements, hardware focus traversal and IME composition. [Avatar presentation evidence](../device/avatar-presentation/README.md)
 
 Generated web results measure fidelity on web. Native Jest results cover the public native exports, and device verification covers physical input and screen-reader behavior. Root `vp test` runs the source-level web host tests in jsdom before the generated package exists.
