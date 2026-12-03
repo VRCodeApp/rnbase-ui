@@ -466,6 +466,7 @@ const behaviorResiduals = [
 const hoverIntent = "Preview Card native hover intent";
 const nativeContracts = {
   ...focusDismiss.nativeContracts,
+  ...tabbable.nativeContracts,
   "private-floating-delay-group.native.test.tsx": {
     "native delay group inputs › uses updated close and open delays across the instant-phase timeout": 1,
   },

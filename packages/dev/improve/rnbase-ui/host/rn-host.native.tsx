@@ -28,6 +28,9 @@ import {
   type ViewProps,
   type ViewStyle,
 } from "react-native";
+// Both templates are copied beside each other in the public package.
+// oxlint-disable-next-line flatcap/no-relative-imports
+import { NativeFocusHiddenContext } from "./native-focus-visibility.native";
 
 type TextTag =
   | "abbr"
@@ -508,7 +511,12 @@ function RegisterDisabledFocus({
   );
 }
 
-function renderNativeHost(tag: string, props: HostProps, ref: React.ForwardedRef<any>) {
+function renderNativeHost(
+  tag: string,
+  props: HostProps,
+  ref: React.ForwardedRef<any>,
+  ancestorHidden: boolean,
+) {
   if (tag === "style" || tag === "script" || (tag === "input" && props.type === "hidden")) {
     return null;
   }
@@ -527,8 +535,8 @@ function renderNativeHost(tag: string, props: HostProps, ref: React.ForwardedRef
         children: wrapped ? nativeChildren(children) : children,
       })
     );
-  if (DisabledFocusRegistration && (component === Pressable || component === View)) {
-    return (
+  const rendered =
+    DisabledFocusRegistration && (component === Pressable || component === View) ? (
       <RegisterDisabledFocus
         element={element}
         forwardedRef={ref}
@@ -539,9 +547,15 @@ function renderNativeHost(tag: string, props: HostProps, ref: React.ForwardedRef
         }
         registration={DisabledFocusRegistration}
       />
+    ) : (
+      element
     );
-  }
-  return element;
+  const focusHidden = ancestorHidden || StyleSheet.flatten(nativeProps.style)?.display === "none";
+  return (
+    <NativeFocusHiddenContext.Provider value={focusHidden}>
+      {rendered}
+    </NativeFocusHiddenContext.Provider>
+  );
 }
 
 const hosts = new Map<string, React.ForwardRefExoticComponent<any>>();
@@ -564,6 +578,7 @@ export function host<Tag extends string>(
   let component = hosts.get(tag);
   if (!component) {
     component = React.forwardRef(function NativeHost(props: HostProps, ref) {
+      const ancestorHidden = React.useContext(NativeFocusHiddenContext);
       const trackPopupTrigger = React.useCallback(
         (node: React.ComponentRef<typeof View> | null) => {
           if (!node) return;
@@ -584,6 +599,7 @@ export function host<Tag extends string>(
         tag,
         props,
         hasPopup && hasPopup !== "false" ? trackPopupTrigger : ref,
+        ancestorHidden,
       );
     });
     component.displayName = `BaseUIHost(${tag})`;
