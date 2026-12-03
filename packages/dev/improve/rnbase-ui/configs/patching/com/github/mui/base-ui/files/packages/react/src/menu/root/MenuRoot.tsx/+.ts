@@ -7,8 +7,14 @@ export default definePatch({
       createMenusEdits(root, file);
     edits.push(
       importFrom("../../utils/popups/interactions/useOpenInteractionType").replace(
-        "import { useNativeMenuOpenMethod as useOpenInteractionType } from '../utils/useNativeMenuOpenMethod.native';",
+        "import { hasNativeMenuHeldOpening, isNativeMenuPrimaryPress, useNativeMenuOpenMethod as useOpenInteractionType } from '../utils/useNativeMenuOpenMethod.native';",
       ),
+    );
+    replace(
+      "const { openMethod, triggerProps: interactionTypeProps } = useOpenInteractionType(open);",
+      `const { openMethod: interactionOpenMethod, triggerProps: interactionTypeProps } = useOpenInteractionType(open);
+  const openMethod =
+    open && isNativeMenuPrimaryPress(store.context.openEvent) ? 'mouse' : interactionOpenMethod;`,
     );
     after(
       importFrom("../../utils/popups/interactions/useOpenInteractionType"),
@@ -41,6 +47,8 @@ import { stopEvent } from '../../utils/popups/event';`,
 import { refreshNativeListViewport } from '../../utils/popups/viewport/nativeListViewport.native';
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
 import { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
+import { nativePortalContains, useAcceptedNativePortalFocusOut } from '../../utils/popups/portal/NativePortalHost.native';
+import { nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
 import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/useNativeContextMenuTrigger.native';`,
     );
@@ -52,7 +60,21 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     boundary: store.context.popupRef.current,
     input: store.context.virtualFocusRef?.current ?? null,
     item: store.context.itemDomElements.current[store.state.activeIndex ?? -1] ?? null,
-  }));`,
+  }));
+  useAcceptedNativePortalFocusOut(
+    store,
+    !disabled && parent.type !== 'context-menu',
+    (target) => [
+      store.context.popupRef.current,
+      store.context.virtualFocusRef?.current,
+      store.select('positionerElement'),
+      store.select('activeTriggerElement'),
+    ].some((element) => nativePortalContains(element, target)),
+    // A hover submenu can hand focus back to the parent input while its pointer session stays open.
+    (owner) => parent.type === 'menu' &&
+      store.select('lastOpenChangeReason') === REASONS.triggerHover &&
+      nativeOverlayOwnsStore(parent.store, owner),
+  );`,
     );
     after(
       variable("syncHighlightedItem"),
@@ -88,7 +110,12 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       prop("focusItemOnOpen", "virtualFocus ? keyboardOpen : undefined").replace(
-        "focusItemOnOpen: virtualFocus || hoverChildOfFilteredMenu || parent.type === 'menubar' || (parent.type === undefined && openMethod === 'mouse') ? keyboardOpen : keyboardOpen || undefined",
+        `focusItemOnOpen: !virtualFocus && hasNativeMenuHeldOpening(store)
+      ? true
+      : virtualFocus || hoverChildOfFilteredMenu || parent.type === 'menubar' ||
+          (parent.type === undefined && openMethod === 'mouse')
+        ? keyboardOpen
+        : keyboardOpen || undefined`,
       ),
     );
     edits.push(

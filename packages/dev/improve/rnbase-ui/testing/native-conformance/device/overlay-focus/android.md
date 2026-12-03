@@ -11,12 +11,25 @@ stim start --json > metro.json
 jq '{origin: ("http://10.0.2.2:" + (.port | tostring))}' metro.json > connection.json
 python3 "$FIXTURE/android-replay.py" --metro metro.json --serial emulator-5556 \
   --bundle-id com.helloworld --evidence "$EVIDENCE" \
-  --probe dialog kept combo-next combo-prev menu adjacent separated before hidden
+  --probe dialog kept combo-next combo-prev menu adjacent separated before hidden \
+  adjacent-reverse separated-reverse before-reverse
 stim logs --errors --json
 stim stop --json
 ```
 
 The replay uses agent-device for taps and snapshots and Android's `input keyboard` transport for Tab, Shift+Tab, Enter and Escape. Pass `--reuse-session` when the fixture is already running in the same agent-device session. The replay stores the full snapshots and a summary of app nodes. The Metro middleware records native module resolutions and ordered state, callback and focus observations. An accessibility focus request and a focused Android node are separate evidence.
+
+The Popover replay accepts a repeatable `--arrangement` option. The three values reproduce the contained trigger, the detached trigger, and both detached triggers through the public `Popover.createHandle()` API. `--retained-apk` opens the already-installed app without relaunching it through the device CLI. `--single-pass` skips the extra fresh-open Combobox repeat and Menu Escape control. The reverse routes preserve the pinned layout's trailing outside input and may omit the `afterTrigger` input used by the forward case.
+
+```sh
+python3 "$FIXTURE/android-replay.py" --metro metro.json --serial emulator-5562 \
+  --bundle-id com.helloworld --evidence "$EVIDENCE" --session rn-popover-hardware-matrix \
+  --retained-apk --single-pass \
+  --arrangement contained --arrangement detached --arrangement multiple-detached \
+  --probe combo-next combo-prev menu adjacent adjacent-reverse separated separated-reverse before before-reverse
+```
+
+Read the `*-initial` checkpoint before treating a later input tap as evidence of automatic focus. The inside editor tap establishes native focus for layouts that need that precondition. The events record native callbacks and focus requests separately from the Android snapshot's focused node. A physical Tab result depends on the installed platform's traversal. The packed renderer independently checks how the public components handle a delivered Tab or an accepted focus destination.
 
 ## Observations
 
@@ -47,3 +60,26 @@ The packed public native package at `7be2f4b` reproduced DialogRoot line 2125 on
 The three keyboard steps had corresponding app focus events from the outside controls. The passive native JavaScript capture recorded no key-down or key-up phases. The popup remained present through the replay. The installed Android bridge exposes Tab to the Toast keyboard path and leaves Dialog's Tab to the normal Android window focus search.
 
 For this case, use `AndroidDialogScrollTrapApp.tsx.txt` in place of `AndroidApp.tsx.txt` and run `dialog-scroll-trap-replay.py` with the same Metro and serial arguments. `--no-relaunch` skips the tool's forced-close preflight if that check times out. The replay waits for the fixture's unique content text. Add `--expect-contained` to require an observed in-popup focus owner at each checkpoint. A final foreground timeout in `agent-device close` occurred after all four snapshots. The isolated daemon released the claim, the app process was stopped, and the original debug preferences, IME, accessibility settings and reverse mapping were verified before handoff.
+
+## Popover accepted-focus follow-up
+
+The follow-up used `9f009f9` on `e8874bf`, a Pixel 6 Android 16 API 36 emulator, and the same Fabric Debug APK identified above. The installed public React archive had SHA-256 `fef64136ba79f2a42634fc706e370c267ebd4f9caf1142a39d37c19991c849e9`. The utils archive had SHA-256 `983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3`. TalkBack stayed off. The run used native Android key input and had no JavaScript event injection.
+
+After tapping the Combobox input and observing both list options, physical Tab focused Android's button labeled Dismiss in all three arrangements. The app observed input blur and both popups remained open. Physical Shift+Tab reached the original trigger in the two detached arrangements. The app reported `focus-out` and removed only the Combobox list. The immediate contained snapshot still showed the editor focused and the list visible. The app trace for that case also recorded a trigger focus and Combobox `focus-out`. The trace has no action timestamps to establish whether that callback preceded the next tap. A preliminary layout had reached the contained trigger on two physical attempts, so the exact contained order remains unresolved. All three initial editor snapshots lacked native input focus before the tap.
+
+Opening the Menu focused the native item in each arrangement. Forward Tab reached the Popover trigger, and the app first reported item blur, then Menu `focus-out`, then trigger focus. The Popover remained visible. The pinned web test starts with focus on the Menu popup and expects the following inside button. The `Dismiss` button and the remaining native traversal differences are recorded below.
+
+The renderer verifies the required destinations separately. It delivers focus to the originally specified host, checks native event identity and dismissal, and proves each veto independently. During a held exit, it delivers Tab to the trigger and focus to the following input. That input keeps focus through the exact popup's animation completion and unmount. The Android captures establish which node the OS selected. Automatic initial focus remains unverified where the fixture tapped an editor or Android focused the Menu item instead of the Menu popup.
+
+| Pinned `PopoverRoot.test.tsx` row | Contained trigger                                                                       | Single detached trigger           | Multiple detached triggers        |
+| --------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------- |
+| 1162, adjacent forward            | Trigger, popup open                                                                     | Trigger, popup open               | Trigger, popup open               |
+| 1187, Combobox forward            | Dismiss, both open                                                                      | Dismiss, both open                | Dismiss, both open                |
+| 1238, Combobox reverse            | Immediate snapshot shows editor and both layers open. Trace also records trigger focus. | Original trigger, Combobox closed | Original trigger, Combobox closed |
+| 1351, separated forward           | Exact layout pending                                                                    | Original trigger, popup open      | Original trigger, popup open      |
+| 1458, preceding forward           | Exact layout pending                                                                    | Original trigger, popup open      | Original trigger, popup open      |
+| 1680, Menu forward                | Original trigger, Menu closed                                                           | Original trigger, Menu closed     | Original trigger, Menu closed     |
+
+The contained pilot reached the original trigger in the separated and preceding forward layouts. In its reverse probes, Shift+Tab moved to the input after the trigger for all three layouts. A following Tab moved to the trigger. Those probes used a shared layout with a different trailing-input setup. Exact reverse sequences in 1287, 1378 and 1484 remain open. The handed-off AVD went away after the recovered detached run and device-state restoration. The next attempt to open the contained layouts returned `device 'emulator-5562' not found`.
+
+[Physical keyboard checkpoints](android-popover-checkpoints.ndjson) and [app-side focus and dismissal events](android-popover-events.ndjson) preserve the completed observations. [The Popover ledger](../../popover-remaining-originals.md) records the residual scope for each original.

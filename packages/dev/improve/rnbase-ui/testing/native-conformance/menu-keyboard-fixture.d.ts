@@ -22,6 +22,7 @@ export function observeMenuHost(
   input: true,
 ): RefCallback<ComponentRef<typeof TextInput>>;
 export function expectMenuFocus(element: Node, negated?: boolean): void;
+export function expectNoMenuFocus(): void;
 export function dispatchMenuPointerEnter(element: Node): void;
 export function hoverMenuPointer(element: Node): Promise<void>;
 export function menuBackdropSurfaces(): Node[];
@@ -36,6 +37,13 @@ export function sendMenuPointer(
 ): Promise<void>;
 export function waitMenuFrame(): Promise<void>;
 export function focusMenuHost(element: Node): Promise<void>;
+export function blurMenuHost(element: Node): Promise<void>;
+export function requestMenuHostFocus(element: Node): void;
+export function dispatchMenuHostKey(
+  element: Node,
+  fields: { key: string; shiftKey?: boolean },
+  phase: "keyDown" | "keyUp",
+): Promise<boolean>;
 export function pressMenuPointer(element: Node, settleFocus?: boolean): Promise<void>;
 export function releaseMenuTouch(element: Node): Promise<void>;
 export function pressMenuPointerType(

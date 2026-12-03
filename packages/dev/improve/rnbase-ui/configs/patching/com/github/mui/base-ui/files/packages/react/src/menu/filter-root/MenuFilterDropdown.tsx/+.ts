@@ -11,18 +11,21 @@ export default definePatch({
     after(
       importFrom("../root/MenuRootContext"),
       `
+import { Platform } from 'react-native';
 import { getNativeFocusTarget, getPreviousNativeOverlayFocus, useNativeOverlayFocusOwner } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';`,
     );
     after(
-      find("const open = store.useState('open');"),
+      find("const disabled = store.useState('disabled');"),
       `
   useNativeOverlayFocusOwner(store, open);
   const destination = React.useContext(NativePortalDestinationContext);
   const parent = store.useState('parent');
   React.useLayoutEffect(() => {
-    if (!open || !destination || parent.type === 'menu') {
+    // Android MenuRoot handles accepted focus for enabled menus outside ContextMenu.
+    const rootHandlesFocus = Platform.OS === 'android' && !disabled && parent.type !== 'context-menu';
+    if (!open || !destination || parent.type === 'menu' || rootHandlesFocus) {
       return undefined;
     }
     return destination.subscribeToUnderlayFocus((event) => {
@@ -45,7 +48,7 @@ import { createChangeEventDetails } from '../../internals/createBaseUIEventDetai
         store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent as unknown as FocusEvent));
       }
     });
-  }, [destination, open, parent.type, store]);`,
+  }, [destination, disabled, open, parent.type, store]);`,
     );
     replace("const activeTriggerElement = store.useState('activeTriggerElement');");
     replace(

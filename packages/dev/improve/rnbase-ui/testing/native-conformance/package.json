@@ -36,6 +36,7 @@
     "#menu-keyboard-fixture": "./menu-keyboard-fixture.jsx",
     "#menu-filter-tail-catalog": "./menu-filter-tail-catalog.cjs",
     "#menu-keyboard-source": "./menu-keyboard-source.cjs",
+    "#menu-tab-cases": "./device/menu-tab/cases.json",
     "#menu-transition-cases": "./menu-transition-cases.cjs",
     "#number-field-source": "./number-field-source.cjs",
     "#overlay-behavior": "./overlay-behavior.cjs",

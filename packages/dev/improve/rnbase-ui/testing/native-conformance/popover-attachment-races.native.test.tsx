@@ -4,6 +4,7 @@ import { act, screen } from "@testing-library/react-native";
 import { View } from "react-native";
 import {
   flushOverlayCloseFocus,
+  holdNativeHostAnimation,
   nativeClock,
   nativePointer,
   nativePublicHost,
@@ -16,37 +17,13 @@ const instantEnter = (complete: () => void) => complete();
 type Instant = Popover.Popup.State["instant"];
 const hidden = { includeHiddenElements: true };
 
-function animationOnHost() {
-  let finish: () => void = () => {};
-  const finished = new Promise<void>((resolve) => {
-    finish = resolve;
-  });
-  const read = jest.fn(() => [{ finished }]);
-  const attach = (host: Host | null) => {
-    if (host) {
-      // Supply the completion surface the transition code normally gets from CSS.
-      // No layout or animation timing is inferred from the renderer.
-      Object.assign(host, { getAnimations: read, getRootNode: () => host });
-    }
-  };
-  return {
-    attach,
-    read,
-    finish: () =>
-      act(async () => {
-        finish();
-        await finished;
-      }),
-  };
-}
-
 nativeClock.withFakeTimers({ doNotFake: ["queueMicrotask"] });
 afterAll(flushOverlayCloseFocus);
 
 describe("<Popover.Root />", () => {
   describe("closing before the popup attaches", () => {
     it("waits for the closing animation once the popup attaches", async () => {
-      const exit = animationOnHost();
+      const exit = holdNativeHostAnimation();
       const complete = jest.fn();
       const order: string[] = [];
 
@@ -91,8 +68,8 @@ describe("<Popover.Root />", () => {
 
   describe("multiple detached triggers", () => {
     async function renderTriggerSwitch(lateCommit = false) {
-      const movement = animationOnHost();
-      const exit = animationOnHost();
+      const movement = holdNativeHostAnimation();
+      const exit = holdNativeHostAnimation();
       const ending: Instant[] = [];
       const pending: Instant[] = [];
       const opened: unknown[] = [];

@@ -7,7 +7,9 @@ from pathlib import Path
 import subprocess
 
 
-CASES = ("dialog", "kept", "adjacent", "separated", "before", "combo-next", "combo-prev", "menu", "hidden")
+DEFAULT_CASES = ("dialog", "kept", "adjacent", "separated", "before", "combo-next", "combo-prev", "menu", "hidden")
+REVERSE_CASES = ("adjacent-reverse", "separated-reverse", "before-reverse")
+ARRANGEMENTS = ("contained", "detached", "multiple-detached")
 
 
 def main():
@@ -17,8 +19,12 @@ def main():
     parser.add_argument("--bundle-id", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--session", default="rnbase-overlay-android")
-    parser.add_argument("--probe", choices=CASES, nargs="+", default=CASES)
+    cases = DEFAULT_CASES + REVERSE_CASES
+    parser.add_argument("--probe", choices=cases, nargs="+", default=cases)
     parser.add_argument("--reuse-session", action="store_true")
+    parser.add_argument("--arrangement", action="append", choices=ARRANGEMENTS)
+    parser.add_argument("--retained-apk", action="store_true")
+    parser.add_argument("--single-pass", action="store_true")
     options = parser.parse_args()
     if not options.serial.startswith("emulator-"):
         parser.error("Pass the handed-off Android emulator serial.")
@@ -27,7 +33,6 @@ def main():
     environment = {**os.environ, "AGENT_DEVICE_STATE_DIR": metro["agentDevice"]["stateDir"]}
     options.evidence.mkdir()
     actions = options.evidence / "actions.ndjson"
-    checkpoints = options.evidence / "checkpoints.ndjson"
 
     def append(path, payload):
         with path.open("a") as log:
@@ -48,12 +53,14 @@ def main():
         ])["data"]
 
     def press(test_id):
-        agent("press", f"id={test_id}", "--settle")
+        settle_timeout = ["--timeout", "2500"] if options.single_pass else []
+        agent("press", f"id={test_id}", "--settle", *settle_timeout)
 
     def capture(name):
         snapshot = agent("snapshot", "--timeout", "45000")
         nodes = [node for node in snapshot["nodes"] if node.get("bundleId") == options.bundle_id]
         summary = {
+            "arrangement": arrangement,
             "name": name,
             "focused": [
                 {"identifier": node.get("identifier"), "label": node.get("label"), "class": node.get("type")}
@@ -61,8 +68,8 @@ def main():
             ],
             "visible": sorted({node["identifier"] for node in nodes if node.get("identifier")}),
         }
-        (options.evidence / f"{name}.json").write_text(json.dumps(snapshot, indent=2) + "\n")
-        append(checkpoints, summary)
+        (arrangement_evidence / f"{name}.json").write_text(json.dumps(snapshot, indent=2) + "\n")
+        append(arrangement_evidence / "checkpoints.ndjson", summary)
         print(json.dumps(summary), flush=True)
 
     def key(name, *codes):
@@ -108,31 +115,31 @@ def main():
             press("popover-inside")
             capture(f"{case}-inside")
             tab(f"{case}-forward")
-            # Probe backwards in a fresh opening even when the forward action failed to close.
-            press("cases")
-            press(case)
+        elif case in REVERSE_CASES:
             press("popover-inside")
-            capture(f"{case}-fresh-inside")
+            capture(f"{case}-inside")
             tab(f"{case}-backward", backwards=True)
             tab(f"{case}-reenter")
         elif case.startswith("combo-"):
             press("combo-input")
             capture(f"{case}-expanded")
             tab(f"{case}-leaving", backwards=case == "combo-prev")
-            press("cases")
-            press(case)
-            press("combo-input")
-            capture(f"{case}-fresh-expanded")
-            tab(f"{case}-fresh-leaving", backwards=case == "combo-prev")
+            if not options.single_pass:
+                press("cases")
+                press(case)
+                press("combo-input")
+                capture(f"{case}-fresh-expanded")
+                tab(f"{case}-fresh-leaving", backwards=case == "combo-prev")
         elif case == "menu":
             press("menu-trigger")
             capture("menu-expanded")
             tab("menu-forward")
-            press("cases")
-            press(case)
-            press("menu-trigger")
-            capture("menu-fresh-expanded")
-            key("menu-escape", "KEYCODE_ESCAPE")
+            if not options.single_pass:
+                press("cases")
+                press(case)
+                press("menu-trigger")
+                capture("menu-fresh-expanded")
+                key("menu-escape", "KEYCODE_ESCAPE")
         else:
             press("hide-button")
             capture("hidden-after-press")
@@ -141,21 +148,30 @@ def main():
     opened = options.reuse_session
     try:
         if not opened:
+            relaunch = [] if options.retained_apk else ["--relaunch"]
             agent(
-                "open", options.bundle_id, "--foreground", "--no-test-ime", "--relaunch", "--timeout", "120000",
+                "open", options.bundle_id, "--foreground", "--no-test-ime", *relaunch, "--timeout", "120000",
                 "--metro-host", "10.0.2.2", "--metro-port", str(metro["port"]),
             )
             opened = True
         agent("wait", "text", "Android overlay focus evidence", "90000")
-        if options.reuse_session and any(
+        if any(
             node.get("identifier") == "cases" for node in agent("snapshot")["nodes"]
         ):
             press("cases")
-        capture("ready")
-        for index, case in enumerate(options.probe):
-            if index:
+        for run_index, arrangement in enumerate(options.arrangement or ["contained"]):
+            arrangement_evidence = options.evidence
+            if options.arrangement:
+                arrangement_evidence = options.evidence / arrangement
+                arrangement_evidence.mkdir()
+            if run_index:
                 press("cases")
-            replay(case)
+            press("arrangement-" + arrangement)
+            capture("ready")
+            for index, case in enumerate(options.probe):
+                if index:
+                    press("cases")
+                replay(case)
     finally:
         if opened:
             agent("close")

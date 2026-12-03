@@ -5,6 +5,7 @@ const { collectionSourceEdits, collectionValueSourceEdits } = require("#collecti
 const { collectionBrowserGaps } = require("#collection-gaps");
 const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition-cases");
 const menuFilterTail = require("#menu-filter-tail-catalog");
+const menuTabRows = require("#menu-tab-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
@@ -1875,6 +1876,87 @@ const menuDetachedHoverCloseCases = [
   "does not restore the trigger-change instant when a controlled close commits late",
 ].map((title) => `<MenuRoot /> › multiple detached triggers › ${title}`);
 
+const menuTabFixture = "menu-tab-focus.native.test.tsx";
+const menuTabOriginals = Object.values(
+  Object.groupBy(menuTabRows, ({ file, line }) => `${file}:${line}`),
+);
+const menuTabLimits = {
+  ignored:
+    "ArrowDown focuses the item and Escape dismisses the Menu and restores trigger focus on stock Android and in the renderer. Android began on the item and Shift+Tab focused the popup without a close request. Initial popup focus, returning to the expanded trigger on Shift+Tab and ignoring a close request on that move remain unverified.",
+  canceled:
+    "The renderer establishes popup focus, delivers one canceled Shift+Tab close and checks retained focus and expanded state. Verified Android hardware starts on the item and moves to the popup without a close request. The Android keyboard cancellation remains partial. A separate genuine outside focus move produces one canceled request and leaves the outside editor focused.",
+  "nested-contained":
+    "Both stock Shift+Tab variants focused the still-open submenu popup after the touch-opened submenu item. The original mouse-hover opening, dismissal and return to the submenu trigger remain unported.",
+  "dialog-contained":
+    "Physical Shift+Tab blurred the focused native button and left both popups open in both rows. The renderer checks mounted open state after that delivered blur without a destination. Stock button ref focus failed, so the Android replay established the button's focus with a separate keyboard setup.",
+  "forward-contained":
+    "Physical first Tab focused the second item and left the menu open in both rows. Dismissal and retention after separately focusing the outside TextInput do not establish the original Tab destination or dismissal.",
+  "reverse-contained":
+    "Physical Shift+Tab focused the popup and left the menu open in both rows. Trigger focus and dismissal on that key remain unported.",
+  kept: "Physical first Tab focused the second item. The imperative close and subsequent traversal confirmed that the hidden item did not regain focus, but the original first-Tab destination, focus preservation through close, and browser tabindex and data-open checks remain unported.",
+  "trigger-modal":
+    "Both stock Android Shift+Tab rows reach the preceding button and dismiss once. The renderer verifies native expanded state and dismissal after the accepted destination event. The initial Android pointer opening focuses the item instead of the popup, and the stock snapshot does not expose expanded state.",
+};
+
+const menuHeldPointerFixture = "menu-held-pointer.native.test.tsx";
+const menuHeldPointerRoot = "menu/root/MenuRoot.test.tsx";
+const menuHeldPointerRootSuite = "<Menu.Root /> › when using $name › mouse interaction";
+const menuHeldPointerCases = [
+  ...[
+    [
+      "triggers a menu item and closes the menu on click, drag, release",
+      "Both trigger modes open on primary pointer down. Release on the second item after 200 ms calls it once and closes once with item-press and the original native payload. Mouse modality is native metadata. DOM synthetic click detail and physical retargeting remain unverified.",
+    ],
+    [
+      "continues arrow navigation from a checkbox item selected by drag release",
+      "The original renders a contained trigger in both enclosing rows. After the first item receives a renderer focus request, held release checks and focuses the checkbox and the menu remains open. A delivered Android key requests focus on the third item. Physical focus and key delivery remain unverified.",
+    ],
+    [
+      "focuses a disabled item on drag release without activating it",
+      "The original renders a contained trigger in both enclosing rows. With hover highlighting off, the renderer observes a first-item focus request and then a disabled-row focus request on release, without an activation or close. Physical focus transfer and OS hit testing remain unverified.",
+    ],
+    [
+      "closes the menu on click, drag outside, release",
+      "Both trigger modes close with cancel-open when the opening contact is released over the measured modal backdrop region. The renderer supplies the release recipient. OS drag routing and hit testing remain unverified.",
+    ],
+  ].map(([name, remaining]) => {
+    const title = `${menuHeldPointerRootSuite} › ${name}`;
+    return {
+      file: menuHeldPointerRoot,
+      title,
+      variants: ["contained triggers", "detached triggers"].map((mode) =>
+        title.replace("$name", mode),
+      ),
+      remaining,
+    };
+  }),
+  {
+    file: menuHeldPointerRoot,
+    title:
+      "<Menu.Root /> › opening a dialog from an item › keeps the dialog open after a press-drag-release activation",
+    remaining:
+      "A held native release closes the menu and opens the dialog, which stays open when a matching click is delivered on the common ancestor. Browser trusted CDP delivery and common-ancestor click synthesis remain unverified.",
+  },
+  {
+    file: "menu/popup/MenuPopup.test.tsx",
+    title:
+      "<Menu.Popup /> › prop: finalFocus › receives the mouse interaction type after a drag-release item selection",
+    remaining:
+      "The native close callback and finalFocus receive mouse modality from the released item. Physical mouse delivery and OS focus return remain unverified.",
+  },
+  {
+    file: "menu/root/MenuRoot.detached-triggers.test.tsx",
+    title:
+      "<MenuRoot /> › nested menus › with $mode triggers › selects nested items with click, drag, release",
+    variants: ["contained", "detached"].map(
+      (mode) =>
+        `<MenuRoot /> › nested menus › with ${mode} triggers › selects nested items with click, drag, release`,
+    ),
+    remaining:
+      "Both contained and detached opening contacts survive hover-open of a measured submenu and activate its item once. The two popups close and the other trigger can reopen the menu. OS retargeting between portal hosts remains unverified.",
+  },
+];
+
 const dedicatedCases = {
   "combobox/empty/ComboboxEmpty.test.tsx": {
     "combobox-live-regions.native.test.tsx": Object.keys(
@@ -2248,9 +2330,40 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
   };
 }
 
+for (const rows of menuTabOriginals) {
+  const [{ file, title, status, rendererFixture = menuTabFixture }] = rows;
+  if (status !== "dedicated-partial") continue;
+  const fixtures = dedicatedCases[file.slice(4)];
+  (fixtures[rendererFixture] ??= []).push({
+    title,
+    parameterTitles: () =>
+      rows.map(({ parameter }) => title.replace(/\$name|%s/g, String(parameter))),
+  });
+}
+
+for (const { file, title, variants } of menuHeldPointerCases) {
+  const fixtures = (dedicatedCases[file] ??= {});
+  (fixtures[menuHeldPointerFixture] ??= []).push({
+    title,
+    parameterTitles: () => variants ?? [title],
+  });
+}
+
 const nativeContracts = {
   "combobox-modal-keyboard.native.test.tsx": {
     "does not trap a nonmodal popup or a popup with an external editor": 1,
+  },
+  [menuTabFixture]: {
+    "<Menu.Root /> › keeps the trigger expanded when stock traversal focuses the popup without requesting a close": 1,
+    "uses the accepted host rather than always sending focus to the preceding button": 1,
+    "observes a committed nested Dialog close after otherwise identical focus setup": 1,
+  },
+  [menuHeldPointerFixture]: {
+    "native Menu held primary pointer › ignores an early cross-host release and its click, then allows a new item press": 1,
+    "native Menu held primary pointer › keeps an opening contact armed when another pointer is released": 1,
+    "native Menu held primary pointer › disarms the opening contact after pointer cancellation": 1,
+    "native Menu held primary pointer › does not cancel a stationary opening contact released on a backdrop region": 1,
+    "native Menu held primary pointer › keeps the menu open on the opening trigger click and closes on a separate click": 1,
   },
   "autocomplete-server-form.native.test.tsx": {
     "selects the enclosing native server form and keeps a standalone editor out of it": 1,
@@ -2403,14 +2516,9 @@ const behaviorGaps = [
     reason:
       "The assertion targets a synthetic document.body MouseEvent inside a getBoundingClientRect while bypassing target containment. Native has no corresponding document listener or independently retargeted body.",
   },
-  {
-    file: "src/menu/trigger/MenuTrigger.test.tsx",
-    title:
-      "<Menu.Trigger /> › tabbing backward from the open trigger › focuses the preceding element when modal=%s",
-    status: "unported-behavior",
-    reason:
-      "The plain native trigger hardware scope has no Shift+Tab binding or DOM focus guard. Real backward sequential focus from the already-open trigger and resulting dismissal need device verification in modal and non-modal modes.",
-  },
+  ...menuTabOriginals.flatMap(([{ id, file, title, status }]) =>
+    status === "unported-behavior" ? [{ file, title, status, reason: menuTabLimits[id] }] : [],
+  ),
 ];
 
 const behaviorResiduals = [
@@ -2441,6 +2549,14 @@ behaviorResiduals.push(...comboboxEditorResiduals);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(...selectAlignedResizing.behaviorResiduals);
 behaviorResiduals.push(...menuFilterTail.behaviorResiduals);
+behaviorResiduals.push(
+  ...menuHeldPointerCases.map(({ file, title, remaining }) => ({
+    file: `src/${file}`,
+    title,
+    remaining,
+  })),
+);
+
 behaviorResiduals.push(
   {
     file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
@@ -2608,6 +2724,7 @@ behaviorResiduals.push(
       "Native pointer boundaries and timers run on the rendered menu and submenu. Physical pointer travel and browser mouseout and safe-polygon behavior remain separate checks.",
   })),
 );
+
 behaviorResiduals.push({
   file: "src/menu/root/MenuRoot.test.tsx",
   title: menuHoverGap,
@@ -2715,6 +2832,11 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...menuTabOriginals.flatMap(([{ id, file, line, title, status }]) =>
+    status === "dedicated-partial" ? [{ file, line, title, remaining: menuTabLimits[id] }] : [],
+  ),
+);
 behaviorResiduals.push(
   ...Object.entries(comboboxEditorMountCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),

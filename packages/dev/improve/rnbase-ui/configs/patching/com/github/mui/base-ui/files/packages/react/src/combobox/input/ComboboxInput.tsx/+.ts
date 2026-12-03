@@ -21,10 +21,12 @@ export default definePatch({
     after(
       from("react"),
       `
+import { Platform } from 'react-native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { NativeFormContext } from '../../internals/form-context/NativeFormContext.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
+import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeComboboxBoundaryProps, nativeComboboxContains, setNativeComboboxInputFocused } from '../utils/nativeCombobox.native';
 import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './nativeComboboxInputProps.native';`,
@@ -33,6 +35,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       find("const inputOwnsFormValue = selectionMode === 'none' && !hasPositionerParent;"),
       `
   const registeredInsidePopup = React.useRef(false);
+  const portalDestination = React.useContext(NativePortalDestinationContext);
   const enclosingForm = React.useContext(NativeFormContext);
   React.useLayoutEffect(() => {
     if (!inputOwnsFormValue || form !== undefined || !enclosingForm) return undefined;
@@ -153,7 +156,8 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       `
           setNativeComboboxInputFocused(store.context.inputRef.current, false);
           const target = event.relatedTarget;
-          if (target && !inline && store.select('open')) {
+          if (target && !inline && store.select('open') &&
+              (Platform.OS !== 'android' || !portalDestination)) {
             const boundaries = [
               store.context.inputRef.current,
               store.state.inputGroupElement,

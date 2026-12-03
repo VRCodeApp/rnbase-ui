@@ -58,12 +58,13 @@ export default definePatch({
 import { Platform } from 'react-native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';
 import { getNativeFocusTarget, NativeInitialFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
-import { dismissNativeKeyboardEscape, getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
+import { dismissNativeKeyboardEscape, getNativeDismissalStore, nativeOverlayDescendantContains, nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { PreviewCardStore } from '../../preview-card/store/PreviewCardStore';
 import { isNativePopupTriggerHost } from '../../rn-host.native';
 import { nativeHoverClose, nativeHoverOpenEvents } from '../../utils/popups/interactions/useHoverTriggerInteraction.native';
 import { nativePopoverHoverPresses } from '../trigger/PopoverTrigger';
-import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';`,
+import { nativeInitiallyOpenPopovers } from '../root/PopoverRoot';
+import { NativePortalDestinationContext, nativePortalContains } from '../../utils/popups/portal/NativePortalHost.native';`,
     );
     addAfter(
       one("const disabled = store.useState('disabled');"),
@@ -72,11 +73,19 @@ import { NativePortalDestinationContext } from '../../utils/popups/portal/Native
   const focusedWithin = React.useRef(false);
   React.useLayoutEffect(() => {
     focusedWithin.current = false;
-    if (Platform.OS !== 'android' || !destination || !open || disabled || modal !== false ||
+    if (Platform.OS !== 'android' || !destination || !open || disabled ||
+        (modal !== false && hasClosePart) ||
         openReason === REASONS.triggerHover) {
       return undefined;
     }
-    return destination.subscribeToUnderlayFocus((event) => {
+    const unsubscribeFocus = destination.subscribeToAcceptedFocus((event, owner) => {
+      const target = getNativeFocusTarget(event.target);
+      if (target && (nativeOverlayOwnsStore(store, owner) ||
+          nativeOverlayDescendantContains(store, (host) => nativePortalContains(host, target)))) {
+        focusedWithin.current = true;
+      }
+    });
+    const unsubscribeUnderlay = destination.subscribeToUnderlayFocus((event) => {
       const target = getNativeFocusTarget(event.target) as unknown as Element | null;
       if (!target || !store.select('open')) {
         return;
@@ -93,7 +102,11 @@ import { NativePortalDestinationContext } from '../../utils/popups/portal/Native
         );
       }
     });
-  }, [destination, disabled, modal, open, openReason, store]);`,
+    return () => {
+      unsubscribeFocus();
+      unsubscribeUnderlay();
+    };
+  }, [destination, disabled, hasClosePart, modal, open, openReason, store]);`,
     );
     addAfter(pair("role", "'dialog'"), ",\n        onFocus() { focusedWithin.current = true; }");
     addAfter(
@@ -152,13 +165,13 @@ import { NativePortalDestinationContext } from '../../utils/popups/portal/Native
     );
     addAfter(
       focusManager.field("name")!,
-      " restorePreviousTrigger initialFocusCandidates={focusCandidates}",
+      " restorePreviousTrigger hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates}",
     );
     addAfter(
       one(
         "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
       ),
-      "\n  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());",
+      "\n  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());\n  const popupElement = store.useState('popupElement');",
     );
     const managerElement = findKind(
       "jsx_element",

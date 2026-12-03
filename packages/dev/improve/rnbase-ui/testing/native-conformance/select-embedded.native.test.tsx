@@ -5,6 +5,7 @@ import { Popover } from "@rnbase-ui/react/popover";
 import { Select } from "@rnbase-ui/react/select";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { DeviceEventEmitter, Dimensions, View } from "react-native";
+import { nativePublicHost } from "#overlay-fixture";
 
 const { renderFixture, queryNativeRole } = require("#fixture");
 const {
@@ -464,7 +465,21 @@ describe("<Select.Root />", () => {
         phase: "focus" | "blur",
         target: object,
       ) {
-        await fireEvent(node, `${phase}Capture`, { target, nativeEvent: { target } });
+        const handler = phase === "focus" ? "onFocusCapture" : "onBlurCapture";
+        const path: (typeof node)[] = [];
+        for (let ancestor: typeof node | null = node; ancestor; ancestor = ancestor.parent) {
+          if (typeof ancestor.type === "string" && typeof ancestor.props[handler] === "function") {
+            path.push(ancestor);
+          }
+        }
+        // Fabric visits every host in capture order. fireEvent only invokes the nearest handler.
+        const event = { target, currentTarget: target, nativeEvent: { target } };
+        await act(() => {
+          for (const ancestor of path.reverse()) {
+            event.currentTarget = nativePublicHost(ancestor);
+            ancestor.props[handler](event);
+          }
+        });
       }
 
       function Controlled() {
@@ -500,7 +515,7 @@ describe("<Select.Root />", () => {
       const opener = screen.getByRole("button", { name: "Open select programmatically" });
       await focusSelectKeyboardHost(opener);
       if (!openerRef.current) throw new Error("Missing native opener host");
-      // RNTL dispatches each focus phase separately. PortalHost tracks the native capture phase.
+      // PortalHost tracks capture separately from the focus notification delivered by the fixture.
       await deliverCapture(opener, "focus", openerRef.current);
       await user.press(opener);
       expect(queryNativeRole("getByRole", "list")).toBeVisible();

@@ -18,6 +18,11 @@ export function flushOverlayCloseFocus(): Promise<void>;
 export function nativeEscape(target: Node, stopPropagation?: () => void): Promise<void>;
 export function nativeFocusObserved(target: Node): boolean;
 export function focusFixtureInput(target: Node): Promise<() => Promise<void>>;
+export function holdNativeHostAnimation(): {
+  attach(host: React.ComponentRef<typeof View> | null): void;
+  read: jest.Mock;
+  finish(): Promise<void>;
+};
 export function withNativeHostAncestors<T>(target: Node, dispatch: () => Promise<T>): Promise<T>;
 export function internalBackdropBeside(target: Node): Node | null;
 export function internalBackdropPressTarget(target: Node): Node;

@@ -2439,10 +2439,26 @@ dedicatedCases["popover/root/PopoverRoot.test.tsx"] = {
 };
 dedicatedCases["popover/popup/PopoverPopup.test.tsx"] = {
   ...dedicatedCases["popover/popup/PopoverPopup.test.tsx"],
+  "popover-hidden-focus.native.test.tsx": [
+    "<Popover.Popup /> › focuses the popup when the active element becomes display:none",
+  ],
   "popover-interactions.native.test.tsx": [
     "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
   ],
 };
+nativeContracts["popover-hidden-focus.native.test.tsx"] = {
+  "native Popover hidden focus controls › honors explicit initial focus suppression on an initially open Popover": 1,
+  "native Popover hidden focus controls › preserves the popup focus fallback on a later controlled reopen": 1,
+  "native Popover hidden focus controls › recovers the popup only when the mounted button becomes hidden": 1,
+  "native Popover hidden focus controls › preserves caller-owned editor focus while the other button hides": 1,
+  "native Popover hidden focus controls › cancels recovery when the editor accepts focus before the frame": 1,
+};
+behaviorResiduals.push({
+  file: "src/popover/popup/PopoverPopup.test.tsx",
+  title: "<Popover.Popup /> › focuses the popup when the active element becomes display:none",
+  remaining:
+    "The initially open native popup requests focus for its first button. The same mounted button receives display none and a delivered blur, then the popup receives the imperative and accessibility focus requests. OS focus loss, native focus acquisition, and the layout timing which delivers those events remain device assertions.",
+});
 dedicatedCases["popover/positioner/PopoverPositioner.test.tsx"] = {
   ...dedicatedCases["popover/positioner/PopoverPositioner.test.tsx"],
   "popover-positioning.native.test.tsx": cases(
@@ -2798,6 +2814,15 @@ nativeContracts["overlay-menu-hover-regression.native.test.tsx"] = {
   "native controlled Menu hover coordination › respects the request when delayed hover leaves with cancellation=%s": 2,
 };
 
+nativeContracts["menu-accepted-focus.native.test.tsx"] = {
+  "keeps a standalone Menu open across a portaled submenu handoff and closes both on outside focus": 1,
+  "requests a filtered Menu close once when outside focus is accepted and the close is vetoed": 1,
+  "returns focus to the trigger when an explicitly delivered Shift+Tab closes the Menu": 1,
+  "preserves explicit editor focus requested during a delivered Shift+Tab close": 1,
+  "keeps the menu open when its item hands focus to its own popup after reverse traversal": 1,
+  "keeps the explicit outside editor focused when the Menu close is $name": 2,
+};
+
 const dialogDefaultPopoverFocus =
   "<Dialog.Popup /> › does not return focus to the trigger of a popover that opened by default";
 const dialogNestedConfirmationFocus =
@@ -3059,9 +3084,29 @@ const popoverNestedMenu =
   "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover content tabbable after closing a nested menu with $name using a shared container";
 const popoverRetainedFocus =
   "<Popover.Root /> › when using $name › focus management › restores temporarily disabled focus before focusing a reopened keepMounted popover";
+const popoverComboFocus = cases(
+  "<Popover.Root /> › when using $name › focus management › with the popup following immediately the only trigger",
+  "closes a nested combobox popup when tabbing out of the popover",
+  "closes a nested combobox popup when tabbing backward to the trigger",
+);
+const popoverMenuFocus =
+  "<Popover.Root /> › when using $name › non-modal focus transitions › moves focus to the next element when tabbing out of a nested menu inside the popover";
+const popoverExitTab =
+  "<Popover.Root /> › when using $name › non-modal focus transitions › during the exit animation › moves focus to the element following the trigger when tabbing forward from the trigger";
+const popoverModalFocus = cases(
+  "<Popover.Root /> › when using $name › prop: modal",
+  "should only render focus guards inside the popup when `true`",
+  "should keep trigger focus guards when `true` without a close part",
+);
 const popoverDetachedGuards =
   "<Popover.Root /> › multiple detached triggers › renders focus guards around the active detached trigger and reports it on close";
 Object.assign(dedicatedCases[popoverRootFile], {
+  "popover-subtree-focus.native.test.tsx": [
+    ...popoverComboFocus,
+    popoverMenuFocus,
+    popoverExitTab,
+    ...popoverModalFocus,
+  ],
   "popover-attachment-races.native.test.tsx": popoverAttachment,
   "popover-hover-sessions.native.test.tsx": popoverHoverSessions,
   "popover-focus-boundaries.native.test.tsx": [
@@ -3070,6 +3115,13 @@ Object.assign(dedicatedCases[popoverRootFile], {
     popoverRetainedFocus,
   ],
 });
+nativeContracts["popover-subtree-focus.native.test.tsx"] = {
+  "<Popover.Root /> › when using $name › nested focus vetoes › keeps the popover open when it vetoes an accepted transition out of both popups": 3,
+  "<Popover.Root /> › when using $name › nested focus vetoes › keeps the nested list open when it vetoes accepting focus on the popover trigger": 3,
+  "<Popover.Root /> › when using $name › nested focus vetoes › keeps the nested menu open when it vetoes an accepted focus transition inside the popover": 3,
+  "<Popover.Root /> › when using $name › nested focus vetoes › keeps the popover open when it vetoes leaving a portaled menu for the underlay": 3,
+  "<Popover.Root /> › when using $name › closes both popups when focus leaves a portaled menu for the underlay": 3,
+};
 Object.assign(dedicatedCases[popoverDetachedRootFile], {
   "popover-attachment-races.native.test.tsx": popoverTriggerRaces,
   "popover-focus-boundaries.native.test.tsx": [popoverDetachedGuards],
@@ -3125,6 +3177,36 @@ for (const { file, titles, remaining } of [
     titles: [popoverRetainedFocus],
     remaining:
       "All three arrangements check that the retained native popup closes when the following input gains focus and issues a fresh focus request for the same inside button after a mouse reopen. The fixture delivers the outside focus event directly. Physical forward Tab and OS focus delivery remain unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverComboFocus[0]],
+    remaining:
+      "All three trigger arrangements leave Tab unconsumed and keep both popups open on blur without a destination. Delivered focus on the specified outside input closes both layers. The Android replay records the physical destination and the remaining traversal mismatch separately.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverComboFocus[1]],
+    remaining:
+      "All three arrangements leave Shift+Tab unconsumed and close only the Combobox when the original trigger accepts focus. The Android replay distinguishes actual reverse traversal from playback started with an explicit input tap. Automatic initial input focus and any unverified or mismatching physical order remain open.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverMenuFocus],
+    remaining:
+      "All three trigger arrangements deliver Tab, blur, and accepted focus on the following button. The nested Menu closes without returning focus, while the Popover stays visible. The Android replay focuses the native menu item on opening and separately records the physical Tab destination.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverExitTab],
+    remaining:
+      "All three arrangements retain the same ending popup while a delivered Tab on the trigger remains unconsumed. Delivered focus on the original following input survives animation completion and popup unmount. Physical Tab selection during the exit and browser CSS timing remain unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: popoverModalFocus,
+    remaining:
+      "All three arrangements check the native accessibility boundary with a Close part and the open underlay without one. Without Close, delivered Tab leaves navigation to the platform and the following input's focus closes the popup. DOM guard nodes and physical Tab behavior remain unverified.",
   },
   {
     file: popoverDetachedRootFile,

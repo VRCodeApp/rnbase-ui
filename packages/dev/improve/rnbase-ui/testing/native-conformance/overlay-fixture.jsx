@@ -58,6 +58,27 @@ export function nativePublicHost(node) {
   return host;
 }
 
+export function holdNativeHostAnimation() {
+  let finish;
+  const finished = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const read = jest.fn(() => [{ finished }]);
+  return {
+    attach(host) {
+      if (host) {
+        Object.assign(host, { getAnimations: read, getRootNode: () => host });
+      }
+    },
+    read,
+    finish: () =>
+      act(async () => {
+        finish();
+        await finished;
+      }),
+  };
+}
+
 export function internalBackdropBeside(node) {
   const siblings = node.parent?.children ?? [];
   return (

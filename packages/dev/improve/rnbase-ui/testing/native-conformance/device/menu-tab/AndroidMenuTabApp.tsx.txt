@@ -1,0 +1,344 @@
+import * as React from "react";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { origin } from "./connection.json";
+
+type Host = React.ComponentRef<typeof View> | React.ComponentRef<typeof TextInput>;
+type Observation = { target: unknown; currentTarget: unknown };
+type Command = { sequence: number; action: "case" | "focus" | "close"; value: string };
+type Report = (event: string, detail?: unknown) => void;
+type Observe = (id: string) => {
+  testID: string;
+  ref: (host: Host | null) => void;
+  onFocus: (event: Observation) => void;
+  onBlur: (event: Observation) => void;
+};
+
+let eventSequence = 0;
+
+function post(route: string, data: unknown) {
+  return fetch(origin + route, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  }).catch((error) => console.error("Menu tab evidence", error));
+}
+
+function Outside({
+  id,
+  observe,
+  button = false,
+}: {
+  id: string;
+  observe: Observe;
+  button?: boolean;
+}) {
+  if (button) {
+    return (
+      <Pressable
+        {...observe(id)}
+        accessibilityRole="button"
+        style={styles.button}
+        onPress={() => {}}
+      >
+        <Text>{id}</Text>
+      </Pressable>
+    );
+  }
+  return (
+    <TextInput
+      {...observe(id)}
+      accessibilityLabel={id}
+      defaultValue={id}
+      showSoftInputOnFocus={false}
+      style={styles.input}
+    />
+  );
+}
+
+function TestMenu({
+  route,
+  observe,
+  report,
+  actions,
+}: {
+  route: string;
+  observe: Observe;
+  report: Report;
+  actions: React.RefObject<Menu.Root.Actions | null>;
+}) {
+  const [handle] = React.useState(() => Menu.createHandle());
+  const [open, setOpen] = React.useState(false);
+  const cancelDismissal = route === "canceled" || route === "canceled-control";
+  const detached = route.endsWith("-detached") || route === "kept";
+  const nested =
+    route.startsWith("nested-") ||
+    route.startsWith("forward-") ||
+    route.startsWith("reverse-") ||
+    route === "kept";
+  const dialog = route.startsWith("dialog-");
+  const modal =
+    !route.startsWith("forward-") && !["ignored", "kept", "trigger-nonmodal"].includes(route);
+  const trigger = (
+    <Menu.Trigger
+      {...observe("trigger")}
+      style={styles.button}
+      handle={detached ? handle : undefined}
+    >
+      Toggle
+    </Menu.Trigger>
+  );
+  return (
+    <>
+      <Menu.Root
+        modal={modal}
+        handle={detached ? handle : undefined}
+        open={route === "ignored" ? open : undefined}
+        defaultOpen={cancelDismissal}
+        actionsRef={actions}
+        onOpenChange={(next, details) => {
+          if (!next && cancelDismissal) details.cancel();
+          report("menu-change", {
+            open: next,
+            reason: details.reason,
+            canceled: details.isCanceled,
+          });
+          if (route === "ignored" && details.reason !== "focus-out") setOpen(next);
+        }}
+        onOpenChangeComplete={(next) => report("menu-complete", next)}
+        onItemHighlighted={(_item, details) =>
+          report("highlight", { label: details.label, reason: details.reason })
+        }
+      >
+        {!detached && trigger}
+        <Menu.Portal keepMounted={route === "kept"}>
+          <Menu.Positioner side="bottom" align="start">
+            <Menu.Popup {...observe("menu")} style={styles.popup}>
+              <Menu.Item {...observe("item-1")} style={styles.item}>
+                {nested || dialog ? "Item 1" : "Item"}
+              </Menu.Item>
+              {dialog ? (
+                <>
+                  <Dialog.Root
+                    onOpenChange={(next, details) =>
+                      report("dialog-change", { open: next, reason: details.reason })
+                    }
+                  >
+                    <Menu.Item
+                      {...observe("dialog-trigger")}
+                      render={<Dialog.Trigger />}
+                      closeOnClick={false}
+                      nativeButton
+                      style={styles.item}
+                    >
+                      Open Dialog
+                    </Menu.Item>
+                    <Dialog.Portal>
+                      <Dialog.Popup {...observe("dialog-popup")} style={styles.dialog}>
+                        <Outside id="dialog-button" observe={observe} button />
+                      </Dialog.Popup>
+                    </Dialog.Portal>
+                  </Dialog.Root>
+                  <Menu.Item {...observe("item-2")} style={styles.item}>
+                    Item 2
+                  </Menu.Item>
+                </>
+              ) : null}
+              {nested ? (
+                <>
+                  <Menu.Item {...observe("item-2")} style={styles.item}>
+                    Item 2
+                  </Menu.Item>
+                  <Menu.Item {...observe("item-3")} style={styles.item} disabled>
+                    Item 3
+                  </Menu.Item>
+                  <Menu.SubmenuRoot
+                    onOpenChange={(next, details) =>
+                      report("submenu-change", { open: next, reason: details.reason })
+                    }
+                  >
+                    <Menu.SubmenuTrigger {...observe("submenu-trigger")} style={styles.item}>
+                      Item 4
+                    </Menu.SubmenuTrigger>
+                    <Menu.Portal>
+                      <Menu.Positioner side="right" align="start">
+                        <Menu.Popup {...observe("submenu")} style={styles.popup}>
+                          <Menu.Item {...observe("item-4_1")} style={styles.item}>
+                            Item 4.1
+                          </Menu.Item>
+                          <Menu.Item {...observe("item-4_2")} style={styles.item}>
+                            Item 4.2
+                          </Menu.Item>
+                          <Menu.SubmenuRoot>
+                            <Menu.SubmenuTrigger
+                              {...observe("nested-submenu-trigger")}
+                              style={styles.item}
+                            >
+                              Item 4.3
+                            </Menu.SubmenuTrigger>
+                            <Menu.Portal>
+                              <Menu.Positioner>
+                                <Menu.Popup {...observe("nested-submenu")} style={styles.popup}>
+                                  <Menu.Item {...observe("item-4_3_1")} style={styles.item}>
+                                    Item 4.3.1
+                                  </Menu.Item>
+                                  <Menu.Item {...observe("item-4_3_2")} style={styles.item}>
+                                    Item 4.3.2
+                                  </Menu.Item>
+                                </Menu.Popup>
+                              </Menu.Positioner>
+                            </Menu.Portal>
+                          </Menu.SubmenuRoot>
+                        </Menu.Popup>
+                      </Menu.Positioner>
+                    </Menu.Portal>
+                  </Menu.SubmenuRoot>
+                  <Menu.Item {...observe("item-5")} style={styles.item}>
+                    Item 5
+                  </Menu.Item>
+                </>
+              ) : null}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      {detached && trigger}
+    </>
+  );
+}
+
+export default function App() {
+  const [current, setCurrent] = React.useState({ sequence: 0, route: "control" });
+  const currentRoute = React.useRef("control");
+  const hosts = React.useRef(new Map<string, Host>());
+  const observations = React.useRef(new Map<string, ReturnType<Observe>>());
+  const actions = React.useRef<Menu.Root.Actions>(null);
+  const report = React.useCallback<Report>((event, detail) => {
+    void post("/_rnbase/menu-tab/event", {
+      seq: ++eventSequence,
+      case: currentRoute.current,
+      event,
+      detail,
+    });
+  }, []);
+  const observe = React.useCallback<Observe>(
+    (id) => {
+      if (!observations.current.has(id)) {
+        observations.current.set(id, {
+          testID: id,
+          ref: (host) => {
+            if (host) hosts.current.set(id, host);
+            else hosts.current.delete(id);
+          },
+          onFocus: (event) => {
+            if (event.target === event.currentTarget) report("focus", id);
+          },
+          onBlur: (event) => {
+            if (event.target === event.currentTarget) report("blur", id);
+          },
+        });
+      }
+      return observations.current.get(id)!;
+    },
+    [report],
+  );
+
+  React.useEffect(() => {
+    const send = AccessibilityInfo.sendAccessibilityEvent;
+    AccessibilityInfo.sendAccessibilityEvent = (host, event) => {
+      if (event === "focus") {
+        const id = [...hosts.current].find(([, candidate]) => candidate === host)?.[0];
+        report("accessibility-focus-request", id ?? "unlabelled");
+      }
+      send(host, event);
+    };
+    let disposed = false;
+    let busy = false;
+    let lastSequence = 0;
+    const poll = setInterval(async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const response = await fetch(origin + "/_rnbase/menu-tab/command");
+        const command: Command | null = await response.json();
+        if (disposed || !command || command.sequence <= lastSequence) return;
+        lastSequence = command.sequence;
+        if (command.action === "case") {
+          currentRoute.current = command.value;
+          setCurrent({ route: command.value, sequence: command.sequence });
+        } else {
+          const host = hosts.current.get(command.value);
+          report("operator", { ...command, hasHost: Boolean(host) });
+          if (command.action === "focus") host?.focus();
+          else actions.current?.close();
+        }
+      } catch (error) {
+        if (!disposed) console.error("Menu tab command", error);
+      } finally {
+        busy = false;
+      }
+    }, 150);
+    return () => {
+      disposed = true;
+      clearInterval(poll);
+      AccessibilityInfo.sendAccessibilityEvent = send;
+    };
+  }, [report]);
+
+  React.useEffect(() => report("fixture-ready", current.sequence), [current, report]);
+
+  const surrounding =
+    current.route.startsWith("forward-") ||
+    current.route.startsWith("reverse-") ||
+    current.route === "kept" ||
+    current.route === "canceled-control";
+  const control = current.route.startsWith("control");
+
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.title}>Android Menu Tab evidence</Text>
+      <Text testID="active-case">{current.route}</Text>
+      <PortalHost
+        key={current.sequence}
+        style={styles.stage}
+        onPointerDownCapture={(event) => report("native-pointer", event.nativeEvent.pointerType)}
+        onKeyDownCapture={(event) =>
+          report("native-key", {
+            key: event.nativeEvent.key,
+            shiftKey: event.nativeEvent.shiftKey,
+          })
+        }
+      >
+        {control || surrounding ? <Outside id="before" observe={observe} /> : null}
+        {current.route.startsWith("trigger-") ? (
+          <Outside id="before" observe={observe} button />
+        ) : null}
+        {control ? (
+          <Outside id="middle" observe={observe} button={current.route === "control"} />
+        ) : (
+          <TestMenu route={current.route} observe={observe} report={report} actions={actions} />
+        )}
+        {control || surrounding ? <Outside id="after" observe={observe} /> : null}
+      </PortalHost>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white", paddingTop: 48, paddingHorizontal: 22 },
+  stage: { flex: 1, gap: 8, paddingTop: 90 },
+  title: { fontSize: 19, fontWeight: "600" },
+  button: { alignSelf: "flex-start", backgroundColor: "#e8f0fb", minHeight: 38, padding: 8 },
+  input: {
+    backgroundColor: "#e9f7ee",
+    borderColor: "#647",
+    borderWidth: 1,
+    minHeight: 39,
+    width: 128,
+  },
+  popup: { backgroundColor: "#fff8e7", borderColor: "#6f5b28", borderWidth: 1, minWidth: 112 },
+  item: { minHeight: 33, padding: 6 },
+  dialog: { alignSelf: "center", backgroundColor: "white", marginTop: 72, padding: 16 },
+});

@@ -6,6 +6,7 @@ export default createModule(
 import { StyleSheet, type StyleProp, type TextInput, type View, type ViewStyle } from "react-native";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import type { PopupInteractionStore } from "../types";
+import { NativeFocusHiddenContext } from "../../../native-focus-visibility.native";
 import { nativeCompositeOrder } from "../../../internals/composite/list/compareNativeOrder.native";
 
 export type NativeFocusTarget =
@@ -96,6 +97,7 @@ export function useNativeInitialFocusRef(
     href?: string;
   },
 ) {
+  const ancestorHidden = React.useContext(NativeFocusHiddenContext);
   const candidates = React.useContext(NativeInitialFocusContext);
   const scopeRef = React.useContext(NativeOverlayFocusContext);
   const radio = props.role === "radio";
@@ -124,7 +126,7 @@ export function useNativeInitialFocusRef(
       }
     };
   }, [candidates, checked, radio, scopeRef]);
-  if (!candidates && !scopeRef) return null;
+  if (ancestorHidden || (!candidates && !scopeRef)) return null;
   const input = tag === "input" || tag === "textarea";
   const normallyFocusable = input || tag === "button" || (tag === "a" && !!props.href);
   const eligible = props.tabIndex == null
