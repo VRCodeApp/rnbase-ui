@@ -3,6 +3,7 @@ const prefix = "FloatingFocusManager › ";
 const jsdom = "JSDOM-only coverage › ";
 const lifecycle = "floating-focus-lifecycle.native.test.tsx";
 const boundaries = "floating-focus-boundaries.native.test.tsx";
+const modalOwnership = "floating-focus-modal-ownership.native.test.tsx";
 const hover = "floating-focus-hover.native.test.tsx";
 const fallbacks = "floating-focus-fallbacks.native.test.tsx";
 const focusOut = prefix + "prop: closeOnFocusOut › focus leaving the reference $name";
@@ -123,6 +124,17 @@ record(boundaries, jsdom + "prop: modal › ", [
   ["mixed modality and nesting"],
 ]);
 
+record(modalOwnership, jsdom + "prop: modal › ", [
+  [
+    "wraps focus within the same frame as the Tab",
+    "The renderer registers three mounted controls in the Android trap-focus scope. The packed Java scope uses Android FocusFinder to wrap both ways in a paused JVM main loop without scheduling a frame. Ordinary modal mode delegates Tab. Browser focus guards and physical keyboard traversal remain separate.",
+  ],
+  [
+    "true - keeps supplied inside elements outside the floating node exposed to assistive tech",
+    "The public Dialog portal owns both the popup and its sibling Close control, while the unrelated wrapper is hidden and restored on close. Arbitrary elements supplied by the browser-only getInsideElements callback and spoken assistive technology output remain separate.",
+  ],
+]);
+
 record(boundaries, jsdom + "prop: disabled › ", [
   [
     "clears outside pointer state between keep-mounted open sessions",
@@ -179,21 +191,6 @@ record(hover, jsdom + "Navigation › ", [
 
 const gaps = new Map(
   [
-    [
-      jsdom + "prop: modal › wraps focus within the same frame as the Tab",
-      [
-        "unported-behavior",
-        "The native modal exposes its accessible subtree through PortalHost. Zero-frame hardware Tab and Shift+Tab wrap require platform traversal evidence.",
-      ],
-    ],
-    [
-      jsdom +
-        "prop: modal › true - keeps supplied inside elements outside the floating node exposed to assistive tech",
-      [
-        "unported-behavior",
-        "The native modal applies accessibilityViewIsModal at the popup. The rendered sibling outside that popup was excluded even in the same portal entry; native does not consume getInsideElements for this boundary.",
-      ],
-    ],
     [
       jsdom +
         "prop: modal › false - keeps marker on top-level outside ancestor when reference has siblings",

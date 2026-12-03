@@ -50,17 +50,23 @@ const popup = () => screen.getByTestId("popup", includeHiddenElements);
 const queryPopup = () => screen.queryByTestId("popup", includeHiddenElements);
 const entryTitle = "is called on open once the enter animation finishes";
 
-function opacityAnimation(initial: number, toValue: number) {
+function opacityAnimation(initial: number, toValue: number, milliseconds = duration) {
   const opacity = new Animated.Value(initial);
   const started = jest.fn();
   const ended = jest.fn();
   let progress = initial;
   const start: Enter = (complete) => {
     started();
+    opacity.setValue(initial);
+    progress = initial;
     const listener = opacity.addListener(({ value }) => {
       progress = value;
     });
-    const animation = Animated.timing(opacity, { toValue, duration, useNativeDriver: false });
+    const animation = Animated.timing(opacity, {
+      toValue,
+      duration: milliseconds,
+      useNativeDriver: false,
+    });
     animation.start(({ finished }) => {
       opacity.removeListener(listener);
       ended(finished);
@@ -104,10 +110,14 @@ function scenario(
   { createComponent, triggerMouseAction, alwaysMounted }: Fixture,
   {
     entry,
+    keepMounted: forceKeepMounted,
+    exitDuration,
     retain,
     release,
   }: {
     entry: "integrated" | "independent" | "none";
+    keepMounted?: boolean;
+    exitDuration?: number;
     retain?: (details: Details) => void | Promise<void>;
     release?: boolean;
   },
@@ -119,7 +129,7 @@ function scenario(
     return undefined;
   });
   const enter = opacityAnimation(entry === "none" ? 1 : 0, 1);
-  const exit = opacityAnimation(1, 0);
+  const exit = opacityAnimation(1, 0, exitDuration);
   const opacity = Animated.multiply(enter.opacity, exit.opacity);
   const finishExit = () => {
     if (release) actionsRef.current!.unmount();
@@ -131,7 +141,9 @@ function scenario(
       if (open) setHasOpened(true);
     }, [open]);
     const keepMounted =
-      alwaysMounted === true || (alwaysMounted === "only-after-open" && hasOpened);
+      forceKeepMounted ||
+      alwaysMounted === true ||
+      (alwaysMounted === "only-after-open" && hasOpened);
     const contents = createComponent({
       root: {
         open,
@@ -173,14 +185,13 @@ async function expectInFlight(animation: OpacityAnimation) {
   expect(animation.ended).not.toHaveBeenCalled();
 }
 
-function registerNative(config: Fixture, selected: ReadonlySet<string>) {
+function registerNative(config: Fixture, verifyEntryCompatibility: boolean) {
   if (config.exitAnimation === false) throw new Error("Expected an animation source invocation");
-  const entry = selected.has(`Popup conformance › prop: onOpenChangeComplete › ${entryTitle}`);
 
   describe("Popup conformance", () => {
-    describe("prop: onOpenChangeComplete", () => {
-      nativeClock.withFakeTimers({ doNotFake: ["queueMicrotask"] });
+    nativeClock.withFakeTimers({ doNotFake: ["queueMicrotask"] });
 
+    describe("prop: onOpenChangeComplete", () => {
       it("is not called on close when onOpenChange prevents unmounting after an await", async () => {
         const retained = jest.fn();
         const { Popup, actionsRef, complete, exit, request } = scenario(config, {
@@ -223,31 +234,32 @@ function registerNative(config: Fixture, selected: ReadonlySet<string>) {
         expect(complete.mock.calls).toEqual([...beforeClose, [false]]);
       });
 
-      if (entry) {
-        it(entryTitle, async () => {
-          const { Popup, complete, enter, request } = scenario(config, { entry: "integrated" });
-          const { setProps } = await config.render(<Popup open={false} />);
-          expect(queryPopup()).toBeNull();
-          expect(complete).not.toHaveBeenCalled();
+      it(entryTitle, async () => {
+        const { Popup, complete, enter, request } = scenario(config, { entry: "integrated" });
+        const { setProps } = await config.render(<Popup open={false} />);
+        expect(queryPopup()).toBeNull();
+        expect(complete).not.toHaveBeenCalled();
 
-          await setProps({ open: true });
-          const opened = popup();
-          await expectInFlight(enter);
-          expect(popup()).toBe(opened);
-          expect(complete).not.toHaveBeenCalled();
+        await setProps({ open: true });
+        const opened = popup();
+        await expectInFlight(enter);
+        expect(popup()).toBe(opened);
+        expect(opened).not.toHaveProp("onEnter");
+        expect(complete).not.toHaveBeenCalled();
 
-          await nativeClock.tickAsync(duration);
-          expect(enter.ended.mock.calls).toEqual([[true]]);
-          expect(enter.value()).toBe(1);
-          expect(complete.mock.calls).toEqual([[true]]);
-          expect(complete.mock.invocationCallOrder[0]).toBeGreaterThan(
-            enter.ended.mock.invocationCallOrder[0]!,
-          );
-          expect(popup()).toBe(opened);
-          expect(request).not.toHaveBeenCalled();
-        });
-      } else {
-        it("completes open independently of a caller animation without an entry hook", async () => {
+        await nativeClock.tickAsync(duration);
+        expect(enter.ended.mock.calls).toEqual([[true]]);
+        expect(enter.value()).toBe(1);
+        expect(complete.mock.calls).toEqual([[true]]);
+        expect(complete.mock.invocationCallOrder[0]).toBeGreaterThan(
+          enter.ended.mock.invocationCallOrder[0]!,
+        );
+        expect(popup()).toBe(opened);
+        expect(request).not.toHaveBeenCalled();
+      });
+
+      if (verifyEntryCompatibility) {
+        it("completes open independently of a caller animation without registering onEnter", async () => {
           const { Popup, complete, enter } = scenario(config, { entry: "independent" });
           const { setProps } = await config.render(<Popup open={false} />);
           await setProps({ open: true });
@@ -261,11 +273,34 @@ function registerNative(config: Fixture, selected: ReadonlySet<string>) {
           );
           expect(complete.mock.calls).toEqual([[true]]);
         });
+
+        it("cancels a running onEnter on close and completes the next entry", async () => {
+          const { Popup, complete, enter } = scenario(config, { entry: "integrated" });
+          const { setProps } = await config.render(<Popup open={false} />);
+          await setProps({ open: true });
+          await expectInFlight(enter);
+          expect(complete).not.toHaveBeenCalled();
+
+          await setProps({ open: false });
+          expect(enter.ended.mock.calls).toEqual([[false]]);
+          await nativeClock.tickAsync(duration);
+          expect(complete.mock.calls).toEqual([[false]]);
+
+          await setProps({ open: true });
+          await nativeClock.tickAsync(80);
+          expect(enter.started).toHaveBeenCalledTimes(2);
+          expect(enter.value()).toBeGreaterThan(0);
+          expect(enter.value()).toBeLessThan(1);
+          expect(complete.mock.calls).toEqual([[false]]);
+          await nativeClock.tickAsync(duration);
+          expect(enter.ended.mock.calls).toEqual([[false], [true]]);
+          expect(complete.mock.calls).toEqual([[false], [true]]);
+        });
       }
 
       it("is called on close once the exit animation finishes", async () => {
         const { Popup, actionsRef, complete, exit, request } = scenario(config, {
-          entry: entry ? "integrated" : "none",
+          entry: "integrated",
           retain: (details) => details.preventUnmountOnClose(),
           release: true,
         });
@@ -309,18 +344,64 @@ function registerNative(config: Fixture, selected: ReadonlySet<string>) {
         expect(complete.mock.calls).toEqual([[true], [false]]);
       });
     });
+
+    describe("animations", () => {
+      it("hides the kept-mounted popup once the exit animation finishes", async () => {
+        const exitDuration = 150;
+        const { Popup, actionsRef, complete, exit, request } = scenario(config, {
+          entry: "none",
+          keepMounted: !config.alwaysMounted,
+          exitDuration,
+          retain: (details) => details.preventUnmountOnClose(),
+          release: true,
+        });
+        const { setProps } = await config.render(<Popup open />);
+        const opened = popup();
+        expect(opened).toHaveProp("data-open", "");
+        expect(opened).toBeVisible();
+        expect(isHiddenFromAccessibility(opened)).toBe(false);
+        expect(exit.started).not.toHaveBeenCalled();
+
+        await act(() => actionsRef.current!.close());
+        expect(request).toHaveBeenCalledTimes(1);
+        expect(opened).toHaveProp("data-open", "");
+        await setProps({ open: false });
+        expect(opened).toHaveProp("data-ending-style", "");
+        await expectInFlight(exit);
+        expect(popup()).toBe(opened);
+        expect(opened).toBeVisible();
+        expect(isHiddenFromAccessibility(opened)).toBe(false);
+        expect(complete.mock.calls).toEqual([[true]]);
+
+        await nativeClock.tickAsync(exitDuration);
+        expect(exit.ended.mock.calls).toEqual([[true]]);
+        expect(exit.value()).toBe(0);
+        expect(popup()).toBe(opened);
+        expect(isHiddenFromAccessibility(opened)).toBe(true);
+        expect(opened).not.toHaveProp("data-ending-style");
+        expect(complete.mock.calls).toEqual([[true], [false]]);
+      });
+    });
   });
 }
 
 afterAll(flushOverlayCloseFocus);
 
-const families = { AlertDialog, Dialog, Menu, Popover, PreviewCard, Select, Tooltip };
+const newEntryParts = { PreviewCard, Select, Tooltip } satisfies Record<
+  string,
+  { Popup: React.ComponentType<{ onEnter?: Enter }> }
+>;
+const families = { AlertDialog, Dialog, Menu, Popover, ...newEntryParts };
 for (const [part, components] of Object.entries(families)) {
   const folder = part.replace(/(\p{Ll})(\p{Lu})/gu, "$1-$2").toLowerCase();
   registerSharedHelper(
     `src/${folder}/root/${part}Root.test.tsx`,
     "popupConformanceTests",
     { [part]: components },
-    { nativeOnly: true, registerNative },
+    {
+      nativeOnly: true,
+      registerNative: (config: Fixture) =>
+        registerNative(config, Object.hasOwn(newEntryParts, part)),
+    },
   );
 }

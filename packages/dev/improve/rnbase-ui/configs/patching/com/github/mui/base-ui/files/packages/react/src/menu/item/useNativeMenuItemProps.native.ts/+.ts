@@ -14,6 +14,7 @@ import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native"
 import type { HTMLProps } from "../../internals/types";
 import { nativePopupItemMetadata, nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import { useMenuRootContext } from "../root/MenuRootContext";
+import { useNativeMenuHoverBoundary } from "../utils/useNativeMenuHoverBoundary.native";
 import {
   canActivateNativeMenuHeldRelease,
   cancelNativeMenuHeldMouse,
@@ -62,7 +63,9 @@ export function useNativeMenuItemProps(
   nativeDisabled = false,
   opensSubmenu = false,
 ) {
-  const { store, virtualFocus } = useMenuRootContext();
+  const { store, parent, virtualFocus } = useMenuRootContext();
+  const scope = useNativeMenuHoverBoundary(opensSubmenu && parent.type === "menu" ? parent.store : store);
+  const pointerExcluded = scope != null && scope.trigger !== ref.current;
   const releaseKey = store.context.allowMouseUpTriggerRef;
   const latestProps = React.useRef<HTMLProps | undefined>(undefined);
   const pointerType = React.useRef<string | undefined>(undefined);
@@ -171,6 +174,7 @@ export function useNativeMenuItemProps(
       latestProps.current = props;
       return {
         ...props,
+        ...(pointerExcluded ? { pointerEvents: "none" } : {}),
         onPointerDown,
         onPointerUp,
         onPointerCancel,
@@ -178,7 +182,7 @@ export function useNativeMenuItemProps(
         onKeyDown,
       };
     },
-    [onPointerDown, onPointerUp, onPointerCancel, onClick, onKeyDown],
+    [onPointerDown, onPointerUp, onPointerCancel, onClick, onKeyDown, pointerExcluded],
   );
 }
 `,

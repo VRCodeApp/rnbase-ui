@@ -40,7 +40,7 @@ const drawerPlatformGaps = [
     ],
     "does not clear text selection on touch swipe start": [
       native,
-      "Long-press on plain selectable Text in this iPhone Fabric app showed only a Copy menu. The native paragraph implementation copies the whole string and exposes no selected range to compare before and after the swipe start.",
+      "The API 36 device replay preserves the highlighted word in stock selectable Text before, during and after a native contact on the Drawer surface, and Android Copy returns that word. Stock Text exposes no renderer selection API. The browser document Range assertion and an iOS regular-text range remain open.",
     ],
     "does not block touchmove on native range inputs": [
       browser,
@@ -52,7 +52,7 @@ const drawerPlatformGaps = [
     ],
     "does not start swiping when adjusting regular text selection handles": [
       native,
-      "The iPhone Fabric selectable paragraph displayed a native Copy menu without any paragraph selection handle. Extending the range of an editable TextInput is separately verified and leaves the regular-text handle assertion open.",
+      "The API 36 device replay extends a stock selectable Text range across two lines through Android's native handle window, with zero Drawer translation or swiping. The native window owns the contact and emits no renderer touchmove. The browser dispatch-return assertion and iOS regular-text handle route remain open.",
     ],
     "clears a selection whose endpoints are popup elements": [
       browser,

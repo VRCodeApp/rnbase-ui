@@ -1,9 +1,14 @@
 import { definePatch } from "#patch";
 
-import { createOverlaysEdits } from "#overlays";
+import { addNativePopupEnter, createOverlaysEdits } from "#overlays";
 export default definePatch({
   native: (root, file) => {
-    const { edits, one, findKind } = createOverlaysEdits(root, file);
+    const overlay = createOverlaysEdits(root, file);
+    const { edits, one, findKind } = overlay;
+    addNativePopupEnter(
+      overlay,
+      file.startsWith("tooltip/") ? "TooltipPopupProps" : "PreviewCardPopupProps",
+    );
     const hover = one("useHoverPopupInteraction(store, $$$ARGS);");
     edits.push(hover.replace("const nativeHoverProps = " + hover.text()));
     const popupProps = findKind(

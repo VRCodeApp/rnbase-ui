@@ -7,7 +7,7 @@ export default definePatch({
         "import from @floating-ui/utils",
         `import { StyleSheet, TextInput, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 
-import { useOpenChangeComplete } from "../../internals/useOpenChangeComplete";
+import { useNativePopupEnter, type NativeAnimation } from "../../internals/useNativeAnimation.native";
 
 import { resolveRenderedId } from "../../internals/resolveRenderedId";
 import type { BaseUIEvent } from "../../internals/types";
@@ -62,6 +62,11 @@ export type { SelectPopupState } from "./SelectPopup.tsx";
 
 export interface SelectPopupProps extends Omit<WebPopupProps, "finalFocus"> {
   finalFocus?: NativeOverlayFocus | undefined;
+  /**
+   * Runs a native entry animation and calls complete when it finishes.
+   * Return a cleanup to stop it if the popup closes or its entry is replaced.
+   */
+  onEnter?: NativeAnimation | undefined;
 }`,
       );
       module.remove(
@@ -99,6 +104,7 @@ export interface SelectPopupProps extends Omit<WebPopupProps, "finalFocus"> {
     style: _style,
     finalFocus,
     initialFocus,
+    onEnter,
     ...elementProps
   } = componentProps;`,
         );
@@ -217,13 +223,12 @@ const ref = React.useCallback(
         );
         body.replace(
           "useOpenChangeComplete ( { open",
-          `useOpenChangeComplete({
+          `useNativePopupEnter(
     open,
-    ref: store.context.popupRef,
-    onComplete() {
-      if (open) store.context.onOpenChangeComplete?.(true);
-    },
-  });`,
+    store.context.popupRef,
+    onEnter,
+    () => store.context.onOpenChangeComplete?.(true),
+  );`,
         );
         body.remove(
           "const state",

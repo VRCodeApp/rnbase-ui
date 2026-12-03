@@ -352,6 +352,29 @@ export async function nativeBubble(target, handler, event) {
   return dispatched;
 }
 
+// Capture runs from the common host to the portal entry before bubbling.
+export async function deliverAcceptedNativeFocus(node) {
+  const target = nativePublicHost(node);
+  const path = [];
+  for (let ancestor = node; ancestor; ancestor = ancestor.parent) path.unshift(ancestor);
+  const nativeEvent = { type: "focus", target: target._nativeTag };
+  await withNativeHostAncestors(node, async () => {
+    await act(() => {
+      for (const ancestor of path) {
+        if (typeof ancestor.props.onFocusCapture === "function") {
+          ancestor.props.onFocusCapture({
+            target,
+            currentTarget: nativePublicHost(ancestor),
+            nativeEvent,
+          });
+        }
+      }
+    });
+    await nativeBubble(node, "onFocus", { nativeEvent });
+  });
+  return nativeEvent;
+}
+
 export async function renderUnderPortalHost(element) {
   const result = await renderFixture(<PortalHost>{element}</PortalHost>);
   return {

@@ -1,0 +1,55 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+def nativeSources = layout.buildDirectory.dir('packed-android')
+def tarball = providers.gradleProperty('rnbaseTarball')
+def androidJar = providers.gradleProperty('androidJar')
+def dependencyJars = providers.gradleProperty('dependencyJars')
+def robolectricSdk = providers.gradleProperty('robolectricSdk')
+
+tasks.register('unpackFocusScope', Sync) {
+    from(tarTree(resources.gzip(tarball.get()))) {
+        include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseDialogKeyboard.java'
+        include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScope.java'
+        include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseToastKeyboard.java'
+        include 'package/android/src/main/java/com/rnbaseui/keyboard/RnbaseReadOnlyInput.java'
+    }
+    into nativeSources
+}
+
+sourceSets.test.java.srcDir(nativeSources.map { it.dir('package/android/src/main/java') })
+tasks.named('compileTestJava') {
+    dependsOn 'unpackFocusScope'
+}
+
+configurations.testRuntimeClasspath {
+    exclude group: 'com.google.guava', module: 'guava'
+}
+configurations.testCompileClasspath {
+    exclude group: 'com.google.guava', module: 'guava'
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation('org.robolectric:robolectric:4.14.1') {
+        exclude group: 'androidx.test', module: 'monitor'
+        exclude group: 'androidx.test.espresso', module: 'espresso-idling-resource'
+    }
+    testImplementation files(androidJar.get())
+    testImplementation fileTree(dir: dependencyJars.get(), include: ['*.jar'])
+}
+
+test {
+    systemProperty 'robolectric.offline', 'true'
+    systemProperty 'robolectric.dependency.dir', robolectricSdk.get()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat 'full'
+    }
+}

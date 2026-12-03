@@ -31,12 +31,6 @@ export default definePatch({
       "[forwardedRef, store.context.popupRef, setPopupElement]",
       "[forwardedRef, store.context.popupRef, setPopupElement, registerIdRef]",
     );
-    const key = file.startsWith("dialog/") ? "titleElementId" : "titleId";
-    edits.push(
-      pair("aria-labelledby", key).replace(
-        "'aria-modal': open && modal !== false, 'aria-labelledby': " + key,
-      ),
-    );
     addAfter(
       importFrom("../../utils/popups/focus/FloatingFocusManager"),
       `

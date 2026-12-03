@@ -82,7 +82,7 @@ describe("native dialog layers", () => {
         trigger: trigger.current,
       }),
     );
-    expect(screen.getByTestId("popup").props.accessibilityViewIsModal).toBe(true);
+    expect(screen.getByTestId("portal")).toHaveProp("accessibilityViewIsModal", true);
     expect(onComplete).toHaveBeenCalledWith(true);
     expect(StyleSheet.flatten(screen.getByTestId("portal").props.style).opacity).toBe(0.9);
     expect(typeof popup.current?.measureInWindow).toBe("function");

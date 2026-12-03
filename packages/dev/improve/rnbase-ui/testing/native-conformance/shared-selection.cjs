@@ -44,7 +44,7 @@ const rootInvocations = {
   Tooltip: "src/tooltip/root/TooltipRoot.test.tsx",
 };
 
-const nativePopupEntry = new Set(["AlertDialog", "Dialog", "Menu", "Popover"]);
+const newPopupEntryParts = new Set(["PreviewCard", "Select", "Tooltip"]);
 const popupCompletionFile = "shared-popup-completion.native.test.tsx";
 const popupCompletionControls = {};
 const nativeContracts = { [popupCompletionFile]: popupCompletionControls };
@@ -212,6 +212,18 @@ for (const [part, file] of Object.entries(rootInvocations)) {
       {
         ...animated,
         remaining:
+          "The caller holds a controlled React Native opacity exit with preventUnmountOnClose and releases after Animated.timing finishes. The same host stays visible during exit and becomes inaccessible after release. CSS keyframe discovery, Web Animations API state, and physical paint and timing remain unverified." +
+          (part === "Select"
+            ? " The native Select portal uses keepMounted only after the first open."
+            : ""),
+      },
+      `${popup} › animations`,
+      ["hides the kept-mounted popup once the exit animation finishes"],
+    );
+    addCases(
+      {
+        ...animated,
+        remaining:
           "Exercises a renderer Escape and a caller-owned React Native opacity exit. Browser CSS keyframes and physical keyboard dispatch and paint remain separate.",
       },
       completion,
@@ -229,35 +241,32 @@ for (const [part, file] of Object.entries(rootInvocations)) {
       completion,
       ["is called on close once the exit animation finishes"],
     );
-    const entry = "is called on open once the enter animation finishes";
-    if (nativePopupEntry.has(part)) {
-      addCases(
-        {
-          ...animated,
-          remaining:
-            "Exercises public onEnter with React Native Animated.timing in the renderer. Browser CSS keyframe discovery, Web Animations API state, and physical paint remain uncovered.",
-        },
-        completion,
-        [entry],
-      );
-    } else {
-      addGaps(
-        registration,
-        completion,
-        [entry],
-        `${part}.Popup lacks a native entry completion hook. The public callback fires while an independent caller-owned animation is still running. Browser CSS keyframe discovery and Web Animations API state remain browser-only.`,
-      );
+    addCases(
+      {
+        ...animated,
+        remaining:
+          "Exercises public onEnter with React Native Animated.timing in the renderer. Browser CSS keyframe discovery, Web Animations API state, and physical paint and timing remain uncovered.",
+      },
+      completion,
+      ["is called on open once the enter animation finishes"],
+    );
+    if (newPopupEntryParts.has(part)) {
+      const prefix = `${file} › ${registration.fixtureTitle} › ${completion} › `;
       popupCompletionControls[
-        `${file} › ${registration.fixtureTitle} › ${completion} › completes open independently of a caller animation without an entry hook`
+        `${prefix}completes open independently of a caller animation without registering onEnter`
+      ] = 1;
+      popupCompletionControls[
+        `${prefix}cancels a running onEnter on close and completes the next entry`
       ] = 1;
     }
+  } else {
+    addGaps(
+      registration,
+      `${popup} › animations`,
+      ["hides the kept-mounted popup once the exit animation finishes"],
+      "The pinned Combobox invocation sets exitAnimation: false and skips this declaration.",
+    );
   }
-  addGaps(
-    registration,
-    `${popup} › animations`,
-    ["hides the kept-mounted popup once the exit animation finishes"],
-    "Requires a CSS exit animation and its completion event.",
-  );
 }
 
 const focusInvocations = [

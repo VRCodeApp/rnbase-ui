@@ -3100,7 +3100,60 @@ const popoverModalFocus = cases(
 );
 const popoverDetachedGuards =
   "<Popover.Root /> › multiple detached triggers › renders focus guards around the active detached trigger and reports it on close";
+const popoverTraversalFixture = "popover-keyboard-traversal.native.test.tsx";
+const popoverFocusManagement = "<Popover.Root /> › when using $name › focus management";
+const popoverAdjacentFocus =
+  popoverFocusManagement + " › with the popup following immediately the only trigger";
+const popoverSeparatedFocus =
+  popoverFocusManagement + " › with focusable elements between the trigger and the popup";
+const popoverPrecedingFocus =
+  popoverFocusManagement + " › with the popup preceding immediately the only trigger";
+const popoverLeaveForward =
+  "moves focus to the element following the trigger, excluding the popup, when tabbing forward from the open popup";
+const popoverReturnIntoPopup =
+  "moves focus to the trigger when tabbing backward from the open popup then to the popup when tabbing forward";
+const popoverForwardTraversal = [
+  ...cases(popoverAdjacentFocus, popoverLeaveForward),
+  ...cases(
+    popoverSeparatedFocus,
+    "moves focus to the element following the trigger when tabbing forward from the open popup",
+  ),
+  ...cases(popoverPrecedingFocus, popoverLeaveForward),
+];
+const popoverReverseReentry = [
+  ...cases(popoverAdjacentFocus, popoverReturnIntoPopup),
+  ...cases(popoverSeparatedFocus, popoverReturnIntoPopup),
+  ...cases(popoverPrecedingFocus, popoverReturnIntoPopup),
+];
+const popoverReverseExit = cases(
+  popoverSeparatedFocus,
+  "closes and moves focus before the trigger when tabbing backward from the focused trigger",
+  "moves focus to the element preceding the trigger when tabbing backward from the trigger while open",
+);
+const popoverTriggerFile = "popover/trigger/PopoverTrigger.test.tsx";
+const popoverHoverTraversal = cases(
+  "<Popover.Trigger /> › opened by hover",
+  "tabs $direction from the trigger in native order",
+  "tabs $result",
+);
+dedicatedCases[popoverTriggerFile][popoverTraversalFixture] = [
+  popoverHoverTraversal[0],
+  {
+    title: popoverHoverTraversal[1],
+    parameterTitles: () =>
+      cases(
+        "<Popover.Trigger /> › opened by hover",
+        "tabs onto the trigger",
+        "tabs past an untabbable trigger",
+      ),
+  },
+];
 Object.assign(dedicatedCases[popoverRootFile], {
+  [popoverTraversalFixture]: [
+    ...popoverForwardTraversal,
+    ...popoverReverseReentry,
+    ...popoverReverseExit,
+  ],
   "popover-subtree-focus.native.test.tsx": [
     ...popoverComboFocus,
     popoverMenuFocus,
@@ -3115,6 +3168,11 @@ Object.assign(dedicatedCases[popoverRootFile], {
     popoverRetainedFocus,
   ],
 });
+nativeContracts[popoverTraversalFixture] = {
+  "<Popover.Root /> › when using $name › accepted trigger focus › keeps the popup open when the outside focus dismissal is canceled": 3,
+  "<Popover.Root /> › when using $name › accepted trigger focus › does not close when focus moves entirely within the underlay": 3,
+  "native Popover with no other focusable host › $name › leaves Tab unconsumed at $origin without a destination": 4,
+};
 nativeContracts["popover-subtree-focus.native.test.tsx"] = {
   "<Popover.Root /> › when using $name › nested focus vetoes › keeps the popover open when it vetoes an accepted transition out of both popups": 3,
   "<Popover.Root /> › when using $name › nested focus vetoes › keeps the nested list open when it vetoes accepting focus on the popover trigger": 3,
@@ -3135,6 +3193,36 @@ for (const { file, titles, remaining } of [
     titles: popoverAttachment,
     remaining:
       "The controlled layout-effect close precedes the host ref attachment. A fixture-supplied finite animation promise holds the native ending host until completion. CSS keyframe discovery and timing remain browser-only.",
+  },
+  {
+    file: popoverRootFile,
+    titles: popoverForwardTraversal,
+    remaining:
+      "All three arrangements leave delivered Tab unconsumed and close on focus accepted by the pinned following input. The nine exact Android forward captures across the retained packages reached the trigger and left the popup open. Physical selection of the following input remains open.",
+  },
+  {
+    file: popoverRootFile,
+    titles: popoverReverseReentry,
+    remaining:
+      "All three arrangements leave delivered Shift+Tab and Tab unconsumed, keep the same popup open when the trigger accepts focus, and accept focus again on the inside editor. The separated layout requests native Input focus in the renderer. The physical contained rows close on Shift+Tab to the trailing editor and then go to the trigger. Physical initial focus and the required reverse round trip remain open.",
+  },
+  {
+    file: popoverRootFile,
+    titles: popoverReverseExit,
+    remaining:
+      "All three arrangements close on the preceding input's accepted focus after the pinned one- or two-step reverse sequence. They preserve that input focus, and the one-step exit has an independent veto. Physical reverse traversal and the browser focus-guard checkpoint remain open.",
+  },
+  {
+    file: popoverTriggerFile,
+    titles: [popoverHoverTraversal[0]],
+    remaining:
+      "The hover-open popup stays open and requests no focus when both delivered Tab directions remain unconsumed and the pinned surrounding button receives focus. Physical target selection remains open.",
+  },
+  {
+    file: popoverTriggerFile,
+    titles: [popoverHoverTraversal[1]],
+    remaining:
+      "The mounted native trigger maps the two original tabIndex values to focusable true and false. The hover-open popup stays open on delivered Tab and accepted focus on the original target. Physical target selection and DOM tab-order semantics remain open.",
   },
   {
     file: popoverDetachedRootFile,
