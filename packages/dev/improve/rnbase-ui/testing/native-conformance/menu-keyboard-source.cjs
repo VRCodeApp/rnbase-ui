@@ -31,11 +31,20 @@ const menuAccessibilityCases = new Set([
   ...menuSubmenuAccessibilityCases,
 ]);
 const controlledHoverClose = `${root}controlled open interactions › closes after hovering out of a popup opened by its trigger`;
+const rootHoverEntersSubmenu = `${hoverRoot}keeps a hover-opened menu open while the pointer moves into its open submenu`;
+const rootHoverKeepsSubmenu = `${hoverRoot}should not close when submenu is hovered after root menu is hovered`;
+const rootHoverWithinTrigger = `${root}submenu hover open › keeps a pending submenu hover-open when mouseout stays within the trigger`;
+const menuRootHoverHandoffCases = [
+  rootHoverEntersSubmenu,
+  rootHoverKeepsSubmenu,
+  rootHoverWithinTrigger,
+];
 const restoreProgrammaticOpener = `${root}controlled open interactions › returns focus to the opener when a menu is opened programmatically`;
 const nestedSingleClose = `${root}nested menus › calls onOpenChange with false exactly once per menu when a submenu item is clicked`;
 const nestedReturnFocus = `${root}nested menus › returns focus to submenu triggers when closing nested menus`;
 const nestedOutsideDismiss = `${root}nested menus › closes the entire tree when clicking outside the deepest submenu`;
 const menuRootHoverTimers = [
+  rootHoverWithinTrigger,
   `${root}prop: closeDelay › should close after delay`,
   `${root}prop: closeDelay › should close submenu after delay when hovering a sibling item`,
   `${root}prop: closeDelay › should not restart closeDelay on repeated mousemove over sibling items`,
@@ -52,6 +61,8 @@ const menuSubscriptionCases = [
   `${parentMenuSubscriptions}notifies submenu subscribers when shared parent state changes under StrictMode`,
 ];
 const menuHoverCases = [
+  rootHoverEntersSubmenu,
+  rootHoverKeepsSubmenu,
   `${root}hover close › does not close after hovering out of a popup opened without trigger hover`,
   `${root}controlled open interactions › does not close after hovering out of a popup opened externally`,
   controlledHoverClose,
@@ -881,6 +892,16 @@ function menuKeyboardEdits(source, _path, wanted) {
       );
       replace(touch.parent.parent, "");
     }
+    if (title === rootHoverEntersSubmenu) {
+      const pointer = findAll(test, ts.isBindingElement).find(
+        (node) => text(node.name) === "pointer",
+      );
+      replace(pointer.parent.parent.parent.parent, "");
+      const ignoreActWarnings = findAll(test, ts.isCallExpression).find(
+        (call) => callName(call.expression) === "ignoreActWarnings",
+      );
+      replace(ignoreActWarnings.parent, "");
+    }
     if (title === detachedPopoverTree) {
       const declarations = findAll(test, ts.isVariableDeclaration);
       const popoverIds = declarations.find((node) => text(node.name) === "popoverNodeIds");
@@ -1251,6 +1272,7 @@ function menuKeyboardEdits(source, _path, wanted) {
             filterPopupCloseKeyMatrix,
           ].includes(title) ||
           menuAccessibilityCases.has(title) ||
+          menuRootHoverHandoffCases.includes(title) ||
           filterHoverOwnershipCases.includes(title) ||
           [initialScreenReader, initialTouch].includes(title) ||
           menuPopupBoundaryCases.includes(title) ||
@@ -1516,8 +1538,16 @@ function menuKeyboardEdits(source, _path, wanted) {
           name === "fireEvent.mouseLeave" ||
           name === "fireEvent.mouseOut")
       ) {
-        const phase = name === "fireEvent.mouseEnter" ? "pointerEnter" : "pointerLeave";
-        replace(call, `await sendMenuPointer(${text(arg)}, ${JSON.stringify(phase)})`);
+        if (title === rootHoverWithinTrigger && name === "fireEvent.mouseOut") {
+          replace(
+            call,
+            `await sendMenuPointer(submenuTrigger, "pointerOut", { relatedTarget: menuCallbackHost(submenuTrigger) });
+            expect(screen.queryByTestId("submenu")).toBe(null)`,
+          );
+        } else {
+          const phase = name === "fireEvent.mouseEnter" ? "pointerEnter" : "pointerLeave";
+          replace(call, `await sendMenuPointer(${text(arg)}, ${JSON.stringify(phase)})`);
+        }
       } else if (name === "waitSingleFrame") {
         replace(call.expression, "waitMenuFrame");
       } else if (itemRerenders && name === "screen.getAllByRole") {
@@ -1624,10 +1654,20 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, `new Promise((resolve) => setTimeout(resolve, ${text(arg)}))`);
       } else if (
         menuHoverCases.includes(title) &&
-        (name === "enterWithMouse" || name === "userEvent.hover")
+        (name === "enterWithMouse" || name === "userEvent.hover" || name === "pointer.hover")
       ) {
         const prefix = ts.isAwaitExpression(call.parent) ? "" : "await ";
-        replace(call, `${prefix}hoverMenuPointer(${text(arg)})`);
+        if (title === rootHoverEntersSubmenu && text(arg).includes("'Deep'")) {
+          replace(
+            call,
+            `sendMenuPointer(screen.getByTestId("menu"), "pointerLeave", { relatedTarget: menuCallbackHost(${text(arg)}) });
+            await sendMenuPointer(screen.getByRole("menuitem", { name: "More" }), "pointerLeave", { relatedTarget: menuCallbackHost(${text(arg)}) });
+            await sendMenuPointer(screen.getByTestId("submenu"), "pointerEnter");
+            await hoverMenuPointer(${text(arg)})`,
+          );
+        } else {
+          replace(call, `${prefix}hoverMenuPointer(${text(arg)})`);
+        }
       } else if (menuHoverCases.includes(title) && name === "moveMouse") {
         replace(call, `await sendMenuPointer(${text(arg)}, "pointerLeave")`);
       } else if (menuHoverCases.includes(title) && name === "fireEvent.mouseMove") {
@@ -1641,7 +1681,11 @@ function menuKeyboardEdits(source, _path, wanted) {
       ) {
         const target = text(arg) === "positioner" ? 'screen.getByRole("menu")' : text(arg);
         const phase = name === "fireEvent.mouseEnter" ? "pointerEnter" : "pointerLeave";
-        replace(call, `await sendMenuPointer(${target}, "${phase}")`);
+        const related =
+          title === rootHoverKeepsSubmenu && phase === "pointerLeave"
+            ? ", { relatedTarget: menuCallbackHost(submenu) }"
+            : "";
+        replace(call, `await sendMenuPointer(${target}, "${phase}"${related})`);
       } else if (title === controlledHoverClose && name === "expect.toBe" && text(arg) === "null") {
         // Native hover schedules its close independently of the animation frame.
         replace(call, `await waitFor(() => ${text(call)})`);
@@ -1926,6 +1970,7 @@ async function createMenuStoreTrigger() {
 
 module.exports = {
   menuKeyboardCases,
+  menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,
   filterPlainTabBoundary,

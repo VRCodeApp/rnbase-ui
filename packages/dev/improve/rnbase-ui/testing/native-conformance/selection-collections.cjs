@@ -14,6 +14,7 @@ const {
 } = require("#combobox-portable");
 const {
   menuKeyboardCases,
+  menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,
   filterPlainTabBoundary,
@@ -2239,6 +2240,14 @@ behaviorResiduals.push(
     title,
     remaining:
       "The renderer verifies trigger leave, popup entry and exit, and query reset with native pointer events on the measured submenu. Physical travel across the gap and OS pointer delivery remain device checks.",
+  })),
+);
+behaviorResiduals.push(
+  ...menuRootHoverHandoffCases.map((title) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      "Native pointer boundaries and timers run on the rendered menu and submenu. Physical pointer travel and browser mouseout and safe-polygon behavior remain separate checks.",
   })),
 );
 behaviorResiduals.push(
