@@ -1321,6 +1321,16 @@ const comboboxEditorBoundaryCases = {
   },
 };
 
+const comboboxInterruptedSelectionCases = [
+  "input inside popup composition › selects with the keyboard, restores focus, and resets the query on reopen",
+  "input inside popup composition › clears a single-select query and restores the selection when reopening during the close animation",
+  "input inside popup composition › preserves a typed query when input reopens single-select during the close animation",
+  "reopening during the close animation › shows every item when a controlled reopen interrupts a canceled mirrored-selection clear",
+  "reopening during the close animation › opens blank when the input only mirrors the selection (single, input inside popup)",
+  "reopening during the close animation › keeps an input value set in the same batch as a controlled reopen (input inside popup)",
+  "reopening during the close animation › shows every item when selection reopens the popup",
+].map((title) => `<Combobox.Root /> › ${title}`);
+
 const comboboxTriggerAnchorCases = {
   "combobox/positioner/ComboboxPositioner.test.tsx": {
     "<Combobox.Positioner /> › default anchor › uses the input when input group is absent":
@@ -1495,6 +1505,7 @@ const dedicatedCases = {
     "combobox-editor-boundaries.native.test.tsx": Object.keys(
       comboboxEditorBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
+    "combobox-interrupted-selection.native.test.tsx": comboboxInterruptedSelectionCases,
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -1745,6 +1756,17 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...comboboxInterruptedSelectionCases.map((title) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title,
+    remaining: title.includes("restores focus")
+      ? "The renderer observes mounted native focus commands, keyboard selection, and the reset editor. Physical focus and keyboard delivery remain unverified."
+      : title.includes("restores the selection")
+        ? "Native close retention and the emitted highlight index verify the reopened selection. The browser stylesheet duration and private selectedIndex probe remain outside the renderer assertion."
+        : "The public preventUnmountOnClose event detail retains the native ending phase. Browser animation timing and physical gesture delivery remain unverified.",
+  })),
+);
 behaviorResiduals.push(
   ...Object.entries(comboboxEditorBoundaryCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),

@@ -2,15 +2,43 @@ import { createModule } from "#patch";
 
 export default createModule(
   "Coordinate virtualized option refs, editor focus and highlight ownership without a DOM list.",
-  `import type * as React from "react";
+  `import * as React from "react";
 import { TextInput } from "react-native";
 import type { GestureResponderEvent } from "react-native";
+import { nativeCompositeOrder } from "../../internals/composite/list/compareNativeOrder.native";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { REASONS } from "../../internals/reasons";
 import { getHighlightReason } from "../../utils/getHighlightReason";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import { markNativePortalTouch } from "../../utils/popups/portal/NativePortalHost.native";
 import type { ComboboxStore } from "../store";
+
+const NativeComboboxOrder = React.createContext<{ collection: object; ordinal: number } | null>(null);
+
+function NativeComboboxCollectionItem({ collection, ordinal, children }: {
+  collection: object;
+  ordinal: number;
+  children?: React.ReactNode;
+}) {
+  const order = React.useMemo(() => ({ collection, ordinal }), [collection, ordinal]);
+  return React.createElement(NativeComboboxOrder.Provider, { value: order }, children);
+}
+
+export function useNativeComboboxCollectionOrder(items: React.ReactNode[]) {
+  const collection = React.useRef({}).current;
+  return React.Children.map(items, (child, ordinal) =>
+    child == null ? child : React.createElement(NativeComboboxCollectionItem, { collection, ordinal }, child),
+  );
+}
+
+export function useNativeComboboxItemOrder() {
+  const order = React.useContext(NativeComboboxOrder);
+  return React.useCallback((item: HTMLElement | null) => {
+    if (!item) return;
+    if (order) nativeCompositeOrder.set(item, order);
+    else nativeCompositeOrder.delete(item);
+  }, [order]);
+}
 
 export const nativeComboboxItemActivation = new WeakMap<
   Element,

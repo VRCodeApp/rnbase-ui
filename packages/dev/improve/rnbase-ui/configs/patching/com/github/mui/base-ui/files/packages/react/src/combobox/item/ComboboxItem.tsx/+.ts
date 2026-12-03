@@ -11,7 +11,15 @@ export default definePatch({
       `
 import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { getNativeLabelText } from '../../internals/labelable-provider/NativeLabelContext.native';
-import { nativeComboboxItemActivation } from '../utils/nativeCombobox.native';`,
+import { nativeComboboxItemActivation, useNativeComboboxItemOrder } from '../utils/nativeCombobox.native';`,
+    );
+    after(
+      find("const itemRef = React.useRef<HTMLDivElement | null>(null);"),
+      "\n  const setNativeOrder = useNativeComboboxItemOrder();",
+    );
+    replace(
+      "[buttonRef, forwardedRef, listItem.ref, itemRef]",
+      "[buttonRef, forwardedRef, setNativeOrder, listItem.ref, itemRef]",
     );
     after(
       pair("guess", "true"),
