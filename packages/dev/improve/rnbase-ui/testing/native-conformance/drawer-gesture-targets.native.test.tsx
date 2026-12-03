@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Drawer } from "@rnbase-ui/react/drawer";
+import { Slider } from "@rnbase-ui/react/slider";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 import {
@@ -382,6 +383,40 @@ describe("<Drawer.Viewport />", () => {
       expectResting();
     }
     expect(pointerLog).toHaveBeenCalledTimes(5);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("does not block touchmove on slider thumb range inputs", async () => {
+    const onValueCommitted = jest.fn();
+    const onThumbMove = jest.fn();
+    const { origin, swipe, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <Slider.Root defaultValue={50} onValueCommitted={onValueCommitted}>
+        <Slider.Control testID="slider-control">
+          <Slider.Track>
+            <Slider.Indicator />
+            <Slider.Thumb testID="target" onTouchMove={onThumbMove} />
+          </Slider.Track>
+        </Slider.Control>
+      </Slider.Root>,
+    );
+    const control = screen.getByTestId("slider-control");
+    await fireEvent.layout(control, { x: 50, y: 90, width: 100, height: 20 });
+    await fireEvent.layout(origin, { x: 45, y: 5, width: 10, height: 10 });
+    expect(origin).toHaveAccessibilityValue({ now: 50 });
+
+    const touch = (x: number) => ({
+      nativeEvent: { pageX: 50 + x, pageY: 100, locationX: x, locationY: 10, identifier: 1 },
+    });
+    await fireEvent(control, "responderGrant", touch(50));
+    await swipe([[120, 100]], expectResting);
+    await fireEvent(control, "responderMove", touch(70));
+    await fireEvent(control, "responderRelease", touch(70));
+    expect(onThumbMove).toHaveBeenCalledTimes(1);
+    expect(origin).toHaveAccessibilityValue({ now: 70 });
+    expect(onValueCommitted).toHaveBeenCalledTimes(1);
+    expect(onValueCommitted).toHaveBeenCalledWith(70, expect.objectContaining({ reason: "drag" }));
+    expectResting();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 

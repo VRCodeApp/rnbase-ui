@@ -457,6 +457,8 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "expands a collapsed sheet when the first move from a %s leaves the popup";
   const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
   const keyboardResiduals = {
+    "preserves native taps on a disabled labelled control":
+      "The Android branch delivers the native label's touch end without requesting focus, edit, keyboard or scroll for its noneditable accessibility-linked field. A real Android accessibility activation and HTML label click forwarding remain open.",
     "focuses a keyboard input with data-base-ui-swipe-ignore without starting drawer swipe":
       "A marked native Drawer.Content yields the field's drag and preserves the tap. After the delivered TextInput focus, an already visible field stays visible without scrolling or entering swipe state. The browser's touchend cancellation and preventScroll call and physical focus delivery on a marked field remain open.",
     "preserves a focus change from a label click handler":
@@ -559,6 +561,20 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "A native contact beginning on the viewport leaves the popup at zero translation when the samples cross into it, while a new contact beginning inside drives the popup. The browser additionally claims the original contact at the crossing, where native Fabric retains its original touch target.",
     "ignores compatibility touch pointer gestures with real displacement":
       "All five supplied native compatibility pointer samples reach the target without starting a Drawer responder, moving the popup, or requesting dismissal. Browser compatibility synthesis and simultaneous physical native event delivery remain open.",
+    "does not block touchmove on slider thumb range inputs":
+      "A real packed Slider thumb receives the 20-point native cross-axis movement and the control commits 50 to 70 without a Drawer swipe or close. Browser range input default prevention and OS simultaneous native responder delivery remain open.",
+  };
+  const swipeInterruptionResiduals = {
+    "keeps the drawer open when the release click follows a mid-gesture disable":
+      "A controlled native open and disable interrupts the live responder, then its supplied release and initial-tree click leave the drawer open until a fresh native backdrop press. Browser eager open and body-retargeted click synthesis and physical input delivery remain open.",
+    "re-enables outside press dismissal after opening by swipe":
+      "After a native release opens a modal Drawer, a fresh public Backdrop contact closes it with the outside-press reason and removes the popup. The browser's outside mouse click and physical native dismissal remain open.",
+    "does not dismiss from the $pointerType/$input click synthesized by the swipe-open release":
+      "All three pointer metadata rows deliver a supplied click to the native contact's initial host ancestry after responder open. The drawer stays open until a fresh native backdrop press. The original per-input opening dialects, Fabric click synthesis on hardware, and browser click retargeting to an outside backdrop remain open.",
+    "re-enables outside press dismissal after an interrupted swipe-open gesture":
+      "Native responder termination clears the interrupted drag without an open request. A fresh native swipe opens the drawer and a separate native backdrop tap then closes it. The browser opens before interruption and uses mouse button state to interrupt.",
+    "keeps the swipe-area movement on the popup when re-grabbed during close":
+      "A retained native popup remains in its closing state as a fresh swipe claims the area, then the measured release opens that same popup and clears its ending state. Browser movement at the eager-open commit, CSS exit animation and physical native paint timing remain open.",
   };
   dedicatedCases[viewport] = {
     ...dedicatedCases[viewport],
@@ -594,6 +610,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     `<Drawer.SwipeArea /> › ${measuredSwipeTitle}`,
     `<Drawer.SwipeArea /> › ${unmeasuredHeightTitle}`,
   ];
+  dedicatedCases[swipeArea]["drawer-swipe-interruption.native.test.tsx"] = Object.keys(
+    swipeInterruptionResiduals,
+  ).map((title) => `<Drawer.SwipeArea /> › ${title}`);
   const keyboardFixture = "drawer-keyboard.native.test.tsx";
   dedicatedCases[keyboardProvider] = {
     ...dedicatedCases[keyboardProvider],
@@ -672,6 +691,11 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     }).map(([title, remaining]) => ({
       file: `src/${viewport}`,
       title: `<Drawer.Viewport /> › ${title}`,
+      remaining,
+    })),
+    ...Object.entries(swipeInterruptionResiduals).map(([title, remaining]) => ({
+      file: `src/${swipeArea}`,
+      title: `<Drawer.SwipeArea /> › ${title}`,
       remaining,
     })),
     {

@@ -17,7 +17,10 @@ import { layoutDrawer, nativeBubble, nativeDrawerPointer } from "#overlay-fixtur
 
 type Measure = (x: number, y: number, width: number, height: number) => void;
 type FocusedField = ReturnType<typeof TextInput.State.currentlyFocusedInput>;
-type FieldOptions = Pick<TextInputProps, "editable" | "onChangeText" | "style">;
+type FieldOptions = Pick<
+  TextInputProps,
+  "accessibilityLabelledBy" | "editable" | "onChangeText" | "style"
+>;
 
 // The React Native preset omits the native TextInput's focus bookkeeping. Exercise
 // the same tracker updates its real onFocus and onBlur handlers make.
@@ -189,6 +192,7 @@ function Contents({
         multiline={!!multiline}
         defaultValue={multiline === "overflowing" ? "line\n".repeat(40) : undefined}
         editable={fieldOptions?.editable}
+        accessibilityLabelledBy={fieldOptions?.accessibilityLabelledBy}
         onChangeText={fieldOptions?.onChangeText}
         style={fieldOptions?.style ?? (multiline ? { height: 42 } : undefined)}
         ref={onFieldRef}
@@ -625,6 +629,44 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     } finally {
       nativeFocus.blurInput(other);
     }
+  });
+
+  it("preserves native taps on a disabled labelled control", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const onLabelTouch = jest.fn();
+    const onFocus = jest.fn();
+    const onEdit = jest.fn();
+    await render(
+      <Sheet
+        onFieldFocus={onFocus}
+        fieldOptions={{
+          accessibilityLabelledBy: "note-name",
+          editable: false,
+          onChangeText: onEdit,
+        }}
+        body={
+          <View onTouchEnd={onLabelTouch}>
+            <Text testID="note-name" nativeID="note-name">
+              Note
+            </Text>
+          </View>
+        }
+      />,
+    );
+    const input = measureField("scroll", 640);
+    const requestFocus = jest.spyOn(input, "focus");
+    expect(screen.getByTestId("scroll-field")).toHaveProp("accessibilityLabelledBy", "note-name");
+    await startTap("note-name");
+    expect((await finishTap("note-name")).defaultPrevented).toBe(false);
+    await frames();
+    expect(onLabelTouch).toHaveBeenCalledTimes(1);
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onFocus).not.toHaveBeenCalled();
+    expect(requestFocus).not.toHaveBeenCalled();
+    expect(TextInput.State.currentlyFocusedInput()).toBeNull();
+    expect(scrollViews.get("scroll")?.scrollTo).not.toHaveBeenCalled();
+    expect(Keyboard.metrics()).toBeUndefined();
   });
 
   it("preserves native taps on an already-focused keyboard input", async () => {

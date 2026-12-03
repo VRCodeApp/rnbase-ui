@@ -28,6 +28,7 @@ const {
   tooltipDisabledHostSourceEdits,
 } = require("#overlay-behavior");
 const { behaviorGaps } = require("#overlay-gaps");
+const { drawerPlatformGaps } = require("#drawer-platform-gaps");
 
 function cases(suite, ...titles) {
   return titles.map((title) => `${suite} › ${title}`);
@@ -3006,7 +3007,7 @@ for (const [family, root] of [
 
 module.exports = {
   behaviorCases,
-  behaviorGaps,
+  behaviorGaps: [...behaviorGaps, ...drawerPlatformGaps],
   behaviorResiduals,
   dedicatedCases,
   nativeContracts,

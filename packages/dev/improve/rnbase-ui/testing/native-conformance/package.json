@@ -23,6 +23,7 @@
     "#controls-gaps": "./controls-gaps.cjs",
     "#controls-source": "./controls-source.cjs",
     "#drawer-coverage": "./drawer-coverage.cjs",
+    "#drawer-platform-gaps": "./drawer-platform-gaps.cjs",
     "#fixture": "./fixture.jsx",
     "#generate": "./generate.cjs",
     "#inventory": "./inventory.cjs",
