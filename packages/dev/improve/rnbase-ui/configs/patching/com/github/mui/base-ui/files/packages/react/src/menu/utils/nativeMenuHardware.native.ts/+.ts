@@ -5,13 +5,17 @@ export default createModule(
   `import * as React from "react";
 import {
   focusNativeHardwareMenuTarget,
+  focusNativeMenuTabTarget,
   hasNativeHardwareMenu,
+  hasNativeMenuTab,
   nativeHardwareMenuTag,
   type NativeHardwareKey,
   type NativeHardwareMenuTarget,
 } from "../../internals/NativeHardwareKeyScope.native";
+import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
+import { REASONS } from "../../internals/reasons";
 import {
   isCrossOrientationCloseKey,
   isCrossOrientationOpenKey,
@@ -137,16 +141,21 @@ export function useNativeMenuPortalHardware(
   const open = store.useState("open");
   const popup = store.useState("popupElement");
   const list = store.useState("listElement");
+  const anchor = store.useState("activeTriggerElement");
   let ancestor = parent;
   while (ancestor.type === "menu") ancestor = ancestor.store.select("parent");
   const menubarOrientation = ancestor.type === "menubar" ? ancestor.context.orientation : undefined;
   const hardware = hasNativeHardwareMenu && enabled && open;
+  const tabTag = hasNativeMenuTab && (parent.type === undefined || parent.type === "menu")
+    ? nativeHardwareMenuTag(anchor)
+    : null;
   const targets = React.useMemo(() => {
     if (!hardware) return [];
     const keys: readonly NativeHardwareKey[] = [
       ...menuOpeningKeys(orientation),
       "Home",
       "End",
+      ...(tabTag == null ? [] : ["Tab" as const]),
       ...(menubarOrientation ? menuOpeningKeys(menubarOrientation) : []),
       ...directions.filter(
         (key) => parent.type === "menu" && isCrossOrientationCloseKey(key, orientation, rtl, false),
@@ -176,7 +185,7 @@ export function useNativeMenuPortalHardware(
     return rows;
     // The registry updates in batches independently of the root's active index.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hardware, list, menubarOrientation, orientation, parent.type, popup, revision, rtl, store]);
+  }, [hardware, list, menubarOrientation, orientation, parent.type, popup, revision, rtl, store, tabTag]);
 
   React.useLayoutEffect(() => {
     if (!hardware) {
@@ -211,11 +220,31 @@ export function useNativeMenuPortalHardware(
   if (!hardware) return undefined;
   return {
     targets,
+    tabAnchor: tabTag == null ? undefined : { tag: tabTag, backwardOnly: parent.type === "menu" },
     onKeyDown(event, tag) {
       const target = targets.find((entry) => entry.tag === tag)?.element;
       if (!target) return event;
       const itemEvent = nativeKeyboardEvent(event, event.key, target, target);
       if (nativeMenuItems.get(target)?.keyDown(itemEvent)) return null;
+      const destination = (event.nativeEvent as KeyboardEvent & { menuTabTarget?: number }).menuTabTarget;
+      if (event.key === "Tab" && tabTag != null && anchor && destination != null) {
+        const details = createChangeEventDetails(REASONS.focusOut, event.nativeEvent);
+        store.setOpen(false, details);
+        if (!details.isCanceled) {
+          const move = () => focusNativeMenuTabTarget(anchor, tag, destination);
+          if (event.shiftKey || !store.select("open")) {
+            move();
+          } else {
+            // A controlled owner can commit during the same key's React update.
+            requestAnimationFrame(() => {
+              if (!store.select("open") && store.select("lastOpenChangeReason") === REASONS.focusOut) {
+                move();
+              }
+            });
+          }
+        }
+        return null;
+      }
       const list = store.state.listElement;
       const listEvent = nativeKeyboardEvent(itemEvent, event.key, target, list ?? target);
       state.listKeyDown?.(listEvent);

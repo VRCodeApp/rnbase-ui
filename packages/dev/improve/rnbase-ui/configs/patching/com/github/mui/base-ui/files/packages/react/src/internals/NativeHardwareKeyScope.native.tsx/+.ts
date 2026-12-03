@@ -32,6 +32,7 @@ export type NativeHardwareKey =
   | "Home"
   | "End"
   | "Escape"
+  | "Tab"
   | "Backspace"
   | "Delete"
   | "Mod+ArrowLeft"
@@ -46,6 +47,7 @@ type HardwareKeyEvent = NativeSyntheticEvent<{
   metaKey: boolean;
   shiftKey: boolean;
   repeat: boolean;
+  menuTabTarget?: number;
 }>;
 
 type ToastScopeFocusEvent = NativeSyntheticEvent<{
@@ -75,6 +77,7 @@ interface ScopeProps extends ViewProps {
   buttonActivation?: boolean | undefined;
   menuTrigger?: boolean | undefined;
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
+  menuTabAnchor?: NativeMenuTabAnchor | undefined;
   dialogKeyboardMode?: "trap" | "modal" | undefined;
   textInputMode?: "editable" | "readonly" | "disabled" | undefined;
   readOnlyText?: string | undefined;
@@ -95,6 +98,7 @@ const scopeProps = hasNativeHardwareInput
   ? UIManager.getViewManagerConfig(name)?.NativeProps
   : null;
 export const hasNativeHardwareMenu = scopeProps?.menuBindings != null;
+export const hasNativeMenuTab = scopeProps?.menuTabAnchor != null;
 export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const buttonCommands = scopeProps?.buttonActivation != null
   ? codegenNativeCommands<{
@@ -121,6 +125,15 @@ const menuCommands = hasNativeHardwareMenu
         tag: number,
       ) => void;
     }>({ supportedCommands: ["focusMenuTarget"] })
+  : null;
+const menuTabCommands = hasNativeMenuTab
+  ? codegenNativeCommands<{
+      focusMenuTabTarget: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        sourceTag: number,
+        targetTag: number,
+      ) => void;
+    }>({ supportedCommands: ["focusMenuTabTarget"] })
   : null;
 const toastCommands = scopeProps?.toastViewports != null
   ? codegenNativeCommands<{
@@ -152,13 +165,25 @@ export function focusNativeDialogTarget(store: object, target: HTMLElement, popu
 }
 
 const scopedEvents = new WeakSet<object>();
-const menuFocus = new WeakMap<object, () => boolean>();
+const menuFocus = new WeakMap<object, {
+  focus(): boolean;
+  moveTab(sourceTag: number, targetTag: number): void;
+}>();
 export function hasNativeHardwareMenuTarget(target: object | null | undefined) {
   return target != null && menuFocus.has(target);
 }
 
 export function focusNativeHardwareMenuTarget(target: object | null | undefined) {
-  return target != null && (menuFocus.get(target)?.() ?? false);
+  return target != null && (menuFocus.get(target)?.focus() ?? false);
+}
+
+export function focusNativeMenuTabTarget(anchor: object, sourceTag: number, targetTag: number) {
+  menuFocus.get(anchor)?.moveTab(sourceTag, targetTag);
+}
+
+export interface NativeMenuTabAnchor {
+  tag: number;
+  backwardOnly: boolean;
 }
 
 export interface NativeHardwareMenuTarget {
@@ -180,17 +205,24 @@ function useMenuFocusRegistration(
 ) {
   React.useLayoutEffect(() => {
     const registrations = targets.map(({ element, tag }) => {
-      const focus = () => {
-        if (!scopeRef.current || !menuCommands) return false;
-        menuCommands.focusMenuTarget(scopeRef.current, tag);
-        return true;
+      const registration = {
+        focus() {
+          if (!scopeRef.current || !menuCommands) return false;
+          menuCommands.focusMenuTarget(scopeRef.current, tag);
+          return true;
+        },
+        moveTab(sourceTag: number, targetTag: number) {
+          if (scopeRef.current && menuTabCommands) {
+            menuTabCommands.focusMenuTabTarget(scopeRef.current, sourceTag, targetTag);
+          }
+        },
       };
-      menuFocus.set(element, focus);
-      return { element, focus };
+      menuFocus.set(element, registration);
+      return { element, registration };
     });
     return () => {
-      for (const { element, focus } of registrations) {
-        if (menuFocus.get(element) === focus) {
+      for (const { element, registration } of registrations) {
+        if (menuFocus.get(element) === registration) {
           menuFocus.delete(element);
         }
       }
@@ -462,6 +494,7 @@ export function NativeHardwarePopup({
   children,
   onKeyDown,
   menuTargets = noTargets,
+  menuTabAnchor,
   dialogKeyboardMode,
   dialogFocusStore,
 }: {
@@ -469,6 +502,7 @@ export function NativeHardwarePopup({
   children: React.ReactNode;
   onKeyDown: (event: React.KeyboardEvent, focusedTag: number) => void;
   menuTargets?: readonly NativeHardwareMenuTarget[] | undefined;
+  menuTabAnchor?: NativeMenuTabAnchor | undefined;
   dialogKeyboardMode?: ScopeProps["dialogKeyboardMode"];
   dialogFocusStore?: object | undefined;
 }) {
@@ -502,6 +536,7 @@ export function NativeHardwarePopup({
       ref={scopeRef}
       keyBindings={open ? escape : none}
       menuBindings={menuBindings}
+      menuTabAnchor={open ? menuTabAnchor : undefined}
       dialogKeyboardMode={activeDialogMode}
       style={StyleSheet.absoluteFill}
       pointerEvents="box-none"

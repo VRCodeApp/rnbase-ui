@@ -1,0 +1,116 @@
+package com.rnbaseui.keyboard;
+
+import android.view.FocusFinder;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import com.facebook.react.views.textinput.ReactEditText;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/** Resolves a portaled Menu's Tab destination from its trigger in native focus order. */
+final class RnbaseMenuKeyboard {
+  interface Dispatch {
+    boolean send(KeyEvent event, View source, int destinationTag);
+  }
+
+  private final ViewGroup scope;
+  private final Predicate<View> isMenuBoundary;
+  private final Predicate<View> isDialogBoundary;
+  private final Map<Integer, Long> pressed = new HashMap<>();
+  private int anchorTag;
+  private boolean backwardOnly;
+
+  RnbaseMenuKeyboard(ViewGroup scope, Predicate<View> isMenuBoundary,
+      Predicate<View> isDialogBoundary) {
+    this.scope = scope;
+    this.isMenuBoundary = isMenuBoundary;
+    this.isDialogBoundary = isDialogBoundary;
+  }
+
+  void setAnchor(int tag, boolean backwardOnly) {
+    if (anchorTag == tag && this.backwardOnly == backwardOnly) return;
+    anchorTag = tag;
+    this.backwardOnly = backwardOnly;
+    reset();
+  }
+
+  void reset() {
+    pressed.clear();
+  }
+
+  boolean isBoundary() {
+    return anchorTag > 0;
+  }
+
+  boolean handleTab(KeyEvent event, View focused, boolean registered, Dispatch dispatch) {
+    int device = event.getDeviceId();
+    boolean held = Long.valueOf(event.getDownTime()).equals(pressed.get(device));
+    if (event.getAction() == KeyEvent.ACTION_UP) {
+      if (held) pressed.remove(device);
+      return held;
+    }
+    if (held && event.getAction() == KeyEvent.ACTION_DOWN) return true;
+    if (!isBoundary() || !registered || !focused.isFocused() || !focused.hasWindowFocus()
+        || event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
+        || event.getRepeatCount() != 0
+        || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))
+        || (backwardOnly && !event.isShiftPressed())) return false;
+
+    View root = scope.getRootView();
+    View anchor = root.findViewById(anchorTag);
+    if (!eligible(anchor)) return false;
+    View target = event.isShiftPressed() ? anchor : nextAfter(root, anchor);
+    if (target == null || !dispatch.send(event, focused, target.getId())) return false;
+
+    pressed.put(device, event.getDownTime());
+    return true;
+  }
+
+  private View nextAfter(View root, View anchor) {
+    View dialog = nearestBoundary(anchor, isDialogBoundary);
+    View group = dialog != null ? dialog : root;
+    if (!(group instanceof ViewGroup)) return null;
+    View anchorMenu = nearestBoundary(anchor, isMenuBoundary);
+    Set<View> visited = new HashSet<>();
+    visited.add(anchor);
+    FocusFinder finder = FocusFinder.getInstance();
+    for (View next = finder.findNextFocus((ViewGroup) group, anchor, View.FOCUS_FORWARD);
+        next != null && visited.add(next);
+        next = finder.findNextFocus((ViewGroup) group, next, View.FOCUS_FORWARD)) {
+      if (next != group && eligible(next) && nearestBoundary(next, isMenuBoundary) == anchorMenu
+          && nearestBoundary(next, isDialogBoundary) == dialog) return next;
+    }
+    return null;
+  }
+
+  private static View nearestBoundary(View view, Predicate<View> predicate) {
+    for (ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {
+      if (predicate.test((View) parent)) return (View) parent;
+    }
+    return null;
+  }
+
+  private static boolean eligible(View target) {
+    return target != null && target.getId() > 0 && target.isShown()
+        && target.isEnabled() && target.isFocusable();
+  }
+
+  static void moveFocus(View scope, int sourceTag, int destinationTag) {
+    View root = scope.getRootView();
+    View current = root.findFocus();
+    // A consumer can focus an editor while accepting the close.
+    if (current != null && current.getId() != sourceTag) return;
+    View target = root.findViewById(destinationTag);
+    if (!eligible(target)) return;
+    if (target instanceof ReactEditText) {
+      ((ReactEditText) target).requestFocusFromJS();
+    } else {
+      target.requestFocusFromTouch();
+    }
+  }
+}

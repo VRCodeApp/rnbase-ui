@@ -73,6 +73,7 @@ export interface NativeFloatingPortalProps<State> extends Omit<
 
 export interface NativePortalMenuHardware {
   targets: readonly NativeHardwareMenuTarget[];
+  tabAnchor?: { tag: number; backwardOnly: boolean } | undefined;
   onKeyDown(event: React.KeyboardEvent, focusedTag: number): React.KeyboardEvent | null;
 }`,
       );
@@ -294,6 +295,7 @@ if (destination || targetRef) {
     <NativeHardwarePopup
       open={open && !hidden}
       menuTargets={hardwareMenu?.targets}
+      menuTabAnchor={hardwareMenu?.tabAnchor}
       dialogKeyboardMode={dialogKeyboardMode}
       dialogFocusStore={store}
       onKeyDown={(event, focusedTag) => {

@@ -1,6 +1,7 @@
 package com.rnbaseui.keyboard;
 
 import com.facebook.react.bridge.ReadableArray;
+import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.common.MapBuilder;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.annotations.ReactProp;
@@ -32,6 +33,12 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
   @ReactProp(name = "menuBindings")
   public void setMenuBindings(ReactViewGroup view, ReadableArray targets) {
     ((RnbaseHardwareKeyScope) view).setMenuBindings(targets);
+  }
+
+  @ReactProp(name = "menuTabAnchor")
+  public void setMenuTabAnchor(ReactViewGroup view, ReadableMap anchor) {
+    ((RnbaseHardwareKeyScope) view).menuKeyboard.setAnchor(
+        anchor == null ? 0 : anchor.getInt("tag"), anchor != null && anchor.getBoolean("backwardOnly"));
   }
 
   @ReactProp(name = "menuTrigger")
@@ -76,6 +83,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).focusReadOnlyInput();
     } else if ("focusMenuTarget".equals(commandId) && args != null && args.size() == 1) {
       ((RnbaseHardwareKeyScope) view).focusMenuTarget(args.getInt(0));
+    } else if ("focusMenuTabTarget".equals(commandId) && args != null && args.size() == 2) {
+      RnbaseMenuKeyboard.moveFocus(view, args.getInt(0), args.getInt(1));
     } else if ("focusDialogTarget".equals(commandId) && args != null && args.size() == 2) {
       ((RnbaseHardwareKeyScope) view).dialogKeyboard.focusInitial(args.getInt(0), args.getBoolean(1));
     } else if ("activateButton".equals(commandId) && args != null && args.size() == 6) {

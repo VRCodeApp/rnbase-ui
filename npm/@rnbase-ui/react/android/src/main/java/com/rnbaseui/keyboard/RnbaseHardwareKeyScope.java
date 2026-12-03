@@ -43,6 +43,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   final RnbaseDialogKeyboard dialogKeyboard = new RnbaseDialogKeyboard(this,
       view -> view instanceof RnbaseHardwareKeyScope
           && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary());
+  final RnbaseMenuKeyboard menuKeyboard = new RnbaseMenuKeyboard(this,
+      view -> view instanceof RnbaseHardwareKeyScope
+          && !((RnbaseHardwareKeyScope) view).menuBindings.isEmpty(),
+      view -> view instanceof RnbaseHardwareKeyScope
+          && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary());
   private int inputTag;
   private boolean menuTrigger;
   private boolean buttonActivation;
@@ -175,6 +180,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   protected void onDetachedFromWindow() {
     toastKeyboard.detach();
     dialogKeyboard.reset();
+    menuKeyboard.reset();
     stopLookingForInput();
     detachInput();
     pendingFocus = false;
@@ -306,6 +312,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     for (ViewParent parent = focused.getParent(); parent instanceof View; parent = parent.getParent()) {
       if (parent instanceof RnbaseHardwareKeyScope) {
         RnbaseHardwareKeyScope scope = (RnbaseHardwareKeyScope) parent;
+        if (event.getKeyCode() == KeyEvent.KEYCODE_TAB) {
+          // A Dialog owns its own controls even under another menu's native wrapper.
+          if (scope.dialogKeyboard.isBoundary()) return false;
+          if (scope.menuKeyboard.isBoundary()) {
+            Set<String> keys = scope.menuBindings.get(focused.getId());
+            boolean menuItem = !(focused instanceof EditText) && keys != null && keys.contains("Tab");
+            return scope.menuKeyboard.handleTab(event, focused, menuItem, scope::emitMenuTab);
+          }
+        }
         if (scope.handle(event, focused) || scope.toastKeyboard.handle(event, focused)) {
           return true;
         }
@@ -364,6 +379,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private boolean emit(KeyEvent event, View focused, String key) {
     return emitOnView(this, KEY_EVENT, keyboardPayload(event, focused, key));
+  }
+
+  private boolean emitMenuTab(KeyEvent event, View focused, int destinationTag) {
+    WritableMap data = keyboardPayload(event, focused, "Tab");
+    data.putInt("menuTabTarget", destinationTag);
+    return emitOnView(this, KEY_EVENT, data);
   }
 
   private boolean emitButtonKey(KeyEvent event, View focused, String key) {
