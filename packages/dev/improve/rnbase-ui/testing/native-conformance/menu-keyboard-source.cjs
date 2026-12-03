@@ -50,6 +50,10 @@ const menuRootHoverHandoffCases = [
 ];
 const restoreProgrammaticOpener = `${root}controlled open interactions › returns focus to the opener when a menu is opened programmatically`;
 const nestedSingleClose = `${root}nested menus › calls onOpenChange with false exactly once per menu when a submenu item is clicked`;
+const hoverEscape = `${root}nested menus › closes only a hover-opened submenu on Escape while focus stays on its trigger`;
+const hoverThirdLevel = `${hoverRoot}keeps the parent submenu open after a third-level submenu closes due to sibling hover`;
+const escapeThenLeave = `${focusManagement}focuses the trigger after Escape when the closing menu receives mouseleave`;
+const menuHoverTailCases = [hoverEscape, hoverThirdLevel, escapeThenLeave];
 const nestedReturnFocus = `${root}nested menus › returns focus to submenu triggers when closing nested menus`;
 const nestedOutsideDismiss = `${root}nested menus › closes the entire tree when clicking outside the deepest submenu`;
 const menuRootHoverTimers = [
@@ -99,6 +103,7 @@ const menuRovingCases = [
 const menuKeyboardCases = [
   ...menuHiddenNavigationCases,
   ...menuPointerHighlightCases,
+  ...menuHoverTailCases,
   ...menuRovingCases,
   ...menuHoverCases,
   ...menuRootHoverTimers,
@@ -935,6 +940,26 @@ function menuKeyboardEdits(source, _path, wanted) {
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    if (title === escapeThenLeave) {
+      const style = findAll(test, ts.isJsxElement).find(
+        (node) => text(node.openingElement.tagName) === "style",
+      );
+      replace(style, "");
+      const menu = findAll(test, ts.isJsxSelfClosingElement).find(
+        (node) => text(node.tagName) === "TestMenu",
+      );
+      edits.push([
+        menu.tagName.end,
+        menu.tagName.end,
+        " rootProps={{ actionsRef, onOpenChange(open, details) { if (!open) details.preventUnmountOnClose(); } }}",
+      ]);
+      const callback = test.arguments[1];
+      edits.push([
+        callback.body.getStart(source) + 1,
+        callback.body.getStart(source) + 1,
+        "const actionsRef = React.createRef();",
+      ]);
+    }
     if (title === menuPopupToolbarCase) {
       const [toolbar, wrapper] = findAll(test, ts.isJsxElement).filter((node) =>
         ["ToolbarRootContext.Provider", "div"].includes(text(node.openingElement.tagName)),
@@ -1388,6 +1413,7 @@ function menuKeyboardEdits(source, _path, wanted) {
           ].includes(title) ||
           menuAccessibilityCases.has(title) ||
           menuRootHoverHandoffCases.includes(title) ||
+          menuHoverTailCases.includes(title) ||
           filterHoverOwnershipCases.includes(title) ||
           [initialScreenReader, initialTouch].includes(title) ||
           menuPopupBoundaryCases.includes(title) ||
@@ -1754,6 +1780,30 @@ function menuKeyboardEdits(source, _path, wanted) {
         edits.push([end, end, "} finally { vi.useRealTimers(); }"]);
       } else if (title === nestedSingleClose && name === "user.hover") {
         replace(call.expression, "hoverMenuPointer");
+      } else if (title === hoverEscape && name === "user.keyboard") {
+        replace(call, `pressMenuKeys(${text(arg)})`);
+        edits.push([
+          call.parent.parent.getStart(source),
+          call.parent.parent.getStart(source),
+          "expectMenuFocus(submenuTrigger, false);",
+        ]);
+      } else if (
+        menuHoverTailCases.includes(title) &&
+        ["user.hover", "userEvent.hover"].includes(name)
+      ) {
+        replace(call.expression, "hoverMenuPointer");
+      } else if (title === hoverThirdLevel && name === "fireEvent.mouseMove") {
+        replace(call, `await moveMenuPointer(${text(arg)})`);
+      } else if (title === hoverThirdLevel && name === "fireEvent.mouseLeave") {
+        replace(call, `await sendMenuPointer(${text(arg)}, "pointerLeave")`);
+      } else if (title === escapeThenLeave && name === "fireEvent.mouseLeave") {
+        replace(
+          call,
+          `const ending = screen.getByTestId("menu", { includeHiddenElements: true });
+          expectNativeAttribute(ending, "data-ending-style", false);
+          await sendMenuPointer(ending, "pointerLeave");
+          await act(() => actionsRef.current.unmount())`,
+        );
       } else if (menuBackdropCases.includes(title) && ["user.hover", "user.click"].includes(name)) {
         const action = name === "user.hover" ? "hoverMenuPointer" : "pressMenuPointer";
         replace(call, `${action}(screen.getByRole("button", { name: "Open" }))`);
@@ -2174,6 +2224,7 @@ module.exports = {
   menuKeyboardCases,
   menuHiddenNavigationCases,
   menuPointerHighlightCases,
+  menuHoverTailCases,
   menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,

@@ -19,6 +19,7 @@ const {
   menuKeyboardCases,
   menuHiddenNavigationCases,
   menuPointerHighlightCases,
+  menuHoverTailCases,
   menuRootHoverHandoffCases,
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,
@@ -2400,6 +2401,16 @@ behaviorResiduals.push(
     title,
     remaining:
       "The native renderer tests highlight eligibility and exact native pointer payload identity. Browser MouseEvent and PointerEvent classes and OS pointer delivery remain separate checks.",
+  })),
+);
+behaviorResiduals.push(
+  ...menuHoverTailCases.map((title, index) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      index === 2
+        ? "The renderer retains the exit through preventUnmountOnClose, delivers pointer leave to the ending popup, and verifies Escape restores the trigger. Browser CSS transitions and physical pointer delivery remain separate."
+        : "The renderer verifies submenu closure and ownership with native pointer and Escape delivery. Physical hover geometry and hardware key delivery remain device checks.",
   })),
 );
 behaviorResiduals.push(
