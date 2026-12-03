@@ -1,0 +1,349 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "testBlob": "9c56679c354c24b303b475116beddab97c947cc5",
+  "lines": [18, 29, 67],
+  "avd": "stim-app",
+  "androidAPI": 36,
+  "fixtureSha256": "20333ea2b37a0d92738dd48e244c131192ec5fa792ef1d62ebf6b0522b93320f",
+  "runs": {
+    "baseline": {
+      "source": "a176bf9d",
+      "archiveSha256": {
+        "react": "b72800b0a4209928003ea40c03d69ee635e755130491ba76efa462c04518e1a4",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "resolvedModuleCounts": {
+        "react": 67,
+        "utils": 23
+      },
+      "resolvedModuleMapSha256": "45b6b8b8fdaeff2a07c5da29d1f35dac3ed3730b2b3fa455699b0f0cd41ccff1",
+      "keyModules": {
+        "node_modules/@rnbase-ui/react/dist/native/number-field/utils/getViewportRect.js": "9d72dc515bb642e6ea0829f7abf6e6375768b05128bf8af5d237f07529af39d6",
+        "node_modules/@rnbase-ui/react/dist/native/number-field/root/NumberFieldRoot.native.js": "4a6fcd4d12a3cc6fc7b108658f1ae152ea8e4e4d05f941de76897a0e989a893b",
+        "node_modules/@rnbase-ui/react/dist/native/number-field/scrub-area/NumberFieldScrubArea.native.js": "a072e871e8d91da88b523a7b76b5c41337df6533035be13560fb13ae3028d356",
+        "node_modules/@rnbase-ui/react/dist/native/rn-host.native.js": "b5a83abe1b0af91cc231be587fb307a8dedaf5e6b78f541f93451c2932287f0c",
+        "node_modules/@rnbase-ui/utils/dist/native/owner.js": "d50556f87437d503a6583e52e3a9b9f70a08424d251d01e3ff3335a5558b4d16"
+      },
+      "samples": [
+        {
+          "moved": false,
+          "fabric": true,
+          "density": 2.625,
+          "rect": {
+            "x": 100.19047546386719,
+            "y": 167.61904907226562,
+            "width": 19.809524536132812,
+            "height": 19.809539794921875
+          },
+          "window": {
+            "left": 100.19047546386719,
+            "top": 167.61904907226562,
+            "width": 19.809524536132812,
+            "height": 19.809539794921875
+          },
+          "zero": {
+            "left": 100.19047546386719,
+            "top": 167.61904907226562,
+            "right": 120,
+            "bottom": 187.4285888671875
+          },
+          "padded": {
+            "left": 50.19047546386719,
+            "top": 117.61904907226562,
+            "right": 170,
+            "bottom": 237.4285888671875
+          },
+          "viewport": {
+            "windowWidth": 411.42857142857144,
+            "windowHeight": 914.2857142857143,
+            "surfaceWidth": 411,
+            "surfaceHeight": 914,
+            "hasVisualViewport": false,
+            "error": "Cannot read property 'documentElement' of undefined"
+          },
+          "androidAccessibilityPx": {
+            "x": 263,
+            "y": 440,
+            "width": 52,
+            "height": 52
+          }
+        },
+        {
+          "moved": true,
+          "fabric": true,
+          "density": 2.625,
+          "rect": {
+            "x": 64,
+            "y": 227.42857360839844,
+            "width": 48,
+            "height": 32.00001525878906
+          },
+          "window": {
+            "left": 64,
+            "top": 227.42857360839844,
+            "width": 48,
+            "height": 32.00001525878906
+          },
+          "zero": {
+            "left": 64,
+            "top": 227.42857360839844,
+            "right": 112,
+            "bottom": 259.4285888671875
+          },
+          "padded": {
+            "left": 14,
+            "top": 177.42857360839844,
+            "right": 162,
+            "bottom": 309.4285888671875
+          },
+          "viewport": {
+            "windowWidth": 411.42857142857144,
+            "windowHeight": 914.2857142857143,
+            "surfaceWidth": 411,
+            "surfaceHeight": 914,
+            "hasVisualViewport": false,
+            "error": "Cannot read property 'documentElement' of undefined"
+          },
+          "androidAccessibilityPx": {
+            "x": 168,
+            "y": 597,
+            "width": 126,
+            "height": 84
+          }
+        },
+        {
+          "moved": false,
+          "fabric": true,
+          "density": 2.625,
+          "rect": {
+            "x": 100.19047546386719,
+            "y": 167.61904907226562,
+            "width": 19.809524536132812,
+            "height": 19.809539794921875
+          },
+          "window": {
+            "left": 100.19047546386719,
+            "top": 167.61904907226562,
+            "width": 19.809524536132812,
+            "height": 19.809539794921875
+          },
+          "zero": {
+            "left": 100.19047546386719,
+            "top": 167.61904907226562,
+            "right": 120,
+            "bottom": 187.4285888671875
+          },
+          "padded": {
+            "left": 50.19047546386719,
+            "top": 117.61904907226562,
+            "right": 170,
+            "bottom": 237.4285888671875
+          },
+          "viewport": {
+            "windowWidth": 411.42857142857144,
+            "windowHeight": 914.2857142857143,
+            "surfaceWidth": 411,
+            "surfaceHeight": 914,
+            "hasVisualViewport": false,
+            "error": "Cannot read property 'documentElement' of undefined"
+          },
+          "androidAccessibilityPx": {
+            "x": 263,
+            "y": 440,
+            "width": 52,
+            "height": 52
+          }
+        }
+      ],
+      "restoration": {
+        "sameFields": {
+          "apkSha256": true,
+          "foreground": true,
+          "pid": true,
+          "reverse": true,
+          "preferences": true,
+          "secure": true
+        },
+        "claims": [],
+        "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+      }
+    },
+    "candidate": {
+      "source": "5c47811e941542982d5c47513f4d8946f81ba88c",
+      "archiveSha256": {
+        "react": "7b01fee9c39969dfeb5cd63df3d0ec8bfb8efd4fd7a93c799dfc4a95af6bd779",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "resolvedModuleCounts": {
+        "react": 67,
+        "utils": 23
+      },
+      "resolvedModuleMapSha256": "ebf57327fd1a59f2eca46a5b844e3412a54b019eed24dd9145c141a53dc05b58",
+      "keyModules": {
+        "node_modules/@rnbase-ui/react/dist/native/number-field/utils/getViewportRect.native.js": "ce0a9c8c976222557be976d46e4bcfb65d44cfaba32cce489c3f5ccb7bf85ccb",
+        "node_modules/@rnbase-ui/react/dist/native/number-field/root/NumberFieldRoot.native.js": "4a6fcd4d12a3cc6fc7b108658f1ae152ea8e4e4d05f941de76897a0e989a893b",
+        "node_modules/@rnbase-ui/react/dist/native/number-field/scrub-area/NumberFieldScrubArea.native.js": "a072e871e8d91da88b523a7b76b5c41337df6533035be13560fb13ae3028d356",
+        "node_modules/@rnbase-ui/react/dist/native/rn-host.native.js": "b5a83abe1b0af91cc231be587fb307a8dedaf5e6b78f541f93451c2932287f0c",
+        "node_modules/@rnbase-ui/utils/dist/native/owner.js": "d50556f87437d503a6583e52e3a9b9f70a08424d251d01e3ff3335a5558b4d16"
+      },
+      "samples": [
+        {
+          "moved": false,
+          "fabric": true,
+          "density": 2.625,
+          "rect": {
+            "x": 100.19047546386719,
+            "y": 167.61904907226562,
+            "width": 19.809524536132812,
+            "height": 19.809539794921875
+          },
+          "window": {
+            "left": 100.19047546386719,
+            "top": 167.61904907226562,
+            "width": 19.809524536132812,
+            "height": 19.809539794921875
+          },
+          "zero": {
+            "left": 100.19047546386719,
+            "top": 167.61904907226562,
+            "right": 120,
+            "bottom": 187.4285888671875
+          },
+          "padded": {
+            "left": 50.19047546386719,
+            "top": 117.61904907226562,
+            "right": 170,
+            "bottom": 237.4285888671875
+          },
+          "viewport": {
+            "windowWidth": 411.42857142857144,
+            "windowHeight": 914.2857142857143,
+            "surfaceWidth": 411,
+            "surfaceHeight": 914,
+            "hasVisualViewport": false,
+            "bounds": {
+              "left": 0,
+              "top": 0,
+              "right": 411,
+              "bottom": 914
+            }
+          },
+          "androidAccessibilityPx": {
+            "x": 263,
+            "y": 440,
+            "width": 52,
+            "height": 52
+          }
+        },
+        {
+          "moved": true,
+          "fabric": true,
+          "density": 2.625,
+          "rect": {
+            "x": 64,
+            "y": 227.42857360839844,
+            "width": 48,
+            "height": 32.00001525878906
+          },
+          "window": {
+            "left": 64,
+            "top": 227.42857360839844,
+            "width": 48,
+            "height": 32.00001525878906
+          },
+          "zero": {
+            "left": 64,
+            "top": 227.42857360839844,
+            "right": 112,
+            "bottom": 259.4285888671875
+          },
+          "padded": {
+            "left": 14,
+            "top": 177.42857360839844,
+            "right": 162,
+            "bottom": 309.4285888671875
+          },
+          "viewport": {
+            "windowWidth": 411.42857142857144,
+            "windowHeight": 914.2857142857143,
+            "surfaceWidth": 411,
+            "surfaceHeight": 914,
+            "hasVisualViewport": false,
+            "bounds": {
+              "left": 0,
+              "top": 0,
+              "right": 411,
+              "bottom": 914
+            }
+          },
+          "androidAccessibilityPx": {
+            "x": 168,
+            "y": 597,
+            "width": 126,
+            "height": 84
+          }
+        },
+        {
+          "moved": false,
+          "fabric": true,
+          "density": 2.625,
+          "rect": {
+            "x": 100.19047546386719,
+            "y": 167.61904907226562,
+            "width": 19.809524536132812,
+            "height": 19.809539794921875
+          },
+          "window": {
+            "left": 100.19047546386719,
+            "top": 167.61904907226562,
+            "width": 19.809524536132812,
+            "height": 19.809539794921875
+          },
+          "zero": {
+            "left": 100.19047546386719,
+            "top": 167.61904907226562,
+            "right": 120,
+            "bottom": 187.4285888671875
+          },
+          "padded": {
+            "left": 50.19047546386719,
+            "top": 117.61904907226562,
+            "right": 170,
+            "bottom": 237.4285888671875
+          },
+          "viewport": {
+            "windowWidth": 411.42857142857144,
+            "windowHeight": 914.2857142857143,
+            "surfaceWidth": 411,
+            "surfaceHeight": 914,
+            "hasVisualViewport": false,
+            "bounds": {
+              "left": 0,
+              "top": 0,
+              "right": 411,
+              "bottom": 914
+            }
+          },
+          "androidAccessibilityPx": {
+            "x": 263,
+            "y": 440,
+            "width": 52,
+            "height": 52
+          }
+        }
+      ],
+      "restoration": {
+        "sameFields": {
+          "apkSha256": true,
+          "foreground": true,
+          "pid": true,
+          "reverse": true,
+          "preferences": true,
+          "secure": true
+        },
+        "claims": [],
+        "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+      }
+    }
+  }
+}
