@@ -147,9 +147,13 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-All 10,600 native conformance tests passed across 698 suites on `08108e95`. Catalog revision `c1769bac` registers two NumberField cancellation controls from that run. The audit matched 10,256 upstream product executions, 336 supplemental native runs and eight infrastructure checks. Every declaration and test title from the preceding 10,586-test run was present.
+At `ed61c00f`, all 10,667 native conformance tests passed across 701 suites. The audit matched 10,309 upstream product executions, 350 supplemental native runs and eight infrastructure checks. Every previously mapped declaration was present. Three supplemental popup entry controls were renamed when the native entry hook became available.
 
-The inventory maps 8,977 upstream declarations, including 8,475 public cases and 502 private implementation cases. Of these, 6,652 have complete native equivalents and 2,325 retain one or more assertions. All 224 native family tests passed. The independent utility lane covers 162 of 183 pinned rows. All ten end-to-end renderer scenarios have passed, and six have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,005 upstream declarations, including 8,497 public and 508 private implementation cases. Of these, 6,652 have complete native equivalents and 2,353 retain one or more assertions. The same revision passed all 224 native family tests, 162 of the 183 utility runtime rows and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+
+All seven enabled shared popup registrations keep the same host visible and accessible during a retained exit and hide it when the animation completes. Native anchor positioning also rejects an unmeasured host whose coordinates and dimensions are all zero while accepting a virtual point at the origin. [Popup completion checks](shared-popup-completion.native.test.tsx) · [Anchor checks](anchor-positioning.native.test.tsx)
+
+On Android, two contained Popover forward Tab trials reached the trigger and kept the popup open. Three reverse trials reached the trailing editor and closed it. The native renderer now verifies accepted focus-out and controlled vetoes across trigger arrangements. On the same platform, dragging a stock text-selection handle inside Drawer extended the selected range from offsets 6–11 to 6–38 with zero popup motion. [Popover traversal](popover-remaining-originals.md) · [Drawer selection](drawer-android-text-selection-evidence.md)
 
 The shared popup-list tests verify that Menu, Select and Combobox prevent the default action on the navigation keys each handles. Eight popup families keep an open popup when a delivered Escape is marked as composing. Numeric browser key code 229 and stock editor composition delivery remain open. [Shared popup tests](shared-upstream.cjs) · [Composing Escape tests](shared-popup-ime.native.test.tsx)
 
@@ -183,9 +187,9 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |           25 |                      53 |
-| Reviewed, unported private behavior      |            4 |                       7 |
-| Browser-only                             |          620 |                     791 |
+| Unported public behavior                 |           13 |                      21 |
+| Reviewed, unported private behavior      |            2 |                       5 |
+| Browser-only                             |          606 |                     772 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
