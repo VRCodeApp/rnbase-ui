@@ -5,22 +5,33 @@ const { test } = require("node:test");
 const { attachDeviceEvidence, isUnportedPublic } = require("#device-evidence");
 const { inventory } = require("#inventory");
 
-void test("accounts for each unported public declaration with a unique device receipt", () => {
+void test("accounts for partial Avatar coverage and each unported public declaration", () => {
   const report = inventory();
   const { cases, upstreamCommit } = report;
   const rows = cases.filter(isUnportedPublic);
   assert.deepEqual(report.unportedPublicDeviceEvidence, {
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
-    "device-assertion-unmet": { declarations: 1, knownRows: 1, unresolvedDeclarations: 0 },
+  });
+  assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
+    "device-backed-partial": { declarations: 1, knownRows: 1, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
     [
-      [1133, "avatar-cached-src-immediate-image"],
       [204, "native-selection-retained"],
       [2150, "native-selection-handle"],
     ],
   );
+  const avatar = cases.find(
+    ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
+  );
+  assert.equal(avatar.line, 1133);
+  assert.equal(avatar.status, "dedicated-partial");
+  assert.equal(avatar.nativeTitle, avatar.title);
+  assert.equal(avatar.exactNativeTitles, true);
+  assert.equal(avatar.deviceFixture.status, "device-backed-partial");
+  assert.match(avatar.remaining, /Android raw-cache warming/);
+  assert.match(avatar.remaining, /HTMLImageElement\.complete/);
   for (const { deviceFixture } of rows.filter(({ file }) => file.includes("/drawer/"))) {
     assert.equal(deviceFixture.sourceCommit, "cec2d6521372187822f0d0e6ae0aae0e1b405465");
     assert.deepEqual(deviceFixture.priorReceipts, [
@@ -35,7 +46,16 @@ void test("accounts for each unported public declaration with a unique device re
     readFileSync(join(__dirname, "../device/drawer-android-selection/cases.json"), "utf8"),
   );
   const [hold, handle] = drawerCases;
-  const sources = rows.map(({ file, line, title, status }) => ({ file, line, title, status }));
+  const sources = [...rows, avatar].map(
+    ({ file, line, title, status, nativeFile, nativeTitle }) => ({
+      file,
+      line,
+      title,
+      status,
+      nativeFile,
+      nativeTitle,
+    }),
+  );
 
   const audit = (sourcesToCheck, receipts) =>
     attachDeviceEvidence(structuredClone(sourcesToCheck), upstreamCommit, receipts);
@@ -51,15 +71,23 @@ void test("accounts for each unported public declaration with a unique device re
     /duplicate Drawer trial receipt/,
   );
   assert.throws(
-    () => audit(sources.slice(0, -1), drawerCases),
-    /unique unported public source.*:2150/,
+    () => audit(sources.toSpliced(1, 1), drawerCases),
+    /unique unported-behavior public source.*:2150/,
   );
   assert.throws(
-    () => audit(sources.with(2, { ...sources[2], title: sources[1].title }), drawerCases),
-    /unique unported public source.*:2150/,
+    () => audit(sources.with(1, { ...sources[1], title: sources[0].title }), drawerCases),
+    /unique unported-behavior public source.*:2150/,
   );
   assert.throws(
-    () => audit([...sources, sources.at(-1)], drawerCases),
-    /unique unported public source.*:2150/,
+    () => audit([...sources, sources[1]], drawerCases),
+    /unique unported-behavior public source.*:2150/,
+  );
+  assert.throws(
+    () => audit(sources.with(2, { ...sources[2], status: "unported-behavior" }), drawerCases),
+    /unique dedicated-partial public source.*:1133/,
+  );
+  assert.throws(
+    () => audit(sources.with(2, { ...sources[2], nativeTitle: "unrelated title" }), drawerCases),
+    /unique dedicated-partial public source.*:1133/,
   );
 });

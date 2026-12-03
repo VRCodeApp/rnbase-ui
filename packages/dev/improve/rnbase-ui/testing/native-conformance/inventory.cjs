@@ -587,6 +587,15 @@ function inventory() {
     upstreamCommit,
     files: files.length,
     byStatus: countBy(rows, "status"),
+    rendererPartialPublicDeviceEvidence: countBy(
+      rows
+        .filter((row) => row.status === "dedicated-partial" && row.deviceFixture)
+        .map(({ deviceFixture, parameterRows }) => ({
+          status: deviceFixture.status,
+          parameterRows,
+        })),
+      "status",
+    ),
     unportedPublicDeviceEvidence: countBy(
       rows.filter(isUnportedPublic).map(({ deviceFixture, parameterRows }) => ({
         status: deviceFixture.status,

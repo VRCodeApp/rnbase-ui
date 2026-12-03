@@ -1,0 +1,48 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "declaration": "packages/react/src/avatar/image/AvatarImage.test.tsx:1133",
+  "sourceCommit": "94a04bb68466fbe6977bea51bfe4ac907848acd1",
+  "baseCommit": "6e493440b818a1f75d0444b87a6be1753b683c17",
+  "platform": "ios-simulator",
+  "device": "iPhone 17e",
+  "osVersion": "27.2",
+  "reactNative": "0.88.1",
+  "reactArchiveSha256": "68ce2c6c018a87a888acb53c3ae32cbce18ff74c05a3e6bf7ea4ee47204ea494",
+  "utilsArchiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+  "packedSources": {
+    "RnbaseAvatarDecodedCache.podspec": "e2d4807504e49bae17b635849d7b611462edc69f00065779c9b7200797ae3d22",
+    "dist/native/@exports/avatar/index.js": "7211e90c3383a96dd78a78843eeb696057eabc35ffc703826536775e45747937",
+    "dist/native/avatar/fallback/AvatarFallback.js": "6dbd15f9ff6a4a4cda41942507387d8055bbbed1afd1a53b444d54f7cd8591b3",
+    "dist/native/avatar/image/AvatarImage.native.js": "2720b24a85b77bc8d29a21b28d370501cfdb4456e628dc46af66fd282dda9b56",
+    "dist/native/avatar/index.js": "2ac8cf94bcea3e9fdc3f8db02f7b435b6f41e9fea01d466d9020983678726286",
+    "dist/native/avatar/index.parts.js": "81c7566328e7c0972467aee347b42dc8fc8f8efcbdab021ddd37dbf0327919cd",
+    "dist/native/avatar/root/AvatarRoot.native.js": "b3056a6f14916d397880785e17dd8b128b4b0c88f52d6edca5d94eb734ecdf36",
+    "dist/native/avatar/root/AvatarRootContext.native.js": "0c2685654c2f4578d8e9e0c5d7f697b9045fe878f99a3810e2abc11b170e2b90",
+    "dist/native/rn-host.native.js": "22d7c3362308d6a546773c5006250b76a07668d114da609dfadf44a709aa72c4",
+    "ios/RnbaseAvatarDecodedImage.mm": "6fb0b5890d7ace9c872504cf46e9ccfabbe75af42ddc329ff4e42ea267257887"
+  },
+  "logicPassed": true,
+  "hostedPassed": true,
+  "stockRequests": {
+    "/alpha.png": 1,
+    "/changed.png": 1,
+    "/cold.png": 1,
+    "/missing.png": 1,
+    "/evicted-raw.png": 1
+  },
+  "receiptsSha256": {
+    "logic.log": "717c6bea825603d430f77fe4c20ec0840e1b1c5780a73c0b97024da247e932d6",
+    "hosted.log": "6ef4bb89b085cf122926770562ce2a1ac0a50d76966fd3b2e84c533916062caa",
+    "display.json": "7dcef6762784df79cca84d376db7ca5f350f920cde2c4b6b0d027e0ecf0b65ce",
+    "display.mp4": "42918b3b0783b453765a3b6eedbb6fc43ba11e831a9538fa54ccd7b4359fe8b5",
+    "AvatarFabricCacheTests.xctest/main.hbc": "b9c66cb834650afb9b4232fa2520a41a699650300fa91d15d0e8ebf17efd0cc7",
+    "normal-build.log": "fc4dcf3aeec7d68ac0daee1a7d2731ef26047359c34aae7080eeaacc33fc988d"
+  },
+  "priorFabricReplay": {
+    "fixtureCommit": "488ff4a571649a2aaa8298a22289d2ab386bbccb",
+    "runtimeSourceCommit": "5abf20dd28b4a396b0317dd104d0dbb4543cb69e",
+    "reactArchiveSha256": "bbe5da04108e58b12d48142a6ad898a5c4100672f1ee7978b05412b043271b2c",
+    "hostedLogSha256": "74644d813137ba09e3565fcdaef2eb7cee67288e6c30d83832e2f413c572a0ca",
+    "displaySha256": "1611ee5995ce45dc79afb2b70d1ecdb58284fdfaf43df6eb63515d24ef3f36ad"
+  }
+}

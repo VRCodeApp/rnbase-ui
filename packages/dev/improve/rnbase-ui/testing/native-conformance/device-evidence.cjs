@@ -18,9 +18,13 @@ function avatarEvidence(upstreamCommit) {
   const line = 1133;
   const declaration = `packages/react/${file}:${line}`;
   const iosPath = `${avatar}/raw-cache-observations.json`;
+  const fabricPath = `${avatar}/ios-fabric-receipt.json`;
+  const displayPath = `${avatar}/ios-fabric-display.json`;
   const androidPath = `${avatar}/android-decoded-cache-observations.json`;
   const remountPath = `${avatar}/warm-remount-observations.json`;
   const ios = read(iosPath);
+  const fabric = read(fabricPath);
+  const display = read(displayPath);
   const android = read(androidPath);
   const remount = read(remountPath);
   const iosBaseline = ios.runs.baseline;
@@ -28,6 +32,56 @@ function avatarEvidence(upstreamCommit) {
   const androidDefault = androidBaseline.cases["4-default"];
   const remountRuns = remount.runs.filter(({ archive }) => archive === "green");
 
+  if (
+    fabric.upstreamCommit !== upstreamCommit ||
+    fabric.declaration !== declaration ||
+    fabric.reactNative !== "0.88.1" ||
+    !/^[0-9a-f]{40}$/.test(fabric.sourceCommit) ||
+    !/^[0-9a-f]{64}$/.test(fabric.reactArchiveSha256) ||
+    ![
+      "dist/native/@exports/avatar/index.js",
+      "dist/native/avatar/fallback/AvatarFallback.js",
+      "dist/native/avatar/image/AvatarImage.native.js",
+      "dist/native/avatar/root/AvatarRoot.native.js",
+      "dist/native/avatar/root/AvatarRootContext.native.js",
+      "ios/RnbaseAvatarDecodedImage.mm",
+    ].every((module) => /^[0-9a-f]{64}$/.test(fabric.packedSources[module])) ||
+    !fabric.logicPassed ||
+    !fabric.hostedPassed ||
+    Object.keys(fabric.stockRequests).length !== 5 ||
+    !["/alpha.png", "/cold.png", "/changed.png", "/missing.png", "/evicted-raw.png"].every(
+      (path) => fabric.stockRequests[path] === 1,
+    ) ||
+    display.pulse.pinkFrames < 1 ||
+    !["warm-default", "warm-cache-only"].every((phase) => {
+      const { count, first, firstFabricMount: mount, pinkFrames } = display[phase];
+      return (
+        count > 0 &&
+        pinkFrames === 0 &&
+        first.priorGap > 0 &&
+        first.nextGap > 0 &&
+        first.displayClock.every(Number.isFinite) &&
+        first.displayClock[0] !== first.displayClock[1] &&
+        first.displayClock[1] !== first.displayClock[2] &&
+        mount.window &&
+        mount.mounted &&
+        mount.drawable &&
+        !mount.fallback &&
+        !mount.load &&
+        mount.viewClass === "RnbaseAvatarDecodedImageView" &&
+        mount.label === phase &&
+        mount.accessible &&
+        mount.exposed &&
+        mount.imageTrait &&
+        mount.imageWidth === 96 &&
+        mount.imageHeight === 96 &&
+        mount.left === "ffffffff" &&
+        mount.right === "2563ebff"
+      );
+    })
+  ) {
+    throw new Error(`Invalid packed iPhone Avatar first-mount evidence in ${fabricPath}`);
+  }
   if (
     ios.upstream !== upstreamCommit ||
     ios.upstreamDeclaration !== declaration ||
@@ -77,9 +131,15 @@ function avatarEvidence(upstreamCommit) {
     file,
     line,
     title: "<Avatar.Image /> › shows the image immediately for a cached src",
+    rendererStatus: "dedicated-partial",
+    nativeFile: "avatar-ios-decoded-cache.native.test.tsx",
     fixture: {
       id: "avatar-cached-src-immediate-image",
-      status: "device-assertion-unmet",
+      status: "device-backed-partial",
+      platform: fabric.platform,
+      sourceCommit: fabric.sourceCommit,
+      identity: fabricPath,
+      display: displayPath,
       counterexamples: [
         { platform: "ios", sourceCommit: iosBaseline.package, path: iosPath },
         { platform: "android", sourceCommit: androidBaseline.sourceCommit, path: androidPath },
@@ -92,7 +152,9 @@ function avatarEvidence(upstreamCommit) {
           "The same request showed the image in the first sampled frame after a prior stock Avatar load.",
       },
       remaining: [
-        "Show an image immediately without a fallback after a separate Image warms the cache.",
+        "Show an image immediately without a fallback after a separate Image warms the Android cache.",
+        "Verify other iOS request shapes, RN versions, display frames between recorder samples, and external accessibility-service delivery.",
+        "Browser synchronous HTMLImageElement.complete is outside the native replay.",
       ],
     },
   };
@@ -138,6 +200,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = read(drawerMan
       file: entry.file,
       line: entry.line,
       title: entry.title,
+      rendererStatus: entry.rendererStatus,
       fixture: {
         id: entry.id,
         platform: entry.platform,
@@ -155,21 +218,28 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = read(drawerMan
 
   const ids = new Set();
   const matched = new Set();
-  for (const { file, line, title, fixture } of deviceCases) {
+  for (const { file, line, title, rendererStatus, nativeFile, fixture } of deviceCases) {
     const matches = rows.filter(
       (row) => row.file === file && row.line === line && row.title === title,
     );
-    if (matches.length !== 1 || !isUnportedPublic(matches[0]) || matched.has(matches[0])) {
+    const [row] = matches;
+    if (
+      matches.length !== 1 ||
+      row.status !== rendererStatus ||
+      (row.coverageScope ?? "public") !== "public" ||
+      (nativeFile && (row.nativeFile !== nativeFile || row.nativeTitle !== title)) ||
+      matched.has(row)
+    ) {
       throw new Error(
-        `Expected a unique unported public source for device evidence: ${file}:${line} › ${title}`,
+        `Expected a unique ${rendererStatus} public source for device evidence: ${file}:${line} › ${title}`,
       );
     }
     if (!fixture.id || ids.has(fixture.id)) {
       throw new Error(`Missing or duplicate device receipt ID: ${fixture.id}`);
     }
     ids.add(fixture.id);
-    matched.add(matches[0]);
-    matches[0].deviceFixture = fixture;
+    matched.add(row);
+    row.deviceFixture = fixture;
   }
   const missing = rows.find((row) => isUnportedPublic(row) && !matched.has(row));
   if (missing) {

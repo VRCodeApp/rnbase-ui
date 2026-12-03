@@ -110,6 +110,8 @@ const buttonHardwareResiduals = {
     "The renderer verifies focus eligibility, the native click commands, and the render and Button handlers on delivered clicks. The Android replay observes native capture and ancestor propagation. DOM element identity, tabindex markup, and DOM event propagation belong to the browser.",
 };
 
+const avatarCachedSourceTitle = "<Avatar.Image /> › shows the image immediately for a cached src";
+
 const dedicatedCases = mergeCatalog("dedicatedCases", {
   ...Object.fromEntries(
     Object.entries(rangeCases).map(([file, titles]) => [
@@ -137,6 +139,13 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
     "toggle.native.test.tsx": ["<Toggle /> › pressed state › controlled"],
   },
   "avatar/image/AvatarImage.test.tsx": {
+    "avatar-ios-decoded-cache.native.test.tsx": [
+      {
+        line: 1133,
+        title: avatarCachedSourceTitle,
+        parameterTitles: () => [avatarCachedSourceTitle],
+      },
+    ],
     "avatar-server.native.test.tsx": [
       "<Avatar.Image /> › prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration",
     ],
@@ -234,6 +243,14 @@ const familyCases = [
 ];
 
 const nativeContracts = mergeCatalog("nativeContracts", {
+  "avatar-ios-decoded-cache.native.test.tsx": {
+    "keeps the cache-only image exposed before its public load event": 1,
+    "uses a stock loading probe with %s": 4,
+    "exposes the fallback for a cold or failed request and ignores a replaced request's callbacks": 1,
+    "restores the fallback when a claim is lost before the stock load arrives": 1,
+    "restores the fallback if neither the miss event nor the stock load arrives": 1,
+    "keeps unsupported request and layout shapes on the stock loading path": 4,
+  },
   "avatar.native.test.tsx": {
     "<Avatar.Image /> › animations › keeps a replacement request alive throughout the old image's exit": 1,
     "<Avatar.Image /> › animations › cleans up interrupted exits and ignores retired requests and completions": 1,
@@ -259,6 +276,8 @@ const nativeContracts = mergeCatalog("nativeContracts", {
 
 const avatarResiduals = {
   "image/AvatarImage.test.tsx": {
+    "shows the image immediately for a cached src":
+      "React Native 0.88.1 iOS Fabric presents an exact fixed-size decoded cache hit with its image label before load. The windowed XCTest observes Fabric transactions and sampled display frames. Intermediate display frames, external accessibility-service delivery, other iOS request shapes, Android raw-cache warming, and browser HTMLImageElement.complete remain outside this replay.",
     "prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration":
       "The server dispatcher supplies the public image renderer with the original data URI and hidden accessibility state while JD is visible. A fresh Fabric renderer mount reveals the same host after its native load event. Synchronous decoded-cache resolution, same-tree browser hydration and first paint remain open.",
     "passes native image props to the rendered image":
@@ -349,13 +368,6 @@ module.exports = {
       status: "browser-only",
       reason:
         "The browser can start a request on its first src attribute write. Native Image receives the props together and resolves srcSet, src, source and request headers from that snapshot.",
-    },
-    {
-      file: "src/avatar/image/AvatarImage.test.tsx",
-      title: "<Avatar.Image /> › shows the image immediately for a cached src",
-      status: "unported-behavior",
-      reason:
-        "The pinned jsdom case simulates synchronous HTMLImageElement.complete. The iOS preview can use a previously loaded stock Avatar request after an exact native cache confirmation. A cache warmed solely through raw Image still presents a pink Avatar fallback, so the broader cached-source assertion remains unmet.",
     },
     ...[
       "<Avatar.Image /> › animations › does not replay the enter animation for a cached image on hydration",
