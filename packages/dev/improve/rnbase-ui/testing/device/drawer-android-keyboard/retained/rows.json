@@ -1,0 +1,222 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "file": "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx",
+  "mapped": 8,
+  "rows": [
+    {
+      "line": 654,
+      "title": "<Drawer.VirtualKeyboardProvider /> › sets the keyboard inset CSS variable for a focused input without a scroll target",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › leaves a focused field without a scroll target to its native window",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> leaves a focused field without a scroll target to its native window",
+          "status": "passed"
+        }
+      ],
+      "remaining": "Native verifies that a direct TextInput preserves focus through a 300-point IME frame and layout update and receives one blur without a provider refocus or extra translation. Browser inheritance and clearing of the viewport CSS variable remain open."
+    },
+    {
+      "line": 707,
+      "title": "<Drawer.VirtualKeyboardProvider /> › captures focusin targets through a shadow root",
+      "status": "browser-only",
+      "reason": "Asserts browser focusin and composed-tree traversal across a DOM ShadowRoot."
+    },
+    {
+      "line": 2008,
+      "title": "<Drawer.VirtualKeyboardProvider /> › overrides the incoming field geometry when focus moves without a tap while the keyboard is open",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › preserves each direct field focus transfer with the keyboard already open",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> preserves each direct field focus transfer with the keyboard already open",
+          "status": "passed"
+        }
+      ],
+      "remaining": "Native delivers both direct field transfers with one focus per field and preserves caller opacity and transform. The browser capture-phase override and the iOS keyboard preventScroll focus request remain open."
+    },
+    {
+      "line": 2082,
+      "title": "<Drawer.VirtualKeyboardProvider /> › centers a field focused without a tap inside the scrollable body",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › centers a field focused without a tap inside the scrollable body",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> centers a field focused without a tap inside the scrollable body",
+          "status": "passed"
+        }
+      ],
+      "remaining": "Delivered native focus moves from a visible field to a covered field without a touch, and one native command reveals the new field. Browser centering and physical keyboard-driven focus navigation remain open."
+    },
+    {
+      "line": 3140,
+      "title": "<Drawer.VirtualKeyboardProvider /> › does not treat a small visual viewport reduction as the software keyboard",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › keeps the focused field stationary through a 50-point window reduction without an IME frame",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> native window and keyboard layout keeps the focused field stationary through a 50-point window reduction without an IME frame",
+          "status": "passed"
+        }
+      ],
+      "remaining": "A 50-point renderer window reduction keeps native padding and offset intact without an IME frame. A real-shaped frame over the same host gives 220 points of slack. The browser's 60-pixel VisualViewport threshold, CSS overflow anchoring and scroll padding remain open."
+    },
+    {
+      "line": 3195,
+      "title": "<Drawer.VirtualKeyboardProvider /> › computes the keyboard inset from a non-zero visual viewport offset",
+      "status": "browser-only",
+      "reason": "Reads VisualViewport scale, offset and resize heuristics or the browser CSS custom property. React Native receives a keyboard frame from the platform."
+    },
+    {
+      "line": 4261,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › applies no keyboard inset or slack when the small viewport follows the keyboard",
+      "status": "browser-only",
+      "reason": "Models iOS Chrome's separate DOM layout and visual viewport resize sequences. React Native receives keyboard and host layout events."
+    },
+    {
+      "line": 4304,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › aligns the focused field once the layout viewport has shrunk to the visual viewport",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › reveals a field beyond a settled scroll body after its window catches up",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> native window and keyboard layout reveals a field beyond a settled scroll body after its window catches up",
+          "status": "passed"
+        }
+      ],
+      "remaining": "The renderer uses the pinned 100–480-point settled host and 650–690-point field. One native command brings the field bottom to 472 with zero slack and 20 points of caller padding. Chrome's layout/visual viewport sequence, CSS inset and field midpoint of 290 remain open."
+    },
+    {
+      "line": 4349,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › scrolls the focused field once the layout viewport reaches the visual viewport",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › uses the measured scroll body while the window catches up in steps",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> native window and keyboard layout uses the measured scroll body while the window catches up in steps",
+          "status": "passed"
+        }
+      ],
+      "remaining": "Native reveals the covered field as soon as its measured 100–480-point host is available and makes one command across the 700, 600 and 500-point layouts. The browser defers its command until the viewport heights match after the 100svh change."
+    },
+    {
+      "line": 4400,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › waits for the layout viewport to grow to a shorter keyboard before scrolling",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › keeps the revealed field steady as a shorter keyboard and the window grow apart and meet",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> native window and keyboard layout keeps the revealed field steady as a shorter keyboard and the window grow apart and meet",
+          "status": "passed"
+        }
+      ],
+      "remaining": "A shorter native keyboard frame preserves the revealed field during the later layout, then a new covered field is revealed using the updated frame. The original browser waits for innerHeight to reach the 100svh and VisualViewport height before reissuing its unexecuted scroll command."
+    },
+    {
+      "line": 4455,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › does not treat a plain resize of both viewports as the software keyboard",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › keeps the focused field stationary through a 300-point window reduction without an IME frame",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> native window and keyboard layout keeps the focused field stationary through a 300-point window reduction without an IME frame",
+          "status": "passed"
+        }
+      ],
+      "remaining": "A 300-point renderer window reduction leaves the same focused field, caller padding and offset intact without an IME frame. A frame over that host reveals the covered field. Simultaneous browser visual and layout viewport updates and the browser CSS assertions remain open."
+    },
+    {
+      "line": 4495,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › clears the keyboard inset and slack once the layout viewport catches up with the visual viewport",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › removes 220 points of scroll slack when a later layout clears the same IME frame",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> native window and keyboard layout removes 220 points of scroll slack when a later layout clears the same IME frame",
+          "status": "passed"
+        }
+      ],
+      "remaining": "Native adds 220 points of slack for the pinned host at 300–720 and removes it when that host reaches 60–480, with the same IME frame, focus and 20-point caller padding. Chrome's delayed innerHeight update and keyboard inset CSS property remain open."
+    },
+    {
+      "line": 4538,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › preserves native taps while the keyboard is open and refocuses once it closes",
+      "status": "browser-only",
+      "reason": "Models iOS Chrome's separate DOM layout and visual viewport resize sequences. React Native receives keyboard and host layout events."
+    },
+    {
+      "line": 4663,
+      "title": "<Drawer.VirtualKeyboardProvider /> › alignment on Android › $name",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › alignment on Android › measured focus: $name",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> alignment on Android measured focus: leaves a visible field in place on Android",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> alignment on Android measured focus: leaves a visible field in place on iOS",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> alignment on Android measured focus: reveals a covered field by the minimum distance on Android",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> alignment on Android measured focus: reveals a covered field by the minimum distance on iOS",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> alignment on Android measured focus: leaves a tall textarea that fits the visible band in place on Android",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> alignment on Android measured focus: reveals a covered tall textarea without hiding its bottom on Android",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> alignment on Android measured focus: aligns the top of a textarea taller than the visible band on Android",
+          "status": "passed"
+        }
+      ],
+      "remaining": "All seven native measurements check field position and exact host scroll commands, including three multiline sizes. The Android replay also measures a visible text field and one covered multiline reveal with Gboard. Browser centering and CSS margins, native iOS geometry, and the other physical multiline sizes remain open."
+    },
+    {
+      "line": 4764,
+      "title": "<Drawer.VirtualKeyboardProvider /> › alignment on Android › $name",
+      "status": "dedicated-partial",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › alignment on Android › resizing layout: $name",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> alignment on Android resizing layout: Android layout resize with the IME",
+          "status": "passed"
+        },
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> alignment on Android resizing layout: iOS layout resize without the IME",
+          "status": "passed"
+        }
+      ],
+      "remaining": "Both renderer rows exercise native layout with and without an IME frame. In the Android replay the real Gboard frame drives an inset-aware drawer from 914.29 to 577.90 points while the edge-to-edge root retains its size. Browser visual and layout viewport inference and iOS delivery remain open."
+    }
+  ],
+  "contracts": [
+    {
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › ignores a visible Android IME report with no docked occlusion",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> native window and keyboard layout ignores a visible Android IME report with no docked occlusion",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › ignores a nonpositive Android IME frame already present at provider mount",
+      "nativeResults": [
+        {
+          "fullName": "<Drawer.VirtualKeyboardProvider /> native window and keyboard layout ignores a nonpositive Android IME frame already present at provider mount",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

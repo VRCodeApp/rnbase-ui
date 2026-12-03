@@ -1,0 +1,15 @@
+{
+  "claims": [],
+  "baselineMetroPort": {
+    "status": "freed",
+    "port": 8084
+  },
+  "candidateMetroPort": {
+    "status": "freed",
+    "port": 8085
+  },
+  "shutdown": "OK: killing emulator, bye bye OK",
+  "retainedAndroidSerial": "emulator-5556",
+  "retainedAndroidAbsentAfterShutdown": true,
+  "restoredDisplayImeStylusAndReverseRoutes": true
+}

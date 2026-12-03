@@ -67,7 +67,7 @@ def pack_receipt(app, name, extract=False):
     return {"archive_sha256": digest(archive), "verified_regular_files": len(seen), "runtime": runtime}
 
 
-def stage(seed, packs, app, source):
+def stage(seed, packs, app, source, fixture=FIXTURE):
     if not is_sha(source, 40):
         raise ValueError("--source must be the full commit used to build the two archives")
     if not (seed / "node_modules/react-native/package.json").is_file():
@@ -78,7 +78,7 @@ def stage(seed, packs, app, source):
     for name in ("package.json", "app.json", "index.js", "babel.config.js"):
         shutil.copyfile(seed / name, app / name)
     shutil.copyfile(HERE / "metro.config.cjs.template", app / "metro.config.js")
-    shutil.copyfile(FIXTURE, app / "App.tsx")
+    shutil.copyfile(fixture, app / "App.tsx")
     copy = "-cR" if sys.platform == "darwin" else "-R"
     run("cp", copy, str(seed / "node_modules"), str(app / "node_modules"), timeout=240)
     packages = {}

@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "independent_public_packages": true,
+    "restored_emulator": true,
+    "baseline_undocked_ime": true,
+    "candidate_undocked_ime": true,
+    "direct_focus_and_blur": true,
+    "direct_real_next_keys_and_ime_heights": true,
+    "scroll_real_next_keys_and_ime_heights": true,
+    "stock_real_next_keys_and_ime_heights": true,
+    "real_done_key": true,
+    "measured_scroll_reveal_and_slack": true,
+    "host_layout_catches_up_with_same_ime_and_focus": true,
+    "window_resizes_without_ime_or_drawer_scroll": true,
+    "stock_control_stays_covered_without_provider": true
+  },
+  "negativeControls": 4
+}

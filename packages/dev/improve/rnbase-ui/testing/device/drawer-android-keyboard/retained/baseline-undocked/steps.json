@@ -1,0 +1,221 @@
+{
+  "scroll-start": {
+    "action": {
+      "target": "show-scroll",
+      "pointPx": [303, 684]
+    },
+    "sample": {
+      "kind": "sample",
+      "reason": "settled",
+      "mode": "scroll",
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143
+      },
+      "keyboard": null,
+      "focus": null,
+      "offset": 0,
+      "contentHeight": 764.952392578125,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "popup": {
+        "x": 0,
+        "y": 228.5714111328125,
+        "width": 411.4285583496094,
+        "height": 685.7142944335938
+      },
+      "scroll": {
+        "x": 12.190475463867188,
+        "y": 292.19049072265625,
+        "width": 387.4285888671875,
+        "height": 610.2857666015625
+      },
+      "fields": {
+        "first": {
+          "x": 12.190475463867188,
+          "y": 292.19049072265625,
+          "width": 387.4285888671875,
+          "height": 40
+        },
+        "number": {
+          "x": 12.190475463867188,
+          "y": 787.047607421875,
+          "width": 387.4285888671875,
+          "height": 40
+        },
+        "last": {
+          "x": 12.190475463867188,
+          "y": 996.952392578125,
+          "width": 387.4285888671875,
+          "height": 40
+        }
+      },
+      "ts": 1796304118980
+    },
+    "ime": {
+      "framePx": [0, 0, 0, 0],
+      "visible": false
+    },
+    "events": [],
+    "transitions": [
+      {
+        "ts": 1796304117246,
+        "reason": "viewport-layout",
+        "focus": null,
+        "windowHeight": 914.2857142857143,
+        "viewportHeight": 914.2857055664062,
+        "keyboard": null,
+        "contentHeight": 0,
+        "offset": 0
+      },
+      {
+        "ts": 1796304117757,
+        "reason": "viewport-layout",
+        "focus": null,
+        "windowHeight": 914.2857142857143,
+        "viewportHeight": 914.2857055664062,
+        "keyboard": null,
+        "contentHeight": 0,
+        "offset": 0
+      },
+      {
+        "ts": 1796304117759,
+        "reason": "content-size",
+        "focus": null,
+        "windowHeight": 914.2857142857143,
+        "viewportHeight": 914.2857055664062,
+        "keyboard": null,
+        "contentHeight": 764.952392578125,
+        "offset": 0
+      }
+    ]
+  },
+  "undocked": {
+    "action": {
+      "target": "first",
+      "pointPx": [541, 820]
+    },
+    "sample": {
+      "kind": "sample",
+      "reason": "settled",
+      "mode": "scroll",
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143
+      },
+      "keyboard": {
+        "width": 411.4285583496094,
+        "screenX": 0,
+        "screenY": 890.2857055664062,
+        "height": -24
+      },
+      "focus": "first",
+      "offset": 0,
+      "contentHeight": 777.90478515625,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "popup": {
+        "x": 0,
+        "y": 228.5714111328125,
+        "width": 411.4285583496094,
+        "height": 685.7142944335938
+      },
+      "scroll": {
+        "x": 12.190475463867188,
+        "y": 292.19049072265625,
+        "width": 387.4285888671875,
+        "height": 610.2857666015625
+      },
+      "fields": {
+        "first": {
+          "x": 12.190475463867188,
+          "y": 292.19049072265625,
+          "width": 387.4285888671875,
+          "height": 40
+        },
+        "number": {
+          "x": 12.190475463867188,
+          "y": 787.047607421875,
+          "width": 387.4285888671875,
+          "height": 40
+        },
+        "last": {
+          "x": 12.190475463867188,
+          "y": 996.952392578125,
+          "width": 387.4285888671875,
+          "height": 40
+        }
+      },
+      "ts": 1796304123604
+    },
+    "ime": {
+      "framePx": [0, 2400, 1080, 2400],
+      "visible": true
+    },
+    "events": [
+      {
+        "kind": "touch",
+        "mode": "scroll",
+        "field": "first",
+        "ts": 1796304120138
+      },
+      {
+        "kind": "focus",
+        "mode": "scroll",
+        "field": "first",
+        "ts": 1796304120153
+      },
+      {
+        "kind": "keyboardDidShow",
+        "mode": "scroll",
+        "coordinates": {
+          "width": 411.4285583496094,
+          "screenX": 0,
+          "screenY": 890.2857055664062,
+          "height": -24
+        },
+        "ts": 1796304121478
+      }
+    ],
+    "transitions": [
+      {
+        "ts": 1796304121478,
+        "reason": "keyboardDidShow",
+        "focus": "first",
+        "windowHeight": 914.2857142857143,
+        "viewportHeight": 914.2857055664062,
+        "keyboard": {
+          "width": 411.4285583496094,
+          "screenX": 0,
+          "screenY": 890.2857055664062,
+          "height": -24
+        },
+        "contentHeight": 764.952392578125,
+        "offset": 0
+      },
+      {
+        "ts": 1796304121659,
+        "reason": "content-size",
+        "focus": "first",
+        "windowHeight": 914.2857142857143,
+        "viewportHeight": 914.2857055664062,
+        "keyboard": {
+          "width": 411.4285583496094,
+          "screenX": 0,
+          "screenY": 890.2857055664062,
+          "height": -24
+        },
+        "contentHeight": 777.90478515625,
+        "offset": 0
+      }
+    ]
+  }
+}
