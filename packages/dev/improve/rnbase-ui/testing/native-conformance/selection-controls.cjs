@@ -1624,6 +1624,10 @@ const dedicatedCases = {
       "<ScrollArea.Root /> › overflow data attributes › correctly handles RTL",
       "<ScrollArea.Root /> › context stability › does not re-render parts on scroll when the corner size is unchanged",
       "<ScrollArea.Root /> › sizing › should correctly set thumb height and width based on scrollable content",
+      "<ScrollArea.Root /> › sizing › should not add padding for overlay scrollbars",
+      "<ScrollArea.Root /> › sizing › accounts for scrollbar padding",
+      "<ScrollArea.Root /> › sizing › accounts for scrollbar margin",
+      "<ScrollArea.Root /> › sizing › accounts for thumb margin",
       "<ScrollArea.Root /> › overflow data attributes › treats near-edge scroll offsets as fully scrolled",
       "<ScrollArea.Root /> › overflow data attributes › applies numeric overflowEdgeThreshold to every edge",
       "<ScrollArea.Root /> › overflow data attributes › does not add state attributes when content does not overflow",
@@ -1706,6 +1710,7 @@ const nativeContracts = {
     "Slider native touch ownership › preserves responder transfer to an ancestor after a second contact": 1,
   },
   "scroll-area-gestures.native.test.tsx": {
+    "<ScrollArea.Scrollbar /> › uses the inset-adjusted interval for thumb hit testing and drag distance": 1,
     "<ScrollArea.Thumb /> › scroll snap › restores the latest snap offsets and paging policy when the thumb detaches": 1,
     "<ScrollArea.Thumb /> › scroll snap › settles a moved interval thumb on release and only restores policy when canceled": 1,
     "<ScrollArea.Thumb /> › scroll snap › leaves an unsnapped track and ordinary viewport drags at the native offset": 1,
@@ -2395,6 +2400,28 @@ const behaviorResiduals = [
     remaining:
       "Public actionsRef.validate returns void. The fixture rejects its active validator and preserves the error, aria-invalid, and submission outcome without accessing the private rejecting commit promise.",
   },
+  ...[
+    [
+      "should not add padding for overlay scrollbars",
+      "The built-in iOS viewport and content retain their measured bounds under the two overlay tracks. The DOM content wrapper's computed padding remains a browser assertion.",
+    ],
+    [
+      "accounts for scrollbar padding",
+      "The built-in iOS tracks and thumbs verify physical padding, sizing and travel. The DOM thumb custom property and CSS box model remain browser assertions.",
+    ],
+    [
+      "accounts for scrollbar margin",
+      "Yoga's measured tracks include the bar margins and native corner allowance. The DOM thumb custom property and CSS box model remain browser assertions.",
+    ],
+    [
+      "accounts for thumb margin",
+      "The built-in iOS thumbs verify size and physical margins at both track ends. The DOM thumb custom property and CSS box model remain browser assertions.",
+    ],
+  ].map(([name, remaining]) => ({
+    file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
+    title: `<ScrollArea.Root /> › sizing › ${name}`,
+    remaining,
+  })),
   {
     file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
     title:

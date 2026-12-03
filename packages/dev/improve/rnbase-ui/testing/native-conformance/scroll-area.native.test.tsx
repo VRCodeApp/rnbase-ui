@@ -8,6 +8,14 @@ const viewportSize = 200;
 const contentSize = 1000;
 const extent = contentSize - viewportSize;
 const includeHidden = { includeHiddenElements: true };
+const insetStyles = StyleSheet.create({
+  paddingY: { paddingBlock: 8 },
+  paddingX: { paddingInline: 8 },
+  barMarginY: { marginBlock: 11 },
+  barMarginX: { marginInline: 11 },
+  thumbMarginY: { marginBlock: 8 },
+  thumbMarginX: { marginInline: 8 },
+});
 
 function scrollEvent(offset: number, content = contentSize, responderIgnoreScroll?: boolean) {
   return {
@@ -102,6 +110,72 @@ async function layoutScrollbars(width = 10, height = 10) {
   );
 }
 
+async function renderInsets(kind: "overlay" | "padding" | "barMargin" | "thumbMargin") {
+  const overlay = kind === "overlay";
+  const size = kind === "barMargin" ? 390 : viewportSize;
+  const trackWidth = overlay ? 10 : 8;
+  await render(
+    <ScrollArea.Root testID="root" style={{ width: size, height: size }}>
+      <ScrollArea.Viewport testID="viewport" style={{ width: "100%", height: "100%" }}>
+        <View testID="content" style={{ width: contentSize, height: contentSize }} />
+      </ScrollArea.Viewport>
+      <ScrollArea.Scrollbar
+        testID="vertical"
+        style={
+          overlay
+            ? { width: 10, height: "100%" }
+            : kind === "thumbMargin"
+              ? undefined
+              : insetStyles[`${kind}Y`]
+        }
+      >
+        {!overlay && (
+          <ScrollArea.Thumb
+            testID="vertical-thumb"
+            style={kind === "thumbMargin" ? insetStyles.thumbMarginY : undefined}
+          />
+        )}
+      </ScrollArea.Scrollbar>
+      <ScrollArea.Scrollbar
+        testID="horizontal"
+        orientation="horizontal"
+        style={
+          overlay
+            ? { width: "100%", height: 10 }
+            : kind === "thumbMargin"
+              ? undefined
+              : insetStyles[`${kind}X`]
+        }
+      >
+        {!overlay && (
+          <ScrollArea.Thumb
+            testID="horizontal-thumb"
+            style={kind === "thumbMargin" ? insetStyles.thumbMarginX : undefined}
+          />
+        )}
+      </ScrollArea.Scrollbar>
+    </ScrollArea.Root>,
+  );
+  await fireEvent(screen.getByTestId("root"), "layout", layoutEvent(size, size));
+  for (const host of [verticalViewport(), innerHorizontalViewport()]) {
+    await fireEvent(host, "layout", layoutEvent(size, size));
+    await fireEvent(host, "contentSizeChange", contentSize, contentSize);
+  }
+  // These bounds match the stock host layout on iPhone, including its reserved corner.
+  const track = overlay ? size : size - trackWidth - (kind === "barMargin" ? 22 : 0);
+  await fireEvent(
+    screen.getByTestId("vertical", includeHidden),
+    "layout",
+    layoutEvent(trackWidth, track),
+  );
+  await fireEvent(
+    screen.getByTestId("horizontal", includeHidden),
+    "layout",
+    layoutEvent(track, trackWidth),
+  );
+  return { size, track };
+}
+
 function expectEdges(
   node: ReturnType<typeof screen.getByTestId>,
   axis: "x" | "y",
@@ -175,6 +249,59 @@ describe("<ScrollArea.Root />", () => {
   });
 
   describe("sizing", () => {
+    it("should not add padding for overlay scrollbars", async () => {
+      await renderInsets("overlay");
+      const viewport = verticalViewport();
+      expect(viewport).toHaveStyle({ width: "100%", height: "100%" });
+      for (const host of [viewport, innerHorizontalViewport()]) {
+        expect(host.props.contentInset).toBeUndefined();
+        const container = StyleSheet.flatten(host.props.contentContainerStyle) ?? {};
+        expect(Object.keys(container).filter((key) => key.startsWith("padding"))).toEqual([]);
+      }
+      expect(screen.getByTestId("content")).toHaveStyle({ width: 1000, height: 1000 });
+    });
+
+    it("accounts for scrollbar padding", async () => {
+      const { size, track } = await renderInsets("padding");
+      const length = ((track - 16) * size) / contentSize;
+      expect(screen.getByTestId("vertical-thumb", includeHidden)).toHaveStyle({
+        top: 8,
+        height: length,
+      });
+      expect(screen.getByTestId("horizontal-thumb", includeHidden)).toHaveStyle({
+        start: 8,
+        width: length,
+      });
+    });
+
+    it("accounts for scrollbar margin", async () => {
+      const { size, track } = await renderInsets("barMargin");
+      const length = (track * size) / contentSize;
+      expect(screen.getByTestId("vertical-thumb", includeHidden)).toHaveStyle({
+        top: 0,
+        height: length,
+      });
+      expect(screen.getByTestId("horizontal-thumb", includeHidden)).toHaveStyle({
+        start: 0,
+        width: length,
+      });
+    });
+
+    it("accounts for thumb margin", async () => {
+      const { size, track } = await renderInsets("thumbMargin");
+      const length = ((track - 16) * size) / contentSize;
+      expect(screen.getByTestId("vertical-thumb", includeHidden)).toHaveStyle({
+        top: 0,
+        marginBlock: 8,
+        height: length,
+      });
+      expect(screen.getByTestId("horizontal-thumb", includeHidden)).toHaveStyle({
+        start: 0,
+        marginInline: 8,
+        width: length,
+      });
+    });
+
     it("should correctly set thumb height and width based on scrollable content", async () => {
       await render(<Example />);
       await scrollBoth(0);

@@ -1,0 +1,127 @@
+import * as React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+
+const source = "__RNBASE_SOURCE__";
+const names = ["overlay", "padding", "barMargin", "thumbMargin", "plain", "asymmetric"];
+const insets = StyleSheet.create({
+  yPadding: { paddingBlock: 8 },
+  xPadding: { paddingInline: 8 },
+  yBarMargin: { marginBlock: 11 },
+  xBarMargin: { marginInline: 11 },
+  yThumbMargin: { marginBlock: 8 },
+  xThumbMargin: { marginInline: 8 },
+  yAsymmetricPadding: { paddingTop: 7, paddingBottom: 15, paddingHorizontal: 1 },
+  xAsymmetricPadding: { paddingStart: 7, paddingEnd: 15, paddingVertical: 1 },
+  yAsymmetricMargin: { marginTop: 3, marginBottom: 9, marginHorizontal: 1 },
+  xAsymmetricMargin: { marginStart: 3, marginEnd: 9, marginVertical: 1 },
+});
+
+function trace(mode, type, data) {
+  console.log("SCROLL_AREA_INSETS", JSON.stringify({ mode, type, ...data }));
+}
+
+function Area({ mode }) {
+  const size = mode === "barMargin" ? 390 : 200;
+  const overlay = mode === "overlay";
+  const nodes = React.useRef({});
+  const offsets = React.useRef({ x: 0, y: 0 });
+  const layouts = React.useRef({});
+  const task = React.useRef();
+  const [status, setStatus] = React.useState("waiting");
+
+  function measure() {
+    clearTimeout(task.current);
+    task.current = setTimeout(() => {
+      const current = Object.entries(nodes.current).filter(([, node]) => node);
+      if (current.length !== (overlay ? 4 : 6)) return;
+      Promise.all(current.map(([name, node]) => new Promise((resolve) => {
+        node.measureInWindow((...rect) => resolve([name, rect]));
+      }))).then((entries) => {
+        const bounds = Object.fromEntries(entries);
+        if (!bounds.xBar[2] || !bounds.yBar[3]) return;
+        trace(mode, "bounds", { bounds, offsets: { ...offsets.current }, layouts: layouts.current });
+        setStatus(`${mode} ${offsets.current.x.toFixed(2)} ${offsets.current.y.toFixed(2)}`);
+      });
+    }, 150);
+  }
+
+  React.useEffect(() => () => clearTimeout(task.current), []);
+
+  function host(name) {
+    return {
+      ref: (node) => { nodes.current[name] = node; },
+      testID: name,
+      onLayout: (event) => {
+        layouts.current[name] = event.nativeEvent.layout;
+        measure();
+      },
+    };
+  }
+
+  function bar(axis) {
+    const vertical = axis === "y";
+    const barStyle = {
+      overlay: vertical ? { width: 10, height: "100%" } : { height: 10, width: "100%" },
+      padding: insets[axis + "Padding"],
+      barMargin: insets[axis + "BarMargin"],
+      asymmetric: insets[axis + "AsymmetricPadding"],
+    }[mode];
+    const thumbStyle = {
+      thumbMargin: insets[axis + "ThumbMargin"],
+      asymmetric: insets[axis + "AsymmetricMargin"],
+    }[mode];
+    return (
+      <ScrollArea.Scrollbar
+        {...host(axis + "Bar")}
+        orientation={vertical ? "vertical" : "horizontal"}
+        style={[{ backgroundColor: "#5a6a83" }, barStyle]}
+        onResponderGrant={({ nativeEvent }) => trace(mode, "grant", { axis, pageX: nativeEvent.pageX, pageY: nativeEvent.pageY })}
+      >
+        {!overlay && <ScrollArea.Thumb {...host(axis + "Thumb")} style={[{ backgroundColor: "#172f60" }, thumbStyle]} />}
+      </ScrollArea.Scrollbar>
+    );
+  }
+
+  return (
+    <>
+      <Text testID="status">{status}</Text>
+      <ScrollArea.Root style={{ width: size, height: size, backgroundColor: "#eeeeee" }}>
+        <ScrollArea.Viewport
+          {...host("viewport")}
+          style={{ width: "100%", height: "100%" }}
+          onContentSizeChange={(width, height) => trace(mode, "contentSize", { width, height })}
+          onScroll={({ nativeEvent }) => {
+            const { contentOffset, contentSize, layoutMeasurement, responderIgnoreScroll } = nativeEvent;
+            const axis = layoutMeasurement.height === 1000 ? "x" : "y";
+            offsets.current[axis] = contentOffset[axis];
+            trace(mode, "scroll", { axis, contentOffset, contentSize, layoutMeasurement, responderIgnoreScroll });
+            measure();
+          }}
+        >
+          <View {...host("content")} style={{ width: 1000, height: 1000, backgroundColor: "#bdcee4" }} />
+        </ScrollArea.Viewport>
+        {bar("y")}
+        {bar("x")}
+      </ScrollArea.Root>
+    </>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState(names[0]);
+  React.useEffect(() => trace(mode, "mount", { source, fabric: !!global.nativeFabricUIManager }), [mode]);
+  return (
+    <View style={{ flex: 1, paddingTop: 65, backgroundColor: "white" }}>
+      <Text testID="source">{source}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingVertical: 10 }}>
+        {names.map((name) => (
+          <Pressable key={name} accessibilityRole="button" testID={"case-" + name} onPress={() => setMode(name)}>
+            <Text>{name}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Area key={mode} mode={mode} />
+    </View>
+  );
+}

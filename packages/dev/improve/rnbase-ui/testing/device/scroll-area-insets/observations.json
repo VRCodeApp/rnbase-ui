@@ -1,0 +1,570 @@
+{
+  "upstreamRevision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "before": {
+    "source": "6830ce594c213c06588d8b523a8229a401f5b680",
+    "appFixture": "e012d75556ca1dcf42dd7dfd5d5b0bf9b77fbc7c852dfc9065b71794cbbb6f30",
+    "fingerprint": "6830ce59-4605a2fbef01",
+    "packages": {
+      "react": {
+        "sha256": "4605a2fbef01c8164eae1063cd38e5e6562892ef4849e29753aed7887661c27d",
+        "files": 7518
+      },
+      "utils": {
+        "sha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "files": 476
+      }
+    },
+    "bundleSha256": "4c58198f055a04c8218d1a7df4a2db095651750e9de423e8cffdbb1654c37a83",
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "modules": {
+      "@exports/scroll-area/index.js": "6c3ab90ef60f0e25d1e08360cf09aecd214fd0e527befe95b0c546c3c48ae601",
+      "scroll-area/root/ScrollAreaRoot.native.js": "9f9a8fd2af6abbda711351787d1b0381406875f989ce768d913776a1179fb0ed",
+      "scroll-area/root/ScrollAreaRootContext.native.js": "6bde79206f6d50223d5d83f33250a0f087910668956b9ae3b1ebad9cbc41e4d2",
+      "scroll-area/scrollbar/ScrollAreaScrollbar.native.js": "64b938f7d45c7888e8dec5c3fe8fb8c2d4b5fe29bb8b4aef075b8767f68c9c3d",
+      "scroll-area/scrollbar/ScrollAreaScrollbarContext.native.js": "ef8208cc7564df36340c6771976e0c634cc7bba6194e8f537dadfe13c7881897",
+      "scroll-area/thumb/ScrollAreaThumb.native.js": "ee438250d21ef14c707ef4d9b3bdf7cadf640f97c292af6981ec1962f357dd34",
+      "scroll-area/viewport/ScrollAreaViewport.native.js": "02f80cf298ff4028320864228cf9e68773332a46300c74de69fbb4a35942fdd3"
+    },
+    "restoration": {
+      "power": "Shutdown",
+      "originalPreferencesRestored": true,
+      "agentSessionClosed": "scroll-area-insets",
+      "retainedExecutableSha256": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "metroPortReleased": 8084
+    },
+    "modes": {
+      "overlay": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "overlay 110.67 101.67",
+        "axes": {
+          "x": {
+            "trackLength": 200,
+            "trackThickness": 10,
+            "offset": 110.66666666666667
+          },
+          "y": {
+            "trackLength": 200,
+            "trackThickness": 10,
+            "offset": 101.66666666666667
+          }
+        },
+        "upstreamLine": 361
+      },
+      "padding": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "padding 800.00 800.00",
+        "axes": {
+          "x": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": -3.814697265625e-6,
+            "initialThumbBounds": [0, 355, 38.33333206176758, 8],
+            "finalThumbBounds": [153.6666717529297, 355, 38.33333206176758, 8],
+            "offset": 800
+          },
+          "y": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": -3.814697265625e-6,
+            "initialThumbBounds": [192, 163, 8, 38.33333206176758],
+            "finalThumbBounds": [192, 316.6666717529297, 8, 38.33333206176758],
+            "offset": 800
+          }
+        },
+        "upstreamLine": 386
+      },
+      "barMargin": {
+        "viewportAndContentSize": [390, 1000],
+        "status": "barMargin 610.00 610.00",
+        "axes": {
+          "x": {
+            "trackLength": 360,
+            "barStartGap": 11,
+            "barEndGap": 19,
+            "thumbLength": 140.3333282470703,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": 0.0,
+            "initialThumbBounds": [11, 545, 140.3333282470703, 8],
+            "finalThumbBounds": [230.6666717529297, 545, 140.3333282470703, 8],
+            "offset": 610
+          },
+          "y": {
+            "trackLength": 360,
+            "barStartGap": 11,
+            "barEndGap": 19,
+            "thumbLength": 140.3333282470703,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": 0.0,
+            "initialThumbBounds": [382, 174, 8, 140.3333282470703],
+            "finalThumbBounds": [382, 393.6666717529297, 8, 140.3333282470703],
+            "offset": 610
+          }
+        },
+        "upstreamLine": 428
+      },
+      "thumbMargin": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "thumbMargin 800.00 800.00",
+        "axes": {
+          "x": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 8,
+            "thumbEndGapAtEnd": -8.000003814697266,
+            "initialThumbBounds": [8, 355, 38.33333206176758, 8],
+            "finalThumbBounds": [161.6666717529297, 355, 38.33333206176758, 8],
+            "offset": 800
+          },
+          "y": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 8,
+            "thumbEndGapAtEnd": -8.000003814697266,
+            "initialThumbBounds": [192, 171, 8, 38.33333206176758],
+            "finalThumbBounds": [192, 324.6666717529297, 8, 38.33333206176758],
+            "offset": 800
+          }
+        },
+        "upstreamLine": 470
+      },
+      "plain": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "plain 800.00 800.00",
+        "axes": {
+          "x": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": -3.814697265625e-6,
+            "initialThumbBounds": [0, 355, 38.33333206176758, 8],
+            "finalThumbBounds": [153.6666717529297, 355, 38.33333206176758, 8],
+            "offset": 800
+          },
+          "y": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": -3.814697265625e-6,
+            "initialThumbBounds": [192, 163, 8, 38.33333206176758],
+            "finalThumbBounds": [192, 316.6666717529297, 8, 38.33333206176758],
+            "offset": 800
+          }
+        }
+      },
+      "asymmetric": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "asymmetric 800.00 800.00",
+        "axes": {
+          "x": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 3,
+            "thumbEndGapAtEnd": -3.0000038146972656,
+            "initialThumbBounds": [3, 356, 38.33333206176758, 6],
+            "finalThumbBounds": [156.6666717529297, 356, 38.33333206176758, 6],
+            "offset": 800
+          },
+          "y": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 3,
+            "thumbEndGapAtEnd": -3.0000038146972656,
+            "initialThumbBounds": [193, 166, 6, 38.33333206176758],
+            "finalThumbBounds": [193, 319.6666717529297, 6, 38.33333206176758],
+            "offset": 800
+          }
+        }
+      }
+    }
+  },
+  "fixed": {
+    "source": "13830dbe61c9f7224b234005eb31910da952af9b",
+    "appFixture": "4eabcc0962860a24167798547640c66e5680cd52cb60b18a1bfb4a599ddc44c7",
+    "fingerprint": "13830dbe-df3beab686f6",
+    "packages": {
+      "react": {
+        "sha256": "df3beab686f631a1b0d8a538fd56fb8b7f26d4f379f86edb906cb13247aea494",
+        "files": 7518
+      },
+      "utils": {
+        "sha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "files": 476
+      }
+    },
+    "bundleSha256": "ff13ecd62ec7bd6b79b6dd927da2607667276b8dcf6b0461fe5a882899d31ac9",
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "modules": {
+      "@exports/scroll-area/index.js": "6c3ab90ef60f0e25d1e08360cf09aecd214fd0e527befe95b0c546c3c48ae601",
+      "scroll-area/root/ScrollAreaRoot.native.js": "4e88b8ef519d92ee4f1608ce6782b3ec2b292b48b07be703f6a597922546ea8e",
+      "scroll-area/root/ScrollAreaRootContext.native.js": "5b47d602acdf510236b1dd3feb26fef9fb3424d5bc78c14cc3e6f949b53432b0",
+      "scroll-area/scrollbar/ScrollAreaScrollbar.native.js": "90d568a4091090f830e7ea6670f61e5f5ac460068ca507319e96a478869aaded",
+      "scroll-area/scrollbar/ScrollAreaScrollbarContext.native.js": "ef8208cc7564df36340c6771976e0c634cc7bba6194e8f537dadfe13c7881897",
+      "scroll-area/thumb/ScrollAreaThumb.native.js": "902012454f1fd6805289e7f3ff0181fcc725e515197f0568372df40116277b55",
+      "scroll-area/viewport/ScrollAreaViewport.native.js": "02f80cf298ff4028320864228cf9e68773332a46300c74de69fbb4a35942fdd3"
+    },
+    "restoration": {
+      "power": "Shutdown",
+      "originalPreferencesRestored": true,
+      "agentSessionClosed": "scroll-area-insets",
+      "retainedExecutableSha256": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "metroPortReleased": 8084
+    },
+    "modes": {
+      "overlay": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "overlay 110.67 110.67",
+        "axes": {
+          "x": {
+            "trackLength": 200,
+            "trackThickness": 10,
+            "offset": 110.66666666666667
+          },
+          "y": {
+            "trackLength": 200,
+            "trackThickness": 10,
+            "offset": 110.66666666666667
+          }
+        },
+        "upstreamLine": 361
+      },
+      "padding": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "padding 800.00 800.00",
+        "axes": {
+          "x": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 35.33333206176758,
+            "thumbStartGapAtStart": 8,
+            "thumbEndGapAtEnd": 7.999996185302734,
+            "initialThumbBounds": [8, 355, 35.33333206176758, 8],
+            "finalThumbBounds": [148.6666717529297, 355, 35.33333206176758, 8],
+            "offset": 800
+          },
+          "y": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 35.33333206176758,
+            "thumbStartGapAtStart": 8,
+            "thumbEndGapAtEnd": 7.999996185302734,
+            "initialThumbBounds": [192, 171, 8, 35.33333206176758],
+            "finalThumbBounds": [192, 311.6666717529297, 8, 35.33333206176758],
+            "offset": 800
+          }
+        },
+        "upstreamLine": 386
+      },
+      "barMargin": {
+        "viewportAndContentSize": [390, 1000],
+        "status": "barMargin 610.00 610.00",
+        "axes": {
+          "x": {
+            "trackLength": 360,
+            "barStartGap": 11,
+            "barEndGap": 19,
+            "thumbLength": 140.3333282470703,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": 0.0,
+            "initialThumbBounds": [11, 545, 140.3333282470703, 8],
+            "finalThumbBounds": [230.6666717529297, 545, 140.3333282470703, 8],
+            "offset": 610
+          },
+          "y": {
+            "trackLength": 360,
+            "barStartGap": 11,
+            "barEndGap": 19,
+            "thumbLength": 140.3333282470703,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": 0.0,
+            "initialThumbBounds": [382, 174, 8, 140.3333282470703],
+            "finalThumbBounds": [382, 393.6666717529297, 8, 140.3333282470703],
+            "offset": 610
+          }
+        },
+        "upstreamLine": 428
+      },
+      "thumbMargin": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "thumbMargin 800.00 800.00",
+        "axes": {
+          "x": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 35.33333206176758,
+            "thumbStartGapAtStart": 8,
+            "thumbEndGapAtEnd": 7.999996185302734,
+            "initialThumbBounds": [8, 355, 35.33333206176758, 8],
+            "finalThumbBounds": [148.6666717529297, 355, 35.33333206176758, 8],
+            "offset": 800
+          },
+          "y": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 35.33333206176758,
+            "thumbStartGapAtStart": 8,
+            "thumbEndGapAtEnd": 7.999996185302734,
+            "initialThumbBounds": [192, 171, 8, 35.33333206176758],
+            "finalThumbBounds": [192, 311.6666717529297, 8, 35.33333206176758],
+            "offset": 800
+          }
+        },
+        "upstreamLine": 470
+      },
+      "plain": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "plain 800.00 800.00",
+        "axes": {
+          "x": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": -3.814697265625e-6,
+            "initialThumbBounds": [0, 355, 38.33333206176758, 8],
+            "finalThumbBounds": [153.6666717529297, 355, 38.33333206176758, 8],
+            "offset": 800
+          },
+          "y": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 38.33333206176758,
+            "thumbStartGapAtStart": 0,
+            "thumbEndGapAtEnd": -3.814697265625e-6,
+            "initialThumbBounds": [192, 163, 8, 38.33333206176758],
+            "finalThumbBounds": [192, 316.6666717529297, 8, 38.33333206176758],
+            "offset": 800
+          }
+        }
+      },
+      "asymmetric": {
+        "viewportAndContentSize": [200, 1000],
+        "status": "asymmetric 800.00 800.00",
+        "axes": {
+          "x": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 31.66666603088379,
+            "thumbStartGapAtStart": 10,
+            "thumbEndGapAtEnd": 24.0000057220459,
+            "initialThumbBounds": [10, 356, 31.66666603088379, 6],
+            "finalThumbBounds": [136.3333282470703, 356, 31.66666603088379, 6],
+            "offset": 800
+          },
+          "y": {
+            "trackLength": 192,
+            "barStartGap": 0,
+            "barEndGap": 8,
+            "thumbLength": 31.66666603088379,
+            "thumbStartGapAtStart": 10,
+            "thumbEndGapAtEnd": 24.0000057220459,
+            "initialThumbBounds": [193, 173, 6, 31.66666603088379],
+            "finalThumbBounds": [193, 299.3333282470703, 6, 31.66666603088379],
+            "offset": 800
+          }
+        }
+      }
+    }
+  },
+  "camoufox": {
+    "overlay": {
+      "padding": ["0px", "0px", "0px"],
+      "width": null,
+      "height": null
+    },
+    "padding": {
+      "padding": ["0px", "0px", "0px"],
+      "width": "36.800000000000004px",
+      "height": "36.800000000000004px"
+    },
+    "barMargin": {
+      "padding": ["0px", "0px", "0px"],
+      "width": "143.52px",
+      "height": "143.52px"
+    },
+    "thumbMargin": {
+      "padding": ["0px", "0px", "0px"],
+      "width": "36.800000000000004px",
+      "height": "36.800000000000004px"
+    }
+  },
+  "identicalPackedWebFiles": {
+    "react": 876,
+    "utils": 61
+  },
+  "snapReplay": {
+    "source": "13830dbe61c9f7224b234005eb31910da952af9b",
+    "bundleSha256": "0038e89a305917316fba8b41a32be5b633955944085129efb36cba2b33be84c2",
+    "metroPortReleased": 8085,
+    "restoredPower": "Shutdown",
+    "readings": {
+      "snap": {
+        "during": {
+          "x": 900,
+          "y": 0
+        },
+        "after": {
+          "x": 1000,
+          "y": 0
+        }
+      },
+      "plain": {
+        "during": {
+          "x": 900,
+          "y": 0
+        }
+      },
+      "thumb": {
+        "during": {
+          "x": 0,
+          "y": 168.33333333333334
+        },
+        "after": {
+          "x": 0,
+          "y": 200
+        }
+      },
+      "viewport": {
+        "final": {
+          "x": 400,
+          "y": 0
+        }
+      },
+      "override": {
+        "during": {
+          "x": 900,
+          "y": 0
+        }
+      },
+      "cancel": {}
+    },
+    "alertDelivered": "release"
+  },
+  "nativeConformance": {
+    "originalIdentities": 9624,
+    "passed": 165,
+    "failed": 0,
+    "pending": 0,
+    "mappedRuns": 154,
+    "nativeContractRuns": 11,
+    "testInfrastructureRuns": 0,
+    "mappingMismatches": 0,
+    "duplicateMappings": 0,
+    "unmatchedTests": [],
+    "changes": [
+      {
+        "file": "src/scroll-area/root/ScrollAreaRoot.test.tsx",
+        "line": 361,
+        "title": "<ScrollArea.Root /> \u203a sizing \u203a should not add padding for overlay scrollbars",
+        "family": "scroll-area",
+        "parameterRows": 1,
+        "status": "dedicated-partial",
+        "nativeFile": "scroll-area.native.test.tsx",
+        "nativeTitle": "<ScrollArea.Root /> \u203a sizing \u203a should not add padding for overlay scrollbars",
+        "remaining": "The built-in iOS viewport and content retain their measured bounds under the two overlay tracks. The DOM content wrapper's computed padding remains a browser assertion.",
+        "nativeResults": [
+          {
+            "fullName": "<ScrollArea.Root /> sizing should not add padding for overlay scrollbars",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "src/scroll-area/root/ScrollAreaRoot.test.tsx",
+        "line": 386,
+        "title": "<ScrollArea.Root /> \u203a sizing \u203a accounts for scrollbar padding",
+        "family": "scroll-area",
+        "parameterRows": 1,
+        "status": "dedicated-partial",
+        "nativeFile": "scroll-area.native.test.tsx",
+        "nativeTitle": "<ScrollArea.Root /> \u203a sizing \u203a accounts for scrollbar padding",
+        "remaining": "The built-in iOS tracks and thumbs verify physical padding, sizing and travel. The DOM thumb custom property and CSS box model remain browser assertions.",
+        "nativeResults": [
+          {
+            "fullName": "<ScrollArea.Root /> sizing accounts for scrollbar padding",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "src/scroll-area/root/ScrollAreaRoot.test.tsx",
+        "line": 428,
+        "title": "<ScrollArea.Root /> \u203a sizing \u203a accounts for scrollbar margin",
+        "family": "scroll-area",
+        "parameterRows": 1,
+        "status": "dedicated-partial",
+        "nativeFile": "scroll-area.native.test.tsx",
+        "nativeTitle": "<ScrollArea.Root /> \u203a sizing \u203a accounts for scrollbar margin",
+        "remaining": "Yoga's measured tracks include the bar margins and native corner allowance. The DOM thumb custom property and CSS box model remain browser assertions.",
+        "nativeResults": [
+          {
+            "fullName": "<ScrollArea.Root /> sizing accounts for scrollbar margin",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "src/scroll-area/root/ScrollAreaRoot.test.tsx",
+        "line": 470,
+        "title": "<ScrollArea.Root /> \u203a sizing \u203a accounts for thumb margin",
+        "family": "scroll-area",
+        "parameterRows": 1,
+        "status": "dedicated-partial",
+        "nativeFile": "scroll-area.native.test.tsx",
+        "nativeTitle": "<ScrollArea.Root /> \u203a sizing \u203a accounts for thumb margin",
+        "remaining": "The built-in iOS thumbs verify size and physical margins at both track ends. The DOM thumb custom property and CSS box model remain browser assertions.",
+        "nativeResults": [
+          {
+            "fullName": "<ScrollArea.Root /> sizing accounts for thumb margin",
+            "status": "passed"
+          }
+        ]
+      }
+    ],
+    "suites": 13,
+    "baselineFailures": [
+      "<ScrollArea.Root /> sizing accounts for scrollbar padding",
+      "<ScrollArea.Root /> sizing accounts for thumb margin",
+      "<ScrollArea.Scrollbar /> uses the inset-adjusted interval for thumb hit testing and drag distance"
+    ]
+  },
+  "strictPackedConsumers": ["native", "native-conformance"],
+  "nativeFamily": {
+    "suites": 1,
+    "passed": 4
+  }
+}

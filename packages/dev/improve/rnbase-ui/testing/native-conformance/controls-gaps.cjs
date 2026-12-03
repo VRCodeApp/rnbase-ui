@@ -116,11 +116,6 @@ const behaviorGaps = [
     "Requires DOM subtree animations and the Web Animations API.",
   ),
   ...gaps(
-    "scroll-area/root/ScrollAreaRoot.test.tsx",
-    /sizing › should not add padding for overlay scrollbars|sizing › accounts for (scrollbar padding|scrollbar margin|thumb margin)/,
-    "Requires computed CSS box-model measurements of DOM scrollbars and thumbs.",
-  ),
-  ...gaps(
     "form/Form.test.tsx",
     / › prop: noValidate › /,
     "Asserts the native HTML form noValidate attribute and browser constraint validation setting.",

@@ -68,6 +68,8 @@ type ExampleProps = {
   viewportWidth?: number;
   trackLength?: number;
   thumbLength?: number;
+  trackStyle?: ScrollArea.Scrollbar.Props["style"];
+  thumbStyle?: ScrollArea.Thumb.Props["style"];
   offset?: number;
   snapToInterval?: number;
   snapToOffsets?: number[];
@@ -102,6 +104,8 @@ async function renderAxis(initial: ExampleProps = {}) {
     direction = "ltr",
     content = overflowingSize,
     thumbLength,
+    trackStyle,
+    thumbStyle,
     snapToInterval,
     snapToOffsets,
     pagingEnabled,
@@ -140,6 +144,7 @@ async function renderAxis(initial: ExampleProps = {}) {
               orientation={horizontal ? "horizontal" : "vertical"}
               keepMounted
               testID="track"
+              style={trackStyle}
             >
               {thumb && (
                 <ScrollArea.Thumb
@@ -148,7 +153,7 @@ async function renderAxis(initial: ExampleProps = {}) {
                   onPointerUp={onPointerUp}
                   style={
                     thumbLength == null
-                      ? undefined
+                      ? thumbStyle
                       : horizontal
                         ? { width: thumbLength }
                         : { height: thumbLength }
@@ -217,6 +222,22 @@ async function renderAxis(initial: ExampleProps = {}) {
 }
 
 describe("<ScrollArea.Scrollbar />", () => {
+  it("uses the inset-adjusted interval for thumb hit testing and drag distance", async () => {
+    const area = await renderAxis({
+      trackStyle: [{ paddingBlock: 8 }, { paddingBottom: 12 }],
+      thumbStyle: () => ({ marginBlockStart: 4, marginBlockEnd: 6 }),
+    });
+    // The 34-point thumb occupies [12, 46]. The remaining travel is 136 points.
+    await area.grant(44);
+    expect(area.scrollTo).not.toHaveBeenCalled();
+    await area.move(78);
+    expect(area.scrollTo).toHaveBeenLastCalledWith({ y: 200, animated: false });
+    await area.release(78);
+
+    await area.rerender({ trackStyle: { paddingBlock: 70 }, thumbStyle: { marginBlock: 30 } });
+    expect(area.canStart(100)).toBe(false);
+  });
+
   describe("track pointer down", () => {
     it("handles a track press when no viewport is mounted", async () => {
       const area = await renderAxis({ viewport: false });
