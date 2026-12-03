@@ -112,6 +112,7 @@ type NativeOrigin = [x: number | string, y: number | string, z: number];
 interface NativeAnchoredLayout {
   ref: React.RefObject<NativePositionerRef | null>;
   onLayout: (event: LayoutChangeEvent) => void;
+  setSize: (width: number, height: number) => void;
   update: () => void;
   style: ViewStyle | undefined;
   arrowRef: React.RefCallback<NativePositionerRef>;
@@ -228,10 +229,14 @@ export function useNativeAnchoredLayout({
     });
   });
 
+  const setSize = useStableCallback((nextWidth: number, nextHeight: number) => {
+    setFloating({ ...emptyRect, width: nextWidth, height: nextHeight });
+    update();
+  });
+
   const onLayout = useStableCallback((event: LayoutChangeEvent) => {
     const { width: w, height: h } = event.nativeEvent.layout;
-    setFloating({ ...emptyRect, width: w, height: h });
-    update();
+    setSize(w, h);
   });
 
   React.useLayoutEffect(() => {
@@ -535,6 +540,7 @@ export function useNativeAnchoredLayout({
   return {
     ref,
     onLayout,
+    setSize,
     update,
     style,
     arrowRef: setArrow,

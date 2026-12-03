@@ -124,7 +124,7 @@ const behaviorGaps = [
   ),
   ...gaps(
     "switch/root/SwitchRoot.test.tsx",
-    /underlying input is toggled|canceled via a hidden input click|able to access the native input/,
+    /underlying input is toggled|canceled via a hidden input click/,
     hiddenInput,
   ),
   ...gaps(

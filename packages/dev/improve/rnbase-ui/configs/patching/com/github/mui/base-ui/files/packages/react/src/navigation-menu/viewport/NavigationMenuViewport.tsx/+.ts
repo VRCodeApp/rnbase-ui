@@ -43,8 +43,12 @@ export type {
         body.remove("const id", "const { setViewportElement");
         body.replace(
           "const hasPositioner",
-          `const { contents, displayedValue, viewport, setViewport, hoverProps, popupFocusProps } =
-    useNavigationMenuRootContext();`,
+          `const { contents, displayedValue, viewport, setViewport, hoverProps, popupFocusProps, store } =
+    useNavigationMenuRootContext();
+  const measureParent = positioning?.store !== store ? positioning?.measureSize : undefined;
+
+  // A retained panel can change participation without replacing the enclosing popup.
+  React.useEffect(() => measureParent?.(), [displayedValue, measureParent]);`,
         );
         body.remove("const domReference", "useIsoLayoutEffect ( ( )", "const element");
         body.replace(
