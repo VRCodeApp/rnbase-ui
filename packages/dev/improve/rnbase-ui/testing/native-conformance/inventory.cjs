@@ -14,6 +14,7 @@ const {
 } = require("#selection");
 const { apiFixtureDisposition } = require("#api-selection");
 const { utilityDisposition } = require("#selection-utilities");
+const { privateComboboxDisposition } = require("#combobox-private-selection");
 const { popupUtilityDisposition } = require("#selection-popup-utilities");
 const { privateListDisposition } = require("#selection-private-list");
 const { sharedCases, sharedGaps } = require("#shared-selection");
@@ -185,6 +186,7 @@ function behaviorRows(file, source) {
   return cases.map((node) => {
     const title = testName(node);
     const utility =
+      privateComboboxDisposition(file, title) ??
       privateListDisposition(file, title) ??
       popupUtilityDisposition(file, title) ??
       (!families.has(family) || family === "use-render" ? utilityDisposition(file, title) : {});

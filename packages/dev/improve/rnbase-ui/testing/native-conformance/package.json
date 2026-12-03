@@ -19,6 +19,7 @@
     "#combobox-editing-fixture": "./combobox-editing-fixture.jsx",
     "#combobox-portable": "./combobox-portable.cjs",
     "#combobox-portable-source": "./combobox-portable-source.cjs",
+    "#combobox-private-selection": "./combobox-private-selection.cjs",
     "#controls-gaps": "./controls-gaps.cjs",
     "#controls-source": "./controls-source.cjs",
     "#drawer-coverage": "./drawer-coverage.cjs",
