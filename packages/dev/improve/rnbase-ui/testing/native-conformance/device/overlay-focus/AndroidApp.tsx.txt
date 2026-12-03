@@ -20,12 +20,18 @@ type Route =
   | "dialog"
   | "kept"
   | "adjacent"
+  | "adjacent-reverse"
   | "separated"
+  | "separated-reverse"
   | "before"
+  | "before-reverse"
   | "combo-next"
   | "combo-prev"
   | "menu"
   | "hidden";
+const arrangements = ["contained", "detached", "multiple-detached"] as const;
+type Arrangement = (typeof arrangements)[number];
+
 type Trace = (event: string, detail?: unknown) => void;
 type Observation = { target: unknown; currentTarget: unknown };
 type Host = React.ComponentRef<typeof View> | React.ComponentRef<typeof TextInput>;
@@ -34,8 +40,11 @@ const cases = {
   dialog: "Short Dialog ScrollArea",
   kept: "Kept Popover",
   adjacent: "Adjacent Popover",
+  "adjacent-reverse": "Adjacent Popover reverse",
   separated: "Separated Popover",
+  "separated-reverse": "Separated Popover reverse",
   before: "Popover before trigger",
+  "before-reverse": "Popover before trigger reverse",
   "combo-next": "Nested Combobox forward",
   "combo-prev": "Nested Combobox backward",
   menu: "Nested Menu",
@@ -257,7 +266,29 @@ function NestedContent({
   return <Input id="popover-inside" observe={observe} />;
 }
 
-function FocusPopover({ route, observe, trace }: { route: Route; observe: Observe; trace: Trace }) {
+function FocusPopover({
+  route,
+  observe,
+  trace,
+  arrangement,
+}: {
+  route: Route;
+  observe: Observe;
+  trace: Trace;
+  arrangement: Arrangement;
+}) {
+  const [handle] = React.useState(() => Popover.createHandle());
+  const detached = arrangement !== "contained";
+  const beforeTrigger = route === "before" || route === "before-reverse";
+  const trailingInput = [
+    "adjacent",
+    "adjacent-reverse",
+    "separated",
+    "separated-reverse",
+    "before",
+    "before-reverse",
+    "kept",
+  ].includes(route);
   const [open, setOpen] = React.useState(route !== "kept");
   const popup = React.useRef<Host | null>(null);
   const popupObservation = observe("popover-popup");
@@ -270,11 +301,26 @@ function FocusPopover({ route, observe, trace }: { route: Route; observe: Observ
     trace("popover:state", { open, tag: findNodeHandle(popup.current) });
   }, [open, trace]);
   const trigger = (
-    <Popover.Trigger key="trigger" {...observe("popover-trigger")} style={styles.button}>
+    <Popover.Trigger
+      key="trigger"
+      handle={detached ? handle : undefined}
+      {...observe("popover-trigger")}
+      style={styles.button}
+    >
       Popover trigger
     </Popover.Trigger>
   );
-  const target = <Input key="after" id="popover-after" observe={observe} />;
+  const hasAfterTrigger = [
+    "adjacent",
+    "separated",
+    "separated-reverse",
+    "before",
+    "combo-next",
+    "hidden",
+  ].includes(route);
+  const afterTrigger = hasAfterTrigger && (
+    <Input key="after" id="popover-after" observe={observe} />
+  );
   const content = (
     <Popover.Portal
       key="portal"
@@ -287,28 +333,57 @@ function FocusPopover({ route, observe, trace }: { route: Route; observe: Observ
       </Popover.Positioner>
     </Popover.Portal>
   );
+  const extraTrigger = arrangement === "multiple-detached" && (
+    <Popover.Trigger handle={handle} {...observe("popover-trigger-2")} style={styles.button}>
+      Another trigger
+    </Popover.Trigger>
+  );
+  const root = (children: React.ReactNode) => (
+    <Popover.Root
+      handle={detached ? handle : undefined}
+      open={open}
+      onOpenChange={(next, details) => {
+        trace("popover:change", [next, details.reason]);
+        setOpen(next);
+      }}
+    >
+      {children}
+    </Popover.Root>
+  );
   return (
     <>
-      {route !== "combo-prev" && <Input id="popover-before" observe={observe} />}
-      <Popover.Root
-        open={open}
-        onOpenChange={(next, details) => {
-          trace("popover:change", [next, details.reason]);
-          setOpen(next);
-        }}
-      >
-        {route === "before" && content}
-        {trigger}
-        {route === "separated" && target}
-        {route !== "before" && content}
-        {route !== "separated" && route !== "combo-prev" && target}
-      </Popover.Root>
+      {!(route.startsWith("combo-") || route === "menu") && (
+        <Input id="popover-before" observe={observe} />
+      )}
+      {detached ? (
+        <>
+          {beforeTrigger && root(content)}
+          {trigger}
+          {afterTrigger}
+          {extraTrigger}
+          {!beforeTrigger && root(content)}
+        </>
+      ) : (
+        root(
+          <>
+            {beforeTrigger && content}
+            {trigger}
+            {afterTrigger}
+            {!beforeTrigger && content}
+          </>,
+        )
+      )}
+      {trailingInput && (
+        <Input id={route === "kept" ? "popover-after" : "outside-after-popover"} observe={observe} />
+      )}
       <Operator id="change-popover" onPress={() => setOpen(!open)} />
     </>
   );
 }
 
 export default function App() {
+  const [arrangement, setArrangement] = React.useState<Arrangement>("contained");
+  const arrangementRef = React.useRef(arrangement);
   const [route, setRoute] = React.useState<Route | null>(null);
   const [dialogOpen, setDialogOpen] = React.useState(true);
   const routeRef = React.useRef(route);
@@ -318,6 +393,7 @@ export default function App() {
     const body = JSON.stringify({
       seq: ++sequence.current,
       route: routeRef.current,
+      arrangement: arrangementRef.current,
       event,
       detail,
     });
@@ -353,14 +429,33 @@ export default function App() {
                 setOpen={setDialogOpen}
               />
             ) : (
-              <FocusPopover key={route} route={route} observe={observe} trace={trace} />
+              <FocusPopover
+                key={route}
+                route={route}
+                arrangement={arrangement}
+                observe={observe}
+                trace={trace}
+              />
             )}
           </PortalHost>
         </>
       ) : (
-        (Object.keys(cases) as Route[]).map((key) => (
-          <Operator key={key} id={key} onPress={() => select(key)} />
-        ))
+        <>
+          {arrangements.map((name) => (
+            <Operator
+              key={name}
+              id={`arrangement-${name}`}
+              onPress={() => {
+                arrangementRef.current = name;
+                setArrangement(name);
+                trace("arrangement", name);
+              }}
+            />
+          ))}
+          {(Object.keys(cases) as Route[]).map((key) => (
+            <Operator key={key} id={key} onPress={() => select(key)} />
+          ))}
+        </>
       )}
     </View>
   );
