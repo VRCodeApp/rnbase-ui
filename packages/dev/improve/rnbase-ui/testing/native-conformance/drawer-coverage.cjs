@@ -457,6 +457,22 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "expands a collapsed sheet when the first move from a %s leaves the popup";
   const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
   const keyboardResiduals = {
+    "focuses an unfocused keyboard input on touchend without page scroll":
+      "The supplied native release permits delivered focus, preserves scale and opacity, and does not reposition a visible field. The Android trace observed touch-end and focus at the same callback timestamp. Browser pre-release swiping, synthetic click payload, preventScroll, and inline CSS transitions remain open.",
+    "preserves native taps on disabled inputs":
+      "A native noneditable single-line input leaves touch release unprevented and issues no edit, focus, or alignment. Browser disabled-click synthesis and Android or iOS tap delivery remain open.",
+    "preserves native taps on disabled textareas":
+      "A native noneditable multiline input leaves touch release unprevented and issues no edit, focus, or alignment. Browser disabled-click synthesis and Android or iOS tap delivery remain open.",
+    "does not focus a keyboard input on touchend without touchstart":
+      "An isolated native touch-end handler preserves default routing and issues no field focus or alignment. Native touch-system delivery of an isolated release and browser default prevention remain open.",
+    "does not focus a keyboard input after touchcancel":
+      "A delivered native contact cancel followed by release does not focus or align the field. The Android trace also recorded a canceled drag without any focus. OS ordering for a subsequent release and browser default prevention remain open.",
+    "preserves native taps on an already-focused keyboard input on Android when no keyboard is detected":
+      "The Android renderer branch with no IME metrics keeps the same focused input across a native tap without requesting blur, refocus, or alignment. Physical focus with a hardware keyboard and browser event cancellation remain open.",
+    "refocuses a tapped input after focus moves from another input while the keyboard is closed":
+      "A supplied native focus transfer keeps the second field focused while the keyboard is closed, then reveals it once a real-shaped keyboard frame is delivered. The original browser preventScroll refocus call and physical keyboard reopening remain open.",
+    "does not steal a tap that lands on an interactive element near a keyboard input":
+      "A neighboring native Pressable accepts the first press without focusing the field, scrolling it, or opening the keyboard. Browser elementFromPoint and exact physical hit testing remain open.",
     "preserves native taps on an already-focused keyboard input":
       "A supplied RN tap leaves native focus and slack unchanged without invoking focus or blur. The Android Gboard replay also records a real second touch with one total focus transition. DOM compatibility events and iOS delivery remain open.",
     "does not focus a keyboard input when the touch moves past the tap threshold":
@@ -564,6 +580,11 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "keeps an unattributed snap gesture with a cross-axis native ScrollView": 1,
     "honors ScrollView ownership on a release without an earlier move ($name)": 3,
     "does not let a decisive drawer release overtake a committed cross-axis scroll": 1,
+  };
+  nativeContracts[keyboardFixture] = {
+    ...nativeContracts[keyboardFixture],
+    "<Drawer.VirtualKeyboardProvider /> › reveals a newly focused field when the active native scroll drag ends": 1,
+    "<Drawer.VirtualKeyboardProvider /> › recalculates host overlap after successive layouts while the keyboard stays open": 1,
   };
   nativeContracts["drawer-snap-ownership.native.test.tsx"] = {
     "<Drawer.Viewport /> › discards a rejected swipe close when a controlled drawer reopens before recovery": 1,

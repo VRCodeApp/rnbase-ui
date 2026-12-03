@@ -24,6 +24,7 @@ export function useNativeDrawerKeyboardScroll(
   const keyboard = React.useRef<KeyboardMetrics | undefined>(undefined);
   const manual = React.useRef(false);
   const dragging = React.useRef(false);
+  const focusChangedWhileDragging = React.useRef(false);
   const revision = React.useRef(0);
   const alignAfterSlack = React.useRef<number | null>(null);
   const frame = useAnimationFrame();
@@ -150,16 +151,23 @@ export function useNativeDrawerKeyboardScroll(
 
   const onFocusChange = useStableCallback(() => {
     manual.current = dragging.current;
+    focusChangedWhileDragging.current = dragging.current;
     schedule();
   });
 
   const onScrollBeginDrag = useStableCallback(() => {
     dragging.current = true;
     manual.current = true;
+    focusChangedWhileDragging.current = false;
     cancel();
   });
   const onScrollEndDrag = useStableCallback(() => {
     dragging.current = false;
+    if (focusChangedWhileDragging.current) {
+      focusChangedWhileDragging.current = false;
+      manual.current = false;
+      schedule();
+    }
   });
 
   React.useLayoutEffect(() => {
@@ -193,6 +201,7 @@ export function useNativeDrawerKeyboardScroll(
       keyboard.current = undefined;
       manual.current = false;
       dragging.current = false;
+      focusChangedWhileDragging.current = false;
     };
   }, [cancel, enabled, schedule]);
 
