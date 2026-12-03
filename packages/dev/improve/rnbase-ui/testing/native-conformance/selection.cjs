@@ -8,6 +8,7 @@ const lanes = [
   require("#selection-controls"),
   require("#selection-overlays"),
   require("#selection-preview-card"),
+  require("#shared-selection"),
   require("#selection-utilities"),
   require("#selection-popup-utilities"),
   require("#selection-private-list"),

@@ -1,0 +1,149 @@
+import { Combobox } from "@rnbase-ui/react/combobox";
+import React, { useEffect, useRef, useState } from "react";
+import { Pressable, Text, TextInput, View, findNodeHandle } from "react-native";
+
+const SOURCE = "__RNBASE_SOURCE_FINGERPRINT__";
+const VALUE = "Darlinghurst";
+const MODES = ["paste", "typed", "programmatic"];
+const tag = "[combobox-paste-device] ";
+
+function log(record) {
+  console.log(tag + JSON.stringify(record));
+}
+
+function Scenario({ mode }) {
+  const inputRef = useRef(null);
+  const eventIds = useRef(new WeakMap());
+  const nextId = useRef(0);
+  const [text, setText] = useState("");
+  const [controlled, setControlled] = useState("");
+  const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const displayed = mode === "programmatic" ? controlled : text;
+
+  function describeEvent(nativeEvent) {
+    if (!nativeEvent) return {};
+    if (!eventIds.current.has(nativeEvent)) {
+      eventIds.current.set(nativeEvent, ++nextId.current);
+    }
+    return {
+      eventId: eventIds.current.get(nativeEvent),
+      fields: Object.keys(nativeEvent).sort(),
+      target: nativeEvent.target ?? null,
+      text: nativeEvent.text ?? null,
+      eventCount: nativeEvent.eventCount ?? null,
+      inputType: nativeEvent.inputType ?? null,
+    };
+  }
+
+  function record(event, data = {}) {
+    log({ mode, event, ...data });
+  }
+
+  function focus(event, isFocused) {
+    const editor = inputRef.current;
+    record(isFocused ? "focus" : "blur", {
+      editorTag: findNodeHandle(editor),
+      target: event.nativeEvent.target,
+      actualFocus: editor?.isFocused() ?? false,
+      registryMatch: TextInput.State.currentlyFocusedInput() === editor,
+    });
+    setFocused(isFocused);
+  }
+
+  return (
+    <>
+      <Text testID="checkpoint">
+        {`${mode} | ${focused ? "focused" : "idle"} | ${open ? "open" : "closed"} | ${displayed || "empty"}`}
+      </Text>
+      {mode === "programmatic" && (
+        <Pressable
+          testID="set-programmatic"
+          accessibilityRole="button"
+          onPress={() => {
+            record("programmatic-set", { text: VALUE });
+            setControlled(VALUE);
+          }}
+        >
+          <Text>Set Darlinghurst programmatically</Text>
+        </Pressable>
+      )}
+      <Combobox.Root
+        {...(mode === "programmatic" ? { inputValue: controlled } : {})}
+        onInputValueChange={(value, details) => {
+          record("query", { value, reason: details.reason, ...describeEvent(details.event) });
+          setText(value);
+        }}
+        onOpenChange={(next, details) => {
+          record("open", { open: next, reason: details.reason, ...describeEvent(details.event) });
+          setOpen(next);
+        }}
+      >
+        <Combobox.Input
+          testID="paste-editor"
+          accessibilityLabel="Suburb"
+          autoFocus
+          autoCorrect={false}
+          autoCapitalize="none"
+          spellCheck={false}
+          ref={inputRef}
+          onFocus={(event) => focus(event, true)}
+          onBlur={(event) => focus(event, false)}
+          onPressIn={(event) => record("press-in", describeEvent(event.nativeEvent))}
+          onKeyPress={(event) => record("key", { key: event.nativeEvent.key })}
+          onChange={(event) => record("text", describeEvent(event.nativeEvent))}
+          style={{ borderColor: "#8c9aad", borderWidth: 1, padding: 12, color: "#121829" }}
+        />
+        <Combobox.Portal>
+          <Combobox.Positioner style={{ width: 280 }}>
+            <Combobox.Popup style={{ backgroundColor: "#fff", borderWidth: 1, padding: 10 }}>
+              <Combobox.List
+                testID="paste-list"
+                accessibilityLabel="Suburbs"
+                onLayout={(event) => {
+                  const { width, height } = event.nativeEvent.layout;
+                  record("list-layout", { width, height });
+                }}
+              >
+                <Combobox.Item testID="darlinghurst" value="Darlinghurst">
+                  Darlinghurst
+                </Combobox.Item>
+                <Combobox.Item testID="sydney" value="Sydney">
+                  Sydney
+                </Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = useState("paste");
+  const [run, setRun] = useState(0);
+  useEffect(() => log({ event: "source", source: SOURCE }), []);
+  return (
+    <View style={{ flex: 1, paddingTop: 76, paddingHorizontal: 20, backgroundColor: "#f4f6f9" }}>
+      <Text>Combobox clipboard replay</Text>
+      <View style={{ flexDirection: "row", gap: 18, paddingVertical: 12 }}>
+        {MODES.map((name) => (
+          <Pressable
+            key={name}
+            testID={`case-${name}`}
+            accessibilityRole="button"
+            onPress={() => {
+              log({ event: "case", mode: name });
+              setMode(name);
+              setRun((previous) => previous + 1);
+            }}
+          >
+            <Text>{name}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Scenario key={run} mode={mode} />
+    </View>
+  );
+}
