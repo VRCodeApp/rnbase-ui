@@ -1,0 +1,114 @@
+import { Combobox } from "@rnbase-ui/react/combobox";
+import React, { useEffect, useRef, useState } from "react";
+import { findNodeHandle, Pressable, Text, TextInput, View } from "react-native";
+import { setMountedEditorText } from "./nativeTextCommand";
+
+const SOURCE = "__RNBASE_SOURCE_FINGERPRINT__";
+const tag = "[combobox-programmatic-device] ";
+
+function log(event) {
+  console.log(tag + JSON.stringify(event));
+}
+
+function renderUncontrolledEditor({ value: _value, ...props }) {
+  return <TextInput {...props} />;
+}
+
+function Scenario({ mode }) {
+  const editor = useRef(null);
+  const ids = useRef(new WeakMap());
+  const nextId = useRef(0);
+
+  function record(event, fields) {
+    log({ event, mode, ...fields });
+  }
+
+  function describeNativeEvent(event) {
+    if (!ids.current.has(event)) ids.current.set(event, ++nextId.current);
+    return {
+      eventId: ids.current.get(event),
+      target: event.target,
+      text: event.text,
+      eventCount: event.eventCount,
+      fields: Object.keys(event).sort(),
+    };
+  }
+
+  function replaceText(eventCount, text) {
+    const input = editor.current;
+    const tag = findNodeHandle(input);
+    record("command", { eventCount, text, tag, rawTag: findNodeHandle(input.getNativeRef()) });
+    setMountedEditorText(input, eventCount, text);
+  }
+
+  return (
+    <>
+      <Pressable accessibilityRole="button" testID="invalid-count" onPress={() => replaceText(-1, "Sydney")}>
+        <Text>Reject invalid event count</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" testID="set-text" onPress={() => replaceText(0, "Darlinghurst")}>
+        <Text>Write native text</Text>
+      </Pressable>
+      <Combobox.Root
+        onInputValueChange={(value, details) =>
+          record("input-value", { value, reason: details.reason, ...describeNativeEvent(details.event) })
+        }
+        onOpenChange={(open, details) =>
+          record("open", { open, reason: details.reason, ...describeNativeEvent(details.event) })
+        }
+      >
+        <Combobox.Input
+          ref={editor}
+          testID="editor"
+          accessibilityLabel="Suburb"
+          autoFocus
+          autoCorrect={false}
+          autoCapitalize="none"
+          spellCheck={false}
+          style={{ borderWidth: 1, borderColor: "#75839a", padding: 12 }}
+          render={mode === "uncontrolled-host" ? renderUncontrolledEditor : undefined}
+          onPressIn={() => record("editor-press", {})}
+          onFocus={(event) =>
+            record("focus", {
+              target: event.nativeEvent.target,
+              tag: findNodeHandle(editor.current),
+              actual: editor.current?.isFocused(),
+              registry: TextInput.State.currentlyFocusedInput() === editor.current,
+            })
+          }
+          onKeyPress={(event) => record("key", { key: event.nativeEvent.key })}
+          onChange={(event) => record("change", describeNativeEvent(event.nativeEvent))}
+          onSelectionChange={(event) => record("selection", { range: event.nativeEvent.selection })}
+        />
+        <Combobox.Portal>
+          <Combobox.Positioner style={{ width: 270 }}>
+            <Combobox.Popup style={{ backgroundColor: "#fff", borderWidth: 1, padding: 10 }}>
+              <Combobox.List accessibilityLabel="Suburbs" testID="list">
+                <Combobox.Item value="Darlinghurst" testID="darlinghurst" style={{ padding: 8 }}>
+                  Darlinghurst
+                </Combobox.Item>
+                <Combobox.Item value="Sydney" testID="sydney" style={{ padding: 8 }}>
+                  Sydney
+                </Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = useState("stock");
+  useEffect(() => log({ event: "source", source: SOURCE }), []);
+  return (
+    <View style={{ flex: 1, paddingTop: 92, paddingHorizontal: 22, gap: 15, backgroundColor: "#f3f5f9" }}>
+      <Text testID="mode">{mode}</Text>
+      <Pressable accessibilityRole="button" testID="uncontrolled-host" onPress={() => setMode("uncontrolled-host")}>
+        <Text>Use the uncontrolled TextInput render</Text>
+      </Pressable>
+      <Scenario key={mode} mode={mode} />
+    </View>
+  );
+}
