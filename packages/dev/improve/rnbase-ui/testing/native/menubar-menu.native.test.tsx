@@ -112,3 +112,44 @@ it("switches open menus with an arrow key and reports the sibling close", async 
     expect.objectContaining({ reason: "sibling-open" }),
   );
 });
+
+it("keeps a modal outside-press surface for a menu opened by a menubar trigger", async () => {
+  const onOpenChange = jest.fn();
+  const triggerRef = createRef<ComponentRef<typeof View>>();
+  await render(
+    <Menubar>
+      <Menu.Root onOpenChange={onOpenChange}>
+        <Menu.Trigger ref={triggerRef}>File</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner testID="modal-positioner">
+            <Menu.Popup>
+              <Menu.Item>New file</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    </Menubar>,
+  );
+  measureMenuTrigger(triggerRef.current!);
+  await userEvent.setup().press(screen.getByText("File"));
+  await layoutMenu("modal-positioner");
+
+  const [backdrop] = screen.container.queryAll(
+    ({ props }) =>
+      props.role === "presentation" &&
+      props.accessible === false &&
+      typeof props.onTouchStart === "function" &&
+      props.pointerEvents !== "none",
+  );
+  expect(backdrop).toBeOnTheScreen();
+  const region = backdrop.props.pointerEvents === "box-none" ? backdrop.children[0] : backdrop;
+  if (!region || typeof region === "string") {
+    throw new Error("Expected a native outside-press surface");
+  }
+  await fireEvent.press(region);
+  expect(screen.queryByText("New file")).toBeNull();
+  expect(onOpenChange).toHaveBeenLastCalledWith(
+    false,
+    expect.objectContaining({ reason: "outside-press" }),
+  );
+});

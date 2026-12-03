@@ -16,6 +16,14 @@ export default definePatch({
       "let anchor = componentProps.anchor;",
       "let anchor = componentProps.anchor ?? (domReference == null && parent.type !== 'context-menu' ? nativeMenuOrigin : undefined);",
     );
+    replace(
+      "const menubarModal = parent.type === 'menubar' && parent.context.modal;",
+      "const menubarModal = parent.type === 'menubar' && parent.context.modal && triggerElement != null;",
+    );
+    replace(
+      "const shouldRenderBackdrop = mounted && parent.type !== 'menu' && ((parent.type !== 'menubar' && modal && lastOpenChangeReason !== REASONS.triggerHover) || (parent.type === 'menubar' && parent.context.modal));",
+      "const shouldRenderBackdrop = mounted && parent.type !== 'menu' && (menubarModal || popupModal);",
+    );
     after(
       prop("positionMethod", "contextMenuContext ? $FIXED : $PROP"),
       `,

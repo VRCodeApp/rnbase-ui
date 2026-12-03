@@ -120,9 +120,12 @@ const menuPopupLabelCase = "<Menu.Popup /> › uses aria-labelledby from a rende
 const menuPopupFinalFocus =
   "<Menu.Popup /> › prop: finalFocus › receives the interaction type of the item press that closed the menu";
 const submenuTriggerId = "<Menu.SubmenuTrigger /> › follows a submenu trigger id change";
+const submenuDirectionalOpen =
+  "<Menu.SubmenuTrigger /> › opens the submenu with $openKey and highlights a single item in $direction direction";
 const menuSubmenuTriggerCases = [
   submenuTouchToggle,
   submenuTriggerId,
+  submenuDirectionalOpen,
   "<Menu.SubmenuTrigger /> › uses the label prop for text navigation",
 ];
 const filterClickFocus = `${filtering}focuses a click-opened filterable submenu input so typing filters the submenu`;
@@ -292,8 +295,19 @@ const menubarMixedInputCases = [
   `${menubar}mixed mouse and keyboard interactions › should allow clicking a menu trigger then navigating to another menu with keyboard`,
 ];
 const menubarOutsideTouch = `${menubar}touch interactions › closes the entire tree on a single outside press after opening a submenu`;
+const menubarMissingContext = "<Menubar /> › throws when the menubar context is missing";
+const triggerlessMenubarOutsideFocus =
+  "<Menubar /> › keeps focus on an outside target when a triggerless menubar menu closes";
+const menubarTabFocus = `${menubar}focus behavior › focuses a menubar item without immediately opening the menu`;
+const menubarTabDisabled = `${menubar}prop: disabled › disables child menus when menubar is disabled`;
+const menubarTabAfterDisabled =
+  "<Menubar /> › disabled state › keeps the menubar reachable when the first trigger is disabled";
+const menubarTabCases = [menubarTabFocus, menubarTabDisabled, menubarTabAfterDisabled];
 const menubarKeyboardCases = [
   ...menubarDelayedTouchCases,
+  menubarMissingContext,
+  triggerlessMenubarOutsideFocus,
+  ...menubarTabCases,
   ...menubarNestedPointerCases,
   ...menubarMixedInputCases,
   menubarOutsideTouch,
@@ -374,13 +388,33 @@ function menuKeyboardEdits(source, _path, wanted) {
   if (
     tests.some(
       (test) =>
-        menubarNestedPointerCases.includes(testName(test)) || testName(test) === nestedSingleClose,
+        menubarNestedPointerCases.includes(testName(test)) ||
+        [nestedSingleClose, menubarTabFocus].includes(testName(test)),
     )
   ) {
     edits.push([0, 0, 'import { waitForNativeTimer } from "#collection-fixture";\n']);
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
+  if (tests.some((test) => menubarTabCases.includes(testName(test)))) {
+    edits.push([
+      0,
+      0,
+      'import { focusFirstNativeMenubarTrigger, expectNoMenuFocus } from "#menu-keyboard-fixture";\n',
+    ]);
+  }
+  if (tests.some((test) => testName(test) === triggerlessMenubarOutsideFocus)) {
+    edits.push([0, 0, 'import { menuBackdropSurfaces } from "#menu-keyboard-fixture";\n']);
+  }
+  if (tests.some((test) => testName(test) === menubarMissingContext)) {
+    const probe = source.statements.find(
+      (node) => node.moduleSpecifier?.text === "./MenubarContext",
+    );
+    replace(
+      probe.moduleSpecifier,
+      '"../../../../../../../npm/@rnbase-ui/react/dist/native/menubar/MenubarContext.js"',
+    );
+  }
   if (tests.some((test) => testName(test) === menuOpeningContainer)) {
     edits.push([0, 0, 'import { PortalHost } from "@rnbase-ui/react/host";\n']);
   }
@@ -534,6 +568,15 @@ function menuKeyboardEdits(source, _path, wanted) {
       );
       replace(renderElement.tagName, "View");
     }
+    if (title === triggerlessMenubarOutsideFocus) {
+      const outside = findAll(test, ts.isJsxElement).find(
+        (node) => text(node.openingElement.tagName) === "button",
+      );
+      replace(
+        outside,
+        '<TextInput testID="outside" accessibilityLabel="Outside" data-test-menu-host="menubar-outside" ref={observeMenuHost("menubar-outside", true)} />',
+      );
+    }
     if (title === menuOpeningContainer) {
       const host = findAll(test, ts.isJsxSelfClosingElement).find(
         (node) => text(node.tagName) === "div",
@@ -618,6 +661,8 @@ function menuKeyboardEdits(source, _path, wanted) {
         edits.push([arg.getStart(source), arg.getStart(source), `${name}, `]);
         if (title === collectionHighlightCase || title === insertedHighlight) {
           edits.push([arg.end, arg.end, ", { observeOrder: true }"]);
+        } else if (title === submenuDirectionalOpen) {
+          edits.push([arg.end, arg.end, ", { deliverBlur: true }"]);
         }
       } else if (
         title === menuOpeningContainer &&
@@ -649,8 +694,38 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (title === submenuTouchToggle && name === "user.pointer") {
         const target = arg.properties.find((part) => text(part.name) === "target");
         replace(call, `releaseMenuTouch(${text(target.initializer)})`);
+      } else if (title === submenuDirectionalOpen && name === "submenuItems.find") {
+        replace(
+          call,
+          `submenuItems.find((item) => menuCallbackHost(item) === menuCallbackHost(screen.getByText("2.1")))`,
+        );
+      } else if (title === submenuDirectionalOpen && name === "item.hasAttribute") {
+        replace(call, `item.props[${text(arg)}] !== undefined`);
+      } else if (
+        title === submenuDirectionalOpen &&
+        name === "expect.toEqual" &&
+        text(call.expression.expression.arguments[0]) === "highlightedItems"
+      ) {
+        edits.push([
+          call.parent.end,
+          call.parent.end,
+          `
+          await dispatchMenuHostKey(submenuItem1, { key: direction === "ltr" ? "ArrowLeft" : "ArrowRight" }, "keyDown");
+          await waitFor(() => {
+            expect(screen.queryByText("2.1")).toBeNull();
+            expectMenuFocus(submenuTrigger, false);
+            expect(screen.getByRole("menuitem", { name: "2" })).toHaveAttribute("data-highlighted");
+          });`,
+        ]);
       } else if (menuSubmenuTriggerCases.includes(title) && name === "fireEvent.focus") {
         replace(call, `await focusMenuHost(${text(arg)})`);
+        if (title === submenuDirectionalOpen) {
+          edits.push([
+            call.parent.end,
+            call.parent.end,
+            'expect(screen.getByRole("menuitem", { name: "2" })).toHaveAttribute("data-highlighted");',
+          ]);
+        }
       } else if (
         title === clickDetachedSubmenu &&
         name === "expect.toBe" &&
@@ -659,6 +734,23 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, "expect(submenuItem).toHaveTextContent(/^Nested$/)");
       } else if (name === "wait" && menubarNestedPointerCases.includes(title)) {
         replace(call.expression, "waitForNativeTimer");
+      } else if (name === "wait" && title === menubarTabFocus) {
+        replace(call.expression, "waitForNativeTimer");
+      } else if (name === "user.tab" && menubarTabCases.includes(title)) {
+        replace(call, "focusFirstNativeMenubarTrigger()");
+      } else if (
+        name === "expect.toHaveFocus" &&
+        title === menubarTabDisabled &&
+        text(call.expression.expression.arguments[0]) === "document.body"
+      ) {
+        replace(call, "expectNoMenuFocus()");
+      } else if (
+        name === "expect.toHaveAttribute" &&
+        title === menubarTabAfterDisabled &&
+        arg.text === "tabindex"
+      ) {
+        const target = text(call.expression.expression.arguments[0]);
+        replace(call, `expect(${target}.props.focusable).toBe(${call.arguments[1].text === "0"})`);
       } else if (title === nestedSingleClose && name === "wait") {
         replace(call.expression, "waitForNativeTimer");
       } else if (title === nestedSingleClose && name === "user.hover") {
@@ -737,6 +829,11 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (name === "user.click" && pointerPressCases.has(title)) {
         replace(call.expression, "pressMenuPointer");
         if (menubarMixedInputCases.includes(title)) edits.push([arg.end, arg.end, ", true"]);
+      } else if (title === triggerlessMenubarOutsideFocus && name === "user.click") {
+        replace(
+          call.parent.parent,
+          "expect(menuBackdropSurfaces()).toHaveLength(0); await pressOutsideMenu(outside, user.press);",
+        );
       } else if (
         title === submenuTriggerId &&
         name === "expect.toBe" &&
@@ -943,6 +1040,7 @@ module.exports = {
   menuPositionerCases,
   menuTriggerlessCases,
   menubarKeyboardCases,
+  menubarTabCases,
   menubarNestedPointerCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,

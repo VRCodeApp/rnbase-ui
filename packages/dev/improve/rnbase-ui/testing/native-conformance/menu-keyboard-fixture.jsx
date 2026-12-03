@@ -114,7 +114,11 @@ function MenuFixture({ element, ...props }) {
   return <PortalHost>{React.cloneElement(element, props)}</PortalHost>;
 }
 
-export async function renderMenuKeyboard(render, element, { observeOrder = false } = {}) {
+export async function renderMenuKeyboard(
+  render,
+  element,
+  { observeOrder = false, deliverBlur = false } = {},
+) {
   current = {
     hosts: new Map(),
     selections: new Map(),
@@ -123,6 +127,7 @@ export async function renderMenuKeyboard(render, element, { observeOrder = false
     lastKeyPayload: undefined,
     layout: undefined,
     observeOrder,
+    deliverBlur,
   };
   jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation(() => {
     const target = current.hosts.get(current.focused);
@@ -167,6 +172,17 @@ export function expectMenuFocus(element, negated) {
   expect(current.focused === idOf(observedElement(element))).toBe(!negated);
 }
 
+export async function focusFirstNativeMenubarTrigger() {
+  const target = screen
+    .queryAllByRole("menuitem")
+    .find((trigger) => trigger.props.focusable === true);
+  if (target) await focusMenuHost(target);
+}
+
+export function expectNoMenuFocus() {
+  expect(current.focused).toBeUndefined();
+}
+
 export function menuRovingPosition(element) {
   return observedElement(element).props["data-highlighted"] === undefined ? -1 : 0;
 }
@@ -189,6 +205,15 @@ export function isMenuHostConnected(host) {
 
 async function deliverFocus() {
   if (current.delivered === current.focused) return;
+  if (current.deliverBlur && current.hosts.has(current.delivered)) {
+    const previous = screen.container.queryAll((node) => idOf(node) === current.delivered, {
+      includeHidden: true,
+    })[0];
+    current.delivered = undefined;
+    if (previous) {
+      await dispatchMenuHostEvent(previous, "blur", menuFocusEvent(hostOf(previous), "blur"));
+    }
+  }
   const element = screen.container.queryAll(
     (node) => idOf(node) !== undefined && idOf(node) === current.focused,
     { includeHidden: true },
@@ -231,7 +256,7 @@ export async function releaseMenuTouch(element) {
   await releaseMenuPress(element, host, findNodeHandle(host), Date.now());
 }
 
-export async function pressOutsideMenu(target) {
+export async function pressOutsideMenu(target, pressTarget) {
   const touch = { identifier: 0, pageX: 12, pageY: 12, timestamp: Date.now() };
   for (const [phase, touches] of [
     ["touchStart", [touch]],
@@ -241,7 +266,19 @@ export async function pressOutsideMenu(target) {
     event.type = phase.toLowerCase();
     event.nativeEvent = { ...touch, touches, changedTouches: [touch] };
     await dispatchMenuHostEvent(target, phase, event);
+    if (phase === "touchStart") await pressTarget?.(target);
   }
+}
+
+export function menuBackdropSurfaces() {
+  return screen.container.queryAll(
+    ({ props }) =>
+      props.role === "presentation" &&
+      props.accessible === false &&
+      typeof props.onTouchStart === "function" &&
+      props.pointerEvents !== "none",
+    { includeHidden: true },
+  );
 }
 
 export async function hoverMenuPointer(element) {

@@ -35,6 +35,7 @@ const {
   menuPositionerCases,
   menuTriggerlessCases,
   menubarKeyboardCases,
+  menubarTabCases,
   menubarNestedPointerCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,
@@ -1497,6 +1498,14 @@ behaviorResiduals.push(
     title,
     remaining:
       "The public native hosts expose the roving item through data-highlighted. The browser's sequential tabindex contract has no direct React Native counterpart in this renderer.",
+  })),
+);
+behaviorResiduals.push(
+  ...menubarTabCases.map((title) => ({
+    file: "src/menubar/Menubar.test.tsx",
+    title,
+    remaining:
+      "The renderer selects the first focusable native trigger and verifies the resulting focus and menu state. Physical Tab traversal and its OS accessibility settings still need device evidence.",
   })),
 );
 behaviorResiduals.push({
