@@ -482,10 +482,21 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › list boundaries",
     ["$pastEndVerb past the first item", "$pastEndVerb past the last item"],
   );
-  if (part !== "Menu")
+  if (part !== "Menu") {
     addCases(registration, "Popup list conformance › opening", [
       "marks only the selected item as selected",
     ]);
+    addCases(
+      {
+        ...registration,
+        remaining:
+          "The renderer opens the popup with each arrow key and observes the selected item highlighted. OS key delivery and focus remain unverified.",
+      },
+      "Popup list conformance › opening",
+      ["opens on the selected item with %s"],
+      2,
+    );
+  }
   if (part !== "Combobox")
     addCases(registration, "Popup list conformance › dismissal", [
       "closes when the trigger is clicked again",
