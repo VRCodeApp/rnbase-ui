@@ -16,11 +16,6 @@ const behaviorGaps = [
     ),
   ),
   ...browser(
-    "dialog/root/DialogRoot.test.tsx",
-    "Exercises the DOM Pointer Lock API during interaction with NumberField.ScrubArea.",
-    "<Dialog.Root /> › when using $name › pointerdown removal › dismisses on first outside click after NumberField scrub interaction (pointer lock path)",
-  ),
-  ...browser(
     "drawer/root/DrawerRoot.test.tsx",
     "Browser CloseWatcher forces the close once history-action activation is gone, overriding the cancel callback and reporting a noncancelable DOM Event.",
     ...inSuite(
