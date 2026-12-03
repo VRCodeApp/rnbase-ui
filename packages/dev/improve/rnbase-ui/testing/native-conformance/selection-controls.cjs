@@ -2430,13 +2430,13 @@ const behaviorResiduals = [
     file: "src/field/control/FieldControl.test.tsx",
     title: "<Field.Control /> › validates when a disabled submit button blocks implicit submission",
     remaining:
-      "The native editor submit event validates the field once and the disabled default Button blocks submission. Physical keyboard delivery and browser implicit form submission remain open.",
+      "A retained Android keyboard-path injection produced submitEditing and validated only the focused field while the disabled default Button stayed inactive. The renderer delivers submitEditing directly. The original browser implicit-submit algorithm remains a platform distinction.",
   },
   {
     file: "src/field/control/FieldControl.test.tsx",
     title: "<Field.Control /> › validates once when Enter implicitly submits a form",
     remaining:
-      "React Native emits submitEditing for the return key. The fixture preserves one validation and one Form submission. HTML implicit submission and the browser keyboard event are separate.",
+      "The renderer and retained Android Gboard action exercise one native default Button activation and one validation per field in a single Form submission. The HTML implicit-submit algorithm and DOM keyboard event remain distinct.",
   },
   {
     file: "src/field/root/FieldRoot.test.tsx",

@@ -1,0 +1,107 @@
+import React, { useLayoutEffect, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { Field } from '@rnbase-ui/react/field';
+import { Form } from '@rnbase-ui/react/form';
+import { Button } from '@rnbase-ui/react/button';
+
+const identity = '__FIELD_ENTER_PACKAGE__';
+const settings = {
+  'raw-default': { raw: true },
+  'raw-submit': { raw: true, submitBehavior: 'submit' },
+  'raw-blur': { raw: true, submitBehavior: 'blurAndSubmit' },
+  'raw-single-newline': { raw: true, submitBehavior: 'newline' },
+  'raw-multi-default': { raw: true, multiline: true },
+  'raw-multi-newline': { raw: true, multiline: true, submitBehavior: 'newline' },
+  'raw-multi-no-ime': { raw: true, multiline: true, submitBehavior: 'newline', noIme: true },
+  'raw-multi-submit': { raw: true, multiline: true, submitBehavior: 'submit' },
+  'field-multi-default': { multiline: true },
+  'field-newline': { multiline: true, submitBehavior: 'newline' },
+  'field-capped': { multiline: true, capped: true },
+  'field-no-ime': { multiline: true, submitBehavior: 'newline', noIme: true },
+  'field-latest': { multiline: true, submitBehavior: 'newline', latest: true },
+  'field-submit': { submitBehavior: 'submit' },
+  'field-implicit': { button: 'enabled' },
+  'field-disabled': { button: 'disabled' },
+  'field-canceled': { button: 'canceled' },
+  'field-external': { submitBehavior: 'submit', external: true },
+};
+
+const editorStyle = { borderWidth: 1, minHeight: 52, padding: 8, width: '100%' };
+const report = (scenario, kind, data) =>
+  console.log(`FIELD_ENTER ${JSON.stringify({ identity, scenario, kind, data })}`);
+
+function eventData(event) {
+  const { key, text, target, focusedTag, eventCount } = event.nativeEvent;
+  return { key, text, target, focusedTag, eventCount, keys: Object.keys(event.nativeEvent).sort() };
+}
+
+function Scenario({ scenario }) {
+  const { raw, multiline, submitBehavior, latest, capped, noIme, button, external } = settings[scenario];
+  const [value, setValue] = useState('a');
+  const log = (kind, data) => report(scenario, kind, data);
+  useLayoutEffect(() => report(scenario, 'commit', { value }), [scenario, value]);
+  function trace(label, props) {
+    return {
+      ...props,
+      style: editorStyle,
+      onKeyDown(event) { log(`${label}.keyDown`, eventData(event)); props.onKeyDown?.(event); },
+      onKeyPress(event) { log(`${label}.keyPress`, eventData(event)); props.onKeyPress?.(event); },
+      onSubmitEditing(event) { log(`${label}.submitEditing`, eventData(event)); props.onSubmitEditing?.(event); },
+      onFocus(event) { log(`${label}.focus`, eventData(event)); props.onFocus?.(event); },
+      onBlur(event) { log(`${label}.blur`, eventData(event)); props.onBlur?.(event); },
+      onChange(event) { log(`${label}.change`, eventData(event)); props.onChange?.(event); },
+    };
+  }
+  const editor = {
+    testID: 'editor', accessibilityLabel: 'primary editor', returnKeyType: 'done',
+    multiline, submitBehavior, autoCorrect: false,
+    showSoftInputOnFocus: !noIme,
+    ...(capped && { maxLength: 1 }),
+    ...(latest && { value, onValueChange: setValue, maxLength: 1 }),
+    ...(!latest && { defaultValue: 'a' }),
+  };
+  return (
+    <>
+      <Form id="here" onKeyDown={(event) => {
+        log('here.keyDown', { key: event.key, ...eventData(event) });
+        if (latest && event.key === 'Enter') setValue('');
+      }} onFormSubmit={(values) => log('here.submit', values)}>
+        {raw ? <TextInput {...trace('primary', editor)} /> : (
+          <Field.Root name="first" validate={(text) => { log('primary.validate', text); return null; }}>
+            <Field.Control {...editor} form={external ? 'other' : undefined}
+              render={(props) => <TextInput {...trace('primary', props)} />}
+            />
+          </Field.Root>
+        )}
+        <Field.Root name="second" validate={(text) => { log('secondary.validate', text); return null; }}>
+          <Field.Control defaultValue="b" testID="secondary" accessibilityLabel="secondary editor"
+            render={(props) => <TextInput {...trace('secondary', props)} />}
+          />
+        </Field.Root>
+        {button && <Button type="submit" disabled={button === 'disabled'} onClick={(event) => {
+          log('button.activate', button);
+          if (button === 'canceled') event.preventDefault();
+        }}>Submit now</Button>}
+      </Form>
+      {external && <Form id="other" onKeyDown={() => log('other.keyDown')} onFormSubmit={(values) => log('other.submit', values)} />}
+    </>
+  );
+}
+
+export default function App() {
+  const [scenario, setScenario] = useState('raw-default');
+  const [revision, reset] = useState(0);
+  const [selecting, setSelecting] = useState(true);
+  return (
+    <View style={{ paddingTop: 44, paddingHorizontal: 12, flex: 1 }}>
+      <Pressable onPress={() => setSelecting(!selecting)}><Text>Choose case</Text></Pressable>
+      {selecting ? <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{Object.keys(settings).map((name) => (
+        <Pressable key={name} onPress={() => { setScenario(name); reset(revision + 1); setSelecting(false); }}
+          style={{ padding: 10, margin: 2, backgroundColor: '#ddeeff' }}><Text>{name}</Text></Pressable>
+      ))}</View> : <>
+        <Text>{scenario}</Text>
+        <Scenario key={revision} scenario={scenario} />
+      </>}
+    </View>
+  );
+}
