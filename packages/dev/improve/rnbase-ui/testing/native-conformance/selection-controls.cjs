@@ -1397,6 +1397,9 @@ const dedicatedCases = {
     ],
   },
   "otp-field/root/OTPFieldRoot.test.tsx": {
+    "native-server-boundaries.native.test.tsx": [
+      "<OTPField.Root /> › Form › server-side rendering › renders visible inputs with unique IDs",
+    ],
     "otp-input.native.test.tsx": [
       "<OTPField.Root /> › value handling › prop: onValueInvalid › fires `input-paste` when pasted text is normalized before the OTP value updates",
       "<OTPField.Root /> › value handling › prop: onValueInvalid › fires `input-paste` when custom normalization removes characters after built-in validation",
