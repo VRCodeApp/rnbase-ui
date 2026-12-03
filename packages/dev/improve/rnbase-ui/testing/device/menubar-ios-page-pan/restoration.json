@@ -1,0 +1,40 @@
+{
+  "device": {
+    "model": "iPhone 17e",
+    "runtime": "iOS 27.2 (24B8117)",
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "before": "Shutdown",
+    "after": "Shutdown",
+    "claimBefore": false,
+    "claimBetweenRuntimes": false,
+    "claimAfter": false,
+    "closedSessions": ["menubar-pan-baseline", "menubar-pan-candidate"]
+  },
+  "app": {
+    "bundleIdentifier": "dev.improve.rnbase.fabric21dff9",
+    "beforeAndAfterSha256": {
+      "preferences": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "infoPlist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "executable": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322"
+    },
+    "temporaryMetroDefaultsCleared": true
+  },
+  "metro": [
+    {
+      "workspace": "baseline",
+      "cache": "baseline/cache",
+      "port": 18211,
+      "supervisorStatus": "stopped",
+      "portStatus": "freed",
+      "listenerAfterStop": false
+    },
+    {
+      "workspace": "candidate",
+      "cache": "candidate/cache",
+      "port": 18212,
+      "supervisorStatus": "stopped",
+      "portStatus": "freed",
+      "listenerAfterStop": false
+    }
+  ]
+}

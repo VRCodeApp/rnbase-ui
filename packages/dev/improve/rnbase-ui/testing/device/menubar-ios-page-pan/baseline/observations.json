@@ -1,0 +1,2468 @@
+{
+  "deviations": [
+    ["Wide", false, "blank"],
+    ["Wide", false, "trigger"],
+    ["Wide", true, "blank"],
+    ["Wide", true, "trigger"],
+    ["Wide", false, "inactive-trigger"],
+    ["Wide", true, "inactive-trigger"]
+  ],
+  "cases": [
+    {
+      "case": ["Wide", false, "blank"],
+      "trial": 1,
+      "pan": {
+        "start": [285, 311],
+        "finish": [285, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["bar", "blank", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Wide", false, "trigger"],
+      "trial": 2,
+      "pan": {
+        "start": [65, 311],
+        "finish": [65, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["File-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Wide", false, "list"],
+      "trial": 3,
+      "pan": {
+        "start": [195, 500],
+        "finish": [195, 395],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["File-list", "File-popup", "host"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 93.67,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 0,
+        "File": 93.66666666666667,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": false,
+        "File": true,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "trigger-press"]]
+    },
+    {
+      "case": ["Narrow", false, "blank"],
+      "trial": 4,
+      "pan": {
+        "start": [285, 311],
+        "finish": [285, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["bar", "blank", "host", "page"]
+      },
+      "before": {
+        "mode": "Narrow",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Narrow",
+        "keepMounted": false,
+        "open": "File",
+        "page": 93.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 20,
+        "y": 243,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Narrow", false, "trigger"],
+      "trial": 5,
+      "pan": {
+        "start": [65, 311],
+        "finish": [65, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["File-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Narrow",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Narrow",
+        "keepMounted": false,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 20,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Narrow", false, "list"],
+      "trial": 6,
+      "pan": {
+        "start": [140, 500],
+        "finish": [140, 395],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["File-list", "File-popup", "host"]
+      },
+      "before": {
+        "mode": "Narrow",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Narrow",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 93.67,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 0,
+        "File": 93.66666666666667,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": false,
+        "File": true,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "trigger-press"]]
+    },
+    {
+      "case": ["Nonmodal", false, "blank"],
+      "trial": 7,
+      "pan": {
+        "start": [285, 311],
+        "finish": [285, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["bar", "blank", "host", "page"]
+      },
+      "before": {
+        "mode": "Nonmodal",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Nonmodal",
+        "keepMounted": false,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Nonmodal", false, "trigger"],
+      "trial": 8,
+      "pan": {
+        "start": [65, 311],
+        "finish": [65, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["File-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Nonmodal",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Nonmodal",
+        "keepMounted": false,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Nonmodal", false, "list"],
+      "trial": 9,
+      "pan": {
+        "start": [195, 500],
+        "finish": [195, 395],
+        "durationMs": 699.3159170001745,
+        "finishPhase": "end",
+        "scopes": ["File-list", "File-popup", "host"]
+      },
+      "before": {
+        "mode": "Nonmodal",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Nonmodal",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 93.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 0,
+        "File": 93,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": false,
+        "File": true,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "trigger-press"]]
+    },
+    {
+      "case": ["Wide", false, "handoff-blank"],
+      "trial": 10,
+      "pan": {
+        "start": [285, 311],
+        "finish": [285, 206],
+        "durationMs": 699.7509170025587,
+        "finishPhase": "end",
+        "scopes": ["bar", "blank", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "Edit",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "Edit",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "Edit-positioner": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "Edit-popup": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 110,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": [
+        ["Edit", true, "trigger-press"],
+        ["File", false, "sibling-open"]
+      ],
+      "changesDuringPan": [],
+      "closeChanges": [["Edit", false, "outside-press"]]
+    },
+    {
+      "case": ["Wide", false, "handoff-trigger"],
+      "trial": 11,
+      "pan": {
+        "start": [155, 311],
+        "finish": [155, 206],
+        "durationMs": 698.9018750041723,
+        "finishPhase": "end",
+        "scopes": ["Edit-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "Edit",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "Edit",
+        "page": 93.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "Edit-positioner": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "Edit-popup": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 110,
+        "y": 243,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": [
+        ["Edit", true, "trigger-press"],
+        ["File", false, "sibling-open"]
+      ],
+      "changesDuringPan": [],
+      "closeChanges": [["Edit", false, "outside-press"]]
+    },
+    {
+      "case": ["Wide", false, "handoff-list"],
+      "trial": 12,
+      "pan": {
+        "start": [230, 500],
+        "finish": [230, 395],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["Edit-list", "Edit-popup", "host"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "Edit",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "Edit",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 93.0
+      },
+      "nativeOffsets": {
+        "page": 0,
+        "File": 0,
+        "Edit": 93
+      },
+      "nativeDragBegan": {
+        "page": false,
+        "File": false,
+        "Edit": true
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "Edit-positioner": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "Edit-popup": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": [
+        ["Edit", true, "trigger-press"],
+        ["File", false, "sibling-open"]
+      ],
+      "changesDuringPan": [],
+      "closeChanges": [["Edit", false, "trigger-press"]]
+    },
+    {
+      "case": ["Wide", true, "blank"],
+      "trial": 13,
+      "pan": {
+        "start": [285, 311],
+        "finish": [285, 206],
+        "durationMs": 698.9268330037594,
+        "finishPhase": "end",
+        "scopes": ["bar", "blank", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Wide", true, "trigger"],
+      "trial": 14,
+      "pan": {
+        "start": [65, 311],
+        "finish": [65, 206],
+        "durationMs": 699.0045839995146,
+        "finishPhase": "end",
+        "scopes": ["File-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Wide", true, "list"],
+      "trial": 15,
+      "pan": {
+        "start": [195, 500],
+        "finish": [195, 395],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["File-list", "File-popup", "host"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 93.67,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 0,
+        "File": 93.66666666666667,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": false,
+        "File": true,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "trigger-press"]]
+    },
+    {
+      "case": ["Narrow", true, "blank"],
+      "trial": 16,
+      "pan": {
+        "start": [285, 311],
+        "finish": [285, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["bar", "blank", "host", "page"]
+      },
+      "before": {
+        "mode": "Narrow",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Narrow",
+        "keepMounted": true,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 20,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Narrow", true, "trigger"],
+      "trial": 17,
+      "pan": {
+        "start": [65, 311],
+        "finish": [65, 206],
+        "durationMs": 699.744957998395,
+        "finishPhase": "end",
+        "scopes": ["File-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Narrow",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Narrow",
+        "keepMounted": true,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 20,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Narrow", true, "list"],
+      "trial": 18,
+      "pan": {
+        "start": [140, 500],
+        "finish": [140, 395],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["File-list", "File-popup", "host"]
+      },
+      "before": {
+        "mode": "Narrow",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Narrow",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 93.67,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 0,
+        "File": 93.66666666666667,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": false,
+        "File": true,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 20,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 20,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "trigger-press"]]
+    },
+    {
+      "case": ["Nonmodal", true, "blank"],
+      "trial": 19,
+      "pan": {
+        "start": [285, 311],
+        "finish": [285, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["bar", "blank", "host", "page"]
+      },
+      "before": {
+        "mode": "Nonmodal",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Nonmodal",
+        "keepMounted": true,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Nonmodal", true, "trigger"],
+      "trial": 20,
+      "pan": {
+        "start": [65, 311],
+        "finish": [65, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["File-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Nonmodal",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Nonmodal",
+        "keepMounted": true,
+        "open": "File",
+        "page": 93.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 243,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Nonmodal", true, "list"],
+      "trial": 21,
+      "pan": {
+        "start": [195, 500],
+        "finish": [195, 395],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["File-list", "File-popup", "host"]
+      },
+      "before": {
+        "mode": "Nonmodal",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Nonmodal",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 93.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 0,
+        "File": 93,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": false,
+        "File": true,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "trigger-press"]]
+    },
+    {
+      "case": ["Wide", true, "handoff-blank"],
+      "trial": 22,
+      "pan": {
+        "start": [285, 311],
+        "finish": [285, 206],
+        "durationMs": 699.8075419962406,
+        "finishPhase": "end",
+        "scopes": ["bar", "blank", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "Edit",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "Edit",
+        "page": 93.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "Edit-positioner": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "Edit-popup": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 110,
+        "y": 243,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": [
+        ["Edit", true, "trigger-press"],
+        ["File", false, "sibling-open"]
+      ],
+      "changesDuringPan": [],
+      "closeChanges": [["Edit", false, "outside-press"]]
+    },
+    {
+      "case": ["Wide", true, "handoff-trigger"],
+      "trial": 23,
+      "pan": {
+        "start": [155, 311],
+        "finish": [155, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["Edit-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "Edit",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "Edit",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "Edit-positioner": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "Edit-popup": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 110,
+        "y": 242.3333282470703,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": [
+        ["Edit", true, "trigger-press"],
+        ["File", false, "sibling-open"]
+      ],
+      "changesDuringPan": [],
+      "closeChanges": [["Edit", false, "outside-press"]]
+    },
+    {
+      "case": ["Wide", true, "handoff-list"],
+      "trial": 24,
+      "pan": {
+        "start": [230, 500],
+        "finish": [230, 395],
+        "durationMs": 699.2949170023203,
+        "finishPhase": "end",
+        "scopes": ["Edit-list", "Edit-popup", "host"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "Edit",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "Edit",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 93.0
+      },
+      "nativeOffsets": {
+        "page": 0,
+        "File": 0,
+        "Edit": 93
+      },
+      "nativeDragBegan": {
+        "page": false,
+        "File": false,
+        "Edit": true
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "Edit-positioner": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        },
+        "Edit-popup": {
+          "x": 110,
+          "y": 336,
+          "width": 240,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 110,
+        "y": 336,
+        "width": 240,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": [
+        ["Edit", true, "trigger-press"],
+        ["File", false, "sibling-open"]
+      ],
+      "changesDuringPan": [],
+      "closeChanges": [["Edit", false, "trigger-press"]]
+    },
+    {
+      "case": ["Wide", false, "inactive-trigger"],
+      "trial": 25,
+      "pan": {
+        "start": [155, 311],
+        "finish": [155, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["Edit-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": false,
+        "open": "File",
+        "page": 93.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 243,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    },
+    {
+      "case": ["Wide", true, "inactive-trigger"],
+      "trial": 26,
+      "pan": {
+        "start": [155, 311],
+        "finish": [155, 206],
+        "durationMs": 700.0,
+        "finishPhase": "end",
+        "scopes": ["Edit-trigger", "bar", "host", "page"]
+      },
+      "before": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "File",
+        "page": 0.0,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "after": {
+        "mode": "Wide",
+        "keepMounted": true,
+        "open": "File",
+        "page": 93.67,
+        "File": 0.0,
+        "Edit": 0.0
+      },
+      "nativeOffsets": {
+        "page": 93.66666666666667,
+        "File": 0,
+        "Edit": 0
+      },
+      "nativeDragBegan": {
+        "page": true,
+        "File": false,
+        "Edit": false
+      },
+      "frame": {
+        "File-trigger": {
+          "x": 20,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "Edit-trigger": {
+          "x": 110,
+          "y": 286,
+          "width": 90,
+          "height": 50
+        },
+        "bar": {
+          "x": 20,
+          "y": 286,
+          "width": 350,
+          "height": 50
+        },
+        "blank": {
+          "x": 200,
+          "y": 286,
+          "width": 170,
+          "height": 50
+        },
+        "File-positioner": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        },
+        "File-popup": {
+          "x": 5,
+          "y": 336,
+          "width": 380,
+          "height": 194
+        }
+      },
+      "nativePopupFrameBefore": {
+        "x": 5,
+        "y": 336,
+        "width": 380,
+        "height": 194
+      },
+      "nativePopupFrameAfter": {
+        "x": 5,
+        "y": 242.3333282470703,
+        "width": 380,
+        "height": 194
+      },
+      "openChanges": [["File", true, "trigger-press"]],
+      "handoffChanges": null,
+      "changesDuringPan": [],
+      "closeChanges": [["File", false, "outside-press"]]
+    }
+  ]
+}

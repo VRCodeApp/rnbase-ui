@@ -1,0 +1,81 @@
+{
+  "sourceCommit": "58c391edd5046127d79a31e9a037494a6146ae96",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "packages/react/src/menubar/Menubar.test.tsx",
+  "upstreamFileSha256": "5303b60f9403048303ad0b5981519ccbbc94ee7a8df5bf2b1d9fb1703383ae1b",
+  "variants": ["contained triggers", "detached triggers", "multiple contained triggers"],
+  "declarations": {
+    "902": "applies scroll lock when a touch-opened submenu $name covers the viewport width",
+    "936": "does not apply scroll lock when a touch-opened submenu is narrower than the viewport",
+    "962": "updates scroll lock when handing off between top-level touch-opened menus"
+  },
+  "runtime": {
+    "scriptURL": "http://127.0.0.1:18211/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "reactNative": {
+      "major": 0,
+      "minor": 88,
+      "patch": 1
+    },
+    "fabric": true
+  },
+  "deviceMetroSettings": {
+    "RCT_jsLocation": "127.0.0.1:18211",
+    "RCT_packager_scheme": "http"
+  },
+  "activePreferencesSha256": "6b3e7f1e36716971aeb41c1d9e24492b68b6e5b20040caa885f3c16b8c51f533",
+  "fixtureSha256": "85c6aa7eda1ca6d64698a41ff70f163f30833a7aa4cb53092baf4e8e2ad6af45",
+  "bundleSha256": "2d4ed9476c7d1ab1b0979be4bb0298b2658f36ececcd43d3fb14bbbe5ded73e6",
+  "sourceMapSha256": "4cfd5b495d933471d6c536d3865ad34b37fd55b95d70f6eab844298f4af1f1d1",
+  "packages": {
+    "react": {
+      "archiveSha256": "b2829d1f2380dbea55485145351913a053bd0987b853ae28cfb98a569dd0c839",
+      "verifiedRegularFiles": 7526,
+      "metroMatchedNativeModules": 239,
+      "publicNativeExports": {
+        "@rnbase-ui/react/menubar": "dist/native/@exports/menubar/index.js",
+        "@rnbase-ui/react/menu": "dist/native/@exports/menu/index.js",
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js"
+      },
+      "menubarAndOverlaySourceHashes": {
+        "dist/native/menubar/index.js": "2445b4797047a3e59353f162e388b098cba40d2a0eeb80431f7537ac2e2b9509",
+        "dist/native/menubar/Menubar.js": "dc1316a510fc93067e322cf5297429cc7884b8ead17f59c789a493850a6b7902",
+        "dist/native/menubar/MenubarDataAttributes.js": "68352c65c60b48ca6c504a950e38524f903228a80de90c0281f7b773b5b3d163",
+        "dist/native/menubar/MenubarContext.js": "0ea5f4540eef9fb2460999735e4198e1a87b7791fe3ac271d9b8c60a6d1df59c",
+        "dist/native/utils/popups/InternalBackdrop.native.js": "39a2c3e5ae04fcdd949b3b55ee0d18ac8035cab56c7b29d992312350cb98b15a",
+        "dist/native/utils/popups/portal/NativePortalHost.native.js": "682fa06c17ee5282c4e9917c795d05c363ed972807c2ec57ec6a320e10bd50a0"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 37,
+      "publicNativeExports": {
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+        "@rnbase-ui/utils/fastHooks": "dist/native/fastHooks.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/safeReact": "dist/native/safeReact.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/platform": "dist/native/platform/index.js",
+        "@rnbase-ui/utils/stringifyLocale": "dist/native/stringifyLocale.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/useAnimationFrame": "dist/native/useAnimationFrame.native.js",
+        "@rnbase-ui/utils/store": "dist/native/store/index.js",
+        "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+        "@rnbase-ui/utils/owner": "dist/native/owner.js",
+        "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+        "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+        "@rnbase-ui/utils/useValueAsRef": "dist/native/useValueAsRef.js",
+        "@rnbase-ui/utils/useEnhancedClickHandler": "dist/native/useEnhancedClickHandler.js",
+        "@rnbase-ui/utils/hydration": "dist/native/hydration.js"
+      },
+      "menubarAndOverlaySourceHashes": {}
+    }
+  }
+}
