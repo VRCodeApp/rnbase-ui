@@ -280,6 +280,45 @@ describe("<OTPField.Input />", () => {
     expect(otp.selection(0)).toEqual({ start: 0, end: 1 });
   });
 
+  it("allows a composed mousedown handler to prevent focus", async () => {
+    const onValueChange = jest.fn();
+    let cancel = true;
+    const onPressIn = jest.fn((event: { preventDefault(): void }) => {
+      if (cancel) event.preventDefault();
+    });
+    const otp = await renderOTP({
+      defaultValue: "1",
+      slotKeys: [0, 1, 2],
+      onValueChange,
+      inputProps: { onPressIn },
+    });
+    await otp.focus(0);
+    const press = () => {
+      const event = {
+        nativeEvent: { locationX: 10, locationY: 10 },
+        defaultPrevented: false,
+        preventDefault() {
+          this.defaultPrevented = true;
+        },
+      };
+      // Settle only focus commands issued by OTPField. TextInput's OS focus
+      // policy is outside this injected press-in notification.
+      return fireEvent(otp.slot(2), "pressIn", event).then(async () => {
+        await otp.settleFocus();
+        expect(onPressIn.mock.lastCall?.[0]).toBe(event);
+        expect(event.defaultPrevented).toBe(cancel);
+      });
+    };
+    await press();
+    otp.expectFocus(0);
+    expect(otp.values()).toEqual(["1", "", ""]);
+    expect(onValueChange).not.toHaveBeenCalled();
+    cancel = false;
+    await press();
+    otp.expectFocus(1);
+    expect(onPressIn).toHaveBeenCalledTimes(2);
+  });
+
   it("allows a composed focus handler to prevent internal focus state", async () => {
     const onFocus = jest.fn((event: { preventDefault(): void }) => event.preventDefault());
     const otp = await renderOTP({ slotKeys: [0], inputProps: { onFocus } });

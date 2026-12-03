@@ -73,7 +73,11 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
     );
     method(
       "onMouseDown",
-      "onPressIn() { if (!disabled && index > value.length) focusInput(value.length); }",
+      `onPressIn(event: import('react-native').GestureResponderEvent) {
+      if (!isNativeEventPrevented(event) && !disabled && index > value.length) {
+        focusInput(value.length);
+      }
+    }`,
     );
     replace(
       "const direction = useDirection();",

@@ -1341,6 +1341,7 @@ const dedicatedCases = {
       "<OTPField.Input /> › reports characters rejected from a committed IME composition",
       "<OTPField.Input /> › does not commit a composition that ends after the field becomes $prop",
       "<OTPField.Input /> › selects the slot value on mousedown",
+      "<OTPField.Input /> › allows a composed mousedown handler to prevent focus",
       "<OTPField.Input /> › allows a composed focus handler to prevent internal focus state",
       "<OTPField.Input /> › allows a composed blur handler to preserve internal focus state",
       "<OTPField.Input /> › keeps arrow and home/end navigation working in readonly mode",
@@ -1656,6 +1657,10 @@ const behaviorResiduals = [
     [
       "selects the slot value on mousedown",
       "Checks full-slot selection after native focus is delivered. Physical mouse and selection delivery remain unverified.",
+    ],
+    [
+      "allows a composed mousedown handler to prevent focus",
+      "Checks that a consumer can prevent OTPField's press-in redirect without losing the event payload. React Native TextInput can still acquire native focus from its own platform handling.",
     ],
     [
       "allows a composed focus handler to prevent internal focus state",
