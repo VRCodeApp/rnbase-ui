@@ -1,0 +1,50 @@
+const { appendFileSync } = require("node:fs");
+const { join, sep } = require("node:path");
+const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
+
+const seen = new Set();
+module.exports = mergeConfig(getDefaultConfig(__dirname), {
+  maxWorkers: 2,
+  server: {
+    enhanceMiddleware(middleware) {
+      return (request, response, next) => {
+        if (request.url !== "/_rnbase/overlay-focus" || request.method !== "POST") {
+          return middleware(request, response, next);
+        }
+        let record = "";
+        request.setEncoding("utf8");
+        request.on("data", (chunk) => {
+          record += chunk;
+        });
+        request.on("end", () => {
+          appendFileSync(join(__dirname, "overlay-focus.ndjson"), record + "\n");
+          response.writeHead(204).end();
+        });
+      };
+    },
+  },
+  resolver: {
+    useWatchman: false,
+    resolveRequest(context, name, platform) {
+      const result = context.resolveRequest(context, name, platform);
+      const match = /^@rnbase-ui\/(react|utils)(?:\/|$)/.exec(name);
+      if (match) {
+        const prefix =
+          join(__dirname, "node_modules", "@rnbase-ui", match[1], "dist", "native") + sep;
+        if (result.type !== "sourceFile" || !result.filePath.startsWith(prefix)) {
+          throw new Error(
+            `Expected the native public export for ${name}: ${JSON.stringify(result)}`,
+          );
+        }
+        if (!seen.has(name)) {
+          seen.add(name);
+          appendFileSync(
+            join(__dirname, "resolution.ndjson"),
+            JSON.stringify({ name, platform, path: result.filePath }) + "\n",
+          );
+        }
+      }
+      return result;
+    },
+  },
+});

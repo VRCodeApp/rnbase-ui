@@ -165,3 +165,29 @@ export function addNativePopupEnter({
   onEnter?: NativeAnimation | undefined`,
   );
 }
+
+export function addNativePopupRemovalFocus(
+  { addAfter, edits, findKind, importFrom, one }: ReturnType<typeof createOverlaysEdits>,
+  storeHook: "useDialogRootContext" | "usePopoverRootContext",
+) {
+  addAfter(
+    importFrom("../../utils/popups/focus/FloatingFocusManager"),
+    "\nimport { useRestoreNativePopupFocusOnRemoval } from '../../utils/popups/focus/FloatingFocusManager.native';",
+  );
+  addAfter(
+    one("const store = " + storeHook + "();"),
+    "\n  const restoreAfterRemoval = useRestoreNativePopupFocusOnRemoval(store);",
+  );
+  const keyDown = findKind(
+    "method_definition",
+    (node) => node.field("name")?.text() === "onKeyDown",
+    "popup key-down handler",
+  );
+  const start = keyDown.range().start.index;
+  edits.push({
+    startPos: start,
+    endPos: start,
+    insertedText:
+      "onPointerDown: restoreAfterRemoval,\n        onTouchStart: restoreAfterRemoval,\n        ",
+  });
+}

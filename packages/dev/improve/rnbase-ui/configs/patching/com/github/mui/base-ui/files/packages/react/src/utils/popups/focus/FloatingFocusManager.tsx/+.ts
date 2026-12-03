@@ -347,15 +347,21 @@ import { nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.nati
 
 import { registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
 
+import { useAnimationFrame } from "@base-ui/utils/useAnimationFrame";
+
+import type { PopupInteractionStore } from "../types";
+
 import type { FloatingFocusManagerProps as SharedFocusManagerProps } from "./FloatingFocusManager.tsx";
 
 import {
+  consumeNativeItemClose,
   deferNativeOverlayFocus,
   getClosedNativeOverlayTrigger,
   getNativeParentModalFocus,
   getNativeFocusTarget,
   hasNativeOverlayFocusOwner,
   NativeOverlayFocusContext,
+  recordNativeItemClose,
   type NativeFocusTarget,
 } from "./NativeOverlayFocusContext.native";
 import { nativePopupItemPressType } from "../interactions/nativePopupItemMetadata.native";
@@ -373,6 +379,7 @@ export type FloatingFocusManagerProps = Omit<
   returnFocus?: NativeOverlayFocus | undefined;
   restoreOnUnmount?: boolean | undefined;
   restorePreviousTrigger?: boolean | undefined;
+  restoreItemTrigger?: boolean | undefined;
 };
 
 const previousTriggerByStore = new WeakMap<object, NativeFocusTarget>();
@@ -399,6 +406,25 @@ export function focusNativeOverlayTarget(node: unknown, accessibilityOnly = fals
     }
     AccessibilityInfo.sendAccessibilityEvent?.(target, "focus");
   }
+}
+
+export function useRestoreNativePopupFocusOnRemoval(store: PopupInteractionStore) {
+  const scope = React.useContext(NativeOverlayFocusContext);
+  const frame = useAnimationFrame();
+  return useStableCallback((event: { currentTarget: unknown; target: unknown }) => {
+    const popup = getNativeFocusTarget(event.currentTarget);
+    const active = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? scope?.current.focused);
+    if (!popup || !active || active === popup ||
+        (event.target !== active && !popup.contains?.(active))) {
+      return;
+    }
+    frame.request(() => {
+      const current = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? scope?.current.focused);
+      if (store.select("open") && active.isConnected === false && !current) {
+        focusNativeOverlayTarget(popup);
+      }
+    });
+  });
 }`,
       );
       module.remove(
@@ -442,6 +468,7 @@ export function focusNativeOverlayTarget(node: unknown, accessibilityOnly = fals
   returnFocus,
   restoreOnUnmount = false,
   restorePreviousTrigger = false,
+  restoreItemTrigger = false,
   openInteractionType,
   previousFocusableElement,
 }: FloatingFocusManagerProps) `,
@@ -460,6 +487,7 @@ const focusScope = React.useContext(NativeOverlayFocusContext);
 const wasOpen = React.useRef(false);
 
 const previousFocus = React.useRef<NativeFocusTarget | null>(null);
+const previousItemTrigger = React.useRef<NativeFocusTarget | null>(null);
 
 const returnTarget = React.useRef<Element | null>(null);
 
@@ -482,11 +510,14 @@ React.useLayoutEffect(() => {
         const keyboard = details.reason === "escape-key" ||
           (details.reason === "item-press" && event != null && ("key" in event || event.type?.startsWith("key")));
         closeType.current = itemPress ?? (keyboard ? "keyboard" : "touch");
+        if (details.reason === "item-press" && focusScope) {
+          recordNativeItemClose(focusScope.current, store, returnTarget.current);
+        }
       }
     }
     events.on("openChange", onChange);
     return () => events.off("openChange", onChange);
-  }, [store]);
+  }, [focusScope, store]);
 
 const runInitialFocus = useStableCallback(() => {
     const target = resolveFocus(initialFocus, openInteractionType ?? "touch", element);
@@ -524,7 +555,8 @@ const restore = useStableCallback(
         : null;
       const fallback = (preferPreviousFocus.current
         ? (previous ?? reference)
-        : (reference ?? previous)) ?? rememberedTrigger ?? getNativeParentModalFocus(store);
+        : (reference ?? previous)) ?? getNativeFocusTarget(previousItemTrigger.current) ??
+        rememberedTrigger ?? getNativeParentModalFocus(store);
       const option = hardwareReturnFocus ? hardwareReturnFocus.value : returnFocus;
       const target = resolveFocus(option, closeType.current, fallback);
       if (target) {
@@ -603,6 +635,11 @@ React.useLayoutEffect(() => {
     }
     const programmatic = openInteractionType === null;
     const changedAnchor = returnTarget.current !== anchor;
+    if (!wasOpen.current) {
+      previousItemTrigger.current = restoreItemTrigger && focusScope
+        ? consumeNativeItemClose(focusScope.current, store)
+        : null;
+    }
     if (!wasOpen.current || (programmatic && changedAnchor)) {
       const active = getNativeFocusTarget(
         focusScope?.current.focused ?? TextInput.State.currentlyFocusedInput(),
@@ -620,7 +657,7 @@ React.useLayoutEffect(() => {
     returnTarget.current = anchor;
     preferPreviousFocus.current = programmatic;
     wasModal.current = modal;
-  }, [anchor, disabled, element, focusScope, modal, open, openInteractionType, restorePreviousTrigger, store]);
+  }, [anchor, disabled, element, focusScope, modal, open, openInteractionType, restoreItemTrigger, restorePreviousTrigger, store]);
 
 React.useLayoutEffect(() => {
     if (open && !disabled && !wasOpen.current) {

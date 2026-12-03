@@ -1,1 +1,5 @@
-export { addNativePopupEnter, createOverlaysEdits } from "#implementation";
+export {
+  addNativePopupEnter,
+  addNativePopupRemovalFocus,
+  createOverlaysEdits,
+} from "#implementation";

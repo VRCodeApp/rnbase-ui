@@ -2920,6 +2920,26 @@ behaviorResiduals.push({
     "Native runs two actual 10 second Animated entries and a retained exit, checks every original open state and completion, and verifies the same mounted popup. Entry uses Popup onEnter and exit uses the public retention and unmount actions. Style-animation discovery remains specific to web.",
 });
 
+nativeContracts["overlay-item-focus-ownership.native.test.tsx"] = {
+  "native focus after a popup item opens a Dialog › preserves $source focus ownership when item close cancellation is $canceled": 4,
+};
+const pointerRemovalMethod =
+  "moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses";
+for (const [family, root] of [
+  ["dialog", "Dialog"],
+  ["popover", "Popover"],
+]) {
+  const file = `${family}/root/${root}Root.test.tsx`;
+  const title = `<${root}.Root /> › when using $name › pointerdown removal › ${pointerRemovalMethod}`;
+  dedicatedCases[file]["overlay-pointer-focus-removal.native.test.tsx"] = [title];
+  behaviorResiduals.push({
+    file: "src/" + file,
+    title,
+    remaining:
+      "The three native trigger arrangements reproduce removal during pointer down, the popup focus request, and the first outside press. The iPhone 17e Dialog run reproduces the sequence on touch start and records the popup focus request before dismissal. UIKit focus on the fallback View remains unobserved.",
+  });
+}
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

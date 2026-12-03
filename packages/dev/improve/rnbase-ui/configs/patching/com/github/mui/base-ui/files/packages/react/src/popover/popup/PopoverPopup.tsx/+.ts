@@ -2,7 +2,7 @@ import type { Edit } from "#patch";
 import type { Node } from "#patch";
 import { definePatch } from "#patch";
 
-import { addNativePopupEnter, createOverlaysEdits } from "#overlays";
+import { addNativePopupEnter, addNativePopupRemovalFocus, createOverlaysEdits } from "#overlays";
 function patchPopoverKeyboardFocus(root: Node, file: string, edits: Edit[]) {
   function requireOne(matches: Node[], description: string) {
     const [match, duplicate] = matches;
@@ -51,6 +51,7 @@ export default definePatch({
     const overlay = createOverlaysEdits(root, file);
     const { edits, one, replace, findKind, importFrom, removeImport, addAfter, pair } = overlay;
     addNativePopupEnter(overlay);
+    addNativePopupRemovalFocus(overlay, "usePopoverRootContext");
     addAfter(
       importFrom("../../internals/useRenderElement"),
       "\nimport { useRenderedId } from '../../internals/resolveRenderedId';",

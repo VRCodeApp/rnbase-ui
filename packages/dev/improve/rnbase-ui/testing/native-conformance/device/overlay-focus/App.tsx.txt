@@ -1,0 +1,324 @@
+import * as React from "react";
+import { Button } from "@rnbase-ui/react/button";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { Toolbar } from "@rnbase-ui/react/toolbar";
+import { AccessibilityInfo, StyleSheet, Text, TextInput } from "react-native";
+import { origin } from "./connection.json";
+
+type Trace = (event: string, detail?: unknown) => void;
+type Targets = React.RefObject<Record<string, unknown>>;
+
+function focusEvents(name: string, trace: Trace) {
+  type Origin = { target: unknown; currentTarget: unknown };
+  return {
+    onFocus: (event: Origin) => trace(`${name}:focus`, event.target === event.currentTarget),
+    onBlur: (event: Origin) => trace(`${name}:blur`, event.target === event.currentTarget),
+  };
+}
+
+function useFocusRequests(targets: Targets, trace: Trace) {
+  React.useEffect(() => {
+    const send = AccessibilityInfo.sendAccessibilityEvent.bind(AccessibilityInfo);
+    AccessibilityInfo.sendAccessibilityEvent = (target, event) => {
+      if (event === "focus") {
+        const match = Object.entries(targets.current).find(([, host]) => host && target === host);
+        trace("focus-request", match?.[0] ?? "other");
+      }
+      send(target, event);
+    };
+    return () => {
+      AccessibilityInfo.sendAccessibilityEvent = send;
+    };
+  }, [targets, trace]);
+}
+
+function SourceMenu({ targets, trace }: { targets: Targets; trace: Trace }) {
+  const [open, setOpen] = React.useState(false);
+  const bind = (name: string) => (host: unknown) => {
+    targets.current[name] = host;
+  };
+  return (
+    <>
+      <Menu.Root onOpenChange={(next, details) => trace("menu:open", [next, details.reason])}>
+        <Menu.Trigger
+          ref={bind("source-trigger")}
+          testID="source-trigger"
+          style={styles.button}
+          {...focusEvents("source-trigger", trace)}
+          onPointerDown={(event) =>
+            trace("source-trigger:pointerdown", event.nativeEvent.pointerType)
+          }
+          onTouchStart={() => trace("source-trigger:touchstart")}
+        >
+          Source menu
+        </Menu.Trigger>
+        <Menu.Portal keepMounted>
+          <Menu.Positioner>
+            <Menu.Popup
+              ref={bind("source-popup")}
+              style={styles.menu}
+              {...focusEvents("source-popup", trace)}
+            >
+              <Menu.Item testID="custom-option" style={styles.button} onPress={() => setOpen(true)}>
+                Custom option
+              </Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      <Dialog.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          trace("dialog:open", [next, details.reason]);
+          setOpen(next);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Popup
+            ref={bind("dialog-popup")}
+            style={styles.panel}
+            {...focusEvents("dialog-popup", trace)}
+          >
+            <Dialog.Close
+              ref={bind("dialog-close")}
+              testID="dialog-close"
+              style={styles.button}
+              {...focusEvents("dialog-close", trace)}
+            >
+              Close source dialog
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
+  );
+}
+
+function Removal({ targets, trace }: { targets: Targets; trace: Trace }) {
+  const field = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  const [removed, setRemoved] = React.useState(false);
+  const removalRequested = React.useRef(false);
+  const bindPopup = React.useCallback(
+    (host: unknown) => {
+      targets.current["removal-popup"] = host;
+    },
+    [targets],
+  );
+  function remove(phase: string) {
+    const focused = field.current?.isFocused();
+    trace(`remove-input:${phase}`, focused);
+    if (focused && !removalRequested.current) {
+      removalRequested.current = true;
+      setRemoved(true);
+    }
+  }
+  return (
+    <>
+      <Dialog.Root
+        modal="trap-focus"
+        onOpenChange={(next, details) => trace("removal:open", [next, details.reason])}
+      >
+        <Dialog.Trigger testID="open-removal" style={styles.button}>
+          Open removal dialog
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Popup
+            testID="removal-popup"
+            ref={bindPopup}
+            initialFocus={field}
+            style={styles.panel}
+            {...focusEvents("removal-popup", trace)}
+          >
+            {removed ? (
+              <Text testID="removed">Removed inside input</Text>
+            ) : (
+              <TextInput
+                ref={field}
+                testID="remove-input"
+                style={styles.input}
+                defaultValue="Tap this focused input"
+                showSoftInputOnFocus={false}
+                {...focusEvents("remove-input", trace)}
+                onPointerDown={() => remove("pointerdown")}
+                onTouchStart={() => remove("touchstart")}
+              />
+            )}
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Button
+        testID="outside-removal"
+        style={styles.outside}
+        onPress={() => trace("outside-removal:press")}
+      >
+        Outside removal
+      </Button>
+    </>
+  );
+}
+
+function FocusTransfer({ targets, trace }: { targets: Targets; trace: Trace }) {
+  const inside = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  return (
+    <>
+      <Popover.Root onOpenChange={(next, details) => trace("popover:open", [next, details.reason])}>
+        <Popover.Trigger testID="open-transfer" style={styles.button}>
+          Open focus transfer
+        </Popover.Trigger>
+        <Popover.Portal keepMounted>
+          <Popover.Positioner>
+            <Popover.Popup
+              ref={(host) => {
+                targets.current["transfer-popup"] = host;
+              }}
+              initialFocus={inside}
+              style={styles.menu}
+              {...focusEvents("transfer-popup", trace)}
+            >
+              <TextInput
+                ref={inside}
+                testID="inside-transfer"
+                style={styles.input}
+                defaultValue="Inside"
+                {...focusEvents("inside-transfer", trace)}
+              />
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+      <TextInput
+        testID="outside-transfer"
+        style={styles.outsideInput}
+        defaultValue="Outside"
+        onPointerDown={() => trace("outside-transfer:pointerdown", inside.current?.isFocused())}
+        onTouchEnd={() => trace("outside-transfer:touchend")}
+        {...focusEvents("outside-transfer", trace)}
+      />
+    </>
+  );
+}
+
+function Caret({ trace }: { trace: Trace }) {
+  const inside = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  return (
+    <Toolbar.Root>
+      <Toolbar.Button style={styles.button} {...focusEvents("toolbar-first", trace)}>
+        First tool
+      </Toolbar.Button>
+      <Popover.Root onOpenChange={(next, details) => trace("caret:open", [next, details.reason])}>
+        <Toolbar.Button render={<Popover.Trigger />} testID="open-caret" style={styles.button}>
+          Open caret popover
+        </Toolbar.Button>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup style={styles.menu} initialFocus={inside}>
+              <TextInput
+                ref={inside}
+                testID="caret-input"
+                defaultValue="ab"
+                style={styles.input}
+                {...focusEvents("caret-input", trace)}
+                onChangeText={(text) => trace("caret-input:value", text)}
+                onSelectionChange={(event) =>
+                  trace("caret-input:selection", event.nativeEvent.selection)
+                }
+              />
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+      <Toolbar.Button style={styles.button} {...focusEvents("toolbar-last", trace)}>
+        Last tool
+      </Toolbar.Button>
+    </Toolbar.Root>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState<"menu" | "removal" | "transfer" | "caret" | null>(null);
+  const targets = React.useRef<Record<string, unknown>>({});
+  const sequence = React.useRef(0);
+  const trace = React.useCallback<Trace>((event, detail) => {
+    const row = { sequence: ++sequence.current, event, detail };
+    console.log("RNBASE_OVERLAY_FOCUS", JSON.stringify(row));
+    void fetch(`${origin}/_rnbase/overlay-focus`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(row),
+    }).catch(() => {});
+  }, []);
+  useFocusRequests(targets, trace);
+  return (
+    <PortalHost style={styles.page}>
+      {mode === null ? (
+        <>
+          <Text accessibilityRole="header">Overlay focus evidence</Text>
+          <Button style={styles.button} onPress={() => setMode("menu")}>
+            Menu source case
+          </Button>
+          <Button style={styles.button} onPress={() => setMode("removal")}>
+            Focused child removal case
+          </Button>
+          <Button style={styles.button} onPress={() => setMode("transfer")}>
+            Nonmodal input transfer case
+          </Button>
+          <Button style={styles.button} onPress={() => setMode("caret")}>
+            Toolbar caret case
+          </Button>
+        </>
+      ) : (
+        <>
+          <Button style={styles.button} onPress={() => setMode(null)}>
+            Reset case
+          </Button>
+          {mode === "menu" && <SourceMenu targets={targets} trace={trace} />}
+          {mode === "removal" && <Removal targets={targets} trace={trace} />}
+          {mode === "transfer" && <FocusTransfer targets={targets} trace={trace} />}
+          {mode === "caret" && <Caret trace={trace} />}
+        </>
+      )}
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, paddingTop: 80, paddingHorizontal: 20, backgroundColor: "#f3f4f6" },
+  button: {
+    minHeight: 44,
+    padding: 10,
+    marginBottom: 6,
+    borderRadius: 4,
+    backgroundColor: "#ccdafa",
+  },
+  menu: {
+    padding: 12,
+    backgroundColor: "white",
+    width: 280,
+    borderWidth: 1,
+    borderColor: "#15294f",
+  },
+  panel: {
+    position: "absolute",
+    top: 175,
+    left: 30,
+    right: 30,
+    padding: 16,
+    backgroundColor: "white",
+    borderWidth: 1,
+  },
+  input: { minHeight: 46, borderWidth: 1, padding: 8, color: "#14243a", backgroundColor: "white" },
+  outside: { position: "absolute", top: 350, left: 20, padding: 12, backgroundColor: "#ccdafa" },
+  outsideInput: {
+    position: "absolute",
+    top: 320,
+    left: 20,
+    right: 20,
+    minHeight: 48,
+    padding: 8,
+    borderWidth: 1,
+    backgroundColor: "white",
+  },
+});

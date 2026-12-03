@@ -27,10 +27,12 @@ export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
 // own that work so removing the whole subtree cancels it.
 const pendingFocus = new WeakMap<object, (() => void) | null>();
 const focusOwnerByEvent = new WeakSet<object>();
-const popupOriginByTarget = new WeakMap<NativeFocusTarget, {
+type PopupFocusOrigin = {
   store: PopupInteractionStore;
   anchor: NativeFocusTarget;
-}>();
+};
+const popupOriginByTarget = new WeakMap<NativeFocusTarget, PopupFocusOrigin>();
+const itemOriginByScope = new WeakMap<NativeOverlayFocusScope, PopupFocusOrigin>();
 const modalFocusByContext = new WeakMap<object, { store: PopupInteractionStore; target: NativeFocusTarget }>();
 const modalParentByStore = new WeakMap<object, object>();
 
@@ -56,6 +58,31 @@ export function getClosedNativeOverlayTrigger(target: NativeFocusTarget | null):
   const origin = target ? popupOriginByTarget.get(target) : undefined;
   // A source popup may be kept mounted but hidden when its item opens another overlay.
   return origin && !origin.store.select("open") ? getNativeFocusTarget(origin.anchor) : null;
+}
+
+export function recordNativeItemClose(
+  scope: NativeOverlayFocusScope,
+  store: PopupInteractionStore,
+  trigger: unknown,
+) {
+  const anchor = getNativeFocusTarget(trigger);
+  if (!anchor) return;
+  const origin = { store, anchor };
+  itemOriginByScope.set(scope, origin);
+  // Limit this handoff to the commit caused by the accepted item activation.
+  requestAnimationFrame(() => {
+    if (itemOriginByScope.get(scope) === origin) itemOriginByScope.delete(scope);
+  });
+}
+
+export function consumeNativeItemClose(
+  scope: NativeOverlayFocusScope,
+  store: PopupInteractionStore,
+): NativeFocusTarget | null {
+  const origin = itemOriginByScope.get(scope);
+  if (!origin || origin.store === store || origin.store.select("open")) return null;
+  itemOriginByScope.delete(scope);
+  return getNativeFocusTarget(origin.anchor);
 }
 
 export function useNativeModalFocusParent(store: object, parentContext: object | undefined) {

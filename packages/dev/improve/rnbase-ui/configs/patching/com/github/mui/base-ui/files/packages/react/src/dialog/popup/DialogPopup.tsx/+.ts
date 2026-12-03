@@ -1,11 +1,18 @@
 import { definePatch } from "#patch";
 
-import { addNativePopupEnter, createOverlaysEdits } from "#overlays";
+import { addNativePopupEnter, addNativePopupRemovalFocus, createOverlaysEdits } from "#overlays";
 export default definePatch({
   native: (root, file) => {
     const overlay = createOverlaysEdits(root, file);
     const { edits, one, replace, findKind, importFrom, addAfter, pair } = overlay;
     addNativePopupEnter(overlay);
+    addNativePopupRemovalFocus(overlay, "useDialogRootContext");
+    const focusManager = findKind(
+      "jsx_opening_element",
+      (node) => node.field("name")?.text() === "FloatingFocusManager",
+      "Dialog focus manager",
+    );
+    addAfter(focusManager.field("name")!, " restoreItemTrigger");
     addAfter(
       importFrom("../../internals/useRenderElement"),
       "\nimport { useRenderedId } from '../../internals/resolveRenderedId';",
