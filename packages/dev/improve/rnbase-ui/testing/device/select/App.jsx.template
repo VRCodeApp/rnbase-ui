@@ -1,5 +1,6 @@
-import React, { useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Select } from "@rnbase-ui/react/select";
 
@@ -8,6 +9,10 @@ const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 
 function log(name, fields) {
   console.log(`[select-registration] ${JSON.stringify({ name, ...fields })}`);
+}
+
+function partial(name, fields) {
+  console.log(`[select-ios-partials] ${JSON.stringify({ name, ...fields })}`);
 }
 
 function measure(host) {
@@ -46,7 +51,8 @@ function Action({ id, text, onPress }) {
 }
 
 function Replay({ mode }) {
-  const isKeyboard = mode === "keyboard";
+  const hardware = mode === "hardware";
+  const isKeyboard = mode === "keyboard" || hardware;
   const [open, setOpen] = useState(false);
   const [evidence, setEvidence] = useState({ stage: "ready" });
   const trigger = useRef(null);
@@ -58,6 +64,11 @@ function Replay({ mode }) {
   const offset = useRef(0);
   const active = useRef(-1);
   const side = useRef(null);
+
+  function focusTrigger() {
+    partial("focus requested", { target: "trigger" });
+    trigger.current?.focus();
+  }
 
   async function measureStage(stage) {
     await nextFrame();
@@ -142,6 +153,21 @@ function Replay({ mode }) {
       >
         {evidence.stage}
       </Text>
+      {hardware && (
+        <View style={styles.hardware}>
+          <TextInput
+            testID="key-control"
+            accessibilityLabel="Keyboard delivery control"
+            multiline
+            defaultValue={"first\nsecond\nthird"}
+            style={styles.keyControl}
+            onFocus={() => partial("editor focus", {})}
+            onBlur={() => partial("editor blur", {})}
+            onSelectionChange={({ nativeEvent }) => partial("editor selection", nativeEvent.selection)}
+          />
+          <Action id="focus-trigger" text="Request trigger focus" onPress={focusTrigger} />
+        </View>
+      )}
       <View style={styles.anchor}>
         <Select.Root
           modal={false}
@@ -149,6 +175,7 @@ function Replay({ mode }) {
           defaultValue="Item 1"
           onOpenChange={(next, details) => {
             log("openChange", { next, reason: details.reason, type: details.event?.type });
+            if (hardware) partial("hardware open", { next, reason: details.reason });
             if (details.reason === "outside-press") {
               details.cancel();
             } else {
@@ -165,6 +192,8 @@ function Replay({ mode }) {
             ref={trigger}
             testID="select-trigger"
             style={styles.trigger}
+            onFocus={() => hardware && partial("trigger focus", {})}
+            onKeyDown={(event) => hardware && partial("trigger key", { key: event.key ?? event.nativeEvent?.key })}
             render={(props) => {
               triggerKeyDown.current = props.onKeyDown;
               return <Pressable {...props} />;
@@ -189,6 +218,7 @@ function Replay({ mode }) {
                 ref={viewport}
                 testID="select-popup"
                 style={styles.popup}
+                onKeyDown={(event) => hardware && partial("popup key", { key: event.key ?? event.nativeEvent?.key })}
                 render={(props) => {
                   popupKeyDown.current = props.onKeyDown;
                   return <ScrollView {...props} />;
@@ -213,7 +243,10 @@ function Replay({ mode }) {
                       if (element) rows.current.set(index, element);
                       else rows.current.delete(index);
                     }}
-                    onFocus={() => log("item focus", { index })}
+                    onFocus={() => {
+                      log("item focus", { index });
+                      if (hardware) partial("item focus", { index });
+                    }}
                   >
                     <Select.ItemText style={styles.value}>{item}</Select.ItemText>
                   </Select.Item>
@@ -227,8 +260,181 @@ function Replay({ mode }) {
   );
 }
 
+function InlineAlignment({ direction }) {
+  const rtl = direction === "rtl";
+  const trigger = useRef(null);
+  const value = useRef(null);
+  const positioner = useRef(null);
+  const itemText = useRef(null);
+  const side = useRef(null);
+
+  async function sample() {
+    await nextFrame();
+    await nextFrame();
+    const [triggerRect, valueRect, positionerRect, itemRect] = await Promise.all(
+      [trigger, value, positioner, itemText].map((ref) => measure(ref.current)),
+    );
+    partial("inline alignment", {
+      direction, side: side.current, triggerRect, valueRect, positionerRect, itemRect,
+    });
+  }
+
+  return (
+    <DirectionProvider direction={direction}>
+      <View style={styles.controls}>
+        <Action id="sample-inline" text={`Measure ${direction} inline edges`} onPress={sample} />
+      </View>
+      <View style={styles.inlineAnchor}>
+        <Select.Root open defaultValue="with-longer-label" modal={false}>
+          <Select.Trigger
+            ref={trigger}
+            testID="inline-trigger"
+            style={[
+              styles.trigger,
+              {
+                alignItems: rtl ? "flex-end" : "flex-start",
+                paddingLeft: rtl ? 28 : 12,
+                paddingRight: rtl ? 12 : 28,
+              },
+            ]}
+          >
+            <Select.Value ref={value} testID="inline-value" style={styles.value}>
+              With longer label
+            </Select.Value>
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner ref={positioner} style={(state) => {
+              side.current = state.side;
+              return styles.positioner;
+            }}>
+              <Select.Popup style={styles.inlinePopup}>
+                <Select.Item value="with-longer-label" style={styles.row}>
+                  <Select.ItemText
+                    ref={itemText}
+                    testID="inline-item"
+                    style={[
+                      styles.value,
+                      {
+                        alignSelf: rtl ? "flex-end" : "flex-start",
+                        paddingLeft: rtl ? 8 : 24,
+                        paddingRight: rtl ? 24 : 8,
+                      },
+                    ]}
+                  >
+                    With longer label
+                  </Select.ItemText>
+                </Select.Item>
+                <Select.Item value="other" style={styles.row}>
+                  <Select.ItemText>Other option</Select.ItemText>
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </View>
+    </DirectionProvider>
+  );
+}
+
+function ManualUnmount({ strict, modal }) {
+  const [open, setOpen] = useState(false);
+  const [stage, setStage] = useState("ready");
+  const actions = useRef(null);
+  const list = useRef(null);
+  const arrowStates = useRef({});
+  const row = { strict, modal };
+  const record = (name, detail = {}) => partial(name, { ...row, ...detail });
+
+  function arrow(direction, state) {
+    if (arrowStates.current[direction] !== state.visible) {
+      arrowStates.current[direction] = state.visible;
+      record("arrow visibility", { direction, visible: state.visible });
+    }
+    return undefined;
+  }
+
+  const listRef = useCallback((element) => {
+    list.current = element;
+    partial("list attachment", { strict, modal, mounted: element != null });
+  }, [strict, modal]);
+
+  const select = (
+    <Select.Root
+      open={open}
+      modal={modal}
+      actionsRef={actions}
+      onOpenChange={(next, details) => {
+        record("open request", { next, reason: details.reason });
+        if (!next) {
+          details.preventUnmountOnClose();
+          requestAnimationFrame(() => {
+            record("imperative unmount", { hadList: list.current != null });
+            actions.current?.unmount();
+            setStage("unmounted");
+          });
+        }
+        setOpen(next);
+      }}
+    >
+      <Select.Trigger
+        testID="manual-trigger"
+        style={styles.trigger}
+        onTouchStart={() => record("trigger contact", { phase: "start" })}
+        onTouchEnd={() => record("trigger contact", { phase: "end" })}
+      >
+        Open
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner alignItemWithTrigger={false} style={styles.positioner}>
+          <Select.Popup testID="manual-popup" style={styles.inlinePopup}>
+            <Select.ScrollUpArrow keepMounted style={(state) => arrow("up", state)} />
+            <Select.List
+              testID="manual-list"
+              render={<ScrollView ref={listRef} style={styles.manualList} />}
+              onContentSizeChange={(_, height) => {
+                if (height === 100) list.current?.scrollTo({ y: 20, animated: false });
+              }}
+              onScroll={({ nativeEvent }) => record("manual scroll", {
+                offset: nativeEvent.contentOffset.y,
+                height: nativeEvent.layoutMeasurement.height,
+                content: nativeEvent.contentSize.height,
+              })}
+            >
+              <Select.Item value="one" style={styles.manualItem}>One</Select.Item>
+              <Select.Item value="two" style={styles.manualItem}>Two</Select.Item>
+            </Select.List>
+            <Select.ScrollDownArrow keepMounted style={(state) => arrow("down", state)} />
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  );
+  return (
+    <>
+      <View style={styles.controls}>
+        <Action id="prime-arrows" text="Open with scroll arrows" onPress={() => {
+          record("controlled open", {});
+          setStage("primed");
+          setOpen(true);
+        }} />
+        <Text testID="manual-stage">{stage}</Text>
+      </View>
+      <View style={styles.manualAnchor}>
+        {strict ? <React.StrictMode>{select}</React.StrictMode> : select}
+      </View>
+    </>
+  );
+}
+
+const partialModes = [
+  ["rtl", "RTL geometry"], ["ltr", "LTR control"], ["hardware", "Hardware ArrowDown"],
+  ["manual-false-false", "Unmount nonmodal"], ["manual-true-false", "Unmount nonmodal Strict"],
+  ["manual-false-true", "Unmount modal"], ["manual-true-true", "Unmount modal Strict"],
+];
+
 export default function App() {
   const [mode, setMode] = useState("keyboard");
+  const [, strict, modal] = mode.split("-");
   return (
     <View style={styles.screen}>
       <PortalHost style={styles.host}>
@@ -239,8 +445,21 @@ export default function App() {
             onPress={() => setMode("keyboard")}
           />
           <Action id="mode-touch" text="Touch and drag mode" onPress={() => setMode("touch")} />
+          <Action id="mode-partials" text="iOS" onPress={() => setMode("partials")} />
         </View>
-        <Replay key={mode} mode={mode} />
+        {mode === "partials" ? (
+          <View style={styles.controls}>
+            {partialModes.map(([id, label]) => (
+              <Action key={id} id={id} text={label} onPress={() => setMode(id)} />
+            ))}
+          </View>
+        ) : mode === "rtl" || mode === "ltr" ? (
+          <InlineAlignment key={mode} direction={mode} />
+        ) : mode.startsWith("manual-") ? (
+          <ManualUnmount key={mode} strict={strict === "true"} modal={modal === "true"} />
+        ) : (
+          <Replay key={mode} mode={mode} />
+        )}
       </PortalHost>
     </View>
   );
@@ -260,6 +479,13 @@ const styles = StyleSheet.create({
   },
   action: { padding: 10, backgroundColor: "#dce8ef", margin: 3 },
   summary: { position: "absolute", top: 218, left: 20 },
+  hardware: { position: "absolute", top: 270, left: 20, width: 230 },
+  keyControl: { height: 96, padding: 6, backgroundColor: "#f2f2f2", fontSize: 16 },
+  inlineAnchor: { position: "absolute", left: 100, top: 280 },
+  inlinePopup: { backgroundColor: "#efeadc", width: 180 },
+  manualAnchor: { position: "absolute", top: 305, left: 20 },
+  manualList: { height: 50, flexGrow: 0 },
+  manualItem: { height: 50, justifyContent: "center" },
   anchor: { position: "absolute", left: 20, bottom: 160 },
   trigger: {
     height: 30,

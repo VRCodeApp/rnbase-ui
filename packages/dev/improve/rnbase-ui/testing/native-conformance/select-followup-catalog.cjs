@@ -372,7 +372,7 @@ const behaviorResiduals = [
   ...residual(
     popupPath,
     [popupAlignment[2]],
-    "The renderer checks unequal measured widths. An iOS controlled-open replay verified exact right-edge alignment with equal-width text; differing device widths and browser CSS remain unverified.",
+    "The renderer and the iOS Fabric replay check unequal measured widths. The native RTL value and selected item share a right edge with the side set to none, and the LTR control shares a left edge. Browser CSS logical padding remains separate.",
   ),
   ...residual(
     rootPath,
@@ -552,7 +552,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [alignedGrowth],
-    "The renderer checks the original keyboard sequence and ScrollView command. The checked-in iOS replay measured popup growth, simultaneous early-row visibility and the final ScrollView offset after fixture-dispatched keys. Physical keyboard delivery and native item focus remain unverified.",
+    "The iOS Fabric replay measured popup growth, simultaneous early-row visibility and the final ScrollView offset after fixture-dispatched keys. Simulator HID moved the native editor's caret after a trigger focus request. The stock trigger did not receive ArrowDown or focus, and OS item focus remains unverified.",
   ),
   ...residual(
     rootPath,
@@ -568,7 +568,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [rootViewport[2]],
-    "Checks both StrictMode rows from native viewport events through manual unmount and reopening. The native fixture closes by Escape. The browser case closes by pressing the trigger.",
+    "Both StrictMode rows have real iOS trigger taps before imperative unmount. Controlled-open controls show both arrows at native offset 20, then clear them on the trigger close before the retained list unmounts. An iOS touch opening suppresses the hover-only arrows, so physical mouse opening remains separate.",
   ),
   ...residual(popupPath, [earlyScroll], viewportLayout),
   ...residual(
