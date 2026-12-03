@@ -1204,6 +1204,11 @@ const behaviorCases = {
 const fieldsetLegendHydration =
   "<Fieldset.Legend /> › sets `aria-labelledby` after hydration without a custom legend id";
 
+const subtreeOverflow =
+  "<ScrollArea.Viewport /> › subtree animations › recomputes overflow after a subtree animation finishes with %s";
+const detachedViewportAnimation =
+  "<ScrollArea.Viewport /> › subtree animations › ignores an animation finishing after its viewport unmounts";
+
 const dedicatedCases = {
   "fieldset/legend/FieldsetLegend.test.tsx": {
     "fieldset-server.native.test.tsx": [
@@ -1691,6 +1696,17 @@ const dedicatedCases = {
     ],
   },
   "scroll-area/viewport/ScrollAreaViewport.test.tsx": {
+    "scroll-area-viewport-animation.native.test.tsx": [
+      "<ScrollArea.Viewport /> › without the Web Animations API › does not throw after mount",
+      {
+        title: subtreeOverflow,
+        parameterTitles: () =>
+          ["no infinite animation", "infinite iterations", "infinite duration"].map((timing) =>
+            subtreeOverflow.replace("%s", timing),
+          ),
+      },
+      detachedViewportAnimation,
+    ],
     "scroll-area.native.test.tsx": [
       "<ScrollArea.Viewport /> › does not use a presentational role on the focusable viewport",
       "<ScrollArea.Viewport /> › data-scrolling attribute › adds [data-scrolling] attribute when viewport is scrolled",
@@ -1713,6 +1729,9 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "scroll-area-viewport-animation.native.test.tsx": {
+    "<ScrollArea.Viewport /> › subtree animations › keeps replacement measurements after changing axes and returning to horizontal": 1,
+  },
   "component-presence-animation.native.test.tsx": {
     "<Tabs.Panel /> › animations › hides a kept panel after its exit and cancels the pending exit on reactivation": 1,
     "<Field.Error /> › animations › ignores a retained exit completion after a field error reopens": 1,
@@ -1836,6 +1855,18 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: "src/scroll-area/viewport/ScrollAreaViewport.test.tsx",
+    title: subtreeOverflow,
+    remaining:
+      "The finite native width animation finishes alongside each infinite-timing variant. Delivering the resulting ScrollView content size updates horizontal overflow. Fabric layout event timing and browser subtree animation enumeration and completion promises remain open.",
+  },
+  {
+    file: "src/scroll-area/viewport/ScrollAreaViewport.test.tsx",
+    title: detachedViewportAnimation,
+    remaining:
+      "A custom native ScrollView defers its measured size until a shared animation completes after unmount. The replacement viewport retains its own measurements. Browser animation enumeration and promise delivery remain open.",
+  },
   ...Object.entries(scrollbarWheelOriginals).map(([title, remaining]) => ({
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
     title: scrollbarWheelTitle(title),

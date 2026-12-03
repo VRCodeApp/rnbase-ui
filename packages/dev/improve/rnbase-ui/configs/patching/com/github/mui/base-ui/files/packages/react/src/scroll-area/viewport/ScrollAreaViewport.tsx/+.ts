@@ -157,6 +157,9 @@ const y = React.useRef<ScrollInstance>(null);
 
 const gestures = React.useRef({ x: false, y: false });
 
+// A custom ScrollView can deliver a deferred measurement after this binding is replaced.
+const measurements = React.useMemo(() => ({ active: true }), [horizontal]);
+
 const pendingScrollbarSnap = React.useRef<{ axis: Axis; offset: number } | null>(null);
 
 const wheelXRef = React.useCallback((node: ScrollInstance | null) => {
@@ -193,11 +196,13 @@ const moveY = useStableCallback((offset: number, settle = false) => {
   });
 
 React.useLayoutEffect(() => {
+    measurements.active = true;
     if (twoAxes || horizontal) commands.current.x = moveX;
     else update("x", { content: 0, viewport: 0, offset: 0 });
     if (!horizontal) commands.current.y = moveY;
     else update("y", { content: 0, viewport: 0, offset: 0 });
     return () => {
+      measurements.active = false;
       if (commands.current.x === moveX) {
         delete commands.current.x;
         gestures.current.x = false;
@@ -211,7 +216,7 @@ React.useLayoutEffect(() => {
         update("y", { content: 0, viewport: 0, offset: 0 });
       }
     };
-  }, [commands, endScroll, horizontal, moveX, moveY, twoAxes, update]);
+  }, [commands, endScroll, horizontal, measurements, moveX, moveY, twoAxes, update]);
 
 const updateScroll = useStableCallback((axis: Axis, event: ScrollEvent) => {
     const { contentOffset, contentSize, layoutMeasurement, responderIgnoreScroll } =
@@ -247,10 +252,12 @@ function scrollProps(axis: Axis): ScrollViewProps {
         contentOffset: axis === "x" ? { x: contentOffset.x, y: 0 } : { x: 0, y: contentOffset.y },
       }),
       onLayout(event) {
+        if (!measurements.active) return;
         const { width, height } = event.nativeEvent.layout;
         update(axis, { viewport: axis === "x" ? width : height });
       },
       onContentSizeChange(width, height) {
+        if (!measurements.active) return;
         update(axis, { content: axis === "x" ? width : height });
         if (axis === outerAxis) onContentSizeChange?.(width, height);
       },
