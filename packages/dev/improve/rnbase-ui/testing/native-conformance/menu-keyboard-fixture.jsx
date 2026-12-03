@@ -77,6 +77,10 @@ function rendererHost(host) {
   return host?._reactInternals?.child?.stateNode ?? host;
 }
 
+export function expectMenuContainsHost(parent, child) {
+  expect(containsRendererHost(hostOf(parent), child)).toBe(true);
+}
+
 function containsRendererHost(host, descendant) {
   const ancestor = rendererHost(host);
   for (let node = rendererHost(descendant); node; node = node.parent) {
@@ -580,7 +584,9 @@ export async function pressMenuKeys(sequence, { requireEditorBinding = false } =
       } else {
         await dispatchMenuHostEvent(target, "keyDown", event);
       }
-      if (!event.isDefaultPrevented()) await editorDefaultKey(target, key);
+      if (!event.isDefaultPrevented() && current.hosts.has(idOf(target))) {
+        await editorDefaultKey(target, key);
+      }
     } else if (key === "Enter" && target.type !== "Text" && target.props.onClick) {
       await dispatchMenuDefaultClick(target, host, tag);
     } else {

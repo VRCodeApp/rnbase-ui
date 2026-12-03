@@ -19,8 +19,9 @@ const {
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
   menuPopupFinalFocus,
+  filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
-  filterPointerSubmenuCases,
+  filterNativePointerCases,
   filterRestoreMatrix,
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,
@@ -294,7 +295,7 @@ const behaviorCases = {
       searchbox: true,
       hiddenClear: true,
       fixtureRef: true,
-      nativeHover: (test) => !filterPointerSubmenuCases.includes(testName(test)),
+      nativeHover: (test) => !filterNativePointerCases.includes(testName(test)),
       hostRoles: ["status"],
       visibleGroupLabels: ["Empty section"],
       measuredCases: [
@@ -539,6 +540,9 @@ const collectionCaseOptions = {
     omitSetup: ["beforeEach"],
     omitDeclarations: ["pressLikeIOSVoiceOver"],
     sourceEdits: withMenuKeyboard({ searchbox: true, nativeHover: true }),
+  },
+  "menu/filter-root/MenuFilterPopup.test.tsx": {
+    sourceEdits: withMenuKeyboard({ searchbox: true }),
   },
   "menu/portal/MenuPortal.test.tsx": {
     sourceEdits: collectionSourceEdits({ nativePortalContainers: ["container"] }),
@@ -922,6 +926,7 @@ const additionalCollectionCases = {
     "Menu filter parts conformance › throws when <Menu.%s> is rendered without a filter provider",
   ],
   "menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx": menuInitialHighlightCases,
+  "menu/filter-root/MenuFilterPopup.test.tsx": [filterPopupCloseKeyMatrix],
   "menu/filter-root/MenuFilterRoot.scoping.test.tsx": [
     ...menuScopingKeyboardCases,
     "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › supports a controlled query",

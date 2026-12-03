@@ -169,8 +169,18 @@ const filterPointerFocusCases = [
   filterPointerEntersSubmenu,
   `${filtering}closes a hover-opened submenu from a virtually focused parent`,
 ];
-const filterPointerSubmenuCases = [
+const filterPopupOwnership = `${filter}focus ownership inside the popup › `;
+const filterPopupKeepsAuxFocus = `${filterPopupOwnership}leaves focus on another control in the popup when the pointer moves`;
+const filterPopupDeferredFocus = `${filterPopupOwnership}opens a hovered submenu without moving focus until the pointer enters it`;
+const filterPopupRtlCloseKey = `${filter}returns focus to the input with the RTL submenu close key`;
+const filterPopupCloseKeyMatrix =
+  "<Menu.Popup /> filter input focus › returns focus with the %s %s close key";
+const filterOpeningQueryKeepsItems = `${filter}opening with a query › keeps the matching items mounted`;
+const filterPreview = `${filtering}prop: autoHighlight › preserves navigation with an inline filter and a highlighted-item preview`;
+const filterNativePointerCases = [
   ...filterPointerFocusCases,
+  filterPopupKeepsAuxFocus,
+  filterPopupDeferredFocus,
   `${filtering}retains the parent highlight when a submenu opens from a pointer`,
   `${filtering}closes the submenu when the query filters out its trigger`,
   `${filtering}uses dialog semantics for a filterable submenu`,
@@ -215,7 +225,10 @@ const menuFilterKeyboardCases = [
   `${filtering}does not reopen a stale submenu with a cross-axis key`,
   filterHiddenComponentText,
   filterHiddenComponentNavigation,
-  ...filterPointerSubmenuCases,
+  ...filterNativePointerCases,
+  filterPopupRtlCloseKey,
+  filterOpeningQueryKeepsItems,
+  filterPreview,
   `${filtering}filters each menu item variant without changing its role`,
   filterSelectOnInput,
   `${filter}leaves modified editing keys to the input while an item is highlighted`,
@@ -246,7 +259,9 @@ const menuSubmenuPointerCases = [
   `${submenuPointer}does not focus a hover-opened input on a %s press`,
   `${submenuPointer}lets keyboard activation enter a hover-opened submenu`,
 ];
+const submenuHoverKeepsHighlight = `${submenu}keeps the automatic highlight when the keyboard enters a hover-opened submenu`;
 const menuSubmenuKeyboardCases = [
+  submenuHoverKeepsHighlight,
   `${submenu}closes with Escape and returns focus to the highlighted trigger`,
   `${submenu}opens with the cross-axis key and focuses the submenu input`,
   `${submenu}closes with the cross-axis close key and returns focus to the trigger`,
@@ -300,6 +315,7 @@ const menuTriggerTimers = [
 
 const initialHighlight = "filterable menu initial highlight › ";
 const menuInitialHighlightCases = [
+  `${initialHighlight}highlights the first enabled action and keeps the input in the arrow loop`,
   `${initialHighlight}highlights the $position enabled action when $key opens the menu`,
   `${initialHighlight}clears the initial highlight when typing and permits an empty result`,
   `${initialHighlight}does not focus the input when opened on hover`,
@@ -418,6 +434,7 @@ const menuNativeKeyboardCases = new Set([
   ...menuSubmenuTriggerCases,
   menuPopupLabelCase,
   menuPopupFinalFocus,
+  filterPopupCloseKeyMatrix,
   ...menuScopingKeyboardCases,
   ...menuSubmenuKeyboardCases,
   ...menuSubmenuPointerCases,
@@ -497,6 +514,9 @@ function menuKeyboardEdits(source, _path, wanted) {
     );
     replace(press.body, "{ await pressMenuPointerType(trigger, pointerType); }");
     edits.push([0, 0, 'import { pressMenuPointerType } from "#menu-keyboard-fixture";\n']);
+  }
+  if (tests.some((test) => testName(test) === filterOpeningQueryKeepsItems)) {
+    edits.push([0, 0, 'import { expectMenuContainsHost } from "#menu-keyboard-fixture";\n']);
   }
   if (tests.some((test) => testName(test) === triggerlessMenubarOutsideFocus)) {
     edits.push([0, 0, 'import { menuBackdropSurfaces } from "#menu-keyboard-fixture";\n']);
@@ -641,6 +661,36 @@ function menuKeyboardEdits(source, _path, wanted) {
       );
       const returnedText = component.body.statements.find(ts.isReturnStatement).expression;
       replace(returnedText, `<Text>{${text(returnedText)}}</Text>`);
+    }
+    if (title === filterPopupKeepsAuxFocus) {
+      const body = test.arguments[1].body;
+      edits.push([
+        body.getStart(source) + 1,
+        body.getStart(source) + 1,
+        "const onPointerMove = vi.fn();",
+      ]);
+      const popup = findAll(test, ts.isJsxOpeningElement).find(
+        (node) => text(node.tagName) === "Menu.Popup",
+      );
+      edits.push([popup.tagName.end, popup.tagName.end, " onPointerMove={onPointerMove}"]);
+    }
+    if (
+      [filterPopupKeepsAuxFocus, filterPopupRtlCloseKey, filterPopupCloseKeyMatrix].includes(title)
+    ) {
+      const button = findAll(test, ts.isJsxElement).find(
+        (node) => text(node.openingElement.tagName) === "button",
+      );
+      replace(
+        button,
+        `<Pressable accessibilityRole="button" focusable data-test-menu-host="filter-auxiliary" ref={observeMenuHost("filter-auxiliary", false)}><Text>${button.children.map(text).join("")}</Text></Pressable>`,
+      );
+    }
+    if (title === filterPreview) {
+      const preview = findAll(test, ts.isJsxElement).find(
+        (node) => text(node.openingElement.tagName) === "div",
+      );
+      replace(preview.openingElement.tagName, "Text");
+      replace(preview.closingElement.tagName, "Text");
     }
     if (title === filterControlledOutsideFocus) {
       const outside = findAll(test, ts.isJsxElement).find(
@@ -860,7 +910,13 @@ function menuKeyboardEdits(source, _path, wanted) {
         } else if (
           [...filterPointerFocusCases, filterControlledOutsideFocus, filterRestoreMatrix].includes(
             title,
-          )
+          ) ||
+          [
+            filterPopupKeepsAuxFocus,
+            filterPopupDeferredFocus,
+            filterPopupRtlCloseKey,
+            filterPopupCloseKeyMatrix,
+          ].includes(title)
         ) {
           edits.push([
             arg.end,
@@ -871,6 +927,7 @@ function menuKeyboardEdits(source, _path, wanted) {
           [
             filterHiddenComponentText,
             filterHiddenComponentNavigation,
+            filterOpeningQueryKeepsItems,
             ...filterRenderedTextCases,
           ].includes(title)
         ) {
@@ -888,6 +945,8 @@ function menuKeyboardEdits(source, _path, wanted) {
         call.arguments.length === 2
       ) {
         replace(call, `renderMenuKeyboard(render, ${text(arg)})`);
+      } else if (title === filterOpeningQueryKeepsItems && name === "expect.toContainElement") {
+        replace(call, `expectMenuContainsHost(rename, ${text(arg)})`);
       } else if (name === "ReactDOM.flushSync" && call.arguments.length === 1) {
         replace(call, `(${text(arg)})()`);
       } else if (pointerTiming && name === "clock.tick") {
@@ -902,7 +961,7 @@ function menuKeyboardEdits(source, _path, wanted) {
           filterRestoreAfterEscape,
           filterRtlSubmenu,
           filterMoreLevels,
-          ...filterPointerSubmenuCases,
+          ...filterNativePointerCases,
         ].includes(title) &&
         name === "fireEvent.mouseMove"
       ) {
@@ -913,10 +972,20 @@ function menuKeyboardEdits(source, _path, wanted) {
             'await moveMenuPointer(submenuInput, { pointerType: "touch" }); expectMenuFocus(parentInput, false);',
           ]);
         }
-        replace(call, `await moveMenuPointer(${text(arg)})`);
-      } else if (filterPointerSubmenuCases.includes(title) && name === "user.hover") {
-        replace(call.expression, "hoverMenuPointer");
-      } else if (menuSubmenuPointerCases.includes(title) && name === "user.hover") {
+        replace(
+          call,
+          title === filterPopupKeepsAuxFocus
+            ? `expectMenuFocus(auxiliary, false); await moveMenuPointer(${text(arg)}); expect(onPointerMove).toHaveBeenCalledTimes(1)`
+            : `await moveMenuPointer(${text(arg)})`,
+        );
+      } else if (
+        [
+          ...filterNativePointerCases,
+          ...menuSubmenuPointerCases,
+          submenuHoverKeepsHighlight,
+        ].includes(title) &&
+        name === "user.hover"
+      ) {
         replace(call.expression, "hoverMenuPointer");
       } else if (menuSubmenuPointerCases.includes(title) && name === "fireEvent.click") {
         replace(call, 'await dispatchMenuHostKey(trigger, { key: "Enter" }, "keyDown")');
@@ -1178,6 +1247,13 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (name === "fireEvent.keyDown" || name === "fireEvent.keyUp") {
         const phase = name === "fireEvent.keyDown" ? "keyDown" : "keyUp";
         const awaitEvent = ts.isAwaitExpression(call.parent) ? "" : "await ";
+        if (title === filterPopupCloseKeyMatrix) {
+          edits.push([
+            call.getStart(source),
+            call.getStart(source),
+            'await dispatchMenuHostKey(action, { key: "F1" }, "keyDown"); expectMenuFocus(action, false);',
+          ]);
+        }
         replace(
           call,
           `${awaitEvent}dispatchMenuHostKey(${call.arguments.map(text).join(", ")}, "${phase}")`,
@@ -1347,8 +1423,9 @@ module.exports = {
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
   menuPopupFinalFocus,
+  filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
-  filterPointerSubmenuCases,
+  filterNativePointerCases,
   filterRestoreMatrix,
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,
