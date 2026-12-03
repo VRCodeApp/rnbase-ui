@@ -270,7 +270,11 @@ const filterNativePointerCases = [
   `${filtering}uses dialog semantics for a filterable submenu`,
 ];
 const filterSelectOnInput = `${filtering}filters items and selects the active item while focus remains on the input`;
+const filterComposingEnter = `${filtering}does not activate the highlighted item when Enter commits an IME composition`;
+const filterComposingArrow = `${filtering}does not forward submenu navigation keys while composing text`;
+const menuFilterCompositionKeys = [filterComposingEnter, filterComposingArrow];
 const menuFilterKeyboardCases = [
+  ...menuFilterCompositionKeys,
   `${filtering}keeps Home and End as caret keys until an item is highlighted`,
   `${filtering}keeps the caret keys while a query is highlighted automatically`,
   `${filtering}keeps the caret keys after navigating to an item while the query is not empty`,
@@ -1738,6 +1742,18 @@ function menuKeyboardEdits(source, _path, wanted) {
           call,
           'await expect(sendMenuPointer(item, "pointerDown")).resolves.toBeUndefined(); expect(onPointerDown).toHaveBeenCalledTimes(1)',
         );
+      } else if (title === filterComposingEnter && name === "expect.not.toHaveBeenCalled") {
+        edits.push([
+          call.parent.end,
+          call.parent.end,
+          'expectMenuFocus(input, false); await pressMenuKeys("[Enter]"); expect(onClick).toHaveBeenCalledTimes(1);',
+        ]);
+      } else if (title === filterComposingArrow && name === "expect.toBe" && text(arg) === "null") {
+        edits.push([
+          call.parent.end,
+          call.parent.end,
+          'expectMenuFocus(input, false); await pressMenuKeys("[ArrowRight]", { requireEditorBinding: true }); await queryNativeRole("findByRole", "textbox", { name: "Filter folders" });',
+        ]);
       } else if (
         title === triggerRelayModified &&
         name === "user.keyboard" &&
@@ -2019,6 +2035,7 @@ module.exports = {
   menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
+  menuFilterCompositionKeys,
   filterNativePointerCases,
   filterHoverOwnershipCases,
   filterPopupReturnsAfterTap,

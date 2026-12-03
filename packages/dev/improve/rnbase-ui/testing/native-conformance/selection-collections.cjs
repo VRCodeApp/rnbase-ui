@@ -29,6 +29,7 @@ const {
   menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
+  menuFilterCompositionKeys,
   filterNativePointerCases,
   filterHoverOwnershipCases,
   filterPopupReturnsAfterTap,
@@ -2257,6 +2258,14 @@ behaviorResiduals.push({
   remaining:
     "The native renderer holds the ending submenu through preventUnmountOnClose, checks externally filtered rows and the query, and releases through the public unmount action. Browser CSS keyframes and animation completion remain separate.",
 });
+behaviorResiduals.push(
+  ...menuFilterCompositionKeys.map((title) => ({
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer verifies that the composition-marked keys are ignored and that ordinary Enter or ArrowRight still works. Native IME key delivery and browser composition events remain separate checks.",
+  })),
+);
 behaviorResiduals.push(
   ...menuPopupBoundaryCases.map((title) => ({
     file: "src/menu/popup/MenuPopup.test.tsx",
