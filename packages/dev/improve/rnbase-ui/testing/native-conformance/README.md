@@ -214,9 +214,13 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `d3677d2d` passed 11,351 renderer tests across 771 suites. The audit matched 10,734 upstream product executions, 609 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `a176bf9d` passed 11,357 renderer tests across 773 suites. The audit matched 10,740 upstream product executions, 609 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,326 upstream declarations, including 8,760 public and 566 private cases. Of these, 6,676 have complete native equivalents and 2,650 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,329 upstream declarations, including 8,760 public and 569 private cases. Of these, 6,678 have complete native equivalents and 2,651 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+When a child Menu or Popover closes on Tab, all four forward and backward routes preserve the surrounding modal Dialog. The previous Android implementation moved Shift+Tab focus into the portaled child. The repaired scope finds the registered trigger in the Dialog window and wraps to the other Dialog button. The mounted Android tests measure system focus and the packed renderer checks child dismissal. Installed Fabric key delivery and iOS traversal remain open. [Dialog focus replay](android-focus-scope/README.md)
+
+Two private NumberField tests now run the shipped bounds calculation against the public ScrubArea's Fabric ref. A 20-point square at (100,100) expands to (50,50)–(170,170) for a 100-point teleport distance and stays at (100,100)–(120,120) for zero. The renderer supplies layout geometry through NativeDOM. VisualViewport, the document fallback and browser cursor teleportation have separate coverage. [Fabric bounds tests](number-field-viewport-rect.native.test.tsx)
 
 All four initial live-region declarations have native tests. The unattached ref preserves the original status text. A delayed iOS region queues its message once, and Android exposes the nonempty status label and retains updated text across first layout and the 200 ms checkpoint. Three declarations retain DOM text-node assertions. [Live-region tests](utility-initial-live-region.native.test.tsx)
 
@@ -350,7 +354,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          298 |                     364 |
+| Browser-only                             |          295 |                     358 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
