@@ -3,7 +3,14 @@ import { definePatch } from "#patch";
 import { createComboboxesEdits } from "#comboboxes";
 export default definePatch({
   native: (root, file) => {
-    const { edits, replace, after, property, pair } = createComboboxesEdits(root, file);
+    const { edits, replace, after, from, method, property, pair } = createComboboxesEdits(
+      root,
+      file,
+    );
+    after(
+      from("../internals/itemEquality"),
+      "\nimport { isNativeKeyboardActivation } from '../internals/nativeKeyboardEvent.native';\nimport { REASONS } from '../internals/reasons';",
+    );
     after(
       property("popupElementId"),
       ";\n  listId: string | undefined;\n  activeItemId: string | undefined",
@@ -26,6 +33,17 @@ export default definePatch({
     );
     edits.push(
       property("requestSubmit").field("type")!.replace(": (event: React.SyntheticEvent) => void"),
+    );
+    after(
+      method("isOpenChangeIgnored"),
+      `
+
+  protected prepareOpenChange(nextOpen: boolean, details: AriaCombobox.OpenChangeEventDetails) {
+    const state = super.prepareOpenChange(nextOpen, details);
+    const keyboardPress = (details.reason === REASONS.triggerPress || details.reason === REASONS.itemPress) &&
+      isNativeKeyboardActivation(details.event);
+    return keyboardPress ? { ...state, instantType: 'click' as const } : state;
+  }`,
     );
     return root.commitEdits(edits);
   },

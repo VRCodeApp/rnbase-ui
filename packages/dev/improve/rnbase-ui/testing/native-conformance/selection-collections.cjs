@@ -1224,7 +1224,21 @@ const selectPopupInstantCases = [
   "controlled `open` prop › is removed when the prop reopens the popup during a dismissal",
 ].map((title) => `<Select.Popup /> › data-instant › ${title}`);
 
+const comboboxPopupInstantCases = [
+  'is "dismiss" when Escape closes the popup',
+  'stays "dismiss" on the popup while the exit animation runs',
+  'is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup',
+  'is "click" when Enter selects the highlighted item',
+  "is removed when a controlled `open` reopens the popup after a dismissal",
+  'controlled `open` prop › stays "dismiss" when the parent accepts an Escape close',
+  "controlled `open` prop › is removed when the prop closes a popup that a keyboard press opened",
+  "controlled `open` prop › is removed when the prop reopens the popup during a dismissal",
+].map((title) => `<Combobox.Popup /> › data-instant › ${title}`);
+
 const dedicatedCases = {
+  "combobox/popup/ComboboxPopup.test.tsx": {
+    "combobox-popup-lifecycle.native.test.tsx": comboboxPopupInstantCases,
+  },
   [selectPopupInstantPath]: {
     "select-popup-lifecycle.native.test.tsx": selectPopupInstantCases,
   },
@@ -1547,6 +1561,15 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...comboboxPopupInstantCases.map((title) => ({
+    file: "src/combobox/popup/ComboboxPopup.test.tsx",
+    title,
+    remaining: /exit animation|controlled `open` prop/.test(title)
+      ? "The renderer verifies transition state using the public native popup lifecycle. CSS animation timing and physical hardware keys remain unverified."
+      : "The renderer delivers the keyboard event to the native host. Physical hardware delivery remains unverified.",
+  })),
+);
 behaviorResiduals.push(
   ...[
     [

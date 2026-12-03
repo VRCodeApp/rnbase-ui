@@ -1,0 +1,246 @@
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { act, screen, waitFor } from "@testing-library/react-native";
+import { createRef, useState, type RefObject } from "react";
+import { Pressable, Text } from "react-native";
+
+const { renderFixture } = require("#fixture");
+const {
+  comboboxEditingRef,
+  comboboxKeyboard,
+  focusComboboxHost,
+  renderComboboxEditing,
+} = require("#combobox-editing-fixture");
+
+function getPopup() {
+  return screen.getByTestId("popup", { includeHiddenElements: true });
+}
+
+function getInput() {
+  return screen.getByTestId("input", { includeHiddenElements: true });
+}
+
+function Scenario({
+  actionsRef,
+  controlled = false,
+  retainClose = false,
+  defaultOpen = false,
+  keepMounted = false,
+  onOpenChange,
+  record,
+}: {
+  actionsRef?: RefObject<Combobox.Root.Actions | null>;
+  controlled?: boolean;
+  retainClose?: boolean;
+  defaultOpen?: boolean;
+  keepMounted?: boolean;
+  onOpenChange?: Combobox.Root.Props<string>["onOpenChange"];
+  record?: (state: Combobox.Popup.State) => void;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <>
+      {controlled && (
+        <>
+          <Pressable testID="external-open" onPress={() => setOpen(true)}>
+            <Text>Open externally</Text>
+          </Pressable>
+          <Pressable testID="external-close" onPress={() => setOpen(false)}>
+            <Text>Close externally</Text>
+          </Pressable>
+        </>
+      )}
+      <Combobox.Root
+        items={["Apple", "Banana"]}
+        actionsRef={actionsRef}
+        {...(controlled ? { open } : { defaultOpen })}
+        onOpenChange={(next, details) => {
+          if (!next && retainClose) details.preventUnmountOnClose();
+          onOpenChange?.(next, details);
+          if (controlled && !details.isCanceled) setOpen(next);
+        }}
+      >
+        <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+        <Combobox.Trigger testID="trigger" ref={comboboxEditingRef("trigger", false)}>
+          Open
+        </Combobox.Trigger>
+        <Combobox.Portal keepMounted={keepMounted}>
+          <Combobox.Positioner testID="positioner">
+            <Combobox.Popup
+              testID="popup"
+              style={(state) => {
+                if (!state.open) record?.(state);
+                return undefined;
+              }}
+            >
+              <Combobox.List>
+                {(item: string) => (
+                  <Combobox.Item key={item} value={item}>
+                    {item}
+                  </Combobox.Item>
+                )}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </>
+  );
+}
+
+async function openWithKeyboard() {
+  await focusComboboxHost(screen.getByTestId("trigger"));
+  await comboboxKeyboard("{Enter}");
+  expect(getPopup()).toHaveProp("data-open", "");
+}
+
+function expectClosed() {
+  expect(screen.queryByTestId("popup", { includeHiddenElements: true })).toBeNull();
+}
+
+describe("<Combobox.Popup />", () => {
+  describe("data-instant", () => {
+    it('is "dismiss" when Escape closes the popup', async () => {
+      const record = jest.fn<void, [Combobox.Popup.State]>();
+      const onOpenChange = jest.fn();
+      const { user } = await renderComboboxEditing(
+        renderFixture,
+        <Scenario record={record} onOpenChange={onOpenChange} />,
+      );
+      await user.press(getInput());
+      expect(getPopup()).toHaveProp("data-open", "");
+      expect(getPopup()).not.toHaveProp("data-instant");
+      record.mockClear();
+
+      await comboboxKeyboard("{Escape}");
+
+      await waitFor(expectClosed);
+      expect(record.mock.calls[0]?.[0].instant).toBe("dismiss");
+      expect(onOpenChange).toHaveBeenCalledTimes(2);
+      expect(onOpenChange).toHaveBeenLastCalledWith(
+        false,
+        expect.objectContaining({ reason: "escape-key" }),
+      );
+    });
+
+    it('stays "dismiss" on the popup while the exit animation runs', async () => {
+      const actionsRef = createRef<Combobox.Root.Actions>();
+      await renderComboboxEditing(
+        renderFixture,
+        <Scenario defaultOpen retainClose actionsRef={actionsRef} />,
+      );
+      expect(getPopup()).not.toHaveProp("data-instant");
+      await focusComboboxHost(getInput());
+
+      await comboboxKeyboard("{Escape}");
+
+      expect(getPopup()).toHaveProp("data-ending-style", "");
+      expect(getPopup()).toHaveProp("data-instant", "dismiss");
+      await act(() => actionsRef.current!.unmount());
+      await waitFor(expectClosed);
+    });
+
+    it('is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup', async () => {
+      const onOpenChange = jest.fn();
+      await renderComboboxEditing(renderFixture, <Scenario onOpenChange={onOpenChange} />);
+      await openWithKeyboard();
+
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenCalledWith(
+        true,
+        expect.objectContaining({
+          reason: "trigger-press",
+          event: expect.objectContaining({ key: "Enter" }),
+        }),
+      );
+      expect(getPopup()).toHaveProp("data-instant", "click");
+      expect(screen.getByTestId("positioner")).toHaveProp("data-instant", "click");
+    });
+
+    it('is "click" when Enter selects the highlighted item', async () => {
+      const record = jest.fn<void, [Combobox.Popup.State]>();
+      const onClose = jest.fn();
+      const { user } = await renderComboboxEditing(
+        renderFixture,
+        <Scenario
+          record={record}
+          onOpenChange={(open, details) => {
+            if (!open) onClose(details.reason);
+          }}
+        />,
+      );
+      await user.press(getInput());
+      await comboboxKeyboard("{ArrowDown}");
+      expect(getPopup()).not.toHaveProp("data-instant");
+      record.mockClear();
+
+      await comboboxKeyboard("{Enter}");
+
+      expect(getInput()).toHaveDisplayValue("Apple");
+      await waitFor(expectClosed);
+      expect(record.mock.calls[0]?.[0].instant).toBe("click");
+      expect(onClose.mock.calls).toEqual([["item-press"]]);
+    });
+
+    it("is removed when a controlled `open` reopens the popup after a dismissal", async () => {
+      const { user } = await renderComboboxEditing(renderFixture, <Scenario controlled />);
+      await user.press(getInput());
+      await comboboxKeyboard("{Escape}");
+      await waitFor(expectClosed);
+
+      await user.press(screen.getByTestId("external-open"));
+
+      expect(getPopup()).toHaveProp("data-open", "");
+      expect(getPopup()).not.toHaveProp("data-instant");
+    });
+
+    describe("controlled `open` prop", () => {
+      it('stays "dismiss" when the parent accepts an Escape close', async () => {
+        const actionsRef = createRef<Combobox.Root.Actions>();
+        await renderComboboxEditing(
+          renderFixture,
+          <Scenario controlled retainClose actionsRef={actionsRef} />,
+        );
+        await openWithKeyboard();
+
+        await comboboxKeyboard("{Escape}");
+
+        expect(getPopup()).toHaveProp("data-ending-style", "");
+        expect(getPopup()).toHaveProp("data-instant", "dismiss");
+        await act(() => actionsRef.current!.unmount());
+        await waitFor(expectClosed);
+      });
+
+      it("is removed when the prop closes a popup that a keyboard press opened", async () => {
+        const record = jest.fn<void, [Combobox.Popup.State]>();
+        const { user } = await renderComboboxEditing(
+          renderFixture,
+          <Scenario controlled keepMounted record={record} />,
+        );
+        await openWithKeyboard();
+        expect(getPopup()).toHaveProp("data-instant", "click");
+        record.mockClear();
+
+        await user.press(screen.getByTestId("external-close"));
+
+        const closing = record.mock.calls.find(([state]) => state.transitionStatus === "ending");
+        expect(closing?.[0]).toEqual(expect.objectContaining({ open: false, instant: undefined }));
+        expect(getPopup()).not.toHaveProp("data-instant");
+      });
+
+      it("is removed when the prop reopens the popup during a dismissal", async () => {
+        const { user } = await renderComboboxEditing(
+          renderFixture,
+          <Scenario controlled retainClose />,
+        );
+        await openWithKeyboard();
+        await comboboxKeyboard("{Escape}");
+        expect(getPopup()).toHaveProp("data-ending-style", "");
+
+        await user.press(screen.getByTestId("external-open"));
+
+        expect(getPopup()).toHaveProp("data-open", "");
+        expect(getPopup()).not.toHaveProp("data-instant");
+      });
+    });
+  });
+});
