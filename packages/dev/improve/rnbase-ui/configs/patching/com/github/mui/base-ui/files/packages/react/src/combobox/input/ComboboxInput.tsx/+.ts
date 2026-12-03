@@ -30,7 +30,7 @@ import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocus
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill } from '../../internals/NativeTextInputAutofill.native';
-import { nativeComboboxBoundaryProps, nativeComboboxContains, setNativeComboboxInputFocused } from '../utils/nativeCombobox.native';
+import { nativeComboboxBoundaryProps, nativeComboboxContains, setNativeComboboxInputFocused, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';
 import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './nativeComboboxInputProps.native';`,
     );
     after(
@@ -53,7 +53,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     );
     after(
       find("const store = useComboboxRootContext();"),
-      "\n  const autofillTargetRef = React.useRef<HTMLInputElement | null>(null);",
+      "\n  const autofillTargetRef = React.useRef<HTMLInputElement | null>(null);\n  const touchScrollLockProps = useNativeComboboxTouchScrollLock(store, 'input');",
     );
     replace(
       "[forwardedRef, store.context.inputRef, setInputElement]",
@@ -100,7 +100,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     );
     after(
       pair("aria-labelledby", "fieldLabelId"),
-      ",\n        ...nativeComboboxBoundaryProps(store),\n        'aria-label': hasPositionerParent ? undefined : accessibilityLabel",
+      ",\n        ...nativeComboboxBoundaryProps(store),\n        ...touchScrollLockProps,\n        'aria-label': hasPositionerParent ? undefined : accessibilityLabel",
     );
     removeProperty(method("onCompositionStart"));
     removeProperty(method("onCompositionEnd"));

@@ -13,7 +13,7 @@ import { REASONS } from "../../internals/reasons";
 import { getHighlightReason } from "../../utils/getHighlightReason";
 import { nativePopupItemMetadata, nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
-import { markNativePortalTouch, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
+import { markNativePortalTouch, useNativePortalTouchScrollLock, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import type { DialogStore } from "../../dialog/store/DialogStore";
 import type { ComboboxStore } from "../store";
 
@@ -218,6 +218,25 @@ export function nativeComboboxBoundaryProps(store: ComboboxStore) {
   const markTouch = (event: GestureResponderEvent) =>
     markNativePortalTouch(event, store.interactions);
   return { onTouchStart: markTouch, onTouchEnd: markTouch };
+}
+
+export function useNativeComboboxTouchScrollLock(
+  store: ComboboxStore,
+  source: "group" | "input" | "trigger",
+) {
+  const open = store.useState("open");
+  const modal = store.useState("modal");
+  const openMethod = store.useState("openMethod");
+  const group = store.useState("inputGroupElement");
+  const input = store.useState("inputElement");
+  const trigger = store.useState("triggerElement");
+  const positioner = store.useState("positionerElement");
+  // Follow the Combobox backdrop's cutout, which normally exposes the external editor.
+  const cutout = group ?? input ?? trigger;
+  const ownsCutout = source === (group ? "group" : input ? "input" : "trigger");
+  return useNativePortalTouchScrollLock(
+    store.interactions, open && modal && openMethod === "touch" && ownsCutout, cutout, positioner,
+  );
 }
 
 export function nativeComboboxHighlightReason(event?: Event | React.SyntheticEvent) {
