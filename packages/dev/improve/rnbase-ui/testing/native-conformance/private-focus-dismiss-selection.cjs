@@ -259,7 +259,11 @@ const dismissInteractionCases = new Map([
   ],
   [
     "useDismiss › outsidePressEvent: intentional › keyboard-generated outside click without a prior press closes",
-    "The native host accepts the empty click payload used by Android ViewGroup activation and records one outside close without a preceding contact. The physical keyboard or accessibility action that delivers that click remains unobserved.",
+    "The native host accepts the empty click payload used by Android ViewGroup activation and records one outside close without a preceding contact. Hardware keyboard delivery remains unobserved for this row.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › press-less outside click reporting a pointer type closes",
+    "Two retained Android TalkBack trials activated a focused sibling from blank space without a preceding app touch or pointer event. The identity matched across native capture, target, bubble and one outside-press close. The renderer replays the recorded untyped payload. The original browser MouseEvent on document.body with pointerType mouse and detail zero remains separate.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › pointerdown-only press while open allows the outside click to close",
@@ -485,11 +489,6 @@ function disposition(file, title) {
     if (title.endsWith("inside click then programmatic outside click closes")) {
       return browserOnly(
         "The original dispatches a DOM programmatic click to document.body. The renderer has no public native equivalent for that target and dispatch.",
-      );
-    }
-    if (title.endsWith("press-less outside click reporting a pointer type closes")) {
-      return unported(
-        "The mounted native PortalHost rejects an unpaired pointer-backed mouse click even when detail is zero, and accepts a stock Android ViewGroup click without pointer fields. The original browser MouseEvent uses detail to identify a pointer-typed assistive activation without a prior press. Equivalent assistive delivery in a native event remains unobserved.",
       );
     }
     return unported(

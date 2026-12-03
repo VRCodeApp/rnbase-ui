@@ -365,6 +365,25 @@ describe("useDismiss", () => {
       expect(screen.queryByTestId("popup")).toBeNull();
     });
 
+    it("press-less outside click reporting a pointer type closes", async () => {
+      const { activationRuns } = require("#dismiss-talkback-evidence") as {
+        activationRuns: { events: { phase: string; sample?: { keys: string[] } }[] }[];
+      };
+      expect(activationRuns).toHaveLength(2);
+      for (const { events } of activationRuns) {
+        const capture = events.find(({ phase }) => phase === "host.click.capture");
+        expect(capture?.sample?.keys).toEqual(["target", "timeStamp"]);
+      }
+
+      const onChange = jest.fn();
+      const outside = await renderPointerDismiss(onChange);
+      // Replay the native payload recorded for the TalkBack gesture at the mounted host.
+      const activation = { target: nativePublicHost(outside)._nativeTag, timeStamp: 45 };
+      const delivered = await deliverPressEvent(outside, "Click", activation);
+      expectPointerDismiss(onChange, delivered);
+      expect(screen.queryByTestId("popup")).toBeNull();
+    });
+
     it("requires mouse contact history for a pointer-backed click with detail zero", async () => {
       const onChange = jest.fn();
       const outside = await renderPointerDismiss(onChange);
@@ -373,9 +392,7 @@ describe("useDismiss", () => {
       expect(onChange).not.toHaveBeenCalled();
       expect(screen.getByTestId("popup")).toBeVisible();
 
-      // Stock Android ViewGroupClickEvent contributes neither a pointer identity nor a count.
-      const stock = { target: nativePublicHost(outside)._nativeTag, timeStamp: 45 };
-      expectPointerDismiss(onChange, await deliverPressEvent(outside, "Click", stock));
+      expectPointerDismiss(onChange, await clickWithMouse(outside));
       expect(screen.queryByTestId("popup")).toBeNull();
     });
 
