@@ -30,7 +30,7 @@ export function useNativeDrawerKeyboardScroll(
     revision.current += 1;
   });
 
-  const align = useStableCallback((version: number) => {
+  const align = useStableCallback((version: number, beforeScroll?: number) => {
     if (!enabled || version !== revision.current) return;
     const scroll = ref.current;
     const container = scroll?.getNativeScrollRef();
@@ -99,7 +99,19 @@ export function useNativeDrawerKeyboardScroll(
         }
         if (!manual.current && Math.abs(delta) > ROUNDING_TOLERANCE) {
           const scrollTop = container.scrollTop ?? offset.current;
-          scroll.scrollTo({ y: Math.max(0, scrollTop + delta), animated: false });
+          const target = Math.max(0, scrollTop + delta);
+          if (
+            Math.abs(target - scrollTop) <= ROUNDING_TOLERANCE ||
+            (beforeScroll != null && Math.abs(scrollTop - beforeScroll) > ROUNDING_TOLERANCE)
+          ) {
+            return;
+          }
+          scroll.scrollTo({ y: target, animated: false });
+          if (beforeScroll == null) {
+            // A native focus reveal can cancel a simultaneous scroll command. Re-measure
+            // once after giving the host a chance to report scroll progress.
+            frame.request(() => frame.request(() => align(version, scrollTop)));
+          }
         }
       });
     });

@@ -6,6 +6,7 @@ const swipeArea = "drawer/swipe-area/DrawerSwipeArea.test.tsx";
 const provider = "drawer/provider/DrawerProvider.test.tsx";
 const popup = "drawer/popup/DrawerPopup.test.tsx";
 const root = "drawer/root/DrawerRoot.test.tsx";
+const keyboardProvider = "drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx";
 const nativeModules = "../../../../../../../npm/@rnbase-ui/react/dist/native";
 const viewportTitles = [
   "keeps damped snap-point styles when a duplicate-coordinate pointermove arrives",
@@ -368,7 +369,30 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "clears nested swiping when a nested drawer swipe is reversed before release",
     "does not start swipe dismissal when closing the snap point is canceled",
   ];
+  const reopenTitle = "clears kept-mounted swipe state before descendant layout effects on reopen";
+  const androidRetryTitle =
+    "alignment on Android › re-issues a canceled alignment scroll within a few frames";
+  const keyboardResiduals = {
+    "adds keyboard scroll slack to a potential scroll ancestor for textareas":
+      "Verifies that the native ancestor receives the slack while the multiline field keeps its own size and padding. The actual iOS and Android IME and content geometry remain device checks.",
+    "adds keyboard scroll slack to the scroll container, not an overflowing textarea":
+      "Checks the ancestor spacer and scroll command with a fixed-height multiline field containing forty lines. Native text layout, internal TextInput scrolling and IME overlay remain device checks.",
+    "releases keyboard inset and scroll slack after focus leaves the field (pointerdown: %s)":
+      "Both focus-transfer rows preserve slack and offset in the triggering event, then clear slack while the keyboard remains visible. Browser viewport CSS, exact next-frame timing and native tap hit testing remain open.",
+    "does not restart a progressing or settled reduced-motion alignment scroll":
+      "Native sends a nonanimated command and does not repeat it with progressing or settled measured offsets. OS scroll delivery and the browser media query remain outside this fixture.",
+    "re-issues the alignment scroll when a delayed realign pass finds it stalled":
+      "Direct focus transfer reissues a nonanimated command when the measured scroller has not moved. Browser centering and OS cancellation of the first command remain unverified.",
+    "restores slack from a removed scroll container before adjusting a new one":
+      "The old native scroller and its slack unmount before the new owner receives slack. Browser inline styles and overflow anchoring on a detached host are outside this fixture.",
+    [androidRetryTitle]:
+      "The Android keyboard-event branch reissues one nonanimated command for a stationary scroller within four frames. The Android OS cancel/reveal race and browser viewport remain unverified.",
+  };
   const nestPopupResiduals = {
+    "keeps a fixed height applied while a nested drawer closes":
+      "At the first commit without the child, the native parent publishes its independent measured height and keeps the corresponding snap translation while the exit is retained. The browser inline height animation and OS layout delivery remain open.",
+    "restores a fixed height before nested state when reopening a nested drawer":
+      "The first native commit with a reopened child already uses the parent's measured snap translation. Browser inline style ordering and actual native layout remain open.",
     "keeps the last measured popup height while nested content stretches it":
       "Native checks the parent snap translation at layout, while its nested drawer stretches it, and after an independent resize. Actual Yoga layout delivery remains a device check.",
     "includes border size in frontmost height CSS variable for nested drawers":
@@ -383,7 +407,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "drawer-scroll-gestures.native.test.tsx": scrollTitles.map(
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
-    "drawer-nested-ownership.native.test.tsx": nestedViewportTitles.map(
+    "drawer-nested-ownership.native.test.tsx": [...nestedViewportTitles, reopenTitle].map(
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
   };
@@ -392,6 +416,16 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "drawer-nested-ownership.native.test.tsx": Object.keys(nestPopupResiduals).map(
       (title) => `<Drawer.Popup /> › ${title}`,
     ),
+  };
+  const keyboardFixture = "drawer-keyboard.native.test.tsx";
+  dedicatedCases[keyboardProvider] = {
+    ...dedicatedCases[keyboardProvider],
+    [keyboardFixture]: [
+      ...dedicatedCases[keyboardProvider][keyboardFixture],
+      ...Object.keys(keyboardResiduals).map(
+        (title) => `<Drawer.VirtualKeyboardProvider /> › ${title}`,
+      ),
+    ],
   };
   nativeContracts["drawer-scroll-gestures.native.test.tsx"] = {
     "keeps an unattributed snap gesture with a cross-axis native ScrollView": 1,
@@ -410,6 +444,17 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `<Drawer.Popup /> › ${title}`,
       remaining,
     })),
+    ...Object.entries(keyboardResiduals).map(([title, remaining]) => ({
+      file: `src/${keyboardProvider}`,
+      title: `<Drawer.VirtualKeyboardProvider /> › ${title}`,
+      remaining,
+    })),
+    {
+      file: `src/${viewport}`,
+      title: `<Drawer.Viewport /> › ${reopenTitle}`,
+      remaining:
+        "A native responder swipe followed by controlled reopen clears dismiss state and translation on the same retained host before its first open layout effect. Browser imperative CSS mutation and device responder delivery remain open.",
+    },
     {
       file: `src/${provider}`,
       title: "<Drawer.Provider /> › synchronizes and restores visual state on Drawer.Indent",

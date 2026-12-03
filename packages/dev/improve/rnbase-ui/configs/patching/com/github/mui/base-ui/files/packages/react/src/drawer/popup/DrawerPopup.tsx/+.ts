@@ -236,7 +236,7 @@ React.useLayoutEffect(() => () => onPopupHeightChange(0), [onPopupHeightChange])
     open,
     nested,
     nestedDrawerOpen,
-    transitionStatus,
+    transitionStatus: open && transitionStatus === "ending" ? "starting" : transitionStatus,
     swipeDirection,
     nestedDrawerSwiping: nestedSwiping,
     swipeProgress,

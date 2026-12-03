@@ -139,9 +139,187 @@ describe("<Drawer.Viewport />", () => {
     expect(popup).not.toHaveProp("data-ending-style");
     expect(popup).not.toHaveProp("data-swipe-dismiss");
   });
+
+  it("clears kept-mounted swipe state before descendant layout effects on reopen", async () => {
+    const commits: Array<{
+      transform: unknown;
+      dismissed: unknown;
+      ending: unknown;
+      passive: boolean;
+    }> = [];
+    let passive = false;
+    let requestOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    function PopupHost({
+      open,
+      hostProps,
+    }: {
+      open: boolean;
+      hostProps: React.ComponentProps<typeof View> & {
+        "data-swipe-dismiss"?: string;
+        "data-ending-style"?: string;
+      };
+    }) {
+      React.useLayoutEffect(() => {
+        if (open) {
+          commits.push({
+            transform: StyleSheet.flatten(hostProps.style)?.transform,
+            dismissed: hostProps["data-swipe-dismiss"],
+            ending: hostProps["data-ending-style"],
+            passive,
+          });
+        }
+      });
+      React.useEffect(() => {
+        passive = open;
+      }, [open]);
+      return <View {...hostProps} />;
+    }
+    function Sheet() {
+      const [open, setOpen] = React.useState(true);
+      requestOpen = setOpen;
+      return (
+        <Drawer.Root
+          open={open}
+          modal={false}
+          onOpenChange={(next, details) => {
+            if (!next) details.preventUnmountOnClose();
+            setOpen(next);
+          }}
+        >
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport testID="viewport">
+              <Drawer.Popup
+                testID="popup"
+                render={(hostProps, state) => <PopupHost open={state.open} hostProps={hostProps} />}
+              >
+                <Text>Drawer</Text>
+              </Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      );
+    }
+    await render(<Sheet />);
+    const popup = screen.getByTestId("popup");
+    const viewport = screen.getByTestId("viewport");
+    await layoutDrawer(popup, viewport);
+    await layout(popup, 320, 200);
+    await nativeDrawerPointer(viewport, "down", { clientX: 30, clientY: 10, timeStamp: 1000 });
+    await nativeDrawerPointer(viewport, "move", { clientX: 30, clientY: 30, timeStamp: 1050 });
+    await nativeDrawerPointer(viewport, "move", { clientX: 30, clientY: 150, timeStamp: 1100 });
+    await nativeDrawerPointer(viewport, "up", { clientX: 30, clientY: 150, timeStamp: 1120 });
+    expect(screen.getByTestId("popup", retained)).toBe(popup);
+    expect(popup).toHaveProp("data-ending-style", "");
+    expect(popup).toHaveProp("data-swipe-dismiss", "");
+    expect(StyleSheet.flatten(popup.props.style)?.transform).toEqual([{ translateY: 200 }]);
+    commits.length = 0;
+    await act(() => requestOpen(true));
+    expect(commits[0]).toEqual({
+      transform: [{ translateY: 0 }],
+      dismissed: undefined,
+      ending: undefined,
+      passive: false,
+    });
+    expect(screen.getByTestId("popup")).toBe(popup);
+    expect(popup).not.toHaveProp("data-ending-style");
+    expect(popup).not.toHaveProp("data-swipe-dismiss");
+  });
 });
 
 describe("<Drawer.Popup />", () => {
+  async function nestedLifecycle() {
+    const actionsRef = React.createRef<Drawer.Root.Actions>();
+    const commits: Array<{ nested: boolean; transform: unknown }> = [];
+    function ParentHost({
+      nested,
+      hostProps,
+    }: {
+      nested: boolean;
+      hostProps: React.ComponentProps<typeof View>;
+    }) {
+      React.useLayoutEffect(() => {
+        commits.push({ nested, transform: StyleSheet.flatten(hostProps.style)?.transform });
+      });
+      return <View {...hostProps} />;
+    }
+    await render(
+      <Drawer.Root open modal={false} snapPoints={["100px", "160px"]}>
+        <Drawer.Portal>
+          <Drawer.Backdrop
+            testID="parent-backdrop"
+            style={({ frontmostHeight }) => ({ height: frontmostHeight })}
+          />
+          <Drawer.Viewport testID="parent-viewport">
+            <Drawer.Popup
+              testID="parent-popup"
+              render={(hostProps, state) => (
+                <ParentHost nested={state.nestedDrawerOpen} hostProps={hostProps} />
+              )}
+            >
+              <Drawer.Root
+                modal={false}
+                actionsRef={actionsRef}
+                onOpenChange={(open, details) => {
+                  if (!open) details.preventUnmountOnClose();
+                }}
+              >
+                <Drawer.Trigger>Open nested</Drawer.Trigger>
+                <Drawer.Portal>
+                  <Drawer.Viewport>
+                    <Drawer.Popup testID="child-popup">
+                      <Drawer.Close>Close nested</Drawer.Close>
+                    </Drawer.Popup>
+                  </Drawer.Viewport>
+                </Drawer.Portal>
+              </Drawer.Root>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>,
+    );
+    const parent = screen.getByTestId("parent-popup");
+    await layout(screen.getByTestId("parent-viewport"), 320, 400);
+    await layout(parent, 320, 160);
+    const open = () => fireEvent.press(screen.getByRole("button", { name: "Open nested" }));
+    const close = () => fireEvent.press(screen.getByRole("button", { name: "Close nested" }));
+    const finish = () => act(() => actionsRef.current?.unmount());
+    const frontmostHeight = () =>
+      StyleSheet.flatten(screen.getByTestId("parent-backdrop", retained).props.style)?.height;
+    await open();
+    const child = screen.getByTestId("child-popup");
+    await layout(child, 320, 64);
+    expect(parent).toHaveProp("data-nested-drawer-open", "");
+    expect(frontmostHeight()).toBe(64);
+    return { parent, child, open, close, finish, commits, frontmostHeight };
+  }
+
+  it("keeps a fixed height applied while a nested drawer closes", async () => {
+    const { parent, child, close, finish, commits, frontmostHeight } = await nestedLifecycle();
+    commits.length = 0;
+    await close();
+    expect(child).toHaveProp("data-ending-style", "");
+    expect(parent).not.toHaveProp("data-nested-drawer-open");
+    expect(frontmostHeight()).toBe(160);
+    expect(commits.find((commit) => !commit.nested)?.transform).toEqual([{ translateY: 60 }]);
+    expect(StyleSheet.flatten(parent.props.style)?.transform).toEqual([{ translateY: 60 }]);
+    await finish();
+    expect(screen.queryByTestId("child-popup", retained)).toBeNull();
+  });
+
+  it("restores a fixed height before nested state when reopening a nested drawer", async () => {
+    const { parent, open, close, finish, commits, frontmostHeight } = await nestedLifecycle();
+    await close();
+    expect(parent).not.toHaveProp("data-nested-drawer-open");
+    await finish();
+    expect(screen.queryByTestId("child-popup", retained)).toBeNull();
+    commits.length = 0;
+    await open();
+    expect(parent).toHaveProp("data-nested-drawer-open", "");
+    expect(commits.find((commit) => commit.nested)?.transform).toEqual([{ translateY: 60 }]);
+    await layout(screen.getByTestId("child-popup"), 320, 64);
+    expect(frontmostHeight()).toBe(64);
+  });
+
   it("keeps the last measured popup height while nested content stretches it", async () => {
     function NestedDrawer({ childOpen }: { childOpen: boolean }) {
       return (

@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   Keyboard,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -37,6 +38,7 @@ function scrollView(height = 500) {
     instance: null as NativeScrollView | null,
     inner: null as NativeView | null,
     input: undefined as FocusedField,
+    secondInput: undefined as FocusedField,
     scrollTo: jest.fn(({ y }: { y: number; animated?: boolean }) => {
       scroll.scrollTop = y;
     }),
@@ -66,9 +68,9 @@ function recordScroll(id: string, instance: NativeScrollView | null) {
   });
 }
 
-function focus(scroller: string, baseTop: number) {
+function focus(scroller: string, baseTop: number, second = false) {
   const view = scrollViews.get(scroller)!;
-  const input = view.input;
+  const input = second ? view.secondInput : view.input;
   if (!input) throw new Error(`ScrollView ${scroller} did not mount its editable field`);
   Object.defineProperty(input, "measureInWindow", {
     configurable: true,
@@ -112,10 +114,14 @@ function Contents({
   id,
   shape,
   forwardedRef,
+  multiline,
+  secondField,
 }: {
   id: string;
   shape: "element" | "default" | "callback";
   forwardedRef?: React.RefCallback<NativeView>;
+  multiline?: "short" | "overflowing";
+  secondField?: boolean;
 }) {
   const model = scrollViews.get(id)!;
   const onScrollRef = React.useCallback(
@@ -136,17 +142,28 @@ function Contents({
         if (view) {
           Object.defineProperty(view, "contains", {
             configurable: true,
-            value: (target: FocusedField) => target === model.input,
+            value: (target: FocusedField) => target === model.input || target === model.secondInput,
           });
         }
       }}
     >
       <TextInput
         testID={`${id}-field`}
+        multiline={!!multiline}
+        defaultValue={multiline === "overflowing" ? "line\n".repeat(40) : undefined}
+        style={multiline ? { height: 42 } : undefined}
         ref={(node) => {
           model.input = node ?? undefined;
         }}
       />
+      {secondField && (
+        <TextInput
+          testID={`${id}-second-field`}
+          ref={(node) => {
+            model.secondInput = node ?? undefined;
+          }}
+        />
+      )}
     </View>
   );
   if (shape === "default") {
@@ -182,6 +199,10 @@ function Sheet({
   other = false,
   nested = false,
   contentRef,
+  multiline,
+  secondField,
+  showBody = true,
+  children,
 }: {
   open?: boolean;
   provider?: boolean;
@@ -190,13 +211,26 @@ function Sheet({
   other?: boolean;
   nested?: boolean;
   contentRef?: React.RefCallback<NativeView>;
+  multiline?: "short" | "overflowing";
+  secondField?: boolean;
+  showBody?: boolean;
+  children?: React.ReactNode;
 }) {
   const portal = (
     <Drawer.Portal keepMounted={hosted}>
       <Drawer.Viewport>
         <Drawer.Popup initialFocus={false}>
-          <Contents id="scroll" shape={shape} forwardedRef={contentRef} />
+          {showBody && (
+            <Contents
+              id="scroll"
+              shape={shape}
+              forwardedRef={contentRef}
+              multiline={multiline}
+              secondField={secondField}
+            />
+          )}
           {other && <Contents id="other" shape={shape} />}
+          {children}
           {nested && (
             <Drawer.Root open>
               <Drawer.VirtualKeyboardProvider>
@@ -394,6 +428,151 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     expect(spacers()).toEqual([]);
     expect(scroller.scrollTo).not.toHaveBeenCalled();
   });
+
+  it("adds keyboard scroll slack to a potential scroll ancestor for textareas", async () => {
+    await render(<Sheet multiline="short" />);
+    const input = screen.getByTestId("scroll-field");
+    expect(input).toHaveProp("multiline", true);
+    expect(input.props.defaultValue).toBeUndefined();
+    // Content fits until overlap makes the host scrollable.
+    await fireEvent(screen.getByTestId("scroll"), "contentSizeChange", 390, 500);
+    focus("scroll", 645);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+    expect(input).toHaveStyle({ height: 42 });
+    expect(input.props.style.paddingBottom).toBeUndefined();
+  });
+
+  it("adds keyboard scroll slack to the scroll container, not an overflowing textarea", async () => {
+    await render(<Sheet multiline="overflowing" />);
+    const input = screen.getByTestId("scroll-field");
+    expect(input).toHaveProp("multiline", true);
+    expect(input).toHaveProp("defaultValue", "line\n".repeat(40));
+    await fireEvent(screen.getByTestId("scroll"), "contentSizeChange", 390, 800);
+    focus("scroll", 645);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+    expect(input).toHaveStyle({ height: 42 });
+    expect(input.props.style.paddingBottom).toBeUndefined();
+    expect(scrollViews.get("scroll")?.scrollTo).toHaveBeenCalledWith({ y: 245, animated: false });
+  });
+
+  it("re-issues the alignment scroll when a delayed realign pass finds it stalled", async () => {
+    await render(<Sheet secondField />);
+    const scroller = scrollViews.get("scroll")!;
+    scroller.scrollTo.mockImplementation(() => {});
+    focus("scroll", 310);
+    await act(() => setIme(450));
+    await frames();
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+    focus("scroll", 645, true);
+    await focusHost();
+    await frames();
+    expect(scroller.scroll.scrollTop).toBe(0);
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(2);
+    expect(scroller.scrollTo).toHaveBeenNthCalledWith(1, { y: 245, animated: false });
+    expect(scroller.scrollTo).toHaveBeenNthCalledWith(2, { y: 245, animated: false });
+  });
+
+  it("does not restart a progressing or settled reduced-motion alignment scroll", async () => {
+    await render(<Sheet secondField />);
+    const scroller = scrollViews.get("scroll")!;
+    scroller.scrollTo.mockImplementation(() => {});
+    focus("scroll", 310);
+    await act(() => setIme(450));
+    await frames();
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+    focus("scroll", 645, true);
+    await focusHost();
+    await act(() => jest.advanceTimersToNextTimer(2));
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 245, animated: false });
+    scroller.scroll.scrollTop = 100;
+    await frames();
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    scroller.scroll.scrollTop = 245;
+    await frames();
+    expect(scroller.scroll.scrollTop).toBe(245);
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  describe("alignment on Android", () => {
+    it("re-issues a canceled alignment scroll within a few frames", async () => {
+      jest.replaceProperty(Platform, "OS", "android");
+      await render(<Sheet />);
+      const scroller = scrollViews.get("scroll")!;
+      scroller.scrollTo.mockImplementation(() => {});
+      expect(scroller.scroll.scrollTop).toBe(0);
+      focus("scroll", 645);
+      await act(() => setIme(450));
+      // Commit new slack so the host can scroll farther. Alignment follows the committed layout.
+      await act(() => jest.advanceTimersToNextTimer(2));
+      expect(spacers()).toEqual([258]);
+      expect(scroller.scrollTo).not.toHaveBeenCalled();
+      await act(() => jest.advanceTimersToNextTimer(2));
+      expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+      await act(() => jest.advanceTimersToNextTimer(4));
+      expect(scroller.scroll.scrollTop).toBe(0);
+      expect(scroller.scrollTo).toHaveBeenCalledTimes(2);
+      expect(scroller.scrollTo).toHaveBeenLastCalledWith({ y: 245, animated: false });
+    });
+  });
+
+  it("restores slack from a removed scroll container before adjusting a new one", async () => {
+    const view = await render(<Sheet other />);
+    focus("scroll", 645);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+    expect(spacers("other")).toEqual([]);
+    focus("other", 645);
+    await view.rerender(<Sheet showBody={false} other />);
+    expect(screen.queryByTestId("scroll", { includeHiddenElements: true })).toBeNull();
+    expect(spacers("other")).toEqual([]);
+    await focusHost("other");
+    await frames();
+    expect(spacers("other")).toEqual([258]);
+    expect(scrollViews.get("other")?.scrollTo).toHaveBeenCalledWith({ y: 245, animated: false });
+  });
+
+  it.each([false, true])(
+    "releases keyboard inset and scroll slack after focus leaves the field (pointerdown: %s)",
+    async (pointerDown) => {
+      async function transferFocus() {
+        field = undefined;
+        await fireEvent(screen.getByTestId("scroll"), "blur", { nativeEvent: { target: 1 } });
+      }
+      await render(
+        <Sheet>
+          <Pressable testID="action" onTouchStart={transferFocus}>
+            <Text>Action</Text>
+          </Pressable>
+        </Sheet>,
+      );
+      focus("scroll", 645);
+      await act(() => setIme(450));
+      await frames();
+      const scroller = scrollViews.get("scroll")!;
+      expect(spacers()).toEqual([258]);
+      scroller.scroll.scrollTop = 258;
+      scroller.scrollTo.mockClear();
+      if (pointerDown) {
+        await fireEvent(screen.getByTestId("action"), "touchStart", { nativeEvent: {} });
+      } else {
+        await transferFocus();
+      }
+      expect(spacers()).toEqual([258]);
+      expect(scroller.scroll.scrollTop).toBe(258);
+      expect(scroller.scrollTo).not.toHaveBeenCalled();
+      // The keyboard has yet to report a hide, so clearing slack must follow the field blur.
+      expect(Keyboard.isVisible()).toBe(true);
+      await frames();
+      expect(spacers()).toEqual([]);
+      expect(scroller.scrollTo).not.toHaveBeenCalled();
+    },
+  );
 
   it("preserves the measurable host ref when a render callback spreads props onto ScrollView", async () => {
     const ref = React.createRef<React.ComponentRef<typeof View>>();
