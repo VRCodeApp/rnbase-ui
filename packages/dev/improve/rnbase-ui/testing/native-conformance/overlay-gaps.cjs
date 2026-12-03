@@ -247,24 +247,6 @@ const behaviorGaps = [
     ),
   ),
   ...browser(
-    "preview-card/positioner/PreviewCardPositioner.test.tsx",
-    "Measures individual CSS inline line boxes with HTMLElement.getClientRects() and anchors to them across browser layout changes.",
-    ...inSuite(
-      "<PreviewCard.Positioner /> › multiline inline trigger",
-      "positions the popup relative to the hovered line of a multiline trigger",
-      "with delayed opening › uses the latest hovered line",
-      "keeps the popup aligned after page scroll",
-      "stays anchored to the opened line while already open",
-      "re-anchors to a newly entered line while reopening during close transition",
-      "positions the popup relative to the side-aligned rect when open is controlled",
-      "clears hovered-line coords after close before controlled reopen of the same trigger",
-      "ignores stale hovered coords when a controlled trigger switch reuses the popup",
-      "uses the hovered line with a custom anchor in a clipped keepMounted portal",
-      "positions the popup relative to the side-aligned rect when opened via focus",
-      "clears hovered-line coords when opened via focus",
-    ),
-  ),
-  ...browser(
     "tooltip/root/TooltipRoot.detached-triggers.test.tsx",
     "Requires detached trigger ownership across deferred React DOM hydration.",
     ...inSuite(

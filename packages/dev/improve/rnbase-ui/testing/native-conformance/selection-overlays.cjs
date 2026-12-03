@@ -1177,12 +1177,6 @@ const dedicatedCases = {
       "ignores Escape when focus is in portaled content",
     ),
   },
-  "preview-card/root/PreviewCardRoot.test.tsx": {
-    "hover-overlay-close-ownership.native.test.tsx": cases(
-      "<PreviewCard.Root /> › close requests",
-      "reports the active trigger for an Escape close",
-    ),
-  },
   "tooltip/root/TooltipRoot.test.tsx": {
     "hover-overlay-close-ownership.native.test.tsx": cases(
       "<Tooltip.Root /> › close requests",

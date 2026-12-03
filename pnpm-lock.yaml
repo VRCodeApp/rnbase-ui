@@ -1648,6 +1648,54 @@ importers:
         specifier: workspace:*
         version: link:../../../../../../../_lib/patch
 
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/preview-card/popup/PreviewCardPopup.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/overlays
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/preview-card/positioner/PreviewCardPositioner.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/overlays
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/preview-card/store/PreviewCardStore.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/overlays
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/preview-card/trigger/PreviewCardTrigger.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/overlays
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/preview-card/utils/nativeInlineAnchor.native.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/preview-card/utils/useNativePreviewCardPopupHover.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
   packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/radio-group/RadioGroup.tsx:
     dependencies:
       '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
@@ -2181,6 +2229,15 @@ importers:
       '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
         specifier: workspace:*
         version: link:../../../../../../../../_lib/patch
+
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/utils/popups/inlineRect.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/overlays
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
 
   packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/utils/popups/interactions/nativePopupItemMetadata.native.ts:
     dependencies:

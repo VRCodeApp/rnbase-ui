@@ -318,12 +318,6 @@ const behaviorCases = {
       "../tree/PopupTreeRegistry": popupModule("tree/PopupTreeRegistry.js"),
     },
   },
-  [`${pathPrefix}inlineRect.test.ts`]: {
-    only: ["inlineRect › clears stored coords on focus"],
-    sourceEdits: editHostInputs,
-    omitDeclarations: ["createTrigger", "createMouseEvent", "createMiddlewareState"],
-    importReplacements: { "./inlineRect": popupModule("inlineRect.js") },
-  },
   [`${pathPrefix}viewport/usePopupViewport.test.tsx`]: {
     sourceEdits: viewportEdits,
     omitDeclarations: ["createElementWithRect"],
@@ -365,24 +359,40 @@ const browserOnlySuites = {
     "Checks document Tab guards and browser focus traversal. Native portals use native focus and host ancestry.",
 };
 
+const inlineRectPath = "inlineRect.test.ts";
+const measuredInlineCases = [
+  "creates inline middleware rects from the hovered line",
+  "uses the edge-aligned rect for left placements",
+  "uses the edge-aligned rect for right placements",
+].map((title) => `inlineRect › ${title}`);
+
+const dedicatedCases = {
+  [`${pathPrefix}${inlineRectPath}`]: {
+    "preview-card-geometry.native.test.tsx": measuredInlineCases,
+  },
+};
+
+const behaviorResiduals = measuredInlineCases.map((title) => ({
+  file: `src/${pathPrefix}${inlineRectPath}`,
+  title,
+  remaining:
+    "Native Preview Card invokes the same line-selection geometry and verifies measured placement. The browser Floating UI middleware reset and platform rect conversion are web-specific.",
+}));
+
 function popupUtilityDisposition(file, title) {
   if (!file.startsWith(`src/${pathPrefix}`)) return undefined;
   const path = file.slice(`src/${pathPrefix}`.length);
   if (Object.hasOwn(browserOnlySuites, path)) {
     return { status: "browser-only", reason: browserOnlySuites[path] };
   }
-  if (path === "inlineRect.test.ts" && title !== "inlineRect › clears stored coords on focus") {
-    if (title === "inlineRect › creates inline middleware rects from the hovered line") {
-      return {
-        status: "unported-behavior",
-        reason:
-          "Native Preview Card measures the whole trigger. It does not resolve the hovered line of a wrapping trigger, and native positioning never calls the inline middleware.",
-      };
+  if (path === inlineRectPath) {
+    if (measuredInlineCases.includes(title)) {
+      return { coverageScope: "native-internal" };
     }
     return {
       status: "browser-only",
       reason:
-        "Uses DOM client rects, browser mouse handlers, or the inline middleware body. Native Preview Card imports inlineRect for trigger bookkeeping and uses native measurements for positioning.",
+        "Uses DOM client rects, browser mouse handlers, or directly invokes the web middleware. Native Preview Card uses React Native text line metrics and the shared line geometry.",
     };
   }
   if (
@@ -398,4 +408,4 @@ function popupUtilityDisposition(file, title) {
   return undefined;
 }
 
-module.exports = { behaviorCases, popupUtilityDisposition };
+module.exports = { behaviorCases, dedicatedCases, behaviorResiduals, popupUtilityDisposition };

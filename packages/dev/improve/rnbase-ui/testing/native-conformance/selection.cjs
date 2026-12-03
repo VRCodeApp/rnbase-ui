@@ -3,6 +3,7 @@ const lanes = [
   require("#selection-collection-controls"),
   require("#selection-controls"),
   require("#selection-overlays"),
+  require("#selection-preview-card"),
   require("#selection-utilities"),
   require("#selection-popup-utilities"),
 ];
