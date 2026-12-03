@@ -410,6 +410,15 @@ const DisabledFocusRegistration =
     ? requireNativeComponent<ViewProps & { targetTag: number }>(disabledFocusRegistrationName)
     : null;
 
+const scrollAreaWheelName = "RnbaseScrollAreaWheel";
+const ScrollAreaWheel =
+  Platform.OS === "android" &&
+  Platform.Version >= 26 &&
+  UIManager.hasViewManagerConfig?.(scrollAreaWheelName)
+    ? requireNativeComponent<ViewProps>(scrollAreaWheelName)
+    : null;
+export const hasNativeScrollAreaWheel = ScrollAreaWheel !== null;
+
 type RegistrationRef = React.ComponentRef<NonNullable<typeof DisabledFocusRegistration>>;
 const disabledFocusCommands = DisabledFocusRegistration
   ? codegenNativeCommands<{ focusTarget: (ref: RegistrationRef) => void }>({
@@ -523,13 +532,25 @@ function renderNativeHost(
   const { component, props: nativeProps } = resolveNativeHost(tag, props);
   const { children } = nativeProps;
   const wrapped = component === View || component === Pressable || component === ScrollView;
+  let viewComponent = component;
+  if (tag === "rn-scroll-area-wheel") {
+    if (component === View && ScrollAreaWheel) {
+      viewComponent = ScrollAreaWheel;
+    } else {
+      delete nativeProps.wheelTrackX;
+      delete nativeProps.wheelTrackY;
+      delete nativeProps.wheelViewportX;
+      delete nativeProps.wheelViewportY;
+      delete nativeProps.onScrollAreaWheel;
+    }
+  }
   const element =
     component === Pressable && typeof children === "function" ? (
       <Pressable {...nativeProps} ref={ref}>
         {(pressState) => nativeChildren(children(pressState))}
       </Pressable>
     ) : (
-      React.createElement(component, {
+      React.createElement(viewComponent, {
         ...nativeProps,
         ref,
         children: wrapped ? nativeChildren(children) : children,

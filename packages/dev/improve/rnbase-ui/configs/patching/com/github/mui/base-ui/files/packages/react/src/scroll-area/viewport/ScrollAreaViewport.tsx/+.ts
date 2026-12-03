@@ -7,7 +7,7 @@ export default definePatch({
         "import from @base-ui/utils/useIsoLayoutEffect",
         `import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 
-import { Platform } from "react-native";
+import { findNodeHandle, Platform } from "react-native";
 
 import type {
   NativeScrollEvent,
@@ -144,7 +144,7 @@ function getScrollbarSnapOffset(offset: number, metrics: ScrollMetrics, policy: 
     ...elementProps
   } = componentProps;
 
-const { commands, direction, metrics, scrollbarGestures, scrollbarDragCounts, update, beginScroll, endScroll, state } =
+const { commands, direction, metrics, scrollbarGestures, scrollbarDragCounts, update, beginScroll, endScroll, state, registerWheelPart } =
     useScrollAreaRootContext();
 
 const twoAxes = horizontal === undefined;
@@ -159,7 +159,19 @@ const gestures = React.useRef({ x: false, y: false });
 
 const pendingScrollbarSnap = React.useRef<{ axis: Axis; offset: number } | null>(null);
 
-const attachedRef = useMergedRefs(forwardedRef, outerAxis === "x" ? x : y);
+const wheelXRef = React.useCallback((node: ScrollInstance | null) => {
+    if (node) return registerWheelPart?.("wheelViewportX", findNodeHandle(node.getNativeScrollRef?.() ?? null));
+  }, [registerWheelPart]);
+
+const wheelYRef = React.useCallback((node: ScrollInstance | null) => {
+    if (node) return registerWheelPart?.("wheelViewportY", findNodeHandle(node.getNativeScrollRef?.() ?? null));
+  }, [registerWheelPart]);
+
+const xRef = useMergedRefs(x, registerWheelPart ? wheelXRef : null);
+
+const yRef = useMergedRefs(y, registerWheelPart ? wheelYRef : null);
+
+const attachedRef = useMergedRefs(forwardedRef, outerAxis === "x" ? xRef : yRef);
 
 const physicalRtlX = Platform.OS === "android" && direction === "rtl";
 
@@ -278,7 +290,7 @@ function scrollProps(axis: Axis): ScrollViewProps {
 const inner = twoAxes ? (
     <ScrollHost
       {...scrollProps("x")}
-      ref={x}
+      ref={xRef}
       style={{ flexGrow: 0, flexShrink: 0, direction }}
       contentContainerStyle={[{ minWidth: "100%" }, contentContainerStyle]}
     >

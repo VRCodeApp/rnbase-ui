@@ -22,7 +22,9 @@ export default definePatch({
         "import from @base-ui/utils/shadowDom",
         `import { useDirection } from "../../internals/direction-context/DirectionContext";
 
-import type { LayoutChangeEvent } from "react-native";
+import type { LayoutChangeEvent, NativeSyntheticEvent } from "react-native";
+
+import { hasNativeScrollAreaWheel } from "../../rn-host";
 
 import { useRenderElement } from "../../internals/useRenderElement";
 
@@ -38,6 +40,7 @@ import { SCROLL_TIMEOUT } from "../constants";`,
   ScrollAreaRootContext,
   type Axis,
   type ScrollMetrics,
+  type WheelPart,
 } from "./ScrollAreaRootContext";`,
       );
       module.remove(
@@ -93,7 +96,19 @@ const [width, setWidth] = React.useState(0);
 
 const [metrics, setMetrics] = React.useState({ x: EMPTY_METRICS, y: EMPTY_METRICS });
 
-const [scrolling, setScrolling] = React.useState({ x: false, y: false });`,
+const [scrolling, setScrolling] = React.useState({ x: false, y: false });
+
+const [wheelTags, setWheelTags] = React.useState<Partial<Record<WheelPart, number>>>({});
+
+const useWheelHost = hasNativeScrollAreaWheel && render == null;
+
+const registerWheelPart = React.useCallback((part: WheelPart, tag: number | null) => {
+    if (tag === null) return undefined;
+    setWheelTags((previous) => ({ ...previous, [part]: tag }));
+    return () => setWheelTags((previous) =>
+      previous[part] === tag ? { ...previous, [part]: 0 } : previous,
+    );
+  }, []);`,
         );
         body.remove(
           "const { xStart",
@@ -134,6 +149,20 @@ const endScroll = useStableCallback((axis: Axis) => {
 const beginScroll = useStableCallback((axis: Axis) => {
     activeScroll.current[axis] = true;
     (axis === "x" ? xTimeout : yTimeout).start(SCROLL_TIMEOUT, () => endScroll(axis));
+  });
+
+const onScrollAreaWheel = useStableCallback((event: NativeSyntheticEvent<{
+    horizontal: boolean;
+    trackTag: number;
+    viewportTag: number;
+  }>) => {
+    const { horizontal, trackTag, viewportTag } = event.nativeEvent;
+    if (trackTag !== wheelTags[horizontal ? "wheelTrackX" : "wheelTrackY"] ||
+        viewportTag !== wheelTags[horizontal ? "wheelViewportX" : "wheelViewportY"]) return;
+
+    const axis = horizontal ? "x" : "y";
+    beginScroll(axis);
+    setScrolling((previous) => previous[axis] ? previous : { ...previous, [axis]: true });
   });
 
 const update = useStableCallback(
@@ -248,12 +277,13 @@ const showEdge = (distance: number, key: "xStart" | "xEnd" | "yStart" | "yEnd") 
         );
         body.replace(
           "const element",
-          `const element = useRenderElement("div", componentProps, {
+          `const element = useRenderElement(useWheelHost ? "rn-scroll-area-wheel" as "div" : "div", componentProps, {
     ref: forwardedRef,
     state,
     props: [
       {
         role: "presentation",
+        ...(useWheelHost && { ...wheelTags, onScrollAreaWheel }),
         style: { position: "relative", direction },
         onLayout(event: LayoutChangeEvent) {
           setWidth(event.nativeEvent.layout.width);
@@ -291,6 +321,7 @@ const showEdge = (distance: number, key: "xStart" | "xEnd" | "yStart" | "yEnd") 
         beginScroll,
         endScroll,
         scrollTo,
+        registerWheelPart: useWheelHost ? registerWheelPart : undefined,
       }}
     >
       {element}

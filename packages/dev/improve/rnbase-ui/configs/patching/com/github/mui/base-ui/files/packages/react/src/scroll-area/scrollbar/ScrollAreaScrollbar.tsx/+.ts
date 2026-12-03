@@ -9,7 +9,7 @@ export default definePatch({
 
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 
-import type { GestureResponderEvent, View, ViewProps } from "react-native";
+import { findNodeHandle, type GestureResponderEvent, type View, type ViewProps } from "react-native";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
@@ -79,6 +79,11 @@ const page = (touch: Touch) => (vertical ? touch.pageY : touch.pageX);
 const local = (touch: Touch) => (vertical ? touch.locationY : touch.locationX);
 
 const bar = React.useRef<View>(null);
+
+const registerWheelPart = root.registerWheelPart;
+const wheelTrackRef = React.useCallback((node: View | null) => {
+    if (node) return registerWheelPart?.(vertical ? "wheelTrackY" : "wheelTrackX", findNodeHandle(node));
+  }, [registerWheelPart, vertical]);
 
 const mountedThumbs = React.useRef(new Set<HTMLDivElement>());
 
@@ -157,6 +162,7 @@ function start(touch: Touch, position: number) {
           "const props",
           `const props = {
     "aria-hidden": true,
+    ...(registerWheelPart && { collapsable: false }),
     style: {
       position: "absolute",
       ...(vertical
@@ -217,7 +223,7 @@ function start(touch: Touch, position: number) {
         body.replace(
           "const element",
           `const element = useRenderElement("div", componentProps, {
-    ref: [forwardedRef, bar],
+    ref: [forwardedRef, bar, registerWheelPart ? wheelTrackRef : null],
     state,
     props: [props, elementProps],
     stateAttributesMapping: scrollAreaStateAttributesMapping,

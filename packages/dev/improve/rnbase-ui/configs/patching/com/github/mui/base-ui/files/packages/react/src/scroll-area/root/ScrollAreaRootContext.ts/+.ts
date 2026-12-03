@@ -19,6 +19,8 @@ import { MIN_THUMB_SIZE } from "../constants";`,
         "export interface ScrollAreaRootContext",
         `export type Axis = "x" | "y";
 
+export type WheelPart = "wheelTrackX" | "wheelTrackY" | "wheelViewportX" | "wheelViewportY";
+
 export interface ScrollMetrics {
   viewport: number;
   content: number;
@@ -45,6 +47,7 @@ export interface ScrollMetrics {
   beginScroll: (axis: Axis) => void;
   endScroll: (axis: Axis) => void;
   scrollTo: (axis: Axis, offset: number, settle?: boolean) => void;
+  registerWheelPart?: (part: WheelPart, tag: number | null) => (() => void) | undefined;
 }`,
       );
       {
