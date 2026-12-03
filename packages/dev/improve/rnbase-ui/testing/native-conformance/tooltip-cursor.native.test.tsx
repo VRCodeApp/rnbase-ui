@@ -10,7 +10,13 @@ const positionerWidth = 40;
 const triggerY = 120;
 const hidden = { includeHiddenElements: true };
 
-function App({ controlled = false }: { controlled?: boolean }) {
+function App({
+  controlled = false,
+  keepMounted = false,
+}: {
+  controlled?: boolean;
+  keepMounted?: boolean;
+}) {
   const [tracking, setTracking] = React.useState<"none" | "x">("x");
   const [open, setOpen] = React.useState(false);
   const measureTrigger = React.useCallback((host: React.ComponentRef<typeof Pressable> | null) => {
@@ -43,7 +49,7 @@ function App({ controlled = false }: { controlled?: boolean }) {
         >
           Trigger
         </Tooltip.Trigger>
-        <Tooltip.Portal>
+        <Tooltip.Portal keepMounted={keepMounted}>
           <Tooltip.Positioner side="bottom" testID="positioner">
             <Tooltip.Popup style={{ width: positionerWidth, height: 20 }}>Tooltip</Tooltip.Popup>
           </Tooltip.Positioner>
@@ -120,6 +126,22 @@ describe("<Tooltip.Root />", () => {
       await expectClosed();
       await fireEvent.press(screen.getByRole("button", { name: "Open" }));
       await expectPosition(firstCursor);
+    });
+
+    it("keeps following the cursor while a kept-mounted tooltip is closed", async () => {
+      await render(<App controlled keepMounted />);
+      await pointer("pointerDown", firstCursor, triggerY);
+      await hover(firstCursor);
+      await expectPosition(firstCursor);
+      const positioner = screen.getByTestId("positioner", hidden);
+      await fireEvent.press(screen.getByRole("button", { name: "Close" }));
+      await waitFor(() => expect(positioner).not.toHaveProp("data-open"));
+
+      await pointer("pointerMove", secondCursor, triggerY);
+      expect(positioner).not.toHaveProp("data-open");
+      await fireEvent.press(screen.getByRole("button", { name: "Open" }));
+      expect(screen.getByTestId("positioner", hidden)).toBe(positioner);
+      await expectPosition(secondCursor);
     });
   });
 });

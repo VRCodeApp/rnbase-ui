@@ -65,7 +65,23 @@ export default definePatch({
       }
       addAfter(
         importFrom("./TooltipTriggerDataAttributes"),
-        "\nimport { closestNativeTooltipTrigger, containsNativeTooltipTarget as contains, getNativeTooltipTarget as getTargetElement, useNativeTooltipTriggerRegistration } from './nativeTooltipTargets.native';",
+        "\nimport { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';\nimport { closestNativeTooltipTrigger, containsNativeTooltipTarget as contains, getNativeTooltipTarget as getTargetElement, useNativeTooltipTriggerRegistration } from './nativeTooltipTargets.native';",
+      );
+      const openDelay = findKind(
+        "function_declaration",
+        (node) => node.field("name")?.text() === "getOpenDelay",
+        "tooltip open delay",
+      );
+      const openDelayBrace = openDelay
+        .field("body")!
+        .children()
+        .find((node) => node.is("{"))!;
+      addAfter(
+        openDelayBrace,
+        `
+    if (store.select('transitionStatus') === 'ending' && store.select('isTriggerActive', thisTriggerId)) {
+      return 0;
+    }`,
       );
       edits.push(
         findKind(
@@ -94,6 +110,30 @@ export default definePatch({
       replace(
         "useFocus(store, { enabled: !disabled })",
         "useFocus(store, { enabled: !disabled, triggerElementRef })",
+      );
+      const focus = findKind(
+        "method_definition",
+        (node) => node.field("name")?.text() === "onFocus",
+        "tooltip focus handler",
+      );
+      const focusBrace = focus
+        .field("body")!
+        .children()
+        .find((node) => node.is("{"))!;
+      addAfter(
+        focusBrace,
+        `
+          if (
+            disabled &&
+            !rootDisabled &&
+            event.target === event.currentTarget &&
+            store.select('open') &&
+            !store.select('isTriggerActive', thisTriggerId) &&
+            !isNativeEventPrevented(event)
+          ) {
+            store.setOpen(false, createChangeEventDetails(REASONS.triggerFocus, event.nativeEvent));
+            return;
+          }`,
       );
       edits.push(
         pair("id", "thisTriggerId").replace(

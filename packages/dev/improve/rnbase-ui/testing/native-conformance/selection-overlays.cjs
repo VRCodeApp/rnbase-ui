@@ -2493,18 +2493,20 @@ for (const [path, mappings] of Object.entries(toastFocusCoverage)) {
   );
 }
 
-for (const [reason, titles] of [
-  [
-    "Native Toast has no app-wide F6 dispatcher that can enter a viewport from an unrelated host or arbitrate multiple providers.",
-    [
+for (const { reason, titles } of [
+  {
+    reason:
+      "Native Toast has no app-wide F6 dispatcher that can enter a viewport from an unrelated host or arbitrate multiple providers.",
+    titles: [
       "gets focused when F6 is pressed",
       "ignores F6 while the viewport is empty",
       "handles F6 in the focused viewport $name before other providers",
     ],
-  ],
-  [
-    "Native Toast has no keyboard-entry origin to restore on F6 or Tab boundaries. The renderer can deliver host focus and blur without exercising this routing.",
-    [
+  },
+  {
+    reason:
+      "Native Toast has no keyboard-entry origin to restore on F6 or Tab boundaries. The renderer can deliver host focus and blur without exercising this routing.",
+    titles: [
       "returns focus to previous element when pressing shift+Tab on first toast",
       "returns focus to previous element when pressing shift+Tab on last toast",
       "returns focus to previous element when F6 is pressed from inside the viewport",
@@ -2517,11 +2519,12 @@ for (const [reason, titles] of [
       "focus management › returns focus when no toast can receive focus",
       "focus management › returns focus to the trigger when every toast is closed",
     ],
-  ],
-  [
-    "Native toast hosts declare focus eligibility. Focus traversal from the viewport needs OS keyboard routing and the viewport has no F6 entry.",
-    ["focuses first toast upon tab after viewport is focused"],
-  ],
+  },
+  {
+    reason:
+      "Native toast hosts declare focus eligibility. Focus traversal from the viewport needs OS keyboard routing and the viewport has no F6 entry.",
+    titles: ["focuses first toast upon tab after viewport is focused"],
+  },
 ]) {
   behaviorGaps.push(
     ...cases("<Toast.Viewport />", ...titles).map((title) => ({
@@ -2541,6 +2544,79 @@ behaviorGaps.push({
   reason:
     "The original checks document.body as the default active element before and after a browser F6 visit.",
 });
+
+const tooltipRemainingCoverage = {
+  "tooltip/arrow/TooltipArrow.test.tsx": {
+    "<Tooltip.Arrow /> › is marked uncentered when it cannot point at the anchor":
+      "Measured native anchor and arrow rectangles force arrow padding to clamp the position. The renderer checks the offset and uncentered state; native measurement and paint remain unverified.",
+    "<Tooltip.Arrow /> › is not marked uncentered when it can point at the anchor":
+      "Measured native rectangles let the arrow center on the anchor and clear the uncentered state. Native measurement and paint remain unverified.",
+  },
+  "tooltip/root/TooltipRoot.detached-triggers.test.tsx": {
+    "<Tooltip.Root /> › handle-backed root ownership › keeps a default-open root open while a detached trigger migrates after the initial commit":
+      "An already committed native detached trigger migrates from its inert handle store to the default-open owner without an open-change request. The unwrapped browser root scheduling and its console checks are outside the renderer.",
+    "<Tooltip.Root /> › multiple detached triggers › should close when focusing a disabled trigger while another trigger is open":
+      "Delivered blur and focus across native hosts in the same handle close the tooltip without opening the disabled trigger. Physical focus eligibility and native related-target delivery remain unverified.",
+  },
+  "tooltip/root/TooltipRoot.test.tsx": {
+    "<Tooltip.Root /> › when using $name › animations › unmounts an exiting tooltip when another tooltip opens":
+      "Across the three trigger arrangements the native popup unmounts, the adjacent popup opens, and the first reports only its original open and hover close. Native has no browser CSS transition to interrupt.",
+    "<Tooltip.Root /> › cursor anchor after a close › keeps following the cursor while a kept-mounted tooltip is closed":
+      "A pointer move delivered on the native trigger while closed updates the same retained positioner on reopen. The browser's document-wide pointer movement is not forwarded by the native trigger.",
+    "<Tooltip.Root /> › keeps the tooltip open when moving across spaced triggers without a closeDelay":
+      "Native pointer movements within the measured popup gap preserve the same mounted tooltip and update each detached trigger's payload without a close. A body-level browser move and OS pointer routing remain distinct.",
+    "<Tooltip.Root /> › hover changes › commits a hover open while the hover event is dispatched":
+      "The native zero-delay pointer enter reports the open request within the handler, and the popup is open after the React renderer commits. Browser synchronous DOM commit visibility inside a later native listener is not exercised.",
+    "<Tooltip.Root /> › hover changes › reopens immediately when re-hovering the trigger during its close transition":
+      "The public close-retention callback holds the native exit, and the same trigger reopens it before its original delay without remounting. The renderer observes subscription state and native host identity in place of CSS keyframe execution.",
+  },
+  "tooltip/viewport/TooltipViewport.test.tsx": {
+    "<Tooltip.Viewport /> › anchors the positioner from the far edge while it transitions":
+      "The measured native popup keeps its facing edge fixed as the width changes at left placement. This verifies recomputed native coordinates after each layout, without browser right-style writes or animation interpolation.",
+  },
+};
+
+for (const [path, mappings] of Object.entries(tooltipRemainingCoverage)) {
+  const cursorTitle =
+    "<Tooltip.Root /> › cursor anchor after a close › keeps following the cursor while a kept-mounted tooltip is closed";
+  const titles = Object.keys(mappings);
+  dedicatedCases[path] = {
+    ...dedicatedCases[path],
+    "tooltip-remaining.native.test.tsx": titles.filter((title) => title !== cursorTitle),
+    ...(titles.includes(cursorTitle) && {
+      "tooltip-cursor.native.test.tsx": [
+        ...(dedicatedCases[path]?.["tooltip-cursor.native.test.tsx"] ?? []),
+        cursorTitle,
+      ],
+    }),
+  };
+  behaviorResiduals.push(
+    ...Object.entries(mappings).map(([title, remaining]) => ({
+      file: `src/${path}`,
+      title,
+      remaining,
+    })),
+  );
+}
+
+behaviorGaps.push(
+  {
+    file: "src/tooltip/root/TooltipRoot.test.tsx",
+    title:
+      "<Tooltip.Root /> › when using $name › animations › inline opacity: 0 is removed before user CSS transitions run",
+    status: "browser-only",
+    reason:
+      "The assertions read computed opacity and enumerate CSS transitions. Native has no inline DOM opacity attribute or CSS transition list.",
+  },
+  {
+    file: "src/tooltip/trigger/TooltipTrigger.test.tsx",
+    title:
+      "<Tooltip.Trigger /> › once the tooltip has unmounted › stays closed when focus returns to the trigger after leaving the window",
+    status: "unported-behavior",
+    reason:
+      "Native Tooltip responds to a delivered trigger focus but does not distinguish restored window focus from a fresh focus visit after dismissal. A native window lifecycle and focus ordering probe is still needed.",
+  },
+);
 
 module.exports = {
   behaviorCases,
