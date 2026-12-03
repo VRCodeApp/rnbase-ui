@@ -1660,7 +1660,7 @@ const behaviorResiduals = [
     ],
     [
       "allows a composed mousedown handler to prevent focus",
-      "Checks that a consumer can prevent OTPField's press-in redirect without losing the event payload. React Native TextInput can still acquire native focus from its own platform handling.",
+      "Checks that a consumer can prevent OTPField's press-in redirect without losing the event payload. Stock Android TextInput still briefly focuses the pressed empty slot, then OTPField's separate focus handler redirects to the earliest reachable slot.",
     ],
     [
       "allows a composed focus handler to prevent internal focus state",

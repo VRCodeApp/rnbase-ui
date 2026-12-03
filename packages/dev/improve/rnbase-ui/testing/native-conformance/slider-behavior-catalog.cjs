@@ -344,7 +344,7 @@ const behaviorResiduals = [
     file: `src/${rootPath}`,
     title: path(change, "should not react to right clicks"),
     remaining:
-      "A secondary native pointer notification reaches both handlers unchanged and produces no change or commit. The primary responder control case still moves the thumb. OS button routing and a compatibility touch synthesized from the same press are outside this fixture.",
+      "An injected secondary pointer notification reaches both handlers unchanged and produces no change or commit. With React Native 0.88.1 Fabric defaults on Android 36, an OS-injected secondary mouse press reaches Slider through the touch responder without button metadata, moves the thumb and commits. The stock Android exception is reproducible in the device fixture.",
   },
   ...residual(
     rootPath,

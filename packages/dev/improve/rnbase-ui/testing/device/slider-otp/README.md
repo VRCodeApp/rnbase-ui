@@ -21,11 +21,13 @@ stim logs --errors
 stim stop
 ```
 
-The replay saves the source revision, packed package checksums, Metro resolutions, input actions, native accessibility snapshots and callback logs. It checks that a track press and a thumb drag move the upper thumb's actual bounds and update the public range. The OTP case checks Android input focus before sending text and records the focus result after the consumer cancels the later slot's `onPressIn`. The [renderer fixture](../../native-conformance/otp-input.native.test.tsx) separately verifies that OTPField refrains from issuing its own redirect.
+The replay saves the source revision, packed package checksums, Metro resolutions, input actions, native accessibility snapshots and callback logs. On the Android 36 emulator, the 240 dp control moved the upper thumb from 50 to 72 on tap and to 91 on drag. Its native bounds moved with the value. Pass `--tab-thumb` to send Tab through the Android keyboard input service and verify native input focus on the lower thumb. The OTP case checks Android input focus before sending text and records the focus result after the consumer cancels the later slot's `onPressIn`. The [renderer fixture](../../native-conformance/otp-input.native.test.tsx) separately verifies that OTPField refrains from issuing its own redirect.
 
-The default replay sends text through `agent-device type`. Pass `--ime-key X Y` with the observed coordinates of a visible letter key to tap the Android keyboard. React Native reports text and event count in `onChange` and exposes supported keys through `onKeyPress`. The resulting notifications have no composition phase marker. The Safari composition and DOM focus assertions retain their exact upstream mappings in the native conformance inventory.
+The default replay sends text through `agent-device type`. Pass `--soft-key a` to find and tap the visible Gboard key, or `--ime-key X Y` to tap known coordinates on a different keyboard. On the Android 36 emulator, the Gboard tap delivered `a` through `onChange` with an event count and the same payload as the value callback, emitted `onKeyPress`, and moved native input focus from slot 0 to slot 1. The notifications have no composition phase marker. The canceled native press focused slot 2 briefly and settled at slot 1 through OTPField's separate focus handler. The Safari composition and DOM focus assertions retain their exact upstream mappings in the native conformance inventory.
 
-The optional `--mouse-dex` probe uses OS-level mouse injection on Android API 36. Before building the disposable app, enable RN pointer dispatch by putting `com.facebook.react.config.ReactFeatureFlags.dispatchPointerEvents = true` after `super.onCreate()` in its `MainApplication.kt`. Build the shell helper with JDK 17 and the installed Android SDK.
+When reusing an installed Fabric Debug app with separate Metro and emulator ownership, add `--metro-host 10.0.2.2` to use the emulator's host alias. Resume and stop only Metro and device sessions you own.
+
+The optional `--mouse-dex` probe uses OS-level injection of a secondary `SOURCE_MOUSE` event on Android API 36. Build the shell helper with JDK 17 and the installed Android SDK.
 
 ```sh
 sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
@@ -35,4 +37,6 @@ javac --release 8 -classpath "$sdk/platforms/android-36/android.jar" \
 "$sdk/build-tools/36.0.0/d8" --min-api 34 --output "$run/mouse" "$run/mouse/MouseInput.class"
 ```
 
-Add `--mouse-dex "$run/mouse/classes.dex"` to the replay command. The probe checks that the original secondary pointer reaches both the control and ancestor and leaves the range and commit count unchanged. An emulator or OS that handles the click before it reaches the app fails the delivery assertion. The helper runs in the owned emulator's shell and does not modify the app or installed keyboard.
+Add `--mouse-dex "$run/mouse/classes.dex" --compatibility-touch` to reproduce the stock React Native 0.88.1 behavior. The secondary event arrives as a legacy touch without button metadata and moves the lower thumb to 41 with an extra commit.
+
+In a host with RN pointer dispatch enabled, omit `--compatibility-touch` to check the upstream expectation. This strict probe requires the same secondary pointer at the control and its ancestor and an unchanged range and commit count. To enable pointer dispatch in a disposable Debug app, put `com.facebook.react.config.ReactFeatureFlags.dispatchPointerEvents = true` after `super.onCreate()` in its `MainApplication.kt`. The pointer-enabled probe remains unverified. The helper runs in the owned emulator's shell.
