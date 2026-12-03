@@ -63,6 +63,7 @@ import { PreviewCardStore } from '../../preview-card/store/PreviewCardStore';
 import { isNativePopupTriggerHost } from '../../rn-host.native';
 import { nativeHoverClose, nativeHoverOpenEvents } from '../../utils/popups/interactions/useHoverTriggerInteraction.native';
 import { nativePopoverHoverPresses } from '../trigger/PopoverTrigger';
+import { nativeInitiallyOpenPopovers } from '../root/PopoverRoot';
 import { NativePortalDestinationContext, nativePortalContains } from '../../utils/popups/portal/NativePortalHost.native';`,
     );
     addAfter(
@@ -164,13 +165,13 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     );
     addAfter(
       focusManager.field("name")!,
-      " restorePreviousTrigger initialFocusCandidates={focusCandidates}",
+      " restorePreviousTrigger hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates}",
     );
     addAfter(
       one(
         "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
       ),
-      "\n  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());",
+      "\n  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());\n  const popupElement = store.useState('popupElement');",
     );
     const managerElement = findKind(
       "jsx_element",

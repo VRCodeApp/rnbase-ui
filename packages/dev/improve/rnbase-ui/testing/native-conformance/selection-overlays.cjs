@@ -2439,10 +2439,26 @@ dedicatedCases["popover/root/PopoverRoot.test.tsx"] = {
 };
 dedicatedCases["popover/popup/PopoverPopup.test.tsx"] = {
   ...dedicatedCases["popover/popup/PopoverPopup.test.tsx"],
+  "popover-hidden-focus.native.test.tsx": [
+    "<Popover.Popup /> › focuses the popup when the active element becomes display:none",
+  ],
   "popover-interactions.native.test.tsx": [
     "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
   ],
 };
+nativeContracts["popover-hidden-focus.native.test.tsx"] = {
+  "native Popover hidden focus controls › honors explicit initial focus suppression on an initially open Popover": 1,
+  "native Popover hidden focus controls › preserves the popup focus fallback on a later controlled reopen": 1,
+  "native Popover hidden focus controls › recovers the popup only when the mounted button becomes hidden": 1,
+  "native Popover hidden focus controls › preserves caller-owned editor focus while the other button hides": 1,
+  "native Popover hidden focus controls › cancels recovery when the editor accepts focus before the frame": 1,
+};
+behaviorResiduals.push({
+  file: "src/popover/popup/PopoverPopup.test.tsx",
+  title: "<Popover.Popup /> › focuses the popup when the active element becomes display:none",
+  remaining:
+    "The initially open native popup requests focus for its first button. The same mounted button receives display none and a delivered blur, then the popup receives the imperative and accessibility focus requests. OS focus loss, native focus acquisition, and the layout timing which delivers those events remain device assertions.",
+});
 dedicatedCases["popover/positioner/PopoverPositioner.test.tsx"] = {
   ...dedicatedCases["popover/positioner/PopoverPositioner.test.tsx"],
   "popover-positioning.native.test.tsx": cases(

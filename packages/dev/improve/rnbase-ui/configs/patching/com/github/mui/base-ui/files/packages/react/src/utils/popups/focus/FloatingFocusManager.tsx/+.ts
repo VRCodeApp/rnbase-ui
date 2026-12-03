@@ -385,7 +385,9 @@ export type FloatingFocusManagerProps = Omit<
 > & {
   initialFocus?: NativeOverlayFocus | undefined;
   initialFocusCandidates?: ReadonlySet<NativeFocusTarget> | undefined;
+  selectInitiallyOpenFocus?: boolean | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
+  hiddenFocusPopup?: HTMLElement | null | undefined;
   restoreOnUnmount?: boolean | undefined;
   restorePreviousTrigger?: boolean | undefined;
   restoreItemTrigger?: boolean | undefined;
@@ -443,7 +445,7 @@ function useNativeFocusBoundary(
   popup: NativeFocusTarget | null,
   anchor: NativeFocusTarget | null,
   closeOnFocusOut: boolean,
-  restoreFocus: boolean,
+  restoreFocus: boolean | "popup",
 ) {
   const frame = useAnimationFrame();
   React.useLayoutEffect(() => {
@@ -488,6 +490,11 @@ function useNativeFocusBoundary(
           const eligible = getNativeTabbableChildren(scope, popup);
           const owner = getNativeDismissalStore();
           if (!store.select("open") || editor || current || eligible.includes(lost) || (owner && owner !== store)) return;
+          if (restoreFocus === "popup") {
+            // Pointer-triggered detach is handled separately. This host stayed mounted.
+            if (lost.isConnected !== false) focusNativeOverlayTarget(popup);
+            return;
+          }
           const following = order.slice(index + 1).find((target) => eligible.includes(target));
           const target = following ?? order.slice(0, index).reverse().find((item) => eligible.includes(item));
           focusNativeOverlayTarget(target ?? eligible[0] ?? popup);
@@ -542,8 +549,10 @@ function useNativeFocusBoundary(
   closeOnFocusOut,
   initialFocus,
   initialFocusCandidates,
+  selectInitiallyOpenFocus = false,
   returnFocus,
   restoreFocus,
+  hiddenFocusPopup,
   restoreOnUnmount = false,
   restorePreviousTrigger = false,
   restoreItemTrigger = false,
@@ -562,14 +571,15 @@ function useNativeFocusBoundary(
 const element = store.useState("positionerElement");
 
 const focusScope = React.useContext(NativeOverlayFocusContext);
+const recoveryPopup = restoreFocus === "popup" ? getNativeFocusTarget(hiddenFocusPopup) : null;
 
 useNativeFocusBoundary(
   store,
   open && !disabled ? focusScope?.current : undefined,
-  getNativeFocusTarget(element),
+  recoveryPopup ?? getNativeFocusTarget(element),
   getNativeFocusTarget(anchor),
   !modal && closeOnFocusOut === true,
-  restoreFocus === true,
+  recoveryPopup ? "popup" : restoreFocus === true,
 );
 
 const wasOpen = React.useRef(false);
@@ -622,7 +632,8 @@ const runInitialFocus = useStableCallback(() => {
       (previousItemClose.current?.interactionType === "keyboard" ? "keyboard" : "touch");
     const resolved = resolveFocus(initialFocus, type, null);
     let target = resolved === null ? element : resolved;
-    if (resolved === null && initialFocusCandidates && type !== "touch") {
+    const selectInitial = selectInitiallyOpenFocus && openInteractionType === null;
+    if (initialFocusCandidates && (selectInitial || (resolved === null && type !== "touch"))) {
       const owner = getNativeDismissalStore();
       if (owner && owner !== store) return;
       const current = getNativeFocusTarget(
