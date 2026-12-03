@@ -28,5 +28,10 @@ export class PopupTreeRegistry {
   removeNode(node: PopupNode): void;
   getNode(id: string): PopupNode | undefined;
   descendants(id: string, onlyOpen?: boolean): PopupNode[];
-  descendantContains(id: string, target: object): boolean;
+  descendantContains(
+    id: string,
+    target: object,
+    includeClosed?: boolean,
+    includeTriggers?: boolean,
+  ): boolean;
 }

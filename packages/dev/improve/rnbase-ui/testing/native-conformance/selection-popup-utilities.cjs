@@ -223,6 +223,10 @@ const registryCases = [
   "ancestors returns an array of ancestors",
   "getNode returns the node with the given id",
   "lists every node, including one whose parent is in another tree",
+  "hasBlockingChild is true for an open descendant that does not let the dismissal bubble",
+  "hasBlockingChild ignores closed descendants and treats an unset flag as blocking",
+  "hasBlockingChild finds an open blocking descendant below a closed child",
+  "hasBlockingChild ignores a blocking node in a sibling subtree",
 ];
 
 const behaviorCases = {
@@ -413,7 +417,12 @@ const delayGroupCases = [
   "does not re-render unrelated consumers",
 ].map((title) => `FloatingDelayGroup › ${title}`);
 const registryPath = "tree/PopupTreeRegistry.test.ts";
-const registryRemoval = "PopupTreeRegistry › leaves a removed node out of its queries";
+const registryHostCases = [
+  "leaves a removed node out of its queries",
+  "descendantContains checks open descendants, or all of them with includeClosed",
+  "descendantContains checks a descendant's trigger with includeTriggers",
+  "descendantContains checks a closed descendant's trigger only with includeClosed",
+].map((title) => `PopupTreeRegistry › ${title}`);
 
 const dedicatedCases = {
   ...focusDismiss.dedicatedCases,
@@ -425,7 +434,7 @@ const dedicatedCases = {
     "private-floating-delay-group.native.test.tsx": delayGroupCases,
   },
   [`${pathPrefix}${registryPath}`]: {
-    "private-popup-tree-registry.native.test.tsx": [registryRemoval],
+    "private-popup-tree-registry.native.test.tsx": registryHostCases,
   },
   [`${pathPrefix}${inlineRectPath}`]: {
     "preview-card-geometry.native.test.tsx": [inlineFocusCase, ...measuredInlineCases],
@@ -457,12 +466,12 @@ const behaviorResiduals = [
     remaining:
       "Checks the same handoff and the unchanged unrelated consumer with native commit counts of 12, 8, and 3. The pinned browser positioning fixture records 11, 7, and 3.",
   },
-  {
+  ...registryHostCases.map((title) => ({
     file: `src/${pathPrefix}${registryPath}`,
-    title: registryRemoval,
+    title,
     remaining:
-      "Checks all six registry results against rendered native parent and child hosts. The renderer supplies host containment from its tree because the Jest View ref does not expose Fabric's native ancestry implementation.",
-  },
+      "The packed registry queries mounted View and Pressable hosts. Where a Jest ref lacks contains(), the fixture supplies ancestry from the rendered host tree. Platform containment remains a separate assertion.",
+  })),
   ...measuredInlineCases.map((title) => ({
     file: `src/${pathPrefix}${inlineRectPath}`,
     title,
@@ -521,7 +530,7 @@ function popupUtilityDisposition(file, title) {
   }
   if (
     (path === delayGroupPath && delayGroupCases.includes(title)) ||
-    (path === registryPath && title === registryRemoval)
+    (path === registryPath && registryHostCases.includes(title))
   ) {
     return {
       coverageScope: "native-internal",
@@ -554,22 +563,6 @@ function popupUtilityDisposition(file, title) {
     }
     if (Object.hasOwn(browserInlineCases, title)) {
       return { status: "browser-only", reason: browserInlineCases[title] };
-    }
-  }
-  if (path === "tree/PopupTreeRegistry.test.ts") {
-    if (title.startsWith("PopupTreeRegistry › hasBlockingChild ")) {
-      return {
-        status: "browser-only",
-        reason:
-          "Exercises the registry's browser Escape and outside-press bubble flags. Native overlays dispatch through their own layer registry. Native Preview Card tests cover an open descendant receiving Escape first and a kept-mounted closed descendant leaving Escape with its parent.",
-      };
-    }
-    if (title.startsWith("PopupTreeRegistry › descendantContains ")) {
-      return {
-        status: "browser-only",
-        reason:
-          "Exercises browser DOM containment and optional inclusion of closed nodes or triggers. Native Preview Card tests cover an open descendant's reported host through both direct and contextless ancestry, using native target identity and ancestry.",
-      };
     }
   }
   return undefined;
