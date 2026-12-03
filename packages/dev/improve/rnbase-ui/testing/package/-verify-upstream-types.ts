@@ -32,11 +32,15 @@ function toolBin(tools: string, name: string, commandName: string) {
   return join(dirname(manifest), binary);
 }
 
-function preparePinnedTools(scratch: string) {
+export function pinnedUpstream() {
   const gitlink = command("git", ["ls-files", "--stage", "--", upstream], workspace);
   const revision = /^160000 ([a-f0-9]+) 0\t/.exec(gitlink)?.[1];
   assert.ok(revision, "Base UI gitlink is present");
-  const source = join(workspace, upstream);
+  return { source: join(workspace, upstream), revision };
+}
+
+function preparePinnedTools(scratch: string) {
+  const { source, revision } = pinnedUpstream();
   const root = join(scratch, "upstream-type-tools");
   mkdirSync(root);
   const files = command("git", ["ls-tree", "-r", "--name-only", revision], source)

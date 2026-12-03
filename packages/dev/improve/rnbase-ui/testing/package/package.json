@@ -6,6 +6,7 @@
   "imports": {
     "#native-react-type-platform": "./-native-react-type-platform.ts",
     "#native-react-type-specs": "./-native-react-type-specs.ts",
+    "#native-utility-specs": "./-native-utility-specs.ts",
     "#packed-consumer": "./-packed-consumer.ts",
     "#verify-upstream-types": "./-verify-upstream-types.ts"
   },
