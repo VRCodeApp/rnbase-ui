@@ -26,6 +26,13 @@ function observe(id: string, trace: Trace) {
   };
 }
 
+function observeTouch(id: string, trace: Trace) {
+  return {
+    onTouchStart: () => trace(`${id} touch start`),
+    onTouchEnd: () => trace(`${id} touch end`),
+  };
+}
+
 function MenuContent({ name, trace }: { name: MenuName; trace: Trace }) {
   return (
     <Menu.Portal>
@@ -142,15 +149,18 @@ function ContextMenuEvidence({ trace }: { trace: Trace }) {
         testID="menu-evidence-context-surface"
         style={styles.surface}
         {...observe("Surface", trace)}
+        {...observeTouch("Surface", trace)}
       >
         Context surface
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Backdrop
           testID="menu-evidence-context-backdrop"
+          style={styles.contextBackdrop}
           {...observe("Context backdrop", trace)}
+          {...observeTouch("Context backdrop", trace)}
         />
-        <ContextMenu.Positioner>
+        <ContextMenu.Positioner style={styles.contextPositioner}>
           <ContextMenu.Popup
             testID="menu-evidence-context-popup"
             style={styles.popup}
@@ -280,6 +290,15 @@ export default function MenuInputEvidence() {
       >
         <Text>Outside</Text>
       </Pressable>
+      {mode === "triggerless" && (
+        <TextInput
+          testID="menu-evidence-outside-field"
+          accessibilityLabel="Outside field"
+          showSoftInputOnFocus={false}
+          style={styles.button}
+          {...observe("Outside field", trace)}
+        />
+      )}
       <Text testID="menu-evidence-log" selectable>
         {events.join("\n")}
       </Text>
@@ -292,5 +311,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
   button: { padding: 10, backgroundColor: "#e7eff4", marginBottom: 6 },
   surface: { height: 110, padding: 12, backgroundColor: "#e7eff4" },
+  contextBackdrop: { zIndex: 1 },
+  contextPositioner: { zIndex: 2 },
   popup: { padding: 12, minWidth: 148, backgroundColor: "white" },
 });
