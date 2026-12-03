@@ -65,6 +65,7 @@ function createDestination() {
   const listeners = new Set<() => void>();
   const inputListeners = new Set<(input: PortalInput) => void>();
   const pointerReleases = new WeakMap<object, PointerRelease>();
+  const nextMouseReleases = new Set<PointerRelease>();
   const pointerListeners = new Set<(event: PointerEvent["nativeEvent"]) => void>();
   const focusListeners = new Set<(event: PortalFocusEvent) => void>();
   const acceptedFocusListeners = new Set<AcceptedFocusListener>();
@@ -113,6 +114,18 @@ function createDestination() {
       };
     },
     snapshot: () => entries,
+    watchNextMouseRelease(listener: PointerRelease) {
+      nextMouseReleases.add(listener);
+      return () => { nextMouseReleases.delete(listener); };
+    },
+    notifyMouseRelease(event: PointerEvent, owner: PopupInteractionStore | undefined) {
+      if (!nextMouseReleases.size) return;
+      const listeners = [...nextMouseReleases];
+      nextMouseReleases.clear();
+      if (!isNativeEventPrevented(event)) {
+        for (const listener of listeners) listener(event, owner);
+      }
+    },
     watchPointerRelease(opening: object, listener: PointerRelease) {
       pointerReleases.set(opening, listener);
       return () => { pointerReleases.delete(opening); };
@@ -372,6 +385,9 @@ export const PortalHost = React.forwardRef(function PortalHost(
 
   function handlePointerUp(event: PointerEvent) {
     onPointerUp?.(event);
+    if (event.nativeEvent.pointerType === "mouse") {
+      destination.notifyMouseRelease(event, portalEvents.get(event.nativeEvent));
+    }
     const release = releases.current.get(event.nativeEvent);
     if (release) {
       releases.current.delete(event.nativeEvent);
