@@ -375,7 +375,7 @@ import {
   type NativeOverlayFocusScope,
   type NativeFocusTarget,
 } from "./NativeOverlayFocusContext.native";
-import { nativePopupItemPressType } from "../interactions/nativePopupItemMetadata.native";
+import { nativePopupClosePressType, nativePopupItemPressType } from "../interactions/nativePopupItemMetadata.native";
 import { nativePopupTriggerPressType } from "../interactions/useClick.native";
 
 export type NativeOverlayFocus =
@@ -645,7 +645,10 @@ React.useLayoutEffect(() => {
         const keyboard = tabClose || details.reason === "escape-key" ||
           (details.reason === "item-press" && event != null &&
             (isNativeKeyboardActivation(event) || "key" in event || event.type?.startsWith("key")));
-        closeType.current = itemPress ?? triggerPress ?? (keyboard ? "keyboard" : "touch");
+        const closePress = event && (details.reason === REASONS.closePress || details.reason === REASONS.itemPress)
+          ? nativePopupClosePressType.get(event)
+          : undefined;
+        closeType.current = itemPress ?? triggerPress ?? closePress ?? (keyboard ? "keyboard" : "touch");
         closingFromEscape.current = details.reason === REASONS.escapeKey &&
           event != null && "key" in event && event.key === "Escape";
         focusOutKind.current = tabClose ? "tab" : focusOut ? "outside" : null;

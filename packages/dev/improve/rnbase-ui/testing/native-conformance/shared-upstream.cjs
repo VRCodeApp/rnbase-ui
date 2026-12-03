@@ -114,6 +114,39 @@ function latestFocusedHost(candidates, resolveHost = hostInstance) {
   return focused;
 }
 
+function popupFocusHosts() {
+  return testing.screen.container.queryAll(
+    (node) => typeof node.unstable_fiber?.return?.stateNode?.focus === "function",
+    { includeHidden: true },
+  );
+}
+
+function currentPopupFocus(lastPress) {
+  const mounted = new Map(popupFocusHosts().map((node) => [hostInstance(node), node]));
+  // A press may remove its control. Comparing its last request prevents an
+  // older request on the still-mounted opener from appearing current again.
+  const focused = latestFocusedHost([...mounted.keys(), lastPress.current], (host) => host);
+  return mounted.get(focused);
+}
+
+async function focusPointerDown(node, { pointerType }, lastPress) {
+  await deliverPressEvent(node, "PointerDown", {
+    pointerId: 1,
+    isPrimary: true,
+    button: 0,
+    buttons: 1,
+    pointerType,
+  });
+  if (pointerType !== "mouse") return;
+  let control = node;
+  const roles = ["button", "combobox", "menuitem", "option"];
+  while (control && !roles.includes(control.props.role ?? control.props.accessibilityRole))
+    control = control.parent;
+  if (!control) throw new Error("The popup focus fixture expected an actionable control");
+  lastPress.current = hostInstance(control);
+  await nativeFocusEvent(control, "focus");
+}
+
 async function dispatchListNavigationKey(target, { key }) {
   const handler = target.type === "TextInput" ? "onKeyPress" : "onKeyDown";
   const event = await nativeBubble(target, handler, { key, type: "keydown", nativeEvent: { key } });
@@ -193,6 +226,16 @@ async function pressNativeTarget(
   });
 }
 
+function releasePopupFocusPress(node) {
+  const touch = { identifier: 0, target: hostInstance(node)._nativeTag, timestamp: Date.now() };
+  return pressNativeTarget(
+    node,
+    "press",
+    { ...touch, touches: [], changedTouches: [touch] },
+    "responderRelease",
+  );
+}
+
 async function clickPopupListTrigger(node) {
   const host = hostInstance(node);
   const [x, y] = await new Promise((resolve) => {
@@ -232,15 +275,10 @@ async function render(element, { strict, selectFixture, listRefs, focusPropsFixt
     user: {
       async click(node) {
         if (focusPropsFixture) {
-          let button = node;
-          while (button && (button.props.role ?? button.props.accessibilityRole) !== "button")
-            button = button.parent;
-          if (!button) throw new Error("The popup focus fixture expected a button press");
           const contact = { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true };
-          await deliverPressEvent(node, "PointerDown", { ...contact, buttons: 1 });
-          await nativeFocusEvent(button, "focus");
+          await focusPointerDown(node, contact, focusPropsFixture);
           await deliverPressEvent(node, "PointerUp", { ...contact, buttons: 0 });
-          return pressNativeTarget(node, "press", { identifier: 0 }, "responderRelease");
+          return releasePopupFocusPress(node);
         }
         if (listRefs && node.props.testID === "trigger") return clickPopupListTrigger(node);
         if (node.type === "TextInput") return pressNativeTarget(node, "pressIn");
@@ -259,11 +297,7 @@ async function render(element, { strict, selectFixture, listRefs, focusPropsFixt
       async keyboard(sequence) {
         const key = /^\{(\w+)\}$|^\[(\w+)\]$/.exec(sequence)?.slice(1).find(Boolean);
         if (focusPropsFixture && key) {
-          const opener = nativeScreen.getByRole("button", { name: "Open", hidden: true });
-          const editors = ["inside-1", "inside-2", "outside-target"].map(
-            nativeScreen.queryByTestId,
-          );
-          const focused = latestFocusedHost([opener, ...editors]);
+          const focused = currentPopupFocus(focusPropsFixture);
           if (!focused) throw new Error("No native popup focus target received the key");
           await nativeBubble(focused, "onKeyDown", { key, type: "keydown", nativeEvent: { key } });
           return;
@@ -628,6 +662,11 @@ function nativeSyntax(selected, helper) {
         if (name.text === "toHaveFocus") {
           const negated = ts.isPropertyAccessExpression(receiver) && receiver.name.text === "not";
           const expectation = negated ? receiver.expression : receiver;
+          if (
+            helper === "popupFocusPropsTests" &&
+            expectation.arguments[0]?.getText() === "document.body"
+          )
+            return call("expectRemovedControlFocus", []);
           return call("expectNativeFocus", [
             ts.visitNode(expectation.arguments[0], visit),
             negated ? factory.createFalse() : factory.createTrue(),
@@ -863,6 +902,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
   const selected = new Set(mappings.map(({ helperTitle }) => helperTitle));
   const clock = retainedCloseClock(helper);
   const listRefs = helper === "popupListConformanceTests" ? new Map() : undefined;
+  const focusPropsFixture = helper === "popupFocusPropsTests" ? { current: null } : undefined;
   const bindings = {
     React,
     View,
@@ -872,7 +912,13 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     Pressable,
     act: clock.act,
     fireEvent,
-    screen: nativeScreen,
+    screen:
+      helper === "popupFocusPropsTests"
+        ? {
+            ...nativeScreen,
+            getByText: (text) => testing.screen.getByText(text, { includeHiddenElements: true }),
+          }
+        : nativeScreen,
     waitFor,
     flushMicrotasks,
     nativePosition,
@@ -902,15 +948,15 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     vi: jest,
     describe,
     it: clock.it,
-    render: (element, options) =>
-      render(element, {
+    render: (element, options) => {
+      if (focusPropsFixture) focusPropsFixture.current = null;
+      return render(element, {
         ...options,
         selectFixture: file.startsWith("src/select/"),
-        focusPropsFixture:
-          helper === "popupFocusPropsTests" &&
-          (file.startsWith("src/dialog/") || file.startsWith("src/popover/")),
+        focusPropsFixture,
         listRefs,
-      }),
+      });
+    },
     REASONS,
     attribute,
     hostInstance,
@@ -945,6 +991,12 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
         expect(hostInstance(focusedPopupListHost(listRefs)) === hostInstance(node)).toBe(expected);
         return;
       }
+      if (focusPropsFixture) {
+        expect(hostInstance(currentPopupFocus(focusPropsFixture)) === hostInstance(node)).toBe(
+          expected,
+        );
+        return;
+      }
       const host = hostInstance(node);
       expect(
         TextInput.State.currentlyFocusedInput() === host ||
@@ -958,16 +1010,16 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       return { pointerEvents: "auto" };
     },
     nativeFocusEvent,
-    focusPointerDown: (node, { pointerType }) =>
-      deliverPressEvent(node, "PointerDown", {
-        pointerId: 1,
-        isPrimary: true,
-        button: 0,
-        buttons: 1,
-        pointerType,
-      }),
-    focusPointerRelease: (node) =>
-      pressNativeTarget(node, "press", { identifier: 0 }, "responderRelease"),
+    expectRemovedControlFocus() {
+      const removed = focusPropsFixture.current;
+      expect(removed).toBeTruthy();
+      expect(removed.focus.mock.contexts).toContain(removed);
+      expect(popupFocusHosts().some((node) => hostInstance(node) === removed)).toBe(false);
+      expect(TextInput.State.currentlyFocusedInput()).toBeNull();
+      expect(currentPopupFocus(focusPropsFixture)).toBeUndefined();
+    },
+    focusPointerDown: (node, contact) => focusPointerDown(node, contact, focusPropsFixture),
+    focusPointerRelease: releasePopupFocusPress,
     enterWithMouse: (target) => pointer(target, "pointerEnter"),
     wait: (delay) => new Promise((resolve) => setTimeout(resolve, delay)),
     waitSingleFrame: () => new Promise((resolve) => requestAnimationFrame(resolve)),

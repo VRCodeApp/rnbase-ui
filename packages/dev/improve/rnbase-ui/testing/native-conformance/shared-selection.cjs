@@ -64,7 +64,14 @@ const popupRoles = {
 const newPopupEntryParts = new Set(["PreviewCard", "Select", "Tooltip"]);
 const popupCompletionFile = "shared-popup-completion.native.test.tsx";
 const popupCompletionControls = {};
-const nativeContracts = { [popupCompletionFile]: popupCompletionControls };
+const nativeContracts = {
+  [popupCompletionFile]: popupCompletionControls,
+  "shared-focus.native.test.tsx": {
+    "native popup close press › preserves the activation event for a pen release after an unrelated cancel": 1,
+    "native popup close press › preserves the activation event for a responder press after mouse cancellation": 1,
+    "native popup close press › preserves the activation event for a stock click after an unpaired mouse down": 1,
+  },
+};
 
 function rootTitle(part) {
   return `<${part}.Root />${part === "Select" ? " › conformance" : ""}`;
@@ -373,7 +380,19 @@ for (const [file, fixtureTitle] of focusInvocations) {
     remaining:
       "The native renderer observes the requested trigger or editor and counts finalFocus calls. Actual operating-system focus after dismissal remains unverified.",
   };
-  addCases(finalFocus, "prop: finalFocus", ["focuses the trigger by default"]);
+  addCases(finalFocus, "prop: finalFocus", [
+    "focuses the trigger by default",
+    "passes the close type to a function",
+  ]);
+  addCases(
+    {
+      ...finalFocus,
+      remaining:
+        "The renderer observes focus requests on mounted native hosts after closing. Browser body focus and OS focus after removal remain unverified.",
+    },
+    "prop: finalFocus",
+    ["does not move focus when `false`"],
+  );
   addCases(
     {
       ...finalFocus,
