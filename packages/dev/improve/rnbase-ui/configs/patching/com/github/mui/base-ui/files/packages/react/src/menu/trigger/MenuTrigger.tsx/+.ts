@@ -167,10 +167,30 @@ import { useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod
       ),
     );
     removeProperty(prop("handleClose", "safePolygon($$$ARGS)"));
-    after(prop("mouseOnly", "true"), ", cancelOpenOnDroppedClose: true");
+    after(
+      variable("triggerElementRef"),
+      `\n  const hoverReentry = React.useRef<{ event: Event | undefined; time: number } | null>(null);`,
+    );
+    after(
+      prop("mouseOnly", "true"),
+      `, cancelOpenOnDroppedClose: true,
+        onHoverReenter() {
+          hoverReentry.current = { event: store.context.openEvent, time: Date.now() };
+        }`,
+    );
     after(
       prop("stickIfOpen", "parent.type === undefined ? stickIfOpen : false"),
-      ", triggerElementRef",
+      `, triggerElementRef`,
+    );
+    replace(
+      "parent.type === undefined ? stickIfOpen : false",
+      `parent.type === undefined ? () => {
+        const reentry = hoverReentry.current;
+        return stickIfOpen || (
+          reentry !== null && reentry.event === store.context.openEvent &&
+          Date.now() - reentry.time < PATIENT_CLICK_THRESHOLD
+        );
+      } : false`,
     );
     replace(
       "useFocus(store, { enabled: !disabled && parentMenubarHasSubmenuOpen })",

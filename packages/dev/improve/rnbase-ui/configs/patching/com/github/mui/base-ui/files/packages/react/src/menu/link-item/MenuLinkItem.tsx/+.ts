@@ -37,9 +37,26 @@ export default definePatch({
       variable("id"),
       "\n  const registerItemProps = useNativeMenuItemProps(linkRef, id, false);",
     );
+    after(
+      importFrom("react"),
+      `
+import { Linking } from 'react-native';
+import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';`,
+    );
     replace(
-      "mergeProps<'a'>(commonProps, externalProps, getButtonProps)",
-      "registerItemProps(mergeProps<'a'>(commonProps, externalProps, getButtonProps))",
+      "return mergeProps<'a'>(commonProps, externalProps, getButtonProps);",
+      `const { href, onClick, ...linkProps } = mergeProps<'a'>(commonProps, externalProps);
+      // Native hosts share one navigation callback regardless of their rendered element or
+      // whether activation came from Pressability, an Android View click or the keyboard handler.
+      return registerItemProps(getButtonProps({
+        ...linkProps,
+        onClick(event) {
+          onClick?.(event);
+          if (typeof href === 'string' && /^[a-z][a-z\\d+.-]*:/i.test(href) && !isNativeEventPrevented(event)) {
+            void Linking.openURL(href).catch(() => {});
+          }
+        },
+      }));`,
     );
     return root.commitEdits(edits);
   },

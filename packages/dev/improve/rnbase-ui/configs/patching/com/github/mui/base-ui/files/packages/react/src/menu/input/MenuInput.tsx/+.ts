@@ -10,6 +10,9 @@ export default definePatch({
       importFrom("react"),
       `
 import { TextInput } from 'react-native';
+import { isRefocusingOwner } from '../../filter-dropdown/utils/refocusOwner';
+import { getPreviousNativeOverlayFocus } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
+import { REASONS } from '../../internals/reasons';
 import type { TextInputKeyPressEvent, TextInputSelectionChangeEvent, TextInputSubmitEditingEvent } from 'react-native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { dispatchNativeHardwareEscape as dispatchNativePopupKey } from '../../utils/popups/portal/NativeOverlayLayer.native';
@@ -28,6 +31,21 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
         store.set('inputFocused', false);
       }`),
     );
+    edits.push(
+      method("onFocus", "store.set('inputFocused', true)").replace(`onFocus(event) {
+        store.set('inputFocused', true);
+        const previous = getPreviousNativeOverlayFocus(event);
+        // Native key replay can request focus before its updated highlight is committed.
+        if (
+          previous &&
+          autoHighlight !== 'always' &&
+          !isRefocusingOwner() &&
+          store.select('highlightedItem') === previous
+        ) {
+          store.setActiveIndex(null, REASONS.none);
+        }
+      }`),
+    );
     replace("useMenuFilterKeyDown(value !== '')", "useMenuFilterKeyDown(value)");
     replace(
       "const { store } = useMenuRootContext();",
@@ -40,7 +58,7 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
     after(
       find("const activeItemId = store.useState('highlightedItemId');"),
       `
-  const { setKeyboardModality } = useFilterDropdownRootContext();
+  const { autoHighlight, setKeyboardModality } = useFilterDropdownRootContext();
   const open = store.useState('open');
   const disabled = store.useState('disabled');
   const activeItem = store.useState('highlightedItem');

@@ -93,11 +93,13 @@ export default definePatch({
       `
   const secondaryContextPress = isContextMenu && (store.context.openEvent as MouseEvent | undefined)?.button === 2;
   const focusPopupOnPointerOpen = secondaryContextPress ||
-    ((parent.type === undefined || parent.type === 'menubar') && openMethod === 'mouse');`,
+    ((parent.type === undefined || parent.type === 'menubar') && openMethod === 'mouse');
+  const focusMenuOnInitialOpen = !virtualFocus && parent.type === undefined &&
+    openMethod === null && initialFocusProp === undefined;`,
     );
     replace(
       "initialFocusProp === undefined && listElement && parent.type !== 'menu'",
-      "initialFocusProp === undefined && (listElement || focusPopupOnPointerOpen) && parent.type !== 'menu'",
+      "initialFocusProp === undefined && (listElement || focusPopupOnPointerOpen || focusMenuOnInitialOpen) && parent.type !== 'menu'",
     );
     replace(
       "return listElement;",
@@ -109,7 +111,7 @@ export default definePatch({
       startPos,
       endPos: startPos,
       insertedText:
-        "focusable: focusPopupOnPointerOpen && !listElement ? true : undefined,\n        ",
+        "focusable: (focusPopupOnPointerOpen || focusMenuOnInitialOpen) && !listElement ? true : undefined,\n        ",
     });
     after(
       find("const listElement = store.useState('listElement');"),

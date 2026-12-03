@@ -3,7 +3,6 @@ import { createModule } from "#patch";
 export default createModule(
   "Adapt menu-item activation and disabled behavior to native presses and key events.",
   `import * as React from "react";
-import { Linking } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
@@ -79,13 +78,6 @@ export function useNativeMenuItemProps(
     props.onPress?.(event);
     if (!isNativeEventPrevented(event)) {
       props.onClick?.(event);
-    }
-    if (
-      typeof props.href === "string" &&
-      /^[a-z][a-z\\d+.-]*:/i.test(props.href) &&
-      !isNativeEventPrevented(event)
-    ) {
-      void Linking.openURL(props.href).catch(() => {});
     }
   });
   const onKeyDown = useStableCallback((event: React.KeyboardEvent) => {

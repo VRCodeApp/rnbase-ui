@@ -1554,6 +1554,64 @@ const submenuNativeFixture = "menu-submenu-trigger.native.test.tsx";
 const submenuFixtureTitles = Object.keys(submenuScreenReaderCases).map(
   (title) => `${submenuScreenReaderSuite} › ${title}`,
 );
+const menuNativePartFile = "menu-native-parts.native.test.tsx";
+const menuNativeParts = {
+  "menu/item/MenuItem.test.tsx": [
+    {
+      title:
+        "<Menu.Item /> › native press focuses a $name item before mouseup and click without hover focus",
+      nativeTitle:
+        "<Menu.Item /> › primary mouse pointer down requests focus on a $name item before release and click",
+      remaining:
+        "Both upstream rows use native mouse pointer and Pressability events, and observe the item focus command before pointer up and click. Device mouse dispatch, actual host focus at both phases and DOM activeElement are outside the renderer.",
+    },
+  ],
+  "menu/link-item/MenuLinkItem.test.tsx": [
+    {
+      title:
+        "<Menu.LinkItem /> › rendering links › react-router <Link> activates with Enter and Space",
+      nativeTitle:
+        "<Menu.LinkItem /> › rendering links › a custom native link host requests navigation with Enter and Space",
+      remaining:
+        "A custom Pressable host requests the same four path transitions through mocked native Linking using absolute URLs. React Router's MemoryRouter, browser page rendering and OS hardware key or URL delivery remain unverified.",
+    },
+    {
+      title:
+        "<Menu.LinkItem /> › rendering links › does not navigate when Space is pressed during an active typeahead session",
+      remaining:
+        "The exact Item T sequence moves the renderer-observed focus and highlight to Item Two. Space makes no Linking request, with Enter as a positive control. Live hardware delivery and browser history mutation remain outside the fixture.",
+    },
+  ],
+  "menu/portal/MenuPortal.test.tsx": [
+    {
+      title:
+        "<Menu.Portal /> › prop: container › mounts and focuses an initially open menu inside an ancestor ref (controlled=$controlled, keepMounted=$keepMounted)",
+      remaining:
+        "All three upstream rows mount without StrictMode. The renderer observes PortalHost placement and the popup focus request after simulated measurement. DOM ancestry and physical initial focus are outside the fixture.",
+    },
+  ],
+  "menu/trigger/MenuTrigger.test.tsx": [
+    {
+      title: "<Menu.Trigger /> › removes the hover mouseup listener when unmounted before mouseup",
+      nativeTitle:
+        "<Menu.Trigger /> › removes pending native hover work when the open trigger unmounts",
+      remaining:
+        "An open native hover trigger is unmounted with its pointer-leave close timer pending. No late close request is delivered. Native hover has no document mouseup listener whose identity can be checked.",
+    },
+    {
+      title:
+        "<Menu.Trigger /> › impatient clicks with `openOnHover=true` › should keep the menu open when re-hovered and clicked within the patient threshold",
+      remaining:
+        "The fixture replays the 100 ms open delay, patient threshold, leave, reentry, pointer move and press with native host callbacks. Actual mouse movement and OS press delivery are outside the renderer.",
+    },
+    {
+      title: "<Menu.Trigger /> › does not have role prop inside a Popover",
+      nativeTitle: "<Menu.Trigger /> › uses the default native button semantics inside a Popover",
+      remaining:
+        "The native trigger inside Popover retains button semantics and toggles its expanded state. The presence or absence of a literal HTML role attribute and what a device screen reader announces are outside the renderer.",
+    },
+  ],
+};
 
 const dedicatedCases = {
   [submenuTriggerPath]: {
@@ -1834,6 +1892,13 @@ for (const [path, fixtures] of Object.entries(selectFollowup.dedicatedCases)) {
   dedicatedCases[path] = { ...dedicatedCases[path], ...fixtures };
 }
 
+for (const [file, cases] of Object.entries(menuNativeParts)) {
+  dedicatedCases[file] = {
+    ...dedicatedCases[file],
+    [menuNativePartFile]: cases.map(({ title, nativeTitle }) => ({ title, nativeTitle })),
+  };
+}
+
 const nativeContracts = {
   // The generated upstream tests own these mappings. Keep the separate native responder replays.
   [submenuNativeFixture]: Object.fromEntries(
@@ -1841,6 +1906,9 @@ const nativeContracts = {
       .filter((title) => menuSubmenuAccessibilityCases.includes(title))
       .map((title) => [title, 1]),
   ),
+  [menuNativePartFile]: {
+    "opens a default native link once and respects a custom link's activation veto": 1,
+  },
   "menu-indicator-exit.native.test.tsx": Object.fromEntries(
     menuIndicatorEntries.map(({ suite }) => [`${suite} › ${menuIndicatorInterruption}`, 1]),
   ),
@@ -1923,6 +1991,22 @@ const behaviorGaps = [
     reason:
       "Requires a DOM ShadowRoot portal and its focus guard, shadow-root activeElement, and focusout relatedTarget retargeting.",
   },
+  {
+    file: "src/menu/trigger/MenuTrigger.test.tsx",
+    title:
+      "<Menu.Trigger /> › keeps a hover-opened menu open when mouseup lands outside the trigger DOM but within its bounds",
+    status: "browser-only",
+    reason:
+      "The assertion targets a synthetic document.body MouseEvent inside a getBoundingClientRect while bypassing target containment. Native has no corresponding document listener or independently retargeted body.",
+  },
+  {
+    file: "src/menu/trigger/MenuTrigger.test.tsx",
+    title:
+      "<Menu.Trigger /> › tabbing backward from the open trigger › focuses the preceding element when modal=%s",
+    status: "unported-behavior",
+    reason:
+      "The plain native trigger hardware scope has no Shift+Tab binding or DOM focus guard. Real backward sequential focus from the already-open trigger and resulting dismissal need device verification in modal and non-modal modes.",
+  },
 ];
 
 const behaviorResiduals = [
@@ -1937,6 +2021,17 @@ const behaviorResiduals = [
   remaining:
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
+for (const [file, cases] of Object.entries(menuNativeParts)) {
+  behaviorResiduals.push(
+    ...cases.map(({ title, remaining }) => ({ file: `src/${file}`, title, remaining })),
+  );
+}
+behaviorResiduals.push({
+  file: "src/menu/list/MenuList.test.tsx",
+  title: "<Menu.List /> › clears the highlight when focus returns to the input from an item",
+  remaining:
+    "The native focus fixture delivers blur and focus capture on the item and input without relatedTarget, then checks active-descendant and highlight removal. Screen-reader focus transfer and the committed physical highlight remain unverified.",
+});
 behaviorResiduals.push(...comboboxEditorResiduals);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(

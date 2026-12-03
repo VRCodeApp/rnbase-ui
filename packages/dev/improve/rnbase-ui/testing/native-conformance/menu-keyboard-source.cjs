@@ -379,6 +379,9 @@ const menuInitialHighlightCases = [
 ];
 
 const menuList = "<Menu.List /> › ";
+const listFocusReturns = `${menuList}clears the highlight when focus returns to the input from an item`;
+const listFocusAlways = `${menuList}keeps the highlight when focus returns to the input with autoHighlight="always"`;
+const listFocusReplay = `${menuList}replays keys from an item that holds real focus and activates on Enter`;
 const focusedList = `${menuList}keys on a focused list › `;
 const listSemantics = "filterable menu list semantics › ";
 const horizontalList = `${listSemantics}horizontal list without autoHighlight › `;
@@ -387,8 +390,9 @@ const pointerListOpen =
 const pointerListUp =
   "<Menu.List /> in a plain menu › enters the list from the end with ArrowUp after a pointer open without looping";
 const menuListKeyboardCases = [
-  `${menuList}replays keys from an item that holds real focus and activates on Enter`,
-  `${menuList}keeps the highlight when focus returns to the input with autoHighlight="always"`,
+  listFocusReplay,
+  listFocusReturns,
+  listFocusAlways,
   `${menuList}keeps virtual focus on the input without making the list tabbable`,
   `${focusedList}replays navigation keys on the input instead of scrolling`,
   `${focusedList}commits the highlighted item when Enter lands on the list`,
@@ -1113,9 +1117,14 @@ function menuKeyboardEdits(source, _path, wanted) {
         ) {
           edits.push([arg.end, arg.end, ", { observeText: true }"]);
         } else if (
-          [submenuDirectionalOpen, triggerlessExternalAnchor, restoreProgrammaticOpener].includes(
-            title,
-          )
+          [
+            submenuDirectionalOpen,
+            triggerlessExternalAnchor,
+            restoreProgrammaticOpener,
+            listFocusReturns,
+            listFocusAlways,
+            listFocusReplay,
+          ].includes(title)
         ) {
           edits.push([arg.end, arg.end, ", { deliverFocusTransitions: true }"]);
         }

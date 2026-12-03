@@ -23,6 +23,32 @@ export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
   return typeof node?.focus === "function" && node.isConnected !== false ? node : null;
 }
 
+// React Native focus events do not provide a relatedTarget. Associate the preceding
+// captured host with the incoming event without changing the current focus owner.
+const lastCapturedFocus = new WeakMap<NativeOverlayFocusScope, NativeFocusTarget>();
+const previousFocusByEvent = new WeakMap<object, NativeFocusTarget>();
+
+export function captureNativeOverlayFocus(
+  scope: NativeOverlayFocusScope,
+  event: { target: unknown; nativeEvent: object },
+) {
+  const target = getNativeFocusTarget(event.target);
+  const previous = lastCapturedFocus.get(scope);
+  if (previous && previous !== target) {
+    previousFocusByEvent.set(event.nativeEvent, previous);
+  }
+  if (target) {
+    lastCapturedFocus.set(scope, target);
+  } else {
+    lastCapturedFocus.delete(scope);
+  }
+  scope.focused = target;
+}
+
+export function getPreviousNativeOverlayFocus(event: { nativeEvent: object }) {
+  return previousFocusByEvent.get(event.nativeEvent);
+}
+
 // The popup can unmount before it is safe to focus its underlay. Let the root
 // own that work so removing the whole subtree cancels it.
 const pendingFocus = new WeakMap<object, (() => void) | null>();

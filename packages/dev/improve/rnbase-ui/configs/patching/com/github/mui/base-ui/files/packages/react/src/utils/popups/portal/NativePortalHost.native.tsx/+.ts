@@ -16,7 +16,7 @@ import {
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
 import { NativeToastKeyboardHost } from "../../../internals/NativeHardwareKeyScope.native";
 import {
-  getNativeFocusTarget,
+  captureNativeOverlayFocus,
   NativeOverlayFocusContext,
   type NativeOverlayFocusScope,
 } from "../focus/NativeOverlayFocusContext.native";
@@ -300,7 +300,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
 
   const focusEvents = {
     onFocusCapture(event: Parameters<NonNullable<PortalHostProps["onFocus"]>>[0]) {
-      focusScope.current.focused = getNativeFocusTarget(event.target);
+      captureNativeOverlayFocus(focusScope.current, event);
       onFocusCapture?.(event);
     },
     onBlurCapture(event: Parameters<NonNullable<PortalHostProps["onBlur"]>>[0]) {
