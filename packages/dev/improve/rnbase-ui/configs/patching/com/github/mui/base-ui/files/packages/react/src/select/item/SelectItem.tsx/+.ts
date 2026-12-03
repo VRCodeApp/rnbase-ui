@@ -71,8 +71,8 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
     onPointerDown() {
       resetNativeSelectMouse(store);
     },
-    onPointerCancel() {
-      resetNativeSelectMouse(store);
+    onPointerCancel(event) {
+      releaseNativeSelectMouseItem(store, event, selected, true);
     },
     onPointerEnter(event) {
       moveNativeSelectMouse(store, event, true);

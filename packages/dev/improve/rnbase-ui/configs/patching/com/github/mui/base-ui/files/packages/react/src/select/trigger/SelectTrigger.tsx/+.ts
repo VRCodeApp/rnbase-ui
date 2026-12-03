@@ -96,9 +96,11 @@ export default definePatch({
     after(
       from("react"),
       `
+import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
-import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, startNativeSelectMouse } from '../utils/nativeSelect.native';`,
+import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
+import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, resetNativeSelectMouse, startNativeSelectMouse } from '../utils/nativeSelect.native';`,
     );
     replace("const SELECTED_DELAY = 400;");
     replace(
@@ -125,7 +127,13 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
     after(
       find("const setFocused = useSetFieldFocused(disabled, triggerRef);"),
       `
-  const fieldLabel = useNativeLabelAction(id, !disabled, () => triggerRef.current?.focus?.(), triggerRef);`,
+  const fieldLabel = useNativeLabelAction(id, !disabled, () => triggerRef.current?.focus?.(), triggerRef);
+  const destination = React.useContext(NativePortalDestinationContext);
+  useIsoLayoutEffect(() => () => resetNativeSelectMouse(store), [store, destination]);
+  useIsoLayoutEffect(() => {
+    if (open) return () => resetNativeSelectMouse(store, true);
+    return undefined;
+  }, [store, open]);`,
     );
     after(
       find("const props = validation.getValidationProps(disabled, mergedProps);"),
@@ -160,7 +168,7 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
     edits.push(
       method("onMouseDown").replace(`onPointerDown(event) {
         nativeSelectInputMethod.set(store, event.nativeEvent.pointerType);
-        startNativeSelectMouse(store, event, disabled);
+        startNativeSelectMouse(store, event, disabled, destination);
       },
       onPointerUp(event) {
         releaseNativeSelectMouseTrigger(store, event);

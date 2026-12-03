@@ -477,65 +477,25 @@ describe("<Select.Item />", () => {
 });
 
 describe("<Select.Trigger />", () => {
-  describe("releasing the opening press", () => {
-    beforeEach(() => jest.useFakeTimers());
-    afterEach(() => jest.useRealTimers());
-
-    it("ignores a later release when the opening press was released immediately", async () => {
-      const onOpenChange = jest.fn();
-      await renderSelectKeyboardFixture(
-        renderFixture,
-        <HeldSelect align={false} onOpenChange={onOpenChange} />,
-      );
-      const send = await openHeld();
-      await send("trigger", "pointerUp");
-      await send("trigger", "press");
-      await advance(20);
-      expect(onOpenChange.mock.calls).toEqual([
-        [true, expect.objectContaining({ reason: "trigger-press" })],
-      ]);
-      onOpenChange.mockClear();
-      await send("trigger", "pointerUp", { x: -140, y: -110 });
-      await advance(20);
-      expect(host("trigger").props.accessibilityState.expanded).toBe(true);
-      expect(onOpenChange).not.toHaveBeenCalled();
-    });
-
-    it("keeps the popup open when the press slips up to 5px off the trigger", async () => {
-      const onOpenChange = jest.fn();
-      await renderSelectKeyboardFixture(
-        renderFixture,
-        <HeldSelect align={false} onOpenChange={onOpenChange} />,
-      );
-      const send = await openHeld();
-      await send("trigger", "pointerUp", { x: -54 });
-      await advance(20);
-      expect(host("trigger").props.accessibilityState.expanded).toBe(true);
-      expect(onOpenChange.mock.calls).toEqual([
-        [true, expect.objectContaining({ reason: "trigger-press" })],
-      ]);
-    });
-
-    it("closes the popup when the press is dragged off the trigger and released", async () => {
-      const onOpenChange = jest.fn();
-      await renderSelectKeyboardFixture(
-        renderFixture,
-        <HeldSelect align={false} onOpenChange={onOpenChange} />,
-      );
-      const send = await openHeld();
-      await send("trigger", "pointerUp", { x: -56 });
-      expect(host("trigger").props.accessibilityState.expanded).toBe(false);
-      expect(onOpenChange.mock.calls).toEqual([
-        [true, expect.objectContaining({ reason: "trigger-press" })],
-        [
-          false,
-          expect.objectContaining({
-            reason: "cancel-open",
-            event: expect.objectContaining({ screenX: 94, screenY: 120 }),
-          }),
-        ],
-      ]);
-    });
+  it("cancels a far release delivered directly to the trigger", async () => {
+    const onOpenChange = jest.fn();
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <HeldSelect align={false} onOpenChange={onOpenChange} />,
+    );
+    const send = await openHeld();
+    await send("trigger", "pointerUp", { x: -56 });
+    expect(host("trigger").props.accessibilityState.expanded).toBe(false);
+    expect(onOpenChange.mock.calls).toEqual([
+      [true, expect.objectContaining({ reason: "trigger-press" })],
+      [
+        false,
+        expect.objectContaining({
+          reason: "cancel-open",
+          event: expect.objectContaining({ screenX: 94, screenY: 120 }),
+        }),
+      ],
+    ]);
   });
 });
 

@@ -16,6 +16,8 @@ import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native"
 import { REASONS } from "../../internals/reasons";
 import type { HTMLProps } from "../../internals/types";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
+import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
+import type { PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import { SelectItemIndicator } from "../item-indicator/SelectItemIndicator";
 import { useSelectRootContext, useSelectSelectionContext } from "../root/SelectRootContext";
 import type { SelectStore } from "../store";
@@ -128,80 +130,118 @@ const TRIGGER_TOLERANCE = 5;
 type MousePointer = React.PointerEvent<HTMLElement>;
 type Position = { pageX: number; pageY: number };
 type OpeningMouse = {
-  pointerId: number;
+  opening: PointerEvent;
   openedAt: number;
   lastY: number;
   dragY: number;
-  release?: Position & { target: HTMLElement };
+  forgetRelease?: (() => void) | undefined;
+  capturedRelease?: PointerEvent | null;
+  release?: Position & { target: unknown };
 };
 const openingMouse = new WeakMap<SelectStore, OpeningMouse>();
 
 function matchingMouse(store: SelectStore, event: PointerEvent) {
   const gesture = openingMouse.get(store);
-  return event.pointerType === "mouse" && gesture?.pointerId === event.pointerId ? gesture : undefined;
+  return event.pointerType === "mouse" && gesture?.opening.pointerId === event.pointerId ? gesture : undefined;
 }
 
-export function startNativeSelectMouse(store: SelectStore, event: MousePointer, disabled: boolean) {
-  openingMouse.delete(store);
+export function startNativeSelectMouse(
+  store: SelectStore,
+  event: MousePointer,
+  disabled: boolean,
+  destination: PortalHostHandle["destination"] | null,
+) {
+  resetNativeSelectMouse(store);
   const native = event.nativeEvent;
   if (disabled || store.select("open") || isNativeEventPrevented(event) ||
-      native.pointerType !== "mouse" || native.button !== 0 || native.buttons !== 1 ||
+      native.pointerType !== "mouse" || native.isPrimary === false || native.button !== 0 || native.buttons !== 1 ||
       !Number.isFinite(native.pointerId) || !Number.isFinite(native.screenY)) {
     return;
   }
-  openingMouse.set(store, { pointerId: native.pointerId, openedAt: Date.now(), lastY: native.screenY, dragY: 0 });
-  store.setOpen(true, createChangeEventDetails(REASONS.triggerPress, native, event.currentTarget));
+  const trigger = event.currentTarget;
+  const gesture: OpeningMouse = { opening: native, openedAt: Date.now(), lastY: native.screenY, dragY: 0 };
+  openingMouse.set(store, gesture);
+  gesture.forgetRelease = destination?.watchPointerRelease(native, (release, owner) => {
+    const sample = release.nativeEvent as unknown as PointerEvent;
+    if (openingMouse.get(store) !== gesture || !finishNativeSelectMouse(store, sample, release.target) ||
+        nativeOverlayOwnsStore(store, owner) ||
+        selectContains(trigger, release.target) || selectPopupContains(store, release.target)) return;
+    cancelNativeSelectMouseOutside(store, gesture, trigger, sample);
+  }, (release) => {
+    // Preserve direct handlers for this event even though the enclosing host captured it first.
+    // If bubble is prevented or stopped, later events still cannot claim the opening.
+    gesture.capturedRelease = (release as unknown as PointerEvent | undefined) ?? null;
+  });
+  const details = createChangeEventDetails(REASONS.triggerPress, native, trigger);
+  store.setOpen(true, details);
+  if (details.isCanceled) resetNativeSelectMouse(store);
 }
 
 export function isNativeSelectOpeningMouse(store: SelectStore, event?: PointerEvent) {
   const gesture = event ? matchingMouse(store, event) : openingMouse.get(store);
-  return gesture != null && gesture.release === undefined;
+  return gesture != null && gesture.capturedRelease === undefined && gesture.release === undefined;
 }
 
-export function resetNativeSelectMouse(store: SelectStore) {
-  openingMouse.delete(store);
+export function resetNativeSelectMouse(store: SelectStore, preserveRelease = false) {
+  const gesture = openingMouse.get(store);
+  gesture?.forgetRelease?.();
+  if (preserveRelease && gesture?.release) {
+    // Pressability can report a compatibility click after the popup has closed.
+    gesture.capturedRelease = null;
+  } else {
+    openingMouse.delete(store);
+  }
 }
 
 export function moveNativeSelectMouse(store: SelectStore, event: MousePointer, entering = false) {
   const native = event.nativeEvent;
   const gesture = matchingMouse(store, native);
-  if (!gesture || gesture.release || native.buttons !== 1 || !Number.isFinite(native.screenY)) return;
+  if (!gesture || gesture.capturedRelease !== undefined || gesture.release ||
+      native.buttons !== 1 || !Number.isFinite(native.screenY)) return;
   if (!entering) gesture.dragY += native.screenY - gesture.lastY;
   gesture.lastY = native.screenY;
 }
 
-function finishNativeSelectMouse(store: SelectStore, event: MousePointer) {
-  const gesture = matchingMouse(store, event.nativeEvent);
-  if (!gesture || gesture.release) return undefined;
-  const { pageX, pageY } = event.nativeEvent;
-  gesture.release = { target: event.currentTarget, pageX, pageY };
+function finishNativeSelectMouse(store: SelectStore, event: PointerEvent, target: unknown, canceled = false) {
+  const gesture = matchingMouse(store, event);
+  if (!gesture || gesture.release || (!canceled && event.button !== 0) ||
+      (gesture.capturedRelease !== undefined && gesture.capturedRelease !== event)) return undefined;
+  const { pageX, pageY } = event;
+  gesture.release = { target, pageX, pageY };
+  gesture.forgetRelease?.();
   return gesture;
 }
 
-export function releaseNativeSelectMouseItem(store: SelectStore, event: MousePointer, selected: boolean) {
-  const gesture = finishNativeSelectMouse(store, event);
-  return gesture != null && store.select("open") && !isNativeEventPrevented(event) &&
+export function releaseNativeSelectMouseItem(store: SelectStore, event: MousePointer, selected: boolean, canceled = false) {
+  const gesture = finishNativeSelectMouse(store, event.nativeEvent, event.currentTarget, canceled);
+  return !canceled && gesture != null && store.select("open") && !isNativeEventPrevented(event) &&
     (Date.now() - gesture.openedAt >= SELECTED_DELAY || (!selected && Math.abs(gesture.dragY) >= DRAG_THRESHOLD));
 }
 
 export function releaseNativeSelectMouseTrigger(store: SelectStore, event: MousePointer, canceled = false) {
-  const gesture = finishNativeSelectMouse(store, event);
-  if (!gesture || !store.select("open") || isNativeEventPrevented(event)) return;
   const native = event.nativeEvent;
-  const cancel = () => {
-    if (openingMouse.get(store) === gesture && store.select("open")) {
-      store.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, native));
-    }
-  };
+  const trigger = event.currentTarget;
+  const gesture = finishNativeSelectMouse(store, native, trigger, canceled);
+  if (!gesture || !store.select("open") || isNativeEventPrevented(event)) return;
   if (canceled) {
-    cancel();
+    store.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, native));
     return;
   }
-  measureNativeRect(event.currentTarget, (bounds) => {
-    if (bounds && (native.screenX < bounds.x - TRIGGER_TOLERANCE ||
-        native.screenX > bounds.x + bounds.width + TRIGGER_TOLERANCE ||
-        native.screenY < bounds.y - TRIGGER_TOLERANCE ||
-        native.screenY > bounds.y + bounds.height + TRIGGER_TOLERANCE)) cancel();
+  cancelNativeSelectMouseOutside(store, gesture, trigger, native);
+}
+
+function cancelNativeSelectMouseOutside(store: SelectStore, gesture: OpeningMouse, trigger: HTMLElement, event: PointerEvent) {
+  const x = event.clientX ?? event.pageX ?? event.screenX;
+  const y = event.clientY ?? event.pageY ?? event.screenY;
+  if (!store.select("open") || !Number.isFinite(x) || !Number.isFinite(y)) return;
+  measureNativeRect(trigger, (bounds) => {
+    if (!bounds || openingMouse.get(store) !== gesture || gesture.capturedRelease === null ||
+        store.state.triggerElement !== trigger ||
+        store.context.openEvent !== gesture.opening || !store.select("open")) return;
+    if (x < bounds.x - TRIGGER_TOLERANCE || x > bounds.x + bounds.width + TRIGGER_TOLERANCE ||
+        y < bounds.y - TRIGGER_TOLERANCE || y > bounds.y + bounds.height + TRIGGER_TOLERANCE) {
+      store.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, event));
+    }
   });
 }
 

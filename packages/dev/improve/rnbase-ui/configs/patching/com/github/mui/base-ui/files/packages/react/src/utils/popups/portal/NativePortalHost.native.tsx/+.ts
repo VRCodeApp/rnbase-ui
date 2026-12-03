@@ -52,6 +52,7 @@ type PortalInput =
   | { kind: "pointerOver"; event: PointerEvent };
 
 type PointerRelease = (event: PointerEvent, owner: PopupInteractionStore | undefined) => void;
+type PointerReleaseCapture = (event: PointerEvent["nativeEvent"] | undefined) => void;
 
 type PortalFocusEvent = Parameters<NonNullable<ViewProps["onFocus"]>>[0];
 type AcceptedFocusListener = (
@@ -65,7 +66,10 @@ function createDestination() {
   const childHosts = new Set<(store: PopupInteractionStore) => boolean>();
   const listeners = new Set<() => void>();
   const inputListeners = new Set<(input: PortalInput) => void>();
-  const pointerReleases = new WeakMap<object, PointerRelease>();
+  const pointerReleases = new WeakMap<object, {
+    release: PointerRelease;
+    capture: PointerReleaseCapture | undefined;
+  }>();
   const nextMouseReleases = new Set<PointerRelease>();
   const pointerListeners = new Set<(event: PointerEvent["nativeEvent"]) => void>();
   const focusListeners = new Set<(event: PortalFocusEvent) => void>();
@@ -138,17 +142,18 @@ function createDestination() {
         for (const listener of listeners) listener(event, owner);
       }
     },
-    watchPointerRelease(opening: object, listener: PointerRelease) {
-      pointerReleases.set(opening, listener);
+    watchPointerRelease(opening: object, release: PointerRelease, capture?: PointerReleaseCapture) {
+      pointerReleases.set(opening, { release, capture });
       return () => { pointerReleases.delete(opening); };
     },
     hasPointerRelease(opening: object) {
       return pointerReleases.has(opening);
     },
-    takePointerRelease(opening: object) {
-      const listener = pointerReleases.get(opening);
+    takePointerRelease(opening: object, event?: PointerEvent["nativeEvent"]) {
+      const watcher = pointerReleases.get(opening);
       pointerReleases.delete(opening);
-      return listener;
+      watcher?.capture?.(event);
+      return watcher?.release;
     },
     subscribePointerMove(listener: (event: PointerEvent["nativeEvent"]) => void) {
       pointerListeners.add(listener);
@@ -397,9 +402,9 @@ export const PortalHost = React.forwardRef(function PortalHost(
     if (press && press.sample.pointerId === event.nativeEvent.pointerId) {
       // A release stopped before it bubbles cannot authorize a later native click.
       press.release = "blocked";
-      if (press.sample.button === event.nativeEvent.button && isMousePointer(event.nativeEvent)) {
+      if (press.sample.button === event.nativeEvent.button && press.sample.pointerType === event.nativeEvent.pointerType) {
         // Consume the contact in capture even when a descendant stops the release in bubble.
-        const listener = destination.takePointerRelease(press.sample);
+        const listener = destination.takePointerRelease(press.sample, event.nativeEvent);
         if (listener) releases.current.set(event.nativeEvent, listener);
       }
     }
@@ -426,8 +431,9 @@ export const PortalHost = React.forwardRef(function PortalHost(
   function handlePointerCancelCapture(event: PointerEvent) {
     onPointerCancelCapture?.(event);
     const press = pointer.current;
-    if (press && press.sample.pointerId === event.nativeEvent.pointerId) {
-      destination.takePointerRelease(press.sample);
+    if (press && press.sample.pointerId === event.nativeEvent.pointerId &&
+        press.sample.pointerType === event.nativeEvent.pointerType) {
+      destination.takePointerRelease(press.sample, event.nativeEvent);
       pointer.current = null;
     }
   }
