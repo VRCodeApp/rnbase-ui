@@ -1780,6 +1780,8 @@ const comboboxChipRemovePropagationTitle =
 const comboboxPopupItemModalityTitle =
   "<Combobox.Popup /> › passes the close type of an item press to a finalFocus function";
 const comboboxPasteInputTitle = "<Combobox.Root /> › opens on paste input events";
+const comboboxModalFocusTitle =
+  "<Combobox.Root /> › wraps modal focus from popup controls back to the input";
 
 const comboboxFieldBoundaryCases = {
   "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup":
@@ -2081,6 +2083,7 @@ const dedicatedCases = {
           "distinguishes a committed native text notification from a controlled editor update",
       },
     ],
+    "combobox-modal-keyboard.native.test.tsx": [comboboxModalFocusTitle],
     "combobox-native-labels.native.test.tsx": Object.keys(
       comboboxNativeLabelCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -2243,6 +2246,9 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
 }
 
 const nativeContracts = {
+  "combobox-modal-keyboard.native.test.tsx": {
+    "does not trap a nonmodal popup or a popup with an external editor": 1,
+  },
   "autocomplete-server-form.native.test.tsx": {
     "selects the enclosing native server form and keeps a standalone editor out of it": 1,
   },
@@ -2796,6 +2802,12 @@ behaviorResiduals.push(
     title: comboboxPasteInputTitle,
     remaining:
       "The renderer verifies the committed native text and resulting open callback. The separate iOS replay verifies the system Paste action on the focused stock TextInput while the list is closed. The browser inputType classifier remains browser-specific.",
+  },
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: comboboxModalFocusTitle,
+    remaining:
+      "The mounted Android bridge registers the shipped Tab trap around the editor and extra control in their original order. Options and accessibility dismiss controls stay out of the keyboard sequence. Physical keyboard and first-responder delivery remain unverified.",
   },
   {
     file: "src/combobox/popup/ComboboxPopup.test.tsx",

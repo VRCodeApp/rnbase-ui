@@ -16,7 +16,11 @@ export default definePatch({
       }),
       "dismiss style",
     );
-    edits.push(style.replace("accessible style={{ position: 'absolute', width: 1, height: 1 }}"));
+    edits.push(
+      style.replace(
+        "focusable={false} accessible style={{ position: 'absolute', width: 1, height: 1 }}",
+      ),
+    );
     return root.commitEdits(edits);
   },
 });
