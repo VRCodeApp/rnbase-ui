@@ -55,7 +55,11 @@ function caseTitle(node) {
   if (ts.isStringLiteralLike(title)) return title.text;
   if (!ts.isTemplateExpression(title)) return undefined;
   const parameters = new Set();
+  let sharedHelper = false;
   for (let parent = node.parent; parent; parent = parent.parent) {
+    if (ts.isFunctionDeclaration(parent) && sharedHelpers.includes(parent.name?.text)) {
+      sharedHelper = true;
+    }
     if (
       !ts.isCallExpression(parent) ||
       !/^describe\.(each|for)$/.test(callName(parent.expression) ?? "")
@@ -72,7 +76,10 @@ function caseTitle(node) {
   }
   let text = title.head.text;
   for (const span of title.templateSpans) {
-    if (!ts.isIdentifier(span.expression) || !parameters.has(span.expression.text))
+    if (
+      !ts.isIdentifier(span.expression) ||
+      (!sharedHelper && !parameters.has(span.expression.text))
+    )
       return undefined;
     text += `$${span.expression.text}${span.literal.text}`;
   }
