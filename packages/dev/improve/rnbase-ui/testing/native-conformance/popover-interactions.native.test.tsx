@@ -5,7 +5,7 @@ import { PortalHost } from "@rnbase-ui/react/host";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Popover } from "@rnbase-ui/react/popover";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { Platform, Pressable, Text, TextInput, View } from "react-native";
+import { Animated, Platform, Pressable, Text, TextInput, View } from "react-native";
 import {
   flushOverlayCloseFocus,
   internalBackdropBeside,
@@ -187,6 +187,65 @@ describe("<Popover.Root />", () => {
             expect(internalBackdropBeside(positioner)).toHaveProp("role", "presentation"),
           );
           expect(screen.getByTestId("popover-popup")).toBeVisible();
+        });
+      });
+
+      describe("hover close transitions", () => {
+        nativeClock.withFakeTimers({ doNotFake: ["queueMicrotask"] });
+
+        it("reopens immediately when re-hovering the trigger during a hover close transition", async () => {
+          const actionsRef = React.createRef<Popover.Root.Actions>();
+          const opacity = new Animated.Value(1);
+          const complete = jest.fn();
+          const animatedExit = Animated.timing(opacity, {
+            toValue: 0.01,
+            duration: 10_000,
+            useNativeDriver: false,
+          });
+          await renderUnderPortalHost(
+            <PopoverArrangement
+              arrangement={arrangement}
+              triggerProps={{ openOnHover: true, delay: 1 }}
+              portalProps={{ keepMounted: true }}
+              rootProps={{
+                actionsRef,
+                onOpenChange(open, details) {
+                  if (open) {
+                    animatedExit.stop();
+                    opacity.setValue(1);
+                  } else {
+                    details.preventUnmountOnClose();
+                    animatedExit.start(({ finished }) => {
+                      complete(finished);
+                      if (finished) actionsRef.current?.unmount();
+                    });
+                  }
+                },
+              }}
+            >
+              <Animated.View style={{ opacity }}>
+                <Text>Content</Text>
+              </Animated.View>
+            </PopoverArrangement>,
+          );
+          const trigger = screen.getByRole("button", { name: "Toggle" });
+          const popup = screen.getByTestId("popover-popup", { includeHiddenElements: true });
+          await nativePointer(trigger, "pointerEnter");
+          expect(popup).not.toHaveProp("data-open");
+          await nativeClock.tickAsync(1);
+          expect(popup).toHaveProp("data-open", "");
+          await nativePointer(trigger, "pointerLeave");
+          await nativeClock.tickAsync(40);
+          expect(popup).toHaveProp("data-ending-style", "");
+          expect(complete).not.toHaveBeenCalled();
+
+          await nativePointer(trigger, "pointerEnter");
+          expect(popup).toHaveProp("data-open", "");
+          expect(popup).not.toHaveProp("data-closed");
+          expect(complete).toHaveBeenCalledTimes(1);
+          expect(complete).toHaveBeenCalledWith(false);
+          await nativeClock.tickAsync(10_000);
+          expect(popup).toHaveProp("data-open", "");
         });
       });
 

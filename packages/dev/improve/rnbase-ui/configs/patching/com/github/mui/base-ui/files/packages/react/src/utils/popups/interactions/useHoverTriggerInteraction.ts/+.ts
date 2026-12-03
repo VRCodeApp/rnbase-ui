@@ -75,6 +75,7 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
     closeOnInitialLeave?: boolean;
     closeOnHoverOnly?: boolean;
     immediateHandoff?: boolean;
+    reopenWhileEnding?: boolean;
     onHoverReenter?: () => void;
   } = {},
 ) `,
@@ -95,6 +96,7 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
     closeOnInitialLeave,
     closeOnHoverOnly,
     immediateHandoff,
+    reopenWhileEnding,
     onHoverReenter,
     handleClose,
   } = props;`,
@@ -174,7 +176,9 @@ const onPointerEnter = useStableCallback((event: PointerEvent) => {
         onHoverReenter?.();
       }
       const delay = (typeof restMs === "function" ? restMs() : restMs) || resolveDelay("open");
-      open(event, immediateHandoff && store.select("open") ? 0 : delay);
+      const reopening = reopenWhileEnding && store.select("transitionStatus") === "ending" &&
+        store.select("anchorElement") === triggerElementRef?.current;
+      open(event, (reopening || (immediateHandoff && store.select("open"))) ? 0 : delay);
     }
   });
 

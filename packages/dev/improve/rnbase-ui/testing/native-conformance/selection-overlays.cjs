@@ -2288,10 +2288,10 @@ dedicatedCases["popover/root/PopoverRoot.test.tsx"]["popover-focus-ownership.nat
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-interactions.native.test.tsx"].push(
   "<Dialog.Root /> › when using $name › nested popups › should not close the parent menu when Escape is pressed in a nested dialog",
 );
-for (const [file, titles] of [
-  [popoverDetachedRootFile, detachedFocusTitles],
-  ["popover/root/PopoverRoot.test.tsx", nestedPopoverFocusTitles],
-]) {
+for (const [file, titles] of Object.entries({
+  [popoverDetachedRootFile]: detachedFocusTitles,
+  "popover/root/PopoverRoot.test.tsx": nestedPopoverFocusTitles,
+})) {
   behaviorResiduals.push(
     ...titles.map((title) => ({
       file: `src/${file}`,
@@ -2301,6 +2301,22 @@ for (const [file, titles] of [
     })),
   );
 }
+
+const nativeDialogExitTitle =
+  "<Dialog.Root /> › when using $name › waits for the exit transition to finish before unmounting";
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-exit-backdrop.native.test.tsx"] = [
+  "<Dialog.Root /> › when using $name › prop: onOpenChange › clicks on user backdrop › does not change open state on non-main button clicks",
+  nativeDialogExitTitle,
+];
+dedicatedCases["popover/root/PopoverRoot.test.tsx"]["popover-interactions.native.test.tsx"].push(
+  "<Popover.Root /> › when using $name › hover close transitions › reopens immediately when re-hovering the trigger during a hover close transition",
+);
+behaviorResiduals.push({
+  file: "src/dialog/root/DialogRoot.test.tsx",
+  title: nativeDialogExitTitle,
+  remaining:
+    "A real 200 ms React Native Animated exit retains the dialog in every original trigger arrangement and completes exactly once. Native retention uses the close action and preventUnmountOnClose. Automatic animation discovery for an independent controlled-prop flip has no native equivalent here.",
+});
 
 module.exports = {
   behaviorCases,

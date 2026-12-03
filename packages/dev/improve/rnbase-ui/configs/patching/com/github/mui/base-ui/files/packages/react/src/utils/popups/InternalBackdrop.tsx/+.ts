@@ -43,7 +43,8 @@ export function useNativeBackdropProps(
   const onClick = useStableCallback((event: React.MouseEvent | GestureResponderEvent) => {
     const target = touch.current ? touch.current.store : getNativeDismissalStore();
     touch.current = null;
-    if (target && !isNativeEventPrevented(event)) {
+    const mouseButton = (event.nativeEvent as Partial<MouseEvent>).button;
+    if (target && !(typeof mouseButton === 'number' && mouseButton > 0) && !isNativeEventPrevented(event)) {
       dismissNativeOutside(target, event.nativeEvent as MouseEvent | TouchEvent, {
         owner: store ?? layer.store,
       });

@@ -15,6 +15,7 @@ export default definePatch({
         .find((node) => node.is("{"))!,
       `\n    closeOnHoverOnly: true,
     immediateHandoff: true,
+    reopenWhileEnding: true,
     onHoverReenter() {
       store.context.stickIfOpen = true;
       store.context.stickIfOpenTimeout.start(PATIENT_CLICK_THRESHOLD, () => {
