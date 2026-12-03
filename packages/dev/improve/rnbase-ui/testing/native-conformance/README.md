@@ -91,17 +91,17 @@ The replacement Drawer keyboard fixture passed 4 of 11 tests on `344137de` and t
 
 ## Remaining coverage
 
-At source commit `b0e9835`, the generated native package passed 8,381 conformance tests across 549 suites and 215 family tests across 19 suites. The inventory maps 8,241 runs to pinned upstream assertions and 140 to native-only tests. Replaying the full Jest report with the Field submission test registered accounted for every result exactly once.
+At source commit `000364f`, all 8,619 native conformance tests passed across 566 suites. The audit matched 8,475 runs to pinned upstream assertions and 144 to native-only tests. All 215 native family tests and both strict consumer type checks also passed.
 
-The 7,206 mapped upstream declarations include 7,051 public cases and 155 private implementation cases. Of these, 817 retain explicit gaps in their native assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) checks the final host coordinates for six previously partial tests, including when a popup shrinks or its arrow mounts or unmounts.
+The inventory maps 7,382 upstream declarations, including 7,199 public cases and 183 private implementation cases. Of these, 930 retain explicit gaps in their native assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
 
 The inventory classifies source cases and lists the operation dependencies of every unported behavior. For example, DOM focus assertions often need native focus and device accessibility verification, DOM geometry needs native layout measurements, and HTML form serialization needs assertions against the native form registry and submission payload. A declaration can have several dependencies. A case marked for native fixture review has no dependency the classifier recognized.
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |          762 |                     972 |
-| Browser-only                             |        1,309 |                   1,477 |
-| Internal                                 |          358 |                     420 |
+| Unported public behavior                 |          603 |                     756 |
+| Browser-only                             |        1,320 |                   1,491 |
+| Internal                                 |          330 |                     388 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class names, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. One browser-only declaration has a dynamic parameter table. Parameterized titles retain their original template expressions in the inventory. The audit expands supported parameter tables with the corresponding concrete suite and case titles. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
