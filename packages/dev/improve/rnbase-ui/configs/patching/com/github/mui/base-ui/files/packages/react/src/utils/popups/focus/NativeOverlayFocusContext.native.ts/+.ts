@@ -23,6 +23,27 @@ export const NativeOverlayFocusContext =
 export const NativeInitialFocusContext = React.createContext<Set<NativeFocusTarget> | null>(null);
 const initialFocusRadioSelection = new WeakMap<NativeFocusTarget, boolean>();
 
+type ScopeFocusChange =
+  | { kind: "focus"; target: NativeFocusTarget; previous: NativeFocusTarget | undefined; nativeEvent: object }
+  | { kind: "blur" | "remove"; target: NativeFocusTarget };
+type ScopeFocusListener = (change: ScopeFocusChange) => void;
+const listenersByScope = new WeakMap<NativeOverlayFocusScope, Set<ScopeFocusListener>>();
+const candidatesByScope = new WeakMap<NativeOverlayFocusScope, Map<NativeFocusTarget, number>>();
+
+export function subscribeNativeOverlayFocus(scope: NativeOverlayFocusScope, listener: ScopeFocusListener) {
+  let listeners = listenersByScope.get(scope);
+  if (!listeners) {
+    listeners = new Set();
+    listenersByScope.set(scope, listeners);
+  }
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+function notifyFocus(scope: NativeOverlayFocusScope, change: ScopeFocusChange) {
+  listenersByScope.get(scope)?.forEach((listener) => listener(change));
+}
+
 export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
   const node = value as NativeFocusTarget | null;
   return typeof node?.focus === "function" && node.isConnected !== false ? node : null;
@@ -48,6 +69,15 @@ export function captureNativeOverlayFocus(
     lastCapturedFocus.delete(scope);
   }
   scope.focused = target;
+  if (target) notifyFocus(scope, { kind: "focus", target, previous, nativeEvent: event.nativeEvent });
+}
+
+export function captureNativeOverlayBlur(scope: NativeOverlayFocusScope, event: { target: unknown }) {
+  const target = scope.focused;
+  if (target && target === event.target) {
+    scope.focused = null;
+    notifyFocus(scope, { kind: "blur", target });
+  }
 }
 
 export function getPreviousNativeOverlayFocus(event: { nativeEvent: object }) {
@@ -67,19 +97,34 @@ export function useNativeInitialFocusRef(
   },
 ) {
   const candidates = React.useContext(NativeInitialFocusContext);
+  const scopeRef = React.useContext(NativeOverlayFocusContext);
   const radio = props.role === "radio";
   const checked = props["aria-checked"] === true || props["aria-checked"] === "true";
   const register = React.useCallback((node: unknown) => {
     const target = node as NativeFocusTarget | null;
-    if (!candidates || typeof target?.focus !== "function") return;
-    candidates.add(target);
+    if (typeof target?.focus !== "function") return;
+    const scope = scopeRef?.current;
+    let scoped = scope ? candidatesByScope.get(scope) : undefined;
+    if (scope && !scoped) {
+      scoped = new Map();
+      candidatesByScope.set(scope, scoped);
+    }
+    candidates?.add(target);
+    if (scoped) scoped.set(target, (scoped.get(target) ?? 0) + 1);
     if (radio) initialFocusRadioSelection.set(target, checked);
     return () => {
-      candidates.delete(target);
+      candidates?.delete(target);
       if (radio) initialFocusRadioSelection.delete(target);
+      if (!scope || !scoped) return;
+      const count = scoped.get(target) ?? 0;
+      if (count > 1) {
+        scoped.set(target, count - 1);
+      } else if (scoped.delete(target)) {
+        notifyFocus(scope, { kind: "remove", target });
+      }
     };
-  }, [candidates, checked, radio]);
-  if (!candidates) return null;
+  }, [candidates, checked, radio, scopeRef]);
+  if (!candidates && !scopeRef) return null;
   const input = tag === "input" || tag === "textarea";
   const normallyFocusable = input || tag === "button" || (tag === "a" && !!props.href);
   const eligible = props.tabIndex == null
@@ -93,6 +138,22 @@ export function useNativeInitialFocusRef(
     props.importantForAccessibility === "no-hide-descendants";
   return eligible && !disabled && !hidden &&
     StyleSheet.flatten(props.style as StyleProp<ViewStyle>)?.display !== "none" ? register : null;
+}
+
+export function getNativeTabbableChildren(scope: NativeOverlayFocusScope, element: NativeFocusTarget): NativeFocusTarget[] {
+  return Array.from(candidatesByScope.get(scope)?.keys() ?? [])
+    .filter((target) => target !== element && getNativeFocusTarget(target) && element.contains?.(target))
+    .sort((a, b) => {
+      const order = a.compareDocumentPosition?.(b) ?? 0;
+      return order & 1 ? 0 : order & 4 ? -1 : order & 2 ? 1 : 0;
+    });
+}
+
+export function getNativeReferenceFocusTarget(scope: NativeOverlayFocusScope | undefined, value: unknown): NativeFocusTarget | null {
+  const reference = getNativeFocusTarget(value);
+  if (!scope || !reference || candidatesByScope.get(scope)?.has(reference)) return reference;
+  const descendants = getNativeTabbableChildren(scope, reference);
+  return firstNativeInitialFocus(new Set(descendants), reference) ?? reference;
 }
 
 export function firstNativeInitialFocus(candidates: ReadonlySet<NativeFocusTarget>, popup: unknown) {
