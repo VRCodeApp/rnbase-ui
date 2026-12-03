@@ -3,10 +3,8 @@ import { definePatch } from "#patch";
 import { createMenusEdits } from "#menus";
 export default definePatch({
   native: (root, file) => {
-    const { edits, find, replace, importFrom, removeImports, after, prop } = createMenusEdits(
-      root,
-      file,
-    );
+    const { edits, find, replace, importFrom, removeImports, after, prop, method } =
+      createMenusEdits(root, file);
     removeImports("@base-ui/utils/owner", "@base-ui/utils/shadowDom");
     after(
       importFrom("react"),
@@ -18,11 +16,17 @@ import { dispatchNativeHardwareEscape as dispatchNativePopupKey } from '../../ut
 import { NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
 import { useDirection } from '../../internals/direction-context/DirectionContext';
 import { nativeMenuItems } from '../item/useNativeMenuItemProps.native';
-import { nativeMenuInputKeys, nativeMenuInputSelections, nativeMenuKeyEvent } from './nativeMenuInput.native';`,
+import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections, nativeMenuKeyEvent } from './nativeMenuInput.native';`,
     );
     replace(
       "activeElement(ownerDocument(input)) === input",
       "TextInput.State.currentlyFocusedInput() as unknown === input",
+    );
+    edits.push(
+      method("onBlur", "store.set('inputFocused', false)").replace(`onBlur(event) {
+        nativeMenuHoverParents.delete(event.currentTarget);
+        store.set('inputFocused', false);
+      }`),
     );
     replace("useMenuFilterKeyDown(value !== '')", "useMenuFilterKeyDown(value)");
     replace(

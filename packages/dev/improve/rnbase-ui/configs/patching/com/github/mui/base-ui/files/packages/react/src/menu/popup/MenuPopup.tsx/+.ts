@@ -120,6 +120,7 @@ export default definePatch({
       `
 import { TextInput } from 'react-native';
 import { refocusOwner } from '../../filter-dropdown/utils/refocusOwner';
+import { nativeMenuHoverParents } from '../input/nativeMenuInput.native';
 import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
     );
     after(
@@ -135,8 +136,7 @@ import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/pop
   }
 
   function focusHoveredFilterInput(event: React.PointerEvent<HTMLDivElement>) {
-    if (!open || !virtualFocus || parent.type !== 'menu' ||
-        lastOpenChangeReason !== REASONS.triggerHover || event.nativeEvent.pointerType !== 'mouse') {
+    if (!open || !virtualFocus || event.nativeEvent.pointerType !== 'mouse') {
       return;
     }
     const input = store.context.virtualFocusRef?.current;
@@ -147,7 +147,13 @@ import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/pop
       return;
     }
     const focused = currentNativeFocus();
-    if (focused !== input && !popup.contains?.(focused)) {
+    if (focused === input || popup.contains?.(focused)) {
+      return;
+    }
+    if (focused && nativeMenuHoverParents.get(focused) === store) {
+      refocusOwner(input);
+    } else if (parent.type === 'menu' && lastOpenChangeReason === REASONS.triggerHover) {
+      nativeMenuHoverParents.set(input, parent.store);
       refocusOwner(input);
     }
   }`,

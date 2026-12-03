@@ -26,9 +26,13 @@ export default definePatch({
       "[seededInstantType, open, transitionStatus, runOnceAnimationsFinish, store]",
       "[seededInstantType, open, transitionStatus, nativeEntryPending, runOnceAnimationsFinish, store]",
     );
-    replace(
-      "getHighlightReason(event)",
-      "typeof event?.type === 'string' ? getHighlightReason(event) : REASONS.none",
+    after(
+      importFrom("../../utils/popups/interactions/useListNavigation"),
+      `
+import { isCrossOrientationOpenKey } from '../../utils/popups/interactions/useListNavigation';
+import { getMinListIndex } from '../../internals/composite/listIndex';
+import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
+import { stopEvent } from '../../utils/popups/event';`,
     );
     after(
       importFrom("../../internals/reasons"),
@@ -61,7 +65,15 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     edits.push(highlightSync.field("name").replace("flushHighlightedItem"));
     after(
       find("const direction = useDirection();"),
-      "\n  const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');",
+      `
+  const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');
+  const hoverChildOfFilteredMenu =
+    parent.type === 'menu' && parentVirtualFocus && !virtualFocus && lastOpenChangeReason === REASONS.triggerHover;
+  const navigateNativeMenu = useStableCallback((nextActiveIndex: number | null, event?: React.SyntheticEvent) => {
+    const reason = typeof event?.type === 'string' ? getHighlightReason(event) : REASONS.none;
+    store.setActiveIndex(nextActiveIndex, reason, event?.nativeEvent);
+    if (hardwareMenu) requestNativeMenuItemFocus(store, nextActiveIndex, event);
+  });`,
     );
     edits.push(
       prop("disabledIndices", "EMPTY_ARRAY")
@@ -74,12 +86,14 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       prop("focusItemOnOpen", "virtualFocus ? keyboardOpen : undefined").replace(
-        "focusItemOnOpen: virtualFocus || parent.type === 'menubar' || (parent.type === undefined && openMethod === 'mouse') ? keyboardOpen : keyboardOpen || undefined",
+        "focusItemOnOpen: virtualFocus || hoverChildOfFilteredMenu || parent.type === 'menubar' || (parent.type === undefined && openMethod === 'mouse') ? keyboardOpen : keyboardOpen || undefined",
       ),
     );
-    after(
-      find("store.setActiveIndex(nextActiveIndex, getHighlightReason(event), event?.nativeEvent);"),
-      "\n      if (hardwareMenu) requestNativeMenuItemFocus(store, nextActiveIndex, event);",
+    edits.push(
+      method(
+        "onNavigate",
+        "store.setActiveIndex(nextActiveIndex, getHighlightReason(event), event?.nativeEvent)",
+      ).replace("onNavigate: navigateNativeMenu"),
     );
     after(
       find("const index = store.state.activeIndex;"),
@@ -93,7 +107,22 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       variable("openTriggerProps").replace(
-        "const triggerNavigationKeyDown = listNavigation.trigger?.onKeyDown;",
+        `const triggerNavigationKeyDown = useStableCallback((event: React.KeyboardEvent<HTMLElement>) => {
+    if (open && !disabled && hoverChildOfFilteredMenu &&
+        !isNativeEventPrevented(event) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+        isCrossOrientationOpenKey(event.key, parentMenuRootContext?.orientation ?? 'vertical', direction === 'rtl')) {
+      const items = store.context.itemDomElements;
+      const index = getMinListIndex(items, (itemIndex) => isUnavailableNativeMenuItem(items.current[itemIndex]));
+      const item = items.current[index];
+      if (item) {
+        stopEvent(event);
+        navigateNativeMenu(index, event);
+        if (!hardwareMenu) item.focus();
+        return;
+      }
+    }
+    listNavigation.trigger?.onKeyDown?.(event);
+  });`,
       ),
     );
     edits.push(

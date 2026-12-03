@@ -172,6 +172,10 @@ const filterPointerFocusCases = [
 const filterPopupOwnership = `${filter}focus ownership inside the popup › `;
 const filterPopupKeepsAuxFocus = `${filterPopupOwnership}leaves focus on another control in the popup when the pointer moves`;
 const filterPopupDeferredFocus = `${filterPopupOwnership}opens a hovered submenu without moving focus until the pointer enters it`;
+const filterPopupReturnsOnMove = `${filterPopupOwnership}returns focus to the parent input when the pointer moves back over the parent popup`;
+const filterPopupReturnsOnUnmount = `${filterPopupOwnership}returns focus to the parent input once a pointer-opened submenu unmounts`;
+const filterPopupReturnsBetweenTriggers = `${filterPopupOwnership}moves focus back to the parent input while the pointer moves between submenu triggers`;
+const filterPopupEntersPlainWithKey = `${filtering}focuses the first item when entering a hover-opened submenu from a filterable menu`;
 const filterPopupRtlCloseKey = `${filter}returns focus to the input with the RTL submenu close key`;
 const filterPopupCloseKeyMatrix =
   "<Menu.Popup /> filter input focus › returns focus with the %s %s close key";
@@ -181,6 +185,10 @@ const filterNativePointerCases = [
   ...filterPointerFocusCases,
   filterPopupKeepsAuxFocus,
   filterPopupDeferredFocus,
+  filterPopupReturnsOnMove,
+  filterPopupReturnsOnUnmount,
+  filterPopupReturnsBetweenTriggers,
+  filterPopupEntersPlainWithKey,
   `${filtering}retains the parent highlight when a submenu opens from a pointer`,
   `${filtering}closes the submenu when the query filters out its trigger`,
   `${filtering}uses dialog semantics for a filterable submenu`,
@@ -561,6 +569,15 @@ function menuKeyboardEdits(source, _path, wanted) {
         (node) => ts.isFunctionDeclaration(node) && node.name?.text === "Submenu",
       )
     : undefined;
+  const siblingSubmenu = tests.some((test) => testName(test) === filterPopupReturnsBetweenTriggers)
+    ? findAll(
+        source,
+        (node) =>
+          ts.isFunctionDeclaration(node) &&
+          node.name?.text === "Submenu" &&
+          node.parent.parent.name?.text === "SiblingSubmenus",
+      )[0]
+    : undefined;
   if (hasTriggerlessCases) {
     edits.push([
       0,
@@ -620,12 +637,16 @@ function menuKeyboardEdits(source, _path, wanted) {
       const key = (attribute("data-testid") ?? attribute("key"))?.initializer;
       const insideRepeatedSubmenu =
         repeatedSubmenu && node.pos >= repeatedSubmenu.pos && node.end <= repeatedSubmenu.end;
+      const insideSiblingSubmenu =
+        siblingSubmenu && node.pos >= siblingSubmenu.pos && node.end <= siblingSubmenu.end;
       const id = `"menu-host-${node.getStart(source)}"${
         insideRepeatedSubmenu
           ? ' + ":" + label'
-          : key && ts.isJsxExpression(key)
-            ? ` + ":" + (${text(key.expression)})`
-            : ""
+          : insideSiblingSubmenu
+            ? ' + ":" + submenuProps.label'
+            : key && ts.isJsxExpression(key)
+              ? ` + ":" + (${text(key.expression)})`
+              : ""
       }`;
       if (tag === "textarea") {
         replace(node.tagName, "TextInput");
@@ -914,6 +935,10 @@ function menuKeyboardEdits(source, _path, wanted) {
           [
             filterPopupKeepsAuxFocus,
             filterPopupDeferredFocus,
+            filterPopupReturnsOnMove,
+            filterPopupReturnsOnUnmount,
+            filterPopupReturnsBetweenTriggers,
+            filterPopupEntersPlainWithKey,
             filterPopupRtlCloseKey,
             filterPopupCloseKeyMatrix,
           ].includes(title)
@@ -972,6 +997,13 @@ function menuKeyboardEdits(source, _path, wanted) {
             'await moveMenuPointer(submenuInput, { pointerType: "touch" }); expectMenuFocus(parentInput, false);',
           ]);
         }
+        if (title === filterPopupReturnsOnMove && text(arg) === "submenuTrigger") {
+          edits.push([
+            call.getStart(source),
+            call.getStart(source),
+            'await moveMenuPointer(submenuTrigger, { pointerType: "touch" }); expectMenuFocus(submenuInput, false);',
+          ]);
+        }
         replace(
           call,
           title === filterPopupKeepsAuxFocus
@@ -986,6 +1018,17 @@ function menuKeyboardEdits(source, _path, wanted) {
         ].includes(title) &&
         name === "user.hover"
       ) {
+        if (
+          (title === filterPopupReturnsOnUnmount && text(arg).includes("'Rename'")) ||
+          (title === filterPopupReturnsBetweenTriggers && text(arg).includes("'Share'"))
+        ) {
+          const previous = title === filterPopupReturnsOnUnmount ? "submenuInput" : "firstInput";
+          edits.push([
+            call.parent.getStart(source),
+            call.parent.getStart(source),
+            `await sendMenuPointer(${previous}, "pointerLeave", { relatedTarget: menuCallbackHost(${text(arg)}) });`,
+          ]);
+        }
         replace(call.expression, "hoverMenuPointer");
       } else if (menuSubmenuPointerCases.includes(title) && name === "fireEvent.click") {
         replace(call, 'await dispatchMenuHostKey(trigger, { key: "Enter" }, "keyDown")');
