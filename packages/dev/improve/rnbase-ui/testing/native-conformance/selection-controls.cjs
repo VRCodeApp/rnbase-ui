@@ -1117,7 +1117,13 @@ const dedicatedCases = {
     "number-field-keys.native.test.tsx": [
       "<NumberField.Input /> › allows unicode plus/minus, permille and fullwidth digits on keydown when formatted as percent",
       "<NumberField.Input /> › blocks percent and permille symbols on keydown when not formatted as percent",
+      "<NumberField.Input /> › allows parentheses on keydown only for accounting formats that accept negatives ($name)",
+      "<NumberField.Input /> › applies locale-aware decimal/group gating (de-DE)",
       "<NumberField.Input /> › allows space key when locale uses space-like grouping (pl-PL)",
+      "<NumberField.Input /> › single sign character › blocks a second minus sign when the existing one is not selected",
+      "<NumberField.Input /> › single sign character › allows a minus sign that replaces the selected existing sign",
+      "<NumberField.Input /> › single sign character › allows a minus sign when the whole value is selected",
+      "<NumberField.Input /> › focus selection › keeps the selection the browser set when focus moves into the input",
     ],
     "number-field-input.native.test.tsx": [
       "<NumberField.Input /> › does not report a change when blurring a NaN value",
@@ -1396,6 +1402,7 @@ const dedicatedCases = {
   },
   "number-field/root/NumberFieldRoot.test.tsx": {
     "number-field-keys.native.test.tsx": [
+      "<NumberField /> › integration: exotic inputs and IME › allows composition key events (IME) without preventing default",
       "<NumberField /> › typing behavior (parseable changes) › allows typing a decimal while replacing a selection",
       "<NumberField /> › typing behavior (parseable changes) › allows backspace to remove trailing currency symbol that follows a locale literal",
       "<NumberField /> › prop: readOnly › keeps focus state in sync on a readOnly field",

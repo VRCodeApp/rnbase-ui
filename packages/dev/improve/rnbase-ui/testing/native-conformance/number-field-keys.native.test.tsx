@@ -16,7 +16,7 @@ const { editNativeNumberFieldText } = jest.requireActual<{
 async function keyPress(
   input: Input,
   key: string,
-  flags: { shiftKey?: boolean; altKey?: boolean } = {},
+  flags: { shiftKey?: boolean; altKey?: boolean; keyCode?: number; isComposing?: boolean } = {},
 ) {
   const event = {
     nativeEvent: { key, ...flags },
@@ -27,6 +27,10 @@ async function keyPress(
   };
   await fireEvent(input, "keyPress", event);
   return event;
+}
+
+async function select(input: Input, start: number, end: number) {
+  await fireEvent(input, "selectionChange", { nativeEvent: { selection: { start, end } } });
 }
 
 async function editFixture(props: NumberField.Root.Props = {}) {
@@ -54,6 +58,7 @@ describe("<NumberField.Input />", () => {
     expect((await keyPress(input, "−")).defaultPrevented).toBe(false);
     await editNativeNumberFieldText(input, 0, 0, "−");
     expect(input).toHaveDisplayValue("−");
+    await select(input, 0, 1);
     expect((await keyPress(input, "＋")).defaultPrevented).toBe(false);
     await editNativeNumberFieldText(input, 0, 1, "＋");
     expect(input).toHaveDisplayValue("＋");
@@ -72,12 +77,145 @@ describe("<NumberField.Input />", () => {
   it("blocks percent and permille symbols on keydown when not formatted as percent", async () => {
     const { input, onKeyPress, onValueChange } = await editFixture({ defaultValue: 12 });
     for (const symbol of ["%", "‰"]) {
-      await keyPress(input, symbol);
+      expect((await keyPress(input, symbol)).defaultPrevented).toBe(true);
       await editNativeNumberFieldText(input, 2, 2, symbol);
       expect(input).toHaveDisplayValue("12");
     }
     expect(onKeyPress).toHaveBeenCalledTimes(2);
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      name: "accounting with negatives",
+      currencySign: "accounting",
+      min: -10,
+      outOfRange: false,
+      allowed: true,
+    },
+    {
+      name: "accounting with out-of-range entry",
+      currencySign: "accounting",
+      min: 0,
+      outOfRange: true,
+      allowed: true,
+    },
+    {
+      name: "accounting without negatives",
+      currencySign: "accounting",
+      min: 0,
+      outOfRange: false,
+      allowed: false,
+    },
+    {
+      name: "standard currency sign",
+      currencySign: "standard",
+      min: -10,
+      outOfRange: false,
+      allowed: false,
+    },
+  ] as const)(
+    "allows parentheses on keydown only for accounting formats that accept negatives ($name)",
+    async ({ currencySign, min, outOfRange, allowed }) => {
+      const { input, onValueChange } = await editFixture({
+        min,
+        allowOutOfRange: outOfRange,
+        locale: "en-US",
+        format: { style: "currency", currency: "USD", currencySign },
+      });
+      expect((await keyPress(input, "(")).defaultPrevented).toBe(!allowed);
+      expect((await keyPress(input, ")")).defaultPrevented).toBe(!allowed);
+      await fireEvent(input, "change", { nativeEvent: { text: "($5.00)" } });
+      expect(input).toHaveDisplayValue(allowed ? "($5.00)" : "");
+      if (allowed) {
+        expect(onValueChange).toHaveBeenCalledWith(
+          -5,
+          expect.objectContaining({ reason: "input-change" }),
+        );
+      } else {
+        expect(onValueChange).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  it("applies locale-aware decimal/group gating (de-DE)", async () => {
+    const { input, onValueChange } = await editFixture({ locale: "de-DE" });
+    expect((await keyPress(input, ",")).defaultPrevented).toBe(false);
+    await fireEvent(input, "change", { nativeEvent: { text: "1," } });
+    expect(input).toHaveDisplayValue("1,");
+
+    await select(input, 2, 2);
+    expect((await keyPress(input, ",")).defaultPrevented).toBe(true);
+    onValueChange.mockClear();
+    // TextInput can still deliver the edit separately from the key notification.
+    await fireEvent(input, "change", { nativeEvent: { text: "1,," } });
+    expect(input).toHaveDisplayValue("1,");
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    expect((await keyPress(input, ".")).defaultPrevented).toBe(false);
+    await fireEvent(input, "change", { nativeEvent: { text: "1.," } });
+    expect((await keyPress(input, ".")).defaultPrevented).toBe(false);
+  });
+
+  describe("single sign character", () => {
+    async function renderSigned() {
+      const fixture = await editFixture({ min: -10, max: 10, defaultValue: -5 });
+      expect(fixture.input).toHaveDisplayValue("-5");
+      return fixture;
+    }
+
+    it("blocks a second minus sign when the existing one is not selected", async () => {
+      const { input, onValueChange } = await renderSigned();
+      await select(input, 2, 2);
+      expect((await keyPress(input, "-")).defaultPrevented).toBe(true);
+      await fireEvent(input, "change", { nativeEvent: { text: "-5-" } });
+      expect(input).toHaveDisplayValue("-5");
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("allows a minus sign that replaces the selected existing sign", async () => {
+      const { input } = await renderSigned();
+      await select(input, 0, 1);
+      expect((await keyPress(input, "-")).defaultPrevented).toBe(false);
+      await fireEvent(input, "change", { nativeEvent: { text: "-5" } });
+      expect(input).toHaveDisplayValue("-5");
+    });
+
+    it("allows a minus sign when the whole value is selected", async () => {
+      const { input } = await renderSigned();
+      await select(input, 0, input.props.value.length);
+      expect((await keyPress(input, "-")).defaultPrevented).toBe(false);
+      await fireEvent(input, "change", { nativeEvent: { text: "-" } });
+      expect(input).toHaveDisplayValue("-");
+    });
+  });
+
+  describe("focus selection", () => {
+    it("keeps the selection the browser set when focus moves into the input", async () => {
+      let selection: { start: number; end: number } | undefined;
+      await render(
+        <NumberField.Root defaultValue={100}>
+          <NumberField.Input
+            testID="input"
+            ref={(host) => {
+              if (!host) return;
+              Object.defineProperty(host, "setSelection", {
+                configurable: true,
+                value: (start: number, end: number) => {
+                  selection = { start, end };
+                },
+              });
+            }}
+          />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("input");
+      const end = input.props.value.length;
+      selection = { start: 0, end };
+      await select(input, 0, end);
+      await fireEvent(input, "focus", { nativeEvent: {} });
+      expect(selection).toEqual({ start: 0, end: input.props.value.length });
+    });
   });
 
   it("allows space key when locale uses space-like grouping (pl-PL)", async () => {
@@ -98,6 +236,7 @@ describe("<NumberField />", () => {
       const { input, onValueChange } = await editFixture({ defaultValue: 12.3, locale: "en-US" });
       const decimalIndex = String(input.props.value).indexOf(".");
       expect(decimalIndex).toBeGreaterThan(-1);
+      await select(input, 1, decimalIndex + 2);
       expect((await keyPress(input, ".")).defaultPrevented).toBe(false);
       await editNativeNumberFieldText(input, 1, decimalIndex + 2, ".");
       expect(input).toHaveDisplayValue("1.");
@@ -131,6 +270,15 @@ describe("<NumberField />", () => {
         expect.objectContaining({ reason: "input-change" }),
       );
       expect(onValueCommitted).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("integration: exotic inputs and IME", () => {
+    it("allows composition key events (IME) without preventing default", async () => {
+      const { input } = await editFixture();
+      expect((await keyPress(input, "a")).defaultPrevented).toBe(true);
+      expect((await keyPress(input, "a", { keyCode: 229 })).defaultPrevented).toBe(false);
+      expect((await keyPress(input, "a", { isComposing: true })).defaultPrevented).toBe(false);
     });
   });
 

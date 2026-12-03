@@ -3,12 +3,13 @@ import { definePatch } from "#patch";
 import { createRangesEdits } from "#ranges";
 export default definePatch({
   native: (root, file) => {
-    const { edits, replace, prop, inputProps, nativeRenderProps, importAfter, method } =
+    const { edits, replace, prop, inputProps, nativeRenderProps, importAfter, findMethod, method } =
       createRangesEdits(root, file);
     nativeRenderProps("TextInput");
     importAfter(
       "../root/NumberFieldRootContext",
       `import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
+import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { getNativeHardwareTextInput, NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
 import { useNativeNumberFieldInput } from './useNativeNumberFieldInput.native';
 import { useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
@@ -16,25 +17,87 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     );
     replace(
       "const pendingCaretRef = React.useRef<number | null>(null);",
-      "const nativeInput = useNativeNumberFieldInput(componentProps.form);",
+      "const nativeInput = useNativeNumberFieldInput(componentProps.form, componentProps.selection);",
     );
     replace("useIsoLayoutEffect(() => { if (pendingCaretRef.current != null) { $$$BODY } });");
+    replace("import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';");
+    replace("import { SafeReact } from '@base-ui/utils/safeReact';");
+    replace("import { warn } from '@base-ui/utils/warn';");
     inputProps("...nativeInput.props");
     prop("autoCorrect", "autoCorrect: false");
     prop("spellCheck", "spellCheck: false");
     replace(
       "const targetValue = event.currentTarget.value;",
-      "const targetValue = event.nativeEvent.text;",
+      `const targetValue = event.nativeEvent.text;
+      const bulkNumberKeys = nativeInput.getBulkNumberKeys(inputValue, targetValue);`,
     );
     replace(
       "if (event.nativeEvent.defaultPrevented) { return; }",
-      "if (isNativeEventPrevented(event) || disabled || readOnly) { return; }",
+      `const rejectedEdit = nativeInput.consumeRejectedEdit(inputValue, event.nativeEvent.text);
+      if (rejectedEdit || event.nativeEvent.defaultPrevented || isNativeEventPrevented(event) || disabled || readOnly) { return; }`,
     );
     replace(
       "allowedNonNumericKeys.has(ch)",
-      "(allowedNonNumericKeys.has(ch) || (allowedNonNumericKeys.has(' ') && SPACE_SEPARATOR_RE.test(ch)))",
+      "(allowedNonNumericKeys.has(ch) || bulkNumberKeys?.has(ch) || (allowedNonNumericKeys.has(' ') && SPACE_SEPARATOR_RE.test(ch)))",
     );
-    method("onKeyDown", "onKeyPress: nativeInput.onKeyPress");
+    const keyDown = findMethod("onKeyDown");
+    edits.push(keyDown.field("name").replace("onKeyPress"));
+    edits.push(
+      keyDown
+        .field("parameters")
+        .replace("(keyEvent: import('react-native').TextInputKeyPressEvent)"),
+    );
+    const keyGuard = keyDown.find({
+      rule: { pattern: "if (event.defaultPrevented || readOnly || disabled) { return; }" },
+    });
+    if (!keyGuard) throw new Error(`Native range patch drift in ${file}: missing key guard`);
+    edits.push(
+      keyGuard.replace(`nativeInput.clearRejectedEdit();
+      if (isNativeEventPrevented(keyEvent) || readOnly || disabled) { return; }
+      const event = nativeKeyboardEvent(keyEvent, keyEvent.nativeEvent.key);`),
+    );
+    replace(
+      "const selectionStart = event.currentTarget.selectionStart;",
+      "const { start: selectionStart, end: selectionEnd } = nativeInput.getSelection() ?? {};",
+    );
+    replace("const selectionEnd = event.currentTarget.selectionEnd;");
+    replace(
+      "event.which === 229",
+      "nativeEvent.isComposing || event.which === 229 || event.keyCode === 229",
+    );
+    replace(
+      "let changed = false;",
+      `if (!isStepKey && boundaryValue === null) {
+        nativeInput.rejectKeyEdit(inputValue, event.key);
+        return;
+      }
+
+      let changed = false;`,
+    );
+    replace(
+      "changed = setValue(boundaryValue, createChangeEventDetails(REASONS.keyboard, nativeEvent));",
+      `const details = createChangeEventDetails(REASONS.keyboard, nativeEvent);
+      changed = setValue(boundaryValue, details);
+      if (details.isCanceled && hadManualInput) allowInputSyncRef.current = false;`,
+    );
+    const stepEnd = keyDown
+      .find({ rule: { pattern: "changed = incrementValue(amount, { $$$PROPS });" } })
+      ?.range().end.index;
+    if (stepEnd === undefined)
+      throw new Error(`Native range patch drift in ${file}: missing key step`);
+    edits.push({
+      startPos: stepEnd,
+      endPos: stepEnd,
+      insertedText: "\n        if (!changed && hadManualInput) allowInputSyncRef.current = false;",
+    });
+    for (const name of ["onFocus", "onBlur"]) {
+      const start = findMethod(name).field("body").range().start.index + 1;
+      edits.push({
+        startPos: start,
+        endPos: start,
+        insertedText: "\n      nativeInput.clearRejectedEdit();",
+      });
+    }
     method("onPaste", "onAccessibilityAction: nativeInput.onAccessibilityAction");
     replace("[forwardedRef, inputRef]", "[forwardedRef, nativeInput.attachInput]");
     replace(
