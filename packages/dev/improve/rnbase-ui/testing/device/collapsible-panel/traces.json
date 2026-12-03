@@ -1,0 +1,402 @@
+{
+  "held": {
+    "stamp": "collapsible-panel-v1",
+    "renderer": "Fabric",
+    "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "alignment": {
+      "center": {
+        "panel": {
+          "x": 24,
+          "y": 105,
+          "width": 120,
+          "height": 80
+        },
+        "child": {
+          "x": 24,
+          "y": 135,
+          "width": 24,
+          "height": 20
+        }
+      },
+      "flex-start": {
+        "panel": {
+          "x": 24,
+          "y": 226,
+          "width": 120,
+          "height": 80
+        },
+        "child": {
+          "x": 24,
+          "y": 226,
+          "width": 24,
+          "height": 20
+        }
+      }
+    },
+    "noExitHost": false,
+    "exitPending": true,
+    "raceFrame": {
+      "x": 24,
+      "y": 388,
+      "width": 120,
+      "height": 48
+    },
+    "events": [
+      {
+        "row": "center",
+        "event": "panel-layout",
+        "detail": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "row": "flex-start",
+        "event": "panel-layout",
+        "detail": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "row": "race",
+        "event": "layout",
+        "detail": {
+          "width": 120,
+          "height": 48
+        }
+      },
+      {
+        "row": "control",
+        "event": "layout",
+        "detail": {
+          "x": 0,
+          "y": 41,
+          "width": 120,
+          "height": 48
+        }
+      },
+      {
+        "row": "center",
+        "event": "toggle",
+        "detail": {
+          "open": true,
+          "reason": "trigger-press"
+        }
+      },
+      {
+        "row": "center",
+        "event": "panel-layout",
+        "detail": {
+          "x": 0,
+          "y": 41,
+          "width": 120,
+          "height": 80
+        }
+      },
+      {
+        "row": "center",
+        "event": "child-layout",
+        "detail": {
+          "x": 0,
+          "y": 30,
+          "width": 24,
+          "height": 20
+        }
+      },
+      {
+        "row": "flex-start",
+        "event": "toggle",
+        "detail": {
+          "open": true,
+          "reason": "trigger-press"
+        }
+      },
+      {
+        "row": "flex-start",
+        "event": "panel-layout",
+        "detail": {
+          "x": 0,
+          "y": 41,
+          "width": 120,
+          "height": 80
+        }
+      },
+      {
+        "row": "flex-start",
+        "event": "child-layout",
+        "detail": {
+          "x": 0,
+          "y": 0,
+          "width": 24,
+          "height": 20
+        }
+      },
+      {
+        "row": "control",
+        "event": "toggle",
+        "detail": {
+          "open": false,
+          "reason": "trigger-press"
+        }
+      },
+      {
+        "row": "race",
+        "event": "open-start"
+      },
+      {
+        "row": "race",
+        "event": "toggle",
+        "detail": {
+          "open": false,
+          "reason": "trigger-press"
+        }
+      },
+      {
+        "row": "race",
+        "event": "close-commit"
+      },
+      {
+        "row": "race",
+        "event": "exit-start",
+        "detail": {
+          "width": 120,
+          "height": 48
+        }
+      },
+      {
+        "row": "race",
+        "event": "at-exit",
+        "detail": {
+          "x": 24,
+          "y": 388,
+          "width": 120,
+          "height": 48
+        }
+      },
+      {
+        "row": "race",
+        "event": "open-finish",
+        "detail": {
+          "finished": true
+        }
+      },
+      {
+        "row": "race",
+        "event": "at-finish",
+        "detail": {
+          "x": 24,
+          "y": 388,
+          "width": 120,
+          "height": 48
+        }
+      }
+    ]
+  },
+  "released": {
+    "stamp": "collapsible-panel-v1",
+    "renderer": "Fabric",
+    "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "alignment": {
+      "center": {
+        "panel": {
+          "x": 24,
+          "y": 105,
+          "width": 120,
+          "height": 80
+        },
+        "child": {
+          "x": 24,
+          "y": 135,
+          "width": 24,
+          "height": 20
+        }
+      },
+      "flex-start": {
+        "panel": {
+          "x": 24,
+          "y": 226,
+          "width": 120,
+          "height": 80
+        },
+        "child": {
+          "x": 24,
+          "y": 226,
+          "width": 24,
+          "height": 20
+        }
+      }
+    },
+    "noExitHost": false,
+    "exitPending": false,
+    "raceFrame": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "events": [
+      {
+        "row": "center",
+        "event": "panel-layout",
+        "detail": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "row": "flex-start",
+        "event": "panel-layout",
+        "detail": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "row": "race",
+        "event": "layout",
+        "detail": {
+          "width": 120,
+          "height": 48
+        }
+      },
+      {
+        "row": "control",
+        "event": "layout",
+        "detail": {
+          "x": 0,
+          "y": 41,
+          "width": 120,
+          "height": 48
+        }
+      },
+      {
+        "row": "center",
+        "event": "toggle",
+        "detail": {
+          "open": true,
+          "reason": "trigger-press"
+        }
+      },
+      {
+        "row": "center",
+        "event": "panel-layout",
+        "detail": {
+          "x": 0,
+          "y": 41,
+          "width": 120,
+          "height": 80
+        }
+      },
+      {
+        "row": "center",
+        "event": "child-layout",
+        "detail": {
+          "x": 0,
+          "y": 30,
+          "width": 24,
+          "height": 20
+        }
+      },
+      {
+        "row": "flex-start",
+        "event": "toggle",
+        "detail": {
+          "open": true,
+          "reason": "trigger-press"
+        }
+      },
+      {
+        "row": "flex-start",
+        "event": "panel-layout",
+        "detail": {
+          "x": 0,
+          "y": 41,
+          "width": 120,
+          "height": 80
+        }
+      },
+      {
+        "row": "flex-start",
+        "event": "child-layout",
+        "detail": {
+          "x": 0,
+          "y": 0,
+          "width": 24,
+          "height": 20
+        }
+      },
+      {
+        "row": "control",
+        "event": "toggle",
+        "detail": {
+          "open": false,
+          "reason": "trigger-press"
+        }
+      },
+      {
+        "row": "race",
+        "event": "open-start"
+      },
+      {
+        "row": "race",
+        "event": "toggle",
+        "detail": {
+          "open": false,
+          "reason": "trigger-press"
+        }
+      },
+      {
+        "row": "race",
+        "event": "close-commit"
+      },
+      {
+        "row": "race",
+        "event": "exit-start",
+        "detail": {
+          "width": 120,
+          "height": 48
+        }
+      },
+      {
+        "row": "race",
+        "event": "at-exit",
+        "detail": {
+          "x": 24,
+          "y": 388,
+          "width": 120,
+          "height": 48
+        }
+      },
+      {
+        "row": "race",
+        "event": "open-finish",
+        "detail": {
+          "finished": true
+        }
+      },
+      {
+        "row": "race",
+        "event": "at-finish",
+        "detail": {
+          "x": 24,
+          "y": 388,
+          "width": 120,
+          "height": 48
+        }
+      },
+      {
+        "row": "race",
+        "event": "exit-cleanup"
+      }
+    ]
+  }
+}

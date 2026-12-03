@@ -505,8 +505,12 @@ const disclosureCases = {
       null,
     "<Collapsible.Panel /> › CSS transitions › finishes closing when the render function removes the panel element":
       null,
+    "<Collapsible.Panel /> › CSS transitions › preserves inline alignment styles while measuring an opening panel":
+      "The mounted native panel preserves the consumer's center alignment through the starting state, onLayout delivery and the next frame. The iPhone replay measures the child offset with center and flex-start. The original CSS transition/keyframe warning and temporary initial !important priority remain browser-specific.",
     "<Collapsible.Panel /> › CSS transitions › keeps exit transitions working after a close is interrupted by reopening":
       null,
+    "<Collapsible.Panel /> › CSS transitions › keeps the measured size when an open animation finishes during a close commit":
+      "A running native Animated entrance completes during the child's close layout effect. The same public host starts its retained exit at the width and height supplied by onLayout. The iPhone measures the retained size when the entrance completes during the exit hold. The original CSS height variable and document-timeline animation identity remain browser-specific.",
     "<Collapsible.Panel /> › CSS transitions › does not restart the entrance transition when a close animation finishes after reopening":
       null,
     "<Collapsible.Panel /> › CSS animations › does not run the mount animation when initially open":

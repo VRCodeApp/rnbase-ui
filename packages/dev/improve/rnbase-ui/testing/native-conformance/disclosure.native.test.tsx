@@ -724,6 +724,152 @@ describe("<Collapsible.Panel />", () => {
       }
     });
 
+    it("preserves inline alignment styles while measuring an opening panel", async () => {
+      jest.useFakeTimers();
+      try {
+        const onLayout = jest.fn();
+        await render(
+          <Collapsible.Root>
+            <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+            <Collapsible.Panel
+              keepMounted
+              testID="panel"
+              style={{ width: 120, height: 80, justifyContent: "center" }}
+              onLayout={onLayout}
+            >
+              <View style={{ height: 20, width: 24 }} />
+            </Collapsible.Panel>
+          </Collapsible.Root>,
+        );
+        const panel = screen.getByTestId("panel", { includeHiddenElements: true });
+        expect(panel).toHaveStyle({ display: "none" });
+
+        await fireEvent.press(screen.getByRole("button"));
+        expect(screen.getByTestId("panel")).toBe(panel);
+        expect(panel).toHaveProp("data-starting-style", "");
+        expect(panel).toHaveStyle({ justifyContent: "center" });
+
+        const layout = { x: 0, y: 0, width: 120, height: 80 };
+        await fireEvent(panel, "layout", { nativeEvent: { layout } });
+        expect(onLayout).toHaveBeenCalledTimes(1);
+        expect(onLayout).toHaveBeenCalledWith(expect.objectContaining({ nativeEvent: { layout } }));
+        expect(panel).toHaveProp("data-starting-style", "");
+        expect(panel).toHaveStyle({ width: 120, height: 80, justifyContent: "center" });
+
+        await act(() => jest.advanceTimersByTime(32));
+        expect(screen.getByTestId("panel")).toBe(panel);
+        expect(panel).not.toHaveProp("data-starting-style");
+        expect(panel).toHaveStyle({ justifyContent: "center" });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("keeps the measured size when an open animation finishes during a close commit", async () => {
+      jest.useFakeTimers();
+      try {
+        const events = jest.fn();
+        const opacity = new Animated.Value(0.25);
+        const height = new Animated.Value(0);
+        const opacityFrames = jest.fn();
+        const heightFrames = jest.fn();
+        opacity.addListener(({ value }) => opacityFrames(value));
+        height.addListener(({ value }) => heightFrames(value));
+        const openMotion = Animated.timing(opacity, {
+          toValue: 1,
+          duration: 48,
+          useNativeDriver: false,
+        });
+        let measuredWidth = 0;
+        let measuredHeight = 0;
+
+        function FinishOpenDuringClose({ open }: { open: boolean }) {
+          React.useLayoutEffect(() => {
+            if (!open) {
+              events("close commit");
+              jest.advanceTimersByTime(64);
+            }
+          }, [open]);
+          return null;
+        }
+
+        await render(
+          <Collapsible.Root defaultOpen>
+            <Collapsible.Trigger>Trigger</Collapsible.Trigger>
+            <Collapsible.Panel
+              keepMounted
+              testID="panel"
+              onLayout={({ nativeEvent: { layout } }) => {
+                measuredWidth = layout.width;
+                measuredHeight = layout.height;
+                height.setValue(layout.height);
+              }}
+              onExit={(complete) => {
+                events("exit start", measuredWidth, measuredHeight);
+                const closeMotion = Animated.timing(height, {
+                  toValue: 0,
+                  duration: 100,
+                  useNativeDriver: false,
+                });
+                closeMotion.start(({ finished }) => {
+                  if (finished) complete();
+                });
+                return () => closeMotion.stop();
+              }}
+              render={(props, state) => (
+                <Animated.View
+                  {...props}
+                  style={[
+                    props.style,
+                    { opacity },
+                    state.transitionStatus === "ending"
+                      ? { height, width: measuredWidth, overflow: "hidden" }
+                      : undefined,
+                  ]}
+                >
+                  <FinishOpenDuringClose open={state.open} />
+                  {props.children}
+                </Animated.View>
+              )}
+            >
+              <View style={{ width: 120, height: 48 }} />
+            </Collapsible.Panel>
+          </Collapsible.Root>,
+        );
+        const panel = screen.getByTestId("panel");
+        await fireEvent(panel, "layout", {
+          nativeEvent: { layout: { x: 0, y: 0, width: 120, height: 48 } },
+        });
+        await act(() => openMotion.start(({ finished }) => events("open finish", finished)));
+        expect(events).not.toHaveBeenCalled();
+        expect(panel).toHaveStyle({ opacity: 0.25 });
+
+        await fireEvent.press(screen.getByRole("button"));
+        expect(events.mock.calls).toEqual([
+          ["close commit"],
+          ["open finish", true],
+          ["exit start", 120, 48],
+        ]);
+        expect(screen.getByTestId("panel", { includeHiddenElements: true })).toBe(panel);
+        expect(panel).toHaveProp("data-ending-style", "");
+        expect(panel).toHaveStyle({ width: 120, height: 48 });
+        expect(panel).not.toHaveStyle({ display: "none" });
+        expect(opacityFrames).toHaveBeenLastCalledWith(1);
+
+        await act(() => jest.advanceTimersByTime(48));
+        expect(heightFrames.mock.lastCall?.[0]).toBeGreaterThan(0);
+        expect(heightFrames.mock.lastCall?.[0]).toBeLessThan(48);
+        expect(panel).toHaveProp("data-ending-style", "");
+        await act(() => jest.advanceTimersByTime(112));
+        expect(heightFrames).toHaveBeenLastCalledWith(0);
+        expect(screen.getByTestId("panel", { includeHiddenElements: true })).toBe(panel);
+        expect(panel).not.toHaveProp("data-ending-style");
+        expect(panel).toHaveStyle({ display: "none" });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it("keeps exit transitions working after a close is interrupted by reopening", async () => {
       const completions: (() => void)[] = [];
       const cancel = jest.fn();

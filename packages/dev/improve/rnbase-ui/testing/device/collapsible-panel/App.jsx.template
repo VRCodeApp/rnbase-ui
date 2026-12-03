@@ -1,0 +1,215 @@
+import * as React from "react";
+import { Animated, NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { Collapsible } from "@rnbase-ui/react/collapsible";
+
+function readWindow(ref) {
+  const host = ref.current;
+  if (!host) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    host.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+  });
+}
+
+function AlignmentPanel({ alignment, hosts, record }) {
+  return (
+    <Collapsible.Root
+      onOpenChange={(open, details) =>
+        record(alignment, "toggle", { open, reason: details.reason })
+      }
+    >
+      <Collapsible.Trigger testID={alignment} style={styles.button}>
+        {alignment}
+      </Collapsible.Trigger>
+      <Collapsible.Panel
+        ref={hosts.panel}
+        keepMounted
+        collapsable={false}
+        style={{ ...styles.alignment, justifyContent: alignment }}
+        onLayout={({ nativeEvent: { layout } }) => record(alignment, "panel-layout", layout)}
+      >
+        <View
+          ref={hosts.child}
+          collapsable={false}
+          style={styles.child}
+          onLayout={({ nativeEvent: { layout } }) => record(alignment, "child-layout", layout)}
+        />
+      </Collapsible.Panel>
+    </Collapsible.Root>
+  );
+}
+
+function ClosingPhase({ open, record }) {
+  React.useLayoutEffect(() => {
+    if (!open) record("race", "close-commit");
+  }, [open, record]);
+  return null;
+}
+
+export default function App() {
+  const [hosts] = React.useState(() =>
+    Object.fromEntries(
+      ["center", "flex-start"].map((alignment) => [
+        alignment,
+        {
+          panel: React.createRef(),
+          child: React.createRef(),
+        },
+      ]),
+    ),
+  );
+  const race = React.useRef(null);
+  const control = React.useRef(null);
+  const events = React.useRef([]);
+  const measured = React.useRef(null);
+  const exit = React.useRef(null);
+  const motion = React.useRef(null);
+  const opacity = React.useRef(new Animated.Value(1)).current;
+  const [finished, setFinished] = React.useState(false);
+  const [raceReady, setRaceReady] = React.useState(false);
+  const [trace, setTrace] = React.useState(null);
+
+  const record = React.useCallback((row, event, detail) => {
+    events.current.push({ row, event, detail });
+  }, []);
+
+  React.useEffect(() => () => motion.current?.stop(), []);
+
+  function startEntrance() {
+    record("race", "open-start");
+    opacity.setValue(0.25);
+    motion.current = Animated.timing(opacity, {
+      toValue: 1,
+      duration: 4000,
+      useNativeDriver: false,
+    });
+    motion.current.start(async (result) => {
+      record("race", "open-finish", result);
+      record("race", "at-finish", await readWindow(race));
+      setFinished(true);
+    });
+  }
+
+  async function report() {
+    const alignment = await Promise.all(
+      Object.entries(hosts).map(async ([name, refs]) => [
+        name,
+        { panel: await readWindow(refs.panel), child: await readWindow(refs.child) },
+      ]),
+    );
+    setTrace({
+      stamp: "collapsible-panel-v1",
+      renderer: global.nativeFabricUIManager ? "Fabric" : "other",
+      bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
+      alignment: Object.fromEntries(alignment),
+      noExitHost: control.current !== null,
+      exitPending: exit.current !== null,
+      raceFrame: await readWindow(race),
+      events: events.current.slice(),
+    });
+  }
+
+  return (
+    <View style={styles.screen}>
+      {Object.entries(hosts).map(([alignment, refs]) => (
+        <AlignmentPanel key={alignment} alignment={alignment} hosts={refs} record={record} />
+      ))}
+      {raceReady && (
+        <Pressable role="button" testID="arm" style={styles.button} onPress={startEntrance}>
+          <Text>Start opening animation</Text>
+        </Pressable>
+      )}
+      <Collapsible.Root
+        defaultOpen
+        onOpenChange={(open, details) => record("race", "toggle", { open, reason: details.reason })}
+      >
+        <Collapsible.Trigger testID="close-race" style={styles.button}>
+          Close animated panel
+        </Collapsible.Trigger>
+        <Collapsible.Panel
+          ref={race}
+          keepMounted
+          collapsable={false}
+          onExit={(complete) => {
+            exit.current = complete;
+            record("race", "exit-start", measured.current);
+            readWindow(race).then((frame) => record("race", "at-exit", frame));
+            return () => {
+              exit.current = null;
+              record("race", "exit-cleanup");
+            };
+          }}
+          render={(props, state) => (
+            <Animated.View
+              {...props}
+              onLayout={({ nativeEvent: { layout } }) => {
+                if (state.open && layout.height > 0) {
+                  measured.current = { width: layout.width, height: layout.height };
+                  record("race", "layout", measured.current);
+                  setRaceReady(true);
+                }
+              }}
+              style={[
+                props.style,
+                styles.race,
+                { opacity },
+                state.transitionStatus === "ending" ? measured.current : null,
+              ]}
+            >
+              <ClosingPhase open={state.open} record={record} />
+              <View style={{ height: 48 }} />
+            </Animated.View>
+          )}
+        />
+      </Collapsible.Root>
+      <Collapsible.Root
+        defaultOpen
+        onOpenChange={(open, details) =>
+          record("control", "toggle", { open, reason: details.reason })
+        }
+      >
+        <Collapsible.Trigger testID="close-control" style={styles.button}>
+          Close control panel
+        </Collapsible.Trigger>
+        <Collapsible.Panel
+          ref={control}
+          style={styles.race}
+          onLayout={({ nativeEvent: { layout } }) => record("control", "layout", layout)}
+        >
+          <View style={{ height: 48 }} />
+        </Collapsible.Panel>
+      </Collapsible.Root>
+      {finished && (
+        <>
+          <Pressable
+            role="button"
+            testID="release"
+            style={styles.button}
+            onPress={() => exit.current?.()}
+          >
+            <Text>Release exit</Text>
+          </Pressable>
+          <Pressable role="button" testID="report" style={styles.button} onPress={report}>
+            <Text>Report measurements</Text>
+          </Pressable>
+        </>
+      )}
+      {trace && (
+        <View
+          accessible
+          accessibilityLabel={JSON.stringify(trace)}
+          testID={trace.exitPending ? "trace-held" : "trace-released"}
+          style={styles.trace}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingTop: 64, paddingHorizontal: 24, backgroundColor: "white" },
+  button: { alignSelf: "flex-start", padding: 10, marginTop: 4, backgroundColor: "#dbeafe" },
+  alignment: { width: 120, height: 80, backgroundColor: "#e2e8f0" },
+  child: { width: 24, height: 20, backgroundColor: "#215abe" },
+  race: { width: 120, backgroundColor: "#d8f3df" },
+  trace: { minHeight: 3 },
+});

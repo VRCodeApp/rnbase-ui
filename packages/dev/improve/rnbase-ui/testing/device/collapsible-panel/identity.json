@@ -1,0 +1,17 @@
+{
+  "source": "a3492d66e900584e850fb383b95f8af5b3acc235",
+  "archive": "641e5a5a2b8391da2387c8d7987772127d430e6eaecf24444fcefc0d7617fdd6",
+  "utilsArchive": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+  "fixture": "8764869113f1a5edb8eb8f5b3baad072ba14762e04837dcafb25bfd0645e0574",
+  "modules": {
+    "dist/native/@exports/collapsible/index.js": "f1366c8adf5e0c75ec21a90f60bd34886b7a7c1adeac517204b84b5f3bdd888d",
+    "dist/native/collapsible/panel/CollapsiblePanel.native.js": "57936a87afef787587a9d27492bb67189af118f921d83c04058cc91f8ed2b43e",
+    "dist/native/collapsible/root/useNativeCollapsibleTransition.native.js": "4f90b920d85f9464803b50fe533455bb69bdecddbb085b33c790670f3bb89a2c"
+  },
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  }
+}
