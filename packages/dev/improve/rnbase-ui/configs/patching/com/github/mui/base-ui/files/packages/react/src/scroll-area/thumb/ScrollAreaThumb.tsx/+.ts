@@ -30,7 +30,7 @@ export type { ScrollAreaThumbProps, ScrollAreaThumbState } from "./ScrollAreaThu
         const body = module.body("export const ScrollAreaThumb");
         body.replace(
           "const { thumbYRef",
-          `const { orientation, registerThumb, setThumbInsets, onThumbPointerDown, onThumbPointerCancel, length, position, trackLength, direction } = useScrollAreaScrollbarContext();
+          `const { orientation, registerThumb, setThumbInsets, length, position, trackLength, direction } = useScrollAreaScrollbarContext();
 
 const { scrolling } = useScrollAreaRootContext();`,
         );
@@ -52,7 +52,7 @@ const thumbStyle: ViewStyle = {
           `const element = useRenderElement("div", componentProps, {
     ref: [forwardedRef, registerThumb],
     state: { orientation, scrolling: scrolling[axis] },
-    props: [{ style: thumbStyle, onPointerDownCapture: onThumbPointerDown, onPointerCancelCapture: onThumbPointerCancel }, elementProps],
+    props: [{ style: thumbStyle }, elementProps],
   });
 
 const { start, end } = getAxisInsets((element?.props as ViewProps | undefined)?.style, "margin", axis, direction, trackLength);

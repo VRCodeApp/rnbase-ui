@@ -91,16 +91,6 @@ const behaviorGaps = [
     "Reads browser VisualViewport and document viewport geometry.",
   ),
   ...gaps(
-    "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
-    / › track mouse down › /,
-    "Requires canceling a browser mousedown default action to retain document focus.",
-  ),
-  ...gaps(
-    "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
-    / › track pointer down › ignores non-primary pointer presses$/,
-    "Asserts a secondary mouse button on the DOM pointer event and the unchanged CSS scroll-snap style. The native track uses touch responder events that do not expose a mouse-button field.",
-  ),
-  ...gaps(
     "scroll-area/viewport/ScrollAreaViewport.test.tsx",
     / › subtree animations › | › without the Web Animations API › /,
     "Requires DOM subtree animations and the Web Animations API.",
@@ -181,11 +171,6 @@ const behaviorGaps = [
     "slider/root/SliderRoot.test.tsx",
     /removes the document touchend listener|should hedge against a dropped mouseup event/,
     "Inspects browser document listeners or synthesizes a mouse event with cleared buttons after an undelivered mouseup.",
-  ),
-  ...gaps(
-    "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
-    /synthetic pointer target differs from the native path|native path differs from the synthetic target/,
-    "Constructs a DOM event with a composedPath that disagrees with React DOM's synthetic target.",
   ),
 ];
 

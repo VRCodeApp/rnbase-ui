@@ -1323,6 +1323,13 @@ const dedicatedCases = {
   "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx": {
     "scroll-area-wheel.native.test.tsx":
       Object.keys(scrollbarWheelOriginals).map(scrollbarWheelTitle),
+    "scroll-area-thumb-contacts.native.test.tsx": [
+      "<ScrollArea.Scrollbar /> › data-hovering attribute › adds [data-hovering] when the synthetic pointer target differs from the native path",
+      "<ScrollArea.Scrollbar /> › track pointer down › ignores non-primary pointer presses",
+      "<ScrollArea.Scrollbar /> › track pointer down › ignores thumb clicks when the native path differs from the synthetic target",
+      "<ScrollArea.Scrollbar /> › track mouse down › cancels a $name press on the track so focus stays on the active element",
+      "<ScrollArea.Scrollbar /> › track mouse down › cancels the press on the thumb so focus stays on the active element",
+    ],
     "scroll-area-gestures.native.test.tsx": [
       "<ScrollArea.Scrollbar /> › track pointer down › handles a track press when no viewport is mounted",
       "<ScrollArea.Scrollbar /> › track pointer down › does not start a track gesture without a thumb",
@@ -1768,6 +1775,8 @@ const nativeContracts = {
   "scroll-area-thumb-contacts.native.test.tsx": {
     "ScrollArea native thumb ownership › ends the owning contact while another touch holds the native responder": 1,
     "ScrollArea native thumb ownership › does not take over from a delivered start outside the scrollbar": 1,
+    "ScrollArea native track ownership › matches cancellation by pointer source and ID after the track jumps": 1,
+    "ScrollArea native track ownership › keeps touch-only track taps working when the whole contact arrives in one batch": 1,
   },
   "number-field-autofill.native.test.tsx": {
     "<NumberField /> › applies and validates a single accepted autofill after ignoring a stale host": 1,
@@ -2544,6 +2553,35 @@ const behaviorResiduals = [
     remaining:
       "The port mounts the track after a native mouse enter. An element already under the pointer without a React enter notification depends on the CSS :hover query.",
   },
+  {
+    file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+    title:
+      "<ScrollArea.Scrollbar /> › data-hovering attribute › adds [data-hovering] when the synthetic pointer target differs from the native path",
+    remaining:
+      "A mouse PointerOver from a stock viewport descendant bubbles to Root, sets the track hover marker, and clears on Root leave. The browser's deliberately inconsistent composedPath and synthetic target remain browser assertions.",
+  },
+  {
+    file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+    title: "<ScrollArea.Scrollbar /> › track pointer down › ignores non-primary pointer presses",
+    remaining:
+      "A secondary mouse press and its matching compatibility touch leave scroll commands and native snap policy untouched in either order within a native batch. Real mouse delivery and the browser CSS scroll-snap style remain unverified here.",
+  },
+  {
+    file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+    title:
+      "<ScrollArea.Scrollbar /> › track pointer down › ignores thumb clicks when the native path differs from the synthetic target",
+    remaining:
+      "A native thumb descendant bubbles to the track without a jump, even beyond the logical thumb interval, and can drag. A track hit at the same page coordinate jumps. Browser shadow retargeting and composedPath disagreement remain browser assertions.",
+  },
+  ...[
+    "cancels a $name press on the track so focus stays on the active element",
+    "cancels the press on the thumb so focus stays on the active element",
+  ].map((title) => ({
+    file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+    title: `<ScrollArea.Scrollbar /> › track mouse down › ${title}`,
+    remaining:
+      "The packed renderer retains the mounted stock TextInput focus across the delivered mouse button and responder sequence. Native hardware mouse focus transfer and DOM mousedown default prevention remain unverified here.",
+  })),
   {
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
     title:

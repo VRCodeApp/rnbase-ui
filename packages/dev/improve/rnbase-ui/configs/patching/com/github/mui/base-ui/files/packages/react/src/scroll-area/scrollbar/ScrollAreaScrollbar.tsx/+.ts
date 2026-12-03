@@ -38,7 +38,7 @@ export type { ScrollAreaScrollbarProps, ScrollAreaScrollbarState } from "./Scrol
 
 type Touch = GestureResponderEvent["nativeEvent"];
 
-type ThumbPointer = {
+type PointerPress = {
   target: PointerEvent["target"];
   time: number;
   id: number;
@@ -53,7 +53,9 @@ type Drag = {
   latest: Touch;
   offset: number;
   target?: number;
-  pointer?: ThumbPointer;
+  pointer?: PointerPress;
+  trackJump: boolean;
+  active: boolean;
 };`,
       );
       module.remove(
@@ -101,7 +103,7 @@ const [thumbInsets, setInsets] = React.useState({ start: 0, end: 0 });
 
 const dragRef = React.useRef<Drag | null>(null);
 
-const thumbPointer = React.useRef<ThumbPointer | null>(null);`,
+const pointerPress = React.useRef<PointerPress | null>(null);`,
         );
         body.replace(
           "const state",
@@ -118,8 +120,10 @@ const thumbPointer = React.useRef<ThumbPointer | null>(null);`,
     const drag = dragRef.current;
     if (!drag) return;
     dragRef.current = null;
-    root.changeScrollbarGesture(drag.axis, -1);
-    root.endScroll(drag.axis);
+    if (drag.active) {
+      root.changeScrollbarGesture(drag.axis, -1);
+      root.endScroll(drag.axis);
+    }
   });
 
 const setThumbInsets = useStableCallback((start: number, end: number) => {
@@ -133,7 +137,7 @@ const registerThumb = useStableCallback((node: HTMLDivElement | null) => {
     return () => {
       thumbs.delete(node);
       if (!thumbs.size) {
-        thumbPointer.current = null;
+        pointerPress.current = null;
         finish();
       }
     };
@@ -145,12 +149,7 @@ const canDrag = () =>
     max > 0 &&
     thumb.travel > 0;
 
-const getThumbPointer = (event: GestureResponderEvent) => {
-    const press = thumbPointer.current;
-    return press && press.target === event.target && press.time === event.nativeEvent.timestamp ? press : null;
-  };
-
-const onThumbPointerDown = useStableCallback((event: PointerEvent) => {
+const onPointerDown = useStableCallback((event: PointerEvent) => {
     const pointer = event.nativeEvent as PointerEvent["nativeEvent"] & { timestamp?: number; timeStamp?: number };
     const time = pointer.timestamp ?? pointer.timeStamp;
     if (time === undefined) return;
@@ -167,13 +166,18 @@ const onThumbPointerDown = useStableCallback((event: PointerEvent) => {
     const drag = dragRef.current;
     if (drag && drag.startTarget === press.target && drag.start.timestamp === press.time) {
       if (press.secondary) finish();
-      else drag.pointer = press;
+      else {
+        drag.pointer = press;
+        beginDrag(drag);
+      }
     } else {
-      thumbPointer.current = press;
+      pointerPress.current = press;
     }
   });
 
-const onThumbPointerCancel = useStableCallback(({ nativeEvent }: PointerEvent) => {
+const onPointerCancel = useStableCallback(({ nativeEvent }: PointerEvent) => {
+    const press = pointerPress.current;
+    if (press && press.id === nativeEvent.pointerId && press.type === nativeEvent.pointerType) pointerPress.current = null;
     const pointer = dragRef.current?.pointer;
     if (pointer && pointer.id === nativeEvent.pointerId && pointer.type === nativeEvent.pointerType) finish();
   });
@@ -188,8 +192,28 @@ const updateDrag = useStableCallback((drag: Drag) => {
     root.scrollTo(axis, drag.target);
   });
 
+const beginDrag = useStableCallback((drag: Drag) => {
+    if (dragRef.current !== drag || drag.active) return;
+    drag.active = true;
+    root.changeScrollbarGesture(drag.axis, 1);
+    if (drag.trackJump || drag.latest !== drag.start) updateDrag(drag);
+  });
+
+const releaseDrag = useStableCallback((drag: Drag) => {
+    if (dragRef.current !== drag) return;
+    if (drag.target !== undefined && root.scrollbarGestures.current[drag.axis] === 1) {
+      root.scrollTo(drag.axis, drag.target, true);
+    }
+    finish();
+  });
+
+const getPointerPress = (event: GestureResponderEvent) => {
+    const press = pointerPress.current;
+    return press && press.target === event.target && press.time === event.nativeEvent.timestamp ? press : null;
+  };
+
 function start(event: GestureResponderEvent) {
-    const pointer = getThumbPointer(event);
+    const pointer = getPointerPress(event);
     if (
       dragRef.current ||
       !canDrag() ||
@@ -204,14 +228,26 @@ function start(event: GestureResponderEvent) {
       ? page(touch) - (vertical ? rect.y : rect.x)
       : local(touch);
     const coord = (reversed ? trackLength - position : position) - padding.start - thumbInsets.start;
-    const hitThumb = coord >= thumb.position && coord <= thumb.position + thumb.length;
+    const target = event.target;
+    const thumbs = [...mountedThumbs.current];
+    // The native hit target includes transforms and descendants. Older hosts
+    // without element ancestry still need the coordinate fallback.
+    const hitThumb = target && typeof target === "object" && thumbs.some((node) => typeof node.contains === "function")
+      ? thumbs.some((node) => node === target || node.contains?.(target))
+      : coord >= thumb.position && coord <= thumb.position + thumb.length;
     const offset = hitThumb
       ? metrics.offset
       : clamp(((coord - thumb.length / 2) * max) / thumb.travel, 0, max);
-    const drag = { axis, start: touch, startTarget: event.target, latest: touch, offset, pointer: pointer ?? undefined };
+    const drag: Drag = {
+      axis, start: touch, startTarget: target, latest: touch, offset, pointer: pointer ?? undefined,
+      trackJump: !hitThumb, active: false,
+    };
     dragRef.current = drag;
-    root.changeScrollbarGesture(axis, 1);
-    if (!hitThumb) updateDrag(drag);
+    if (pointer) pointerPress.current = null;
+    // A responder start can precede PointerDown in the same native event batch.
+    // Give that event a chance to reject the press before issuing a track jump.
+    if (drag.trackJump && !pointer) queueMicrotask(() => beginDrag(drag));
+    else beginDrag(drag);
     return true;
   }`,
         );
@@ -236,8 +272,10 @@ function start(event: GestureResponderEvent) {
       const { width, height } = event.nativeEvent.layout;
       root.update(axis, { track: vertical ? height : width, thickness: vertical ? width : height });
     },
+    onPointerDownCapture: onPointerDown,
+    onPointerCancelCapture: onPointerCancel,
     onStartShouldSetResponder(event: GestureResponderEvent) {
-      return !event || (canDrag() && (event.nativeEvent.touches?.length ?? 1) === 1 && !getThumbPointer(event)?.secondary);
+      return !event || (canDrag() && (event.nativeEvent.touches?.length ?? 1) === 1 && !getPointerPress(event)?.secondary);
     },
     onResponderGrant: start,
     onResponderStart(event: GestureResponderEvent) {
@@ -261,7 +299,7 @@ function start(event: GestureResponderEvent) {
         return;
       }
       drag.latest = touch;
-      updateDrag(drag);
+      if (drag.active) updateDrag(drag);
     },
     onResponderEnd(event: GestureResponderEvent) {
       const drag = dragRef.current;
@@ -274,10 +312,8 @@ function start(event: GestureResponderEvent) {
     onResponderRelease(event: GestureResponderEvent) {
       const drag = dragRef.current;
       if (!drag || event.nativeEvent.identifier !== drag.start.identifier) return;
-      if (drag.target !== undefined && root.scrollbarGestures.current[drag.axis] === 1) {
-        root.scrollTo(drag.axis, drag.target, true);
-      }
-      finish();
+      if (drag.active) releaseDrag(drag);
+      else queueMicrotask(() => releaseDrag(drag));
     },
     onResponderTerminate: finish,
     onResponderTerminationRequest(event: GestureResponderEvent) {
@@ -310,8 +346,8 @@ const { length, position, travel } = thumb;
 const thumbPosition = position + padding.start;
 
 const context = React.useMemo(
-    () => ({ orientation, registerThumb, setThumbInsets, onThumbPointerDown, onThumbPointerCancel, length, position: thumbPosition, trackLength, direction: root.direction }),
-    [orientation, registerThumb, setThumbInsets, onThumbPointerDown, onThumbPointerCancel, length, thumbPosition, trackLength, root.direction],
+    () => ({ orientation, registerThumb, setThumbInsets, length, position: thumbPosition, trackLength, direction: root.direction }),
+    [orientation, registerThumb, setThumbInsets, length, thumbPosition, trackLength, root.direction],
   );
 
 React.useLayoutEffect(() => finish, [axis, reversed, finish]);

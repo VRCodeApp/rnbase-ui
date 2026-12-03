@@ -273,7 +273,11 @@ const showEdge = (distance: number, key: "xStart" | "xEnd" | "yStart" | "yEnd") 
           "const props",
           `const cornerSize = cornerHidden
     ? { width: 0, height: 0 }
-    : { width: metrics.y.thickness || 8, height: metrics.x.thickness || 8 };`,
+    : { width: metrics.y.thickness || 8, height: metrics.x.thickness || 8 };
+
+function handlePointerHover(event: React.PointerEvent) {
+    if (event.nativeEvent.pointerType !== "touch") setHovering(true);
+  }`,
         );
         body.replace(
           "const element",
@@ -288,9 +292,8 @@ const showEdge = (distance: number, key: "xStart" | "xEnd" | "yStart" | "yEnd") 
         onLayout(event: LayoutChangeEvent) {
           setWidth(event.nativeEvent.layout.width);
         },
-        onPointerEnter(event: React.PointerEvent) {
-          if (event.nativeEvent.pointerType !== "touch") setHovering(true);
-        },
+        onPointerEnter: handlePointerHover,
+        onPointerOver: handlePointerHover,
         onPointerLeave() {
           setHovering(false);
         },
