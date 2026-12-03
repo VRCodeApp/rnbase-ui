@@ -64,7 +64,7 @@ final class RnbaseMenuKeyboard {
     View root = scope.getRootView();
     View anchor = root.findViewById(anchorTag);
     if (!eligible(anchor)) return false;
-    View target = event.isShiftPressed() ? anchor : nextAfter(root, anchor);
+    View target = event.isShiftPressed() ? anchor : nextAfter(root, anchor, null);
     // Zero asks the trigger registration to search again when the controlled close commits.
     // Shift+Tab always sends the actual anchor tag, including when a new neighbor appears.
     if (!dispatch.send(event, focused, target == null ? 0 : target.getId())) return false;
@@ -73,7 +73,22 @@ final class RnbaseMenuKeyboard {
     return true;
   }
 
-  private View nextAfter(View root, View anchor) {
+  boolean handleRetainedExitTab(KeyEvent event, int sourceAnchorTag, View focused) {
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled() || event.getRepeatCount() != 0
+        || !event.hasNoModifiers() || !focused.isFocused() || !focused.hasWindowFocus()) return false;
+
+    View root = scope.getRootView();
+    View anchor = root.findViewById(sourceAnchorTag);
+    if (!eligible(anchor)) return false;
+    View target = nextAfter(root, anchor, scope);
+    if (target instanceof ReactEditText) {
+      ((ReactEditText) target).requestFocusFromJS();
+      return target.isFocused();
+    }
+    return target != null && target.requestFocusFromTouch();
+  }
+
+  private View nextAfter(View root, View anchor, View excludedScope) {
     View dialog = nearestBoundary(anchor, isDialogBoundary);
     View group = dialog != null ? dialog : root;
     if (!(group instanceof ViewGroup)) return null;
@@ -85,7 +100,10 @@ final class RnbaseMenuKeyboard {
         next != null && visited.add(next);
         next = finder.findNextFocus((ViewGroup) group, next, View.FOCUS_FORWARD)) {
       if (next != group && eligible(next) && nearestBoundary(next, isMenuBoundary) == anchorMenu
-          && nearestBoundary(next, isDialogBoundary) == dialog) return next;
+          && nearestBoundary(next, isDialogBoundary) == dialog && next != excludedScope
+          && (excludedScope == null || nearestBoundary(next, view -> view == excludedScope) == null)) {
+        return next;
+      }
     }
     return null;
   }
@@ -112,7 +130,7 @@ final class RnbaseMenuKeyboard {
       // A controlled Menu can change its trigger's neighbors while accepting Tab.
       View trigger = root.findViewById(triggerTag);
       if (!eligible(trigger)) return;
-      target = nextAfter(root, trigger);
+      target = nextAfter(root, trigger, null);
       if (target == null) target = trigger;
     } else {
       target = root.findViewById(destinationTag);

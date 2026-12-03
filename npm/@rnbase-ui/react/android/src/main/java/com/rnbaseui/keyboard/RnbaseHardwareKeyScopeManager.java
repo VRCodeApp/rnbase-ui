@@ -41,6 +41,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
         anchor == null ? 0 : anchor.getInt("tag"), anchor != null && anchor.getBoolean("backwardOnly"));
   }
 
+  @ReactProp(name = "retainedExitTabAnchor")
+  public void setRetainedExitTabAnchor(ReactViewGroup view, int tag) {
+    ((RnbaseHardwareKeyScope) view).retainedExitTabAnchor = tag;
+  }
+
   @ReactProp(name = "menuTrigger")
   public void setMenuTrigger(ReactViewGroup view, boolean trigger) {
     ((RnbaseHardwareKeyScope) view).setMenuTrigger(trigger);

@@ -38,6 +38,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private final Set<String> bindings = new HashSet<>();
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
+  int retainedExitTabAnchor;
   private final Map<Long, Long> pressed = new HashMap<>();
   private final ThemedReactContext reactContext;
   final RnbaseToastKeyboard toastKeyboard = new RnbaseToastKeyboard(this);
@@ -411,6 +412,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         if (event.getKeyCode() == KeyEvent.KEYCODE_TAB) {
           // A Dialog owns its own controls even under another menu's native wrapper.
           if (scope.dialogKeyboard.isBoundary()) return false;
+          if (scope.retainedExitTabAnchor > 0) {
+            return scope.menuKeyboard.handleRetainedExitTab(event, scope.retainedExitTabAnchor, focused);
+          }
           if (scope.menuKeyboard.isBoundary()) {
             Set<String> keys = scope.menuBindings.get(focused.getId());
             boolean menuItem = !(focused instanceof EditText) && keys != null && keys.contains("Tab");
