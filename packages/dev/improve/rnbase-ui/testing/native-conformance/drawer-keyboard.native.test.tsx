@@ -8,13 +8,23 @@ import {
   TextInput,
   View,
   type KeyboardEventName,
+  type TextInputProps,
 } from "react-native";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { PortalHost } from "@rnbase-ui/react/host";
 
 type Measure = (x: number, y: number, width: number, height: number) => void;
 type FocusedField = ReturnType<typeof TextInput.State.currentlyFocusedInput>;
+
+// The React Native preset omits the native TextInput's focus bookkeeping. Exercise
+// the same tracker updates its real onFocus and onBlur handlers make.
+const { default: nativeFocus } = jest.requireActual<{
+  default: {
+    focusInput: (input: FocusedField) => void;
+    blurInput: (input: FocusedField) => void;
+  };
+}>("react-native/Libraries/Components/TextInput/TextInputState");
 
 type NativeView = React.ComponentRef<typeof View>;
 type NativeScrollView = React.ComponentRef<typeof ScrollView>;
@@ -68,7 +78,7 @@ function recordScroll(id: string, instance: NativeScrollView | null) {
   });
 }
 
-function focus(scroller: string, baseTop: number, second = false) {
+function measureField(scroller: string, baseTop: number, second = false) {
   const view = scrollViews.get(scroller)!;
   const input = second ? view.secondInput : view.input;
   if (!input) throw new Error(`ScrollView ${scroller} did not mount its editable field`);
@@ -76,7 +86,11 @@ function focus(scroller: string, baseTop: number, second = false) {
     configurable: true,
     value: (callback: Measure) => callback(16, baseTop - view.scroll.scrollTop, 358, 42),
   });
-  field = input;
+  return input;
+}
+
+function focus(scroller: string, baseTop: number, second = false) {
+  field = measureField(scroller, baseTop, second);
 }
 
 function focusHost(id = "scroll") {
@@ -116,12 +130,18 @@ function Contents({
   forwardedRef,
   multiline,
   secondField,
+  onFieldFocus,
+  body,
+  paddingBottom,
 }: {
   id: string;
   shape: "element" | "default" | "callback";
   forwardedRef?: React.RefCallback<NativeView>;
   multiline?: "short" | "overflowing";
   secondField?: boolean;
+  onFieldFocus?: TextInputProps["onFocus"];
+  body?: React.ReactNode;
+  paddingBottom?: number;
 }) {
   const model = scrollViews.get(id)!;
   const onScrollRef = React.useCallback(
@@ -149,6 +169,7 @@ function Contents({
     >
       <TextInput
         testID={`${id}-field`}
+        onFocus={onFieldFocus}
         multiline={!!multiline}
         defaultValue={multiline === "overflowing" ? "line\n".repeat(40) : undefined}
         style={multiline ? { height: 42 } : undefined}
@@ -164,6 +185,7 @@ function Contents({
           }}
         />
       )}
+      {body}
     </View>
   );
   if (shape === "default") {
@@ -185,7 +207,16 @@ function Contents({
     );
   }
   return (
-    <Drawer.Content ref={forwardedRef} render={<ScrollView testID={id} ref={onScrollRef} />}>
+    <Drawer.Content
+      ref={forwardedRef}
+      render={
+        <ScrollView
+          testID={id}
+          ref={onScrollRef}
+          contentContainerStyle={paddingBottom === undefined ? undefined : { paddingBottom }}
+        />
+      }
+    >
       {input}
     </Drawer.Content>
   );
@@ -202,6 +233,9 @@ function Sheet({
   multiline,
   secondField,
   showBody = true,
+  onFieldFocus,
+  body,
+  paddingBottom,
   children,
 }: {
   open?: boolean;
@@ -214,6 +248,9 @@ function Sheet({
   multiline?: "short" | "overflowing";
   secondField?: boolean;
   showBody?: boolean;
+  onFieldFocus?: TextInputProps["onFocus"];
+  body?: React.ReactNode;
+  paddingBottom?: number;
   children?: React.ReactNode;
 }) {
   const portal = (
@@ -227,6 +264,9 @@ function Sheet({
               forwardedRef={contentRef}
               multiline={multiline}
               secondField={secondField}
+              onFieldFocus={onFieldFocus}
+              body={body}
+              paddingBottom={paddingBottom}
             />
           )}
           {other && <Contents id="other" shape={shape} />}
@@ -293,6 +333,152 @@ afterEach(() => {
 });
 
 describe("<Drawer.VirtualKeyboardProvider />", () => {
+  it("activates an item on the first tap while the keyboard is open", async () => {
+    const onPress = jest.fn(() => {
+      expect(field).toBe(scrollViews.get("scroll")?.input);
+      expect(spacers()).toEqual([258]);
+    });
+    await render(
+      <Sheet
+        body={
+          <Pressable accessibilityRole="button" onPress={onPress}>
+            <Text>Select item</Text>
+          </Pressable>
+        }
+      />,
+    );
+    expect(screen.getByTestId("scroll")).toHaveProp("keyboardShouldPersistTaps", "handled");
+    focus("scroll", 310);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+    await userEvent.setup().press(screen.getByRole("button", { name: "Select item" }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+
+    field = undefined;
+    await fireEvent(screen.getByTestId("scroll"), "blur", { nativeEvent: { target: 1 } });
+    expect(Keyboard.isVisible()).toBe(true);
+    await frames();
+    expect(spacers()).toEqual([]);
+    expect(scrollViews.get("scroll")?.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("clears keyboard state when a tapped input blurs itself", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    await act(() => setIme(500));
+    const onFieldFocus = jest.fn(() => {
+      const focused = TextInput.State.currentlyFocusedInput();
+      expect(focused).toBe(scrollViews.get("scroll")?.input);
+      focused?.blur();
+      nativeFocus.blurInput(focused);
+    });
+    await render(<Sheet onFieldFocus={onFieldFocus} paddingBottom={20} />);
+    const input = screen.getByTestId("scroll-field");
+    const activeInput = measureField("scroll", 650);
+    const blur = jest.spyOn(activeInput, "blur");
+    nativeFocus.focusInput(activeInput);
+    await fireEvent(input, "focus", { nativeEvent: { target: 1 } });
+    await focusHost();
+    await fireEvent(screen.getByTestId("scroll"), "blur", { nativeEvent: { target: 1 } });
+    await frames();
+
+    expect(onFieldFocus).toHaveBeenCalledTimes(1);
+    expect(blur).toHaveBeenCalledTimes(1);
+    expect(TextInput.State.currentlyFocusedInput()).toBeNull();
+    expect(Keyboard.isVisible()).toBe(true);
+    expect(spacers()).toEqual([]);
+    expect(screen.getByTestId("scroll")).toHaveProp("contentContainerStyle", { paddingBottom: 20 });
+    expect(scrollViews.get("scroll")?.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("clears keyboard state when a tapped input redirects focus away", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const other = React.createRef<React.ComponentRef<typeof Pressable>>();
+    const onOtherFocus = jest.fn();
+    const redirect = jest.fn(() => {
+      const active = TextInput.State.currentlyFocusedInput();
+      expect(active).toBe(scrollViews.get("scroll")?.input);
+      other.current?.focus();
+      nativeFocus.blurInput(active);
+    });
+    await render(
+      <Sheet
+        secondField
+        onFieldFocus={redirect}
+        body={
+          <Pressable testID="other-focus" ref={other} onFocus={onOtherFocus}>
+            <Text>Other</Text>
+          </Pressable>
+        }
+      />,
+    );
+    const otherNode = screen.getByTestId("other-focus");
+    const focusOther = jest.spyOn(other.current!, "focus");
+    const previous = measureField("scroll", 310, true);
+    nativeFocus.focusInput(previous);
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+
+    const input = measureField("scroll", 650);
+    nativeFocus.focusInput(input);
+    await fireEvent(screen.getByTestId("scroll-field"), "focus", { nativeEvent: { target: 2 } });
+    await focusHost();
+    await fireEvent(otherNode, "focus", { nativeEvent: { target: 3 } });
+    await frames();
+    expect(redirect).toHaveBeenCalledTimes(1);
+    expect(focusOther).toHaveBeenCalledTimes(1);
+    expect(onOtherFocus).toHaveBeenCalledTimes(1);
+    expect(TextInput.State.currentlyFocusedInput()).toBeNull();
+    expect(Keyboard.isVisible()).toBe(true);
+    expect(spacers()).toEqual([]);
+    expect(scrollViews.get("scroll")?.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("realigns a tapped field in the scrollable body when the keyboard is already open for a field outside it", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const scroller = scrollViews.get("scroll")!;
+    let visibleBottom = 380;
+    const measure = jest.fn((receive: Measure) => receive(0, 100, 390, visibleBottom - 100));
+    scroller.scroll.measureInWindow = measure;
+    const footer = React.createRef<React.ComponentRef<typeof TextInput>>();
+    await render(
+      <Sheet multiline="short">
+        <TextInput ref={footer} testID="footer" />
+      </Sheet>,
+    );
+    nativeFocus.focusInput(footer.current ?? undefined);
+    await fireEvent(screen.getByTestId("footer"), "focus", { nativeEvent: { target: 1 } });
+    expect(TextInput.State.currentlyFocusedInput()).toBe(footer.current);
+    await act(() => setIme(500));
+    await frames();
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+    expect(spacers()).toEqual([]);
+
+    const input = measureField("scroll", 650);
+    nativeFocus.focusInput(input);
+    await fireEvent(screen.getByTestId("scroll-field"), "focus", { nativeEvent: { target: 2 } });
+    await focusHost();
+    expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+    await frames();
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 320, animated: false });
+    expect(650 - scroller.scroll.scrollTop + 42).toBe(visibleBottom - 8);
+
+    // The footer then settles and the native body expands. The same IME frame still applies.
+    measure.mockClear();
+    visibleBottom = 480;
+    await fireEvent.layout(screen.getByTestId("scroll"), { x: 0, y: 100, width: 390, height: 380 });
+    await frames();
+
+    expect(measure).toHaveBeenCalled();
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    expect(650 - scroller.scroll.scrollTop + 42).toBeLessThanOrEqual(visibleBottom - 8);
+    expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+    expect(spacers()).toEqual([]);
+    nativeFocus.blurInput(input);
+  });
+
   it("tops the scroll container padding up to the visibility margin below the overlap", async () => {
     for (const shape of ["element", "default", "callback"] as const) {
       for (const hosted of [true, false]) {

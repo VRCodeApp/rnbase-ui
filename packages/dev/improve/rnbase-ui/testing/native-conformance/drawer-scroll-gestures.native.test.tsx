@@ -357,6 +357,7 @@ describe("<Drawer.Viewport />", () => {
       </Drawer.Root>,
     );
     const leaf = screen.getByTestId("leaf");
+    const horizontal = screen.getByTestId("horizontal");
     const viewport = screen.getByTestId("viewport");
     const backdrop = screen.getByTestId("backdrop", { includeHiddenElements: true });
     await layoutDrawer(leaf, viewport);
@@ -368,7 +369,7 @@ describe("<Drawer.Viewport />", () => {
         layoutMeasurement: { width: 40, height: 40 },
       },
     });
-    await fireEvent.scroll(screen.getByTestId("horizontal"), {
+    await fireEvent.scroll(horizontal, {
       nativeEvent: {
         contentOffset: { x: 40, y: 0 },
         contentSize: { width: 120, height: 40 },
@@ -384,7 +385,13 @@ describe("<Drawer.Viewport />", () => {
     expect(moved.defaultPrevented).toBe(false);
     expect(crossMove).toHaveBeenCalledTimes(1);
     expect(backdrop).not.toHaveProp("data-swiping");
-    await nativeDrawerPointer(viewport, "up", { clientX: 10, clientY: 20 });
+
+    await fireEvent(horizontal, "scrollBeginDrag", {
+      nativeEvent: { contentOffset: { x: 70, y: 0 } },
+    });
+    await nativeDrawerPointer(viewport, "move", { clientX: 10, clientY: 145 });
+    expect(backdrop).not.toHaveProp("data-swiping");
+    await nativeDrawerPointer(viewport, "up", { clientX: 10, clientY: 145 });
     expect(onSnapPointChange).not.toHaveBeenCalled();
   });
 

@@ -1,9 +1,71 @@
 import { Drawer } from "@rnbase-ui/react/drawer";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { ScrollView, View, type GestureResponderEvent } from "react-native";
 import { layoutDrawer, nativeDrawerPointer } from "#overlay-fixture";
 
 describe("<Drawer.Viewport />", () => {
+  it("discards a rejected swipe close when a controlled drawer reopens before recovery", async () => {
+    const onOpenChange = jest.fn();
+    const onSnapPointChange = jest.fn();
+    function Sheet({ open, snap }: { open: boolean; snap: Drawer.Root.SnapPoint }) {
+      return (
+        <Drawer.Root
+          open={open}
+          snapPoints={["100px", "200px"]}
+          snapPoint={snap}
+          onOpenChange={onOpenChange}
+          onSnapPointChange={onSnapPointChange}
+        >
+          <Drawer.Portal keepMounted>
+            <Drawer.Viewport testID="viewport">
+              <Drawer.Popup testID="popup">
+                <View testID="surface" />
+              </Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      );
+    }
+    jest.useFakeTimers();
+    try {
+      const sheet = await render(<Sheet open snap="100px" />);
+      const viewport = screen.getByTestId("viewport");
+      const popup = screen.getByTestId("popup");
+      await layoutDrawer(screen.getByTestId("surface"), viewport);
+      await fireEvent.layout(popup, { x: 0, y: 200, width: 320, height: 200 });
+      expect(popup).toHaveStyle({ transform: [{ translateY: 100 }] });
+      await nativeDrawerPointer(viewport, "down", { clientX: 0, clientY: 10, timeStamp: 1000 });
+      await nativeDrawerPointer(viewport, "move", { clientX: 0, clientY: 80, timeStamp: 1100 });
+      await nativeDrawerPointer(viewport, "up", { clientX: 0, clientY: 130, timeStamp: 1200 });
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: "swipe" }),
+      );
+      expect(onSnapPointChange).toHaveBeenNthCalledWith(1, null, expect.anything());
+      expect(popup).toHaveProp("data-swipe-dismiss", "");
+
+      // The parent commits an independent close and a fresh snap before the rejected swipe's frame.
+      await sheet.rerender(<Sheet open={false} snap="100px" />);
+      expect(viewport).toHaveProp("pointerEvents", "none");
+      await sheet.rerender(<Sheet open snap="200px" />);
+      expect(popup).not.toHaveProp("data-swipe-dismiss");
+      expect(popup).toHaveStyle({ transform: [{ translateY: 0 }] });
+      onSnapPointChange.mockClear();
+
+      await nativeDrawerPointer(viewport, "down", { clientX: 0, clientY: 10, timeStamp: 2000 });
+      await nativeDrawerPointer(viewport, "move", { clientX: 0, clientY: 50, timeStamp: 2100 });
+      await act(() => jest.advanceTimersByTime(40));
+      expect(onSnapPointChange).not.toHaveBeenCalled();
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(popup).toHaveProp("data-swiping", "");
+      expect(popup).toHaveStyle({ transform: [{ translateY: 40 }] });
+      await nativeDrawerPointer(viewport, "cancel", { clientX: 0, clientY: 50, timeStamp: 2116 });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it.each(["HTML scroller", "SVG scroller", "axis ignore marker"] as const)(
     "expands a collapsed sheet when the first move from a %s leaves the popup",
     async (kind) => {

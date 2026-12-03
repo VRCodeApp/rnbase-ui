@@ -11,7 +11,12 @@ interface Observable<T> {
 
 // Observe the packed stores so a public host rerender cannot obscure layout-effect timing.
 const { useDrawerRootContext } = jest.requireActual<{
-  useDrawerRootContext: () => { nestedSwipeProgressStore: Observable<number> };
+  useDrawerRootContext: () => {
+    nestedSwipeProgressStore: Observable<number>;
+    frontmostHeight: number;
+    notifyParentFrontmostHeight?: (height: number) => void;
+    notifyParentHasNestedDrawer?: (present: boolean) => void;
+  };
 }>("../../../../../../npm/@rnbase-ui/react/dist/native/drawer/root/DrawerRootContext.js");
 const { useDrawerProviderContext } = jest.requireActual<{
   useDrawerProviderContext: () => {
@@ -19,7 +24,12 @@ const { useDrawerProviderContext } = jest.requireActual<{
   };
 }>("../../../../../../npm/@rnbase-ui/react/dist/native/drawer/provider/DrawerProviderContext.js");
 const { useDialogRootContext } = jest.requireActual<{
-  useDialogRootContext: () => object;
+  useDialogRootContext: () => {
+    useState: {
+      (key: "open"): boolean;
+      (key: "nestedOpenDrawerCount"): number;
+    };
+  };
 }>("../../../../../../npm/@rnbase-ui/react/dist/native/dialog/root/DialogRootContext.js");
 const { getNativeDrawerBackdropState } = jest.requireActual<{
   getNativeDrawerBackdropState: (dialog: object) => Observable<{ swiping: boolean }>;
@@ -28,6 +38,98 @@ const { getNativeDrawerBackdropState } = jest.requireActual<{
 );
 
 const retained = { includeHiddenElements: true };
+
+describe("<Drawer.Popup />", () => {
+  it("reports nested presence and frontmost height before passive effects", async () => {
+    let passiveEffectFlushed = false;
+    const heightPhases: boolean[] = [];
+    const presencePhases: boolean[] = [];
+    const instrumented = new WeakSet<object>();
+    const parentState = jest.fn();
+
+    function ParentPhase({ childOpen }: { childOpen: boolean }) {
+      const { frontmostHeight } = useDrawerRootContext();
+      const count = useDialogRootContext().useState("nestedOpenDrawerCount");
+      React.useLayoutEffect(() => {
+        parentState(count, frontmostHeight);
+      }, [count, frontmostHeight]);
+      React.useEffect(() => {
+        if (childOpen) passiveEffectFlushed = true;
+      }, [childOpen]);
+      return null;
+    }
+    function ChildProbe() {
+      const context = useDrawerRootContext();
+      if (!instrumented.has(context)) {
+        instrumented.add(context);
+        const { notifyParentFrontmostHeight, notifyParentHasNestedDrawer } = context;
+        context.notifyParentFrontmostHeight = (height) => {
+          if (height > 0) heightPhases.push(passiveEffectFlushed);
+          notifyParentFrontmostHeight?.(height);
+        };
+        context.notifyParentHasNestedDrawer = (present) => {
+          if (present) presencePhases.push(passiveEffectFlushed);
+          notifyParentHasNestedDrawer?.(present);
+        };
+      }
+      return null;
+    }
+    function PopupPhase() {
+      useDialogRootContext().useState("open");
+      useDrawerRootContext();
+      passiveEffectFlushed = false;
+      React.useLayoutEffect(() => {
+        passiveEffectFlushed = false;
+      });
+      React.useEffect(() => {
+        passiveEffectFlushed = true;
+      });
+      return null;
+    }
+    function Sheet({ childOpen }: { childOpen: boolean }) {
+      return (
+        <React.StrictMode>
+          <Drawer.Root defaultOpen modal={false}>
+            <Drawer.Portal>
+              <Drawer.Viewport>
+                <Drawer.Popup testID="parent-popup">
+                  <ParentPhase childOpen={childOpen} />
+                  <Drawer.Root open={childOpen} modal={false}>
+                    <ChildProbe />
+                    <Drawer.Portal keepMounted>
+                      <Drawer.Viewport>
+                        <Drawer.Popup testID="child-popup" initialFocus={false}>
+                          <PopupPhase />
+                          <Text>Child drawer</Text>
+                        </Drawer.Popup>
+                      </Drawer.Viewport>
+                    </Drawer.Portal>
+                  </Drawer.Root>
+                </Drawer.Popup>
+              </Drawer.Viewport>
+            </Drawer.Portal>
+          </Drawer.Root>
+        </React.StrictMode>
+      );
+    }
+
+    const sheet = await render(<Sheet childOpen={false} />);
+    const parent = screen.getByTestId("parent-popup");
+    const child = screen.getByTestId("child-popup", retained);
+    await fireEvent.layout(parent, { x: 0, y: 0, width: 320, height: 200 });
+    await fireEvent.layout(child, { x: 0, y: 0, width: 320, height: 100 });
+    expect(parent).not.toHaveProp("data-nested-drawer-open");
+    expect(parentState).toHaveBeenLastCalledWith(0, 200);
+    expect(heightPhases).toEqual([]);
+    expect(presencePhases).toEqual([]);
+
+    await sheet.rerender(<Sheet childOpen />);
+    expect(heightPhases[0]).toBe(false);
+    expect(presencePhases[0]).toBe(false);
+    expect(parent).toHaveProp("data-nested-drawer-open", "");
+    expect(parentState).toHaveBeenLastCalledWith(1, 100);
+  });
+});
 
 async function halfSwipe(popupId: string, viewportId: string) {
   const viewport = screen.getByTestId(viewportId);

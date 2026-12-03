@@ -380,7 +380,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "prevents touchmove when a scrollable ancestor wraps the popup at the top":
       "The Android responder branch leaves an ancestor ScrollView enabled away from the dismiss edge and reserves it at the top until cancellation. Browser default prevention and Android touch interception remain open.",
     "does not hijack cross-axis gestures from mixed-axis scroll containers":
-      "Nested native vertical and horizontal ScrollViews retain the cross-dominant drag without a Drawer swipe or snap request. Browser dual-axis overflow and device scroll movement remain open.",
+      "Nested vertical and horizontal native ScrollViews retain a cross-axis drag without a Drawer swipe or snap request, even when the contact turns after native horizontal scrolling begins. Browser dual-axis overflow and device scroll movement remain open.",
     "leaves pinch-zoom touchmove to the browser":
       "The native Drawer declines two-contact movement and still accepts a later single-contact drag. The retained Fabric iPhone replay also kept both nested sheets open during a pinch. Browser zoom and Android delivery remain open.",
     "prevents touchmove when there is no scroll container":
@@ -423,7 +423,16 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const measuredSwipeTitle = "uses a size-based swipe threshold by default";
   const detachedMoveTitle =
     "expands a collapsed sheet when the first move from a %s leaves the popup";
+  const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
   const keyboardResiduals = {
+    "activates an item on the first tap while the keyboard is open":
+      "A native scroll body configured to persist handled taps activates the item on the first press with slack still present. Delivered blur then clears the slack while the IME remains reported visible. Real hit testing, blur timing and browser compatibility clicks remain open.",
+    "clears keyboard state when a tapped input redirects focus away":
+      "A delivered TextInput focus invokes the consumer's native focus transfer and the prior slack clears with the IME still reported open. Real focus delivery and browser inset restoration remain open.",
+    "clears keyboard state when a tapped input blurs itself":
+      "A delivered TextInput focus invokes the consumer blur, leaves no native spacer or alignment command, and preserves the original padding while the IME is reported visible. Actual tap, blur timing and browser viewport inset and scroll-padding remain open.",
+    "realigns a tapped field in the scrollable body when the keyboard is already open for a field outside it":
+      "After focus moves from the footer to the body, native alignment reveals the field in the measured squeezed area. A later layout pass remeasures the expanded body and keeps the field visible without an IME frame change. Browser centering, device focus, keyboard overlap and actual scroll delivery remain open.",
     "defers the alignment scroll until the destination stops moving":
       "Native measurements change for several frames, then one visibility alignment command targets the settled geometry. Browser centering and actual device layout and scroll delivery remain open.",
     "eventually aligns when geometry never settles":
@@ -480,6 +489,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
   dedicatedCases[popup] = {
     ...dedicatedCases[popup],
+    "drawer-layout-teardown.native.test.tsx": [`<Drawer.Popup /> › ${nestedPresenceTitle}`],
     "drawer-nested-ownership.native.test.tsx": Object.keys(nestPopupResiduals).map(
       (title) => `<Drawer.Popup /> › ${title}`,
     ),
@@ -505,6 +515,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "honors ScrollView ownership on a release without an earlier move ($name)": 3,
     "does not let a decisive drawer release overtake a committed cross-axis scroll": 1,
   };
+  nativeContracts["drawer-snap-ownership.native.test.tsx"] = {
+    "<Drawer.Viewport /> › discards a rejected swipe close when a controlled drawer reopens before recovery": 1,
+  };
   nativeContracts[keyboardFixture] = {
     ...nativeContracts[keyboardFixture],
     "<Drawer.VirtualKeyboardProvider /> › alignment on Android › rounds keyboard overlap ($name)": 2,
@@ -529,6 +542,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `<Drawer.Popup /> › ${title}`,
       remaining,
     })),
+    {
+      file: `src/${popup}`,
+      title: `<Drawer.Popup /> › ${nestedPresenceTitle}`,
+      remaining:
+        "A retained child with delivered native layout publishes presence and a 100-point frontmost height before passive effects. The native parent shows one open child. Actual Yoga event delivery and browser CSS variables remain open.",
+    },
     ...Object.entries(keyboardResiduals).map(([title, remaining]) => ({
       file: `src/${keyboardProvider}`,
       title: `<Drawer.VirtualKeyboardProvider /> › ${title}`,

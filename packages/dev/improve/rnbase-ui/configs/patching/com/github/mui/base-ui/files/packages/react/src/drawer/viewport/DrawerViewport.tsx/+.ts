@@ -181,6 +181,9 @@ if (open !== previousOpen) {
 
 const frame = useAnimationFrame();
 
+// A pending controlled dismissal belongs to the open cycle that requested it.
+React.useLayoutEffect(() => () => frame.cancel(), [frame, open]);
+
 const popupTouches = React.useRef(new WeakSet<GestureResponderEvent["nativeEvent"]>());
 
 const horizontal = isHorizontalDrawer(swipeDirection);
