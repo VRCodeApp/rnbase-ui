@@ -17,16 +17,12 @@ const behaviorGaps = [
   ),
   ...browser(
     "dialog/root/DialogRoot.test.tsx",
-    "Uses a DOM ShadowRoot and retargeted composed pointer paths across its boundary.",
+    "Uses document.body as an outside target for a popup rendered in another DOM tree. The native fixture observes background input at the other mounted PortalHosts and confirms that dismissal is scoped to the destination. A native modal dismisses from its own backdrop.",
     ...inSuite(
       "<Dialog.Root /> › when using $name › outside press event with backdrops",
-      "closing via intentional outside press with user backdrop (modal=true): works when portaled into a shadow DOM",
-      "closing via outside press: works when clicking another element inside the same shadow root",
       "closing via outside press: works when clicking outside the shadow root",
       "closing via outside press: works for a modal dialog when clicking outside the shadow root",
     ),
-    "<Dialog.Root /> › closed shadow root › nested $name › keeps the parent open on close (outer: $outer, nested: $nested)",
-    "<Dialog.Root /> › closed shadow root › still dismisses on a press outside the popup",
   ),
   ...browser(
     "dialog/root/DialogRoot.test.tsx",

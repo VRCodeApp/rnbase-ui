@@ -55,6 +55,12 @@ vp run test:rn:native-conformance -- --testPathPattern 'menu-popup-transition-st
 node --test packages/dev/improve/rnbase-ui/testing/native-conformance/parameter-audit.node-test.cjs
 ```
 
+### Dialog portal destinations
+
+The [Dialog portal fixture](dialog-portal-containers.native.test.tsx) replays the 15 pinned parent-preservation rows across modal Dialog, non-modal Dialog and AlertDialog. The three sibling-host controls add a destination distinct from both the parent and the default root. Trigger and Close requests receive the original native payload, and closing the child preserves the mounted parent and its sibling. The fixture also checks the user backdrop and in-destination background across all three trigger arrangements, and a pointerless activation on the in-destination background.
+
+The renderer delivers the stock host click, pointer and press callbacks. Input at an independent PortalHost reaches that host's background without dismissing the other host's Dialog. The two originals that click `document.body` outside the ShadowRoot remain browser coverage, along with shadow retargeting and the closed-root commit timing. Physical hit testing and dispatch remain unverified.
+
 ### Shared popup completion
 
 The shared fixture uses the pinned `popupConformanceTests` invocations for AlertDialog, Dialog, Menu, Popover, PreviewCard, Select, and Tooltip. It checks seven controlled entries through the public `onEnter` hook and seven controlled exits through public close retention and release. A renderer Escape also exercises `preventUnmountOnClose` after one microtask for all seven families. The original 200 ms opacity animations run on the React Native JS driver. The fixture checks intermediate opacity, host identity, and the order and exact payload of completion callbacks. Select's configured `only-after-open` case uses `Select.Portal keepMounted` after first open and verifies that the same host becomes inaccessible on release. [Shared popup completion fixture](shared-popup-completion.native.test.tsx)

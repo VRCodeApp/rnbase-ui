@@ -29,6 +29,8 @@ const {
 } = require("#overlay-behavior");
 const { behaviorGaps } = require("#overlay-gaps");
 const { drawerPlatformGaps } = require("#drawer-platform-gaps");
+const { arrayLiteralOf, callName } = require("#upstream");
+const ts = require("typescript-js");
 
 function cases(suite, ...titles) {
   return titles.map((title) => `${suite} › ${title}`);
@@ -3429,6 +3431,73 @@ behaviorResiduals.push({
   remaining:
     "The renderer observes the popup accessibility focus target and keeps outside controls excluded through the three delivered Tabs. In the exact default-open Android fixture, the 200 by 200 viewport and short content leave no focused app node at open, then physical Tab, Tab and Shift+Tab focus the outside before, after and before controls. Actual initial keyboard focus and hardware Tab containment remain unresolved.",
 });
+
+const dialogPortalFixture = "dialog-portal-containers.native.test.tsx";
+const dialogPortalRoot = "dialog/root/DialogRoot.test.tsx";
+const dialogPortalTitles = [
+  ...cases(
+    "<Dialog.Root /> › when using $name › outside press event with backdrops",
+    "closing via intentional outside press with user backdrop (modal=true): works when portaled into a shadow DOM",
+    "closing via outside press: works when clicking another element inside the same shadow root",
+  ),
+  ...cases(
+    "<Dialog.Root /> › closed shadow root",
+    "nested $name › keeps the parent open on close (outer: $outer, nested: $nested)",
+    "still dismisses on a press outside the popup",
+  ),
+];
+
+// Expand the pinned describe.for and it.for tables independently of the native fixture.
+function dialogPortalRowTitles(node, title) {
+  const keys = [...title.matchAll(/\$(\w+)/g)].map(([, name]) => name);
+  let rows = [title];
+  for (let call = node; call; call = call.parent) {
+    if (
+      !ts.isCallExpression(call) ||
+      !["it.for", "describe.for"].includes(callName(call.expression))
+    ) {
+      continue;
+    }
+    const table = arrayLiteralOf(call.expression.arguments[0], node.getSourceFile());
+    if (!table?.elements.every(ts.isObjectLiteralExpression)) {
+      throw new Error(`Expected a literal Dialog portal table for ${title}`);
+    }
+    rows = table.elements.flatMap(({ properties }) => {
+      const values = new Map();
+      for (const property of properties) {
+        if (!ts.isPropertyAssignment(property) || !keys.includes(property.name.getText())) continue;
+        const value = property.initializer;
+        if (!ts.isStringLiteral(value) && value.getText() !== "undefined") {
+          throw new Error(`Expected a Dialog portal label for ${property.getText()}`);
+        }
+        values.set(property.name.getText(), ts.isStringLiteral(value) ? value.text : "undefined");
+      }
+      return rows.map((row) => row.replace(/\$(\w+)/g, (match, key) => values.get(key) ?? match));
+    });
+  }
+  if (rows.some((row) => /\$\w+/.test(row))) {
+    throw new Error(`Unresolved Dialog portal label in ${title}`);
+  }
+  return rows;
+}
+
+dedicatedCases[dialogPortalRoot][dialogPortalFixture] = dialogPortalTitles.map((title) => ({
+  title,
+  parameterTitles: (node) => dialogPortalRowTitles(node, title),
+}));
+behaviorResiduals.push(
+  ...dialogPortalTitles.map((title) => ({
+    file: `src/${dialogPortalRoot}`,
+    title,
+    remaining: title.includes("keeps the parent open")
+      ? "All three nested kinds and five destination pairs route through independent native PortalHosts. The public Trigger and Close preserve their native payloads, the parent host and a sibling overlay. The closed DOM ShadowRoot's composed path, post-commit retargeting and physical input remain outside renderer coverage."
+      : "The renderer routes the delivered press to a stock native target at the explicit destination and verifies one dismissal with the original native payload. DOM shadow retargeting and physical hit testing remain outside renderer coverage.",
+  })),
+);
+nativeContracts[dialogPortalFixture] = {
+  "native Dialog portal destinations › keeps the parent open when the nested %s uses a sibling host": 3,
+  "native Dialog portal destinations › leaves a Dialog open after another host receives background input (modal: %s)": 2,
+};
 
 module.exports = {
   behaviorCases,
