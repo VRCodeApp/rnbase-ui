@@ -8,8 +8,9 @@ import {
 import { upstreamReact } from "#upstream";
 import nativeInventory from "#inventory";
 
-const [lane, path] = process.argv.slice(2);
-if (!Object.hasOwn(populations.profiles, lane) || !path || process.argv.length !== 4) {
+const args = process.argv.slice(process.argv[2] === "--" ? 3 : 2);
+const [lane, path] = args;
+if (!Object.hasOwn(populations.profiles, lane) || !path || args.length !== 2) {
   throw new Error(
     "Pass jsdom, browser or chromium, followed by a full upstream Vitest JSON report.",
   );
