@@ -1,3 +1,4 @@
+const swipeDismiss = require("#swipe-dismiss-coverage");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const ts = require("typescript-js");
@@ -1270,6 +1271,8 @@ const compositeRootGaps = new Map([
 ]);
 
 function utilityDisposition(file, title) {
+  const swipe = swipeDismiss.utilityDisposition(file, title);
+  if (swipe) return swipe;
   const path = file.replace(/^src\//, "");
   if (path === formatLocaleFile && title === formatLocaleServer) {
     return {
@@ -1528,8 +1531,8 @@ behaviorResiduals.push(
 
 module.exports = {
   behaviorCases,
-  behaviorResiduals,
-  dedicatedCases,
+  behaviorResiduals: [...behaviorResiduals, ...swipeDismiss.behaviorResiduals],
+  dedicatedCases: { ...dedicatedCases, ...swipeDismiss.dedicatedCases },
   nativeContracts,
   utilityDisposition,
 };
