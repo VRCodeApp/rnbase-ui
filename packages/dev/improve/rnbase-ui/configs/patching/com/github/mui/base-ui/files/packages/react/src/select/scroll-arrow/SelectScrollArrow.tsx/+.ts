@@ -67,15 +67,14 @@ const method = store.useState("openMethod");`,
         body.replace(
           "const scrollArrowRef",
           `function advance() {
-    if (store.state.open && store.state[key]) {
-      store.set("activeIndex", null);
-      scrollNativeSelect(store, direction);
-    }
+    if (!store.select("open")) return;
+    if (store.state[key]) store.set("activeIndex", null);
+    scrollNativeSelect(store, direction);
   }
 
 function repeat() {
     advance();
-    if (store.state.open && store.state[key]) timeout.start(40, repeat);
+    if (store.select("open") && store.state[key]) timeout.start(40, repeat);
   }
 
 React.useEffect(() => {
@@ -113,7 +112,8 @@ React.useEffect(() => {
         children: isUp ? "▲" : "▼",
         onClick: advance,
         onPointerMove(event: React.PointerEvent) {
-          if (event.nativeEvent.pointerType === "mouse" && !timeout.isStarted()) {
+          const { pointerType, movementX, movementY } = event.nativeEvent;
+          if (pointerType === "mouse" && !(movementX === 0 && movementY === 0) && !timeout.isStarted()) {
             timeout.start(40, repeat);
           }
         },

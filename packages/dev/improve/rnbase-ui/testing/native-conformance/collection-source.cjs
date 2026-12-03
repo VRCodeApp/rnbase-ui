@@ -356,6 +356,12 @@ function collectionSourceEdits({
           } else if (name === "user.keyboard") {
             helpers.add("selectFilterKeyboard");
             replace(node.expression, "selectFilterKeyboard");
+          } else if (
+            name === "user.tab" &&
+            node.arguments[0]?.getText(source) === "{ shift: true }"
+          ) {
+            helpers.add("shiftTabSelectFilterInput");
+            replace(node, "shiftTabSelectFilterInput()");
           } else if (selectFilterHover && (name === "user.hover" || name === "user.unhover")) {
             helpers.add("hoverSelectFilterOption");
             replace(
@@ -386,7 +392,9 @@ function collectionSourceEdits({
             const helper =
               ts.isFunctionDeclaration(test) && test.name?.text === "focusList"
                 ? "focusSelectFilterList"
-                : "focusSelectFilterHost";
+                : testName(test).includes(" › typing on the closed trigger › ")
+                  ? "focusSelectFilterTriggerForTyping"
+                  : "focusSelectFilterHost";
             helpers.add(helper);
             replace(node, `${helper}(${node.expression.expression.getText(source)})`);
           }

@@ -3,7 +3,7 @@ import { definePatch } from "#patch";
 import { createSelectsEdits } from "#selects";
 export default definePatch({
   native: (root, file) => {
-    const { edits, replace, from, after, property, pair } = createSelectsEdits(root, file);
+    const { edits, from, after, property, pair, method } = createSelectsEdits(root, file);
     after(
       from("../internals/itemEquality"),
       "\nimport { nativePopupItemMetadata } from '../utils/popups/interactions/nativePopupItemMetadata.native';",
@@ -29,11 +29,19 @@ export default definePatch({
     }
     after(
       from("../utils/isKeyboardOpen"),
-      "\nimport { isNativeKeyboardActivation } from '../internals/nativeKeyboardEvent.native';",
+      "\nimport { isNativeKeyboardActivation } from '../internals/nativeKeyboardEvent.native';\nimport { REASONS } from '../internals/reasons';",
     );
-    replace(
-      "isKeyboardOpen(eventDetails.reason, eventDetails.event)",
-      "(isKeyboardOpen(eventDetails.reason, eventDetails.event) || isNativeKeyboardActivation(eventDetails.event))",
+    edits.push(
+      method("prepareOpenChange").field("body").replace(`{
+    const keyboardActivation = isNativeKeyboardActivation(eventDetails.event);
+    const keyboardPress = keyboardActivation &&
+      (eventDetails.reason === REASONS.triggerPress || eventDetails.reason === REASONS.itemPress);
+    return {
+      ...super.prepareOpenChange(nextOpen, eventDetails),
+      ...(keyboardPress && { instantType: 'click' as const }),
+      keyboardOpen: nextOpen && (isKeyboardOpen(eventDetails.reason, eventDetails.event) || keyboardActivation),
+    };
+  }`),
     );
     return root.commitEdits(edits);
   },

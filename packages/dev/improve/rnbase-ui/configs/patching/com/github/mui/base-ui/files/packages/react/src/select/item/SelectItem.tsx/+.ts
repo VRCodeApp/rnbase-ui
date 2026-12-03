@@ -42,7 +42,7 @@ import { getNativeSelectItemText, useNativeSelectItemRef } from '../utils/native
     replace("function resetDragMovement() { $$$BODY }");
     replace(
       "if (selectDisabled || readOnly) { return; }",
-      "if (disabled || readOnly || !store.state.open) { return; }",
+      'if (disabled || readOnly || !store.select("open")) { return; }',
     );
     replace(
       "const defaultProps: HTMLProps = $OBJECT;",

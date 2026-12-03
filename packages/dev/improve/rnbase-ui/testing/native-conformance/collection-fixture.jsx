@@ -250,6 +250,33 @@ export function focusSelectFilterHost(element) {
   host.focus();
 }
 
+export async function focusSelectFilterTriggerForTyping(element) {
+  focusSelectFilterHost(element);
+  const { host } = selectFilterFocus.hosts.get(element.props.testID);
+  await fireEvent(
+    element,
+    "focus",
+    nativeInputEvent("focus", { target: host, currentTarget: host }),
+  );
+}
+
+export async function shiftTabSelectFilterInput() {
+  const state = selectFilterFocus;
+  const { host } = state.hosts.get(state.current);
+  const input = screen.getByTestId(state.current, { includeHiddenElements: true });
+  await fireEvent(
+    input,
+    "keyDown",
+    nativeInputEvent("keydown", {
+      key: "Tab",
+      shiftKey: true,
+      target: host,
+      currentTarget: host,
+    }),
+  );
+  await reportSelectFilterFocus();
+}
+
 export async function focusSelectFilterList(element) {
   const state = selectFilterFocus;
   const previous = screen.queryByTestId(state.current, { includeHiddenElements: true });

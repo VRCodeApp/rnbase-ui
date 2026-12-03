@@ -19,7 +19,7 @@ import { resolveRenderedId } from '../../internals/resolveRenderedId';`,
       `
   const listId = resolveRenderedId(componentProps, id ? \`\${id}-list\` : undefined);
   const setListId = store.useStateSetter('listId');
-  const scroll = useNativeSelectScroll(store, true);
+  const scroll = useNativeSelectScroll(store, "list", true);
   const listRef = React.useCallback((node: HTMLDivElement | null) => {
     scroll.ref(node);
     setListId(node ? listId : undefined);

@@ -74,6 +74,14 @@ import { normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, use
       ),
     );
     after(pair("focusItemOnHover", "highlightItemOnHover"), ",\n    closeOnTab: true");
+    replace(
+      "const openTriggerProps = React.useMemo($FN, $DEPS);",
+      `const triggerNavigationKeyDown = listNavigation.trigger?.onKeyDown;
+  const openTriggerProps = React.useMemo(
+    () => triggerNavigationKeyDown ? { onKeyDown: triggerNavigationKeyDown } : EMPTY_OBJECT,
+    [triggerNavigationKeyDown],
+  );`,
+    );
     removeImports("../../utils/popups/interactions/useOpenInteractionType");
     replace("useOpenInteractionType(open)", "useNativeSelectOpenMethod(store, open)");
     replace(

@@ -5,7 +5,7 @@ export default createModule(
   `import * as React from "react";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { measureNativeRect, type NativeRect } from "../../internals/useNativeAnchoredLayout.native";
-import { getMaxScrollOffset, normalizeScrollOffset } from "../../utils/scrollEdges";
+import { getMaxScrollOffset, normalizeScrollOffset, SCROLL_EDGE_TOLERANCE_PX } from "../../utils/scrollEdges";
 import {
   revealNativeListItem,
   useNativeListViewport,
@@ -17,21 +17,28 @@ type Viewport = {
   reveal: (item: HTMLElement) => void;
 };
 
-const viewports = new WeakMap<SelectStore, Viewport>();
+type ViewportPart = "list" | "popup";
+
+const viewports = new WeakMap<SelectStore, Partial<Record<ViewportPart, Viewport>>>();
+
+function activeViewport(store: SelectStore) {
+  const mounted = viewports.get(store);
+  return mounted?.list ?? mounted?.popup;
+}
 
 function measure(node: unknown) {
   return new Promise<NativeRect | null>((resolve) => measureNativeRect(node, resolve));
 }
 
 export function scrollNativeSelect(store: SelectStore, direction: "up" | "down") {
-  viewports.get(store)?.scrollBy(direction);
+  activeViewport(store)?.scrollBy(direction);
 }
 
-export function useNativeSelectScroll(store: SelectStore, enabled: boolean) {
+export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, enabled: boolean) {
   const activeIndex = store.useState("activeIndex");
   const open = store.useState("open");
   const { ref, props, viewport, publish } = useNativeListViewport(store, enabled, (metrics) => {
-    if (!store.state.open) return;
+    if (!store.select("open")) return;
     const { offset, height, content } = metrics;
     if (!height) return;
     const max = getMaxScrollOffset(content, height);
@@ -40,7 +47,15 @@ export function useNativeSelectScroll(store: SelectStore, enabled: boolean) {
   });
 
   const scrollBy = useStableCallback(async (direction: "up" | "down") => {
-    const { offset, height } = viewport.metrics();
+    const { offset, height, content } = viewport.metrics();
+    const max = getMaxScrollOffset(content, height);
+    const normalized = normalizeScrollOffset(offset, max);
+    if (normalized !== offset) {
+      viewport.scrollTo(normalized);
+      return;
+    }
+    const edge = direction === "up" ? 0 : max;
+    if (offset === edge) return;
     const node = viewport.node;
     const step = (direction === "up" ? -1 : 1) * Math.max(1, height / 3);
     const items = store.context.listRef.current.filter((item) => item !== null);
@@ -49,7 +64,7 @@ export function useNativeSelectScroll(store: SelectStore, enabled: boolean) {
       return;
     }
     const [bounds, ...rects] = await Promise.all([measure(node), ...items.map(measure)]);
-    if (!store.state.open || node !== viewport.node || offset !== viewport.metrics().offset) {
+    if (!store.select("open") || node !== viewport.node || offset !== viewport.metrics().offset) {
       return;
     }
     if (!bounds || !rects.some(Boolean)) {
@@ -59,13 +74,13 @@ export function useNativeSelectScroll(store: SelectStore, enabled: boolean) {
     const bottom = bounds.y + bounds.height;
     const target =
       direction === "up"
-        ? rects.findLast((rect) => rect && rect.y < bounds.y)
-        : rects.find((rect) => rect && rect.y + rect.height > bottom);
+        ? rects.findLast((rect) => rect && rect.y < bounds.y - SCROLL_EDGE_TOLERANCE_PX)
+        : rects.find((rect) => rect && rect.y + rect.height > bottom + SCROLL_EDGE_TOLERANCE_PX);
     const delta = target
       ? direction === "up"
         ? target.y - bounds.y
         : target.y + target.height - bottom
-      : step;
+      : edge - offset;
     viewport.scrollTo(offset + delta);
   });
 
@@ -76,7 +91,7 @@ export function useNativeSelectScroll(store: SelectStore, enabled: boolean) {
       item,
       () =>
         node === viewport.node &&
-        store.state.open &&
+        store.select("open") &&
         store.context.listRef.current[store.state.activeIndex ?? -1] === item,
     );
   });
@@ -84,18 +99,20 @@ export function useNativeSelectScroll(store: SelectStore, enabled: boolean) {
   React.useLayoutEffect(() => {
     if (!enabled) return undefined;
     const viewport = { scrollBy, reveal };
-    viewports.set(store, viewport);
+    const mounted = viewports.get(store) ?? {};
+    mounted[part] = viewport;
+    viewports.set(store, mounted);
     publish();
     return () => {
-      if (viewports.get(store) === viewport) viewports.delete(store);
+      if (mounted[part] === viewport) delete mounted[part];
     };
-  }, [enabled, publish, reveal, scrollBy, store]);
+  }, [enabled, part, publish, reveal, scrollBy, store]);
 
   React.useLayoutEffect(() => {
     if (!enabled || !open) return;
     publish();
     const item = store.context.listRef.current[activeIndex ?? -1];
-    if (item) viewports.get(store)?.reveal(item);
+    if (item) activeViewport(store)?.reveal(item);
   }, [activeIndex, enabled, open, publish, store]);
 
   return { ref, props: { ...props, scrollEnabled: enabled } };

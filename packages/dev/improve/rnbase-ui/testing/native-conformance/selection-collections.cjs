@@ -4,6 +4,8 @@ const { findAll, isTest, readSource, testName, upstreamReact } = require("#upstr
 const { collectionSourceEdits, collectionValueSourceEdits } = require("#collection-source");
 const { collectionBrowserGaps } = require("#collection-gaps");
 const { comboboxPortableSource } = require("#combobox-portable-source");
+const { selectKeyboardSource } = require("#select-keyboard-source");
+const { selectScrollSource } = require("#select-scroll-source");
 const {
   comboboxPortableCases,
   comboboxBrowserGaps,
@@ -27,6 +29,8 @@ const {
   menuNativeKeyboardCases,
   menuKeyboardEdits,
 } = require("#menu-keyboard-source");
+
+const selectScrollPath = "select/scroll-arrow/SelectScrollArrow.test.tsx";
 
 function withMenuKeyboard(options) {
   const base = collectionSourceEdits(options);
@@ -339,6 +343,7 @@ const behaviorCases = {
     ],
   },
   "select/filter-root/SelectFilterParts.test.tsx": { portable: true },
+  [selectScrollPath]: { sourceEdits: selectScrollSource },
   "select/group-label/SelectGroupLabel.test.tsx": {
     portable: true,
     sourceEdits: collectionSourceEdits({ groupLabelHostText: "Fruits" }),
@@ -990,6 +995,11 @@ const additionalCollectionCases = {
   ],
   [selectFilterListPath]: [
     ...selectFilterListFocusCases,
+    "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › closes and returns focus to the trigger on Shift+Tab from the input",
+    "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › keeps focus on the input when the Shift+Tab close is canceled",
+    "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › typing on the closed trigger › selects the matching item without opening, like a plain select",
+    "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › typing on the closed trigger › selects an item the query kept after closing does not match",
+    "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › typing on the closed trigger › opens with an empty query afterwards",
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › semantics › renders a combobox trigger that opens a dialog with a searchbox and a listbox",
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › semantics › leaves a plain select nested inside the popup unfiltered",
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › does not restore a toggled highlight once a controlled query that ignored the clear empties",
@@ -1039,7 +1049,9 @@ const additionalCollectionCases = {
     "<Select.Group /> › should associate label with group",
   ],
   "select/item-indicator/SelectItemIndicator.test.tsx": [
+    "<Select.ItemIndicator /> › settles out of its transition state after the item is deselected",
     "<Select.ItemIndicator /> › mounts only while selected when keepMounted is false",
+    "<Select.ItemIndicator /> › preserves the kept-mounted element across selection changes",
   ],
   "select/item-text/SelectItemText.test.tsx": [
     "<Select.ItemText /> › throws a descriptive error when rendered outside <Select.Item>",
@@ -1058,6 +1070,8 @@ const additionalCollectionCases = {
   ],
   "select/root/SelectRoot.test.tsx": [
     selectAutomaticUnmount,
+    "<Select.Root /> › manual unmount lifecycle › keeps the opt-out when a controlled close is applied in a transition",
+    "<Select.Root /> › manual unmount lifecycle › still unmounts on a later close after `unmount` and a reopen in one batch",
     "<Select.Root /> › prop: value › uses the current multiple setting when options and value change together",
     ...selectDefaultOpenCases,
     ...selectClosedTypeaheadCases,
@@ -1096,6 +1110,46 @@ for (const [path, titles] of Object.entries(comboboxPortableCases)) {
   });
 }
 
+const selectKeyboardCases = {
+  "select/root/SelectRoot.test.tsx": [
+    "<Select.Root /> › manual unmount lifecycle › still unmounts on a later close after `unmount` was called while open",
+    "<Select.Root /> › prop: value › keeps a new controlled value and focus in $name mode when the previous item is removed in the same update",
+    "<Select.Root /> › prop: readOnly › opens the popup with $name",
+    "<Select.Root /> › prop: readOnly › does not commit a value with Enter on a highlighted item",
+    "<Select.Root /> › prop: readOnly › does not commit a value with typeahead on a closed trigger",
+    "<Select.Root /> › prop: readOnly › moves the highlight with typeahead while the popup is open",
+    "<Select.Root /> › dynamic items › unselects the selected item if removed",
+    "<Select.Root /> › typeahead › matches an item by its label when the rendered text differs",
+    "<Select.Root /> › typeahead › starts a new search after focus leaves the select",
+    "<Select.Root /> › typeahead › does not trigger selection when Space is pressed during text navigation",
+    "<Select.Root /> › typeahead › skips disabled items when highlighting via typeahead on an open popup",
+    "<Select.Root /> › prop: multiple › re-elects the anchor when the anchor item value changes in place",
+    "<Select.Root /> › prop: multiple › moves the anchor to the next selected item when the anchor item leaves the list",
+    "<Select.Root /> › prop: multiple › re-anchors backwards when a new isItemEqualToValue identity re-runs every item",
+    "<Select.Root /> › prop: multiple › continues arrow navigation from the anchor rather than the top of the list",
+    "<Select.Root /> › prop: multiple › keeps the highlight on an item deselected with the keyboard",
+    "<Select.Root /> › prop: onItemHighlighted › reports a typeahead match as a keyboard highlight",
+    "<Select.Root /> › prop: highlightItemOnHover › highlights an item on mouse move by default",
+    "<Select.Root /> › groups › navigates across groups without stopping on labels or separators",
+    "<Select.Root /> › trigger render cost › does not re-render the trigger while navigating the list",
+  ],
+  "select/item/SelectItem.test.tsx": [
+    "<Select.Item /> › should select item when Enter key is pressed",
+    "<Select.Item /> › should select an unhighlighted item with the mouse",
+    "<Select.Item /> › should highlight a hovered item and commit it with a mouse click",
+    "<Select.Item /> › should focus the selected item upon opening the popup",
+    "<Select.Item /> › should allow pointer click after a typeahead sequence that ends with Space",
+    "<Select.Item /> › style hooks › should apply data-highlighted attribute when item is highlighted",
+  ],
+};
+
+for (const [path, titles] of Object.entries(selectKeyboardCases)) {
+  registerCollectionCases(path, titles, {
+    isolateEarlierCaseEdits: true,
+    sourceEdits: selectKeyboardSource,
+  });
+}
+
 for (const [path, titles] of Object.entries({
   "autocomplete/value/AutocompleteValue.test.tsx": [
     "<Autocomplete.Value /> › prop: children › renders complex ReactNode children",
@@ -1114,7 +1168,22 @@ for (const [path, titles] of Object.entries({
   registerCollectionCases(path, titles, { sourceEdits: collectionValueSourceEdits });
 }
 
+const selectPopupInstantPath = "select/popup/SelectPopup.test.tsx";
+const selectPopupInstantCases = [
+  'is "dismiss" when Escape closes the popup',
+  'is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup',
+  'is "click" when a keyboard press on an item closes the popup',
+  "is absent when a mouse press on an item closes the popup",
+  "is removed when a controlled `open` reopens the popup after a dismissal",
+  'controlled `open` prop › stays "dismiss" when the parent accepts an Escape close',
+  "controlled `open` prop › is removed when the prop closes a popup that a keyboard press opened",
+  "controlled `open` prop › is removed when the prop reopens the popup during a dismissal",
+].map((title) => `<Select.Popup /> › data-instant › ${title}`);
+
 const dedicatedCases = {
+  [selectPopupInstantPath]: {
+    "select-popup-lifecycle.native.test.tsx": selectPopupInstantCases,
+  },
   "combobox/chip/ComboboxChip.test.tsx": {
     "combobox-chip-focus.native.test.tsx": [
       "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
@@ -1273,6 +1342,9 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "select-popup-lifecycle.native.test.tsx": {
+    "commits one value request and one close request from an externally opened controlled Select": 1,
+  },
   "menu-filter.native.test.tsx": {
     "native Android Menu activation › reports the original default View click when an enabled item closes the menu": 1,
   },
@@ -1328,10 +1400,6 @@ const reviewedNativeGaps = {
   "src/select/root/SelectRoot.test.tsx": {
     "<Select.Root /> › closing before the popup attaches › finishes closing when a layout effect closes it on mount":
       "The native renderer has already removed the closing list by the first query, leaving the intermediate mounted state unverified.",
-    "<Select.Root /> › manual unmount lifecycle › keeps the opt-out when a controlled close is applied in a transition":
-      "The native list still reports open after the React transition commits the controlled close.",
-    "<Select.Root /> › manual unmount lifecycle › still unmounts on a later close after `unmount` and a reopen in one batch":
-      "The native list is still mounted at the original immediate post-close assertion.",
     "<Select.Root /> › prop: multiple › keeps the active index on a deselected item in multiple mode":
       "An RN trigger press does not initially mark the selected option data-highlighted in this fixture.",
   },
@@ -1382,6 +1450,53 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+for (const test of findAll(readSource(join(upstreamReact, "src", selectScrollPath)), isTest)) {
+  behaviorResiduals.push({
+    file: `src/${selectScrollPath}`,
+    title: testName(test),
+    remaining:
+      "The renderer delivers pointer events and controlled geometry to native hosts and verifies the real ScrollView command or arrow state. Physical pointer delivery and the resulting scroll offset still need device verification.",
+  });
+}
+for (const [path, titles] of Object.entries(selectKeyboardCases)) {
+  const source = readSource(join(upstreamReact, "src", path));
+  for (const test of findAll(source, isTest)) {
+    const title = testName(test);
+    if (!titles.includes(title) || !/\btoHaveFocus\(/.test(test.getText(source))) continue;
+    behaviorResiduals.push({
+      file: `src/${path}`,
+      title,
+      remaining:
+        "The renderer records focus requests on native refs and delivers the corresponding events. Platform focus and physical keyboard delivery still need device verification.",
+    });
+  }
+}
+behaviorResiduals.push(
+  ...selectPopupInstantCases.flatMap((title, index) => {
+    if (index === 1) return [];
+    return [
+      {
+        file: `src/${selectPopupInstantPath}`,
+        title,
+        remaining:
+          index < 5
+            ? "The renderer verifies the instant state and callback sequence with native host events. Platform popup focus after the mouse interaction still needs device verification."
+            : "The renderer verifies the native ending phase through public transition state and consumer-requested retention. The browser case observes this phase during a CSS keyframe animation.",
+      },
+    ];
+  }),
+);
+behaviorResiduals.push(
+  ...[
+    "closes and returns focus to the trigger on Shift+Tab from the input",
+    "keeps focus on the input when the Shift+Tab close is canceled",
+  ].map((title) => ({
+    file: `src/${selectFilterListPath}`,
+    title: `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › ${title}`,
+    remaining:
+      "The renderer dispatches a native Shift+Tab and checks cancellation and the resulting focus request. Physical key delivery and focus traversal still need device verification.",
+  })),
+);
 behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
   title: "<Combobox.Chip /> › interaction behavior › should focus input on mouse down when enabled",

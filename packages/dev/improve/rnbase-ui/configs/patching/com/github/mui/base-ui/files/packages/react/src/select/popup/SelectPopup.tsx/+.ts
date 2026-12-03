@@ -123,7 +123,7 @@ const setPopupId = store.useStateSetter("popupNativeId");
 
 const state: SelectPopupState = { open, side, align, transitionStatus, instant };
 
-const scroll = useNativeSelectScroll(store, listElement == null);
+const scroll = useNativeSelectScroll(store, "popup", listElement == null);
 
 const { height } = useWindowDimensions();
 
