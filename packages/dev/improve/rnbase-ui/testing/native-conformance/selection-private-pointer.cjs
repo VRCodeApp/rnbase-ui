@@ -145,6 +145,7 @@ const dedicatedCases = {
       {
         title: portalCheckpointTitle,
         line: 448,
+        nativeTitle: checkpointTitle("$name", "$target", "$fallback"),
         parameterTitles: () => portalNames.map((name) => checkpointTitle(name, "pending", true)),
       },
     ],
