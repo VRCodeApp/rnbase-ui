@@ -2814,12 +2814,15 @@ dedicatedCases["dialog/popup/DialogPopup.test.tsx"]["dialog-item-focus-return.na
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-item-focus-return.native.test.tsx"] = [
   dialogDetachedItemFocus,
 ];
+nativeContracts["dialog-item-focus-return.native.test.tsx"] = {
+  "<Dialog.Popup /> › return focus when opened from a popup item › preserves %s trigger cancellation independently of focus": 2,
+};
 behaviorResiduals.push(
   {
     file: "src/dialog/popup/DialogPopup.test.tsx",
     title: dialogPopupItemFocus,
     remaining:
-      "All four source and retention variants exercise the public item press, Escape, and requested trigger focus. The renderer delivers source popup focus and the fixture passes an explicit Close initialFocus ref. Verify source focus and default Close focus with hardware Escape on device, including a press that leaves the trigger unfocused.",
+      "All four source and retention variants exercise the public item press, Escape, and requested trigger focus. The unfocused-trigger variant delivers a valid pointer press and omits native trigger focus. The fixture delivers source popup focus and passes an explicit Close initialFocus ref. Verify physical source focus, default Close focus and hardware Escape on device.",
   },
   {
     file: "src/dialog/root/DialogRoot.test.tsx",

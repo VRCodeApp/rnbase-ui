@@ -58,14 +58,7 @@ describe("<Dialog.Popup />", () => {
                 </Select.Root>
               ) : (
                 <Menu.Root>
-                  <Menu.Trigger
-                    testID="source-trigger"
-                    onPointerDown={
-                      preventTriggerFocus ? (event) => event.preventDefault() : undefined
-                    }
-                  >
-                    Menu
-                  </Menu.Trigger>
+                  <Menu.Trigger testID="source-trigger">Menu</Menu.Trigger>
                   <Menu.Portal keepMounted>
                     <Menu.Positioner testID="source-positioner">
                       <Menu.Popup testID="source-popup">
@@ -95,11 +88,19 @@ describe("<Dialog.Popup />", () => {
         const down = await nativeBubble(trigger, "onPointerDown", {
           nativeEvent: { pointerType: "mouse", button: 0 },
         });
-        expect(down.defaultPrevented).toBe(Boolean(preventTriggerFocus));
-        if (!preventTriggerFocus) await recordFocus(trigger);
+        expect(down.defaultPrevented).toBe(false);
+        // The original cancels mouse-down's default focus, then clicks normally.
+        // Deliver the same native activation without delivering a trigger focus event.
+        if (preventTriggerFocus) {
+          expect(nativeFocusObserved(trigger)).toBe(false);
+        } else {
+          await recordFocus(trigger);
+        }
         await fireEvent.press(trigger, {
           nativeEvent: { type: "click", pointerType: "mouse", detail: 1 },
         });
+        expect(trigger.props.accessibilityState?.expanded).toBe(true);
+        if (preventTriggerFocus) expect(nativeFocusObserved(trigger)).toBe(false);
         await fireEvent.layout(screen.getByTestId("source-positioner", hidden), {
           x: 0,
           y: 0,
@@ -123,6 +124,67 @@ describe("<Dialog.Popup />", () => {
         await nativeBubble(control, "onKeyDown", { key: "Escape", nativeEvent: { key: "Escape" } });
         await waitFor(() => expect(screen.queryByTestId("result-dialog")).toBeNull());
         await waitFor(() => expect(nativeFocusObserved(trigger)).toBe(true));
+      },
+    );
+
+    it.each(["menu", "select"] as const)(
+      "preserves %s trigger cancellation independently of focus",
+      async (source) => {
+        let vetoPointer = source === "menu";
+        let vetoOpen = true;
+        const onRequest = jest.fn();
+        function handleOpen(
+          next: boolean,
+          details: { cancel(): void; isCanceled: boolean; reason: string },
+        ) {
+          if (vetoOpen) details.cancel();
+          onRequest(next, details.reason, details.isCanceled);
+        }
+        await renderUnderPortalHost(
+          source === "menu" ? (
+            <Menu.Root onOpenChange={handleOpen}>
+              <Menu.Trigger
+                testID="veto-trigger"
+                onPointerDown={(event) => {
+                  if (vetoPointer) event.preventDefault();
+                }}
+              >
+                Menu
+              </Menu.Trigger>
+            </Menu.Root>
+          ) : (
+            <Select.Root onOpenChange={handleOpen}>
+              <Select.Trigger testID="veto-trigger">Select</Select.Trigger>
+            </Select.Root>
+          ),
+        );
+        const trigger = screen.getByTestId("veto-trigger");
+        async function press() {
+          const down = await nativeBubble(trigger, "onPointerDown", {
+            nativeEvent: { pointerType: "mouse", button: 0 },
+          });
+          expect(down.defaultPrevented).toBe(vetoPointer);
+          await fireEvent.press(trigger, {
+            nativeEvent: { type: "click", pointerType: "mouse", detail: 1 },
+          });
+        }
+        if (vetoPointer) {
+          await press();
+          expect(onRequest).not.toHaveBeenCalled();
+          expect(trigger.props.accessibilityState?.expanded).toBe(false);
+          vetoPointer = false;
+        }
+        await press();
+        expect(onRequest.mock.calls).toEqual([[true, "trigger-press", true]]);
+        expect(trigger.props.accessibilityState?.expanded).toBe(false);
+
+        vetoOpen = false;
+        await press();
+        expect(onRequest.mock.calls).toEqual([
+          [true, "trigger-press", true],
+          [true, "trigger-press", false],
+        ]);
+        expect(trigger.props.accessibilityState?.expanded).toBe(true);
       },
     );
   });
