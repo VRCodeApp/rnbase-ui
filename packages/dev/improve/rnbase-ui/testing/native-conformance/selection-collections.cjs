@@ -2025,7 +2025,14 @@ const menuFilterFallbackCases = [
 const hoverTriggerBounds =
   "<Menu.Trigger /> › keeps a hover-opened menu open when mouseup lands outside the trigger DOM but within its bounds";
 
+const clearMotionFile = "combobox/clear/ComboboxClear.test.tsx";
+const clearMotionTitles = [
+  "<Combobox.Clear /> › animations › triggers enter animation via data-starting-style when becoming visible",
+  "<Combobox.Clear /> › animations › triggers exit animation via data-ending-style before unmount",
+];
+
 const dedicatedCases = {
+  [clearMotionFile]: { "combobox-clear-motion.native.test.tsx": clearMotionTitles },
   [menuFilterFallbackPath]: {
     "menu-filter-fallback-ids.native.test.tsx": menuFilterFallbackCases,
   },
@@ -2467,6 +2474,9 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  "combobox-clear-motion.native.test.tsx": {
+    "<Combobox.Clear /> › animations › detaches the ordinary clear button after its exit finishes": 1,
+  },
   "menu-hover-release.native.test.tsx": {
     "<Menu.Trigger /> › closes once beyond the hover trigger tolerance with the same native mouse release": 1,
     "<Menu.Trigger /> › keeps the five-point mouse tolerance on an independently targeted host": 1,
@@ -2712,6 +2722,12 @@ const behaviorResiduals = [
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
 behaviorResiduals.push(
+  ...clearMotionTitles.map((title) => ({
+    file: `src/${clearMotionFile}`,
+    title,
+    remaining:
+      "The native clear button completes a caller-supplied React Native opacity animation. The browser discovers its CSS transition and dispatches transitionend. Device paint remains unverified.",
+  })),
   ...menuFilterFallbackCases.map((title) => ({
     file: `src/${menuFilterFallbackPath}`,
     title,
