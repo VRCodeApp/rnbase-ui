@@ -20,12 +20,6 @@ const domPointerCapture = "Asserts the DOM Pointer Capture API or its lost-captu
 const unported = "unported-behavior";
 
 const behaviorGaps = [
-  ...gaps("checkbox/indicator/CheckboxIndicator.test.tsx", / › animations › /, cssAnimation),
-  ...gaps(
-    "radio/indicator/RadioIndicator.test.tsx",
-    / › animations › |animation finishes/,
-    cssAnimation,
-  ),
   ...gaps("field/error/FieldError.test.tsx", / › animations › /, cssAnimation),
   ...gaps(
     "checkbox/root/CheckboxRoot.test.tsx",
@@ -42,6 +36,11 @@ const behaviorGaps = [
     "otp-field/root/OTPFieldRoot.test.tsx",
     / › hidden validation input › | › Form › (renders the hidden|redirects hidden)/,
     hiddenInput,
+  ),
+  ...gaps(
+    "otp-field/root/OTPFieldRoot.test.tsx",
+    / › server-side rendering › renders a hidden validation input with the provided length$/,
+    "Server output must contain input[name=otp] with minlength=6, maxlength=6, and pattern=\\d{6}. Native OTP registers a value and length constraint with Form and renders only visible TextInputs.",
   ),
   ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
@@ -202,11 +201,6 @@ const behaviorGaps = [
     "Depends on browser Enter keydown and the HTML form's implicit-submission algorithm. Native TextInput submits through submitEditing and its owning Form.",
   ),
   ...gaps(
-    "checkbox/root/CheckboxRoot.test.tsx",
-    /defers an explicit id until hydration/,
-    domHydration,
-  ),
-  ...gaps(
     "checkbox-group/CheckboxGroup.test.tsx",
     /keeps checkbox ids unique in a shared Field.Root during SSR/,
     domHydration,
@@ -221,7 +215,6 @@ const behaviorGaps = [
     /defers badInput during required change revalidation/,
     "The HTML number input exposes transient validity.badInput and valueMissing while its rendered value is empty. A React Native TextInput does not expose that browser number-input state.",
   ),
-  ...gaps("field/root/FieldRoot.test.tsx", /during SSR|after hydration/, domHydration),
   ...gaps(
     "fieldset/root/FieldsetRoot.test.tsx",
     /sets the native disabled attribute/,
@@ -252,19 +245,13 @@ const behaviorGaps = [
   ...gaps(
     "otp-field/input/OTPFieldInput.test.tsx",
     /commits an IME composition once on compositionend/,
-    "The original buffers Safari's accumulating d, dd and ddd changes and commits once at compositionend. React Native TextInput exposes changed text and event count without composition boundaries.",
+    "The original keeps d, dd and ddd in the first slot without a callback, then commits ddd once and focuses slot four at compositionend. Core TextInput reports the text changes without a marked-text flag or a composition-end event. End editing tracks the input's editing session.",
     unported,
   ),
   ...gaps(
     "otp-field/input/OTPFieldInput.test.tsx",
     /ignores keyboard commands while a composition is buffered/,
-    "The original suppresses an iOS Safari Backspace during an active composition and then ends with empty composing text. React Native exposes key and text events without identifying an active composition.",
-    unported,
-  ),
-  ...gaps(
-    "slider/thumb/SliderThumb.test.tsx",
-    /disconnects its ResizeObserver when the slider unmounts during the mount measurement/,
-    "The original records every DOM ResizeObserver registered for the control and checks cancellation during synchronous mount measurement. Native Slider measures through mounted View onLayout callbacks and creates no ResizeObserver to disconnect.",
+    "The original keeps focus and buffered a in slot three through Backspace, then discards the empty composition and preserves 12 without a callback. Core TextInput exposes the key and changed text without the composition state needed to distinguish that Backspace from ordinary OTP deletion.",
     unported,
   ),
   ...gaps(

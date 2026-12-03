@@ -3,11 +3,17 @@ import { createModule } from "#patch";
 export default createModule(
   "Adapt menu-item activation and disabled behavior to native presses and key events.",
   `import * as React from "react";
+import { platform } from "@base-ui/utils/platform";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import {
+  cancelNativeContextMenuSecondaryGesture,
+  takeNativeContextMenuSecondaryRelease,
+} from "../../context-menu/trigger/useNativeContextMenuTrigger.native";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
 import type { HTMLProps } from "../../internals/types";
 import { nativePopupItemMetadata, nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
+import { useMenuRootContext } from "../root/MenuRootContext";
 import { getNativeMenuPressType } from "../utils/useNativeMenuOpenMethod.native";
 
 interface MenuItemRegistration {
@@ -50,13 +56,17 @@ export function useNativeMenuItemProps(
   nativeDisabled = false,
   opensSubmenu = false,
 ) {
+  const { store, virtualFocus } = useMenuRootContext();
+  const releaseKey = store.context.allowMouseUpTriggerRef;
   const latestProps = React.useRef<HTMLProps | undefined>(undefined);
   const pointerType = React.useRef<string | undefined>(undefined);
   const onPointerDown = useStableCallback((event: React.PointerEvent<HTMLElement>) => {
+    cancelNativeContextMenuSecondaryGesture(releaseKey, event.nativeEvent);
     pointerType.current = event.nativeEvent.pointerType;
     latestProps.current?.onPointerDown?.(event);
   });
   const onPointerCancel = useStableCallback((event: React.PointerEvent<HTMLElement>) => {
+    cancelNativeContextMenuSecondaryGesture(releaseKey, event.nativeEvent);
     pointerType.current = undefined;
     latestProps.current?.onPointerCancel?.(event);
   });
@@ -66,7 +76,7 @@ export function useNativeMenuItemProps(
     pointerType.current = undefined;
     latestProps.current?.onClick?.(event);
   });
-  const activate = useStableCallback((source: React.KeyboardEvent) => {
+  const activate = useStableCallback((source: React.SyntheticEvent, pressType: "keyboard" | "mouse" = "keyboard") => {
     const node = ref.current;
     const props = latestProps.current;
     if (!node || !props || disabled) {
@@ -74,11 +84,27 @@ export function useNativeMenuItemProps(
     }
     const event = rebaseEvent<React.SyntheticEvent>(source, node) as React.MouseEvent<HTMLElement>;
     // TextInput submitEditing carries text but no key on the original native payload.
-    nativePopupItemPressType.set(event.nativeEvent, "keyboard");
+    nativePopupItemPressType.set(event.nativeEvent, pressType);
     props.onPress?.(event);
     if (!isNativeEventPrevented(event)) {
       props.onClick?.(event);
     }
+  });
+  const onPointerUp = useStableCallback((event: React.PointerEvent<HTMLElement>) => {
+    latestProps.current?.onPointerUp?.(event);
+    if (
+      !takeNativeContextMenuSecondaryRelease(releaseKey, event.nativeEvent) ||
+      opensSubmenu ||
+      disabled ||
+      !store.select("open") ||
+      isNativeEventPrevented(event)
+    ) {
+      return;
+    }
+    if (!virtualFocus) {
+      ref.current?.focus?.({ preventScroll: true });
+    }
+    activate(event, "mouse");
   });
   const onKeyDown = useStableCallback((event: React.KeyboardEvent) => {
     latestProps.current?.onKeyDown?.(normalizeMenuKeyEvent(event));
@@ -109,9 +135,16 @@ export function useNativeMenuItemProps(
   return React.useCallback(
     (props: HTMLProps): HTMLProps => {
       latestProps.current = props;
-      return { ...props, onPointerDown, onPointerCancel, onClick, onKeyDown };
+      return {
+        ...props,
+        onPointerDown,
+        ...(platform.os.mac ? { onPointerUp } : {}),
+        onPointerCancel,
+        onClick,
+        onKeyDown,
+      };
     },
-    [onPointerDown, onPointerCancel, onClick, onKeyDown],
+    [onPointerDown, onPointerUp, onPointerCancel, onClick, onKeyDown],
   );
 }
 `,

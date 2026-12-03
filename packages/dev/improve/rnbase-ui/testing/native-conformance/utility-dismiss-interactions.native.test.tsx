@@ -3,7 +3,7 @@ import { Dialog } from "@rnbase-ui/react/dialog";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Popover } from "@rnbase-ui/react/popover";
 import { Tooltip } from "@rnbase-ui/react/tooltip";
-import { fireEvent, render, screen, within } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Pressable, Text, View, type GestureResponderEvent } from "react-native";
 import {
   flushOverlayCloseFocus,
@@ -70,6 +70,87 @@ function contact(origin: Node, x = 0, tag = nativePublicHost(origin)._nativeTag)
   };
 }
 
+type PointerPhase = "PointerDown" | "PointerUp" | "PointerCancel" | "Click";
+
+// React Native capture and bubble listeners share the same public synthetic event.
+async function deliverPressEvent(target: Node, phase: PointerPhase, nativeEvent: object) {
+  const chain: Node[] = [];
+  for (let node: Node | null = target; node; node = node.parent) chain.push(node);
+
+  let stopped = false;
+  const event = {
+    nativeEvent,
+    type: phase.toLowerCase(),
+    target: nativePublicHost(target),
+    currentTarget: nativePublicHost(target),
+    defaultPrevented: false,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    stopPropagation() {
+      stopped = true;
+    },
+  };
+  function deliver(nodes: Node[], handler: string) {
+    for (const node of nodes) {
+      if (stopped) break;
+      if (node.props[handler]) {
+        event.currentTarget = nativePublicHost(node);
+        node.props[handler](event);
+      }
+    }
+  }
+  await act(() => {
+    deliver(chain.slice().reverse(), `on${phase}Capture`);
+    deliver(chain, `on${phase}`);
+  });
+  return event;
+}
+
+function mousePress(origin: Node, { button = 0, pointerId = 1, timestamp = 20 } = {}) {
+  return (phase: PointerPhase, target = origin) =>
+    deliverPressEvent(target, phase, {
+      // Android's stock pointer emitter reports detail 0 for pointer-backed clicks as well.
+      pointerType: "mouse",
+      pointerId,
+      button,
+      buttons: phase === "PointerDown" ? 1 << button : 0,
+      detail: 0,
+      pageX: 20,
+      pageY: 20,
+      timestamp: phase === "PointerDown" ? timestamp : timestamp + 10,
+      target: nativePublicHost(target)._nativeTag,
+    });
+}
+
+async function clickWithMouse(target: Node) {
+  const press = mousePress(target);
+  await press("PointerDown");
+  await press("PointerUp");
+  return press("Click");
+}
+
+async function renderPointerDismiss(onOpenChange: OnChange, inside?: React.ReactNode) {
+  await render(
+    <PortalHost>
+      <View testID="outside" accessible focusable onClick={() => {}} />
+      <PrivatePopup options={{ outsidePressEvent: "intentional" }} onOpenChange={onOpenChange}>
+        {inside}
+      </PrivatePopup>
+    </PortalHost>,
+  );
+  return screen.getByTestId("outside");
+}
+
+function expectPointerDismiss(onChange: jest.Mock, event: { nativeEvent: object }) {
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenCalledWith(
+    false,
+    expect.objectContaining({ reason: "outside-press" }),
+  );
+  expect(onChange.mock.calls[0][1].event).toBe(event.nativeEvent);
+}
+
 function Owner({ store, options }: { store: FloatingStore; options?: DismissOptions }) {
   const dismiss = useDismiss(store, options);
   return <View testID="interaction-owner" {...dismiss.floating} />;
@@ -81,6 +162,7 @@ function PrivatePopup({
   onOpenChange,
   attached = true,
   focusModal = null,
+  open: controlledOpen,
   children,
 }: {
   id?: string;
@@ -88,9 +170,11 @@ function PrivatePopup({
   onOpenChange?: OnChange;
   attached?: boolean;
   focusModal?: boolean | null;
+  open?: boolean;
   children?: React.ReactNode;
 }) {
-  const [open, setOpen] = React.useState(true);
+  const [uncontrolledOpen, setOpen] = React.useState(true);
+  const open = controlledOpen ?? uncontrolledOpen;
   const store = useFloatingRootStore({
     open,
     onOpenChange(next, details) {
@@ -260,6 +344,114 @@ describe("useDismiss", () => {
   });
 
   describe("outsidePressEvent: intentional", () => {
+    it("dragging outside the floating element then clicking outside closes with mouse clicks", async () => {
+      const onChange = jest.fn();
+      const outside = await renderPointerDismiss(onChange);
+      const popup = screen.getByTestId("popup");
+      const drag = mousePress(popup);
+      await drag("PointerDown");
+      await drag("PointerUp", outside);
+      await drag("Click", outside);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(popup).toBeVisible();
+      expectPointerDismiss(onChange, await clickWithMouse(outside));
+      expect(screen.queryByTestId("popup")).toBeNull();
+    });
+
+    it("keyboard-generated outside click without a prior press closes", async () => {
+      const onChange = jest.fn();
+      const outside = await renderPointerDismiss(onChange);
+      expectPointerDismiss(onChange, await deliverPressEvent(outside, "Click", {}));
+      expect(screen.queryByTestId("popup")).toBeNull();
+    });
+
+    it("pointerdown-only press while open allows the outside click to close", async () => {
+      const onChange = jest.fn();
+      const outside = await renderPointerDismiss(onChange);
+      const press = mousePress(outside);
+      await press("PointerDown");
+      expect(onChange).not.toHaveBeenCalled();
+      expectPointerDismiss(onChange, await press("Click"));
+    });
+
+    it("non-primary-button press does not count as an outside press", async () => {
+      const onChange = jest.fn();
+      const outside = await renderPointerDismiss(onChange);
+      const secondary = mousePress(outside, { button: 2 });
+      await secondary("PointerDown");
+      await secondary("PointerUp");
+      await secondary("Click");
+      await mousePress(outside, { pointerId: 2 })("Click");
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByTestId("popup")).toBeVisible();
+      expectPointerDismiss(onChange, await clickWithMouse(outside));
+    });
+
+    it("press start prevented inside suppresses only immediate outside click", async () => {
+      const onChange = jest.fn();
+      const outside = await renderPointerDismiss(
+        onChange,
+        <View testID="pointer-scrubber" onPointerDown={(event) => event.preventDefault()} />,
+      );
+      const press = mousePress(screen.getByTestId("pointer-scrubber"));
+      expect((await press("PointerDown")).defaultPrevented).toBe(true);
+      await press("PointerUp", outside);
+      await press("Click", outside);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByTestId("popup")).toBeVisible();
+      expectPointerDismiss(onChange, await clickWithMouse(outside));
+    });
+
+    it("rejects cancelled mouse input and pairs touch and pointer events without duplicate closes", async () => {
+      const change = jest.fn<void, Parameters<OnChange>>((_open, details) => details.cancel());
+      const outside = await renderPointerDismiss(change);
+      const cancelled = mousePress(outside);
+      await cancelled("PointerDown");
+      await cancelled("PointerCancel");
+      await cancelled("Click");
+      expect(change).not.toHaveBeenCalled();
+
+      const touch = contact(outside, 20);
+      const mouse = mousePress(outside, { timestamp: 1 });
+      await touch.start();
+      await mouse("PointerDown");
+      await touch.send(outside, "end");
+      expect(change).not.toHaveBeenCalled();
+      await mouse("PointerUp");
+      expectPointerDismiss(change, await mouse("Click"));
+      expect(screen.getByTestId("popup")).toBeVisible();
+      await clickWithMouse(outside);
+      expect(change).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps a pointer press inside the current layer and dismisses its child without closing the parent", async () => {
+      const parent = jest.fn();
+      const child = jest.fn();
+      await render(
+        <PortalHost>
+          <PrivatePopup
+            id="outer-popup"
+            options={{ outsidePressEvent: "intentional" }}
+            onOpenChange={parent}
+          >
+            <View testID="outer-inside" />
+            <PrivatePopup
+              id="inner-popup"
+              options={{ outsidePressEvent: "intentional" }}
+              onOpenChange={child}
+            />
+          </PrivatePopup>
+        </PortalHost>,
+      );
+      await clickWithMouse(screen.getByTestId("inner-popup"));
+      expect(parent).not.toHaveBeenCalled();
+      expect(child).not.toHaveBeenCalled();
+      expectPointerDismiss(child, await clickWithMouse(screen.getByTestId("outer-inside")));
+      expect(parent).not.toHaveBeenCalled();
+      expect(screen.queryByTestId("inner-popup")).toBeNull();
+      expect(screen.getByTestId("outer-popup")).toBeVisible();
+    });
+
     it("an outside click stopped before its target does not close on a later click inside", async () => {
       const onChange = jest.fn();
       const stop = jest.fn((event: GestureResponderEvent) => event.stopPropagation());
@@ -472,6 +664,49 @@ describe("press ownership across independent non-modal layers", () => {
     { name: "later-opened", targetIsLater: true, expectedCloses: 0 },
     { name: "earlier-opened", targetIsLater: false, expectedCloses: 1 },
   ])("$name layer", ({ targetIsLater, expectedCloses }) => {
+    it.each(["intentional mouse click", "sloppy pointerdown"] as const)(
+      "%s respects opening order",
+      async (name) => {
+        const intentional = name === "intentional mouse click";
+        const options = { outsidePressEvent: intentional ? "intentional" : "sloppy" } as const;
+        const older = jest.fn();
+        const targetChanges = jest.fn();
+        function Fixture({ bothOpen }: { bothOpen: boolean }) {
+          return (
+            <PortalHost>
+              <PrivatePopup
+                id="older"
+                open={bothOpen || targetIsLater}
+                options={options}
+                onOpenChange={older}
+              />
+              <PrivatePopup
+                id="target"
+                open={bothOpen || !targetIsLater}
+                options={options}
+                onOpenChange={targetChanges}
+              />
+            </PortalHost>
+          );
+        }
+        const { rerender } = await render(<Fixture bothOpen={false} />);
+        await rerender(<Fixture bothOpen />);
+        expect(screen.getByTestId("older")).toBeVisible();
+        const press = mousePress(screen.getByTestId("target"));
+        const down = await press("PointerDown");
+        expect(older).toHaveBeenCalledTimes(intentional ? 0 : expectedCloses);
+        let accepted = down;
+        if (intentional) {
+          await press("PointerUp");
+          expect(older).not.toHaveBeenCalled();
+          accepted = await press("Click");
+        }
+        expect(targetChanges).not.toHaveBeenCalled();
+        if (expectedCloses) expectPointerDismiss(older, accepted);
+        else expect(older).not.toHaveBeenCalled();
+      },
+    );
+
     it.each([
       { name: "sloppy touchend", distance: 6, via: "end" },
       { name: "sloppy touchmove", distance: 12, via: "move" },
@@ -524,6 +759,70 @@ describe("press ownership across independent non-modal layers", () => {
       expect(onTargetOpenChange).not.toHaveBeenCalled();
     });
   });
+});
+
+describe("public native outside pointer dismissal", () => {
+  it.each(["Dialog", "Popover"] as const)(
+    "honors the %s outside phase and consumes a vetoed gesture",
+    async (name) => {
+      let veto = true;
+      const change = jest.fn();
+      const onOpenChange = (
+        open: boolean,
+        details: { reason: string; isCanceled: boolean; cancel: () => void },
+      ) => {
+        if (veto) details.cancel();
+        change(open, details.reason, details.isCanceled);
+      };
+      await render(
+        <PortalHost>
+          <View testID="outside" />
+          {name === "Dialog" ? (
+            <Dialog.Root modal={false} defaultOpen onOpenChange={onOpenChange}>
+              <Dialog.Portal>
+                <Dialog.Popup testID="public-popup">Dialog</Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root>
+          ) : (
+            <Popover.Root modal={false} defaultOpen onOpenChange={onOpenChange}>
+              <Popover.Trigger testID="anchor">Anchor</Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Positioner testID="positioner">
+                  <Popover.Popup testID="public-popup">Popover</Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          )}
+        </PortalHost>,
+      );
+      if (name === "Popover") {
+        measureNestedFixtureAnchor(screen.getByTestId("anchor"));
+        await fireEvent.layout(screen.getByTestId("positioner"), {
+          x: 0,
+          y: 0,
+          width: 160,
+          height: 64,
+        });
+      }
+      const popup = screen.getByTestId("public-popup");
+      const outside = screen.getByTestId("outside");
+      const press = mousePress(outside);
+      await press("PointerDown");
+      expect(change).toHaveBeenCalledTimes(name === "Dialog" ? 1 : 0);
+      await press("PointerUp");
+      expect(change).toHaveBeenCalledTimes(name === "Dialog" ? 1 : 0);
+      await press("Click");
+      expect(change.mock.calls).toEqual([[false, "outside-press", true]]);
+      expect(popup).toBeVisible();
+      veto = false;
+      await clickWithMouse(outside);
+      expect(change.mock.calls).toEqual([
+        [false, "outside-press", true],
+        [false, "outside-press", false],
+      ]);
+      expect(screen.queryByTestId("public-popup")).toBeNull();
+    },
+  );
 });
 
 describe("native Tooltip reference dismissal", () => {

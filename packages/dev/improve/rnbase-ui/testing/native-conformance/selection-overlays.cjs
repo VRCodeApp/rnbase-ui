@@ -2991,6 +2991,7 @@ behaviorResiduals.push({
 
 nativeContracts["overlay-item-focus-ownership.native.test.tsx"] = {
   "native focus after a popup item opens a Dialog › preserves $source focus ownership when item close cancellation is $canceled": 4,
+  "native focus after a popup item opens a Dialog › settles initial AlertDialog focus after $name": 3,
 };
 nativeContracts["overlay-android-reachability.native.test.tsx"] = Object.fromEntries(
   cases(
@@ -3056,12 +3057,18 @@ const popoverFocusOut =
   "<Popover.Root /> › when using $name › non-modal focus transitions › closes as soon as focus leaves the popup on pointer down outside";
 const popoverNestedMenu =
   "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover content tabbable after closing a nested menu with $name using a shared container";
+const popoverRetainedFocus =
+  "<Popover.Root /> › when using $name › focus management › restores temporarily disabled focus before focusing a reopened keepMounted popover";
 const popoverDetachedGuards =
   "<Popover.Root /> › multiple detached triggers › renders focus guards around the active detached trigger and reports it on close";
 Object.assign(dedicatedCases[popoverRootFile], {
   "popover-attachment-races.native.test.tsx": popoverAttachment,
   "popover-hover-sessions.native.test.tsx": popoverHoverSessions,
-  "popover-focus-boundaries.native.test.tsx": [popoverFocusOut, popoverNestedMenu],
+  "popover-focus-boundaries.native.test.tsx": [
+    popoverFocusOut,
+    popoverNestedMenu,
+    popoverRetainedFocus,
+  ],
 });
 Object.assign(dedicatedCases[popoverDetachedRootFile], {
   "popover-attachment-races.native.test.tsx": popoverTriggerRaces,
@@ -3114,6 +3121,12 @@ for (const { file, titles, remaining } of [
       "All three trigger arrangements and both dismissal keys use a shared PortalHost, explicitly focus the item, and verify dismissal, focus return to the nested trigger, and the visible Save control. Automatic initial item focus and physical Tab to Save remain unverified.",
   },
   {
+    file: popoverRootFile,
+    titles: [popoverRetainedFocus],
+    remaining:
+      "All three arrangements check that the retained native popup closes when the following input gains focus and issues a fresh focus request for the same inside button after a mouse reopen. The fixture delivers the outside focus event directly. Physical forward Tab and OS focus delivery remain unverified.",
+  },
+  {
     file: popoverDetachedRootFile,
     titles: [popoverDetachedGuards],
     remaining:
@@ -3122,6 +3135,24 @@ for (const { file, titles, remaining } of [
 ]) {
   behaviorResiduals.push(...titles.map((title) => ({ file: `src/${file}`, title, remaining })));
 }
+
+const dialogShortScrollTrap =
+  "<Dialog.Root /> › keeps focus trapped when dialog content contains a non-scrollable scroll area";
+nativeContracts["dialog-keyboard-bridge.native.test.tsx"] = {
+  "Android Dialog keyboard bridge › requests the mounted popup fallback and disarms the retained scope when closed": 1,
+  "Android Dialog keyboard bridge › retains explicit editor focus and suppresses platform focus when requested": 1,
+  "Android Dialog keyboard bridge › requests the eligible button after native keyboard activation": 1,
+  "Android Dialog keyboard bridge › marks a nested modal boundary and preserves the Popover keyboard policy": 1,
+};
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-scroll-trap.native.test.tsx"] = [
+  dialogShortScrollTrap,
+];
+behaviorResiduals.push({
+  file: "src/dialog/root/DialogRoot.test.tsx",
+  title: dialogShortScrollTrap,
+  remaining:
+    "The renderer observes the popup accessibility focus target and keeps outside controls excluded through the three delivered Tabs. In the exact default-open Android fixture, the 200 by 200 viewport and short content leave no focused app node at open, then physical Tab, Tab and Shift+Tab focus the outside before, after and before controls. Actual initial keyboard focus and hardware Tab containment remain unresolved.",
+});
 
 module.exports = {
   behaviorCases,

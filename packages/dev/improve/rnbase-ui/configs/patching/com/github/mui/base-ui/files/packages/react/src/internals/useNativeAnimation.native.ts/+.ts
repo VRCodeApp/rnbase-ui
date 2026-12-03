@@ -4,15 +4,33 @@ export default createModule(
   "Run a caller-owned native animation until it completes or is interrupted.",
   `"use client";
 import * as React from "react";
+import { unstable_batchedUpdates } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { useOpenChangeComplete } from "./useOpenChangeComplete";
 
 export type NativeAnimation = (complete: () => void) => void | (() => void);
 
+let pendingCompletions: Array<() => void> = [];
+
+// Exits that finish together should detach their hosts in one native commit.
+function enqueueCompletion(complete: () => void) {
+  pendingCompletions.push(complete);
+  if (pendingCompletions.length !== 1) return;
+
+  queueMicrotask(() => {
+    const completions = pendingCompletions;
+    pendingCompletions = [];
+    unstable_batchedUpdates((batch) => {
+      for (const callback of batch) callback();
+    }, completions);
+  });
+}
+
 export function useNativeAnimation(
   animation: NativeAnimation | undefined,
   onComplete: () => void,
   onPendingChange?: (pending: boolean) => void,
+  { batchCompletion = false }: { batchCompletion?: boolean } = {},
 ) {
   const complete = useStableCallback(onComplete);
   const setPending = useStableCallback(onPendingChange);
@@ -22,11 +40,16 @@ export function useNativeAnimation(
 
     let active = true;
     setPending(true);
-    const stop = animation(() => {
+    const finish = () => {
       if (!active) return;
       active = false;
       setPending(false);
       complete();
+    };
+    const stop = animation(() => {
+      if (!active) return;
+      if (batchCompletion) enqueueCompletion(finish);
+      else finish();
     });
     return () => {
       if (!active) return;
@@ -34,7 +57,7 @@ export function useNativeAnimation(
       stop?.();
       setPending(false);
     };
-  }, [animation, complete, setPending]);
+  }, [animation, batchCompletion, complete, setPending]);
 }
 
 export function useNativePopupEnter(

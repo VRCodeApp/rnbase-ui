@@ -5,7 +5,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.before(
         "import from @base-ui/utils/error",
-        'import { StyleSheet, type LayoutChangeEvent, type ViewStyle } from "react-native";',
+        'import { StyleSheet, TextInput, type GestureResponderEvent, type LayoutChangeEvent, type ViewStyle } from "react-native";',
       );
       module.remove(
         "import from @base-ui/utils/useEnhancedClickHandler",
@@ -48,7 +48,7 @@ import { useDialogPortalContext } from "../../dialog/portal/DialogPortalContext"
         "import from ../../utils/popups/popupStoreUtils",
         `import { NativeDrawerLayoutContext } from "../viewport/DrawerViewport.native";
 
-import { drawerTransform } from "../viewport/useNativeDrawerPan.native";
+import { drawerTransform, markDrawerSwipeIgnore } from "../viewport/useNativeDrawerPan.native";
 
 import type { DrawerPopupState as SharedDrawerPopupState } from "./DrawerPopup.tsx";
 
@@ -62,6 +62,72 @@ export interface DrawerPopupState extends SharedDrawerPopupState {
 export interface DrawerPopupProps extends BaseUIComponentProps<"div", DrawerPopupState> {
   initialFocus?: NativeOverlayFocus | undefined;
   finalFocus?: NativeOverlayFocus | undefined;
+}
+
+type TextInputElement = React.ReactElement<React.ComponentPropsWithRef<typeof TextInput>>;
+
+function DrawerSelectionInput({
+  element,
+  selections,
+}: {
+  element: TextInputElement;
+  selections: Set<object>;
+}) {
+  const owner = React.useRef<object>({}).current;
+  const focused = React.useRef(false);
+  const selection = React.useRef<{ start: number; end: number } | null>(null);
+  const props = element.props;
+  const publish = useStableCallback(() => {
+    const range = props.selection ?? selection.current;
+    if (focused.current && range && range.start < (range.end ?? range.start)) {
+      selections.add(owner);
+    } else {
+      selections.delete(owner);
+    }
+  });
+  React.useLayoutEffect(() => {
+    publish();
+  }, [props.selection, publish]);
+  React.useLayoutEffect(() => () => {
+    selections.delete(owner);
+  }, [selections, owner]);
+
+  return React.cloneElement(element, {
+    onFocus(event) {
+      focused.current = true;
+      publish();
+      props.onFocus?.(event);
+    },
+    onBlur(event) {
+      focused.current = false;
+      selection.current = null;
+      publish();
+      props.onBlur?.(event);
+    },
+    onSelectionChange(event) {
+      selection.current = event.nativeEvent.selection;
+      publish();
+      props.onSelectionChange?.(event);
+    },
+  });
+}
+
+function adaptSelectionInputs(children: React.ReactNode, selections: Set<object>): React.ReactNode {
+  let changed = false;
+  const next = React.Children.map(children, (child) => {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child) || child.type === DrawerPopup) {
+      return child;
+    }
+    if (child.type === TextInput && React.isValidElement<TextInputElement["props"]>(child)) {
+      changed = true;
+      return <DrawerSelectionInput element={child} selections={selections} />;
+    }
+    const nested = adaptSelectionInputs(child.props.children, selections);
+    if (nested === child.props.children) return child;
+    changed = true;
+    return React.cloneElement(child, { children: nested });
+  });
+  return changed ? next : children;
 }
 
 const layouts = StyleSheet.create({
@@ -87,7 +153,7 @@ const layouts = StyleSheet.create({
         const body = module.body("export const DrawerPopup");
         body.replace(
           "const { render",
-          `const { style, render, className, initialFocus, finalFocus, id, ...elementProps } =
+          `const { style, render, className, initialFocus, finalFocus, id, children, ...elementProps } =
     componentProps;`,
         );
         body.before(
@@ -97,6 +163,8 @@ const layouts = StyleSheet.create({
 const layout = React.useContext(NativeDrawerLayoutContext);
 
 const setPopupWidth = layout?.setPopupWidth;
+
+const selections = React.useRef(new Set<object>()).current;
 
 useDialogPortalContext();`,
         );
@@ -289,11 +357,17 @@ const fallbackSnap =
         collapsable: false,
         id: popupId,
         onLayout,
-        onTouchStart: layout?.markPopupTouch,
+        onTouchStart(event: GestureResponderEvent) {
+          // UIKit can hit the popup beneath a native selection handle rather
+          // than the TextInput that owns the range.
+          if (selections.size > 0) markDrawerSwipeIgnore(event, true);
+          layout?.markPopupTouch(event);
+        },
         [attrs.swipeDismiss]: layout?.dismissed ? "" : undefined,
         style: [layouts[swipeDirection], dragStyle ?? { transform: fallbackSnap }],
       },
       elementProps,
+      children === undefined ? undefined : { children: adaptSelectionInputs(children, selections) },
     ],
     stateAttributesMapping: {
       ...popupTransitionStateMapping,

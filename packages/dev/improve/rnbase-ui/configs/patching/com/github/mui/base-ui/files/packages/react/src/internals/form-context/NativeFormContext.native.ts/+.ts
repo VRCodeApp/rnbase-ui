@@ -63,6 +63,9 @@ export function useNativeForm(id?: string, controlRef?: NativeFormControlRef) {
   const enclosing = React.useContext(NativeFormContext);
   const useEnclosing = id === undefined || (id !== "" && id === enclosing?.id);
 
+  // Only in-tree providers exist before native refs and external registrations mount.
+  const getServerSnapshot = () => (useEnclosing ? enclosing : null);
+
   return React.useSyncExternalStore(useEnclosing ? subscribeToEnclosingForm : subscribe, () => {
     if (useEnclosing) {
       return enclosing;
@@ -91,7 +94,7 @@ export function useNativeForm(id?: string, controlRef?: NativeFormControlRef) {
       }
     }
     return owner;
-  });
+  }, getServerSnapshot);
 }
 `,
 );

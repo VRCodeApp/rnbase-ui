@@ -156,7 +156,7 @@ describe("<Slider.Root />", () => {
 
 describe("<Slider.Thumb />", () => {
   describe("ARIA attributes", () => {
-    it("formats aria-valuetext with en-US until hydrated, then with the runtime locale", async () => {
+    it("updates accessibility value text when the explicit locale changes after mount", async () => {
       const format = { maximumFractionDigits: 1 };
       const { rerender } = await render(
         <MeasuredSlider defaultValue={1000} max={2000} format={format} locale="en-US" />,

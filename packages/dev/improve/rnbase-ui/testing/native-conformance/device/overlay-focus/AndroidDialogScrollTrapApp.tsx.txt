@@ -1,0 +1,156 @@
+import * as React from "react";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+import {
+  AccessibilityInfo,
+  findNodeHandle,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { origin } from "./connection.json";
+
+type Host = React.ComponentRef<typeof View>;
+type FocusEvent = { target: unknown; nativeEvent: { target?: number } };
+
+export default function App() {
+  const hosts = React.useRef(new Map<string, Host>());
+  const sequence = React.useRef(0);
+  const trace = React.useCallback((event: string, value?: unknown) => {
+    void fetch(origin + "/_rnbase/overlay-focus", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ sequence: ++sequence.current, event, value }),
+    }).catch(() => {});
+  }, []);
+  const bind = React.useCallback(
+    (id: string) => (host: Host | null) => {
+      if (host) {
+        hosts.current.set(id, host);
+        trace("host", { id, tag: findNodeHandle(host) });
+      } else {
+        hosts.current.delete(id);
+      }
+    },
+    [trace],
+  );
+  const before = React.useMemo(() => bind("outside-before"), [bind]);
+  const popup = React.useMemo(() => bind("dialog-popup"), [bind]);
+  const viewport = React.useMemo(() => bind("viewport"), [bind]);
+  const content = React.useMemo(() => bind("short-content"), [bind]);
+  const after = React.useMemo(() => bind("outside-after"), [bind]);
+
+  function locate(target: unknown, tag = typeof target === "number" ? target : undefined) {
+    for (const [id, host] of hosts.current) {
+      if (host === target || (tag !== undefined && findNodeHandle(host) === tag)) return id;
+    }
+    return null;
+  }
+
+  function recordFocus(name: string, event: FocusEvent) {
+    const tag = event.nativeEvent.target ?? (typeof event.target === "number" ? event.target : undefined);
+    const id = locate(event.target, tag);
+    const root = hosts.current.get("dialog-popup");
+    const target = (id ? hosts.current.get(id) : event.target) as Host | undefined;
+    trace(name, {
+      id,
+      tag,
+      contained: Boolean(root && target && typeof target === "object" && (root === target || root.contains?.(target))),
+    });
+  }
+
+  React.useLayoutEffect(() => {
+    const send = AccessibilityInfo.sendAccessibilityEvent;
+    AccessibilityInfo.sendAccessibilityEvent = (host, event) => {
+      if (event === "focus") trace("accessibility-focus-request", locate(host));
+      send(host, event);
+    };
+    trace("ready");
+    return () => {
+      AccessibilityInfo.sendAccessibilityEvent = send;
+    };
+  }, [trace]);
+
+  return (
+    <PortalHost
+      testID="dialog-scroll-trap"
+      onFocusCapture={(event) => recordFocus("focus", event)}
+      onBlurCapture={(event) => recordFocus("blur", event)}
+      onKeyDownCapture={(event) => {
+        const { key, shiftKey } = event.nativeEvent;
+        trace("key-down", { key, shiftKey, id: locate(event.target) });
+      }}
+      onKeyUpCapture={(event) => {
+        const { key, shiftKey } = event.nativeEvent;
+        trace("key-up", { key, shiftKey, id: locate(event.target) });
+      }}
+    >
+      <View style={styles.app}>
+        <Pressable
+          testID="outside-before"
+          accessibilityRole="button"
+          ref={before}
+          onPress={() => trace("outside-press", "before")}
+          style={styles.control}
+        >
+          <Text>Outside before</Text>
+        </Pressable>
+        <Dialog.Root
+          defaultOpen
+          modal="trap-focus"
+          onOpenChange={(open, details) => trace("dialog-change", { open, reason: details.reason })}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup testID="dialog-popup" ref={popup} style={styles.dialog}>
+              <ScrollArea.Root style={styles.viewportSize}>
+                <ScrollArea.Viewport
+                  testID="viewport"
+                  ref={viewport}
+                  style={styles.fill}
+                  onLayout={(event) => trace("viewport-layout", event.nativeEvent.layout)}
+                >
+                  <View
+                    testID="short-content"
+                    ref={content}
+                    onLayout={(event) => trace("content-layout", event.nativeEvent.layout)}
+                    style={styles.content}
+                  >
+                    <Text>Non-scrollable content</Text>
+                  </View>
+                </ScrollArea.Viewport>
+              </ScrollArea.Root>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+        <Pressable
+          testID="outside-after"
+          accessibilityRole="button"
+          ref={after}
+          onPress={() => trace("outside-press", "after")}
+          style={styles.control}
+        >
+          <Text>Outside after</Text>
+        </Pressable>
+      </View>
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  app: { flex: 1, paddingTop: 52, paddingHorizontal: 24, gap: 14, backgroundColor: "white" },
+  control: { padding: 14, backgroundColor: "#e5e7eb" },
+  dialog: {
+    position: "absolute",
+    top: 190,
+    left: 38,
+    width: 224,
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: "#edf5fb",
+  },
+  viewportSize: { width: 200, height: 200 },
+  fill: { width: "100%", height: "100%" },
+  content: { width: 100, height: 100, backgroundColor: "#d4e5f2" },
+});

@@ -1,0 +1,33 @@
+const { appendFileSync } = require("node:fs");
+const { join, sep } = require("node:path");
+const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
+
+const recorded = new Set();
+
+module.exports = mergeConfig(getDefaultConfig(__dirname), {
+  maxWorkers: 2,
+  resolver: {
+    useWatchman: false,
+    resolveRequest(context, name, platform) {
+      const result = context.resolveRequest(context, name, platform);
+      const match = /^@rnbase-ui\/(react|utils)(?:\/|$)/.exec(name);
+      if (match) {
+        const native =
+          join(__dirname, "node_modules", "@rnbase-ui", match[1], "dist", "native") + sep;
+        if (result.type !== "sourceFile" || !result.filePath.startsWith(native)) {
+          throw new Error(
+            `Expected the packed native export for ${name}: ${JSON.stringify(result)}`,
+          );
+        }
+        if (!recorded.has(name)) {
+          recorded.add(name);
+          appendFileSync(
+            join(__dirname, "resolution.ndjson"),
+            JSON.stringify({ name, platform, path: result.filePath }) + "\n",
+          );
+        }
+      }
+      return result;
+    },
+  },
+});

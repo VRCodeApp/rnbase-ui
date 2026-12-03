@@ -2,6 +2,7 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { render, screen } from "@testing-library/react-native";
 import { Accordion } from "@rnbase-ui/react/accordion";
+import { OTPField } from "@rnbase-ui/react/otp-field";
 import { Progress } from "@rnbase-ui/react/progress";
 
 const { useFormatLocale } = jest.requireActual<{
@@ -111,6 +112,40 @@ describe("<Accordion.Root />", () => {
       expect(panelId).not.toBe(triggerId);
       expect(controls).toBe(panelId);
       expect(labelledBy).toEqual([triggerId]);
+    });
+  });
+});
+
+describe("<OTPField.Root />", () => {
+  describe("Form", () => {
+    describe("server-side rendering", () => {
+      it("renders visible inputs with unique IDs", () => {
+        // Serialize each native render prop as text without mounting a TextInput host.
+        const output = renderToStaticMarkup(
+          <OTPField.Root length={6} id="verification-code" render={renderChildren}>
+            {Array.from({ length: 6 }, (_, slot) => (
+              <OTPField.Input
+                key={slot}
+                render={({ nativeID }) => (
+                  <>
+                    {nativeID}
+                    {"\n"}
+                  </>
+                )}
+              />
+            ))}
+          </OTPField.Root>,
+        );
+
+        expect(output.split("\n").slice(0, -1)).toEqual([
+          "verification-code",
+          "verification-code-2",
+          "verification-code-3",
+          "verification-code-4",
+          "verification-code-5",
+          "verification-code-6",
+        ]);
+      });
     });
   });
 });

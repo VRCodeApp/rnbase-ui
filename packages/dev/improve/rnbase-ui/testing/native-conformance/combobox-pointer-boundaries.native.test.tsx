@@ -97,6 +97,44 @@ function mousePress(target: Host) {
   return event;
 }
 
+describe("<Combobox.InputGroup />", () => {
+  it("does not focus the input when pressing content in a nested React portal", async () => {
+    const onPress = jest.fn();
+    const onOpenChange = jest.fn();
+    await renderComboboxEditing(
+      renderFixture,
+      <PortalHost>
+        <Combobox.Root items={["a"]} onOpenChange={onOpenChange}>
+          <Combobox.InputGroup testID="group" ref={comboboxEditingRef("group", false)}>
+            <Editor />
+            <Dialog.Root open modal={false}>
+              <Dialog.Portal>
+                <Pressable testID="nested-portal" onPress={onPress}>
+                  <Text>Portalled content</Text>
+                </Pressable>
+              </Dialog.Portal>
+            </Dialog.Root>
+          </Combobox.InputGroup>
+          <Options choices={["a"]} />
+        </Combobox.Root>
+      </PortalHost>,
+    );
+    expectComboboxHostFocus(editor(), false);
+
+    const content = await screen.findByTestId("nested-portal");
+    const group = screen.getByTestId("group");
+    for (let parent = content.parent; parent; parent = parent.parent) {
+      expect(parent === group).toBe(false);
+    }
+    await nativeOutsidePress(content);
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expectComboboxHostFocus(editor(), false);
+    expect(popupVisible()).toBeNull();
+  });
+});
+
 describe("<Combobox.Chips />", () => {
   it("focuses the input when clicking anywhere in the Chips area", async () => {
     await renderComboboxEditing(

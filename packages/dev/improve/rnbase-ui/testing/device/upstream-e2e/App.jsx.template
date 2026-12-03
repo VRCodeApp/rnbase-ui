@@ -1,5 +1,5 @@
 import * as React from "react";
-import { NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { NativeModules, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { Field } from "@rnbase-ui/react/field";
 import { PortalHost } from "@rnbase-ui/react/host";
@@ -115,10 +115,74 @@ function SliderCase({ name }) {
   );
 }
 
-function InputCase() {
+function ValidationTrace({ testID, state, events, hostFocus, focusedInput }) {
   return (
-    <Field.Root validationMode="onChange" validate={(val) => (val === "abcd" ? "custom error" : null)}>
-      <Field.Control required minLength={3} defaultValue="" testID="field-control" style={styles.input} />
+    <Field.Validity>
+      {({ validity }) => (
+        <View
+          accessible
+          testID={testID}
+          style={styles.trace}
+          accessibilityLabel={JSON.stringify({
+            state,
+            validity: {
+              valid: validity.valid,
+              valueMissing: validity.valueMissing,
+              tooShort: validity.tooShort,
+              customError: validity.customError,
+            },
+            events,
+            hostFocus,
+            focusedInput,
+            bundle: NativeModules.SourceCode?.getConstants?.()?.scriptURL,
+            renderer: global.nativeFabricUIManager == null ? "other" : "Fabric",
+          })}
+        />
+      )}
+    </Field.Validity>
+  );
+}
+
+function InputCase() {
+  const input = React.useRef(null);
+  const [events, setEvents] = React.useState([]);
+  const record = (detail) => setEvents((previous) => [...previous, detail]);
+  return (
+    <Field.Root
+      validationMode="onChange"
+      validate={(val) => (val === "abcd" ? "custom error" : null)}
+      render={({ children, ...props }, state) => (
+        <View {...props}>
+          {children}
+          <ValidationTrace
+            testID="field-trace"
+            state={state}
+            events={events}
+            hostFocus={input.current?.isFocused?.() ?? null}
+            focusedInput={
+              input.current != null && TextInput.State.currentlyFocusedInput() === input.current
+            }
+          />
+        </View>
+      )}
+    >
+      <Field.Control
+        ref={input}
+        required
+        minLength={3}
+        defaultValue=""
+        testID="field-control"
+        autoCapitalize="none"
+        autoCorrect={false}
+        spellCheck={false}
+        style={styles.input}
+        onFocus={() => record({ kind: "focus" })}
+        onBlur={() => record({ kind: "blur" })}
+        onKeyPress={({ nativeEvent }) => record({ kind: "key", key: nativeEvent.key })}
+        onChange={({ nativeEvent }) =>
+          record({ kind: "edit", text: nativeEvent.text, count: nativeEvent.eventCount })
+        }
+      />
       <Field.Error match="valueMissing">valueMissing error</Field.Error>
       <Field.Error match="tooShort">tooShort error</Field.Error>
       <Field.Error match="customError" />
@@ -127,13 +191,41 @@ function InputCase() {
 }
 
 function SelectCase() {
+  const trigger = React.useRef(null);
+  const [events, setEvents] = React.useState([]);
+  const record = (detail) => setEvents((previous) => [...previous, detail]);
   return (
     <Field.Root
       validationMode="onChange"
       validate={(value) => (value === "one" || value === "three" ? `error ${value}` : null)}
+      render={({ children, ...props }, state) => (
+        <View {...props}>
+          {children}
+          <ValidationTrace
+            testID="select-trace"
+            state={state}
+            events={events}
+            hostFocus={trigger.current?.isFocused?.() ?? null}
+            focusedInput={TextInput.State.currentlyFocusedInput() != null}
+          />
+        </View>
+      )}
     >
-      <Select.Root items={options} required>
-        <Select.Trigger testID="select-trigger" style={styles.input}>
+      <Select.Root
+        items={options}
+        required
+        onOpenChange={(value, details) => record({ kind: "open", value, reason: details.reason })}
+        onValueChange={(value, details) =>
+          record({ kind: "select", value, reason: details.reason })
+        }
+      >
+        <Select.Trigger
+          ref={trigger}
+          testID="select-trigger"
+          style={styles.input}
+          onFocus={() => record({ kind: "focus", target: "trigger" })}
+          onBlur={() => record({ kind: "blur", target: "trigger" })}
+        >
           <Select.Value />
         </Select.Trigger>
         <Select.Portal>
@@ -142,7 +234,15 @@ function SelectCase() {
               <Select.ScrollUpArrow />
               <Select.List>
                 {options.map(({ label, value }) => (
-                  <Select.Item value={value} key={label} testID={`option-${label}`} style={styles.option}>
+                  <Select.Item
+                    value={value}
+                    key={label}
+                    testID={`option-${label}`}
+                    style={styles.option}
+                    onTouchStart={() => record({ kind: "option-touch", value })}
+                    onFocus={() => record({ kind: "focus", target: label })}
+                    onBlur={() => record({ kind: "blur", target: label })}
+                  >
                     <Select.ItemText>{label}</Select.ItemText>
                   </Select.Item>
                 ))}
@@ -165,19 +265,27 @@ export default function App() {
       <PortalHost>
         <View style={styles.screen}>
           <View style={styles.buttons}>
-            {Object.keys(sliderCases).concat("field", "select").map((name) => (
-              <Pressable
-                key={name}
-                testID={`case-${name}`}
-                accessibilityRole="button"
-                onPress={() => setChoice((previous) => ({ name, revision: previous.revision + 1 }))}
-                style={styles.button}
-              >
-                <Text>{name}</Text>
-              </Pressable>
-            ))}
+            {Object.keys(sliderCases)
+              .concat("field", "select")
+              .map((name) => (
+                <Pressable
+                  key={name}
+                  testID={`case-${name}`}
+                  accessibilityRole="button"
+                  onPress={() =>
+                    setChoice((previous) => ({ name, revision: previous.revision + 1 }))
+                  }
+                  style={styles.button}
+                >
+                  <Text>{name}</Text>
+                </Pressable>
+              ))}
           </View>
-          {choice.name === "field" ? <InputCase /> : choice.name === "select" ? <SelectCase /> : (
+          {choice.name === "field" ? (
+            <InputCase />
+          ) : choice.name === "select" ? (
+            <SelectCase />
+          ) : (
             <SliderCase name={choice.name} key={choice.revision} />
           )}
         </View>

@@ -136,7 +136,7 @@ class Replay:
     def save(self):
         (self.dir / "checks.json").write_text(json.dumps(self.report, indent=2) + "\n")
 
-    def verify_bundle(self, reading):
+    def verify_bundle(self, reading, modules=None):
         bundle = urlsplit(reading["bundle"])
         require(bundle.hostname in ("localhost", "127.0.0.1") and bundle.port == self.port
                 and bundle.path.endswith(".bundle"), f"Expected this run's Metro bundle: {bundle.geturl()}")
@@ -150,26 +150,28 @@ class Replay:
         rows = [json.loads(line) for line in (self.app / "resolution.ndjson").read_text().splitlines()]
         paths = {row["path"]: row for row in rows if row["platform"] == "ios"}
         prefix = "node_modules/@rnbase-ui/react/dist/native/"
-        expected = ["@exports/slider/index.js", "slider/index.js", "slider/control/SliderControl.native.js",
-                    "slider/thumb/SliderThumb.native.js", "slider/root/SliderRoot.native.js",
-                    "slider/value/SliderValue.js"]
-        require(paths[prefix + "@exports/slider/index.js"]["name"] == "@rnbase-ui/react/slider",
-                "Metro did not record the public Slider export")
-        modules = {}
+        expected = modules or ["@exports/slider/index.js", "slider/index.js", "slider/control/SliderControl.native.js",
+                               "slider/thumb/SliderThumb.native.js", "slider/root/SliderRoot.native.js",
+                               "slider/value/SliderValue.js"]
+        source_checks = {}
         with tarfile.open(self.app / "rnbase-ui-react-0.1.0.tgz") as archive:
             for suffix in expected:
                 path = prefix + suffix
+                if suffix.startswith("@exports/"):
+                    name = suffix.split("/")[1]
+                    require(paths[path]["name"] == f"@rnbase-ui/react/{name}",
+                            f"Metro did not record the public {name} export")
                 sources_found = [body for name, body in sources.items() if name.endswith("/" + path)]
                 require(len(sources_found) == 1, f"Expected one bundled source for {path}")
                 sha = hashlib.sha256(sources_found[0].encode()).hexdigest()
                 original = archive.extractfile("package/dist/native/" + suffix).read()
                 require(sha == paths[path]["sha256"] == hashlib.sha256(original).hexdigest(),
                         f"iOS bundle and packed bytes differ for {path}")
-                modules[suffix] = sha
+                source_checks[suffix] = sha
         fixture = [body for name, body in sources.items() if name.endswith("/App.jsx")]
         require(len(fixture) == 1 and fixture[0].encode() == (self.app / "App.jsx").read_bytes(),
                 "iOS bundle and staged app fixture differ")
-        self.report["metro"] = {"bundle": bundle.geturl(), "sourceMap": map_url, "modules": modules,
+        self.report["metro"] = {"bundle": bundle.geturl(), "sourceMap": map_url, "modules": source_checks,
                                 "fixtureSha256": hashlib.sha256(fixture[0].encode()).hexdigest()}
         self.save()
 

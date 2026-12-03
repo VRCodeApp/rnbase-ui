@@ -149,6 +149,8 @@ const formFixture = "select-form-state.native.test.tsx";
 const embeddedFixture = "select-embedded.native.test.tsx";
 const selectionsFixture = "select-selection.native.test.tsx";
 const heldMouseFixture = "select-held-mouse.native.test.tsx";
+const heldDragInstant =
+  "<Select.Popup /> › data-instant › is absent when a drag from the trigger releases on an item";
 const genericVirtualClick =
   "<Select.Item /> › should ignore an unhighlighted item with a generic virtual click";
 const heldItems = [
@@ -231,6 +233,8 @@ const rootViewport = [
   "scroll arrows › normalizes overlapping fractional scroll ranges when toggling scroll arrow visibility",
   "prop: actionsRef › clears scroll arrow visibility when manually unmounted (strict: %s)",
 ].map((title) => `<Select.Root /> › ${title}`);
+const scrollArrowExit =
+  "<Select.Root /> › scroll arrows › keeps a scroll arrow mounted while its exit animation runs";
 const rootEmbedded = [
   "does not dismiss when pressing portalled content inside the popup but outside the list",
   "select inside popover › keeps a modal popover open when choosing a non-modal aligned select item",
@@ -285,6 +289,7 @@ const dedicatedCases = {
     [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize, rtlCustomAnchor],
     [embeddedFixture]: popupEmbedded,
     [focusRoutingFixture]: [toolbarKeys],
+    [heldMouseFixture]: [heldDragInstant],
     [viewportFixture]: [earlyScroll, listOwnsScroll],
     [formFixture]: [
       "<Select.Popup /> › places aria attributes on Select.List instead if it is present",
@@ -321,7 +326,13 @@ const dedicatedCases = {
       touchReposition,
     ],
     [exitFixture]: [initialClose],
-    [viewportFixture]: [...rootViewport, ...replacedOptions, alignedHover, alignedGrowth],
+    [viewportFixture]: [
+      ...rootViewport,
+      scrollArrowExit,
+      ...replacedOptions,
+      alignedHover,
+      alignedGrowth,
+    ],
     [embeddedFixture]: [...rootEmbedded, restoreOpener, ...heldNested],
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
     [highlightFixture]: [...rootHighlight, touchHighlight],
@@ -361,7 +372,7 @@ const behaviorResiduals = [
   ...residual(
     popupPath,
     [popupAlignment[2]],
-    "The renderer checks unequal measured widths. An iOS controlled-open replay verified exact right-edge alignment with equal-width text; differing device widths and browser CSS remain unverified.",
+    "The renderer and the iOS Fabric replay check unequal measured widths. The native RTL value and selected item share a right edge with the side set to none, and the LTR control shares a left edge. Browser CSS logical padding remains separate.",
   ),
   ...residual(
     rootPath,
@@ -461,6 +472,11 @@ const behaviorResiduals = [
     "Replays the originating mouse pointer through the native trigger and option hosts using screen coordinates and the original timing and motion deltas. Checks the resulting selection, callbacks or fixture focus. Hardware hit testing, compatibility-click synthesis and keyboard delivery remain unverified.",
   ),
   ...residual(
+    popupPath,
+    [heldDragInstant],
+    "Delivers the originating mouse pointer, four two-point moves and the release after 100 ms to the public native hosts. Asserts the committed value and absence of an instant close marker. Physical mouse hit testing and compatibility mouse event synthesis remain unverified.",
+  ),
+  ...residual(
     triggerPath,
     heldTrigger,
     "Checks delivered releases against a measured 100-by-40 trigger, including the original four- and six-point slips. Native delivery to the trigger after leaving its bounds remains unverified.",
@@ -536,7 +552,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [alignedGrowth],
-    "Checks the original keyboard sequence, popup height changes, simultaneous early-row visibility and the final ScrollView command from delivered native host measurements. Physical focus, scrolling and painted layout remain unverified.",
+    "The iOS Fabric replay measured popup growth, simultaneous early-row visibility and the final ScrollView offset after fixture-dispatched keys. Simulator HID moved the native editor's caret after a trigger focus request. The stock trigger did not receive ArrowDown or focus, and OS item focus remains unverified.",
   ),
   ...residual(
     rootPath,
@@ -546,8 +562,13 @@ const behaviorResiduals = [
   ...residual(rootPath, [rootViewport[1]], viewportLayout),
   ...residual(
     rootPath,
+    [scrollArrowExit],
+    "Checks the same viewport sizes and offset, native ending style, and removal after a real 100 ms React Native Animated exit in the renderer. Browser CSS keyframe dispatch, OS scroll delivery and device painting remain unverified.",
+  ),
+  ...residual(
+    rootPath,
     [rootViewport[2]],
-    "Checks both StrictMode rows from native viewport events through manual unmount and reopening. The native fixture closes by Escape. The browser case closes by pressing the trigger.",
+    "Both StrictMode rows have real iOS trigger taps before imperative unmount. Controlled-open controls show both arrows at native offset 20, then clear them on the trigger close before the retained list unmounts. An iOS touch opening suppresses the hover-only arrows, so physical mouse opening remains separate.",
   ),
   ...residual(popupPath, [earlyScroll], viewportLayout),
   ...residual(

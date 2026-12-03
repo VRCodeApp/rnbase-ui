@@ -1,0 +1,177 @@
+{
+  "upstream": "src/dialog/root/DialogRoot.test.tsx:2125",
+  "nativeRevision": "7be2f4b",
+  "react": "fa8044520633b8e8e622d84cdb5b56cd0c710066a15003109e8655022200a0e1",
+  "utils": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3",
+  "apk": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+  "metroBundle": "cc6d8e6790742c72f087cef136239d75be77c67cf803d49975fc842cb76bb1cc",
+  "device": {
+    "model": "Pixel 6",
+    "api": 36,
+    "serial": "emulator-5562",
+    "reactNative": "0.88.1 Fabric Debug"
+  },
+  "checkpoints": [
+    {
+      "name": "initial",
+      "focused": [],
+      "outsideFocused": false,
+      "contained": false
+    },
+    {
+      "name": "forward-1",
+      "focused": [
+        {
+          "identifier": "outside-before",
+          "label": "Outside before",
+          "type": "android.widget.Button",
+          "inside": false
+        }
+      ],
+      "outsideFocused": true,
+      "contained": false
+    },
+    {
+      "name": "forward-2",
+      "focused": [
+        {
+          "identifier": "outside-after",
+          "label": "Outside after",
+          "type": "android.widget.Button",
+          "inside": false
+        }
+      ],
+      "outsideFocused": true,
+      "contained": false
+    },
+    {
+      "name": "reverse-1",
+      "focused": [
+        {
+          "identifier": "outside-before",
+          "label": "Outside before",
+          "type": "android.widget.Button",
+          "inside": false
+        }
+      ],
+      "outsideFocused": true,
+      "contained": false
+    }
+  ],
+  "events": [
+    {
+      "sequence": 1,
+      "event": "host",
+      "value": {
+        "id": "outside-before",
+        "tag": 6
+      }
+    },
+    {
+      "sequence": 2,
+      "event": "host",
+      "value": {
+        "id": "outside-after",
+        "tag": 12
+      }
+    },
+    {
+      "sequence": 3,
+      "event": "ready"
+    },
+    {
+      "sequence": 4,
+      "event": "host",
+      "value": {
+        "id": "short-content",
+        "tag": 34
+      }
+    },
+    {
+      "sequence": 5,
+      "event": "host",
+      "value": {
+        "id": "viewport",
+        "tag": 42
+      }
+    },
+    {
+      "sequence": 6,
+      "event": "host",
+      "value": {
+        "id": "dialog-popup",
+        "tag": 46
+      }
+    },
+    {
+      "sequence": 7,
+      "event": "accessibility-focus-request",
+      "value": "dialog-popup"
+    },
+    {
+      "sequence": 8,
+      "event": "viewport-layout",
+      "value": {
+        "x": 0,
+        "y": 0,
+        "width": 200,
+        "height": 200
+      }
+    },
+    {
+      "sequence": 9,
+      "event": "content-layout",
+      "value": {
+        "x": 0,
+        "y": 0,
+        "width": 100.19047546386719,
+        "height": 100.19047546386719
+      }
+    },
+    {
+      "sequence": 10,
+      "event": "focus",
+      "value": {
+        "id": "outside-before",
+        "tag": 6,
+        "contained": false
+      }
+    },
+    {
+      "sequence": 11,
+      "event": "blur",
+      "value": {
+        "id": "outside-before",
+        "tag": 6,
+        "contained": false
+      }
+    },
+    {
+      "sequence": 12,
+      "event": "focus",
+      "value": {
+        "id": "outside-after",
+        "tag": 12,
+        "contained": false
+      }
+    },
+    {
+      "sequence": 13,
+      "event": "blur",
+      "value": {
+        "id": "outside-after",
+        "tag": 12,
+        "contained": false
+      }
+    },
+    {
+      "sequence": 14,
+      "event": "focus",
+      "value": {
+        "id": "outside-before",
+        "tag": 6,
+        "contained": false
+      }
+    }
+  ]
+}

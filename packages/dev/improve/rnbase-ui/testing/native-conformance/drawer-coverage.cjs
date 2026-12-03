@@ -569,6 +569,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "All five supplied native compatibility pointer samples reach the target without starting a Drawer responder, moving the popup, or requesting dismissal. Browser compatibility synthesis and simultaneous physical native event delivery remain open.",
     "does not block touchmove on slider thumb range inputs":
       "A real packed Slider thumb receives the 20-point native cross-axis movement and the control commits 50 to 70 without a Drawer swipe or close. Browser range input default prevention and OS simultaneous native responder delivery remain open.",
+    "does not start swiping when adjusting input selection handles":
+      "A focused native single-line TextInput with an expanded selection receives movement while the drawer stays at rest. A collapsed selection permits the same drawer-axis contact to move the popup. The iPhone receipt separately records actual native handle movement. Browser point lookup and touchmove default prevention remain open.",
+    "does not start swiping when adjusting textarea selection handles":
+      "A focused native multiline TextInput with an expanded selection receives movement while the drawer stays at rest. A collapsed selection allows the same drawer-axis drag. The iPhone receipt exercises the same visible handle on the baseline and the repaired public package. Browser textarea hit testing and touchmove default prevention remain open.",
   };
   const swipeInterruptionResiduals = {
     "keeps the drawer open when the release click follows a mid-gesture disable":

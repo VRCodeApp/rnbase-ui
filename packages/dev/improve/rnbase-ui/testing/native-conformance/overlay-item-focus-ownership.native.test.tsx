@@ -1,4 +1,5 @@
 import * as React from "react";
+import { AlertDialog } from "@rnbase-ui/react/alert-dialog";
 import { Dialog } from "@rnbase-ui/react/dialog";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Select } from "@rnbase-ui/react/select";
@@ -108,4 +109,83 @@ describe("native focus after a popup item opens a Dialog", () => {
       }
     },
   );
+
+  it.each([
+    {
+      name: "accepted accessibility activation",
+      accessible: true,
+      canceled: false,
+      target: "cancel",
+    },
+    {
+      name: "vetoed accessibility activation",
+      accessible: true,
+      canceled: true,
+      target: "confirm",
+    },
+    { name: "accepted touch activation", accessible: false, canceled: false, target: "confirm" },
+  ])("settles initial AlertDialog focus after $name", async ({ accessible, canceled, target }) => {
+    const itemClose = jest.fn();
+    const focusRequests = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent");
+    function App() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <Menu.Root
+            onOpenChange={(next, details) => {
+              if (next || details.reason !== "item-press") return;
+              if (canceled) details.cancel();
+              itemClose(details.isCanceled);
+            }}
+          >
+            <Menu.Trigger testID="source">Menu</Menu.Trigger>
+            <Menu.Portal keepMounted>
+              <Menu.Positioner testID="positioner">
+                <Menu.Popup>
+                  <Menu.Item onClick={() => setOpen(true)}>Delete</Menu.Item>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+          <AlertDialog.Root open={open} onOpenChange={setOpen}>
+            <AlertDialog.Portal>
+              <AlertDialog.Popup testID="confirm">
+                <AlertDialog.Close testID="cancel">Cancel</AlertDialog.Close>
+              </AlertDialog.Popup>
+            </AlertDialog.Portal>
+          </AlertDialog.Root>
+        </>
+      );
+    }
+
+    await renderUnderPortalHost(<App />);
+    const trigger = screen.getByTestId("source");
+    measureNestedFixtureAnchor(trigger);
+    await fireEvent.press(trigger);
+    await fireEvent.layout(screen.getByTestId("positioner", hidden), {
+      x: 0,
+      y: 0,
+      width: 132,
+      height: 72,
+    });
+    const item = screen.getByRole("menuitem", { name: "Delete" });
+    focusRequests.mockClear();
+
+    if (accessible) {
+      await fireEvent(item, "accessibilityAction", { nativeEvent: { actionName: "activate" } });
+    } else {
+      await nativeBubble(item, "onPointerDown", { nativeEvent: { pointerType: "touch" } });
+      await fireEvent.press(item, { nativeEvent: { identifier: 1 } });
+    }
+
+    expect(itemClose.mock.calls).toEqual([[canceled]]);
+    expect(trigger.props.accessibilityState?.expanded).toBe(canceled);
+    const expected = nativePublicHost(await screen.findByTestId(target));
+    const other = nativePublicHost(screen.getByTestId(target === "cancel" ? "confirm" : "cancel"));
+    const receivedFocus = (node: typeof expected) =>
+      focusRequests.mock.calls.some(([host, event]) => host === node && event === "focus");
+    await waitFor(() => expect(receivedFocus(expected)).toBe(true));
+    await flushOverlayCloseFocus();
+    expect(receivedFocus(other)).toBe(false);
+  });
 });

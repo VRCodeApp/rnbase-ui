@@ -23,8 +23,22 @@ export default definePatch({
       ),
       ";\n  nativeDisabled?: boolean | undefined",
     );
+    const enter = kind(
+      "method_definition",
+      (node) => node.field("name").text() === "onMouseEnter",
+      "submenu trigger pointer enter handler",
+    );
+    edits.push(enter.field("name").replace("onPointerEnter"));
+    replace(
+      "itemMetadata.type !== 'submenu-trigger'",
+      "itemMetadata.type !== 'submenu-trigger' || event.nativeEvent.pointerType === 'touch'",
+    );
     const merge = find("mergeProps<'div'>($$$ARGS)");
-    edits.push(merge.replace(`registerItemProps(${merge.text()})`));
+    const { start, end } = merge.range();
+    edits.push(
+      { startPos: start.index, endPos: start.index, insertedText: "registerItemProps(" },
+      { startPos: end.index, endPos: end.index, insertedText: ")" },
+    );
     replace(
       "[commonProps, getButtonProps, itemMetadata]",
       "[commonProps, getButtonProps, itemMetadata, registerItemProps]",

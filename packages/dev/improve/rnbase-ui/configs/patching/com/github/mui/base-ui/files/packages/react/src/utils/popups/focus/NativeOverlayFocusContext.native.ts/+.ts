@@ -4,7 +4,9 @@ export default createModule(
   "Track focus ownership across nested native overlay roots.",
   `import * as React from "react";
 import { StyleSheet, type StyleProp, type TextInput, type View, type ViewStyle } from "react-native";
+import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import type { PopupInteractionStore } from "../types";
+import { nativeCompositeOrder } from "../../../internals/composite/list/compareNativeOrder.native";
 
 export type NativeFocusTarget =
   | React.ComponentRef<typeof View>
@@ -19,6 +21,7 @@ export const NativeOverlayFocusContext =
   React.createContext<React.RefObject<NativeOverlayFocusScope> | null>(null);
 
 export const NativeInitialFocusContext = React.createContext<Set<NativeFocusTarget> | null>(null);
+const initialFocusRadioSelection = new WeakMap<NativeFocusTarget, boolean>();
 
 export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
   const node = value as NativeFocusTarget | null;
@@ -64,14 +67,18 @@ export function useNativeInitialFocusRef(
   },
 ) {
   const candidates = React.useContext(NativeInitialFocusContext);
+  const radio = props.role === "radio";
+  const checked = props["aria-checked"] === true || props["aria-checked"] === "true";
   const register = React.useCallback((node: unknown) => {
     const target = node as NativeFocusTarget | null;
     if (!candidates || typeof target?.focus !== "function") return;
     candidates.add(target);
+    if (radio) initialFocusRadioSelection.set(target, checked);
     return () => {
       candidates.delete(target);
+      if (radio) initialFocusRadioSelection.delete(target);
     };
-  }, [candidates]);
+  }, [candidates, checked, radio]);
   if (!candidates) return null;
   const input = tag === "input" || tag === "textarea";
   const normallyFocusable = input || tag === "button" || (tag === "a" && !!props.href);
@@ -90,10 +97,23 @@ export function useNativeInitialFocusRef(
 
 export function firstNativeInitialFocus(candidates: ReadonlySet<NativeFocusTarget>, popup: unknown) {
   const root = getNativeFocusTarget(popup);
-  let first: NativeFocusTarget | null = null;
+  const eligible: NativeFocusTarget[] = [];
+  const selectedGroups = new Set<object>();
   for (const candidate of candidates) {
     if (!getNativeFocusTarget(candidate) ||
         (root?.contains && !root.contains(candidate))) continue;
+    eligible.push(candidate);
+    const group = nativeCompositeOrder.get(candidate as unknown as Element)?.collection;
+    if (group && initialFocusRadioSelection.get(candidate)) selectedGroups.add(group);
+  }
+
+  let first: NativeFocusTarget | null = null;
+  for (const candidate of eligible) {
+    // A registered group with an eligible selection contributes that radio to tab order.
+    if (initialFocusRadioSelection.get(candidate) === false) {
+      const group = nativeCompositeOrder.get(candidate as unknown as Element)?.collection;
+      if (group && selectedGroups.has(group)) continue;
+    }
     const position: number = first ? candidate.compareDocumentPosition?.(first) ?? 0 : 0;
     // A connected node that precedes the current first host owns the default.
     if (!first || (position & 4 && !(position & 1))) first = candidate;
@@ -110,7 +130,8 @@ type PopupFocusOrigin = {
   anchor: NativeFocusTarget;
 };
 const popupOriginByTarget = new WeakMap<NativeFocusTarget, PopupFocusOrigin>();
-const itemOriginByScope = new WeakMap<NativeOverlayFocusScope, PopupFocusOrigin>();
+type ItemCloseOrigin = PopupFocusOrigin & { interactionType: InteractionType };
+const itemOriginByScope = new WeakMap<NativeOverlayFocusScope, ItemCloseOrigin>();
 const modalFocusByContext = new WeakMap<object, { store: PopupInteractionStore; target: NativeFocusTarget }>();
 const modalParentByStore = new WeakMap<object, object>();
 
@@ -142,10 +163,11 @@ export function recordNativeItemClose(
   scope: NativeOverlayFocusScope,
   store: PopupInteractionStore,
   trigger: unknown,
+  interactionType: InteractionType,
 ) {
   const anchor = getNativeFocusTarget(trigger);
   if (!anchor) return;
-  const origin = { store, anchor };
+  const origin = { store, anchor, interactionType };
   itemOriginByScope.set(scope, origin);
   // Limit this handoff to the commit caused by the accepted item activation.
   requestAnimationFrame(() => {
@@ -156,11 +178,11 @@ export function recordNativeItemClose(
 export function consumeNativeItemClose(
   scope: NativeOverlayFocusScope,
   store: PopupInteractionStore,
-): NativeFocusTarget | null {
+): ItemCloseOrigin | null {
   const origin = itemOriginByScope.get(scope);
   if (!origin || origin.store === store || origin.store.select("open")) return null;
   itemOriginByScope.delete(scope);
-  return getNativeFocusTarget(origin.anchor);
+  return getNativeFocusTarget(origin.anchor) ? origin : null;
 }
 
 export function useNativeModalFocusParent(store: object, parentContext: object | undefined) {

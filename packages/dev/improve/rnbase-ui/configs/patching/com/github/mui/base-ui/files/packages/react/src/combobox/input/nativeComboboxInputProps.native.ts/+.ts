@@ -1,14 +1,32 @@
 import { createModule } from "#patch";
 
 export default createModule(
-  "Translate editor key and submit events delivered by TextInput into Combobox input actions.",
-  `import type * as React from "react";
+  "Translate native Combobox editor events and resolve accessibility semantics for multiline inputs.",
+  `import * as React from "react";
 import type { TextInputProps } from "react-native";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { nativeComboboxKeyEvent } from "../utils/nativeCombobox.native";
 
 type InputProps = TextInputProps &
   Pick<React.ComponentPropsWithoutRef<"input">, "onClick" | "onKeyDown">;
+
+type MultilineAccessibilityProps = Pick<TextInputProps, "multiline" | "role" | "accessibilityState"> &
+  Pick<React.AriaAttributes, "aria-expanded" | "aria-controls" | "aria-haspopup" | "aria-autocomplete">;
+
+export function nativeComboboxInputAccessibility(element: React.ReactElement | null, expanded: boolean) {
+  const input = element as React.ReactElement<MultilineAccessibilityProps> | null;
+  if (!input?.props.multiline || expanded) {
+    return element;
+  }
+  return React.cloneElement(input, {
+    role: input.props.role === "combobox" ? undefined : input.props.role,
+    accessibilityState: { ...input.props.accessibilityState, expanded: undefined },
+    "aria-expanded": undefined,
+    "aria-controls": undefined,
+    "aria-haspopup": undefined,
+    "aria-autocomplete": undefined,
+  });
+}
 
 export function nativeComboboxInputProps(
   props: InputProps,

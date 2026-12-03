@@ -9,13 +9,14 @@ export default definePatch({
     after(
       from("react"),
       `
-import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
+import { nativePopupItemMetadata, nativePopupItemPressType } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
+import { isNativeKeyboardActivation } from '../../internals/nativeKeyboardEvent.native';
 import { getNativeLabelText } from '../../internals/labelable-provider/NativeLabelContext.native';
-import { nativeComboboxItemActivation, useNativeComboboxItemOrder } from '../utils/nativeCombobox.native';`,
+import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItemActivation, recordNativeComboboxItemPointer, releaseNativeComboboxDragItem, suppressNativeComboboxDragPress, useNativeComboboxItemOrder } from '../utils/nativeCombobox.native';`,
     );
     after(
       find("const itemRef = React.useRef<HTMLDivElement | null>(null);"),
-      "\n  const setNativeOrder = useNativeComboboxItemOrder();",
+      "\n  const setNativeOrder = useNativeComboboxItemOrder();\n  const pressedPointer = React.useRef<string>();",
     );
     replace(
       "[buttonRef, forwardedRef, listItem.ref, itemRef]",
@@ -33,7 +34,16 @@ import { nativeComboboxItemActivation, useNativeComboboxItemOrder } from '../uti
     replace(
       "function commitSelection(nativeEvent: MouseEvent) { $$$BODY }",
       `function commitSelection(event: React.MouseEvent) {
-    store.context.handleSelection(event.nativeEvent, itemValue);
+    const native = event.nativeEvent;
+    const pointer = (native as PointerEvent).pointerType || pressedPointer.current;
+    pressedPointer.current = undefined;
+    if (isNativeKeyboardActivation(native)) {
+      nativePopupItemPressType.set(native, 'keyboard');
+    } else if (!nativePopupItemPressType.has(native) &&
+      (pointer === 'mouse' || pointer === 'pen' || pointer === 'touch')) {
+      nativePopupItemPressType.set(native, pointer);
+    }
+    store.context.handleSelection(native, itemValue);
     if (store.state.submitOnItemClick) {
       store.context.requestSubmit(event);
     }
@@ -45,9 +55,36 @@ import { nativeComboboxItemActivation, useNativeComboboxItemOrder } from '../uti
       "item click selection",
     );
     edits.push(clickCommit.replace("commitSelection(event);"));
-    removeProperty(method("onPointerDownCapture"));
+    edits.push(
+      method("onPointerDownCapture").replace(`onPointerDownCapture(event) {
+      if (event.nativeEvent.isPrimary !== false && event.nativeEvent.button === 0) {
+        pressedPointer.current = event.nativeEvent.pointerType;
+      }
+      recordNativeComboboxItemPointer(store, event);
+    },
+    onPointerCancel() {
+      pressedPointer.current = undefined;
+    }`),
+    );
     removeProperty(method("onMouseDown"));
-    removeProperty(method("onMouseUp"));
+    edits.push(
+      method("onMouseUp").replace(`onPointerMove(event) {
+      hoverNativeComboboxDrag(store, event);
+    },
+    onPointerUp(event) {
+      if (!releaseNativeComboboxDragItem(store, event, highlighted) || disabled || readOnly) return;
+      activateNativeComboboxItem(event.currentTarget, event);
+    }`),
+    );
+    replace(
+      "[itemProps, defaultProps, elementProps, getButtonProps]",
+      `[itemProps, defaultProps, elementProps, (props: HTMLProps) => {
+      const { onClick, ...rest } = getButtonProps(props);
+      return { ...rest, onClick(event: React.MouseEvent) {
+        if (!suppressNativeComboboxDragPress(store, event)) onClick?.(event as never);
+      } };
+    }]`,
+    );
     after(
       find("const element = useRenderElement('div', componentProps, $PARAMS);"),
       `

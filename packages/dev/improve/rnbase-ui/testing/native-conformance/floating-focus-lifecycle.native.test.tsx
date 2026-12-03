@@ -2,6 +2,8 @@ import * as React from "react";
 import { Button } from "@rnbase-ui/react/button";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Input } from "@rnbase-ui/react/input";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { focusFixtureInput, nativeBubble, nativePublicHost } from "#overlay-fixture";
@@ -32,6 +34,7 @@ interface FocusAppProps {
   initialFocus?: FocusOption;
   finalFocus?: FocusOption;
   autoFocus?: boolean;
+  children?: React.ReactNode;
   removeEditor?: boolean;
   removeTrigger?: boolean;
   restorePopup?: boolean;
@@ -45,6 +48,7 @@ function FocusApp({
   initialFocus,
   finalFocus,
   autoFocus,
+  children,
   removeEditor,
   removeTrigger,
   restorePopup,
@@ -109,7 +113,7 @@ function FocusApp({
                 Disabled
               </Button>
               {autoFocus && <Input testID="input" autoFocus />}
-
+              {children}
               <Button testID="one">close</Button>
               <Button testID="two">confirm</Button>
               {removeEditor && !removed && (
@@ -151,6 +155,22 @@ describe("FloatingFocusManager", () => {
         await toggle();
         expect(node("disabled")).toBeDisabled();
         await waitFor(() => expectRequests(requests, "one"));
+      });
+
+      it("default behavior focuses the checked radio in a named group", async () => {
+        const requests = observeFocusRequests();
+        await render(
+          <FocusApp>
+            <RadioGroup defaultValue="checked" name="group">
+              <Radio.Root value="unchecked" testID="radio-one" />
+              <Radio.Root value="checked" testID="radio-two" />
+            </RadioGroup>
+          </FocusApp>,
+        );
+        await toggle();
+        expect(node("radio-one")).not.toBeChecked();
+        expect(node("radio-two")).toBeChecked();
+        await waitFor(() => expectRequests(requests, "radio-two"));
       });
 
       it("respects autoFocus", async () => {
@@ -338,5 +358,43 @@ describe("FloatingFocusManager", () => {
       expectRequests(requests, "floating");
       expect(node("floating")).toBe(popup);
     });
+  });
+});
+
+describe("native radio initial focus", () => {
+  it("keeps a preceding control ahead of the checked radio", async () => {
+    const requests = observeFocusRequests();
+    await render(
+      <FocusApp>
+        <RadioGroup defaultValue="checked" name="group">
+          <Radio.Root value="unchecked" testID="radio-one" />
+          <Button testID="middle">Middle</Button>
+          <Radio.Root value="checked" testID="radio-two" />
+        </RadioGroup>
+      </FocusApp>,
+    );
+    await toggle();
+    await waitFor(() => expectRequests(requests, "middle"));
+  });
+
+  it("keeps an eligible radio ahead of the checked selection in another group", async () => {
+    const requests = observeFocusRequests();
+    await render(
+      <FocusApp>
+        <RadioGroup defaultValue="disabled" name="first">
+          <Radio.Root value="enabled" testID="first-enabled" />
+          <Radio.Root value="disabled" disabled testID="first-disabled" />
+        </RadioGroup>
+        <RadioGroup defaultValue="checked" name="second">
+          <Radio.Root value="unchecked" testID="second-unchecked" />
+          <Radio.Root value="checked" testID="second-checked" />
+        </RadioGroup>
+      </FocusApp>,
+    );
+    await toggle();
+    expect(node("first-disabled")).toBeChecked();
+    expect(node("first-disabled")).toBeDisabled();
+    expect(node("second-checked")).toBeChecked();
+    await waitFor(() => expectRequests(requests, "first-enabled"));
   });
 });

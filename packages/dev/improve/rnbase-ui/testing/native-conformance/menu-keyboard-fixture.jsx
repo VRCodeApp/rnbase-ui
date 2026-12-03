@@ -362,6 +362,14 @@ export async function activateMenuAccessibility(element, settle = true) {
   }
 }
 
+export async function activateStockAccessibility(element) {
+  const host = hostOf(element);
+  // Android's stock accessible View activates through click with only a native target tag.
+  await dispatchMenuDefaultClick(element, host, findNodeHandle(host));
+  await current.layout();
+  await deliverFocus();
+}
+
 export async function pressOutsideMenu(target, pressTarget) {
   const touch = { identifier: 0, pageX: 12, pageY: 12, timestamp: Date.now() };
   for (const [phase, touches] of [
@@ -410,9 +418,19 @@ function menuPointer(target, phase, fieldsOverride) {
   return event;
 }
 
-export async function sendMenuPointer(target, phase, fields) {
-  await fireEvent(target, phase, menuPointer(target, phase, fields));
+export function dispatchMenuPointerEnter(target) {
+  target.props.onPointerEnter(menuPointer(target, "pointerEnter"));
+}
+
+export async function emitMenuPointer(target, phase, fields) {
+  const event = menuPointer(target, phase, fields);
+  await fireEvent(target, phase, event);
   await current.layout();
+  return event.nativeEvent;
+}
+
+export async function sendMenuPointer(target, phase, fields) {
+  await emitMenuPointer(target, phase, fields);
 }
 
 export async function moveMenuPointer(target, fields) {

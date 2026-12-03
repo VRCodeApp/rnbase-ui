@@ -1,9 +1,10 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
-import { act, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { createRef, useState, type ComponentRef, type RefObject } from "react";
 import { Pressable, Text } from "react-native";
 
 const { renderFixture } = require("#fixture");
+const { collectionKeyEvent } = require("#collection-fixture");
 const { nativePublicHost } = require("#overlay-fixture");
 const {
   comboboxEditingRef,
@@ -101,6 +102,86 @@ function expectClosed() {
 }
 
 describe("<Combobox.Popup />", () => {
+  it("passes the close type of an item press to a finalFocus function", async () => {
+    const finalFocus = jest.fn(() => false as const);
+    const onOpenChange = jest.fn();
+    const onValueChange = jest.fn();
+    const { user } = await renderComboboxEditing(
+      renderFixture,
+      <Combobox.Root onOpenChange={onOpenChange} onValueChange={onValueChange}>
+        <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup testID="popup" finalFocus={finalFocus}>
+              <Combobox.List>
+                <Combobox.Item value="a">a</Combobox.Item>
+                <Combobox.Item value="b">b</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>,
+    );
+    const input = getInput();
+    await user.press(input);
+    const option = await screen.findByRole("option", { name: "a" });
+    const host = nativePublicHost(option);
+    const down = collectionKeyEvent({
+      pointerType: "mouse",
+      button: 0,
+      isPrimary: true,
+      target: host,
+      currentTarget: host,
+    });
+    down.type = down.nativeEvent.type = "pointerdown";
+    await fireEvent(option, "pointerDownCapture", down);
+    const mouse = collectionKeyEvent({ detail: 1, target: host, currentTarget: host });
+    mouse.type = mouse.nativeEvent.type = "press";
+
+    await fireEvent(option, "press", mouse);
+
+    await waitFor(expectClosed);
+    expect(finalFocus.mock.calls).toEqual([["mouse"]]);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange.mock.lastCall?.[0]).toBe("a");
+    expect(onOpenChange.mock.lastCall?.[1].event === mouse.nativeEvent).toBe(true);
+    expect(onOpenChange.mock.lastCall?.[1].reason).toBe("item-press");
+    expectComboboxHostFocus(input, true);
+
+    await focusComboboxHost(input);
+    await comboboxKeyDown(input, { key: "ArrowDown" });
+    await screen.findByRole("option", { name: "b" });
+    await comboboxKeyDown(input, { key: "ArrowDown" });
+    const enter = await comboboxKeyDown(input, { key: "Enter" });
+
+    await waitFor(expectClosed);
+    expect(finalFocus.mock.calls).toEqual([["mouse"], ["keyboard"]]);
+    expect(onValueChange).toHaveBeenCalledTimes(2);
+    expect(onOpenChange.mock.lastCall?.[1].event === enter.nativeEvent).toBe(true);
+    expect(onOpenChange.mock.lastCall?.[1].reason).toBe("item-press");
+    expectComboboxHostFocus(input, true);
+
+    await focusComboboxHost(input);
+    await comboboxKeyDown(input, { key: "ArrowDown" });
+    const firstOption = await screen.findByRole("option", { name: "a" });
+    await comboboxKeyDown(input, { key: "ArrowUp" });
+    await waitFor(() => expect(firstOption).toHaveProp("data-highlighted", ""));
+    const inputHost = nativePublicHost(input);
+    const submit = collectionKeyEvent({
+      text: input.props.value,
+      target: inputHost,
+      currentTarget: inputHost,
+    });
+    submit.type = submit.nativeEvent.type = "submitEditing";
+    await fireEvent(input, "submitEditing", submit);
+
+    await waitFor(expectClosed);
+    expect(finalFocus.mock.calls).toEqual([["mouse"], ["keyboard"], ["keyboard"]]);
+    expect(onValueChange).toHaveBeenCalledTimes(3);
+    expect(onOpenChange.mock.lastCall?.[1].event === submit.nativeEvent).toBe(true);
+    expectComboboxHostFocus(input, true);
+  });
+
   it("returns focus to an explicitly provided element when the popup closes", async () => {
     const onOpenChange = jest.fn();
     const onFinalFocus = jest.fn();

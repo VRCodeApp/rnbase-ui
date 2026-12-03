@@ -1,3 +1,6 @@
+const nativeServer = require("#selection-native-server");
+const { exactParameterTitles } = require("#upstream");
+
 const lanes = [
   require("#selection-collections"),
   require("#selection-collection-controls"),
@@ -11,6 +14,7 @@ const lanes = [
   require("#combobox-private-selection"),
   require("#selection-private-pointer"),
   require("#selection-focus-test-helpers"),
+  require("#selection-screen-reader"),
 ];
 
 function mergeCatalog(name, core) {
@@ -63,7 +67,7 @@ const behaviorCases = mergeCatalog("behaviorCases", {
   "unstable-use-media-query/index.test.tsx": [
     "useMediaQuery › subscribes to the provided matchMedia and updates on change",
   ],
-  "separator/Separator.test.tsx": ["<Separator /> › renders a div with the `separator` role"],
+  "separator/Separator.test.tsx": { exactParameterTitles },
   ...Object.fromEntries(
     Object.entries(rangeCases).map(([file, titles]) => [file, { except: titles }]),
   ),
@@ -278,11 +282,27 @@ const avatarResiduals = {
   },
 };
 
+for (const [file, fixtures] of Object.entries(nativeServer.dedicatedCases)) {
+  const existing = dedicatedCases[file] ?? {};
+  for (const fixture of Object.keys(fixtures)) {
+    if (Object.hasOwn(existing, fixture)) {
+      throw new Error(`Duplicate native server fixture: ${file} › ${fixture}`);
+    }
+  }
+  dedicatedCases[file] = { ...existing, ...fixtures };
+}
+
 module.exports = {
   behaviorCases,
   dedicatedCases,
   familyCases: [...familyCases, ...lanes.flatMap((lane) => lane.familyCases ?? [])],
   behaviorResiduals: [
+    {
+      file: "src/separator/Separator.test.tsx",
+      title: '<Separator /> › prop: orientation › sets aria-orientation="$orientation"',
+      remaining:
+        "Checks both orientation values on the rendered native separator host. Platform accessibility exposure of separator orientation remains unverified.",
+    },
     ...Object.entries(rangeLocaleCases).flatMap(([file, titles]) =>
       titles.map((title) => ({
         file: `src/${file}`,
@@ -305,6 +325,7 @@ module.exports = {
         remaining,
       })),
     ),
+    ...nativeServer.behaviorResiduals,
     ...lanes.flatMap((lane) => lane.behaviorResiduals ?? []),
   ],
   behaviorGaps: [
@@ -341,6 +362,7 @@ module.exports = {
       reason:
         "The browser fixture checks responsive HTML image request configuration or cached HTML image hydration.",
     })),
+    ...nativeServer.behaviorGaps,
     ...lanes.flatMap((lane) => lane.behaviorGaps ?? []),
   ],
   nativeContracts,

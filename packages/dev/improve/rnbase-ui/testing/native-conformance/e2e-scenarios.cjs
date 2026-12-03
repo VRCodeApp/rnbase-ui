@@ -3,14 +3,18 @@ module.exports = [
     title: "e2e › <Field /> › validationMode=onChange › <Field.Control />",
     renderer: "equivalent",
     residual:
-      "Browser input keystrokes and HTML constraint validation. Native IME delivery was not run.",
+      "The iOS simulator verifies native focus, each typed and deleted character, and each reported validation state. Browser key delivery, HTML constraint validation, and fixture URL navigation are separate.",
+    exactDeviceRuns: 1,
+    exactDeviceEvidence: "../device/upstream-e2e/validation-observations.json",
     relatedDeviceEvidence: "./field-radio-device.md",
   },
   {
     title: "e2e › <Field /> › validationMode=onChange › <Select />",
     renderer: "equivalent",
     residual:
-      "Physical option activation through a native host was not run for this exact sequence.",
+      "The iOS simulator verifies each native option touch and selection. Browser click and focus delivery, HTML constraint validation, and fixture URL navigation are separate.",
+    exactDeviceRuns: 1,
+    exactDeviceEvidence: "../device/upstream-e2e/validation-observations.json",
     relatedDeviceEvidence: "../device/select/README.md",
   },
   {

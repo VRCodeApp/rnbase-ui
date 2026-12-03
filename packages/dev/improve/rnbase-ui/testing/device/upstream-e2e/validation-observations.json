@@ -1,0 +1,886 @@
+{
+  "sourceCommit": "e13b080a24cd430719a9b6654142ea9ff9c37a32",
+  "packages": {
+    "react": "8bcb3abf0aeee13a4b17c1cbb0f6a0667ffc2bc5415d865a606846eb74fb7049",
+    "utils": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+  },
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "metro": {
+    "bundle": "http://127.0.0.1:8088/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "sourceMap": "http://127.0.0.1:8088/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "modules": {
+      "@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+      "field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
+      "field/control/FieldControl.native.js": "b53e0fe347170bf0a2e7241926cbe3c0121b95bcd26fd48c604de5a636850289",
+      "field/error/FieldError.native.js": "c7ad04c46d6d0a040cca7235e7dbaad58f6e19e2596bb6ca3d715ac62132e7d4",
+      "field/validity/FieldValidity.js": "0922a2e990efd01e2a611d84e53a7d461195fd462e4106ce6f562c3e6b93a051",
+      "@exports/select/index.js": "0502d8b0639a38a1e0426bcc35eeeeef316e808d1254072fa5f836e979a3d6f2",
+      "select/root/SelectRoot.native.js": "e94492e80a40720a5747e9b48839b1902abc5cfd3c2d8d10deac409facccf219",
+      "select/trigger/SelectTrigger.native.js": "fb40d20eeacbdea4682b0c693d3b6085dde9d94893fa6d6b85a51030db2f7e2b",
+      "select/item/SelectItem.native.js": "f0f6560374b3ae9f2fadbec6005fce18c6a21d7f66b0bbf1e7cf8cc9c2ac9524"
+    },
+    "fixtureSha256": "4be072b457dc81679fd0c5acd2a80fc5457595cbf1bb43bcd062b3a991e99de5"
+  },
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "cases": {
+    "field": {
+      "line": 70,
+      "initial": {
+        "state": {
+          "disabled": false,
+          "touched": false,
+          "dirty": false,
+          "valid": null,
+          "filled": false,
+          "focused": false
+        },
+        "validity": {
+          "valid": null,
+          "valueMissing": false,
+          "tooShort": false,
+          "customError": false
+        },
+        "hostFocus": false,
+        "focusedInput": false
+      },
+      "focus": {
+        "state": {
+          "disabled": false,
+          "touched": false,
+          "dirty": false,
+          "valid": null,
+          "filled": false,
+          "focused": true
+        },
+        "validity": {
+          "valid": null,
+          "valueMissing": false,
+          "tooShort": false,
+          "customError": false
+        },
+        "hostFocus": true,
+        "focusedInput": true,
+        "keyboard": {
+          "platform": "ios",
+          "action": "status",
+          "visible": false
+        },
+        "nativeInput": {
+          "identifier": "field-control",
+          "type": "TextField",
+          "focused": true,
+          "editable": true,
+          "hittable": true,
+          "rect": {
+            "x": 41,
+            "y": 168,
+            "width": 308,
+            "height": 40
+          }
+        }
+      },
+      "steps": [
+        {
+          "key": "a",
+          "value": "a",
+          "errors": ["tooShort error"],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "value": "a",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": false,
+            "filled": true,
+            "focused": true
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": false,
+            "tooShort": true,
+            "customError": false
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        },
+        {
+          "key": "Backspace",
+          "value": "",
+          "errors": ["valueMissing error"],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": false,
+            "valid": false,
+            "filled": false,
+            "focused": true
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": true,
+            "tooShort": false,
+            "customError": false
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        },
+        {
+          "key": "a",
+          "value": "a",
+          "errors": ["tooShort error"],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "value": "a",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": false,
+            "filled": true,
+            "focused": true
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": false,
+            "tooShort": true,
+            "customError": false
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        },
+        {
+          "key": "b",
+          "value": "ab",
+          "errors": ["tooShort error"],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "value": "ab",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": false,
+            "filled": true,
+            "focused": true
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": false,
+            "tooShort": true,
+            "customError": false
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        },
+        {
+          "key": "c",
+          "value": "abc",
+          "errors": [],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "value": "abc",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": true,
+            "filled": true,
+            "focused": true
+          },
+          "validity": {
+            "valid": true,
+            "valueMissing": false,
+            "tooShort": false,
+            "customError": false
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        },
+        {
+          "key": "d",
+          "value": "abcd",
+          "errors": ["custom error"],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "value": "abcd",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": false,
+            "filled": true,
+            "focused": true
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": false,
+            "tooShort": false,
+            "customError": true
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        },
+        {
+          "key": "Backspace",
+          "value": "abc",
+          "errors": [],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "value": "abc",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": true,
+            "filled": true,
+            "focused": true
+          },
+          "validity": {
+            "valid": true,
+            "valueMissing": false,
+            "tooShort": false,
+            "customError": false
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        },
+        {
+          "key": "Backspace",
+          "value": "ab",
+          "errors": ["tooShort error"],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "value": "ab",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": false,
+            "filled": true,
+            "focused": true
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": false,
+            "tooShort": true,
+            "customError": false
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        },
+        {
+          "key": "Backspace",
+          "value": "a",
+          "errors": ["tooShort error"],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "value": "a",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": false,
+            "filled": true,
+            "focused": true
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": false,
+            "tooShort": true,
+            "customError": false
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        },
+        {
+          "key": "Backspace",
+          "value": "",
+          "errors": ["valueMissing error"],
+          "nativeInput": {
+            "identifier": "field-control",
+            "type": "TextField",
+            "focused": true,
+            "editable": true,
+            "hittable": true,
+            "rect": {
+              "x": 41,
+              "y": 168,
+              "width": 308,
+              "height": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": false,
+            "valid": false,
+            "filled": false,
+            "focused": true
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": true,
+            "tooShort": false,
+            "customError": false
+          },
+          "hostFocus": true,
+          "focusedInput": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "focus"
+        },
+        {
+          "kind": "key",
+          "key": "a"
+        },
+        {
+          "kind": "edit",
+          "text": "a",
+          "count": 1
+        },
+        {
+          "kind": "key",
+          "key": "Backspace"
+        },
+        {
+          "kind": "edit",
+          "text": "",
+          "count": 2
+        },
+        {
+          "kind": "key",
+          "key": "a"
+        },
+        {
+          "kind": "edit",
+          "text": "a",
+          "count": 3
+        },
+        {
+          "kind": "key",
+          "key": "b"
+        },
+        {
+          "kind": "edit",
+          "text": "ab",
+          "count": 4
+        },
+        {
+          "kind": "key",
+          "key": "c"
+        },
+        {
+          "kind": "edit",
+          "text": "abc",
+          "count": 5
+        },
+        {
+          "kind": "key",
+          "key": "d"
+        },
+        {
+          "kind": "edit",
+          "text": "abcd",
+          "count": 6
+        },
+        {
+          "kind": "key",
+          "key": "Backspace"
+        },
+        {
+          "kind": "edit",
+          "text": "abc",
+          "count": 7
+        },
+        {
+          "kind": "key",
+          "key": "Backspace"
+        },
+        {
+          "kind": "edit",
+          "text": "ab",
+          "count": 8
+        },
+        {
+          "kind": "key",
+          "key": "Backspace"
+        },
+        {
+          "kind": "edit",
+          "text": "a",
+          "count": 9
+        },
+        {
+          "kind": "key",
+          "key": "Backspace"
+        },
+        {
+          "kind": "edit",
+          "text": "",
+          "count": 10
+        }
+      ],
+      "typingRoutes": [
+        "synthesized-first-responder",
+        "synthesized-first-responder",
+        "synthesized-first-responder",
+        "synthesized-first-responder",
+        "synthesized-first-responder",
+        "synthesized-first-responder",
+        "synthesized-first-responder",
+        "synthesized-first-responder",
+        "synthesized-first-responder",
+        "synthesized-first-responder"
+      ]
+    },
+    "select": {
+      "line": 116,
+      "initial": {
+        "state": {
+          "disabled": false,
+          "touched": false,
+          "dirty": false,
+          "valid": null,
+          "filled": false,
+          "focused": false
+        },
+        "validity": {
+          "valid": null,
+          "valueMissing": false,
+          "tooShort": false,
+          "customError": false
+        },
+        "hostFocus": null,
+        "focusedInput": false
+      },
+      "steps": [
+        {
+          "label": "one",
+          "errors": ["error one"],
+          "selectedOption": {
+            "identifier": "option-one",
+            "label": "one",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "width": 63.33333206176758,
+              "x": 163.3333282470703,
+              "y": 253,
+              "height": 35
+            }
+          },
+          "trigger": {
+            "identifier": "select-trigger",
+            "label": "one",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "x": 40,
+              "width": 310,
+              "height": 42,
+              "y": 167
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": false,
+            "filled": true,
+            "focused": false
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": false,
+            "tooShort": false,
+            "customError": true
+          },
+          "hostFocus": null,
+          "focusedInput": false
+        },
+        {
+          "label": "two",
+          "errors": [],
+          "selectedOption": {
+            "identifier": "option-two",
+            "label": "two",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "width": 63.33333206176758,
+              "y": 288,
+              "height": 35,
+              "x": 163.3333282470703
+            }
+          },
+          "trigger": {
+            "identifier": "select-trigger",
+            "label": "two",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "x": 40,
+              "width": 310,
+              "height": 42,
+              "y": 167
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": true,
+            "filled": true,
+            "focused": false
+          },
+          "validity": {
+            "valid": true,
+            "valueMissing": false,
+            "tooShort": false,
+            "customError": false
+          },
+          "hostFocus": null,
+          "focusedInput": false
+        },
+        {
+          "label": "select",
+          "errors": ["valueMissing error"],
+          "selectedOption": {
+            "identifier": "option-select",
+            "label": "select",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "y": 218,
+              "height": 35,
+              "x": 163.3333282470703,
+              "width": 63.33333206176758
+            }
+          },
+          "trigger": {
+            "identifier": "select-trigger",
+            "label": "select",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "y": 167,
+              "width": 310,
+              "height": 42,
+              "x": 40
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": false,
+            "valid": false,
+            "filled": false,
+            "focused": false
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": true,
+            "tooShort": false,
+            "customError": false
+          },
+          "hostFocus": null,
+          "focusedInput": false
+        },
+        {
+          "label": "three",
+          "errors": ["error three"],
+          "selectedOption": {
+            "identifier": "option-three",
+            "label": "three",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "x": 163.3333282470703,
+              "y": 323,
+              "height": 35,
+              "width": 63.33333206176758
+            }
+          },
+          "trigger": {
+            "identifier": "select-trigger",
+            "label": "three",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "x": 40,
+              "height": 42,
+              "width": 310,
+              "y": 167
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": false,
+            "filled": true,
+            "focused": false
+          },
+          "validity": {
+            "valid": false,
+            "valueMissing": false,
+            "tooShort": false,
+            "customError": true
+          },
+          "hostFocus": null,
+          "focusedInput": false
+        },
+        {
+          "label": "four",
+          "errors": [],
+          "selectedOption": {
+            "identifier": "option-four",
+            "label": "four",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "y": 358,
+              "height": 35,
+              "x": 163.3333282470703,
+              "width": 63.33333206176758
+            }
+          },
+          "trigger": {
+            "identifier": "select-trigger",
+            "label": "four",
+            "type": "Other",
+            "hittable": true,
+            "rect": {
+              "x": 40,
+              "y": 167,
+              "height": 42,
+              "width": 310
+            }
+          },
+          "state": {
+            "disabled": false,
+            "touched": false,
+            "dirty": true,
+            "valid": true,
+            "filled": true,
+            "focused": false
+          },
+          "validity": {
+            "valid": true,
+            "valueMissing": false,
+            "tooShort": false,
+            "customError": false
+          },
+          "hostFocus": null,
+          "focusedInput": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "open",
+          "value": true,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "option-touch",
+          "value": "one"
+        },
+        {
+          "kind": "select",
+          "value": "one",
+          "reason": "item-press"
+        },
+        {
+          "kind": "open",
+          "value": false,
+          "reason": "item-press"
+        },
+        {
+          "kind": "open",
+          "value": true,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "option-touch",
+          "value": "two"
+        },
+        {
+          "kind": "select",
+          "value": "two",
+          "reason": "item-press"
+        },
+        {
+          "kind": "open",
+          "value": false,
+          "reason": "item-press"
+        },
+        {
+          "kind": "open",
+          "value": true,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "option-touch",
+          "value": null
+        },
+        {
+          "kind": "select",
+          "value": null,
+          "reason": "item-press"
+        },
+        {
+          "kind": "open",
+          "value": false,
+          "reason": "item-press"
+        },
+        {
+          "kind": "open",
+          "value": true,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "option-touch",
+          "value": "three"
+        },
+        {
+          "kind": "select",
+          "value": "three",
+          "reason": "item-press"
+        },
+        {
+          "kind": "open",
+          "value": false,
+          "reason": "item-press"
+        },
+        {
+          "kind": "open",
+          "value": true,
+          "reason": "trigger-press"
+        },
+        {
+          "kind": "option-touch",
+          "value": "four"
+        },
+        {
+          "kind": "select",
+          "value": "four",
+          "reason": "item-press"
+        },
+        {
+          "kind": "open",
+          "value": false,
+          "reason": "item-press"
+        }
+      ]
+    }
+  }
+}

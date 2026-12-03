@@ -130,11 +130,11 @@ const behaviorResiduals = [
   ["matches when focus is within floating", typeaheadFocus],
   [
     "skips hidden items when matching with elementsRef",
-    "Checks native hidden item metadata with a display:none host. The fixture registers the hidden flag directly; the public item render paths do not derive it from the host style.",
+    "Checks native hidden item metadata with a display:none host. This private fixture registers the hidden flag directly. The public Menu.Item tests cover deriving it from a display:none style.",
   ],
   [
     "does not let hidden double-letter items block rapid cycling with elementsRef",
-    "Checks a hidden item's effect on cycling through native registration. The fixture registers the hidden flag directly; the public item render paths do not derive it from the host style.",
+    "Checks a hidden item's effect on cycling through native registration. This private fixture registers the hidden flag directly. The public Menu.Item tests cover deriving it from a display:none style.",
   ],
   [
     "skips visibility:hidden items when matching with elementsRef",

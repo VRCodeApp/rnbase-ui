@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 const { renderFixture } = require("#fixture");
 const { collectionKeyEvent } = require("#collection-fixture");
-const { nativePublicHost } = require("#overlay-fixture");
+const { nativeBubble, nativePublicHost } = require("#overlay-fixture");
 const {
   comboboxEditingRef,
   comboboxKeyDown,
@@ -71,6 +71,82 @@ describe("<Combobox.ChipRemove />", () => {
   });
 
   describe("interaction behavior", () => {
+    it("allows click and keyboard events to propagate when requested", async () => {
+      const onChipClick = jest.fn();
+      const onChipKeyDown = jest.fn();
+      const onRemoveClick = jest.fn();
+      const onValueChange = jest.fn<void, Parameters<ValueChange>>();
+      onValueChange.mockImplementation((_value, details) => details.allowPropagation());
+      await renderComboboxEditing(
+        renderFixture,
+        <Combobox.Root multiple defaultValue={["apple"]} onValueChange={onValueChange}>
+          <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+          <Combobox.Chips>
+            <Combobox.Chip testID="chip" onClick={onChipClick} onKeyDown={onChipKeyDown}>
+              apple
+              <Combobox.ChipRemove
+                testID="remove"
+                ref={comboboxEditingRef("remove", false)}
+                onClick={onRemoveClick}
+              >
+                ×
+              </Combobox.ChipRemove>
+            </Combobox.Chip>
+          </Combobox.Chips>
+        </Combobox.Root>,
+      );
+      const remove = screen.getByTestId("remove");
+      const chip = screen.getByTestId("chip");
+      const removeHost = nativePublicHost(remove);
+      const chipHost = nativePublicHost(chip);
+      const chipClickTargets: unknown[] = [];
+      const chipKeyTargets: unknown[] = [];
+      onChipClick.mockImplementation((event) => {
+        chipClickTargets.push(event.currentTarget);
+      });
+      onChipKeyDown.mockImplementation((event) => {
+        chipKeyTargets.push(event.currentTarget);
+      });
+      const click = collectionKeyEvent({ target: removeHost, currentTarget: removeHost });
+      click.type = click.nativeEvent.type = "press";
+
+      await fireEvent(remove, "press", click);
+      let ancestor = remove.parent;
+      while (ancestor && ancestor !== chip) ancestor = ancestor.parent;
+      expect(ancestor).toBe(chip);
+      if (!click.isPropagationStopped()) {
+        click.currentTarget = chipHost;
+        await fireEvent(chip, "press", click);
+      }
+
+      expect(onRemoveClick).toHaveBeenCalledTimes(1);
+      expect(onChipClick).toHaveBeenCalledTimes(1);
+      expect(chipClickTargets.every((target) => target === chipHost)).toBe(true);
+      expect(onChipClick.mock.lastCall?.[0].nativeEvent === click.nativeEvent).toBe(true);
+      expect(onChipClick.mock.lastCall?.[0].nativeEvent.target === removeHost).toBe(true);
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange.mock.lastCall?.[1].event === click.nativeEvent).toBe(true);
+      expect(onValueChange.mock.lastCall?.[1].isPropagationAllowed).toBe(true);
+
+      await focusComboboxHost(remove);
+      const key = collectionKeyEvent({
+        key: "Enter",
+        target: removeHost,
+        currentTarget: removeHost,
+      });
+      await nativeBubble(remove, "onKeyDown", key);
+
+      expect(onChipKeyDown).toHaveBeenCalledTimes(1);
+      expect(chipKeyTargets.every((target) => target === chipHost)).toBe(true);
+      expect(onChipKeyDown.mock.lastCall?.[0].nativeEvent === key.nativeEvent).toBe(true);
+      expect(onValueChange).toHaveBeenCalledTimes(2);
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        [],
+        expect.objectContaining({ reason: "chip-remove-press", isPropagationAllowed: true }),
+      );
+      expect(onValueChange.mock.lastCall?.[1].event === key.nativeEvent).toBe(true);
+    });
+
     it.each([{ disabled: true }, { readOnly: true }])(
       "ignores click and keyboard activation on a non-native button: %o",
       async (rootProps) => {

@@ -2,12 +2,17 @@ import * as React from "react";
 import { Button } from "@rnbase-ui/react/button";
 import { Select } from "@rnbase-ui/react/select";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { nativeClock } from "#overlay-fixture";
 import {
+  Animated,
   DeviceEventEmitter,
   Dimensions,
+  Easing,
   ScrollView,
   StyleSheet,
+  Text,
   View,
+  type ViewProps,
   type ViewStyle,
 } from "react-native";
 
@@ -66,6 +71,19 @@ function measuredViewport(
   let lastHost: object | null = null;
   let offset = 0;
   const scroll = jest.fn();
+  async function reportScroll(contentHeight: number, targetOffset: number) {
+    const list = node("list");
+    offset = targetOffset;
+    await act(() =>
+      list.props.onScroll({
+        nativeEvent: {
+          contentOffset: { x: 0, y: targetOffset },
+          contentSize: { width, height: contentHeight },
+          layoutMeasurement: { width, height: viewportHeight() },
+        },
+      }),
+    );
+  }
   const dispatched = jest.mocked(dispatchCommand);
   dispatched.mockImplementation((target: object, command: string, args: unknown[]) => {
     if (command !== "scrollTo") return;
@@ -98,20 +116,11 @@ function measuredViewport(
         );
     },
     async report(contentHeight: number, targetOffset = offset) {
-      const list = node("list");
-      const height = viewportHeight();
       offset = targetOffset;
-      await fireEvent.layout(list, { x: 0, y: 0, width, height });
-      await act(() =>
-        list.props.onScroll({
-          nativeEvent: {
-            contentOffset: { x: 0, y: targetOffset },
-            contentSize: { width, height: contentHeight },
-            layoutMeasurement: { width, height },
-          },
-        }),
-      );
+      await fireEvent.layout(node("list"), { x: 0, y: 0, width, height: viewportHeight() });
+      await reportScroll(contentHeight, targetOffset);
     },
+    reportScroll,
     async contentChanged(contentHeight: number) {
       // ScrollView emits onContentSizeChange from its native content wrapper's layout.
       const content = node("list").children.find((child) => typeof child !== "string");
@@ -832,6 +841,77 @@ describe("<Select.Root />", () => {
       await viewport.report(60.6, 0.2);
       expect(node("down")).toHaveProp("data-visible", "");
       expect(node("up")).not.toHaveProp("data-visible");
+    });
+  });
+
+  describe("scroll arrows", () => {
+    nativeClock.withFakeTimers({ doNotFake: ["queueMicrotask"] });
+
+    it("keeps a scroll arrow mounted while its exit animation runs", async () => {
+      const viewport = measuredViewport(60, 20);
+      const opacity = new Animated.Value(1);
+      let currentOpacity = 1;
+      opacity.addListener(({ value }) => (currentOpacity = value));
+      const finished = jest.fn();
+      const onExit = (complete: () => void) => {
+        const animation = Animated.timing(opacity, {
+          toValue: 0,
+          duration: 100,
+          easing: (time) => Easing.linear(time),
+          useNativeDriver: false,
+        });
+        animation.start(({ finished: didFinish }) => {
+          finished(didFinish);
+          if (didFinish) complete();
+        });
+        return () => animation.stop();
+      };
+      await render(
+        <Select.Root open>
+          <Select.Trigger>Open</Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner anchor={anchor} alignItemWithTrigger={false}>
+              <Select.Popup>
+                <Select.List testID="list" render={<ScrollView ref={viewport.ref} />}>
+                  <Select.Item value="one">One</Select.Item>
+                  <Select.Item value="two">Two</Select.Item>
+                  <Select.Item value="three">Three</Select.Item>
+                </Select.List>
+                <Select.ScrollDownArrow
+                  testID="scroll-arrow"
+                  onExit={onExit}
+                  render={({ children, style, ...props }: ViewProps) => (
+                    <Animated.View {...props} style={[style, { opacity }]}>
+                      <Text>{children}</Text>
+                    </Animated.View>
+                  )}
+                />
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>,
+      );
+      await viewport.report(100, 0);
+      const arrow = node("scroll-arrow");
+      expect(arrow).toHaveProp("data-visible", "");
+
+      await viewport.reportScroll(100, 40);
+      expect(node("scroll-arrow")).toBe(arrow);
+      expect(arrow).toHaveProp("data-ending-style", "");
+      expect(arrow).not.toHaveProp("data-visible");
+      expect(arrow).not.toHaveStyle({ display: "none" });
+      expect(arrow).toHaveProp("pointerEvents", "none");
+      expect(finished).not.toHaveBeenCalled();
+
+      await nativeClock.tickAsync(50);
+      expect(node("scroll-arrow")).toBe(arrow);
+      expect(finished).not.toHaveBeenCalled();
+      expect(currentOpacity).toBeGreaterThan(0);
+      expect(currentOpacity).toBeLessThan(1);
+      await nativeClock.tickAsync(66);
+      expect(finished.mock.calls).toEqual([[true]]);
+      expect(currentOpacity).toBe(0);
+      expect(screen.queryByTestId("scroll-arrow", { includeHiddenElements: true })).toBeNull();
     });
   });
 

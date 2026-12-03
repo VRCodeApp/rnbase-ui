@@ -1,6 +1,6 @@
 const focusDismiss = require("#private-focus-dismiss-selection");
 const ts = require("typescript-js");
-const { arrayLiteralOf, callName, findAll } = require("#upstream");
+const { callName, exactParameterTitles, findAll } = require("#upstream");
 
 const pathPrefix = "utils/popups/";
 // The generated fixture is one level below the selection files.
@@ -206,36 +206,6 @@ function viewportEdits(source) {
     [test.getStart(), test.getStart(), "async "],
     replace(measurement[0], "await measureViewportTriggerOffset(from, to)"),
   ];
-}
-
-function literalLabel(node) {
-  if (node && ts.isStringLiteralLike(node)) return node.text;
-  if (node && ts.isArrayLiteralExpression(node) && node.elements.every(ts.isStringLiteralLike)) {
-    return `[${node.elements.map((value) => JSON.stringify(value.text)).join(", ")}]`;
-  }
-  const text = node?.getText();
-  if (text && /^(null|undefined|-?\d+(\.\d+)?)$/.test(text)) return text;
-  throw new Error(`Review the popup utility parameter label ${text}`);
-}
-
-// Derive each expected Jest label from the pinned literal table. A renamed, repeated, or
-// missing row must be visible to the inventory audit even when the run count is unchanged.
-function exactParameterTitles(node, title, source) {
-  if (callName(node.expression) !== "it.each") return undefined;
-  const table = arrayLiteralOf(node.expression.arguments[0], source);
-  if (!table) throw new Error(`Review the popup utility parameter table for ${title}`);
-  return table.elements.map((row) => {
-    if (ts.isArrayLiteralExpression(row)) {
-      return title.replace("%s", () => literalLabel(row.elements[0]));
-    }
-    return title.replace(/\$([\w.]+)/g, (_placeholder, key) => {
-      const value = key.split(".").reduce((object, property) => {
-        if (!object || !ts.isObjectLiteralExpression(object)) return undefined;
-        return object.properties.find((entry) => entry.name?.getText() === property)?.initializer;
-      }, row);
-      return literalLabel(value);
-    });
-  });
 }
 
 const layoutEffect = { "@base-ui/utils/useIsoLayoutEffect": "@rnbase-ui/utils/useIsoLayoutEffect" };

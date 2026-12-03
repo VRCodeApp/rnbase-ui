@@ -1,0 +1,384 @@
+{
+  "packageSource": "051116d9df171739f1a1633c1514d505bb8eeb93",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "fixtureSha256": "3d6cca79af6fcb864cb3c8d03e2e4420feaec0c55748ef57ecba3aa3d0eff082",
+  "archiveSha256": {
+    "rnbase-ui-react-0.1.0.tgz": "8575dd3022ea10b0779c67aadaea82d3c9b1311269f96b166411e926d69774bc",
+    "rnbase-ui-utils-0.1.0.tgz": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+  },
+  "runtime": {
+    "platform": "iOS",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "reactNative": "0.88.1",
+    "renderer": "Fabric"
+  },
+  "popupLine410": {
+    "rtl": {
+      "name": "inline alignment",
+      "direction": "rtl",
+      "side": "none",
+      "triggerRect": {
+        "x": 100,
+        "y": 280,
+        "width": 160,
+        "height": 30
+      },
+      "valueRect": {
+        "x": 128,
+        "y": 280,
+        "width": 120,
+        "height": 30
+      },
+      "positionerRect": {
+        "x": 68,
+        "y": 280,
+        "width": 180,
+        "height": 60
+      },
+      "itemRect": {
+        "x": 107,
+        "y": 286.66666650772095,
+        "width": 141,
+        "height": 17
+      },
+      "leftDelta": 21,
+      "rightDelta": 0
+    },
+    "ltr": {
+      "name": "inline alignment",
+      "direction": "ltr",
+      "side": "none",
+      "triggerRect": {
+        "x": 100,
+        "y": 280,
+        "width": 160,
+        "height": 30
+      },
+      "valueRect": {
+        "x": 112,
+        "y": 280,
+        "width": 120,
+        "height": 30
+      },
+      "positionerRect": {
+        "x": 102,
+        "y": 280,
+        "width": 180,
+        "height": 60
+      },
+      "itemRect": {
+        "x": 112,
+        "y": 286.66666650772095,
+        "width": 141,
+        "height": 17
+      },
+      "leftDelta": 0,
+      "rightDelta": 21
+    }
+  },
+  "rootLine2450": [
+    {
+      "strict": false,
+      "modal": true,
+      "opening": "trigger-press",
+      "viewportEvent": {
+        "offset": 20,
+        "height": 50,
+        "content": 100
+      },
+      "closeReason": "trigger-press",
+      "arrowsVisibleBeforeClose": [],
+      "arrowsClearedBeforeUnmount": [],
+      "listRetainedUntilUnmount": true
+    },
+    {
+      "strict": true,
+      "modal": true,
+      "opening": "trigger-press",
+      "viewportEvent": {
+        "offset": 20,
+        "height": 50,
+        "content": 100
+      },
+      "closeReason": "trigger-press",
+      "arrowsVisibleBeforeClose": [],
+      "arrowsClearedBeforeUnmount": [],
+      "listRetainedUntilUnmount": true
+    },
+    {
+      "strict": false,
+      "modal": false,
+      "opening": "trigger-press",
+      "viewportEvent": {
+        "offset": 20,
+        "height": 50,
+        "content": 100
+      },
+      "closeReason": "trigger-press",
+      "arrowsVisibleBeforeClose": [],
+      "arrowsClearedBeforeUnmount": [],
+      "listRetainedUntilUnmount": true
+    },
+    {
+      "strict": true,
+      "modal": false,
+      "opening": "trigger-press",
+      "viewportEvent": {
+        "offset": 20,
+        "height": 50,
+        "content": 100
+      },
+      "closeReason": "trigger-press",
+      "arrowsVisibleBeforeClose": [],
+      "arrowsClearedBeforeUnmount": [],
+      "listRetainedUntilUnmount": true
+    },
+    {
+      "strict": false,
+      "modal": false,
+      "opening": "controlled",
+      "viewportEvent": {
+        "offset": 20,
+        "height": 50,
+        "content": 100
+      },
+      "closeReason": "trigger-press",
+      "arrowsVisibleBeforeClose": ["down", "up"],
+      "arrowsClearedBeforeUnmount": ["down", "up"],
+      "listRetainedUntilUnmount": true
+    },
+    {
+      "strict": true,
+      "modal": false,
+      "opening": "controlled",
+      "viewportEvent": {
+        "offset": 20,
+        "height": 50,
+        "content": 100
+      },
+      "closeReason": "trigger-press",
+      "arrowsVisibleBeforeClose": ["down", "up"],
+      "arrowsClearedBeforeUnmount": ["down", "up"],
+      "listRetainedUntilUnmount": true
+    },
+    {
+      "strict": false,
+      "modal": true,
+      "opening": "controlled",
+      "viewportEvent": {
+        "offset": 20,
+        "height": 50,
+        "content": 100
+      },
+      "closeReason": "trigger-press",
+      "arrowsVisibleBeforeClose": ["down", "up"],
+      "arrowsClearedBeforeUnmount": ["down", "up"],
+      "listRetainedUntilUnmount": true
+    },
+    {
+      "strict": true,
+      "modal": true,
+      "opening": "controlled",
+      "viewportEvent": {
+        "offset": 20,
+        "height": 50,
+        "content": 100
+      },
+      "closeReason": "trigger-press",
+      "arrowsVisibleBeforeClose": ["down", "up"],
+      "arrowsClearedBeforeUnmount": ["down", "up"],
+      "listRetainedUntilUnmount": true
+    }
+  ],
+  "rootLine7358": {
+    "editorHidStatus": 0,
+    "triggerHidStatus": 0,
+    "editorSelectionBeforeHid": {
+      "name": "editor selection",
+      "start": 0,
+      "end": 0
+    },
+    "editorSelectionAfterHid": [
+      {
+        "name": "editor selection",
+        "start": 6,
+        "end": 6
+      }
+    ],
+    "editorSelectionDuringTriggerHid": [
+      {
+        "name": "editor selection",
+        "start": 13,
+        "end": 13
+      }
+    ],
+    "editorStillFocusedAfterTriggerRequest": true,
+    "triggerKeysObservedAfterHid": [],
+    "triggerFocusRequested": true,
+    "popupOpenedAfterHid": false,
+    "focusEvents": [],
+    "fixtureDispatchedGeometry": {
+      "open": {
+        "name": "geometry",
+        "stage": "open",
+        "mode": "hardware",
+        "active": 1,
+        "offset": 0,
+        "side": "none",
+        "triggerRect": {
+          "x": 20,
+          "y": 654,
+          "width": 160,
+          "height": 30
+        },
+        "positionerRect": {
+          "x": 20,
+          "y": 624,
+          "width": 180,
+          "height": 220
+        },
+        "viewportRect": {
+          "x": 20,
+          "y": 624,
+          "width": 180,
+          "height": 220
+        },
+        "items": {
+          "0": {
+            "x": 20,
+            "y": 624,
+            "width": 180,
+            "height": 30
+          },
+          "1": {
+            "x": 20,
+            "y": 654,
+            "width": 180,
+            "height": 30
+          },
+          "9": {
+            "x": 20,
+            "y": 894,
+            "width": 180,
+            "height": 30
+          },
+          "25": {
+            "x": 20,
+            "y": 1374,
+            "width": 180,
+            "height": 30
+          }
+        }
+      },
+      "nine": {
+        "name": "geometry",
+        "stage": "nine",
+        "mode": "hardware",
+        "active": 9,
+        "offset": 0,
+        "side": "none",
+        "triggerRect": {
+          "x": 20,
+          "y": 654,
+          "width": 160,
+          "height": 30
+        },
+        "positionerRect": {
+          "x": 20,
+          "y": 544,
+          "width": 180,
+          "height": 300
+        },
+        "viewportRect": {
+          "x": 20,
+          "y": 544,
+          "width": 180,
+          "height": 300
+        },
+        "items": {
+          "0": {
+            "x": 20,
+            "y": 544,
+            "width": 180,
+            "height": 30
+          },
+          "1": {
+            "x": 20,
+            "y": 574,
+            "width": 180,
+            "height": 30
+          },
+          "9": {
+            "x": 20,
+            "y": 814,
+            "width": 180,
+            "height": 30
+          },
+          "25": {
+            "x": 20,
+            "y": 1294,
+            "width": 180,
+            "height": 30
+          }
+        }
+      },
+      "twenty-five": {
+        "name": "geometry",
+        "stage": "twenty-five",
+        "mode": "hardware",
+        "active": 25,
+        "offset": 380,
+        "side": "none",
+        "triggerRect": {
+          "x": 20,
+          "y": 654,
+          "width": 160,
+          "height": 30
+        },
+        "positionerRect": {
+          "x": 20,
+          "y": 444,
+          "width": 180,
+          "height": 400
+        },
+        "viewportRect": {
+          "x": 20,
+          "y": 444,
+          "width": 180,
+          "height": 400
+        },
+        "items": {
+          "0": {
+            "x": 20,
+            "y": 64,
+            "width": 180,
+            "height": 30
+          },
+          "1": {
+            "x": 20,
+            "y": 94,
+            "width": 180,
+            "height": 30
+          },
+          "9": {
+            "x": 20,
+            "y": 334,
+            "width": 180,
+            "height": 30
+          },
+          "25": {
+            "x": 20,
+            "y": 814,
+            "width": 180,
+            "height": 30
+          }
+        }
+      }
+    },
+    "standardCompanionStatuses": {
+      "editor": 1,
+      "trigger": 1
+    }
+  }
+}
