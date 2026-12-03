@@ -14,6 +14,7 @@ def dependencyJars = providers.gradleProperty('dependencyJars')
 def robolectricSdk = providers.gradleProperty('robolectricSdk')
 def receipt = layout.buildDirectory.file('wheel-events.json')
 def parentReceipt = layout.buildDirectory.file('wheel-parent-events.json')
+def scrollAreaReceipt = layout.buildDirectory.file('scroll-area-wheel-events.json')
 
 tasks.register('unpackWheelManager', Sync) {
     from(tarTree(resources.gzip(tarball.get()))) {
@@ -46,7 +47,8 @@ test {
     systemProperty 'robolectric.dependency.dir', robolectricSdk.get()
     systemProperty 'rnbase.wheel.receipt', receipt.get().asFile.absolutePath
     systemProperty 'rnbase.wheel.parentReceipt', parentReceipt.get().asFile.absolutePath
-    outputs.files receipt, parentReceipt
+    systemProperty 'rnbase.wheel.scrollAreaReceipt', scrollAreaReceipt.get().asFile.absolutePath
+    outputs.files receipt, parentReceipt, scrollAreaReceipt
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'

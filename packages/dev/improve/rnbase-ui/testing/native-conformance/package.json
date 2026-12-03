@@ -48,6 +48,7 @@
     "#overlay-behavior": "./overlay-behavior.cjs",
     "#overlay-fixture": "./overlay-fixture.jsx",
     "#responder-fixture": "./responder-fixture.ts",
+    "#scroll-area-wheel-events": "./android-number-field-wheel/scroll-area-wheel-events.json",
     "#screen-reader-device-fixture": "./screen-reader-device-fixture.tsx",
     "#overlay-gaps": "./overlay-gaps.cjs",
     "#private-list-navigation-fixture": "./private-list-navigation-fixture.jsx",

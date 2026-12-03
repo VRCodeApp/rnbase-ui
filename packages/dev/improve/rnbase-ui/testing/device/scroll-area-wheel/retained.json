@@ -1,0 +1,35 @@
+{
+  "api": 36,
+  "avd": "stim-app",
+  "applicationId": "com.helloworld",
+  "reactNative": "0.88.1",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "wheelManagerAvailable": false,
+  "apkSha256BeforeAndAfter": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+  "initialReactArchiveSha256": "09aecefd4c133e2fb4c248c019c8b81c947db15ec7f87fd24a2d47d51ef3f56e",
+  "jvmReactArchiveSha256": "51b18785587613090d7e96feab8b0c176a843edf7965033da55e014f5c6fe2e9",
+  "stagedNativeJavaScriptMatchesJvmArchive": true,
+  "utilsArchiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+  "androidBundleSha256": "7020c1e20fe56f636c2d35092f8ea3eeb31f5d83a80afea34c2420858f1fc124",
+  "stockFallback": [
+    { "mode": "vertical", "axis": "VSCROLL", "value": -1, "viewportY": [400, 464] },
+    {
+      "mode": "vertical",
+      "axis": "VSCROLL",
+      "value": -1,
+      "viewportY": [800, 800],
+      "ancestorY": [0, 64]
+    },
+    { "mode": "rtl", "axis": "HSCROLL", "value": 1, "viewportX": [800, 800] },
+    { "mode": "rtl", "axis": "HSCROLL", "value": -1, "viewportX": [800, 736] },
+    {
+      "mode": "both",
+      "trackAxis": "x",
+      "axis": "VSCROLL",
+      "value": -1,
+      "viewportX": [0, 0],
+      "viewportY": [400, 464]
+    },
+    { "mode": "both", "gesture": "touch pan", "viewportY": [464, 512.3809814453125] }
+  ]
+}

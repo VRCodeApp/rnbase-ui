@@ -1,0 +1,347 @@
+{
+  "781": [
+    {
+      "axis": "x",
+      "rtl": true,
+      "before": 0,
+      "after": 50,
+      "deltaX": -50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": true,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    }
+  ],
+  "789": [
+    {
+      "axis": "x",
+      "rtl": false,
+      "before": 0,
+      "after": 0,
+      "deltaX": -50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 30,
+      "ancestorY": 80,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 0
+    },
+    {
+      "axis": "x",
+      "rtl": false,
+      "before": 790,
+      "after": 800,
+      "deltaX": 50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": true,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    },
+    {
+      "axis": "x",
+      "rtl": false,
+      "before": 800,
+      "after": 800,
+      "deltaX": 50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 130,
+      "ancestorY": 80,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 0
+    }
+  ],
+  "803": [
+    {
+      "axis": "x",
+      "rtl": true,
+      "before": 0,
+      "after": 0,
+      "deltaX": 50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 130,
+      "ancestorY": 80,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 0
+    },
+    {
+      "axis": "x",
+      "rtl": true,
+      "before": 100,
+      "after": 50,
+      "deltaX": 50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": true,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    },
+    {
+      "axis": "x",
+      "rtl": true,
+      "before": 790,
+      "after": 800,
+      "deltaX": -50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": true,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    },
+    {
+      "axis": "x",
+      "rtl": true,
+      "before": 800,
+      "after": 800,
+      "deltaX": -50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 30,
+      "ancestorY": 80,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 0
+    },
+    {
+      "axis": "x",
+      "rtl": true,
+      "before": 10,
+      "after": 0,
+      "deltaX": 50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": true,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    }
+  ],
+  "825": [
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 0,
+      "after": 0,
+      "deltaX": 0,
+      "deltaY": -50,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 30,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 1
+    },
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 790,
+      "after": 800,
+      "deltaX": 0,
+      "deltaY": 50,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": false,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    },
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 800,
+      "after": 800,
+      "deltaX": 0,
+      "deltaY": 50,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 130,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 1
+    }
+  ],
+  "839": [
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 400,
+      "after": 450,
+      "deltaX": 0,
+      "deltaY": 50,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": false,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    },
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 800,
+      "after": 800,
+      "deltaX": 0,
+      "deltaY": 50,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 130,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 1
+    },
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 0,
+      "after": 0,
+      "deltaX": 0,
+      "deltaY": -50,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 30,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 1
+    }
+  ],
+  "856": [
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 400,
+      "after": 400,
+      "deltaX": 0,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 1
+    }
+  ],
+  "867": [
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 400,
+      "after": 400,
+      "deltaX": 0,
+      "deltaY": 50,
+      "ctrlKey": true,
+      "ancestorX": 80,
+      "ancestorY": 130,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 1
+    }
+  ],
+  "878": [
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 0,
+      "after": 50,
+      "deltaX": 0,
+      "deltaY": 50,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": false,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    }
+  ],
+  "886": [
+    {
+      "axis": "x",
+      "rtl": false,
+      "before": 0,
+      "after": 50,
+      "deltaX": 50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": true,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    }
+  ],
+  "894": [
+    {
+      "axis": "y",
+      "rtl": false,
+      "before": 800,
+      "after": 800,
+      "deltaX": 0,
+      "deltaY": 50,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 130,
+      "ancestorCallsX": 1,
+      "ancestorCallsY": 1
+    }
+  ],
+  "905": [
+    {
+      "axis": "x",
+      "rtl": true,
+      "before": 0,
+      "after": 50,
+      "deltaX": -50,
+      "deltaY": 0,
+      "ctrlKey": false,
+      "ancestorX": 80,
+      "ancestorY": 80,
+      "ancestorCallsX": 0,
+      "ancestorCallsY": 0,
+      "event": {
+        "horizontal": true,
+        "viewportTag": 25,
+        "trackTag": 23
+      }
+    }
+  ]
+}

@@ -52,6 +52,35 @@ const numberFieldWheelCases = [
   "<NumberField /> › prop: allowWheelScrub › syncs the visible input value when using the mouse wheel after pasting",
 ];
 
+const scrollbarWheelOriginals = {
+  "allows horizontal scrolling away from the RTL start edge":
+    "The Android viewport moves 50 points toward the RTL end. Negative DOM scrollLeft remains a browser convention.",
+  "clamps horizontal LTR wheel scrolling at both edges":
+    "The Android viewport clamps at 0 and 800. The horizontal ancestor moves in the requested direction for each outward tick.",
+  "clamps horizontal RTL wheel scrolling at both edges":
+    "The mounted Android viewport covers all five moves and limits using physical offsets. The negative DOM scrollLeft range remains browser coverage.",
+  "clamps vertical wheel scrolling at both edges":
+    "The Android viewport clamps at 0 and 800 and hands both outward ticks to a vertical ancestor.",
+  "preventDefaults only when it consumes the scroll, allowing chaining at edges":
+    "Android returns a handled result only for the moving track tick and reaches the parent at both edges. DOM preventDefault, dispatchEvent and page chaining remain browser assertions.",
+  "ignores zero-delta wheel events":
+    "A zero-axis mouse MotionEvent leaves both stock hosts stationary, reaches the ancestor, and emits no scrolling state.",
+  "does not intercept browser zoom gestures":
+    "Ctrl mouse wheel reaches the Android parent without moving the viewport or marking it as scrolling. Browser pinch zoom and CSS visual viewport behavior remain browser coverage.",
+  "marks the scroll area as scrolling when wheeling over the scrollbar":
+    "A vertical track tick moves the stock viewport and its direct event activates and clears packed React scrolling state. DOM data attribute and CSS styling remain browser coverage.",
+  "marks the scroll area as scrolling when wheeling over the horizontal scrollbar":
+    "A horizontal track tick activates the horizontal packed React scrolling state and clears it after the scroll timeout. DOM data attribute and CSS styling remain browser coverage.",
+  "does not mark the scroll area as scrolling when chaining at an edge":
+    "The vertical ancestor scrolls after the child hits 800. Packed React scrolling state remains inactive. DOM data attribute and CSS styling remain browser coverage.",
+  "registers after the horizontal scrollbar becomes visible":
+    "The packed track registers once measured overflow makes it visible, and the Android track delivers an RTL tick. DOM layout, CSS visibility and negative scrollLeft remain browser coverage.",
+};
+
+function scrollbarWheelTitle(title) {
+  return `<ScrollArea.Scrollbar /> › wheel › ${title}`;
+}
+
 const behaviorCases = {
   "number-field/root/NumberFieldRoot.iOS.test.tsx": {
     sourceEdits: numberIOSKeyboardEdits,
@@ -1285,6 +1314,8 @@ const dedicatedCases = {
     ],
   },
   "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx": {
+    "scroll-area-wheel.native.test.tsx":
+      Object.keys(scrollbarWheelOriginals).map(scrollbarWheelTitle),
     "scroll-area-gestures.native.test.tsx": [
       "<ScrollArea.Scrollbar /> › track pointer down › handles a track press when no viewport is mounted",
       "<ScrollArea.Scrollbar /> › track pointer down › does not start a track gesture without a thumb",
@@ -1722,6 +1753,10 @@ const nativeContracts = {
     "<ScrollArea.Scrollbar /> › track pointer down › finishes an active track gesture when its viewport detaches": 1,
     "<ScrollArea.Scrollbar /> › track click by axis › maps Android RTL track and thumb gestures to physical ScrollView offsets": 1,
   },
+  "scroll-area-wheel.native.test.tsx": {
+    "<ScrollArea.Scrollbar /> › wheel › preserves the custom root renderer and ignores stale native event tags": 1,
+    "<ScrollArea.Scrollbar /> › wheel › registers the nested horizontal viewport separately from the vertical viewport": 1,
+  },
   "number-field-autofill.native.test.tsx": {
     "<NumberField /> › applies and validates a single accepted autofill after ignoring a stale host": 1,
     "<NumberField /> › preserves the canceled typing draft without validating it when autofill is opted in": 1,
@@ -1780,6 +1815,11 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...Object.entries(scrollbarWheelOriginals).map(([title, remaining]) => ({
+    file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+    title: scrollbarWheelTitle(title),
+    remaining: `${remaining} Installed delivery through the optional Android manager and Fabric event queue remains unverified.`,
+  })),
   {
     file: "src/field/error/FieldError.test.tsx",
     title:

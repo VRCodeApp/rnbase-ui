@@ -1,0 +1,104 @@
+import * as React from "react";
+import { Pressable, ScrollView, StyleSheet, Text, UIManager, View } from "react-native";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+
+const size = 200;
+const content = 1000;
+
+function trace(event, detail) {
+  console.log("scroll-area-wheel", event, JSON.stringify(detail));
+}
+
+export default function App() {
+  const viewport = React.useRef(null);
+  const [mode, setMode] = React.useState("vertical");
+  const [offset, setOffset] = React.useState(0);
+  const horizontal = mode !== "vertical";
+  const rtl = mode === "rtl";
+  const twoAxes = mode === "both";
+
+  React.useEffect(() => {
+    trace("transport", { available: UIManager.hasViewManagerConfig?.("RnbaseScrollAreaWheel") });
+  }, []);
+
+  return (
+    <View style={styles.app}>
+      <View style={styles.controls}>
+        {["vertical", "ltr", "rtl", "both"].map((value) => (
+          <Pressable accessibilityRole="button" key={value} onPress={() => setMode(value)}>
+            <Text>{value}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={styles.controls}>
+        {[0, 400, 790, 800].map((position) => (
+          <Pressable
+            accessibilityRole="button"
+            key={position}
+            onPress={() => {
+              const physical = rtl ? 800 - position : position;
+              viewport.current?.scrollTo({
+                x: horizontal && !twoAxes ? physical : 0,
+                y: !horizontal || twoAxes ? physical : 0,
+                animated: false,
+              });
+            }}
+          >
+            <Text>{`Set ${position}`}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text>{`Viewport offset ${offset}`}</Text>
+      <ScrollView onScroll={(event) => trace("ancestor", event.nativeEvent.contentOffset)}>
+        <View style={styles.spacer} />
+        <DirectionProvider direction={rtl ? "rtl" : "ltr"}>
+          <ScrollArea.Root key={mode} style={styles.root}>
+            <ScrollArea.Viewport
+              horizontal={twoAxes ? undefined : horizontal}
+              ref={viewport}
+              style={styles.viewport}
+              onScroll={(event) => {
+                const { contentOffset } = event.nativeEvent;
+                setOffset(horizontal && !twoAxes ? contentOffset.x : contentOffset.y);
+                trace("viewport", { mode, ...contentOffset });
+              }}
+            >
+              <ScrollArea.Content>
+                <View
+                  style={
+                    twoAxes ? styles.contentBoth : horizontal ? styles.contentX : styles.contentY
+                  }
+                />
+              </ScrollArea.Content>
+            </ScrollArea.Viewport>
+            <ScrollArea.Scrollbar
+              accessible
+              accessibilityLabel="Wheel track"
+              aria-hidden={false}
+              orientation={horizontal ? "horizontal" : "vertical"}
+              style={styles.track}
+            >
+              <ScrollArea.Thumb style={styles.thumb} />
+            </ScrollArea.Scrollbar>
+          </ScrollArea.Root>
+        </DirectionProvider>
+        <View style={styles.tail} />
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  app: { flex: 1, paddingTop: 52 },
+  controls: { flexDirection: "row", justifyContent: "space-around", padding: 10 },
+  spacer: { height: 140 },
+  root: { alignSelf: "center", height: size, width: size },
+  viewport: { backgroundColor: "#c4dfed" },
+  contentX: { height: size, width: content },
+  contentY: { height: content, width: size },
+  contentBoth: { height: content, width: content },
+  track: { backgroundColor: "#306c82" },
+  thumb: { backgroundColor: "#204451" },
+  tail: { height: 1000 },
+});

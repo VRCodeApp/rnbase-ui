@@ -92,11 +92,6 @@ const behaviorGaps = [
   ),
   ...gaps(
     "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
-    / › wheel › /,
-    "Requires browser wheel dispatch, scroll chaining and cancellation at a DOM scroll boundary.",
-  ),
-  ...gaps(
-    "scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
     / › track mouse down › /,
     "Requires canceling a browser mousedown default action to retain document focus.",
   ),
