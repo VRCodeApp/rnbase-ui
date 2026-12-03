@@ -61,5 +61,23 @@ export function useNativeLiveRegionAnnouncement(
   }, [message, region]);
   return region;
 }
+
+export function useDefaultAndroidLiveRegionProps(
+  children: React.ReactNode,
+  render: unknown,
+  region: React.AriaAttributes["aria-live"],
+) {
+  const [laidOut, setLaidOut] = React.useState(false);
+  if (Platform.OS !== "android" || render != null || region === "off") {
+    return undefined;
+  }
+
+  // Fabric emits the child text event separately from the default View's live region.
+  // Apply the View's description after its first layout so initial text emits an update too.
+  return {
+    accessibilityLabel: laidOut ? getNativeLabelText(children) : undefined,
+    onLayout: laidOut ? undefined : () => setLaidOut(true),
+  };
+}
 `,
 );

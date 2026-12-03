@@ -1903,15 +1903,15 @@ const comboboxNativeCaretCases = {
 const comboboxLiveRegionCases = {
   "combobox/empty/ComboboxEmpty.test.tsx": {
     "<Combobox.Empty /> › a11y › updates the live region immediately when the empty content appears after mount":
-      "The existing native status host receives the new text immediately without advancing timers and issues one queued iOS announcement request. Physical accessibility delivery remains unverified.",
+      "The existing native status host receives the new text without advancing renderer timers and issues one queued iOS announcement request. Retained Android TalkBack selected one Cobalt glacier vacant utterance from the default host after the items were removed. Audible output remains unverified.",
     "<Combobox.Empty /> › a11y › preserves a custom render prop on the visible element":
-      "The custom native Text is the exact visible status host and issues the plain-text announcement. The browser paragraph tag and its transient word-joiner mutation remain browser-specific.",
+      "The custom native Text is the exact visible status host and issues a queued iOS announcement request. Retained Android TalkBack selected one Velvet canyon empty utterance from the custom Text. The browser paragraph and its transient word joiner remain browser assertions.",
   },
   "combobox/status/ComboboxStatus.test.tsx": {
     "<Combobox.Status /> › a11y › updates content immediately after the live region has mounted":
-      "The existing native status host receives the new text immediately without advancing timers and issues one queued iOS announcement request. Physical accessibility delivery remains unverified.",
+      "The existing native status host receives the new text without advancing renderer timers and issues one queued iOS announcement request. Retained Android TalkBack selected one Copper harbor searching utterance after the default host received text. Audible output remains unverified.",
     "<Combobox.Status /> › a11y › preserves a custom render prop on the visible element":
-      "The custom native Text is the exact visible status host and issues the plain-text announcement. The browser paragraph tag and its transient word-joiner mutation remain browser-specific.",
+      "The custom native Text is the exact visible status host and issues a queued iOS announcement request. Retained Android TalkBack selected one Silver meadow ready utterance from the custom Text. The browser paragraph and its transient word joiner remain browser assertions.",
   },
 };
 
@@ -2560,6 +2560,8 @@ const nativeContracts = {
   },
   "combobox-live-regions.native.test.tsx": {
     "lets the Android host announce status changes from a stable live region": 1,
+    "gives the Android empty host a description only while its text is shown": 1,
+    "preserves the Android custom host and a caller's explicit region label": 1,
   },
   "combobox-trigger-outside-release.native.test.tsx": Object.fromEntries(
     [
@@ -3581,7 +3583,29 @@ behaviorResiduals.push({
     "A mounted Android InputConnection produces stock TextInput changes while the marked spans are active. The packed Combobox publishes both the initial and replacement edits. Browser compositionStart and delivery by an installed IME remain outside this replay.",
 });
 
-const { nativeFile: anchoredTouchFile, menuFile, menuRows } = anchoredTouchScroll;
+const {
+  nativeFile: anchoredTouchFile,
+  menuFile,
+  menuRows,
+  menubarFile,
+  menubarRows,
+} = anchoredTouchScroll;
+dedicatedCases[menubarFile] = {
+  ...dedicatedCases[menubarFile],
+  "menubar-touch-scroll.native.test.tsx": menubarRows,
+};
+behaviorResiduals.push(
+  ...menubarRows.map(({ title }) => ({
+    file: `src/${menubarFile}`,
+    title,
+    remaining:
+      "The iOS Fabric renderer verifies touch ownership at the menubar and its triggers for measured wide and narrow menus and a switch between them. Browser document lock styles, OS scrolling through the menubar cutout, and other platform input routes remain open.",
+  })),
+);
+nativeContracts["menubar-touch-scroll.native.test.tsx"] = {
+  "lets the page pan on the bar beneath a wide nonmodal menu": 1,
+  "leaves an inline menu free to scroll inside the locked menubar cutout": 1,
+};
 dedicatedCases[menuFile][anchoredTouchFile] = menuRows;
 behaviorResiduals.push(...anchoredTouchScroll.residuals(menuFile, menuRows));
 nativeContracts[anchoredTouchFile] = {

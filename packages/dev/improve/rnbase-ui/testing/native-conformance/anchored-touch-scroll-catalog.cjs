@@ -3,15 +3,14 @@ const { arrayLiteralOf, callName, exactParameterTitles } = require("#upstream");
 
 const nativeFile = "anchored-touch-scroll-lock.native.test.tsx";
 
-function sourceRows(family, lines, [wide, narrow]) {
-  const suite = `<${family}.Root /> › when using $name › scroll locking › touch scroll lock`;
-  return [wide, narrow].map((leaf, index) => ({
+function sourceRows(suite, lines, leaves) {
+  return leaves.map((leaf, index) => ({
     line: lines[index],
     title: `${suite} › ${leaf}`,
     nativeTitle: `${suite} › ${leaf}`.replaceAll("$name", "%s"),
     parameterTitles(node) {
       const source = node.getSourceFile();
-      const titles = exactParameterTitles(node, leaf, source);
+      const titles = exactParameterTitles(node, leaf, source) ?? [leaf];
       for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
         if (!ts.isCallExpression(ancestor) || callName(ancestor.expression) !== "describe.for") {
           continue;
@@ -39,7 +38,7 @@ function sourceRows(family, lines, [wide, narrow]) {
 const menuFile = "menu/root/MenuRoot.test.tsx";
 const popoverFile = "popover/root/PopoverRoot.test.tsx";
 const menuRows = sourceRows(
-  "Menu",
+  "<Menu.Root /> › when using $name › scroll locking › touch scroll lock",
   [2367, 2400],
   [
     "should apply scroll lock when a touch-opened popup $name covers the viewport width",
@@ -47,11 +46,22 @@ const menuRows = sourceRows(
   ],
 );
 const popoverRows = sourceRows(
-  "Popover",
+  "<Popover.Root /> › when using $name › scroll locking › touch scroll lock",
   [2550, 2585],
   [
     "applies scroll lock when a touch-opened popup $name covers the viewport width",
     "does not apply scroll lock when a touch-opened popup $name is narrower than the viewport",
+  ],
+);
+
+const menubarFile = "menubar/Menubar.test.tsx";
+const menubarRows = sourceRows(
+  "<Menubar /> › when using $name › scroll locking",
+  [902, 936, 962],
+  [
+    "applies scroll lock when a touch-opened submenu $name covers the viewport width",
+    "does not apply scroll lock when a touch-opened submenu is narrower than the viewport",
+    "updates scroll lock when handing off between top-level touch-opened menus",
   ],
 );
 
@@ -64,4 +74,13 @@ function residuals(file, rows) {
   }));
 }
 
-module.exports = { nativeFile, menuFile, menuRows, popoverFile, popoverRows, residuals };
+module.exports = {
+  nativeFile,
+  menuFile,
+  menuRows,
+  popoverFile,
+  popoverRows,
+  menubarFile,
+  menubarRows,
+  residuals,
+};

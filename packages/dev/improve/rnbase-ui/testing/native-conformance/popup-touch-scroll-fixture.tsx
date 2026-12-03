@@ -9,11 +9,13 @@ jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
 jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
 
 export const surface = 1;
-let width = 0;
+let positionerWidths: Record<string, number> = {};
 let activeContact: { target: string; id: number } | null = null;
 export const fabric = createFabricHarness({
   getBoundingClientRect(node) {
-    if (node.props?.testID === "positioner") return [0, 150, width, 80];
+    const id = node.props?.testID;
+    if (typeof id === "string" && Object.hasOwn(positionerWidths, id))
+      return [0, 150, positionerWidths[id]!, 80];
     if (node.props?.testID === "trigger") return [120, 100, 136, 50];
     return [0, 0, 0, 0];
   },
@@ -46,8 +48,12 @@ export async function touch(
   });
 }
 
-export async function openTouchPopup(measuredWidth: number, children: React.ReactNode) {
-  width = measuredWidth;
+export async function openTouchPopup(
+  measuredWidth: number | Record<string, number>,
+  children: React.ReactNode,
+) {
+  positionerWidths =
+    typeof measuredWidth === "number" ? { positioner: measuredWidth } : measuredWidth;
   expect(Platform.OS).toBe("ios");
   const size = Dimensions.get("window");
   jest.spyOn(Dimensions, "get").mockReturnValue({ ...size, width: 390, height: 844 });

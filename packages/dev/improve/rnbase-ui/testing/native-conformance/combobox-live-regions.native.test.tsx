@@ -1,5 +1,5 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
-import { screen } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 import { createRef, type ComponentRef, type ReactNode } from "react";
 import { AccessibilityInfo, Platform, Text } from "react-native";
 
@@ -124,12 +124,68 @@ it("lets the Android host announce status changes from a stable live region", as
     .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")
     .mockClear();
   const { setProps, unmount } = await renderFixture(<StatusPopup>Searching…</StatusPopup>);
-  const host = nativePublicHost(expectStatus("status", "Searching…"));
+  const initial = expectStatus("status", "Searching…");
+  const host = nativePublicHost(initial);
+  expect(initial).not.toHaveProp("accessibilityLabel");
+
+  await fireEvent(initial, "layout");
+  expect(expectStatus("status", "Searching…")).toHaveProp("accessibilityLabel", "Searching…");
 
   await setProps({ children: "Found two results" });
 
-  expect(nativePublicHost(expectStatus("status", "Found two results")) === host).toBe(true);
+  const updated = expectStatus("status", "Found two results");
+  expect(updated).toHaveProp("accessibilityLabel", "Found two results");
+  expect(nativePublicHost(updated) === host).toBe(true);
   await unmount();
   expect(announce).not.toHaveBeenCalled();
   expect(announceQueued).not.toHaveBeenCalled();
+});
+
+it("gives the Android empty host a description only while its text is shown", async () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  const onLayout = jest.fn();
+  const { setProps } = await renderFixture(
+    <LivePopup items={["a"]}>
+      <Combobox.Empty testID="empty" onLayout={onLayout}>
+        No results
+      </Combobox.Empty>
+    </LivePopup>,
+  );
+  const original = expectStatus("empty", "");
+  const host = nativePublicHost(original);
+  await fireEvent(original, "layout");
+  expect(onLayout).toHaveBeenCalledTimes(1);
+  expect(expectStatus("empty", "")).not.toHaveProp("accessibilityLabel");
+
+  await setProps({ items: [] });
+  const shown = expectStatus("empty", "No results");
+  expect(shown).toHaveProp("accessibilityLabel", "No results");
+  expect(nativePublicHost(shown) === host).toBe(true);
+
+  await setProps({ items: ["a"] });
+  expect(expectStatus("empty", "")).not.toHaveProp("accessibilityLabel");
+});
+
+it("preserves the Android custom host and a caller's explicit region label", async () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  await renderFixture(
+    <LivePopup items={[]}>
+      <Combobox.Empty render={<Text testID="custom-empty" />}>No results</Combobox.Empty>
+      <Combobox.Status testID="named-status" accessibilityLabel="Request pending">
+        Searching…
+      </Combobox.Status>
+      <Combobox.Status testID="silent-status" aria-live="off">
+        Waiting
+      </Combobox.Status>
+    </LivePopup>,
+  );
+
+  const custom = screen.getByTestId("custom-empty");
+  expect(custom).toHaveProp("accessibilityLiveRegion", "polite");
+  expect(custom).not.toHaveProp("accessibilityLabel");
+  expect(screen.getByTestId("named-status")).toHaveProp("accessibilityLabel", "Request pending");
+  const silent = screen.getByTestId("silent-status");
+  expect(silent).toHaveProp("accessibilityLiveRegion", "none");
+  expect(silent).not.toHaveProp("accessibilityLabel");
+  expect(silent).not.toHaveProp("onLayout");
 });
