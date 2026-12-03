@@ -1,0 +1,62 @@
+{
+  "drawer-hold": {
+    "source": "EmulatorController.streamInputEvent TouchEvent",
+    "coordinates": [800, 1950],
+    "pressuredAtMs": 1796289143886.56,
+    "releasedAtMs": 1796289144518.077
+  },
+  "drawer-handle": {
+    "source": "EmulatorController.streamInputEvent TouchEvent",
+    "startPixels": [455, 1628],
+    "endPixels": [515, 1805],
+    "pressuredAtMs": 1796289298257.1467,
+    "releasedAtMs": 1796289302013.298
+  },
+  "plain-hold": {
+    "source": "EmulatorController.streamInputEvent TouchEvent",
+    "coordinates": [800, 1950],
+    "pressuredAtMs": 1796289384755.5981,
+    "releasedAtMs": 1796289385369.7952
+  },
+  "plain-handle": {
+    "source": "EmulatorController.streamInputEvent TouchEvent",
+    "startPixels": [455, 1628],
+    "endPixels": [515, 1805],
+    "pressuredAtMs": 1796289385875.801,
+    "releasedAtMs": 1796289389673.18
+  },
+  "positive-drag": {
+    "beginMs": 1796289373732.0818,
+    "endMs": 1796289380009.603,
+    "response": {
+      "success": true,
+      "data": {
+        "kind": "pan",
+        "durationMs": 1300,
+        "pointerCount": 1,
+        "from": {
+          "x": 750,
+          "y": 1940
+        },
+        "to": {
+          "x": 810,
+          "y": 2117
+        },
+        "backend": "android-helper",
+        "helperVersion": "0.21.42",
+        "installReason": "current",
+        "helperKind": "swipe",
+        "helperApiVersion": "2",
+        "injectedEvents": 83,
+        "elapsedMs": 4217,
+        "helperTransport": "persistent-session",
+        "executionProfile": "timed-pan",
+        "timing": {
+          "executionProfile": "timed-pan",
+          "gestureDurationMs": 1300
+        },
+        "message": "Panned (750, 1940) by (60, 177)"
+      }
+    }
+  }
+}

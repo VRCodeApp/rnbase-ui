@@ -13,6 +13,8 @@ The two cases keep their existing renderer inventory status. Stock Android `Text
 
 ## Replay
 
+The offline verifier checks the retained native receipts for both exact source rows. The companion device mapping records their Android partial coverage and remaining renderer assertions. [Runnable verification and capture](../device/drawer-android-selection/README.md) · [Device mapping](../device/drawer-android-selection/cases.json)
+
 Stage the exact packed React and utils packages in the retained consumer. Start Metro with Stim and open the retained App through agent-device with `--no-test-ime`. Copy the fixture to `App.tsx` and use the 1080 × 2400 API 36 display at 420 DPI. All coordinates below are physical screen pixels.
 
 1. In **Drawer** mode, long-press `(340,1556)` for 700 ms. Wait for the orange `bravo` selection and the teal handles before measuring.

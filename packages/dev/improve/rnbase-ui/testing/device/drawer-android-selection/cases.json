@@ -1,0 +1,36 @@
+[
+  {
+    "id": "native-selection-retained",
+    "file": "src/drawer/viewport/DrawerViewport.test.tsx",
+    "line": 204,
+    "title": "<Drawer.Viewport /> › does not clear text selection on touch swipe start",
+    "status": "device-backed-partial",
+    "rendererStatus": "unported-behavior",
+    "platform": "android-api-36",
+    "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "receipt": "retained",
+    "verifier": "verify.py",
+    "deviceSteps": ["drawer-hold", "plain-hold", "positive-drag"],
+    "remaining": [
+      "Browser document Selection rangeCount after touchStart.",
+      "An iOS regular-text range and held-touch comparison. The earlier iOS stock Text trial exposed a whole-paragraph Copy action."
+    ]
+  },
+  {
+    "id": "native-selection-handle",
+    "file": "src/drawer/viewport/DrawerViewport.test.tsx",
+    "line": 2150,
+    "title": "<Drawer.Viewport /> › does not start swiping when adjusting regular text selection handles",
+    "status": "device-backed-partial",
+    "rendererStatus": "unported-behavior",
+    "platform": "android-api-36",
+    "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "receipt": "retained",
+    "verifier": "verify.py",
+    "deviceSteps": ["drawer-handle", "plain-handle", "positive-drag"],
+    "remaining": [
+      "Browser touchMove dispatch return and the corresponding DOM data-swiping assertion on that event path.",
+      "An iOS regular-text range with a draggable selection handle."
+    ]
+  }
+]

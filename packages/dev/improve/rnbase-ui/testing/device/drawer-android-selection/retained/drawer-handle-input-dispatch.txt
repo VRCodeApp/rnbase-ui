@@ -1,0 +1,6 @@
+      6: name=78a518f PopupWindow:78d55d9, id=567, displayId=0, inputConfig=NOT_FOCUSABLE, alpha=1, frame=[400,1599][516,1704], globalScale=1, applicationInfo.name=ActivityRecord{8002744 u0 com.helloworld/.MainActivity t67}, applicationInfo.token=0xb400006f03f0c1b0, touchableRegion=[400,1599][516,1704], ownerPid=10375, ownerUid=10216, dispatchingTimeout=5000ms, token=0xb400006f73f10b10, touchOcclusionMode=BLOCK_UNTRUSTED, canOccludePresentation
+  TouchStatesByDisplay:
+    0 :     Windows:
+        0 : name='78a518f PopupWindow:78d55d9', targetFlags=FOREGROUND | SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, FINGER)], downTimeInTarget=2914734563000, hoveringPointers=[], pilferingPointerIds=<none>]
+        1 : name='[Gesture Monitor] swipe-up', targetFlags=SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, FINGER)], downTimeInTarget=2914734563000, hoveringPointers=[], pilferingPointerIds=<none>]
+        2 : name='[Gesture Monitor] edge-swipe', targetFlags=SPLIT, forwardingWindowToken=0x0, mDeviceStates=12:[touchingPointers=[Pointer(id=0, FINGER)], downTimeInTarget=2914734563000, hoveringPointers=[], pilferingPointerIds=<none>]
