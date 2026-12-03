@@ -1,10 +1,13 @@
 import * as React from "react";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { deliverPressEvent } from "#overlay-fixture";
 import { Button } from "@rnbase-ui/react/button";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { Field } from "@rnbase-ui/react/field";
 import { Fieldset } from "@rnbase-ui/react/fieldset";
 import { Form } from "@rnbase-ui/react/form";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
 
 describe("<Form />", () => {
   it("renders multiple validation errors as native list items", async () => {
@@ -26,6 +29,84 @@ describe("<Form />", () => {
     expect(lengthError.parent).toHaveProp("role", "listitem");
     expect(numberError.parent).toHaveProp("role", "listitem");
     expect(lengthError.parent?.parent).toHaveProp("role", "list");
+  });
+
+  it("keeps the registration-order focus fallback stable across disconnected trees", async () => {
+    const firstContainer = React.createRef<React.ComponentRef<typeof PortalHost>>();
+    const secondContainer = React.createRef<React.ComponentRef<typeof PortalHost>>();
+    const destinationSubmit = jest.fn();
+    const firstRoot = await render(
+      <Form onFormSubmit={destinationSubmit}>
+        <PortalHost ref={firstContainer} />
+        <Button type="submit" testID="destination-submit">
+          Submit destination
+        </Button>
+      </Form>,
+    );
+    const secondRoot = await render(<PortalHost ref={secondContainer} />);
+    const a = React.createRef<React.ComponentRef<typeof Checkbox.Root>>();
+    const b = React.createRef<React.ComponentRef<typeof Checkbox.Root>>();
+    const onFormSubmit = jest.fn();
+    function fields(includeSecond: boolean) {
+      return (
+        <Form onFormSubmit={onFormSubmit}>
+          <Popover.Root defaultOpen>
+            <Popover.Portal container={firstContainer}>
+              <Field.Root name="a">
+                <Checkbox.Root ref={a} required testID="a" />
+              </Field.Root>
+            </Popover.Portal>
+          </Popover.Root>
+          {includeSecond && (
+            <Popover.Root defaultOpen>
+              <Popover.Portal container={secondContainer}>
+                <Field.Root name="b">
+                  <Checkbox.Root ref={b} required testID="b" />
+                </Field.Root>
+              </Popover.Portal>
+            </Popover.Root>
+          )}
+          <Button type="submit">Submit</Button>
+        </Form>
+      );
+    }
+    // Separate renderer roots commit independently. Establish A as the first registration.
+    const form = await render(fields(false));
+    expect(a.current).not.toBeNull();
+    await form.rerender(fields(true));
+    const checkboxA = firstRoot.getByTestId("a");
+    const checkboxB = secondRoot.getByTestId("b");
+    expect(firstRoot.queryByTestId("b")).toBeNull();
+    expect(secondRoot.queryByTestId("a")).toBeNull();
+    await deliverPressEvent(firstRoot.getByTestId("destination-submit"), "Click", {});
+    expect(destinationSubmit.mock.lastCall?.[0]).toEqual({});
+    const focusA = jest.fn();
+    const focusB = jest.fn();
+    a.current!.focus = focusA;
+    b.current!.focus = focusB;
+    const submit = form.getByText("Submit");
+    await fireEvent.press(submit);
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    expect(focusA).toHaveBeenCalledTimes(1);
+    expect(focusB).not.toHaveBeenCalled();
+    await deliverPressEvent(checkboxA, "Click", {});
+    expect(checkboxA).toBeChecked();
+    await deliverPressEvent(checkboxA, "Click", {});
+    expect(checkboxA).not.toBeChecked();
+    focusA.mockClear();
+    await fireEvent.press(submit);
+    expect(focusA).toHaveBeenCalledTimes(1);
+    expect(focusB).not.toHaveBeenCalled();
+
+    await deliverPressEvent(checkboxA, "Click", {});
+    expect(checkboxA).toBeChecked();
+    await fireEvent.press(submit);
+    expect(focusB).toHaveBeenCalledTimes(1);
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    await deliverPressEvent(checkboxB, "Click", {});
+    await fireEvent.press(submit);
+    expect(onFormSubmit).toHaveBeenCalledTimes(1);
+    expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ a: true, b: true });
   });
 
   it("unmounted fields should be removed from the form", async () => {

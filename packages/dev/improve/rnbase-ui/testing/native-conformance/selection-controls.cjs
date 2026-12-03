@@ -1403,6 +1403,7 @@ const dedicatedCases = {
   },
   "form/Form.test.tsx": {
     "form.native.test.tsx": [
+      "<Form /> › keeps the registration-order focus fallback stable across disconnected trees",
       "<Form /> › unmounted fields should be removed from the form",
       "<Form /> › excludes disabled fieldset fields from validation and onFormSubmit values",
     ],
@@ -1831,6 +1832,13 @@ const behaviorResiduals = [
     title: scrollbarWheelTitle(title),
     remaining: `${remaining} Installed delivery through the optional Android manager and Fabric event queue remains unverified.`,
   })),
+  {
+    file: "src/form/Form.test.tsx",
+    title:
+      "<Form /> › keeps the registration-order focus fallback stable across disconnected trees",
+    remaining:
+      "Two independently mounted native portal destinations register required checkboxes with the source Form. The first registered host receives the same focus request after toggling twice, and the second receives it once the first is valid. Android and iOS input focus and the browser ShadowRoot activeElement assertions remain open.",
+  },
   {
     file: "src/field/error/FieldError.test.tsx",
     title:

@@ -111,11 +111,6 @@ const behaviorGaps = [
     "Asserts the native HTML form noValidate attribute and browser constraint validation setting.",
   ),
   ...gaps(
-    "form/Form.test.tsx",
-    /registration-order focus fallback stable across disconnected trees/,
-    "Creates disconnected DOM shadow roots and uses their document focus ordering.",
-  ),
-  ...gaps(
     "otp-field/input/OTPFieldInput.test.tsx",
     /clipboard text cannot be read|clipboard text is unavailable/,
     "Exercises ClipboardEvent.clipboardData availability and exceptions during DOM paste.",

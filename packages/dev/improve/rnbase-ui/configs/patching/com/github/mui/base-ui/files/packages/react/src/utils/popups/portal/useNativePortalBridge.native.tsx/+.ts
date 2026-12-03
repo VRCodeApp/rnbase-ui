@@ -6,6 +6,8 @@ export default createModule(
 
 import * as React from "react";
 import { DirectionContext } from "../../../internals/direction-context/DirectionContext";
+import { FormContext } from "../../../internals/form-context/FormContext";
+import { NativeFormContext } from "../../../internals/form-context/NativeFormContext.native";
 import { DialogRootContext } from "../../../dialog/root/DialogRootContext";
 import { DialogPortalContext } from "../../../dialog/portal/DialogPortalContext";
 import { DrawerRootContext } from "../../../drawer/root/DrawerRootContext";
@@ -22,6 +24,8 @@ import { PopupTreeContext, PopupTreeNode, usePopupParentNodeId } from "../tree/P
 
 const portalContexts = [
   DirectionContext,
+  FormContext,
+  NativeFormContext,
   DialogRootContext,
   DialogPortalContext,
   DrawerRootContext,
