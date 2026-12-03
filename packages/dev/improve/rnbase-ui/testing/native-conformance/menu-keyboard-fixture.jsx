@@ -330,6 +330,23 @@ export async function releaseMenuTouch(element) {
   await releaseMenuPress(element, host, findNodeHandle(host), Date.now());
 }
 
+export async function activateMenuAccessibility(element, settle = true) {
+  const owner = observedElement(element);
+  const host = hostOf(owner);
+  const target = element === owner ? host : element;
+  const event = collectionKeyEvent({ target, currentTarget: host, actionName: "activate" });
+  expect(owner.props.accessibilityActions).toContainEqual({ name: "activate" });
+  await fireEvent(owner, "accessibilityAction", {
+    ...event,
+    type: "accessibilityAction",
+    nativeEvent: { actionName: "activate", target: findNodeHandle(target) },
+  });
+  if (settle) {
+    await current.layout();
+    await deliverFocus();
+  }
+}
+
 export async function pressOutsideMenu(target, pressTarget) {
   const touch = { identifier: 0, pageX: 12, pageY: 12, timestamp: Date.now() };
   for (const [phase, touches] of [

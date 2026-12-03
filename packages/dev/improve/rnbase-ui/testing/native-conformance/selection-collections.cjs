@@ -14,6 +14,9 @@ const {
 } = require("#combobox-portable");
 const {
   menuKeyboardCases,
+  menuRootAccessibilityCases,
+  menuSubmenuAccessibilityCases,
+  filterPlainTabBoundary,
   menuFilteredItemCases,
   menuDetachedCases,
   menuSubmenuTriggerCases,
@@ -441,6 +444,17 @@ const selectFilterListFocusCases = [
     `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
 );
 const collectionCaseOptions = {
+  "menu/filter-root/MenuFilterParts.test.tsx": {
+    sourceEdits(source, path, wanted) {
+      const screen = source.statements.find(
+        (node) => node.moduleSpecifier?.text === "@testing-library/react",
+      ).moduleSpecifier;
+      return [
+        [screen.getStart(source), screen.end, '"@testing-library/react-native"'],
+        ...collectionSourceEdits({ hiddenClear: true })(source, path, wanted),
+      ];
+    },
+  },
   "autocomplete/root/AutocompleteRoot.test.tsx": {
     omitSetup: ["beforeEach", "clock.withFakeTimers"],
     sourceEdits: collectionSourceEdits({ nativeTimers: true, nativeHover: true }),
@@ -569,6 +583,10 @@ const collectionCaseOptions = {
   },
   "menu/filter-submenu-root/MenuFilterSubmenuRoot.pointerFocus.test.tsx": {
     omitSetup: ["beforeEach"],
+    sourceEdits: withMenuKeyboard({ searchbox: true }),
+  },
+  "menu/submenu-trigger/MenuSubmenuTrigger.screenReaderPress.test.tsx": {
+    omitDeclarations: ["fireScreenReaderMouseDown", "waitForFrames"],
     sourceEdits: withMenuKeyboard({ searchbox: true }),
   },
   "menu/item/MenuItem.test.tsx": {
@@ -924,6 +942,7 @@ const additionalCollectionCases = {
   "menu/filter-root/MenuFilterParts.test.tsx": [
     "Menu filter parts conformance › throws when Trigger is rendered without a root or handle",
     "Menu filter parts conformance › throws when <Menu.%s> is rendered without a filter provider",
+    "Menu filter parts conformance › excludes Clear from the tab order and accessibility tree",
   ],
   "menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx": menuInitialHighlightCases,
   "menu/filter-root/MenuFilterPopup.test.tsx": [filterPopupCloseKeyMatrix],
@@ -987,6 +1006,8 @@ const additionalCollectionCases = {
     "<Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › prop: value › renders the controlled query and reports changes",
   ],
   "menu/filter-submenu-root/MenuFilterSubmenuRoot.pointerFocus.test.tsx": menuSubmenuPointerCases,
+  "menu/submenu-trigger/MenuSubmenuTrigger.screenReaderPress.test.tsx":
+    menuSubmenuAccessibilityCases,
   "menu/group/MenuGroup.test.tsx": ["<Menu.Group /> › renders a div with the `group` role"],
   "menu/item/MenuItem.test.tsx": [
     ...menuItemKeyboardCases,
@@ -1916,6 +1937,37 @@ behaviorResiduals.push(
     title: filterSubmenuTriggerKeepsFocus,
     remaining:
       "The renderer verifies the native trigger is not focusable and checks the input handoff. Browser tabindex and physical Tab traversal have separate platform behavior.",
+  },
+);
+behaviorResiduals.push(
+  ...[
+    ["src/menu/root/MenuRoot.test.tsx", menuRootAccessibilityCases],
+    [
+      "src/menu/submenu-trigger/MenuSubmenuTrigger.screenReaderPress.test.tsx",
+      menuSubmenuAccessibilityCases,
+    ],
+  ].flatMap(([file, titles]) =>
+    titles.map((title) => ({
+      file,
+      title,
+      remaining:
+        "The renderer delivers Android's registered accessibility activate action to a public native host. Browser-synthesized pointer and click delivery, and physical assistive-technology activation, remain separate assertions.",
+    })),
+  ),
+);
+behaviorResiduals.push(
+  {
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title: filterPlainTabBoundary,
+    remaining:
+      "Native focusable props and accessibility expanded state are covered. DOM tabindex and physical Tab traversal remain separate assertions.",
+  },
+  {
+    file: "src/menu/filter-root/MenuFilterParts.test.tsx",
+    title:
+      "Menu filter parts conformance › excludes Clear from the tab order and accessibility tree",
+    remaining:
+      "The renderer checks native focus eligibility, accessibility-hidden state and role exclusion. DOM tabindex and physical Tab traversal remain separate assertions.",
   },
 );
 behaviorResiduals.push(

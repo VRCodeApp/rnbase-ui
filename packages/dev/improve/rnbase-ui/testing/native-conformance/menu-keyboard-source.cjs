@@ -13,6 +13,23 @@ const hoverHighlight = "<Menu.Root /> › prop: highlightItemOnHover › ";
 const highlightOnMove = `${hoverHighlight}highlights an item on mouse move by default`;
 const clearBeforeHighlightObserver =
   "<Menu.Root /> › prop: onItemHighlighted › reporting after the callback or the list changes › reports clearing a highlight made before onItemHighlighted was added";
+const menuRootAccessibilityCases = [
+  "<Menu.Root /> › opening › keeps focus in the popup when a screen reader press moves it to another trigger",
+];
+const submenuAccessibility = "<Menu.SubmenuTrigger /> with a screen reader press › ";
+const submenuAccessibilityImmediate = `${submenuAccessibility}opens on a screen reader press without waiting a frame`;
+const submenuAccessibilityDescendant = `${submenuAccessibility}reports the trigger, not a pressed descendant, as the opener`;
+const menuSubmenuAccessibilityCases = [
+  `${submenuAccessibility}toggles the submenu on repeated screen reader activation with the default \`openOnHover\``,
+  submenuAccessibilityImmediate,
+  submenuAccessibilityDescendant,
+  `${submenuAccessibility}opens a filterable submenu from a filterable parent and focuses its input`,
+  `${submenuAccessibility}keeps focus in a kept-mounted filterable submenu opened by a screen reader press`,
+];
+const menuAccessibilityCases = new Set([
+  ...menuRootAccessibilityCases,
+  ...menuSubmenuAccessibilityCases,
+]);
 const controlledHoverClose = `${root}controlled open interactions › closes after hovering out of a popup opened by its trigger`;
 const restoreProgrammaticOpener = `${root}controlled open interactions › returns focus to the opener when a menu is opened programmatically`;
 const nestedSingleClose = `${root}nested menus › calls onOpenChange with false exactly once per menu when a submenu item is clicked`;
@@ -90,6 +107,7 @@ const menuKeyboardCases = [
   "<Menu.Root /> › prop: onItemHighlighted › passes the keydown event for typeahead highlights",
   collectionHighlightCase,
   clearBeforeHighlightObserver,
+  ...menuRootAccessibilityCases,
   "<Menu.Root /> › prop: onItemHighlighted › reporting after the callback or the list changes › reports highlights correctly after onItemHighlighted is removed and added back",
   "<Menu.Root /> › data-instant with a controlled `open` prop › keeps the instant type of a close request the parent accepts",
   "<Menu.Root /> › data-instant with a controlled `open` prop › drops the instant type of the open request when the prop closes the popup",
@@ -186,6 +204,7 @@ const filterOpeningQueryKeepsItems = `${filter}opening with a query › keeps th
 const filterPreview = `${filtering}prop: autoHighlight › preserves navigation with an inline filter and a highlighted-item preview`;
 const filterItemRenderCost = `${filterNavigation}does not rerender unaffected items when the highlight moves`;
 const filterShowsPointerFocus = `${filtering}marks the input focus-visible when the menu is opened with a pointer`;
+const filterPlainTabBoundary = `${filtering}keeps plain menu items and submenu triggers out of the tab order in a filterable list`;
 const filterNativePointerCases = [
   ...filterPointerFocusCases,
   filterPopupKeepsAuxFocus,
@@ -244,6 +263,7 @@ const menuFilterKeyboardCases = [
   filterPreview,
   filterItemRenderCost,
   filterShowsPointerFocus,
+  filterPlainTabBoundary,
   `${filtering}keeps cross-axis keys as caret keys while the submenu query is not empty (autoHighlight: %s)`,
   `${filtering}filters each menu item variant without changing its role`,
   filterSelectOnInput,
@@ -456,6 +476,7 @@ const menuNativeKeyboardCases = new Set([
   ...menuScopingKeyboardCases,
   ...menuSubmenuKeyboardCases,
   ...menuSubmenuPointerCases,
+  ...menuSubmenuAccessibilityCases,
   ...menuItemKeyboardCases,
   itemPointerCancellation,
   ...menuCheckboxKeyboardCases,
@@ -508,6 +529,9 @@ function menuKeyboardEdits(source, _path, wanted) {
       'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, pressOutsideMenu, hoverMenuPointer, moveMenuPointer, sendMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
     ],
   ];
+  if (tests.some((test) => menuAccessibilityCases.has(testName(test)))) {
+    edits.push([0, 0, 'import { activateMenuAccessibility } from "#menu-keyboard-fixture";\n']);
+  }
   if (
     tests.some(
       (test) =>
@@ -729,6 +753,12 @@ function menuKeyboardEdits(source, _path, wanted) {
           replace(host, "<View {...props}><Text>{props.children}</Text></View>");
         }
       }
+    }
+    if (title === submenuAccessibilityDescendant) {
+      const trigger = findAll(test, ts.isPropertyAssignment).find(
+        (prop) => text(prop.name) === "trigger" && text(prop.initializer) === "submenuTrigger",
+      );
+      replace(trigger.initializer, "menuCallbackHost(submenuTrigger)");
     }
     if (title === filterControlledOutsideFocus) {
       const outside = findAll(test, ts.isJsxElement).find(
@@ -961,7 +991,8 @@ function menuKeyboardEdits(source, _path, wanted) {
             clearBeforeHighlightObserver,
             filterPopupRtlCloseKey,
             filterPopupCloseKeyMatrix,
-          ].includes(title)
+          ].includes(title) ||
+          menuAccessibilityCases.has(title)
         ) {
           edits.push([
             arg.end,
@@ -1006,6 +1037,16 @@ function menuKeyboardEdits(source, _path, wanted) {
         name === "user.click"
       ) {
         replace(call, `pressMenuPointer(${text(arg)}, true)`);
+      } else if (
+        menuAccessibilityCases.has(title) &&
+        ["pressWithScreenReader", "fireScreenReaderMouseDown"].includes(name)
+      ) {
+        replace(
+          call,
+          `await activateMenuAccessibility(${text(arg)}${title === submenuAccessibilityImmediate ? ", false" : ""})`,
+        );
+      } else if (menuAccessibilityCases.has(title) && name === "waitForFrames") {
+        replace(call.parent, "await waitMenuFrame(); await waitMenuFrame()");
       } else if (pointerTiming && name === "fireEvent.click") {
         replace(call, `await pressMenuPointer(${text(arg)})`);
       } else if (pointerTiming && name === "fireEvent.mouseMove") {
@@ -1501,6 +1542,9 @@ async function createMenuStoreTrigger() {
 
 module.exports = {
   menuKeyboardCases,
+  menuRootAccessibilityCases,
+  menuSubmenuAccessibilityCases,
+  filterPlainTabBoundary,
   menuFilteredItemCases,
   menuDetachedCases,
   menuSubmenuTriggerCases,
