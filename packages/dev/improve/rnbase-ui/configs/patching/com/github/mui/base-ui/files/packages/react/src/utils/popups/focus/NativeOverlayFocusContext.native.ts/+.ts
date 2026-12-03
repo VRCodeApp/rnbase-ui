@@ -4,6 +4,7 @@ export default createModule(
   "Track focus ownership across nested native overlay roots.",
   `import * as React from "react";
 import { StyleSheet, type StyleProp, type TextInput, type View, type ViewStyle } from "react-native";
+import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import type { PopupInteractionStore } from "../types";
 import { nativeCompositeOrder } from "../../../internals/composite/list/compareNativeOrder.native";
 
@@ -129,7 +130,8 @@ type PopupFocusOrigin = {
   anchor: NativeFocusTarget;
 };
 const popupOriginByTarget = new WeakMap<NativeFocusTarget, PopupFocusOrigin>();
-const itemOriginByScope = new WeakMap<NativeOverlayFocusScope, PopupFocusOrigin>();
+type ItemCloseOrigin = PopupFocusOrigin & { interactionType: InteractionType };
+const itemOriginByScope = new WeakMap<NativeOverlayFocusScope, ItemCloseOrigin>();
 const modalFocusByContext = new WeakMap<object, { store: PopupInteractionStore; target: NativeFocusTarget }>();
 const modalParentByStore = new WeakMap<object, object>();
 
@@ -161,10 +163,11 @@ export function recordNativeItemClose(
   scope: NativeOverlayFocusScope,
   store: PopupInteractionStore,
   trigger: unknown,
+  interactionType: InteractionType,
 ) {
   const anchor = getNativeFocusTarget(trigger);
   if (!anchor) return;
-  const origin = { store, anchor };
+  const origin = { store, anchor, interactionType };
   itemOriginByScope.set(scope, origin);
   // Limit this handoff to the commit caused by the accepted item activation.
   requestAnimationFrame(() => {
@@ -175,11 +178,11 @@ export function recordNativeItemClose(
 export function consumeNativeItemClose(
   scope: NativeOverlayFocusScope,
   store: PopupInteractionStore,
-): NativeFocusTarget | null {
+): ItemCloseOrigin | null {
   const origin = itemOriginByScope.get(scope);
   if (!origin || origin.store === store || origin.store.select("open")) return null;
   itemOriginByScope.delete(scope);
-  return getNativeFocusTarget(origin.anchor);
+  return getNativeFocusTarget(origin.anchor) ? origin : null;
 }
 
 export function useNativeModalFocusParent(store: object, parentContext: object | undefined) {

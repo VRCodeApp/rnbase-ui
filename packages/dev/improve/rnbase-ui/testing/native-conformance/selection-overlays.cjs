@@ -2991,6 +2991,7 @@ behaviorResiduals.push({
 
 nativeContracts["overlay-item-focus-ownership.native.test.tsx"] = {
   "native focus after a popup item opens a Dialog › preserves $source focus ownership when item close cancellation is $canceled": 4,
+  "native focus after a popup item opens a Dialog › settles initial AlertDialog focus after $name": 3,
 };
 nativeContracts["overlay-android-reachability.native.test.tsx"] = Object.fromEntries(
   cases(

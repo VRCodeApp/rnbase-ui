@@ -343,7 +343,7 @@ export default definePatch({
   hasNativeHardwareMenuTarget,
 } from "../../../internals/NativeHardwareKeyScope.native";
 
-import { nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
+import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
 import { getNativeDismissalStore, registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
 
@@ -492,7 +492,7 @@ const focusScope = React.useContext(NativeOverlayFocusContext);
 const wasOpen = React.useRef(false);
 
 const previousFocus = React.useRef<NativeFocusTarget | null>(null);
-const previousItemTrigger = React.useRef<NativeFocusTarget | null>(null);
+const previousItemClose = React.useRef<ReturnType<typeof consumeNativeItemClose>>(null);
 
 const returnTarget = React.useRef<Element | null>(null);
 
@@ -515,7 +515,8 @@ React.useLayoutEffect(() => {
           ? nativePopupItemPressType.get(event)
           : undefined;
         const keyboard = details.reason === "escape-key" ||
-          (details.reason === "item-press" && event != null && ("key" in event || event.type?.startsWith("key")));
+          (details.reason === "item-press" && event != null &&
+            (isNativeKeyboardActivation(event) || "key" in event || event.type?.startsWith("key")));
         closeType.current = itemPress ?? (keyboard ? "keyboard" : "touch");
         closedFromFocusOut.current = details.reason === "focus-out";
         const pointerType = event && "pointerType" in event ? event.pointerType : undefined;
@@ -524,7 +525,7 @@ React.useLayoutEffect(() => {
           ((event?.type === "mouseleave" && (pointerType == null || pointerType === "mouse")) ||
             (pointerType === "mouse" && (!event?.type || event.type === "pointerleave")));
         if (details.reason === "item-press" && focusScope) {
-          recordNativeItemClose(focusScope.current, store, returnTarget.current);
+          recordNativeItemClose(focusScope.current, store, returnTarget.current, closeType.current);
         }
       }
     }
@@ -533,7 +534,9 @@ React.useLayoutEffect(() => {
   }, [focusScope, store]);
 
 const runInitialFocus = useStableCallback(() => {
-    const type = openInteractionType ?? "touch";
+    // A sibling Dialog opened by an item has no trigger event of its own.
+    const type = openInteractionType ??
+      (previousItemClose.current?.interactionType === "keyboard" ? "keyboard" : "touch");
     const resolved = resolveFocus(initialFocus, type, null);
     let target = resolved === null ? element : resolved;
     if (resolved === null && initialFocusCandidates && type !== "touch") {
@@ -581,7 +584,7 @@ const restore = useStableCallback(
         : null;
       const fallback = (preferPreviousFocus.current
         ? (previous ?? reference)
-        : (reference ?? previous)) ?? getNativeFocusTarget(previousItemTrigger.current) ??
+        : (reference ?? previous)) ?? getNativeFocusTarget(previousItemClose.current?.anchor) ??
         rememberedTrigger ?? getNativeParentModalFocus(store);
       const option = hardwareReturnFocus ? hardwareReturnFocus.value : returnFocus;
       if (option === undefined && closedFromMouseLeave.current) {
@@ -668,7 +671,7 @@ React.useLayoutEffect(() => {
     const programmatic = openInteractionType === null;
     const changedAnchor = returnTarget.current !== anchor;
     if (!wasOpen.current) {
-      previousItemTrigger.current = restoreItemTrigger && focusScope
+      previousItemClose.current = restoreItemTrigger && focusScope
         ? consumeNativeItemClose(focusScope.current, store)
         : null;
     }
