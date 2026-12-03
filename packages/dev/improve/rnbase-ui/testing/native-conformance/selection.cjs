@@ -216,6 +216,10 @@ const familyCases = [
 ];
 
 const nativeContracts = mergeCatalog("nativeContracts", {
+  "avatar.native.test.tsx": {
+    "<Avatar.Image /> › animations › keeps a replacement request alive throughout the old image's exit": 1,
+    "<Avatar.Image /> › animations › cleans up interrupted exits and ignores retired requests and completions": 1,
+  },
   "button.native.test.tsx": {
     "native Button pointer delivery › delivers the original pointer event once when enabled": 1,
   },
