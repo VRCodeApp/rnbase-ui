@@ -92,8 +92,11 @@ export default definePatch({
       `
 import { NativeHardwareMenuTrigger } from '../../internals/NativeHardwareKeyScope.native';
 import { useNativePortalTouchScrollLock } from '../../utils/popups/portal/NativePortalHost.native';
+import { createNullMenuStore } from '../store/MenuStore';
 import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';
-import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod.native';`,
+import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod.native';
+
+const inactiveTouchStore = createNullMenuStore();`,
     );
     replace(
       "return <React.Fragment key={thisTriggerId}>{element}</React.Fragment>;",
@@ -227,12 +230,13 @@ import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../ut
     after(
       find("const parent = useMenuParent();"),
       `
-  const hasTriggerCutout = store.useState('parent').type === undefined;
-  const modal = store.useState('modal');
-  const openMethod = store.useState('openMethod');
-  const openReason = store.useState('lastOpenChangeReason');
-  const activeTrigger = store.useState('activeTriggerElement');
-  const positioner = store.useState('positionerElement');
+  const touchStore = isOpenedByThisTrigger ? store : inactiveTouchStore;
+  const hasTriggerCutout = touchStore.useState('parent').type === undefined;
+  const modal = touchStore.useState('modal');
+  const openMethod = touchStore.useState('openMethod');
+  const openReason = touchStore.useState('lastOpenChangeReason');
+  const activeTrigger = touchStore.useState('activeTriggerElement');
+  const positioner = touchStore.useState('positionerElement');
   const touchScrollLockProps = useNativePortalTouchScrollLock(
     store,
     isOpenedByThisTrigger && hasTriggerCutout && modal &&
