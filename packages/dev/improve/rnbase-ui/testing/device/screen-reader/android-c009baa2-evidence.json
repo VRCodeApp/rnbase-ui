@@ -1,0 +1,386 @@
+{
+  "build": {
+    "source": "c009baa27b2bccdb59e0281c0fc1f00270827982",
+    "baseUi": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "os": "Android 16",
+    "screenReader": "TalkBack 16.0.0.738667889 (60149341)",
+    "reactNative": "0.88.1 Fabric",
+    "retainedApkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "reactTarballSha256": "641e5a5a2b8391da2387c8d7987772127d430e6eaecf24444fcefc0d7617fdd6",
+    "utilsTarballSha256": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a",
+    "fixtureSha256": "a8f83a36e457a067fb45edf71437cb84510327ea6c82da702a3c3765cd9d0c72",
+    "captionContactSheetSha256": "808b1fad891809870195c5fe514f063aa0fe6c9a29321107412b937216317642",
+    "capture": "TalkBack Display speech output in agent-device screenshots and screen recordings. Video and metadata streams only.",
+    "openingAndNavigationResidual": "The Menu originals require NVDA opening and navigation speech, including ordered interruption checks. These Android captures establish no matching speech sequence and contain no audible transcript or accessibility-event stream."
+  },
+  "originals": [
+    {
+      "file": "test/screen-reader/menu-filter.spec.ts",
+      "line": 12,
+      "title": "announces the first action and exposes the filter input with Enter (1)",
+      "result": "native-renderer-control-and-device-opening-unreproduced",
+      "device": "A single emulator keyboard Enter after the TalkBack Actions focus outline produced no open request; the closed trigger remained outlined.",
+      "speechDisplay": "The captured window showed the prior trigger navigation guidance. The option and filter speech sequence was unreachable.",
+      "receipts": {
+        "ready-enter-1-first-log.ndjson": "b59cda223e21ee94d1ba136b89c7de8e640853f6bf3b4b81d4d43a1c9c132eca",
+        "ready-enter-1-focus-2.png": "390e2a90e03fbf358d1c64919e34cc45ede6b3775f07a50becebacd77a98b7b8",
+        "ready-enter-1-open-2.png": "9e76c52969d7699234f1cad9ed996b0cfc2aedcebf69658cac54b13c29b5aa29",
+        "ready-enter-1.mp4": "09e0f76e1430dddc93c2a687f41ab3faea5f9ac98c16fbbd551456440cfc21a7"
+      }
+    },
+    {
+      "file": "test/screen-reader/menu-filter.spec.ts",
+      "line": 12,
+      "title": "announces the first action and exposes the filter input with Enter (2)",
+      "result": "native-renderer-control-and-device-opening-unreproduced",
+      "device": "A single emulator keyboard Enter after the TalkBack Actions focus outline produced no open request; the closed trigger remained outlined.",
+      "speechDisplay": "The captured window showed the prior trigger navigation guidance. The option and filter speech sequence was unreachable.",
+      "receipts": {
+        "ready-enter-2-first-log.ndjson": "6410f138e06d1b371d40e34a5738a3198d8f03c2ea95b3958ffe49827a3d9054",
+        "ready-enter-2-focus-2.png": "cb65ca3af642b1c54800bb7fa432e02396aaa19514920b14a6a20e15f8027380",
+        "ready-enter-2-open-2.png": "9e76c52969d7699234f1cad9ed996b0cfc2aedcebf69658cac54b13c29b5aa29",
+        "ready-enter-2.mp4": "64013ed8252baac61789ac32a6d659db194d54d960328704539d3824b461cc17"
+      }
+    },
+    {
+      "file": "test/screen-reader/menu-filter.spec.ts",
+      "line": 12,
+      "title": "announces the first action and exposes the filter input with Enter (3)",
+      "result": "native-renderer-control-and-device-opening-unreproduced",
+      "device": "A single emulator keyboard Enter after the TalkBack Actions focus outline produced no open request; the closed trigger remained outlined.",
+      "speechDisplay": "The captured window showed the prior trigger navigation guidance. The option and filter speech sequence was unreachable.",
+      "receipts": {
+        "ready-enter-3-first-log.ndjson": "bec6e959778ea04460e71a3194db006f067696388637106023417f9170c3d97b",
+        "ready-enter-3-focus-2.png": "390e2a90e03fbf358d1c64919e34cc45ede6b3775f07a50becebacd77a98b7b8",
+        "ready-enter-3-open-2.png": "9e76c52969d7699234f1cad9ed996b0cfc2aedcebf69658cac54b13c29b5aa29",
+        "ready-enter-3.mp4": "4da460c28937b582f214e9eb0e8674e9348d56898ba4f1b9ca723d3405adff9a"
+      }
+    },
+    {
+      "file": "test/screen-reader/menu-filter.spec.ts",
+      "line": 12,
+      "title": "announces the first action and exposes the filter input with screen reader activation (1)",
+      "result": "partial-native-device",
+      "activation": {
+        "type": "open",
+        "target": "actions",
+        "open": true,
+        "reason": "trigger-press",
+        "actionName": "activate",
+        "eventFields": ["actionName", "target", "timeStamp"]
+      },
+      "openingNativeFocus": "actions-input",
+      "navigation": [
+        {
+          "action": "open",
+          "highlight": "New file"
+        },
+        {
+          "action": "ArrowUp",
+          "highlight": null
+        },
+        {
+          "action": "ArrowUp",
+          "highlight": "Keep available offline"
+        },
+        {
+          "action": "ArrowDown",
+          "highlight": null
+        },
+        {
+          "action": "type Save",
+          "editor": "Save",
+          "newFileVisible": false
+        },
+        {
+          "action": "ArrowDown",
+          "highlight": "Save"
+        },
+        {
+          "action": "Escape",
+          "reason": "escape-key",
+          "focus": "actions-trigger"
+        }
+      ],
+      "speechDisplay": {
+        "opening": "Prior Actions double-tap guidance",
+        "firstArrowUp": "Prior Actions double-tap guidance",
+        "secondArrowUp": "No caption in the sampled shots",
+        "firstArrowDown": "No caption in the sampled shots",
+        "filteredArrowDown": "No caption in the sampled shots"
+      },
+      "receipts": {
+        "ready-activation-1-final-log.ndjson": "b46566e1753179f5ca484816fad93670f362a0aac872671631e2f1c3f1926281",
+        "ready-activation-1-save-tree.json": "52894264047a43366198b8d3f1928bab56e2fb2c08a49f1e3b955a98de8fc5ab",
+        "ready-activation-1.mp4": "bf18f74e2f83739a64463c0fda790444b83e3f1931509f6a65cdcb2764f23e91"
+      }
+    },
+    {
+      "file": "test/screen-reader/menu-filter.spec.ts",
+      "line": 12,
+      "title": "announces the first action and exposes the filter input with screen reader activation (2)",
+      "result": "partial-native-device",
+      "activation": {
+        "type": "open",
+        "target": "actions",
+        "open": true,
+        "reason": "trigger-press",
+        "actionName": "activate",
+        "eventFields": ["actionName", "target", "timeStamp"]
+      },
+      "openingNativeFocus": "actions-input",
+      "navigation": [
+        {
+          "action": "open",
+          "highlight": "New file"
+        },
+        {
+          "action": "ArrowUp",
+          "highlight": null
+        },
+        {
+          "action": "ArrowUp",
+          "highlight": "Keep available offline"
+        },
+        {
+          "action": "ArrowDown",
+          "highlight": null
+        },
+        {
+          "action": "type Save",
+          "editor": "Save",
+          "newFileVisible": false
+        },
+        {
+          "action": "ArrowDown",
+          "highlight": "Save"
+        },
+        {
+          "action": "Escape",
+          "reason": "escape-key",
+          "focus": "actions-trigger"
+        }
+      ],
+      "speechDisplay": {
+        "opening": "Prior Actions double-tap guidance",
+        "firstArrowUp": "Prior Actions double-tap guidance",
+        "secondArrowUp": "No caption in the sampled shots",
+        "firstArrowDown": "No caption in the sampled shots",
+        "filteredArrowDown": "No caption in the sampled shots"
+      },
+      "receipts": {
+        "ready-activation-2-final-log.ndjson": "a6ac1c3afce32d14b58a37231a9ff492d6ba5981f3139b1358146352137844c1",
+        "ready-activation-2-save-tree.json": "476af67869fbdb03632b53a43449813e0f5464344a187b4aecc7fea255d06315",
+        "ready-activation-2.mp4": "e1b73b8c835119a8fe3ea1ae1527aeb9ba75b73d2ae4f05334c16de165ce333f"
+      }
+    },
+    {
+      "file": "test/screen-reader/menu-filter.spec.ts",
+      "line": 12,
+      "title": "announces the first action and exposes the filter input with screen reader activation (3)",
+      "result": "partial-native-device",
+      "activation": {
+        "type": "open",
+        "target": "actions",
+        "open": true,
+        "reason": "trigger-press",
+        "actionName": "activate",
+        "eventFields": ["actionName", "target", "timeStamp"]
+      },
+      "openingNativeFocus": "actions-input",
+      "navigation": [
+        {
+          "action": "open",
+          "highlight": "New file"
+        },
+        {
+          "action": "ArrowUp",
+          "highlight": null
+        },
+        {
+          "action": "ArrowUp",
+          "highlight": "Keep available offline"
+        },
+        {
+          "action": "ArrowDown",
+          "highlight": null
+        },
+        {
+          "action": "type Save",
+          "editor": "Sae",
+          "newFileVisible": false
+        },
+        {
+          "action": "ArrowDown",
+          "highlight": null
+        },
+        {
+          "action": "Escape",
+          "reason": "escape-key",
+          "focus": "actions-trigger"
+        }
+      ],
+      "inputResidual": "The Android text command requested Save, but v was absent from the editor key log and the resulting query was Sae. Save did not become highlighted.",
+      "speechDisplay": {
+        "opening": "No caption in the sampled shots",
+        "firstArrowUp": "No caption in the sampled shots",
+        "secondArrowUp": "No caption in the sampled shots",
+        "firstArrowDown": "No caption in the sampled shots",
+        "filteredArrowDown": "No caption in the sampled shots"
+      },
+      "receipts": {
+        "ready-activation-3-final-log.ndjson": "885b51c9a4476e994752afca1241e32d3d28c4f3deb86c79fb616037e4070cde",
+        "ready-activation-3-save-tree.json": "060641c70437f2724fd67a516d9211ba426b545108570e0245f434fa630db4ab",
+        "ready-activation-3.mp4": "ad83c47ed3c25e72e12b481f5f7f908d1cc3c67e0620c12a3641cc54ec08e896"
+      }
+    },
+    {
+      "file": "test/screen-reader/menu-filter.spec.ts",
+      "line": 67,
+      "title": "announces the first submenu action and its filter input in the navigation loop",
+      "result": "partial-native-device",
+      "originalStart": "A single Enter after exploring Actions left the menu closed.",
+      "controlStart": "The later control opened Actions with TalkBack activation and paced the keyboard characters.",
+      "navigation": [
+        {
+          "action": "type Move",
+          "editor": "Move"
+        },
+        {
+          "action": "ArrowDown",
+          "highlight": "Move to folder"
+        },
+        {
+          "action": "ArrowRight",
+          "focus": "folders-input",
+          "highlight": "Desktop",
+          "reason": "list-navigation"
+        },
+        {
+          "action": "ArrowUp",
+          "highlight": null
+        },
+        {
+          "action": "type Projects",
+          "editor": "Projects"
+        },
+        {
+          "action": "ArrowDown",
+          "highlight": "Projects"
+        },
+        {
+          "action": "Escape",
+          "focus": "actions-input",
+          "reason": "escape-key"
+        }
+      ],
+      "expectedCaptionOrder": ["Desktop", "Filter folders, followed by edit or search", "Projects"],
+      "speechDisplay": {
+        "opening": ["Editing,", "Filter folders", "Edit box"],
+        "ArrowUp": ["Prior TalkBack keyboard hint"],
+        "filteredArrowDown": []
+      },
+      "receipts": {
+        "ready-nested-first-log.ndjson": "127effb6f176a50a088fe26d789e59e141efd08700fdf44b1472b803bc3e3724",
+        "ready-nested-enter-2.png": "9e76c52969d7699234f1cad9ed996b0cfc2aedcebf69658cac54b13c29b5aa29",
+        "reader-nested-final-log.ndjson": "48b8a7f6f85c5c78ed701287df65c9328ba0d54f4be50f7bcbd8047bfcfd15e8",
+        "paced-nested-final-log.ndjson": "d5f413c37f62294c4ce8edc15f754968b698227bce072cb180e5f666c625c14c",
+        "paced-nested-open-tree.json": "47de7e6cb55ffa25569535cf6ba33fe8c9054364b2999f678a060340ce75e801",
+        "paced-nested-project-tree.json": "1e2abd872e2dfab8703033871e7c94c2dcffe8cfde74f449fec9e875788dd67f",
+        "paced-nested-right-1.png": "4329399a48e0febce235e063eef47449a765785cb6fff14c474e5817162c6caf",
+        "paced-nested-right-3.png": "445d00c68d1211ae4175c037b8e1d028b13152c4e0dda930d41792034bec366a",
+        "paced-nested.mp4": "23d1ba6950d481784bb1bf59bde7e5373421c8f3112efc26d1bf8ac5bcd22f81"
+      }
+    },
+    {
+      "file": "test/screen-reader/radio.spec.ts",
+      "line": 7,
+      "title": "announces a radio option's accessible name",
+      "result": "partial-native-device",
+      "nativeRadioOrder": [
+        {
+          "label": "Fuji, ￼",
+          "checked": true
+        },
+        {
+          "label": "Gala",
+          "checked": false
+        },
+        {
+          "label": "Granny Smith",
+          "checked": false
+        }
+      ],
+      "speechDisplay": [
+        {
+          "action": "explore Fuji",
+          "orderedCaptions": ["checked,", "Fuji, [object replacement glyph]", "Radio button"]
+        },
+        {
+          "action": "swipe forward to Gala",
+          "orderedCaptions": ["not checked,", "Gala", "Radio button"]
+        },
+        {
+          "action": "swipe forward to Granny Smith",
+          "orderedCaptions": ["not checked,", "Granny Smith", "Radio button"]
+        },
+        {
+          "action": "swipe backward to Gala",
+          "orderedCaptions": ["not checked,", "Gala", "Radio button"]
+        },
+        {
+          "action": "swipe backward to Fuji",
+          "orderedCaptions": ["checked,", "Fuji, [object replacement glyph]", "Radio button"]
+        }
+      ],
+      "residual": "The visual speech display matched the option name and radio role. Audible Guidepup speech and Windows/NVDA output remain outside this replay.",
+      "receipts": {
+        "radio.mp4": "bf6ae1a3378ad2dea40c9426bae0a7e56e48d9e22661256d054634dbc3f9d01d",
+        "radio-tree-after-traversal.json": "00215cd5dac40e25e39229020eec36fa6489be5b3f831fa73be2ed86237bd515",
+        "radio-fuji-1.png": "1780a0ebd87b00c92cb8242b404842e03fda5feca97ce3985788a52452c00f58",
+        "radio-fuji-2.png": "c18a8d06545a27829cc84f28b9dc7bb6204315772d626264a9e69690d465fb37",
+        "radio-fuji-3.png": "f43d3eb33063f0ee8fa1c785ffbe0394a202fb14f5efc9fb1c06b3bf12949267"
+      }
+    }
+  ],
+  "independentControls": {
+    "menuSpeechDisplay": [
+      {
+        "action": "Explore Actions without activating",
+        "captions": [
+          "Actions",
+          "Button",
+          "Double-tap to activate, Actions available, swipe up or swipe down and double-tap to activate,"
+        ]
+      },
+      {
+        "action": "Activate the outlined Actions through a neutral double tap",
+        "captions": [
+          "The Actions guidance shown before activation persisted in the sampled window."
+        ]
+      },
+      {
+        "action": "Explore New file",
+        "captions": ["New file", "Menu Item", "Double-tap to activate"]
+      },
+      {
+        "action": "Explore Filter actions",
+        "captions": ["Editing,", "Filter actions", "Edit box"]
+      },
+      {
+        "action": "Explore Keep available offline",
+        "captions": ["not checked,", "Keep available offline", "Check box"]
+      },
+      {
+        "action": "Explore New file again",
+        "captions": ["New file", "Menu Item", "Double-tap to activate"]
+      }
+    ],
+    "enter": "A separately established native trigger focus allowed a later Enter to open and the full Actions state loop to complete. This control used a different starting state.",
+    "receipts": {
+      "enter-1-final-log.ndjson": "7ab21f435f4cef2b60a3a3ef63543823031e5deb2b902ccbf9b52d168653d194",
+      "by-touch.mp4": "dbc9f726827af98d98c1fed20a52500b1461da75a41345384d6718c58c998c31",
+      "by-touch-open-tree.json": "143f9e354a6eff7e50743bca30f368a197712f775c15e326a85ade09b5e772b0"
+    }
+  }
+}

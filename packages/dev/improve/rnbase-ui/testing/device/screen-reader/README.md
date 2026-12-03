@@ -36,6 +36,19 @@ For each of three Enter openings and three reader activations, capture the initi
 
 Collect agent-device snapshots for OS nodes and independent screenshots or recordings for TalkBack's focus indicator and any speech display. Capture the full opening interval when checking for a later announcement that interrupts the first option. Preserve the original settings on release and stop the private Metro server. The Windows Guidepup lane in [integration](../../integration/README.md#windows-screen-reader) owns the original NVDA statements.
 
+### Retained Android touchscreen transport
+
+Wait for the agent-device snapshot to expose the mounted Actions button after each reload. Use the retained `stim-app` emulator controller for touchscreen exploration and gestures so TalkBack receives them at the hardware input boundary. Use agent-device for snapshots, screenshots and device recording, and Stim for the JavaScript bundle and fixture events. Check that exploration moves the green outline to Actions while the popup stays closed before attempting either activation.
+
+On the measured 1080 × 2400 screen, the following touches explore Actions and activate the focused button with a double tap in blank space. The press log reports `actionName: "activate"` and `reason: "trigger-press"`. Take a separate capture of the same exploration followed by one Enter for the Enter rows.
+
+```sh
+python3 "$fixture/hardware.py" "$android_serial" tap 145 310
+python3 "$fixture/hardware.py" "$android_serial" double-tap 540 1550
+```
+
+The controller's `key ArrowUp`, `key ArrowDown` and `key ArrowRight` actions deliver keyboard samples. The Android keyboard route for Escape is `adb -s "$android_serial" shell input keyboard keyevent KEYCODE_ESCAPE`. Verify the exact query at the editor. Issuing `adb -s "$android_serial" shell input text "$character"` once per character with 550 ms between characters preserved the submenu queries in this replay. Record both the highlights in the fixture log and what TalkBack visibly displays. Moving the accessibility outline directly to New file, Filter actions, and Keep available offline produces a separate control for stale captions. On the radio route, explore Fuji and swipe right to Gala and Granny Smith before returning to Fuji.
+
 ## Renderer control
 
 ```sh
@@ -90,3 +103,19 @@ The next Enter, with both the Actions outline and Android keyboard focus on Acti
 The TalkBack speech display showed “Actions”, “Button” and “collapsed” in separate observations. These captions identify output selected by TalkBack. The recordings contain video and metadata streams, and the replay captured no audible transcript. The capture did not include an OS accessibility-event stream for focus or announcement dispatch. The original NVDA phrases and interruption assertions remain in the Windows lane. [Android evidence](android-evidence.json)
 
 Both TalkBack and Display speech output were restored to off and checked in screenshots. The replay used `--no-test-ime` throughout and reopened the app with the recovery AVD's original Stim debug host. The agent-device close foreground check timed out. Its daemon release cleared the claim, Stim freed the private Metro port, and the recovery AVD was handed off warm.
+
+## TalkBack replay on the integrated c009baa2 package
+
+Three real TalkBack activations opened Actions with one `trigger-press` request each. In all three, the native editor took focus, the initial highlight was New file, and the first three arrow keys moved the highlight through the editor, Keep available offline, and the editor again. Two trials committed the exact Save query, hid New file, and highlighted Save. The third text command reached the editor as Sae and left the highlight empty. Escape returned native focus to Actions in all three. Each fresh Enter attempt with only the Actions accessibility outline left the menu closed. A later Enter after establishing native trigger focus opened Actions in a separate control.
+
+The sampled opening and arrow-navigation captions showed the previous Actions guidance or had no caption. Direct exploration of New file, Filter actions, and Keep available offline produced fresh captions in the expected label and role order. Returning to New file produced its label again. The direct exploration changed TalkBack focus and served as a control for reading a stale caption during the opening.
+
+The submenu's original Enter step also left Actions closed. A separate control opened Actions with TalkBack activation and entered the exact Move query with paced keyboard characters. ArrowDown highlighted Move to folder, ArrowRight focused Filter folders and highlighted Desktop, and ArrowUp cleared the highlight. The exact Projects query and ArrowDown highlighted Projects, then Escape restored native focus to Filter actions. TalkBack displayed “Editing,” “Filter folders,” and “Edit box” on submenu opening. The sampled ArrowUp caption retained a TalkBack keyboard hint, and the sampled Projects highlight had no caption.
+
+TalkBack displayed “checked,” then “Fuji” with an object replacement glyph and “Radio button.” The next options displayed “not checked,” and the corresponding Gala and Granny Smith names. Returning to Fuji restored its checked, name and role sequence. Those visual observations support the Radio name and role assertion at the TalkBack display boundary. The video streams carry no recorded speech audio. The Menu phrase and interruption checks and the Guidepup speech assertions remain in their original integration lane. [Exact original dispositions and receipts](android-c009baa2-evidence.json)
+
+The first row shows Fuji's captions in order. The second samples adjacent radio options. The last two rows show the direct Menu exploration controls.
+
+![Cropped TalkBack captions from the Radio and Menu controls](talkback-captions.png)
+
+TalkBack and its speech display were restored to off. The secure settings, app preference files, reverse port mappings and retained APK matched the intake. The app was stopped, Stim released Metro, agent-device released the claim, and the retained emulator returned to its initial shutdown state.

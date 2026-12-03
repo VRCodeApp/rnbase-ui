@@ -28,7 +28,9 @@ function observeMenu(target: string): Pick<Menu.Root.Props, "onOpenChange" | "on
         reason: details.reason,
         eventType: "type" in details.event ? details.event.type : undefined,
         key: "key" in details.event ? details.event.key : undefined,
+        actionName: "actionName" in details.event ? details.event.actionName : undefined,
         pointerType: "pointerType" in details.event ? details.event.pointerType : undefined,
+        eventFields: Object.keys(details.event).sort(),
       });
     },
     onItemHighlighted(item, details) {
