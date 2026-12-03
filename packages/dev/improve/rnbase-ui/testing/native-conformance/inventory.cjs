@@ -54,10 +54,6 @@ const browserOnly = new Map([
     ],
   ],
   [
-    "separator/Separator.test.tsx",
-    ['<Separator /> › prop: orientation › sets aria-orientation="$orientation"'],
-  ],
-  [
     "meter/indicator/MeterIndicator.test.tsx",
     [
       "<Meter.Indicator /> › internal styles › sets positioning styles",
