@@ -21,7 +21,7 @@ const {
   testName,
   upstreamReact,
 } = require("#upstream");
-const { nativeBubble } = require("#overlay-fixture");
+const { deliverPressEvent, nativeBubble } = require("#overlay-fixture");
 const { sharedCases } = require("#shared-selection");
 
 // The test renderer exposes host props separately from the RN preset's public ref.
@@ -76,10 +76,14 @@ async function keyDown(target, key) {
   }
 }
 
-function focusedPopupListHost() {
+function focusedPopupListHost(listRefs, required = true) {
   const trigger = nativeScreen.getByTestId("trigger");
   const candidates = [
     trigger,
+    nativeScreen.queryByTestId("popup"),
+    nativeScreen.queryByTestId("scroller"),
+    nativeScreen.queryByTestId("before"),
+    nativeScreen.queryByTestId("after"),
     ...nativeScreen.queryAllByRole("menuitem"),
     ...nativeScreen.queryAllByRole("option"),
   ];
@@ -87,7 +91,8 @@ function focusedPopupListHost() {
   let focused;
   let latest = -1;
   for (const node of candidates) {
-    const host = hostInstance(node);
+    if (!node) continue;
+    const host = listRefs.get(node.props.testID) ?? hostInstance(node);
     if (input === host) return node;
     const calls = host.focus.mock;
     const index = calls.contexts.lastIndexOf(host);
@@ -96,7 +101,7 @@ function focusedPopupListHost() {
       focused = node;
     }
   }
-  if (!focused) throw new Error("No native popup list host received focus");
+  if (!focused && required) throw new Error("No native popup list host received focus");
   return focused;
 }
 
@@ -159,10 +164,16 @@ async function nativeFocusEvent(target, event) {
   await fireEvent(target, event, { nativeEvent: {}, target: host, currentTarget: host });
 }
 
-async function pressNativeTarget(target, eventName) {
+async function pressNativeTarget(
+  target,
+  eventName,
+  nativeEvent = { type: eventName, pointerType: "touch" },
+  type = eventName,
+) {
   const host = hostInstance(target);
   await fireEvent(target, eventName, {
-    nativeEvent: { type: eventName, pointerType: "touch" },
+    type,
+    nativeEvent,
     target: host,
     currentTarget: host,
     defaultPrevented: false,
@@ -173,7 +184,33 @@ async function pressNativeTarget(target, eventName) {
   });
 }
 
-async function render(element, { strict, selectFixture } = {}) {
+async function clickPopupListTrigger(node) {
+  const host = hostInstance(node);
+  const [x, y] = await new Promise((resolve) => {
+    host.measureInWindow((left, top, width, height) =>
+      resolve([left + width / 2, top + height / 2]),
+    );
+  });
+  const point = { pageX: x, pageY: y, screenX: x, screenY: y, clientX: x, clientY: y };
+  const contact = { ...point, pointerType: "mouse", pointerId: 1, isPrimary: true, button: 0 };
+  await deliverPressEvent(node, "PointerDown", { ...contact, type: "pointerdown", buttons: 1 });
+  if (node.type === "TextInput") {
+    await pressNativeTarget(node, "pressIn");
+    await nativeFocusEvent(node, "focus");
+  }
+  await deliverPressEvent(node, "PointerUp", { ...contact, type: "pointerup", buttons: 0 });
+  if (node.type === "TextInput") return pressNativeTarget(node, "pressOut");
+  const touch = { ...point, identifier: 0, target: host._nativeTag, timestamp: Date.now() };
+  // The responder release and pointer up share a position and retain the same public host.
+  return pressNativeTarget(
+    node,
+    "press",
+    { ...touch, touches: [], changedTouches: [touch] },
+    "responderRelease",
+  );
+}
+
+async function render(element, { strict, selectFixture, listRefs } = {}) {
   const wrap = (node) => (strict ? React.createElement(React.StrictMode, null, node) : node);
   // Bind screen to the native root before a mount-time Profiler callback can query it.
   const result = await renderFixture(React.createElement(View));
@@ -184,14 +221,21 @@ async function render(element, { strict, selectFixture } = {}) {
     rerender: (node) => result.rerender(wrap(node)),
     setProps: (props) => result.rerender(wrap(React.cloneElement(element, props))),
     user: {
-      click(node) {
+      async click(node) {
+        if (listRefs && node.props.testID === "trigger") return clickPopupListTrigger(node);
         if (node.type === "TextInput") return pressNativeTarget(node, "pressIn");
         if (selectFixture && (node.props.role ?? node.props.accessibilityRole) === "combobox") {
           return pressNativeTarget(node, "press");
         }
         return user.press(node);
       },
-      hover: (node) => pointer(node, "pointerMove"),
+      hover: (node) =>
+        listRefs
+          ? nativeBubble(node, "onPointerMove", {
+              type: "pointermove",
+              nativeEvent: { pointerType: "mouse" },
+            })
+          : pointer(node, "pointerMove"),
       async keyboard(sequence) {
         const key = /^\{(\w+)\}$|^\[(\w+)\]$/.exec(sequence)?.slice(1).find(Boolean);
         const trigger =
@@ -202,7 +246,19 @@ async function render(element, { strict, selectFixture } = {}) {
           queryRole("queryByRole", "alertdialog");
         const target = trigger?.type === "TextInput" ? trigger : (popup ?? trigger);
         if (!target || !key) throw new Error(`Unsupported native key sequence ${sequence}`);
-        await keyDown(target, key);
+        if (listRefs && popup) {
+          const focused = focusedPopupListHost(listRefs);
+          if (focused.type === "TextInput" && key === "Enter") {
+            await nativeBubble(focused, "onSubmitEditing", {
+              nativeEvent: {
+                text: focused.props.value ?? "",
+                target: hostInstance(focused)._nativeTag,
+              },
+            });
+          } else {
+            await dispatchListNavigationKey(focused, { key });
+          }
+        } else await keyDown(target, key);
       },
     },
   };
@@ -216,6 +272,19 @@ function nativeSyntax(selected, helper) {
       factory.createCallExpression(factory.createIdentifier(name), undefined, args);
     function visit(node) {
       if (helper === "popupListConformanceTests") {
+        if (ts.isPropertyAccessExpression(node) && node.getText() === "document.activeElement") {
+          return call("focusedPopupListHost", [factory.createFalse()]);
+        }
+        if (
+          ts.isCallExpression(node) &&
+          ts.isPropertyAccessExpression(node.expression) &&
+          node.expression.name.text === "contains"
+        ) {
+          return call("containsNativeHost", [
+            ts.visitNode(node.expression.expression, visit),
+            ...node.arguments.map((arg) => ts.visitNode(arg, visit)),
+          ]);
+        }
         if (
           ts.isBinaryExpression(node) &&
           node.getText() === "document.activeElement ?? document.body"
@@ -325,21 +394,40 @@ function nativeSyntax(selected, helper) {
       }
       if (
         (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
-        /(?:^|\.)(?:Trigger|Positioner)$|^Combobox\.Input$/.test(node.tagName.getText()) &&
         !node.attributes.properties.some(
           (prop) => ts.isJsxAttribute(prop) && prop.name.getText() === "ref",
         )
       ) {
-        const attributes = factory.createJsxAttributes([
-          ...ts.visitNodes(node.attributes.properties, visit),
-          factory.createJsxAttribute(
-            factory.createIdentifier("ref"),
-            factory.createJsxExpression(undefined, factory.createIdentifier("measuredRef")),
-          ),
-        ]);
-        return ts.isJsxSelfClosingElement(node)
-          ? factory.updateJsxSelfClosingElement(node, node.tagName, node.typeArguments, attributes)
-          : factory.updateJsxOpeningElement(node, node.tagName, node.typeArguments, attributes);
+        const tag = node.tagName.getText();
+        let ref;
+        if (/(?:^|\.)(?:Trigger|Positioner)$|^Combobox\.Input$/.test(tag)) {
+          ref = factory.createIdentifier("measuredRef");
+        } else if (helper === "popupListConformanceTests" && /\.(?:List|Popup)$/.test(tag)) {
+          const id = node.attributes.properties.find(
+            (prop) =>
+              ts.isJsxAttribute(prop) &&
+              prop.name.getText() === "data-testid" &&
+              ts.isStringLiteral(prop.initializer),
+          );
+          if (id) ref = call("recordListRef", [id.initializer]);
+        }
+        if (ref) {
+          const attributes = factory.createJsxAttributes([
+            ...ts.visitNodes(node.attributes.properties, visit),
+            factory.createJsxAttribute(
+              factory.createIdentifier("ref"),
+              factory.createJsxExpression(undefined, ref),
+            ),
+          ]);
+          return ts.isJsxSelfClosingElement(node)
+            ? factory.updateJsxSelfClosingElement(
+                node,
+                node.tagName,
+                node.typeArguments,
+                attributes,
+              )
+            : factory.updateJsxOpeningElement(node, node.tagName, node.typeArguments, attributes);
+        }
       }
       if (ts.isJsxElement(node) && node.openingElement.tagName.getText() === "button") {
         const attributes = node.openingElement.attributes.properties.flatMap((prop) => {
@@ -414,6 +502,14 @@ function nativeSyntax(selected, helper) {
         }
       }
       if (ts.isPropertyAccessExpression(node)) {
+        if (
+          helper === "popupListConformanceTests" &&
+          node.name.text === "textContent" &&
+          ts.isPropertyAccessExpression(node.expression) &&
+          node.expression.name.text === "currentTarget"
+        ) {
+          return call("popupListItemText", [ts.visitNode(node.expression, visit)]);
+        }
         if (node.name.text === "textContent")
           return call("nativeText", [ts.visitNode(node.expression, visit)]);
         if (node.name.text === "id")
@@ -726,6 +822,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
   if (!mappings.length) return;
   const selected = new Set(mappings.map(({ helperTitle }) => helperTitle));
   const clock = retainedCloseClock(helper);
+  const listRefs = helper === "popupListConformanceTests" ? new Map() : undefined;
   const bindings = {
     React,
     View,
@@ -766,7 +863,11 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     describe,
     it: clock.it,
     render: (element, options) =>
-      render(element, { ...options, selectFixture: file.startsWith("src/select/") }),
+      render(element, {
+        ...options,
+        selectFixture: file.startsWith("src/select/"),
+        listRefs,
+      }),
     REASONS,
     attribute,
     hostInstance,
@@ -774,10 +875,33 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       name === "role" && value === "listbox" ? "list" : nativeAttributeValue(name, value),
     isHiddenFromAccessibility: testing.isHiddenFromAccessibility,
     nativeText,
+    popupListItemText(host) {
+      const items = [
+        ...nativeScreen.queryAllByRole("menuitem"),
+        ...nativeScreen.queryAllByRole("option"),
+      ];
+      const item = items.find((node) => hostInstance(node) === host);
+      if (!item) throw new Error("Item callback did not identify a mounted native item");
+      return nativeText(item);
+    },
     pointer,
-    focusedPopupListHost,
+    recordListRef: (id) => (node) => {
+      if (node) listRefs.set(id, node);
+      else listRefs.delete(id);
+    },
+    focusedPopupListHost: (required) => focusedPopupListHost(listRefs, required),
+    containsNativeHost(parent, active) {
+      for (let child = active; child; child = child.parent) {
+        if (parent === child) return true;
+      }
+      return false;
+    },
     dispatchListNavigationKey,
     expectNativeFocus: (node, expected) => {
+      if (listRefs) {
+        expect(hostInstance(focusedPopupListHost(listRefs)) === hostInstance(node)).toBe(expected);
+        return;
+      }
       const host = hostInstance(node);
       expect(
         TextInput.State.currentlyFocusedInput() === host ||

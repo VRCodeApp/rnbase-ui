@@ -49,7 +49,10 @@ import { clearNativeComboboxOpeningDrag, hasNativeComboboxOpeningDrag, isNativeC
     edits.push(
       pair("disabledIndices", "EMPTY_ARRAY").replace(`disabledIndices(index) {
       const item = listRef.current[index];
-      return item == null ? !virtualized || grid : nativePopupItemMetadata.get(item)?.disabled === true;
+      if (item == null) return !virtualized || grid;
+      // Start on an enabled suggestion. An active linear list also visits disabled
+      // options so their names and disabled state can be announced.
+      return (grid || store.state.activeIndex == null) && nativePopupItemMetadata.get(item)?.disabled === true;
     },
     navigateUnmounted: virtualized && !grid`),
     );

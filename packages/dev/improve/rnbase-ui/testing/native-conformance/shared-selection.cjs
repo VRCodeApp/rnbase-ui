@@ -353,10 +353,45 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     nativeFile: "shared-list.native.test.tsx",
   };
   addCases(registration, "Popup list conformance › pointer", ["does not activate a disabled item"]);
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The native renderer delivers pointer and key events to the public component and checks the highlighted host and native focus requests. OS input focus and physical mouse delivery remain unverified.",
+    },
+    "Popup list conformance › pointer",
+    [
+      "highlights and focuses the hovered item",
+      "continues keyboard navigation from the hovered item",
+      "activates the hovered item with Enter",
+      "lets the pointer take the highlight back after keyboard navigation",
+    ],
+  );
   addCases(registration, "Popup list conformance › opening", [
     "opens on the first item with ArrowDown",
     "opens on the last item with ArrowUp",
   ]);
+  const listFocus = {
+    ...registration,
+    remaining:
+      "The renderer verifies the public highlight and focus requests after input. OS delivery and focus traversal remain unverified.",
+  };
+  addCases(listFocus, "Popup list conformance › opening", [
+    "starts without a highlight after a pointer opening",
+    "opens past a disabled first item",
+    "starts fresh when reopened after Escape",
+  ]);
+  addCases(listFocus, "Popup list conformance › keyboard", [
+    "moves the highlight one item at a time with the arrow keys",
+    "moves focus along with the highlight",
+    "stops on a disabled item while navigating",
+  ]);
+  if (part !== "Combobox") {
+    addCases(listFocus, "Popup list conformance › keyboard", [
+      "moves the highlight to the last and first items with End and Home",
+      "moves to disabled ends with End and Home",
+    ]);
+  }
   if (part !== "Menu")
     addCases(registration, "Popup list conformance › opening", [
       "marks only the selected item as selected",

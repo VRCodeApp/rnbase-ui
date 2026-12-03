@@ -93,7 +93,8 @@ export type { UseListNavigationProps };`,
     focusOnPointerLeave,
     nativeInitialItem,
     navigateUnmounted = false,
-  }: UseListNavigationProps & {
+  }: Omit<UseListNavigationProps, "focusItemOnOpen"> & {
+    focusItemOnOpen?: UseListNavigationProps["focusItemOnOpen"] | (() => boolean);
     focusOnPointerLeave?: (() => void) | undefined;
     nativeInitialItem?:
       | {
@@ -185,12 +186,13 @@ const initialize = useStableCallback(() => {
     }
     initialized.current = true;
     lastOpenKey.current = null;
-    if (activeIndex != null || focusItemOnOpen === false) {
+    const focusOnOpen = typeof focusItemOnOpen === "function" ? focusItemOnOpen() : focusItemOnOpen;
+    if (activeIndex != null || focusOnOpen === false) {
       return;
     }
     if (selectedIndex != null) {
       navigate(selectedIndex, event ?? undefined);
-    } else if (keyboard || focusItemOnOpen === true || nativeInitialItem?.initial) {
+    } else if (keyboard || focusOnOpen === true || nativeInitialItem?.initial) {
       const key = event?.key ?? event?.nativeEvent.key ?? "";
       const fromEnd = !nested && isMainOrientationKey(key, triggerOrientation) &&
         !isMainOrientationToEndKey(key, triggerOrientation, rtl);
@@ -202,7 +204,7 @@ const initialize = useStableCallback(() => {
       if (hasNavigableIndex(index)) {
         // Allow a pointer to leave the initial item before issuing its focus command.
         // Keyboard navigation and a menu's native focus scheduler have their own timing.
-        if (focusItemOnOpen === true && !virtual && !nativeInitialItem && !keyboard &&
+        if (focusOnOpen === true && !virtual && !nativeInitialItem && !keyboard &&
             openEvent && !isNativeKeyboardActivation(openEvent) &&
             (eventType === "click" || "changedTouches" in openEvent)) {
           pendingInitialFocus.current = { index };
