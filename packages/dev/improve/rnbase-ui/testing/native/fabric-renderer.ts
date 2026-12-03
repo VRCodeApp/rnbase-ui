@@ -52,7 +52,12 @@ function findNode<Match>(
 
 export function createFabricHarness({
   viewFocus = false,
-  getBoundingClientRect = (_node: ShadowNode): [number, number, number, number] => [0, 0, 0, 0],
+  getBoundingClientRect = () => [0, 0, 0, 0],
+  onCommit,
+}: {
+  viewFocus?: boolean;
+  getBoundingClientRect?: (node: ShadowNode) => [number, number, number, number];
+  onCommit?: (surface: number) => void;
 } = {}) {
   // React Native's componentNameByReactViewName and DOM::getTagName use renderer
   // names even when JavaScript creates the host through a legacy view manager.
@@ -232,6 +237,7 @@ export function createFabricHarness({
       },
       completeRoot(surface: number, children: ShadowNode[]) {
         roots.get(surface)!.children = children;
+        onCommit?.(surface);
       },
     },
   });
