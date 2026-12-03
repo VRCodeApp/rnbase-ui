@@ -10,6 +10,24 @@ const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
 const selectFollowup = require("#select-followup-catalog");
 const selectAlignedResizing = require("#select-aligned-resizing-catalog");
+const autocompleteServerForm = [
+  [
+    "server-renders only the inline input name for native FormData",
+    "The native server prepares one inline editor and an empty form registry. The fresh native mount registers the edited value once. Counting named HTML inputs, browser FormData, and same-tree hydration remain browser-specific.",
+  ],
+  [
+    "server-renders only the outside-popup input name for native FormData",
+    "The native server prepares one editor outside the closed popup. The fresh native mount registers that editor and submits its value. HTML input names, browser FormData, and same-tree hydration remain browser-specific.",
+  ],
+  [
+    "server-renders the default popup input value without a form name before hydration",
+    "The native server renders the default text in the trigger and leaves the popup editor and form registration absent. A fresh native mount submits the default value while the popup is closed. Serialized HTML hidden inputs, browser FormData, and same-tree hydration remain browser-specific.",
+  ],
+].map(([title, remaining]) => ({
+  file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+  title: `<Autocomplete.Root /> › Form › ${title}`,
+  remaining,
+}));
 const {
   comboboxPortableCases,
   comboboxBrowserGaps,
@@ -2154,6 +2172,7 @@ const dedicatedCases = {
       "<Autocomplete.Root /> › Form › pressing Enter in the List when it has focus submits the owning form",
       "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit",
     ],
+    "autocomplete-server-form.native.test.tsx": autocompleteServerForm.map(({ title }) => title),
     "autocomplete-interactions.native.test.tsx": [
       "<Autocomplete.Root /> › keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
       "<Autocomplete.Root /> › opens the list with the arrow keys but does not commit on item press when readOnly",
@@ -2207,6 +2226,9 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
 }
 
 const nativeContracts = {
+  "autocomplete-server-form.native.test.tsx": {
+    "selects the enclosing native server form and keeps a standalone editor out of it": 1,
+  },
   "combobox-live-regions.native.test.tsx": {
     "lets the Android host announce status changes from a stable live region": 1,
   },
@@ -2328,9 +2350,11 @@ const nativeContracts = {
 const behaviorGaps = [
   ...collectionBrowserGaps().filter(
     ({ file, title }) =>
-      ![...menuTransitionResiduals, ...menuFilterTail.behaviorResiduals].some(
-        (row) => row.file === file && row.title === title,
-      ),
+      ![
+        ...menuTransitionResiduals,
+        ...menuFilterTail.behaviorResiduals,
+        ...autocompleteServerForm,
+      ].some((row) => row.file === file && row.title === title),
   ),
   ...comboboxBrowserGaps,
   ...selectAlignedResizing.behaviorGaps,
@@ -2378,6 +2402,7 @@ const behaviorResiduals = [
   remaining:
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
+behaviorResiduals.push(...autocompleteServerForm);
 for (const [file, cases] of Object.entries(menuNativeParts)) {
   behaviorResiduals.push(
     ...cases.map(({ title, remaining }) => ({ file: `src/${file}`, title, remaining })),
