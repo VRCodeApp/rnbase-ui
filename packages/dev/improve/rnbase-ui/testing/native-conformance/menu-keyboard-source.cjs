@@ -277,10 +277,12 @@ const filterShowsPointerFocus = `${filtering}marks the input focus-visible when 
 const filterPlainTabBoundary = `${filtering}keeps plain menu items and submenu triggers out of the tab order in a filterable list`;
 const retainedQuery = `${filter}closing with a query › `;
 const retainedQueryReopen = `${retainedQuery}resets the query when the popup reopens before its exit transition completes`;
+const retainedQueryRemoved = `${retainedQuery}resets the query when the menu is removed as its exit transition completes`;
 const retainedExternalResults = `${filter}prop: filter › keeps externally filtered items while the popup animates out after $name`;
 const menuRetainedQueryCases = [
   `${retainedQuery}keeps an item rendered from the controlled query while the popup animates out`,
   retainedQueryReopen,
+  retainedQueryRemoved,
   `${retainedQuery}keeps the query until a popup that prevented unmounting is unmounted`,
   retainedExternalResults,
 ];
@@ -1130,6 +1132,16 @@ function menuKeyboardEdits(source, _path, wanted) {
         }
       }
     }
+    if (title === retainedQueryRemoved) {
+      const body = test.arguments.find(ts.isArrowFunction).body;
+      const rootProps = findAll(test, ts.isJsxAttribute).find(
+        (node) => node.name.text === "rootProps",
+      ).initializer.expression;
+      const start = body.getStart(source) + 1;
+      edits.push([start, start, "const actionsRef = React.createRef();"]);
+      const propsStart = rootProps.getStart(source) + 1;
+      edits.push([propsStart, propsStart, "actionsRef,"]);
+    }
     if (title === retainedExternalResults) {
       const body = test.arguments.find(ts.isArrowFunction).body;
       edits.push([
@@ -1610,7 +1622,7 @@ function menuKeyboardEdits(source, _path, wanted) {
             : `pressMenuPointer(${text(arg)}, true)`,
         );
       } else if (
-        (title === retainedExternalResults || title === retainedExternalSubmenu) &&
+        [retainedExternalResults, retainedExternalSubmenu, retainedQueryRemoved].includes(title) &&
         ts.isPropertyAccessExpression(call.expression) &&
         call.expression.name.text === "forEach" &&
         text(call.expression.expression) === "popup.getAnimations()"

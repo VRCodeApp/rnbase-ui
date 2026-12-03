@@ -1881,6 +1881,12 @@ const menuDetachedHoverCloseCases = [
   "does not restore the trigger-change instant when a controlled close commits late",
 ].map((title) => `<MenuRoot /> › multiple detached triggers › ${title}`);
 
+const menuExitReopen =
+  "<Menu.Root /> › when using $name › controlled open interactions › keeps the trigger that reopens the menu before its exit animation completes";
+const filterDuringExit =
+  "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › keeps submenu filtering updated during the exit transition";
+const menuExitFixture = "menu-retained-exit.native.test.tsx";
+
 const menuTabFixture = "menu-tab-focus.native.test.tsx";
 const menuTabOriginals = Object.values(
   Object.groupBy(menuTabRows, ({ file, line }) => `${file}:${line}`),
@@ -1990,6 +1996,15 @@ const dedicatedCases = {
   },
   "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
   "menu/root/MenuRoot.test.tsx": {
+    [menuExitFixture]: [
+      {
+        title: menuExitReopen,
+        parameterTitles: () =>
+          ["contained triggers", "detached triggers"].map((mode) =>
+            menuExitReopen.replace("$name", mode),
+          ),
+      },
+    ],
     "menu-submenu-pointer-boundary.native.test.tsx": Object.keys(scopedSubmenuPointerCases).map(
       (title) => ({
         title,
@@ -2109,6 +2124,7 @@ const dedicatedCases = {
     ],
   },
   "menu/filter-root/MenuFilterRoot.test.tsx": {
+    [menuExitFixture]: [filterDuringExit],
     "menu-filter.native.test.tsx": [
       '<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › prop: autoHighlight › preserves a pointer highlight when autoHighlight is "always"',
       '<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › prop: autoHighlight › keeps the highlight when an item\'s text changes with autoHighlight="always"',
@@ -2588,6 +2604,20 @@ behaviorResiduals.push({
 behaviorResiduals.push(...comboboxEditorResiduals);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(...selectAlignedResizing.behaviorResiduals);
+behaviorResiduals.push(
+  {
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title: menuExitReopen,
+    remaining:
+      "A controlled native Menu receives the public close action, finishes its Animated opacity exit after the second trigger's reopen request, and retains that trigger when the open prop commits. The browser drives closure directly through the prop and waits on getAnimations().",
+  },
+  {
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title: filterDuringExit,
+    remaining:
+      "The native submenu holds the query and reconciles new items during an Animated opacity exit, then resets on reopening. The browser starts its CSS keyframes from an external prop change and inspects computed visibility.",
+  },
+);
 behaviorResiduals.push(...menuFilterTail.behaviorResiduals);
 behaviorResiduals.push(
   ...Object.entries(scopedSubmenuPointerCases).map(([title, remaining]) => ({

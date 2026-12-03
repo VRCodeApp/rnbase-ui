@@ -24,6 +24,13 @@ export default definePatch({
       "state.popupElement?.id ?? state.defaultPopupId",
       "state.renderedPopupId ?? state.popupElement?.id ?? state.defaultPopupId",
     );
+    // The committed open prop releases the retained native exit after a deferred reopen request.
+    replace(
+      "!open && (state.preventUnmountingOnClose || preventUnmountOnClose)",
+      `open
+      ? state.openProp === false && state.preventUnmountingOnClose
+      : state.preventUnmountingOnClose || preventUnmountOnClose`,
+    );
     addParameter(
       findKind(
         "function_declaration",
