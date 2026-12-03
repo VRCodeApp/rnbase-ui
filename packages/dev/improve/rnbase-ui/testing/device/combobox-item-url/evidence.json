@@ -1,0 +1,457 @@
+{
+  "identity": {
+    "source": "f851f0c49be2bb7a5b999b84782b58b76272f3cc",
+    "archives": {
+      "react": "6c1e608df96ee87b7846adb9272b7848c28a73522f4cb1ffd9bde11bf1bb2c5a",
+      "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+    },
+    "retainedAPK": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "installedAPKBefore": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "installedAPKAfter": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "androidFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "avd": "stim-app",
+    "serial": "emulator-5556",
+    "matchedMetroModules": 227,
+    "reactNative": "0.88.1",
+    "react": "19.3.1",
+    "androidAPI": 36,
+    "moduleExamples": {
+      "@rnbase-ui/react/dist/native/rn-host.native.js": "22d7c3362308d6a546773c5006250b76a07668d114da609dfadf44a709aa72c4",
+      "@rnbase-ui/react/dist/native/combobox/input/ComboboxInput.native.js": "7dcb3f8d8ed24be8e840e7e0ef0a8d7ac5cc7b4b19cad0e687f3ccb36a11a023",
+      "@rnbase-ui/react/dist/native/combobox/item/ComboboxItem.native.js": "f5d4d14014dff10a44702bcc92d50871594801e490bf5aa681bbb8cd2ba54bdb",
+      "@rnbase-ui/react/dist/native/combobox/input/nativeComboboxInputProps.native.js": "5d69126ec80ab12de485dcabe2c9e29dbb134a17c5b29fbfc91d2471abc87e5a",
+      "@rnbase-ui/utils/dist/native/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+    }
+  },
+  "trials": {
+    "touch": {
+      "activation": "Android responder tap on stock option",
+      "actionTime": 1796308611.3989344,
+      "before": {
+        "stateLabel": "touch | open | value none | input empty | highlight none",
+        "editorValue": "",
+        "editorFocused": null,
+        "popupVisible": true,
+        "optionOneSelected": false
+      },
+      "after": {
+        "stateLabel": "touch | open | value none | input empty | highlight none",
+        "editorValue": "",
+        "editorFocused": null,
+        "popupVisible": true,
+        "optionOneSelected": false
+      },
+      "events": [
+        {
+          "time": 1796308609.181,
+          "event": "ready",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "href": "http://127.0.0.1:8084/combobox-item-url/android-f851f0c4-1796308593/touch?probe=one%2Ftwo&source=touch",
+          "fabric": true
+        },
+        {
+          "time": 1796308609.224,
+          "event": "app-state",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "appState": "active"
+        },
+        {
+          "time": 1796308611.664,
+          "event": "anchor-press",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "type": "responderRelease"
+        },
+        {
+          "time": 1796308611.665,
+          "event": "item-click",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "sameEventAsAnchor": true,
+          "itemIsCurrentTarget": true,
+          "type": "responderRelease"
+        },
+        {
+          "time": 1796308612.026,
+          "event": "app-state",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "appState": "background"
+        },
+        {
+          "time": 1796308612.092,
+          "event": "window-blur",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null
+        },
+        {
+          "time": 1796308633.062,
+          "event": "app-state",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "appState": "active"
+        },
+        {
+          "time": 1796308634.121,
+          "event": "window-focus",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null
+        }
+      ],
+      "browser": {
+        "appIntent": "1796308611.837   663  1470 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=http://127.0.0.1:8084/... flg=0x10000000 xflg=0x4 cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} with LAUNCH_MULTIPLE from uid 10216 (sr=174125074) (BAL_ALLOW_VISIBLE_WINDOW) result code=0",
+        "request": {
+          "time": 1796308624539,
+          "method": "GET",
+          "url": "http://127.0.0.1:8084/combobox-item-url/android-f851f0c4-1796308593/touch?probe=one%2Ftwo&source=touch",
+          "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36"
+        },
+        "displayedHeading": "Combobox URL arrived touch android-f851f0c4-1796308593",
+        "displayedAddress": "127.0.0.1:8084/combobox-item-url/android-f851f0c4-1796308593/touch?probe=one%2Ftwo&source=touch",
+        "onboardingLabelsObserved": ["Use without an account", "No thanks"]
+      }
+    },
+    "keyboard": {
+      "activation": "Android keyboard KEYCODE_DPAD_DOWN then KEYCODE_ENTER in the focused editor",
+      "actionTime": 1796308642.9034834,
+      "before": {
+        "stateLabel": "keyboard | open | value none | input empty | highlight one",
+        "editorValue": "",
+        "editorFocused": true,
+        "popupVisible": true,
+        "optionOneSelected": false
+      },
+      "after": {
+        "stateLabel": "keyboard | open | value none | input empty | highlight one",
+        "editorValue": "",
+        "editorFocused": true,
+        "popupVisible": true,
+        "optionOneSelected": false
+      },
+      "events": [
+        {
+          "time": 1796308637.163,
+          "event": "ready",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "href": "http://127.0.0.1:8084/combobox-item-url/android-f851f0c4-1796308593/keyboard?probe=one%2Ftwo&source=keyboard",
+          "fabric": true
+        },
+        {
+          "time": 1796308638.648,
+          "event": "editor-focus",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null
+        },
+        {
+          "time": 1796308641.884,
+          "event": "editor-key",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "key": "ArrowDown"
+        },
+        {
+          "time": 1796308641.906,
+          "event": "highlight",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": "one",
+          "reason": "keyboard"
+        },
+        {
+          "time": 1796308643.089,
+          "event": "editor-submit",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": "one",
+          "text": ""
+        },
+        {
+          "time": 1796308643.09,
+          "event": "editor-key",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": "one",
+          "key": "Enter"
+        },
+        {
+          "time": 1796308643.094,
+          "event": "anchor-press",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": "one",
+          "type": "click"
+        },
+        {
+          "time": 1796308643.094,
+          "event": "item-click",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": "one",
+          "sameEventAsAnchor": true,
+          "itemIsCurrentTarget": true,
+          "type": "click"
+        },
+        {
+          "time": 1796308643.227,
+          "event": "app-state",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": "one",
+          "appState": "background"
+        },
+        {
+          "time": 1796308643.258,
+          "event": "window-blur",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": "one"
+        },
+        {
+          "time": 1796308646.902,
+          "event": "app-state",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": "one",
+          "appState": "active"
+        },
+        {
+          "time": 1796308647.066,
+          "event": "window-focus",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": "one"
+        }
+      ],
+      "browser": {
+        "appIntent": "1796308643.163   663  1470 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=http://127.0.0.1:8084/... flg=0x10000000 xflg=0x4 cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} with LAUNCH_MULTIPLE from uid 10216 (sr=174125074) (BAL_ALLOW_VISIBLE_WINDOW) result code=0",
+        "request": {
+          "time": 1796308643810,
+          "method": "GET",
+          "url": "http://127.0.0.1:8084/combobox-item-url/android-f851f0c4-1796308593/keyboard?probe=one%2Ftwo&source=keyboard",
+          "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36"
+        },
+        "displayedHeading": "Combobox URL arrived keyboard android-f851f0c4-1796308593",
+        "displayedAddress": "127.0.0.1:8084/combobox-item-url/android-f851f0c4-1796308593/keyboard?probe=one%2Ftwo&source=keyboard",
+        "onboardingLabelsObserved": []
+      },
+      "imeAtActivation": {
+        "platform": "android",
+        "action": "status",
+        "visible": true,
+        "returnKey": "done",
+        "inputType": "0x80001",
+        "type": "text",
+        "inputMethodPackage": "com.google.android.inputmethod.latin",
+        "focusedPackage": "com.helloworld",
+        "inputOwner": "app"
+      }
+    },
+    "no-href": {
+      "activation": "Android responder tap on stock anchor without href",
+      "actionTime": 1796308650.7495024,
+      "before": {
+        "stateLabel": "no-href | open | value none | input empty | highlight none",
+        "editorValue": "",
+        "editorFocused": null,
+        "popupVisible": true,
+        "optionOneSelected": false
+      },
+      "after": {
+        "stateLabel": "no-href | closed | value one | input one | highlight none",
+        "editorValue": "one",
+        "editorFocused": null,
+        "popupVisible": false,
+        "optionOneSelected": null
+      },
+      "events": [
+        {
+          "time": 1796308649.255,
+          "event": "ready",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "href": null,
+          "fabric": true
+        },
+        {
+          "time": 1796308650.943,
+          "event": "anchor-press",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "type": "responderRelease"
+        },
+        {
+          "time": 1796308650.943,
+          "event": "item-click",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "sameEventAsAnchor": true,
+          "itemIsCurrentTarget": true,
+          "type": "responderRelease"
+        },
+        {
+          "time": 1796308650.946,
+          "event": "value-change",
+          "open": true,
+          "value": "one",
+          "input": "",
+          "highlight": null,
+          "reason": "item-press"
+        },
+        {
+          "time": 1796308650.946,
+          "event": "input-change",
+          "open": true,
+          "value": "one",
+          "input": "one",
+          "highlight": null,
+          "reason": "item-press"
+        },
+        {
+          "time": 1796308650.947,
+          "event": "open-change",
+          "open": false,
+          "value": "one",
+          "input": "one",
+          "highlight": null,
+          "reason": "item-press"
+        }
+      ],
+      "appViewIntents": 0,
+      "destinationRequests": 0
+    },
+    "fragment": {
+      "activation": "Android responder tap on stock anchor with bare #section",
+      "actionTime": 1796308653.4522998,
+      "before": {
+        "stateLabel": "fragment | open | value none | input empty | highlight none",
+        "editorValue": "",
+        "editorFocused": null,
+        "popupVisible": true,
+        "optionOneSelected": false
+      },
+      "after": {
+        "stateLabel": "fragment | closed | value one | input one | highlight none",
+        "editorValue": "one",
+        "editorFocused": null,
+        "popupVisible": false,
+        "optionOneSelected": null
+      },
+      "events": [
+        {
+          "time": 1796308651.806,
+          "event": "ready",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "href": "#section",
+          "fabric": true
+        },
+        {
+          "time": 1796308653.747,
+          "event": "anchor-press",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "type": "responderRelease"
+        },
+        {
+          "time": 1796308653.747,
+          "event": "item-click",
+          "open": true,
+          "value": null,
+          "input": "",
+          "highlight": null,
+          "sameEventAsAnchor": true,
+          "itemIsCurrentTarget": true,
+          "type": "responderRelease"
+        },
+        {
+          "time": 1796308653.747,
+          "event": "value-change",
+          "open": true,
+          "value": "one",
+          "input": "",
+          "highlight": null,
+          "reason": "item-press"
+        },
+        {
+          "time": 1796308653.747,
+          "event": "input-change",
+          "open": true,
+          "value": "one",
+          "input": "one",
+          "highlight": null,
+          "reason": "item-press"
+        },
+        {
+          "time": 1796308653.747,
+          "event": "open-change",
+          "open": false,
+          "value": "one",
+          "input": "one",
+          "highlight": null,
+          "reason": "item-press"
+        }
+      ],
+      "appViewIntents": 0,
+      "destinationRequests": 0
+    }
+  },
+  "cleanup": {
+    "isolatedAVD": "read-only with snapshot loading and saving disabled",
+    "launcherRestoredBeforeShutdown": true,
+    "imeBeforeAndAfter": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "accessibilityEnabledBeforeAndAfter": false,
+    "reverseMappingsBeforeAndAfter": [],
+    "agentDeviceSessionsAfterClose": [],
+    "metroPortReleased": 8084,
+    "testAVDDisconnected": true,
+    "listenersOnTestPortsAfter": [],
+    "retainedAVDStorageHashesMatched": {
+      "userdata-qemu.img.qcow2": "c214f107f3e6514b30824867dc2336be9d8446435d0cb98a97b49a811951b505",
+      "encryptionkey.img.qcow2": "b329d2dacf5679a48b0e0e6ce2e573386cae874c1d69f096208f589b72760505"
+    }
+  }
+}

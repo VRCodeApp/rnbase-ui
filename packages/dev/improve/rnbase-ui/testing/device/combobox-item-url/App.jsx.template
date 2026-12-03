@@ -1,0 +1,147 @@
+import * as React from "react";
+import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { host } from "@rnbase-ui/react/host";
+import connection from "./connection.json";
+
+const Anchor = host("a");
+const cases = ["touch", "keyboard", "no-href", "fragment"];
+
+function Trial({ name }) {
+  const [state, setState] = React.useState({ open: true, value: null, input: "", highlight: null });
+  const observed = React.useRef(state);
+  const item = React.useRef(null);
+  const anchorEvent = React.useRef(null);
+  const href =
+    name === "fragment"
+      ? "#section"
+      : name === "no-href"
+        ? undefined
+        : `${connection.origin}/${connection.run}/${name}?probe=one%2Ftwo&source=${name}`;
+
+  const record = React.useCallback(
+    (event, details = {}) => {
+      console.log(
+        "COMBOBOX_ITEM_URL " +
+          JSON.stringify({ run: connection.run, name, event, ...observed.current, ...details }),
+      );
+    },
+    [name],
+  );
+
+  function change(event, patch, details) {
+    observed.current = { ...observed.current, ...patch };
+    record(event, details);
+    setState(observed.current);
+  }
+
+  React.useEffect(() => {
+    record("ready", {
+      href: href ?? null,
+      fabric: global.nativeFabricUIManager != null,
+      source: connection.source,
+      reactArchive: connection.reactArchive,
+    });
+    const subscriptions = [
+      AppState.addEventListener("change", (appState) => record("app-state", { appState })),
+      AppState.addEventListener("blur", () => record("window-blur")),
+      AppState.addEventListener("focus", () => record("window-focus")),
+    ];
+    return () => subscriptions.forEach((subscription) => subscription.remove());
+  }, [href, record]);
+
+  return (
+    <Combobox.Root
+      defaultOpen
+      onOpenChange={(open, details) => change("open-change", { open }, { reason: details.reason })}
+      onValueChange={(value, details) =>
+        change("value-change", { value }, { reason: details.reason })
+      }
+      onInputValueChange={(input, details) =>
+        change("input-change", { input }, { reason: details.reason })
+      }
+      onItemHighlighted={(value, details) =>
+        change("highlight", { highlight: value ?? null }, { reason: details.reason })
+      }
+    >
+      <Text testID="observed-state">
+        {`${name} | ${state.open ? "open" : "closed"} | value ${state.value ?? "none"} | input ${state.input || "empty"} | highlight ${state.highlight ?? "none"}`}
+      </Text>
+      <Combobox.Input
+        testID="editor"
+        aria-label="Choice editor"
+        style={styles.editor}
+        onFocus={() => record("editor-focus")}
+        onBlur={() => record("editor-blur")}
+        onKeyDown={(event) => record("editor-key", { key: event.key })}
+        onSubmitEditing={(event) => record("editor-submit", { text: event.nativeEvent.text })}
+      />
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup style={styles.popup}>
+            <Combobox.List testID="choices">
+              <Combobox.Item
+                value="one"
+                style={styles.item}
+                testID="option-one"
+                ref={item}
+                onClick={(event) =>
+                  record("item-click", {
+                    sameEventAsAnchor: anchorEvent.current === event,
+                    itemIsCurrentTarget: item.current === event.currentTarget,
+                    type: event.type ?? null,
+                  })
+                }
+                render={
+                  <Anchor
+                    href={href}
+                    onPress={(event) => {
+                      anchorEvent.current = event;
+                      record("anchor-press", { type: event.type ?? null });
+                    }}
+                  />
+                }
+              >
+                one
+              </Combobox.Item>
+              <Combobox.Item style={styles.item} testID="option-two" value="two">
+                two
+              </Combobox.Item>
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+export default function App() {
+  const [trial, setTrial] = React.useState(null);
+  return (
+    <View style={styles.app}>
+      <View style={styles.controls}>
+        {cases.map((name) => (
+          <Pressable
+            key={name}
+            testID={`case-${name}`}
+            accessibilityRole="button"
+            style={styles.button}
+            onPress={() => setTrial({ name })}
+          >
+            <Text>{name}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {trial && <Trial key={trial.name} name={trial.name} />}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  app: { flex: 1, padding: 16, paddingTop: 40, backgroundColor: "white" },
+  controls: { flexDirection: "row", gap: 6, marginBottom: 12 },
+  button: { padding: 8, backgroundColor: "#eee", minHeight: 48, justifyContent: "center" },
+  editor: { minHeight: 48, marginTop: 8, paddingHorizontal: 8, borderWidth: 1, color: "black" },
+  popup: { width: 240, backgroundColor: "white", borderWidth: 1 },
+  item: { minHeight: 48, justifyContent: "center", paddingHorizontal: 12 },
+});
