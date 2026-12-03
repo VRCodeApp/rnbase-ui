@@ -24,7 +24,13 @@ import { useSelectFilterImpl } from "../filter-root/SelectFilterContext";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
-import { selectContains, selectItemDisabled } from "../utils/nativeSelect.native";
+import { selectContains, selectItemDisabled, selectPopupContains } from "../utils/nativeSelect.native";
+
+import { COMPOSITE_KEYS } from "../../internals/composite/composite";
+import { CompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
+import { useToolbarRootContext } from "../../toolbar/root/ToolbarRootContext";
+import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
+import { REASONS } from "../../internals/reasons";
 
 import { useSelectPositionerContext } from "../positioner/SelectPositionerContext";`,
       );
@@ -133,14 +139,37 @@ const { height } = useWindowDimensions();
 
 const popupId = resolveRenderedId(componentProps, id ? id + (listElement ? "-popup" : "-list") : undefined);
 
+const insideToolbar = useToolbarRootContext(true) != null;
+const focusLeftPopup = React.useRef(false);
+const blurCloseEvent = React.useRef<Event | null>(null);
+React.useLayoutEffect(() => {
+  if (open) focusLeftPopup.current = false;
+}, [open]);
+React.useLayoutEffect(() => {
+  const events = store.context.events;
+  function onChange(details: { open: boolean; reason: string; nativeEvent?: Event }) {
+    focusLeftPopup.current = !details.open && details.reason === REASONS.focusOut && details.nativeEvent === blurCloseEvent.current;
+  }
+  events.on("openChange", onChange);
+  return () => { events.off("openChange", onChange); };
+}, [store]);
+
 const focusList = () => {
   if (store.select("openMethod") === "touch") return true;
   return store.state.activeIndex === null ? store.context.popupRef.current : false;
 };
 
-const keyRouting = {
+const interactionRouting = {
+  onBlur(event: React.FocusEvent) {
+    const target = event.relatedTarget ?? event.nativeEvent.relatedTarget;
+    if (!open || !target || target === store.state.triggerElement || selectPopupContains(store, target)) return;
+    blurCloseEvent.current = event.nativeEvent;
+    store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent));
+    blurCloseEvent.current = null;
+  },
   onKeyDown(event: React.KeyboardEvent) {
     const key = event.key ?? event.nativeEvent.key;
+    if (open && insideToolbar && COMPOSITE_KEYS.has(key)) event.stopPropagation();
     if (!open || isNativeEventPrevented(event) || (key !== "ArrowDown" && key !== "ArrowUp")) return;
     const target = event.target;
     if (!target || typeof target !== "object" || target === event.currentTarget) return;
@@ -210,7 +239,7 @@ const ref = React.useCallback(
             "aria-label": nativeLabel,
           },
       { id: popupId, style: { maxHeight: height * 0.75 } },
-      keyRouting,
+      interactionRouting,
       scroll.props,
       elementProps,
     ],
@@ -218,19 +247,23 @@ const ref = React.useCallback(
         );
         body.replace(
           "return",
-          `return (
+          `const popup = (
     <FloatingFocusManager
       store={store}
       modal={false}
       disabled={!mounted}
       openInteractionType={openMethod}
       initialFocus={initialFocus ?? focusList}
-      returnFocus={finalFocus}
+      returnFocus={finalFocus ?? (focusLeftPopup.current ? false : undefined)}
       restoreFocus
     >
       {element}
     </FloatingFocusManager>
-  );`,
+  );
+  // Native composite buttons can relay a key directly before it bubbles to the popup.
+  return insideToolbar ? (
+    <CompositeRootContext.Provider value={undefined}>{popup}</CompositeRootContext.Provider>
+  ) : popup;`,
         );
       }
       module.remove("export interface SelectPopupProps", "export interface SelectPopupState");

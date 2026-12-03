@@ -98,7 +98,7 @@ export default definePatch({
       `
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
-import { nativeSelectInputMethod, selectContains } from '../utils/nativeSelect.native';`,
+import { nativeSelectInputMethod, selectPopupContains } from '../utils/nativeSelect.native';`,
     );
     replace("const SELECTED_DELAY = 400;");
     replace(
@@ -148,7 +148,7 @@ import { nativeSelectInputMethod, selectContains } from '../utils/nativeSelect.n
     );
     replace(
       "contains(positionerElement, event.relatedTarget)",
-      "selectContains(positionerElement, event.relatedTarget)",
+      "selectPopupContains(store, event.relatedTarget ?? event.nativeEvent.relatedTarget)",
     );
     edits.push(
       method("onMouseDown").replace(`onPointerDown(event) {

@@ -34,12 +34,14 @@ export default definePatch({
     edits.push(
       method("prepareOpenChange").field("body").replace(`{
     const keyboardActivation = isNativeKeyboardActivation(eventDetails.event);
+    const accessibilityActivation = eventDetails.reason === REASONS.triggerPress &&
+      (eventDetails.event as (Event & { actionName?: string }) | undefined)?.actionName === 'activate';
     const keyboardPress = keyboardActivation &&
       (eventDetails.reason === REASONS.triggerPress || eventDetails.reason === REASONS.itemPress);
     return {
       ...super.prepareOpenChange(nextOpen, eventDetails),
       ...(keyboardPress && { instantType: 'click' as const }),
-      keyboardOpen: nextOpen && (isKeyboardOpen(eventDetails.reason, eventDetails.event) || keyboardActivation),
+      keyboardOpen: nextOpen && (isKeyboardOpen(eventDetails.reason, eventDetails.event) || keyboardActivation || accessibilityActivation),
     };
   }`),
     );

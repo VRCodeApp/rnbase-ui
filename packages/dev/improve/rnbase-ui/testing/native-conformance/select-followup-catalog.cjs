@@ -4,6 +4,7 @@ const rootPath = "select/root/SelectRoot.test.tsx";
 const itemPath = "select/item/SelectItem.test.tsx";
 const alignmentFixture = "select-alignment.native.test.tsx";
 const highlightFixture = "select-highlight.native.test.tsx";
+const focusRoutingFixture = "select-focus-routing.native.test.tsx";
 
 const popupAlignment = [
   "aligns the selected item with the trigger inline start in ltr",
@@ -52,6 +53,21 @@ const screenReader = [
   "does not highlight an option after an ordinary mouse press",
   "selects an unhighlighted option pressed from the screen reader cursor",
 ].map((title) => `<Select.FilterProvider /> with a screen reader press › ${title}`);
+const screenReaderOpen =
+  "<Select.FilterProvider /> with a screen reader press › opens the popup, focuses the input, and highlights the first option";
+const filteredFocus = [
+  "moves a typed character into the input",
+  "moves a character typed on a focused option into the input",
+].map(
+  (title) =>
+    `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
+);
+const toolbarKeys =
+  "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar";
+const fieldFocus = [
+  "does not mark as touched when focus moves into the popup",
+  "validates when the popup is blurred",
+].map((title) => `<Select.Root /> › Field › ${title}`);
 const triggerFocus = [
   "closes an aligned popup when focus lands on the trigger so it is not obscured",
   "keeps a non-aligned popup open when focus lands on the trigger",
@@ -117,6 +133,7 @@ const dedicatedCases = {
   [popupPath]: {
     [alignmentFixture]: popupAlignment,
     [embeddedFixture]: popupEmbedded,
+    [focusRoutingFixture]: [toolbarKeys],
     [viewportFixture]: [earlyScroll],
     [formFixture]: [
       "<Select.Popup /> › places aria attributes on Select.List instead if it is present",
@@ -131,9 +148,13 @@ const dedicatedCases = {
     [viewportFixture]: filterViewport,
     [formFixture]: [filteredForm],
     [exitFixture]: [exits, interruptedExit, clearedQueryExit],
+    [focusRoutingFixture]: filteredFocus,
   },
   [itemPath]: { [highlightFixture]: itemFocus },
-  [screenReaderPath]: { [selectionsFixture]: screenReader },
+  [screenReaderPath]: {
+    [selectionsFixture]: screenReader,
+    [focusRoutingFixture]: [screenReaderOpen],
+  },
   [rootPath]: {
     [alignmentFixture]: rootAlignment,
     [exitFixture]: [initialClose],
@@ -141,6 +162,7 @@ const dedicatedCases = {
     [embeddedFixture]: rootEmbedded,
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
     [highlightFixture]: rootHighlight,
+    [focusRoutingFixture]: fieldFocus,
   },
   [labelPath]: {
     [formFixture]: [
@@ -215,6 +237,22 @@ const behaviorResiduals = [
     "Replays typing and Backspace, observes the complete public highlight callback during a retained native exit, and verifies the absence of a highlighted row before public unmount. CSS timing and DOM mutation delivery remain unverified.",
   ),
   ...residual(itemPath, itemFocus, rendererFocus),
+  ...residual(popupPath, [toolbarKeys], rendererFocus),
+  ...residual(
+    rootPath,
+    fieldFocus,
+    "Replays native focus and blur with a delivered related target, preserving the validation count and public field state. Platform focus and events that omit their related target remain unverified.",
+  ),
+  ...residual(
+    screenReaderPath,
+    [screenReaderOpen],
+    "Activation of the native accessibility host opens the popup, moves focus to the filter and exposes the first option's ID. Delivery from platform assistive technology remains unverified.",
+  ),
+  ...residual(
+    filterPath,
+    filteredFocus,
+    "Replays a printable key at the native list or option, verifies the input focus request and committed query, and checks the original results where asserted. Actual screen-reader keyboard routing remains unverified.",
+  ),
   ...residual(rootPath, rootHighlight.slice(0, 4), rendererFocus),
   ...residual(
     rootPath,

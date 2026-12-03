@@ -115,6 +115,12 @@ export function selectContains(parent: HTMLElement | null, child: unknown) {
   return child != null && (parent === child || parent?.contains?.(child as Node) === true);
 }
 
+export function selectPopupContains(store: SelectStore, target: unknown) {
+  const { positionerElement, popupElement, listElement } = store.state;
+  return [positionerElement, popupElement, listElement].some((part) => selectContains(part, target)) ||
+    store.context.listRef.current.some((item) => selectContains(item, target));
+}
+
 export function normalizeSelectKeyboardEvent<T extends Element>(event: React.KeyboardEvent<T>) {
   return nativeKeyboardEvent(event, event.key ?? event.nativeEvent?.key);
 }

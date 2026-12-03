@@ -163,7 +163,8 @@ const initialize = useStableCallback(() => {
       navigate(selectedIndex, event ?? undefined);
     } else if (keyboard || focusItemOnOpen === true || nativeInitialItem?.initial) {
       const key = event?.key ?? event?.nativeEvent.key ?? "";
-      const fromEnd = !nested && !isMainOrientationToEndKey(key, triggerOrientation, rtl);
+      const fromEnd = !nested && isMainOrientationKey(key, triggerOrientation) &&
+        !isMainOrientationToEndKey(key, triggerOrientation, rtl);
       const excluded =
         nativeInitialItem || navigateUnmounted ? navigableDisabledIndices : undefined;
       const index = fromEnd

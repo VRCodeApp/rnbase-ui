@@ -37,7 +37,10 @@ import { useRenderElement } from "../../internals/useRenderElement";`,
         "import from ../list/SelectList",
         `import { normalizeSelectKeyboardEvent } from "../utils/nativeSelect.native";
 
-import { useNativeSelectScroll } from "../utils/useNativeSelectScroll.native";`,
+import { useNativeSelectScroll } from "../utils/useNativeSelectScroll.native";
+import { isTypingKey } from "../../filter-dropdown/utils/isTypingKey";
+import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
+import { REASONS } from "../../internals/reasons";`,
       );
       {
         const body = module.body("export const SelectFilterList");
@@ -47,7 +50,7 @@ import { useNativeSelectScroll } from "../utils/useNativeSelectScroll.native";`,
         );
         body.replace(
           "const { onItemsChange",
-          `const { onItemsChange, focusOwnerRef, defaultListId, setRenderedListId } =
+          `const { onItemsChange, focusOwnerRef, defaultListId, setRenderedListId, onValueChange, setKeyboardModality } =
     useFilterDropdownRootContext();`,
         );
         body.replace(
@@ -138,12 +141,21 @@ const previous = React.useRef<readonly (HTMLElement | null)[] | null>(null);`,
         },
         onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
           const keyEvent = normalizeSelectKeyboardEvent(event);
-          if (isNativeEventPrevented(keyEvent)) return;
+          if (isNativeEventPrevented(keyEvent) || keyEvent.nativeEvent?.isComposing) return;
           const { key } = keyEvent;
           if (listFocused && (key.startsWith("Arrow") || key === "Home" || key === "End")) {
             keyEvent.stopPropagation();
             store.state.inputProps.onKeyDown?.(keyEvent);
             if (store.state.activeIndex === null) focusOwnerRef.current?.focus?.();
+            return;
+          }
+          const input = focusOwnerRef.current;
+          if (store.select("open") && input && keyEvent.target !== input && isTypingKey(keyEvent)) {
+            keyEvent.preventDefault();
+            keyEvent.stopPropagation();
+            input.focus();
+            setKeyboardModality(true);
+            onValueChange(value + key, createChangeEventDetails(REASONS.inputChange, keyEvent.nativeEvent));
             return;
           }
           handleKeyDown(keyEvent);
