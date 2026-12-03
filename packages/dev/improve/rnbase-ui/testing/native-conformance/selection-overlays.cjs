@@ -1144,6 +1144,12 @@ extendBehaviorCases(
 );
 
 const dedicatedCases = {
+  "navigation-menu/root/NavigationMenuRoot.test.tsx": {
+    "navigation-menu-direction.native.test.tsx": cases(
+      "<NavigationMenu.Root /> › interactions",
+      "reports %s activation direction when switching in either direction",
+    ),
+  },
   "navigation-menu/root/NavigationMenuRootContext.test.ts": {
     "navigation-menu-context.native.test.tsx": cases(
       "NavigationMenuRootContext",
@@ -1239,6 +1245,10 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "navigation-menu-direction.native.test.tsx": {
+    "native trigger geometry › keeps the last direction when both triggers occupy the same position on the active axis": 1,
+    "native trigger geometry › follows reversed on-screen positions in %s when registration order stays the same": 2,
+  },
   "drawer-keyboard.native.test.tsx": {
     "<Drawer.VirtualKeyboardProvider /> › keeps a field already revealed by the native window resize stationary": 1,
     "<Drawer.VirtualKeyboardProvider /> › preserves the measurable host ref when a render callback spreads props onto ScrollView": 1,

@@ -199,8 +199,7 @@ const behaviorGaps = [
   ),
   ...native(
     "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "The native Navigation Menu does not publish data-activation-direction for trigger switches. The source checks both horizontal or vertical directions before asserting that the direction clears on an external controlled close.",
-    "<NavigationMenu.Root /> › interactions › reports %s activation direction when switching in either direction",
+    "The native switch direction is covered. The external-close case also checks the direction on the retained exiting content during an animation.",
     "<NavigationMenu.Root /> › prop: onValueChange › clears activation direction when controlled value closes externally after switching triggers",
   ),
   ...native(

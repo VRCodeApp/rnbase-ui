@@ -177,23 +177,39 @@ const activeTrigger = triggers.get(displayedValue) ?? null;
 
 if (open && lastOpenValue !== value) {
     setLastOpenValue(() => value);
-    const from = triggers.get(lastOpenValue);
-    const to = triggers.get(value);
-    const ordered = [...triggers.values()];
-    const difference =
-      from && to ? compareNativeOrder(from, to) || ordered.indexOf(from) - ordered.indexOf(to) : 0;
-    setActivationDirection(
-      difference === 0
-        ? null
-        : orientation === "vertical"
-          ? difference < 0
-            ? "down"
-            : "up"
-          : difference < 0 !== rtl
-            ? "right"
-            : "left",
-    );
   }
+
+const previousValue = React.useRef(value);
+React.useLayoutEffect(() => {
+    const previous = previousValue.current;
+    previousValue.current = value;
+    if (previous === value) return;
+
+    const from = triggers.get(previous);
+    const to = triggers.get(value);
+    if (!from || !to) {
+      setActivationDirection(null);
+      return;
+    }
+
+    const fromRect = from.getBoundingClientRect?.();
+    const toRect = to.getBoundingClientRect?.();
+    const vertical = orientation === "vertical";
+    let delta: number;
+    if (fromRect && toRect && (fromRect.width || fromRect.height) && (toRect.width || toRect.height)) {
+      delta = vertical ? toRect.top - fromRect.top : toRect.left - fromRect.left;
+      // Coincident triggers preserve the previous physical direction, as on the web.
+      if (delta === 0) return;
+    } else {
+      // Hosts without measurable bounds use their logical order.
+      const ordered = [...triggers.values()];
+      const order = compareNativeOrder(from, to) || ordered.indexOf(from) - ordered.indexOf(to);
+      delta = !vertical && rtl ? order : -order;
+    }
+    const forward = vertical ? "down" : "right";
+    const backward = vertical ? "up" : "left";
+    setActivationDirection(delta > 0 ? forward : delta < 0 ? backward : null);
+  }, [value, triggers, orientation, rtl]);
 
 const registerContent = useStableCallback((key: string, entry: ContentEntry) => {
     setContents((previous) => new Map(previous).set(key, entry));
