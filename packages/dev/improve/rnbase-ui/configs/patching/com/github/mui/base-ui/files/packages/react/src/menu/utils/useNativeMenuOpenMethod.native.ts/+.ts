@@ -8,7 +8,9 @@ import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { isNativeKeyboardActivation } from "../../internals/nativeKeyboardEvent.native";
+import { REASONS } from "../../internals/reasons";
 import { useValueChanged } from "../../internals/useValueChanged";
+import { nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 
 const touchPresses = new WeakSet<Event>();
 
@@ -17,7 +19,7 @@ export function isNativeMenuTouchPress(event: Event | undefined): boolean {
 }
 
 export function isNativeMenuKeyboardPress(event: Event | undefined): boolean {
-  if (isNativeKeyboardActivation(event)) {
+  if (event && (nativePopupItemPressType.get(event) === "keyboard" || isNativeKeyboardActivation(event))) {
     return true;
   }
   const press = event as { target?: number; timeStamp?: number } | undefined;
@@ -29,6 +31,11 @@ export function isNativeMenuKeyboardPress(event: Event | undefined): boolean {
     typeof press.timeStamp === "number" &&
     Object.keys(press).every((key) => key === "target" || key === "timeStamp")
   );
+}
+
+export function isNativeMenuKeyboardClick(reason: string | null, event: Event | undefined): boolean {
+  return (reason === REASONS.triggerPress || reason === REASONS.itemPress) &&
+    isNativeMenuKeyboardPress(event);
 }
 
 export function getNativeMenuPressType(event: Event, pointerType?: string): InteractionType {

@@ -7,7 +7,7 @@ export default definePatch({
       createMenusEdits(root, file);
     after(
       importFrom("../../internals/reasons"),
-      "\nimport { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';\nimport { isNativeMenuKeyboardPress, isNativeMenuTouchPress } from '../utils/useNativeMenuOpenMethod.native';",
+      "\nimport { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';\nimport { isNativeMenuKeyboardClick, isNativeMenuTouchPress } from '../utils/useNativeMenuOpenMethod.native';",
     );
     replace(
       "!nextOpen && eventDetails.reason !== REASONS.itemPress && nativeEvent?.type === 'click' && (nativeEvent as PointerEvent).pointerType === 'touch' && !this.context.allowTouchToClose",
@@ -23,7 +23,7 @@ export default definePatch({
     );
     after(
       find("let instantType: State<Payload>['instantType'];"),
-      "\n    const keyboardPress = (reason === REASONS.triggerPress || reason === REASONS.itemPress) && isNativeMenuKeyboardPress(nativeEvent);",
+      "\n    const keyboardPress = isNativeMenuKeyboardClick(reason, nativeEvent);",
     );
     replace(
       "getPressPopupInstantType(nextOpen, reason, nativeEvent)",

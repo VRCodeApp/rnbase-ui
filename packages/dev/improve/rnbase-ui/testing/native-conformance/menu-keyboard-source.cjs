@@ -139,6 +139,7 @@ const filterRefocusDetachedTrigger = `${filter}handle › does not highlight an 
 const filterHighlightReport = `${filter}prop: onItemHighlighted › `;
 const filterHighlightByOrientation = `${filterHighlightReport}passes the keydown event to onItemHighlighted in a %s menu`;
 const filterHighlightSubmenu = `${filterHighlightReport}passes the keydown events when entering and leaving a filterable submenu`;
+const filterRestoreAfterEscape = `${filtering}returns virtual focus to the parent input on Escape and resumes filtering`;
 const filterSelectOnInput = `${filtering}filters items and selects the active item while focus remains on the input`;
 const menuFilterKeyboardCases = [
   `${filtering}keeps Home and End as caret keys until an item is highlighted`,
@@ -168,6 +169,9 @@ const menuFilterKeyboardCases = [
   filterRefocusDetachedTrigger,
   filterHighlightByOrientation,
   filterHighlightSubmenu,
+  `${filterHighlightReport}reports no keyboard reason when Enter opens a filterable submenu`,
+  `${filtering}opens a virtually focused submenu with Enter from the input`,
+  filterRestoreAfterEscape,
   `${filtering}filters each menu item variant without changing its role`,
   filterSelectOnInput,
   `${filter}leaves modified editing keys to the input while an item is highlighted`,
@@ -783,6 +787,8 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (pointerTiming && name === "fireEvent.mouseMove") {
         const move = title === rapidMoveClick ? "hoverMenuPointer" : "moveMenuPointer";
         replace(call, `await ${move}(${call.arguments.map(text).join(", ")})`);
+      } else if (title === filterRestoreAfterEscape && name === "fireEvent.mouseMove") {
+        replace(call, `await moveMenuPointer(${text(arg)})`);
       } else if (
         pointerTiming &&
         (name === "fireEvent.mouseEnter" ||

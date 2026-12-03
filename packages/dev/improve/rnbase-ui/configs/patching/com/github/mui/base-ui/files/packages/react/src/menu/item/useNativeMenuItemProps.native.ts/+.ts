@@ -14,7 +14,7 @@ import { getNativeMenuPressType } from "../utils/useNativeMenuOpenMethod.native"
 interface MenuItemRegistration {
   nativeDisabled: boolean;
   opensSubmenu: boolean;
-  activate(event: React.SyntheticEvent): void;
+  activate(event: React.KeyboardEvent): void;
   keyDown(event: React.KeyboardEvent): boolean;
 }
 
@@ -67,14 +67,15 @@ export function useNativeMenuItemProps(
     pointerType.current = undefined;
     latestProps.current?.onClick?.(event);
   });
-  const activate = useStableCallback((source: React.SyntheticEvent) => {
+  const activate = useStableCallback((source: React.KeyboardEvent) => {
     const node = ref.current;
     const props = latestProps.current;
     if (!node || !props || disabled) {
       return;
     }
-    const event = rebaseEvent(source, node) as React.MouseEvent<HTMLElement>;
-    nativePopupItemPressType.set(event.nativeEvent, getNativeMenuPressType(event.nativeEvent));
+    const event = rebaseEvent<React.SyntheticEvent>(source, node) as React.MouseEvent<HTMLElement>;
+    // TextInput submitEditing carries text but no key on the original native payload.
+    nativePopupItemPressType.set(event.nativeEvent, "keyboard");
     props.onPress?.(event);
     if (!isNativeEventPrevented(event)) {
       props.onClick?.(event);

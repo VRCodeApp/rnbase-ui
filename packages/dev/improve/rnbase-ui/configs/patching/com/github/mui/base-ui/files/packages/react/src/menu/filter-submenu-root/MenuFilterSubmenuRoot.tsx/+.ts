@@ -5,6 +5,15 @@ export default definePatch({
   native: (root, file) => {
     const { edits, find, replace, importFrom, removeImports, after } = createMenusEdits(root, file);
     removeImports("@base-ui/utils/owner", "@base-ui/utils/shadowDom", "@floating-ui/utils/dom");
+    edits.push(
+      importFrom("../../utils/isKeyboardOpen").replace(
+        "import { isNativeMenuKeyboardClick } from '../utils/useNativeMenuOpenMethod.native';",
+      ),
+    );
+    replace(
+      "isKeyboardOpen(details.reason, details.event)",
+      "(details.reason === REASONS.listNavigation || isNativeMenuKeyboardClick(details.reason, details.event))",
+    );
     after(
       importFrom("react"),
       "\nimport { TextInput } from 'react-native';\nimport { normalizeMenuKeyEvent } from '../item/useNativeMenuItemProps.native';",
