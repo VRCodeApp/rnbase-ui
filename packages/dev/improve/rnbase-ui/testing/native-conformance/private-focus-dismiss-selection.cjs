@@ -110,6 +110,18 @@ const dismissCases = new Map(
       "Native Escape leaves defaultPrevented false, invokes the cancelable close callback once, and preserves the popup and its parent. Native propagation is stopped at the veto. Document KeyboardEvent default prevention remains browser-specific.",
     ],
     [
+      "default options › does not dismiss with escape key if IME is active",
+      "After the mounted TextInput receives the original あ, a delivered Escape marked as composing leaves editor focus and the popup alone. A fresh unmarked Escape closes once. Physical cancellation and the DOM composition lifecycle remain separate.",
+    ],
+    [
+      "default options › does not dismiss with escape key while a composition spans a reopen",
+      "The same native reference editor and hook remain mounted across close and reopen. A delivered composing Escape leaves the popup open. Platform delivery of the composing flag and document-level composition tracking remain separate.",
+    ],
+    [
+      "default options › dismisses with escape key after closing during IME composition",
+      "After a delivered composing Escape leaves the popup open, the explicit close removes its editor while keeping the hook mounted. Reopen mounts a different editor, and fresh ordinary Escape dismisses once. Native editor termination and the original document compositionend remain unobserved.",
+    ],
+    [
       "default options › dismisses with outside pointer press",
       "The public Dialog routes delivered native touches through the real PortalHost, protecting an inside press and dismissing an outside press. Device hit-testing and the original mouse click remain unverified.",
     ],
@@ -467,11 +479,6 @@ function disposition(file, title) {
     ) {
       return browserOnly(
         "Asserts Safari's ordering of document compositionend before the Escape keydown. The native popup hardware bridge never receives those document composition events.",
-      );
-    }
-    if (/IME|composition spans a reopen/.test(title)) {
-      return unported(
-        "The pinned native popup hardware bridge delivers key, modifiers, and repeat state without IME composition lifecycle samples. The physical keyboard interaction during active composition remains unverified.",
       );
     }
     if (title.endsWith("inside click then programmatic outside click closes")) {

@@ -242,12 +242,6 @@ const behaviorGaps = [
     unported,
   ),
   ...gaps(
-    "otp-field/input/OTPFieldInput.test.tsx",
-    /ignores keyboard commands while a composition is buffered/,
-    "The original keeps focus and buffered a in slot three through Backspace, then discards the empty composition and preserves 12 without a callback. Core TextInput exposes the key and changed text without the composition state needed to distinguish that Backspace from ordinary OTP deletion.",
-    unported,
-  ),
-  ...gaps(
     "slider/control/SliderControl.test.tsx",
     /releases pointer capture when the interaction ends/,
     domPointerCapture,

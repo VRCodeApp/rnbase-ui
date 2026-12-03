@@ -126,6 +126,7 @@ export function dismissNativeKeyboardEscape(event: React.KeyboardEvent, store?: 
   const native = event.nativeEvent;
   if (
     (event.key ?? native.key) !== "Escape" ||
+    native.isComposing ||
     isNativeEventPrevented(event) ||
     event.altKey || event.ctrlKey || event.shiftKey || event.metaKey ||
     native.altKey || native.ctrlKey || native.shiftKey || native.metaKey

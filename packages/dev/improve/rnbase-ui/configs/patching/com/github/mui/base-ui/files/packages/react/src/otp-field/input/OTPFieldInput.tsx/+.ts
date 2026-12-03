@@ -52,7 +52,14 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
     );
     replace(
       "event.defaultPrevented || disabled || composingValue != null",
-      "isNativeEventPrevented(event) || disabled",
+      "isNativeEventPrevented(event) || disabled || event.nativeEvent?.isComposing",
+    );
+    replace(
+      "const firstIndex = 0;",
+      `if (event.key == null) {
+        event = nativeKeyboardEvent(event, event.nativeEvent?.key);
+      }
+      const firstIndex = 0;`,
     );
     replace("const inputValue = event.currentTarget.value;");
     replace(

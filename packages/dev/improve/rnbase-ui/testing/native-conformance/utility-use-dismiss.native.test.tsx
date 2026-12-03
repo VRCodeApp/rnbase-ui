@@ -1,10 +1,12 @@
 import * as React from "react";
 import { Dialog } from "@rnbase-ui/react/dialog";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Pressable, Text, View } from "react-native";
+import { type KeyDownEvent, Pressable, Text, TextInput, View } from "react-native";
 import {
+  focusFixtureInput,
   nativeBubble,
   nativeOutsidePress,
+  nativePublicHost,
   observeNativeBack,
   renderUnderPortalHost,
 } from "#overlay-fixture";
@@ -85,6 +87,56 @@ function expectCloseRequest(change: jest.Mock, reason: string, event?: object) {
   );
 }
 
+function PersistentImeDismiss({
+  persistentEditor = false,
+  onChange,
+}: {
+  persistentEditor?: boolean;
+  onChange: OnChange;
+}) {
+  const [open, setOpen] = React.useState(true);
+  const store = useFloatingRootStore({
+    open,
+    onOpenChange(next, details) {
+      onChange(next, details);
+      setOpen(next);
+    },
+  });
+  const interaction = useDismiss(store);
+  return (
+    <>
+      <View {...interaction.reference}>
+        {persistentEditor && <TextInput testID="ime-editor" />}
+      </View>
+      <Pressable onPress={() => setOpen(false)}>
+        <Text>Close</Text>
+      </Pressable>
+      <Pressable onPress={() => setOpen(true)}>
+        <Text>Open</Text>
+      </Pressable>
+      {open && (
+        <View testID="popup" {...interaction.floating}>
+          {!persistentEditor && <TextInput testID="ime-editor" />}
+        </View>
+      )}
+    </>
+  );
+}
+
+async function imeEscape(target: ReturnType<typeof opened>, isComposing?: boolean) {
+  const nativeEvent: KeyDownEvent["nativeEvent"] = {
+    key: "Escape",
+    code: "Escape",
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false,
+    isComposing,
+  };
+  const { defaultPrevented } = await nativeBubble(target, "onKeyDown", { nativeEvent });
+  return { defaultPrevented, nativeEvent };
+}
+
 describe("useDismiss", () => {
   describe("default options", () => {
     it("dismisses with escape key", async () => {
@@ -93,6 +145,77 @@ describe("useDismiss", () => {
       await key();
       closed();
       expectCloseRequest(change, "escape-key", { key: "Escape" });
+    });
+
+    it("does not dismiss with escape key if IME is active", async () => {
+      const change = jest.fn();
+      await render(<PersistentImeDismiss onChange={change} />);
+      const input = screen.getByTestId("ime-editor");
+      const blur = await focusFixtureInput(input);
+      try {
+        await fireEvent.changeText(input, "あ");
+        const composing = await imeEscape(input, true);
+        expect(composing.defaultPrevented).toBe(false);
+        expect(change).not.toHaveBeenCalled();
+        expect(opened()).toBeVisible();
+        expect(TextInput.State.currentlyFocusedInput()).toBe(nativePublicHost(input));
+
+        const ordinary = await imeEscape(input);
+        expect(ordinary.defaultPrevented).toBe(true);
+        closed();
+        expectCloseRequest(change, "escape-key", ordinary.nativeEvent);
+      } finally {
+        await blur();
+      }
+    });
+
+    it("does not dismiss with escape key while a composition spans a reopen", async () => {
+      const change = jest.fn();
+      await render(<PersistentImeDismiss persistentEditor onChange={change} />);
+      const input = screen.getByTestId("ime-editor");
+      const host = nativePublicHost(input);
+      const blur = await focusFixtureInput(input);
+      try {
+        await fireEvent.press(screen.getByText("Close"));
+        closed();
+        await fireEvent.press(screen.getByText("Open"));
+        expect(opened()).toBeVisible();
+        expect(nativePublicHost(screen.getByTestId("ime-editor"))).toBe(host);
+        expect(TextInput.State.currentlyFocusedInput()).toBe(host);
+
+        const composing = await imeEscape(input, true);
+        expect(composing.defaultPrevented).toBe(false);
+        expect(opened()).toBeVisible();
+        expect(change).not.toHaveBeenCalled();
+      } finally {
+        await blur();
+      }
+    });
+
+    it("dismisses with escape key after closing during IME composition", async () => {
+      const change = jest.fn();
+      await render(<PersistentImeDismiss onChange={change} />);
+      const input = screen.getByTestId("ime-editor");
+      const host = nativePublicHost(input);
+      const blur = await focusFixtureInput(input);
+      try {
+        await imeEscape(input, true);
+        expect(opened()).toBeVisible();
+        expect(change).not.toHaveBeenCalled();
+        await fireEvent.press(screen.getByText("Close"));
+        closed();
+        expect(screen.queryByTestId("ime-editor")).toBeNull();
+      } finally {
+        await blur();
+      }
+
+      await fireEvent.press(screen.getByText("Open"));
+      expect(opened()).toBeVisible();
+      expect(nativePublicHost(screen.getByTestId("ime-editor"))).not.toBe(host);
+      const ordinary = await imeEscape(opened(), false);
+      expect(ordinary.defaultPrevented).toBe(true);
+      closed();
+      expectCloseRequest(change, "escape-key", ordinary.nativeEvent);
     });
 
     it("calls preventDefault on escape key dismiss", async () => {

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { findNodeHandle, Text, type TextInput, View } from "react-native";
+import { findNodeHandle, type KeyDownEvent, Text, type TextInput, View } from "react-native";
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
@@ -239,6 +239,50 @@ const modifierKeys = [
 ] as const;
 
 describe("<OTPField.Input />", () => {
+  it("ignores keyboard commands while a composition is buffered", async () => {
+    const onValueChange = jest.fn();
+    const otp = await renderOTP({
+      validationType: "alphanumeric",
+      defaultValue: "12",
+      onValueChange,
+    });
+    await otp.focus(2);
+
+    const backspace = async (isComposing: boolean) => {
+      const nativeEvent: KeyDownEvent["nativeEvent"] = {
+        key: "Backspace",
+        code: "Backspace",
+        isComposing,
+        altKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+      };
+      const event = { ...keyEvent(nativeEvent.key), nativeEvent };
+      await fireEvent(otp.slot(2), "keyDown", event);
+      await otp.settleFocus();
+      return event;
+    };
+
+    // RN KeyDownEvent can represent the command's ownership. RN TextInputChangeEvent
+    // cannot represent the original marked "a" or the empty composition end.
+    const composing = await backspace(true);
+    expect(composing.defaultPrevented).toBe(false);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(otp.values()).toEqual(["1", "2", "", "", "", ""]);
+    otp.expectFocus(2);
+
+    const ordinary = await backspace(false);
+    expect(ordinary.defaultPrevented).toBe(true);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith(
+      "1",
+      expect.objectContaining({ reason: "keyboard" }),
+    );
+    expect(otp.values()).toEqual(["1", "", "", "", "", ""]);
+    otp.expectFocus(1);
+  });
+
   it("reports characters rejected from a committed IME composition", async () => {
     const onValueChange = jest.fn();
     const onValueInvalid = jest.fn();

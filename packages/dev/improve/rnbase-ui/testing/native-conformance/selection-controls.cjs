@@ -1367,6 +1367,7 @@ const dedicatedCases = {
   },
   "otp-field/input/OTPFieldInput.test.tsx": {
     "otp-input.native.test.tsx": [
+      "<OTPField.Input /> › ignores keyboard commands while a composition is buffered",
       "<OTPField.Input /> › reports characters rejected from a committed IME composition",
       "<OTPField.Input /> › does not commit a composition that ends after the field becomes $prop",
       "<OTPField.Input /> › selects the slot value on mousedown",
@@ -1708,6 +1709,10 @@ const behaviorResiduals = [
       "The React Native responder dispatcher grants the nested Pressable its contact and delivers one child press without scrubbing. An independent parent contact delivers one scrubber click. The browser original also bubbles the child's click to the ancestor for the same gesture.",
   },
   ...[
+    [
+      "ignores keyboard commands while a composition is buffered",
+      "A delivered React Native Backspace marked as composing leaves the original 12, callbacks, and third-slot focus alone. An ordinary Backspace deletes and moves focus. Stock TextInput does not supply the original marked a, empty composition end, or the composing key flag on its soft-key path.",
+    ],
     [
       "reports characters rejected from a committed IME composition",
       "Checks rejected text, callback reason and focus after delivery. The native TextInput event does not expose the composition-end boundary.",
