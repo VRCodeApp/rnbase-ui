@@ -1,0 +1,118 @@
+import * as React from "react";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Input } from "@rnbase-ui/react/input";
+import { AccessibilityInfo, StyleSheet, Text, TextInput } from "react-native";
+import { origin } from "./connection.json";
+
+type ProbeTarget = React.ComponentRef<typeof Dialog.Popup> | React.ComponentRef<typeof Input>;
+
+export default function App() {
+  const [open, setOpen] = React.useState(false);
+  const sequence = React.useRef(0);
+  const send = React.useRef(Promise.resolve());
+  const cycle = React.useRef(0);
+  const popup = React.useRef<React.ComponentRef<typeof Dialog.Popup>>(null);
+  const editor = React.useRef<React.ComponentRef<typeof Input>>(null);
+  const trigger = React.useRef<React.ComponentRef<typeof Dialog.Trigger>>(null);
+  const lastActivation = React.useRef<object | null>(null);
+  const trace = React.useCallback((event: string, detail?: unknown) => {
+    const body = JSON.stringify({ seq: ++sequence.current, cycle: cycle.current, event, detail });
+    send.current = send.current
+      .then(async () => {
+        await fetch(origin + "/_rnbase/overlay-focus", { method: "POST", body });
+      })
+      .catch((error: unknown) => console.error("Dialog focus trace failed", error));
+  }, []);
+  React.useEffect(() => {
+    const original = AccessibilityInfo.sendAccessibilityEvent.bind(AccessibilityInfo);
+    AccessibilityInfo.sendAccessibilityEvent = (value, event) => {
+      if (event === "focus") {
+        const host = value as ProbeTarget;
+        trace(
+          "focus-request",
+          host === popup.current ? "popup" : host === editor.current ? "editor" : "other",
+        );
+      }
+      original(value, event);
+    };
+    return () => {
+      AccessibilityInfo.sendAccessibilityEvent = original;
+    };
+  }, [trace]);
+  return (
+    <PortalHost style={styles.screen}>
+      <Text>Android Dialog initial focus evidence</Text>
+      <Dialog.Root
+        open={open}
+        onOpenChange={(next, details) => {
+          if (next) cycle.current += 1;
+          const event = details.event as
+            | (Event & { pointerType?: string; identifier?: number; actionName?: string })
+            | undefined;
+          trace("dialog-change", {
+            open: next,
+            reason: details.reason,
+            type: event?.type,
+            pointerType: event?.pointerType,
+            identifier: event?.identifier,
+            action: event?.actionName,
+            triggerMatches: details.trigger === trigger.current,
+            sameNativeEvent: event === lastActivation.current,
+          });
+          setOpen(next);
+        }}
+      >
+        <Dialog.Trigger
+          ref={trigger}
+          testID="dialog-open"
+          style={styles.button}
+          onClick={(event) => {
+            lastActivation.current = event.nativeEvent;
+          }}
+          onPointerDown={(event) => trace("trigger-pointerdown", event.nativeEvent.pointerType)}
+          onTouchStart={() => trace("trigger-touchstart")}
+        >
+          Open Dialog
+        </Dialog.Trigger>
+        <Dialog.Portal keepMounted>
+          <Dialog.Popup ref={popup} testID="dialog-popup" style={styles.panel}>
+            <Input testID="disabled-input" disabled style={styles.input} />
+            <Input testID="hidden-input" style={{ display: "none" }} />
+            <Input
+              ref={editor}
+              testID="editor"
+              accessibilityLabel="Dialog editor"
+              showSoftInputOnFocus={false}
+              style={styles.input}
+              onFocus={() =>
+                trace("editor-focus", {
+                  isFocused: editor.current?.isFocused(),
+                  registryMatch: TextInput.State.currentlyFocusedInput() === editor.current,
+                })
+              }
+              onBlur={() => trace("editor-blur")}
+            />
+            <Dialog.Close testID="dialog-close" style={styles.button}>
+              Close Dialog
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingTop: 80, paddingHorizontal: 30, backgroundColor: "white" },
+  button: { minHeight: 44, padding: 10, marginTop: 12, backgroundColor: "#d8e5f3" },
+  panel: {
+    position: "absolute",
+    top: 230,
+    left: 30,
+    width: 260,
+    padding: 12,
+    backgroundColor: "white",
+  },
+  input: { minHeight: 42, borderWidth: 1, borderColor: "#556d89", marginVertical: 5 },
+});

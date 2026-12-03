@@ -34,3 +34,5 @@ Raw rows are in [the Menu baseline](baseline-menu.ndjson), [the remaining baseli
 The [per-original audit](remaining-originals.md) lists the remaining predicates and parameter rows.
 
 The [Android keyboard replay](android.md) records stock Tab, Shift+Tab and Escape results for the public Dialog, Popover, Menu and Combobox components.
+
+The [Dialog activation replay](dialog-activation.md) exercises the default initial focus for stock hardware Enter and touch.
