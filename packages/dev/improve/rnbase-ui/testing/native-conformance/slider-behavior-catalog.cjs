@@ -569,6 +569,7 @@ const nativeContracts = {
     "<Slider.Root /> › gives the last used thumb priority when measured thumb bounds overlap": 1,
   },
   [gestureAndLayoutFixture]: {
+    "<Slider.Thumb /> › ARIA attributes › updates accessibility value text when the explicit locale changes after mount": 1,
     "preserves an exact fractional step gap while pushing a range with measured input": 1,
   },
   [focusFixture]: {
