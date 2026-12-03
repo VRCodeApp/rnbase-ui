@@ -159,9 +159,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packages tested at `35525a81` passed all 10,840 renderer tests across 718 suites. The audit matched 10,405 upstream product executions, 427 supplemental native runs and eight infrastructure checks to their expected titles.
+The packages tested at `da7e809a` passed all 10,876 renderer tests across 719 suites. The audit matched 10,436 upstream product executions, 432 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,090 upstream declarations, including 8,580 public and 510 private cases. Of these, 6,658 have complete native equivalents and 2,432 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,101 upstream declarations, including 8,591 public and 510 private cases. Of these, 6,659 have complete native equivalents and 2,442 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+Toast now exposes the measured vertical stack offset to native style callbacks. A mounted Android viewport delegates both F6 phases when it was focused manually or its opener can no longer receive focus. After an F6 visit with an eligible opener, F6 and Shift+Tab still restore it. Five JVM tests cover the routing change, including an opener disabled between key phases. Physical delivery with the updated binary remains open. [Toast renderer tests](toast-public-contracts.native.test.tsx) · [Keyboard scope tests](android-focus-scope/README.md)
 
 A retained Menu waits for the controlled open state to commit before relinquishing its exit animation. During exit the filtered menu still shows a newly added match and hides the nonmatching item. When the menu reopens, its cleared query exposes both. [Menu exit tests](menu-retained-exit.native.test.tsx)
 
@@ -223,7 +225,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            3 |                       3 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          533 |                     697 |
+| Browser-only                             |          522 |                     666 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 Two of the three public declarations without a renderer replay have Android device evidence. DrawerViewport lines 204 and 2150 retained the selected word during a swipe start and let the native selection handle extend the range with zero Drawer movement. Each inventory row links its pinned source, device observations and verifier. [Drawer selection replay](../device/drawer-android-selection/README.md)
