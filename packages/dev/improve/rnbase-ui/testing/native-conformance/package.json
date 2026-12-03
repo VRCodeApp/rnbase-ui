@@ -68,6 +68,7 @@
     "#selection-private-list": "./selection-private-list.cjs",
     "#selection-private-pointer": "./selection-private-pointer.cjs",
     "#selection-preview-card": "./selection-preview-card.cjs",
+    "#selection-screen-reader": "./selection-screen-reader.cjs",
     "#selection-utilities": "./selection-utilities.cjs",
     "#shared-selection": "./shared-selection.cjs",
     "#shared-upstream": "./shared-upstream.cjs",

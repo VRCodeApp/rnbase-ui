@@ -13,6 +13,7 @@ const lanes = [
   require("#combobox-private-selection"),
   require("#selection-private-pointer"),
   require("#selection-focus-test-helpers"),
+  require("#selection-screen-reader"),
 ];
 
 function mergeCatalog(name, core) {
