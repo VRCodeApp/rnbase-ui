@@ -251,36 +251,6 @@ const behaviorGaps = [
     unported,
   ),
   ...gaps(
-    "number-field/utils/parse.test.ts",
-    /returns the number locale details/,
-    "Directly inspects private locale metadata that the public TextInput does not expose.",
-    unported,
-  ),
-  ...gaps(
-    "slider/utils/getPushedThumbValues.test.ts",
-    /allows fractional minimum distances/,
-    "Calls the private push helper with an off-grid 1.4 candidate and a fractional step count at step 1. The public native fractional-range test covers an on-grid gesture, while public input still rounds to its configured step.",
-    unported,
-  ),
-  ...gaps(
-    "slider/utils/getPushedThumbValues.test.ts",
-    /restores pushed thumbs towards their initial value/,
-    "Calls the private push helper with an explicit initial-value baseline. The public Slider push interaction intentionally leaves the displaced neighbour where the gesture moved it.",
-    unported,
-  ),
-  ...gaps(
-    "slider/utils/resolveThumbCollision.test.ts",
-    /uses current values when a controlled range grows/,
-    "The private collision call swaps against a new three-value range mid-call and returns index 2. Public Slider invalidates the two-thumb gesture when its controlled range grows.",
-    unported,
-  ),
-  ...gaps(
-    "slider/utils/resolveThumbCollision.test.ts",
-    /returns a scalar when the live values shrink/,
-    "The private collision call receives a one-value intermediate array and returns scalar 30. Public Slider clears the old two-thumb gesture, and the caller's scalar or array value shape remains authoritative.",
-    unported,
-  ),
-  ...gaps(
     "slider/thumb/SliderThumb.test.tsx",
     /disconnects its ResizeObserver when the slider unmounts during the mount measurement/,
     "The original records every DOM ResizeObserver registered for the control and checks cancellation during synchronous mount measurement. Native Slider measures through mounted View onLayout callbacks and creates no ResizeObserver to disconnect.",

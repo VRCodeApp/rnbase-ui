@@ -15,6 +15,7 @@ const {
   numberValidationEdits,
   otpFieldEdits,
   otpVectorEdits,
+  privateControlTitles,
   radioGroupEdits,
   renderedLabelEdits,
   scrollCornerEdits,
@@ -26,6 +27,10 @@ const {
 const { behaviorGaps: controlGaps } = require("#controls-gaps");
 const choiceControls = require("#choice-controls-selection");
 const behaviorGaps = [...controlGaps, ...choiceControls.behaviorGaps];
+
+// Generated suites run one level below this configuration, just like popup utility suites.
+const nativeControlModule = (path) =>
+  `../../../../../../../npm/@rnbase-ui/react/dist/native/${path}`;
 
 const behaviorCases = {
   "number-field/root/NumberFieldRoot.iOS.test.tsx": {
@@ -66,8 +71,13 @@ const behaviorCases = {
     ],
   },
   "slider/utils/resolveThumbCollision.test.ts": {
+    nativeInternalTitles: privateControlTitles["slider/utils/resolveThumbCollision.test.ts"],
     sourceEdits: sliderVectorEdits,
+    importReplacements: {
+      "./resolveThumbCollision": nativeControlModule("slider/utils/resolveThumbCollision.js"),
+    },
     only: [
+      ...privateControlTitles["slider/utils/resolveThumbCollision.test.ts"],
       'resolveThumbCollision › prevents thumbs from passing each other when behavior is "none"',
       'resolveThumbCollision › pushes thumbs forward without cling when behavior is "push"',
       'resolveThumbCollision › swaps thumbs when behavior is "swap"',
@@ -83,8 +93,13 @@ const behaviorCases = {
     ],
   },
   "slider/utils/getPushedThumbValues.test.ts": {
+    nativeInternalTitles: privateControlTitles["slider/utils/getPushedThumbValues.test.ts"],
     sourceEdits: sliderVectorEdits,
+    importReplacements: {
+      "./getPushedThumbValues": nativeControlModule("slider/utils/getPushedThumbValues.js"),
+    },
     only: [
+      ...privateControlTitles["slider/utils/getPushedThumbValues.test.ts"],
       "getPushedThumbValues › pushes the next thumb forward when moving past it",
       "getPushedThumbValues › ensures minimum distance between thumbs while pushing forward",
       "getPushedThumbValues › pushes previous thumbs backward when moving before them",
@@ -770,9 +785,12 @@ const behaviorCases = {
     ],
   },
   "number-field/utils/parse.test.ts": {
+    nativeInternalTitles: privateControlTitles["number-field/utils/parse.test.ts"],
     sourceEdits: numberParseEdits,
+    importReplacements: { "./parse": nativeControlModule("number-field/utils/parse.js") },
     lowerBrowserGuards: true,
     only: [
+      ...privateControlTitles["number-field/utils/parse.test.ts"],
       "NumberField parse › parseNumber › parses a number",
       "NumberField parse › parseNumber › parses a number with Arabic numerals",
       "NumberField parse › parseNumber › parses percentages by default",

@@ -205,12 +205,15 @@ function behaviorRows(file, source) {
       const exactTitles = selection.exactParameterTitles?.(node, title, source);
       const variants =
         exactTitles ?? nativeTitleVariants(node, title, source, selection.lowerBrowserGuards);
+      const coverageScope = selection.nativeInternalTitles?.includes(title)
+        ? "native-internal"
+        : selection.coverageScope;
       return {
         ...row,
         status: "generated-behavior",
         nativeTitle: title,
         nativeFile: generatedName(path, "behavior"),
-        ...(selection.coverageScope ? { coverageScope: selection.coverageScope } : {}),
+        ...(coverageScope ? { coverageScope } : {}),
         ...(variants ? { nativeTitleVariants: variants } : {}),
         ...(exactTitles ? { exactNativeTitles: true } : {}),
       };

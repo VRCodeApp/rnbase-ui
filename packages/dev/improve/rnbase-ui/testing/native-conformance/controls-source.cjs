@@ -124,8 +124,29 @@ function numberFieldTextEdits(_source, _file, wanted, handled) {
   return edits;
 }
 
+// Leave the selected private cases intact. The generator resolves their original
+// imports to the built native modules while the public cases keep their fixtures.
+const privateControlTitles = {
+  "number-field/utils/parse.test.ts": [
+    "NumberField parse › getNumberLocaleDetails › returns the number locale details",
+  ],
+  "slider/utils/getPushedThumbValues.test.ts": [
+    "getPushedThumbValues › allows fractional minimum distances",
+    "getPushedThumbValues › restores pushed thumbs towards their initial value when space allows",
+  ],
+  "slider/utils/resolveThumbCollision.test.ts": [
+    "resolveThumbCollision › uses current values when a controlled range grows during a swap interaction",
+    "resolveThumbCollision › returns a scalar when the live values shrink to one item during an interaction",
+  ],
+};
+
+function publicControlVectors(file, wanted) {
+  const privateTitles = (privateControlTitles[file] ?? []).map((name) => name.split(" › ").at(-1));
+  return Array.from(wanted).filter((test) => !privateTitles.includes(test.arguments[0].text));
+}
+
 function numberParseEdits(source, file, wanted) {
-  const tests = Array.from(wanted);
+  const tests = publicControlVectors(file, wanted);
   const findTest = (prefix) => tests.find((test) => test.arguments[0].text.startsWith(prefix));
   const roundTrip = findTest("reads back formatted values");
   const akan = findTest("strips a label that contains a shorter label");
@@ -313,7 +334,7 @@ function sliderVectorEdits(source, file, wanted) {
     "slider/utils/resolveThumbCollision.test.ts": { resolveThumbCollision: "readSliderCollision" },
     "slider/utils/roundValueToStep.test.ts": { roundValueToStep: "readRoundedSliderValue" },
   };
-  return controlVectorEdits(source, file, wanted, operations[file]);
+  return controlVectorEdits(source, file, publicControlVectors(file, wanted), operations[file]);
 }
 
 function controlVectorEdits(source, file, wanted, operations) {
@@ -1567,6 +1588,7 @@ function sliderGestureEdits(source, file, wanted) {
 }
 
 module.exports = {
+  privateControlTitles,
   checkboxParentEdits,
   choiceRootEdits,
   controlFormEdits,
