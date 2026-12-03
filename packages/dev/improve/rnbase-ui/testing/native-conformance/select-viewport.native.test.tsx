@@ -236,6 +236,42 @@ describe("<Select.Popup />", () => {
 });
 
 describe("<Select.FilterProvider><Select.Root/></Select.FilterProvider>", () => {
+  it("resolves a function className on the list alongside scroll arrows", async () => {
+    const viewport = measuredViewport(40, 60);
+    const resolveClassName = jest.fn(() => "list-class");
+    await renderFixture(
+      <Select.FilterProvider>
+        <Select.Root defaultOpen>
+          <Select.Trigger />
+          <Select.Portal>
+            <Select.Positioner anchor={anchor}>
+              <Select.Popup>
+                <Select.ScrollUpArrow testID="up" />
+                <Select.Input aria-label="Filter" />
+                <Select.List
+                  testID="list"
+                  className={resolveClassName}
+                  render={<ScrollView ref={viewport.ref} style={{ height: 40 }} />}
+                >
+                  <Select.Item value="a" style={{ height: 60 }}>
+                    a
+                  </Select.Item>
+                </Select.List>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </Select.FilterProvider>,
+    );
+
+    expect(node("list")).toHaveProp("className", "list-class");
+    expect(screen.queryByTestId("up", { includeHiddenElements: true })).toBeNull();
+    await viewport.report(60, 20);
+    expect(node("up")).toHaveProp("data-visible", "");
+    expect(node("list")).toHaveProp("className", "list-class");
+    expect(resolveClassName).toHaveBeenCalled();
+  });
+
   describe("keyboard", () => {
     it("scrolls the selected option into view on open", async () => {
       const options = Array.from({ length: 60 }, (_, index) => ({

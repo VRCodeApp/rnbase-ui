@@ -108,6 +108,10 @@ const touchPositioning =
   "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps touch positioning during the close transition";
 const touchReopen =
   "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps touch interaction type when reopening quickly after close";
+const touchReposition =
+  "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › recomputes positioning before the popup becomes visible again after touch dismiss";
+const rtlCustomAnchor =
+  "<Select.Popup /> › rtl alignment › seeds anchor width from the custom anchor on first open";
 const retainedOptionFocus =
   "<Select.Root /> › prop: actionsRef › does not leave a tabbable option while closed and kept mounted after tabbing out";
 const restoreOpener =
@@ -156,6 +160,8 @@ const interruptedExit =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › closing › opens at the selected option when reopened during the exit animation";
 const clearedQueryExit =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › closing › does not highlight the selected option during the exit after the query was cleared";
+const inputDuringExit =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › typing on the closed trigger › does not select a matching item when typing in the input while it animates out";
 const initialClose =
   "<Select.Root /> › closing before the popup attaches › finishes closing when a layout effect closes it on mount";
 const disabledTrigger = "<Select.Trigger /> › disabled state › cannot be focused when disabled";
@@ -174,6 +180,8 @@ const filteredFocus = [
 );
 const filteredTab =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › closes and moves focus past the popup on Tab from a $name select";
+const filterListClass =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › resolves a function className on the list alongside scroll arrows";
 const toolbarKeys =
   "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar";
 const fieldFocus = [
@@ -246,7 +254,7 @@ const serializeEmptyMultiple =
 
 const dedicatedCases = {
   [popupPath]: {
-    [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize],
+    [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize, rtlCustomAnchor],
     [embeddedFixture]: popupEmbedded,
     [focusRoutingFixture]: [toolbarKeys],
     [viewportFixture]: [earlyScroll, listOwnsScroll],
@@ -260,9 +268,9 @@ const dedicatedCases = {
     [selectionsFixture]: [disabledTrigger],
   },
   [filterPath]: {
-    [viewportFixture]: filterViewport,
+    [viewportFixture]: [...filterViewport, filterListClass],
     [formFixture]: [filteredForm],
-    [exitFixture]: [exits, interruptedExit, clearedQueryExit],
+    [exitFixture]: [exits, interruptedExit, clearedQueryExit, inputDuringExit],
     [focusRoutingFixture]: [...filteredFocus, filteredTab],
   },
   [itemPath]: {
@@ -274,7 +282,13 @@ const dedicatedCases = {
     [focusRoutingFixture]: [screenReaderOpen],
   },
   [rootPath]: {
-    [alignmentFixture]: [...rootAlignment, firstAlignedHighlight, touchPositioning, touchReopen],
+    [alignmentFixture]: [
+      ...rootAlignment,
+      firstAlignedHighlight,
+      touchPositioning,
+      touchReopen,
+      touchReposition,
+    ],
     [exitFixture]: [initialClose],
     [viewportFixture]: [...rootViewport, ...replacedOptions, alignedHover, alignedGrowth],
     [embeddedFixture]: [...rootEmbedded, restoreOpener],
@@ -339,6 +353,11 @@ const behaviorResiduals = [
     "Closes a measured item-aligned popup on the native Dimensions notification and checks the window-resize reason. The initial CSS bottom pin and a physical window resize remain unverified.",
   ),
   ...residual(
+    popupPath,
+    [rtlCustomAnchor],
+    "Checks the custom host's 240-point width in the first public sideOffset calculation and compares the aligned RTL text edges. The browser --anchor-width property and device-side layout remain unverified.",
+  ),
+  ...residual(
     rootPath,
     [touchPositioning],
     "Checks the absolute positioning, resolved side and transform through a retained native ending phase with a touch payload. Physical touch dispatch and browser CSS animation timing remain unverified.",
@@ -347,6 +366,11 @@ const behaviorResiduals = [
     rootPath,
     [touchReopen],
     "Checks the original rapid touch open, close and reopen sequence across a retained native exit. The popup keeps its offset side and scroll host, and a subsequent mouse open overlaps the trigger. Browser document scroll locking and physical pointer delivery remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [touchReposition],
+    "Replays touch dismissal and the zero-size layout observed on iOS when hidden. Reopening waits for the new anchor measurement before revealing the popup at the expected top offset. The physical reopen, actual viewport height and CSS animation remain unverified.",
   ),
   ...residual(
     rootPath,
@@ -388,6 +412,11 @@ const behaviorResiduals = [
     filterPath,
     [clearedQueryExit],
     "Replays typing and Backspace, observes the complete public highlight callback during a retained native exit, and verifies the absence of a highlighted row before public unmount. CSS timing and DOM mutation delivery remain unverified.",
+  ),
+  ...residual(
+    filterPath,
+    [inputDuringExit],
+    "Focus returns to the native trigger during retained exit. The replay delivers a queued text edit to the mounted editor, verifies that the query and selection stay unchanged, and selects successfully after reopening. Browser exit-time focus and physical keyboard delivery remain unverified.",
   ),
   ...residual(itemPath, itemFocus, rendererFocus),
   ...residual(
@@ -438,6 +467,11 @@ const behaviorResiduals = [
     "Checks an unhighlighted option's native accessibility activation payload, selection callback and dismissal. Actual screen-reader cursor delivery remains unverified.",
   ),
   ...residual(filterPath, filterViewport, viewportLayout),
+  ...residual(
+    filterPath,
+    [filterListClass],
+    "Checks the resolved className on the native ScrollView while measured scroll makes the up arrow visible. The second generated CSS class and browser scrollbar styling remain browser-specific.",
+  ),
   ...residual(
     rootPath,
     replacedOptions,

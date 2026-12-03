@@ -61,6 +61,8 @@ function Dimensions({
   showBackdrop = false,
   align = true,
   side,
+  anchor,
+  sideOffset,
   popupStyle,
   actionsRef,
 }: {
@@ -77,6 +79,8 @@ function Dimensions({
   showBackdrop?: boolean;
   align?: boolean;
   side?: Select.Positioner.Props["side"];
+  anchor?: Select.Positioner.Props["anchor"];
+  sideOffset?: Select.Positioner.Props["sideOffset"];
   popupStyle?: Select.Popup.Props["style"];
   actionsRef?: React.RefObject<Select.Root.Actions | null>;
 }) {
@@ -130,6 +134,8 @@ function Dimensions({
             <Select.Positioner
               alignItemWithTrigger={align}
               side={side}
+              anchor={anchor}
+              sideOffset={sideOffset}
               testID="positioner"
               ref={measurePositioner}
             >
@@ -297,6 +303,56 @@ describe("<Select.Popup />", () => {
       await openWithMouse(user);
       await assertAligned(geometry, "selected", "right");
     });
+
+    it("seeds anchor width from the custom anchor on first open", async () => {
+      const geometry = inlineGeometry("rtl");
+      const anchor: Rect = [68, 76, 240, 72];
+      const measureAnchor = measuredHost<React.ComponentRef<typeof View>>(anchor);
+      const sideOffset = jest.fn(() => 8);
+
+      function CustomAnchor() {
+        const anchorRef = React.useRef<React.ComponentRef<typeof View> | null>(null);
+        const [open, setOpen] = React.useState(false);
+        return (
+          <View
+            style={{ width: anchor[2] }}
+            ref={(host) => {
+              measureAnchor(host);
+              anchorRef.current = host;
+            }}
+          >
+            <Dimensions
+              geometry={geometry}
+              defaultValue="with-longer-label"
+              direction="rtl"
+              open={open}
+              onOpenChange={setOpen}
+              anchor={anchorRef}
+              sideOffset={sideOffset}
+              withList
+            />
+          </View>
+        );
+      }
+
+      const { user } = await renderSelectKeyboardFixture(renderFixture, <CustomAnchor />);
+      expect(sideOffset).not.toHaveBeenCalled();
+      await openWithMouse(user);
+      await assertAligned(geometry, "with-longer-label", "right");
+      await waitFor(() => {
+        expect(sideOffset).toHaveBeenCalledWith(
+          expect.objectContaining({
+            anchor: { x: anchor[0], y: anchor[1], width: 240, height: anchor[3] },
+          }),
+        );
+      });
+      expect(sideOffset).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          anchor: expect.objectContaining({ width: 240 }),
+        }),
+      );
+    });
   });
 
   it("aligns the selected item with the trigger inline start in ltr", async () => {
@@ -452,6 +508,160 @@ describe("<Select.Root />", () => {
         await waitFor(() => expect(node("popup")).not.toBeVisible());
         await openWithMouse(user);
         await assertAligned(geometry, "with-longer-label", "left");
+      });
+
+      it("recomputes positioning before the popup becomes visible again after touch dismiss", async () => {
+        const originalWindow = WindowDimensions.get("window");
+        const screenSize = WindowDimensions.get("screen");
+        const viewportHeight = 720;
+        const anchor: Rect = [20, 590, 108, 30];
+        const popupWidth = 120;
+        const popupHeight = 300;
+        const sideOffset = 8;
+        const items = Array.from({ length: 80 }, (_, index) => `Item ${index + 1}`);
+        const onOpenChangeComplete = jest.fn();
+        const onPositionerLayout = jest.fn();
+        const onListLayout = jest.fn();
+        let reopenedAnchor: Rect | undefined;
+        let deliverAnchor = true;
+        const pendingMeasurements: Measure[] = [];
+        const measureWindow = (receive: Measure) => {
+          if (deliverAnchor) receive(...(reopenedAnchor ?? anchor));
+          else pendingMeasurements.push(receive);
+        };
+        const measurePositioner = measuredHost<React.ComponentRef<typeof View>>([
+          anchor[0],
+          282,
+          popupWidth,
+          popupHeight,
+        ]);
+
+        function ReopenedPopup() {
+          const [open, setOpen] = React.useState(false);
+          const triggerFocus = selectKeyboardRef("trigger");
+          return (
+            <Select.Root
+              open={open}
+              onOpenChange={setOpen}
+              onOpenChangeComplete={onOpenChangeComplete}
+            >
+              <Select.Trigger
+                testID="trigger"
+                ref={(host) => {
+                  if (host)
+                    Object.defineProperty(host, "measureInWindow", {
+                      configurable: true,
+                      value: measureWindow,
+                    });
+                  triggerFocus(host);
+                }}
+              >
+                Open
+              </Select.Trigger>
+              <Select.Portal keepMounted>
+                <Select.Backdrop testID="outside" />
+                <Select.Positioner
+                  testID="positioner"
+                  ref={measurePositioner}
+                  sideOffset={sideOffset}
+                  onLayout={onPositionerLayout}
+                >
+                  <Select.Popup style={{ width: popupWidth }}>
+                    <Select.ScrollUpArrow />
+                    <Select.Arrow />
+                    <Select.List testID="list" onLayout={onListLayout}>
+                      <View aria-hidden style={{ height: 75 }} />
+                      {items.map((item) => (
+                        <Select.Item key={item} value={item}>
+                          {item}
+                        </Select.Item>
+                      ))}
+                      <View aria-hidden style={{ height: 75 }} />
+                    </Select.List>
+                    <Select.ScrollDownArrow />
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          );
+        }
+
+        const positionerStyle = () => StyleSheet.flatten(node("positioner").props.style);
+        const outsideTouch = () =>
+          fireEvent.press(node("outside"), { nativeEvent: { pointerType: "touch" } });
+        await act(() =>
+          DeviceEventEmitter.emit("didUpdateDimensions", {
+            window: { ...originalWindow, width: 400, height: viewportHeight },
+            screen: screenSize,
+          }),
+        );
+        try {
+          await renderSelectKeyboardFixture(renderFixture, <ReopenedPopup />);
+          expect(WindowDimensions.get("window").height - anchor[1] - anchor[3]).toBe(100);
+          await pressWithTouch();
+          await fireEvent.layout(node("positioner"), {
+            x: 20,
+            y: 282,
+            width: popupWidth,
+            height: popupHeight,
+          });
+          await waitFor(() => {
+            expect(node("positioner")).toHaveProp("data-side", "top");
+            expect(positionerStyle().top).toBeCloseTo(anchor[1] - sideOffset - popupHeight);
+          });
+          expect(queryNativeRole("getByRole", "list")).toBe(node("list"));
+
+          await outsideTouch();
+          await waitFor(() => expect(onOpenChangeComplete).toHaveBeenCalledWith(false));
+          expect(node("trigger").props.accessibilityState.expanded).toBe(false);
+          expect(positionerStyle().opacity).toBe(0);
+          // Fabric lays out the retained positioner at zero size as it becomes hidden.
+          await fireEvent.layout(node("positioner"), { x: 0, y: 0, width: 0, height: 0 });
+          expect(onPositionerLayout.mock.lastCall?.[0].nativeEvent.layout).toEqual({
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+          });
+          reopenedAnchor = [50, anchor[1], anchor[2], anchor[3]];
+          deliverAnchor = false;
+          await pressWithTouch();
+          expect(pendingMeasurements.length).toBeGreaterThan(0);
+          expect(positionerStyle().opacity).toBe(0);
+          const measuredAnchor = reopenedAnchor;
+          await act(() => {
+            deliverAnchor = true;
+            pendingMeasurements.splice(0).forEach((receive) => receive(...measuredAnchor));
+          });
+          await waitFor(() => expect(positionerStyle().opacity).not.toBe(0));
+          expect(node("positioner")).toHaveProp("data-side", "top");
+          expect(positionerStyle().left).toBeCloseTo(
+            measuredAnchor[0] + (measuredAnchor[2] - popupWidth) / 2,
+          );
+          expect(positionerStyle().top).toBeCloseTo(measuredAnchor[1] - sideOffset - popupHeight);
+          const reopenedList = queryNativeRole("getByRole", "list");
+          expect(reopenedList).toBe(node("list"));
+          await fireEvent.layout(reopenedList, {
+            x: 0,
+            y: 0,
+            width: popupWidth,
+            height: popupHeight,
+          });
+          expect(onListLayout).toHaveBeenCalledTimes(1);
+          expect(onListLayout.mock.lastCall?.[0].nativeEvent.layout.height).toBeGreaterThan(200);
+          expect(reopenedList).toHaveProp("scrollEnabled", true);
+          await outsideTouch();
+          await waitFor(() =>
+            expect(node("trigger").props.accessibilityState.expanded).toBe(false),
+          );
+        } finally {
+          await act(() =>
+            DeviceEventEmitter.emit("didUpdateDimensions", {
+              window: originalWindow,
+              screen: screenSize,
+            }),
+          );
+        }
       });
 
       it("keeps touch positioning during the close transition", async () => {
