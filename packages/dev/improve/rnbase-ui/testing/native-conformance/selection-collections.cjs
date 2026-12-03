@@ -1782,6 +1782,8 @@ const comboboxPopupItemModalityTitle =
 const comboboxPasteInputTitle = "<Combobox.Root /> › opens on paste input events";
 const comboboxModalFocusTitle =
   "<Combobox.Root /> › wraps modal focus from popup controls back to the input";
+const comboboxExternalEditorVisibilityTitle =
+  "<Combobox.Root /> › hides the trigger when popup is open with input outside the popup";
 
 const comboboxFieldBoundaryCases = {
   "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup":
@@ -2084,6 +2086,7 @@ const dedicatedCases = {
       },
     ],
     "combobox-modal-keyboard.native.test.tsx": [comboboxModalFocusTitle],
+    "combobox-external-editor-a11y.native.test.tsx": [comboboxExternalEditorVisibilityTitle],
     "combobox-native-labels.native.test.tsx": Object.keys(
       comboboxNativeLabelCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -2808,6 +2811,12 @@ behaviorResiduals.push(
     title: comboboxModalFocusTitle,
     remaining:
       "The mounted Android bridge registers the shipped Tab trap around the editor and extra control in their original order. Options and accessibility dismiss controls stay out of the keyboard sequence. Physical keyboard and first-responder delivery remain unverified.",
+  },
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: comboboxExternalEditorVisibilityTitle,
+    remaining:
+      "The native trigger leaves accessibility while the focused external editor and list stay available. Closing restores the same trigger host. The unrelated outside control remains reachable in the native underlay. Browser inert interaction semantics are separate.",
   },
   {
     file: "src/combobox/popup/ComboboxPopup.test.tsx",

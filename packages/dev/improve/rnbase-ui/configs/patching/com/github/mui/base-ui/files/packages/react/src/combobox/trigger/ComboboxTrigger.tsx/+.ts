@@ -27,12 +27,16 @@ import { beginNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComb
       find("const id = inputInsidePopup ? (idProp ?? rootId) : idProp;"),
       `
   const triggerLabel = store.useState('nativeLabel');
+  const inputElement = store.useState('inputElement');
   const focusTrigger = useStableCallback(() => focusNativeOverlayTarget(triggerRef.current));
   const fieldLabel = useNativeLabelAction(id, inputInsidePopup && !disabled, focusTrigger);`,
     );
     after(
       pair("aria-labelledby", "ariaLabelledBy"),
-      ",\n        ...nativeComboboxBoundaryProps(store),\n        'aria-label': inputInsidePopup ? fieldLabel ?? triggerLabel : undefined",
+      `,
+        ...nativeComboboxBoundaryProps(store),
+        'aria-label': inputInsidePopup ? fieldLabel ?? triggerLabel : undefined,
+        'aria-hidden': open && inputElement != null && !inputInsidePopup ? true : undefined`,
     );
     replace("const currentPointerTypeRef = React.useRef<PointerEvent['pointerType']>('');");
     replace("function trackPointerType(event: React.PointerEvent) { $$$BODY }");

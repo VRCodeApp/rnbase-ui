@@ -1,0 +1,104 @@
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+import React, { useEffect, useRef, useState } from "react";
+import { findNodeHandle, Pressable, Text, TextInput, View } from "react-native";
+
+const SOURCE = "__RNBASE_SOURCE_FINGERPRINT__";
+const fruits = ["Apple", "Banana"];
+
+function log(event, fields) {
+  console.log("[combobox-external-device] " + JSON.stringify({ event, ...fields }));
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [outside, setOutside] = useState(0);
+  const editor = useRef(null);
+  const inputPress = useRef(null);
+  const optionPress = useRef(null);
+  useEffect(() => log("source", { source: SOURCE }), []);
+
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 96, paddingHorizontal: 24, backgroundColor: "#f5f7fa" }}>
+        <Pressable
+          accessibilityRole="button"
+          testID="outside"
+          style={{ paddingVertical: 14 }}
+          onPress={() => {
+            log("outside-press", {});
+            setOutside((previous) => previous + 1);
+          }}
+        >
+          <Text>Outside</Text>
+        </Pressable>
+        <Combobox.Root
+          items={fruits}
+          onOpenChange={(value, details) => {
+            log("open", {
+              value,
+              reason: details.reason,
+              inputPress: details.event === inputPress.current,
+              optionPress: details.event === optionPress.current,
+              editorTag: findNodeHandle(editor.current),
+            });
+            setOpen(value);
+          }}
+          onInputValueChange={(value) => setQuery(value)}
+        >
+          <Combobox.Input
+            ref={editor}
+            testID="input"
+            accessibilityLabel="Fruit search"
+            autoCorrect={false}
+            autoCapitalize="none"
+            style={{ padding: 14, borderWidth: 1, backgroundColor: "#fff" }}
+            onPressIn={(event) => {
+              inputPress.current = event.nativeEvent;
+            }}
+            onFocus={(event) => {
+              log("focus", {
+                editorTag: findNodeHandle(editor.current),
+                target: event.nativeEvent.target,
+                registryMatch: TextInput.State.currentlyFocusedInput() === editor.current,
+                actualFocus: editor.current?.isFocused(),
+              });
+              setFocused(true);
+            }}
+            onBlur={() => {
+              log("blur", {});
+              setFocused(false);
+            }}
+          />
+          <Combobox.Trigger testID="trigger">Open</Combobox.Trigger>
+          <Combobox.Portal>
+            <Combobox.Positioner style={{ width: 240 }}>
+              <Combobox.Popup style={{ backgroundColor: "#fff", borderWidth: 1, padding: 10 }}>
+                <Combobox.List testID="list">
+                  {(fruit) => (
+                    <Combobox.Item
+                      key={fruit}
+                      value={fruit}
+                      testID={fruit.toLowerCase()}
+                      style={{ padding: 10 }}
+                      onClick={(event) => {
+                        optionPress.current = event.nativeEvent;
+                      }}
+                    >
+                      {fruit}
+                    </Combobox.Item>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+        <Text testID="checkpoint" style={{ position: "absolute", bottom: 30 }}>
+          {`${open ? "Open" : "Closed"} | ${focused ? "Focused" : "Idle"} | ${query || "Empty"} | Outside ${outside}`}
+        </Text>
+      </View>
+    </PortalHost>
+  );
+}
