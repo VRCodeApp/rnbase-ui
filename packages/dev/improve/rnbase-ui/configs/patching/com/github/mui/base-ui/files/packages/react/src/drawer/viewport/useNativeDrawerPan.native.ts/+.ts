@@ -34,6 +34,7 @@ const MAX_SAMPLE_AGE = 80;
 const DRAG_SLOP = 8;
 
 type Gesture = { primary: number; cross: number; time: number };
+type CheckEntry = (event: GestureResponderEvent) => boolean;
 type Release = {
   distance: number;
   velocity: number;
@@ -47,6 +48,7 @@ type Drag = {
   velocity: number;
   stationary: boolean;
   attributed: boolean;
+  checkEntry: CheckEntry | undefined;
   scrollContacts: NativeScrollContact[] | undefined;
   scroll: ScrollGesture | undefined;
 };
@@ -108,7 +110,7 @@ export function useNativeDrawerPan({
   direction: DrawerSwipeDirection;
   enabled: boolean;
   allowReverse?: boolean | undefined;
-  canStart?: ((event: GestureResponderEvent) => boolean) | undefined;
+  canStart?: ((event: GestureResponderEvent) => boolean | CheckEntry) | undefined;
   onMove: (distance: number) => void;
   onRelease: (release: Release) => void;
   onFinish: () => void;
@@ -158,23 +160,26 @@ export function useNativeDrawerPan({
   }, [enabled, finish]);
   const onTouchStart = useStableCallback((event: GestureResponderEvent) => {
     finish();
-    if (
-      enabled &&
-      !isNativeEventPrevented(event) &&
-      (event.nativeEvent.touches?.length ?? 1) === 1 &&
-      canStart?.(event) !== false
-    ) {
-      const origin = point(event);
-      drag.current = {
-        origin,
-        sample: origin,
-        velocity: 0,
-        stationary: false,
-        attributed: false,
-        scrollContacts: scrollTargets.get(event.nativeEvent),
-        scroll: scrollGesture.get(event.nativeEvent),
-      };
+    if (!enabled || isNativeEventPrevented(event) || (event.nativeEvent.touches?.length ?? 1) !== 1) {
+      return;
     }
+    const start = canStart?.(event);
+    if (start === false) return;
+    const checkEntry = typeof start === "function" ? start : undefined;
+    const scrollContacts = scrollTargets.get(event.nativeEvent);
+    const scroll = scrollGesture.get(event.nativeEvent);
+    if (checkEntry && (scrollContacts || scroll)) return;
+    const origin = point(event);
+    drag.current = {
+      origin,
+      sample: origin,
+      velocity: 0,
+      stationary: false,
+      attributed: false,
+      checkEntry,
+      scrollContacts,
+      scroll,
+    };
   });
   const onMoveShouldSetResponder = useStableCallback((event: GestureResponderEvent) => {
     const gesture = drag.current;
@@ -187,6 +192,9 @@ export function useNativeDrawerPan({
     const distance = next.primary - origin.primary;
     const cross = Math.abs(next.cross - origin.cross);
     const attributed = Math.abs(distance) > cross;
+    if (gesture.checkEntry) {
+      return distance >= DRAG_SLOP && attributed && gesture.checkEntry(event);
+    }
     if (cross >= DRAG_SLOP && cross > Math.abs(distance)) {
       for (const contact of gesture.scrollContacts ?? []) {
         if (contact.lockOnCrossAxis) contact.scrolling = true;
@@ -205,7 +213,7 @@ export function useNativeDrawerPan({
     const gesture = drag.current;
     if ((event.nativeEvent.touches?.length ?? 1) > 1) {
       finish();
-    } else if (gesture && enabled && !hasNativeScrollOwner(gesture)) {
+    } else if (gesture && enabled && !gesture.checkEntry && !hasNativeScrollOwner(gesture)) {
       const next = point(event);
       recordSample(gesture, next);
       const distance = next.primary - gesture.origin.primary;
@@ -216,7 +224,7 @@ export function useNativeDrawerPan({
   });
   const onResponderRelease = useStableCallback((event: GestureResponderEvent) => {
     const gesture = drag.current;
-    if (gesture && enabled) {
+    if (gesture && enabled && !gesture.checkEntry) {
       const next = point(event);
       const distance = next.primary - gesture.origin.primary;
       // The release can carry the first sample past slop. Honor the same directional
@@ -254,11 +262,25 @@ export function useNativeDrawerPan({
 
   return {
     onTouchStart,
+    onTouchEnd() {
+      if (drag.current?.checkEntry) finish();
+    },
     onTouchCancel: finish,
     onMoveShouldSetResponder,
     onResponderGrant(event: GestureResponderEvent) {
       const gesture = drag.current;
       if (gesture && !hasNativeScrollOwner(gesture)) {
+        if (gesture.checkEntry) {
+          if (!gesture.checkEntry(event)) {
+            finish();
+            return;
+          }
+          // The distance traveled outside never moves the popup or contributes to release velocity.
+          gesture.origin = point(event);
+          gesture.sample = gesture.origin;
+          gesture.attributed = true;
+          gesture.checkEntry = undefined;
+        }
         gesture.scroll?.onClaim();
         onResponderMove(event);
       }

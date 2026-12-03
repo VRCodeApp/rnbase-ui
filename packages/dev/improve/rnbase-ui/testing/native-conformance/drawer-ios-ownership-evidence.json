@@ -413,5 +413,184 @@
         "executionProfile": "timed-pan"
       }
     }
+  },
+  "viewportEntryReplay": {
+    "baselineCommit": "c96cab0a6947e6b74c68feaac237b22a34e9794f",
+    "baselineReactSha256": "79bdf823af75fbd5fffc8d2f613aff6bfa478d0750109477478e94f227166eeb",
+    "repairedReactSha256": "2f687cf3f55dac104f380ab7c97e5c9d9755952ee96dd79fae6bea5fa8485a89",
+    "utilsSha256": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3",
+    "fixtureSha256": "d45a0daa372d643fb304447dd9b5a176ac4a8198d39307c5045a5740fe01daa8",
+    "baselineIosBundleSha256": "d17c4fb6609f4f8454893a467deafa398374378b267b3a97c91226008710e7af",
+    "repairedIosBundleSha256": "25351fd16d35b80b39cce3f34c0290bfe83b8d11a16caaa7e630fcce451b9066",
+    "popup": {
+      "x": 16,
+      "y": 375,
+      "width": 358,
+      "height": 375
+    },
+    "baseline": {
+      "input": {
+        "kind": "pan",
+        "durationMs": 1000,
+        "pointerCount": 1,
+        "from": {
+          "x": 210,
+          "y": 320
+        },
+        "to": {
+          "x": 210,
+          "y": 608
+        },
+        "executionProfile": "timed-pan"
+      },
+      "nativeStart": {
+        "at": "viewport",
+        "phase": "start",
+        "x": 210,
+        "y": 320
+      },
+      "nativeEnd": {
+        "at": "viewport",
+        "phase": "end",
+        "x": 210,
+        "y": 608
+      },
+      "open": true,
+      "popupSwiping": false,
+      "peakY": 0,
+      "peakProgress": 0,
+      "progressHeight": 0,
+      "requests": []
+    },
+    "repaired": {
+      "input": {
+        "kind": "pan",
+        "durationMs": 1000,
+        "pointerCount": 1,
+        "from": {
+          "x": 210,
+          "y": 320
+        },
+        "to": {
+          "x": 210,
+          "y": 608
+        },
+        "executionProfile": "timed-pan"
+      },
+      "nativeStart": {
+        "at": "viewport",
+        "phase": "start",
+        "x": 210,
+        "y": 320
+      },
+      "nativeEnd": {
+        "at": "viewport",
+        "phase": "end",
+        "x": 210,
+        "y": 608
+      },
+      "open": false,
+      "popupSwiping": true,
+      "peakY": 375,
+      "peakProgress": 0.6088888888888888,
+      "progressHeight": 375,
+      "requests": [
+        {
+          "open": false,
+          "reason": "swipe"
+        }
+      ]
+    },
+    "controls": {
+      "shortCrossing": {
+        "input": {
+          "kind": "pan",
+          "durationMs": 950,
+          "pointerCount": 1,
+          "from": {
+            "x": 210,
+            "y": 320
+          },
+          "to": {
+            "x": 210,
+            "y": 430
+          },
+          "executionProfile": "timed-pan"
+        },
+        "nativeStart": {
+          "at": "viewport",
+          "phase": "start",
+          "x": 210,
+          "y": 320
+        },
+        "nativeEnd": {
+          "at": "viewport",
+          "phase": "end",
+          "x": 210,
+          "y": 430
+        },
+        "open": true,
+        "popupSwiping": true,
+        "peakY": 53.33333333333337,
+        "peakProgress": 0.14222222222222233,
+        "progressHeight": 375,
+        "requests": []
+      },
+      "insideStart": {
+        "input": {
+          "kind": "pan",
+          "durationMs": 950,
+          "pointerCount": 1,
+          "from": {
+            "x": 303,
+            "y": 451
+          },
+          "to": {
+            "x": 303,
+            "y": 671
+          },
+          "executionProfile": "timed-pan"
+        },
+        "nativeStart": {
+          "at": "plain-drag",
+          "phase": "start",
+          "x": 303,
+          "y": 451
+        },
+        "nativeEnd": {
+          "at": "plain-drag",
+          "phase": "end",
+          "x": 303,
+          "y": 671
+        },
+        "open": false,
+        "popupSwiping": true,
+        "peakY": 375,
+        "peakProgress": 0.5813333333333334,
+        "progressHeight": 375,
+        "requests": [
+          {
+            "open": false,
+            "reason": "swipe"
+          }
+        ]
+      },
+      "outsideTapAttempts": {
+        "deviceCoordinates": [
+          {
+            "x": 210,
+            "y": 320
+          },
+          {
+            "x": 77,
+            "y": 161
+          }
+        ],
+        "open": true,
+        "peakY": 0,
+        "requests": [],
+        "recordedOutsideActivations": []
+      }
+    }
   }
 }

@@ -563,8 +563,6 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "A delivered native mouse pointerdown reaches Content without starting a drawer contact. Browser pointer emulation and physical mouse delivery remain open.",
     "does not start a mouse drag swipe from an SVG inside scrollable content":
       "Native mouse pointerdown and pointermove reach a View inside a native ScrollView with no drawer motion or close. Browser SVG hit testing and physical mouse delivery remain open.",
-    "does not jump when touch starts outside the popup and then enters it":
-      "A native contact beginning on the viewport leaves the popup at zero translation when the samples cross into it, while a new contact beginning inside drives the popup. The browser additionally claims the original contact at the crossing, where native Fabric retains its original touch target.",
     "ignores compatibility touch pointer gestures with real displacement":
       "All five supplied native compatibility pointer samples reach the target without starting a Drawer responder, moving the popup, or requesting dismissal. Browser compatibility synthesis and simultaneous physical native event delivery remain open.",
     "does not block touchmove on slider thumb range inputs":
@@ -573,6 +571,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "A focused native single-line TextInput with an expanded selection receives movement while the drawer stays at rest. A collapsed selection permits the same drawer-axis contact to move the popup. The iPhone receipt separately records actual native handle movement. Browser point lookup and touchmove default prevention remain open.",
     "does not start swiping when adjusting textarea selection handles":
       "A focused native multiline TextInput with an expanded selection receives movement while the drawer stays at rest. A collapsed selection allows the same drawer-axis drag. The iPhone receipt exercises the same visible handle on the baseline and the repaired public package. Browser textarea hit testing and touchmove default prevention remain open.",
+  };
+  const viewportEntryResiduals = {
+    "does not jump when touch starts outside the popup and then enters it":
+      "Native responder negotiation starts at the measured popup entry with zero translation. Only subsequent in-drawer movement drives the popup. Browser document hit testing and contacts delivered to a different native host remain separate.",
+    "dismisses when touch starts outside the popup, then continues swiping down inside it":
+      "A contact delivered directly to the native Viewport crosses the measured popup bounds before its in-drawer flick requests one swipe dismissal. The iPhone replay independently verifies a measured crossing and the same dismissal reason. Browser document hit testing and default box-none Viewport background pass-through are distinct routes.",
   };
   const swipeInterruptionResiduals = {
     "keeps the drawer open when the release click follows a mid-gesture disable":
@@ -599,6 +603,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
     "drawer-gesture-targets.native.test.tsx": Object.keys(gestureTargetResiduals).map(
+      (title) => `<Drawer.Viewport /> › ${title}`,
+    ),
+    "drawer-viewport-entry.native.test.tsx": Object.keys(viewportEntryResiduals).map(
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
     "drawer-snap-ownership.native.test.tsx": [`<Drawer.Viewport /> › ${detachedMoveTitle}`],
@@ -644,8 +651,17 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "does not let a decisive drawer release overtake a committed cross-axis scroll": 1,
   };
   nativeContracts["drawer-gesture-targets.native.test.tsx"] = {
+    "<Drawer.Viewport /> › does not capture an outside contact without measured popup bounds": 1,
     "<Drawer.Viewport /> › leaves an Android ScrollView available when its wrapping Content ignores drawer swipes": 1,
     "<Drawer.Viewport /> › does not reclaim a cross-axis marker after a decisive competing move": 1,
+  };
+  nativeContracts["drawer-viewport-entry.native.test.tsx"] = {
+    "<Drawer.Viewport /> › dismisses after the measured iPhone crossing with a slow continuation": 1,
+    "<Drawer.Viewport /> › keeps outside taps and incomplete or reversed crossing contacts out of dismissal": 1,
+    "<Drawer.Viewport /> › leaves an outside control's drag and a neighboring ScrollView with their origin": 1,
+    "<Drawer.Viewport /> › keeps viewport capture local to its own drawer": 1,
+    "<Drawer.Viewport /> › keeps an expanded native selection and cancels a neighboring contact independently": 1,
+    "<Drawer.Viewport /> › does not arm a prevented outside contact": 1,
   };
   nativeContracts[keyboardFixture] = {
     ...nativeContracts[keyboardFixture],
@@ -700,6 +716,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       ...layoutTeardownResiduals,
       ...viewportResponderResiduals,
       ...gestureTargetResiduals,
+      ...viewportEntryResiduals,
     }).map(([title, remaining]) => ({
       file: `src/${viewport}`,
       title: `<Drawer.Viewport /> › ${title}`,

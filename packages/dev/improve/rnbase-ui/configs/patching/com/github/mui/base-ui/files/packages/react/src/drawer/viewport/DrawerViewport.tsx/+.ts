@@ -52,7 +52,9 @@ import { REASONS } from "../../internals/reasons";`,
       );
       module.replace(
         "import from ../../internals/stateAttributesMapping",
-        `import { getNativeDrawerBackdropState } from "./nativeDrawerBackdropState.native";
+        `import { measureNativeRect, type NativeRect } from "../../internals/useNativeAnchoredLayout.native";
+
+import { getNativeDrawerBackdropState } from "./nativeDrawerBackdropState.native";
 
 import { resolveNativeDrawerSnap } from "./resolveNativeDrawerSnap.native";
 
@@ -70,6 +72,7 @@ export type { DrawerViewportProps, DrawerViewportState } from "./DrawerViewport.
 type DrawerLayout = {
   viewportHeight: number;
   setPopupWidth(width: number): void;
+  setPopupSelections(selections: Set<object>): () => void;
   markPopupTouch(event: GestureResponderEvent): void;
   dismissed: boolean;
 };
@@ -80,6 +83,29 @@ const popupWidths = new WeakMap<object, number>();
 
 export function getNativeDrawerPopupWidth(store: object) {
   return popupWidths.get(store) ?? 0;
+}
+
+function containsPoint(bounds: NativeRect, x: number, y: number) {
+  return bounds.width > 0 && bounds.height > 0 &&
+    x >= bounds.x && x <= bounds.x + bounds.width &&
+    y >= bounds.y && y <= bounds.y + bounds.height;
+}
+
+function trackPopupEntry(event: GestureResponderEvent, popup: unknown) {
+  const { locationX, locationY, pageX, pageY } = event.nativeEvent;
+  let viewportBounds: NativeRect | null = null;
+  let popupBounds: NativeRect | null = null;
+  measureNativeRect(event.currentTarget, (rect) => { viewportBounds = rect; });
+  measureNativeRect(popup, (rect) => { popupBounds = rect; });
+  return (move: GestureResponderEvent) => {
+    if (!viewportBounds || !popupBounds) return false;
+    // Convert the viewport-local contact to the same window space as the measured popup.
+    // Page-coordinate differences remain valid when the React Native root is offset.
+    const x = viewportBounds.x + locationX;
+    const y = viewportBounds.y + locationY;
+    return containsPoint(viewportBounds, x, y) && !containsPoint(popupBounds, x, y) &&
+      containsPoint(popupBounds, x + move.nativeEvent.pageX - pageX, y + move.nativeEvent.pageY - pageY);
+  };
 }`,
       );
       module.remove(
@@ -187,6 +213,15 @@ React.useLayoutEffect(() => () => frame.cancel(), [frame, open]);
 
 const popupTouches = React.useRef(new WeakSet<GestureResponderEvent["nativeEvent"]>());
 
+const popupSelections = React.useRef<Set<object> | null>(null);
+
+const setPopupSelections = React.useCallback((selections: Set<object>) => {
+    popupSelections.current = selections;
+    return () => {
+      if (popupSelections.current === selections) popupSelections.current = null;
+    };
+  }, []);
+
 const horizontal = isHorizontalDrawer(swipeDirection);
 
 const startOffset = horizontal ? 0 : (activeSnapPointOffset ?? 0);
@@ -283,11 +318,13 @@ const pan = useNativeDrawerPan({
     enabled: open && popupElement != null && !nestedOpen && !dismissed,
     allowReverse: useSnaps,
     canStart(event) {
-      // Native touches begin in the popup, then bubble to the viewport for negotiation.
-      return (
-        (event.target == null || popupTouches.current.has(event.nativeEvent)) &&
-        canSwipeFromDrawerTarget(event, horizontal)
-      );
+      if (!canSwipeFromDrawerTarget(event, horizontal)) return false;
+      if (event.target == null || popupTouches.current.has(event.nativeEvent)) return true;
+      // A touch delivered to an outside control or ScrollView keeps its original owner.
+      if (event.target !== event.currentTarget || popupSelections.current?.size) return false;
+      const entered = trackPopupEntry(event, popupElement);
+      return (move) =>
+        store.select("popupElement") === popupElement && !popupSelections.current?.size && entered(move);
     },
     onMove(distance) {
       const movement = useSnaps
@@ -398,13 +435,19 @@ const pan = useNativeDrawerPan({
         );
         body.replace(
           "const swipePointerProps",
-          `const viewportProps = mergeProps<"div">(elementProps, {
-    ...pan,
-    pointerEvents: open ? "box-none" : "none",
-    onLayout(event: LayoutChangeEvent) {
-      setViewportHeight(event.nativeEvent.layout.height);
+          `const { onTouchStart, ...viewportElementProps } = elementProps;
+
+const viewportProps = mergeProps<"div">(
+    viewportElementProps,
+    {
+      ...pan,
+      pointerEvents: open ? "box-none" : "none",
+      onLayout(event: LayoutChangeEvent) {
+        setViewportHeight(event.nativeEvent.layout.height);
+      },
     },
-  });
+    { onTouchStart },
+  );
 
 const viewportStyle =
     typeof style === "function"
@@ -440,6 +483,7 @@ const viewportStyle =
         value={{
           viewportHeight,
           setPopupWidth,
+          setPopupSelections,
           dismissed,
           markPopupTouch: (event) => popupTouches.current.add(event.nativeEvent),
         }}

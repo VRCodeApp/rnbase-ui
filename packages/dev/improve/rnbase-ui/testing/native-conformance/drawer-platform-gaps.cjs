@@ -58,10 +58,6 @@ const drawerPlatformGaps = [
       native,
       "Long-press on plain selectable Text in this iPhone Fabric app showed only a Copy menu. The native paragraph implementation copies the whole string and exposes no selected range to compare before and after the swipe start.",
     ],
-    "dismisses when touch starts outside the popup, then continues swiping down inside it": [
-      native,
-      "On iPhone a real contact reached the native Viewport above the popup at y=320 and ended inside it at y=608 without translation or dismissal. A new drag starting inside produced one swipe close. The original late retargeting and dismissal remain open.",
-    ],
     "treats pen interactions on Drawer.Content as non-touch swipes": [
       native,
       "Pointer-only and finger-responder sequences have separate renderer controls. The simulator gesture tool supplies finger contacts and exposes no pen or Pencil source to verify the paired native pen and touch delivery.",

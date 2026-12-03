@@ -185,15 +185,8 @@ const behaviorGaps = [
   ),
   ...gaps(
     "field/root/FieldRoot.react17.test.tsx",
-    /with the React 17 id fallback › (falls back|allows mount-time)/,
-    "The fixture removes React.useId to reach the global-ID branch. Both shipped packages require React 18 or 19, and pinned React Native 0.88.1 requires React ^19.3.0.",
-    unported,
-  ),
-  ...gaps(
-    "field/root/FieldRoot.react17.test.tsx",
     /with the React 17 id fallback › reports .*label mismatches without the owner-stack API/,
-    "These diagnostics check HTML label tags with the owner-stack API removed. The native Field.Label path uses a registered ID and registered control activation.",
-    unported,
+    "The original diagnostics compare actual HTML tags with the owner-stack API removed. Native Field.Label uses its registered control to activate or focus and accepts both native hosts.",
   ),
   ...gaps(
     "field/control/FieldControl.test.tsx",

@@ -402,7 +402,7 @@ describe("<Drawer.Viewport />", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it("does not jump when touch starts outside the popup and then enters it", async () => {
+  it("does not capture an outside contact without measured popup bounds", async () => {
     const { viewport, expectResting, onOpenChange, swipe, popup } = await openDrawer(
       "down",
       <Drawer.Content testID="target" />,

@@ -21,7 +21,7 @@ The launcher explicitly targets `.MainActivity`, relaunches the installed app an
 
 ## React 17 declarations
 
-The following are the eight pinned upstream declarations. All eight keep their existing unported status in the native inventory. The exact fixtures remove React's `useId` and `captureOwnerStack`, while RN 0.88.1 requires React `^19.3.0`. Each Checkbox declaration has two `nativeButton` variants.
+The Android replay below used the standard React 19 ID path. A separate renderer fixture removes the same capabilities as the upstream tests and exercises the shipped global-ID fallback on React 19. Ten parameter rows cover six declarations, including both `nativeButton` values for each Checkbox declaration. Two declarations have complete native equivalents and four retain HTML label or hydration assertions. The two HTML label-tag warning declarations are browser-only. [Packed fallback tests](choice-id-fallback.native.test.tsx)
 
 | Original declaration                                                             | Independently reachable on React 19 and native                                                                                                                       |
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

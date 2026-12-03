@@ -2663,5 +2663,6 @@ module.exports = {
     ...nativeContracts,
     ...sliderCatalog.nativeContracts,
     ...choiceIndicator.nativeContracts,
+    ...choiceControls.nativeContracts,
   },
 };

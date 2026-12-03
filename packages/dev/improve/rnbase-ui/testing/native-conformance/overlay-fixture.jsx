@@ -289,6 +289,8 @@ export async function nativeDrawerPointer(target, type, fields) {
     identifier: fields.pointerId ?? 0,
     pageX: fields.clientX ?? 0,
     pageY: fields.clientY ?? 0,
+    locationX: fields.locationX ?? fields.clientX ?? 0,
+    locationY: fields.locationY ?? fields.clientY ?? 0,
     timestamp: fields.timeStamp ?? gesture.time,
   };
   gesture.time += 16;
@@ -299,6 +301,7 @@ export async function nativeDrawerPointer(target, type, fields) {
   if (type === "down") {
     await nativeBubble(origin, "onTouchStart", sample);
   } else if (type === "move") {
+    if (fields.bubbleTouches) await nativeBubble(origin, "onTouchMove", sample);
     if (gesture.claimed) {
       await fireEvent(target, "responderMove", sample);
     } else if (await fireEvent(target, "moveShouldSetResponder", sample)) {
@@ -306,8 +309,17 @@ export async function nativeDrawerPointer(target, type, fields) {
       await fireEvent(target, "responderGrant", sample);
     }
     if (fields.buttons === 0) await nativeDrawerPointer(target, "up", fields);
-  } else if (gesture.claimed) {
-    await fireEvent(target, type === "cancel" ? "responderTerminate" : "responderRelease", sample);
+  } else {
+    if (fields.bubbleTouches) {
+      await nativeBubble(origin, type === "cancel" ? "onTouchCancel" : "onTouchEnd", sample);
+    }
+    if (gesture.claimed) {
+      await fireEvent(
+        target,
+        type === "cancel" ? "responderTerminate" : "responderRelease",
+        sample,
+      );
+    }
   }
 }
 

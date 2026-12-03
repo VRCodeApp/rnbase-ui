@@ -166,6 +166,10 @@ const setPopupWidth = layout?.setPopupWidth;
 
 const selections = React.useRef(new Set<object>()).current;
 
+const setPopupSelections = layout?.setPopupSelections;
+
+React.useLayoutEffect(() => setPopupSelections?.(selections), [selections, setPopupSelections]);
+
 useDialogPortalContext();`,
         );
         body.replace(
