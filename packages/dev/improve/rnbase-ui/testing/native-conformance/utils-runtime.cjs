@@ -5,29 +5,45 @@ const ts = require("typescript-js");
 const { attachNativeResults } = require("#inventory");
 const { arrayLiteralOf, callName, findAll, isTest, lineOf, repo, testName } = require("#upstream");
 const { adaptSource } = require("#utils-runtime-adapters");
-const { open, replay } = require("#utils-runtime-coverage");
+const { exceptions, open, replay } = require("#utils-runtime-coverage");
 
 const prefix = "packages/utils/src/";
 const manifest = require("@rnbase-ui/utils/package.json");
 
 function pinnedSources() {
-  const indexed = execFileSync("git", ["ls-files", "--stage", "--", repo], { encoding: "utf8" });
+  const indexed = execFileSync("git", ["ls-files", "--stage", "--", repo], {
+    cwd: __dirname,
+    encoding: "utf8",
+  });
   const pin = /^160000 ([0-9a-f]+) 0\t/.exec(indexed)?.[1];
   if (!pin) throw new Error("The Base UI gitlink is missing from the workspace index");
   const files = execFileSync("git", ["ls-tree", "-r", "--name-only", pin, "--", prefix], {
     cwd: repo,
     encoding: "utf8",
-  }).split("\n");
-  const sources = files
-    .filter((file) => /\.test\.tsx?$/.test(file))
-    .map((file) => {
-      const raw = execFileSync("git", ["show", `${pin}:${file}`], { cwd: repo, encoding: "utf8" });
-      return {
-        file: file.slice(prefix.length),
-        source: ts.createSourceFile(file, raw, ts.ScriptTarget.Latest, true),
-      };
-    });
-  if (!sources.length) throw new Error(`No utility runtime tests at ${pin}`);
+  })
+    .split("\n")
+    .filter((file) => /\.test\.tsx?$/.test(file));
+  if (!files.length) throw new Error(`No utility runtime tests at ${pin}`);
+
+  const blobs = execFileSync("git", ["cat-file", "--batch"], {
+    cwd: repo,
+    input: files.map((file) => `${pin}:${file}\n`).join(""),
+  });
+  let offset = 0;
+  const sources = files.map((file) => {
+    const newline = blobs.indexOf(10, offset);
+    const header = /^\w+ blob (\d+)$/.exec(blobs.toString("ascii", offset, newline));
+    if (!header) throw new Error(`Cannot read pinned utility source ${pin}:${file}`);
+    const start = newline + 1;
+    offset = start + Number(header[1]);
+    if (blobs[offset] !== 10) throw new Error(`Incomplete source for ${pin}:${file}`);
+    const raw = blobs.toString("utf8", start, offset);
+    offset += 1;
+    return {
+      file: file.slice(prefix.length),
+      source: ts.createSourceFile(file, raw, ts.ScriptTarget.Latest, true),
+    };
+  });
   return { pin, sources };
 }
 
@@ -85,9 +101,19 @@ function utilitySpecifier(file, specifier) {
   return `@rnbase-ui/utils/${path.startsWith("store/") ? "store" : path}`;
 }
 
-function convertSource(file, source) {
-  const edits = [];
+function convertSource(file, source, omittedTests) {
+  const edits = omittedTests.map((node) => [node.getStart(source), node.end, ""]);
   const specifiers = new Set();
+  function nativeSpecifier(specifier) {
+    const target = utilitySpecifier(file, specifier);
+    if (!target) return undefined;
+    const entry = manifest.exports[`./${target.slice("@rnbase-ui/utils/".length)}`];
+    if (!entry?.["react-native"]?.default) {
+      throw new Error(`No native export for ${specifier} in utility fixture ${file}`);
+    }
+    specifiers.add(target);
+    return target;
+  }
   for (const node of source.statements) {
     if (!ts.isImportDeclaration(node) || node.importClause?.isTypeOnly) continue;
     const specifier = node.moduleSpecifier.text;
@@ -105,22 +131,33 @@ function convertSource(file, source) {
       ]);
       continue;
     }
-    const target = utilitySpecifier(file, specifier);
-    if (!target) continue;
-    const entry = manifest.exports[`./${target.slice("@rnbase-ui/utils/".length)}`];
-    if (!entry?.["react-native"]?.default) {
-      throw new Error(`No native export for ${specifier} in utility fixture ${file}`);
+    if (specifier === "./testUtils" && file === "hydration.test.tsx") {
+      edits.push([node.getStart(source), node.end, ""]);
+      continue;
     }
-    specifiers.add(target);
+    const target = nativeSpecifier(specifier);
+    if (!target) continue;
     edits.push([
       node.moduleSpecifier.getStart(source),
       node.moduleSpecifier.end,
       JSON.stringify(target),
     ]);
   }
+  for (const node of findAll(source, ts.isCallExpression)) {
+    if (omittedTests.some((test) => test.pos <= node.pos && test.end >= node.end)) continue;
+    if (
+      node.expression.kind !== ts.SyntaxKind.ImportKeyword &&
+      !["vi.mock", "vi.doMock", "vi.doUnmock"].includes(callName(node.expression))
+    )
+      continue;
+    const argument = node.arguments[0];
+    if (!argument || !ts.isStringLiteralLike(argument)) continue;
+    const target = nativeSpecifier(argument.text);
+    if (target) edits.push([argument.getStart(source), argument.end, JSON.stringify(target)]);
+  }
   if (!specifiers.size) throw new Error(`No installed utility subject in ${file}`);
   let text = source.text;
-  for (const [start, end, replacement] of edits.reverse()) {
+  for (const [start, end, replacement] of edits.sort(([left], [right]) => right - left)) {
     text = text.slice(0, start) + replacement + text.slice(end);
   }
   text = adaptSource(file, text);
@@ -146,24 +183,38 @@ function plan(directory) {
     if (!tests.length || tests.length !== declarations.length) {
       throw new Error(`Unrecognized runtime test declaration in ${file}`);
     }
+    const fileExceptions = new Map(Object.entries(exceptions[file] ?? {}));
+    const omittedTests = [];
     for (const test of tests) {
       const titles = exactTitles(test, source);
+      const exception = fileExceptions.get(titles[0]);
+      if (exception && titles.length !== 1) {
+        throw new Error(`Expected one utility title for exception ${titles[0]}`);
+      }
+      fileExceptions.delete(titles[0]);
+      const openReason = reason ?? exception?.open;
+      const status = openReason ? "open" : exception?.partial ? "partial" : "native";
+      if (openReason) omittedTests.push(test);
       cases.push({
         file: `${prefix}${file}`,
         line: lineOf(test, source),
         title: testName(test),
         parameterRows: titles.length,
         originalTitles: titles,
-        status: native ? "native" : "open",
-        ...(native
-          ? { nativeFile, nativeTitleVariants: titles, exactNativeTitles: true }
-          : { reason }),
+        status,
+        ...(!openReason && { nativeFile, nativeTitleVariants: titles, exactNativeTitles: true }),
+        ...((openReason ?? exception?.partial) && { reason: openReason ?? exception.partial }),
       });
     }
+    if (fileExceptions.size) {
+      throw new Error(
+        `Stale original utility titles in ${file}: ${[...fileExceptions.keys()].join(", ")}`,
+      );
+    }
     if (native && directory)
-      writeFileSync(join(directory, nativeFile), convertSource(file, source));
+      writeFileSync(join(directory, nativeFile), convertSource(file, source, omittedTests));
   }
-  for (const file of [...replay, ...Object.keys(open)]) {
+  for (const file of [...replay, ...Object.keys(open), ...Object.keys(exceptions)]) {
     if (!sources.some((source) => source.file === file))
       throw new Error(`Stale utility disposition for ${file}`);
   }
@@ -199,8 +250,11 @@ function audit(report, results) {
     );
   }
   const accounted = report.cases.reduce((count, row) => count + row.parameterRows, 0);
+  const partial = report.cases
+    .filter((row) => row.status === "partial")
+    .reduce((count, row) => count + row.parameterRows, 0);
   console.log(
-    `Native utility coverage: ${passed} executed of ${accounted} original rows in ${report.files} runtime suites.`,
+    `Native utility coverage: ${passed} executed of ${accounted} original rows in ${report.files} runtime suites (${partial} partial, ${accounted - passed} open).`,
   );
 }
 

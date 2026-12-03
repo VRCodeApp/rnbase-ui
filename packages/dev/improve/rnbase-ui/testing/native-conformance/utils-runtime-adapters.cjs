@@ -5,7 +5,156 @@ function replace(text, original, replacement, count = 1) {
   return text.replaceAll(original, replacement);
 }
 
+function idSource(file, text) {
+  const legacy = file === "useId.react17.test.tsx";
+  if (legacy) {
+    text = replace(
+      text,
+      'vi.mock("@rnbase-ui/utils/safeReact", async (importOriginal) => {',
+      'jest.mock("@rnbase-ui/utils/safeReact", () => {',
+    );
+    text = replace(
+      text,
+      "const original = await importOriginal<typeof import('@base-ui/utils/safeReact')>();",
+      'const original = jest.requireActual("@rnbase-ui/utils/safeReact");',
+    );
+    text = replace(
+      text,
+      "    const { hydrate } = renderToString(<TestComponent />);\n\n    renderedIds = [];\n\n    hydrate();",
+      "    renderedIds = [];\n\n    render(<TestComponent />);",
+    );
+    text = replace(
+      text,
+      "    // The server emits no id, so generating the fallback any earlier than the passive\n    // effect would put an id on the first client pass and mismatch the markup.",
+      "    // Observe the native render before the mount effect installs the generated ID.",
+    );
+  } else {
+    text = replace(
+      text,
+      '    const { hydrate } = renderToString(<TestComponent id="some-id" />);\n    const { setProps } = hydrate();',
+      '    const { setProps } = render(<TestComponent id="some-id" />);',
+    );
+    text = replace(
+      text,
+      "    const { hydrate } = renderToString(<TestComponent />);\n    const { setProps } = hydrate();",
+      "    const { setProps } = render(<TestComponent />);",
+    );
+    text = replace(
+      text,
+      "expect(screen.getByTestId('target').id).not.toBe('');",
+      "expect(screen.getByTestId('target').props.nativeID ?? '').not.toBe('');",
+    );
+    text = replace(
+      text,
+      "aria-labelledby={`${labelPartA} ${labelPartB}`}",
+      "accessibilityLabelledBy={[labelPartA, labelPartB]}",
+    );
+    text = replace(
+      text,
+      "`${screen.getByTestId('labelA').id} ${screen.getByTestId('labelB').id}`",
+      "[screen.getByTestId('labelA').props.nativeID, screen.getByTestId('labelB').props.nativeID]",
+    );
+    text = replace(text, "aria-labelledby=", "accessibilityLabelledBy=", 2);
+    text = replace(
+      text,
+      ".toHaveAttribute(\n      'aria-labelledby',",
+      ".toHaveProp(\n      'accessibilityLabelledBy',",
+      3,
+    );
+  }
+  text = replace(
+    text,
+    "const { render, renderToString } = createRenderer();",
+    "const { render } = createRenderer();",
+  );
+  // Read the native host property in place of the HTML ID reflection.
+  text = text
+    .replaceAll("<span data-testid=", "<Text testID=")
+    .replaceAll("</span>", "</Text>")
+    .replaceAll(" id={id}", " nativeID={id}")
+    .replaceAll(" id={labelId}", " nativeID={labelId}")
+    .replaceAll(" id={labelPartA}", " nativeID={labelPartA}")
+    .replaceAll(" id={labelPartB}", " nativeID={labelPartB}")
+    .replaceAll(".toHaveProperty('id',", ".toHaveProp('nativeID',")
+    .replace(/(screen\.getByTestId\('\w+'\))\.id\b/g, "$1.props.nativeID");
+  return `import { Text } from "react-native";\n${text}`;
+}
+
+function hydrationSource(text) {
+  text = replace(
+    text,
+    "<span data-testid={testId}>{hook() ? 'yes' : 'no'}</span>",
+    "<Text testID={testId}>{hook() ? 'yes' : 'no'}</Text>",
+  );
+  text = replace(
+    text,
+    "const { render, renderToString } = createRenderer();",
+    "const { render } = createRenderer();",
+  );
+  text = replace(text, "describe.skipIf(!isJSDOM)", "describe");
+  text = replace(
+    text,
+    `  // The React 17 paths cannot be reached by the majors under test, so force the
+  // version branch, remove \`useSyncExternalStore\` as React 17 lacks it, and
+  // re-import. Module mocking only takes effect in the jsdom environment; in the
+  // browser these would silently exercise the modern path instead.`,
+    "  // Isolate the legacy branch while retaining the React used by the native renderer.",
+  );
+  text = replace(
+    text,
+    `    afterEach(() => {
+      vi.doUnmock("@rnbase-ui/utils/reactVersion");
+      vi.doUnmock("@rnbase-ui/utils/safeReact");
+      vi.resetModules();
+    });
+
+    async function loadLegacy() {
+      vi.doMock("@rnbase-ui/utils/reactVersion", () => ({ isReactVersionAtLeast: () => false }));
+      vi.doMock("@rnbase-ui/utils/safeReact", () => ({
+        SafeReact: { ...React, useSyncExternalStore: undefined },
+      }));
+      vi.resetModules();
+      return import("@rnbase-ui/utils/hydration");
+    }`,
+    `    async function loadLegacy() {
+      vi.doMock("react", () => React);
+      vi.doMock("@rnbase-ui/utils/reactVersion", () => ({ isReactVersionAtLeast: () => false }));
+      vi.doMock("@rnbase-ui/utils/safeReact", () => ({
+        SafeReact: { ...React, useSyncExternalStore: undefined },
+      }));
+      let legacy;
+      try {
+        vi.isolateModules(() => {
+          legacy = require("@rnbase-ui/utils/hydration");
+        });
+      } finally {
+        vi.dontMock("react");
+        vi.dontMock("@rnbase-ui/utils/reactVersion");
+        vi.dontMock("@rnbase-ui/utils/safeReact");
+      }
+      return legacy;
+    }`,
+  );
+  return `import { Text } from "react-native";\n${text}`;
+}
+
+function idleSource(text) {
+  // Load through Jest's native resolver only after the original fixture sets its globals.
+  text = replace(
+    text,
+    'await import("@rnbase-ui/utils/useIdleCallback")',
+    'await Promise.resolve().then(() => require("@rnbase-ui/utils/useIdleCallback"))',
+  );
+  text = replace(text, "vi.stubGlobal(", "stubGlobal(", 2);
+  text = replace(text, "vi.unstubAllGlobals();", "unstubAllGlobals();");
+  return `import { stubGlobal, unstubAllGlobals } from "#utils-runtime-idle";\n${text}`;
+}
+
 function adaptSource(file, text) {
+  if (file === "useId.test.tsx" || file === "useId.react17.test.tsx") text = idSource(file, text);
+  if (file === "hydration.test.tsx") text = hydrationSource(text);
+  if (file === "useIdleCallback.test.tsx" || file === "useIdleCallback.fallback.test.ts")
+    text = idleSource(text);
   if (file === "store/ReactStore.test.tsx") {
     text = replace(
       text,

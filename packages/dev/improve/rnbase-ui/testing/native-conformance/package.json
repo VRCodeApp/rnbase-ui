@@ -65,6 +65,7 @@
     "#utility-composite-fixture": "./utility-composite-fixture.jsx",
     "#utility-list-fixture": "./utility-list-fixture.jsx",
     "#utils-runtime-adapters": "./utils-runtime-adapters.cjs",
+    "#utils-runtime-idle": "./utils-runtime-idle.cjs",
     "#utils-runtime-react": "./utils-runtime-react.cjs",
     "#utils-runtime": "./utils-runtime.cjs",
     "#utils-runtime-coverage": "./utils-runtime-coverage.cjs",

@@ -93,8 +93,8 @@ function renderHook(callback, { initialProps } = {}) {
     });
     return null;
   }
-  const { render } = createRenderer({ strict: false });
-  const view = render(React.createElement(Hook, { props: initialProps }));
+  const renderer = createRenderer({ strict: false });
+  const view = renderer.render(React.createElement(Hook, { props: initialProps }));
   return {
     result,
     rerender: (props) => view.rerender(React.createElement(Hook, { props })),
