@@ -347,6 +347,77 @@ afterEach(() => {
 });
 
 describe("<Drawer.VirtualKeyboardProvider />", () => {
+  it("preserves native taps on an already-focused keyboard input", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const onFocus = jest.fn();
+    await render(<Sheet onFieldFocus={onFocus} />);
+    const target = screen.getByTestId("scroll-field");
+    const input = measureField("scroll", 310);
+    const requestFocus = jest.spyOn(input, "focus");
+    const requestBlur = jest.spyOn(input, "blur");
+    nativeFocus.focusInput(input);
+    await fireEvent(target, "focus", { nativeEvent: { target: 1 } });
+    await focusHost();
+    await act(() => setIme(450));
+    await frames();
+    expect(spacers()).toEqual([258]);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+
+    const touch = { pageX: 12, pageY: 313, identifier: 1, timestamp: 1000 };
+    await nativeBubble(target, "onTouchStart", { nativeEvent: { ...touch, touches: [touch] } });
+    const end = await nativeBubble(target, "onTouchEnd", {
+      nativeEvent: { ...touch, touches: [], changedTouches: [touch] },
+    });
+    await frames();
+
+    expect(end.defaultPrevented).toBe(false);
+    expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(requestFocus).not.toHaveBeenCalled();
+    expect(requestBlur).not.toHaveBeenCalled();
+    expect(spacers()).toEqual([258]);
+    expect(scrollViews.get("scroll")?.scrollTo).not.toHaveBeenCalled();
+    nativeFocus.blurInput(input);
+  });
+
+  it("does not focus a keyboard input when the touch moves past the tap threshold", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const onFocus = jest.fn();
+    await render(<Sheet onFieldFocus={onFocus} />);
+    const target = screen.getByTestId("scroll-field");
+    const input = measureField("scroll", 310);
+    const requestFocus = jest.spyOn(input, "focus");
+    const start = { pageX: 12, pageY: 320, identifier: 1, timestamp: 1000 };
+    const move = { ...start, pageY: 294, timestamp: 1200 };
+    await nativeBubble(target, "onTouchStart", { nativeEvent: { ...start, touches: [start] } });
+    await nativeBubble(target, "onTouchMove", { nativeEvent: { ...move, touches: [move] } });
+    const end = await nativeBubble(target, "onTouchEnd", {
+      nativeEvent: { ...move, touches: [], changedTouches: [move] },
+    });
+    await frames();
+    expect(end.defaultPrevented).toBe(false);
+    expect(TextInput.State.currentlyFocusedInput()).toBeNull();
+    expect(onFocus).not.toHaveBeenCalled();
+    expect(requestFocus).not.toHaveBeenCalled();
+    expect(spacers()).toEqual([]);
+
+    const tap = { ...start, identifier: 2, timestamp: 2000 };
+    await nativeBubble(target, "onTouchStart", { nativeEvent: { ...tap, touches: [tap] } });
+    await nativeBubble(target, "onTouchEnd", {
+      nativeEvent: { ...tap, touches: [], changedTouches: [tap] },
+    });
+    // The physical Android replay supplies the real tap-to-focus delivery.
+    nativeFocus.focusInput(input);
+    await fireEvent(target, "focus", { nativeEvent: { target: 1 } });
+    await focusHost();
+    await act(() => setIme(450));
+    await frames();
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+    expect(spacers()).toEqual([258]);
+    nativeFocus.blurInput(input);
+  });
+
   it("compensates for keyboard overlap without adding extra spacing and centers the focused input", async () => {
     const scroller = scrollViews.get("scroll")!;
     scroller.scroll.measureInWindow = (receive) => receive(0, 300, 390, 420);

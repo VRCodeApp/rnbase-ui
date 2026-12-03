@@ -9,5 +9,10 @@
     "types": ["jest", "react"],
     "strict": true
   },
-  "include": ["*.native.test.tsx", "drawer-device-fixture.tsx", "public-types.tsx"]
+  "include": [
+    "*.native.test.tsx",
+    "drawer-device-fixture.tsx",
+    "drawer-android-device-fixture.tsx",
+    "public-types.tsx"
+  ]
 }

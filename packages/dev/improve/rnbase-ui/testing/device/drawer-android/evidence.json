@@ -1,0 +1,1102 @@
+{
+  "provenance": {
+    "device": "Pixel 6 Android 16 API 36 stim-app emulator-5556",
+    "app": "com.helloworld",
+    "fabric": true,
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "reactPackageSha256": "18f87b33d4c4c3040f02fbd12e2e15e0a6cd176f9c060cba4c752a87f9162915",
+    "utilsPackageSha256": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3",
+    "finalFixtureSha256": "f1674eae652ac225392027ef52214fb05b8c321ce07fcd1e6ff1dcecf47345a0",
+    "candidateBundleSha256": "410b63c2cde5011f3369d447d763022b67e88e5558d96a16addb62a246efb245",
+    "keyboard": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "keyboardOverrideDuringReplay": "1",
+    "keyboardOverrideAfterHandoff": "0",
+    "input": "Android agent-device taps and android-helper pans. The lower focus button calls the native TextInput ref. No keyboard frame or geometry is injected.",
+    "geometryUnits": "React Native points; tool pan coordinates are Android screen pixels",
+    "clock": "performance.now() observed in JavaScript, not a compositor timestamp"
+  },
+  "edgeToEdge": {
+    "resize-initial": {
+      "focused": "none",
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 510.4761962890625, 411.4285583496094, 403.80950927734375],
+      "activeField": null,
+      "offset": 0,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [],
+      "focusEvents": []
+    },
+    "resize-after-pan": {
+      "focused": "none",
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 510.4761962890625, 411.4285583496094, 403.80950927734375],
+      "activeField": null,
+      "offset": 18.285715103149414,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [
+        {
+          "phase": "upper-start",
+          "t": 8788602,
+          "x": 205.7142791748047,
+          "y": 554.2857055664062
+        },
+        {
+          "phase": "upper-cancel",
+          "t": 8788834,
+          "x": 205.7142791748047,
+          "y": 35.54018020629883
+        }
+      ],
+      "focusEvents": []
+    },
+    "resize-keyboard-open": {
+      "focused": "upper",
+      "keyboard": {
+        "width": 411.4285583496094,
+        "screenX": 0,
+        "screenY": 577.90478515625,
+        "height": 312.3809509277344
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 510.4761962890625, 411.4285583496094, 403.80950927734375],
+      "activeField": [11.809524536132812, 510.4761962890625, 387.42852783203125, 48],
+      "offset": 0,
+      "contentHeight": 829.7142944335938,
+      "commands": [],
+      "touches": [
+        {
+          "phase": "upper-start",
+          "t": 8788602,
+          "x": 205.7142791748047,
+          "y": 554.2857055664062
+        },
+        {
+          "phase": "upper-cancel",
+          "t": 8788834,
+          "x": 205.7142791748047,
+          "y": 35.54018020629883
+        },
+        {
+          "phase": "upper-start",
+          "t": 8794329,
+          "x": 205.7142791748047,
+          "y": 525.3333129882812
+        },
+        {
+          "phase": "upper-end",
+          "t": 8794548,
+          "x": 205.7142791748047,
+          "y": 525.3333129882812
+        }
+      ],
+      "focusEvents": [
+        {
+          "phase": "upper-focus",
+          "t": 8794548
+        }
+      ]
+    },
+    "resize-retap": {
+      "focused": "upper",
+      "keyboard": {
+        "width": 411.4285583496094,
+        "screenX": 0,
+        "screenY": 577.90478515625,
+        "height": 312.3809509277344
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 510.4761962890625, 411.4285583496094, 403.80950927734375],
+      "activeField": [11.809524536132812, 510.4761962890625, 387.42852783203125, 48],
+      "offset": 0,
+      "contentHeight": 829.7142944335938,
+      "commands": [],
+      "touches": [
+        {
+          "phase": "upper-start",
+          "t": 8788602,
+          "x": 205.7142791748047,
+          "y": 554.2857055664062
+        },
+        {
+          "phase": "upper-cancel",
+          "t": 8788834,
+          "x": 205.7142791748047,
+          "y": 35.54018020629883
+        },
+        {
+          "phase": "upper-start",
+          "t": 8794329,
+          "x": 205.7142791748047,
+          "y": 525.3333129882812
+        },
+        {
+          "phase": "upper-end",
+          "t": 8794548,
+          "x": 205.7142791748047,
+          "y": 525.3333129882812
+        },
+        {
+          "phase": "upper-start",
+          "t": 8805005,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        },
+        {
+          "phase": "upper-end",
+          "t": 8805076,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        }
+      ],
+      "focusEvents": [
+        {
+          "phase": "upper-focus",
+          "t": 8794548
+        }
+      ]
+    },
+    "resize-lower": {
+      "focused": "lower",
+      "keyboard": {
+        "width": 411.4285583496094,
+        "screenX": 0,
+        "screenY": 577.90478515625,
+        "height": 312.3809509277344
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 510.4761962890625, 411.4285583496094, 403.80950927734375],
+      "activeField": [11.809524536132812, 521.9047241210938, 387.42852783203125, 48],
+      "offset": 391.23809814453125,
+      "contentHeight": 829.7142944335938,
+      "commands": [
+        {
+          "t": 8813895,
+          "options": {
+            "y": 391.2380027770996,
+            "animated": false
+          }
+        }
+      ],
+      "touches": [
+        {
+          "phase": "upper-start",
+          "t": 8788602,
+          "x": 205.7142791748047,
+          "y": 554.2857055664062
+        },
+        {
+          "phase": "upper-cancel",
+          "t": 8788834,
+          "x": 205.7142791748047,
+          "y": 35.54018020629883
+        },
+        {
+          "phase": "upper-start",
+          "t": 8794329,
+          "x": 205.7142791748047,
+          "y": 525.3333129882812
+        },
+        {
+          "phase": "upper-end",
+          "t": 8794548,
+          "x": 205.7142791748047,
+          "y": 525.3333129882812
+        },
+        {
+          "phase": "upper-start",
+          "t": 8805005,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        },
+        {
+          "phase": "upper-end",
+          "t": 8805076,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        }
+      ],
+      "focusEvents": [
+        {
+          "phase": "upper-focus",
+          "t": 8794548
+        },
+        {
+          "phase": "upper-blur",
+          "t": 8813284
+        },
+        {
+          "phase": "lower-focus",
+          "t": 8813284
+        }
+      ]
+    },
+    "resize-hidden": {
+      "focused": "none",
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 510.4761962890625, 411.4285583496094, 403.80950927734375],
+      "activeField": null,
+      "offset": 89.14286041259766,
+      "contentHeight": 492.952392578125,
+      "commands": [
+        {
+          "t": 8813895,
+          "options": {
+            "y": 391.2380027770996,
+            "animated": false
+          }
+        }
+      ],
+      "touches": [
+        {
+          "phase": "upper-start",
+          "t": 8788602,
+          "x": 205.7142791748047,
+          "y": 554.2857055664062
+        },
+        {
+          "phase": "upper-cancel",
+          "t": 8788834,
+          "x": 205.7142791748047,
+          "y": 35.54018020629883
+        },
+        {
+          "phase": "upper-start",
+          "t": 8794329,
+          "x": 205.7142791748047,
+          "y": 525.3333129882812
+        },
+        {
+          "phase": "upper-end",
+          "t": 8794548,
+          "x": 205.7142791748047,
+          "y": 525.3333129882812
+        },
+        {
+          "phase": "upper-start",
+          "t": 8805005,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        },
+        {
+          "phase": "upper-end",
+          "t": 8805076,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        }
+      ],
+      "focusEvents": [
+        {
+          "phase": "upper-focus",
+          "t": 8794548
+        },
+        {
+          "phase": "upper-blur",
+          "t": 8813284
+        },
+        {
+          "phase": "lower-focus",
+          "t": 8813284
+        },
+        {
+          "phase": "lower-blur",
+          "t": 8820534
+        }
+      ]
+    }
+  },
+  "edgeToEdgeTimeline": [
+    {
+      "reason": "upper-focus",
+      "t": 8794548,
+      "focused": "upper",
+      "offset": 0
+    },
+    {
+      "reason": "keyboardDidShow",
+      "t": 8797220,
+      "focused": "upper",
+      "offset": 0
+    },
+    {
+      "reason": "lower-focus",
+      "t": 8813284,
+      "focused": "lower",
+      "offset": 46.85714340209961
+    },
+    {
+      "reason": "keyboardDidHide",
+      "t": 8820534,
+      "focused": "none",
+      "offset": 391.23809814453125
+    }
+  ],
+  "inset": {
+    "inset-initial": {
+      "focused": "none",
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 510.4761962890625, 411.4285583496094, 403.80950927734375],
+      "activeField": null,
+      "offset": 0,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [],
+      "focusEvents": []
+    },
+    "inset-keyboard-open": {
+      "focused": "upper",
+      "keyboard": {
+        "width": 411.4285583496094,
+        "screenX": 0,
+        "screenY": 577.90478515625,
+        "height": 312.3809509277344
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 577.90478515625
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 174.09524536132812, 411.4285583496094, 403.8094787597656],
+      "activeField": [
+        11.809524536132812, 174.09524536132812, 387.42852783203125, 47.99998474121094
+      ],
+      "offset": 0,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [
+        {
+          "phase": "upper-start",
+          "t": 9106199,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        },
+        {
+          "phase": "upper-end",
+          "t": 9106820,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        }
+      ],
+      "focusEvents": [
+        {
+          "phase": "upper-focus",
+          "t": 9106960
+        }
+      ]
+    },
+    "inset-lower": {
+      "focused": "lower",
+      "keyboard": {
+        "width": 411.4285583496094,
+        "screenX": 0,
+        "screenY": 577.90478515625,
+        "height": 312.3809509277344
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 577.90478515625
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 174.09524536132812, 411.4285583496094, 403.8094787597656],
+      "activeField": [11.809524536132812, 529.9047241210938, 387.42852783203125, 48],
+      "offset": 46.85714340209961,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [
+        {
+          "phase": "upper-start",
+          "t": 9106199,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        },
+        {
+          "phase": "upper-end",
+          "t": 9106820,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        }
+      ],
+      "focusEvents": [
+        {
+          "phase": "upper-focus",
+          "t": 9106960
+        },
+        {
+          "phase": "upper-blur",
+          "t": 9152226
+        },
+        {
+          "phase": "lower-focus",
+          "t": 9152237
+        }
+      ]
+    },
+    "inset-hidden": {
+      "focused": "none",
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 510.4761962890625, 411.4285583496094, 403.80950927734375],
+      "activeField": null,
+      "offset": 46.85714340209961,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [
+        {
+          "phase": "upper-start",
+          "t": 9106199,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        },
+        {
+          "phase": "upper-end",
+          "t": 9106820,
+          "x": 205.7142791748047,
+          "y": 534.4761962890625
+        }
+      ],
+      "focusEvents": [
+        {
+          "phase": "upper-focus",
+          "t": 9106960
+        },
+        {
+          "phase": "upper-blur",
+          "t": 9152226
+        },
+        {
+          "phase": "lower-focus",
+          "t": 9152237
+        },
+        {
+          "phase": "lower-blur",
+          "t": 9176638
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "control-initial": {
+      "focused": "none",
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 208.3809814453125, 411.4285583496094, 574.09521484375],
+      "activeField": null,
+      "offset": 0,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [],
+      "focusEvents": []
+    },
+    "control-lower": {
+      "focused": "lower",
+      "keyboard": {
+        "width": 411.4285583496094,
+        "screenX": 0,
+        "screenY": 577.90478515625,
+        "height": 312.3809509277344
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 208.3809814453125, 411.4285583496094, 574.09521484375],
+      "activeField": [11.809524536132812, 611.047607421875, 387.42852783203125, 48],
+      "offset": 0,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [],
+      "focusEvents": [
+        {
+          "phase": "lower-focus",
+          "t": 9202516
+        }
+      ]
+    },
+    "control-hidden": {
+      "focused": "none",
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 208.3809814453125, 411.4285583496094, 574.09521484375],
+      "activeField": null,
+      "offset": 0,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [],
+      "focusEvents": [
+        {
+          "phase": "lower-focus",
+          "t": 9202516
+        },
+        {
+          "phase": "lower-blur",
+          "t": 9228596
+        }
+      ]
+    },
+    "overlap-initial": {
+      "focused": "none",
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 208.3809814453125, 411.4285583496094, 574.09521484375],
+      "activeField": null,
+      "offset": 0,
+      "contentHeight": 492.952392578125,
+      "commands": [],
+      "touches": [],
+      "focusEvents": []
+    },
+    "overlap-lower": {
+      "focused": "lower",
+      "keyboard": {
+        "width": 411.4285583496094,
+        "screenX": 0,
+        "screenY": 577.90478515625,
+        "height": 312.3809509277344
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 208.3809814453125, 411.4285583496094, 574.09521484375],
+      "activeField": [11.809524536132812, 521.9047241210938, 387.42852783203125, 48],
+      "offset": 89.14286041259766,
+      "contentHeight": 697.90478515625,
+      "commands": [
+        {
+          "t": 9265282,
+          "options": {
+            "y": 89.142822265625,
+            "animated": false
+          }
+        }
+      ],
+      "touches": [],
+      "focusEvents": [
+        {
+          "phase": "lower-focus",
+          "t": 9263209
+        }
+      ]
+    },
+    "overlap-hidden": {
+      "focused": "none",
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 411.4285583496094,
+        "height": 914.2857055664062
+      },
+      "window": {
+        "width": 411.42857142857144,
+        "height": 914.2857142857143,
+        "scale": 2.625,
+        "fontScale": 1
+      },
+      "container": [0, 208.3809814453125, 411.4285583496094, 574.09521484375],
+      "activeField": null,
+      "offset": 0,
+      "contentHeight": 492.952392578125,
+      "commands": [
+        {
+          "t": 9265282,
+          "options": {
+            "y": 89.142822265625,
+            "animated": false
+          }
+        }
+      ],
+      "touches": [],
+      "focusEvents": [
+        {
+          "phase": "lower-focus",
+          "t": 9263209
+        },
+        {
+          "phase": "lower-blur",
+          "t": 9280921
+        }
+      ]
+    }
+  },
+  "nested": {
+    "nested-initial": {
+      "parent": true,
+      "child": true,
+      "vertical": 0,
+      "horizontal": 0,
+      "peak": 0,
+      "starts": [],
+      "requests": []
+    },
+    "nested-horizontal": {
+      "parent": true,
+      "child": true,
+      "vertical": 0,
+      "horizontal": 127.23809814453125,
+      "peak": 0,
+      "starts": [
+        {
+          "name": "horizontal",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        }
+      ],
+      "requests": []
+    },
+    "nested-away-from-edge": {
+      "parent": true,
+      "child": true,
+      "vertical": 118.47618865966797,
+      "horizontal": 127.23809814453125,
+      "peak": 0,
+      "starts": [
+        {
+          "name": "horizontal",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 713.5238037109375,
+          "t": 9021749
+        }
+      ],
+      "requests": []
+    },
+    "nested-returning-to-edge": {
+      "parent": true,
+      "child": true,
+      "vertical": 33.14285659790039,
+      "horizontal": 127.23809814453125,
+      "peak": 0,
+      "starts": [
+        {
+          "name": "horizontal",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 713.5238037109375,
+          "t": 9021749
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 782.4761962890625,
+          "t": 9029144
+        }
+      ],
+      "requests": []
+    },
+    "nested-top": {
+      "parent": true,
+      "child": true,
+      "vertical": 0,
+      "horizontal": 127.23809814453125,
+      "peak": 0,
+      "starts": [
+        {
+          "name": "horizontal",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 713.5238037109375,
+          "t": 9021749
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 782.4761962890625,
+          "t": 9029144
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 782.4761962890625,
+          "t": 9048861
+        }
+      ],
+      "requests": []
+    },
+    "nested-release": {
+      "parent": true,
+      "child": true,
+      "vertical": 0,
+      "horizontal": 127.23809814453125,
+      "peak": 0,
+      "starts": [
+        {
+          "name": "horizontal",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 773.7142944335938,
+          "t": 9012691
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 713.5238037109375,
+          "t": 9021749
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 782.4761962890625,
+          "t": 9029144
+        },
+        {
+          "name": "vertical",
+          "x": 205.7142791748047,
+          "y": 782.4761962890625,
+          "t": 9048861
+        }
+      ],
+      "requests": []
+    }
+  },
+  "edgeRetry": {
+    "edge-initial": {
+      "parent": true,
+      "child": true,
+      "vertical": 0,
+      "horizontal": 0,
+      "peak": 0,
+      "starts": [],
+      "requests": []
+    },
+    "edge-release": {
+      "parent": true,
+      "child": true,
+      "vertical": 0,
+      "horizontal": 0,
+      "peak": 0,
+      "starts": [],
+      "requests": []
+    }
+  },
+  "panSources": {
+    "field": [
+      {
+        "from": {
+          "x": 540,
+          "y": 1455
+        },
+        "to": {
+          "x": 540,
+          "y": 1387
+        },
+        "durationMs": 520,
+        "backend": "android-helper",
+        "injectedEvents": 35
+      }
+    ],
+    "nested": [
+      {
+        "from": {
+          "x": 540,
+          "y": 2031
+        },
+        "to": {
+          "x": 225,
+          "y": 2031
+        },
+        "durationMs": 520,
+        "backend": "android-helper",
+        "injectedEvents": 35
+      },
+      {
+        "from": {
+          "x": 540,
+          "y": 1873
+        },
+        "to": {
+          "x": 540,
+          "y": 1571
+        },
+        "durationMs": 520,
+        "backend": "android-helper",
+        "injectedEvents": 35
+      },
+      {
+        "from": {
+          "x": 540,
+          "y": 2054
+        },
+        "to": {
+          "x": 540,
+          "y": 2277
+        },
+        "durationMs": 520,
+        "backend": "android-helper",
+        "injectedEvents": 35
+      },
+      {
+        "from": {
+          "x": 540,
+          "y": 2054
+        },
+        "to": {
+          "x": 540,
+          "y": 2290
+        },
+        "durationMs": 520,
+        "backend": "android-helper",
+        "injectedEvents": 35
+      },
+      {
+        "from": {
+          "x": 540,
+          "y": 1821
+        },
+        "to": {
+          "x": 540,
+          "y": 2257
+        },
+        "durationMs": 760,
+        "backend": "android-helper",
+        "injectedEvents": 50
+      }
+    ],
+    "edgeRetry": [
+      {
+        "from": {
+          "x": 540,
+          "y": 1821
+        },
+        "to": {
+          "x": 540,
+          "y": 2257
+        },
+        "durationMs": 480,
+        "backend": "android-helper",
+        "injectedEvents": 32
+      }
+    ]
+  },
+  "verification": {
+    "ime-capture": {
+      "real IME frame while upper field owns focus": true,
+      "edges remain full-screen while the IME covers the Drawer": true,
+      "unfocused drag moves the native scroller without focus": true,
+      "retap preserves focus and keyboard": true,
+      "retap produces no duplicate focus transition": true,
+      "lower field is visible": true,
+      "IME hide delivered": true
+    },
+    "inset-final": {
+      "delivered IME frame shrinks the inset-aware Drawer viewport": true,
+      "inset-aware Drawer reveals lower field": true,
+      "IME hide restores the viewport height": true
+    },
+    "compare-final": {
+      "overlap control stays obscured with real IME and no provider commands": true,
+      "provider moves the native scroller and reveals the lower field": true
+    },
+    "nested-final": {
+      "cross-axis ScrollView moves while both sheets keep ownership": true,
+      "vertical content scrolls away from the edge with no drawer close": true,
+      "vertical scroller returned to its dismiss edge": true,
+      "edge dismissal requests only child close": false
+    },
+    "edge-repeat": {
+      "fresh edge drag started in the native scroller": false,
+      "fresh edge dismissal requests only child close": false
+    }
+  }
+}

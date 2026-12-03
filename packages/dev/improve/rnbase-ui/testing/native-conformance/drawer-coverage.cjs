@@ -379,14 +379,14 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       nativeTitle:
         "<Drawer.VirtualKeyboardProvider /> › alignment on Android › measured focus: $name",
       remaining:
-        "All seven native measurements check field position and exact host scroll commands, including three multiline sizes. Native iOS uses minimum reveal too. Browser centering in both non-Android rows, CSS margins, and real OS measurements remain open.",
+        "All seven native measurements check field position and exact host scroll commands, including three multiline sizes. The Android replay also measures a visible text field and one covered multiline reveal with Gboard. Browser centering and CSS margins, native iOS geometry, and the other physical multiline sizes remain open.",
     },
     {
       line: 4764,
       nativeTitle:
         "<Drawer.VirtualKeyboardProvider /> › alignment on Android › resizing layout: $name",
       remaining:
-        "Both measured resize rows exercise the native path with and without a delivered IME frame. Browser visual and layout viewport inference and OS resize event ordering remain open.",
+        "Both renderer rows exercise native layout with and without an IME frame. In the Android replay the real Gboard frame drives an inset-aware drawer from 914.29 to 577.90 points while the edge-to-edge root retains its size. Browser visual and layout viewport inference and iOS delivery remain open.",
     },
     {
       line: 4810,
@@ -410,7 +410,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "prevents touchmove when a scrollable ancestor wraps the popup at the top":
       "The Android responder branch leaves an ancestor ScrollView enabled away from the dismiss edge and reserves it at the top until cancellation. Browser default prevention and Android touch interception remain open.",
     "does not hijack cross-axis gestures from mixed-axis scroll containers":
-      "Nested vertical and horizontal native ScrollViews retain a cross-axis drag without a Drawer swipe or snap request, even when the contact turns after native horizontal scrolling begins. Browser dual-axis overflow and device scroll movement remain open.",
+      "Nested vertical and horizontal native ScrollViews retain a cross-axis drag without a Drawer swipe or snap request, even when the contact turns after native horizontal scrolling begins. On Android the nested horizontal scroll moved 127.24 points and both drawers stayed open. Browser dual-axis overflow and a turning native contact remain open.",
     "leaves pinch-zoom touchmove to the browser":
       "The native Drawer declines two-contact movement and still accepts a later single-contact drag. The retained Fabric iPhone replay also kept both nested sheets open during a pinch. Browser zoom and Android delivery remain open.",
     "prevents touchmove when there is no scroll container":
@@ -457,6 +457,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "expands a collapsed sheet when the first move from a %s leaves the popup";
   const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
   const keyboardResiduals = {
+    "preserves native taps on an already-focused keyboard input":
+      "A supplied RN tap leaves native focus and slack unchanged without invoking focus or blur. The Android Gboard replay also records a real second touch with one total focus transition. DOM compatibility events and iOS delivery remain open.",
+    "does not focus a keyboard input when the touch moves past the tap threshold":
+      "A native drag touch is allowed without any focus command and a new delivered tap focus still aligns. On Android a 26-point native pan canceled the touch and scrolled without focusing, and the following tap acquired focus at release. The web 5-pixel movement and DOM default-prevention assertions remain open.",
     "compensates for keyboard overlap without adding extra spacing and centers the focused input":
       "The native provider adds exactly the covered distance while preserving caller padding, reveals the focused field to the visibility margin, and clears slack on blur. Browser centering, CSS scroll padding and overflow anchoring, and actual OS keyboard geometry remain open.",
     "centers a field focused without a tap inside the scrollable body":
