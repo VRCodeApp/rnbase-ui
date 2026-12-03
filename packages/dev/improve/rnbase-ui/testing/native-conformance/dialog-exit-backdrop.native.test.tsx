@@ -135,6 +135,27 @@ describe("<Dialog.Root />", () => {
     });
 
     describe("outside press event with backdrops", () => {
+      it("closes when the outside press targets the document", async () => {
+        const onOpenChange = jest.fn<void, [boolean, Dialog.Root.ChangeEventDetails]>();
+        await renderUnderPortalHost(
+          <DialogArrangement
+            name={name}
+            rootProps={{ defaultOpen: true, modal: true, onOpenChange }}
+          />,
+        );
+        const popup = screen.getByTestId("popup");
+        const backdrop = internalBackdropPressTarget(popup);
+        const click = { type: "click", button: 0 };
+        // The backdrop is the native outside target for a pressless activation.
+        await nativeBubble(backdrop, "onClick", { nativeEvent: click });
+        await waitFor(() => expect(screen.queryByTestId("popup")).toBeNull());
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        const [open, details] = onOpenChange.mock.calls[0]!;
+        expect(open).toBe(false);
+        expect(details.reason).toBe("outside-press");
+        expect(details.event === click).toBe(true);
+      });
+
       it("suppresses only the click of a press that starts inside and ends on the document", async () => {
         const onOpenChange = jest.fn();
         await renderUnderPortalHost(

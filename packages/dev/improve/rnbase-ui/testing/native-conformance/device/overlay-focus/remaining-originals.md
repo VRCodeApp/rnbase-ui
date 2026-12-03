@@ -1,11 +1,9 @@
 # Remaining Dialog and Popover assertions
 
-This inventory uses Base UI revision `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. It records two unported Dialog declarations and 31 unported Popover declarations after the Android pass. Counts refer to the original parameter rows.
+This inventory uses Base UI revision `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. It records one unported Dialog declaration and 31 unported Popover declarations after the Android passes. Counts refer to the original parameter rows.
 
 ## Dialog
 
-- `src/dialog/root/DialogRoot.test.tsx:687` · `<Dialog.Root /> › when using $name › outside press event with backdrops › closes when the outside press targets the document` · 3 rows
-  - The original dispatches a pressless click directly to Document while the modal backdrop exists. Native has an owning backdrop and a hosted touch route. A backdrop tap on the iPhone verifies outside dismissal and leaves this document-target predicate unresolved.
 - `src/dialog/root/DialogRoot.test.tsx:2125` · `<Dialog.Root /> › keeps focus trapped when dialog content contains a non-scrollable scroll area` · 1 row
   - The Android replay observed a 200 × 200 viewport with 100-point content. The second forward Tab focused the outside button while the Dialog was open. A closed control and fresh opening reproduced ordinary outside focus and the renewed request. Confinement needs native traversal handling.
 
@@ -87,3 +85,8 @@ This inventory uses Base UI revision `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`.
   - The same contact begins before opening, pointer-down opens the controlled Dialog, and release at the backdrop leaves it open. A fresh backdrop press closes once. The Blink-specific trusted Document click and retargeting are outside the RN replay.
 - `src/popover/root/PopoverRoot.detached-triggers.test.tsx:846` · `<Popover.Root /> › multiple detached triggers › does not apply the trigger-change instant to a prop-driven close after a switch` · 1 partial row
   - The controlled switch reaches the second trigger, every native ending state excludes the stale instant, and a new opening on the same trigger clears it without a close callback. CSS animation timing remains web-specific.
+
+## Newly exercised pressless Dialog activation
+
+- `src/dialog/root/DialogRoot.test.tsx:687` · `<Dialog.Root /> › when using $name › outside press event with backdrops › closes when the outside press targets the document` · 3 partial rows
+  - The native modal backdrop accepts a pressless click in all three trigger arrangements. The popup closes once with outside-press and the click event identity. Document targeting is browser-specific.

@@ -2900,9 +2900,18 @@ dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-exit-backdrop.native.t
 );
 const dialogOpeningContact =
   "<Dialog.Root /> › ignores a native click whose pointerdown opened the dialog";
+const dialogPresslessOutside =
+  "<Dialog.Root /> › when using $name › outside press event with backdrops › closes when the outside press targets the document";
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-exit-backdrop.native.test.tsx"].push(
   dialogOpeningContact,
+  dialogPresslessOutside,
 );
+behaviorResiduals.push({
+  file: "src/dialog/root/DialogRoot.test.tsx",
+  title: dialogPresslessOutside,
+  remaining:
+    "All three arrangements dispatch a pressless activation to the native modal backdrop and check one outside-press close with the original event identity. A Document event target is browser-specific.",
+});
 behaviorResiduals.push({
   file: "src/dialog/root/DialogRoot.test.tsx",
   title: dialogOpeningContact,
