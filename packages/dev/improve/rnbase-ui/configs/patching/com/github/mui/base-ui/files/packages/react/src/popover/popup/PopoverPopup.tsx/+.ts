@@ -57,7 +57,7 @@ export default definePatch({
       `
 import { Platform } from 'react-native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';
-import { getNativeFocusTarget, NativeInitialFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
+import { getNativeFocusTarget, NativeInitialFocusContext, NativeOverlayFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { dismissNativeKeyboardEscape, getNativeDismissalStore, nativeOverlayDescendantContains, nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { PreviewCardStore } from '../../preview-card/store/PreviewCardStore';
 import { isNativePopupTriggerHost } from '../../rn-host.native';
@@ -70,6 +70,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
       one("const disabled = store.useState('disabled');"),
       `
   const destination = React.useContext(NativePortalDestinationContext);
+  const focusScope = React.useContext(NativeOverlayFocusContext);
   const focusedWithin = React.useRef(false);
   React.useLayoutEffect(() => {
     focusedWithin.current = false;
@@ -78,23 +79,31 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
         openReason === REASONS.triggerHover) {
       return undefined;
     }
+    const isActiveTrigger = (target: NativeFocusTarget | null) =>
+      target != null && nativePortalContains(store.select('activeTriggerElement'), target);
+    let focusedTrigger = isActiveTrigger(focusScope?.current.focused ?? null);
+    let triggerDeparture: object | undefined;
     const unsubscribeFocus = destination.subscribeToAcceptedFocus((event, owner) => {
       const target = getNativeFocusTarget(event.target);
+      // Only the immediately following accepted focus can leave the open trigger.
+      triggerDeparture = focusedTrigger ? event : undefined;
+      focusedTrigger = isActiveTrigger(target);
       if (target && (nativeOverlayOwnsStore(store, owner) ||
           nativeOverlayDescendantContains(store, (host) => nativePortalContains(host, target)))) {
         focusedWithin.current = true;
       }
     });
     const unsubscribeUnderlay = destination.subscribeToUnderlayFocus((event) => {
-      const target = getNativeFocusTarget(event.target) as unknown as Element | null;
+      const target = getNativeFocusTarget(event.target);
       if (!target || !store.select('open')) {
         return;
       }
       // Backward traversal can move onto the trigger before leaving the owner.
       const onTrigger = store.context.triggerElements.hasMatchingElement(
-        (trigger) => trigger === target || trigger.contains?.(target),
+        (trigger) => nativePortalContains(trigger, target),
       );
-      if (focusedWithin.current && !onTrigger) {
+      // Focus can leave the open trigger before anyone has focused the popup.
+      if ((focusedWithin.current || triggerDeparture === event) && !onTrigger) {
         focusedWithin.current = false;
         store.setOpen(
           false,
@@ -106,7 +115,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
       unsubscribeFocus();
       unsubscribeUnderlay();
     };
-  }, [destination, disabled, hasClosePart, modal, open, openReason, store]);`,
+  }, [destination, disabled, focusScope, hasClosePart, modal, open, openReason, store]);`,
     );
     addAfter(pair("role", "'dialog'"), ",\n        onFocus() { focusedWithin.current = true; }");
     addAfter(

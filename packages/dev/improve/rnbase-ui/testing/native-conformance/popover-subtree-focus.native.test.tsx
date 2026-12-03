@@ -6,6 +6,7 @@ import { Popover } from "@rnbase-ui/react/popover";
 import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo, Platform, TextInput } from "react-native";
 import {
+  deliverAcceptedNativeFocus as deliverFocus,
   flushOverlayCloseFocus,
   focusFixtureInput,
   holdNativeHostAnimation,
@@ -29,30 +30,6 @@ type FocusHost = ReturnType<typeof nativePublicHost>;
 const hidden = { includeHiddenElements: true };
 
 afterAll(flushOverlayCloseFocus);
-
-async function deliverFocus(node: Target) {
-  const target = nativePublicHost(node);
-  const path: Target[] = [];
-  for (let ancestor: Target | null = node; ancestor; ancestor = ancestor.parent) {
-    path.unshift(ancestor);
-  }
-  const nativeEvent = { type: "focus", target: target._nativeTag };
-  await withNativeHostAncestors(node, async () => {
-    await act(() => {
-      for (const ancestor of path) {
-        if (typeof ancestor.props.onFocusCapture === "function") {
-          ancestor.props.onFocusCapture({
-            target,
-            currentTarget: nativePublicHost(ancestor),
-            nativeEvent,
-          });
-        }
-      }
-    });
-    await nativeBubble(node, "onFocus", { nativeEvent });
-  });
-  return nativeEvent;
-}
 
 function tab(node: Target, shiftKey = false) {
   return nativeBubble(node, "onKeyDown", {
