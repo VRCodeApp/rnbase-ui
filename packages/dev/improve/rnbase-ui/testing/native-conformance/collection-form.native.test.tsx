@@ -4,10 +4,15 @@ import { Button } from "@rnbase-ui/react/button";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
+import { Input } from "@rnbase-ui/react/input";
 import { Select } from "@rnbase-ui/react/select";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { Text } from "react-native";
 
-async function submitSelection(children: ReactNode) {
+async function submitSelection(
+  children: ReactNode,
+  interact?: (user: ReturnType<typeof userEvent.setup>) => Promise<void>,
+) {
   const onFormSubmit = jest.fn();
   await render(
     <Form onFormSubmit={onFormSubmit}>
@@ -15,7 +20,9 @@ async function submitSelection(children: ReactNode) {
       <Button type="submit">Submit</Button>
     </Form>,
   );
-  await userEvent.setup().press(screen.getByRole("button", { name: "Submit" }));
+  const user = userEvent.setup();
+  await interact?.(user);
+  await user.press(screen.getByRole("button", { name: "Submit" }));
   expect(onFormSubmit).toHaveBeenCalledTimes(1);
   return onFormSubmit.mock.calls[0][0];
 }
@@ -311,6 +318,29 @@ function ComboboxCountryChoices({ items = countries }: { items?: Country[] }) {
   );
 }
 
+const labeledCountries = countries.map(({ code, country }) => ({ value: code, label: country }));
+
+function LabeledCountryChoices() {
+  return (
+    <>
+      <Combobox.Input />
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup>
+            <Combobox.List>
+              {labeledCountries.map((item) => (
+                <Combobox.Item key={item.value} value={item}>
+                  {item.label}
+                </Combobox.Item>
+              ))}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </>
+  );
+}
+
 const countryLabel = (item: Country) => item.country;
 const countryCode = (item: Country) => item.code;
 
@@ -351,6 +381,80 @@ describe("<Combobox.Root />", () => {
   });
 
   describe("Form", () => {
+    describe("serialization for object values", () => {
+      it("serializes {value,label} objects using their value field", async () => {
+        expect(
+          await submitSelection(
+            <Combobox.Root
+              name="country"
+              items={labeledCountries}
+              defaultValue={labeledCountries[1]}
+              itemToStringLabel={(item) => item.label}
+            >
+              <LabeledCountryChoices />
+            </Combobox.Root>,
+          ),
+        ).toEqual({ country: "CA" });
+      });
+
+      it("serializes multiple {value,label} objects into multiple hidden inputs", async () => {
+        expect(
+          await submitSelection(
+            <Combobox.Root
+              name="countries"
+              items={labeledCountries}
+              multiple
+              defaultValue={[labeledCountries[0], labeledCountries[2]]}
+              itemToStringLabel={(item) => item.label}
+            >
+              <LabeledCountryChoices />
+            </Combobox.Root>,
+          ),
+        ).toEqual({ countries: ["US", "AU"] });
+      });
+
+      it("falls back to itemToStringValue when object lacks value", async () => {
+        expect(
+          await submitSelection(
+            <Combobox.Root
+              name="country"
+              items={countries}
+              defaultValue={countries[0]}
+              itemToStringLabel={countryLabel}
+              itemToStringValue={countryCode}
+            >
+              <ComboboxCountryChoices />
+            </Combobox.Root>,
+          ),
+        ).toEqual({ country: "US" });
+      });
+    });
+
+    it("submits on Enter when no item is highlighted (does not prevent)", async () => {
+      const onFormSubmit = jest.fn();
+      const input = await renderComboboxEntryForm(onFormSubmit, ["apple", "banana"]);
+
+      expect(input).not.toHaveProp("aria-activedescendant");
+      await submitEditing(input, "");
+
+      expect(onFormSubmit).toHaveBeenCalledTimes(1);
+    });
+
+    it("prevents submit on Enter when an item is highlighted", async () => {
+      const onFormSubmit = jest.fn();
+      const input = await renderComboboxEntryForm(onFormSubmit, ["alpha", "beta"]);
+      await fireEvent(input, "keyPress", {
+        nativeEvent: { key: "ArrowDown" },
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      });
+      expect(screen.getByRole("option", { name: "alpha" })).toHaveProp("data-highlighted", "");
+
+      await submitEditing(input, "");
+
+      expect(onFormSubmit).not.toHaveBeenCalled();
+    });
+
     it("submits stringified value to onFormSubmit when itemToStringValue is provided", async () => {
       const items = countries.slice(0, 2);
       expect(
@@ -427,7 +531,53 @@ describe("<Combobox.Root />", () => {
       expect(screen.getByTestId("error")).toHaveTextContent("required");
     });
   });
+
+  describe("selection behavior", () => {
+    describe("multiple", () => {
+      it("does not submit multiple values when disabled", async () => {
+        expect(
+          await submitSelection(
+            <Combobox.Root multiple disabled name="x" defaultValue={["a"]}>
+              <Combobox.Input />
+            </Combobox.Root>,
+          ),
+        ).toEqual({});
+      });
+    });
+  });
 });
+
+async function renderComboboxEntryForm(
+  onFormSubmit: ComponentProps<typeof Form>["onFormSubmit"],
+  items: string[],
+) {
+  await render(
+    <Form onFormSubmit={onFormSubmit}>
+      <Field.Root name="q">
+        <Combobox.Root items={items} openOnInputClick>
+          <Combobox.Input />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item) => (
+                    <Combobox.Item key={item} value={item}>
+                      {item}
+                    </Combobox.Item>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </Field.Root>
+      <Button type="submit">Submit</Button>
+    </Form>,
+  );
+  const input = screen.getByRole("combobox");
+  await userEvent.setup().press(input);
+  return input;
+}
 
 function Suggestions({ items }: { items: string[] }) {
   return (
@@ -466,6 +616,81 @@ function submitEditing(input: ReturnType<typeof screen.getByTestId>, text: strin
 
 describe("<Autocomplete.Root />", () => {
   describe("Form", () => {
+    it("submits the typed input value when name is provided on Autocomplete.Root", async () => {
+      expect(
+        await submitSelection(
+          <Field.Root name="query">
+            <Autocomplete.Root>
+              <Suggestions items={["base-ui"]} />
+            </Autocomplete.Root>
+          </Field.Root>,
+          async (user) => {
+            const input = screen.getByTestId("input");
+            await user.type(input, "base ui");
+            expect(input).toHaveDisplayValue("base ui");
+            expect(input).toHaveProp("name", "query");
+          },
+        ),
+      ).toEqual({ query: "base ui" });
+    });
+
+    it("submits the popup input value through native FormData when rendering a field-aware input", async () => {
+      expect(
+        await submitSelection(
+          <Field.Root name="search">
+            <Autocomplete.Root items={["alpha", "alpine"]}>
+              <AutocompleteFieldPopup />
+            </Autocomplete.Root>
+          </Field.Root>,
+          async (user) => {
+            await user.press(screen.getByRole("combobox"));
+            const input = await screen.findByTestId("input");
+            expect(input).not.toHaveProp("name");
+            await user.press(screen.getByRole("option", { name: "alpha" }));
+            expect(screen.getByRole("combobox")).toHaveTextContent("alpha");
+          },
+        ),
+      ).toEqual({ search: "alpha" });
+    });
+
+    it("submits the inline input value through native FormData", async () => {
+      expect(
+        await submitSelection(
+          <Field.Root name="search">
+            <Autocomplete.Root items={["alpha", "alpine"]} inline>
+              <Autocomplete.Input testID="input" />
+              <Autocomplete.List>
+                {(item) => (
+                  <Autocomplete.Item key={item} value={item}>
+                    {item}
+                  </Autocomplete.Item>
+                )}
+              </Autocomplete.List>
+            </Autocomplete.Root>
+          </Field.Root>,
+          async (user) => {
+            const input = screen.getByTestId("input");
+            expect(input).toHaveProp("name", "search");
+            await user.type(input, "alp");
+          },
+        ),
+      ).toEqual({ search: "alp" });
+    });
+
+    it("submits a default popup input value through native FormData before the popup opens", async () => {
+      expect(
+        await submitSelection(
+          <Field.Root name="search">
+            <Autocomplete.Root items={["alpha", "alpine"]} defaultValue="alpha">
+              <AutocompleteFieldPopup />
+            </Autocomplete.Root>
+          </Field.Root>,
+          async () => {
+            expect(screen.queryByTestId("input")).toBeNull();
+          },
+        ),
+      ).toEqual({ search: "alpha" });
+    });
     it("submits the typed input value when wrapped in Field.Root", async () => {
       const onFormSubmit = jest.fn();
       const user = userEvent.setup();
@@ -669,3 +894,27 @@ describe("<Autocomplete.Root />", () => {
     });
   });
 });
+
+function AutocompleteFieldPopup() {
+  return (
+    <>
+      <Autocomplete.Trigger>
+        <Autocomplete.Value>{(value) => <Text>{value}</Text>}</Autocomplete.Value>
+      </Autocomplete.Trigger>
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner>
+          <Autocomplete.Popup>
+            <Autocomplete.Input render={<Input testID="input" />} />
+            <Autocomplete.List>
+              {(item) => (
+                <Autocomplete.Item key={item} value={item}>
+                  {item}
+                </Autocomplete.Item>
+              )}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </>
+  );
+}

@@ -1314,6 +1314,12 @@ const dedicatedCases = {
       "<Combobox.Root /> › Form › submits to an external form when `form` is provided",
       "<Combobox.Root /> › Form › submits multiple values to an external form when `form` is provided",
       "<Combobox.Root /> › Form › triggers native HTML validation on submit",
+      "<Combobox.Root /> › Form › serialization for object values › serializes {value,label} objects using their value field",
+      "<Combobox.Root /> › Form › serialization for object values › serializes multiple {value,label} objects into multiple hidden inputs",
+      "<Combobox.Root /> › Form › serialization for object values › falls back to itemToStringValue when object lacks value",
+      "<Combobox.Root /> › Form › submits on Enter when no item is highlighted (does not prevent)",
+      "<Combobox.Root /> › Form › prevents submit on Enter when an item is highlighted",
+      "<Combobox.Root /> › selection behavior › multiple › does not submit multiple values when disabled",
     ],
   },
   "combobox/item/ComboboxItem.test.tsx": {
@@ -1350,6 +1356,10 @@ const dedicatedCases = {
     ],
     "collection-form.native.test.tsx": [
       "<Autocomplete.Root /> › Form › submits the typed input value when wrapped in Field.Root",
+      "<Autocomplete.Root /> › Form › submits the typed input value when name is provided on Autocomplete.Root",
+      "<Autocomplete.Root /> › Form › submits the popup input value through native FormData when rendering a field-aware input",
+      "<Autocomplete.Root /> › Form › submits the inline input value through native FormData",
+      "<Autocomplete.Root /> › Form › submits a default popup input value through native FormData before the popup opens",
       "<Autocomplete.Root /> › Form › submits to an external form when `form` is provided",
       "<Autocomplete.Root /> › Form › triggers native validation when required and empty",
       "<Autocomplete.Root /> › Form › submits the input value directly (not selection value)",
@@ -1482,6 +1492,24 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...[
+    "serializes {value,label} objects using their value field",
+    "serializes multiple {value,label} objects into multiple hidden inputs",
+    "falls back to itemToStringValue when object lacks value",
+  ].map((title) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title: `<Combobox.Root /> › Form › serialization for object values › ${title}`,
+    remaining:
+      "The native Form submits the exact named values and array order. The original also asserts the browser's hidden input representation.",
+  })),
+  {
+    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+    title: "<Autocomplete.Root /> › Form › submits the inline input value through native FormData",
+    remaining:
+      "The native Form submits the exact typed value once. The original also inspects the unnamed browser hidden input.",
+  },
+);
 for (const test of findAll(readSource(join(upstreamReact, "src", selectScrollPath)), isTest)) {
   behaviorResiduals.push({
     file: `src/${selectScrollPath}`,
