@@ -22,6 +22,8 @@ import { useDirection } from "../../internals/direction-context/DirectionContext
 
 import { useLabelableId } from "../../internals/labelable-provider/useLabelableId";
 
+import { useNativeSliderThumbKeyboard } from "../../internals/NativeHardwareKeyScope.native";
+
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";`,
       );
       module.remove("import from ../../internals/types", "import from ../../merge-props");
@@ -358,12 +360,24 @@ const state: SliderThumbState = {
         body.remove("const mergedInputRef", "const element");
         body.replace(
           "return",
-          `return useRenderElement("div", componentProps, {
+          `const keyboardRegistration = useNativeSliderThumbKeyboard(
+    view,
+    !disabled && value != null,
+  );
+
+const element = useRenderElement("div", componentProps, {
     ref: [forwardedRef, ref, inputRef, setView],
     state,
     props: [props, elementProps],
     stateAttributesMapping: sliderStateAttributesMapping,
-  });`,
+  });
+
+return (
+  <>
+    {element}
+    {keyboardRegistration}
+  </>
+);`,
         );
       }
       module.remove(
