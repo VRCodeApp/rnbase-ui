@@ -112,11 +112,6 @@ const behaviorGaps = [
     "<NavigationMenu.Root /> › tabbing › returns focus to the trigger when no viewport focus guard is rendered",
   ),
   ...browser(
-    "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "Directly mutates the DOM hidden attribute to exercise MutationObserver. The adjacent native switching case verifies React-driven visibility and measured placement.",
-    "<NavigationMenu.Root /> › nested menus › inline nested viewport › updates popup sizing when a kept nested content hidden attribute changes",
-  ),
-  ...browser(
     "popover/root/PopoverRoot.test.tsx",
     "Checks document-level DOM scroll locks according to CSS viewport sizing and touch input.",
     ...inSuite(

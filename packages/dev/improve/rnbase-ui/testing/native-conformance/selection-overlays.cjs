@@ -1173,6 +1173,8 @@ const navigationResizeCases = cases(
   "closes on the short exit path after switching content",
   "does not collapse auto-sized popup to zero on close if measurement temporarily returns 0",
 );
+const navigationRetainedVisibilitySizing =
+  "<NavigationMenu.Root /> › nested menus › inline nested viewport › updates popup sizing when a kept nested content hidden attribute changes";
 const navigationCloseSizeCases = cases(
   "<NavigationMenu.Root /> › prop: onValueChange",
   "preserves popup size when controlled value closes externally",
@@ -1250,6 +1252,7 @@ const dedicatedCases = {
   },
   "navigation-menu/root/NavigationMenuRoot.test.tsx": {
     "navigation-menu-exit.native.test.tsx": [navigationAnimatedUnmount],
+    "navigation-menu-retained-sizing.native.test.tsx": [navigationRetainedVisibilitySizing],
     "navigation-menu-direction.native.test.tsx": cases(
       "<NavigationMenu.Root /> › interactions",
       "reports %s activation direction when switching in either direction",
@@ -1447,6 +1450,11 @@ const nativeContracts = {
     "<NavigationMenu.Positioner /> › still flips a bottom popup above the keyboard": 1,
     "native inline NavigationMenu.Positioner › positions a popup under the Root without a Portal": 1,
   },
+  "navigation-menu-retained-sizing.native.test.tsx": {
+    "native retained NavigationMenu sizing › updates placement from the positioner's own layout after a retained panel switch": 1,
+    "native retained NavigationMenu sizing › discards a superseded size when a retained panel becomes visible again": 1,
+    "native retained NavigationMenu sizing › preserves inline placement through an empty measurement and prefers newer layout": 1,
+  },
   "navigation-menu-hover-requests.native.test.tsx": {
     "native hover request ownership › cancels an unopened trigger's request when the trigger unmounts": 1,
   },
@@ -1605,6 +1613,12 @@ behaviorResiduals.push({
   title: navigationLayoutViewport,
   remaining:
     "Native measures placement using the window and an overlay keyboard. The literal browser useAnchorPositioning shift argument { rootBoundary: 'layoutViewport' } remains a browser assertion.",
+});
+behaviorResiduals.push({
+  file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+  title: navigationRetainedVisibilitySizing,
+  remaining:
+    "A native press switches retained panels. The initial positioner layout is 250 by 220 and the next window measurement is 250 by 300. The DOM hidden attribute mutation, MutationObserver delivery, and CSS custom properties remain browser assertions. Physical native layout and measurement timing remain unverified.",
 });
 behaviorResiduals.push({
   file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",

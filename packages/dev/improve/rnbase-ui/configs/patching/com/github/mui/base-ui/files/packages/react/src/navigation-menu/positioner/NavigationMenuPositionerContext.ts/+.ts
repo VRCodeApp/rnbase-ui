@@ -5,7 +5,8 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.before(
         "import from ../../internals/useAnchorPositioning",
-        'import type { ViewStyle } from "react-native";',
+        `import type { ViewStyle } from "react-native";
+import type { PopupInteractionStore } from "../../utils/popups/types";`,
       );
       module.replace(
         "import from ../../internals/useAnchorPositioning",
@@ -14,6 +15,8 @@ export default definePatch({
       module.replace(
         "export type NavigationMenuPositionerContext",
         `export interface NavigationMenuPositionerContext {
+  store: PopupInteractionStore;
+  measureSize: () => (() => void) | undefined;
   side: Side;
   align: Align;
   anchorHidden: boolean;

@@ -9,7 +9,7 @@ export default definePatch({
 
 import { useRenderElement } from "../../internals/useRenderElement";
 
-import { useNativeAnchoredLayout } from "../../internals/useNativeAnchoredLayout.native";
+import { measureNativeRect, useNativeAnchoredLayout } from "../../internals/useNativeAnchoredLayout.native";
 
 import type { NativePositionerAnchor } from "../../internals/useNativeAnchoredLayout.native";
 
@@ -77,7 +77,7 @@ export interface NavigationMenuPositionerProps extends Omit<
         );
         body.replace(
           "const { open",
-          "const { open, displayedValue, activeTrigger, mounted, setPositionerElement } = useNavigationMenuRootContext();",
+          "const { open, displayedValue, activeTrigger, mounted, setPositionerElement, store } = useNavigationMenuRootContext();",
         );
         body.replace(
           "const { className",
@@ -115,10 +115,37 @@ export interface NavigationMenuPositionerProps extends Omit<
           "const state",
           `const sizeOwner = React.useMemo(() => ({ displayedValue, open }), [displayedValue, open]);
   const currentSizeOwner = React.useRef<typeof sizeOwner | null>(null);
+  const pendingSize = React.useRef<symbol | null>(null);
   React.useLayoutEffect(() => {
     currentSizeOwner.current = sizeOwner;
     return () => { currentSizeOwner.current = null; };
   }, [sizeOwner]);
+
+  const { ref, setSize } = layout;
+  const measureSize = React.useCallback(() => {
+    const node = ref.current;
+    if (!node || currentSizeOwner.current !== sizeOwner || !sizeOwner.open) {
+      return undefined;
+    }
+
+    const request = Symbol();
+    pendingSize.current = request;
+    measureNativeRect(node, (rect) => {
+      if (
+        pendingSize.current === request &&
+        currentSizeOwner.current === sizeOwner &&
+        ref.current === node &&
+        rect && (rect.width > 0 || rect.height > 0)
+      ) {
+        setSize(rect.width, rect.height);
+      }
+    });
+    return () => {
+      if (pendingSize.current === request) {
+        pendingSize.current = null;
+      }
+    };
+  }, [ref, setSize, sizeOwner]);
 
   const { width, height } = useWindowDimensions();
   const previousWindow = React.useRef({ width, height });
@@ -160,12 +187,14 @@ export interface NavigationMenuPositionerProps extends Omit<
     props: [
       {
         style: layout.style,
+        collapsable: false,
         onLayout(event: Parameters<typeof layout.onLayout>[0]) {
           const { width, height } = event.nativeEvent.layout;
           // Ignore queued layout for the previous panel and preserve the measured
           // size through a transient empty layout or an explicitly retained exit.
           if (currentSizeOwner.current === sizeOwner && sizeOwner.open && (width > 0 || height > 0)) {
-            layout.onLayout(event);
+            pendingSize.current = null;
+            setSize(width, height);
           }
         },
         hidden: !mounted,
@@ -179,6 +208,8 @@ export interface NavigationMenuPositionerProps extends Omit<
         body.before(
           "return",
           `const context = {
+    store,
+    measureSize,
     side: layout.side,
     align: layout.align,
     anchorHidden: layout.anchorHidden,
