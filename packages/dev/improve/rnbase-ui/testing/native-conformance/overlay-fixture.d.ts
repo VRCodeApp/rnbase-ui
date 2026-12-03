@@ -41,7 +41,14 @@ export function layoutDrawer(popup: Node, viewport?: Node): Promise<void>;
 export function nativeDrawerPointer(
   target: Node,
   phase: DrawerPhase,
-  fields: Partial<Point> & { timeStamp?: number; pointerId?: number; buttons?: number },
+  fields: Partial<Point> & {
+    timeStamp?: number;
+    pointerId?: number;
+    buttons?: number;
+    locationX?: number;
+    locationY?: number;
+    bubbleTouches?: boolean;
+  },
 ): Promise<void>;
 export function nativeDrawerSteps(
   target: Node,
