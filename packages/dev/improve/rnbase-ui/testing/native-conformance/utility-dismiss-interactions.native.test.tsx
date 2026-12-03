@@ -4,7 +4,7 @@ import { PortalHost } from "@rnbase-ui/react/host";
 import { Popover } from "@rnbase-ui/react/popover";
 import { Tooltip } from "@rnbase-ui/react/tooltip";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
-import { Pressable, Text, View, type GestureResponderEvent } from "react-native";
+import { Pressable, Text, TextInput, View, type GestureResponderEvent } from "react-native";
 import {
   deliverPressEvent,
   flushOverlayCloseFocus,
@@ -321,6 +321,26 @@ describe("useDismiss", () => {
       expect(onChange).not.toHaveBeenCalled();
       expect(popup).toBeVisible();
       expectPointerDismiss(onChange, await clickWithMouse(outside));
+      expect(screen.queryByTestId("popup")).toBeNull();
+    });
+
+    it("inside click then programmatic outside click closes", async () => {
+      const onChange = jest.fn();
+      const insideClick = jest.fn();
+      const outside = await renderPointerDismiss(
+        onChange,
+        <TextInput testID="inside-editor" onClick={insideClick} />,
+      );
+      const editor = screen.getByTestId("inside-editor");
+      const inside = await clickWithMouse(editor);
+      expect(insideClick).toHaveBeenCalledTimes(1);
+      expect(insideClick.mock.calls[0][0].nativeEvent).toBe(inside.nativeEvent);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByTestId("popup")).toBeVisible();
+
+      // ReactViewManager sends an empty topClick payload for View.performClick().
+      const activation = await deliverPressEvent(outside, "Click", {});
+      expectPointerDismiss(onChange, activation);
       expect(screen.queryByTestId("popup")).toBeNull();
     });
 

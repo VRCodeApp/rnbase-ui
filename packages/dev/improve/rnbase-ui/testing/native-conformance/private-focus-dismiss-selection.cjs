@@ -276,6 +276,10 @@ const dismissInteractionCases = new Map([
     "The actual PortalHost rejects the native click after an inside-origin pointer drag and accepts a new outside mouse click. Browser compatibility mousedown, mouseup and OS target retargeting remain separate.",
   ],
   [
+    "useDismiss › outsidePressEvent: intentional › inside click then programmatic outside click closes",
+    "A complete mouse press on a mounted TextInput leaves its popup open, then the payload produced by Android View.performClick() on a stock outside View closes it once. The Android JVM and JS renderer exercise their respective parts independently. Browser document.body dispatch and the combined OS sequence remain open.",
+  ],
+  [
     "useDismiss › outsidePressEvent: intentional › keyboard-generated outside click without a prior press closes",
     "The native host accepts the empty click payload used by Android ViewGroup activation and records one outside close without a preceding contact. Hardware keyboard delivery remains unobserved for this row.",
   ],
@@ -508,11 +512,6 @@ function disposition(file, title) {
     ) {
       return browserOnly(
         "Asserts Safari's ordering of document compositionend before the Escape keydown. The native popup hardware bridge never receives those document composition events.",
-      );
-    }
-    if (title.endsWith("inside click then programmatic outside click closes")) {
-      return browserOnly(
-        "The original dispatches a DOM programmatic click to document.body. The renderer has no public native equivalent for that target and dispatch.",
       );
     }
     return unported(
