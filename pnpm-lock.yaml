@@ -2821,6 +2821,9 @@ importers:
       '@-/dev.improve.rnbase-ui.testing.native':
         specifier: workspace:*
         version: link:../native
+      '@-/dev.improve.rnbase-ui.testing.web':
+        specifier: workspace:*
+        version: link:../web
       '@babel/core':
         specifier: ^7.29.0
         version: 7.29.16(supports-color@8.1.1)
