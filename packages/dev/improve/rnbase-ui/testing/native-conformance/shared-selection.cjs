@@ -343,6 +343,22 @@ for (const [file, fixtureTitle] of focusInvocations) {
     addCases(registration, "prop: initialFocus", ["focuses the element of a ref"]);
   }
   addCases(registration, "prop: finalFocus", ["focuses the element of a ref"]);
+  const finalFocus = {
+    ...registration,
+    remaining:
+      "The native renderer observes the requested trigger or editor and counts finalFocus calls. Actual operating-system focus after dismissal remains unverified.",
+  };
+  addCases(finalFocus, "prop: finalFocus", ["focuses the trigger by default"]);
+  addCases(
+    {
+      ...finalFocus,
+      nativeParameter: "name",
+      nativeParameterNames: ["an element", "true", "null"],
+    },
+    "prop: finalFocus",
+    ["focuses the right element when a function returns $name"],
+    3,
+  );
 }
 
 for (const part of ["Combobox", "Menu", "Select"]) {
