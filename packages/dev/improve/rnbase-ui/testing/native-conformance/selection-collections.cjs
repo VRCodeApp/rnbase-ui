@@ -1384,6 +1384,28 @@ const menuIndicatorExitCases = [
 ];
 const menuIndicatorInterruption =
   "cancels an interrupted indicator exit and ignores its obsolete completion";
+const comboboxMultipleRestorationCases = {
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › selection behavior › multiple › opens with an empty input and highlights the first selected item (input inside popup)":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › restores the anchor rather than the toggled item when deselecting while filtering":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › restores the highlight to the first selected item when clearing (input inside popup)":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › keeps the popup open and highlights the newly selected item after clearing its query":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › keeps the toggled item highlighted when deselecting a selected item":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › clears the highlight when filtering deselects the only selected item":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › clears a closing query and restores the first selected item on reopen":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › single › does not navigate kept-mounted items while controlled closed":
+      "The renderer retains the native list and observes the visible options, active-descendant relationship and highlight callbacks. The private activeIndex probe and physical text delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › single › consumes a query-clear restore when the selected item is absent":
+      "The renderer retains the native list and observes the visible options, active-descendant relationship and highlight callbacks. The private activeIndex probe and physical text delivery remain unverified.",
+  },
+};
 
 const dedicatedCases = {
   [menuPopupEntryFile]: { "menu-popup-entry.native.test.tsx": menuPopupEntryCases },
@@ -1502,6 +1524,9 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-multiple-restoration.native.test.tsx": Object.keys(
+      comboboxMultipleRestorationCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
     "combobox-editor-boundaries.native.test.tsx": Object.keys(
       comboboxEditorBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -1756,6 +1781,11 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...Object.entries(comboboxMultipleRestorationCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
 behaviorResiduals.push(
   ...comboboxInterruptedSelectionCases.map((title) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",
