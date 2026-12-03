@@ -1,0 +1,136 @@
+import * as React from "react";
+import { findNodeHandle, StyleSheet, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Input } from "@rnbase-ui/react/input";
+import { Popover } from "@rnbase-ui/react/popover";
+
+const observed = new WeakMap<object, string>();
+
+function emit(event: string, details: object = {}) {
+  console.log("RNBASE_POPOVER_HIDDEN", JSON.stringify({ time: Date.now(), event, ...details }));
+}
+
+function observe(name: string, host: React.ComponentRef<typeof View> | null) {
+  if (!host || observed.has(host)) return;
+  observed.set(host, name);
+  const focus = host.focus;
+  host.focus = function () {
+    emit("request", { name, tag: findNodeHandle(this) });
+    focus.call(this);
+  };
+  emit("host", { name, tag: findNodeHandle(host) });
+}
+
+function Example({ command }: { command: { id: number; action: string } }) {
+  const [hidden, setHidden] = React.useState(false);
+  const [noop, setNoop] = React.useState(0);
+  const outside = React.useRef<React.ComponentRef<typeof Button>>(null);
+  const button = React.useRef<React.ComponentRef<typeof Button>>(null);
+  const popup = React.useRef<React.ComponentRef<typeof Popover.Popup>>(null);
+  const setOutside = React.useCallback((host: typeof outside.current) => {
+    outside.current = host;
+    observe("outside", host);
+  }, []);
+  const setButton = React.useCallback((host: typeof button.current) => {
+    button.current = host;
+    observe("hide-button", host);
+  }, []);
+  const setPopup = React.useCallback((host: typeof popup.current) => {
+    popup.current = host;
+    observe("popup", host);
+  }, []);
+  const hide = React.useCallback(() => setHidden(true), []);
+
+  React.useEffect(() => {
+    emit("command", command);
+    if (command.action === "hide") hide();
+    if (command.action === "noop") setNoop(command.id);
+    if (command.action === "outside") outside.current?.focus();
+  }, [command, hide]);
+
+  return (
+    <PortalHost
+      style={styles.page}
+      onFocusCapture={(event) => emit("focus", {
+        name: observed.get(event.target as object), tag: findNodeHandle(event.target),
+      })}
+      onBlurCapture={(event) => emit("blur", {
+        name: observed.get(event.target as object), tag: findNodeHandle(event.target),
+      })}
+    >
+      <Text>Popover hidden focus</Text>
+      <Popover.Root
+        open
+        onOpenChange={(open, details) => emit("open-change", { open, reason: details.reason })}
+      >
+        <Popover.Trigger testID="trigger" style={styles.button}>Open</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner sideOffset={12}>
+            <Popover.Popup ref={setPopup} testID="popup" accessibilityLabel="Popup" style={styles.popup}>
+              <View
+                style={styles.slot}
+                onLayout={({ nativeEvent }) => emit("slot-layout", {
+                  hidden, height: nativeEvent.layout.height, connected: button.current?.isConnected,
+                  tag: findNodeHandle(button.current),
+                })}
+              >
+                <Button
+                  ref={setButton}
+                  testID="hide-button"
+                  accessibilityLabel="Hide"
+                  style={[styles.button, hidden && styles.hidden]}
+                  onPress={() => { emit("press", { name: "hide-button" }); hide(); }}
+                >
+                  Hide
+                </Button>
+              </View>
+              <Input testID="editor" accessibilityLabel="Editor" style={styles.editor} />
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+      <Button ref={setOutside} testID="outside" accessibilityLabel="Outside" style={styles.outside}>
+        Outside
+      </Button>
+      <Text>{hidden ? "Hidden" : "Visible"} {noop}</Text>
+    </PortalHost>
+  );
+}
+
+export default function App() {
+  const [command, setCommand] = React.useState({ id: 0, action: "ready" });
+  const [trial, setTrial] = React.useState(0);
+  React.useEffect(() => {
+    let active = true;
+    let last = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    async function readCommand() {
+      try {
+        const response = await fetch("http://10.0.2.2:48111/command");
+        const next = await response.json();
+        if (active && next.id > last) {
+          last = next.id;
+          if (next.action === "reset") setTrial(next.id);
+          setCommand(next);
+        }
+      } catch (error) {
+        if (active) emit("transport-error", { error: String(error) });
+      }
+      if (active) timer = setTimeout(readCommand, 250);
+    }
+    void readCommand();
+    return () => { active = false; clearTimeout(timer); };
+  }, []);
+  return <Example key={trial} command={command} />;
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, paddingTop: 45, paddingHorizontal: 24, backgroundColor: "#fff" },
+  button: { minHeight: 44, padding: 10, backgroundColor: "#bdd8fb" },
+  hidden: { display: "none" },
+  popup: { width: 220, padding: 10, backgroundColor: "#e7edf7" },
+  slot: { paddingBottom: 8 },
+  editor: { height: 44, borderWidth: 1 },
+  outside: { marginTop: 240, padding: 10, backgroundColor: "#d1e9da" },
+});

@@ -87,6 +87,11 @@ export const NativePopoverTabContext = React.createContext<{
   register: (entry: Omit<PopoverTabRegistration, "id">) => () => void;
 } | null>(null);
 
+export const NativePopoverFocusContext = React.createContext<{
+  register: (popupTag: number) => () => void;
+  focus: (popupTag: number, targetTag: number) => boolean;
+} | null>(null);
+
 let nextPopoverTabBinding = 0;
 
 interface ComboboxTabBinding {
@@ -106,6 +111,7 @@ export const NativeToastKeyboardContext = React.createContext<{
 
 interface ScopeProps extends ViewProps {
   popoverTabBindings?: readonly PopoverTabBinding[] | undefined;
+  popoverFocusTag?: number | undefined;
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
   inputTag?: number | undefined;
   buttonActivation?: boolean | undefined;
@@ -141,6 +147,15 @@ const hasNativeOtpComposition = scopeProps?.otpComposition != null;
 const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const hasNativeComboboxTab = scopeProps?.comboboxTabBindings != null;
 const hasNativeSliderThumb = scopeProps?.sliderThumb != null;
+const popoverFocusCommands = scopeProps?.popoverFocusTag != null
+  ? codegenNativeCommands<{
+      focusPopoverTarget: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        popupTag: number,
+        targetTag: number,
+      ) => void;
+    }>({ supportedCommands: ["focusPopoverTarget"] })
+  : null;
 const buttonCommands = scopeProps?.buttonActivation != null
   ? codegenNativeCommands<{
       activateButton: (
@@ -582,6 +597,21 @@ export function NativeHardwarePopup({
   dialogFocusStore?: object | undefined;
 }) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
+  const [popoverFocusTag, setPopoverFocusTag] = React.useState<number>();
+  const popoverFocus = React.useMemo(() => {
+    if (!popoverFocusCommands) return null;
+    return {
+      register(popupTag: number) {
+        setPopoverFocusTag(popupTag);
+        return () => setPopoverFocusTag((current) => current === popupTag ? undefined : current);
+      },
+      focus(popupTag: number, targetTag: number) {
+        if (!scopeRef.current) return false;
+        popoverFocusCommands.focusPopoverTarget(scopeRef.current, popupTag, targetTag);
+        return true;
+      },
+    };
+  }, []);
   useMenuFocusRegistration(scopeRef, open ? menuTargets : noTargets);
   const activeDialogMode = dialogCommands && open ? dialogKeyboardMode : undefined;
   React.useLayoutEffect(() => {
@@ -613,6 +643,7 @@ export function NativeHardwarePopup({
       menuBindings={menuBindings}
       menuTabAnchor={open ? menuTabAnchor : undefined}
       dialogKeyboardMode={activeDialogMode}
+      popoverFocusTag={open ? popoverFocusTag : undefined}
       style={StyleSheet.absoluteFill}
       pointerEvents="box-none"
       onHardwareKey={(event) => {
@@ -625,7 +656,9 @@ export function NativeHardwarePopup({
         }
       }}
     >
-      {children}
+      <NativePopoverFocusContext.Provider value={popoverFocus}>
+        {children}
+      </NativePopoverFocusContext.Provider>
     </HardwareScope>
   );
 }

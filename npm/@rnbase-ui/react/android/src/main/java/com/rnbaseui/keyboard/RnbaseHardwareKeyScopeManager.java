@@ -51,6 +51,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setPopoverTabBindings(bindings);
   }
 
+  @ReactProp(name = "popoverFocusTag")
+  public void setPopoverFocusTag(ReactViewGroup view, int tag) {
+    ((RnbaseHardwareKeyScope) view).popoverFocus.setPopupTag(tag);
+  }
+
   @ReactProp(name = "comboboxTabBindings")
   public void setComboboxTabBindings(ReactViewGroup view, ReadableArray bindings) {
     RnbaseComboboxKeyboard keyboard = ((RnbaseHardwareKeyScope) view).comboboxKeyboard;
@@ -113,6 +118,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).focusMenuTabTarget(args.getInt(0), args.getInt(1));
     } else if ("focusDialogTarget".equals(commandId) && args != null && args.size() == 2) {
       ((RnbaseHardwareKeyScope) view).dialogKeyboard.focusInitial(args.getInt(0), args.getBoolean(1));
+    } else if ("focusPopoverTarget".equals(commandId) && args != null && args.size() == 2) {
+      ((RnbaseHardwareKeyScope) view).popoverFocus.focusInitial(args.getInt(0), args.getInt(1));
     } else if ("activateButton".equals(commandId) && args != null && args.size() == 6) {
       ((RnbaseHardwareKeyScope) view).activateButton(args.getInt(0), args.getString(1),
           args.getBoolean(2), args.getBoolean(3), args.getBoolean(4), args.getBoolean(5));

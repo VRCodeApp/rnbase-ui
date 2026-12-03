@@ -50,6 +50,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       view -> view instanceof RnbaseHardwareKeyScope
           && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary());
   final RnbasePopoverKeyboard popoverKeyboard = new RnbasePopoverKeyboard();
+  final RnbasePopoverFocus popoverFocus = new RnbasePopoverFocus(this);
   final RnbaseComboboxKeyboard comboboxKeyboard = new RnbaseComboboxKeyboard();
   private int inputTag;
   private boolean menuTrigger;
@@ -207,10 +208,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     super.onAttachedToWindow();
     attachInput();
     toastKeyboard.attach();
+    popoverFocus.attach();
   }
 
   @Override
   protected void onDetachedFromWindow() {
+    popoverFocus.detach();
     toastKeyboard.detach();
     dialogKeyboard.reset();
     menuKeyboard.reset();

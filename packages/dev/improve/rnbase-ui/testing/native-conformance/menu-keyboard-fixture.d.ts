@@ -24,7 +24,7 @@ export function observeMenuHost(
 export function expectMenuFocus(element: Node, negated?: boolean): void;
 export function pressBoundMenuTab(
   source: Node,
-  destination: Node,
+  destination: Node | null,
   anchor: Node,
   backward?: boolean,
 ): Promise<void>;

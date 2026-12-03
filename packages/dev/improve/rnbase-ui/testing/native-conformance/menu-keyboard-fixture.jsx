@@ -17,10 +17,24 @@ jest.mock("react-native", () => {
   const tags = new WeakMap();
   const hosts = new Map();
   const hostFocus = new WeakMap();
+  const triggerTags = new WeakMap();
   let nextTag = 0;
   const scopeName = "RnbaseHardwareKeyScope";
-  function Scope(props) {
-    return react.createElement(native.View, { ...props, "data-test-menu-key-scope": "" });
+  function Scope({ ref, ...props }) {
+    const host = react.useRef(null);
+    react.useImperativeHandle(ref, () => host.current, []);
+    react.useLayoutEffect(() => {
+      const view = host.current;
+      if (view && props.menuTrigger && props.inputTag) {
+        triggerTags.set(view, props.inputTag);
+        return () => triggerTags.delete(view);
+      }
+    }, [props.menuTrigger, props.inputTag]);
+    return react.createElement(native.View, {
+      ...props,
+      ref: host,
+      "data-test-menu-key-scope": "",
+    });
   }
   return new Proxy(native, {
     get(target, property, receiver) {
@@ -62,8 +76,9 @@ jest.mock("react-native", () => {
           }
           if (options.supportedCommands.includes("focusMenuTabTarget")) {
             return {
-              focusMenuTabTarget(_scope, source, target) {
-                if (hosts.get(source)?.deref()?.isFocused()) focus(target);
+              focusMenuTabTarget(scope, source, target) {
+                if (hosts.get(source)?.deref()?.isFocused())
+                  focus(target || triggerTags.get(scope));
               },
             };
           }
@@ -555,7 +570,7 @@ export async function pressBoundMenuTab(source, destination, anchor, backward = 
     key: "Tab",
     shiftKey: backward,
     focusedTag,
-    menuTabTarget: findNodeHandle(hostOf(destination)),
+    menuTabTarget: destination == null ? 0 : findNodeHandle(hostOf(destination)),
     target: host,
   });
   await fireEvent(scope, "hardwareKey", event);
