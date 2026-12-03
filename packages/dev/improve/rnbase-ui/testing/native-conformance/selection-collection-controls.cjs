@@ -7,8 +7,7 @@ const { collectionControlsEdits } = require("#collection-controls-source");
 const behaviorCases = {
   "toolbar/root/ToolbarRoot.test.tsx": {
     importReplacements: {
-      "./ToolbarRootContext":
-        "../node_modules/@rnbase-ui/react/dist/native/toolbar/root/ToolbarRootContext.js",
+      "./ToolbarRootContext": "#private-toolbar-root-context",
     },
     portable: true,
   },

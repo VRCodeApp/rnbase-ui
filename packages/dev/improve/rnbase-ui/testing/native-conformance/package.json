@@ -53,6 +53,7 @@
     "#private-pointer-popup-fixture": "./private-pointer-popup-fixture.jsx",
     "#private-delay-tree-fixture": "./private-delay-tree-fixture.jsx",
     "#private-typeahead-fixture": "./private-typeahead-fixture.jsx",
+    "#private-toolbar-root-context": "./private-toolbar-root-context.js",
     "#selection": "./selection.cjs",
     "#select-keyboard-fixture": "./select-keyboard-fixture.jsx",
     "#select-aligned-resizing-catalog": "./select-aligned-resizing-catalog.cjs",
