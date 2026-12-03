@@ -12,7 +12,10 @@ export default definePatch({
       (node) => node.field("name")?.text() === "FloatingFocusManager",
       "Dialog focus manager",
     );
-    addAfter(focusManager.field("name")!, " restoreItemTrigger");
+    addAfter(
+      focusManager.field("name")!,
+      " restoreItemTrigger initialFocusCandidates={focusCandidates}",
+    );
     addAfter(
       importFrom("../../internals/useRenderElement"),
       "\nimport { useRenderedId } from '../../internals/resolveRenderedId';",
@@ -36,8 +39,28 @@ export default definePatch({
     );
     addAfter(
       importFrom("../../utils/popups/focus/FloatingFocusManager"),
-      "\nimport type { NativeOverlayFocus } from '../../utils/popups/focus/FloatingFocusManager.native';",
+      `
+import type { NativeOverlayFocus } from '../../utils/popups/focus/FloatingFocusManager.native';
+import { NativeInitialFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
     );
+    addAfter(
+      one(
+        "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
+      ),
+      "\n  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());",
+    );
+    const managerElement = findKind(
+      "jsx_element",
+      (node) => node.text().startsWith("<FloatingFocusManager"),
+      "dialog focus manager",
+    );
+    const start = managerElement.range().start.index;
+    edits.push({
+      startPos: start,
+      endPos: start,
+      insertedText: "<NativeInitialFocusContext.Provider value={focusCandidates}>",
+    });
+    addAfter(managerElement, "</NativeInitialFocusContext.Provider>");
     for (const prop of ["initialFocus", "finalFocus"]) {
       const typedProp = findKind(
         "property_signature",

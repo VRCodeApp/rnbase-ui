@@ -13,6 +13,7 @@ export default definePatch({
   open: boolean | (() => boolean),
   setOpenMethod: (interactionType: InteractionType | null) => void,
   trackPointerType = false,
+  trackNonPointerPress = false,
 ) `,
       );
       {
@@ -30,12 +31,21 @@ const onPointerCancel = useStableCallback(() => {
   });
 
 const onClick = useStableCallback((event: React.MouseEvent) => {
+    const nativeEvent = event.nativeEvent as PointerEvent & {
+      actionName?: string;
+      identifier?: number;
+      key?: string;
+    };
     const pointer = trackPointerType
-      ? (event.nativeEvent as PointerEvent).pointerType || pointerType.current
+      ? nativeEvent.pointerType || pointerType.current
       : undefined;
     pointerType.current = undefined;
     if (!(typeof open === "function" ? open() : open)) {
-      setOpenMethod(pointer === "mouse" || pointer === "pen" ? pointer : "touch");
+      // Stock Android View activation emits a click with no pointer payload.
+      const nonPointer = trackNonPointerPress &&
+        (nativeEvent.actionName === "activate" || nativeEvent.key !== undefined ||
+          (event.type === "click" && !pointer && nativeEvent.identifier === undefined));
+      setOpenMethod(nonPointer ? "keyboard" : pointer === "mouse" || pointer === "pen" ? pointer : "touch");
     }
   });`,
         );

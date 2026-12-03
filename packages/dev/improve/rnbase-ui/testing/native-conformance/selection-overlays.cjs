@@ -2977,6 +2977,11 @@ nativeContracts["overlay-android-reachability.native.test.tsx"] = Object.fromEnt
 nativeContracts["overlay-android-reachability.native.test.tsx"][
   "Android overlay focus replay setup › preserves outside focus when a hosted Popover's focus-out cancellation is %s"
 ] = 2;
+nativeContracts["dialog-default-focus.native.test.tsx"] = {
+  "Dialog default native initial focus › settles $method activation on the correct native host": 4,
+  "Dialog default native initial focus › preserves an explicit ref and explicit focus suppression": 1,
+  "Dialog default native initial focus › leaves initial focus with a nested Dialog that is already open": 1,
+};
 const propDrivenPopoverClose =
   "<Popover.Root /> › multiple detached triggers › does not apply the trigger-change instant to a prop-driven close after a switch";
 dedicatedCases["popover/root/PopoverRoot.detached-triggers.test.tsx"][

@@ -3,7 +3,7 @@ import { createModule } from "#patch";
 export default createModule(
   "Track focus ownership across nested native overlay roots.",
   `import * as React from "react";
-import type { TextInput, View } from "react-native";
+import { StyleSheet, type StyleProp, type TextInput, type View, type ViewStyle } from "react-native";
 import type { PopupInteractionStore } from "../types";
 
 export type NativeFocusTarget =
@@ -17,6 +17,8 @@ export interface NativeOverlayFocusScope {
 
 export const NativeOverlayFocusContext =
   React.createContext<React.RefObject<NativeOverlayFocusScope> | null>(null);
+
+export const NativeInitialFocusContext = React.createContext<Set<NativeFocusTarget> | null>(null);
 
 export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
   const node = value as NativeFocusTarget | null;
@@ -47,6 +49,56 @@ export function captureNativeOverlayFocus(
 
 export function getPreviousNativeOverlayFocus(event: { nativeEvent: object }) {
   return previousFocusByEvent.get(event.nativeEvent);
+}
+
+export function useNativeInitialFocusRef(
+  tag: string | undefined,
+  props: React.HTMLAttributes<unknown> & {
+    disabled?: boolean;
+    editable?: boolean;
+    focusable?: boolean;
+    accessibilityElementsHidden?: boolean;
+    accessibilityState?: { disabled?: boolean };
+    importantForAccessibility?: string;
+    href?: string;
+  },
+) {
+  const candidates = React.useContext(NativeInitialFocusContext);
+  const register = React.useCallback((node: unknown) => {
+    const target = node as NativeFocusTarget | null;
+    if (!candidates || typeof target?.focus !== "function") return;
+    candidates.add(target);
+    return () => {
+      candidates.delete(target);
+    };
+  }, [candidates]);
+  if (!candidates) return null;
+  const input = tag === "input" || tag === "textarea";
+  const normallyFocusable = input || tag === "button" || (tag === "a" && !!props.href);
+  const eligible = props.tabIndex == null
+    ? props.focusable ?? normallyFocusable
+    : props.tabIndex >= 0;
+  const disabled = props.disabled || props.accessibilityState?.disabled ||
+    props["aria-disabled"] === true || props["aria-disabled"] === "true" ||
+    (input && props.editable === false);
+  const hidden = props.hidden || props.accessibilityElementsHidden ||
+    props["aria-hidden"] === true || props["aria-hidden"] === "true" ||
+    props.importantForAccessibility === "no-hide-descendants";
+  return eligible && !disabled && !hidden &&
+    StyleSheet.flatten(props.style as StyleProp<ViewStyle>)?.display !== "none" ? register : null;
+}
+
+export function firstNativeInitialFocus(candidates: ReadonlySet<NativeFocusTarget>, popup: unknown) {
+  const root = getNativeFocusTarget(popup);
+  let first: NativeFocusTarget | null = null;
+  for (const candidate of candidates) {
+    if (!getNativeFocusTarget(candidate) ||
+        (root?.contains && !root.contains(candidate))) continue;
+    const position: number = first ? candidate.compareDocumentPosition?.(first) ?? 0 : 0;
+    // A connected node that precedes the current first host owns the default.
+    if (!first || (position & 4 && !(position & 1))) first = candidate;
+  }
+  return first;
 }
 
 // The popup can unmount before it is safe to focus its underlay. Let the root

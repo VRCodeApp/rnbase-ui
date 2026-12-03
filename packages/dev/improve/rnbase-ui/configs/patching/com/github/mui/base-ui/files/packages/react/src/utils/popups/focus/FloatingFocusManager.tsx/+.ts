@@ -345,7 +345,7 @@ export default definePatch({
 
 import { nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
-import { registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
+import { getNativeDismissalStore, registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
 
 import { useAnimationFrame } from "@base-ui/utils/useAnimationFrame";
 
@@ -356,6 +356,7 @@ import type { FloatingFocusManagerProps as SharedFocusManagerProps } from "./Flo
 import {
   consumeNativeItemClose,
   deferNativeOverlayFocus,
+  firstNativeInitialFocus,
   getClosedNativeOverlayTrigger,
   getNativeParentModalFocus,
   getNativeFocusTarget,
@@ -376,6 +377,7 @@ export type FloatingFocusManagerProps = Omit<
   "initialFocus" | "returnFocus"
 > & {
   initialFocus?: NativeOverlayFocus | undefined;
+  initialFocusCandidates?: ReadonlySet<NativeFocusTarget> | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
   restoreOnUnmount?: boolean | undefined;
   restorePreviousTrigger?: boolean | undefined;
@@ -466,6 +468,7 @@ export function useRestoreNativePopupFocusOnRemoval(store: PopupInteractionStore
   disabled = false,
   modal = true,
   initialFocus,
+  initialFocusCandidates,
   returnFocus,
   restoreOnUnmount = false,
   restorePreviousTrigger = false,
@@ -524,7 +527,20 @@ React.useLayoutEffect(() => {
   }, [focusScope, store]);
 
 const runInitialFocus = useStableCallback(() => {
-    const target = resolveFocus(initialFocus, openInteractionType ?? "touch", element);
+    const type = openInteractionType ?? "touch";
+    const resolved = resolveFocus(initialFocus, type, null);
+    let target = resolved === null ? element : resolved;
+    if (resolved === null && initialFocusCandidates && type !== "touch") {
+      const owner = getNativeDismissalStore();
+      if (owner && owner !== store) return;
+      const current = getNativeFocusTarget(
+        TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused,
+      );
+      if (current && (initialFocusCandidates.has(current) || element?.contains?.(current))) {
+        return;
+      }
+      target = firstNativeInitialFocus(initialFocusCandidates, element) ?? element;
+    }
     if (target) {
       focusNativeOverlayTarget(target, target === element);
     }
