@@ -1,0 +1,9 @@
+{
+  "name": "@-/dev.improve.rnbase-ui.testing.legacy-server-react17",
+  "version": "0.0.0",
+  "private": true,
+  "devDependencies": {
+    "react": "17.0.2",
+    "react-dom": "17.0.2"
+  }
+}

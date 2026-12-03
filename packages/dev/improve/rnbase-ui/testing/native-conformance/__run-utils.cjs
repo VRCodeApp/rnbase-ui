@@ -4,6 +4,7 @@ const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { audit, plan } = require("#utils-runtime");
 const baseConfig = require("#jest-config");
+const { stageLegacyServers } = require("#utils-runtime-legacy-server");
 
 const requested = process.env.RNBASE_UTILS_RUNTIME_REPORT_FILE;
 
@@ -26,7 +27,11 @@ if (args.length === 1 && args[0] === "--inventory") {
         ...(requested || args.length === 0 ? ["--json", "--outputFile", reportPath] : []),
         ...args,
       ],
-      { cwd: __dirname, env: { ...process.env, TZ: "UTC" }, stdio: "inherit" },
+      {
+        cwd: __dirname,
+        env: { ...process.env, TZ: "UTC", ...stageLegacyServers(directory) },
+        stdio: "inherit",
+      },
     );
     if (result.error) throw result.error;
     if (requested || args.length === 0) {

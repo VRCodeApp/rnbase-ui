@@ -34,8 +34,6 @@ const open = {
 
 const fabricHydration =
   "Checks the server ID and a fresh native mount. Same-tree Fabric hydration remains open.";
-const legacyServer =
-  "Runs the original fallback branch with React 17 capabilities simulated on React 19. Execution on React 17 remains open.";
 
 const exceptions = {
   "getDefaultFormSubmitter.test.ts": {
@@ -76,27 +74,14 @@ const exceptions = {
         "Uses React Native's event dispatcher and its cleared composed path. Browser element dispatch remains open.",
     },
   },
-  "hydration.test.tsx": {
-    "hydration › React 17 paths › never reports hydrated on the server": { partial: legacyServer },
-    "hydration › React 17 paths › reports hydrating while rendering on the server": {
-      partial: legacyServer,
-    },
-  },
   "useId.test.tsx": {
     "useId › returns the provided ID": { partial: fabricHydration },
     "useId › generates an ID if one isn't provided": { partial: fabricHydration },
-    "useId › provides an ID on server in React 18": {
-      partial:
-        "Checks the unmocked useId branch under the React 19 server dispatcher. Execution on React 18 remains open.",
-    },
   },
   "useId.react17.test.tsx": {
     "useId with the React 17 id fallback › matches the server markup on the first client render": {
       partial:
         "Checks absence of the server ID and the first native render, then observes the generated ID after mount. Same-tree Fabric hydration and execution on React 17 remain open.",
-    },
-    "useId with the React 17 id fallback › returns undefined on the server": {
-      partial: legacyServer,
     },
   },
 };

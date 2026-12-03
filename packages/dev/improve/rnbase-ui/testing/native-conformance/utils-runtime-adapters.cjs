@@ -9,6 +9,8 @@ const serverImports = `import { Text } from "react-native";
 import { renderToStaticMarkup } from "react-dom/server";
 `;
 
+const legacyServerImport = `import { renderLegacyUtility } from "#utils-runtime-legacy-server";\n`;
+
 function idSource(file, text) {
   const legacy = file === "useId.react17.test.tsx";
   if (legacy) {
@@ -48,12 +50,34 @@ function idSource(file, text) {
 
     expect(lastRenderedId()).toBe(undefined);
     expect(screen.getByTestId('target')).not.toHaveAttribute('id');`,
-      `    const markup = renderToStaticMarkup(<TestComponent server />);
+      `    const { markup, renderedIdType } = renderLegacyUtility(17, 'id');
 
-    expect(lastRenderedId()).toBe(undefined);
+    expect(renderedIdType).toBe('undefined');
     expect(markup).toBe('<span></span>');`,
     );
   } else {
+    text = replace(
+      text,
+      `({ skip }) => {
+    if (React.useId === undefined) {
+      skip();
+    }
+    function TestComponent() {
+      const id = useId();
+      return <span data-testid="target" id={id} />;
+    }
+    renderToString(<TestComponent />);
+
+    expect(screen.getByTestId('target').id).not.toBe('');
+  }`,
+      `() => {
+    const { markup, renderedId, renderedIdType } = renderLegacyUtility(18, 'id');
+
+    expect(renderedIdType).toBe('string');
+    expect(renderedId).not.toBe('');
+    expect(markup).toBe(\`<span id="\${renderedId}"></span>\`);
+  }`,
+    );
     text = replace(
       text,
       "function TestComponent({ id: idProp }: TestComponentProps)",
@@ -76,25 +100,6 @@ function idSource(file, text) {
       text,
       "expect(screen.getByTestId('target').id).not.toBe('');",
       "expect(screen.getByTestId('target').props.nativeID ?? '').not.toBe('');",
-      2,
-    );
-    text = replace(
-      text,
-      `({ skip }) => {
-    if (React.useId === undefined) {
-      skip();
-    }
-    function TestComponent() {`,
-      `() => {
-    expect(typeof React.useId).toBe('function');
-    function TestComponent({ server }: TestComponentProps) {`,
-    );
-    text = replace(
-      text,
-      `    renderToString(<TestComponent />);
-
-    expect(screen.getByTestId('target').props.nativeID ?? '').not.toBe('');`,
-      `    expect(renderToStaticMarkup(<TestComponent server />)).toMatch(/^<span id="[^"]+"><\\/span>$/);`,
     );
     text = replace(
       text,
@@ -138,9 +143,9 @@ function idSource(file, text) {
     text,
     'return <Text testID="target" nativeID={id} />;',
     'return server ? <span id={id} /> : <Text testID="target" nativeID={id} />;',
-    legacy ? 1 : 3,
+    legacy ? 1 : 2,
   );
-  return serverImports + text;
+  return serverImports + legacyServerImport + text;
 }
 
 function hydrationSource(text) {
@@ -161,17 +166,25 @@ function hydrationSource(text) {
     "const { render, renderToString } = createRenderer();",
     "const { render } = createRenderer();",
   );
-  for (const [testId, expected] of [
-    ["hydrated", "no"],
-    ["hydrating", "yes"],
+  for (const [testId, hook, expected] of [
+    ["hydrated", "useIsHydrated", "no"],
+    ["hydrating", "useIsHydrating", "yes"],
   ]) {
+    const original = `renderToString(<Probe />);
+
+      expect(screen.getByTestId('${testId}')).toHaveTextContent('${expected}');`;
     text = replace(
       text,
-      `renderToString(<Probe />);
+      `const legacy = await loadLegacy();
+      const Probe = createProbe(legacy.${hook}, '${testId}');
 
-      expect(screen.getByTestId('${testId}')).toHaveTextContent('${expected}');`,
+      ${original}`,
+      `expect(renderLegacyUtility(17, '${testId}').markup).toBe('${expected}');`,
+    );
+    text = replace(
+      text,
+      original,
       `expect(renderToStaticMarkup(<Probe server />)).toBe('${expected}');`,
-      2,
     );
   }
   text = replace(
@@ -249,7 +262,7 @@ function hydrationSource(text) {
       return legacy;
     }`,
   );
-  return serverImports + text;
+  return serverImports + legacyServerImport + text;
 }
 
 function idleSource(text) {
