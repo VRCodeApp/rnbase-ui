@@ -184,13 +184,6 @@ const comboboxBrowserGaps = [
     status: "browser-only",
   },
   {
-    file: "src/combobox/positioner/ComboboxPositioner.test.tsx",
-    title:
-      "<Combobox.Positioner /> › should not lock body scroll when controlled value={[]} triggers a re-render",
-    reason: "The test measures scroll locking of the HTML document body.",
-    status: "browser-only",
-  },
-  {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title:
       "<Combobox.Root /> › coverage edge cases › falls back to the trigger after an external input unmounts",
