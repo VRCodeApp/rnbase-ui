@@ -509,6 +509,15 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › dismissal",
     ["closes on an outside press without committing"],
   );
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The mounted trigger and item receive secondary mouse down, up and the Android pointer-backed compatibility click. Physical mouse delivery, Android responder synthesis and browser context-menu dispatch remain open.",
+    },
+    "Popup list conformance › pointer",
+    ["ignores right clicks on the trigger and on items"],
+  );
   const activation = {
     ...registration,
     remaining:
