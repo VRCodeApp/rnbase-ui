@@ -1384,7 +1384,6 @@ const dedicatedCases = {
       "<NumberField.ScrubArea /> › touch input › blocks scrolling for a single-touch scrub",
       "<NumberField.ScrubArea /> › touch input › leaves multi-touch gestures such as pinch-zoom to the browser",
       "<NumberField.ScrubArea /> › pointerdown guards › does not start scrubbing when the field is read-only",
-      "<NumberField.ScrubArea /> › pointerdown guards › ignores non-primary pointer buttons",
       "<NumberField.ScrubArea /> › pointerdown guards › keeps a selection the consumer sets in onFocus when a mouse press focuses the input",
       "<NumberField.ScrubArea /> › should increment or decrement the value when scrubbing with the pointer",
       "<NumberField.ScrubArea /> › clears the root scrubbing state when the scrub area unmounts mid-scrub",
@@ -1398,12 +1397,20 @@ const dedicatedCases = {
       "<NumberField.ScrubArea /> › prop: direction › scrubs on vertical movement when direction is vertical",
       "<NumberField.ScrubArea /> › prop: direction › should only scrub if the pointer moved in the given direction",
     ],
+    "number-field-scrub-cursor.native.test.tsx": [
+      "<NumberField.ScrubArea /> › pointerdown guards › ignores non-primary pointer buttons",
+      "<NumberField.ScrubArea /> › prop: teleportDistance › wraps the virtual cursor around the allowed bounds",
+    ],
   },
   "number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.test.tsx": {
     "controls-lifecycle.native.test.tsx": [
       "<NumberField.ScrubAreaCursor /> › has presentation role",
       "<NumberField.ScrubAreaCursor /> › throws a descriptive error when rendered outside <NumberField.ScrubArea>",
       "<NumberField.ScrubAreaCursor /> › does not render when using touch input",
+    ],
+    "number-field-scrub-cursor.native.test.tsx": [
+      "<NumberField.ScrubAreaCursor /> › renders when using mouse input",
+      "<NumberField.ScrubAreaCursor /> › only renders a cursor for the active scrub area",
     ],
   },
   "radio/indicator/RadioIndicator.test.tsx": {
@@ -2428,6 +2435,10 @@ const behaviorResiduals = [
   },
   ...[
     [
+      "prop: teleportDistance › wraps the virtual cursor around the allowed bounds",
+      "Delivers two mouse moves with the same sample deltas through stock Fabric. The packed cursor's center wraps to surface x=50 and x=170. Physical movement, native painting, and browser Pointer Lock remain outside the renderer.",
+    ],
+    [
       "touch input › blocks scrolling for a single-touch scrub",
       "Renderer verifies responder acquisition and retention. Actual scrolling arbitration needs a device gesture.",
     ],
@@ -2444,6 +2455,14 @@ const behaviorResiduals = [
     title: "<NumberField.ScrubArea /> › " + title,
     remaining,
   })),
+  ...["renders when using mouse input", "only renders a cursor for the active scrub area"].map(
+    (title) => ({
+      file: "src/number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.test.tsx",
+      title: "<NumberField.ScrubAreaCursor /> › " + title,
+      remaining:
+        "Delivers a primary mouse press through the stock Fabric view and observes the mounted cursor of its area. Physical mouse delivery and web Pointer Lock remain outside this verification.",
+    }),
+  ),
   {
     file: "src/radio-group/RadioGroup.test.tsx",
     title:

@@ -13,6 +13,11 @@ export default definePatch({
       "const attachInput = useMergedRefs(inputRef, inputRefProp, validation.inputRef);",
     );
     replace(
+      "const [isScrubbing, setIsScrubbing] = React.useState(false);",
+      `const [isScrubbing, setIsScrubbing] = React.useState(false);
+      const scrubAreaOwnerRef = React.useRef<object | null>(null);`,
+    );
+    replace(
       "const [inputMode, setInputMode] = React.useState<InputMode>('numeric');",
       "const inputMode = getNativeNumberInputMode(allowOutOfRange ? -1 : minWithDefault);",
     );
@@ -50,7 +55,9 @@ export default definePatch({
     if (!refProperty)
       throw new Error(`Native range patch drift in ${file}: missing inputRef property`);
     edits.push(
-      refProperty.replace("inputRef, attachInput, validationStep: stepProp, onNativeWheel"),
+      refProperty.replace(
+        "inputRef, attachInput, validationStep: stepProp, onNativeWheel, scrubAreaOwnerRef",
+      ),
     );
     const refDependency = root
       .findAll({ rule: { kind: "identifier", regex: "^inputRef$" } })

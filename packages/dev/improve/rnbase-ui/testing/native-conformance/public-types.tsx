@@ -80,6 +80,13 @@ export function NativeControls({ onText }: { onText: (text: string) => void }) {
           />
           <NumberField.Increment ref={host} onPress={recordPoint} />
         </NumberField.Group>
+        <NumberField.ScrubArea ref={host} teleportDistance={100}>
+          <NumberField.ScrubAreaCursor
+            ref={host}
+            style={(state) => [{ opacity: state.scrubbing ? 1 : 0 }]}
+            render={(props, state) => <View {...props} testID={state.scrubbing ? "cursor" : ""} />}
+          />
+        </NumberField.ScrubArea>
       </NumberField.Root>
       <OTPField.Root length={1} onValueComplete={onText}>
         <OTPField.Input ref={input} render={(props) => <TextInput {...props} />} />

@@ -10,7 +10,7 @@ export default definePatch({
     if (!inputRef) throw new Error(`Native range patch drift in ${file}: missing inputRef`);
     edits.push(
       inputRef.replace(
-        `${inputRef.text()}; attachInput: React.RefCallback<HTMLInputElement>; validationStep: number | 'any'; onNativeWheel: ((event: WheelEvent, direction: -1 | 1) => void) | undefined`,
+        `${inputRef.text()}; attachInput: React.RefCallback<HTMLInputElement>; validationStep: number | 'any'; onNativeWheel: ((event: WheelEvent, direction: -1 | 1) => void) | undefined; scrubAreaOwnerRef: React.RefObject<object | null>`,
       ),
     );
     return root.commitEdits(edits);
