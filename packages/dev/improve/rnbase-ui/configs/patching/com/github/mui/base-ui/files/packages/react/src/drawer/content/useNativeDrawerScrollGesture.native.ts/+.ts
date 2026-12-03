@@ -31,7 +31,11 @@ export function useNativeDrawerScrollGesture(props: ScrollViewProps) {
 
   function canSwipe(distance: number) {
     const { offset, viewportSize, contentSize } = scroll.current;
-    return distance * sign > 0 ? offset <= 1 : offset >= contentSize - viewportSize - 1;
+    const scrollRange = contentSize - viewportSize;
+    if (scrollRange <= 1) return true;
+    // The snap points can be expanded from a plain surface or cross-axis scroller.
+    // A scroller on the drawer axis owns the reverse gesture even at its far edge.
+    return distance > 0 && (sign > 0 ? offset <= 1 : offset >= scrollRange - 1);
   }
 
   function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
@@ -76,7 +80,7 @@ export function useNativeDrawerScrollGesture(props: ScrollViewProps) {
     // Android ScrollView can intercept and cancel the responder stream at its own touch slop,
     // even when it has no content left in that direction. Hold interception at an edge until
     // movement tells us which surface can use the gesture.
-    if (Platform.OS === "android" && (canSwipe(sign) || canSwipe(-sign))) {
+    if (Platform.OS === "android" && canSwipe(1)) {
       edgeTouch.current = {
         primary: horizontal ? pageX : pageY,
         cross: horizontal ? pageY : pageX,

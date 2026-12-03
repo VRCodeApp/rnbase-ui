@@ -372,7 +372,47 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const reopenTitle = "clears kept-mounted swipe state before descendant layout effects on reopen";
   const androidRetryTitle =
     "alignment on Android › re-issues a canceled alignment scroll within a few frames";
+  const scrollOwnershipResiduals = {
+    "scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content":
+      "A real native descendant host bubbles the move into its ScrollView while the Drawer declines ownership. Browser SVG hit testing and native device scroll movement remain open.",
+    "dismisses with a touch swipe down that starts on an SVG inside a top-edge scroll container":
+      "A native descendant in a top-edge ScrollView bubbles into the Drawer and requests a swipe close. SVG hit testing and device responder delivery remain open.",
+    "prevents touchmove at scroll top when swiping down on scrollable content":
+      "The Android responder branch pauses the ScrollView while the Drawer claims the downward gesture and restores scrolling on release. DOM propagation cancellation and actual Android interception remain open.",
+    "prevents touchmove at scroll bottom when swiping up on scrollable content":
+      "The Android responder branch pauses the ScrollView during an upward edge drag and restores it on release. DOM default prevention and actual Android interception remain open.",
+    "allows touchmove when scrolling down from scroll top":
+      "Reversing from the top restores Android ScrollView ownership without canceling the consumer move. Actual Android scroll delivery remains open.",
+    "does not start an opposite-direction swipe from scroll bottom for down drawers with snap points":
+      "The vertical native scroller keeps a reverse drag at the far edge without starting a swipe or changing the snap point. Device scroll arbitration remains open.",
+    "does not start an opposite-direction swipe from scroll right edge for right drawers":
+      "The horizontal native scroller keeps a reverse drag at the far edge without starting a swipe or requesting a close. Device scroll arbitration remains open.",
+  };
+  const layoutTeardownResiduals = {
+    "clears nested progress before descendant layout effects when the child closes":
+      "A real nested responder swipe updates the parent's public opacity and swipe state, and its store clears before descendant passive cleanup. Browser imperative style delivery and device animation remain open.",
+    "clears provider and backdrop swipe state during layout teardown":
+      "The provider store clears before passive cleanup of a swiping viewport and the retained native backdrop loses swipe state and height. Browser detached style handling and physical responder teardown remain open.",
+  };
+  const viewportResponderResiduals = {
+    "starts touch swipes from interactive elements":
+      "A drag starting on a Pressable claims the native responder after slop and does not activate the button. Native touch ownership on hardware and the browser's immediate touchstart state remain open.",
+    "does not prevent native touch scrolling in portaled descendants":
+      "A ScrollView in a separately portaled Popover receives its touch movement without starting a Drawer swipe. Device scroll movement and DOM portal event propagation remain open.",
+    "allows touch gestures on a portaled combobox popup without starting drawer swipe":
+      "The public portaled Combobox list receives a scroll offset while both overlays stay open and the Drawer backdrop stays idle. Native momentum, hit testing and actual device scroll movement remain open.",
+  };
+  const releasedFlickTitle =
+    "opens on a quick flick whose only move is already released (buttons: 0)";
   const keyboardResiduals = {
+    "defers the alignment scroll until the destination stops moving":
+      "Native measurements change for several frames, then one visibility alignment command targets the settled geometry. Browser centering and actual device layout and scroll delivery remain open.",
+    "eventually aligns when geometry never settles":
+      "The native ScrollView receives one alignment command after bounded measurement of continuously changing geometry. OS layout event scheduling and native motion remain open.",
+    "does not blur and re-focus for focus changes while the keyboard is closed":
+      "A direct native focus transfer makes one focus call on the destination and no blur or alignment request. Physical focus delivery remains open.",
+    "alignment on Android › does not treat a rotation as the keyboard on Android":
+      "Layout shrinks and widens in the Android event branch with no keyboard notification, and the focused field produces no alignment or spacer. Device rotation and OS keyboard event ordering remain open.",
     "adds keyboard scroll slack to a potential scroll ancestor for textareas":
       "Verifies that the native ancestor receives the slack while the multiline field keeps its own size and padding. The actual iOS and Android IME and content geometry remain device checks.",
     "adds keyboard scroll slack to the scroll container, not an overflowing textarea":
@@ -404,7 +444,14 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
   dedicatedCases[viewport] = {
     ...dedicatedCases[viewport],
-    "drawer-scroll-gestures.native.test.tsx": scrollTitles.map(
+    "drawer-scroll-gestures.native.test.tsx": [
+      ...scrollTitles,
+      ...Object.keys(scrollOwnershipResiduals),
+    ].map((title) => `<Drawer.Viewport /> › ${title}`),
+    "drawer-layout-teardown.native.test.tsx": Object.keys(layoutTeardownResiduals).map(
+      (title) => `<Drawer.Viewport /> › ${title}`,
+    ),
+    "drawer-responder.native.test.tsx": Object.keys(viewportResponderResiduals).map(
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
     "drawer-nested-ownership.native.test.tsx": [...nestedViewportTitles, reopenTitle].map(
@@ -417,6 +464,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       (title) => `<Drawer.Popup /> › ${title}`,
     ),
   };
+  dedicatedCases[swipeArea]["drawer-responder.native.test.tsx"].push(
+    `<Drawer.SwipeArea /> › ${releasedFlickTitle}`,
+  );
   const keyboardFixture = "drawer-keyboard.native.test.tsx";
   dedicatedCases[keyboardProvider] = {
     ...dedicatedCases[keyboardProvider],
@@ -430,6 +480,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   nativeContracts["drawer-scroll-gestures.native.test.tsx"] = {
     "keeps an unattributed snap gesture with a cross-axis native ScrollView": 1,
     "honors ScrollView ownership on a release without an earlier move ($name)": 3,
+  };
+  nativeContracts[keyboardFixture] = {
+    ...nativeContracts[keyboardFixture],
+    "<Drawer.VirtualKeyboardProvider /> › alignment on Android › rounds keyboard overlap ($name)": 2,
   };
 
   behaviorResiduals.push(
@@ -449,6 +503,21 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `<Drawer.VirtualKeyboardProvider /> › ${title}`,
       remaining,
     })),
+    ...Object.entries({
+      ...scrollOwnershipResiduals,
+      ...layoutTeardownResiduals,
+      ...viewportResponderResiduals,
+    }).map(([title, remaining]) => ({
+      file: `src/${viewport}`,
+      title: `<Drawer.Viewport /> › ${title}`,
+      remaining,
+    })),
+    {
+      file: `src/${swipeArea}`,
+      title: `<Drawer.SwipeArea /> › ${releasedFlickTitle}`,
+      remaining:
+        "The first displaced native release commits one open request, clears swiping and allows a later outside press. Device delivery of a release-only sample and the browser buttons field remain open.",
+    },
     {
       file: `src/${viewport}`,
       title: `<Drawer.Viewport /> › ${reopenTitle}`,

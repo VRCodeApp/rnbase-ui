@@ -1,7 +1,12 @@
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { flushOverlayCloseFocus, layoutDrawer, nativeDrawerPointer } from "#overlay-fixture";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  flushOverlayCloseFocus,
+  layoutDrawer,
+  nativeBubble,
+  nativeDrawerPointer,
+} from "#overlay-fixture";
 
 type Direction = Drawer.Root.Props["swipeDirection"];
 
@@ -10,9 +15,11 @@ async function drawer(
   horizontal: boolean,
   initialOffset = 0,
   snapPoints?: Drawer.Root.Props["snapPoints"],
+  descendant = false,
 ) {
   const onOpenChange = jest.fn();
   const onSnapPointChange = jest.fn();
+  const onTouchMove = jest.fn();
   await render(
     <Drawer.Root
       open
@@ -30,11 +37,14 @@ async function drawer(
                 <ScrollView
                   testID="scroll"
                   horizontal={horizontal}
+                  onTouchMove={onTouchMove}
                   style={{ width: 40, height: 40 }}
                 />
               }
             >
-              <View style={horizontal ? { width: 120, height: 40 } : { width: 40, height: 120 }} />
+              <View style={horizontal ? { width: 120, height: 40 } : { width: 40, height: 120 }}>
+                <View testID="artwork" collapsable={false} style={{ width: 20, height: 20 }} />
+              </View>
             </Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>
@@ -45,7 +55,7 @@ async function drawer(
   const popup = screen.getByTestId("popup");
   const scroll = screen.getByTestId("scroll");
   const backdrop = screen.getByTestId("backdrop", { includeHiddenElements: true });
-  await layoutDrawer(scroll, viewport);
+  await layoutDrawer(descendant ? screen.getByTestId("artwork") : scroll, viewport);
   await fireEvent.layout(popup, { x: 0, y: 0, width: 200, height: 200 });
 
   async function offset(value: number) {
@@ -62,8 +72,12 @@ async function drawer(
   function start(x: number, y: number) {
     return nativeDrawerPointer(viewport, "down", { clientX: x, clientY: y });
   }
-  function move(x: number, y: number) {
-    return nativeDrawerPointer(viewport, "move", { clientX: x, clientY: y });
+  async function move(x: number, y: number) {
+    await nativeDrawerPointer(viewport, "move", { clientX: x, clientY: y });
+    const point = { pageX: x, pageY: y };
+    return nativeBubble(descendant ? screen.getByTestId("artwork") : scroll, "onTouchMove", {
+      nativeEvent: { ...point, touches: [point] },
+    });
   }
   async function release(x: number, y: number) {
     await nativeDrawerPointer(viewport, "up", { clientX: x, clientY: y });
@@ -92,8 +106,11 @@ async function drawer(
     move,
     release,
     releaseWithoutMove,
+    scroll,
+    viewport,
     onOpenChange,
     onSnapPointChange,
+    onTouchMove,
     expectSwiping,
     expectHorizontalPosition,
   };
@@ -148,6 +165,95 @@ it.each([
 );
 
 describe("<Drawer.Viewport />", () => {
+  it("scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content", async () => {
+    const { start, move, expectSwiping, onTouchMove } = await drawer(
+      "down",
+      false,
+      40,
+      undefined,
+      true,
+    );
+    await start(0, 0);
+    const event = await move(0, 40);
+    expect(event.defaultPrevented).toBe(false);
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
+    expectSwiping(false);
+  });
+
+  it("dismisses with a touch swipe down that starts on an SVG inside a top-edge scroll container", async () => {
+    const { start, move, release, expectSwiping, onOpenChange } = await drawer(
+      "down",
+      false,
+      0,
+      undefined,
+      true,
+    );
+    await start(0, 0);
+    await move(0, 140);
+    expectSwiping(true);
+    await release(0, 140);
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "swipe" }));
+  });
+
+  it("prevents touchmove at scroll top when swiping down on scrollable content", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const { start, move, release, scroll, expectSwiping } = await drawer("down", false, 0);
+    expect(scroll.props.scrollEnabled).not.toBe(false);
+    await start(0, 0);
+    await move(0, 10);
+    expect(scroll).toHaveProp("scrollEnabled", false);
+    expectSwiping(true);
+    await release(0, 10);
+    expect(scroll.props.scrollEnabled).not.toBe(false);
+  });
+
+  it("prevents touchmove at scroll bottom when swiping up on scrollable content", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const { start, move, release, scroll, expectSwiping } = await drawer("up", false, 80);
+    await start(0, 20);
+    await move(0, 10);
+    expect(scroll).toHaveProp("scrollEnabled", false);
+    expectSwiping(true);
+    await release(0, 10);
+    expect(scroll.props.scrollEnabled).not.toBe(false);
+  });
+
+  it("allows touchmove when scrolling down from scroll top", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const { start, move, onTouchMove, scroll, expectSwiping } = await drawer("down", false, 0);
+    await start(0, 0);
+    const event = await move(0, -10);
+    expect(event.defaultPrevented).toBe(false);
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
+    expect(scroll.props.scrollEnabled).not.toBe(false);
+    expectSwiping(false);
+  });
+
+  it("does not start an opposite-direction swipe from scroll bottom for down drawers with snap points", async () => {
+    const { start, move, release, expectSwiping, onSnapPointChange } = await drawer(
+      "down",
+      false,
+      80,
+      ["100px", 1],
+    );
+    await start(0, 40);
+    const event = await move(0, 20);
+    expect(event.defaultPrevented).toBe(false);
+    expectSwiping(false);
+    await release(0, 20);
+    expect(onSnapPointChange).not.toHaveBeenCalled();
+  });
+
+  it("does not start an opposite-direction swipe from scroll right edge for right drawers", async () => {
+    const { start, move, release, expectSwiping, onOpenChange } = await drawer("right", true, 80);
+    await start(40, 0);
+    const event = await move(20, 0);
+    expect(event.defaultPrevented).toBe(false);
+    expectSwiping(false);
+    await release(20, 0);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("starts swipe-to-dismiss after a scrollable container reaches the dismiss edge", async () => {
     const { offset, start, move, release, expectSwiping } = await drawer("down", false, 30);
     await start(0, 30);

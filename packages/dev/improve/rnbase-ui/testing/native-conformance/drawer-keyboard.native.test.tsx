@@ -476,6 +476,43 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     expect(scroller.scrollTo).toHaveBeenNthCalledWith(2, { y: 245, animated: false });
   });
 
+  it("defers the alignment scroll until the destination stops moving", async () => {
+    const scroller = scrollViews.get("scroll")!;
+    const bottom = [380, 420, 480, 480];
+    scroller.scroll.measureInWindow = (receive) =>
+      receive(0, 300, 390, (bottom.shift() ?? 480) - 300);
+    await render(<Sheet />);
+    // Drain the mount with no keyboard or focused field. Geometry starts moving on focus.
+    await frames();
+    expect(bottom).toHaveLength(4);
+    await act(() => setIme(500));
+    focus("scroll", 650);
+    await focusHost();
+    await act(() => jest.advanceTimersToNextTimer());
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+    await frames();
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+    expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 220, animated: false });
+    expect(scroller.scrollTo).not.toHaveBeenCalledWith({ y: 320, animated: false });
+  });
+
+  it("eventually aligns when geometry never settles", async () => {
+    const scroller = scrollViews.get("scroll")!;
+    let samples = 0;
+    scroller.scroll.measureInWindow = (receive) => {
+      samples += 1;
+      receive(0, samples % 2 === 0 ? 100 : 200, 390, 300);
+    };
+    await render(<Sheet />);
+    focus("scroll", 650);
+    await act(() => setIme(500));
+    await act(() => jest.advanceTimersToNextTimer(2));
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
+    await frames();
+    expect(samples).toBeGreaterThanOrEqual(4);
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
   it("does not restart a progressing or settled reduced-motion alignment scroll", async () => {
     await render(<Sheet secondField />);
     const scroller = scrollViews.get("scroll")!;
@@ -518,6 +555,65 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
       expect(scroller.scrollTo).toHaveBeenCalledTimes(2);
       expect(scroller.scrollTo).toHaveBeenLastCalledWith({ y: 245, animated: false });
     });
+
+    it.each([
+      { name: "adds no scroll slack for a sub-pixel overlap", bottom: 450.4, expected: [] },
+      { name: "adds scroll slack for an overlap above a pixel", bottom: 452, expected: [10] },
+    ])("rounds keyboard overlap ($name)", async ({ bottom, expected }) => {
+      jest.replaceProperty(Platform, "OS", "android");
+      const scroller = scrollViews.get("scroll")!;
+      scroller.scroll.height = bottom - 200;
+      await render(<Sheet />);
+      expect(spacers()).toEqual([]);
+      focus("scroll", 310);
+      await act(() => setIme(450));
+      await frames();
+      expect(spacers()).toEqual(expected);
+      expect(scroller.scrollTo).not.toHaveBeenCalled();
+    });
+
+    it("does not treat a rotation as the keyboard on Android", async () => {
+      jest.replaceProperty(Platform, "OS", "android");
+      const scroller = scrollViews.get("scroll")!;
+      await render(<Sheet />);
+      focus("scroll", 645);
+      await focusHost();
+      const scroll = screen.getByTestId("scroll");
+      await fireEvent.layout(scroll, { x: 0, y: 200, width: 390, height: 500 });
+      await frames();
+      scroller.scroll.height = 250;
+      await fireEvent.layout(scroll, { x: 0, y: 200, width: 844, height: 250 });
+      await frames();
+      expect(spacers()).toEqual([]);
+      expect(scroller.scrollTo).not.toHaveBeenCalled();
+    });
+  });
+
+  it("does not blur and re-focus for focus changes while the keyboard is closed", async () => {
+    await render(<Sheet secondField />);
+    const scroller = scrollViews.get("scroll")!;
+    const first = scroller.input!;
+    const second = scroller.secondInput!;
+    const firstFocus = jest.fn(first.focus.bind(first));
+    const focusSecond = jest.fn(second.focus.bind(second));
+    const blurSecond = jest.fn(second.blur.bind(second));
+    Object.defineProperty(first, "focus", { configurable: true, value: firstFocus });
+    Object.defineProperties(second, {
+      focus: { configurable: true, value: focusSecond },
+      blur: { configurable: true, value: blurSecond },
+    });
+    await act(() => first.focus());
+    focus("scroll", 310);
+    await focusHost();
+    await act(() => second.focus());
+    focus("scroll", 650, true);
+    await focusHost();
+    await frames();
+    expect(firstFocus).toHaveBeenCalledTimes(1);
+    expect(focusSecond).toHaveBeenCalledTimes(1);
+    expect(blurSecond).not.toHaveBeenCalled();
+    expect(TextInput.State.currentlyFocusedInput()).toBe(second);
+    expect(scroller.scrollTo).not.toHaveBeenCalled();
   });
 
   it("restores slack from a removed scroll container before adjusting a new one", async () => {

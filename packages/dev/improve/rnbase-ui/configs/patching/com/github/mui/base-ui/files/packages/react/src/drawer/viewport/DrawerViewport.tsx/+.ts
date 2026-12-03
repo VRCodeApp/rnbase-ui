@@ -233,23 +233,34 @@ React.useLayoutEffect(
     [backdropState, nested, visualStateStore],
   );
 
-const nestedSwiping = swiping && progress > 0;
+const nestedSwiping = open && swiping && progress > 0;
 
 React.useLayoutEffect(() => {
     notifyParentSwipingChange?.(nestedSwiping);
   }, [notifyParentSwipingChange, nestedSwiping]);
 
 React.useLayoutEffect(() => {
-    notifyParentSwipeProgressChange?.(swiping ? progress : 0);
-  }, [notifyParentSwipeProgressChange, progress, swiping]);
+    notifyParentSwipeProgressChange?.(open && swiping ? progress : 0);
+  }, [notifyParentSwipeProgressChange, open, progress, swiping]);
 
-React.useLayoutEffect(
-    () => () => {
+React.useLayoutEffect(() => {
+    if (!notifyParentSwipeProgressChange && !notifyParentSwipingChange) return undefined;
+    const clear = () => {
       notifyParentSwipeProgressChange?.(0);
       notifyParentSwipingChange?.(false);
-    },
-    [notifyParentSwipeProgressChange, notifyParentSwipingChange],
-  );
+    };
+    let wasOpen = store.select("open");
+    const unsubscribe = store.subscribe(({ open: nextOpen }) => {
+      // A controlled close is published during root layout. Clear ownership in
+      // that commit, before the viewport's subscribed render and passive cleanup.
+      if (wasOpen && !nextOpen) clear();
+      wasOpen = nextOpen;
+    });
+    return () => {
+      unsubscribe();
+      clear();
+    };
+  }, [notifyParentSwipeProgressChange, notifyParentSwipingChange, store]);
 
 const pan = useNativeDrawerPan({
     direction: swipeDirection,

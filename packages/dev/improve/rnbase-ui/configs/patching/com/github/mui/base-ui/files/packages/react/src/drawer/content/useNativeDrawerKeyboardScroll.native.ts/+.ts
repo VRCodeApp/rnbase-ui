@@ -9,7 +9,10 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";
 
 const VISIBILITY_MARGIN = 8;
 const ROUNDING_TOLERANCE = 1;
+const MAX_LAYOUT_SAMPLES = 4;
 const scrollHosts = new WeakSet<object>();
+
+type LayoutCheck = { previous?: number[]; remaining: number };
 
 export function useNativeDrawerKeyboardScroll(
   enabled: boolean,
@@ -22,15 +25,17 @@ export function useNativeDrawerKeyboardScroll(
   const manual = React.useRef(false);
   const dragging = React.useRef(false);
   const revision = React.useRef(0);
+  const alignAfterSlack = React.useRef<number | null>(null);
   const frame = useAnimationFrame();
   const [slack, setSlack] = React.useState(0);
 
   const cancel = useStableCallback(() => {
     frame.cancel();
+    alignAfterSlack.current = null;
     revision.current += 1;
   });
 
-  const align = useStableCallback((version: number, beforeScroll?: number) => {
+  const align = useStableCallback((version: number, layout?: LayoutCheck, beforeScroll?: number) => {
     if (!enabled || version !== revision.current) return;
     const scroll = ref.current;
     const container = scroll?.getNativeScrollRef();
@@ -77,11 +82,21 @@ export function useNativeDrawerKeyboardScroll(
         // The measured overlap is zero when the host window or the stock ScrollView has
         // already moved above the keyboard. A covered tail needs enough content to scroll.
         const overlap = bottom - visibleBottom;
+        if (layout && layout.remaining > 1) {
+          const bounds = [y, visibleBottom, overlap, fieldY, fieldHeight];
+          const previous = layout.previous;
+          if (!previous || bounds.some((value, i) => Math.abs(value - previous[i]) > ROUNDING_TOLERANCE)) {
+            frame.request(() => align(version, { previous: bounds, remaining: layout.remaining - 1 }));
+            return;
+          }
+        }
+
         const nextSlack =
           !nativeInsets && overlap > ROUNDING_TOLERANCE
             ? Math.ceil(overlap) + Math.max(0, VISIBILITY_MARGIN - paddingBottom)
             : 0;
-        if (slack !== nextSlack) {
+        if (layout && slack !== nextSlack) {
+          alignAfterSlack.current = version;
           setSlack(nextSlack);
           return;
         }
@@ -110,7 +125,7 @@ export function useNativeDrawerKeyboardScroll(
           if (beforeScroll == null) {
             // A native focus reveal can cancel a simultaneous scroll command. Re-measure
             // once after giving the host a chance to report scroll progress.
-            frame.request(() => frame.request(() => align(version, scrollTop)));
+            frame.request(() => frame.request(() => align(version, undefined, scrollTop)));
           }
         }
       });
@@ -121,8 +136,15 @@ export function useNativeDrawerKeyboardScroll(
     cancel();
     if (enabled) {
       const version = revision.current;
-      // Read the final screen geometry after the native focus/keyboard layout has committed.
-      frame.request(() => frame.request(() => align(version)));
+      frame.request(() => {
+        if (keyboard.current) {
+          // Sample the native focus and keyboard layout until the destination settles.
+          align(version, { remaining: MAX_LAYOUT_SAMPLES });
+        } else {
+          // Let the next native layout deliver focus/keyboard changes before probing.
+          frame.request(() => align(version));
+        }
+      });
     }
   });
 
@@ -175,8 +197,12 @@ export function useNativeDrawerKeyboardScroll(
   }, [cancel, enabled, schedule]);
 
   React.useLayoutEffect(() => {
-    schedule();
-  }, [schedule, slack]);
+    const version = alignAfterSlack.current;
+    if (version === null) return;
+    alignAfterSlack.current = null;
+    // Give the native scrollbar its new content size before sending the command.
+    frame.request(() => frame.request(() => align(version)));
+  }, [align, frame, slack]);
 
   return {
     ref,
