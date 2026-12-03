@@ -342,6 +342,8 @@ export default definePatch({
   focusNativeHardwareMenuTarget,
   hasNativeHardwareInput,
   hasNativeHardwareMenuTarget,
+  NativePopoverFocusContext,
+  nativeHardwareMenuTag,
 } from "../../../internals/NativeHardwareKeyScope.native";
 
 import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
@@ -575,6 +577,15 @@ const element = store.useState("positionerElement");
 
 const focusScope = React.useContext(NativeOverlayFocusContext);
 const recoveryPopup = restoreFocus === "popup" ? getNativeFocusTarget(hiddenFocusPopup) : null;
+const popoverFocus = React.useContext(NativePopoverFocusContext);
+const recoveryPopupTag = popoverFocus ? nativeHardwareMenuTag(recoveryPopup as HTMLElement | null) : null;
+
+React.useLayoutEffect(() => {
+  if (open && !disabled && recoveryPopupTag != null) {
+    return popoverFocus?.register(recoveryPopupTag);
+  }
+  return undefined;
+}, [disabled, open, popoverFocus, recoveryPopupTag]);
 
 useNativeFocusBoundary(
   store,
@@ -582,7 +593,7 @@ useNativeFocusBoundary(
   recoveryPopup ?? getNativeFocusTarget(element),
   getNativeFocusTarget(anchor),
   !modal && closeOnFocusOut === true,
-  recoveryPopup ? "popup" : restoreFocus === true,
+  recoveryPopup ? (recoveryPopupTag == null ? "popup" : false) : restoreFocus === true,
 );
 
 const wasOpen = React.useRef(false);
@@ -657,8 +668,13 @@ const runInitialFocus = useStableCallback(() => {
     }
     if (target) {
       const owner = getNativeDismissalStore();
-      const keyboardFocused = (!owner || owner === store) &&
-        focusNativeDialogTarget(store, target as HTMLElement, popup);
+      const targetTag = selectInitial && recoveryPopupTag != null
+        ? nativeHardwareMenuTag(target as HTMLElement)
+        : null;
+      const keyboardFocused = (!owner || owner === store) && (
+        (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
+        focusNativeDialogTarget(store, target as HTMLElement, popup)
+      );
       focusNativeOverlayTarget(target, keyboardFocused || target === element);
     }
   });

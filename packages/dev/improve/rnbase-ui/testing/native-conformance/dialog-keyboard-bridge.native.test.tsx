@@ -6,9 +6,15 @@ import { Input } from "@rnbase-ui/react/input";
 import { Popover } from "@rnbase-ui/react/popover";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo, findNodeHandle, Text, View } from "react-native";
-import { flushOverlayCloseFocus, nativePointer, nativePublicHost } from "#overlay-fixture";
+import {
+  flushOverlayCloseFocus,
+  nativePointer,
+  nativePublicHost,
+  placeNestedFixturePopover,
+} from "#overlay-fixture";
 
 const mockFocusDialogTarget = jest.fn();
+const mockFocusPopoverTarget = jest.fn();
 
 jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
@@ -26,7 +32,7 @@ jest.mock("react-native", () => {
             viewName === scopeName || native.UIManager.hasViewManagerConfig(viewName),
           getViewManagerConfig: (viewName: string) =>
             viewName === scopeName
-              ? { NativeProps: { dialogKeyboardMode: "String" } }
+              ? { NativeProps: { dialogKeyboardMode: "String", popoverFocusTag: "number" } }
               : native.UIManager.getViewManagerConfig(viewName),
         };
       }
@@ -46,10 +52,15 @@ jest.mock("react-native", () => {
         };
       }
       if (name === "codegenNativeCommands") {
-        return (options: { supportedCommands: string[] }) =>
-          options.supportedCommands.includes("focusDialogTarget")
-            ? { focusDialogTarget: (...args: unknown[]) => mockFocusDialogTarget(...args) }
-            : native.codegenNativeCommands(options);
+        return (options: { supportedCommands: string[] }) => {
+          if (options.supportedCommands.includes("focusDialogTarget")) {
+            return { focusDialogTarget: (...args: unknown[]) => mockFocusDialogTarget(...args) };
+          }
+          if (options.supportedCommands.includes("focusPopoverTarget")) {
+            return { focusPopoverTarget: (...args: unknown[]) => mockFocusPopoverTarget(...args) };
+          }
+          return native.codegenNativeCommands(options);
+        };
       }
       return Reflect.get(target, name, receiver);
     },
@@ -57,6 +68,46 @@ jest.mock("react-native", () => {
 });
 
 const scopes = () => screen.getAllByTestId("hardware-scope", { includeHiddenElements: true });
+
+describe("Android Popover focus bridge", () => {
+  it("registers the popup and requests Android input focus for its initially selected button", async () => {
+    mockFocusPopoverTarget.mockClear();
+    function Example({ open }: { open: boolean }) {
+      return (
+        <PortalHost>
+          <Popover.Root open={open}>
+            <Popover.Trigger>Open</Popover.Trigger>
+            <Popover.Portal keepMounted>
+              <Popover.Positioner testID="popover-positioner">
+                <Popover.Popup testID="popover">
+                  <Button testID="hide-button">Hide</Button>
+                  <Input testID="editor" />
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        </PortalHost>
+      );
+    }
+    const { rerender } = await render(<Example open />);
+    await placeNestedFixturePopover("Open", "popover");
+    const popupTag = findNodeHandle(nativePublicHost(screen.getByTestId("popover")));
+    const buttonTag = findNodeHandle(nativePublicHost(screen.getByTestId("hide-button")));
+    const scope = scopes()[0]!;
+    const scopeHost = nativePublicHost(scope);
+    expect(scope).toHaveProp("popoverFocusTag", popupTag);
+    await waitFor(() => {
+      expect(mockFocusPopoverTarget).toHaveBeenCalledTimes(1);
+      const [receiver, popup, target] = mockFocusPopoverTarget.mock.calls[0]!;
+      expect(receiver === scopeHost).toBe(true);
+      expect([popup, target]).toEqual([popupTag, buttonTag]);
+    });
+
+    await rerender(<Example open={false} />);
+    expect(scopes()[0]?.props.popoverFocusTag).toBeUndefined();
+    expect(mockFocusPopoverTarget).toHaveBeenCalledTimes(1);
+  });
+});
 
 async function expectPlatformFocus(target: ReturnType<typeof nativePublicHost>, fallback: boolean) {
   const scope = nativePublicHost(scopes()[0]!);
