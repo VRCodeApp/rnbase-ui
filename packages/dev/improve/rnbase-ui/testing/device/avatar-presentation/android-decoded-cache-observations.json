@@ -1,0 +1,774 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "declaration": "packages/react/src/avatar/image/AvatarImage.test.tsx:1133",
+  "retainedApkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+  "runs": {
+    "baseline": {
+      "sourceCommit": "6830ce594c213c06588d8b523a8229a401f5b680",
+      "packages": {
+        "react": "4605a2fbef01c8164eae1063cd38e5e6562892ef4849e29753aed7887661c27d",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "renderer": "Fabric",
+      "android": "16",
+      "cases": {
+        "1-pulse": {
+          "cacheBeforeMount": null,
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 0.958533,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "control-pink",
+            "statusMarker": "control-pink",
+            "clock": 110.0
+          },
+          "firstBlueFrame": {
+            "time": 1.010811,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "image",
+            "statusMarker": "image",
+            "clock": 127.0
+          },
+          "pinkFrames": 1,
+          "requestsAfterMount": 0,
+          "videoSha256": "3a5e206a935b2faaeac85a86e5c9baa13c9b35c318d30f8aed38d39b80bc4516",
+          "final": {
+            "status": "idle",
+            "hasAccessibleImage": false,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "control-pink-commit",
+                "ms": 12
+              },
+              {
+                "phase": "control-next-animation-frame",
+                "ms": 36
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.05228
+        },
+        "2-cold": {
+          "cacheBeforeMount": "miss",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.105844,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 46.0
+          },
+          "firstBlueFrame": {
+            "time": 2.031511,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "live",
+            "statusMarker": "loaded-status",
+            "clock": 20.5
+          },
+          "pinkFrames": 27,
+          "requestsAfterMount": 1,
+          "videoSha256": "1d0eab22a5812f9e2b00a3ec2bc6050bc07dd8556bfa4c31774901555ccf7c0f",
+          "final": {
+            "status": "loaded",
+            "hasAccessibleImage": true,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loading",
+                "ms": 63
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 63
+              },
+              {
+                "phase": "presentation-avatar-load",
+                "height": 96,
+                "width": 96,
+                "ms": 788
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loaded",
+                "ms": 807
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.07001
+        },
+        "3-error": {
+          "cacheBeforeMount": "miss",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.901022,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 174.0
+          },
+          "firstBlueFrame": null,
+          "pinkFrames": 53,
+          "requestsAfterMount": 1,
+          "videoSha256": "ecb6f836feee4b0f6e126efa231e208bcd71c358cca7acffdb63ac2464362f90",
+          "final": {
+            "status": "error",
+            "hasAccessibleImage": false,
+            "hasFallback": true,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loading",
+                "ms": 20
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 24
+              },
+              {
+                "phase": "presentation-avatar-error",
+                "ms": 790
+              },
+              {
+                "phase": "presentation-status",
+                "status": "error",
+                "ms": 792
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.08973
+        },
+        "4-default": {
+          "cacheBeforeMount": "memory",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.172589,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 208.5
+          },
+          "firstBlueFrame": {
+            "time": 1.245556,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "live",
+            "statusMarker": "loaded-status",
+            "clock": 229.5
+          },
+          "pinkFrames": 3,
+          "requestsAfterMount": 0,
+          "videoSha256": "7f73e846f7b7d98e3ac09f426f621f24f89a524c6553533d46b2366ce3135e09",
+          "final": {
+            "status": "loaded",
+            "hasAccessibleImage": true,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loading",
+                "ms": 18
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 20
+              },
+              {
+                "phase": "presentation-avatar-load",
+                "height": 96,
+                "width": 96,
+                "ms": 95
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loaded",
+                "ms": 100
+              }
+            ]
+          },
+          "replacement": [
+            {
+              "phase": "presentation-start",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 18
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 20
+            },
+            {
+              "phase": "presentation-avatar-load",
+              "height": 96,
+              "width": 96,
+              "ms": 95
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 100
+            },
+            {
+              "phase": "presentation-replacement",
+              "ms": 4638
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 4646
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 4661
+            },
+            {
+              "phase": "presentation-avatar-load",
+              "height": 96,
+              "width": 96,
+              "ms": 5328
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 5333
+            }
+          ],
+          "maxNearTransitionGapSeconds": 0.04411
+        },
+        "5-cached": {
+          "cacheBeforeMount": "memory",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.759322,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "live",
+            "statusMarker": "loaded-status",
+            "clock": 212.5
+          },
+          "firstBlueFrame": {
+            "time": 1.759322,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "live",
+            "statusMarker": "loaded-status",
+            "clock": 212.5
+          },
+          "pinkFrames": 0,
+          "requestsAfterMount": 0,
+          "videoSha256": "9549427029a5af7cf3f5de1f8c916e370e9aedbff5d38eadd61b32870c181896",
+          "final": {
+            "status": "loaded",
+            "hasAccessibleImage": true,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loading",
+                "ms": 12
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 13
+              },
+              {
+                "phase": "presentation-avatar-load",
+                "height": 96,
+                "width": 96,
+                "ms": 88
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loaded",
+                "ms": 96
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.21294
+        },
+        "6-raw-default": {
+          "cacheBeforeMount": "memory",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.310144,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 259.5
+          },
+          "firstBlueFrame": {
+            "time": 1.310144,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 259.5
+          },
+          "pinkFrames": 0,
+          "requestsAfterMount": 0,
+          "videoSha256": "3ca65d464140b86c98b722fb0d55f8e708652671cab67e14d88e6cfcb62efe5e",
+          "final": {
+            "status": "loaded",
+            "hasAccessibleImage": false,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-native-image-load",
+                "ms": 61
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.0362
+        },
+        "7-alpha": {
+          "cacheBeforeMount": "memory",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.244278,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 93.0
+          },
+          "firstBlueFrame": {
+            "time": 1.291067,
+            "tile": "image",
+            "leftTile": "waiting",
+            "commit": "live",
+            "statusMarker": "loaded-status",
+            "clock": 101.5
+          },
+          "pinkFrames": 1,
+          "requestsAfterMount": 0,
+          "videoSha256": "8a24c50de3990762bae10bad6f88e221286ba9ca61f12daa4557fdded571bbe2",
+          "final": {
+            "status": "loaded",
+            "hasAccessibleImage": true,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loading",
+                "ms": 43
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 45
+              },
+              {
+                "phase": "presentation-avatar-load",
+                "height": 96,
+                "width": 96,
+                "ms": 123
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loaded",
+                "ms": 126
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.09169
+        },
+        "8-raw-layer-alpha": {
+          "cacheBeforeMount": "memory",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.167344,
+            "tile": "image",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 131.5
+          },
+          "firstBlueFrame": {
+            "time": 1.167344,
+            "tile": "image",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 131.5
+          },
+          "pinkFrames": 0,
+          "requestsAfterMount": 0,
+          "videoSha256": "451f8281de8cbfe77632ff3219ef08ca5ff409f541e33ab1d496be7355ae9c91",
+          "final": {
+            "status": "loaded",
+            "hasAccessibleImage": false,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 10
+              },
+              {
+                "phase": "presentation-native-image-load",
+                "ms": 50
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.0555
+        }
+      }
+    },
+    "candidateJsWithRetainedApk": {
+      "sourceCommit": null,
+      "packages": {
+        "react": "f4c7770c397f6d241f8a30dd00ed2f064bca04685783cb2d54bf9bb5c1d2fca9",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "renderer": "Fabric",
+      "android": "16",
+      "cases": {
+        "1-pulse": {
+          "cacheBeforeMount": null,
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.197456,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "control-pink",
+            "statusMarker": "control-pink",
+            "clock": 63.0
+          },
+          "firstBlueFrame": {
+            "time": 1.3488,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "image",
+            "statusMarker": "image",
+            "clock": 93.0
+          },
+          "pinkFrames": 1,
+          "requestsAfterMount": 0,
+          "videoSha256": "86699d4f99ed8f6877f27bfa46b86c9fe54dc223a65adf2c4f277250a49618c2",
+          "final": {
+            "status": "idle",
+            "hasAccessibleImage": false,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "control-pink-commit",
+                "ms": 12
+              },
+              {
+                "phase": "control-next-animation-frame",
+                "ms": 39
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.15134
+        },
+        "2-cold": {
+          "cacheBeforeMount": "miss",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.429222,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 195.5
+          },
+          "firstBlueFrame": {
+            "time": 2.321889,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "live",
+            "statusMarker": "loaded-status",
+            "clock": 157.0
+          },
+          "pinkFrames": 14,
+          "requestsAfterMount": 1,
+          "videoSha256": "223536be966d83245c9b3a947fcb9984e044762d287bf12c7a6a1e1b69bf3f3f",
+          "final": {
+            "status": "loaded",
+            "hasAccessibleImage": true,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loading",
+                "ms": 76
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 90
+              },
+              {
+                "phase": "presentation-avatar-load",
+                "height": 96,
+                "width": 96,
+                "ms": 869
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loaded",
+                "ms": 874
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.15936
+        },
+        "3-error": {
+          "cacheBeforeMount": "miss",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.213789,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 76.0
+          },
+          "firstBlueFrame": null,
+          "pinkFrames": 43,
+          "requestsAfterMount": 1,
+          "videoSha256": "62e15932dc9503ed640b467a58ab52b6f7290dbd611b889e722fb187afa1f63c",
+          "final": {
+            "status": "error",
+            "hasAccessibleImage": false,
+            "hasFallback": true,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loading",
+                "ms": 32
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 34
+              },
+              {
+                "phase": "presentation-avatar-error",
+                "ms": 769
+              },
+              {
+                "phase": "presentation-status",
+                "status": "error",
+                "ms": 775
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.04635
+        },
+        "4-default": {
+          "cacheBeforeMount": "memory",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.235978,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 97.5
+          },
+          "firstBlueFrame": {
+            "time": 1.4798,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "live",
+            "statusMarker": "loaded-status",
+            "clock": 144.5
+          },
+          "pinkFrames": 1,
+          "requestsAfterMount": 0,
+          "videoSha256": "4c019c4cf2f8ea05b38fe96381419b862fa01d8871350171386908c3bb2f6dca",
+          "final": {
+            "status": "loaded",
+            "hasAccessibleImage": true,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loading",
+                "ms": 16
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 16
+              },
+              {
+                "phase": "presentation-avatar-load",
+                "height": 96,
+                "width": 96,
+                "ms": 64
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loaded",
+                "ms": 69
+              }
+            ]
+          },
+          "replacement": [
+            {
+              "phase": "presentation-start",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 16
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 16
+            },
+            {
+              "phase": "presentation-avatar-load",
+              "height": 96,
+              "width": 96,
+              "ms": 64
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 69
+            },
+            {
+              "phase": "presentation-replacement",
+              "ms": 5075
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 5097
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 5109
+            },
+            {
+              "phase": "presentation-avatar-load",
+              "height": 96,
+              "width": 96,
+              "ms": 5766
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 5768
+            }
+          ],
+          "maxNearTransitionGapSeconds": 0.24382
+        },
+        "5-cached": {
+          "cacheBeforeMount": "memory",
+          "decodedLookup": false,
+          "firstMountedFrame": {
+            "time": 1.381611,
+            "tile": "pink",
+            "leftTile": "pink",
+            "commit": "live",
+            "statusMarker": "live",
+            "clock": 148.5
+          },
+          "firstBlueFrame": {
+            "time": 1.487922,
+            "tile": "image",
+            "leftTile": "image",
+            "commit": "live",
+            "statusMarker": "loaded-status",
+            "clock": 178.5
+          },
+          "pinkFrames": 1,
+          "requestsAfterMount": 0,
+          "videoSha256": "a7ced14e7c5da5a73023a238a8a8c6e7943ae00c40369fcb3abc16833573d4ad",
+          "final": {
+            "status": "loaded",
+            "hasAccessibleImage": true,
+            "hasFallback": false,
+            "lifecycle": [
+              {
+                "phase": "presentation-start",
+                "ms": 0
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loading",
+                "ms": 17
+              },
+              {
+                "phase": "presentation-fallback-commit",
+                "ms": 17
+              },
+              {
+                "phase": "presentation-avatar-load",
+                "height": 96,
+                "width": 96,
+                "ms": 76
+              },
+              {
+                "phase": "presentation-status",
+                "status": "loaded",
+                "ms": 82
+              }
+            ]
+          },
+          "maxNearTransitionGapSeconds": 0.10631
+        }
+      }
+    }
+  }
+}

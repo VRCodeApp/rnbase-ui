@@ -65,3 +65,33 @@ Three launches sampled blue first in both opaque warm modes. The gaps at those s
 The core RN 0.88.1 iOS lookup reports a URL response-cache entry. It has no synchronous result for a drawable decoded at the current Fabric host size. Fabric supplies the host layout size to the image request and delivers the decoded image asynchronously. Both Avatar builds reported a 3×3 image in the alpha load event and showed a soft edge when expanded to the full tile. The standalone full-size Image control showed the sharp edge of the same 96×96 source. The fallback remains necessary for a genuine cold load and can be seen through transparent pixels when the image draws first. The overlay is an experiment on a separate revision. The broader pinned line 1133 remains unmet. [Raw-cache observations](./raw-cache-observations.json)
 
 To repeat the comparison, build and pack `bd594e4c` and `a47202d2` separately and stage each using this directory's replay scripts. The ordinary comparison uses `--case pulse cold default cached raw-default raw-cached`. To expose the status marker and layered controls, stage with the optional arguments `18944 layer-controls` and use `--case pulse cold default cached alpha raw-layer-default raw-layer-alpha`. The alpha image's first 40 columns are transparent. The runner samples x=8 and x=86 in the 96-point tile and retains the color at x=55 for the edge comparison. The experimental renderer checks are in `testing/native/avatar-raw-cache.native.test.tsx` on the trial revision.
+
+## Android decoded-memory baseline
+
+The retained Pixel 6 API 36 Fabric app ran the packed public components at `6830ce59`. A separate stock React Native Image mounted and loaded each warm PNG. The fixture skipped prefetch on Android and waited for the public cache query to report `memory`. The runner confirmed the Metro source bytes against the packed archives.
+
+| Trial                        | Cache before mount | First sampled mounted tile | Pink tile samples |
+| ---------------------------- | ------------------ | -------------------------- | ----------------: |
+| One-frame pulse              | Fixture control    | Pink with purple marker    |                 1 |
+| Cold Avatar                  | Miss               | Pink                       |                27 |
+| HTTP 404 Avatar              | Miss               | Pink                       |                53 |
+| Default Avatar               | Bitmap memory      | Pink                       |                 3 |
+| Cache-only Avatar            | Bitmap memory      | Blue                       |                 0 |
+| Raw stock Image              | Bitmap memory      | Blue                       |                 0 |
+| Avatar with alpha            | Bitmap memory      | Pink                       |                 1 |
+| Layered raw Image with alpha | Bitmap memory      | Blue and pink              |                 0 |
+
+The default, cache-only and alpha Avatar mounts issued zero new HTTP requests. In the layered raw control, the first blue sample also showed pink through the transparent region, before the loaded marker. The ordinary alpha Avatar later displayed the tile background through that region. The delayed cold request exposed the fallback before load. The HTTP 404 left the fallback visible and the image absent from accessibility. Replacing the loaded default Avatar's source with a fresh URI issued a GET and committed a new fallback before the replacement loaded.
+
+A second run served candidate JavaScript to the retained APK. The module lookup was absent, and both warm modes again displayed pink. That run captured the pulse, cold and failure controls. Its alpha recording ended before it sampled the blue tile. The material includes the frame timestamps and maximum transition gaps, which prevent drawing conclusions about unsampled frames. The APK hash and development preferences matched after the trials, the reverse mappings were removed, and the read-only emulator returned to its stopped state. [Android observations](./android-decoded-cache-observations.json)
+
+To replay on the assigned retained emulator, use the `android` stage mode and a free HTTP port. Use Stim for the bundle and the same device-state directory for the agent-device session. Preserve the emulator state before adding the temporary reverse mappings.
+
+```sh
+bash "$fixture/stage.sh" "$run/app" "$SEED_APP" "$PACKED_ARCHIVES" "$SOURCE_COMMIT" "$HTTP_PORT" android
+(cd "$run/app" && STIM_METRO_PORT="$METRO_PORT" stim start --reset-cache --wait 45 --json > "$run/metro.json")
+adb -s "$SERIAL" reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT"
+adb -s "$SERIAL" reverse "tcp:$HTTP_PORT" "tcp:$HTTP_PORT"
+python3 "$fixture/capture.py" --app "$run/app" --metro "$run/metro.json" \
+  --serial "$SERIAL" --bundle-id com.helloworld --session avatar-android --evidence "$run/evidence"
+```

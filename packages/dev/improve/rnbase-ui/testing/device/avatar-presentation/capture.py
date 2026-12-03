@@ -1,4 +1,4 @@
-"""Capture the stock native Avatar and calibrated color controls on iOS."""
+"""Capture the stock native Avatar and calibrated color controls."""
 
 import argparse
 import hashlib
@@ -28,6 +28,7 @@ MODULES = [
 ]
 CASES = ("pulse", "cold", "default", "cached", "raw-default", "raw-cached", "reuse-default", "reuse-cached")
 LAYER_CASES = ("alpha", "raw-layer-default", "raw-layer-alpha")
+ANDROID_CASES = ("pulse", "cold", "error", "default", "cached", "raw-default", "alpha", "raw-layer-alpha")
 COLORS = {
     "waiting": (241, 245, 249),
     "pink": (244, 63, 94),
@@ -65,14 +66,17 @@ class AvatarReplay(Replay):
         class AvatarHandler(BaseHTTPRequestHandler):
             def do_GET(handler):
                 parts = urlsplit(handler.path)
-                if parts.path not in {f"/{mode}.png" for mode in (*CASES, *LAYER_CASES) if mode != "pulse"}:
+                if parts.path not in {f"/{mode}.png" for mode in (*CASES, *LAYER_CASES, "error") if mode != "pulse"}:
                     handler.send_error(404)
                     return
                 with self.log.open("a") as out:
                     print(json.dumps({"path": handler.path, "at": time.time(), "cacheControl": "public, max-age=3600",
                                       "ifNoneMatch": handler.headers.get("If-None-Match")}), file=out)
-                if parts.path == "/cold.png":
-                    time.sleep(0.4)
+                if parts.path in ("/cold.png", "/error.png"):
+                    time.sleep(0.6)
+                if parts.path == "/error.png":
+                    handler.send_error(404)
+                    return
                 body = alpha_image if parts.path.endswith("alpha.png") else image
                 handler.send_response(200)
                 handler.send_header("Content-Type", "image/png")
@@ -97,6 +101,13 @@ class AvatarReplay(Replay):
             if raw:
                 trace = json.loads(raw)
                 if trace["geometry"] and predicate(trace):
+                    if self.args.serial:
+                        trace["window"] = {
+                            key: value / snapshot["androidSnapshot"]["pixelDensity"]
+                            for key, value in snapshot["viewport"].items()
+                        }
+                        trace["hasAccessibleImage"] = label(identified(snapshot, "presentation-image")) == "Jane Doe"
+                        trace["hasFallback"] = bool(identified(snapshot, "presentation-fallback"))
                     (self.dir / f"{name}.snapshot.json").write_text(json.dumps(snapshot, indent=2) + "\n")
                     return trace
             time.sleep(0.1)
@@ -108,11 +119,15 @@ class AvatarReplay(Replay):
         self.press(f"case-{mode}")
 
         def ready(trace):
-            return (trace["mode"] == mode and not trace["mounted"] and trace["pulse"] == "waiting"
-                    and (not mode.startswith("reuse-") or trace["prepared"])
-                    and (mode == "pulse" or
-                         (trace["cache"] == "miss" if mode == "cold"
-                          else trace["cache"] not in (None, "miss"))))
+            if trace["mode"] != mode or trace["mounted"] or trace["pulse"] != "waiting":
+                return False
+            if mode.startswith("reuse-") and not trace["prepared"]:
+                return False
+            if mode == "pulse":
+                return True
+            if mode in ("cold", "error"):
+                return trace["cache"] == "miss"
+            return trace["cache"] == "memory" if self.args.serial else trace["cache"] not in (None, "miss")
 
         initial = self.wait_trace(f"{name}-initial", ready)
         before = time.time()
@@ -121,8 +136,9 @@ class AvatarReplay(Replay):
         try:
             self.device("press", "id=start-presentation")
             final = self.wait_trace(f"{name}-final", lambda row: (
-                row["pulse"] == "pulseBlue" if mode == "pulse" else row["mounted"] and row["status"] == "loaded"))
-            time.sleep(0.25)
+                row["pulse"] == "pulseBlue" if mode == "pulse"
+                else row["mounted"] and row["status"] == ("error" if mode == "error" else "loaded")))
+            time.sleep(1.2 if self.args.serial else 0.25)
         finally:
             recording = self.device("record", "stop")
         timestamps, samples = analyze_video(video, initial)
@@ -130,9 +146,14 @@ class AvatarReplay(Replay):
         phases = [r for r in samples if r["time"] >= timestamps["firstCommit"]]
         pink = [r for r in phases if r["tile"] == "pink"]
         loaded = [r for r in phases if r["tile"] == "image"]
-        require(loaded, f"{name}: no visible blue image or control tile")
-        if mode in ("pulse", "cold"):
+        require(loaded or mode == "error", f"{name}: no visible blue image or control tile")
+        if mode in ("pulse", "cold", "error") and (not self.args.serial or mode != "pulse"):
             require(pink, f"{name}: capture missed the positive pink control")
+        if self.args.serial and not mode.startswith("raw-") and mode != "pulse":
+            require(final["hasAccessibleImage"] == (mode != "error"),
+                    f"{name}: unexpected Android accessibility image")
+            require(final["hasFallback"] == (mode == "error"),
+                    f"{name}: unexpected Android accessibility fallback")
         if mode == "pulse":
             require(all(row["commit"] == "control-pink" for row in pink), "Pulse marker and tile differ")
         elif not mode.startswith("raw-") or mode.startswith("raw-layer-"):
@@ -141,11 +162,11 @@ class AvatarReplay(Replay):
         row = {"initial": initial, "final": final, "recording": {
                    k: recording.get(k) for k in ("recordingBackend", "durationMs", "capturedDurationMs")
                }, "timestamps": timestamps, "firstMountedFrame": phases[0],
-               "pinkFrames": pink, "firstBlueFrame": loaded[0]}
+               "pinkFrames": pink, "firstBlueFrame": loaded[0] if loaded else None}
         if mode.endswith("alpha"):
             row["fallbackThroughAlphaFrames"] = [
                 frame for frame in loaded
-                if frame["leftTile"] == "pink" and frame["fallbackMarker"] == "fallback-marker"
+                if frame["leftTile"] == "pink"
             ]
             require(any(frame["leftTile"] == "waiting" for frame in loaded),
                     "Transparent region never cleared to the tile background")
@@ -160,25 +181,31 @@ class AvatarReplay(Replay):
             require(not row["requestsAfterCaptureStarted"], "Cache-only trial made a new image request")
         self.report["cases"][name] = row
         self.save()
-        print(f"{name}: {len(pink)} pink frames, first blue at {loaded[0]['time']:.3f}s, "
+        print(f"{name}: {len(pink)} pink frames, first blue at {timestamps['firstBlue']}, "
               f"{alpha_pink_count} samples with pink visible through alpha", flush=True)
+        if self.args.serial and mode == "default":
+            self.device("press", "id=replace-presentation-source")
+            row["replacement"] = self.wait_trace(f"{name}-replacement", lambda trace: (
+                trace["activeUri"] != trace["uri"] and trace["status"] == "loaded" and
+                any(e.get("uri") == trace["activeUri"] for e in trace["lifecycle"])))
+            self.save()
 
     def requests(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
 
     def run(self):
         try:
+            args = [] if self.args.serial else ["--launch-console", str(self.dir / "app-console.log")]
             opened = self.device("open", self.args.bundle_id, "--metro-host", "127.0.0.1",
-                                 "--metro-port", self.port, "--foreground", "--relaunch",
-                                 "--launch-console", str(self.dir / "app-console.log"))
-            self.report["device"] = {k: opened[k] for k in ("device_udid", "model", "osVersion", "appBundleId")}
+                                 "--metro-port", self.port, "--foreground", "--relaunch", *args)
+            self.report["device"] = {k: opened.get(k) for k in ("device_udid", "serial", "model", "osVersion", "appBundleId")}
             initial = self.wait_trace("ready", lambda row: row["renderer"] == "Fabric")
             context = "avatar/root/AvatarRootContext"
             native_directory = self.app / "node_modules/@rnbase-ui/react/dist/native"
             context_file = f"{context}.native.js"
             if not (native_directory / context_file).exists():
                 context_file = f"{context}.js"
-            self.verify_bundle(initial, [*MODULES, context_file])
+            self.verify_bundle(initial, [*MODULES, context_file], platform="android" if self.args.serial else "ios")
             for n, mode in enumerate(self.args.case, 1):
                 self.trial(n, mode)
         finally:
@@ -186,6 +213,19 @@ class AvatarReplay(Replay):
             self.thread.join()
             self.server.server_close()
             self.save()
+
+
+class AndroidAvatarReplay(AvatarReplay):
+    def device(self, *command):
+        result = subprocess.run(
+            ["agent-device", *map(str, command), "--platform", "android", "--serial", self.args.serial,
+             "--session", self.args.session, "--json"],
+            env=self.env, capture_output=True, text=True, timeout=100,
+        )
+        with (self.dir / "actions.ndjson").open("a") as log:
+            print(json.dumps({"command": command, "stdout": result.stdout, "stderr": result.stderr}), file=log)
+        require(result.returncode == 0, f"{command}: {result.stdout} {result.stderr}")
+        return json.loads(result.stdout)["data"]
 
 
 def analyze_video(video, trace):
@@ -246,10 +286,12 @@ def analyze_video(video, trace):
     before = next((frame["frame"] for frame in frames if frame["commit"] in ("live", "control-pink", "image")), None)
     require(before is not None and before > 0, "The recording missed the transition from idle")
     blue = next((frame["frame"] for frame in frames[before:] if frame["tile"] == "image"), None)
-    require(blue is not None, f"Missing blue presentation. Final recorded tile: {frames[-1]['tileRGB']}")
-    edge = frames[before - 1:min(len(frames), blue + 2)]
+    require(blue is not None or trace["mode"] == "error",
+            f"Missing blue presentation. Final recorded tile: {frames[-1]['tileRGB']}")
+    edge = frames[before - 1:min(len(frames), (blue if blue is not None else before) + 2)]
     gaps = [round(b["time"] - a["time"], 5) for a, b in zip(edge, edge[1:])]
-    return {"frames": len(frames), "firstCommit": frames[before]["time"], "firstBlue": frames[blue]["time"],
+    return {"frames": len(frames), "firstCommit": frames[before]["time"],
+            "firstBlue": frames[blue]["time"] if blue is not None else None,
             "nearTransitionGapsSeconds": gaps,
             "nearTransitionClock": [frame["clock"] for frame in edge]}, frames
 
@@ -258,9 +300,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, required=True)
     parser.add_argument("--metro", type=Path, required=True)
-    parser.add_argument("--udid", required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--udid")
+    target.add_argument("--serial")
     parser.add_argument("--bundle-id", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--session", default="avatar-presentation")
-    parser.add_argument("--case", choices=(*CASES, *LAYER_CASES), nargs="+", default=CASES)
-    AvatarReplay(parser.parse_args()).run()
+    parser.add_argument("--case", choices=(*CASES, *LAYER_CASES, "error"), nargs="+")
+    args = parser.parse_args()
+    if args.serial and not args.serial.startswith("emulator-"):
+        parser.error("Use the serial of the assigned Android emulator")
+    args.case = args.case or (ANDROID_CASES if args.serial else CASES)
+    (AndroidAvatarReplay if args.serial else AvatarReplay)(args).run()

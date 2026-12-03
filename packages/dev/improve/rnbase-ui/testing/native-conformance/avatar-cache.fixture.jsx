@@ -132,7 +132,9 @@ function CacheExitProbe() {
 }
 
 const presentation = "__AVATAR_PRESENTATION_MODE__" === "frames";
-const layerControls = "__AVATAR_LAYER_CONTROLS__" === "enabled";
+const controls = "__AVATAR_LAYER_CONTROLS__";
+const androidControls = controls === "android";
+const layerControls = ["enabled", "android"].includes(controls);
 const presentationOrigin = "http://127.0.0.1:__AVATAR_PRESENTATION_PORT__";
 const sampleId = Date.now();
 
@@ -194,6 +196,7 @@ function PresentationProbe() {
   const [cache, setCache] = React.useState(null);
   const [prepared, setPrepared] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
+  const [replaced, setReplaced] = React.useState(false);
   const [status, setStatus] = React.useState("idle");
   const [pulse, setPulse] = React.useState("waiting");
   const [geometry, setGeometry] = React.useState(null);
@@ -214,10 +217,13 @@ function PresentationProbe() {
   );
   const fallbackCommit = React.useCallback(() => mark("presentation-fallback-commit"), [mark]);
   const requestUri = `${presentationOrigin}/${mode}.png?run=${sampleId}`;
+  const activeUri = replaced
+    ? `${presentationOrigin}/cold.png?replacement=${sampleId}`
+    : requestUri;
   const source = React.useMemo(
     () =>
-      mode.endsWith("cached") ? { uri: requestUri, cache: "only-if-cached" } : { uri: requestUri },
-    [mode, requestUri],
+      mode.endsWith("cached") ? { uri: activeUri, cache: "only-if-cached" } : { uri: activeUri },
+    [mode, activeUri],
   );
 
   function measure() {
@@ -235,7 +241,7 @@ function PresentationProbe() {
   }
 
   React.useEffect(() => {
-    if (mode !== "cold") return undefined;
+    if (mode !== "cold" && mode !== "error") return undefined;
     let active = true;
     void Image.queryCache([requestUri]).then(
       (hits) => {
@@ -249,7 +255,7 @@ function PresentationProbe() {
   }, [mode, requestUri]);
 
   async function warm() {
-    const prefetched = await Image.prefetch(requestUri);
+    const prefetched = androidControls ? null : await Image.prefetch(requestUri);
     const hits = await Image.queryCache([requestUri]);
     const result = hits[requestUri] ?? "miss";
     report("presentation-warm", { mode, prefetched, result, uri: requestUri });
@@ -282,6 +288,7 @@ function PresentationProbe() {
     setCache(null);
     setPrepared(false);
     setMounted(false);
+    setReplaced(false);
     setStatus("idle");
     setPulse("waiting");
   }
@@ -290,7 +297,7 @@ function PresentationProbe() {
   const raw = mode.startsWith("raw-");
   const layered = mode.startsWith("raw-layer-");
   const reuse = mode.startsWith("reuse-");
-  const shouldWarm = mode !== "pulse" && mode !== "cold";
+  const shouldWarm = mode !== "pulse" && mode !== "cold" && mode !== "error";
   const marker = control
     ? colors[pulse === "pulsePink" ? "pulseMarker" : pulse]
     : colors[mounted ? "live" : "waiting"];
@@ -298,23 +305,35 @@ function PresentationProbe() {
     <View style={styles.screen} onLayout={measure}>
       <Text>Avatar presentation probe</Text>
       <View style={frameStyles.controls}>
-        {[
-          ["pulse", "Single frame"],
-          ["cold", "Cold"],
-          ["default", "Default"],
-          ["cached", "Cache only"],
-          ["raw-default", "Image default"],
-          ["raw-cached", "Image cache only"],
-          ["reuse-default", "Remount default"],
-          ["reuse-cached", "Remount cache only"],
-          ...(layerControls
-            ? [
-                ["alpha", "Avatar alpha"],
-                ["raw-layer-default", "Layered Image"],
-                ["raw-layer-alpha", "Layered alpha"],
-              ]
-            : []),
-        ].map(([id, text]) => (
+        {(androidControls
+          ? [
+              ["pulse", "Single frame"],
+              ["cold", "Cold"],
+              ["error", "Error"],
+              ["default", "Default"],
+              ["cached", "Cache only"],
+              ["raw-default", "Image default"],
+              ["alpha", "Avatar alpha"],
+              ["raw-layer-alpha", "Layered alpha"],
+            ]
+          : [
+              ["pulse", "Single frame"],
+              ["cold", "Cold"],
+              ["default", "Default"],
+              ["cached", "Cache only"],
+              ["raw-default", "Image default"],
+              ["raw-cached", "Image cache only"],
+              ["reuse-default", "Remount default"],
+              ["reuse-cached", "Remount cache only"],
+              ...(layerControls
+                ? [
+                    ["alpha", "Avatar alpha"],
+                    ["raw-layer-default", "Layered Image"],
+                    ["raw-layer-alpha", "Layered alpha"],
+                  ]
+                : []),
+            ]
+        ).map(([id, text]) => (
           <Pressable
             testID={`case-${id}`}
             key={id}
@@ -392,6 +411,19 @@ function PresentationProbe() {
       >
         <Text>Start presentation</Text>
       </Pressable>
+      {androidControls && (
+        <Pressable
+          testID="replace-presentation-source"
+          style={styles.action}
+          disabled={mode !== "default" || status !== "loaded" || replaced}
+          onPress={() => {
+            mark("presentation-replacement");
+            setReplaced(true);
+          }}
+        >
+          <Text>Replace source</Text>
+        </Pressable>
+      )}
       <View style={styles.tile}>
         {reuse && cache ? (
           <Avatar.Root key={mode}>
@@ -430,6 +462,8 @@ function PresentationProbe() {
           bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
           mode,
           cache,
+          decodedLookup:
+            typeof NativeModules.RnbaseAvatarImageCache?.hasDecodedNetworkImage === "function",
           prepared,
           mounted,
           status,
@@ -438,6 +472,7 @@ function PresentationProbe() {
           geometry,
           window: { width: dimensions.width, height: dimensions.height },
           uri: requestUri,
+          activeUri,
         })}
       >
         {mode} {cache ?? "unqueried"} {status} {pulse}

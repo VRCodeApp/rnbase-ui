@@ -5,9 +5,10 @@ fixture=$(cd "$(dirname "$0")" && pwd)
 app=${1:?Usage: stage.sh app seed archives commit [image-port] [layer-controls]}
 port=${5:-18944}
 layer_controls=disabled
-if [[ ${6:-} == layer-controls ]]; then
-  layer_controls=enabled
-fi
+case ${6:-} in
+  layer-controls) layer_controls=enabled ;;
+  android) layer_controls=android ;;
+esac
 node -e 'const port = Number(process.argv[1]); if (!Number.isInteger(port) || port < 1024 || port > 65535) process.exit(1)' "$port"
 bash "$fixture/../upstream-e2e/stage.sh" "$app" "${2:?Provide the retained App seed}" \
   "${3:?Provide both packed archives}" "${4:?Provide their source commit}"
