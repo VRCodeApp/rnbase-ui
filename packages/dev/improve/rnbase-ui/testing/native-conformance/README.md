@@ -21,7 +21,7 @@ The native adapters use actual press, text-change, focus, blur, and image events
 
 The unfiltered gate compares actual Jest results with every harness mapping. Missing, extra, duplicate, skipped, and pending cases fail the audit. Test failures keep their original Jest diagnostics. Each run uses its own temporary generation directory. Jest starts in UTC to match upstream's unit command for the date-fns and Luxon fixtures.
 
-The [iOS collection replay](../device/collections/README.md) checks native Autocomplete scroll offsets and Combobox chip focus on an iOS simulator using the built public packages.
+The [collection device replay](../device/collections/README.md) checks native Autocomplete scroll offsets and Combobox chip focus on Android and iOS using the built public packages.
 
 ## Coverage at the upstream revision
 

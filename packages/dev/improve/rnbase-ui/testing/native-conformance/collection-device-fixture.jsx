@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  findNodeHandle,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { Autocomplete } from "@rnbase-ui/react/autocomplete";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { PortalHost } from "@rnbase-ui/react/host";
@@ -10,6 +19,7 @@ const filteringItems = items.map((_, index) =>
   index < 25 ? `alpha-${index}` : `beta-${index - 25}`,
 );
 const eventIds = new WeakMap();
+const android = Platform.OS === "android";
 let nextEventId = 0;
 
 function eventId(event) {
@@ -116,7 +126,7 @@ function AutocompleteScenario({ scenario }) {
         <Button id="prime-scroll" onPress={primeScroll}>
           Set scroll offsets
         </Button>
-        {inline && (
+        {inline && !android && (
           <Button
             id="dispatch-down"
             onPress={() => {
@@ -181,6 +191,18 @@ function AutocompleteScenario({ scenario }) {
               onKeyPress={({ nativeEvent }) => {
                 record("inputKeyPress", { key: nativeEvent.key, event: eventId(nativeEvent) });
               }}
+              {...(android && {
+                onKeyDown({ key, nativeEvent }) {
+                  record("inputKeyDown", {
+                    key,
+                    nativeKey: nativeEvent.key,
+                    focusedTag: nativeEvent.focusedTag,
+                    editorTag: findNodeHandle(input.current),
+                    focused: input.current.isFocused(),
+                    event: eventId(nativeEvent),
+                  });
+                },
+              })}
               render={(props) => {
                 inputKeyPress.current = props.onKeyPress;
                 return <TextInput {...props} />;
@@ -222,6 +244,7 @@ function ChipScenario({ scenario }) {
   });
   const closes = useRef(0);
   const focusableHost = scenario === "focusable-chip";
+  const hardwareFocus = scenario === "android-chip";
 
   return (
     <>
@@ -291,6 +314,7 @@ function ChipScenario({ scenario }) {
               testID="chip-apple"
               accessibilityLabel="Apple chip"
               style={styles.chip}
+              {...(hardwareFocus && { tabIndex: 0 })}
               render={focusableHost ? <TextInput defaultValue="apple" /> : undefined}
               onFocus={(event) =>
                 record(
@@ -298,6 +322,10 @@ function ChipScenario({ scenario }) {
                   {
                     event: eventId(event.nativeEvent),
                     ownTarget: event.target === event.currentTarget,
+                    ...(hardwareFocus && {
+                      nativeTag: event.nativeEvent.target,
+                      chipTag: findNodeHandle(apple.current),
+                    }),
                   },
                   { chip: true },
                 )
@@ -328,6 +356,7 @@ export default function App() {
           ["inline", "Inline scroll"],
           ["stock-chip", "Stock chip"],
           ["focusable-chip", "TextInput chip"],
+          ...(android ? [["android-chip", "Android chip"]] : []),
         ].map(([id, name]) => (
           <Button
             key={id}

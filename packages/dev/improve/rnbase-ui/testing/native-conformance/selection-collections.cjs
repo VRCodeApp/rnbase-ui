@@ -1527,7 +1527,7 @@ behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
   title: "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
   remaining:
-    "The iOS collection replay verifies native focus transfer and popup dismissal with a TextInput-rendered chip. On iOS 27.2 with React Native 0.88.1 Fabric, a stock chip View focus request leaves the editor focused and the popup open.",
+    "The Android collection replay verifies native Tab focus and dismissal on a stock chip View with a public tab stop. The iOS replay verifies native focus and dismissal with a TextInput-rendered chip. On iOS 27.2 with React Native 0.88.1 Fabric, a stock chip View focus request leaves the editor focused and the popup open.",
 });
 const [typingScrollCase, inlineScrollCase] =
   dedicatedCases["autocomplete/root/AutocompleteRoot.test.tsx"][
@@ -1544,7 +1544,7 @@ behaviorResiduals.push(
     file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
     title: inlineScrollCase,
     remaining:
-      "The iOS collection replay verifies the native scroll offsets after twenty ArrowDown events delivered to the mounted editor handler. iOS hardware ArrowDown delivery remains unverified.",
+      "The Android collection replay verifies twenty OS ArrowDown events, the corresponding highlights, and native scroll offsets. The iOS replay verifies the offsets after events delivered to the mounted editor handler. iOS hardware ArrowDown delivery remains unverified.",
   },
 );
 behaviorResiduals.push({

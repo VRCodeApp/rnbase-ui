@@ -22,7 +22,7 @@ shasum -a 256 rnbase-ui-*.tgz > package-sha256.txt
 
 template=$(npm pack --silent @react-native-community/template@0.88.1)
 tar -xzf "$template" --strip-components=2 \
-  package/template/{ios,Gemfile,index.js,app.json,babel.config.js}
+  package/template/{android,ios,Gemfile,index.js,app.json,babel.config.js}
 mv ios/_xcode.env ios/.xcode.env
 cp "$fixture/metro.config.cjs.template" metro.config.js
 cp "$fixture/package.template.json" package.json
