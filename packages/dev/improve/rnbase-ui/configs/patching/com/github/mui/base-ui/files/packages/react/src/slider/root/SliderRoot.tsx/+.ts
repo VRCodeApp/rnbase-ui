@@ -10,7 +10,10 @@ export default definePatch({
 import { useNativeSliderFocus } from './useNativeSliderFocus.native';
 import { useNativeValueForm } from './useNativeValueForm.native';`,
     );
-    replace("areValuesEqual(newValue, valueUnwrapped)", "areValuesEqual(newValue, fieldValue)");
+    replace(
+      "areValuesEqual(newValue, valueUnwrapped)",
+      "areValuesEqual(newValue, details.reason === REASONS.trackPress ? valueUnwrapped : fieldValue)",
+    );
     replace(`const EventConstructor = nativeEvent.constructor as typeof Event;`);
     replace(
       "const clonedEvent = new EventConstructor(nativeEvent.type, nativeEvent);",

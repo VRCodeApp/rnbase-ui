@@ -6,6 +6,7 @@ const controlPath = "slider/control/SliderControl.test.tsx";
 const keyboardFixture = "slider-keyboard.native.test.tsx";
 const behaviorFixture = "slider-behavior.native.test.tsx";
 const focusFixture = "slider-focus.native.test.tsx";
+const gestureAndLayoutFixture = "slider-remaining.native.test.tsx";
 
 const root = "<Slider.Root />";
 const thumb = "<Slider.Thumb />";
@@ -132,9 +133,53 @@ const thumbStacking = path(
   "stacking order",
   "keeps the most recently active thumb on top after focus moves away",
 );
+const rootAria = path(root, "ARIA attributes", "has the correct aria attributes");
+const orientation = path(root, "prop: orientation", "sets the `aria-orientation` attribute");
+const pointerFocus = inSuite(path(root, "events"), [
+  "should focus the slider when touching",
+  "should focus the slider when dragging",
+]);
+const dragStyling = path(
+  root,
+  "dragging state",
+  "should apply data-dragging for dragging modality",
+);
+const valueText = path(
+  thumb,
+  "ARIA attributes",
+  "formats aria-valuetext with en-US until hydrated, then with the runtime locale",
+);
+const [restoresFocus, focusTarget] = inSuite(path(thumb, "events", "focus and blur"), [
+  "does not emit extra blur and focus events when restoring focus-visible",
+  "forwards focus and blur to the input so `currentTarget` is the input",
+]);
+const thumbTraversal = inSuite(path(thumb, "prop: tabIndex"), [
+  "does not apply tabIndex to the thumb element by default",
+  "can be removed from the tab sequence",
+]);
+const inputRef = path(thumb, "prop: inputRef", "can focus the input element");
+const children = inSuite(path(thumb, "prop: children"), [
+  "renders the nested input as a sibling to children",
+  "renders the nested input when using the short form render prop",
+  "renders the nested input when using the long form render prop",
+]);
+const beforePaint = inSuite(path(alignment, "updates inset positions before the next paint"), [
+  "after the control resizes",
+  "after the slider is shown again",
+]);
+const valuePath = "slider/value/SliderValue.test.tsx";
+const associatedValue = path("<Slider.Value />", "associates the output with every thumb input");
 
 const dedicatedCases = {
   [rootPath]: {
+    [gestureAndLayoutFixture]: [
+      rootAria,
+      orientation,
+      ...pointerFocus,
+      path(root, "dragging state", "should not apply data-dragging for click modality"),
+      dragStyling,
+      path(change, "is called even if the $name did not change"),
+    ],
     "slider-contacts.native.test.tsx": [
       path(commit, "commits a real touch track tap"),
       path(
@@ -194,6 +239,20 @@ const dedicatedCases = {
     ],
   },
   [thumbPath]: {
+    [gestureAndLayoutFixture]: [
+      valueText,
+      restoresFocus,
+      focusTarget,
+      ...thumbTraversal,
+      inputRef,
+      ...children,
+      ...inSuite(alignment, [
+        "hides the thumb when min and max become equal",
+        "moves the indicator end to a thumb that becomes the last thumb ($name)",
+        "moves the indicator start to a thumb that becomes the first thumb",
+      ]),
+      ...beforePaint,
+    ],
     [focusFixture]: [...thumbFocus, ...thumbFocusCallbacks, thumbStacking],
     [keyboardFixture]: inSuite(path(thumb, "prop: onKeyDown"), [
       "forwards key events that the slider does not handle",
@@ -235,6 +294,18 @@ const dedicatedCases = {
     ],
   },
   [indicatorPath]: { [keyboardFixture]: [indicatorTitle] },
+  [valuePath]: { [gestureAndLayoutFixture]: [associatedValue] },
+  "slider/utils/resolveThumbCollision.test.ts": {
+    [gestureAndLayoutFixture]: inSuite("resolveThumbCollision", [
+      "keeps pushed thumbs in place when moving backward in push mode",
+      "maintains swap continuity with minimum steps when provided current and initial values",
+      "does not swap before reaching neighbour value with minimum steps",
+      "swaps once reaching the neighbour value with minimum steps",
+      "does not swap backward before reaching neighbour value with minimum steps",
+      "swaps backward once reaching the neighbour value with minimum steps",
+      "does not move the clamped neighbour when swapping across with minimum steps",
+    ]),
+  },
   [labelPath]: {
     [behaviorFixture]: inSuite(label, [
       "focuses the registered thumb when composed within a Field",
@@ -261,6 +332,66 @@ const inputDispatch =
 const validationState =
   "Native error content and the thumb's data-invalid state preserve the validity transitions. The original aria-invalid projection on the nested HTML range input is browser-specific.";
 const behaviorResiduals = [
+  ...residual(
+    rootPath,
+    [rootAria],
+    "Checks the adjustable host's accessible labeling, value range and text, and the configured step through a native accessibility action. The original nested range input's HTML attributes remain browser-only.",
+  ),
+  ...residual(
+    rootPath,
+    [orientation],
+    "Checks the vertical data orientation and contact geometry. React Native's adjustable accessibility role has no `aria-orientation` projection.",
+  ),
+  ...residual(
+    rootPath,
+    pointerFocus,
+    "Checks the focus command from the responder interaction on the registered adjustable host. Actual device focus delivery and browser activeElement remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [dragStyling],
+    "Checks the flag after measured responder movement and its removal at release. The browser's three touchmove sample threshold remains specific to its event sequence.",
+  ),
+  ...residual(
+    thumbPath,
+    [valueText],
+    "Checks the same value and format with one explicit locale before and another after a native rerender. The implicit locale change at browser hydration remains unverified.",
+  ),
+  ...residual(
+    thumbPath,
+    [restoresFocus],
+    "Checks that a key after a track gesture and retained focus adds no callbacks or imperative focus commands. Browser :focus-visible and device keyboard focus delivery remain unverified.",
+  ),
+  ...residual(
+    thumbPath,
+    [focusTarget],
+    "Checks currentTarget on the adjustable host for delivered focus and blur. The inner HTML range input and browser Tab delivery are browser-specific.",
+  ),
+  ...residual(
+    thumbPath,
+    thumbTraversal,
+    "Checks default focus eligibility and the explicit tabIndex opt-out on the native adjustable host. Actual hardware traversal remains unverified.",
+  ),
+  ...residual(
+    thumbPath,
+    [inputRef],
+    "Checks that inputRef exposes the registered adjustable host and can issue focus through it. Physical focus and browser activeElement remain unverified.",
+  ),
+  ...residual(
+    thumbPath,
+    children,
+    "Checks that rendered children and the adjustable role coexist for each render shape. The original hidden HTML input is browser-specific.",
+  ),
+  ...residual(
+    thumbPath,
+    beforePaint,
+    "Checks inset offsets immediately after delivering layout for the resize or reveal. Relative timing against a physical native paint and the browser animation-frame sequence remain unverified.",
+  ),
+  ...residual(
+    valuePath,
+    [associatedValue],
+    "Checks distinct thumb IDs and the live value text for both thumbs. React Native has no counterpart for the HTML output element's for attribute.",
+  ),
   ...residual(
     rootPath,
     [path(commit, "commits a real touch track tap")],

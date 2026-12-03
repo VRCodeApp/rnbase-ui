@@ -1,6 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { View } from "react-native";
+import { Modal, View } from "react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
@@ -27,6 +27,23 @@ async function enterCode(text: string) {
 
 describe("<OTPField.Root />", () => {
   describe("value handling", () => {
+    describe("prop: validationType", () => {
+      describe("built-in filtering", () => {
+        it("applies single-character validation to each visible slot", async () => {
+          const onValueInvalid = jest.fn();
+          await render(<Example validationType="alphanumeric" onValueInvalid={onValueInvalid} />);
+          for (const slot of slots()) expect(slot).toHaveProp("pattern", "[a-zA-Z0-9]{1}");
+          await enterCode("A");
+          await fireEvent(slots()[1]!, "change", { nativeEvent: { text: "!", eventCount: 1 } });
+          expect(slots().map((slot) => slot.props.value)).toEqual(["A", "", "", "", "", ""]);
+          expect(onValueInvalid).toHaveBeenCalledWith(
+            "!",
+            expect.objectContaining({ reason: "input-change" }),
+          );
+        });
+      });
+    });
+
     it("clamps an overlong default value to the rendered slot count", async () => {
       const submit = jest.fn();
       await render(
@@ -79,6 +96,23 @@ describe("<OTPField.Root />", () => {
   });
 
   describe("prop: mask", () => {
+    describe("slot overrides", () => {
+      it("allows overriding the input type on individual slots", async () => {
+        const { rerender } = await render(
+          <OTPField.Root length={1} mask>
+            <OTPField.Input testID="slot-0" type="tel" />
+          </OTPField.Root>,
+        );
+        expect(slots()[0]?.props.secureTextEntry).toBeUndefined();
+        await rerender(
+          <OTPField.Root length={1} mask>
+            <OTPField.Input testID="slot-0" />
+          </OTPField.Root>,
+        );
+        expect(slots()[0]).toHaveProp("secureTextEntry", true);
+      });
+    });
+
     describe("native masking", () => {
       it("renders password slot inputs when enabled", async () => {
         await render(<Example defaultValue="123" mask />);
@@ -119,6 +153,68 @@ describe("<OTPField.Root />", () => {
     });
 
     describe("prop: autoSubmit", () => {
+      it.each([
+        { name: "the root is portaled through render", root: true },
+        { name: "the inputs are portaled", root: false },
+      ])("submits the hidden input form when $name", async ({ root }) => {
+        const submit = jest.fn();
+        await render(
+          <Form onFormSubmit={submit}>
+            {root ? (
+              <Example
+                autoSubmit
+                render={(props) => (
+                  <Modal visible>
+                    <View {...props} />
+                  </Modal>
+                )}
+              />
+            ) : (
+              <OTPField.Root length={6} autoSubmit>
+                <Modal visible>
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <OTPField.Input key={index} testID={`slot-${index}`} />
+                  ))}
+                </Modal>
+              </OTPField.Root>
+            )}
+          </Form>,
+        );
+        await enterCode("123456");
+        expect(
+          slots()
+            .map((slot) => slot.props.value)
+            .join(""),
+        ).toBe("123456");
+        expect(submit).toHaveBeenCalledTimes(1);
+        expect(submit).toHaveBeenCalledWith({}, expect.anything());
+      });
+
+      it("keeps the completed value when the owning form has no requestSubmit method", async () => {
+        const complete = jest.fn();
+        const unrelatedSubmit = jest.fn();
+        await render(
+          <>
+            <Form onFormSubmit={unrelatedSubmit} />
+            <View accessibilityLabel="verification">
+              <Example name="otp" autoSubmit onValueComplete={complete} />
+            </View>
+          </>,
+        );
+        await enterCode("123456");
+        expect(
+          slots()
+            .map((slot) => slot.props.value)
+            .join(""),
+        ).toBe("123456");
+        expect(complete).toHaveBeenCalledTimes(1);
+        expect(complete).toHaveBeenCalledWith(
+          "123456",
+          expect.objectContaining({ reason: "input-change" }),
+        );
+        expect(unrelatedSubmit).not.toHaveBeenCalled();
+      });
+
       it("submits its own form when an unscoped control in another form mounts later", async () => {
         const submit = jest.fn();
         const otherSubmit = jest.fn();

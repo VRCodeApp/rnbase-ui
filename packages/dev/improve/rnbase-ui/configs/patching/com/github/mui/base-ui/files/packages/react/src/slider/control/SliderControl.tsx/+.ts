@@ -118,7 +118,7 @@ function getChangedContact(event: Touch, identifier: number) {
           "const { disabled",
           `const root = useSliderRootContext();
 
-const { layout, setLayout, thumbs } = useNativeSliderLayout();
+const { layout, setLayout, thumbs, focus } = useNativeSliderLayout();
 
 const { setTouched } = useFieldRootContext();`,
         );
@@ -193,8 +193,10 @@ const updateValue = useStableCallback(
         root.minStepsBetweenValues,
       );
       const nextValues = Array.isArray(result.value) ? result.value : [result.value];
+      const unchangedMove = reason !== REASONS.trackPress && areArraysEqual(nextValues, gesture.previous);
       if (
-        areArraysEqual(nextValues, gesture.previous) ||
+        (unchangedMove && !result.didSwap) ||
+        (result.didSwap && thumbs.get(result.thumbIndex)?.disabled) ||
         !validateMinimumDistance(nextValues, root.step, root.minStepsBetweenValues) ||
         nextValues.some(
           (value, index) => thumbs.get(index)?.disabled && value !== gesture.previous[index],
@@ -202,24 +204,26 @@ const updateValue = useStableCallback(
       ) {
         return;
       }
-      const value = root.isArrayValue ? nextValues : nextValues[0];
-      const applied = root.setValue(
-        value,
-        createChangeEventDetails(reason, event as unknown as TouchEvent, undefined, {
-          activeThumbIndex: result.thumbIndex,
-        }),
-      );
-      if (applied) {
+      // At the swap threshold the active role can change even though both values stay put.
+      if (!unchangedMove) {
+        const value = root.isArrayValue ? nextValues : nextValues[0];
+        if (!root.setValue(
+          value,
+          createChangeEventDetails(reason, event as unknown as TouchEvent, undefined, {
+            activeThumbIndex: result.thumbIndex,
+          }),
+        )) return;
         gesture.previous = nextValues;
         gesture.change = value;
         gesture.reason = reason;
-        gesture.index = result.thumbIndex;
-        if (result.didSwap && !thumbs.has(result.thumbIndex)) {
-          gesture.centerOffset = 0;
-        }
-        root.setActive(gesture.index);
         setTouched(true);
       }
+      gesture.index = result.thumbIndex;
+      if (result.didSwap) {
+        if (!thumbs.has(result.thumbIndex)) gesture.centerOffset = 0;
+        focus.requestThumbFocus(result.thumbIndex);
+      }
+      root.setActive(gesture.index);
     },
   );
 
@@ -259,6 +263,7 @@ const start = useStableCallback((gesture: Gesture, offset: number) => {
         }
       }
       root.setActive(gesture.index);
+      focus.requestThumbFocus(gesture.index);
       if (!pressedThumb) updateValue(gesture, pageCoordinate, gesture.touch, REASONS.trackPress);
     }
   });
@@ -314,7 +319,8 @@ const props: React.ComponentProps<typeof View> = {
       if (coordinate === gesture.lastCoordinate) return;
       gesture.lastCoordinate = coordinate;
       if (gesture.index >= 0) {
-        root.setDragging(true);
+        // A tap can include one point of movement before release.
+        if (Math.abs(coordinate - page(gesture.touch)) > 1) root.setDragging(true);
         updateValue(gesture, coordinate, event.nativeEvent, REASONS.drag);
       }
     },

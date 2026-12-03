@@ -1298,6 +1298,16 @@ const dedicatedCases = {
   },
   "otp-field/input/OTPFieldInput.test.tsx": {
     "otp-input.native.test.tsx": [
+      "<OTPField.Input /> › reports characters rejected from a committed IME composition",
+      "<OTPField.Input /> › does not commit a composition that ends after the field becomes $prop",
+      "<OTPField.Input /> › selects the slot value on mousedown",
+      "<OTPField.Input /> › allows a composed focus handler to prevent internal focus state",
+      "<OTPField.Input /> › allows a composed blur handler to preserve internal focus state",
+      "<OTPField.Input /> › keeps arrow and home/end navigation working in readonly mode",
+      "<OTPField.Input /> › blocks Delete and Backspace from changing the value in readonly mode",
+      "<OTPField.Input /> › blocks paste from changing the value in readonly mode",
+      "<OTPField.Input /> › allows tabbing out of the field from the active slot",
+      "<OTPField.Input /> › applies the Field label to every slot",
       "<OTPField.Input /> › moves focus with arrow keys",
       "<OTPField.Input /> › moves focus with arrow keys in RTL",
       "<OTPField.Input /> › moves focus to the field boundary with %s",
@@ -1328,6 +1338,21 @@ const dedicatedCases = {
   },
   "otp-field/root/OTPFieldRoot.test.tsx": {
     "otp-input.native.test.tsx": [
+      "<OTPField.Root /> › value handling › prop: onValueInvalid › fires `input-paste` when pasted text is normalized before the OTP value updates",
+      "<OTPField.Root /> › value handling › prop: onValueInvalid › fires `input-paste` when custom normalization removes characters after built-in validation",
+      "<OTPField.Root /> › value handling › prop: onValueComplete › fires `input-paste` when pasting completes the OTP",
+      "<OTPField.Root /> › value handling › prop: onValueComplete › fires `input-paste` when a complete paste replaces a complete OTP",
+      "<OTPField.Root /> › value handling › prop: onValueComplete › fires `input-paste` when pasting into a middle slot completes the OTP",
+      "<OTPField.Root /> › Field › associates Field.Label with the first slot",
+      "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
+      "<OTPField.Root /> › interactions › external value changes › keeps focus on the tab stop when leading slots unmount as the value is cleared",
+      "<OTPField.Root /> › interactions › external value changes › accepts typing and Backspace after a controlled clear while focused",
+      "<OTPField.Root /> › Form › accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared",
+      "<OTPField.Root /> › Form › handles password manager autofill through the hidden input",
+      "<OTPField.Root /> › Form › composes validation and custom normalization during hidden input autofill",
+      "<OTPField.Root /> › Form › ignores hidden-input autofill when $lockState inside Field",
+      "<OTPField.Root /> › Form › ignores hidden-input autofill when $lockState outside Field",
+      "<OTPField.Root /> › [data-focused] without a blur event › is kept when a previously focused slot unmounts after focus moves to a sibling",
       "<OTPField.Root /> › Field › validates the latest value only after focus leaves the OTP field in onBlur mode",
       "<OTPField.Root /> › value handling › prop: normalizeValue › composes with built-in validation and advances focus",
       "<OTPField.Root /> › value handling › prop: normalizeValue › composes built-in validation and custom normalization from a non-first slot",
@@ -1348,6 +1373,10 @@ const dedicatedCases = {
       "<OTPField.Root /> › value handling › updates the rendered value in controlled mode",
     ],
     "otp-form.native.test.tsx": [
+      "<OTPField.Root /> › value handling › prop: validationType › built-in filtering › applies single-character validation to each visible slot",
+      "<OTPField.Root /> › prop: mask › slot overrides › allows overriding the input type on individual slots",
+      "<OTPField.Root /> › Form › prop: autoSubmit › submits the hidden input form when $name",
+      "<OTPField.Root /> › Form › prop: autoSubmit › keeps the completed value when the owning form has no requestSubmit method",
       "<OTPField.Root /> › value handling › clamps an overlong default value to the rendered slot count",
       "<OTPField.Root /> › Field › applies the Field description to the group",
       "<OTPField.Root /> › accessibility › forwards root `aria-describedby` to the group",
@@ -1410,6 +1439,18 @@ const dedicatedCases = {
       "<NumberField /> › prop: defaultValue › should accept a number value",
       "<NumberField /> › prop: value › should accept a number value that can change over time",
       "<NumberField /> › prop: value › should accept a `null` value",
+    ],
+  },
+  "otp-field/input/OTPFieldInput.android.test.tsx": {
+    "otp-input.native.test.tsx": [
+      "<OTPField.Input /> Android › commits each change during an IME composition",
+    ],
+  },
+  "otp-field/utils/otp.test.ts": {
+    "otp-input.native.test.tsx": [
+      "otp utils › applies custom normalization after built-in validation",
+      "otp utils › returns an empty string for negative lengths",
+      "otp utils › leaves the value unchanged when removing an out-of-bounds index",
     ],
   },
   "slider/root/SliderRoot.test.tsx": {
@@ -1548,6 +1589,158 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...[
+    [
+      "reports characters rejected from a committed IME composition",
+      "Checks rejected text, callback reason and focus after delivery. The native TextInput event does not expose the composition-end boundary.",
+    ],
+    [
+      "does not commit a composition that ends after the field becomes $prop",
+      "Both lock states reject the final delivered text. Native TextInput does not expose the intermediate composition phase.",
+    ],
+    [
+      "selects the slot value on mousedown",
+      "Checks full-slot selection after native focus is delivered. Physical mouse and selection delivery remain unverified.",
+    ],
+    [
+      "allows a composed focus handler to prevent internal focus state",
+      "Checks that the delivered focus event reaches the consumer and the field does not mark itself focused. Physical focus delivery remains unverified.",
+    ],
+    [
+      "allows a composed blur handler to preserve internal focus state",
+      "Checks that the delivered blur and outside focus preserve internal focus state. Physical focus traversal remains unverified.",
+    ],
+    [
+      "keeps arrow and home/end navigation working in readonly mode",
+      "Checks the original key sequence and focus commands at the native TextInput handler. The read-only hardware bridge and physical focus delivery remain device checks.",
+    ],
+    [
+      "blocks Delete and Backspace from changing the value in readonly mode",
+      "Checks the original delete keys, unchanged code and retained focus at the native event boundary. Hardware dispatch remains unverified.",
+    ],
+    [
+      "blocks paste from changing the value in readonly mode",
+      "Checks rejection of the same text payload and retained focus. Native clipboard delivery and paste provenance remain unverified.",
+    ],
+    [
+      "allows tabbing out of the field from the active slot",
+      "Checks that the native key handler leaves Tab alone and delivered focus can exit. Physical Tab traversal remains unverified.",
+    ],
+    [
+      "applies the Field label to every slot",
+      "Checks every slot's native label IDs and the group description split. Assistive technology announcements remain a device check.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/otp-field/input/OTPFieldInput.test.tsx",
+    title: "<OTPField.Input /> › " + title,
+    remaining,
+  })),
+  ...[
+    [
+      "commits each change during an IME composition",
+      "Checks the original edit and focus transfer in the Android-configured React Native renderer. TextInput does not expose composition-start or composition-end, and no Android IME delivered this event.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/otp-field/input/OTPFieldInput.android.test.tsx",
+    title: "<OTPField.Input /> Android › " + title,
+    remaining,
+  })),
+  ...[
+    [
+      "value handling › prop: onValueInvalid › fires `input-paste` when pasted text is normalized before the OTP value updates",
+      "Checks rejection, normalization, and callback order. Native TextInput reports input-change without clipboard provenance.",
+    ],
+    [
+      "value handling › prop: onValueInvalid › fires `input-paste` when custom normalization removes characters after built-in validation",
+      "Checks original custom filtering and callback order. Native TextInput reports input-change without clipboard provenance.",
+    ],
+    [
+      "value handling › prop: onValueComplete › fires `input-paste` when pasting completes the OTP",
+      "Checks completion and its value. Native TextInput reports input-change without clipboard provenance.",
+    ],
+    [
+      "value handling › prop: onValueComplete › fires `input-paste` when a complete paste replaces a complete OTP",
+      "Checks all original edit values, deduplication, and initial completion. The browser re-completes on each paste, which native TextInput cannot distinguish from a change.",
+    ],
+    [
+      "value handling › prop: onValueComplete › fires `input-paste` when pasting into a middle slot completes the OTP",
+      "Checks the original middle-slot text and completed value. Native TextInput reports input-change without clipboard provenance.",
+    ],
+    [
+      "Field › associates Field.Label with the first slot",
+      "Checks native label IDs, accessible name, and the first-slot focus command. HTML for and physical focus delivery remain platform assertions.",
+    ],
+    [
+      "prop: readOnly › tracks focus state when a readonly slot receives focus",
+      "Checks internal state from delivered focus and blur on a non-editable native host. RNTL filters those events, so device delivery remains unverified.",
+    ],
+    [
+      "interactions › external value changes › keeps focus on the tab stop when leading slots unmount as the value is cleared",
+      "Checks the original retained and removed keys and the focus command for the first remaining slot. Native TextInput does not expose the browser tab stop.",
+    ],
+    [
+      "interactions › external value changes › accepts typing and Backspace after a controlled clear while focused",
+      "Checks all original values, timer, and focus transitions at the renderer boundary. Physical key and focus delivery remain device checks.",
+    ],
+    [
+      "Form › accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared",
+      "Checks the complete replacement and last-slot focus command. Native TextInput has no hidden field or whole-code clear notification.",
+    ],
+    [
+      "Form › handles password manager autofill through the hidden input",
+      "Checks the original text, matching reason, normalization, sequence, and final focus command on the visible TextInput. Password manager and OS delivery remain unverified.",
+    ],
+    [
+      "Form › composes validation and custom normalization during hidden input autofill",
+      "Checks the original payload, normalized text, reason, and callbacks at the native event boundary. OS autofill delivery remains unverified.",
+    ],
+    [
+      "Form › ignores hidden-input autofill when $lockState inside Field",
+      "Checks both lock states and retains the original server error when the native text payload arrives. OS autofill delivery remains unverified.",
+    ],
+    [
+      "Form › ignores hidden-input autofill when $lockState outside Field",
+      "Checks both lock states, callback suppression and values without Field. OS autofill delivery remains unverified.",
+    ],
+    [
+      "[data-focused] without a blur event › is kept when a previously focused slot unmounts after focus moves to a sibling",
+      "Checks retained native focus state when the previously focused host detaches. Physical focus handoff remains unverified.",
+    ],
+    [
+      "value handling › prop: validationType › built-in filtering › applies single-character validation to each visible slot",
+      "Checks the projected pattern and real component rejection on a visible slot. React Native has no browser pattern-validation engine.",
+    ],
+    [
+      "prop: mask › slot overrides › allows overriding the input type on individual slots",
+      "Checks that type tel overrides secure entry on the one masked slot and the default restores it. HTML type is browser-only and the on-device keyboard layout was not exercised.",
+    ],
+    [
+      "Form › prop: autoSubmit › submits the hidden input form when $name",
+      "Both original branches submit from a native Modal, preserving Form context. DOM portal ownership and the hidden input are browser-specific.",
+    ],
+    [
+      "Form › prop: autoSubmit › keeps the completed value when the owning form has no requestSubmit method",
+      "Checks completion with no registered native submit owner. The browser-specific missing requestSubmit method has no native equivalent.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/otp-field/root/OTPFieldRoot.test.tsx",
+    title: "<OTPField.Root /> › " + title,
+    remaining,
+  })),
+  ...[
+    [
+      "applies custom normalization after built-in validation",
+      "Checks original filtered input before the custom normalizer and final output. The public component can invoke the normalizer on registration and controlled value updates, so the private single-call count remains unverified.",
+    ],
+    [
+      "leaves the value unchanged when removing an out-of-bounds index",
+      "Checks the original value and index by delivering Delete to the previously focused slot after a controlled shrink. Native OS dispatch to the stale target was not exercised.",
+    ],
+  ].map(([title, remaining]) => ({
+    file: "src/otp-field/utils/otp.test.ts",
+    title: "otp utils › " + title,
+    remaining,
+  })),
   ...[
     "should handle browser autofill",
     "validates the parsed number when handling browser autofill",

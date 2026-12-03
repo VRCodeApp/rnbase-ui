@@ -52,12 +52,6 @@ const behaviorGaps = [
     "unported-behavior",
   ),
   ...gaps(
-    "otp-field/root/OTPFieldRoot.test.tsx",
-    / › Form › .*autofill/,
-    "The browser fills a hidden HTML control; native one-time-code delivery and focus after replacement require a platform-level check.",
-    "unported-behavior",
-  ),
-  ...gaps(
     "checkbox/root/CheckboxRoot.test.tsx",
     /sets the native input state when indeterminate|keeps the native input state when checked changes|sets grouped parent native input state/,
     hiddenInput,
@@ -148,12 +142,6 @@ const behaviorGaps = [
     "Exercises ClipboardEvent.clipboardData availability and exceptions during DOM paste.",
   ),
   ...gaps(
-    "otp-field/root/OTPFieldRoot.test.tsx",
-    /fires `input-paste`/,
-    "The native TextInput change event supplies text without paste provenance, so the input-paste reason is unavailable.",
-    "unported-behavior",
-  ),
-  ...gaps(
     "field/root/FieldRoot.test.tsx",
     / › .*typeMismatch| › .*type mismatch/,
     "Native TextInput does not provide the HTML email validity flag needed for this constraint combination.",
@@ -178,12 +166,6 @@ const behaviorGaps = [
     "field/control/FieldControl.test.tsx",
     /validates when Enter does not implicitly submit the form|validates when a disabled submit button blocks implicit submission|validates the latest value when Enter does not submit the form/,
     "Depends on browser Enter keydown and the HTML form's implicit-submission algorithm. Native TextInput submits through submitEditing and its owning Form.",
-  ),
-  ...gaps(
-    "otp-field/root/OTPFieldRoot.test.tsx",
-    /tracks focus state when a readonly slot receives focus/,
-    "The native renderer's focus dispatch omits the callback for the read-only TextInput, so focus state is unverified.",
-    "unported-behavior",
   ),
   ...gaps(
     "checkbox/root/CheckboxRoot.test.tsx",
@@ -236,32 +218,8 @@ const behaviorGaps = [
   ),
   ...gaps(
     "otp-field/input/OTPFieldInput.test.tsx",
-    /an? (IME )?composition|compositionend/,
+    /commits an IME composition once|ignores keyboard commands while a composition is buffered/,
     nativeComposition,
-    unported,
-  ),
-  ...gaps(
-    "otp-field/input/OTPFieldInput.android.test.tsx",
-    /during an IME composition/,
-    nativeComposition,
-    unported,
-  ),
-  ...gaps(
-    "otp-field/input/OTPFieldInput.test.tsx",
-    /keeps arrow and home\/end navigation working in readonly mode|blocks Delete and Backspace from changing the value in readonly mode|blocks paste from changing the value in readonly mode/,
-    "Read-only slots stay non-editable. Retaining focused hardware navigation and the same deletion and paste focus behavior needs support for non-editable native TextInput hosts.",
-    unported,
-  ),
-  ...gaps(
-    "otp-field/utils/otp.test.ts",
-    /negative lengths|out-of-bounds index/,
-    "Directly calls a private helper with a slot count or index that the public field never exposes.",
-    unported,
-  ),
-  ...gaps(
-    "otp-field/utils/otp.test.ts",
-    /applies custom normalization after built-in validation/,
-    "Asserts the exact invocation count of a private normalizer. The public root also normalizes its value during slot registration.",
     unported,
   ),
   ...gaps(

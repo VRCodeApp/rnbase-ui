@@ -54,6 +54,15 @@ export function useNativeSliderFocus(
     setFocused(true);
   });
 
+  const requestThumbFocus = useStableCallback((index: number) => {
+    for (const [thumb, thumbIndex] of thumbs) {
+      if (thumbIndex === index) {
+        if (focusedThumb.current !== thumb) thumb.focus?.();
+        return;
+      }
+    }
+  });
+
   const blurThumb = useStableCallback((thumb: HTMLElement | null) => {
     if (pendingBlur.current || (focusedThumb.current && focusedThumb.current !== thumb)) return;
     focusedThumb.current = null;
@@ -86,8 +95,8 @@ export function useNativeSliderFocus(
   );
 
   return React.useMemo(
-    () => ({ fieldRef, detachThumb, updateThumb, focusThumb, blurThumb }),
-    [fieldRef, detachThumb, updateThumb, focusThumb, blurThumb],
+    () => ({ fieldRef, detachThumb, updateThumb, focusThumb, blurThumb, requestThumbFocus }),
+    [fieldRef, detachThumb, updateThumb, focusThumb, blurThumb, requestThumbFocus],
   );
 }
 `,

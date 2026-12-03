@@ -108,7 +108,9 @@ const direction = useDirection();
 
 const view = React.useRef<HTMLElement>(null);
 
-const disabled = disabledProp || root.disabled;
+const hidden = root.min >= root.max;
+
+const disabled = disabledProp || root.disabled || hidden;
 
 const isRange = root.values.length > 1;`,
         );
@@ -222,6 +224,7 @@ const defaultText =
         : undefined;
 
 const thumbStyle: ViewStyle = {
+    display: hidden ? "none" : undefined,
     position: "absolute",
     ...(vertical
       ? {
