@@ -242,7 +242,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     addAfter(managerElement, "</NativeInitialFocusContext.Provider>");
     addAfter(
       focusManager.field("name")!,
-      " preserveFocusOnFocusOut={Platform.OS === 'android' && finalFocus === undefined}",
+      " preserveFocusOnFocusOut={Platform.OS === 'android' && (modal === false || finalFocus === undefined)}",
     );
     replace(
       "isHTMLElement(activeTriggerElement) ? activeTriggerElement : undefined",
