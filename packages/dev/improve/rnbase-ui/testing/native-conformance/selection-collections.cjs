@@ -5,7 +5,7 @@ const { collectionSourceEdits, collectionValueSourceEdits } = require("#collecti
 const { collectionBrowserGaps } = require("#collection-gaps");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const { selectKeyboardSource } = require("#select-keyboard-source");
-const { selectScrollSource } = require("#select-scroll-source");
+const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
 const {
   comboboxPortableCases,
   comboboxBrowserGaps,
@@ -343,7 +343,10 @@ const behaviorCases = {
     ],
   },
   "select/filter-root/SelectFilterParts.test.tsx": { portable: true },
-  [selectScrollPath]: { sourceEdits: selectScrollSource },
+  [selectScrollPath]: {
+    sourceEdits: selectScrollSource,
+    exactParameterTitles: selectScrollTitleVariants,
+  },
   "select/group-label/SelectGroupLabel.test.tsx": {
     portable: true,
     sourceEdits: collectionSourceEdits({ groupLabelHostText: "Fruits" }),

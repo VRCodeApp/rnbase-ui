@@ -167,9 +167,8 @@ function behaviorRows(file, source) {
   const path = file.replace(/^src\//, "");
   const family = path.split("/")[0];
   const cases = findAll(source, isTest);
-  const selected = behaviorCases[path]
-    ? new Set(selectedNames(cases, behaviorCases[path], source))
-    : new Set();
+  const selection = behaviorCases[path];
+  const selected = selection ? new Set(selectedNames(cases, selection, source)) : new Set();
   const dedicated = new Map();
   for (const [nativeFile, titles] of Object.entries(dedicatedCases[path] ?? {})) {
     for (const title of titles) {
@@ -203,7 +202,6 @@ function behaviorRows(file, source) {
       ...utility,
     };
     if (selected.has(title)) {
-      const selection = behaviorCases[path];
       const exactTitles = selection.exactParameterTitles?.(node, title, source);
       const variants =
         exactTitles ?? nativeTitleVariants(node, title, source, selection.lowerBrowserGuards);

@@ -1,6 +1,21 @@
 const ts = require("typescript-js");
 const { callName, findAll } = require("#upstream");
 
+function selectScrollTitleVariants(node, title) {
+  if (node.arguments[0]?.text !== "$name") return undefined;
+  const table = node.expression.arguments?.[0];
+  if (!table || !ts.isArrayLiteralExpression(table)) {
+    throw new Error("Expected literal Select.ScrollArrow cases");
+  }
+  return table.elements.map((row) => {
+    const name = row.properties?.find((property) => property.name?.text === "name");
+    if (!name?.initializer || !ts.isStringLiteralLike(name.initializer)) {
+      throw new Error("Expected a literal Select.ScrollArrow case name");
+    }
+    return title.replace(/\$name$/, () => name.initializer.text);
+  });
+}
+
 function selectScrollSource(source) {
   const edits = [
     [
@@ -76,4 +91,4 @@ function selectScrollSource(source) {
   return edits;
 }
 
-module.exports = { selectScrollSource };
+module.exports = { selectScrollSource, selectScrollTitleVariants };
