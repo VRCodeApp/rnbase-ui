@@ -1163,7 +1163,13 @@ const anchorGeometryCases = [
   "flips a capped popup to the larger side when it grows while open",
 ];
 
+const buttonServerRole = "useButton › server-side rendering › should server-side render";
+const buttonServerDisabled = "useButton › server-side rendering › adds disabled attribute";
+
 const dedicatedCases = {
+  [useButton]: {
+    "use-button-server.native.test.tsx": [buttonServerRole, buttonServerDisabled],
+  },
   [useRenderElement]: {
     "use-render-element-class-name.native.test.tsx": renderElementClassCases,
   },
@@ -1491,6 +1497,12 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: `src/${useButton}`,
+    title: buttonServerDisabled,
+    remaining:
+      "The packed native button is disabled in the server snapshot and on a fresh native mount. The browser HTMLButtonElement disabled property and hydration remain separate.",
+  },
   {
     file: `src/${anchorPositioningFile}`,
     title: anchorShiftDefault,
