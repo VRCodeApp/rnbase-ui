@@ -1,0 +1,288 @@
+import * as React from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+function Action({ name, id, onPress }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      testID={id}
+      onPress={onPress}
+      style={styles.button}
+    >
+      <Text style={styles.buttonText}>{name}</Text>
+    </Pressable>
+  );
+}
+
+function readRect(current) {
+  return new Promise((resolve) => {
+    if (!current) {
+      resolve(null);
+      return;
+    }
+    current.measureInWindow((x, y, width, height) => {
+      resolve({ x, y, width, height });
+    });
+  });
+}
+
+export default function App() {
+  const [rootValue, setRootValue] = React.useState(null);
+  const [nestedValue, setNestedValue] = React.useState(null);
+  const [expanded, setExpanded] = React.useState(false);
+  const [inline, setInline] = React.useState(false);
+  const [focusState, setFocusState] = React.useState("none");
+  const [latest, setLatest] = React.useState("Ready");
+  const [bounds, setBounds] = React.useState("not measured");
+  const productsTrigger = React.useRef(null);
+  const learnTrigger = React.useRef(null);
+  const popupRef = React.useRef(null);
+  const positionerRef = React.useRef(null);
+  const panelInput = React.useRef(null);
+  const outsideInput = React.useRef(null);
+  const rootActions = React.useRef(null);
+  const order = React.useRef(0);
+
+  const report = React.useCallback((event, fields = {}) => {
+    const entry = { order: ++order.current, event, ...fields };
+    console.info("NAV_OBS " + JSON.stringify(entry));
+    setLatest(JSON.stringify(entry));
+  }, []);
+
+  function focus(name) {
+    setFocusState(name);
+    report("focus", { name });
+  }
+
+  function blur(name, event) {
+    setFocusState("none");
+    report("blur", { name, hasRelatedTarget: event.nativeEvent.relatedTarget != null });
+  }
+
+  async function measure(label) {
+    const host = rootValue === "learn" ? learnTrigger.current : productsTrigger.current;
+    const [trigger, positioner, popup] = await Promise.all([
+      readRect(host),
+      readRect(positionerRef.current),
+      readRect(popupRef.current),
+    ]);
+    const focused = TextInput.State.currentlyFocusedInput();
+    const inputFocus =
+      focused != null && focused === panelInput.current
+        ? "panel"
+        : focused != null && focused === outsideInput.current
+          ? "outside"
+          : "none";
+    const observation = { label, value: rootValue, trigger, positioner, popup, inputFocus };
+    setBounds(JSON.stringify(observation));
+    report("measure", observation);
+  }
+
+  function measureAfterLayout(label) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      void measure(label);
+    }));
+  }
+
+  function handleLayout(event) {
+    const { width, height } = event.nativeEvent.layout;
+    report("layout", { value: rootValue, width, height });
+    measureAfterLayout("layout");
+  }
+
+  if (inline) {
+    return (
+      <View style={[styles.page, styles.screen]}>
+        <Text accessibilityRole="header" style={styles.heading}>Inline Positioner probe</Text>
+        <NavigationMenu.Root defaultValue="inline" style={styles.inlineRoot}>
+          <NavigationMenu.List style={styles.inlineList}>
+            <NavigationMenu.Item value="inline">
+              <NavigationMenu.Trigger
+                ref={productsTrigger}
+                style={styles.trigger}
+                testID="inline-trigger"
+              >
+                Inline trigger
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content>
+                <View style={[styles.learn, { width: 120 }]}>
+                  <Text style={styles.panelLabel} testID="inline-content">Inline panel</Text>
+                  <Action name="Measure inline" id="measure-inline" onPress={() => { void measure("inline-control"); }} />
+                </View>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+          <NavigationMenu.Positioner
+            ref={positionerRef}
+            side="top"
+            align="start"
+            onLayout={handleLayout}
+            testID="inline-positioner"
+          >
+            <NavigationMenu.Popup ref={popupRef} style={styles.popup}>
+              <NavigationMenu.Viewport />
+            </NavigationMenu.Popup>
+          </NavigationMenu.Positioner>
+        </NavigationMenu.Root>
+        <Text testID="bounds" selectable style={styles.status}>{bounds}</Text>
+      </View>
+    );
+  }
+
+  return (
+    <PortalHost style={styles.page} testID="portal-host">
+      <View style={styles.screen}>
+        <Text accessibilityRole="header" style={styles.heading}>Navigation probe</Text>
+        <TextInput
+          ref={outsideInput}
+          accessibilityLabel="Outside input"
+          testID="outside-input"
+          placeholder="Outside input"
+          showSoftInputOnFocus={false}
+          onFocus={() => focus("outside")}
+          onBlur={(event) => blur("outside", event)}
+          style={styles.outsideInput}
+        />
+        <Action id="outside-action" name="Outside action" onPress={() => report("outside-action")} />
+        <Action id="show-inline" name="Show inline Positioner" onPress={() => setInline(true)} />
+
+        <NavigationMenu.Root
+          actionsRef={rootActions}
+          value={rootValue}
+          onValueChange={(value, details) => {
+            report("root-value", { value, reason: details.reason });
+            setRootValue(value);
+            if (value == null) setNestedValue(null);
+          }}
+          onOpenChangeComplete={(open) => report("root-complete", { open })}
+          style={styles.root}
+        >
+          <NavigationMenu.List style={styles.list}>
+            <NavigationMenu.Item value="products">
+              <NavigationMenu.Trigger
+                ref={productsTrigger}
+                testID="products-trigger"
+                onFocus={() => focus("products-trigger")}
+                onBlur={(event) => blur("products-trigger", event)}
+                style={styles.trigger}
+              >
+                Products
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content>
+                <View style={[styles.products, { width: expanded ? 204 : 158 }]}>
+                  <Text style={styles.panelLabel}>Products panel</Text>
+                  <TextInput
+                    ref={panelInput}
+                    accessibilityLabel="Panel input"
+                    testID="panel-input"
+                    placeholder="Panel input"
+                    showSoftInputOnFocus={false}
+                    onFocus={() => focus("panel")}
+                    onBlur={(event) => blur("panel", event)}
+                    style={styles.input}
+                  />
+                  <Action
+                    id="expand-products"
+                    name={expanded ? "Shrink products" : "Expand products"}
+                    onPress={() => setExpanded((value) => !value)}
+                  />
+                  <NavigationMenu.Root
+                    value={nestedValue}
+                    onValueChange={(value, details) => {
+                      report("nested-value", { value, reason: details.reason });
+                      setNestedValue(value);
+                    }}
+                  >
+                    <NavigationMenu.List>
+                      <NavigationMenu.Item value="nested">
+                        <NavigationMenu.Trigger testID="nested-trigger" style={styles.trigger}>
+                          Nested
+                        </NavigationMenu.Trigger>
+                        <NavigationMenu.Content>
+                          <Text style={styles.panelLabel} testID="nested-content">Nested panel</Text>
+                        </NavigationMenu.Content>
+                      </NavigationMenu.Item>
+                    </NavigationMenu.List>
+                    <NavigationMenu.Viewport />
+                  </NavigationMenu.Root>
+                  <Action id="measure-products" name="Measure products" onPress={() => { void measure("products-control"); }} />
+                </View>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+            <NavigationMenu.Item value="learn">
+              <NavigationMenu.Trigger
+                ref={learnTrigger}
+                testID="learn-trigger"
+                onFocus={() => focus("learn-trigger")}
+                onBlur={(event) => blur("learn-trigger", event)}
+                style={styles.trigger}
+              >
+                Learn
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content>
+                <View style={styles.learn}>
+                  <Text style={styles.panelLabel}>Learn panel</Text>
+                  <Action id="measure-learn" name="Measure learn" onPress={() => { void measure("learn-control"); }} />
+                </View>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+          <NavigationMenu.Portal>
+            <NavigationMenu.Positioner
+              ref={positionerRef}
+              testID="positioner"
+              side="top"
+              align="start"
+              onLayout={handleLayout}
+            >
+              <NavigationMenu.Popup ref={popupRef} testID="popup" style={styles.popup}>
+                <NavigationMenu.Viewport />
+              </NavigationMenu.Popup>
+            </NavigationMenu.Positioner>
+          </NavigationMenu.Portal>
+        </NavigationMenu.Root>
+
+        <View style={styles.diagnostics}>
+          <Text testID="root-state" style={styles.status}>Menu: {rootValue ?? "closed"}</Text>
+          <Text testID="nested-state" style={styles.status}>Nested: {nestedValue ?? "closed"}</Text>
+          <Text testID="focus-state" style={styles.status}>Focus: {focusState}</Text>
+          <Text testID="latest-event" selectable style={styles.status}>{latest}</Text>
+          <ScrollView style={styles.measurements}>
+            <Text testID="bounds" selectable style={styles.status}>{bounds}</Text>
+          </ScrollView>
+        </View>
+      </View>
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: "#142236" },
+  screen: { flex: 1, paddingHorizontal: 24, paddingTop: 48 },
+  heading: { color: "white", fontSize: 26, marginBottom: 12, fontWeight: "700" },
+  outsideInput: { color: "white", borderColor: "#a0b7d4", borderWidth: 1, padding: 8, maxWidth: 180 },
+  input: { color: "white", borderColor: "#a0b7d4", borderWidth: 1, padding: 5 },
+  root: { marginTop: 190 },
+  inlineRoot: { marginTop: 96, minHeight: 220 },
+  inlineList: { marginTop: 122 },
+  list: { flexDirection: "row", gap: 26 },
+  trigger: { backgroundColor: "#8aade9", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 3, minWidth: 76 },
+  button: { paddingHorizontal: 6, paddingVertical: 6 },
+  buttonText: { color: "#d8e7ff", fontWeight: "600" },
+  popup: { backgroundColor: "#334760", borderRadius: 4 },
+  products: { padding: 8, gap: 3 },
+  learn: { width: 124, padding: 8, gap: 6 },
+  panelLabel: { color: "white", fontWeight: "700" },
+  diagnostics: { marginTop: 32 },
+  measurements: { maxHeight: 110 },
+  status: { color: "#e1ecff", fontSize: 12, fontFamily: "monospace" },
+});
