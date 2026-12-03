@@ -87,10 +87,17 @@ async function scene({
       </Toast.Viewport>
     );
   }
-  function tree(editable: boolean) {
+  function tree(originState: "ready" | "disabled" | "hidden" | "unfocusable" | "removed") {
     return (
       <PortalHost onKeyDown={hostKeyDown}>
-        <TextInput testID="external-input" editable={editable} />
+        {originState !== "removed" && (
+          <TextInput
+            testID="external-input"
+            editable={originState !== "disabled"}
+            focusable={originState !== "unfocusable"}
+            style={originState === "hidden" ? { display: "none" } : undefined}
+          />
+        )}
         <Toast.Provider toastManager={primary} limit={limit}>
           <Viewport name="first" />
         </Toast.Provider>
@@ -101,7 +108,7 @@ async function scene({
       </PortalHost>
     );
   }
-  const rendered = await render(tree(true));
+  const rendered = await render(tree("ready"));
   const scope = screen.getByTestId("portal-keyboard-scope");
   const input = screen.getByTestId("external-input");
   const viewport = screen.getByTestId("viewport-first");
@@ -115,7 +122,8 @@ async function scene({
     viewport,
     other,
     hostKeyDown,
-    disableOrigin: () => rendered.rerender(tree(false)),
+    disableOrigin: () => rendered.rerender(tree("disabled")),
+    changeOrigin: (state: Parameters<typeof tree>[0]) => rendered.rerender(tree(state)),
     add: (manager: typeof primary, id: string, onClose?: () => void) =>
       act(() => {
         manager.add({ id, title: id, timeout: 900, onClose });
@@ -165,6 +173,78 @@ describe("native Toast viewport keyboard scope", () => {
 });
 
 describe("<Toast.Viewport />", () => {
+  async function ordinaryEntry(
+    priorVisit: boolean,
+    target: "toast" | "viewport",
+    key: "F6" | "Tab",
+  ) {
+    const { add, primary, scope, input, viewport, other } = await scene();
+    await add(primary, "toast-primary");
+    if (priorVisit) {
+      await deliverKey(input, "F6", true);
+      await reportFocus(scope, null, viewport, viewport);
+      await deliverKey(viewport, "Tab", true, true);
+      expect(mockApplyShortcut).toHaveBeenLastCalledWith(
+        expect.anything(),
+        tag(viewport),
+        "Tab",
+        true,
+      );
+      await reportFocus(scope, viewport, null, input);
+      expect(viewport).not.toHaveProp("data-expanded");
+    }
+    const focused = target === "toast" ? screen.getByTestId("toast-primary") : viewport;
+    await reportFocus(scope, null, viewport, focused);
+    mockApplyShortcut.mockClear();
+    expect((await deliverKey(focused, key, false, key === "Tab")).defaultPrevented).toBe(false);
+    expect(mockApplyShortcut).not.toHaveBeenCalled();
+    expect(viewport).toHaveProp("data-expanded", "");
+    expect(other).not.toHaveProp("data-expanded");
+  }
+
+  it("leaves F6 to the browser when the viewport was entered without F6", async () => {
+    await ordinaryEntry(false, "toast", "F6");
+  });
+
+  it("leaves F6 to the browser when the viewport was entered without F6 after an earlier F6 visit", async () => {
+    await ordinaryEntry(true, "toast", "F6");
+  });
+
+  it("leaves shift+Tab to the browser on a viewport focused without F6 after an earlier F6 visit", async () => {
+    await ordinaryEntry(true, "viewport", "Tab");
+  });
+
+  async function changeOriginDuringVisit(state: "removed" | "hidden" | "disabled" | "unfocusable") {
+    const { add, changeOrigin, input, primary, scope, viewport } = await scene();
+    await add(primary, "toast-primary");
+    await deliverKey(input, "F6", true);
+    expect(mockApplyShortcut).toHaveBeenCalledWith(expect.anything(), tag(input), "F6", false);
+    await reportFocus(scope, null, viewport, viewport);
+    await changeOrigin(state);
+    if (state === "removed") expect(screen.queryByTestId("external-input")).toBeNull();
+    if (state === "hidden") expect(input).toHaveStyle({ display: "none" });
+    if (state === "disabled") expect(input).toHaveProp("editable", false);
+    if (state === "unfocusable") expect(input).toHaveProp("focusable", false);
+    mockApplyShortcut.mockClear();
+    expect((await deliverKey(viewport, "F6", false)).defaultPrevented).toBe(false);
+    expect(mockApplyShortcut).not.toHaveBeenCalled();
+    expect(viewport).toHaveProp("data-expanded", "");
+  }
+
+  it("leaves F6 to the browser when the element focused before F6 was removed", async () => {
+    await changeOriginDuringVisit("removed");
+  });
+
+  describe("real browser input", () => {
+    it.each([
+      { name: "hidden", state: "hidden" },
+      { name: "disabled", state: "disabled" },
+      { name: "inert", state: "unfocusable" },
+    ] as const)("leaves F6 to the browser when its origin becomes $name", async ({ state }) => {
+      await changeOriginDuringVisit(state);
+    });
+  });
+
   it("ignores F6 while the viewport is empty", async () => {
     const { scope, input, viewport, other } = await scene();
     expect(scope).toHaveProp("toastViewports", [
@@ -367,12 +447,16 @@ describe("<Toast.Viewport />", () => {
     if (enterWithF6) await deliverKey(input, "F6", true);
     await reportFocus(scope, null, viewport, viewport);
     mockApplyShortcut.mockClear();
-    const event = await deliverKey(viewport, "F6", true);
+    const event = await deliverKey(viewport, "F6", enterWithF6);
     expect(onKeyDown).toHaveBeenCalledTimes(1);
     expect(event.defaultPrevented).toBe(false);
-    expect(mockApplyShortcut).toHaveBeenCalledTimes(1);
-    expect(mockApplyShortcut).toHaveBeenCalledWith(expect.anything(), tag(viewport), "F6", false);
-    if (enterWithF6) await reportFocus(scope, viewport, null, input);
+    if (enterWithF6) {
+      expect(mockApplyShortcut).toHaveBeenCalledTimes(1);
+      expect(mockApplyShortcut).toHaveBeenCalledWith(expect.anything(), tag(viewport), "F6", false);
+      await reportFocus(scope, viewport, null, input);
+    } else {
+      expect(mockApplyShortcut).not.toHaveBeenCalled();
+    }
     expect(viewport.props["data-expanded"]).toBe(enterWithF6 ? undefined : "");
     expect(other).not.toHaveProp("data-expanded");
   });

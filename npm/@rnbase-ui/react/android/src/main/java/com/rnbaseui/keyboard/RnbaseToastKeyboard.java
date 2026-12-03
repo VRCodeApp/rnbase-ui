@@ -97,7 +97,7 @@ final class RnbaseToastKeyboard {
     pressedCode = 0;
     // Shift can be released before Tab. The original chord determines its direction.
     if (!event.isCanceled() && (code == KeyEvent.KEYCODE_F6
-        ? viewportOf(focused) != null || firstActive() != null
+        ? shouldRouteF6(focused)
         : shouldRouteTab(focused, pressedBackward))) {
       String key = code == KeyEvent.KEYCODE_F6 ? "F6" : "Tab";
       WritableMap data = Arguments.createMap();
@@ -113,11 +113,16 @@ final class RnbaseToastKeyboard {
 
   private boolean canRoute(KeyEvent event, View focused) {
     if (event.getKeyCode() == KeyEvent.KEYCODE_F6) {
-      return event.hasNoModifiers() && (viewportOf(focused) != null || firstActive() != null);
+      return event.hasNoModifiers() && shouldRouteF6(focused);
     }
     return event.hasModifiers(KeyEvent.META_SHIFT_ON)
         ? shouldRouteTab(focused, true)
         : event.hasNoModifiers() && shouldRouteTab(focused, false);
+  }
+
+  private boolean shouldRouteF6(View focused) {
+    View viewport = viewportOf(focused);
+    return viewport == null ? firstActive() != null : viewport == entryView && canFocus(origin);
   }
 
   private boolean shouldRouteTab(View focused, boolean backward) {
@@ -197,8 +202,12 @@ final class RnbaseToastKeyboard {
   }
 
   private boolean canFocus(View view) {
-    return view != null && view.isAttachedToWindow() && view.isShown() && view.isEnabled()
-        && view.isFocusable() && contains(view);
+    if (view == null || !view.isAttachedToWindow() || !view.isShown()
+        || !view.isEnabled() || !view.isFocusable() || !contains(view)) return false;
+    for (ViewParent parent = view.getParent(); parent instanceof ViewGroup; parent = parent.getParent()) {
+      if (((ViewGroup) parent).getDescendantFocusability() == ViewGroup.FOCUS_BLOCK_DESCENDANTS) return false;
+    }
+    return true;
   }
 
   private static boolean requestFocus(View target) {

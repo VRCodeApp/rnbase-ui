@@ -184,18 +184,6 @@ const behaviorGaps = [
     "Asserts DOM hit testing and event retargeting for a tooltip trigger within a ShadowRoot.",
     "nested tooltips › should not open the outer tooltip when hovering over a nested trigger inside a shadow root",
   ),
-  ...browser(
-    "toast/viewport/ToastViewport.test.tsx",
-    "Explicitly tests whether the browser gets to run its default F6 or Tab focus traversal.",
-    ...inSuite(
-      "<Toast.Viewport />",
-      "leaves F6 to the browser when the viewport was entered without F6",
-      "leaves F6 to the browser when the viewport was entered without F6 after an earlier F6 visit",
-      "leaves F6 to the browser when the element focused before F6 was removed",
-      "leaves shift+Tab to the browser on a viewport focused without F6 after an earlier F6 visit",
-      "real browser input › leaves F6 to the browser when its origin becomes $name",
-    ),
-  ),
 ];
 
 module.exports = { behaviorGaps };

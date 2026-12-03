@@ -2700,6 +2700,16 @@ for (const [path, mappings] of Object.entries(toastFocusCoverage)) {
 const scopedToastViewportFile = "toast/viewport/ToastViewport.test.tsx";
 const scopedToastViewport = "<Toast.Viewport /> › ";
 const scopedToastCases = {
+  "leaves F6 to the browser when the viewport was entered without F6":
+    "A manually focused mounted Android toast receives both F6 phases and keeps focus. The public renderer preserves the expanded viewport without sending a shortcut command. Device keyboard delivery and the DOM dispatch result remain open.",
+  "leaves F6 to the browser when the viewport was entered without F6 after an earlier F6 visit":
+    "A mounted Android F6 visit and Shift+Tab return clear the previous origin. Both phases of a later F6 reach the manually focused toast. Physical input and browser default focus are outside the replay.",
+  "leaves F6 to the browser when the element focused before F6 was removed":
+    "Removing the mounted Android origin leaves both F6 phases with the focused viewport. The public renderer removes the editor and keeps the toast expanded. Browser body membership and physical delivery remain open.",
+  "leaves shift+Tab to the browser on a viewport focused without F6 after an earlier F6 visit":
+    "After an F6 visit ends, the manually focused Android viewport receives the Shift+Tab chord without a Toast command. Ordinary platform traversal after delegation and DOM dispatch remain open.",
+  "real browser input › leaves F6 to the browser when its origin becomes $name":
+    "The mounted Android view owns both F6 phases when the original target is hidden, disabled, or beneath an ancestor that blocks descendant focus. The public renderer checks the unavailable editor and retained expansion. HTML inert and real hardware dispatch remain open.",
   "gets focused when F6 is pressed":
     "Android hardware F6 moves focus from a stock TextInput to the viewport within one registered PortalHost. The renderer checks the scoped key and resulting focus notification. Browser-global entry and the HTML button origin remain platform-specific.",
   "focuses first toast upon tab after viewport is focused":
@@ -2721,7 +2731,7 @@ const scopedToastCases = {
   "returns focus to the page on $name after F6 with two providers":
     "Both hardware F6 and Shift+Tab return to the actual TextInput in the same Android PortalHost with two providers. The renderer verifies that only the first viewport expands and that the chord reaches the bridge.",
   "handles F6 in the focused viewport $name before other providers":
-    "Both rows verify a single command from the focused viewport and expansion of at most one provider. Prior physical Android evidence covers the row with an F6 origin. Ordinary Android focus directly on the viewport remains unobserved. The browser dispatchEvent return value differs from Android key reservation and JavaScript consumer cancellation.",
+    "With an F6 origin the renderer sends one restore command. Without an origin the renderer delegates and keeps the focused viewport expanded. Mounted Android controls exercise both key phases with a second provider. Physical Android evidence covers the F6 entry. Ordinary device focus and browser dispatch remain open.",
   "timers › restores focus and resumes timers on shift+Tab out of the focused viewport":
     "The Android replay keeps the toast mounted through its timeout while focused, restores actual origin focus on Shift+Tab, and observes expiration. The renderer checks the remaining timer duration.",
   "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled":
