@@ -82,9 +82,12 @@ export function useNativeContextMenuTrigger(
   const triggerRef = React.useRef<HTMLDivElement>(null);
   const releaseKey = context.allowMouseUpTriggerRef;
   const destination = React.useContext(NativePortalDestinationContext);
-  const forgetRelease = React.useRef<(() => void) | undefined>(undefined);
+  const pendingRelease = React.useRef<{
+    opening: SecondaryPointer;
+    forget: () => void;
+  } | undefined>(undefined);
   React.useEffect(() => () => {
-    forgetRelease.current?.();
+    pendingRelease.current?.forget();
     if (secondaryGestures.get(releaseKey)?.owner === triggerRef) {
       secondaryGestures.delete(releaseKey);
     }
@@ -111,17 +114,18 @@ export function useNativeContextMenuTrigger(
       } else {
         outsidePressDeadlines.delete(context.actionsRef);
       }
-      forgetRelease.current?.();
-      forgetRelease.current = undefined;
+      pendingRelease.current?.forget();
+      pendingRelease.current = undefined;
       if (destination && secondaryOpening?.pointerType === "mouse") {
         const deadline = Date.now() + outsidePressDelay;
-        forgetRelease.current = destination.watchPointerRelease(secondaryOpening, (release, owner) => {
+        const forget = destination.watchPointerRelease(secondaryOpening, (release, owner) => {
           if (!triggerRef.current || !store.select("open") || store.context.openEvent !== secondaryOpening ||
               Date.now() < deadline || nativeOverlayOwnsStore(store, owner)) return;
           context.actionsRef.current?.setOpen(false, createChangeEventDetails(
             REASONS.cancelOpen, release.nativeEvent as unknown as MouseEvent,
           ));
         });
+        pendingRelease.current = { opening: secondaryOpening, forget };
       }
       secondaryGestures.delete(releaseKey);
       if (
@@ -182,8 +186,9 @@ export function useNativeContextMenuTrigger(
         cancelNativeContextMenuSecondaryGesture(releaseKey, event.nativeEvent);
       },
       onContextMenu(event: React.MouseEvent) {
-        const opening = store.context.openEvent;
-        if (event.button === 2 && opening && destination?.hasPointerRelease(opening)) {
+        const opening = pendingRelease.current?.opening;
+        if (event.button === 2 && opening && store.context.openEvent === opening &&
+            destination?.hasPointerRelease(opening)) {
           // The secondary pointer-down already opened this menu and owns its release deadline.
           event.preventDefault();
           event.stopPropagation();
