@@ -911,6 +911,13 @@ function useLabelEdits(source, _file, wanted) {
 const useRender = "use-render/useRender.test.tsx";
 const useButton = "internals/use-button/useButton.test.tsx";
 const useRenderElement = "internals/useRenderElement.test.tsx";
+const renderElementClassCases = [
+  "accepts className as function",
+  "accepts className as function that returns undefined",
+  "prop: render › merges className from render element and component props",
+  "prop: render › merges className function with render element",
+  "EMPTY_OBJECT mutation safety › does not throw when className is provided with minimal props",
+].map((title) => `useRenderElement › ${title}`);
 const compositeRoot = "internals/composite/root/CompositeRoot.test.tsx";
 const compositeList = "internals/composite/list/CompositeList.test.tsx";
 const compositeListIndex = "internals/composite/listIndex.test.ts";
@@ -1154,6 +1161,9 @@ const anchorGeometryCases = [
 ];
 
 const dedicatedCases = {
+  [useRenderElement]: {
+    "use-render-element-class-name.native.test.tsx": renderElementClassCases,
+  },
   [formatLocaleFile]: {
     "native-server-boundaries.native.test.tsx": [formatLocaleServer],
   },
@@ -1434,12 +1444,8 @@ function utilityDisposition(file, title) {
         "Requires native anchor, popup, and arrow layout measurements with the original placement and resize sequence.",
     };
   }
-  if (file === "src/internals/useRenderElement.test.tsx" && /className|ClassName/.test(title)) {
-    return {
-      ...classified,
-      status: "browser-only",
-      reason: "The assertion reads the HTML class attribute or CSS class list.",
-    };
+  if (file === `src/${useRenderElement}` && renderElementClassCases.includes(title)) {
+    return { ...classified, coverageScope: "native-internal" };
   }
   if (publicEntry) return classified;
   const reason = file.startsWith("test/")
@@ -1473,6 +1479,12 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...renderElementClassCases.map((title) => ({
+    file: `src/${useRenderElement}`,
+    title,
+    remaining:
+      "The packed native hook resolves and merges className into stock View props. HTML class attribute and class membership remain browser observations.",
+  })),
   {
     file: `src/${formatLocaleFile}`,
     title: formatLocaleServer,
