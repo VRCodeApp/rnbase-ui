@@ -277,7 +277,7 @@ function releasePopupFocusPress(node) {
   );
 }
 
-async function clickPopupListTrigger(node) {
+async function clickPopupListTrigger(node, pointerType = "mouse") {
   const host = hostInstance(node);
   const [x, y] = await new Promise((resolve) => {
     host.measureInWindow((left, top, width, height) =>
@@ -285,7 +285,7 @@ async function clickPopupListTrigger(node) {
     );
   });
   const point = { pageX: x, pageY: y, screenX: x, screenY: y, clientX: x, clientY: y };
-  const contact = { ...point, pointerType: "mouse", pointerId: 1, isPrimary: true, button: 0 };
+  const contact = { ...point, pointerType, pointerId: 1, isPrimary: true, button: 0 };
   await deliverPressEvent(node, "PointerDown", { ...contact, type: "pointerdown", buttons: 1 });
   if (node.type === "TextInput") {
     await pressNativeTarget(node, "pressIn");
@@ -427,6 +427,21 @@ function nativeSyntax(selected, helper) {
     const call = (name, args) =>
       factory.createCallExpression(factory.createIdentifier(name), undefined, args);
     function visit(node) {
+      if (helper === "filterablePopupConformanceTests" && ts.isCallExpression(node)) {
+        if (callName(node.expression) === "openWithPointer") {
+          return factory.createAwaitExpression(
+            call("openFilterWithPointer", ts.visitNodes(node.arguments, visit)),
+          );
+        }
+        if (
+          ts.isPropertyAccessExpression(node.expression) &&
+          node.expression.name.text === "matches" &&
+          ts.isStringLiteral(node.arguments[0]) &&
+          node.arguments[0].text === ":focus"
+        ) {
+          return call("hasFilterInputFocus", [ts.visitNode(node.expression.expression, visit)]);
+        }
+      }
       if (helper === "popupListConformanceTests") {
         if (
           ts.isCallExpression(node) &&
@@ -1151,6 +1166,16 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     expectFilterEditorValue(editor, value) {
       // Preserve the exact whitespace checked by the upstream input-value assertion.
       expect(editor).toHaveDisplayValue(value, { normalizer: (text) => text });
+    },
+    async openFilterWithPointer(trigger, { pointerType }) {
+      await clickPopupListTrigger(trigger, pointerType);
+      const input = await nativeScreen.findByRole("searchbox", { name: "Filter" });
+      await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+      // The RN test renderer records focus commands without dispatching the OS focus event.
+      if (latestFocusedHost(popupFocusHosts()) === input) await deliverAcceptedNativeFocus(input);
+    },
+    hasFilterInputFocus(input) {
+      return latestFocusedHost(popupFocusHosts()) === input;
     },
     popupListItemText(host) {
       const items = [

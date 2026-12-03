@@ -682,6 +682,19 @@ for (const part of ["Menu", "Select"]) {
   addCases(registration, "filterable popup conformance › labels", [
     "uses an explicit label from the $name",
   ]);
+  addCases(
+    {
+      ...registration,
+      nativeFile: "filterable-editor.native.test.tsx",
+      nativeParameter: "pointerType",
+      nativeParameterNames: ["mouse", "touch", "pen"],
+      remaining:
+        "Checks the filter editor's focus request, delivered focus callback and active descendant for each opening contact. Physical input delivery, OS focus and browser compatibility mouse events remain open.",
+    },
+    "filterable popup conformance › input focus on open",
+    ["focuses the input only for a mouse open: $pointerType"],
+    3,
+  );
   addCases({ ...registration, implementation: "native" }, "filterable popup conformance", [
     "does not submit a surrounding form with Enter while nothing is highlighted",
     'names the input "search" and leaves it out of a surrounding form',
