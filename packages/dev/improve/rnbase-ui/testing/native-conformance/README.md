@@ -65,6 +65,51 @@ vp run test:rn:native-conformance -- --testPathPattern 'menu-popup-transition-st
 node --test packages/dev/improve/rnbase-ui/testing/native-conformance/parameter-audit.node-test.cjs
 ```
 
+### Native `useClick` phases
+
+The audit starts at RNBase UI `e8e1d63855194933cc195bace437c0fb138ac1d1` and Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. The pinned test blob is `2526a64a645f98352634ab82b0bd98987b65b7c1` and the hook blob is `817718089def6a4b79383188718a76526a34ba9a`. The installed baseline native hook accepted `event` in its declarations and routed both mouse-down modes through activation. The baseline public `Menu.SubmenuTrigger` with `openOnHover={false}` and `Combobox.Input` made no open request when Fabric delivered only primary mouse pointer-down. [Pinned tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useClick.test.tsx#L122) · [Pinned hook](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useClick.ts)
+
+| Pinned line | Browser sequence                                                                                                           | Native renderer replay                                                                                                                                                                                                                                                                   |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 122         | Mouse `pointerdown`, compatibility `mousedown`, `click`, then microtasks open the popup.                                   | Primary mouse pointer-down opens before pointer-up or click. A matching click is ignored, including after pointer cancellation.                                                                                                                                                          |
+| 132         | The same sequence closes an initially open popup.                                                                          | Primary mouse pointer-down closes. Pointer-up can move within the trigger and the matching responder release and pointer click leave the popup closed.                                                                                                                                   |
+| 142         | The press opens and a second DOM `click` leaves the popup open in `mousedown-only` mode.                                   | Primary mouse pointer-down opens. Both the matching Fabric click and a standalone stock mouse click leave it open.                                                                                                                                                                       |
+| 184         | Touch `pointerdown`, `mousedown`, and `click` leave the popup closed. The queued browser frame starts a 100 ms open timer. | A canceled touch never opens. A completed Pressability touch waits 100 ms from activation, touch closing is immediate, and the same configuration opens immediately on primary mouse down. The pristine archive already passed the touch assertions and failed the immediate mouse open. |
+
+The Fabric fixture dispatches through the installed React Native 0.88.1 renderer and uses stock View, Pressable, TextInput, and Pressability. Primary mouse samples carry `pointerType: "mouse"`, the main button, its held `buttons` mask, coordinates, and a pointer ID. Native activation still accepts the sparse legacy responder path and delivered keyboard activation. A full responder and mouse-down pair from the same Android editor contact can arrive with the responder first. The test uses the native timestamp, pointer identity, and coordinates to check that a canceled request gets exactly one callback and a later contact still gets its own request. Literal DOM `mousedown`, browser compatibility-event and animation-frame ordering, and physical input delivery on Android and iOS remain outside these replays. [Renderer fixture](private-click-phases.native.test.tsx) · [Exact partial mappings](selection-private-pointer.cjs)
+
+The public components already had their own mouse handling at the baseline.
+
+- **Select.Trigger** opens on down through `startNativeSelectMouse`. That path owns drag selection, bounds checks, cancellation, and matching release. `useNativeSelectOpenMethod` suppresses the compatibility activation. A separate ordinary press uses the shared click route to close.
+- **Menu.Trigger** opens a root menu on down through `useNativeMenuPressCancellation`. It records the held sample and `allowsClick` filters the matching mouse activation. A separate ordinary press still uses the shared click route. `Menu.SubmenuTrigger` with hover disabled uses the shared down route. The default hover-enabled submenu keeps ignoring real mouse presses.
+- **Combobox.Trigger** opens on down through `beginNativeComboboxOpeningDrag` and filters the compatibility activation through `suppressNativeComboboxDragPress`. `Combobox.Input` has its own `mousedown-only` hook configuration. The editor keeps its native `onPressIn` touch path and existing zero delay.
+
+The three dedicated trigger paths explicitly choose the native hook's `click` mode. The public owner control checks that each first mouse down opens once, the associated release and click do not close it, and a second contact still closes on ordinary activation. Held selection, release outside, cancellation, submenu hover, and keyboard behavior also run in the adjacent suites.
+
+Build the revision under test in its workspace with `vp run build:rn`. From the workspace containing the fixtures, point `package_root` at the built revision and run the same assertions against both revisions.
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
+package_root="${package_root:-$PWD}"
+run="$(mktemp -d "${TMPDIR:-/tmp}/rnbase-use-click.XXXXXX")"
+for pkg in react utils; do
+  dest="$run/app/node_modules/@rnbase-ui/$pkg"
+  mkdir -p "$dest"
+  pnpm -C "$package_root/npm/@rnbase-ui/$pkg" pack --ignore-scripts --pack-destination "$run"
+  tar -xzf "$run/rnbase-ui-$pkg-0.1.0.tgz" --strip-components=1 -C "$dest"
+done
+shasum -a 256 "$run/"*.tgz
+
+SELECT_PACKAGE_STAGE="$run/app" SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" \
+  SELECT_PACKAGE_RESOLUTION="$run/resolution.jsonl" \
+  node "$fixture/__run.cjs" --testPathPattern='private-click-phases\.native\.test\.tsx$' \
+    --resolver "$fixture/select-aligned-packed-resolver.cjs" --json --outputFile="$run/jest.json"
+node "$fixture/__inventory.cjs" --results "$run/jest.json" > "$run/inventory.json"
+node --test "$fixture/exact-catalog.node-test.cjs"
+```
+
+The baseline React archive SHA-256 is `36f8122b1f20a5a0fd6b74414ca091caf73448bd227986c5d830259dde91f94d`. The repaired React archive is `08283a8276e5dd1293648a828882786ceaadde03c1c8bdd367259e63cc1e4825`. Both runs use Utils `5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07`. The pristine archives fail all four exact-title cases and the two mounted caller cases. The three preservation controls pass. An intermediate pack caught both a swallowed sparse legacy release and a double request after a canceled editor press. The repaired archives pass all nine focused cases and the 708-test run across 93 suites. The inventory attaches one result to each upstream declaration, and its negative controls reject missing, renamed, and duplicate titles. The 12 upstream jsdom cases also pass against both the pinned source and the packed web export. The browser runtime and declaration trees compare byte for byte across the baseline and repaired archives.
+
 ### Dialog portal destinations
 
 The [Dialog portal fixture](dialog-portal-containers.native.test.tsx) replays the 15 pinned parent-preservation rows across modal Dialog, non-modal Dialog and AlertDialog. The three sibling-host controls add a destination distinct from both the parent and the default root. Trigger and Close requests receive the original native payload, and closing the child preserves the mounted parent and its sibling. The fixture also checks the user backdrop and in-destination background across all three trigger arrangements, and a pointerless activation on the in-destination background.

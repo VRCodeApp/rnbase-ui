@@ -21,6 +21,7 @@ export function PointerPopupFixture({
   hover,
   popupHover,
   typeable,
+  directClick,
   wrapper,
   commands,
   nodeId,
@@ -69,7 +70,9 @@ export function PointerPopupFixture({
   );
   const registerPopup = React.useCallback((node) => store.set("positionerElement", node), [store]);
   const { onClick: press, ...clickReference } = clickProps.reference ?? {};
-  const trigger = typeable ? (
+  const trigger = directClick ? (
+    <View {...clickProps.reference} testID={prefix + "reference"} ref={registerTrigger} />
+  ) : typeable ? (
     <TextInput
       {...(!wrapper && hoverProps)}
       {...clickReference}

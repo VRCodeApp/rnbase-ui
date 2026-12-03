@@ -33,6 +33,39 @@ const clickTitles = [
   "useClick › stickIfOpen true keeps a hover-opened popup open on first click",
   "useClick › stickIfOpen false closes a hover-opened popup on first click",
 ];
+const clickPhaseResiduals = [
+  [
+    122,
+    "useClick › opens from the mousedown event path",
+    "A primary Fabric mouse pointer-down opens before pointer-up and the trailing click. The separate browser mousedown and its animation-frame focus timing, and physical device delivery, remain outside this replay.",
+  ],
+  [
+    132,
+    "useClick › closes from the mousedown event path",
+    "A primary Fabric mouse pointer-down closes before pointer-up, the matching Pressability release, and the trailing click. Browser mousedown and frame timing, and physical device delivery, remain outside this replay.",
+  ],
+  [
+    142,
+    "useClick › ignores the click event after mousedown when event is mousedown-only",
+    "A primary Fabric mouse pointer-down opens and a matching or standalone mouse pointer click cannot toggle it. The browser's separate mousedown and MouseEvent compatibility clicks, and physical device delivery, remain outside this replay.",
+  ],
+  [
+    184,
+    "useClick › delays touch opening from the deferred mousedown event path",
+    "A completed native Pressability touch waits 100 ms, a canceled touch makes no request, touch closing is immediate, and primary mouse down opens immediately with the same delay configured. The browser queues a mousedown callback before starting its timer. The browser frame and physical device delivery remain outside this replay.",
+  ],
+];
+const clickPhaseTitles = clickPhaseResiduals.map(([, title]) => title);
+const clickPhaseSuite = "private-click-phases.native.test.tsx";
+const nativeContracts = {
+  [clickPhaseSuite]: {
+    "retains legacy responder and keyboard activation while ignoring secondary mouse down": 1,
+    "keeps the Select, Menu and Combobox trigger opening contacts owned by their public components": 1,
+    "uses the down phase of a real mouse contact on a public Menu.SubmenuTrigger": 1,
+    "uses mouse down on the mounted Combobox.Input and preserves Pressability touch": 1,
+    "honors a canceled Combobox.Input request when its responder arrives before mouse down": 1,
+  },
+};
 
 const clientPointPath = "utils/popups/interactions/useClientPoint.test.tsx";
 const clientPointTitles = [
@@ -78,7 +111,10 @@ const hoverPopupExisting = [
 ];
 
 const dedicatedCases = {
-  [clickPath]: { "private-pointer-click.native.test.tsx": clickTitles },
+  [clickPath]: {
+    "private-pointer-click.native.test.tsx": clickTitles,
+    [clickPhaseSuite]: clickPhaseTitles,
+  },
   [clientPointPath]: { "private-client-point.native.test.tsx": clientPointTitles },
   [hoverTriggerPath]: { "private-hover-trigger.native.test.tsx": hoverTriggerTitles },
   [hoverPopupPath]: {
@@ -102,6 +138,14 @@ const behaviorResiduals = [
     "Checks both replacement and detachment with real PortalHost handles. The native clear row uses an unresolved explicit ref to hold mounting, since undefined selects the nearest destination. This exercises native layout and ref subscriptions without the browser's queued DOM check.",
   ],
 ].map(([title, remaining]) => ({ file: `src/${portalPath}`, title, remaining }));
+behaviorResiduals.push(
+  ...clickPhaseResiduals.map(([line, title, remaining]) => ({
+    file: `src/${clickPath}`,
+    line,
+    title,
+    remaining,
+  })),
+);
 
 const residualsByPath = {
   [clickPath]: [
@@ -179,12 +223,6 @@ for (const [path, entries] of Object.entries(residualsByPath)) {
   );
 }
 
-const clickDomOnly = new Set([
-  "useClick › opens from the mousedown event path",
-  "useClick › closes from the mousedown event path",
-  "useClick › ignores the click event after mousedown when event is mousedown-only",
-  "useClick › delays touch opening from the deferred mousedown event path",
-]);
 const alternateTitles = new Map([
   [
     hoverPopupTitles[0],
@@ -225,13 +263,6 @@ function portalTitleVariants(title) {
 
 function privatePointerDisposition(file, title) {
   const path = file.replace(/^src\//, "");
-  if (path === clickPath && clickDomOnly.has(title)) {
-    return {
-      status: "browser-only",
-      reason:
-        "The pinned case dispatches separate pointerdown, mousedown and click events, sometimes across browser animation frames. Native useClick binds a Pressability activation and has no DOM mousedown or mousedown-only phase.",
-    };
-  }
   if (
     path === hoverTriggerPath &&
     title.endsWith("updates the handleClose options during render")
@@ -290,4 +321,4 @@ function privatePointerDisposition(file, title) {
   return reason ? { status: "browser-only", reason } : undefined;
 }
 
-module.exports = { behaviorResiduals, dedicatedCases, privatePointerDisposition };
+module.exports = { behaviorResiduals, dedicatedCases, nativeContracts, privatePointerDisposition };

@@ -25,6 +25,7 @@ export function PointerPopupFixture(props: {
   };
   popupHover?: { closeDelay?: number };
   typeable?: boolean;
+  directClick?: boolean;
   wrapper?: boolean;
   commands?: React.Ref<PopupCommands>;
   prefix?: string;

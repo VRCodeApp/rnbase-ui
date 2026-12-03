@@ -80,6 +80,8 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
         }`),
     );
     edits.push(pair("enabled", "!comboboxDisabled").field("value").replace("!disabled"));
+    // The trigger owns its opening drag and consumes the matching activation.
+    edits.push(pair("event", "'mousedown'").field("value").replace("'click'"));
     after(
       pair("stickIfOpen", "false"),
       ",\n    singleAnchor: true,\n    triggerElementRef: triggerRef",
