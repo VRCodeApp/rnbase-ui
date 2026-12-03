@@ -30,3 +30,5 @@ The archived baseline loaded integrated package revision `4cf11ecffd1d94a6c16e86
 | Toolbar caret           | Select **Toolbar caret case**, open the popover, tap the left edge of the field, and type `X` with agent-device. Baseline rows 20–24 record focus in the field, selection zero, the tool moving the caret to two for append, value `abX`, and selection three. Outer Toolbar focus does not move. The original ArrowRight default action and Tab entry need hardware key delivery.                                                                                                                                                                                                  |
 
 Raw rows are in [the Menu baseline](baseline-menu.ndjson), [the remaining baseline cases](baseline-device.ndjson), and [the candidate capture](candidate-device.ndjson).
+
+The [per-original audit](remaining-originals.md) lists the remaining predicates and parameter rows.
