@@ -100,7 +100,7 @@ const behaviorGaps = [
   ),
   ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
-    / › prop: allowWheelScrub › /,
+    / › prop: allowWheelScrub › (does not scrub on wheel|should not allow the user|does not scrub on a horizontal wheel)/,
     "Requires browser WheelEvent axes, modifiers, cancellation or default scrolling.",
   ),
   ...gaps(

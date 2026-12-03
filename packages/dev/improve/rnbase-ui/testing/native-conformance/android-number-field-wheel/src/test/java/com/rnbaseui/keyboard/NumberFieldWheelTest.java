@@ -166,36 +166,24 @@ public class NumberFieldWheelTest {
 
   @Test
   public void focusedMouseWheelKeepsFocusAndSelectionAndEmitsOneEventPerNotch() throws Exception {
-    assertTrue(send(0, 100, 0, InputDevice.SOURCE_MOUSE, MotionEvent.ACTION_SCROLL));
-    assertEquals(INITIAL_SCROLL, scroll.getScrollY());
-    assertEquals(1, EventBridge.events.size());
-    assertTrue(send(0.5f, -1, 0, InputDevice.SOURCE_MOUSE, MotionEvent.ACTION_SCROLL));
-    assertTrue(send(1, 0, KeyEvent.META_SHIFT_LEFT_ON,
-        InputDevice.SOURCE_MOUSE, MotionEvent.ACTION_SCROLL));
-    assertTrue(send(0, -1, KeyEvent.META_ALT_LEFT_ON,
-        InputDevice.SOURCE_MOUSE, MotionEvent.ACTION_SCROLL));
-    assertEquals(INITIAL_SCROLL, scroll.getScrollY());
+    JSONArray payloads = new JSONArray();
+    captureWheel(payloads, 0, -100, 0, 1);
+    captureWheel(payloads, -0.5f, 1, 0, -1);
+    captureWheel(payloads, -1, 0, KeyEvent.META_SHIFT_LEFT_ON, 1);
+    captureWheel(payloads, 0, 1, KeyEvent.META_ALT_LEFT_ON, -1);
+
+    // The pinned allowWheelScrub cases also exercise plain notches and cross-axis noise.
+    captureWheel(payloads, 0, 1, 0, -1);
+    captureWheel(payloads, 0, -1, 0, 1);
+    captureWheel(payloads, 0.5f, -1, 0, 1);
+    captureWheel(payloads, -100, 0, KeyEvent.META_SHIFT_LEFT_ON, 1);
+    captureWheel(payloads, 100, 0, KeyEvent.META_SHIFT_LEFT_ON, -1);
+    captureWheel(payloads, -100, 0.5f, KeyEvent.META_SHIFT_LEFT_ON, 1);
+    captureWheel(payloads, 100, -0.5f, KeyEvent.META_SHIFT_LEFT_ON, -1);
+    captureWheel(payloads, 0, -1, KeyEvent.META_SHIFT_LEFT_ON, 1);
     assertSame(input, scroll.findFocus());
     assertEquals(1, input.getSelectionStart());
     assertEquals("4", input.getText().toString());
-    assertEquals(4, EventBridge.events.size());
-
-    JSONArray payloads = new JSONArray();
-    int[] directions = { 1, -1, 1, -1 };
-    for (int index = 0; index < directions.length; index++) {
-      Event<?> event = EventBridge.events.get(index);
-      assertEquals("topNumberFieldWheel", event.getEventName());
-      assertEquals(REGISTRATION_TAG, event.getViewTag());
-      assertFalse(event.canCoalesce());
-      WritableMap payload = data(event);
-      assertEquals(INPUT_TAG, payload.getInt("inputTag"));
-      assertEquals(directions[index], payload.getInt("direction"));
-      assertTrue(payload.getBoolean("defaultPrevented"));
-      assertEquals(index == 2, payload.getBoolean("shiftKey"));
-      assertEquals(index == 3, payload.getBoolean("altKey"));
-      payloads.put(new JSONObject(payload.toHashMap()));
-    }
-    assertEquals(-100, data(EventBridge.events.get(0)).getDouble("deltaY"), 0);
     String receipt = System.getProperty("rnbase.wheel.receipt");
     if (receipt != null) Files.writeString(Path.of(receipt), payloads.toString(2) + "\n");
   }
@@ -248,6 +236,28 @@ public class NumberFieldWheelTest {
     assertTrue(send(0, -1, 0, InputDevice.SOURCE_MOUSE, MotionEvent.ACTION_SCROLL));
     assertEquals(1, EventBridge.events.size());
     assertEquals(INITIAL_SCROLL, scroll.getScrollY());
+  }
+
+  private void captureWheel(JSONArray payloads, float deltaX, float deltaY, int modifiers,
+      int expectedDirection) throws Exception {
+    int count = EventBridge.events.size();
+    // Android scroll axes increase opposite to the wheel deltas in the public event.
+    assertTrue(send(-deltaX, -deltaY, modifiers, InputDevice.SOURCE_MOUSE, MotionEvent.ACTION_SCROLL));
+    assertEquals(INITIAL_SCROLL, scroll.getScrollY());
+    assertEquals(count + 1, EventBridge.events.size());
+    Event<?> event = EventBridge.events.get(count);
+    assertEquals("topNumberFieldWheel", event.getEventName());
+    assertEquals(REGISTRATION_TAG, event.getViewTag());
+    assertFalse(event.canCoalesce());
+    WritableMap payload = data(event);
+    assertEquals(INPUT_TAG, payload.getInt("inputTag"));
+    assertEquals(expectedDirection, payload.getInt("direction"));
+    assertEquals(deltaX, payload.getDouble("deltaX"), 0);
+    assertEquals(deltaY, payload.getDouble("deltaY"), 0);
+    assertTrue(payload.getBoolean("defaultPrevented"));
+    assertEquals((modifiers & KeyEvent.META_SHIFT_MASK) != 0, payload.getBoolean("shiftKey"));
+    assertEquals((modifiers & KeyEvent.META_ALT_MASK) != 0, payload.getBoolean("altKey"));
+    payloads.put(new JSONObject(payload.toHashMap()));
   }
 
   private void expectParentScroll() {

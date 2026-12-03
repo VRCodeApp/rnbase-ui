@@ -52,6 +52,37 @@ async function dispatchWheel(index = 0, inputTag = registration().props.inputTag
   return nativeEvent;
 }
 
+async function renderFocusedField(props: NumberField.Root.Props) {
+  const onValueChange = jest.fn();
+  const onValueCommitted = jest.fn();
+  await render(
+    <NumberField.Root
+      allowWheelScrub
+      {...props}
+      onValueChange={onValueChange}
+      onValueCommitted={onValueCommitted}
+    >
+      <NumberField.Input testID="input" />
+    </NumberField.Root>,
+  );
+  const input = screen.getByTestId("input");
+  await fireEvent(input, "focus", { nativeEvent: {} });
+  return { input, onValueChange, onValueCommitted };
+}
+
+async function wheel(deltaY: number, deltaX = 0, shiftKey = false) {
+  const index = wheelEvents.findIndex(
+    (event) =>
+      event.deltaY === deltaY &&
+      event.deltaX === deltaX &&
+      event.shiftKey === shiftKey &&
+      !event.altKey,
+  );
+  if (index < 0)
+    throw new Error(`Missing Android wheel capture for (${deltaX}, ${deltaY}, shift=${shiftKey})`);
+  expect(await dispatchWheel(index)).toMatchObject({ defaultPrevented: true });
+}
+
 describe("<NumberField />", () => {
   describe("prop: onValueChange", () => {
     it("includes the reason for wheel scrubbing", async () => {
@@ -84,6 +115,85 @@ describe("<NumberField />", () => {
         5,
         expect.objectContaining({ reason: "wheel", event }),
       );
+    });
+  });
+
+  describe("prop: allowWheelScrub", () => {
+    it("should allow the user to scrub the input value with the mouse wheel", async () => {
+      const { input } = await renderFocusedField({ defaultValue: 5 });
+      await wheel(1);
+      expect(input).toHaveDisplayValue("4");
+      await wheel(-1);
+      expect(input).toHaveDisplayValue("5");
+    });
+
+    it("scrubs on a vertical wheel event that carries horizontal noise", async () => {
+      const { input } = await renderFocusedField({ defaultValue: 5 });
+      await wheel(1, -0.5);
+      expect(input).toHaveDisplayValue("4");
+      await wheel(-1, 0.5);
+      expect(input).toHaveDisplayValue("5");
+      await wheel(1);
+      expect(input).toHaveDisplayValue("4");
+    });
+
+    it("uses largeStep when shift is held and the browser swaps the wheel axis", async () => {
+      const { input } = await renderFocusedField({ defaultValue: 0, largeStep: 10 });
+      await wheel(0, -100, true);
+      expect(input).toHaveDisplayValue("10");
+      await wheel(0, 100, true);
+      expect(input).toHaveDisplayValue("0");
+      await wheel(0.5, -100, true);
+      expect(input).toHaveDisplayValue("10");
+      await wheel(-0.5, 100, true);
+      expect(input).toHaveDisplayValue("0");
+    });
+
+    it("uses largeStep when shift is held during wheel", async () => {
+      const { onValueChange } = await renderFocusedField({ defaultValue: 0, largeStep: 10 });
+      await wheel(-1, 0, true);
+      expect(onValueChange.mock.lastCall?.[0]).toBe(10);
+    });
+
+    it("calls onValueChange and onValueCommitted on wheel", async () => {
+      const { input, onValueChange, onValueCommitted } = await renderFocusedField({
+        defaultValue: 5,
+      });
+      await wheel(1);
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([4]);
+      expect(onValueCommitted.mock.calls.map(([value]) => value)).toEqual([4]);
+      expect(onValueCommitted.mock.lastCall?.[1].reason).toBe("wheel");
+      await wheel(-1);
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([4, 5]);
+      expect(onValueCommitted.mock.calls.map(([value]) => value)).toEqual([4, 5]);
+      await fireEvent(input, "blur", { nativeEvent: {} });
+      expect(onValueCommitted).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not commit when a wheel step is a no-op at the boundary", async () => {
+      const { input, onValueChange, onValueCommitted } = await renderFocusedField({
+        defaultValue: 5,
+        max: 5,
+      });
+      await wheel(-1);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(onValueCommitted).not.toHaveBeenCalled();
+      expect(input).toHaveDisplayValue("5");
+    });
+
+    it("syncs the visible input value when using the mouse wheel after pasting", async () => {
+      const { input, onValueChange } = await renderFocusedField({ defaultValue: 10 });
+      await fireEvent(input, "selectionChange", {
+        nativeEvent: { selection: { start: 0, end: 2 } },
+      });
+      await fireEvent(input, "change", {
+        nativeEvent: { text: "20", eventCount: 1, target: registration().props.inputTag },
+      });
+      expect(input).toHaveDisplayValue("20");
+      expect(onValueChange.mock.lastCall?.[0]).toBe(20);
+      await wheel(-1);
+      expect(onValueChange.mock.lastCall?.[0]).toBe(21);
+      expect(input).toHaveDisplayValue("21");
     });
   });
 

@@ -33,6 +33,16 @@ const behaviorGaps = [...controlGaps, ...choiceControls.behaviorGaps];
 const nativeControlModule = (path) =>
   `../../../../../../../npm/@rnbase-ui/react/dist/native/${path}`;
 
+const numberFieldWheelCases = [
+  "<NumberField /> › prop: allowWheelScrub › should allow the user to scrub the input value with the mouse wheel",
+  "<NumberField /> › prop: allowWheelScrub › scrubs on a vertical wheel event that carries horizontal noise",
+  "<NumberField /> › prop: allowWheelScrub › uses largeStep when shift is held and the browser swaps the wheel axis",
+  "<NumberField /> › prop: allowWheelScrub › uses largeStep when shift is held during wheel",
+  "<NumberField /> › prop: allowWheelScrub › calls onValueChange and onValueCommitted on wheel",
+  "<NumberField /> › prop: allowWheelScrub › does not commit when a wheel step is a no-op at the boundary",
+  "<NumberField /> › prop: allowWheelScrub › syncs the visible input value when using the mouse wheel after pasting",
+];
+
 const behaviorCases = {
   "number-field/root/NumberFieldRoot.iOS.test.tsx": {
     sourceEdits: numberIOSKeyboardEdits,
@@ -1504,6 +1514,7 @@ const dedicatedCases = {
       "<NumberField /> › pasting at the caret › keeps the caret just after the pasted text",
     ],
     "number-field-wheel.native.test.tsx": [
+      ...numberFieldWheelCases,
       "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
     ],
     "number-field-form.native.test.tsx": [
@@ -1665,6 +1676,14 @@ const nativeContracts = {
     "<ScrollArea.Scrollbar /> › track pointer down › finishes an active track gesture when its viewport detaches": 1,
     "<ScrollArea.Scrollbar /> › track click by axis › maps Android RTL track and thumb gestures to physical ScrollView offsets": 1,
   },
+  "number-field-wheel.native.test.tsx": {
+    "<NumberField /> › uses the delivered direction, large step and small step, and skips a boundary commit": 1,
+    "<NumberField /> › keeps a canceled value and ignores a payload from a different editor": 1,
+    "<NumberField /> › removes the wheel registration for $label": 4,
+  },
+  "number-field-wheel-legacy.native.test.tsx": {
+    "keeps the native editor and keyboard behavior on Android without a wheel manager": 1,
+  },
   "number-field-hold.native.test.tsx": {
     "NumberField native responder release › commits a quick %s tap once before Pressable's delayed press-out": 2,
     "NumberField native responder release › keeps a canceled decrement hold from committing or repeating on release": 1,
@@ -1694,6 +1713,13 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...numberFieldWheelCases.map((title) => ({
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title,
+    remaining: title.endsWith("after pasting")
+      ? "The selected native editor receives the replacement text and the next captured wheel notch updates its display and callback. A physical clipboard replacement followed by wheel input on the rebuilt Android app remains open."
+      : "The packed field consumes wheel payloads captured from a focused Android ReactEditText in the JVM. Delivery through a rebuilt Fabric app with a physical mouse or trackpad and browser wheel dispatch remain open.",
+  })),
   {
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title: "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
