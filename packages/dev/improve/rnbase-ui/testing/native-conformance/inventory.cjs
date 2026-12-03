@@ -648,8 +648,11 @@ function inventory() {
 }
 
 function titlePattern(title) {
-  const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`^${escaped.replace(/\\\$[\w.]+|%[sdifjoOp#%]/g, "(?:(?! › ).)+")}$`);
+  const parts = title.split(/(\$[\w]+(?:\.[\w]+)*|%[sdifjoOp#%])/g);
+  const source = parts
+    .map((part, index) => (index % 2 === 0 ? RegExp.escape(part) : "(?:(?! › ).)+"))
+    .join("");
+  return new RegExp(`^${source}$`);
 }
 
 function attachNativeResults(report, results) {
@@ -766,4 +769,4 @@ function checkResults(results) {
   }
 }
 
-module.exports = { attachNativeResults, checkResults, inventory };
+module.exports = { attachNativeResults, checkResults, inventory, titlePattern };

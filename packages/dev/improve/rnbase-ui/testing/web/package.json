@@ -17,7 +17,8 @@
     "#frozen-runtime": "./frozen-runtime.mjs"
   },
   "exports": {
-    ".": "./+.mjs"
+    ".": "./+.mjs",
+    "./case-population": "./+case-population.mjs"
   },
   "scripts": {
     "test:jsdom": "node __test-web.mjs generated jsdom",

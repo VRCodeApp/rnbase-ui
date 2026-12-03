@@ -11,6 +11,18 @@ RNBASE_CONFORMANCE_REPORT_FILE=/tmp/rnbase-native-jest.json vp run --no-cache te
 vp run @-/dev.improve.rnbase-ui.testing.native-conformance#inventory -- --results /tmp/rnbase-native-jest.json
 ```
 
+## Compare upstream registrations with the native inventory
+
+From the repository root, pass a complete original Vitest JSON report to the comparison command. Use `jsdom`, `browser` (Firefox), or `chromium` to select the matching reference population.
+
+```sh
+vp run @-/dev.improve.rnbase-ui.testing.native-conformance#inventory:upstream -- jsdom /path/to/upstream/results.json
+```
+
+The command verifies every original file and expanded test title against the pinned population fingerprint. It lists each upstream registration whose title matches no native inventory entry, including skipped registrations. A matching entry can describe a complete native test, a partial test, or browser-specific behavior. Multiple matching templates are counted separately. The combined platform and renderer report measures passing native executions for the entries that have mappings.
+
+The pinned React suite registers 11,445 cases in jsdom across 360 files and 11,475 in each browser. The jsdom collection with the eight popup mount-commit and eight unanimated-exit mappings has 332 unmatched registrations across 28 files. Of these, jsdom enables 245 and skips 87. The shared popup tests use a mounted React Native host for the original Profiler commit comparison, then check removal or accessibility hiding according to each family's `alwaysMounted` setting. [Web populations](../web/ordinary-case-populations.json) · [Shared popup mappings](shared-selection.cjs)
+
 ## Slider mouse capture
 
 The packed React package built from `82e57a9f` produced no value changes for the mouse sequence from `SliderRoot.test.tsx:1734` and no release call for pointer `7` from `SliderControl.test.tsx:203`. The repaired package changes to `[1, 10]` after a primary press at `1`, a held move to `10`, and a buttons-zero move to `11`. It then commits `10` once. A separate press and release for pointer `7` requests capture and releases it once on the mounted native control. [Fabric replay](slider-mouse-capture.native.test.tsx)

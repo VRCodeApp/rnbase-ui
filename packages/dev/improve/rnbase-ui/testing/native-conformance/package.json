@@ -120,12 +120,14 @@
     "test:drawer-selection": "node ./__run-drawer-selection.cjs",
     "test:e2e": "node ./__e2e.cjs",
     "inventory": "node ./__inventory.cjs",
+    "inventory:upstream": "node ./__compare-web-registrations.mjs",
     "typecheck": "node ./node_modules/typescript-js/bin/tsc -p tsconfig.json",
     "test:utils": "node ./__run-utils.cjs",
     "inventory:utils": "node ./__run-utils.cjs --inventory"
   },
   "devDependencies": {
     "@-/dev.improve.rnbase-ui.testing.native": "workspace:*",
+    "@-/dev.improve.rnbase-ui.testing.web": "workspace:*",
     "@babel/core": "^7.29.0",
     "@babel/plugin-transform-export-namespace-from": "^7.29.15",
     "@babel/runtime": "^7.29.16",
