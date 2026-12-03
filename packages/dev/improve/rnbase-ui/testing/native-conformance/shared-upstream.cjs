@@ -284,9 +284,12 @@ async function clickPopupListTrigger(node) {
 
 async function render(
   element,
-  { strict, selectFixture, listRefs, focusPropsFixture, pressEditorSpace } = {},
+  { strict, selectFixture, listRefs, focusPropsFixture, pressEditorSpace, wrapList } = {},
 ) {
-  const wrap = (node) => (strict ? React.createElement(React.StrictMode, null, node) : node);
+  function wrap(node) {
+    const content = wrapList ? wrapList(node) : node;
+    return strict ? React.createElement(React.StrictMode, null, content) : content;
+  }
   // Bind screen to the native root before a mount-time Profiler callback can query it.
   const result = await renderFixture(React.createElement(View));
   await result.rerender(wrap(element));
@@ -354,6 +357,13 @@ function nativeSyntax(selected, helper) {
       factory.createCallExpression(factory.createIdentifier(name), undefined, args);
     function visit(node) {
       if (helper === "popupListConformanceTests") {
+        if (
+          ts.isCallExpression(node) &&
+          node.expression.getText() === "user.click" &&
+          node.arguments[0]?.getText() === "document.body"
+        ) {
+          return call("pressListOutside", [factory.createIdentifier("modal")]);
+        }
         if (ts.isPropertyAccessExpression(node) && node.getText() === "document.activeElement") {
           return call("focusedPopupListHost", [factory.createFalse()]);
         }
@@ -1008,6 +1018,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     render: (element, options) => {
       if (focusPropsFixture) focusPropsFixture.current = null;
       return render(element, {
+        wrapList: components.wrapList,
         ...options,
         selectFixture: file.startsWith("src/select/"),
         pressEditorSpace: components.pressEditorSpace,
