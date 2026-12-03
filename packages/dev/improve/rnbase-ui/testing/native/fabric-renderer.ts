@@ -46,10 +46,15 @@ function findNode<Match>(
   return undefined;
 }
 
-export function createFabricHarness({ viewFocus = false } = {}) {
+export function createFabricHarness({
+  viewFocus = false,
+  getBoundingClientRect = (_node: ShadowNode) => [0, 0, 0, 0],
+} = {}) {
   const roots = new Map<number, ShadowNode>();
+  const capturedPointers = new Map<number, number>();
   let dispatchEvent: (target: object, type: string, event: object) => void;
   const dispatchCommand = jest.fn<void, [node: ShadowNode, name: string, args: unknown[]]>();
+  const setIsJSResponder = jest.fn<void, [ShadowNode, boolean, boolean]>();
 
   function currentNode(reference: ShadowNode) {
     const root = roots.get(reference.surface);
@@ -83,6 +88,16 @@ export function createFabricHarness({ viewFocus = false } = {}) {
   // from that tree. All public instances, getters and instance-handle resolution
   // come from the installed React Native modules.
   const nativeDOM = {
+    getBoundingClientRect,
+    setPointerCapture: jest.fn((node: ShadowNode, pointerId: number) => {
+      capturedPointers.set(pointerId, node.tag);
+    }),
+    hasPointerCapture: jest.fn((node: ShadowNode, pointerId: number) => {
+      return capturedPointers.get(pointerId) === node.tag;
+    }),
+    releasePointerCapture: jest.fn((node: ShadowNode, pointerId: number) => {
+      if (capturedPointers.get(pointerId) === node.tag) capturedPointers.delete(pointerId);
+    }),
     linkRootNode(tag: number, handle: object) {
       const root = { tag, surface: tag, name: "Root", props: {}, handle, children: [] };
       roots.set(tag, root);
@@ -151,6 +166,7 @@ export function createFabricHarness({ viewFocus = false } = {}) {
     },
     nativeFabricUIManager: {
       dispatchCommand,
+      setIsJSResponder,
       registerEventHandler(handler: typeof dispatchEvent) {
         dispatchEvent = handler;
       },
@@ -201,7 +217,20 @@ export function createFabricHarness({ viewFocus = false } = {}) {
   return {
     renderer,
     dispatchCommand,
-    reset: () => roots.clear(),
+    setIsJSResponder,
+    pointerCapture: {
+      set: nativeDOM.setPointerCapture,
+      has: nativeDOM.hasPointerCapture,
+      release: nativeDOM.releasePointerCapture,
+    },
+    reset() {
+      roots.clear();
+      capturedPointers.clear();
+      setIsJSResponder.mockClear();
+      nativeDOM.setPointerCapture.mockClear();
+      nativeDOM.hasPointerCapture.mockClear();
+      nativeDOM.releasePointerCapture.mockClear();
+    },
     find: nodeByTestID,
     dispatch(surface: number, testID: string, type: string, payload: object = {}) {
       const node = nodeByTestID(surface, testID);

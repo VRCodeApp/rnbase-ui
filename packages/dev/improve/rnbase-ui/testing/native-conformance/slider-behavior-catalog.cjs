@@ -14,6 +14,7 @@ const behaviorFixture = "slider-behavior.native.test.tsx";
 const focusFixture = "slider-focus.native.test.tsx";
 const labelDestinations = "slider-label-destinations.native.test.tsx";
 const gestureAndLayoutFixture = "slider-remaining.native.test.tsx";
+const mouseCaptureFixture = "slider-mouse-capture.native.test.tsx";
 
 const root = "<Slider.Root />";
 const thumb = "<Slider.Thumb />";
@@ -224,6 +225,7 @@ const labelInDetachedRoot = path(
 
 const dedicatedCases = {
   [rootPath]: {
+    [mouseCaptureFixture]: [path(root, "events", "should hedge against a dropped mouseup event")],
     [gestureAndLayoutFixture]: [
       rootAria,
       orientation,
@@ -368,6 +370,7 @@ const dedicatedCases = {
     ]),
   },
   [controlPath]: {
+    [mouseCaptureFixture]: [path(control, "releases pointer capture when the interaction ends")],
     [behaviorFixture]: [
       path(control, "degrades safely when a custom render function drops the control ref"),
     ],
@@ -387,6 +390,16 @@ const inputDispatch =
 const validationState =
   "Native error content and the thumb's data-invalid state preserve the validity transitions. The original aria-invalid projection on the nested HTML range input is browser-specific.";
 const behaviorResiduals = [
+  ...residual(
+    rootPath,
+    [path(root, "events", "should hedge against a dropped mouseup event")],
+    "ReactFabric delivers the owning mouse's press and moves to the mounted native control, which changes only to 1 and 10. Physical pointer delivery and the original document.body routing remain outside the replay.",
+  ),
+  ...residual(
+    controlPath,
+    [path(control, "releases pointer capture when the interaction ends")],
+    "The public Fabric View calls NativeDOMCxx to set, query and release capture for pointer 7 on the same host. The harness supplies the bridge responses. Device capture, capture retargeting, physical hit testing and the original document.body dispatch remain outside the replay.",
+  ),
   ...residual(
     labelPath,
     [labelWithDuplicateId],
@@ -573,6 +586,17 @@ const behaviorResiduals = [
 ];
 
 const nativeContracts = {
+  [mouseCaptureFixture]: {
+    "Slider native mouse ownership › ignores other pointers and events delivered outside the control": 1,
+    "Slider native mouse ownership › commits once with compatibility events arriving %s": 4,
+    "Slider native mouse ownership › keeps a canceled track change out of the compatibility commit": 1,
+    "Slider native mouse ownership › preserves a responder press when a separate mouse presses at the same position": 1,
+    "Slider native mouse ownership › leaves %s presses and cancellation to the responder": 2,
+    "Slider native mouse ownership › ignores secondary and prevented mouse presses": 1,
+    "Slider native mouse ownership › releases on disable and unmount without committing the active gesture": 1,
+    "Slider native mouse ownership › ends the owning mouse on %s": 2,
+    "Slider native mouse ownership › completes a gesture when the native bridge reports capture is unavailable": 1,
+  },
   "slider-drag.native.test.tsx": {
     "<Slider.Root /> › gives the last used thumb priority when measured thumb bounds overlap": 1,
   },

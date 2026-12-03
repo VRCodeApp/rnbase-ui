@@ -15,6 +15,10 @@ const native = {
     "The packed registry excludes a still-mounted control under a hidden native adapter host and registers it again when the ancestor is shown. Stock React Native View refs expose ancestry without the ancestor's display style. Arbitrary unadapted View ancestors and hardware traversal remain open.",
   "keeps zero-size elements in the tab order":
     "The stock native Button passes zero dimensions and remains eligible for popup focus. Actual Yoga layout and system keyboard traversal remain device behavior.",
+  "keeps visuallyHidden elements in the tab order":
+    "The one-point button styled with the packed native visuallyHidden export remains the first registered focus target ahead of the next button. Browser CSS clipping and system keyboard traversal remain separate.",
+  "keeps visuallyHiddenInput elements in the tab order":
+    "The stock Checkbox styled with the packed native visuallyHiddenInput export remains the first registered target ahead of the next button. Browser checkbox input semantics and system keyboard traversal remain separate.",
   "keeps only the checked radio in a named group":
     "The selected native radio wins default popup focus over the earlier unchecked radio. The unrelated button remains eligible. The native registry supplies focus candidates and system traversal retains its platform semantics.",
   "keeps only the first radio when a named group has no checked item":
@@ -58,10 +62,6 @@ const browser = {
     "Uses CSS content-visibility on an inline ancestor.",
   "keeps content-visibility:hidden candidates in the tab order":
     "Uses CSS content-visibility on the candidate itself.",
-  "keeps visuallyHidden elements in the tab order":
-    "The packed styling utility supplies browser CSS clipping and fixed positioning.",
-  "keeps visuallyHiddenInput elements in the tab order":
-    "Uses browser CSS clipping on an HTML checkbox input.",
   "treats slotted elements inside inert shadow content as untabbable":
     "Uses inert on the shadow ancestor of a slotted light DOM control.",
   "finds adjacent controls around a non-tabbable anchor in a %s tree":

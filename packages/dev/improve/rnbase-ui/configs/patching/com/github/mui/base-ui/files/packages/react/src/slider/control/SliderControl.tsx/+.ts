@@ -30,7 +30,7 @@ import { clamp } from "@base-ui/utils/clamp";`,
       );
       module.replace(
         "import from @base-ui/utils/useValueAsRef",
-        `import type { GestureResponderEvent, NativeTouchEvent, View } from "react-native";
+        `import type { GestureResponderEvent, PointerEvent as NativePointerEvent, View } from "react-native";
 
 import { useDirection } from "../../internals/direction-context/DirectionContext";
 
@@ -44,7 +44,9 @@ import { useFieldRootContext } from "../../internals/field-root-context/FieldRoo
       );
       module.before(
         "import from ../../internals/reasons",
-        'import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";',
+        `import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
+
+import { tryPointerCapture } from "../../utils/useSwipeDismiss";`,
       );
       module.replace(
         "import from ../../internals/direction-context/DirectionContext",
@@ -76,12 +78,23 @@ export interface SliderControlProps extends Omit<WebProps, "render"> {
 }
 
 type Touch = GestureResponderEvent["nativeEvent"];
+type Mouse = NativePointerEvent["nativeEvent"] & { timestamp?: number };
+
+type ResponderInput = {
+  type: "responder";
+  event: Touch;
+  target: GestureResponderEvent["target"];
+};
+
+type MouseInput = { type: "mouse"; event: Mouse; host: View };
+
+type Input = ResponderInput | MouseInput;
 
 type Gesture = {
   index: number;
   centerOffset: number;
   pageOffset: number;
-  touch: Touch;
+  input: Input;
   lastCoordinate: number;
   initial: readonly number[];
   previous: readonly number[];
@@ -94,6 +107,20 @@ function getChangedContact(event: Touch, identifier: number) {
     return event.changedTouches.find((touch) => touch.identifier === identifier);
   }
   return event.identifier === identifier ? event : undefined;
+}
+
+function isCompatibilityPress(responder: ResponderInput, pointer: NativePointerEvent) {
+  const touch = responder.event;
+  const mouse: Mouse = pointer.nativeEvent;
+  // Android's streams share a MotionEvent ID and timestamp. iOS allocates
+  // the IDs separately and omits the timestamp from the pointer payload.
+  return (
+    responder.target === pointer.target &&
+    touch.pageX === mouse.pageX &&
+    touch.pageY === mouse.pageY &&
+    (mouse.timestamp == null ||
+      (touch.identifier === mouse.pointerId && touch.timestamp === mouse.timestamp))
+  );
 }`,
       );
       module.remove(
@@ -134,27 +161,31 @@ const view = React.useRef<View>(null);
 
 const gestureRef = React.useRef<Gesture | null>(null);
 
-const page = (event: NativeTouchEvent) => (vertical ? event.pageY : event.pageX);
-
-const local = (event: NativeTouchEvent) => (vertical ? event.locationY : event.locationX);
+const page = (event: Touch | Mouse) => (vertical ? event.pageY : event.pageX);
 
 const position = (coordinate: number) => (reversed ? size - coordinate : coordinate);
 
-const finish = useStableCallback((touch?: Touch) => {
+const finish = useStableCallback((event?: Touch | Mouse) => {
     const gesture = gestureRef.current;
     if (!gesture) return;
     gestureRef.current = null;
     root.setActive(-1);
     root.setDragging(false);
+    if (gesture.input.type === "mouse") {
+      const { host, event: { pointerId } } = gesture.input;
+      tryPointerCapture(() => {
+        if (host.hasPointerCapture?.(pointerId)) host.releasePointerCapture?.(pointerId);
+      });
+    }
     if (
-      touch &&
+      event &&
       !root.disabled &&
       gesture.change != null &&
       gesture.previous.length === root.values.length
     ) {
       root.onValueCommitted(
         gesture.change,
-        createGenericEventDetails(gesture.reason, touch as unknown as TouchEvent),
+        createGenericEventDetails(gesture.reason, event as unknown as TouchEvent | PointerEvent),
       );
     }
   });
@@ -165,7 +196,7 @@ React.useEffect(() => {
   }, [root.disabled, finish]);
 
 const updateValue = useStableCallback(
-    (gesture: Gesture, pageCoordinate: number, event: Touch, reason: Gesture["reason"]) => {
+    (gesture: Gesture, pageCoordinate: number, event: Touch | Mouse, reason: Gesture["reason"]) => {
       if (root.disabled || gesture.index < 0 || gesture.previous.length !== root.values.length) {
         return;
       }
@@ -209,7 +240,7 @@ const updateValue = useStableCallback(
         const value = root.isArrayValue ? nextValues : nextValues[0];
         if (!root.setValue(
           value,
-          createChangeEventDetails(reason, event as unknown as TouchEvent, undefined, {
+          createChangeEventDetails(reason, event as unknown as TouchEvent | PointerEvent, undefined, {
             activeThumbIndex: result.thumbIndex,
           }),
         )) return;
@@ -229,7 +260,7 @@ const updateValue = useStableCallback(
 
 const start = useStableCallback((gesture: Gesture, offset: number) => {
     gesture.pageOffset = offset;
-    const pageCoordinate = page(gesture.touch);
+    const pageCoordinate = page(gesture.input.event);
     const coordinate = position(pageCoordinate - offset);
     let closest = Infinity;
     let pressedThumb = false;
@@ -267,13 +298,65 @@ const start = useStableCallback((gesture: Gesture, offset: number) => {
       }
       root.setActive(gesture.index);
       focus.requestThumbFocus(gesture.index);
-      if (!pressedThumb) updateValue(gesture, pageCoordinate, gesture.touch, REASONS.trackPress);
+      if (!pressedThumb) updateValue(gesture, pageCoordinate, gesture.input.event, REASONS.trackPress);
     }
   });
 
+const begin = (input: Input, localCoordinate: number) => {
+    const initialCoordinate = page(input.event);
+    const gesture: Gesture = {
+      index: -1,
+      centerOffset: 0,
+      pageOffset: 0,
+      input,
+      lastCoordinate: initialCoordinate,
+      initial: root.values,
+      previous: root.values,
+      change: undefined,
+      reason: REASONS.trackPress,
+    };
+    gestureRef.current = gesture;
+    const rect = view.current?.getBoundingClientRect?.();
+    const origin =
+      rect && (vertical ? rect.height : rect.width) > 0
+        ? vertical
+          ? rect.y
+          : rect.x
+        : initialCoordinate - localCoordinate;
+    start(gesture, origin);
+    return gesture;
+  };
+
+const move = (gesture: Gesture, coordinate: number, event: Touch | Mouse) => {
+    if (coordinate === gesture.lastCoordinate) return;
+    gesture.lastCoordinate = coordinate;
+    if (gesture.index >= 0) {
+      // A tap can include one point of movement before release.
+      if (Math.abs(coordinate - page(gesture.input.event)) > 1) root.setDragging(true);
+      updateValue(gesture, coordinate, event, REASONS.drag);
+    }
+  };
+
+const mouseGesture = (event: Mouse) => {
+    const gesture = gestureRef.current;
+    if (
+      gesture?.input.type === "mouse" &&
+      event.pointerType === "mouse" &&
+      event.pointerId === gesture.input.event.pointerId
+    ) return gesture;
+    return null;
+  };
+
+const finishMouse = (event: NativePointerEvent) => {
+    if (mouseGesture(event.nativeEvent)) finish(event.nativeEvent);
+  };
+
 const finishContact = useStableCallback((event: GestureResponderEvent) => {
     const gesture = gestureRef.current;
-    if (gesture && getChangedContact(event.nativeEvent, gesture.touch.identifier)) {
+    if (
+      gesture?.input.type === "responder" &&
+      getChangedContact(event.nativeEvent, gesture.input.event.identifier)
+    ) {
       finish(event.nativeEvent);
     }
   });
@@ -283,6 +366,54 @@ const props: React.ComponentProps<typeof View> = {
     onLayout(event) {
       setLayout(event.nativeEvent.layout);
     },
+    onPointerDown(event) {
+      const mouse: Mouse = event.nativeEvent;
+      const host = view.current;
+      if (
+        !host || root.disabled || size <= 0 || isNativeEventPrevented(event) ||
+        mouse.pointerType !== "mouse" || mouse.button !== 0 || !(mouse.buttons & 1) ||
+        !Number.isFinite(mouse.pointerId) || !Number.isFinite(page(mouse))
+      ) return;
+
+      let gesture = gestureRef.current;
+      if (gesture?.input.type === "mouse") {
+        if (!mouseGesture(mouse)) return;
+        // A fresh press from the same mouse can follow an undelivered release.
+        finish();
+        gesture = null;
+      }
+      const input: MouseInput = { type: "mouse", event: mouse, host };
+      if (gesture?.input.type === "responder") {
+        if (!isCompatibilityPress(gesture.input, event)) return;
+        // The responder already applied this press. Preserve its geometry and value history.
+        gesture.input = input;
+      } else {
+        gesture = begin(input, vertical ? mouse.offsetY : mouse.offsetX);
+      }
+      if (gesture.index < 0 || thumbs.get(gesture.index)?.disabled) {
+        finish();
+        return;
+      }
+      tryPointerCapture(() => host.setPointerCapture?.(mouse.pointerId));
+    },
+    onPointerMove(event) {
+      const mouse: Mouse = event.nativeEvent;
+      const gesture = mouseGesture(mouse);
+      if (!gesture) return;
+      if (!(mouse.buttons & 1)) {
+        finish(mouse);
+        return;
+      }
+      const coordinate = page(mouse);
+      if (!root.disabled && !isNativeEventPrevented(event) && Number.isFinite(coordinate)) {
+        move(gesture, coordinate, mouse);
+      }
+    },
+    onPointerUp(event) {
+      if (!(event.nativeEvent.buttons & 1)) finishMouse(event);
+    },
+    onPointerCancel: finishMouse,
+    onLostPointerCapture: finishMouse,
     onStartShouldSetResponder(event) {
       return (
         !root.disabled && (!event || (size > 0 && (event.nativeEvent.touches?.length ?? 1) === 1))
@@ -290,42 +421,22 @@ const props: React.ComponentProps<typeof View> = {
     },
     onResponderGrant(event) {
       if (isNativeEventPrevented(event) || root.disabled || size <= 0) return;
+      // Compatibility responder callbacks can precede their mouse counterparts.
+      // Once the mouse owns the slider, only its pointer stream supplies samples and ends it.
+      if (gestureRef.current?.input.type === "mouse") return true;
       const touch = event.nativeEvent;
-      const gesture: Gesture = {
-        index: -1,
-        centerOffset: 0,
-        pageOffset: 0,
-        touch,
-        lastCoordinate: page(touch),
-        initial: root.values,
-        previous: root.values,
-        change: undefined,
-        reason: REASONS.trackPress,
-      };
-      gestureRef.current = gesture;
-      const rect = view.current?.getBoundingClientRect?.();
-      const origin =
-        rect && (vertical ? rect.height : rect.width) > 0
-          ? vertical
-            ? rect.y
-            : rect.x
-          : page(touch) - local(touch);
-      start(gesture, origin);
+      const gesture = begin(
+        { type: "responder", event: touch, target: event.target },
+        vertical ? touch.locationY : touch.locationX,
+      );
       return gesture.index >= 0 && !thumbs.get(gesture.index)?.disabled;
     },
     onResponderMove(event) {
       const gesture = gestureRef.current;
-      if (!gesture || root.disabled || isNativeEventPrevented(event)) return;
-      const touch = getChangedContact(event.nativeEvent, gesture.touch.identifier);
+      if (gesture?.input.type !== "responder" || root.disabled || isNativeEventPrevented(event)) return;
+      const touch = getChangedContact(event.nativeEvent, gesture.input.event.identifier);
       if (!touch) return;
-      const coordinate = page(touch);
-      if (coordinate === gesture.lastCoordinate) return;
-      gesture.lastCoordinate = coordinate;
-      if (gesture.index >= 0) {
-        // A tap can include one point of movement before release.
-        if (Math.abs(coordinate - page(gesture.touch)) > 1) root.setDragging(true);
-        updateValue(gesture, coordinate, event.nativeEvent, REASONS.drag);
-      }
+      move(gesture, page(touch), event.nativeEvent);
     },
     // A contact can end while another touch keeps the native responder active.
     onResponderEnd: finishContact,
@@ -335,7 +446,7 @@ const props: React.ComponentProps<typeof View> = {
     },
     onResponderTerminate(event) {
       // Native cancellation or transfer ends the responder regardless of the changed contacts.
-      finish(event.nativeEvent);
+      if (gestureRef.current?.input.type === "responder") finish(event.nativeEvent);
     },
   };`,
         );

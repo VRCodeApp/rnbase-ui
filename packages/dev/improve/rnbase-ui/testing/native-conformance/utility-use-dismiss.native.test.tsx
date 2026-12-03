@@ -392,6 +392,37 @@ describe("useDismiss", () => {
     });
   });
 
+  describe("prop: capture", () => {
+    describe("normalizeProp", () => {
+      it("undefined", () => {
+        expect(normalizeProp()).toEqual({ escapeKey: false, outsidePress: true });
+      });
+
+      it("{}", () => {
+        expect(normalizeProp({})).toEqual({ escapeKey: false, outsidePress: true });
+      });
+
+      it("when true", () => {
+        expect(normalizeProp(true)).toEqual({ escapeKey: true, outsidePress: true });
+      });
+
+      it("when false", () => {
+        expect(normalizeProp(false)).toEqual({ escapeKey: false, outsidePress: false });
+      });
+
+      it("{ escapeKey: true }", () => {
+        expect(normalizeProp({ escapeKey: true })).toEqual({ escapeKey: true, outsidePress: true });
+      });
+
+      it("{ outsidePress: false }", () => {
+        expect(normalizeProp({ outsidePress: false })).toEqual({
+          escapeKey: false,
+          outsidePress: false,
+        });
+      });
+    });
+  });
+
   describe("prop: bubbles", () => {
     describe("normalizeProp", () => {
       it("undefined", () => {
