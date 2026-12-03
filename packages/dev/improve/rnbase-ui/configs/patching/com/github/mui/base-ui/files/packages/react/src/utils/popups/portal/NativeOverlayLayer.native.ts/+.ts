@@ -21,6 +21,7 @@ interface Layer {
   inheritPortalHost?: boolean | undefined;
   escape: (event?: KeyboardEvent) => boolean;
   outside: (event: MouseEvent | TouchEvent, backdrop: boolean) => boolean;
+  dismissOnTouchDrag?: boolean | undefined;
 }
 
 const layers = new Map<PopupInteractionStore, Layer>();
@@ -49,6 +50,10 @@ export function getNativeDismissalStore(isHosted?: (store: PopupInteractionStore
     }
   }
   return undefined;
+}
+
+export function dismissesNativeTouchDrag(store: PopupInteractionStore) {
+  return layers.get(store)?.dismissOnTouchDrag === true;
 }
 
 export function registerNativeOverlay(layer: Layer) {

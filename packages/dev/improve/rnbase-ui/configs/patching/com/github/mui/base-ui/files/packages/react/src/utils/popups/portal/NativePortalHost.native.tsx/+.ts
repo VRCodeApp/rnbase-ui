@@ -20,7 +20,14 @@ import {
   type NativeOverlayFocusScope,
 } from "../focus/NativeOverlayFocusContext.native";
 import type { PopupInteractionStore } from "../types";
-import { dismissNativeOutside, getNativeDismissalStore } from "./NativeOverlayLayer.native";
+import {
+  dismissNativeOutside,
+  dismissesNativeTouchDrag,
+  getNativeDismissalStore,
+} from "./NativeOverlayLayer.native";
+
+const TAP_DISTANCE = 8;
+const DISMISS_TOUCH_DRAG_DISTANCE = 10;
 
 type PortalEntry = {
   key: string;
@@ -138,6 +145,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     onPointerOver,
     onPointerMove,
     onTouchStart,
+    onTouchMove,
     onTouchEnd,
     onTouchCancel,
     ...props
@@ -165,8 +173,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
     x: number;
     y: number;
     timestamp: number;
+    identifier: GestureResponderEvent["nativeEvent"]["identifier"];
     store: PopupInteractionStore;
     anchor: Element | null;
+    dismissOnDrag: boolean;
     inside: boolean;
     insideStore?: PopupInteractionStore | undefined;
   } | null>(null);
@@ -192,8 +202,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
       x,
       y,
       timestamp,
+      identifier: touches?.[0]?.identifier ?? event.nativeEvent.identifier,
       store,
       anchor: store.select("anchorElement"),
+      dismissOnDrag: dismissesNativeTouchDrag(store),
       inside: insideStore === store,
       insideStore,
     };
@@ -211,6 +223,33 @@ export const PortalHost = React.forwardRef(function PortalHost(
     });
   }
 
+  function handleTouchMove(event: GestureResponderEvent) {
+    onTouchMove?.(event);
+    const start = touch.current;
+    if (!start?.dismissOnDrag) {
+      return;
+    }
+    const { nativeEvent } = event;
+    const contact = nativeEvent.touches[0];
+    if (
+      event.defaultPrevented ||
+      nativeEvent.touches.length !== 1 ||
+      contact?.identifier !== start.identifier
+    ) {
+      touch.current = null;
+      return;
+    }
+    if (
+      !start.inside &&
+      portalTouches.get(nativeEvent) !== start.store &&
+      start.anchor === start.store.select("anchorElement") &&
+      Math.hypot(contact.pageX - start.x, contact.pageY - start.y) > DISMISS_TOUCH_DRAG_DISTANCE
+    ) {
+      touch.current = null;
+      dismissNativeOutside(start.store, nativeEvent as unknown as TouchEvent);
+    }
+  }
+
   function handleTouchEnd(event: GestureResponderEvent) {
     onTouchEnd?.(event);
     const start = touch.current;
@@ -221,7 +260,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
       event.defaultPrevented ||
       (nativeEvent.touches?.length ?? 0) !== 0 ||
       (nativeEvent.changedTouches?.length ?? 1) !== 1 ||
-      Math.hypot(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y) > 8 ||
+      Math.hypot(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y) >
+        (start.dismissOnDrag ? DISMISS_TOUCH_DRAG_DISTANCE : TAP_DISTANCE) ||
       nativeEvent.timestamp - start.timestamp > 600
     ) {
       return;
@@ -271,6 +311,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
           if (!event.defaultPrevented) destination.publishPointerMove(event.nativeEvent);
         }}
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={(event) => {
           touch.current = null;

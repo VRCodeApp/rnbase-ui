@@ -180,6 +180,9 @@ const content = useRenderElement("div", componentProps, {
         onTouchStart: store
           ? (event: GestureResponderEvent) => markNativePortalTouch(event, store)
           : undefined,
+        onTouchMove: store
+          ? (event: GestureResponderEvent) => markNativePortalTouch(event, store)
+          : undefined,
         onTouchEnd: store
           ? (event: GestureResponderEvent) => markNativePortalTouch(event, store)
           : undefined,

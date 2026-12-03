@@ -20,6 +20,7 @@ export default definePatch({
       callOptions("dismiss").replace(
         "{" +
           "backdropOnly: modal === true," +
+          "dismissOnTouchDrag: !isDrawer && modal === false," +
           "outsidePress: () => isTopmost && !disablePointerDismissal && store.context.outsidePressEnabledRef.current," +
           "escapeKey: isTopmost," +
           "}",

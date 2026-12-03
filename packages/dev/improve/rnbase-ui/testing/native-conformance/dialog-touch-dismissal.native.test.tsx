@@ -32,11 +32,13 @@ async function renderDialog(modal: false | "trap-focus") {
     await nativeBubble(outside, "onTouchStart", { nativeEvent: { ...start, touches } });
   }
   async function touchMove(touches = [end]) {
-    await nativeBubble(outside, "onTouchMove", { nativeEvent: { ...end, touches } });
+    await nativeBubble(outside, "onTouchMove", {
+      nativeEvent: { ...(touches[0] ?? end), touches },
+    });
   }
   async function touchEnd(touches: (typeof start)[] = [], changedTouches = [end]) {
     await nativeBubble(outside, "onTouchEnd", {
-      nativeEvent: { ...end, touches, changedTouches },
+      nativeEvent: { ...(changedTouches[0] ?? end), touches, changedTouches },
     });
   }
   async function tap() {
@@ -62,6 +64,16 @@ describe("<Dialog.Root /> › touch outside press", () => {
 
   it("closes a trap-focus dialog without a backdrop", async () => {
     const { tap } = await renderDialog("trap-focus");
+    await tap();
+  });
+
+  it("keeps a nonmodal dialog open when an inside-origin contact ends outside", async () => {
+    const { onOpenChange, start, touchEnd, tap } = await renderDialog(false);
+    const popup = screen.getByTestId("dialog");
+    await nativeBubble(popup, "onTouchStart", { nativeEvent: { ...start, touches: [start] } });
+    await touchEnd();
+    expect(popup).toBeVisible();
+    expect(onOpenChange).not.toHaveBeenCalled();
     await tap();
   });
 
@@ -113,5 +125,33 @@ describe("<Dialog.Root /> › touch outside press", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
     await touchEnd([], [far, secondFar]);
     await tap();
+  });
+
+  it("closes as soon as a single touch moves past the drag dismissal threshold", async () => {
+    const { onOpenChange, start, end, second, touchStart, touchMove, touchEnd } =
+      await renderDialog(false);
+    const threshold = { ...end, pageY: 60 };
+    const far = { ...end, pageY: 70 };
+
+    await touchStart([start]);
+    await touchMove([far, second]);
+    await touchEnd([], [far]);
+    expect(screen.getByTestId("dialog")).toBeVisible();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await touchStart([start]);
+    await touchMove([threshold]);
+    expect(screen.getByTestId("dialog")).toBeVisible();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await touchMove([far]);
+    await waitFor(() => expect(screen.queryByTestId("dialog")).toBeNull());
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "outside-press" }),
+    );
+    await touchEnd([], [far]);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
   });
 });

@@ -2853,6 +2853,26 @@ behaviorResiduals.push(
   },
 );
 
+const dialogTouchDragTitle =
+  "<Dialog.Root /> › touch outside press › closes as soon as a single touch moves past the drag dismissal threshold";
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-touch-dismissal.native.test.tsx"].push(
+  dialogTouchDragTitle,
+);
+nativeContracts["dialog-touch-dismissal.native.test.tsx"] = {
+  "<Dialog.Root /> › touch outside press › keeps a nonmodal dialog open when an inside-origin contact ends outside": 1,
+};
+const dialogInsideOriginTitle =
+  "<Dialog.Root /> › when using $name › outside press event with backdrops › suppresses only the click of a press that starts inside and ends on the document";
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-exit-backdrop.native.test.tsx"].push(
+  dialogInsideOriginTitle,
+);
+behaviorResiduals.push({
+  file: "src/dialog/root/DialogRoot.test.tsx",
+  title: dialogInsideOriginTitle,
+  remaining:
+    "All three trigger arrangements deliver the inside start and outside release through the native popup and internal backdrop, followed by a new backdrop press. Native has no document-target click. Verify that the native responder does not activate the backdrop on a real cross-boundary release.",
+});
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

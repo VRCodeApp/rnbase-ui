@@ -20,6 +20,7 @@ export function nativeFocusObserved(target: Node): boolean;
 export function focusFixtureInput(target: Node): Promise<() => Promise<void>>;
 export function withNativeHostAncestors<T>(target: Node, dispatch: () => Promise<T>): Promise<T>;
 export function internalBackdropBeside(target: Node): Node | null;
+export function internalBackdropPressTarget(target: Node): Node;
 export function measureNestedFixtureAnchor(target: Node): void;
 export function placeNestedFixturePopover(label: string, popupId: string): Promise<void>;
 export function nativePointer(

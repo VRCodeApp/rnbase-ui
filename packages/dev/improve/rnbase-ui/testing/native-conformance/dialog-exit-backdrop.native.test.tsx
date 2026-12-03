@@ -4,6 +4,8 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { Animated } from "react-native";
 import {
   flushOverlayCloseFocus,
+  internalBackdropPressTarget,
+  nativeBubble,
   nativeClock,
   nativePointer,
   renderUnderPortalHost,
@@ -75,6 +77,42 @@ describe("<Dialog.Root />", () => {
         await nativePointer(target, "pointerUp", { pointerType: "mouse", button: 0 });
         await fireEvent.press(target, {
           nativeEvent: { type: "click", pointerType: "mouse", button: 0 },
+        });
+        await waitFor(() => expect(screen.queryByTestId("popup")).toBeNull());
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        expect(onOpenChange).toHaveBeenCalledWith(
+          false,
+          expect.objectContaining({ reason: "outside-press" }),
+        );
+      });
+    });
+
+    describe("outside press event with backdrops", () => {
+      it("suppresses only the click of a press that starts inside and ends on the document", async () => {
+        const onOpenChange = jest.fn();
+        await renderUnderPortalHost(
+          <DialogArrangement
+            name={name}
+            rootProps={{ defaultOpen: true, modal: true, onOpenChange }}
+          />,
+        );
+        const popup = screen.getByTestId("popup");
+        const backdrop = internalBackdropPressTarget(popup);
+        const start = { identifier: 1, pageX: 50, pageY: 50, timestamp: 1 };
+        const release = { ...start, pageY: 56, timestamp: 130 };
+
+        await nativeBubble(popup, "onTouchStart", { nativeEvent: { ...start, touches: [start] } });
+        await nativeBubble(backdrop, "onTouchEnd", {
+          nativeEvent: { ...release, touches: [], changedTouches: [release] },
+        });
+        expect(popup).toBeVisible();
+        expect(onOpenChange).not.toHaveBeenCalled();
+
+        await nativeBubble(backdrop, "onTouchStart", {
+          nativeEvent: { ...start, timestamp: 200, touches: [start] },
+        });
+        await fireEvent.press(backdrop, {
+          nativeEvent: { ...release, timestamp: 250, pointerType: "touch" },
         });
         await waitFor(() => expect(screen.queryByTestId("popup")).toBeNull());
         expect(onOpenChange).toHaveBeenCalledTimes(1);

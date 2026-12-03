@@ -38,6 +38,7 @@ export type { UseDismissProps } from "./useDismiss.ts";
 type NativeDismissProps = UseDismissProps & {
   backdropOnly?: boolean | undefined;
   inheritPortalHost?: boolean | undefined;
+  dismissOnTouchDrag?: boolean | undefined;
 };`,
       );
       module.remove(
@@ -73,6 +74,7 @@ type NativeDismissProps = UseDismissProps & {
     bubbles,
     backdropOnly,
     inheritPortalHost,
+    dismissOnTouchDrag,
   } = props;`,
         );
         body.replace(
@@ -99,10 +101,10 @@ const outside = useStableCallback((event: MouseEvent | TouchEvent, backdrop: boo
 
 React.useLayoutEffect(() => {
     if (enabled && open) {
-      return registerNativeOverlay({ store, parent, escape, outside, inheritPortalHost });
+      return registerNativeOverlay({ store, parent, escape, outside, inheritPortalHost, dismissOnTouchDrag });
     }
     return undefined;
-  }, [enabled, escape, inheritPortalHost, open, outside, parent, store]);
+  }, [dismissOnTouchDrag, enabled, escape, inheritPortalHost, open, outside, parent, store]);
 
 const onKeyDown = useStableCallback((event: React.KeyboardEvent) => {
     if (
