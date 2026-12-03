@@ -1,10 +1,13 @@
 import * as React from "react";
 import { Button } from "@rnbase-ui/react/button";
-import { PortalHost } from "@rnbase-ui/react/host";
+import { Collapsible } from "@rnbase-ui/react/collapsible";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { host as nativeHost, PortalHost } from "@rnbase-ui/react/host";
 import { Input } from "@rnbase-ui/react/input";
+import { Popover } from "@rnbase-ui/react/popover";
 import { Radio } from "@rnbase-ui/react/radio";
 import { RadioGroup } from "@rnbase-ui/react/radio-group";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { StyleSheet, View } from "react-native";
 import {
   deliverFocus,
@@ -15,7 +18,13 @@ import {
   privateNative,
   useFloatingRootStore,
 } from "#floating-focus-replay-fixture";
-import { nativeBubble, nativePublicHost } from "#overlay-fixture";
+import {
+  flushOverlayCloseFocus,
+  nativeBubble,
+  nativePointer,
+  nativePublicHost,
+  placeNestedFixturePopover,
+} from "#overlay-fixture";
 import type { Host } from "#popup-focus-dismiss-fixture";
 
 interface FocusScope {
@@ -237,9 +246,161 @@ it("keeps descendants of display: contents ancestors in the tab order", async ()
   expect(registry.reference(host("contents")) === host("descendant")).toBe(true);
 });
 
+const Container = nativeHost("div");
+const visibilityStyles = StyleSheet.create({
+  contents: { display: "contents" },
+  hidden: { display: "none" },
+  zero: { width: 0, height: 0, padding: 0, borderWidth: 0 },
+});
+
+function VisibilityControls({ concealed }: { concealed: boolean }) {
+  return (
+    <>
+      <Container testID="ancestor" style={concealed && visibilityStyles.hidden}>
+        <View style={visibilityStyles.contents}>
+          <Button testID="descendant">Descendant</Button>
+        </View>
+      </Container>
+      <Button testID="zero" style={visibilityStyles.zero} />
+      <Button testID="other">Other</Button>
+    </>
+  );
+}
+
+it("excludes descendants of display: none ancestors from the tab order", async () => {
+  const registry = await renderRegistry(<VisibilityControls concealed={false} />);
+  const descendant = host("descendant");
+  expect(registry.candidates()).toEqual(["descendant", "zero", "other"]);
+  expect(registry.first() === descendant).toBe(true);
+
+  await registry.rerender(<VisibilityControls concealed />);
+  expect(node("ancestor")).toHaveStyle({ display: "none" });
+  expect(node("descendant")).not.toBeVisible();
+  expect(host("descendant") === descendant).toBe(true);
+  expect(registry.candidates()).toEqual(["zero", "other"]);
+  expect(registry.first() === host("zero")).toBe(true);
+
+  await registry.rerender(<VisibilityControls concealed={false} />);
+  expect(node("descendant")).toBeVisible();
+  expect(host("descendant") === descendant).toBe(true);
+  expect(registry.candidates()).toEqual(["descendant", "zero", "other"]);
+  expect(registry.first() === descendant).toBe(true);
+});
+
+it("recovers from a focused descendant hidden by a native render override", async () => {
+  const requests = observeFocusRequests();
+  const frames = holdFrames();
+  await render(
+    <Recovery
+      controls={(concealed) => (
+        <>
+          <Collapsible.Root defaultOpen>
+            <Collapsible.Panel
+              render={(props) => (
+                <View {...props} style={[props.style, concealed && visibilityStyles.hidden]} />
+              )}
+            >
+              <Button testID="descendant">Descendant</Button>
+            </Collapsible.Panel>
+          </Collapsible.Root>
+          <Button testID="other">Other</Button>
+        </>
+      )}
+    />,
+  );
+  modelNativeOrder("popup");
+  await frames.next();
+  const descendant = node("descendant");
+  await deliverFocus(descendant);
+  requests.mockClear();
+  await fireEvent.press(node("disable"));
+  expect(descendant).not.toBeVisible();
+  await nativeBubble(descendant, "onBlurCapture", { nativeEvent: {} });
+  await frames.next();
+  expectRequests(requests, "other");
+});
+
+type PopupKind = "Dialog" | "Popover";
+
+function InitialFocusExample({ kind, expanded }: { kind: PopupKind; expanded: boolean }) {
+  const controls = (
+    <>
+      <Collapsible.Root open={expanded}>
+        <Collapsible.Panel keepMounted render={<View />}>
+          <Button testID="descendant">Descendant</Button>
+        </Collapsible.Panel>
+      </Collapsible.Root>
+      <View style={visibilityStyles.contents}>
+        <Button testID="zero" style={visibilityStyles.zero} />
+      </View>
+    </>
+  );
+  return kind === "Dialog" ? (
+    <Dialog.Root>
+      <Dialog.Trigger>Open</Dialog.Trigger>
+      <Dialog.Portal keepMounted>
+        <Dialog.Popup testID="popup">
+          {controls}
+          <Dialog.Close testID="close">Close</Dialog.Close>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  ) : (
+    <Popover.Root>
+      <Popover.Trigger>Open</Popover.Trigger>
+      <Popover.Portal keepMounted>
+        <Popover.Positioner testID="popup-positioner">
+          <Popover.Popup testID="popup">
+            {controls}
+            <Popover.Close testID="close">Close</Popover.Close>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+it.each(["Dialog", "Popover"] as const)(
+  "chooses visible initial focus after hiding and reopening a panel in %s",
+  async (kind) => {
+    const requests = observeFocusRequests();
+    function scene(expanded: boolean) {
+      return (
+        <PortalHost>
+          <InitialFocusExample kind={kind} expanded={expanded} />
+        </PortalHost>
+      );
+    }
+    const fixture = await render(scene(false));
+    async function open() {
+      const trigger = screen.getByRole("button", { name: "Open" });
+      await nativePointer(trigger, "pointerDown", { pointerType: "mouse" });
+      await fireEvent.press(trigger, {
+        nativeEvent: { type: "click", pointerType: "mouse", detail: 1 },
+      });
+      if (kind === "Popover") await placeNestedFixturePopover("Open", "popup");
+      await waitFor(() => expect(node("popup")).toBeVisible());
+    }
+
+    await open();
+    const descendant = host("descendant");
+    expect(node("descendant")).not.toBeVisible();
+    await waitFor(() => expectRequests(requests, "zero"));
+    await fireEvent.press(node("close"));
+    await waitFor(() => expect(node("popup")).not.toBeVisible());
+    await flushOverlayCloseFocus();
+    await fixture.rerender(scene(true));
+
+    requests.mockClear();
+    await open();
+    expect(node("descendant")).toBeVisible();
+    expect(host("descendant") === descendant).toBe(true);
+    await waitFor(() => expectRequests(requests, "descendant"));
+  },
+);
+
 it("keeps zero-size elements in the tab order", async () => {
-  const style = StyleSheet.create({ zero: { width: 0, height: 0, padding: 0, borderWidth: 0 } });
-  const registry = await renderRegistry(<Button testID="zero" style={style.zero} />);
+  const registry = await renderRegistry(<Button testID="zero" style={visibilityStyles.zero} />);
   expect(node("zero")).toHaveStyle({ width: 0, height: 0, padding: 0, borderWidth: 0 });
   expect(registry.candidates()).toEqual(["zero"]);
   expect(registry.first() === host("zero")).toBe(true);

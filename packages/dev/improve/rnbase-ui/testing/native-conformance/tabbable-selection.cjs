@@ -1,7 +1,6 @@
 const source = "utils/popups/focus/tabbable.test.ts";
 const disabledRadio =
   "does not let a disabled radio anchor suppress its peer when checked=%s and direction=%s";
-const ancestorHidden = "excludes descendants of display: none ancestors from the tab order";
 
 const native = {
   "includes basic tabbable controls and excludes hidden inputs":
@@ -12,6 +11,8 @@ const native = {
     "The public native host exposes disabled accessibility state and retains focusable=true. Popup focus selection excludes the disabled host. System keyboard traversal remains device behavior.",
   "keeps descendants of display: contents ancestors in the tab order":
     "A native display:contents wrapper contains an eligible Button through its nested dialog view. The browser checkVisibility value and physical native traversal remain separate.",
+  "excludes descendants of display: none ancestors from the tab order":
+    "The packed registry excludes a still-mounted control under a hidden native adapter host and registers it again when the ancestor is shown. Stock React Native View refs expose ancestry without the ancestor's display style. Arbitrary unadapted View ancestors and hardware traversal remain open.",
   "keeps zero-size elements in the tab order":
     "The stock native Button passes zero dimensions and remains eligible for popup focus. Actual Yoga layout and system keyboard traversal remain device behavior.",
   "keeps only the checked radio in a named group":
@@ -70,14 +71,6 @@ const browser = {
 function disposition(file, title) {
   if (file !== `src/${source}`) return undefined;
   if (Object.hasOwn(native, title)) return { coverageScope: "native-internal" };
-  if (title === ancestorHidden) {
-    return {
-      status: "unported-behavior",
-      coverageScope: "native-internal",
-      reason:
-        "The packed registry excludes a candidate's own display:none style while retaining a connected descendant of a display:none View. Native popup eligibility fails the ancestor visibility case in the renderer. Hardware traversal remains unverified.",
-    };
-  }
   if (!Object.hasOwn(browser, title)) throw new Error(`Review the pinned tabbable case: ${title}`);
   return { status: "browser-only", reason: browser[title] };
 }
@@ -105,5 +98,12 @@ module.exports = {
     title,
     remaining,
   })),
+  nativeContracts: {
+    "tabbable-registry.native.test.tsx": {
+      "recovers from a focused descendant hidden by a native render override": 1,
+      "chooses visible initial focus after hiding and reopening a panel in Dialog": 1,
+      "chooses visible initial focus after hiding and reopening a panel in Popover": 1,
+    },
+  },
   disposition,
 };
