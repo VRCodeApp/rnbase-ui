@@ -16,3 +16,9 @@ stim stop --json
 ```
 
 The driver acquires stock keyboard focus on the closed Dialog trigger, sends hardware Enter, closes through the public Close part, and repeats with a touch and a second hardware Enter. Agent-device snapshots report the actual Android keyboard-focus owner. The fixture trace reports the originating native event, focus request, the editor focus callback and the TextInput registry match.
+
+## Shared-pack verification and device blocker
+
+The shared React archive SHA-256 was `abddcc98ca3c6c2a62dda5eb363769d01fc113614e7ab3df61fcf6d95b1b907b`. It passed all six Dialog focus cases and the four original Combobox keep-mounted rows in the renderer.
+
+The Android bundle compiled and resolved the native public exports. After recovering the inherited device claim, agent-device reached the launch snapshot twice, once after a reboot. Both launches surfaced the Android System UI application-not-responding dialog, and the fixture never reached its ready marker. The attempted system dialog actions did not unblock the app. Hardware Enter and actual editor focus remain unverified. [Launch observations](dialog-activation-attempts.ndjson)
