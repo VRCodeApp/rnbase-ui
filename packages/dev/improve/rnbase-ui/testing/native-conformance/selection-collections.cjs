@@ -3,6 +3,7 @@ const { selectedNames } = require("#behavior-planning");
 const { findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
 const { collectionSourceEdits, collectionValueSourceEdits } = require("#collection-source");
 const { collectionBrowserGaps, touchScrollLockTitles } = require("#collection-gaps");
+const anchoredTouchScroll = require("#anchored-touch-scroll-catalog");
 const { behaviorResiduals: privateComboboxResiduals } = require("#combobox-private-selection");
 const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition-cases");
 const menuFilterTail = require("#menu-filter-tail-catalog");
@@ -3579,6 +3580,14 @@ behaviorResiduals.push({
   remaining:
     "A mounted Android InputConnection produces stock TextInput changes while the marked spans are active. The packed Combobox publishes both the initial and replacement edits. Browser compositionStart and delivery by an installed IME remain outside this replay.",
 });
+
+const { nativeFile: anchoredTouchFile, menuFile, menuRows } = anchoredTouchScroll;
+dedicatedCases[menuFile][anchoredTouchFile] = menuRows;
+behaviorResiduals.push(...anchoredTouchScroll.residuals(menuFile, menuRows));
+nativeContracts[anchoredTouchFile] = {
+  "does not hold a nonmodal %s trigger contact": 2,
+  "leaves the parent %s trigger unheld while its nested Popover is open": 2,
+};
 
 module.exports = {
   behaviorCases,
