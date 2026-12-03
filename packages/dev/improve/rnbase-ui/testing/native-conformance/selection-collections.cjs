@@ -2051,7 +2051,28 @@ const clearMotionTitles = [
   "<Combobox.Clear /> › animations › triggers exit animation via data-ending-style before unmount",
 ];
 
+const menuWebKitPath = "menu/filter-root/MenuFilterRoot.webkit.test.tsx";
+const menuAccessibilityResiduals = [
+  {
+    title: "preserves checked state on checkbox and radio items in WebKit",
+    remaining:
+      "Both stock items remain checked through the two delivered ArrowDown keys while the input keeps focus and points at each highlighted host. The WebKit aria-selected marker and screen-reader announcements remain outside the native replay.",
+  },
+  {
+    title: "leaves plain menu items alone, which navigate with real focus",
+    remaining:
+      "The plain native menu item omits accessibilityState.selected on opening and after navigation requests focus on that same host. The original DOM attribute, OS focus delivery and screen-reader output remain separate.",
+  },
+].map(({ title, remaining }) => ({
+  file: `src/${menuWebKitPath}`,
+  title: `<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> (WebKit) › ${title}`,
+  remaining,
+}));
+
 const dedicatedCases = {
+  [menuWebKitPath]: {
+    "menu-item-accessibility.native.test.tsx": menuAccessibilityResiduals.map(({ title }) => title),
+  },
   [clearMotionFile]: { "combobox-clear-motion.native.test.tsx": clearMotionTitles },
   [menuFilterFallbackPath]: {
     "menu-filter-fallback-ids.native.test.tsx": menuFilterFallbackCases,
@@ -2714,6 +2735,7 @@ const behaviorGaps = [
   ...collectionBrowserGaps().filter(
     ({ file, title }) =>
       ![
+        ...menuAccessibilityResiduals,
         ...menuExitResiduals,
         ...menuDetachedHoverCloseResiduals,
         ...menuTransitionResiduals,
@@ -2761,6 +2783,7 @@ const behaviorResiduals = [
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
 behaviorResiduals.push(
+  ...menuAccessibilityResiduals,
   ...touchScrollLockTitles.Combobox.map((title) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title,
