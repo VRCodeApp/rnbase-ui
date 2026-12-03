@@ -647,6 +647,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     ...nativeContracts[keyboardFixture],
     "<Drawer.VirtualKeyboardProvider /> › reveals a newly focused field when the active native scroll drag ends": 1,
     "<Drawer.VirtualKeyboardProvider /> › recalculates host overlap after successive layouts while the keyboard stays open": 1,
+    "<Drawer.VirtualKeyboardProvider /> › reveals a still-focused field when the keyboard reopens after manual scrolling": 1,
   };
   nativeContracts["drawer-snap-ownership.native.test.tsx"] = {
     "<Drawer.Viewport /> › discards a rejected swipe close when a controlled drawer reopens before recovery": 1,

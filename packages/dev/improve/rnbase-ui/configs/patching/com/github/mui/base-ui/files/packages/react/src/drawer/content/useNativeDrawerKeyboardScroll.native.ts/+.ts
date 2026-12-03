@@ -24,7 +24,7 @@ export function useNativeDrawerKeyboardScroll(
   const keyboard = React.useRef<KeyboardMetrics | undefined>(undefined);
   const manual = React.useRef(false);
   const dragging = React.useRef(false);
-  const focusChangedWhileDragging = React.useRef(false);
+  const alignAfterDrag = React.useRef(false);
   const revision = React.useRef(0);
   const alignAfterSlack = React.useRef<number | null>(null);
   const frame = useAnimationFrame();
@@ -151,20 +151,20 @@ export function useNativeDrawerKeyboardScroll(
 
   const onFocusChange = useStableCallback(() => {
     manual.current = dragging.current;
-    focusChangedWhileDragging.current = dragging.current;
+    alignAfterDrag.current = dragging.current;
     schedule();
   });
 
   const onScrollBeginDrag = useStableCallback(() => {
     dragging.current = true;
     manual.current = true;
-    focusChangedWhileDragging.current = false;
+    alignAfterDrag.current = false;
     cancel();
   });
   const onScrollEndDrag = useStableCallback(() => {
     dragging.current = false;
-    if (focusChangedWhileDragging.current) {
-      focusChangedWhileDragging.current = false;
+    if (alignAfterDrag.current) {
+      alignAfterDrag.current = false;
       manual.current = false;
       schedule();
     }
@@ -179,6 +179,12 @@ export function useNativeDrawerKeyboardScroll(
     if (host) scrollHosts.add(host);
     keyboard.current = Keyboard.metrics() ?? undefined;
     const update = (coordinates?: KeyboardMetrics) => {
+      if (coordinates && !keyboard.current) {
+        // A new keyboard session can reveal the focused field again. Let any
+        // active drag finish before moving its ScrollView.
+        manual.current = dragging.current;
+        alignAfterDrag.current = dragging.current;
+      }
       keyboard.current = coordinates;
       if (!coordinates) setSlack(0);
       schedule();
@@ -201,7 +207,7 @@ export function useNativeDrawerKeyboardScroll(
       keyboard.current = undefined;
       manual.current = false;
       dragging.current = false;
-      focusChangedWhileDragging.current = false;
+      alignAfterDrag.current = false;
     };
   }, [cancel, enabled, schedule]);
 

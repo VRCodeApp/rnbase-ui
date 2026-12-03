@@ -1211,6 +1211,50 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     expect(field).toBe(model.secondInput);
   });
 
+  it("reveals a still-focused field when the keyboard reopens after manual scrolling", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const onFocus = jest.fn();
+    await render(<Sheet onFieldFocus={onFocus} />);
+    const scroller = scrollViews.get("scroll")!;
+    const scroll = screen.getByTestId("scroll");
+    const input = measureField("scroll", 645);
+
+    try {
+      await deliverFocus(input);
+      await act(() => setIme(450));
+      await frames();
+      expect(scroller.scrollTo).toHaveBeenCalledWith({ y: 245, animated: false });
+
+      await fireEvent(scroll, "scrollBeginDrag", { nativeEvent: {} });
+      scroller.scroll.scrollTop = 120;
+      await fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { x: 0, y: 120 } } });
+      await fireEvent(scroll, "scrollEndDrag", { nativeEvent: {} });
+      await act(() => setIme(450, "keyboardDidChangeFrame"));
+      await frames();
+      expect(scroller.scrollTo).toHaveBeenCalledTimes(1);
+      expect(scroller.scroll.scrollTop).toBe(120);
+      expect(645 + 42 - scroller.scroll.scrollTop).toBeGreaterThan(450);
+
+      await act(() => setIme());
+      await frames();
+      expect(spacers()).toEqual([]);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+      await startTap();
+      await finishTap();
+      await act(() => setIme(450));
+      await frames();
+
+      expect(onFocus).toHaveBeenCalledTimes(1);
+      expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+      expect(scroller.scrollTo).toHaveBeenCalledTimes(2);
+      expect(scroller.scrollTo).toHaveBeenLastCalledWith({ y: 245, animated: false });
+      expect(645 + 42 - scroller.scroll.scrollTop).toBe(442);
+    } finally {
+      nativeFocus.blurInput(input);
+    }
+  });
+
   it("stops pending realignment once the user starts scrolling while geometry is changing", async () => {
     await render(<Sheet />);
     focus("scroll", 330);
