@@ -12,7 +12,11 @@ import {
 } from "../../utils/popups/viewport/nativeListViewport.native";
 import type { SelectStore } from "../store";
 import { nativeSelectPointerIndex } from "./nativeSelect.native";
-import { getNativeSelectViewportGrowth } from "./useNativeSelectAlignment.native";
+import {
+  getNativeSelectViewportGrowth,
+  getNativeSelectViewportResize,
+  type NativeSelectScrollCorrection,
+} from "./useNativeSelectAlignment.native";
 
 type Viewport = {
   scrollBy: (direction: "up" | "down") => void;
@@ -42,6 +46,11 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
   const mounted = store.useState("mounted");
   const initialReveal = React.useRef(false);
   const needsReveal = React.useRef(false);
+  const userScroll = React.useRef(false);
+  const correction = React.useRef<{
+    previousHeight: number;
+    result: NativeSelectScrollCorrection;
+  } | null>(null);
   const geometry = React.useRef<{ height: number; content: number } | null>(null);
   const { ref, props, viewport, publish, reset } = useNativeListViewport(store, enabled, (metrics) => {
     if (!store.select("open")) return;
@@ -52,8 +61,27 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     const max = getMaxScrollOffset(content, height);
     const position = normalizeScrollOffset(offset, max);
     store.update({ scrollUpArrowVisible: position > 0, scrollDownArrowVisible: position < max });
+    applyScrollCorrection();
     if (geometryChanged && needsReveal.current) revealCurrentItem();
   });
+
+  function applyScrollCorrection() {
+    const pending = correction.current;
+    if (!pending) return;
+    const { height, content } = viewport.metrics();
+    const { result, previousHeight } = pending;
+    if (!result.isCurrent()) {
+      correction.current = null;
+      return;
+    }
+    // An iOS or Android scroll event can still contain the pre-resize viewport.
+    if (height < result.height &&
+        (height === previousHeight || result.height - height > SCROLL_EDGE_TOLERANCE_PX)) {
+      return;
+    }
+    correction.current = null;
+    viewport.scrollTo(result.offset === "end" ? getMaxScrollOffset(content, height) : result.offset);
+  }
 
   const scrollBy = useStableCallback(async (direction: "up" | "down") => {
     const { offset, height, content } = viewport.metrics();
@@ -162,6 +190,8 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     if (!open) {
       initialReveal.current = false;
       needsReveal.current = false;
+      userScroll.current = false;
+      correction.current = null;
       geometry.current = null;
       return;
     }
@@ -171,7 +201,42 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     }
   }, [activeIndex, enabled, open, publish, revealCurrentItem, selectedIndex]);
 
-  return { ref, props: { ...props, scrollEnabled: enabled } };
+  return {
+    ref,
+    props: {
+      ...props,
+      scrollEnabled: enabled,
+      onScrollBeginDrag() {
+        props.onScrollBeginDrag();
+        if (enabled) {
+          userScroll.current = true;
+          needsReveal.current = false;
+        }
+      },
+      onScrollEndDrag() {
+        userScroll.current = false;
+      },
+      onMomentumScrollBegin() {
+        userScroll.current = enabled;
+      },
+      onMomentumScrollEnd() {
+        userScroll.current = false;
+      },
+      onScroll(event: Parameters<typeof props.onScroll>[0]) {
+        const wasCorrecting = correction.current !== null;
+        props.onScroll(event);
+        if (!enabled || !userScroll.current || wasCorrecting || activeViewport(store)?.scrollBy !== scrollBy) {
+          return;
+        }
+        const metrics = viewport.metrics();
+        const result = getNativeSelectViewportResize(store)?.(metrics);
+        if (result) {
+          correction.current = { previousHeight: metrics.height, result };
+          applyScrollCorrection();
+        }
+      },
+    },
+  };
 }
 `,
 );

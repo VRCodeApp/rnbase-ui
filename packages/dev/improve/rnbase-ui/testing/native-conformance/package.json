@@ -50,6 +50,7 @@
     "#private-typeahead-fixture": "./private-typeahead-fixture.jsx",
     "#selection": "./selection.cjs",
     "#select-keyboard-fixture": "./select-keyboard-fixture.jsx",
+    "#select-aligned-resizing-catalog": "./select-aligned-resizing-catalog.cjs",
     "#select-followup-catalog": "./select-followup-catalog.cjs",
     "#select-keyboard-source": "./select-keyboard-source.cjs",
     "#select-scroll-fixture": "./select-scroll-fixture.jsx",

@@ -5,7 +5,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @floating-ui/utils",
-        `import { TextInput, useWindowDimensions } from "react-native";
+        `import { StyleSheet, TextInput, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 
 import { useOpenChangeComplete } from "../../internals/useOpenChangeComplete";
 
@@ -53,6 +53,8 @@ import { useSelectPositionerContext } from "../positioner/SelectPositionerContex
       module.replace(
         "import from ../../utils/popups/popupStateMapping",
         `import { useNativeSelectScroll } from "../utils/useNativeSelectScroll.native";
+
+import { useNativeSelectPopupHeightLimit } from "../utils/useNativeSelectAlignment.native";
 
 import type { SelectPopupProps as WebPopupProps, SelectPopupState } from "./SelectPopup.tsx";
 
@@ -102,7 +104,7 @@ export interface SelectPopupProps extends Omit<WebPopupProps, "finalFocus"> {
         );
         body.before(
           "const multiple",
-          `const { side, align } = useSelectPositionerContext();
+          `const { side, align, alignItemWithTriggerActive } = useSelectPositionerContext();
 
 const open = store.useState("open");
 
@@ -253,7 +255,14 @@ const ref = React.useCallback(
       scroll.props,
       elementProps,
     ],
-  });`,
+  });
+
+const nativeElement = element as React.ReactElement<{ style?: StyleProp<ViewStyle> }>;
+const popupStyle = StyleSheet.flatten(nativeElement.props.style);
+useNativeSelectPopupHeightLimit(store, popupStyle?.maxHeight);
+const content = alignItemWithTriggerActive && popupStyle?.maxHeight === 0
+  ? React.cloneElement(nativeElement, { style: { ...popupStyle, maxHeight: undefined } })
+  : element;`,
         );
         body.replace(
           "return",
@@ -267,7 +276,7 @@ const ref = React.useCallback(
       returnFocus={finalFocus ?? (focusLeftPopup.current ? false : undefined)}
       restoreFocus
     >
-      {element}
+      {content}
     </FloatingFocusManager>
   );
   // Native composite buttons can relay a key directly before it bubbles to the popup.

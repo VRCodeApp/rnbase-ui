@@ -1,0 +1,218 @@
+{
+  "simulator": "iPhone 17e / iOS 27.2",
+  "reactNative": "0.88.1",
+  "react": "19.3.1",
+  "renderer": "Fabric",
+  "baseline": {
+    "ref": "42eebb7",
+    "reactSHA256": "4504ead643c5c52a6815f38dbeb74326a53e00c7b02c7f0caca6258d1b351248",
+    "observations": [
+      {
+        "case": "bottom-list",
+        "side": "none",
+        "swipe": [253, 782, 253, 712],
+        "before": {
+          "positioner": {
+            "x": 167,
+            "y": 644,
+            "width": 172,
+            "height": 200
+          },
+          "viewport": {
+            "x": 167,
+            "y": 644,
+            "width": 172,
+            "height": 200
+          },
+          "lastScroll": null
+        },
+        "after": {
+          "positioner": {
+            "x": 167,
+            "y": 644,
+            "width": 172,
+            "height": 200
+          },
+          "viewport": {
+            "x": 167,
+            "y": 644,
+            "width": 172,
+            "height": 200
+          },
+          "lastScroll": {
+            "y": 200,
+            "height": 200,
+            "content": 400
+          }
+        },
+        "nativeScroll": {
+          "count": 66,
+          "first": {
+            "y": 6,
+            "height": 200,
+            "content": 400
+          },
+          "minimumY": 6,
+          "maximumY": 202.66666666666666
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "reactSHA256": "28d4e60e817b78d7560a62594aca114cb45657e1828d20cba90cf712deef3c92",
+    "observations": [
+      {
+        "case": "bottom-list",
+        "side": "none",
+        "swipe": [253, 782, 253, 712],
+        "before": {
+          "positioner": {
+            "x": 167,
+            "y": 644,
+            "width": 172,
+            "height": 200
+          },
+          "viewport": {
+            "x": 167,
+            "y": 644,
+            "width": 172,
+            "height": 200
+          },
+          "lastScroll": null
+        },
+        "after": {
+          "positioner": {
+            "x": 167,
+            "y": 582,
+            "width": 172,
+            "height": 262
+          },
+          "viewport": {
+            "x": 167,
+            "y": 582,
+            "width": 172,
+            "height": 262
+          },
+          "lastScroll": {
+            "y": 0,
+            "height": 262,
+            "content": 400
+          }
+        },
+        "nativeScroll": {
+          "count": 12,
+          "first": {
+            "y": 6,
+            "height": 200,
+            "content": 400
+          },
+          "minimumY": 0,
+          "maximumY": 56
+        }
+      },
+      {
+        "case": "top-list",
+        "side": "none",
+        "swipe": [253, 68, 253, 138],
+        "before": {
+          "positioner": {
+            "x": 167,
+            "y": 0,
+            "width": 172,
+            "height": 200
+          },
+          "viewport": {
+            "x": 167,
+            "y": 0,
+            "width": 172,
+            "height": 200
+          },
+          "lastScroll": {
+            "y": 200,
+            "height": 200,
+            "content": 400
+          }
+        },
+        "after": {
+          "positioner": {
+            "x": 167,
+            "y": 0,
+            "width": 172,
+            "height": 319.6666564941406
+          },
+          "viewport": {
+            "x": 167,
+            "y": 0,
+            "width": 172,
+            "height": 319.6666564941406
+          },
+          "lastScroll": {
+            "y": 80.33333333333333,
+            "height": 319.66666666666663,
+            "content": 400
+          }
+        },
+        "nativeScroll": {
+          "count": 48,
+          "first": {
+            "y": 194,
+            "height": 200,
+            "content": 400
+          },
+          "minimumY": 80.33333333333333,
+          "maximumY": 194
+        }
+      },
+      {
+        "case": "bottom-popup",
+        "side": "none",
+        "swipe": [253, 782, 253, 712],
+        "before": {
+          "positioner": {
+            "x": 167,
+            "y": 644,
+            "width": 172,
+            "height": 200
+          },
+          "viewport": {
+            "x": 167,
+            "y": 644,
+            "width": 172,
+            "height": 200
+          },
+          "lastScroll": null
+        },
+        "after": {
+          "positioner": {
+            "x": 167,
+            "y": 587,
+            "width": 172,
+            "height": 257
+          },
+          "viewport": {
+            "x": 167,
+            "y": 587,
+            "width": 172,
+            "height": 257
+          },
+          "lastScroll": {
+            "y": 0,
+            "height": 257,
+            "content": 400
+          }
+        },
+        "nativeScroll": {
+          "count": 11,
+          "first": {
+            "y": 6.666666666666667,
+            "height": 200,
+            "content": 400
+          },
+          "minimumY": 0,
+          "maximumY": 49.333333333333336
+        }
+      }
+    ]
+  },
+  "utilsSHA256": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+}

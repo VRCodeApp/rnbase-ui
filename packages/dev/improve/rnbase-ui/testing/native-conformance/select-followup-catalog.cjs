@@ -553,7 +553,7 @@ const behaviorResiduals = [
   ...residual(
     popupPath,
     [listOwnsScroll],
-    "A delivered popup scroll leaves the measured geometry and list arrows unchanged, while a native Select.List scroll changes the arrows. Browser scroll-driven popup growth and re-pinning remain unverified.",
+    "A delivered popup scroll leaves the measured geometry and list arrows unchanged, while a native Select.List scroll changes the arrows. The aligned resizing fixture separately verifies growth from the owning list. The browser DOM scroll-bubbling path remains browser-specific.",
   ),
   ...residual(
     positionerPath,

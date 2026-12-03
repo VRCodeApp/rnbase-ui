@@ -1,0 +1,175 @@
+import * as React from "react";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
+
+const initialHeight = 200;
+const options = Array.from({ length: 10 }, (_, index) => `Item ${index}`);
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#fff" },
+  controls: { left: 16, top: 66, position: "absolute", gap: 8 },
+  button: { padding: 8, backgroundColor: "#dce9fa" },
+  trigger: { height: 30, width: 108, justifyContent: "center", backgroundColor: "#ccf1e9" },
+  option: { height: 40, justifyContent: "center", paddingLeft: 8, backgroundColor: "#f4eee4" },
+  positioner: { width: 172 },
+});
+
+function measure(host) {
+  const element = host?.getNativeScrollRef?.() ?? host;
+  return new Promise((resolve) => {
+    if (!element?.measureInWindow) {
+      resolve(null);
+      return;
+    }
+    element.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+  });
+}
+
+function Action({ id, onPress, children }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" onPress={onPress} style={styles.button}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+function Probe({ edge, withList }) {
+  const { height } = useWindowDimensions();
+  const [open, setOpen] = React.useState(false);
+  const trigger = React.useRef(null);
+  const positioner = React.useRef(null);
+  const viewport = React.useRef(null);
+  const side = React.useRef(null);
+  const events = React.useRef([]);
+
+  const onScroll = ({ nativeEvent }) => {
+    events.current.push({
+      y: nativeEvent.contentOffset.y,
+      height: nativeEvent.layoutMeasurement.height,
+      content: nativeEvent.contentSize.height,
+    });
+  };
+
+  async function sample() {
+    const [anchor, popup, scroller] = await Promise.all([
+      measure(trigger.current),
+      measure(positioner.current),
+      measure(viewport.current),
+    ]);
+    console.info(
+      `[select-aligned] ${JSON.stringify({
+        edge,
+        withList,
+        anchor,
+        popup,
+        scroller,
+        side: side.current,
+        events: events.current,
+      })}`,
+    );
+  }
+
+  const items = options.map((option) => (
+    <Select.Item key={option} value={option} style={styles.option}>
+      <Select.ItemText>{option}</Select.ItemText>
+    </Select.Item>
+  ));
+
+  return (
+    <>
+      <View style={styles.controls}>
+        <Action id="open" onPress={() => setOpen(true)}>
+          Open aligned
+        </Action>
+        <Action id="end" onPress={() => viewport.current?.scrollToEnd({ animated: false })}>
+          Scroll to end
+        </Action>
+        <Action id="sample" onPress={sample}>
+          Sample
+        </Action>
+      </View>
+      <View
+        style={{
+          position: "absolute",
+          left: 175,
+          top: edge === "bottom" ? height - initialHeight + 6 : 100,
+        }}
+      >
+        <Select.Root
+          modal={false}
+          open={open}
+          defaultValue={options[edge === "top" ? 8 : 0]}
+          onOpenChange={(next, details) => {
+            if (details.reason === "outside-press") details.cancel();
+            else setOpen(next);
+          }}
+        >
+          <Select.Trigger ref={trigger} style={styles.trigger} testID="trigger">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner
+              testID="positioner"
+              ref={positioner}
+              style={(state) => {
+                side.current = state.side;
+                return styles.positioner;
+              }}
+              render={(props) => (
+                <View {...props} style={[{ height: initialHeight }, props.style]} />
+              )}
+            >
+              <Select.Popup
+                testID="popup"
+                ref={withList ? undefined : viewport}
+                onScroll={withList ? undefined : onScroll}
+                style={{ height: "100%", maxHeight: height }}
+                contentContainerStyle={withList ? { flex: 1 } : undefined}
+              >
+                {withList ? (
+                  <Select.List
+                    testID="list"
+                    ref={viewport}
+                    onScroll={onScroll}
+                    style={{ flex: 1 }}
+                  >
+                    {items}
+                  </Select.List>
+                ) : (
+                  items
+                )}
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </View>
+    </>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState("bottom-list");
+  return (
+    <View style={styles.root}>
+      <PortalHost style={styles.root}>
+        <View style={{ position: "absolute", left: 16, top: 225, gap: 8 }}>
+          <Text testID="ready">Aligned Select geometry</Text>
+          <Action id="bottom-list" onPress={() => setMode("bottom-list")}>
+            Bottom list
+          </Action>
+          <Action id="top-list" onPress={() => setMode("top-list")}>
+            Top list
+          </Action>
+          <Action id="bottom-popup" onPress={() => setMode("bottom-popup")}>
+            Bottom popup
+          </Action>
+        </View>
+        <Probe
+          key={mode}
+          edge={mode === "top-list" ? "top" : "bottom"}
+          withList={mode !== "bottom-popup"}
+        />
+      </PortalHost>
+    </View>
+  );
+}

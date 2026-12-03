@@ -8,6 +8,7 @@ const { comboboxPortableSource } = require("#combobox-portable-source");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
 const selectFollowup = require("#select-followup-catalog");
+const selectAlignedResizing = require("#select-aligned-resizing-catalog");
 const {
   comboboxPortableCases,
   comboboxBrowserGaps,
@@ -1992,7 +1993,10 @@ const dedicatedCases = {
   },
 };
 
-for (const [path, fixtures] of Object.entries(selectFollowup.dedicatedCases)) {
+for (const [path, fixtures] of [
+  ...Object.entries(selectFollowup.dedicatedCases),
+  ...Object.entries(selectAlignedResizing.dedicatedCases),
+]) {
   dedicatedCases[path] = { ...dedicatedCases[path], ...fixtures };
 }
 
@@ -2032,6 +2036,7 @@ const nativeContracts = {
   "select-held-mouse.native.test.tsx": {
     "<Select.Item /> › quick selection › honors an item click veto on the held native mouse release": 1,
   },
+  ...selectAlignedResizing.nativeContracts,
   "select-alignment.native.test.tsx": {
     "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › opens with a touch press after an unfinished mouse press": 1,
   },
@@ -2104,6 +2109,7 @@ const behaviorGaps = [
       !menuTransitionResiduals.some((row) => row.file === file && row.title === title),
   ),
   ...comboboxBrowserGaps,
+  ...selectAlignedResizing.behaviorGaps,
   {
     file: `src/${submenuTriggerPath}`,
     title: `${submenuTriggerSuite} › closes a submenu when its focus guard is in a shadow-root portal`,
@@ -2154,6 +2160,7 @@ behaviorResiduals.push({
 });
 behaviorResiduals.push(...comboboxEditorResiduals);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
+behaviorResiduals.push(...selectAlignedResizing.behaviorResiduals);
 behaviorResiduals.push(
   {
     file: "src/menu/filter-root/MenuFilterRoot.test.tsx",

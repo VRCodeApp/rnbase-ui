@@ -9,13 +9,42 @@ import { measureNativeRect, type NativeRect } from "../../internals/useNativeAnc
 import { useDirection } from "../../internals/direction-context/DirectionContext";
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { REASONS } from "../../internals/reasons";
+import { getMaxScrollOffset, SCROLL_EDGE_TOLERANCE_PX } from "../../utils/scrollEdges";
 import type { SelectStore } from "../store";
 
 type GrowViewport = (requiredHeight: number, measuredHeight: number) => boolean;
 const viewportGrowth = new WeakMap<SelectStore, GrowViewport>();
+interface ScrollGeometry {
+  offset: number;
+  height: number;
+  content: number;
+}
+export interface NativeSelectScrollCorrection {
+  height: number;
+  offset: number | "end";
+  isCurrent(): boolean;
+}
+type ResizeViewport = (metrics: ScrollGeometry) => NativeSelectScrollCorrection | undefined;
+const viewportResize = new WeakMap<SelectStore, ResizeViewport>();
+const popupHeightLimits = new WeakMap<SelectStore, number>();
+const VIEWPORT_MARGIN = 10;
 
 export function getNativeSelectViewportGrowth(store: SelectStore) {
   return viewportGrowth.get(store);
+}
+
+export function getNativeSelectViewportResize(store: SelectStore) {
+  return viewportResize.get(store);
+}
+
+export function useNativeSelectPopupHeightLimit(store: SelectStore, maxHeight: unknown) {
+  React.useLayoutEffect(() => {
+    if (typeof maxHeight !== "number" || !Number.isFinite(maxHeight) || maxHeight <= 0) {
+      return undefined;
+    }
+    popupHeightLimits.set(store, maxHeight);
+    return () => { popupHeightLimits.delete(store); };
+  }, [maxHeight, store]);
 }
 
 export function useNativeSelectAlignment(
@@ -38,8 +67,17 @@ export function useNativeSelectAlignment(
     limit: number;
     height: number;
   } | null>(null);
+  const scrollBounds = React.useRef<{
+    positioner: HTMLElement;
+    selected: number | null;
+    edge: "top" | "bottom";
+    inset: number;
+    height: number;
+    saturated: boolean;
+    resized: boolean;
+  } | null>(null);
   const positioned = offset !== null;
-  const canGrow = offset?.height !== undefined;
+  const canGrow = growth.current !== null && offset?.height !== undefined;
   const placed = React.useRef(false);
   const { left, top, opacity } = style;
 
@@ -59,11 +97,61 @@ export function useNativeSelectAlignment(
     // The viewport reports the new layout before we decide whether it still needs to scroll.
     return true;
   });
+
+  const resize = useStableCallback((metrics: ScrollGeometry): NativeSelectScrollCorrection | undefined => {
+    const bounds = scrollBounds.current;
+    if (!bounds || bounds.saturated || growth.current || !store.select("open")) {
+      return undefined;
+    }
+    const { offset, height: viewportHeight, content } = metrics;
+    const maxOffset = getMaxScrollOffset(content, viewportHeight);
+    const limit = Math.min(
+      Dimensions.get("window").height - VIEWPORT_MARGIN * 2,
+      popupHeightLimits.get(store) ?? Infinity,
+    );
+    if (Math.max(bounds.height, viewportHeight) >= limit - SCROLL_EDGE_TOLERANCE_PX) {
+      return undefined;
+    }
+    const distance = bounds.edge === "top" ? maxOffset - offset : offset;
+    if (distance <= 0) return undefined;
+    const requestedHeight = bounds.height + distance;
+    const nextHeight = Math.min(limit,
+      distance <= SCROLL_EDGE_TOLERANCE_PX ? requestedHeight : Math.ceil(requestedHeight),
+    );
+    const viewportInset = Math.max(0, bounds.height - viewportHeight);
+    const consumed = nextHeight - bounds.height;
+    bounds.height = nextHeight;
+    bounds.resized = true;
+    bounds.saturated = nextHeight >= limit - SCROLL_EDGE_TOLERANCE_PX;
+    const top = bounds.edge === "top" ? bounds.inset : bounds.inset - nextHeight;
+    setOffset((previous) => previous && { ...previous, top, height: nextHeight });
+
+    let target: NativeSelectScrollCorrection["offset"] | undefined;
+    if (bounds.edge === "bottom" && (!bounds.saturated || offset < maxOffset ||
+        distance <= SCROLL_EDGE_TOLERANCE_PX)) {
+      target = Math.max(0, offset - consumed);
+    } else if (bounds.edge === "top" && (!bounds.saturated ||
+        distance <= SCROLL_EDGE_TOLERANCE_PX)) {
+      target = "end";
+    }
+    if (target === undefined) return undefined;
+    return {
+      height: Math.max(viewportHeight, nextHeight - viewportInset),
+      offset: target,
+      isCurrent: () => scrollBounds.current === bounds && store.select("open"),
+    };
+  });
   React.useLayoutEffect(() => {
     if (!active || !open || !canGrow) return undefined;
     viewportGrowth.set(store, grow);
     return () => { viewportGrowth.delete(store); };
   }, [active, canGrow, grow, open, store]);
+
+  React.useLayoutEffect(() => {
+    if (!active || !open || !positioned) return undefined;
+    viewportResize.set(store, resize);
+    return () => { viewportResize.delete(store); };
+  }, [active, open, positioned, resize, store]);
 
   React.useLayoutEffect(() => {
     if (!active || !open || !positioned) return undefined;
@@ -76,9 +164,13 @@ export function useNativeSelectAlignment(
   }, [active, height, open, positioned, store, width]);
 
   React.useLayoutEffect(() => {
-    if (!open) placed.current = false;
+    if (!open) {
+      placed.current = false;
+      scrollBounds.current = null;
+    }
     if (!active || !positioner || !trigger || opacity === 0) {
       growth.current = null;
+      scrollBounds.current = null;
       setOffset(null);
       return undefined;
     }
@@ -99,6 +191,7 @@ export function useNativeSelectAlignment(
       if (!current) return;
       if (!parent || !popup || !anchor || popup.height > height || popup.width > width) {
         growth.current = null;
+        scrollBounds.current = null;
         setOffset(null);
         return;
       }
@@ -122,10 +215,24 @@ export function useNativeSelectAlignment(
       }
       const viewport = growth.current;
       if (viewport) viewport.bottom = height - parent.y;
+      const top = Math.min(Math.max(y, 0), height - popup.height);
+      if (
+        open && !viewport && popup.height > 0 &&
+        (scrollBounds.current?.positioner !== positioner || scrollBounds.current.selected !== selected)
+      ) {
+        const edge = top <= 0 ? "top" :
+          top + popup.height >= height - SCROLL_EDGE_TOLERANCE_PX ? "bottom" : null;
+        scrollBounds.current = edge && {
+          positioner, selected, edge, height: popup.height, saturated: false, resized: false,
+          inset: (edge === "top" ? top : height) - parent.y,
+        };
+      }
+      const resized = scrollBounds.current?.resized ? scrollBounds.current : null;
       setOffset({
         left: Math.min(Math.max(x, 0), width - popup.width) - parent.x,
-        top: viewport ? viewport.bottom - viewport.height : Math.min(Math.max(y, 0), height - popup.height) - parent.y,
-        ...(viewport && { height: viewport.height }),
+        top: viewport ? viewport.bottom - viewport.height : resized ?
+          resized.inset - (resized.edge === "bottom" ? resized.height : 0) : top - parent.y,
+        ...((viewport || resized) && { height: viewport?.height ?? resized?.height }),
       });
       if (!placed.current && store.select("open")) {
         placed.current = true;
