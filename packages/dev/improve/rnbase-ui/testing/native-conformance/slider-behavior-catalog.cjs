@@ -609,6 +609,7 @@ const nativeContracts = {
     "Slider native mouse ownership › completes a gesture when the native bridge reports capture is unavailable": 1,
   },
   "slider-drag.native.test.tsx": {
+    "<Slider.Root /> › keeps the focused thumb styled when a track contact ends": 1,
     "<Slider.Root /> › gives the last used thumb priority when measured thumb bounds overlap": 1,
   },
   [gestureAndLayoutFixture]: {
