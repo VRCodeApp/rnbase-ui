@@ -1,0 +1,164 @@
+import * as React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { Switch } from "@rnbase-ui/react/switch";
+
+const source = "__CHOICE_LABEL_PACKAGE__";
+const eventSources = new WeakMap();
+function record(kind, fields) {
+  console.log("CHOICE_LABEL " + JSON.stringify({ source, kind, ...fields }));
+}
+
+function Probe({ scenario }) {
+  const Control = scenario.startsWith("checkbox") ? Checkbox.Root : Switch.Root;
+  const inline = scenario.endsWith("inline");
+  const multiple = scenario.endsWith("selected");
+  const disabled = scenario === "switch-disabled";
+  const cancelLabel = scenario === "switch-prevent";
+  const cancelChange = scenario === "checkbox-cancel";
+  const focusOnly = scenario === "editor";
+  const [checked, setChecked] = React.useState(false);
+  const [other, setOther] = React.useState(false);
+  const [submission, setSubmission] = React.useState("");
+  const id = inline ? undefined : "first-choice";
+  const control = (
+    <Control
+      id={id}
+      form="owner"
+      name="choice"
+      checked={checked}
+      testID="choice-host"
+      render={<Pressable style={styles.choice} />}
+      onPress={(event) => eventSources.set(event.nativeEvent, "choice-host")}
+      onCheckedChange={(next, details) => {
+        if (cancelChange) details.cancel();
+        record("change", {
+          scenario,
+          control: "first",
+          next,
+          reason: details.reason,
+          canceled: details.isCanceled,
+          from: eventSources.get(details.event) ?? null,
+        });
+        if (!details.isCanceled) setChecked(next);
+      }}
+    />
+  );
+  const label = (
+    <Field.Label
+      id="choice-label"
+      testID="choice-label"
+      render={inline ? <Text style={styles.label} /> : <Pressable style={styles.label} />}
+      onPress={(event) => {
+        eventSources.set(event.nativeEvent, "choice-label");
+        if (cancelLabel) event.preventDefault();
+        record("label", { scenario, canceled: event.defaultPrevented });
+      }}
+    >
+      {inline && control}
+      <Text>Toggle choice</Text>
+    </Field.Label>
+  );
+
+  return (
+    <>
+      <Form
+        id="owner"
+        onFormSubmit={(values) => {
+          record("submit", { scenario, owner: "external", values });
+          setSubmission(JSON.stringify(values));
+        }}
+      >
+        <Button type="submit" testID="owner-submit"><Text>Submit owner</Text></Button>
+      </Form>
+      <Form onFormSubmit={(values) => record("submit", { scenario, owner: "enclosing", values })}>
+        {scenario === "valueless" ? (
+          <CheckboxGroup allValues={["one"]}>
+            <Checkbox.Root
+              testID="valueless"
+              render={(props) => {
+                record("id", { scenario, nativeID: props.nativeID });
+                return <Pressable {...props} style={styles.choice} />;
+              }}
+            />
+          </CheckboxGroup>
+        ) : focusOnly ? (
+          <Field.Root>
+            <Field.Label render={<Text style={styles.label} />} testID="editor-label">
+              Focus editor
+            </Field.Label>
+            <Field.Control
+              testID="editor"
+              defaultValue="unchanged"
+              showSoftInputOnFocus={false}
+              onFocus={() => record("focus", { scenario })}
+              onValueChange={(value) => record("edit", { scenario, value })}
+            />
+          </Field.Root>
+        ) : (
+          <Field.Root>
+            <Field.Item disabled={disabled}>
+              {label}
+              {!inline && control}
+              {multiple && (
+                <Control
+                  testID="other-host"
+                  id="other-choice"
+                  checked={other}
+                  render={<Pressable style={styles.choice} />}
+                  onCheckedChange={(next, details) => {
+                    record("change", {
+                      scenario,
+                      control: "other",
+                      next,
+                      from: eventSources.get(details.event) ?? null,
+                    });
+                    setOther(next);
+                  }}
+                />
+              )}
+            </Field.Item>
+          </Field.Root>
+        )}
+        <Button type="submit" testID="enclosing-submit"><Text>Submit enclosing</Text></Button>
+      </Form>
+      <Text testID="result">{JSON.stringify({ checked, other, submission })}</Text>
+    </>
+  );
+}
+
+const scenarios = [
+  "checkbox-inline", "switch-inline", "checkbox-sibling", "switch-sibling",
+  "checkbox-selected", "switch-selected", "checkbox-cancel", "switch-prevent",
+  "switch-disabled", "valueless", "editor",
+];
+
+export default function App() {
+  const [scenario, setScenario] = React.useState(scenarios[0]);
+  React.useEffect(() => { record("ready", { scenario }); }, [scenario]);
+  return (
+    <View style={styles.screen}>
+      <View style={styles.menu}>
+        {scenarios.map((entry) => (
+          <Pressable key={entry} onPress={() => setScenario(entry)} style={styles.menuItem}>
+            <Text>{entry}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text>{scenario}</Text>
+      <Probe key={scenario} scenario={scenario} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { paddingTop: 52, paddingHorizontal: 20, gap: 12 },
+  menu: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  menuItem: { paddingVertical: 7 },
+  label: { minHeight: 40, padding: 8, backgroundColor: "#e2f2ec" },
+  choice: { width: 44, height: 32, backgroundColor: "#277faa" },
+});

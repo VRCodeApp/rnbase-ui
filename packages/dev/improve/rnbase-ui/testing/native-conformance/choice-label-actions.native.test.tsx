@@ -132,35 +132,45 @@ describe("Native label actions", () => {
     async (kind, Control) => {
       const first = jest.fn();
       const second = jest.fn();
-      const Wrapper = kind === "radio" ? RadioGroup : React.Fragment;
 
       function tree(showFirst: boolean, disableFirst = false) {
+        const item = (
+          <Field.Item>
+            <Field.Label id="choice-label" testID="label" render={<Text />}>
+              Toggle
+            </Field.Label>
+            {showFirst && (
+              <Control
+                key="first"
+                id="first"
+                value="first"
+                testID="first"
+                onCheckedChange={kind === "radio" ? undefined : first}
+                disabled={disableFirst}
+              />
+            )}
+            <Control
+              key="second"
+              id="second"
+              value="second"
+              testID="second"
+              onCheckedChange={kind === "radio" ? undefined : second}
+            />
+          </Field.Item>
+        );
         return (
           <Field.Root>
-            <Wrapper>
-              <Field.Item>
-                <Field.Label id="choice-label" testID="label" render={<Text />}>
-                  Toggle
-                </Field.Label>
-                {showFirst && (
-                  <Control
-                    key="first"
-                    id="first"
-                    value="first"
-                    testID="first"
-                    onCheckedChange={first}
-                    disabled={disableFirst}
-                  />
-                )}
-                <Control
-                  key="second"
-                  id="second"
-                  value="second"
-                  testID="second"
-                  onCheckedChange={second}
-                />
-              </Field.Item>
-            </Wrapper>
+            {kind === "radio" ? (
+              <RadioGroup
+                onValueChange={(value, details) => {
+                  (value === "first" ? first : second)(value, details);
+                }}
+              >
+                {item}
+              </RadioGroup>
+            ) : (
+              item
+            )}
           </Field.Root>
         );
       }
@@ -171,7 +181,9 @@ describe("Native label actions", () => {
       expect(first).toHaveBeenCalledTimes(1);
       expect(first.mock.lastCall?.[1].event).toEqual(firstEvent);
       expect(choice("first")).toHaveProp("nativeID", "first");
+      expect(choice("first")).toBeChecked();
       expect(choice("second")).toHaveProp("nativeID", "second");
+      expect(choice("second")).not.toBeChecked();
       expect(second).not.toHaveBeenCalled();
       await rerender(tree(true, true));
       await press(label, "disabled-selected-label");

@@ -1,0 +1,78 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "android": {
+    "avd": "stim-app",
+    "api": 36,
+    "serial": "emulator-5556",
+    "reactNative": "0.88.1",
+    "renderer": "Fabric",
+    "retainedApkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+  },
+  "runs": {
+    "baseline": {
+      "sourceCommit": "6e493440b818a1f75d0444b87a6be1753b683c17",
+      "archivesSha256": {
+        "react": "9181a6b330f215898371c6b6e557d6e9ec3408850ddd566bc7764fd760731172",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "fixtureSha256": "af076fc37db593132bf62d6a16570961b7faf4ed47c769b2b7b86239da8c988f",
+      "metroResolvedNativeModulesVerified": 128,
+      "selectedModulesSha256": {
+        "dist/native/@exports/checkbox/index.js": "1d0950cbce7065496ea04cbb77dc0307813eae270f766b6a1d7f708c19519e3b",
+        "dist/native/@exports/switch/index.js": "3afb5f1bfb55b9e168002451d49a0a7f3a168bf04484d11b5e250b0511553631",
+        "dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+        "dist/native/@exports/form/index.js": "8d67b754a1477e38e3ac8beca829feb76bb2195970ab1327a15786ba3c3a1c81",
+        "dist/native/@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+        "dist/native/@exports/checkbox-group/index.js": "d0ebcfccc77e2b6826d0ab0705f2bf5d77d336ad649a392b6c817062046e6988",
+        "dist/native/rn-host.native.js": "22d7c3362308d6a546773c5006250b76a07668d114da609dfadf44a709aa72c4",
+        "dist/native/checkbox/root/CheckboxRoot.native.js": "ba2814032c82f7b47cdd3e5631dcf55a977ad8fed394bcbd340f11254b59b539",
+        "dist/native/field/control/FieldControl.native.js": "a06ca4c1a6a75a802fddd819b8092e80f23c5dc5ea337aa64349a71af46be517",
+        "dist/native/field/label/FieldLabel.native.js": "e0fea840f88da5b415b4830e6622ef4fe050839678c798b20e7244b159dde710",
+        "dist/native/switch/root/SwitchRoot.native.js": "c53a2cde87c83622c2b9d2e3d0ba28630e27470a9691564c6e9a46e1ad4fd416",
+        "dist/native/internals/field-register-control/useRegisterFieldControl.native.js": "1aae90464589a798152c2e2f81fcceead7d58535aea35d405727e41c0bfc83f8",
+        "dist/native/internals/labelable-provider/NativeLabelContext.native.js": "a4a118b92ee6690cf1b24f18a1771c35f7510a603feff32a7c42fed6f4dd7c77"
+      },
+      "renderer": {
+        "passed": 11,
+        "failed": 3
+      }
+    },
+    "candidate": {
+      "sourceCommit": "3a9f9f80f287a06ce4f1605022451a2f31a39f59",
+      "archivesSha256": {
+        "react": "61fd66adab808d8807a07dc97069ef80c7aa56c5a5d24f9c8ec403246c95f0c9",
+        "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+      },
+      "fixtureSha256": "7dde5d71eddf42debb96fec28a357021f27df09a63e91f2aac07e13d9ec73b14",
+      "metroResolvedNativeModulesVerified": 128,
+      "selectedModulesSha256": {
+        "dist/native/@exports/checkbox/index.js": "1d0950cbce7065496ea04cbb77dc0307813eae270f766b6a1d7f708c19519e3b",
+        "dist/native/@exports/switch/index.js": "3afb5f1bfb55b9e168002451d49a0a7f3a168bf04484d11b5e250b0511553631",
+        "dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+        "dist/native/@exports/form/index.js": "8d67b754a1477e38e3ac8beca829feb76bb2195970ab1327a15786ba3c3a1c81",
+        "dist/native/@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+        "dist/native/@exports/checkbox-group/index.js": "d0ebcfccc77e2b6826d0ab0705f2bf5d77d336ad649a392b6c817062046e6988",
+        "dist/native/checkbox/root/CheckboxRoot.native.js": "42430c6bf4a90f75d5561f870627fb6b6a65ba01e9637a33544f48b54d51f62d",
+        "dist/native/field/control/FieldControl.native.js": "1f93296ec5f8456fcef72c2ac6609331a016b89dba68bfa3efe2fccf8706fad9",
+        "dist/native/field/label/FieldLabel.native.js": "e0fea840f88da5b415b4830e6622ef4fe050839678c798b20e7244b159dde710",
+        "dist/native/rn-host.native.js": "22d7c3362308d6a546773c5006250b76a07668d114da609dfadf44a709aa72c4",
+        "dist/native/switch/root/SwitchRoot.native.js": "7e14d76d077a58757d0947eff34c7e0b2f7366f5bfe29579e4556cc3e73fa0c8",
+        "dist/native/internals/field-register-control/useRegisterFieldControl.native.js": "1aae90464589a798152c2e2f81fcceead7d58535aea35d405727e41c0bfc83f8",
+        "dist/native/internals/labelable-provider/NativeLabelContext.native.js": "6d0bd9f908f1a8e87bb5fbc7526292ebb649238af96803d6658f539e6b03d12d"
+      },
+      "renderer": {
+        "passed": 14,
+        "failed": 0
+      }
+    }
+  },
+  "restored": [
+    "installed APK digest",
+    "both debug preference files",
+    "reverse mappings",
+    "IME",
+    "enabled accessibility services",
+    "launcher",
+    "power state"
+  ]
+}
