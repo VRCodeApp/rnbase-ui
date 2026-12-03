@@ -2602,7 +2602,7 @@ const nativeContracts = {
     "<Select.Item /> › quick selection › honors an item click veto on the held native mouse release": 1,
     "<Select.Trigger /> › cancels a far release delivered directly to the trigger": 1,
   },
-  ...selectFollowup.heldReleaseContracts,
+  ...selectFollowup.nativeContracts,
   ...selectAlignedResizing.nativeContracts,
   "select-alignment.native.test.tsx": {
     "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › opens with a touch press after an unfinished mouse press": 1,
