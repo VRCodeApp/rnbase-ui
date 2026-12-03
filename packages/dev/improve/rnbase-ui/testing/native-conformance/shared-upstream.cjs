@@ -77,7 +77,7 @@ async function keyDown(target, key) {
 }
 
 function focusedPopupListHost(listRefs, required = true) {
-  const trigger = nativeScreen.getByTestId("trigger");
+  const trigger = nativeScreen.queryByTestId("trigger");
   const candidates = [
     trigger,
     nativeScreen.queryByTestId("popup"),
