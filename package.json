@@ -16,6 +16,7 @@
     "test:rn:web": "vp run @-/dev.improve.rnbase-ui.testing.web#test:jsdom",
     "test:rn:browser": "vp run @-/dev.improve.rnbase-ui.testing.web#test:browser",
     "test:rn:types": "vp run @-/dev.improve.rnbase-ui.testing.web#test:types",
+    "test:rn:native-react-types": "vp run @-/dev.improve.rnbase-ui.testing.package#test:native-react-types",
     "test:rn:exports": "vp run @-/dev.improve.rnbase-ui.testing.web#test:exports",
     "test:rn:parity": "vp run @-/dev.improve.rnbase-ui.testing#verify",
     "pack:rn": "vp run build:rn && pnpm -C npm/@rnbase-ui/utils pack --ignore-scripts && pnpm -C npm/@rnbase-ui/react pack --ignore-scripts",
