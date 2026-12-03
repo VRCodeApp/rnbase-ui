@@ -1256,7 +1256,6 @@ const browserFiles = new Map([
     "src/utils/popups/focus/markOthers.test.ts",
     "DOM aria-hidden and inert mutations across separate document/shadow roots.",
   ],
-  ["src/utils/popups/focus/tabbable.test.ts", "Browser tab order and HTML visibility rules."],
 ]);
 
 const filterEntries = ["@rnbase-ui/react/menu", "@rnbase-ui/react/select"];

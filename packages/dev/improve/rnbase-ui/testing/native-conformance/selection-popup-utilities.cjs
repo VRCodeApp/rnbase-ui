@@ -1,4 +1,5 @@
 const focusDismiss = require("#private-focus-dismiss-selection");
+const tabbable = require("#tabbable-selection");
 const ts = require("typescript-js");
 const { callName, exactParameterTitles, findAll } = require("#upstream");
 
@@ -338,6 +339,38 @@ const measuredInlineCases = [
   "uses the edge-aligned rect for right placements",
 ].map((title) => `inlineRect › ${title}`);
 
+const nativeInlineCases = {
+  "inlineRect › updates stored coords on mouse move while closed":
+    "A native pointer move to (5,25) while closed is retained and selects line 1 when the pending hover opens. DOM mouse-event storage and physical text hit testing remain unverified.",
+  "inlineRect › does not update stored coords on mouse move while open":
+    "A delivered RN pointer move to (5,25) preserves the stored point (1,1) and the open popup's line 0 anchor. DOM mouse-event dispatch remains outside this fixture.",
+  "inlineRect › does not update stored coords on mouse enter while open":
+    "A delivered RN pointer enter at (5,25) preserves the stored point (1,1) and the open popup's line 0 anchor. DOM mouse-event dispatch remains outside this fixture.",
+  "inlineRect › reuses the captured line index if client coordinates become stale":
+    "Captures line 0 at (100,5) at the initial native measurement and retains it when the reported lines move down by 100. Moving the lines before that first measurement produces the (0,100,120,30) fallback. The web middleware reset remains outside this fixture.",
+  "inlineRect › uses the fallback rect for disjoint two-line rects when coords miss":
+    "The native anchor uses the combined (0,0,120,30) rectangle after a delivered (200,200) miss. The renderer chooses the event recipient and supplies the line metrics. DOM getClientRects, hardware hit testing and the middleware reset remain unverified.",
+  "inlineRect › does not create inline rects when the reference does not wrap":
+    "Single-line Text metrics use the measured native host, including an inset line that differs from the host. Adding a second line selects the inset anchor. The web middleware's empty result remains outside this fixture.",
+  "inlineRect › does not run when the reference has no client rects":
+    "Absent RN Text metrics leave the measured host as the native anchor without a viewport hit test. The DOM method-existence guard remains browser-only.",
+  "inlineRect › does not reset when the inline rect matches the current reference rect":
+    "Adding a matching line rect keeps the measured anchor stable without publishing another native placement. Changing its width publishes new geometry. The browser middleware's empty reset response remains outside this fixture.",
+  "inlineRect › ignores stored coords from a different element":
+    "Switching the open native popup to a second trigger ignores the first anchor's stored (100,5) and line 0. The second trigger supplies the (0,100,60,30) fallback. The middleware's DOM identity check remains outside this fixture.",
+  "inlineRect › converts client-space inline rects through the positioning platform":
+    "Stock Text layout is supplied in RN-local coordinates. Measuring the trigger window at +500 vertically yields the same (140,800,40,30) anchor and native popup placement. The DOM virtual rect conversion callback and its call count remain browser-only.",
+};
+
+const browserInlineCases = {
+  "inlineRect › stores undefined when the trigger does not wrap":
+    "Web clears the coordinate record for an unwrapped element. Native retains RN pointer samples independently of line layout and uses the host rect when fewer than two lines are measured. The separate single-line geometry declaration covers that fallback.",
+  "inlineRect › updates stored coords from a native mouse event while open":
+    "Directly invokes the web updateInlineRectCoords setter on the already-open trigger. Native captures the selection when the trigger opens and preserves it while that trigger stays open.",
+  "inlineRect › accepts stored coords from a virtual reference context element":
+    "Uses a virtual DOM reference with contextElement and getClientRects. A native explicit anchor resolving to the same host keeps its RN line selection, while another anchor supplies its own measurement. Native anchors have no contextElement routing contract.",
+};
+
 const safePolygonPath = "interactions/safePolygon.test.ts";
 const safePolygonCases = [
   [
@@ -381,6 +414,7 @@ const registryRemoval = "PopupTreeRegistry › leaves a removed node out of its 
 
 const dedicatedCases = {
   ...focusDismiss.dedicatedCases,
+  ...tabbable.dedicatedCases,
   [`${pathPrefix}${delayGroupPath}`]: {
     "private-floating-delay-group.native.test.tsx": delayGroupCases,
   },
@@ -389,6 +423,7 @@ const dedicatedCases = {
   },
   [`${pathPrefix}${inlineRectPath}`]: {
     "preview-card-geometry.native.test.tsx": [inlineFocusCase, ...measuredInlineCases],
+    "preview-card-inline-rect.native.test.tsx": Object.keys(nativeInlineCases),
   },
   [`${pathPrefix}${safePolygonPath}`]: {
     "preview-card-hover-intent.native.test.tsx": measuredSafePolygonCases,
@@ -397,6 +432,7 @@ const dedicatedCases = {
 
 const behaviorResiduals = [
   ...focusDismiss.behaviorResiduals,
+  ...tabbable.behaviorResiduals,
   {
     file: `src/${pathPrefix}${delayGroupPath}`,
     title: "FloatingDelayGroup › does not re-render unrelated consumers",
@@ -414,6 +450,11 @@ const behaviorResiduals = [
     title,
     remaining:
       "Native Preview Card invokes the same line-selection geometry and verifies measured placement. The browser Floating UI middleware reset and platform rect conversion are web-specific.",
+  })),
+  ...Object.entries(nativeInlineCases).map(([title, remaining]) => ({
+    file: `src/${pathPrefix}${inlineRectPath}`,
+    title,
+    remaining,
   })),
   ...safePolygonCases.map(([title, remaining]) => ({
     file: `src/${pathPrefix}${safePolygonPath}`,
@@ -446,8 +487,8 @@ const nativeContracts = {
 
 function popupUtilityDisposition(file, title) {
   if (!file.startsWith(`src/${pathPrefix}`)) return undefined;
-  const focusDismissResult = focusDismiss.disposition(file, title);
-  if (focusDismissResult) return focusDismissResult;
+  const scopedResult = focusDismiss.disposition(file, title) ?? tabbable.disposition(file, title);
+  if (scopedResult) return scopedResult;
   const path = file.slice(`src/${pathPrefix}`.length);
   if (
     (path === delayGroupPath && delayGroupCases.includes(title)) ||
@@ -475,11 +516,16 @@ function popupUtilityDisposition(file, title) {
     if (title === inlineFocusCase || measuredInlineCases.includes(title)) {
       return { coverageScope: "native-internal" };
     }
-    return {
-      status: "browser-only",
-      reason:
-        "Uses DOM client rects, browser mouse handlers, or directly invokes the web middleware. Native Preview Card uses React Native text line metrics and the shared line geometry.",
-    };
+    if (Object.hasOwn(nativeInlineCases, title)) {
+      return {
+        coverageScope: "native-internal",
+        exactNativeTitles: true,
+        nativeTitleVariants: [title],
+      };
+    }
+    if (Object.hasOwn(browserInlineCases, title)) {
+      return { status: "browser-only", reason: browserInlineCases[title] };
+    }
   }
   if (path === "tree/PopupTreeRegistry.test.ts") {
     if (title.startsWith("PopupTreeRegistry › hasBlockingChild ")) {

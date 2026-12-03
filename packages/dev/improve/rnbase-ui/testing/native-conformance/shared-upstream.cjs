@@ -585,12 +585,12 @@ function retainedCloseClock(helper) {
 }
 
 function registerSharedHelper(file, helper, components, overrides = {}) {
-  const { fixtureTitle, registerNative, ...configOverrides } = overrides;
+  const { fixtureTitle, registerNative, nativeOnly = false, ...configOverrides } = overrides;
   const mappings = sharedCases.filter(
     (row) =>
       row.file === file &&
       row.helper === helper &&
-      row.implementation !== "native" &&
+      (row.implementation === "native") === nativeOnly &&
       (fixtureTitle === undefined || fixtureTitle === row.fixtureTitle),
   );
   if (!mappings.length) return;
@@ -670,26 +670,35 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     new Set(),
     helper,
   );
-  const run = loadSource(
-    `test/${helper}.tsx`,
-    (source) => {
-      const known = new Set(findAll(source, isTest).map(testName));
-      for (const title of selected)
-        if (!known.has(title)) throw new Error(`Missing upstream helper case ${title}`);
-      const declarations = source.statements.filter(
-        (statement) => ts.isFunctionDeclaration(statement) || ts.isVariableStatement(statement),
-      );
-      return `${declarations.map((node) => withoutExport(node, source)).join("\n")}\nreturn ${helper};`;
-    },
-    bindings,
-    selected,
-    helper,
-  );
+  const helperFile = `test/${helper}.tsx`;
+  function validateCases(source) {
+    const known = new Set(findAll(source, isTest).map(testName));
+    for (const title of selected)
+      if (!known.has(title)) throw new Error(`Missing upstream helper case ${title}`);
+  }
+  let run;
+  if (nativeOnly) {
+    validateCases(readSource(join(upstreamReact, helperFile)));
+  } else {
+    run = loadSource(
+      helperFile,
+      (source) => {
+        validateCases(source);
+        const declarations = source.statements.filter(
+          (statement) => ts.isFunctionDeclaration(statement) || ts.isVariableStatement(statement),
+        );
+        return `${declarations.map((node) => withoutExport(node, source)).join("\n")}\nreturn ${helper};`;
+      },
+      bindings,
+      selected,
+      helper,
+    );
+  }
   const fixtureConfig = helper === "positionerConformanceTests" ? positionerConfig(config) : config;
   describe(`${file} › ${mappings[0].fixtureTitle}`, () => {
     beforeEach(() => expect.hasAssertions());
-    run({ ...fixtureConfig, ...configOverrides });
-    registerNative?.(fixtureConfig);
+    run?.({ ...fixtureConfig, ...configOverrides });
+    registerNative?.(fixtureConfig, selected);
   });
 }
 

@@ -49,6 +49,22 @@ vp run test:rn:native-conformance -- --testPathPattern 'menu-popup-transition-st
 node --test packages/dev/improve/rnbase-ui/testing/native-conformance/parameter-audit.node-test.cjs
 ```
 
+### Shared popup completion
+
+The shared fixture uses the pinned `popupConformanceTests` invocations for AlertDialog, Dialog, Menu, Popover, PreviewCard, Select, and Tooltip. It checks four controlled entries through the public `onEnter` hook and seven controlled exits through public close retention and release. A renderer Escape also exercises `preventUnmountOnClose` after one microtask for all seven families. The original 200 ms opacity animations run on the React Native JS driver. The fixture checks intermediate opacity, host identity, and the order and exact payload of completion callbacks. Select's configured `only-after-open` case uses `Select.Portal keepMounted` after first open and verifies that the same host becomes inaccessible on release. [Shared popup completion fixture](shared-popup-completion.native.test.tsx)
+
+The three entry controls for PreviewCard, Select, and Tooltip receive `true` during an independent caller animation. Those parts lack a public entry completion hook. The original CSS keyframes and Web Animations API observations remain browser coverage. Physical keyboard dispatch and painted frames require separate device evidence. [Exact invocation ledger](shared-selection.cjs)
+
+On the public archives built at `de99a4de`, the focused replay passed 239 tests across seven suites, including 18 mapped declarations and three entry controls in this fixture. The audit found zero missing, duplicate, unmatched, or pending runs in those suites. Both strict native consumer type checks passed. An additional run withholding only the explicit release failed all seven controlled exit cases at the missing `false` callback after the animation finished.
+
+```sh
+vp run test:rn:native-conformance -- --testPathPattern 'shared-popup-completion\.native\.test\.tsx$'
+```
+
+The Menu hover fixture replays the detached trigger handoff and the controlled close whose triggers sit inside the root. It measures distinct anchors, animates the positioner with the pinned 120 ms and 200 ms durations, and feeds the real animation promise into the existing switch hook. The second case observes `trigger-change` after movement completes during the 400 ms pending close, then checks its removal when the closing render starts. Both cases retain the same popup through a 250 ms opacity exit. The renderer evidence leaves browser animation discovery, the CSS `data-instant` rule, and physical mouse delivery and paint open. [Menu hover fixture](menu-detached-hover-close.native.test.tsx)
+
+The packed `c352fcb2` replay passed 211 tests across eight focused Menu, Popover, and shared suites. The exact-title audit matched every test. Both fixtures independently failed against variants that restored `trigger-change` before movement completed or exposed it during the ending render.
+
 The [collection device replay](../device/collections/README.md) checks native Autocomplete scroll offsets and Combobox chip focus on Android and iOS using the built public packages. The [Android Button replay](../device/button/README.md) checks hardware activation, native click propagation, link navigation, and disabled focus behavior.
 
 The pinned [NavigationMenu Positioner test](../../../../../../repos/com/github/mui/base-ui/packages/react/src/navigation-menu/positioner/NavigationMenuPositioner.test.tsx) requires a Portal on the web. The [native placement fixture](navigation-menu-placement.native.test.tsx) verifies that an inline Positioner under Root measures its trigger, positions the popup, and renders the active viewport content. The [native hover fixture](navigation-menu-hover-requests.native.test.tsx) supplies measured rectangles and mouse events to verify that a sibling activates when the cursor leaves the path toward the popup. The pinned assertions about document and list CSS pointer-event locks remain browser coverage. The [Android replay](../device/navigation-menu/README.md) measures both popup layouts and checks focus and dismissal on the emulator.
@@ -127,13 +143,17 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-At source commit `41268a3`, all 10,413 native conformance tests passed across 678 suites. The audit matched 10,131 upstream product executions, 274 native regression tests and eight test infrastructure checks. Every result matched once. All source declarations from the 10,230-test run are still covered. The Slider thumb locale assertion moved to the server-rendering fixture, and a separate test still checks changing an explicit locale after mount.
+At source commit `de99a4de`, all 10,433 native conformance tests passed across 680 suites. The audit matched 10,142 upstream product executions, 283 native regression tests and eight test infrastructure checks. Every result matched once, and the comparison with the preceding full run found no lost source declarations.
 
-The same source passed 219 native family tests, 160 utility runtime cases, both strict native consumer type checks and all ten end-to-end renderer scenarios. Five of those ten scenarios also passed on the iPhone simulator, including the three Slider gestures, Field validation from text edits and Select validation from option taps. [Per-scenario device evidence](upstream-e2e.md)
+The same source passed 219 native family tests, 162 of the 183 pinned utility runtime cases, and all ten end-to-end renderer scenarios. Five of the ten scenarios also passed on the iPhone simulator, including the three Slider gestures, Field validation from text edits and Select validation from option taps. [Per-scenario device evidence](upstream-e2e.md)
 
-The inventory maps 8,885 upstream declarations, including 8,412 public cases and 473 private implementation cases. Of these, 6,649 have complete native equivalents and 2,236 retain one or more assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
+At `dff4d384`, the inventory maps 8,936 upstream declarations, including 8,439 public cases and 497 private implementation cases. Of these, 6,649 have complete native equivalents and 2,287 retain one or more assertions. The 510 tests across 40 affected suites passed, including 455 upstream executions and 55 native regression tests. Both strict native consumer type checks and 219 native family tests passed.
 
-After the full run, 118 tests across seven affected suites passed at `7d39c887`. The audit matched 98 upstream executions and 20 native regression tests. On the iPhone simulator a long drag starting outside the Drawer dismissed it after crossing into the popup. A shorter drag across the same edge kept it open. Ten additional Field and Checkbox parameter rows exercised the shipped ID fallback by removing the same React capabilities as the pinned tests. [Drawer measurements](drawer-ios-ownership-evidence.md) and [Field and Checkbox coverage](field-radio-device.md#react-17-declarations)
+The focus registry tests exercise recovery after a control is hidden or removed and selection of an eligible descendant when focus returns to a reference. One newly identified gap remains. A mounted button inside a wrapper that switches to `display: none` can still appear in the focus registry. The PreviewCard tests exercise line selection and popup placement from native text layout. Two Drawer cases verify that a later pointerless outside activation dismisses the popup after a swipe. [Focus recovery](floating-focus-fallbacks.native.test.tsx) · [Focus eligibility](tabbable-registry.native.test.tsx) · [PreviewCard text layout](preview-card-inline-rect.native.test.tsx) · [Drawer dismissal](drawer-swipe-outside-activation.native.test.tsx)
+
+On the iPhone simulator, the UIKit Paste command committed `Darlinghurst` to a focused Combobox input once and opened the list. A controlled value update displayed the same text and kept the list closed. A horizontal Drawer swipe showed the popup moving before release in both opening directions. The shorter viewport crossing stayed open and the longer crossing dismissed the Drawer. [Combobox clipboard replay](../device/combobox-paste/README.md) · [Drawer opening measurements](drawer-ios-swipe-release-evidence.md) · [Viewport crossing measurements](drawer-ios-ownership-evidence.md)
+
+The native form tests check that an Autocomplete retains its submitted value across a server render and a fresh mount. Eighteen shared popup cases also exercise animation completion, including the original callback payload and retained host lifetime. [Autocomplete tests](autocomplete-server-form.native.test.tsx) · [Popup animation tests](shared-popup-completion.native.test.tsx)
 
 The public native API audit passed 2,960 tests across 193 suites. It includes 675 partial `className` cases. The 460 render-helper cases check the original token pairs received by consumer-supplied components as JavaScript props, including the state callback where specified. The 215 standalone cases check receipt of `test-class` on stock hosts in the React Native renderer. The inventory retains DOM class-list membership, CSS application, and device styling as residuals. Six shared `className` rows stay browser-only for the NumberField pointer-lock cursor and the private ListboxSeparator.
 
@@ -149,13 +169,13 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |           60 |                     107 |
-| Reviewed, unported private behavior      |           12 |                      15 |
-| Browser-only                             |          669 |                     851 |
+| Unported public behavior                 |           54 |                     101 |
+| Reviewed, unported private behavior      |            9 |                      12 |
+| Browser-only                             |          627 |                     806 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
 
-The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Menu and Combobox account for 20 and four open public declarations respectively. Other gaps include assistive activation, hardware focus traversal, IME composition, and the image cache’s first displayed frame.
+The reopened shared cases cover external focus restoration after a controlled detached-trigger change, trigger references to custom popup IDs, opening a standalone Combobox input by press, Select trigger metadata and second-press dismissal, and transition cleanup after a delayed viewport payload. Menu and Combobox account for 20 and three open public declarations respectively. Other gaps include assistive activation, hardware focus traversal, IME composition, and the image cache’s first displayed frame.
 
 Generated web results measure fidelity on web. Native Jest results cover the public native exports, and device verification covers physical input and screen-reader behavior. Root `vp test` runs the source-level web host tests in jsdom before the generated package exists.

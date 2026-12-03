@@ -1,0 +1,182 @@
+import React, { useEffect, useRef, useState } from "react";
+import { AppState, Linking, NativeModules, Pressable, Text, View } from "react-native";
+import { Menu } from "@rnbase-ui/react/menu";
+import origin from "./menu-origin.json";
+
+const destinations = [
+  { id: "link-one", path: "/e2e-fixtures/menu/PageOne", title: "Page one" },
+  { id: "link-two", path: "/e2e-fixtures/menu/PageTwo", title: "Page two" },
+];
+const area = { flex: 1, paddingTop: 76, alignItems: "center", backgroundColor: "white" };
+const button = { padding: 12, marginVertical: 4, backgroundColor: "#dae7f4" };
+const item = { padding: 12, minWidth: 150 };
+const popup = { borderWidth: 1, borderColor: "#777", backgroundColor: "white" };
+
+function Control({ testID, children, onPress }) {
+  return (
+    <Pressable testID={testID} onPress={onPress} accessibilityRole="button" style={button}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+function touch(event) {
+  const { identifier, pageX, pageY, timestamp } = event.nativeEvent;
+  return { identifier, pageX, pageY, timestamp };
+}
+
+export default function App() {
+  const [mode, setMode] = useState("stock");
+  const [route, setRoute] = useState(null);
+  const [events, setEvents] = useState([]);
+  const [handlers, setHandlers] = useState(null);
+  const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
+
+  function record(event) {
+    console.log("RNBASE_MENU_NAVIGATION", JSON.stringify(event));
+    setEvents((previous) => [...previous, event]);
+  }
+
+  useEffect(() => {
+    const original = Linking.openURL;
+    function observeOpenURL(url) {
+      record({ kind: "linking", url });
+      const result = original.call(Linking, url);
+      result.then(
+        () => record({ kind: "linking-resolved", url }),
+        (error) => record({ kind: "linking-rejected", url, error: String(error) }),
+      );
+      return result;
+    }
+    Linking.openURL = observeOpenURL;
+    const appState = AppState.addEventListener("change", (state) =>
+      record({ kind: "app-state", state }),
+    );
+    const one = destinations[0].path;
+    const samples = { web: origin + one, relative: one, scheme: "rnbase-e2e://fixture" + one };
+    Promise.all(
+      Object.entries(samples).map(async ([name, url]) => {
+        try {
+          return [name, await Linking.canOpenURL(url)];
+        } catch (error) {
+          return [name, String(error)];
+        }
+      }),
+    ).then((entries) => setHandlers(Object.fromEntries(entries)));
+
+    return () => {
+      if (Linking.openURL === observeOpenURL) Linking.openURL = original;
+      appState.remove();
+    };
+  }, []);
+
+  const heading = mode === "custom" ? "Menu with React Router Link Items" : "Menu with Link Items";
+  const destination = destinations.find(({ path }) => path === route);
+
+  function select(next) {
+    setEvents([]);
+    setRoute(null);
+    setOpen(false);
+    setMode(next);
+  }
+
+  function recordKey(target, event) {
+    record({ kind: "key", target, key: event.nativeEvent.key ?? event.key });
+  }
+
+  return (
+    <View style={area}>
+      {destination ? (
+        <>
+          <Text testID="route">{destination.path}</Text>
+          <Text testID="test-page">{destination.title}</Text>
+          <Control testID="router-back" onPress={(event) => {
+            record({ kind: "router-back", path: destination.path, ...touch(event) });
+            setRoute(null);
+          }}>
+            Back
+          </Control>
+        </>
+      ) : (
+        <>
+          <Text testID="page-heading">{heading}</Text>
+          <Menu.Root
+            key={mode}
+            open={open}
+            onOpenChange={(next, details) => {
+              record({ kind: "open", open: next, reason: details.reason });
+              setOpen(next);
+            }}
+          >
+            <Menu.Trigger
+              ref={trigger}
+              testID="menu-trigger"
+              style={button}
+              onTouchStart={(event) => record({ kind: "touch", target: "menu-trigger", ...touch(event) })}
+              onFocus={() => record({ kind: "focus", target: "menu-trigger" })}
+              onKeyDown={(event) => recordKey("menu-trigger", event)}
+            >
+              Open Menu
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner sideOffset={4}>
+                <Menu.Popup style={popup}>
+                  {destinations.map(({ id, path, title }) => (
+                    <Menu.LinkItem
+                      key={id}
+                      testID={id}
+                      href={mode === "stock" ? origin + path : path}
+                      onFocus={() => record({ kind: "focus", target: id })}
+                      onKeyDown={(event) => recordKey(id, event)}
+                      onTouchStart={(event) => record({ kind: "touch", target: id, ...touch(event) })}
+                      style={item}
+                      render={mode === "custom" ? (
+                        <Pressable
+                          onPress={(event) => {
+                            if (event.isDefaultPrevented()) return;
+                            record({ kind: "router", path, ...touch(event) });
+                            setOpen(false);
+                            setRoute(path);
+                          }}
+                        />
+                      ) : undefined}
+                    >
+                      {title}
+                    </Menu.LinkItem>
+                  ))}
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+          <View style={{ marginTop: 145, alignItems: "center" }}>
+            <Control testID="case-stock" onPress={() => select("stock")}>Stock links</Control>
+            <Control testID="case-custom" onPress={() => select("custom")}>Consumer router</Control>
+            <Control testID="case-relative" onPress={() => select("relative")}>Relative link control</Control>
+            <Control testID="request-trigger-focus" onPress={() => {
+              record({ kind: "focus-request", target: "menu-trigger", callable: typeof trigger.current?.focus === "function" });
+              trigger.current?.focus?.();
+            }}>
+              Request trigger focus
+            </Control>
+          </View>
+        </>
+      )}
+      <Text
+        testID="menu-navigation-trace"
+        accessibilityLabel={JSON.stringify({
+          renderer: global.nativeFabricUIManager ? "Fabric" : "other",
+          bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
+          events,
+          handlers,
+          mode,
+          open,
+          route,
+        })}
+        style={{ fontSize: 11 }}
+      >
+        {mode} navigation trace
+      </Text>
+    </View>
+  );
+}
