@@ -17,7 +17,10 @@ import { getAlignment, getSide, getSideAxis, getPaddingObject } from "@floating-
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { useDirection } from "./direction-context/DirectionContext";
 import type { Align, Side } from "./useAnchorPositioning";
-import type { UseAnchorPositioningSharedParameters } from "./useAnchorPositioning.native";
+import type {
+  UseAnchorPositioningParameters,
+  UseAnchorPositioningSharedParameters,
+} from "./useAnchorPositioning.native";
 
 export type NativeRect = Pick<LayoutRectangle, "x" | "y" | "width" | "height">;
 type NativePositionerRef = React.ComponentRef<typeof View>;
@@ -131,6 +134,7 @@ export function useNativeAnchoredLayout({
   collisionAvoidance,
   positionMethod = "absolute",
   sticky = false,
+  shift: shiftOptions,
   disableAnchorTracking,
   lazyFlip = false,
   arrowPadding = 5,
@@ -139,6 +143,7 @@ export function useNativeAnchoredLayout({
   side: Side;
   align: Align;
   active?: boolean;
+  shift?: UseAnchorPositioningParameters["shift"];
   lazyFlip?: boolean | "placement";
 }): NativeAnchoredLayout {
   const { width, height: windowHeight } = useWindowDimensions();
@@ -190,7 +195,7 @@ export function useNativeAnchoredLayout({
         }
       });
     }
-    const viewport = { x: 0, y: 0, width, height };
+    const viewport = { x: 0, y: 0, width, height: windowHeight };
     const boundaries =
       collisionBoundary === "clipping-ancestors"
         ? []
@@ -247,6 +252,7 @@ export function useNativeAnchoredLayout({
     collisionBoundary,
     disableAnchorTracking,
     height,
+    windowHeight,
     setFloating,
     setReference,
     update,
@@ -290,6 +296,8 @@ export function useNativeAnchoredLayout({
     },
     [rtl, side],
   );
+  const shiftCrossAxis = shiftOptions?.crossAxis ?? false;
+  const shiftWithinLayout = shiftOptions?.rootBoundary === "layoutViewport";
   const sideMode = collisionAvoidance?.side ?? "flip";
   const alignMode = collisionAvoidance?.align ?? "flip";
   const fallbackAxisSide = collisionAvoidance?.fallbackAxisSide ?? "end";
@@ -306,6 +314,10 @@ export function useNativeAnchoredLayout({
       return undefined;
     }
     let current = true;
+    // Native measurements stay in app-window coordinates. Ordinary collision checks also
+    // account for an overlay keyboard. A layout-viewport shift uses the measured window
+    // and any caller-provided clipping boundaries, before applying keyboard occlusion.
+    const visualBoundary = intersect(boundary, { x: 0, y: 0, width, height });
     const padding = getPaddingObject(collisionPadding);
     const middleware: Middleware[] = [
       offset((state) => {
@@ -335,7 +347,7 @@ export function useNativeAnchoredLayout({
           left: padding.left + 1 + Number(side === "right"),
           right: padding.right + 1 + Number(side === "left"),
         },
-        mainAxis: sideMode === "flip",
+        mainAxis: !shiftCrossAxis && sideMode === "flip",
         crossAxis: alignMode === "flip" ? "alignment" : false,
         fallbackAxisSideDirection: fallbackAxisSide,
       });
@@ -343,9 +355,10 @@ export function useNativeAnchoredLayout({
       (alignMode !== "none" || sideMode === "shift") &&
       shift({
         padding: collisionPadding,
+        rootBoundary: shiftWithinLayout ? boundary : undefined,
         mainAxis: alignMode !== "none",
-        crossAxis: sticky || sideMode === "shift",
-        limiter: sticky ? undefined : limitShift(({ placement: currentPlacement }) => {
+        crossAxis: sticky || shiftCrossAxis || sideMode === "shift",
+        limiter: sticky || shiftCrossAxis ? undefined : limitShift(({ placement: currentPlacement }) => {
           if (!arrowElement || !arrowRect) return {};
           const vertical = getSideAxis(currentPlacement) === "y";
           const arrowSize = vertical ? arrowRect.width : arrowRect.height;
@@ -382,7 +395,7 @@ export function useNativeAnchoredLayout({
       middleware,
       platform: {
         getElementRects: () => ({ reference, floating: floating ?? emptyRect }),
-        getClippingRect: () => boundary,
+        getClippingRect: ({ rootBoundary }) => isRect(rootBoundary) ? rootBoundary : visualBoundary,
         getDimensions: (element) => (element === arrowElement ? arrowRect : floating) ?? emptyRect,
         isRTL: () => rtl,
         isElement: (element) => Boolean(element?.measureInWindow),
@@ -430,16 +443,20 @@ export function useNativeAnchoredLayout({
     fallbackAxisSide,
     floating,
     getLogicalSide,
+    height,
     lazyFlip,
     placement,
     positionMethod,
     reference,
     resolveAnchor,
     rtl,
+    shiftCrossAxis,
+    shiftWithinLayout,
     side,
     sideMode,
     sideOffset,
     sticky,
+    width,
   ]);
 
   const resolvedSide = result ? getSide(result.placement) : physicalSide;
