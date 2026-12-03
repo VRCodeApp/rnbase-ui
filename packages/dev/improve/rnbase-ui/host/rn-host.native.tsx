@@ -587,11 +587,14 @@ function renderNativeHost(
 }
 
 const hosts = new Map<string, React.ForwardRefExoticComponent<any>>();
-const popupTriggerHosts = new WeakSet<object>();
-const disabledHosts = new WeakMap<object, "native" | "accessibility">();
+interface NativeHostState {
+  popupTrigger: boolean;
+  disabled: "native" | "accessibility" | undefined;
+}
+const hostStates = new WeakMap<object, NativeHostState>();
 
 export function getNativeHostDisabledState(host: object) {
-  return disabledHosts.get(host);
+  return hostStates.get(host)?.disabled;
 }
 
 export function isNativePopupTriggerHost(target: unknown): boolean {
@@ -600,7 +603,7 @@ export function isNativePopupTriggerHost(target: unknown): boolean {
     node && typeof node === "object";
     node = node.parentElement ?? null
   ) {
-    if (popupTriggerHosts.has(node)) return true;
+    if (hostStates.get(node)?.popupTrigger) return true;
   }
   return false;
 }
@@ -623,29 +626,29 @@ export function host<Tag extends string>(
       );
       const disabledState =
         props.disabled === true ? "native" : isDisabled ? "accessibility" : undefined;
+      // A prop change must not detach the public ref. Slider uses that detach
+      // to forget a removed thumb, and still needs the focused host to blur it.
+      const state = React.useRef<NativeHostState>({ disabled: disabledState, popupTrigger });
+      React.useInsertionEffect(() => {
+        state.current.disabled = disabledState;
+        state.current.popupTrigger = popupTrigger;
+      }, [disabledState, popupTrigger]);
       const trackHost = React.useCallback(
         (node: React.ComponentRef<typeof View> | null) => {
           if (!node) return;
-          if (popupTrigger) popupTriggerHosts.add(node);
-          if (disabledState) disabledHosts.set(node, disabledState);
+          hostStates.set(node, state.current);
           const cleanup = typeof ref === "function" ? ref(node) : undefined;
           if (ref && typeof ref !== "function") ref.current = node;
           return () => {
-            if (popupTrigger) popupTriggerHosts.delete(node);
-            if (disabledState) disabledHosts.delete(node);
+            hostStates.delete(node);
             if (typeof cleanup === "function") cleanup();
             else if (typeof ref === "function") ref(null);
             else if (ref) ref.current = null;
           };
         },
-        [disabledState, popupTrigger, ref],
+        [ref],
       );
-      return renderNativeHost(
-        tag,
-        props,
-        disabledState || popupTrigger ? trackHost : ref,
-        ancestorHidden,
-      );
+      return renderNativeHost(tag, props, trackHost, ancestorHidden);
     });
     component.displayName = `BaseUIHost(${tag})`;
     hosts.set(tag, component);
