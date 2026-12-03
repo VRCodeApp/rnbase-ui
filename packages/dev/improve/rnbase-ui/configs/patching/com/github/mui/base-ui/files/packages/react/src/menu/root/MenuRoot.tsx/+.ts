@@ -64,7 +64,7 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       prop("focusItemOnOpen", "virtualFocus ? keyboardOpen : undefined").replace(
-        "focusItemOnOpen: virtualFocus || parent.type === 'menubar' ? keyboardOpen : keyboardOpen || undefined",
+        "focusItemOnOpen: virtualFocus || parent.type === 'menubar' || (parent.type === undefined && openMethod === 'mouse') ? keyboardOpen : keyboardOpen || undefined",
       ),
     );
     after(

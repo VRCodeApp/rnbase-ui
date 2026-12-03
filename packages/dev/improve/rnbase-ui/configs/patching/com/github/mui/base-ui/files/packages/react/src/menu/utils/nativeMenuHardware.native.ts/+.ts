@@ -159,7 +159,7 @@ export function useNativeMenuPortalHardware(
         },
       ];
     });
-    const boundary = parent.type === "menubar" ? (list ?? popup) : null;
+    const boundary = parent.type === undefined || parent.type === "menubar" ? (list ?? popup) : null;
     const tag = nativeHardwareMenuTag(boundary);
     if (boundary && tag != null) rows.push({ element: boundary, tag, keys });
     return rows;

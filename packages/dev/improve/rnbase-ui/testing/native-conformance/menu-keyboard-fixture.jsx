@@ -179,6 +179,10 @@ export function menuCallbackHost(element) {
   return hostOf(element);
 }
 
+export function isMenuHostConnected(host) {
+  return Array.from(current.hosts.values()).some((entry) => entry.host === host);
+}
+
 async function deliverFocus() {
   if (current.delivered === current.focused) return;
   const element = screen.container.queryAll(
@@ -211,7 +215,7 @@ export async function pressMenuPointer(element, settleFocus = false) {
   await fireEvent(element, "pointerDown", {
     ...event,
     type: "pointerdown",
-    nativeEvent: { pointerType: "mouse", detail: 0, button: -1, buttons: 0, target, timeStamp },
+    nativeEvent: { pointerType: "mouse", detail: 1, button: 0, buttons: 1, target, timeStamp },
   });
   await releaseMenuPress(element, host, target, timeStamp);
   if (settleFocus) await waitMenuFrame();
@@ -241,7 +245,7 @@ export async function hoverMenuPointer(element) {
   await moveMenuPointer(element);
 }
 
-function menuPointer(target, phase) {
+function menuPointer(target, phase, fieldsOverride) {
   const host = idOf(target) ? hostOf(target) : target;
   const fields = {
     pointerType: "mouse",
@@ -251,6 +255,7 @@ function menuPointer(target, phase) {
     clientY: 90,
     target: host,
     currentTarget: host,
+    ...fieldsOverride,
   };
   const event = collectionKeyEvent(fields);
   event.type = event.nativeEvent.type = phase.toLowerCase();
@@ -262,8 +267,8 @@ export async function sendMenuPointer(target, phase) {
   await current.layout();
 }
 
-export async function moveMenuPointer(target) {
-  const event = menuPointer(target, "pointerMove");
+export async function moveMenuPointer(target, fields) {
+  const event = menuPointer(target, "pointerMove", fields);
   await dispatchMenuHostEvent(target, "pointerMove", event);
   await current.layout();
   return event.nativeEvent;

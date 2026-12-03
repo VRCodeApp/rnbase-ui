@@ -24,13 +24,16 @@ export default definePatch({
     );
     after(
       find("const isContextMenu = parent.type === 'context-menu';"),
-      "\n  const focusPopupOnMouseOpen = parent.type === 'menubar' && openMethod === 'mouse';",
+      "\n  const focusPopupOnMouseOpen = (parent.type === undefined || parent.type === 'menubar') && openMethod === 'mouse';",
     );
     replace(
       "initialFocusProp === undefined && listElement && parent.type !== 'menu'",
       "initialFocusProp === undefined && (listElement || focusPopupOnMouseOpen) && parent.type !== 'menu'",
     );
-    replace("return listElement;", "return listElement ?? store.context.popupRef.current;");
+    replace(
+      "return listElement;",
+      "return store.select('listElement') ?? store.context.popupRef.current;",
+    );
     const popupKeys = method("onKeyDown", "submenuRootContext?.onPopupKeyDown?.(event)");
     const startPos = popupKeys.range().start.index;
     edits.push({

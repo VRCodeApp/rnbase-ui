@@ -18,14 +18,17 @@ const {
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
   menuItemKeyboardCases,
+  itemPointerCancellation,
   menuCheckboxKeyboardCases,
   menuRadioKeyboardCases,
   menuTriggerKeyboardCases,
   triggerPointerCancellation,
+  menuTriggerTimers,
   menuInitialHighlightCases,
   menuRovingCases,
   menuListKeyboardCases,
   menuPositionerCases,
+  menuTriggerlessCases,
   menubarKeyboardCases,
   menubarNestedPointerCases,
   menuNativeKeyboardCases,
@@ -540,11 +543,16 @@ const collectionCaseOptions = {
   },
   "menu/trigger/MenuTrigger.test.tsx": {
     nativeClicks: true,
+    omitSetup: ["clock.withFakeTimers"],
     sourceEdits: withMenuKeyboard({}),
   },
   "menu/root/MenuRoot.test.tsx": {
     omitSetup: ["clock.withFakeTimers"],
     sourceEdits: withMenuKeyboard({ nativeBackdropSiblings: true }),
+  },
+  "menu/root/MenuRoot.triggerless.test.tsx": {
+    omitSetup: ["beforeEach"],
+    sourceEdits: withMenuKeyboard({}),
   },
   "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx": {
     omitSetup: ["beforeEach", "afterEach"],
@@ -937,6 +945,7 @@ const additionalCollectionCases = {
   "menu/group/MenuGroup.test.tsx": ["<Menu.Group /> › renders a div with the `group` role"],
   "menu/item/MenuItem.test.tsx": [
     ...menuItemKeyboardCases,
+    itemPointerCancellation,
     "<Menu.Item /> › throws when rendered outside Menu.Root",
   ],
   "menu/list/MenuList.test.tsx": [
@@ -978,6 +987,7 @@ const additionalCollectionCases = {
     "<Menu.Root /> › when using $name › prop: modal › should not render an internal backdrop when `false`",
     "<Menu.Root /> › when using $name › BaseUIChangeEventDetails › unmounts on a later normal close after a preventUnmountOnClose cycle and reopen",
   ],
+  "menu/root/MenuRoot.triggerless.test.tsx": menuTriggerlessCases,
   "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx": [
     "<Menu.SubmenuTrigger /> › throws when rendered outside Menu.SubmenuRoot",
     "<Menu.SubmenuTrigger /> › throws when Menu.SubmenuRoot is rendered outside a menu",
@@ -987,6 +997,7 @@ const additionalCollectionCases = {
   "menu/trigger/MenuTrigger.test.tsx": [
     ...menuTriggerKeyboardCases,
     triggerPointerCancellation,
+    ...menuTriggerTimers,
     "<Menu.Trigger /> › prop: disabled › should render a disabled button",
     "<Menu.Trigger /> › style hooks › should have the data-popup-open and data-pressed attributes when open",
     "<Menu.Trigger /> › throws without Menu.Root or a handle",
@@ -1223,6 +1234,15 @@ const dedicatedCases = {
   "menu/trigger/MenuTrigger.test.tsx": {
     "collection-menu.native.test.tsx": [
       "<Menu.Trigger /> › style hooks › keeps the data-popup-open attribute and handle.isOpen when a controlled close is vetoed",
+    ],
+  },
+  "menu/positioner/MenuPositioner.test.tsx": {
+    "menu-positioner-geometry.native.test.tsx": [
+      "<Menu.Positioner /> › prop: anchor › should be placed near the specified element when a ref is passed",
+      "<Menu.Positioner /> › prop: anchor › should be placed near the specified element when an element is passed",
+      "<Menu.Positioner /> › prop: anchor › should be placed near the specified element when a function returning an element is passed",
+      "<Menu.Positioner /> › prop: anchor › should be placed at the specified position",
+      "<Menu.Positioner /> › prop: anchor › should react to the anchor changing from a ref to undefined and back",
     ],
   },
   "context-menu/trigger/ContextMenuTrigger.test.tsx": {
