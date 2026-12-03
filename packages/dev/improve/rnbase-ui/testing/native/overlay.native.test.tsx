@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   BackHandler,
+  findNodeHandle,
   Keyboard,
   Pressable,
   ScrollView,
@@ -610,19 +611,37 @@ it("uses the host focused at the latest programmatic anchor change as the return
   Object.defineProperty(second.current!, "focus", { configurable: true, value: focusSecond });
   const openerOne = screen.getByTestId("external-1");
   const openerTwo = screen.getByTestId("external-2");
-  // Deliver the native keyboard focus events separately from the activation events.
-  await fireEvent(openerOne, "focusCapture", { target: first.current });
+  async function dispatchCapture(
+    opener: typeof openerOne,
+    handler: "onFocusCapture" | "onBlurCapture",
+    target: React.ComponentRef<typeof Pressable>,
+  ) {
+    // fireEvent calls only the nearest handler. Fabric delivers capture from
+    // the outer PortalHost through the underlay to the focused host.
+    const ancestors: (typeof openerOne)[] = [];
+    for (let node: typeof openerOne | null = opener; node; node = node.parent) {
+      ancestors.push(node);
+    }
+    const event = { target, nativeEvent: { target: findNodeHandle(target) } };
+    await act(() => {
+      for (const ancestor of ancestors.reverse()) {
+        ancestor.props[handler]?.(event);
+      }
+    });
+  }
+
+  await dispatchCapture(openerOne, "onFocusCapture", first.current!);
   await fireEvent.press(openerOne);
-  await fireEvent(openerOne, "blurCapture", { target: first.current });
-  await fireEvent(openerTwo, "focusCapture", { target: second.current });
+  await dispatchCapture(openerOne, "onBlurCapture", first.current!);
+  await dispatchCapture(openerTwo, "onFocusCapture", second.current!);
   await fireEvent.press(openerTwo);
-  await fireEvent(openerTwo, "blurCapture", { target: second.current });
+  await dispatchCapture(openerTwo, "onBlurCapture", second.current!);
   await fireEvent.press(screen.getByRole("button", { name: "Dismiss popover" }));
 
-  expect(capture.mock.calls.map(([event]) => event.target)).toEqual([
-    first.current,
-    second.current,
-  ]);
+  // Compare host identity without formatting a Fabric host or its Fiber tree.
+  expect(capture.mock.calls.length).toBe(2);
+  expect(capture.mock.calls[0][0].target === first.current).toBe(true);
+  expect(capture.mock.calls[1][0].target === second.current).toBe(true);
   expect(focusFirst).not.toHaveBeenCalled();
   expect(focusSecond).toHaveBeenCalledTimes(1);
 });
