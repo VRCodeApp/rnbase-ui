@@ -516,6 +516,15 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   };
   if (part !== "Combobox") {
     addCases(
+      {
+        ...registration,
+        remaining:
+          "The mounted list receives b and c on the focused native hosts a second apart and matches each item independently. OS keyboard delivery remains unverified.",
+      },
+      "Popup list conformance › keyboard",
+      ["starts a new typeahead search after a pause"],
+    );
+    addCases(
       activation,
       "Popup list conformance › opening",
       ["opens with %s without activating an item"],
