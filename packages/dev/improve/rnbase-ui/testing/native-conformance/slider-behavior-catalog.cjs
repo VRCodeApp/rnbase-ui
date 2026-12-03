@@ -586,6 +586,17 @@ const behaviorResiduals = [
 ];
 
 const nativeContracts = {
+  "slider-hardware-key.native.test.tsx": {
+    "uses the same host, callbacks and event identity with or without the Slider manager prop": 1,
+    ...Object.fromEntries(
+      keyboardCases.map(({ direction, orientation }) => [
+        `preserves pinned ${direction} ${orientation} arrows, Shift and page steps`,
+        1,
+      ]),
+    ),
+    "registers each eligible range thumb and keeps the accessible host through disable and enable": 1,
+    "keeps normal accessibility actions and the public key cancellation path": 1,
+  },
   [mouseCaptureFixture]: {
     "Slider native mouse ownership › ignores other pointers and events delivered outside the control": 1,
     "Slider native mouse ownership › commits once with compatibility events arriving %s": 4,
