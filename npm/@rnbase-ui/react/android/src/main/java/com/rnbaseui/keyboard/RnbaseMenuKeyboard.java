@@ -100,12 +100,20 @@ final class RnbaseMenuKeyboard {
         && target.isEnabled() && target.isFocusable();
   }
 
-  static void moveFocus(View scope, int sourceTag, int destinationTag) {
+  void moveFocus(int sourceTag, int destinationTag, int triggerTag) {
     View root = scope.getRootView();
     View current = root.findFocus();
     // A consumer can focus an editor while accepting the close.
     if (current != null && current.getId() != sourceTag) return;
-    View target = root.findViewById(destinationTag);
+    View target;
+    if (triggerTag > 0 && destinationTag != triggerTag) {
+      // A controlled Menu can change its trigger's neighbors while accepting Tab.
+      View trigger = root.findViewById(triggerTag);
+      if (!eligible(trigger)) return;
+      target = nextAfter(root, trigger);
+    } else {
+      target = root.findViewById(destinationTag);
+    }
     if (!eligible(target)) return;
     if (target instanceof ReactEditText) {
       ((ReactEditText) target).requestFocusFromJS();

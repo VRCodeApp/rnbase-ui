@@ -110,7 +110,7 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     } else if ("focusMenuTarget".equals(commandId) && args != null && args.size() == 1) {
       ((RnbaseHardwareKeyScope) view).focusMenuTarget(args.getInt(0));
     } else if ("focusMenuTabTarget".equals(commandId) && args != null && args.size() == 2) {
-      RnbaseMenuKeyboard.moveFocus(view, args.getInt(0), args.getInt(1));
+      ((RnbaseHardwareKeyScope) view).focusMenuTabTarget(args.getInt(0), args.getInt(1));
     } else if ("focusDialogTarget".equals(commandId) && args != null && args.size() == 2) {
       ((RnbaseHardwareKeyScope) view).dialogKeyboard.focusInitial(args.getInt(0), args.getBoolean(1));
     } else if ("activateButton".equals(commandId) && args != null && args.size() == 6) {

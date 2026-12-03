@@ -140,6 +140,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
+  void focusMenuTabTarget(int sourceTag, int destinationTag) {
+    menuKeyboard.moveFocus(sourceTag, destinationTag, menuTrigger ? inputTag : 0);
+  }
+
   void focusMenuTarget(int tag) {
     cancelMenuFocus();
     if (!isAttachedToWindow()) {
