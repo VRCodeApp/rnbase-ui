@@ -27,6 +27,10 @@ record(lifecycle, jsdom + "prop: initialFocus › ", [
       " Browser tabbable discovery is separate.",
   ],
   [
+    "default behavior focuses the checked radio in a named group",
+    "The native keyboard-open route requests the checked eligible RadioGroup host. HTML name-group tab order and physical delivery remain separate.",
+  ],
+  [
     "respects autoFocus",
     "An autoFocus TextInput delivers its focus before the pending initial request. The manager leaves the editor focused. Fabric autoFocus event timing remains device-only.",
   ],
@@ -146,13 +150,6 @@ record(hover, jsdom + "Navigation › ", [
 const gaps = new Map(
   [
     [
-      jsdom + "prop: initialFocus › default behavior focuses the checked radio in a named group",
-      [
-        "unported-behavior",
-        "The delivered native keyboard-open request did not select the checked RadioGroup host. Native candidate selection does not give the checked group member precedence, and browser named-group tab order remains separate.",
-      ],
-    ],
-    [
       jsdom +
         "prop: initialFocus › focuses without a frame delay when a screen reader press opens it",
       [
@@ -252,6 +249,10 @@ function disposition(title) {
 }
 
 const nativeContracts = {
+  [lifecycle]: {
+    "native radio initial focus › keeps a preceding control ahead of the checked radio": 1,
+    "native radio initial focus › keeps an eligible radio ahead of the checked selection in another group": 1,
+  },
   [hover]: {
     "native mouse hover focus return › uses the mouse pointer payload when native omits the event type": 1,
     "native mouse hover focus return › honors an explicit focus resolver after a mouse leave": 1,

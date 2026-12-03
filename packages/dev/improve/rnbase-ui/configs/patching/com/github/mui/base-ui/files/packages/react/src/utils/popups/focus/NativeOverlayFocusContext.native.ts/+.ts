@@ -5,6 +5,7 @@ export default createModule(
   `import * as React from "react";
 import { StyleSheet, type StyleProp, type TextInput, type View, type ViewStyle } from "react-native";
 import type { PopupInteractionStore } from "../types";
+import { nativeCompositeOrder } from "../../../internals/composite/list/compareNativeOrder.native";
 
 export type NativeFocusTarget =
   | React.ComponentRef<typeof View>
@@ -19,6 +20,7 @@ export const NativeOverlayFocusContext =
   React.createContext<React.RefObject<NativeOverlayFocusScope> | null>(null);
 
 export const NativeInitialFocusContext = React.createContext<Set<NativeFocusTarget> | null>(null);
+const initialFocusRadioSelection = new WeakMap<NativeFocusTarget, boolean>();
 
 export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
   const node = value as NativeFocusTarget | null;
@@ -64,14 +66,18 @@ export function useNativeInitialFocusRef(
   },
 ) {
   const candidates = React.useContext(NativeInitialFocusContext);
+  const radio = props.role === "radio";
+  const checked = props["aria-checked"] === true || props["aria-checked"] === "true";
   const register = React.useCallback((node: unknown) => {
     const target = node as NativeFocusTarget | null;
     if (!candidates || typeof target?.focus !== "function") return;
     candidates.add(target);
+    if (radio) initialFocusRadioSelection.set(target, checked);
     return () => {
       candidates.delete(target);
+      if (radio) initialFocusRadioSelection.delete(target);
     };
-  }, [candidates]);
+  }, [candidates, checked, radio]);
   if (!candidates) return null;
   const input = tag === "input" || tag === "textarea";
   const normallyFocusable = input || tag === "button" || (tag === "a" && !!props.href);
@@ -90,10 +96,23 @@ export function useNativeInitialFocusRef(
 
 export function firstNativeInitialFocus(candidates: ReadonlySet<NativeFocusTarget>, popup: unknown) {
   const root = getNativeFocusTarget(popup);
-  let first: NativeFocusTarget | null = null;
+  const eligible: NativeFocusTarget[] = [];
+  const selectedGroups = new Set<object>();
   for (const candidate of candidates) {
     if (!getNativeFocusTarget(candidate) ||
         (root?.contains && !root.contains(candidate))) continue;
+    eligible.push(candidate);
+    const group = nativeCompositeOrder.get(candidate as unknown as Element)?.collection;
+    if (group && initialFocusRadioSelection.get(candidate)) selectedGroups.add(group);
+  }
+
+  let first: NativeFocusTarget | null = null;
+  for (const candidate of eligible) {
+    // A registered group with an eligible selection contributes that radio to tab order.
+    if (initialFocusRadioSelection.get(candidate) === false) {
+      const group = nativeCompositeOrder.get(candidate as unknown as Element)?.collection;
+      if (group && selectedGroups.has(group)) continue;
+    }
     const position: number = first ? candidate.compareDocumentPosition?.(first) ?? 0 : 0;
     // A connected node that precedes the current first host owns the default.
     if (!first || (position & 4 && !(position & 1))) first = candidate;
