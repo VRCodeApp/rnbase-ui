@@ -1,0 +1,118 @@
+{
+  "empty": {
+    "replacement": "",
+    "events": [
+      {
+        "event": "command",
+        "target": 26,
+        "count": -1,
+        "text": "discard",
+        "focused": false
+      },
+      {
+        "event": "command",
+        "target": 26,
+        "count": 0,
+        "text": "",
+        "focused": false
+      },
+      {
+        "event": "focus",
+        "target": 26,
+        "focused": true,
+        "current": true
+      },
+      {
+        "event": "change",
+        "text": "X",
+        "target": 26,
+        "count": 1
+      },
+      {
+        "event": "value",
+        "value": "X"
+      }
+    ],
+    "bundle": "http://127.0.0.1:8087/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "states": {
+      "initial": {
+        "text": "foo",
+        "focused": false
+      },
+      "rejected": {
+        "text": "foo",
+        "focused": false
+      },
+      "written": {
+        "text": "",
+        "focused": false
+      },
+      "focused": {
+        "text": "",
+        "focused": true
+      },
+      "typed": {
+        "text": "X",
+        "focused": true
+      }
+    }
+  },
+  "nonempty": {
+    "replacement": "abc",
+    "events": [
+      {
+        "event": "command",
+        "target": 62,
+        "count": -1,
+        "text": "discard",
+        "focused": false
+      },
+      {
+        "event": "command",
+        "target": 62,
+        "count": 0,
+        "text": "abc",
+        "focused": false
+      },
+      {
+        "event": "focus",
+        "target": 62,
+        "focused": true,
+        "current": true
+      },
+      {
+        "event": "change",
+        "text": "abcX",
+        "target": 62,
+        "count": 1
+      },
+      {
+        "event": "value",
+        "value": "abcX"
+      }
+    ],
+    "bundle": "http://127.0.0.1:8087/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "states": {
+      "initial": {
+        "text": "foo",
+        "focused": false
+      },
+      "rejected": {
+        "text": "foo",
+        "focused": false
+      },
+      "written": {
+        "text": "abc",
+        "focused": false
+      },
+      "focused": {
+        "text": "abc",
+        "focused": true
+      },
+      "typed": {
+        "text": "abcX",
+        "focused": true
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+import { Field } from "@rnbase-ui/react/field";
+import React, { useRef, useState } from "react";
+import { findNodeHandle, NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { setMountedEditorText } from "./nativeTextCommand";
+
+function Action({ id, label, onPress }) {
+  return <Pressable accessibilityRole="button" testID={id} onPress={onPress} style={{ padding: 8 }}><Text>{label}</Text></Pressable>;
+}
+
+function Scenario({ replacement }) {
+  const editor = useRef(null);
+  const [events, setEvents] = useState([]);
+  function record(event) {
+    setEvents(previous => [...previous, event]);
+  }
+  function write(count, text) {
+    const input = editor.current;
+    record({ event: "command", target: findNodeHandle(input.getNativeRef()), count, text, focused: input.isFocused() });
+    setMountedEditorText(input, count, text);
+  }
+  const report = { replacement, events, bundle: NativeModules.SourceCode.getConstants().scriptURL };
+  return (
+    <>
+      <Action id="reject" label="Send stale edit" onPress={() => write(-1, "discard")} />
+      <Action id="write" label="Replace text" onPress={() => write(0, replacement)} />
+      <Action id="focus" label="Focus field" onPress={() => editor.current.focus()} />
+      <Field.Root>
+        <Field.Control ref={editor} accessibilityLabel="Field value" testID="editor" defaultValue="foo"
+          autoCapitalize="none" autoCorrect={false} spellCheck={false} style={{ padding: 12, borderWidth: 1 }}
+          onFocus={e => record({ event: "focus", target: e.nativeEvent.target, focused: editor.current.isFocused(),
+            current: TextInput.State.currentlyFocusedInput() === editor.current })}
+          onChange={e => record({ event: "change", text: e.nativeEvent.text, target: e.nativeEvent.target, count: e.nativeEvent.eventCount })}
+          onValueChange={value => record({ event: "value", value })} />
+      </Field.Root>
+      <Text testID="trace" accessibilityLabel={JSON.stringify(report)}>Field trace</Text>
+    </>
+  );
+}
+export default function App() {
+  const [text, setText] = useState("");
+  return (
+    <View style={{ flex: 1, paddingTop: 85, paddingHorizontal: 20, backgroundColor: "white" }}>
+      <Action id="nonempty" label="Use nonempty replacement" onPress={() => setText("abc")} />
+      <Scenario key={text} replacement={text} />
+    </View>
+  );
+}

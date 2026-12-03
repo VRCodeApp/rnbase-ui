@@ -1,0 +1,17 @@
+{
+  "source": "74e9dd6f22e8c91a0636f00fdcd27b0c0c2ec551",
+  "archive": "a6837f876e291f1d3012be06da1e3c8b24b084744e8cab150f6ffcc799d14d28",
+  "utilsArchive": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+  "fixture": "806aa858f999f830be763655284d55c90a4da6c163272f48dc5a32f0c719cff5",
+  "commandHelper": "a2b13b7051a43a47ba2adf16089d7e920ae1b69aa22e6165a0bc0df3a29d55c5",
+  "modules": {
+    "dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+    "dist/native/field/control/FieldControl.native.js": "b53e0fe347170bf0a2e7241926cbe3c0121b95bcd26fd48c604de5a636850289"
+  },
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  }
+}

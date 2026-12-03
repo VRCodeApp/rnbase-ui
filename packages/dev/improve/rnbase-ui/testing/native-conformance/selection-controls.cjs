@@ -1241,6 +1241,10 @@ const dedicatedCases = {
     ],
   },
   "field/root/FieldRoot.test.tsx": {
+    "field-programmatic-focus.native.test.tsx": [
+      "<Field.Root /> › defaultValue behavior › should not reset to defaultValue when input value is programmatically changed and then focused",
+      "<Field.Root /> › defaultValue behavior › should not reset to defaultValue when input value is programmatically changed to non-empty value and then focused",
+    ],
     "field-validation.native.test.tsx": [
       "<Field.Root /> › updates label association when replacing one control with another",
       "<Field.Root /> › drops a stale explicit id when an id-less control replaces the control that owned it",

@@ -146,11 +146,6 @@ const behaviorGaps = [
     "Uses HTML constraint validation to set, read, or restore custom messages on an individual DOM input. TextInput has no setCustomValidity or validationMessage API.",
   ),
   ...gaps(
-    "field/root/FieldRoot.test.tsx",
-    /should not reset to defaultValue when input value is programmatically changed/,
-    "Writes directly to an HTML input's mutable value property before focus. React Native TextInput exposes value through its props or user change events.",
-  ),
-  ...gaps(
     "field/root/FieldRoot.react17.test.tsx",
     /with the React 17 id fallback › reports .*label mismatches without the owner-stack API/,
     "The original diagnostics compare actual HTML tags with the owner-stack API removed. Native Field.Label uses its registered control to activate or focus and accepts both native hosts.",
