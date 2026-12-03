@@ -359,6 +359,7 @@ const browserOnlySuites = {
 };
 
 const inlineRectPath = "inlineRect.test.ts";
+const inlineFocusCase = "inlineRect › clears stored coords on focus";
 const measuredInlineCases = [
   "creates inline middleware rects from the hovered line",
   "uses the edge-aligned rect for left placements",
@@ -396,7 +397,7 @@ const measuredSafePolygonCases = safePolygonCases.map(([title]) => `safePolygon 
 
 const dedicatedCases = {
   [`${pathPrefix}${inlineRectPath}`]: {
-    "preview-card-geometry.native.test.tsx": measuredInlineCases,
+    "preview-card-geometry.native.test.tsx": [inlineFocusCase, ...measuredInlineCases],
   },
   [`${pathPrefix}${safePolygonPath}`]: {
     "preview-card-hover-intent.native.test.tsx": measuredSafePolygonCases,
@@ -451,7 +452,7 @@ function popupUtilityDisposition(file, title) {
     return { status: "browser-only", reason: browserOnlySuites[path] };
   }
   if (path === inlineRectPath) {
-    if (measuredInlineCases.includes(title)) {
+    if (title === inlineFocusCase || measuredInlineCases.includes(title)) {
       return { coverageScope: "native-internal" };
     }
     return {

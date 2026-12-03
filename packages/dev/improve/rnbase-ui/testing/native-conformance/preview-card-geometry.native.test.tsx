@@ -115,6 +115,7 @@ function nativeGeometry(delay = 0, side: "top" | "bottom" | "left" | "right" = "
   }
   return {
     scene,
+    trigger,
     moveWindow(next: Rect, viewport: Rect) {
       triggerWindow = next;
       triggerViewport = viewport;
@@ -379,6 +380,26 @@ describe("inlineRect", () => {
     { x: 0, y: 18, width: 40, height: 18 },
     { x: 20, y: 36, width: 70, height: 18 },
   ];
+
+  it("clears stored coords on focus", async () => {
+    const { captureNativeInlineSelection } = jest.requireActual<{
+      captureNativeInlineSelection(
+        trigger: object | null,
+        pointer: { pointerType: string; clientX: number; clientY: number },
+      ): { point: { x: number; y: number } } | undefined;
+    }>(
+      "../../../../../../npm/@rnbase-ui/react/dist/native/preview-card/utils/nativeInlineAnchor.native.js",
+    );
+    const fixture = nativeGeometry();
+    await render(fixture.scene({ open: false }));
+    await pointer("pointerMove", 2, 3);
+    const nextPointer = { pointerType: "mouse", clientX: 20, clientY: 30 };
+    const captured = () =>
+      captureNativeInlineSelection(fixture.trigger.current, nextPointer)?.point;
+    expect(captured()).toEqual({ x: 2, y: 3 });
+    await focusLink();
+    expect(captured()).toEqual({ x: 20, y: 30 });
+  });
 
   it("uses the edge-aligned rect for right placements", async () => {
     const fixture = nativeGeometry(0, "right");
