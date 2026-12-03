@@ -27,6 +27,7 @@ const {
   detachedAcrossPopovers,
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
+  menuPopupToolbarCase,
   menuPopupFinalFocus,
   menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
@@ -1054,6 +1055,7 @@ const additionalCollectionCases = {
   ],
   "menu/popup/MenuPopup.test.tsx": [
     menuPopupLabelCase,
+    menuPopupToolbarCase,
     menuPopupFinalFocus,
     ...menuPopupBoundaryCases,
     "<Menu.Popup /> › throws when rendered outside Menu.Positioner",
@@ -2387,6 +2389,12 @@ behaviorResiduals.push(
       "The renderer verifies that the composition-marked keys are ignored and that ordinary Enter or ArrowRight still works. Native IME key delivery and browser composition events remain separate checks.",
   })),
 );
+behaviorResiduals.push({
+  file: "src/menu/popup/MenuPopup.test.tsx",
+  title: menuPopupToolbarCase,
+  remaining:
+    "The native renderer checks both keys through a real Toolbar and a local PortalHost. Physical function-key delivery and browser portal propagation remain separate checks.",
+});
 behaviorResiduals.push(
   ...menuPopupBoundaryCases.map((title) => ({
     file: "src/menu/popup/MenuPopup.test.tsx",

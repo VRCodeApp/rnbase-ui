@@ -174,6 +174,8 @@ const menuDetachedCases = [
 const submenuTouchToggle =
   "<Menu.SubmenuTrigger /> › closes a touch-opened submenu on a second tap";
 const menuPopupLabelCase = "<Menu.Popup /> › uses aria-labelledby from a render element";
+const menuPopupToolbarCase =
+  "<Menu.Popup /> › stops toolbar navigation keys without blocking ordinary key events";
 const menuPopupFinalFocus =
   "<Menu.Popup /> › prop: finalFocus › receives the interaction type of the item press that closed the menu";
 const menuPopupBoundaryCases = [
@@ -550,6 +552,7 @@ const menuNativeKeyboardCases = new Set([
   ...menuDetachedCases,
   ...menuSubmenuTriggerCases,
   menuPopupLabelCase,
+  menuPopupToolbarCase,
   menuPopupFinalFocus,
   ...menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
@@ -636,6 +639,15 @@ function menuKeyboardEdits(source, _path, wanted) {
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
+  if (tests.some((test) => testName(test) === menuPopupToolbarCase)) {
+    const toolbar = source.statements.find(
+      (node) => node.moduleSpecifier?.text === "../../toolbar/root/ToolbarRootContext",
+    );
+    replace(
+      toolbar,
+      'import { Toolbar } from "@rnbase-ui/react/toolbar";\nimport { PortalHost } from "@rnbase-ui/react/host";',
+    );
+  }
   if (tests.some((test) => testName(test) === mixedSubmenuClose)) {
     const submenu = findAll(source, ts.isFunctionDeclaration).find(
       (node) => node.name?.text === "Submenu",
@@ -908,6 +920,15 @@ function menuKeyboardEdits(source, _path, wanted) {
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    if (title === menuPopupToolbarCase) {
+      const [toolbar, wrapper] = findAll(test, ts.isJsxElement).filter((node) =>
+        ["ToolbarRootContext.Provider", "div"].includes(text(node.openingElement.tagName)),
+      );
+      replace(toolbar.openingElement, '<Toolbar.Root orientation="horizontal">');
+      replace(toolbar.closingElement, "</Toolbar.Root>");
+      replace(wrapper.openingElement, "<View onKeyDown={onParentKeyDown}><PortalHost>");
+      replace(wrapper.closingElement, "</PortalHost></View>");
+    }
     if (title === mixedSubmenuClose) {
       const body = test.arguments.find(ts.isArrowFunction).body;
       edits.push([
@@ -1902,6 +1923,13 @@ function menuKeyboardEdits(source, _path, wanted) {
           throw new Error("Expected a delayed Menubar touch click");
         }
         replace(call, `await releaseMenuTouch(${text(arg)})`);
+      } else if (title === menuPopupToolbarCase && name === "fireEvent") {
+        const [, initializer] = call.arguments[1].arguments;
+        const key = initializer.properties.find((prop) => text(prop.name) === "key");
+        replace(
+          call,
+          `await dispatchMenuHostKey(${text(arg)}, { key: ${text(key.initializer)} }, "keyDown")`,
+        );
       } else if (name === "fireEvent.keyDown" || name === "fireEvent.keyUp") {
         const phase = name === "fireEvent.keyDown" ? "keyDown" : "keyUp";
         const awaitEvent = ts.isAwaitExpression(call.parent) ? "" : "await ";
@@ -2087,6 +2115,7 @@ module.exports = {
   detachedAcrossPopovers,
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
+  menuPopupToolbarCase,
   menuPopupFinalFocus,
   menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
