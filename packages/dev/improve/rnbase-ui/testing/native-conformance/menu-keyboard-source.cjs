@@ -205,6 +205,15 @@ const filterPreview = `${filtering}prop: autoHighlight › preserves navigation 
 const filterItemRenderCost = `${filterNavigation}does not rerender unaffected items when the highlight moves`;
 const filterShowsPointerFocus = `${filtering}marks the input focus-visible when the menu is opened with a pointer`;
 const filterPlainTabBoundary = `${filtering}keeps plain menu items and submenu triggers out of the tab order in a filterable list`;
+const retainedQuery = `${filter}closing with a query › `;
+const retainedQueryReopen = `${retainedQuery}resets the query when the popup reopens before its exit transition completes`;
+const retainedExternalResults = `${filter}prop: filter › keeps externally filtered items while the popup animates out after $name`;
+const menuRetainedQueryCases = [
+  `${retainedQuery}keeps an item rendered from the controlled query while the popup animates out`,
+  retainedQueryReopen,
+  `${retainedQuery}keeps the query until a popup that prevented unmounting is unmounted`,
+  retainedExternalResults,
+];
 const filterNativePointerCases = [
   ...filterPointerFocusCases,
   filterPopupKeepsAuxFocus,
@@ -264,6 +273,7 @@ const menuFilterKeyboardCases = [
   filterItemRenderCost,
   filterShowsPointerFocus,
   filterPlainTabBoundary,
+  ...menuRetainedQueryCases,
   `${filtering}keeps cross-axis keys as caret keys while the submenu query is not empty (autoHighlight: %s)`,
   `${filtering}filters each menu item variant without changing its role`,
   filterSelectOnInput,
@@ -274,7 +284,15 @@ const menuFilterKeyboardCases = [
 const insertedHighlight = `${filter}prop: onItemHighlighted › does not report the item that takes the highlighted index when an item is inserted`;
 const triggerRelay = `${filter}trigger key relay › `;
 const triggerRelayModified = `${triggerRelay}keeps focus on the trigger for modified keys and cross-axis arrows`;
+const retainedPlainSubmenu = `${filter}leaving a plain submenu while it animates out › `;
+const retainedPlainPointerFocus = `${retainedPlainSubmenu}returns focus to the input as soon as the pointer closes the submenu`;
+const menuRetainedScopingCases = [
+  `${retainedPlainSubmenu}highlights the trigger as soon as %s closes the submenu`,
+  `${retainedPlainSubmenu}keeps focus off the input while an item press closes the whole menu`,
+  retainedPlainPointerFocus,
+];
 const menuScopingKeyboardCases = [
+  ...menuRetainedScopingCases,
   `${filter}filters a submenu that uses FilterSubmenuRoot`,
   `${filter}enters and leaves a plain submenu with the cross-axis keys from the input`,
   `${filter}prop: onItemHighlighted › keeps the highlight when an item is appended after reopening from a filtered session`,
@@ -543,6 +561,56 @@ function menuKeyboardEdits(source, _path, wanted) {
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
+  if (tests.some((test) => menuRetainedQueryCases.includes(testName(test)))) {
+    const fixture = findAll(source, ts.isFunctionDeclaration).find(
+      (node) => node.name?.text === "ControlledQueryMenu",
+    );
+    const style = findAll(fixture, ts.isJsxElement).find(
+      (node) => text(node.openingElement.tagName) === "style",
+    );
+    replace(style, "");
+    const menu = findAll(fixture, ts.isJsxOpeningElement).find(
+      (node) => text(node.tagName) === "Menu.Root",
+    );
+    edits.push([
+      menu.attributes.end,
+      menu.attributes.end,
+      " onOpenChange={props.rootProps?.onOpenChange ?? ((open, details) => { if (!open) details.preventUnmountOnClose(); })}",
+    ]);
+    const helpers = fixture.parent.statements.filter(ts.isFunctionDeclaration);
+    const itemNames = helpers.find((node) => node.name.text === "getItemNames");
+    replace(
+      itemNames.body,
+      '{ return screen.getAllByRole("menuitem", { includeHiddenElements: true }).map(nativeText); }',
+    );
+    const openAndType = helpers.find((node) => node.name.text === "openAndType");
+    const open = findAll(openAndType, ts.isCallExpression).find(
+      (call) => callName(call.expression) === "user.click",
+    );
+    replace(open.expression, "pressMenuPointer");
+    const focus = findAll(openAndType, ts.isCallExpression).find(
+      (call) => callName(call.expression) === "expect.toHaveFocus",
+    );
+    replace(focus, "expectMenuFocus(input, false)");
+  }
+  if (tests.some((test) => menuRetainedScopingCases.includes(testName(test)))) {
+    const fixture = findAll(source, ts.isFunctionDeclaration).find(
+      (node) => node.name?.text === "PlainSubmenuMenu",
+    );
+    const style = findAll(fixture, ts.isJsxElement).find(
+      (node) => text(node.openingElement.tagName) === "style",
+    );
+    replace(style, "");
+    for (const host of findAll(fixture, ts.isJsxOpeningElement)) {
+      if (["Menu.Root", "Menu.SubmenuRoot"].includes(text(host.tagName))) {
+        edits.push([
+          host.tagName.end,
+          host.tagName.end,
+          " onOpenChange={(open, details) => { if (!open) details.preventUnmountOnClose(); }}",
+        ]);
+      }
+    }
+  }
   if (tests.some((test) => menubarTabCases.includes(testName(test)))) {
     edits.push([
       0,
@@ -710,6 +778,41 @@ function menuKeyboardEdits(source, _path, wanted) {
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    if ([...menuRetainedScopingCases, ...menuRetainedQueryCases].includes(title)) {
+      const body = test.arguments.find(ts.isArrowFunction).body;
+      for (const statement of body.statements) {
+        if (text(statement).startsWith("globalThis.BASE_UI_ANIMATIONS_DISABLED")) {
+          replace(statement, "");
+        }
+      }
+    }
+    if (title === retainedExternalResults) {
+      const body = test.arguments.find(ts.isArrowFunction).body;
+      edits.push([
+        body.getStart(source) + 1,
+        body.getStart(source) + 1,
+        "const actionsRef = React.createRef();",
+      ]);
+      const style = findAll(test, ts.isJsxElement).find(
+        (node) => text(node.openingElement.tagName) === "style",
+      );
+      replace(style, '<View testID="filter-outside-surface" />');
+      const menu = findAll(test, ts.isJsxOpeningElement).find(
+        (node) => text(node.tagName) === "Menu.Root",
+      );
+      edits.push([
+        menu.tagName.end,
+        menu.tagName.end,
+        " actionsRef={actionsRef} onOpenChange={(open, details) => { if (!open) details.preventUnmountOnClose(); }}",
+      ]);
+      const itemNames = findAll(test, ts.isFunctionDeclaration).find(
+        (node) => node.name?.text === "getItemNames",
+      );
+      replace(
+        itemNames.body,
+        '{ return screen.getAllByRole("menuitem", { includeHiddenElements: true }).map(nativeText); }',
+      );
+    }
     if (filterRenderedTextCases.includes(title)) {
       const component = findAll(test, ts.isFunctionDeclaration).find((node) =>
         ["AsyncLabel", "Translate"].includes(node.name?.text),
@@ -992,7 +1095,8 @@ function menuKeyboardEdits(source, _path, wanted) {
             filterPopupRtlCloseKey,
             filterPopupCloseKeyMatrix,
           ].includes(title) ||
-          menuAccessibilityCases.has(title)
+          menuAccessibilityCases.has(title) ||
+          menuRetainedScopingCases.includes(title)
         ) {
           edits.push([
             arg.end,
@@ -1033,10 +1137,26 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (pointerTiming && name === "clock.tick") {
         replace(call, `await act(() => vi.advanceTimersByTime(${text(arg)}))`);
       } else if (
-        [filterShowsPointerFocus, clearBeforeHighlightObserver].includes(title) &&
+        [filterShowsPointerFocus, clearBeforeHighlightObserver, retainedQueryReopen].includes(
+          title,
+        ) &&
         name === "user.click"
       ) {
         replace(call, `pressMenuPointer(${text(arg)}, true)`);
+      } else if (title === retainedExternalResults && name === "user.click") {
+        replace(
+          call,
+          text(arg) === "document.body"
+            ? 'pressOutsideMenu(screen.getByTestId("filter-outside-surface", { includeHiddenElements: true }))'
+            : `pressMenuPointer(${text(arg)}, true)`,
+        );
+      } else if (
+        title === retainedExternalResults &&
+        ts.isPropertyAccessExpression(call.expression) &&
+        call.expression.name.text === "forEach" &&
+        text(call.expression.expression) === "popup.getAnimations()"
+      ) {
+        replace(call, "await act(() => actionsRef.current?.unmount())");
       } else if (
         menuAccessibilityCases.has(title) &&
         ["pressWithScreenReader", "fireScreenReaderMouseDown"].includes(name)
@@ -1047,6 +1167,15 @@ function menuKeyboardEdits(source, _path, wanted) {
         );
       } else if (menuAccessibilityCases.has(title) && name === "waitForFrames") {
         replace(call.parent, "await waitMenuFrame(); await waitMenuFrame()");
+      } else if (title === retainedPlainPointerFocus && name === "userEvent.hover") {
+        if (text(arg).includes("'Rename'")) {
+          edits.push([
+            call.parent.getStart(source),
+            call.parent.getStart(source),
+            `await sendMenuPointer(screen.getByTestId("submenu"), "pointerLeave", { relatedTarget: menuCallbackHost(${text(arg)}) });`,
+          ]);
+        }
+        replace(call.expression, "hoverMenuPointer");
       } else if (pointerTiming && name === "fireEvent.click") {
         replace(call, `await pressMenuPointer(${text(arg)})`);
       } else if (pointerTiming && name === "fireEvent.mouseMove") {
@@ -1545,6 +1674,7 @@ module.exports = {
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,
   filterPlainTabBoundary,
+  menuRetainedQueryCases,
   menuFilteredItemCases,
   menuDetachedCases,
   menuSubmenuTriggerCases,
@@ -1557,6 +1687,7 @@ module.exports = {
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,
   menuScopingKeyboardCases,
+  menuRetainedScopingCases,
   menuSubmenuKeyboardCases,
   menuSubmenuPointerCases,
   menuItemKeyboardCases,

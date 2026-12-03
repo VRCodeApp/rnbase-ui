@@ -67,9 +67,18 @@ export default definePatch({
         "const dynamicReturnFocus = submenuRootContext?.getReturnElement ?? parentVirtualFocusRef;",
       ),
       `
-  const nativeReturnFocus = virtualFocus && submenuRootContext?.getReturnElement
+  const nativeReturnFocus = parent.type === 'menu' && dynamicReturnFocus
     ? () => {
-        const target = submenuRootContext.getReturnElement?.();
+        // A tree close can retain the parent's popup while its input is already leaving.
+        if (!parent.store.select('open')) {
+          return false;
+        }
+        const target = typeof dynamicReturnFocus === 'function'
+          ? dynamicReturnFocus()
+          : dynamicReturnFocus.current;
+        if (!virtualFocus) {
+          return target;
+        }
         const focused = currentNativeFocus();
         const popup = store.context.popupRef.current;
         if (focused && focused !== target && focused !== popup && !popup?.contains?.(focused)) {

@@ -17,6 +17,7 @@ const {
   menuRootAccessibilityCases,
   menuSubmenuAccessibilityCases,
   filterPlainTabBoundary,
+  menuRetainedQueryCases,
   menuFilteredItemCases,
   menuDetachedCases,
   menuSubmenuTriggerCases,
@@ -29,6 +30,7 @@ const {
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,
   menuScopingKeyboardCases,
+  menuRetainedScopingCases,
   menuSubmenuKeyboardCases,
   menuSubmenuPointerCases,
   menuItemKeyboardCases,
@@ -1969,6 +1971,22 @@ behaviorResiduals.push(
     remaining:
       "The renderer checks native focus eligibility, accessibility-hidden state and role exclusion. DOM tabindex and physical Tab traversal remain separate assertions.",
   },
+);
+behaviorResiduals.push(
+  ...menuRetainedScopingCases.map((title) => ({
+    file: "src/menu/filter-root/MenuFilterRoot.scoping.test.tsx",
+    title,
+    remaining:
+      "The native renderer holds the ending state with the public preventUnmountOnClose event detail and checks focus before release. Browser CSS opacity timing remains a separate assertion.",
+  })),
+);
+behaviorResiduals.push(
+  ...menuRetainedQueryCases.map((title) => ({
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title,
+    remaining:
+      "The native renderer holds the ending subtree with preventUnmountOnClose and observes its retained hosts through reopening or imperative unmount. Browser CSS keyframes are a separate assertion.",
+  })),
 );
 behaviorResiduals.push(
   ...menuRovingCases.map((title) => ({
