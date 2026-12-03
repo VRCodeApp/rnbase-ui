@@ -57,7 +57,13 @@ function NavigationItem({
     handler &&
     ((event) => {
       const host = listRef.current[index];
-      handler({ ...event, target: host, currentTarget: host });
+      // Fabric supplies the committed currentTarget and its nativeEvent getter.
+      // The test renderer needs the corresponding host filled in explicitly.
+      handler(
+        event.currentTarget === host
+          ? event
+          : { ...event, nativeEvent: event.nativeEvent, target: host, currentTarget: host },
+      );
     });
   return (
     <View

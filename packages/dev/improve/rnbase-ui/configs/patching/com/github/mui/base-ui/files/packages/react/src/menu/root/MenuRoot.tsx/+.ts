@@ -137,7 +137,8 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       variable("openTriggerProps").replace(
-        `const triggerNavigationKeyDown = useStableCallback((event: React.KeyboardEvent<HTMLElement>) => {
+        `const trackTriggerPointer = listNavigation.trigger?.onPointerMove;
+  const triggerNavigationKeyDown = useStableCallback((event: React.KeyboardEvent<HTMLElement>) => {
     if (open && !disabled && hoverChildOfFilteredMenu &&
         !isNativeEventPrevented(event) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
         isCrossOrientationOpenKey(event.key, parentMenuRootContext?.orientation ?? 'vertical', direction === 'rtl')) {
@@ -160,19 +161,19 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
         "identifier",
         (node) => node.text() === "openTriggerProps" && node.parent()?.is("arguments") === true,
         "active trigger navigation props",
-      ).replace("{ onKeyDown: triggerNavigationKeyDown }"),
+      ).replace("{ onKeyDown: triggerNavigationKeyDown, onPointerMove: trackTriggerPointer }"),
     );
     replace(
       "[store, typeahead.reference, openTriggerProps, dismiss.reference, interactionTypeProps, open]",
-      "[store, typeahead.reference, triggerNavigationKeyDown, dismiss.reference, interactionTypeProps, open]",
+      "[store, typeahead.reference, triggerNavigationKeyDown, trackTriggerPointer, dismiss.reference, interactionTypeProps, open]",
     );
     replace(
       "mergeProps(listNavigation.trigger, dismiss.trigger, interactionTypeProps)",
-      "mergeProps({ onKeyDown: triggerNavigationKeyDown }, dismiss.trigger, interactionTypeProps)",
+      "mergeProps({ onKeyDown: triggerNavigationKeyDown, onPointerMove: trackTriggerPointer }, dismiss.trigger, interactionTypeProps)",
     );
     replace(
       "[listNavigation.trigger, dismiss.trigger, interactionTypeProps]",
-      "[triggerNavigationKeyDown, dismiss.trigger, interactionTypeProps]",
+      "[triggerNavigationKeyDown, trackTriggerPointer, dismiss.trigger, interactionTypeProps]",
     );
     after(
       find("const listNavigation = useListNavigation(store, $OPTIONS);"),
