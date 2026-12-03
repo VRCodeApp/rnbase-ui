@@ -343,6 +343,20 @@ public class DrawerSelectionTest {
     assertEquals("bravo", text.getText().subSequence(6, 11).toString());
   }
 
+  private static JSONObject heldContact(Root root, ReactTextView text, float x, float y,
+      ActionMode clearSelection) throws Exception {
+    JSONObject before = range(text);
+    long down = SystemClock.uptimeMillis();
+    touch(down, MotionEvent.ACTION_DOWN, x, y);
+    JSONObject started = range(text);
+    if (clearSelection != null) clearSelection.finish();
+    idle(650);
+    JSONObject held = range(text);
+    touch(down, MotionEvent.ACTION_UP, x, y);
+    return new JSONObject().put("before", before).put("down", started).put("held", held)
+        .put("settled", range(text)).put("events", root.takeEvents());
+  }
+
   private static void assertTargets(JSONArray events, View target, String... phases) throws Exception {
     assertEquals("event count for tag " + target.getId(), phases.length, events.length());
     for (int i = 0; i < phases.length; i++) {
@@ -373,6 +387,7 @@ public class DrawerSelectionTest {
       var views = new ReactViewManager();
       var paragraphs = new ReactTextViewManager();
       var responder = new JSResponderHandler();
+      JSONObject tags = new JSONObject();
       for (int i = 0; i < hosts.length(); i++) {
         JSONObject host = hosts.getJSONObject(i);
         String id = host.getString("id");
@@ -397,6 +412,8 @@ public class DrawerSelectionTest {
         assertNotNull("Missing committed parent for " + id, parent);
         parent.addView(view);
         mounted.put(id, view);
+        tags.put(id, new JSONObject().put("tag", view.getId())
+            .put("parentTag", view.getParent() == root ? surface : ((View) view.getParent()).getId()));
       }
       var text = (ReactTextView) mounted.get("paragraph");
       var outside = (ReactTextView) mounted.get("outside-paragraph");
@@ -426,6 +443,7 @@ public class DrawerSelectionTest {
       View outsideSurface = mounted.get("outside-surface");
       outsideSurface.layout(0, 510, 320, 640);
       assertTrue(text.isAttachedToWindow());
+      assertEquals(ReactTextView.class, text.getClass());
       assertTrue(text.isTextSelectable());
       assertEquals(3, text.getLayout().getLineCount());
 
@@ -435,7 +453,8 @@ public class DrawerSelectionTest {
         layouts.put(id, new JSONObject().put("x", view.getLeft()).put("y", view.getTop())
             .put("width", view.getWidth()).put("height", view.getHeight()));
       }
-      var trials = new JSONObject().put("layouts", layouts);
+      var trials = new JSONObject().put("runId", contract.getString("runId")).put("surface", surface)
+          .put("tags", tags).put("layouts", layouts);
 
       int[] textLocation = screenLocation(text);
       float wordX = textLocation[0] + text.getLayout().getPrimaryHorizontal(8);
@@ -455,15 +474,8 @@ public class DrawerSelectionTest {
       int[] surfaceLocation = screenLocation(surfaceView);
       float surfaceX = surfaceLocation[0] + 220;
       float surfaceY = surfaceLocation[1] + 32;
-      down = SystemClock.uptimeMillis();
-      touch(down, MotionEvent.ACTION_DOWN, surfaceX, surfaceY);
-      assertWord(text);
-      idle(650);
-      assertWord(text);
-      touch(down, MotionEvent.ACTION_UP, surfaceX, surfaceY);
-      assertWord(text);
-      JSONArray hold = root.takeEvents();
-      assertTargets(hold, surfaceView, "topTouchStart", "topTouchEnd");
+      JSONObject hold = heldContact(root, text, surfaceX, surfaceY, null);
+      assertTargets(hold.getJSONArray("events"), surfaceView, "topTouchStart", "topTouchEnd");
       trials.put("hold", hold);
 
       // Line 2150. Discover Android's own mounted handle, then acquire it by window hit testing.
@@ -482,14 +494,17 @@ public class DrawerSelectionTest {
       View handleRoot = handle.getRootView();
       assertNotSame(root.getRootView(), handleRoot);
       var actions = new ArrayList<Integer>();
+      var windowY = new ArrayList<Float>();
       window.setTouchInterceptor((view, event) -> {
         assertSame(handleRoot, view);
         actions.add(event.getActionMasked());
+        windowY.add(event.getRawY());
         return false;
       });
       int[] handleLocation = screenLocation(handle);
       float handleX = handleLocation[0] + handle.getWidth() / 2f;
       float handleY = handleLocation[1] + handle.getHeight() / 2f;
+      JSONObject beforeHandle = range(text);
       down = SystemClock.uptimeMillis();
       touch(down, MotionEvent.ACTION_DOWN, handleX, handleY);
       assertEquals("Selection window acquired DOWN", List.of(MotionEvent.ACTION_DOWN), actions);
@@ -501,25 +516,20 @@ public class DrawerSelectionTest {
       idle(300);
       int end = text.getSelectionEnd();
       assertEquals(6, text.getSelectionStart());
-      assertEquals(1, text.getLayout().getLineForOffset(end));
-      assertTrue("Expanded range includes the second line", text.getText().subSequence(6, end).toString()
-          .startsWith("bravo charlie delta\necho"));
+      JSONObject movedHandle = range(text);
       touch(down, MotionEvent.ACTION_UP, handleX + 10, handleY + 40, handleRoot);
       assertFalse(ReflectionHelpers.callInstanceMethod(handle, "isDragging"));
       assertEquals(end, text.getSelectionEnd());
       assertEquals(List.of(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE,
           MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP), actions);
       JSONArray handleEvents = root.takeEvents();
-      assertEquals("No root touches while the mounted selection window owns contact", 0, handleEvents.length());
-      trials.put("handle", handleEvents);
+      trials.put("handle", new JSONObject().put("before", beforeHandle).put("moved", movedHandle)
+          .put("settled", range(text)).put("endLine", text.getLayout().getLineForOffset(end))
+          .put("windowActions", new JSONArray(actions)).put("windowY", new JSONArray(windowY))
+          .put("events", handleEvents));
 
-      // Native action mode teardown proves that the range checks can observe a lost selection.
-      mode.finish();
-      idle(400);
-      assertFalse(text.hasSelection());
-      assertFalse(window.isShowing());
-      assertFalse(handle.isAttachedToWindow());
-
+      // Give the same displacement to the application surface with the selection still active.
+      JSONObject beforePan = range(text);
       down = SystemClock.uptimeMillis();
       touch(down, MotionEvent.ACTION_DOWN, surfaceX, surfaceY);
       idle(220);
@@ -530,7 +540,28 @@ public class DrawerSelectionTest {
       touch(down, MotionEvent.ACTION_UP, surfaceX + 10, surfaceY + 40);
       JSONArray pan = root.takeEvents();
       assertTargets(pan, surfaceView, "topTouchStart", "topTouchMove", "topTouchMove", "topTouchEnd");
-      trials.put("pan", pan);
+      trials.put("pan", new JSONObject().put("before", beforePan).put("settled", range(text))
+          .put("events", pan));
+
+      // Repeat the held contact after selecting the same word afresh, then clear it during DOWN.
+      mode.finish();
+      idle(400);
+      assertFalse(text.hasSelection());
+      assertFalse(window.isShowing());
+      assertFalse(handle.isAttachedToWindow());
+      down = SystemClock.uptimeMillis();
+      touch(down, MotionEvent.ACTION_DOWN, wordX, wordY);
+      idle(ViewConfiguration.getLongPressTimeout() + 300);
+      assertWord(text);
+      touch(down, MotionEvent.ACTION_UP, wordX, wordY);
+      idle(400);
+      assertWord(text);
+      assertTargets(root.takeEvents(), text, "topTouchStart", "topTouchEnd");
+      ActionMode clearSelection = ReflectionHelpers.getField(editor, "mTextActionMode");
+      assertNotNull("Selection action mode for the held-contact control", clearSelection);
+      JSONObject clearedHold = heldContact(root, text, surfaceX, surfaceY, clearSelection);
+      assertTargets(clearedHold.getJSONArray("events"), surfaceView, "topTouchStart", "topTouchEnd");
+      trials.put("clearedHold", clearedHold);
       assertFalse(ReactFeatureFlags.dispatchPointerEvents);
       View popup = mounted.get("popup");
       var mouse = new JSONObject().put("default", mouseTrials(root, text, outside, popup, outsideSurface));

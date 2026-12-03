@@ -238,7 +238,11 @@ function comboboxCaretEvidence(upstreamCommit) {
   }));
 }
 
-function attachDeviceEvidence(rows, upstreamCommit, drawerCases = read(drawerManifest)) {
+function readDrawerCases() {
+  return read(drawerManifest);
+}
+
+function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCases()) {
   const trials = new Set();
   const deviceCases = drawerCases.map((entry) => {
     const verifier = `${drawer}/${entry.verifier}`;
@@ -327,4 +331,4 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = read(drawerMan
   }
 }
 
-module.exports = { attachDeviceEvidence, isUnportedPublic };
+module.exports = { attachDeviceEvidence, isUnportedPublic, readDrawerCases };

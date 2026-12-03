@@ -1,3 +1,4 @@
+import { deepStrictEqual } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -54,6 +55,8 @@ type TransportEvent = {
 };
 type Layout = { x: number; y: number; width: number; height: number };
 type Range = { owner: number; focused: boolean; start: number; end: number; selected: string };
+type TouchTrial = { before: Range; settled: Range; events: TransportEvent[] };
+type Hold = TouchTrial & { down: Range; held: Range };
 type MouseDrag = {
   target: number;
   before: Range;
@@ -71,11 +74,20 @@ type MouseTrials = {
   clearOutside: MouseClick;
 };
 type NativeTrials = {
+  runId: string;
+  surface: number;
+  tags: Record<string, { tag: number; parentTag: number }>;
   layouts: Record<ID, Layout>;
   setup: TransportEvent[];
-  hold: TransportEvent[];
-  handle: TransportEvent[];
-  pan: TransportEvent[];
+  hold: Hold;
+  clearedHold: Hold;
+  handle: TouchTrial & {
+    moved: Range;
+    endLine: number;
+    windowActions: number[];
+    windowY: number[];
+  };
+  pan: TouchTrial;
   mouse: Record<"default" | "pointerEnabled", MouseTrials>;
 };
 
@@ -88,7 +100,7 @@ const start = jest.fn((event: GestureResponderEvent) => ({
 const move = jest.fn();
 const end = jest.fn();
 const pointer = jest.fn(({ nativeEvent }: PointerEvent) => ({
-  target: nativeEvent.target,
+  target: "target" in nativeEvent ? nativeEvent.target : undefined,
   pointerType: nativeEvent.pointerType,
   isPrimary: nativeEvent.isPrimary,
   button: nativeEvent.button,
@@ -195,8 +207,10 @@ beforeAll(async () => {
         id,
         tag: node.tag,
         name: node.name,
-        pointerEvents: node.props?.pointerEvents,
-        onPointerMove: node.props?.onPointerMove != null,
+        pointerEvents:
+          node.props && "pointerEvents" in node.props ? node.props.pointerEvents : undefined,
+        onPointerMove:
+          node.props != null && "onPointerMove" in node.props && node.props.onPointerMove != null,
         parent,
       },
       ...children,
@@ -219,9 +233,10 @@ beforeAll(async () => {
   const textProps = text.props as { selectable?: boolean } | null;
   expect(text.children.map((child) => child.props?.text)).toEqual([paragraph]);
   const outsideText = find("outside-paragraph");
-  expect(outsideText.props?.selectable).toBe(true);
+  expect(outsideText.props).toHaveProperty("selectable", true);
   expect(outsideText.children.map((child) => child.props?.text)).toEqual([paragraph]);
   const contract = {
+    runId: process.env.DRAWER_SELECTION_RUN_ID!,
     surface,
     hosts,
     text: text.children[0]!.props!.text,
@@ -250,6 +265,17 @@ beforeAll(async () => {
     { stdio: "inherit", timeout: 100_000 },
   );
   trials = JSON.parse(readFileSync(trialsPath, "utf8")) as NativeTrials;
+  expect(contract.runId).toBeTruthy();
+  expect(trials.runId).toBe(contract.runId);
+  expect(trials.surface).toBe(surface);
+  expect(trials.tags).toEqual(
+    Object.fromEntries(
+      hosts.map(({ id, tag, parent }) => [
+        id,
+        { tag, parentTag: parent ? hostsById[parent]!.tag : surface },
+      ]),
+    ),
+  );
 
   for (const id of ["viewport", "popup"] as const) {
     await fabric.dispatch(surface, id, "topLayout", { layout: trials.layouts[id] });
@@ -274,37 +300,90 @@ afterAll(async () => {
   fabric.reset();
 });
 
-it("delivers the held touch through Drawer with the Android selection intact", async () => {
-  expect(trials.hold.map(({ type }) => type)).toEqual(["topTouchStart", "topTouchEnd"]);
-  for (const touch of trials.hold) {
-    await dispatch(touch);
-    expect(lastPopupState()).toEqual({ y: 0, swiping: false });
-  }
-  expect(start).toHaveBeenCalledTimes(1);
-  expect(start.mock.results[0]?.value).toEqual({ target: find("surface").tag, prevented: false });
-  expect(fabric.setIsJSResponder).not.toHaveBeenCalled();
-  expect(fabric.dispatchCommand).not.toHaveBeenCalled();
-  expect(changes).not.toHaveBeenCalled();
-});
+function assertHeldSelection(hold: Hold) {
+  const expected = wordSelection("paragraph");
+  deepStrictEqual(hold.before, expected, "pre-contact stock Text range");
+  deepStrictEqual(hold.down, expected, "DOWN stock Text range");
+  deepStrictEqual(hold.held, expected, "held stock Text range");
+  deepStrictEqual(hold.settled, expected, "released stock Text range");
+}
 
-it("keeps the host stationary while the native handle owns the drag", async () => {
-  for (const touch of trials.handle) await dispatch(touch);
-  expect(trials.handle).toEqual([]);
-  expect(start).not.toHaveBeenCalled();
+function assertNoAppTouches({ events }: TouchTrial) {
+  deepStrictEqual(events, [], "application touch events during handle drag");
+}
+
+function assertStationaryDrawer() {
   expect(lastPopupState()).toEqual({ y: 0, swiping: false });
   expect(backdropStates.at(-1)).toEqual({ swiping: false, progress: 0 });
   expect(fabric.setIsJSResponder).not.toHaveBeenCalled();
+  expect(fabric.dispatchCommand).not.toHaveBeenCalled();
   expect(changes).not.toHaveBeenCalled();
+}
+
+describe("<Drawer.Viewport />", () => {
+  it("does not clear text selection on touch swipe start", async () => {
+    const { hold } = trials;
+    assertHeldSelection(hold);
+    expect(hold.events.map(({ type }) => type)).toEqual(["topTouchStart", "topTouchEnd"]);
+    for (const touch of hold.events) {
+      expect(touch.payload.target).toBe(find("surface").tag);
+      await dispatch(touch);
+      assertStationaryDrawer();
+    }
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(start.mock.results[0]?.value).toEqual({ target: find("surface").tag, prevented: false });
+    expect(move).not.toHaveBeenCalled();
+    expect(end).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not start swiping when adjusting regular text selection handles", async () => {
+    const { handle } = trials;
+    assertNoAppTouches(handle);
+    expect(handle.before).toEqual(wordSelection("paragraph"));
+    expect(handle.windowActions).toEqual([0, 2, 2, 2, 2, 1]); // DOWN, four MOVEs, UP
+    expect(handle.endLine).toBe(1);
+    expect(handle.moved).toEqual({
+      ...handle.before,
+      end: 43,
+      selected: paragraph.slice(6, 43),
+    });
+    expect(handle.settled).toEqual(handle.moved);
+    for (const callback of [start, move, end]) expect(callback).not.toHaveBeenCalled();
+    assertStationaryDrawer();
+  });
+});
+
+it("rejects a held contact that clears the same stock Text range", () => {
+  const { hold, clearedHold } = trials;
+  expect(
+    clearedHold.events.map(({ type, payload }) => [type, payload.target, payload.pageY]),
+  ).toEqual(hold.events.map(({ type, payload }) => [type, payload.target, payload.pageY]));
+  expect(clearedHold.held).toMatchObject({ owner: find("paragraph").tag, selected: "" });
+  expect(clearedHold.held.start).toBe(clearedHold.held.end);
+  expect(() => assertHeldSelection(clearedHold)).toThrow("held stock Text range");
 });
 
 it("claims the matching application surface and moves Drawer on a downward drag", async () => {
-  expect(trials.pan.map(({ type }) => type)).toEqual([
+  const { pan, handle } = trials;
+  expect(pan.before).toEqual(handle.settled);
+  expect(pan.settled).toEqual(pan.before);
+  expect(() => assertNoAppTouches(pan)).toThrow("application touch events during handle drag");
+  expect(pan.events.map(({ type }) => type)).toEqual([
     "topTouchStart",
     "topTouchMove",
     "topTouchMove",
     "topTouchEnd",
   ]);
-  for (const touch of trials.pan.slice(0, -1)) await dispatch(touch);
+  const startY = pan.events[0]!.payload.pageY;
+  const handleY = handle.windowY.map((y) => y - handle.windowY[0]!);
+  expect(handleY).toEqual([0, 10, 20, 30, 40, 40]);
+  expect(pan.events.map(({ payload }) => payload.pageY - startY)).toEqual([
+    handleY[0],
+    handleY[2],
+    handleY[4],
+    handleY[5],
+  ]);
+  for (const touch of pan.events.slice(0, -1)) await dispatch(touch);
   expect(fabric.setIsJSResponder.mock.calls.map(([node, claim]) => [node.tag, claim])).toEqual([
     [find("viewport").tag, true],
   ]);
@@ -312,9 +391,15 @@ it("claims the matching application surface and moves Drawer on a downward drag"
   expect(lastPopupState()!.y).toBeGreaterThan(20);
   expect(backdropStates.at(-1)).toEqual({ swiping: true, progress: expect.any(Number) });
   expect(backdropStates.at(-1)!.progress).toBeGreaterThan(0);
-  await dispatch(trials.pan.at(-1)!);
+  const dragging = { popup: lastPopupState(), backdrop: backdropStates.at(-1) };
+  await dispatch(pan.events.at(-1)!);
   expect(lastPopupState()).toEqual({ y: 0, swiping: false });
+  expect(backdropStates.at(-1)).toEqual({ swiping: false, progress: 0 });
   expect(changes).not.toHaveBeenCalled();
+  writeFileSync(
+    join(process.env.DRAWER_SELECTION_RUN!, "surface-control.json"),
+    JSON.stringify({ runId: trials.runId, dragging }),
+  );
 });
 
 const mousePhases = ["topTouchStart", "topTouchMove", "topTouchMove", "topTouchEnd"];
