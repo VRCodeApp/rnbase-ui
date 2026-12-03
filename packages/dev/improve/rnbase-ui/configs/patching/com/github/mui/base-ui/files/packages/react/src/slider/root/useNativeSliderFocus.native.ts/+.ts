@@ -95,7 +95,15 @@ export function useNativeSliderFocus(
   );
 
   return React.useMemo(
-    () => ({ fieldRef, detachThumb, updateThumb, focusThumb, blurThumb, requestThumbFocus }),
+    () => ({
+      fieldRef,
+      detachThumb,
+      updateThumb,
+      focusThumb,
+      blurThumb,
+      requestThumbFocus,
+      isThumbFocused: (thumb: HTMLElement | null) => thumb != null && focusedThumb.current === thumb,
+    }),
     [fieldRef, detachThumb, updateThumb, focusThumb, blurThumb, requestThumbFocus],
   );
 }

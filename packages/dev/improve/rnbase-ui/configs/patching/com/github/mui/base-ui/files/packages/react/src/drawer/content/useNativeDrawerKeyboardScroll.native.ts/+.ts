@@ -10,6 +10,7 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";
 const VISIBILITY_MARGIN = 8;
 const ROUNDING_TOLERANCE = 1;
 const MAX_LAYOUT_SAMPLES = 4;
+const IOS_KEYBOARD_FRAME_SETTLE_MS = 80;
 const scrollHosts = new WeakSet<object>();
 
 type LayoutCheck = { previous?: number[]; remaining: number };
@@ -22,6 +23,7 @@ export function useNativeDrawerKeyboardScroll(
   const ref = React.useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const offset = React.useRef(0);
   const keyboard = React.useRef<KeyboardMetrics | undefined>(undefined);
+  const keyboardFrameReadyAt = React.useRef(0);
   const manual = React.useRef(false);
   const dragging = React.useRef(false);
   const alignAfterDrag = React.useRef(false);
@@ -38,6 +40,10 @@ export function useNativeDrawerKeyboardScroll(
 
   const align = useStableCallback((version: number, layout?: LayoutCheck, beforeScroll?: number) => {
     if (!enabled || version !== revision.current) return;
+    if (Date.now() < keyboardFrameReadyAt.current) {
+      frame.request(() => align(version, layout, beforeScroll));
+      return;
+    }
     const scroll = ref.current;
     const container = scroll?.getNativeScrollRef();
     const field = TextInput.State.currentlyFocusedInput();
@@ -181,11 +187,24 @@ export function useNativeDrawerKeyboardScroll(
       // Android can report a visible, undocked IME whose inset minus the navigation bar
       // has zero or negative height. Its screenY does not describe a covered scroll area.
       const next = coordinates && coordinates.height > 0 ? coordinates : undefined;
-      if (next && !keyboard.current) {
+      const previous = keyboard.current;
+      if (next && !previous) {
         // A new keyboard session can reveal the focused field again. Let any
         // active drag finish before moving its ScrollView.
         manual.current = dragging.current;
         alignAfterDrag.current = dragging.current;
+      }
+      if (!previous || !next) {
+        keyboardFrameReadyAt.current = 0;
+      } else if (
+        Platform.OS === "ios" &&
+        (next.screenY !== previous.screenY ||
+          next.screenX !== previous.screenX ||
+          next.width !== previous.width)
+      ) {
+        // UIKit can briefly report an intermediate frame when a visible keyboard changes
+        // type. Keep the current slack and offset while those frame events arrive.
+        keyboardFrameReadyAt.current = Date.now() + IOS_KEYBOARD_FRAME_SETTLE_MS;
       }
       keyboard.current = next;
       if (!next) setSlack(0);
@@ -207,6 +226,7 @@ export function useNativeDrawerKeyboardScroll(
       change?.remove();
       if (host) scrollHosts.delete(host);
       keyboard.current = undefined;
+      keyboardFrameReadyAt.current = 0;
       manual.current = false;
       dragging.current = false;
       alignAfterDrag.current = false;

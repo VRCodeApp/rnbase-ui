@@ -52,3 +52,74 @@ describe("<Combobox.Root />", () => {
 it("leaves a wide nonmodal Combobox editor free to pan", async () => {
   await checkEditorPan(380, false, false);
 });
+
+async function checkClosedControlledPage(keepMounted: boolean) {
+  const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+  const { ScrollView, View } = require("react-native") as typeof import("react-native");
+  const commits: number[] = [];
+  const arrays: string[][] = [];
+  const positionerRef = jest.fn();
+  const openChange = jest.fn();
+  let secondCommit!: () => void;
+  const rerendered = new Promise<void>((resolve) => {
+    secondCommit = resolve;
+  });
+  function Controlled() {
+    const [revision, setRevision] = React.useState(0);
+    const value: string[] = [];
+    React.useLayoutEffect(() => {
+      commits.push(revision);
+      arrays.push(value);
+      if (revision === 1) secondCommit();
+    });
+    React.useEffect(() => setRevision(1), []);
+    return (
+      <Combobox.Root multiple value={value} onOpenChange={openChange}>
+        <Combobox.Input id="editor" testID="editor" />
+        <Combobox.Portal keepMounted={keepMounted}>
+          <Combobox.Positioner ref={positionerRef} testID="positioner" />
+        </Combobox.Portal>
+      </Combobox.Root>
+    );
+  }
+
+  // The first passive effect must schedule a distinct native commit, as in the source.
+  fabric.renderer.render(
+    <PortalHost>
+      <ScrollView nativeID="page" testID="page">
+        <View testID="page-surface" />
+        <Controlled />
+      </ScrollView>
+    </PortalHost>,
+    surface,
+    null,
+    true,
+  );
+  await rerendered;
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  expect(commits).toEqual([0, 1]);
+  expect(arrays).toEqual([[], []]);
+  expect(arrays[0]).not.toBe(arrays[1]);
+  expect(positionerRef.mock.calls.some(([host]) => host != null)).toBe(keepMounted);
+  const doc = fabric.renderer.getPublicInstanceFromRootTag(surface);
+  expect(doc.getElementById("page")?.contains(doc.getElementById("editor")!)).toBe(true);
+  expect(fabric.find(surface, "page")?.props).not.toEqual(
+    expect.objectContaining({ scrollEnabled: false }),
+  );
+  await touch("topTouchStart", 1, "page-surface");
+  await touch("topTouchCancel", 1, "page-surface");
+  expect(
+    fabric.setIsJSResponder.mock.calls.filter(([, enabled, block]) => enabled && block),
+  ).toEqual([]);
+  expect(openChange).not.toHaveBeenCalled();
+}
+
+describe("<Combobox.Positioner />", () => {
+  it("should not lock body scroll when controlled value={[]} triggers a re-render", async () => {
+    await checkClosedControlledPage(false);
+  });
+});
+
+it("leaves the enclosing ScrollView free when the closed controlled positioner is kept mounted", async () => {
+  await checkClosedControlledPage(true);
+});

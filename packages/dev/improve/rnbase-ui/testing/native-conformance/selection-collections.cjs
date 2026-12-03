@@ -3583,6 +3583,21 @@ behaviorResiduals.push({
     "A mounted Android InputConnection produces stock TextInput changes while the marked spans are active. The packed Combobox publishes both the initial and replacement edits. Browser compositionStart and delivery by an installed IME remain outside this replay.",
 });
 
+const closedControlledPositioner =
+  "<Combobox.Positioner /> › should not lock body scroll when controlled value={[]} triggers a re-render";
+dedicatedCases["combobox/positioner/ComboboxPositioner.test.tsx"][
+  "combobox-touch-scroll-lock.native.test.tsx"
+] = [closedControlledPositioner];
+behaviorResiduals.push({
+  file: "src/combobox/positioner/ComboboxPositioner.test.tsx",
+  title: closedControlledPositioner,
+  remaining:
+    "Two distinct native commits with fresh empty arrays leave the positioner unmounted and the page enabled. With an explicitly retained positioner the same background contact also produces no blocking responder. HTML overflow styles and physical page movement in this closed configuration remain open.",
+});
+nativeContracts["combobox-touch-scroll-lock.native.test.tsx"][
+  "leaves the enclosing ScrollView free when the closed controlled positioner is kept mounted"
+] = 1;
+
 const {
   nativeFile: anchoredTouchFile,
   menuFile,

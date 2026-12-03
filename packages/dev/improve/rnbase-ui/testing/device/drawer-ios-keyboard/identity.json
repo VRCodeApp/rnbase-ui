@@ -1,0 +1,98 @@
+{
+  "parent": {
+    "source": "9bd1f22c35f0a25ee61cae8557b664f3eeaedf40",
+    "upstream": {
+      "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+      "file": "packages/react/src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx",
+      "sha256": "4b1db9e17ce360160743b3e8060b2c3e8286295162439a9762bc3706a96f328f"
+    },
+    "reactNative": "0.88.1",
+    "fabric": true,
+    "bundleURL": "http://127.0.0.1:8087/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "bundleSha256": "bf5c2773eaa56ca393daa825e3ef18cdb82bf71d7228d1e4ffd7a78778b4871f",
+    "sourceMapSha256": "e9660882b6d4fcf9060c4fd9d1d8316dba2b9dab9f2c3503223087acc5d6b631",
+    "fixtureSha256": "8dcd570aeda95250db725387fbb91126d01c852662e9b5a8ed11441491509069",
+    "archiveSha256": {
+      "react": "a77a735929931302197c71bd3486d2a09f140041100577680ad3a3a48a1b027b",
+      "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+    },
+    "matchedModules": {
+      "react": 134,
+      "utils": 32
+    },
+    "moduleSha256": {
+      "react/dist/native/@exports/drawer/index.js": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959",
+      "react/dist/native/@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+      "react/dist/native/drawer/content/DrawerContent.native.js": "0fc4057bf264cd787aadeec0bdd9ada11974077a49214702628344904905f6b1",
+      "react/dist/native/drawer/content/NativeDrawerKeyboardScrollView.native.js": "558ba2ae433d07d13e88bfb40f9ccee7f387ccf725692e51aff6d3546e8cded0",
+      "react/dist/native/drawer/content/useNativeDrawerKeyboardScroll.native.js": "9da91dfe6ac1f13290ab7c71ee2d9bfe2c7eeff6cab6cd326ef4a4263f67d9d6",
+      "react/dist/native/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.native.js": "90287ff8237f4a52a5ce322961bef64f52afd519d2ac5f13464bbd9b06f3cc3f",
+      "react/dist/native/drawer/virtual-keyboard-provider/nativeDrawerKeyboardScope.native.js": "20f36893bf41ae80583339bb955c768a59372666f26ff711c3896aedb572c18c",
+      "utils/dist/native/useAnimationFrame.native.js": "c488bab35ceb674e20dffd2338bff84227d5e2f1c00d12c8dcbaedf198834641"
+    }
+  },
+  "start": {
+    "source": "414eb8657c9c8d100ba24602e117ba2d21a27287",
+    "upstream": {
+      "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+      "file": "packages/react/src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx",
+      "sha256": "4b1db9e17ce360160743b3e8060b2c3e8286295162439a9762bc3706a96f328f"
+    },
+    "reactNative": "0.88.1",
+    "fabric": true,
+    "bundleURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "bundleSha256": "764202f477b14baba3a353350c2d31b9909af0d4bd143ba48d50c48b09850144",
+    "sourceMapSha256": "e9660882b6d4fcf9060c4fd9d1d8316dba2b9dab9f2c3503223087acc5d6b631",
+    "fixtureSha256": "8dcd570aeda95250db725387fbb91126d01c852662e9b5a8ed11441491509069",
+    "archiveSha256": {
+      "react": "2ec13b47810ab95223da48bc72431ded848e5e9fc6e38a773f339da95ce9ed12",
+      "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+    },
+    "matchedModules": {
+      "react": 134,
+      "utils": 32
+    },
+    "moduleSha256": {
+      "react/dist/native/@exports/drawer/index.js": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959",
+      "react/dist/native/@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+      "react/dist/native/drawer/content/DrawerContent.native.js": "0fc4057bf264cd787aadeec0bdd9ada11974077a49214702628344904905f6b1",
+      "react/dist/native/drawer/content/NativeDrawerKeyboardScrollView.native.js": "558ba2ae433d07d13e88bfb40f9ccee7f387ccf725692e51aff6d3546e8cded0",
+      "react/dist/native/drawer/content/useNativeDrawerKeyboardScroll.native.js": "9da91dfe6ac1f13290ab7c71ee2d9bfe2c7eeff6cab6cd326ef4a4263f67d9d6",
+      "react/dist/native/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.native.js": "90287ff8237f4a52a5ce322961bef64f52afd519d2ac5f13464bbd9b06f3cc3f",
+      "react/dist/native/drawer/virtual-keyboard-provider/nativeDrawerKeyboardScope.native.js": "20f36893bf41ae80583339bb955c768a59372666f26ff711c3896aedb572c18c",
+      "utils/dist/native/useAnimationFrame.native.js": "c488bab35ceb674e20dffd2338bff84227d5e2f1c00d12c8dcbaedf198834641"
+    }
+  },
+  "repaired": {
+    "source": "851217e40caec85a927461a04132905441a700c3",
+    "upstream": {
+      "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+      "file": "packages/react/src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx",
+      "sha256": "4b1db9e17ce360160743b3e8060b2c3e8286295162439a9762bc3706a96f328f"
+    },
+    "reactNative": "0.88.1",
+    "fabric": true,
+    "bundleURL": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "bundleSha256": "b85945fa0aca0c3e0ba00791a76f3d86280fcc1e942b44b99d5b360b6cc71880",
+    "sourceMapSha256": "94d1ed6ad46842dcf02924e9e429ddb9486916671519095a89ce903d633251d1",
+    "fixtureSha256": "8dcd570aeda95250db725387fbb91126d01c852662e9b5a8ed11441491509069",
+    "archiveSha256": {
+      "react": "9658ae1228d23b85997850827b47a16de2c23253eeca01577b5590e00adadca3",
+      "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+    },
+    "matchedModules": {
+      "react": 134,
+      "utils": 32
+    },
+    "moduleSha256": {
+      "react/dist/native/@exports/drawer/index.js": "d3b979d02f18bce43a10b3e5843737fb7ea8c2bbf4b916b8a734d8aab51d3959",
+      "react/dist/native/@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+      "react/dist/native/drawer/content/DrawerContent.native.js": "0fc4057bf264cd787aadeec0bdd9ada11974077a49214702628344904905f6b1",
+      "react/dist/native/drawer/content/NativeDrawerKeyboardScrollView.native.js": "558ba2ae433d07d13e88bfb40f9ccee7f387ccf725692e51aff6d3546e8cded0",
+      "react/dist/native/drawer/content/useNativeDrawerKeyboardScroll.native.js": "c5de5cbf90e5c4d9906a66ad38155e311257ed55b9b2ec33d881739d0b323895",
+      "react/dist/native/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.native.js": "90287ff8237f4a52a5ce322961bef64f52afd519d2ac5f13464bbd9b06f3cc3f",
+      "react/dist/native/drawer/virtual-keyboard-provider/nativeDrawerKeyboardScope.native.js": "20f36893bf41ae80583339bb955c768a59372666f26ff711c3896aedb572c18c",
+      "utils/dist/native/useAnimationFrame.native.js": "c488bab35ceb674e20dffd2338bff84227d5e2f1c00d12c8dcbaedf198834641"
+    }
+  }
+}
