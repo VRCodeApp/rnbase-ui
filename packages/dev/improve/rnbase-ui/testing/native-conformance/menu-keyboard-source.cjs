@@ -1,5 +1,5 @@
 const ts = require("typescript-js");
-const { callName, findAll, testName } = require("#upstream");
+const { callName, findAll, isTest, testName } = require("#upstream");
 
 const root = "<Menu.Root /> › when using $name › ";
 const keyboard = `${root}keyboard navigation › `;
@@ -18,6 +18,14 @@ const menuRootHoverTimers = [
   `${root}submenu hover open › cancels a pending submenu hover-open when the pointer leaves via mouseout`,
 ];
 const openRequests = "<Menu.Root /> › open change requests › ";
+const parentMenuSubscriptions = "<Menu.Root /> › submenu parent store subscription › ";
+const menuOpeningContainer =
+  "<Menu.Root /> › prop: onOpenChangeComplete › completes initial opening once when a later update replaces the container ref";
+const menuSubscriptionCases = [
+  `${parentMenuSubscriptions}releases the subscriptions a submenu adds to its parent store when it unmounts`,
+  `${parentMenuSubscriptions}releases them under StrictMode`,
+  `${parentMenuSubscriptions}notifies submenu subscribers when shared parent state changes under StrictMode`,
+];
 const menuHoverCases = [
   `${root}hover close › does not close after hovering out of a popup opened without trigger hover`,
   `${root}controlled open interactions › does not close after hovering out of a popup opened externally`,
@@ -45,6 +53,8 @@ const menuKeyboardCases = [
   ...menuRovingCases,
   ...menuHoverCases,
   ...menuRootHoverTimers,
+  ...menuSubscriptionCases,
+  menuOpeningContainer,
   "<Menu.Root /> › opening › highlights the first item when the items render a microtask after a keyboard opening",
   `${keyboard}changes the highlighted item using the arrow keys`,
   `${keyboard}includes disabled items during keyboard navigation`,
@@ -101,8 +111,12 @@ const menuDetachedCases = [mouseDetachedKeyboard, clickDetachedSubmenu];
 const submenuTouchToggle =
   "<Menu.SubmenuTrigger /> › closes a touch-opened submenu on a second tap";
 const menuPopupLabelCase = "<Menu.Popup /> › uses aria-labelledby from a render element";
+const menuPopupFinalFocus =
+  "<Menu.Popup /> › prop: finalFocus › receives the interaction type of the item press that closed the menu";
+const submenuTriggerId = "<Menu.SubmenuTrigger /> › follows a submenu trigger id change";
 const menuSubmenuTriggerCases = [
   submenuTouchToggle,
+  submenuTriggerId,
   "<Menu.SubmenuTrigger /> › uses the label prop for text navigation",
 ];
 const filterClickFocus = `${filtering}focuses a click-opened filterable submenu input so typing filters the submenu`;
@@ -246,9 +260,11 @@ const menuPositionerCases = [
 const triggerless = "<Menu.Root /> without a trigger › ";
 const triggerlessEscape = `${triggerless}%s › keeps nested Escape and focus local, keepMounted=%s`;
 const triggerlessSibling = `${triggerless}closes a sibling submenu without closing the root on %s`;
+const triggerlessRemount = `${triggerless}keeps one tree node for the menu when a real trigger renders $name`;
 const menuTriggerlessCases = [
   triggerlessEscape,
   triggerlessSibling,
+  triggerlessRemount,
   `${triggerless}keeps an initially open submenu attached to the root`,
 ];
 
@@ -299,6 +315,7 @@ const menuNativeKeyboardCases = new Set([
   ...menuDetachedCases,
   ...menuSubmenuTriggerCases,
   menuPopupLabelCase,
+  menuPopupFinalFocus,
   ...menuScopingKeyboardCases,
   ...menuSubmenuKeyboardCases,
   ...menuItemKeyboardCases,
@@ -320,6 +337,7 @@ const pointerPressCases = new Set([
   triggerPointerCancellation,
   pointerListUp,
   mouseDetachedKeyboard,
+  menuPopupFinalFocus,
   filterClickFocus,
   filterSelectOnInput,
   filterConsumerHandlers,
@@ -350,6 +368,26 @@ function menuKeyboardEdits(source, _path, wanted) {
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
+  if (tests.some((test) => testName(test) === menuOpeningContainer)) {
+    edits.push([0, 0, 'import { PortalHost } from "@rnbase-ui/react/host";\n']);
+  }
+  const hasNativeStoreProbe = tests.some((test) => {
+    const title = testName(test);
+    return (
+      menuSubscriptionCases.includes(title) ||
+      title === submenuTriggerId ||
+      title === triggerlessRemount
+    );
+  });
+  if (hasNativeStoreProbe) {
+    const probe = source.statements.find((node) =>
+      node.moduleSpecifier?.text?.endsWith("/MenuRootContext"),
+    );
+    replace(
+      probe.moduleSpecifier,
+      '"../../../../../../../npm/@rnbase-ui/react/dist/native/menu/root/MenuRootContext.js"',
+    );
+  }
   if (tests.some((test) => menuTriggerTimers.includes(testName(test)))) {
     const constants = source.statements.find(
       (node) => node.moduleSpecifier?.text === "../../internals/constants",
@@ -430,9 +468,14 @@ function menuKeyboardEdits(source, _path, wanted) {
     source,
     (node) =>
       ts.isFunctionDeclaration(node) &&
-      ["openWithKeyboard", "renderControlled", "focusList", "focusItem", "openByHover"].includes(
-        node.name?.text,
-      ),
+      [
+        "openWithKeyboard",
+        "renderControlled",
+        "focusList",
+        "focusItem",
+        "openByHover",
+        "leakedSubscriptionsAfterSubmenuUnmount",
+      ].includes(node.name?.text),
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
@@ -477,6 +520,12 @@ function menuKeyboardEdits(source, _path, wanted) {
         (node) => text(node.tagName) === "section",
       );
       replace(renderElement.tagName, "View");
+    }
+    if (title === menuOpeningContainer) {
+      const host = findAll(test, ts.isJsxSelfClosingElement).find(
+        (node) => text(node.tagName) === "div",
+      );
+      replace(host.tagName, "PortalHost");
     }
     if (title === filterSelectOnInput) {
       const scrollShim = findAll(test, ts.isIfStatement).find(
@@ -557,6 +606,12 @@ function menuKeyboardEdits(source, _path, wanted) {
         if (title === collectionHighlightCase || title === insertedHighlight) {
           edits.push([arg.end, arg.end, ", { observeOrder: true }"]);
         }
+      } else if (
+        title === menuOpeningContainer &&
+        name === "render" &&
+        call.arguments.length === 2
+      ) {
+        replace(call, `renderMenuKeyboard(render, ${text(arg)})`);
       } else if (name === "ReactDOM.flushSync" && call.arguments.length === 1) {
         replace(call, `(${text(arg)})()`);
       } else if (pointerTiming && name === "clock.tick") {
@@ -631,6 +686,10 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, `await pressMenuPointer(${text(arg)})`);
       } else if (title === pointerListOpen && name === "fireEvent.click") {
         replace(call, "");
+      } else if (title === menuPopupFinalFocus && name === "fireEvent.pointerDown") {
+        replace(call, `await pressMenuPointer(${text(arg)})`);
+      } else if (title === menuPopupFinalFocus && name === "fireEvent.click") {
+        replace(call, "");
       } else if (title === itemPointerCancellation && name === "expect.not.toThrow") {
         replace(
           call,
@@ -659,6 +718,12 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (name === "user.click" && pointerPressCases.has(title)) {
         replace(call.expression, "pressMenuPointer");
         if (menubarMixedInputCases.includes(title)) edits.push([arg.end, arg.end, ", true"]);
+      } else if (
+        title === submenuTriggerId &&
+        name === "expect.toBe" &&
+        text(arg) === "submenuTrigger"
+      ) {
+        replace(arg, "menuCallbackHost(submenuTrigger)");
       } else if (title === triggerlessSibling && text(call.expression) === "user[method]") {
         replace(call.expression, '(method === "hover" ? hoverMenuPointer : pressMenuPointer)');
       } else if (
@@ -782,12 +847,67 @@ function menuKeyboardEdits(source, _path, wanted) {
   return edits;
 }
 
+function menuStoreSourceEdits(source) {
+  const edits = [];
+  const replace = (node, value) => edits.push([node.getStart(source), node.end, value]);
+  const privateModules = new Map([
+    ["./MenuStore", "menu/store/MenuStore.native.js"],
+    ["./menuTreeEvents", "menu/utils/menuTreeEvents.js"],
+    ["../../utils/popups/tree/PopupTreeRegistry", "utils/popups/tree/PopupTreeRegistry.js"],
+  ]);
+  for (const { moduleSpecifier } of source.statements) {
+    const path = privateModules.get(moduleSpecifier?.text);
+    if (path) {
+      replace(
+        moduleSpecifier,
+        JSON.stringify(`../../../../../../../npm/@rnbase-ui/react/dist/native/${path}`),
+      );
+    } else if (moduleSpecifier?.text === "../../internals/createBaseUIEventDetails") {
+      replace(moduleSpecifier, '"@rnbase-ui/react/internals/createBaseUIEventDetails"');
+    }
+  }
+  const elementFactories = findAll(
+    source,
+    (node) => ts.isCallExpression(node) && callName(node.expression) === "document.createElement",
+  );
+  if (elementFactories.length)
+    edits.push([
+      0,
+      0,
+      `import { render as renderMenuStoreHost } from "@testing-library/react-native";
+async function createMenuStoreTrigger() {
+  let host;
+  await renderMenuStoreHost(<View ref={(element) => { host = element; }} />);
+  return host;
+}
+`,
+    ]);
+  for (const test of findAll(source, isTest)) {
+    const renderHost = findAll(
+      test,
+      (node) => ts.isCallExpression(node) && callName(node.expression) === "document.createElement",
+    );
+    if (renderHost.length) {
+      const callback = test.arguments.find(ts.isArrowFunction);
+      edits.push([callback.getStart(source), callback.getStart(source), "async "]);
+      renderHost.forEach((call) => replace(call, "await createMenuStoreTrigger()"));
+    }
+    for (const node of findAll(test, ts.isNewExpression)) {
+      if (["MouseEvent", "KeyboardEvent"].includes(node.expression.getText(source))) {
+        replace(node.expression, "Event");
+      }
+    }
+  }
+  return edits;
+}
+
 module.exports = {
   menuKeyboardCases,
   menuFilteredItemCases,
   menuDetachedCases,
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
+  menuPopupFinalFocus,
   menuFilterKeyboardCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
@@ -807,4 +927,5 @@ module.exports = {
   menubarNestedPointerCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,
+  menuStoreSourceEdits,
 };

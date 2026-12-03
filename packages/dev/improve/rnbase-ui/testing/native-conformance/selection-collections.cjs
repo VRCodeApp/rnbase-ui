@@ -18,6 +18,7 @@ const {
   menuDetachedCases,
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
+  menuPopupFinalFocus,
   menuFilterKeyboardCases,
   menuScopingKeyboardCases,
   menuSubmenuKeyboardCases,
@@ -37,6 +38,7 @@ const {
   menubarNestedPointerCases,
   menuNativeKeyboardCases,
   menuKeyboardEdits,
+  menuStoreSourceEdits,
 } = require("#menu-keyboard-source");
 
 const selectScrollPath = "select/scroll-arrow/SelectScrollArrow.test.tsx";
@@ -47,6 +49,8 @@ function withMenuKeyboard(options) {
 }
 
 const behaviorCases = {
+  "menu/store/MenuStore.test.ts": { sourceEdits: menuStoreSourceEdits },
+  "menu/utils/menuTreeEvents.test.ts": { sourceEdits: menuStoreSourceEdits },
   "combobox/items/createItems.test.tsx": {
     portable: true,
     preserveTypingFocus: true,
@@ -970,6 +974,7 @@ const additionalCollectionCases = {
   ],
   "menu/popup/MenuPopup.test.tsx": [
     menuPopupLabelCase,
+    menuPopupFinalFocus,
     "<Menu.Popup /> › throws when rendered outside Menu.Positioner",
     "<Menu.Popup /> › uses an aria-label instead of the trigger label",
   ],
@@ -1458,10 +1463,6 @@ const reviewedNativeGaps = {
       "The native renderer has already removed the closing list by the first query, leaving the intermediate mounted state unverified.",
     "<Select.Root /> › prop: multiple › keeps the active index on a deselected item in multiple mode":
       "An RN trigger press does not initially mark the selected option data-highlighted in this fixture.",
-  },
-  "src/menu/root/MenuRoot.test.tsx": {
-    "<Menu.Root /> › prop: onOpenChangeComplete › completes initial opening once when a later update replaces the container ref":
-      "The replacement PortalHost ref leaves the popup unmounted in the layout-effect sequence used by this fixture.",
   },
 };
 

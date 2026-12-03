@@ -356,6 +356,7 @@ import {
   NativeOverlayFocusContext,
   type NativeFocusTarget,
 } from "./NativeOverlayFocusContext.native";
+import { nativePopupItemPressType } from "../interactions/nativePopupItemMetadata.native";
 
 export type NativeOverlayFocus =
   | boolean
@@ -469,9 +470,12 @@ React.useLayoutEffect(() => {
     function onChange(details: { open: boolean; reason: string; nativeEvent?: Event }) {
       if (!details.open) {
         const event = details.nativeEvent;
+        const itemPress = details.reason === "item-press" && event
+          ? nativePopupItemPressType.get(event)
+          : undefined;
         const keyboard = details.reason === "escape-key" ||
           (details.reason === "item-press" && event != null && ("key" in event || event.type?.startsWith("key")));
-        closeType.current = keyboard ? "keyboard" : "touch";
+        closeType.current = itemPress ?? (keyboard ? "keyboard" : "touch");
       }
     }
     events.on("openChange", onChange);

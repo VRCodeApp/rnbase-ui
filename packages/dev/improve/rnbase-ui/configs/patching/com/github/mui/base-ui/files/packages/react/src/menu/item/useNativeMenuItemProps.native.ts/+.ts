@@ -8,7 +8,8 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
 import type { HTMLProps } from "../../internals/types";
-import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
+import { nativePopupItemMetadata, nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
+import { getNativeMenuPressType } from "../utils/useNativeMenuOpenMethod.native";
 
 interface MenuItemRegistration {
   nativeDisabled: boolean;
@@ -51,6 +52,21 @@ export function useNativeMenuItemProps(
   opensSubmenu = false,
 ) {
   const latestProps = React.useRef<HTMLProps | undefined>(undefined);
+  const pointerType = React.useRef<string | undefined>(undefined);
+  const onPointerDown = useStableCallback((event: React.PointerEvent<HTMLElement>) => {
+    pointerType.current = event.nativeEvent.pointerType;
+    latestProps.current?.onPointerDown?.(event);
+  });
+  const onPointerCancel = useStableCallback((event: React.PointerEvent<HTMLElement>) => {
+    pointerType.current = undefined;
+    latestProps.current?.onPointerCancel?.(event);
+  });
+  const onClick = useStableCallback((event: React.MouseEvent<HTMLElement>) => {
+    const native = event.nativeEvent;
+    nativePopupItemPressType.set(native, getNativeMenuPressType(native, pointerType.current));
+    pointerType.current = undefined;
+    latestProps.current?.onClick?.(event);
+  });
   const activate = useStableCallback((source: React.SyntheticEvent) => {
     const node = ref.current;
     const props = latestProps.current;
@@ -58,6 +74,7 @@ export function useNativeMenuItemProps(
       return;
     }
     const event = rebaseEvent(source, node) as React.MouseEvent<HTMLElement>;
+    nativePopupItemPressType.set(event.nativeEvent, getNativeMenuPressType(event.nativeEvent));
     props.onPress?.(event);
     if (!isNativeEventPrevented(event)) {
       props.onClick?.(event);
@@ -99,9 +116,9 @@ export function useNativeMenuItemProps(
   return React.useCallback(
     (props: HTMLProps): HTMLProps => {
       latestProps.current = props;
-      return { ...props, onKeyDown };
+      return { ...props, onPointerDown, onPointerCancel, onClick, onKeyDown };
     },
-    [onKeyDown],
+    [onPointerDown, onPointerCancel, onClick, onKeyDown],
   );
 }
 `,

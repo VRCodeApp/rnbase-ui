@@ -132,6 +132,10 @@ export async function renderMenuKeyboard(render, element, { observeOrder = false
   current.layout = result.layoutNewPositioners;
   return {
     ...result,
+    async rerender(updated) {
+      await result.rerender(<MenuFixture element={updated} />);
+      await current.layout();
+    },
     user: {
       ...result.user,
       async press(target, ...args) {

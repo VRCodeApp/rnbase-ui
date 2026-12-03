@@ -31,6 +31,12 @@ export function isNativeMenuKeyboardPress(event: Event | undefined): boolean {
   );
 }
 
+export function getNativeMenuPressType(event: Event, pointerType?: string): InteractionType {
+  if (isNativeMenuKeyboardPress(event)) return "keyboard";
+  const pointer = (event as PointerEvent).pointerType || pointerType;
+  return pointer === "mouse" || pointer === "pen" ? pointer : "touch";
+}
+
 export function useNativeMenuPressCancellation() {
   const canceledMousePress = React.useRef(false);
   const trackPointerPress = React.useCallback((props: React.HTMLAttributes<HTMLElement>) => ({
@@ -69,13 +75,7 @@ export function useNativeMenuOpenMethod(open: boolean) {
       touchPresses.add(native);
     }
     if (!open) {
-      setOpenMethod(
-        isNativeMenuKeyboardPress(native)
-          ? "keyboard"
-          : pointer === "mouse" || pointer === "pen"
-            ? pointer
-            : "touch",
-      );
+      setOpenMethod(getNativeMenuPressType(native, pointer));
     }
   });
   useValueChanged(open, (previous) => {
