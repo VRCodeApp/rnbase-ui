@@ -3198,6 +3198,19 @@ for (const { file, titles, remaining } of [
   behaviorResiduals.push(...titles.map((title) => ({ file: `src/${file}`, title, remaining })));
 }
 
+const popoverDetachedVirtualActivation =
+  "<Popover.Root /> › dismisses a keyboard-reopened popup on a virtual outside click after a touch session";
+dedicatedCases[popoverDetachedRootFile]["popover-detached-virtual-activation.native.test.tsx"] = [
+  { title: popoverDetachedVirtualActivation, line: 468 },
+];
+behaviorResiduals.push({
+  file: `src/${popoverDetachedRootFile}`,
+  line: 468,
+  title: popoverDetachedVirtualActivation,
+  remaining:
+    "The packed native fixture completes an inside touch, dismisses on Escape, reopens from Enter on the same detached trigger, rejects a late outside touch release from the old session, and dismisses on one pointerless activation with the original native event and outside-press reason. Browser detail-zero MouseEvent dispatch and OS keyboard and assistive-technology delivery remain unverified.",
+});
+
 const dialogShortScrollTrap =
   "<Dialog.Root /> › keeps focus trapped when dialog content contains a non-scrollable scroll area";
 nativeContracts["dialog-keyboard-bridge.native.test.tsx"] = {

@@ -590,6 +590,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "keeps the swipe-area movement on the popup when re-grabbed during close":
       "A retained native popup remains in its closing state as a fresh swipe claims the area, then the measured release opens that same popup and clears its ending state. Browser movement at the eager-open commit, CSS exit animation and physical native paint timing remain open.",
   };
+  const swipePreviewResiduals = {
+    "synchronizes overshoot styles across the popup, backdrop, and provider indent":
+      "The native opening preview uses the square-root overshoot, shares measured height and progress across the backdrop and Indent, and clears visual state when movement returns to the origin or the release commits. CSS transition suppression and custom property serialization are browser-specific. The continuous return-to-origin route is exercised in the native renderer.",
+    "opens from the rendered transform distance in either horizontal direction":
+      "Each horizontal direction uses a native 60-point translation on a 100-point popup. The 40-point contact measures the opposite 20-point preview before release and requests one swipe open. Browser CSS matrix parsing and eager opening during mouse movement remain separate.",
+  };
   dedicatedCases[viewport] = {
     ...dedicatedCases[viewport],
     "drawer-scroll-gestures.native.test.tsx": [
@@ -629,6 +635,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   ];
   dedicatedCases[swipeArea]["drawer-swipe-interruption.native.test.tsx"] = Object.keys(
     swipeInterruptionResiduals,
+  ).map((title) => `<Drawer.SwipeArea /> › ${title}`);
+  dedicatedCases[swipeArea]["drawer-swipe-preview.native.test.tsx"] = Object.keys(
+    swipePreviewResiduals,
   ).map((title) => `<Drawer.SwipeArea /> › ${title}`);
   const keyboardFixture = "drawer-keyboard.native.test.tsx";
   dedicatedCases[keyboardProvider] = {
@@ -677,6 +686,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "<Drawer.SwipeArea /> › uses measured width for a slow %s drawer opening": 2,
     "<Drawer.SwipeArea /> › uses the resized popup width through a canceled close and retained reopen": 1,
   };
+  nativeContracts["drawer-swipe-preview.native.test.tsx"] = {
+    "<Drawer.SwipeArea /> › clears the opening preview after a short release and after a canceled open request": 1,
+  };
   nativeContracts["drawer-nested-ownership.native.test.tsx"] = {
     ...nativeContracts["drawer-nested-ownership.native.test.tsx"],
     "<Drawer.Viewport /> › keeps the parent still until a measured child swipe dismisses the child": 1,
@@ -722,11 +734,13 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `<Drawer.Viewport /> › ${title}`,
       remaining,
     })),
-    ...Object.entries(swipeInterruptionResiduals).map(([title, remaining]) => ({
-      file: `src/${swipeArea}`,
-      title: `<Drawer.SwipeArea /> › ${title}`,
-      remaining,
-    })),
+    ...Object.entries({ ...swipeInterruptionResiduals, ...swipePreviewResiduals }).map(
+      ([title, remaining]) => ({
+        file: `src/${swipeArea}`,
+        title: `<Drawer.SwipeArea /> › ${title}`,
+        remaining,
+      }),
+    ),
     {
       file: `src/${swipeArea}`,
       title: `<Drawer.SwipeArea /> › ${releasedFlickTitle}`,

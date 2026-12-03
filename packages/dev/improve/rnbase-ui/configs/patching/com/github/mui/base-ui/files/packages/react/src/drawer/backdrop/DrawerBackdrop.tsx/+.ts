@@ -53,6 +53,7 @@ export default definePatch({
         "stateAttributesMapping: { ...popupTransitionStateMapping, swipeProgress: () => null, frontmostHeight: () => null }",
       ),
     );
+    edits.push(pair("hidden", "!mounted").replace("hidden: !mounted && !swiping"));
     addAfter(
       pair("hidden", "!mounted"),
       ",\n        'data-swiping': swiping ? '' : undefined,\n        'data-swipe-dismiss': dismissed ? '' : undefined",

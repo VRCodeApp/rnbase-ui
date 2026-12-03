@@ -38,3 +38,5 @@ stim stop --json
 ```
 
 Use a dedicated absolute cache directory for `DRAWER_LOCAL_METRO_CACHE` and verify the served Drawer module after swapping tarballs. The first in-place swaps loaded older transforms, so the repaired receipts were collected after isolating the cache and checking the bundle. Preserve the hardware-keyboard preferences. Screen coordinates are iOS points from the retained iPhone 17e fixture.
+
+The follow-up SwipeArea replay measures the repaired opening preview and both horizontal release transforms. [SwipeArea release replay](drawer-ios-swipe-release-evidence.md)
