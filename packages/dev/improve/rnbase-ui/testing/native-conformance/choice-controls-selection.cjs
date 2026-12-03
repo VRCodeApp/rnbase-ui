@@ -104,6 +104,17 @@ const siblingActivation =
 
 const originalCases = [
   [
+    switchRoot,
+    "<Switch.Root /> › prop: inputRef",
+    "switch-input-ref.native.test.tsx",
+    [
+      [
+        "should be able to access the native input",
+        "The public inputRef points to the committed Fabric switch host. The original checks a separate hidden HTML checkbox.",
+      ],
+    ],
+  ],
+  [
     checkbox,
     "<Checkbox.Root /> › with native <label>",
     labelActions,
