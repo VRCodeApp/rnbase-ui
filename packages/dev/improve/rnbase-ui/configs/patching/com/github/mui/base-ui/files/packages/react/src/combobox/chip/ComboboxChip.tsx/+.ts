@@ -3,7 +3,11 @@ import { definePatch } from "#patch";
 import { createComboboxesEdits } from "#comboboxes";
 export default definePatch({
   native: (root, file) => {
-    const { edits, replace, after, find, from, method } = createComboboxesEdits(root, file);
+    const { edits, replace, after, find, from, method, removeImports } = createComboboxesEdits(
+      root,
+      file,
+    );
+    removeImports("react-dom");
     after(
       from("react"),
       "\nimport { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';\nimport { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';",
@@ -11,6 +15,32 @@ export default definePatch({
     replace(
       "chipsRef.current[nextIndex]?.focus();",
       "focusNativeOverlayTarget(chipsRef.current[nextIndex]);",
+    );
+    replace(
+      "const { chipsRef } = useComboboxChipsContext()!;",
+      "const { chipsRef, queueRemovalFocus } = useComboboxChipsContext()!;",
+    );
+    replace(
+      "ReactDOM.flushSync(() => { store.context.setIndices($INDICES); store.context.setSelectedValue($VALUE, $DETAILS); });",
+      `const details = createChangeEventDetails(REASONS.none, event.nativeEvent);
+      store.context.setIndices({
+        activeIndex: null,
+        selectedIndex: null,
+        type: REASONS.keyboard,
+        event: event.nativeEvent,
+      });
+      store.context.setSelectedValue(
+        selectedValue.filter((_: any, i: number) => i !== index),
+        details,
+      );
+      if (!details.isCanceled) {
+        queueRemovalFocus({ index: nextIndex, previousCount: selectedValue.length });
+      }
+      return null;`,
+    );
+    after(
+      find("const nextIndex = handleKeyDown(event);"),
+      "\n          if (nextIndex === null) return;",
     );
     after(
       find("const selectedValue = store.useState('selectedValue');"),

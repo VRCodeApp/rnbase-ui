@@ -1332,6 +1332,10 @@ const inactiveNonNativeChipTitle =
   "<Combobox.ChipRemove /> › interaction behavior › ignores click and keyboard activation on a non-native button: %o";
 const conditionalChipEditorTitle =
   "<Combobox.Chip /> › interaction behavior › focuses a conditional input when reopening from a chip with %s";
+const valueDerivedChipFocusTitle =
+  "<Combobox.Chip /> › interaction behavior › focuses the next chip after removing a chip rendered from the value";
+const readOnlyRemovalFocusTitle =
+  "<Combobox.ChipRemove /> › prop: readOnly › should be focusable but not functional when readOnly";
 
 const comboboxEditorBoundaryCases = {
   "combobox/input/ComboboxInput.test.tsx": {
@@ -1659,6 +1663,8 @@ const comboboxEditorMountCases = {
       "The native committed text payload clears the active descendant and reports one highlight clear while the list stays open. Physical IME composition phase delivery remains unverified.",
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › IME composition › does not move the highlight with arrow keys that pick an IME candidate":
+      "The renderer verifies composition-marked key payloads preserve the active option and leave the event default available. Physical IME key and composition delivery remain unverified.",
     "<Combobox.Root /> › prop: autoHighlight › highlights the first matching item after IME composition":
       "The renderer delivers the native committed text notification and verifies its open callback and matching active descendant. The OS composition session remains unverified.",
   },
@@ -1707,7 +1713,10 @@ const dedicatedCases = {
     ),
   },
   "combobox/chip-remove/ComboboxChipRemove.test.tsx": {
-    "combobox-chip-activation.native.test.tsx": [inactiveNonNativeChipTitle],
+    "combobox-chip-activation.native.test.tsx": [
+      inactiveNonNativeChipTitle,
+      readOnlyRemovalFocusTitle,
+    ],
   },
   "combobox/positioner/ComboboxPositioner.test.tsx": {
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
@@ -1732,7 +1741,10 @@ const dedicatedCases = {
     "combobox-editor-mounts.native.test.tsx": Object.keys(
       comboboxEditorMountCases["combobox/chip/ComboboxChip.test.tsx"],
     ),
-    "combobox-chip-activation.native.test.tsx": [conditionalChipEditorTitle],
+    "combobox-chip-activation.native.test.tsx": [
+      conditionalChipEditorTitle,
+      valueDerivedChipFocusTitle,
+    ],
     "combobox-chip-focus.native.test.tsx": [
       "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
     ],
@@ -1990,6 +2002,7 @@ const nativeContracts = {
   },
   "combobox-chip-activation.native.test.tsx": {
     "does not carry a canceled chip focus request into an external reopen": 1,
+    "keeps focus on a canceled removal and follows committed removals to the editor": 1,
   },
   "select-held-mouse.native.test.tsx": {
     "<Select.Item /> › quick selection › honors an item click veto on the held native mouse release": 1,
@@ -2296,6 +2309,20 @@ behaviorResiduals.push({
   remaining:
     "Both original rows deliver a press to a native host without an enabled press handler and route Enter to its mounted keyboard handler. Physical event delivery remains unverified.",
 });
+behaviorResiduals.push(
+  {
+    file: "src/combobox/chip-remove/ComboboxChipRemove.test.tsx",
+    title: readOnlyRemovalFocusTitle,
+    remaining:
+      "The readonly removal button exposes a focusable native host and ignores Enter delivered to its mounted handler. The test observes host focus and proves the same key removes the chip when enabled. Physical focus and keyboard delivery remain unverified.",
+  },
+  {
+    file: "src/combobox/chip/ComboboxChip.test.tsx",
+    title: valueDerivedChipFocusTitle,
+    remaining:
+      "Deleting a value-derived chip unregisters its host and requests focus on the surviving next chip. The renderer observes the exact exposed host and focus notification. Physical Delete and focus delivery remain unverified.",
+  },
+);
 behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
   title: conditionalChipEditorTitle,

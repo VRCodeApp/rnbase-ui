@@ -42,7 +42,8 @@ export const nativeRules = [
     patch: new URL("./-general-hover-popup.ts", import.meta.url),
   },
   {
-    matches: /^combobox\/(?:chips|input-group)\/Combobox(?:Chips|InputGroup)\.tsx$/,
+    matches:
+      /^combobox\/(?:chips\/ComboboxChips(?:\.tsx|Context\.ts)|input-group\/ComboboxInputGroup\.tsx)$/,
     patch: new URL("./-general-combobox-input-container.ts", import.meta.url),
   },
   {

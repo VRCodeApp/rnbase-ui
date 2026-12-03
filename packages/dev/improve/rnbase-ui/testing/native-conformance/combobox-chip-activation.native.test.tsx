@@ -1,19 +1,75 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { useState } from "react";
+import { createRef, useState, type ComponentRef } from "react";
 import { View } from "react-native";
 
 const { renderFixture } = require("#fixture");
 const { collectionKeyEvent } = require("#collection-fixture");
+const { nativePublicHost } = require("#overlay-fixture");
 const {
   comboboxEditingRef,
+  comboboxKeyDown,
   comboboxKeyboard,
   comboboxRawKeyDown,
   expectComboboxHostFocus,
+  focusComboboxHost,
   renderComboboxEditing,
 } = require("#combobox-editing-fixture");
 
 describe("<Combobox.ChipRemove />", () => {
+  describe("prop: readOnly", () => {
+    it("should be focusable but not functional when readOnly", async () => {
+      const onValueChange = jest.fn();
+      const onFocus = jest.fn();
+      const buttonRef = createRef<ComponentRef<typeof Combobox.ChipRemove>>();
+      function Test({ readOnly }: { readOnly: boolean }) {
+        return (
+          <Combobox.Root
+            multiple
+            readOnly={readOnly}
+            defaultValue={["apple"]}
+            onValueChange={onValueChange}
+          >
+            <Combobox.Chips>
+              <Combobox.Chip>
+                apple
+                <Combobox.ChipRemove
+                  testID="remove"
+                  ref={(host) => {
+                    buttonRef.current = host;
+                    comboboxEditingRef("remove", false)(host);
+                  }}
+                  onFocus={onFocus}
+                />
+              </Combobox.Chip>
+            </Combobox.Chips>
+          </Combobox.Root>
+        );
+      }
+      const { setProps } = await renderComboboxEditing(renderFixture, <Test readOnly />);
+      const remove = screen.getByTestId("remove");
+      expect(buttonRef.current === nativePublicHost(remove)).toBe(true);
+      expect(remove).toHaveProp("focusable", true);
+      await focusComboboxHost(remove);
+      expectComboboxHostFocus(remove, true);
+      expect(onFocus).toHaveBeenCalledTimes(1);
+      expect(onFocus.mock.lastCall?.[0].nativeEvent.target === buttonRef.current).toBe(true);
+
+      await act(() => comboboxRawKeyDown(remove, { key: "Enter" }));
+      expect(onValueChange).not.toHaveBeenCalled();
+      expectComboboxHostFocus(remove, true);
+
+      await setProps({ readOnly: false });
+      const enter = await comboboxKeyDown(screen.getByTestId("remove"), { key: "Enter" });
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ reason: "chip-remove-press" }),
+      );
+      expect(onValueChange.mock.lastCall?.[1].event === enter.nativeEvent).toBe(true);
+    });
+  });
+
   describe("interaction behavior", () => {
     it.each([{ disabled: true }, { readOnly: true }])(
       "ignores click and keyboard activation on a non-native button: %o",
@@ -57,6 +113,43 @@ describe("<Combobox.ChipRemove />", () => {
 });
 
 type OpenChange = NonNullable<Combobox.Root.Props<string, true>["onOpenChange"]>;
+type ValueChange = NonNullable<Combobox.Root.Props<string, true>["onValueChange"]>;
+
+function ValueChips({
+  onValueChange,
+  onChipFocus,
+}: {
+  onValueChange: ValueChange;
+  onChipFocus?: Combobox.Chip.Props["onFocus"];
+}) {
+  return (
+    <Combobox.Root
+      multiple
+      defaultValue={["apple", "banana", "cherry"]}
+      onValueChange={onValueChange}
+    >
+      <Combobox.Chips>
+        <Combobox.Value>
+          {(value: string[]) => (
+            <>
+              {value.map((item) => (
+                <Combobox.Chip
+                  key={item}
+                  testID={item}
+                  ref={comboboxEditingRef(item, false)}
+                  onFocus={onChipFocus}
+                >
+                  {item}
+                </Combobox.Chip>
+              ))}
+              <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+            </>
+          )}
+        </Combobox.Value>
+      </Combobox.Chips>
+    </Combobox.Root>
+  );
+}
 
 function ConditionalEditor({
   onOpenChange,
@@ -105,6 +198,36 @@ async function focusChip(user: ReturnType<typeof userEvent.setup>) {
 
 describe("<Combobox.Chip />", () => {
   describe("interaction behavior", () => {
+    it("focuses the next chip after removing a chip rendered from the value", async () => {
+      const onValueChange = jest.fn<void, Parameters<ValueChange>>();
+      const onChipFocus = jest.fn();
+      await renderComboboxEditing(
+        renderFixture,
+        <ValueChips onValueChange={onValueChange} onChipFocus={onChipFocus} />,
+      );
+      const banana = screen.getByTestId("banana");
+      const cherry = nativePublicHost(screen.getByTestId("cherry"));
+      await focusComboboxHost(banana);
+      expectComboboxHostFocus(banana, true);
+      onChipFocus.mockClear();
+
+      const key = await comboboxKeyDown(banana, { key: "Delete" });
+
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        ["apple", "cherry"],
+        expect.objectContaining({ reason: "none" }),
+      );
+      expect(onValueChange.mock.lastCall?.[1].event === key.nativeEvent).toBe(true);
+      expect(screen.queryByTestId("banana")).toBeNull();
+      const nextChip = screen.getByTestId("cherry");
+      expect(nativePublicHost(nextChip) === cherry).toBe(true);
+      expectComboboxHostFocus(nextChip, true);
+      expectComboboxHostFocus(screen.getByTestId("input"), false);
+      expect(onChipFocus).toHaveBeenCalledTimes(1);
+      expect(onChipFocus.mock.lastCall?.[0].nativeEvent.target === cherry).toBe(true);
+    });
+
     it.each(["ArrowDown", "ArrowUp"])(
       "focuses a conditional input when reopening from a chip with %s",
       async (key) => {
@@ -125,6 +248,37 @@ describe("<Combobox.Chip />", () => {
       },
     );
   });
+});
+
+it("keeps focus on a canceled removal and follows committed removals to the editor", async () => {
+  const onValueChange = jest.fn<void, Parameters<ValueChange>>();
+  onValueChange.mockImplementationOnce((_value, details) => details.cancel());
+  await renderComboboxEditing(renderFixture, <ValueChips onValueChange={onValueChange} />);
+  const cherry = screen.getByTestId("cherry");
+  await focusComboboxHost(cherry);
+
+  const canceled = await comboboxKeyDown(cherry, { key: "Delete" });
+
+  expect(onValueChange.mock.lastCall?.[1]).toMatchObject({ isCanceled: true });
+  expect(onValueChange.mock.lastCall?.[1].event === canceled.nativeEvent).toBe(true);
+  expectComboboxHostFocus(cherry, true);
+  expectComboboxHostFocus(screen.getByTestId("banana"), false);
+
+  for (const [from, to, value] of [
+    ["cherry", "banana", ["apple", "banana"]],
+    ["banana", "apple", ["apple"]],
+    ["apple", "input", []],
+  ] as const) {
+    const backspace = await comboboxKeyDown(screen.getByTestId(from), { key: "Backspace" });
+    expect(screen.queryByTestId(from)).toBeNull();
+    expectComboboxHostFocus(screen.getByTestId(to), true);
+    expect(onValueChange).toHaveBeenLastCalledWith(
+      value,
+      expect.objectContaining({ reason: "none" }),
+    );
+    expect(onValueChange.mock.lastCall?.[1].event === backspace.nativeEvent).toBe(true);
+  }
+  expect(onValueChange).toHaveBeenCalledTimes(4);
 });
 
 it("does not carry a canceled chip focus request into an external reopen", async () => {

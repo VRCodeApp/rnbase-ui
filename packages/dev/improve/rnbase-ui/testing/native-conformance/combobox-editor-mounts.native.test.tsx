@@ -138,6 +138,57 @@ describe("<Combobox.Input />", () => {
 });
 
 describe("<Combobox.Root />", () => {
+  describe("IME composition", () => {
+    it("does not move the highlight with arrow keys that pick an IME candidate", async () => {
+      const onItemHighlighted = jest.fn();
+      const onValueChange = jest.fn();
+      await renderComboboxEditing(
+        renderFixture,
+        <Combobox.Root
+          items={["a", "b", "c"]}
+          onItemHighlighted={onItemHighlighted}
+          onValueChange={onValueChange}
+        >
+          <Editor />
+          <Options />
+        </Combobox.Root>,
+      );
+      await focusComboboxHost(editor());
+      await comboboxKeyDown(editor(), { key: "ArrowDown" });
+      expectHighlight("a");
+      onItemHighlighted.mockClear();
+
+      for (const fields of [
+        { key: "ArrowDown", keyCode: 229, which: 229 },
+        { key: "ArrowDown", keyCode: 229 },
+        { key: "Enter", isComposing: true },
+      ]) {
+        const candidate = await comboboxKeyDown(editor(), fields);
+        expectHighlight("a");
+        expect(candidate.defaultPrevented).toBe(false);
+      }
+      expect(onItemHighlighted).not.toHaveBeenCalled();
+      expect(onValueChange).not.toHaveBeenCalled();
+      expectComboboxHostFocus(editor(), true);
+
+      const arrow = await comboboxKeyDown(editor(), { key: "ArrowDown" });
+      expectHighlight("b");
+      expect(onItemHighlighted).toHaveBeenCalledTimes(1);
+      expect(onItemHighlighted).toHaveBeenCalledWith(
+        "b",
+        expect.objectContaining({ reason: "keyboard", index: 1 }),
+      );
+      expect(onItemHighlighted.mock.lastCall?.[1].event === arrow.nativeEvent).toBe(true);
+      const enter = await comboboxKeyDown(editor(), { key: "Enter" });
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        "b",
+        expect.objectContaining({ reason: "item-press" }),
+      );
+      expect(onValueChange.mock.lastCall?.[1].event === enter.nativeEvent).toBe(true);
+    });
+  });
+
   describe("prop: autoHighlight", () => {
     it("highlights the first matching item after IME composition", async () => {
       const onOpenChange = jest.fn();

@@ -94,6 +94,28 @@ import { nativeComboboxInputProps } from './nativeComboboxInputProps.native';`,
       edits.push(node.replace("text"));
     }
     replace("const input = event.currentTarget;");
+    const compositionGuard = find("if (event.which === 229) { return; }");
+    edits.push({
+      startPos:
+        compositionGuard.prev()?.range().start.index ?? compositionGuard.range().start.index,
+      endPos: compositionGuard.range().end.index,
+      insertedText: "",
+    });
+    const modifierGuard = find(
+      "if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) { return; }",
+    );
+    edits.push({
+      startPos: modifierGuard.range().start.index,
+      endPos: modifierGuard.range().start.index,
+      insertedText: `const nativeEvent = event.nativeEvent;
+          if (nativeEvent.isComposing || event.which === 229 || event.keyCode === 229 ||
+              nativeEvent.which === 229 || nativeEvent.keyCode === 229) {
+            event.preventBaseUIHandler();
+            return;
+          }
+
+          `,
+    });
     replace("const scrollAmount = input.scrollWidth - input.clientWidth;");
     replace("const isRTL = direction === 'rtl';");
     replace(
