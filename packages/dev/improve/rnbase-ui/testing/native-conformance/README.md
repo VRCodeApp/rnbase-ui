@@ -159,9 +159,13 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packages tested at `da7e809a` passed all 10,876 renderer tests across 719 suites. The audit matched 10,436 upstream product executions, 432 supplemental native runs and eight infrastructure checks to their expected titles.
+The packages tested at `a58f55c4` passed all 10,902 renderer tests across 721 suites. The audit matched 10,456 upstream product executions, 438 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,101 upstream declarations, including 8,591 public and 510 private cases. Of these, 6,659 have complete native equivalents and 2,442 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,121 upstream declarations, including 8,611 public and 510 private cases. Of these, 6,659 have complete native equivalents and 2,462 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+A Form now validates required checkboxes in separate native portal destinations and requests focus in registration order. With newline Return on Android, the Field validates the latest controlled text even when the Form clears it without submitting. [Form portal replay](form.native.test.tsx) · [Android Field replay](../device/field-editor-enter/README.md)
+
+A secondary-button release outside an open ContextMenu leaves it open at 499 ms and cancels it at 501 ms. ScrollArea tracks the active thumb contact through cancellation and replacement. The Android wheel tests exercise the requested axis at a scroll boundary with mounted native views. The retained emulator reproduced the cross-axis failure on its older binary. [ContextMenu releases](context-menu-gestures.native.test.tsx) · [Thumb contacts](scroll-area-thumb-contacts.native.test.tsx) · [Android wheel dispatch](android-number-field-wheel/README.md)
 
 Toast now exposes the measured vertical stack offset to native style callbacks. A mounted Android viewport delegates both F6 phases when it was focused manually or its opener can no longer receive focus. After an F6 visit with an eligible opener, F6 and Shift+Tab still restore it. Five JVM tests cover the routing change, including an opener disabled between key phases. Physical delivery with the updated binary remains open. [Toast renderer tests](toast-public-contracts.native.test.tsx) · [Keyboard scope tests](android-focus-scope/README.md)
 
@@ -225,10 +229,10 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            3 |                       3 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          522 |                     666 |
+| Browser-only                             |          502 |                     646 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
-Two of the three public declarations without a renderer replay have Android device evidence. DrawerViewport lines 204 and 2150 retained the selected word during a swipe start and let the native selection handle extend the range with zero Drawer movement. Each inventory row links its pinned source, device observations and verifier. [Drawer selection replay](../device/drawer-android-selection/README.md)
+Two of the three public declarations without a renderer replay have Android device evidence. DrawerViewport lines 204 and 2150 retained the selected word during a swipe start and let the native selection handle extend the range with zero Drawer movement. The third declaration, AvatarImage line 1133, has raw-cache counterexamples on both platforms. A previous confirmed iPhone Avatar load did show the image in the first sampled frame on remount. The inventory checks the exact source and device receipts for all three cases. [Drawer selection replay](../device/drawer-android-selection/README.md)
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
 
