@@ -248,15 +248,34 @@ function behaviorRows(file, source) {
   });
 }
 
+const apiClassNameResiduals = new Map([
+  [
+    "renderProp:prop: render › should merge the rendering element className with the custom component className",
+    "The consumer-supplied native render component receives both original tokens in its JavaScript className prop. DOM class-list membership and CSS application are outside this assertion.",
+  ],
+  [
+    "renderProp:prop: render › should merge the rendering element resolved className with the custom component className",
+    "The className callback receives component state, and the consumer-supplied native render component receives both resolved tokens. DOM class-list membership and CSS application are outside this assertion.",
+  ],
+  [
+    "className:prop: className › should apply the className to the root element when passed as a string",
+    "The stock React Native renderer host receives the original test-class string as a JavaScript prop. DOM class-list membership, CSS application and device styling are outside this assertion.",
+  ],
+]);
+
 const apiTests = ["propForwarding", "refForwarding", "renderProp", "className"].flatMap((name) => {
   const source = readSource(join(upstreamReact, "test/conformanceTests", `${name}.tsx`));
-  return findAll(source, isTest).map((node) => ({
-    helper: upstreamPath(source.fileName),
-    helperLine: lineOf(node, source),
-    title: testName(node),
-    hasAlternate: name === "propForwarding" || name === "renderProp",
-    browser: name === "className" || testName(node).endsWith("component className"),
-  }));
+  return findAll(source, isTest).map((node) => {
+    const title = testName(node);
+    return {
+      helper: upstreamPath(source.fileName),
+      helperLine: lineOf(node, source),
+      title,
+      hasAlternate: name === "propForwarding" || name === "renderProp",
+      browser: name === "className" || title.endsWith("component className"),
+      classNameRemaining: apiClassNameResiduals.get(`${name}:${title}`),
+    };
+  });
 });
 
 function apiRows(file, source) {
@@ -264,7 +283,7 @@ function apiRows(file, source) {
   const family = path.split("/")[0];
   return conformanceCalls(source).flatMap((node) => {
     const fixture = fixtureName(node, source);
-    const registration = apiFixtureDisposition(file, source, node);
+    const { observeClassName, ...registration } = apiFixtureDisposition(file, source, node);
     const disposition =
       fixture === "FilterDropdown.Clear" && registration.status !== "generated-api"
         ? { ...registration, ...utilityDisposition(file, fixture), status: "unported-api" }
@@ -276,12 +295,23 @@ function apiRows(file, source) {
         .filter((test) => !variant || test.hasAlternate)
         .map((test) => {
           const title = `${variant}${test.title}`;
-          const classification = test.browser
-            ? {
-                status: "browser-only",
-                reason: "React Native hosts have no DOM class attribute or class list.",
-              }
-            : disposition;
+          let classification = disposition;
+          if (test.browser) {
+            classification =
+              observeClassName && test.classNameRemaining
+                ? {
+                    ...disposition,
+                    status: "generated-api-partial",
+                    remaining: test.classNameRemaining,
+                  }
+                : {
+                    status: "browser-only",
+                    reason: "React Native hosts have no DOM class attribute or class list.",
+                  };
+          }
+          const generated =
+            classification.status === "generated-api" ||
+            classification.status === "generated-api-partial";
           return {
             file,
             line: lineOf(node, source),
@@ -292,7 +322,7 @@ function apiRows(file, source) {
             family,
             parameterRows: 1,
             ...classification,
-            ...(classification.status === "generated-api"
+            ...(generated
               ? {
                   nativeTitle: `${apiSuiteTitle(path, source, node)} › ${title}`,
                   nativeFile: generatedName(path, "api"),
