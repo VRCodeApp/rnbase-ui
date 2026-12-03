@@ -147,11 +147,15 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-At `ed61c00f`, all 10,667 native conformance tests passed across 701 suites. The audit matched 10,309 upstream product executions, 350 supplemental native runs and eight infrastructure checks. Every previously mapped declaration was present. Three supplemental popup entry controls were renamed when the native entry hook became available.
+At `b287613b`, the packed public exports passed all 10,726 native conformance tests across 705 suites. The audit matched 10,344 upstream product executions, 374 supplemental native runs and eight infrastructure checks. It retained every earlier declaration and test title.
 
-The inventory maps 9,005 upstream declarations, including 8,497 public and 508 private implementation cases. Of these, 6,652 have complete native equivalents and 2,353 retain one or more assertions. The same revision passed all 224 native family tests, 162 of the 183 utility runtime rows and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,030 upstream declarations, including 8,522 public and 508 private implementation cases. Of these, 6,652 have complete native equivalents and 2,378 retain one or more assertions. The same revision passed all 224 native family tests, 162 of the 183 utility runtime rows and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+
+Across six popup families, 14 positioning cases check native host coordinates when the optional viewport is present, absent or toggled. Eight trigger switches across Menu, Popover, PreviewCard and Tooltip also verify that the visible popup carries no lingering scale. Browser transforms and painted frames remain separate assertions. [Shared popup tests](shared-upstream.cjs)
 
 All seven enabled shared popup registrations keep the same host visible and accessible during a retained exit and hide it when the animation completes. Native anchor positioning also rejects an unmeasured host whose coordinates and dimensions are all zero while accepting a virtual point at the origin. [Popup completion checks](shared-popup-completion.native.test.tsx) · [Anchor checks](anchor-positioning.native.test.tsx)
+
+With a Popover and its trigger as the only eligible Android destinations, forward Tab from the popup returns focus to the trigger once. Reverse Tab on that trigger preserves its focus. The packed renderer and four Android JVM tests cover those decisions, modifiers and controlled vetoes. The retained emulator trials used an older bridge. Native trigger-close callbacks also preserve the activation modality and the initiating event. Four upstream click vectors still require a browser-generated event with an empty pointer type. [Popover tests](popover-empty-tab.native.test.tsx) · [Trigger-close tests](floating-focus-trigger-close.native.test.tsx)
 
 On Android, two contained Popover forward Tab trials reached the trigger and kept the popup open. Three reverse trials reached the trailing editor and closed it. The native renderer now verifies accepted focus-out and controlled vetoes across trigger arrangements. On the same platform, dragging a stock text-selection handle inside Drawer extended the selected range from offsets 6–11 to 6–38 with zero popup motion. [Popover traversal](popover-remaining-originals.md) · [Drawer selection](drawer-android-text-selection-evidence.md)
 
@@ -159,7 +163,7 @@ The shared popup-list tests verify that Menu, Select and Combobox prevent the de
 
 A Dialog opened through the native accessibility activate action requests focus on its first eligible button before the next animation frame, including in React Strict Mode. A mouse opening still waits for a frame. OTP and popup handlers preserve the value or open popup when a delivered key is marked as composing. Stock editor composition buffering and physical screen-reader delivery remain open. [Focus timing](floating-focus-lifecycle.native.test.tsx) · [IME evidence](ime-composition-coverage.md)
 
-On Android, Shift+Tab from the focused Menu trigger dismissed the popup once and focused the preceding button in both modal variants. Forward Tab from the first item still focused the second item. The renderer also verifies that an application can veto a delivered Shift+Tab dismissal and keep the popup focused. On Android the physical key stayed inside the popup and produced no dismissal request in that case. [Menu traversal results](device/menu-tab/observations.md)
+On Android, Shift+Tab from the focused Menu trigger dismissed the popup once and focused the preceding button in both modal variants. Forward Tab from the first item still focused the second item. The renderer also verifies that an application can veto a delivered Shift+Tab dismissal and keep the popup focused. On the retained Android binary the physical key stayed inside the popup and produced no dismissal request in that case. Four Android JVM tests exercise the new Menu bridge with mounted native controls, including forward and reverse traversal, editor focus and nested Dialog ownership. The new bridge still needs an emulator replay. [Menu traversal results](device/menu-tab/observations.md)
 
 On iPhone, opening a Combobox with an external editor hid the trigger from the accessibility tree. The editor kept focus, and closing the popup exposed the trigger again. The modal keyboard case also passed the packed renderer and Android JVM checks. Physical modal Tab traversal remains open. [Combobox results](combobox-root-boundaries.md)
 
@@ -187,9 +191,9 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |           13 |                      21 |
-| Reviewed, unported private behavior      |            2 |                       5 |
-| Browser-only                             |          606 |                     772 |
+| Unported public behavior                 |            6 |                       6 |
+| Reviewed, unported private behavior      |            1 |                       1 |
+| Browser-only                             |          589 |                     754 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
