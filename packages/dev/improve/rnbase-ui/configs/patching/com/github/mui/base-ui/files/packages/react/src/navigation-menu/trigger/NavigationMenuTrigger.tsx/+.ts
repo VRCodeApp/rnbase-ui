@@ -40,7 +40,9 @@ import { pressableTriggerOpenStateMapping } from "../../utils/popups/popupStateM
       );
       module.replace(
         "import from ../root/NavigationMenuRootContext",
-        'import { useNavigationMenuRootContext } from "../root/NavigationMenuRootContext";',
+        `import { useNavigationMenuRootContext } from "../root/NavigationMenuRootContext";
+
+import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";`,
       );
       module.replace(
         "import from ../../internals/createBaseUIEventDetails",
@@ -72,7 +74,6 @@ export type {
         "import from ../popup/NavigationMenuPopupCssVars",
         "import from ../positioner/NavigationMenuPositionerCssVars",
         "import from ../../merge-props",
-        "import from ../../internals/direction-context/DirectionContext",
         "const DEFAULT_SIZE",
       );
       {
@@ -94,6 +95,8 @@ export type {
           `const {
     value,
     setValue,
+    nested,
+    orientation,
     contents,
     popupId,
     positionerElement,
@@ -104,6 +107,8 @@ export type {
   } = useNavigationMenuRootContext();
 
 const open = value === itemValue;
+
+const direction = useDirection();
 
 const hovered = React.useRef(false);
 
@@ -206,6 +211,19 @@ const openContent = open
       {
         "aria-expanded": open,
         "aria-controls": open ? (popupId ?? openContent?.id) : undefined,
+        onKeyDown(event: React.KeyboardEvent) {
+          if (nested || disabled || isNativeEventPrevented(event) || event.target !== event.currentTarget) {
+            return;
+          }
+          const key = event.nativeEvent.key ?? event.key;
+          const openKey =
+            orientation === "horizontal" ? "ArrowDown" : direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+          if (key === openKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            setValue(itemValue, createChangeEventDetails(REASONS.listNavigation, event.nativeEvent));
+          }
+        },
         onPointerDown(event: React.PointerEvent) {
           pointerType.current = event.nativeEvent.pointerType;
         },

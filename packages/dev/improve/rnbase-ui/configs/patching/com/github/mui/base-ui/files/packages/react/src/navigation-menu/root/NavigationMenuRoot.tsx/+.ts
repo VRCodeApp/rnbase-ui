@@ -86,13 +86,27 @@ export type {
       );
       module.replace(
         "const blockedReturnFocusReasons",
-        `const parentMenus = new WeakMap<PopupInteractionStore, PopupInteractionStore>();
+        `const parentMenus = new WeakMap<
+  PopupInteractionStore,
+  { store: PopupInteractionStore; sharesFocusScope: boolean }
+>();
 
 function ownsHoveredMenu(store: PopupInteractionStore) {
-  for (let current = getNativeDismissalStore(); current; current = parentMenus.get(current)) {
+  for (let current = getNativeDismissalStore(); current; current = parentMenus.get(current)?.store) {
     if (current === store) return true;
   }
   return false;
+}
+
+function getMenuFocusOwner() {
+  // Inline lists share the containing panel's focus boundary.
+  let store = getNativeDismissalStore();
+  while (store) {
+    const parent = parentMenus.get(store);
+    if (!parent?.sharesFocusScope) break;
+    store = parent.store;
+  }
+  return store;
 }`,
       );
       module.ending(
@@ -316,14 +330,20 @@ const registerTrigger = useStableCallback((itemValue: unknown, node: HTMLElement
 const layer = React.useMemo(() => ({ ...parentLayer, store }), [parentLayer, store]);
 
 const parentMenuStore = parent?.store;
+const hasMenuParent = parentMenuStore != null && parentMenuStore === parentLayer.store;
+const sharesParentFocusScope = hasMenuParent && !positionerElement;
+
 React.useLayoutEffect(() => {
-  if (parentMenuStore && parentMenuStore === parentLayer.store) {
-    parentMenus.set(store, parentMenuStore);
+  if (hasMenuParent) {
+    parentMenus.set(store, { store: parentMenuStore, sharesFocusScope: sharesParentFocusScope });
     return () => { parentMenus.delete(store); };
   }
-}, [store, parentMenuStore, parentLayer.store]);
+}, [hasMenuParent, parentMenuStore, sharesParentFocusScope, store]);
 
-const dismiss = useDismiss(store);
+const dismiss = useDismiss(store, {
+  bubbles: { outsidePress: hasMenuParent },
+  inheritPortalHost: sharesParentFocusScope,
+});
 
 const cancelHover = useStableCallback(() => {
     hover.clear();
@@ -368,7 +388,7 @@ const hoverProps: NavigationMenuRootContext["hoverProps"] = {
 
 function handleBlur(event: React.FocusEvent) {
     const related = event.relatedTarget ?? event.nativeEvent?.relatedTarget;
-    if (!related || typeof related !== "object") {
+    if (sharesParentFocusScope || !related || typeof related !== "object") {
       return;
     }
     const isInPopup = [popupElement, viewport].some(
@@ -379,7 +399,7 @@ function handleBlur(event: React.FocusEvent) {
       !isInPopup &&
       related !== rootRef.current &&
       !rootRef.current?.contains?.(related) &&
-      (!open || getNativeDismissalStore() === store)
+      (!open || getMenuFocusOwner() === store)
     ) {
       closeFocusRef.current = null;
       setValue(null, createChangeEventDetails(REASONS.focusOut, event.nativeEvent));

@@ -176,13 +176,14 @@ export const PortalHost = React.forwardRef(function PortalHost(
     onTouchStart?.(event);
     destination.notifyInput({ kind: "touchStart", event });
     touch.current = null;
-    const store = getNativeDismissalStore();
+    const hosted = destination.snapshot();
+    // An inline overlay shares the portal entry of its nearest hosted ancestor.
+    const store = getNativeDismissalStore((candidate) => hosted.some((entry) => entry.store === candidate));
     const { pageX: x, pageY: y, touches, timestamp } = event.nativeEvent;
     if (
       !store ||
       backdropTouches.has(event.nativeEvent) ||
-      (touches?.length ?? 1) !== 1 ||
-      !destination.snapshot().some((entry) => entry.store === store)
+      (touches?.length ?? 1) !== 1
     ) {
       return;
     }

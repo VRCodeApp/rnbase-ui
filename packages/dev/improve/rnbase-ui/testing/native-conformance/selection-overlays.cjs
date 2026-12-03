@@ -1145,11 +1145,60 @@ extendBehaviorCases(
 );
 
 const dedicatedCases = {
+  "navigation-menu/list/NavigationMenuList.test.tsx": {
+    "navigation-menu-keyboard.native.test.tsx": [
+      "<NavigationMenu.List /> › stops vertical navigation keys from escaping the list",
+      "<NavigationMenu.List /> › item removal › navigates from the focused trigger after an earlier item is removed",
+    ],
+  },
+  "navigation-menu/trigger/NavigationMenuTrigger.test.tsx": {
+    "navigation-menu-keyboard.native.test.tsx": cases(
+      "<NavigationMenu.Trigger />",
+      "opens a vertical menu with the mirrored arrow key in RTL mode",
+      "keeps focus on the trigger when opened with %s",
+    ),
+    "navigation-menu-placement.native.test.tsx": cases(
+      "<NavigationMenu.Trigger />",
+      "repositions the positioner when switching triggers via hover",
+    ),
+  },
   "navigation-menu/root/NavigationMenuRoot.test.tsx": {
     "navigation-menu-direction.native.test.tsx": cases(
       "<NavigationMenu.Root /> › interactions",
       "reports %s activation direction when switching in either direction",
     ),
+    "navigation-menu-keyboard.native.test.tsx": [
+      ...cases(
+        "<NavigationMenu.Root /> › interactions",
+        "returns focus to trigger when closing menu",
+        "respects focus outside when clicking menu",
+        "does not restore focus to the trigger when closed via hover",
+        "does not restore focus to the trigger when focus moves outside",
+        "restores hover open after a touch click closes outside",
+        "restores hover open after touching a nested submenu trigger and closing outside",
+      ),
+      "<NavigationMenu.Root /> › prop: onValueChange › does not emit a duplicate onValueChange when switching items via keyboard",
+      "<NavigationMenu.Root /> › prop: disabled › does not open via keyboard when the trigger is disabled",
+      "<NavigationMenu.Root /> › prop: actionsRef › keeps the opt-out when focus leaves the trigger during a manual exit",
+      "<NavigationMenu.Root /> › tabbing › closes after tabbing out of arbitrary tabbable content",
+      ...cases(
+        "<NavigationMenu.Root /> › nested menus › inline nested viewport",
+        "allows arrow key navigation to submenu triggers",
+        "allows arrow key navigation with 3+ levels of nesting",
+      ),
+    ],
+    "navigation-menu-placement.native.test.tsx": [
+      "<NavigationMenu.Root /> › prop: onValueChange › clears activation direction when controlled value closes externally after switching triggers",
+      "<NavigationMenu.Root /> › prop: side › pins the popup to the right edge when side is %s so it grows leftward",
+      ...cases(
+        "<NavigationMenu.Root /> › nested menus › inline nested viewport",
+        "updates popup sizing when inline nested content is inserted while active",
+        "updates popup sizing when switching kept inline nested content",
+        "updates popup sizing when the window is resized while the popup is open",
+        "updates popup sizing immediately when switching to a keepMounted trigger",
+      ),
+      "initial open › suppresses the positioner transition for the first frame while initially open",
+    ],
   },
   "navigation-menu/root/NavigationMenuRootContext.test.ts": {
     "navigation-menu-context.native.test.tsx": cases(
@@ -1293,6 +1342,9 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "navigation-menu-keyboard.native.test.tsx": {
+    "native inline submenu ownership › dismisses the submenu when pressing inside the parent panel": 1,
+  },
   "navigation-menu-direction.native.test.tsx": {
     "native trigger geometry › keeps the last direction when both triggers occupy the same position on the active axis": 1,
     "native trigger geometry › follows reversed on-screen positions in %s when registration order stays the same": 2,
@@ -1333,6 +1385,68 @@ const behaviorResiduals = Object.entries(drawerBackCases).map(([title, remaining
   title: `<Drawer.Root /> › CloseWatcher › ${title}`,
   remaining,
 }));
+
+const navigationFocusResiduals = {
+  "list/NavigationMenuList.test.tsx": cases(
+    "<NavigationMenu.List />",
+    "stops vertical navigation keys from escaping the list",
+    "item removal › navigates from the focused trigger after an earlier item is removed",
+  ),
+  "trigger/NavigationMenuTrigger.test.tsx": cases(
+    "<NavigationMenu.Trigger />",
+    "opens a vertical menu with the mirrored arrow key in RTL mode",
+    "keeps focus on the trigger when opened with %s",
+  ),
+  "root/NavigationMenuRoot.test.tsx": [
+    ...cases(
+      "<NavigationMenu.Root /> › interactions",
+      "returns focus to trigger when closing menu",
+      "respects focus outside when clicking menu",
+      "does not restore focus to the trigger when closed via hover",
+      "does not restore focus to the trigger when focus moves outside",
+    ),
+    "<NavigationMenu.Root /> › prop: onValueChange › does not emit a duplicate onValueChange when switching items via keyboard",
+    "<NavigationMenu.Root /> › prop: disabled › does not open via keyboard when the trigger is disabled",
+    "<NavigationMenu.Root /> › prop: actionsRef › keeps the opt-out when focus leaves the trigger during a manual exit",
+    "<NavigationMenu.Root /> › tabbing › closes after tabbing out of arbitrary tabbable content",
+    ...cases(
+      "<NavigationMenu.Root /> › nested menus › inline nested viewport",
+      "allows arrow key navigation to submenu triggers",
+      "allows arrow key navigation with 3+ levels of nesting",
+    ),
+  ],
+};
+for (const [file, titles] of Object.entries(navigationFocusResiduals)) {
+  for (const title of titles) {
+    behaviorResiduals.push({
+      file: `src/navigation-menu/${file}`,
+      title,
+      remaining:
+        "The renderer delivers native focus and key events and observes component focus commands. Stock-host focus and physical key delivery still need device verification.",
+    });
+  }
+}
+behaviorResiduals.push({
+  file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+  title:
+    "<NavigationMenu.Root /> › prop: onValueChange › clears activation direction when controlled value closes externally after switching triggers",
+  remaining:
+    "The kept native content clears its activation direction when the controlled value becomes null. The browser also holds its automatic CSS exit animation open.",
+});
+for (const title of cases(
+  "<NavigationMenu.Root /> › nested menus › inline nested viewport",
+  "updates popup sizing when inline nested content is inserted while active",
+  "updates popup sizing when switching kept inline nested content",
+  "updates popup sizing when the window is resized while the popup is open",
+  "updates popup sizing immediately when switching to a keepMounted trigger",
+)) {
+  behaviorResiduals.push({
+    file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+    title,
+    remaining:
+      "Native verifies panel visibility and physical placement after the corresponding onLayout measurements. Browser CSS sizing and animation assertions remain web-only.",
+  });
+}
 
 const keyboardProviderFile =
   "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx";

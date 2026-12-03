@@ -5,7 +5,9 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from react-dom",
-        `import { useRenderElement } from "../../internals/useRenderElement";
+        `import { useWindowDimensions } from "react-native";
+
+import { useRenderElement } from "../../internals/useRenderElement";
 
 import { useNativeAnchoredLayout } from "../../internals/useNativeAnchoredLayout.native";
 
@@ -17,7 +19,6 @@ import { popupTransitionStateMapping } from "../../utils/popups/popupStateMappin
         "import from @base-ui/utils/addEventListener",
         "import from @base-ui/utils/mergeCleanups",
         "import from @base-ui/utils/owner",
-        "import from @base-ui/utils/useTimeout",
         "import from ../../utils/popups/focus/tabbable",
         "import from ../../internals/types",
       );
@@ -109,6 +110,29 @@ export interface NavigationMenuPositionerProps extends Omit<
           "const domReference",
           "const positioning",
         );
+        body.before(
+          "const state",
+          `const { width, height } = useWindowDimensions();
+  const previousWindow = React.useRef({ width, height });
+  const [instant, setInstant] = React.useState(open);
+  const instantTimeout = useTimeout();
+
+  React.useLayoutEffect(() => {
+    const resized = previousWindow.current.width !== width || previousWindow.current.height !== height;
+    if (resized) {
+      previousWindow.current = { width, height };
+    }
+    if (!open) {
+      instantTimeout.clear();
+      setInstant(false);
+    } else if (resized) {
+      setInstant(true);
+      instantTimeout.start(100, () => setInstant(false));
+    } else if (instant && !instantTimeout.isStarted()) {
+      instantTimeout.start(0, () => setInstant(false));
+    }
+  }, [height, instant, instantTimeout, open, width]);`,
+        );
         body.replace(
           "const state",
           `const state: NavigationMenuPositionerState = {
@@ -116,7 +140,7 @@ export interface NavigationMenuPositionerProps extends Omit<
     side: layout.side,
     align: layout.align,
     anchorHidden: layout.anchorHidden,
-    instant: false,
+    instant,
   };`,
         );
         body.remove("React . useEffect ( ( ) => { if ( ! open");

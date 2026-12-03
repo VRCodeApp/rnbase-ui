@@ -18,6 +18,7 @@ export const NativeOverlayContext = React.createContext<{
 interface Layer {
   store: PopupInteractionStore;
   parent?: PopupInteractionStore | undefined;
+  inheritPortalHost?: boolean | undefined;
   escape: (event?: KeyboardEvent) => boolean;
   outside: (event: MouseEvent | TouchEvent, backdrop: boolean) => boolean;
 }
@@ -33,8 +34,21 @@ function getTopLayer() {
   return openLayers.findLast((layer) => !parents.has(layer.store));
 }
 
-export function getNativeDismissalStore() {
-  return getTopLayer()?.store;
+export function getNativeDismissalStore(isHosted?: (store: PopupInteractionStore) => boolean) {
+  const top = getTopLayer();
+  if (!isHosted) {
+    return top?.store;
+  }
+  for (
+    let layer = top;
+    layer;
+    layer = layer.inheritPortalHost && layer.parent ? layers.get(layer.parent) : undefined
+  ) {
+    if (isHosted(layer.store)) {
+      return top?.store;
+    }
+  }
+  return undefined;
 }
 
 export function registerNativeOverlay(layer: Layer) {

@@ -19,7 +19,6 @@ export type { NavigationMenuListProps, NavigationMenuListState } from "./Navigat
       module.remove(
         "import from ./NavigationMenuDismissContext",
         "import from ../../utils/popups/floating-root/getEmptyRootStore",
-        "import from ../../internals/useRenderElement",
       );
       {
         const body = module.body("export const NavigationMenuList");
@@ -27,7 +26,7 @@ export type { NavigationMenuListProps, NavigationMenuListState } from "./Navigat
           "const { render",
           `const { className, render, style, ...elementProps } = componentProps;
 
-const { open, orientation } = useNavigationMenuRootContext();`,
+const { open, orientation, nested } = useNavigationMenuRootContext();`,
         );
         body.remove(
           "const { orientation",
@@ -46,15 +45,36 @@ const { open, orientation } = useNavigationMenuRootContext();`,
         );
         body.replace(
           "return",
-          `return (
+          `const state = { open };
+  const nestedList = useRenderElement("ul", componentProps, {
+    enabled: nested,
+    ref: forwardedRef,
+    state,
+    props: [elementProps],
+  });
+  if (nested) {
+    return nestedList;
+  }
+
+  function containNavigationKey(event: React.KeyboardEvent) {
+    const key = event.nativeEvent.key ?? event.key;
+    const onListAxis = orientation === "vertical"
+      ? key === "ArrowUp" || key === "ArrowDown"
+      : key === "ArrowLeft" || key === "ArrowRight";
+    if (onListAxis) {
+      event.stopPropagation();
+    }
+  }
+
+  return (
     <CompositeRoot
       tag="ul"
       className={className}
       render={render}
       style={style}
       refs={[forwardedRef]}
-      state={{ open }}
-      props={[elementProps]}
+      state={state}
+      props={[{ onKeyDown: containNavigationKey }, elementProps]}
       orientation={orientation}
       loopFocus={false}
       enableHomeAndEndKeys

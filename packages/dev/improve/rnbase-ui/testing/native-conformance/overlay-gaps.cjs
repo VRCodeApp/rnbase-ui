@@ -199,16 +199,6 @@ const behaviorGaps = [
   ),
   ...native(
     "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "The native switch direction is covered. The external-close case also checks the direction on the retained exiting content during an animation.",
-    "<NavigationMenu.Root /> › prop: onValueChange › clears activation direction when controlled value closes externally after switching triggers",
-  ),
-  ...native(
-    "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "Each LTR or RTL side row asserts a side hook and pins Popup with CSS absolute top and right at 0px. An equivalent native measurement must show that expanding Popup keeps its right edge fixed, alongside the corresponding native side state.",
-    "<NavigationMenu.Root /> › prop: side › pins the popup to the right edge when side is %s so it grows leftward",
-  ),
-  ...native(
-    "navigation-menu/root/NavigationMenuRoot.test.tsx",
     "The nested default popup must mount while the Positioner measures 250 by 220, with Popup sizing automatic. The native fixture needs to supply and observe that nested measurement without relying on CSS size variables.",
     "<NavigationMenu.Root /> › nested menus › inline nested viewport › does not animate popup sizing when nested default content mounts during opening",
   ),
@@ -221,11 +211,6 @@ const behaviorGaps = [
     "navigation-menu/root/NavigationMenuRoot.test.tsx",
     "The portable outcome is that the second content mutation becomes visible and placement advances from the 190px target to 260px during an interrupted resize. The original also observes CSS setProperty and automatic final Popup height.",
     "<NavigationMenu.Root /> › nested menus › inline nested viewport › keeps inline mutation resize interruptible when content updates again mid-transition",
-  ),
-  ...native(
-    "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "The original checks data-instant on the first default-open frame and clears it on the next tick. The native positioner does not expose that initial transition hook.",
-    "initial open › suppresses the positioner transition for the first frame while initially open",
   ),
   ...browser(
     "popover/root/PopoverRoot.test.tsx",
