@@ -17,3 +17,5 @@ The snapshot and ordered app trace accompany each checkpoint. A `null` check on 
 Use `--mouse-open` to test initial activation with Android's stock mouse transport. `--probe-underlay` issues a separate focus command to the next stock input after a failed forward Tab. `--case canceled-control` separately checks a canceled real outside move. Those supplemental probes expose the focus-out path without counting a forced destination as Tab coverage.
 
 Capture Android accessibility and IME settings, the ADB reverse mapping, and app debug preferences before launching. Restore changed debug preferences and the original mapping after closing the run. Shut down only the emulator booted for this replay, then stop its Stim Metro workspace.
+
+See [stock Android observations](observations.md) for the per-original results, physical residuals, and package verification.
