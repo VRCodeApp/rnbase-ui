@@ -69,7 +69,7 @@ The Menu replay uses the pinned PageOne and PageTwo paths and destination text f
 
 The local HTTP origin serves only the fixture. Screenshot text is read offline with macOS Vision since Safari accessibility capture can stall during a handoff. The fallback system-return coordinates are derived from the observed status-bar text on the current screen. Screenshots and full device actions are retained in the run's evidence directory.
 
-On the iPhone 17e simulator running iOS 27.2, both stock touch activations opened the expected Safari pages and the system return restored the native heading. The first return left the popup open. The custom fixture received both touch activations and returned through its own Back control. The Enter trial produced a focus request, with no focused host or native key event observed. Return delivery could not be confirmed, Down typing found no focused TextInput, and the popup stayed closed. The separate e2e report counts two partial device replays and preserves the five exact device scenarios. [Recorded Menu observations](./menu-navigation-observations.json)
+On the iPhone 17e simulator running iOS 27.2, both stock touch activations opened the expected Safari pages and the system return restored the native heading. The first return left the popup open. The custom fixture received both touch activations and returned through its own Back control. The Enter trial produced a focus request, with no focused host or native key event observed. Return delivery could not be confirmed, Down typing found no focused TextInput, and the popup stayed closed. The two touch replays count as partial device coverage. [Recorded iPhone Menu observations](./menu-navigation-observations.json)
 
 ```sh
 fixture="$PWD/packages/dev/improve/rnbase-ui/testing/device/upstream-e2e"
@@ -89,3 +89,20 @@ AGENT_DEVICE_STATE_DIR="$(jq -r .agentDevice.stateDir "$run/metro.json")" \
   --session upstream-e2e-menu-navigation
 (cd "$run/app" && stim stop)
 ```
+
+### Android Menu Enter replay
+
+The retained Pixel 6 API 36 emulator ran the same stock fixture against the packed trunk source. Tab established Android input focus on `menu-trigger`. Android's keyboard input route delivered Enter, DPAD Down, and Enter. Agent-device snapshots and native focus callbacks agreed on `menu-trigger → link-one → link-two`. The trigger reported `trigger-press`, the first link reported `ArrowDown`, and the final Enter reached the stock `Linking.openURL` path once. The Enter presses produced their native effects without JavaScript key callbacks or touch events. A separate run held focus on `link-two` with no input and then Shift alone. Both controls left the popup open and made zero destination requests. [Recorded Android Menu observations](./menu-android-enter-observations.json)
+
+Android's HTTP handler requested `/e2e-fixtures/menu/PageTwo` once and displayed “Page two” above a Chrome notification prompt. On the untouched browser profile, Chrome first-run blocked the page. The successful trial used a temporary Android debug target, Chrome's `--disable-fre --disable-background-networking` flags, and a temporary denial of the browser notification permission. Restoring the emulator checkpoint reverted the browser profile and settings without finishing the setup prompt. The fixture uses an absolute loopback URL and preserves the original path and text. Browser-relative navigation, browser Back, and iOS keyboard delivery remain unverified. [Chromium Android command-line switches](https://www.chromium.org/developers/how-tos/run-chromium-with-flags/)
+
+Use an exclusively reserved emulator with its compatible Debug APK already installed. Stage the packed app with the command above, supply a free HTTP port as its fifth argument, and start its own Stim Metro. Capture the existing APK hash, preferences, keyboard and accessibility settings, reverse mappings, and app and browser state before the trial. If Chrome needs temporary test configuration, checkpoint the emulator with the app stopped so its browser profile can be restored too.
+
+```sh
+adb -s "$SERIAL" reverse "tcp:$HTTP_PORT" "tcp:$HTTP_PORT"
+python3 "$fixture/menu-navigation.py" --app "$run/app" --metro "$run/metro.json" \
+  --serial "$SERIAL" --bundle-id com.helloworld --session rnbase-menu-enter-android \
+  --evidence "$run/android-evidence"
+```
+
+The driver writes action receipts, screenshots, Android focus snapshots, source-map byte checks, and the destination request and HTTP status. It closes its agent-device session. Restore the checkpoint and prior device state, remove the test reverse mapping if it persists, and stop the test Metro. The recorded handoff verified the retained APK, preferences, settings, foreground and stopped test app, released claim, and freed ports before returning the emulator to its original stopped state.

@@ -70,9 +70,11 @@ module.exports = [
   {
     title: "e2e › <Menu /> › <Menu.LinkItem /> › navigates on Enter key press",
     renderer: "partial",
+    exactDeviceRuns: 1,
+    exactDeviceEvidence: "../device/upstream-e2e/menu-android-enter-observations.json",
     relatedDeviceEvidence: "../device/upstream-e2e/menu-navigation-observations.json",
     residual:
-      "The iOS probe issued a trigger focus request, but observed no focused host, native key callback, popup opening, or link handoff. The renderer injects the key sequence and observes focus and Linking requests. OS keyboard delivery, relative browser URLs, and page markup remain outside this replay.",
+      "Android keyboard input focused the trigger and both links in order and opened the original PageTwo path with visible Page two text through an absolute loopback URL. The iOS probe reached the focus request without verified key delivery. Browser-relative navigation and DOM markup remain outside the native replay.",
   },
   {
     title:

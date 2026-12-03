@@ -1,0 +1,225 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamSourceSha256": {
+    "test/e2e/index.test.ts": "0c4006a83627c6abb9447b7143970ab4f657bd05ced06c1c9b3445d1b04727a9",
+    "test/e2e/fixtures/menu/LinkItemNavigation.tsx": "ca902a1245d1f8760a1c0227f2334b4c4fb916c4a001c8b872e9a8e1a0dfad3d",
+    "test/e2e/fixtures/menu/LinkItemNavigation.module.css": "631eff1acc1859102bf87ceaf9e451687fbc3c30f1a9b318091030546d5ce931",
+    "test/e2e/fixtures/menu/ReactRouterLinkItemNavigation.tsx": "9696189a9bf9b5c4ff53ddad00e1f65dd68c12cb57e6db0837012e54d4abd533",
+    "test/e2e/fixtures/menu/PageOne.tsx": "5b556b8277673ede89801141495e36913fb52c6021efc12d84d873bb466fabd7",
+    "test/e2e/fixtures/menu/PageTwo.tsx": "43d019679eedc5a40ef4af46f5a8ae11b0cfdaa34e2bf1d24e732b397a0a29b6"
+  },
+  "sourceCommit": "a3492d66e900584e850fb383b95f8af5b3acc235",
+  "packages": {
+    "react": "641e5a5a2b8391da2387c8d7987772127d430e6eaecf24444fcefc0d7617fdd6",
+    "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a"
+  },
+  "metro": {
+    "bundle": "http://10.0.2.2:8085/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8085/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.helloworld&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
+      "menu/link-item/MenuLinkItem.native.js": "a3b5eb359858d62216e80920e0b72366c56c2bf387997752854133b563da7fc2",
+      "menu/trigger/MenuTrigger.native.js": "4c2bb5e857f6ac7175f3adad9a370bc81647a62d9f01a0df442a9fad54b181bc",
+      "menu/popup/MenuPopup.native.js": "2890fbd302f9503f12f7830fd852c72911da0922222c9165e4220faa1c9c448f",
+      "menu/item/useNativeMenuItemProps.native.js": "1af96627668a691f3bc1f3278c068c72e6ec12a10eaaf3661be313671f15a7eb",
+      "internals/use-button/useButton.native.js": "73f832b66a72a0290a44793cd8feae2dd8ff526e923185e691ae2e5f8b1cbf41",
+      "rn-host.native.js": "c52cf57b1259386f3aa2d586ff6c1e39d0b5fb0cc73109e82237c30f8ef069b1",
+      "internals/NativeHardwareKeyScope.native.js": "db82df991aecc162c20361a1c17be176f92a6a8996492fa3308d6586e0b8a84d",
+      "utils/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+    },
+    "fixtureSha256": "d68262850ee3a26d27ecc4646dc94a025e62df5b9b1ca658e20873cb0a917209"
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "avd": "stim-app",
+    "model": "sdk_gphone64_arm64",
+    "version": "16",
+    "api": "36",
+    "apkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae",
+    "appBundleId": "com.helloworld",
+    "reactNative": "0.88.1",
+    "renderer": "Fabric"
+  },
+  "case": {
+    "title": "e2e \u203a <Menu /> \u203a <Menu.LinkItem /> \u203a navigates on Enter key press",
+    "sourceLine": 258,
+    "passed": true,
+    "transport": "Android input keyboard keyevent, with independent agent-device input-focus snapshots",
+    "steps": [
+      {
+        "step": "initial",
+        "androidKeycode": null,
+        "focused": [],
+        "open": false,
+        "screenSha256": "fe23ab3c850a7068a63905ed25e45bd06bf41153aeb2bc6a19dd3efff0583941"
+      },
+      {
+        "step": "tab",
+        "androidKeycode": "KEYCODE_TAB",
+        "focused": ["menu-trigger"],
+        "open": false,
+        "screenSha256": "62fa54ef1ec1d6e34ddedbf0d78f5e4f62fabd68e1503105eab3073052c440da"
+      },
+      {
+        "step": "enter",
+        "androidKeycode": "KEYCODE_ENTER",
+        "focused": ["link-one"],
+        "open": true,
+        "screenSha256": "6bf3bceaba2f643db763ac093d08c6f89d46bf3bfe855e11e1d7dc9fd71e603e"
+      },
+      {
+        "step": "down",
+        "androidKeycode": "KEYCODE_DPAD_DOWN",
+        "focused": ["link-two"],
+        "open": true,
+        "screenSha256": "abc147430375bce0b146d84c4b4fdf82221ab1d5d0447529bb2c86050536c183"
+      }
+    ],
+    "destination": {
+      "androidKeycode": "KEYCODE_ENTER",
+      "activity": "com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity",
+      "http": {
+        "path": "/e2e-fixtures/menu/PageTwo",
+        "status": 200,
+        "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36",
+        "at": 1796296280.1882198
+      },
+      "visibleTitle": "Page two",
+      "notificationPrompt": "Chrome notifications make things",
+      "screenSha256": "531167f7293ca3f77b2d023318a994101dadd20c0adb41cd754e059d5b38fb1a"
+    },
+    "returnedAppEvents": [
+      {
+        "kind": "app-state",
+        "state": "active"
+      },
+      {
+        "kind": "focus",
+        "target": "menu-trigger"
+      },
+      {
+        "kind": "open",
+        "open": true,
+        "reason": "trigger-press"
+      },
+      {
+        "kind": "focus",
+        "target": "link-one"
+      },
+      {
+        "kind": "key",
+        "target": "link-one",
+        "key": "ArrowDown"
+      },
+      {
+        "kind": "focus",
+        "target": "link-two"
+      },
+      {
+        "kind": "linking",
+        "url": "http://127.0.0.1:18947/e2e-fixtures/menu/PageTwo"
+      },
+      {
+        "kind": "linking-resolved",
+        "url": "http://127.0.0.1:18947/e2e-fixtures/menu/PageTwo"
+      },
+      {
+        "kind": "app-state",
+        "state": "background"
+      },
+      {
+        "kind": "app-state",
+        "state": "active"
+      }
+    ],
+    "menuOpenOnAppReturn": true
+  },
+  "negativeControls": {
+    "no-input": {
+      "androidKeycode": null,
+      "focused": ["link-two"],
+      "open": true,
+      "destinationRequests": [],
+      "appTraceUnchanged": true,
+      "screenSha256": "c5c304510fb82a339590b0398e55b320f1399aaec4ea5c6e2606f7492961cdbf"
+    },
+    "shift-only": {
+      "androidKeycode": "KEYCODE_SHIFT_LEFT",
+      "focused": ["link-two"],
+      "open": true,
+      "destinationRequests": [],
+      "appTraceUnchanged": true,
+      "screenSha256": "c5c304510fb82a339590b0398e55b320f1399aaec4ea5c6e2606f7492961cdbf"
+    }
+  },
+  "browserControls": {
+    "stock": {
+      "foreground": "com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity",
+      "destinationRequests": 0,
+      "screenSha256": "b00217efa349cb735a26daf4998b69b50756d9856083031b4dacca774a054121"
+    },
+    "firstRunFlagOnly": {
+      "foreground": "com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity",
+      "destinationRequests": 1,
+      "prompt": "Chrome notifications make things",
+      "screenSha256": "5f8c800e7d941f84bee392e0f223e2af5bca4073359843f6e0d84e6a39a2cbde"
+    }
+  },
+  "packedVerification": {
+    "exactTitlesPassed": [
+      {
+        "line": 70,
+        "title": "e2e \u203a <Field /> \u203a validationMode=onChange \u203a <Field.Control />"
+      },
+      {
+        "line": 116,
+        "title": "e2e \u203a <Field /> \u203a validationMode=onChange \u203a <Select />"
+      },
+      {
+        "line": 169,
+        "title": "e2e \u203a <Radio /> \u203a loops focus by default"
+      },
+      {
+        "line": 187,
+        "title": "e2e \u203a <Slider /> \u203a overlapping thumbs"
+      },
+      {
+        "line": 200,
+        "title": "e2e \u203a <Slider /> \u203a overlapping thumbs at max"
+      },
+      {
+        "line": 214,
+        "title": "e2e \u203a <Slider /> \u203a inset thumbs"
+      },
+      {
+        "line": 235,
+        "title": "e2e \u203a <Menu /> \u203a <Menu.LinkItem /> \u203a navigates on click"
+      },
+      {
+        "line": 258,
+        "title": "e2e \u203a <Menu /> \u203a <Menu.LinkItem /> \u203a navigates on Enter key press"
+      },
+      {
+        "line": 283,
+        "title": "e2e \u203a <Menu /> \u203a <Menu.LinkItem /> \u203a navigates when rendering React Router Link component"
+      },
+      {
+        "line": 311,
+        "title": "e2e \u203a <NavigationMenu /> \u203a keeps the inline branch open while moving across the submenu gap into the popup"
+      }
+    ],
+    "neighboringMenuSuites": {
+      "menu-popup-entry.native.test.tsx": 13,
+      "menu-native-parts.native.test.tsx": 11,
+      "menu-tab-focus.native.test.tsx": 8,
+      "menu-tab-boundary.native.test.tsx": 9
+    }
+  },
+  "restoration": {
+    "apkAndDeviceStateMatch": true,
+    "temporaryChromeStateRestored": true,
+    "claimReleased": true,
+    "emulatorShutDown": true,
+    "metroAndFixturePortsReleased": true
+  }
+}

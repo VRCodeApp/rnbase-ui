@@ -1,6 +1,7 @@
-"""Drive the pinned Menu link paths through the retained iOS Fabric app."""
+"""Drive the pinned Menu link paths through the retained Fabric app."""
 
 import argparse
+import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -247,14 +248,165 @@ class MenuReplay(Replay):
             self.save()
 
 
+class AndroidMenuEnterReplay(MenuReplay):
+    def command(self, argv, timeout=90):
+        result = subprocess.run(argv, env=self.env, capture_output=True, text=True, timeout=timeout)
+        with (self.dir / "actions.ndjson").open("a") as log:
+            print(json.dumps({"command": argv, "exit": result.returncode,
+                              "stdout": result.stdout, "stderr": result.stderr}), file=log)
+        require(result.returncode == 0, f"{argv}: {result.stdout} {result.stderr}")
+        return result.stdout
+
+    def device(self, *args):
+        output = self.command(["agent-device", *map(str, args), "--platform", "android", "--serial",
+                               self.args.serial, "--session", self.args.session, "--json"], timeout=105)
+        return json.loads(output)["data"]
+
+    def adb(self, *args):
+        return self.command(["adb", "-s", self.args.serial, *args], timeout=15)
+
+    def key(self, code):
+        # The focused-TextInput Return helper cannot deliver the full hardware sequence.
+        self.adb("shell", "input", "keyboard", "keyevent", code)
+
+    def activity(self):
+        activities = self.adb("shell", "dumpsys", "activity", "activities")
+        return next((line.strip() for line in activities.splitlines() if "topResumedActivity=" in line), "")
+
+    def checkpoint(self, case, name, focus, open_, key=None):
+        if key:
+            self.key(key)
+        expected = [focus] if focus else []
+        deadline = time.monotonic() + 8
+        while True:
+            trace, snapshot = self.capture(name)
+            focused = [node.get("identifier") for node in snapshot["nodes"]
+                       if node.get("bundleId") == self.args.bundle_id and node.get("focused")]
+            callbacks = [event["target"] for event in trace["events"] if event["kind"] == "focus"]
+            if focused == expected and trace["open"] is open_ and callbacks[-1:] == expected:
+                break
+            if time.monotonic() >= deadline:
+                break
+        picture = self.dir / f"{name}.png"
+        self.device("screenshot", str(picture))
+        case[name] = {"androidKeycode": key, "focused": focused, "trace": trace,
+                      "screenSha256": hashlib.sha256(picture.read_bytes()).hexdigest(),
+                      "requests": self.requests()}
+        self.save()
+        require(focused == expected and callbacks[-1:] == expected,
+                f"{name}: Android input focus {focused}, app focus callbacks {callbacks}")
+        require(trace["mode"] == "stock" and trace["open"] is open_, f"{name}: unexpected Menu state")
+        require(not self.links(trace) and not any(e["kind"] == "touch" for e in trace["events"])
+                and not self.requests(),
+                f"{name}: unexpected navigation or touch before the final Enter")
+        return trace, snapshot
+
+    def launch_app(self, relaunch=False):
+        opened = self.device("open", self.args.bundle_id, "--activity", ".MainActivity",
+                             "--metro-host", self.args.metro_host, "--metro-port", self.port,
+                             "--foreground", "--no-test-ime", "--timeout", 90000,
+                             *(["--relaunch"] if relaunch else []))
+        self.device("wait", "id=menu-navigation-trace", 30000)
+        return opened
+
+    def focus_second_link(self, case, trial):
+        initial, snapshot = self.checkpoint(case, f"{trial}-initial", None, False)
+        require(label(identified(snapshot, "page-heading")) == "Menu with Link Items", "Missing fixture heading")
+        require(label(identified(snapshot, "menu-trigger")) == "Open Menu", "Missing original trigger")
+        self.checkpoint(case, f"{trial}-tab", "menu-trigger", False, "KEYCODE_TAB")
+        _, snapshot = self.checkpoint(case, f"{trial}-enter", "link-one", True, "KEYCODE_ENTER")
+        require(all(label(identified(snapshot, target)) == title for target, (_, title) in DESTINATIONS.items()),
+                "Link IDs or labels differ from the pinned fixture")
+        self.checkpoint(case, f"{trial}-down", "link-two", True, "KEYCODE_DPAD_DOWN")
+        return initial
+
+    def destination(self, case):
+        path, title = DESTINATIONS["link-two"]
+        self.key("KEYCODE_ENTER")
+        case["destination"] = {"androidKeycode": "KEYCODE_ENTER"}
+        deadline = time.monotonic() + 15
+        while not self.requests() and time.monotonic() < deadline:
+            time.sleep(0.2)
+        activity = self.activity()
+        _, lines = self.screenshot_text("destination")
+        if self.requests() and not any(line["text"] == title for line in lines):
+            _, lines = self.screenshot_text("destination")
+        requests = [row for row in self.requests() if row["path"] in {p for p, _ in DESTINATIONS.values()}]
+        case["destination"].update({"activity": activity, "requests": requests, "screenText": lines,
+                                    "screenSha256": hashlib.sha256((self.dir / "destination.png").read_bytes()).hexdigest()})
+        self.save()
+        require(activity, "Android did not report a foreground activity")
+        if self.args.bundle_id not in activity:
+            self.launch_app()
+        trace, _ = self.capture("returned-app")
+        case["returnedTrace"] = trace
+        self.save()
+        require(len(requests) == 1 and requests[0]["path"] == path and requests[0]["status"] == 200
+                and "Android" in (requests[0]["userAgent"] or ""), f"Expected one Android request for {path}")
+        require(self.args.bundle_id not in activity, f"Destination did not take foreground: {activity}")
+        require(any(line["text"] == title for line in lines), f"Destination did not display {title}: {lines}")
+        events = trace["events"]
+        require(self.links(trace) == [self.origin + path] and not any(e["kind"] == "touch" for e in events),
+                "Unexpected native activation")
+        handoff_index = next(index for index, event in enumerate(events) if event["kind"] == "linking")
+        before_handoff = events[:handoff_index]
+        require([e["target"] for e in before_handoff if e["kind"] == "focus"] ==
+                ["menu-trigger", "link-one", "link-two"], "Native focus callbacks disagreed with Android input focus")
+        require([(e["target"], e["key"]) for e in before_handoff
+                 if e["kind"] == "key" and e["key"] == "ArrowDown"] == [("link-one", "ArrowDown")],
+                "ArrowDown did not reach the first native link")
+        require([e["reason"] for e in before_handoff if e["kind"] == "open" and e["open"]] == ["trigger-press"],
+                "The trigger Enter did not open the Menu exactly once")
+        require([e["url"] for e in events if e["kind"] == "linking-resolved"] == [self.origin + path],
+                "The native URL handoff did not resolve exactly once")
+
+    def run(self):
+        opened = False
+        try:
+            self.report["device"] = self.launch_app()
+            opened = True
+            controls = self.report["cases"]["negativeControls"] = {}
+            initial = self.focus_second_link(controls, "control")
+            self.verify_bundle(initial, [*MODULES, "internals/NativeHardwareKeyScope.native.js"],
+                               platform="android", metro_host=self.args.metro_host,
+                               utils_modules=["useStableCallback.js"])
+            before_shift, _ = self.checkpoint(controls, "no-input", "link-two", True)
+            after_shift, _ = self.checkpoint(controls, "shift-only", "link-two", True, "KEYCODE_SHIFT_LEFT")
+            require(before_shift == controls["control-down"]["trace"] == after_shift,
+                    "Idle or Shift-only control changed the application trace")
+
+            self.launch_app(relaunch=True)
+            case = self.report["cases"]["navigates on Enter key press"] = {"sourceLine": 258}
+            self.focus_second_link(case, "original")
+            self.destination(case)
+            case["passed"] = True
+        finally:
+            if opened:
+                try:
+                    self.device("close")
+                except (AssertionError, subprocess.TimeoutExpired) as error:
+                    self.report["closeError"] = str(error)
+            self.server.shutdown()
+            self.thread.join()
+            self.server.server_close()
+            self.save()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, required=True)
     parser.add_argument("--metro", type=Path, required=True)
-    parser.add_argument("--udid", required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--udid")
+    target.add_argument("--serial")
+    parser.add_argument("--metro-host", default="10.0.2.2")
     parser.add_argument("--bundle-id", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--session", default="upstream-e2e-menu-navigation")
     parser.add_argument("--case", choices=("stock", "custom", "relative", "keyboard"),
                         nargs="+", default=["stock", "custom", "relative", "keyboard"])
-    MenuReplay(parser.parse_args()).run()
+    args = parser.parse_args()
+    if args.serial and not args.serial.startswith("emulator-"):
+        parser.error("Use the serial of the assigned Android emulator")
+    replay = AndroidMenuEnterReplay if args.serial else MenuReplay
+    replay(args).run()

@@ -136,41 +136,51 @@ class Replay:
     def save(self):
         (self.dir / "checks.json").write_text(json.dumps(self.report, indent=2) + "\n")
 
-    def verify_bundle(self, reading, modules=None):
+    def verify_bundle(self, reading, modules=None, *, platform="ios", metro_host=None, utils_modules=()):
         bundle = urlsplit(reading["bundle"])
-        require(bundle.hostname in ("localhost", "127.0.0.1") and bundle.port == self.port
+        hosts = (metro_host,) if metro_host else ("localhost", "127.0.0.1")
+        require(bundle.hostname in hosts and bundle.port == self.port
                 and bundle.path.endswith(".bundle"), f"Expected this run's Metro bundle: {bundle.geturl()}")
         params = dict(parse_qsl(bundle.query))
+        require(params.get("platform") == platform, f"Expected the {platform} Metro bundle")
         params["excludeSource"] = "false"
-        map_url = urlunsplit(bundle._replace(path=bundle.path.removesuffix(".bundle") + ".map",
+        map_url = urlunsplit(bundle._replace(netloc=f"127.0.0.1:{self.port}",
+                                            path=bundle.path.removesuffix(".bundle") + ".map",
                                             query=urlencode(params)))
         with urlopen(map_url, timeout=45) as response:
             sources = {unquote(path): body for path, body in mapped_sources(json.load(response))}
 
         rows = [json.loads(line) for line in (self.app / "resolution.ndjson").read_text().splitlines()]
-        paths = {row["path"]: row for row in rows if row["platform"] == "ios"}
-        prefix = "node_modules/@rnbase-ui/react/dist/native/"
+        paths = {row["path"]: row for row in rows if row["platform"] == platform}
         expected = modules or ["@exports/slider/index.js", "slider/index.js", "slider/control/SliderControl.native.js",
                                "slider/thumb/SliderThumb.native.js", "slider/root/SliderRoot.native.js",
                                "slider/value/SliderValue.js"]
         source_checks = {}
-        with tarfile.open(self.app / "rnbase-ui-react-0.1.0.tgz") as archive:
-            for suffix in expected:
-                path = prefix + suffix
-                if suffix.startswith("@exports/"):
-                    name = suffix.split("/")[1]
-                    require(paths[path]["name"] == f"@rnbase-ui/react/{name}",
-                            f"Metro did not record the public {name} export")
-                sources_found = [body for name, body in sources.items() if name.endswith("/" + path)]
-                require(len(sources_found) == 1, f"Expected one bundled source for {path}")
-                sha = hashlib.sha256(sources_found[0].encode()).hexdigest()
-                original = archive.extractfile("package/dist/native/" + suffix).read()
-                require(sha == paths[path]["sha256"] == hashlib.sha256(original).hexdigest(),
-                        f"iOS bundle and packed bytes differ for {path}")
-                source_checks[suffix] = sha
+        for package, entries in (("react", expected), ("utils", utils_modules)):
+            if not entries:
+                continue
+            prefix = f"node_modules/@rnbase-ui/{package}/dist/native/"
+            with tarfile.open(self.app / f"rnbase-ui-{package}-0.1.0.tgz") as archive:
+                for suffix in entries:
+                    path = prefix + suffix
+                    public_name = None
+                    if suffix.startswith("@exports/"):
+                        public_name = suffix.split("/")[1]
+                    if package == "utils":
+                        public_name = suffix.removesuffix(".js")
+                    if public_name:
+                        require(paths[path]["name"] == f"@rnbase-ui/{package}/{public_name}",
+                                f"Metro did not record the public {public_name} export")
+                    sources_found = [body for name, body in sources.items() if name.endswith("/" + path)]
+                    require(len(sources_found) == 1, f"Expected one bundled source for {path}")
+                    sha = hashlib.sha256(sources_found[0].encode()).hexdigest()
+                    original = archive.extractfile("package/dist/native/" + suffix).read()
+                    require(sha == paths[path]["sha256"] == hashlib.sha256(original).hexdigest(),
+                            f"{platform} bundle and packed bytes differ for {path}")
+                    source_checks[suffix if package == "react" else f"utils/{suffix}"] = sha
         fixture = [body for name, body in sources.items() if name.endswith("/App.jsx")]
         require(len(fixture) == 1 and fixture[0].encode() == (self.app / "App.jsx").read_bytes(),
-                "iOS bundle and staged app fixture differ")
+                f"{platform} bundle and staged app fixture differ")
         self.report["metro"] = {"bundle": bundle.geturl(), "sourceMap": map_url, "modules": source_checks,
                                 "fixtureSha256": hashlib.sha256(fixture[0].encode()).hexdigest()}
         self.save()
