@@ -1,0 +1,1294 @@
+{
+  "source": {
+    "requestedDialogChange": "99f5d3af7126254d9bbb78a14f546fd642f4b561",
+    "upstreamRevision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "upstreamSourceSha256": {
+      "DialogPopup.test.tsx": "f146c736efcc9f45b40db84473532f537cee72bf253a48696be317c66d3e01a0",
+      "DialogClose.test.tsx": "935239fa57a01d9817f9f0f64f9462fd91de0bc6ce4d7d895771bc62bd4849f6"
+    }
+  },
+  "device": {
+    "id": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "renderer": "Fabric",
+  "reactNative": "0.88.1",
+  "retainedExecutableSha256": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+  "fixtureSha256": "0434e986bfb39bc8c0db9857b3f5c7c0aba91aafb1d80caf38d224cfa328bf51",
+  "runtimeIdentity": {
+    "before": {
+      "bundle": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "packages": {
+        "react": {
+          "archiveSha256": "a6837f876e291f1d3012be06da1e3c8b24b084744e8cab150f6ffcc799d14d28",
+          "sourceMapModulesMatched": 136,
+          "sortedModuleDigestSha256": "6969f6311890d98e2a159191f9a465df8e89abbd1fdd626bdbfe1cfd2a8a7581",
+          "selectedModules": {
+            "dist/native/@exports/dialog/index.js": "c77c9aa00ca09b87a189ad26abf9aef8af68a896636c70aec9d6f09d63e737c6",
+            "dist/native/dialog/close/DialogClose.js": "54ba975e213aefc754be9ab17f4b16b20ae9d4ffb8fceb23d5ec43e9c379d9a5",
+            "dist/native/dialog/portal/DialogPortal.native.js": "3e4782a00c19baa01bcea6e8e3b1fc74d2fca79efce25a133c6a6083ff8ba6c0",
+            "dist/native/dialog/popup/DialogPopup.native.js": "e503310ae4867840563b2082aba67632d3f0995e8bdcf6482a96560ceb5a7434",
+            "dist/native/dialog/store/DialogStore.native.js": "34b477790478b0e1abf140b466a67949d96542303483a79abd3017625709669c",
+            "dist/native/internals/NativeHardwareKeyScope.native.js": "db82df991aecc162c20361a1c17be176f92a6a8996492fa3308d6586e0b8a84d"
+          }
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "sourceMapModulesMatched": 33,
+          "sortedModuleDigestSha256": "cc69c7c95147a6ea15ee4af4882315b7ac9354baf7416a9d27d52caa4d75dc28"
+        }
+      },
+      "archiveBuild": "8c9464bf5fdd72e672f30230b78cd492ef1bd3fe",
+      "comparisonRevision": "cdb3a62bbc7eca3f2be8c1ba03685dc96a1a2a04"
+    },
+    "after": {
+      "bundle": "http://127.0.0.1:8087/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "packages": {
+        "react": {
+          "archiveSha256": "4605a2fbef01c8164eae1063cd38e5e6562892ef4849e29753aed7887661c27d",
+          "sourceMapModulesMatched": 136,
+          "sortedModuleDigestSha256": "42cb3c7edff07a217e4d3f2c26a06919e195acb2a9c170e8ac373f4b9b344afb",
+          "selectedModules": {
+            "dist/native/@exports/dialog/index.js": "c77c9aa00ca09b87a189ad26abf9aef8af68a896636c70aec9d6f09d63e737c6",
+            "dist/native/dialog/close/DialogClose.js": "54ba975e213aefc754be9ab17f4b16b20ae9d4ffb8fceb23d5ec43e9c379d9a5",
+            "dist/native/dialog/portal/DialogPortal.native.js": "3e4782a00c19baa01bcea6e8e3b1fc74d2fca79efce25a133c6a6083ff8ba6c0",
+            "dist/native/dialog/popup/DialogPopup.native.js": "793bcf66a279c4aa763edec382d4d809c2ea5b7bc0bfffa22bbe098bc7d878db",
+            "dist/native/dialog/store/DialogStore.native.js": "d01e6ad5c94725dfdf22e2ca650813cfdbd8bbd09f7e149b6777a2d339833771",
+            "dist/native/internals/NativeHardwareKeyScope.native.js": "db82df991aecc162c20361a1c17be176f92a6a8996492fa3308d6586e0b8a84d"
+          }
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "sourceMapModulesMatched": 33,
+          "sortedModuleDigestSha256": "cc69c7c95147a6ea15ee4af4882315b7ac9354baf7416a9d27d52caa4d75dc28"
+        }
+      },
+      "archiveBuild": "1867ba3a234c2d73ee07d3b9cc24dcba1e0aa954"
+    }
+  },
+  "restored": {
+    "simulatorState": "Shutdown",
+    "hardwareKeyboardPreferenceBeforeAndAfter": false,
+    "appPreferencesSha256BeforeAndAfter": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+    "remainingDeviceClaims": 0,
+    "stimPortsReleased": [8085, 8087]
+  },
+  "before": {
+    "wrappedTrap": {
+      "trap-initial": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "focus-request",
+            "id": "popup"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-hid-a": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-hid-a-after-touch": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "focus",
+            "id": "first",
+            "focused": true
+          },
+          {
+            "name": "popup-focus"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "a"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-tab-1": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "Tab"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a\t"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-tab-2": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "Tab"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a\t\t"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t\t"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-shift-tab": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "Tab"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a\t\t\t"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t\t\t"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-hid-b-after-tabs": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "b"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a\t\t\tb"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t\t\tb"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-second-tapped": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "second-click"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t\t\tb"
+        },
+        "second": {
+          "hittable": true
+        }
+      }
+    },
+    "boxedTrap": {
+      "box-initial": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "focus-request",
+            "id": "popup"
+          }
+        ],
+        "first": {
+          "hittable": true
+        }
+      },
+      "box-hid-a": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [],
+        "first": {
+          "hittable": true
+        }
+      }
+    },
+    "explicitFocus": {
+      "chosen-initial": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": true,
+        "newEvents": [
+          {
+            "name": "focus-request",
+            "id": "chosen"
+          },
+          {
+            "name": "focus",
+            "id": "chosen",
+            "focused": true
+          },
+          {
+            "name": "popup-focus"
+          }
+        ],
+        "first": {
+          "hittable": true
+        },
+        "chosen": {
+          "hittable": true,
+          "focused": true
+        }
+      },
+      "chosen-typed": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": true,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "chosen",
+            "key": "p"
+          },
+          {
+            "name": "text",
+            "id": "chosen",
+            "text": "p"
+          },
+          {
+            "name": "key",
+            "id": "chosen",
+            "key": "i"
+          },
+          {
+            "name": "text",
+            "id": "chosen",
+            "text": "pi"
+          },
+          {
+            "name": "key",
+            "id": "chosen",
+            "key": "c"
+          },
+          {
+            "name": "text",
+            "id": "chosen",
+            "text": "pic"
+          },
+          {
+            "name": "key",
+            "id": "chosen",
+            "key": "k"
+          },
+          {
+            "name": "text",
+            "id": "chosen",
+            "text": "pick"
+          }
+        ],
+        "first": {
+          "hittable": true
+        },
+        "chosen": {
+          "hittable": true,
+          "focused": true,
+          "value": "pick"
+        }
+      }
+    },
+    "nonmodalTouch": {
+      "nonmodal-initial": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [],
+        "popup": null,
+        "first": null,
+        "second": null
+      },
+      "nonmodal-opened": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "trigger-touch"
+          },
+          {
+            "name": "open-change",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "name": "focus-request",
+            "id": "popup"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "nonmodal-typed": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "focus",
+            "id": "first",
+            "focused": true
+          },
+          {
+            "name": "popup-focus"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "t"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "t"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "o"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "to"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "u"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "tou"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "c"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "touc"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "h"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "touch"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "touch"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "nonmodal-second-tapped": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "second-click"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "touch"
+        },
+        "second": {
+          "hittable": true
+        }
+      }
+    },
+    "retainedClose": {
+      "retained-initial-sampled": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "sample-hosts",
+            "open": false,
+            "connected": [true, true]
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      },
+      "retained-open": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "controlled-open"
+          },
+          {
+            "name": "focus-request",
+            "id": "popup"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": {
+          "hittable": true
+        },
+        "close": {
+          "hittable": true
+        }
+      },
+      "retained-closed": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "close-touch"
+          },
+          {
+            "name": "close-click"
+          },
+          {
+            "name": "open-change",
+            "open": false,
+            "reason": "close-press"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      },
+      "retained-closed-contact": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "underlay-touch"
+          },
+          {
+            "name": "underlay-press"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null,
+        "touchAtFormerCloseCenter": {
+          "x": 195,
+          "y": 391,
+          "targetKind": "point"
+        }
+      },
+      "retained-closed-sampled": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "sample-hosts",
+            "open": false,
+            "connected": [true, true]
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      },
+      "retained-reopened": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "controlled-open"
+          },
+          {
+            "name": "focus-request",
+            "id": "popup"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": {
+          "hittable": true
+        },
+        "close": {
+          "hittable": true
+        }
+      },
+      "retained-closed-again": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "close-touch"
+          },
+          {
+            "name": "close-click"
+          },
+          {
+            "name": "open-change",
+            "open": false,
+            "reason": "close-press"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      },
+      "retained-final-sampled": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "sample-hosts",
+            "open": false,
+            "connected": [true, true]
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      }
+    }
+  },
+  "after": {
+    "wrappedTrap": {
+      "trap-initial": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "focus-request",
+            "id": "first"
+          },
+          {
+            "name": "focus",
+            "id": "first",
+            "focused": true
+          },
+          {
+            "name": "popup-focus"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-hid-a": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "a"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-tab-1": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "Tab"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a\t"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-tab-2": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "Tab"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a\t\t"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t\t"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-shift-tab": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "Tab"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a\t\t\t"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t\t\t"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-hid-b-after-tabs": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "b"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a\t\t\tb"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t\t\tb"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "trap-second-tapped": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "second-click"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a\t\t\tb"
+        },
+        "second": {
+          "hittable": true
+        }
+      }
+    },
+    "boxedTrap": {
+      "box-initial": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "focus-request",
+            "id": "first"
+          },
+          {
+            "name": "focus",
+            "id": "first",
+            "focused": true
+          },
+          {
+            "name": "popup-focus"
+          }
+        ],
+        "first": {
+          "hittable": true,
+          "focused": true
+        }
+      },
+      "box-hid-a": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "first",
+            "key": "a"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "a"
+          }
+        ],
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "a"
+        }
+      }
+    },
+    "explicitFocus": {
+      "chosen-initial": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": true,
+        "newEvents": [
+          {
+            "name": "focus-request",
+            "id": "chosen"
+          },
+          {
+            "name": "focus",
+            "id": "chosen",
+            "focused": true
+          },
+          {
+            "name": "popup-focus"
+          }
+        ],
+        "first": {
+          "hittable": true
+        },
+        "chosen": {
+          "hittable": true,
+          "focused": true
+        }
+      },
+      "chosen-typed": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": true,
+        "newEvents": [
+          {
+            "name": "key",
+            "id": "chosen",
+            "key": "p"
+          },
+          {
+            "name": "text",
+            "id": "chosen",
+            "text": "p"
+          },
+          {
+            "name": "key",
+            "id": "chosen",
+            "key": "i"
+          },
+          {
+            "name": "text",
+            "id": "chosen",
+            "text": "pi"
+          },
+          {
+            "name": "key",
+            "id": "chosen",
+            "key": "c"
+          },
+          {
+            "name": "text",
+            "id": "chosen",
+            "text": "pic"
+          },
+          {
+            "name": "key",
+            "id": "chosen",
+            "key": "k"
+          },
+          {
+            "name": "text",
+            "id": "chosen",
+            "text": "pick"
+          }
+        ],
+        "first": {
+          "hittable": true
+        },
+        "chosen": {
+          "hittable": true,
+          "focused": true,
+          "value": "pick"
+        }
+      }
+    },
+    "nonmodalTouch": {
+      "nonmodal-initial": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [],
+        "popup": null,
+        "first": null,
+        "second": null
+      },
+      "nonmodal-opened": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "trigger-touch"
+          },
+          {
+            "name": "open-change",
+            "open": true,
+            "reason": "trigger-press"
+          },
+          {
+            "name": "focus-request",
+            "id": "popup"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "nonmodal-typed": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "focus",
+            "id": "first",
+            "focused": true
+          },
+          {
+            "name": "popup-focus"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "t"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "t"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "o"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "to"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "u"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "tou"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "c"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "touc"
+          },
+          {
+            "name": "key",
+            "id": "first",
+            "key": "h"
+          },
+          {
+            "name": "text",
+            "id": "first",
+            "text": "touch"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "touch"
+        },
+        "second": {
+          "hittable": true
+        }
+      },
+      "nonmodal-second-tapped": {
+        "open": true,
+        "firstFocused": true,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "second-click"
+          }
+        ],
+        "popup": {
+          "hittable": true
+        },
+        "first": {
+          "hittable": true,
+          "focused": true,
+          "value": "touch"
+        },
+        "second": {
+          "hittable": true
+        }
+      }
+    },
+    "retainedClose": {
+      "retained-initial-sampled": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "sample-hosts",
+            "open": false,
+            "connected": [true, true]
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      },
+      "retained-open": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "controlled-open"
+          },
+          {
+            "name": "focus-request",
+            "id": "popup"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": {
+          "hittable": true
+        },
+        "close": {
+          "hittable": true
+        }
+      },
+      "retained-closed": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "close-touch"
+          },
+          {
+            "name": "close-click"
+          },
+          {
+            "name": "open-change",
+            "open": false,
+            "reason": "close-press"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      },
+      "retained-closed-contact": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "underlay-touch"
+          },
+          {
+            "name": "underlay-press"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null,
+        "touchAtFormerCloseCenter": {
+          "x": 195,
+          "y": 391,
+          "targetKind": "point"
+        }
+      },
+      "retained-closed-sampled": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "sample-hosts",
+            "open": false,
+            "connected": [true, true]
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      },
+      "retained-reopened": {
+        "open": true,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "controlled-open"
+          },
+          {
+            "name": "focus-request",
+            "id": "popup"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": {
+          "hittable": true
+        },
+        "close": {
+          "hittable": true
+        }
+      },
+      "retained-closed-again": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "close-touch"
+          },
+          {
+            "name": "close-click"
+          },
+          {
+            "name": "open-change",
+            "open": false,
+            "reason": "close-press"
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      },
+      "retained-final-sampled": {
+        "open": false,
+        "firstFocused": false,
+        "chosenFocused": false,
+        "newEvents": [
+          {
+            "name": "sample-hosts",
+            "open": false,
+            "connected": [true, true]
+          }
+        ],
+        "samePopupAndCloseHosts": [true, true],
+        "popup": null,
+        "close": null
+      }
+    }
+  }
+}

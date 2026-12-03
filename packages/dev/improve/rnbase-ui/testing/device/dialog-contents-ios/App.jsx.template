@@ -1,0 +1,241 @@
+import * as React from "react";
+import { AccessibilityInfo, NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Input } from "@rnbase-ui/react/input";
+
+const scenarios = [
+  ["trap", "Wrapped trap"],
+  ["box", "Boxed trap"],
+  ["chosen", "Explicit focus"],
+  ["nonmodal", "Nonmodal touch"],
+  ["retained", "Retained close"],
+];
+
+function Action({ id, children, onPress }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" style={styles.button} onPress={onPress}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+function Scenario({ mode, reset }) {
+  const trap = mode === "trap" || mode === "box" || mode === "chosen";
+  const retained = mode === "retained";
+  const [open, setOpen] = React.useState(trap);
+  const [events, setEvents] = React.useState([]);
+  const [sameHosts, setSameHosts] = React.useState(null);
+  const popup = React.useRef(null);
+  const first = React.useRef(null);
+  const chosen = React.useRef(null);
+  const second = React.useRef(null);
+  const close = React.useRef(null);
+  const initialHosts = React.useRef(null);
+  const record = React.useCallback((name, detail = {}) => {
+    setEvents((previous) => [...previous, { name, ...detail }]);
+  }, []);
+  React.useLayoutEffect(() => {
+    const original = AccessibilityInfo.sendAccessibilityEvent;
+    AccessibilityInfo.sendAccessibilityEvent = (target, event) => {
+      const named = { popup, first, chosen, second, close };
+      const id = Object.keys(named).find((name) => named[name].current === target);
+      if (id && event === "focus") record("focus-request", { id });
+      return original.call(AccessibilityInfo, target, event);
+    };
+    return () => {
+      AccessibilityInfo.sendAccessibilityEvent = original;
+    };
+  }, [record]);
+
+  function sampleHosts() {
+    const hosts = [popup.current, close.current];
+    initialHosts.current ??= hosts;
+    setSameHosts(hosts.map((host, index) => Boolean(host && host === initialHosts.current[index])));
+    record("sample-hosts", { open, connected: hosts.map((host) => host?.isConnected ?? null) });
+  }
+
+  function editor(id, ref) {
+    return (
+      <Input
+        testID={id}
+        ref={ref}
+        accessibilityLabel={id === "first" ? "First editor" : "Explicitly chosen editor"}
+        style={styles.editor}
+        autoCapitalize="none"
+        autoCorrect={false}
+        onFocus={() => record("focus", { id, focused: ref.current?.isFocused() })}
+        onBlur={() => record("blur", { id })}
+        onChangeText={(text) => record("text", { id, text })}
+        onKeyPress={({ nativeEvent }) => record("key", { id, key: nativeEvent.key })}
+      />
+    );
+  }
+
+  const trace = JSON.stringify({
+    mode,
+    renderer: global.nativeFabricUIManager ? "Fabric" : "Paper",
+    open,
+    firstFocused: first.current?.isFocused() ?? false,
+    chosenFocused: chosen.current?.isFocused() ?? false,
+    events,
+    sameHosts,
+  });
+  return (
+    <PortalHost>
+      <Action id="reset" onPress={reset}>
+        Choose case
+      </Action>
+      <Button
+        testID="outside-before"
+        style={styles.button}
+        onClick={() => record("outside-before")}
+      >
+        Outside before
+      </Button>
+      <Dialog.Root
+        defaultOpen={trap}
+        open={retained ? open : undefined}
+        modal={trap ? "trap-focus" : false}
+        onOpenChange={(next, details) => {
+          record("open-change", { open: next, reason: details.reason });
+          setOpen(next);
+        }}
+      >
+        {mode === "nonmodal" && (
+          <Dialog.Trigger
+            testID="trigger"
+            style={styles.button}
+            onPointerDown={({ nativeEvent }) =>
+              record("trigger-pointer", { type: nativeEvent.pointerType })
+            }
+            onTouchStart={() => record("trigger-touch")}
+          >
+            Open
+          </Dialog.Trigger>
+        )}
+        {retained && (
+          <>
+            <Action
+              id="show-retained"
+              onPress={() => {
+                setOpen(true);
+                record("controlled-open");
+              }}
+            >
+              Show retained dialog
+            </Action>
+            <Action id="sample-hosts" onPress={sampleHosts}>
+              Check retained hosts
+            </Action>
+          </>
+        )}
+        <Dialog.Portal keepMounted={retained}>
+          <View style={mode === "box" ? styles.box : styles.contents}>
+            <Dialog.Popup
+              ref={popup}
+              testID="popup"
+              style={styles.popup}
+              initialFocus={mode === "chosen" ? chosen : undefined}
+              onFocus={() => record("popup-focus")}
+              onKeyDown={(event) => record("popup-key", { key: event.key, shift: event.shiftKey })}
+            >
+              {!retained && editor("first", first)}
+              {mode === "chosen" && editor("chosen", chosen)}
+              {retained ? (
+                <Dialog.Close
+                  ref={close}
+                  testID="close"
+                  style={styles.button}
+                  onTouchStart={() => record("close-touch")}
+                  onClick={() => record("close-click")}
+                >
+                  Close
+                </Dialog.Close>
+              ) : (
+                <Button
+                  ref={second}
+                  testID="second"
+                  style={styles.button}
+                  onFocus={() => record("second-focus")}
+                  onClick={() => record("second-click")}
+                >
+                  {trap ? "Second" : "Close"}
+                </Button>
+              )}
+              {trap && (
+                <Text testID="trace" accessible accessibilityLabel={trace}>
+                  Trace
+                </Text>
+              )}
+            </Dialog.Popup>
+          </View>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Button testID="outside-after" style={styles.button} onClick={() => record("outside-after")}>
+        Outside after
+      </Button>
+      {retained && (
+        <Pressable
+          testID="underlay"
+          accessibilityRole="button"
+          style={styles.underlay}
+          onTouchStart={() => record("underlay-touch")}
+          onPress={() => record("underlay-press")}
+        >
+          <Text>Underlay at Close coordinates</Text>
+        </Pressable>
+      )}
+      {!trap && (
+        <Text testID="trace" accessible accessibilityLabel={trace}>
+          Trace
+        </Text>
+      )}
+    </PortalHost>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState(null);
+  return (
+    <View style={styles.screen}>
+      {mode === null ? (
+        <>
+          <Text
+            testID="bundle"
+            accessible
+            accessibilityLabel={NativeModules.SourceCode.getConstants().scriptURL}
+          >
+            Dialog replay
+          </Text>
+          {scenarios.map(([id, label]) => (
+            <Action key={id} id={id} onPress={() => setMode(id)}>
+              {label}
+            </Action>
+          ))}
+        </>
+      ) : (
+        <Scenario mode={mode} reset={() => setMode(null)} />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#fff", paddingTop: 74, paddingHorizontal: 20, gap: 6 },
+  button: { minHeight: 38, padding: 6, borderWidth: 1 },
+  box: { ...StyleSheet.absoluteFillObject, pointerEvents: "box-none" },
+  contents: { display: "contents" },
+  popup: {
+    position: "absolute",
+    top: 286,
+    left: 20,
+    right: 20,
+    gap: 6,
+    padding: 12,
+    backgroundColor: "#dbeafe",
+  },
+  editor: { minHeight: 42, padding: 8, borderWidth: 1, backgroundColor: "#fff" },
+  underlay: { position: "absolute", top: 298, left: 32, right: 32, height: 38 },
+});

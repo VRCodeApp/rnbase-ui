@@ -3363,19 +3363,19 @@ behaviorResiduals.push(
     file: "src/dialog/close/DialogClose.test.tsx",
     title: retainedDialogClose,
     remaining:
-      "The renderer delivers the native host's click listener directly and checks one consumer activation with no close request. The original hidden DOM click and platform hit testing or responder delivery to a hidden host remain outside this replay.",
+      "The renderer delivers the native host's click listener directly and checks one consumer activation with no close request. The retained iPhone Fabric popup and Close hosts stayed connected, disappeared from the accessibility snapshot, and let a tap at Close's former bounds activate the underlay. The original direct hidden DOM click remains browser-specific.",
   },
   {
     file: "src/dialog/popup/DialogPopup.test.tsx",
     title: dialogContentsInitialFocus,
     remaining:
-      "The packed renderer opens a nonmodal dialog with a delivered mouse activation and observes a focus request to its first registered editor through a stock display: contents View. Browser form layout, native view flattening and physical focus delivery remain unverified.",
+      "The packed renderer delivers a mouse activation and observes the first editor focus request through a stock display: contents View. On iPhone Fabric, a trigger touch requested popup focus. An editor tap then acquired focus and accepted text. Browser form layout and mouse-triggered editor focus on iOS remain open.",
   },
   {
     file: "src/dialog/popup/DialogPopup.test.tsx",
     title: dialogContentsTrapFocus,
     remaining:
-      "The packed renderer observes the first editor focus request and the Android trap registration through a stock display: contents View. DialogContentsTabTest runs Tab, Tab and Shift+Tab through the packed Android scope on a mounted JVM hierarchy modeling the flattened wrapper. Browser form layout, Fabric mounting and physical hardware dispatch remain unverified.",
+      "The packed renderer observes the first editor focus request and Android trap registration through a stock display: contents View, and DialogContentsTabTest cycles the packed Android scope on a mounted JVM hierarchy. The retained iPhone Fabric app focused the first editor on initial open after the fix. Simulator HID delivered Tab, Tab and Shift+Tab to that editor as text, leaving iOS traversal unsatisfied. Browser form layout, browser focus guards, and Android Fabric hardware delivery remain open.",
   },
 );
 nativeContracts["dialog-close-activation.native.test.tsx"] = {
