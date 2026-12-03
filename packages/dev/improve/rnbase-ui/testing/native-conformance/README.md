@@ -159,9 +159,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `6c2c4b00` passed 11,045 renderer tests across 734 suites. The audit matched 10,549 upstream product executions, 488 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `ec3bd139` passed 11,105 renderer tests across 737 suites. The audit matched 10,589 upstream product executions, 508 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,201 upstream declarations, including 8,684 public and 517 private cases. Of these, 6,665 have complete native equivalents and 2,536 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,228 upstream declarations, including 8,702 public and 526 private cases. Of these, 6,666 have complete native equivalents and 2,562 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+The Android Select tests verify list autofill by option index and the resulting public value across 15 upstream rows. Installed Fabric delivery and provider selection remain open. Reopening a native indicator during exit now restarts its entry animation. [Select autofill](android-select-autofill/README.md) · [Animation completion](native-animation-completion.native.test.tsx)
 
 Android label actions now activate the intended Checkbox or Switch when several controls share a Field. Native server rendering keeps the provider's initial ID before the mounted controls take their explicit IDs. Six iPhone OTP slots retain their individual accessible names through label updates. The Combobox renderer verifies that releasing an opening mouse press six points past the trigger closes once, while a five-point release stays open. A canceled press cannot dismiss a later opening. [Android choice labels](../device/choice-label-actions/README.md) · [iPhone OTP slots](../device/otp-slot-names/README.md)
 
@@ -243,7 +245,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          423 |                     554 |
+| Browser-only                             |          396 |                     514 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
