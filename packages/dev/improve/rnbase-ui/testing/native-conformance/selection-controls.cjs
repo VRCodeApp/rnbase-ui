@@ -1612,6 +1612,9 @@ const nativeContracts = {
     "native submitter click event › direct Enter › keeps the activation separate from the key phase (%s)": 3,
     "native submitter click event › bridged Enter › keeps the activation separate from the key phase (%s)": 3,
   },
+  "choice-labels.native.test.tsx": {
+    "<CheckboxGroup /> › Field.Label › registers a generated child ID through a composed native render callback": 1,
+  },
   "checkbox-enter.native.test.tsx": {
     "native default submitter › lets the default Button prevent implicit submission without falling through": 1,
     "native default submitter › retains submitter identity on a direct native press": 1,
@@ -1624,6 +1627,7 @@ const nativeContracts = {
     "<Field.Control /> native edit registration › submits the latest accepted edit from the active control": 1,
   },
   "field-validation.native.test.tsx": {
+    "<Field.Root /> › prop: validate › publishes an imperative mount validation before any control registers": 1,
     "<Field.Root /> › prop: validate › async validation pending state › reads the current native constraint when asynchronous validation settles": 1,
   },
   "slider-contacts.native.test.tsx": {
