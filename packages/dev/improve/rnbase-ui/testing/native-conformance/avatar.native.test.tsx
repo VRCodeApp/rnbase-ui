@@ -353,13 +353,222 @@ describe("<Avatar.Image />", () => {
       expect(screen.queryByText("JD")).toBeNull();
     });
 
+    it("applies data-ending-style before unmount", async () => {
+      const opacity = new Animated.Value(1);
+      const finished = jest.fn();
+      const onExit = jest.fn((complete: () => void) => {
+        const animation = Animated.timing(opacity, {
+          toValue: 0,
+          duration: 64,
+          useNativeDriver: false,
+        });
+        animation.start((result) => {
+          finished(result);
+          if (result.finished) complete();
+        });
+        return () => animation.stop();
+      });
+      const status = jest.fn();
+
+      function Test() {
+        const [show, setShow] = React.useState(true);
+        return (
+          <>
+            <Pressable role="button" onPress={() => setShow(false)}>
+              <Text>Hide image</Text>
+            </Pressable>
+            <Avatar.Root>
+              <Avatar.Image
+                source={show ? source : undefined}
+                testID="image"
+                onLoadingStatusChange={status}
+                onExit={onExit}
+                render={({ children: _children, ...props }) => (
+                  <Animated.Image
+                    {...props}
+                    style={[props.style, { opacity, width: 24, height: 24 }]}
+                  />
+                )}
+              />
+              <Avatar.Fallback>JD</Avatar.Fallback>
+            </Avatar.Root>
+          </>
+        );
+      }
+
+      await render(<Test />);
+      await deliverImageEvent("load");
+      const image = screen.getByTestId("image");
+      expect(image).toBeVisible();
+      await fireEvent.press(screen.getByRole("button", { name: "Hide image" }));
+
+      expect(screen.getByTestId("image", { includeHiddenElements: true })).toBe(image);
+      expect(image).toHaveProp("source", source);
+      expect(image).toHaveProp("data-ending-style", "");
+      expect(image).toHaveStyle({ width: 24, height: 24, opacity: 1 });
+      expect(image).not.toHaveProp("data-error");
+      expect(image).not.toHaveProp("data-loading");
+      expect(screen.getByText("JD")).toBeVisible();
+      expect(onExit).toHaveBeenCalledTimes(1);
+      expect(finished).not.toHaveBeenCalled();
+
+      await act(() => jest.advanceTimersByTime(96));
+      expect(finished).toHaveBeenCalledWith({ finished: true });
+      expect(finished).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId("image", { includeHiddenElements: true })).toBeNull();
+      expect(screen.getByText("JD")).toBeVisible();
+      expect(status.mock.calls).toEqual([["loading"], ["loaded"], ["error"]]);
+    });
+
+    it("keeps a replacement request alive throughout the old image's exit", async () => {
+      const pending = { uri: "https://example.test/next.png" };
+      const status = jest.fn();
+      const onLoad = jest.fn();
+      const onError = jest.fn();
+      const cleanup = jest.fn();
+      const onExit = jest.fn((_complete: () => void) => cleanup);
+      const loaded = { nativeEvent: { source: { ...source, width: 12, height: 12 } } };
+      const failed = { nativeEvent: { error: "Could not load image" } };
+      const hidden = { includeHiddenElements: true };
+      const imageRef = jest.fn();
+
+      function Test({ imageSource }: { imageSource: typeof source }) {
+        return (
+          <Avatar.Root>
+            <Avatar.Image
+              source={imageSource}
+              testID={imageSource === source ? "first" : "next"}
+              ref={imageRef}
+              onLoadingStatusChange={status}
+              onLoad={onLoad}
+              onError={onError}
+              onExit={onExit}
+            />
+            <Avatar.Fallback>JD</Avatar.Fallback>
+          </Avatar.Root>
+        );
+      }
+
+      const { rerender } = await render(<Test imageSource={source} />);
+      const first = screen.getByTestId("first", hidden);
+      await fireEvent(first, "load", loaded);
+      const oldError = first.props.onError;
+      const firstRef = imageRef.mock.lastCall?.[0];
+      await rerender(<Test imageSource={pending} />);
+
+      const replacement = screen.getByTestId("next", hidden);
+      expect(screen.getByTestId("first", hidden)).toBe(first);
+      expect(first).toHaveProp("data-ending-style", "");
+      expect(first).toHaveProp("source", source);
+      expect(imageRef.mock.lastCall?.[0]).toBe(firstRef);
+      expect(replacement).toHaveProp("source", pending);
+      expect(replacement).not.toBeVisible();
+      expect(screen.getByText("JD")).toBeVisible();
+
+      await act(() => oldError(failed));
+      expect(onError).not.toHaveBeenCalled();
+      expect(status.mock.calls).toEqual([["loading"], ["loaded"], ["loading"]]);
+
+      const complete = onExit.mock.calls[0][0];
+      await act(() => complete());
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId("first", hidden)).toBeNull();
+      expect(screen.getByTestId("next", hidden)).toBe(replacement);
+      expect(imageRef.mock.lastCall?.[0]).not.toBe(firstRef);
+
+      await fireEvent(replacement, "load", {
+        nativeEvent: { source: { ...pending, width: 12, height: 12 } },
+      });
+      expect(screen.getByTestId("next")).toBe(replacement);
+      expect(replacement).toBeVisible();
+      expect(onLoad).toHaveBeenCalledTimes(2);
+      expect(screen.queryByText("JD")).toBeNull();
+      expect(status.mock.calls).toEqual([["loading"], ["loaded"], ["loading"], ["loaded"]]);
+    });
+
+    it("cleans up interrupted exits and ignores retired requests and completions", async () => {
+      const pending = { uri: "https://example.test/next.png" };
+      const hidden = { includeHiddenElements: true };
+      const loaded = { nativeEvent: { source: { ...source, width: 12, height: 12 } } };
+      const failed = { nativeEvent: { error: "Could not load image" } };
+      const cleanup = jest.fn();
+      const onExit = jest.fn((_complete: () => void) => cleanup);
+      const onLoad = jest.fn();
+      const status = jest.fn();
+
+      function Test({ id, imageSource }: { id: string; imageSource: typeof source }) {
+        return (
+          <Avatar.Root>
+            <Avatar.Image
+              onExit={onExit}
+              onLoadingStatusChange={status}
+              render={<Image source={imageSource} testID={id} onLoad={onLoad} />}
+            />
+            <Avatar.Fallback>JD</Avatar.Fallback>
+          </Avatar.Root>
+        );
+      }
+
+      const { rerender, unmount } = await render(<Test id="first" imageSource={source} />);
+      const first = screen.getByTestId("first", hidden);
+      await fireEvent(first, "load", loaded);
+      const firstLoad = first.props.onLoad;
+      await rerender(<Test id="retired" imageSource={pending} />);
+      const retiredLoad = screen.getByTestId("retired", hidden).props.onLoad;
+      await rerender(<Test id="returning" imageSource={source} />);
+
+      const returning = screen.getByTestId("returning", hidden);
+      expect(returning).not.toBe(first);
+      expect(returning).not.toBeVisible();
+      expect(screen.queryByTestId("retired", hidden)).toBeNull();
+      expect(first).toHaveProp("data-ending-style", "");
+      expect(onExit).toHaveBeenCalledTimes(1);
+
+      await act(() => {
+        firstLoad(loaded);
+        retiredLoad({ nativeEvent: { source: { ...pending, width: 12, height: 12 } } });
+      });
+      expect(onLoad).toHaveBeenCalledTimes(1);
+      expect(status.mock.calls).toEqual([["loading"], ["loaded"], ["loading"]]);
+
+      await fireEvent(returning, "load", loaded);
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId("first", hidden)).toBeNull();
+      expect(screen.getByTestId("returning")).toBe(returning);
+      expect(returning).toHaveProp("data-starting-style", "");
+      expect(screen.queryByText("JD")).toBeNull();
+
+      const completeFirstExit = onExit.mock.calls[0][0];
+      await fireEvent(returning, "error", failed);
+      expect(returning).toHaveProp("data-ending-style", "");
+      expect(onExit).toHaveBeenCalledTimes(2);
+      await act(() => completeFirstExit());
+      expect(screen.getByTestId("returning", hidden)).toBe(returning);
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      expect(status.mock.calls).toEqual([
+        ["loading"],
+        ["loaded"],
+        ["loading"],
+        ["loaded"],
+        ["error"],
+      ]);
+
+      const completeSecondExit = onExit.mock.calls[1][0];
+      await unmount();
+      expect(cleanup).toHaveBeenCalledTimes(2);
+      await act(() => completeSecondExit());
+      expect(status).toHaveBeenCalledTimes(5);
+    });
+
     it("does not apply the not-loaded state attributes without keepMounted", async () => {
       const onLoadingStatusChange = jest.fn();
+      const onExit = jest.fn((_complete: () => void) => {});
       await render(
         <Avatar.Root>
           <Avatar.Image
             source={source}
             testID="image"
+            onExit={onExit}
             onLoadingStatusChange={onLoadingStatusChange}
           />
           <Avatar.Fallback>JD</Avatar.Fallback>
@@ -373,22 +582,30 @@ describe("<Avatar.Image />", () => {
       expect(image).toBeVisible();
       expect(image).not.toHaveProp("data-loading");
       expect(image).not.toHaveProp("data-error");
+      const staleLoad = image.props.onLoad;
       await deliverImageEvent("error");
-      expect(screen.queryByTestId("image", { includeHiddenElements: true })).toBeNull();
+      expect(screen.getByTestId("image", { includeHiddenElements: true })).toBe(image);
+      expect(image).toHaveProp("data-ending-style", "");
+      expect(image).not.toHaveProp("data-error");
+      expect(image).not.toHaveProp("data-loading");
       expect(screen.getByText("JD")).toBeVisible();
+      await act(() => staleLoad({ nativeEvent: { source: { ...source, width: 12, height: 12 } } }));
       expect(onLoadingStatusChange.mock.calls.map(([status]) => status)).toEqual([
         "loading",
         "loaded",
         "error",
       ]);
+      await act(() => onExit.mock.calls[0][0]());
+      expect(screen.queryByTestId("image", { includeHiddenElements: true })).toBeNull();
     });
 
     it("does not apply data-ending-style with keepMounted", async () => {
       const nextSource = { uri: "https://example.test/avatar-next.png" };
+      const onExit = jest.fn();
       function Test({ imageSource }: { imageSource: typeof source }) {
         return (
           <Avatar.Root>
-            <Avatar.Image keepMounted source={imageSource} testID="image" />
+            <Avatar.Image keepMounted source={imageSource} testID="image" onExit={onExit} />
             <Avatar.Fallback>JD</Avatar.Fallback>
           </Avatar.Root>
         );
@@ -402,6 +619,7 @@ describe("<Avatar.Image />", () => {
       expect(nextImage).toHaveProp("source", nextSource);
       expect(nextImage).not.toHaveProp("data-ending-style");
       expect(nextImage).toHaveProp("data-loading", "");
+      expect(onExit).not.toHaveBeenCalled();
     });
   });
 });

@@ -135,6 +135,7 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
       "<Avatar.Image /> › prop: keepMounted › does not override source props in a render callback",
       "<Avatar.Image /> › prop: keepMounted › resets the status when the source changes to an unloaded one",
       "<Avatar.Image /> › animations › triggers enter animation via data-starting-style when mounting",
+      "<Avatar.Image /> › animations › applies data-ending-style before unmount",
       "<Avatar.Image /> › animations › does not apply the not-loaded state attributes without keepMounted",
       "<Avatar.Image /> › animations › does not apply data-ending-style with keepMounted",
     ],
@@ -247,8 +248,10 @@ const avatarResiduals = {
       "The renderer verifies the complete native load-to-error status sequence, including fallback visibility during the new request. It cannot resolve a warm cache at first paint or reproduce synchronous HTMLImageElement.complete.",
     "animations › triggers enter animation via data-starting-style when mounting":
       "The load event reveals the same Image, and its starting state drives one React Native Animated opacity transition to completion. The HTML getAnimations inspection and actual device paint frames are outside the renderer.",
+    "animations › applies data-ending-style before unmount":
+      "The same Image retains its source and ending state until the caller's React Native Animated opacity transition completes. The upstream case runs outside jsdom and uses CSS keyframes. Actual native paint frames require an OS recording.",
     "animations › does not apply the not-loaded state attributes without keepMounted":
-      "The renderer checks that the loading probe and loaded Image have neither keepMounted-only attribute. Native currently removes the Image immediately on error, leaving no exit phase to inspect.",
+      "The renderer checks that the loading probe, loaded Image, and retained exit host have neither keepMounted-only attribute. Native uses its exit completion callback for the HTML CSS animation boundary.",
     "animations › does not apply data-ending-style with keepMounted":
       "The replacement Image has loading state and no exit phase. Source changes remount the native request host; this does not exercise browser same-element CSS animation behavior.",
   },
@@ -302,14 +305,7 @@ module.exports = {
       title: "<Avatar.Image /> › shows the image immediately for a cached src",
       status: "unported-behavior",
       reason:
-        "Only the native Image loader can establish warm-cache decode and delivery before the fallback's first visible frame. The renderer observes injected load events and provides no synchronous decoded-image snapshot.",
-    },
-    {
-      file: "src/avatar/image/AvatarImage.test.tsx",
-      title: "<Avatar.Image /> › animations › applies data-ending-style before unmount",
-      status: "unported-behavior",
-      reason:
-        "Native Avatar does not expose a completion barrier to retain the previous Image source and host after removal or error. Handling an old-source exit concurrently with a replacement Image request requires a separate retained host.",
+        "The pinned jsdom-only case simulates synchronous HTMLImageElement.complete. React Native Image.queryCache returns a Promise on iOS and Android and cannot report whether the new Image has painted. The first visible frame with a warm source and no fallback remains unverified.",
     },
     ...[
       "<Avatar.Image /> › prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration",

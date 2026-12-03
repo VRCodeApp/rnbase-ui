@@ -17,9 +17,9 @@ export default definePatch({
       );
       module.replace(
         "import from ../../internals/useOpenChangeComplete",
-        `import type { AvatarImageProps, AvatarImageState } from "./AvatarImage.tsx";
+        `import type { AvatarImageProps as SharedAvatarImageProps, AvatarImageState } from "./AvatarImage.tsx";
 
-export type { AvatarImageProps, AvatarImageState } from "./AvatarImage.tsx";`,
+export type { AvatarImageState } from "./AvatarImage.tsx";`,
       );
       module.remove(
         'import type { TransitionStatus } from "../../internals/useTransitionStatus" ;',
@@ -36,172 +36,246 @@ export type { AvatarImageProps, AvatarImageState } from "./AvatarImage.tsx";`,
   forwardedRef: React.ForwardedRef<HTMLImageElement>,
 ) `,
       );
-      {
-        const body = module.body("export const AvatarImage");
-        body.replace(
-          "const { className",
-          `const {
-    className,
-    render,
-    style,
-    keepMounted = false,
-    onLoadingStatusChange,
-    ...elementProps
-  } = componentProps;`,
-        );
-        body.before(
-          "const { setImageLoadingStatus",
-          `const { src, srcSet, crossOrigin, referrerPolicy } = elementProps;
+      const body = module.body("export const AvatarImage");
+      body.replace(
+        "const { className",
+        `const { render, keepMounted = false, onExit, onLoadingStatusChange } = componentProps;
+  const renderedProps = React.isValidElement<ImageProps>(render) ? render.props : undefined;
+  const { source, src, srcSet, crossOrigin, referrerPolicy } = {
+    ...(componentProps as AvatarImageProps & ImageProps),
+    ...renderedProps,
+  };
+  const hasSource = Boolean(source || src || srcSet || (keepMounted && render));
+  const sourceKey = JSON.stringify([source, src, srcSet, crossOrigin, referrerPolicy]);
 
-const { source } = elementProps as typeof elementProps & { source?: ImageProps["source"] };
-
-const renderedProps = React.isValidElement<ImageProps>(render) ? render.props : undefined;
-
-const resolvedSource = source ?? renderedProps?.source;
-
-const resolvedSrc = src ?? renderedProps?.src;
-
-const resolvedSrcSet = srcSet ?? renderedProps?.srcSet;
-
-const hasSource = Boolean(
-    resolvedSource || resolvedSrc || resolvedSrcSet || (keepMounted && render),
-  );
-
-const sourceKey = JSON.stringify([
-    resolvedSource,
-    resolvedSrc,
-    resolvedSrcSet,
-    crossOrigin,
-    referrerPolicy,
-  ]);
-
-const request = React.useMemo(() => ({ sourceKey }), [sourceKey]);`,
-        );
-        body.replace(
-          "const { setImageLoadingStatus",
-          "const { setImageLoadingStatus } = useAvatarRootContext();",
-        );
-        body.replace(
-          "const [ imageLoadingStatus",
-          `const [result, setResult] = React.useState<{
+  // Give every request its own key, including A -> B -> A. An earlier A may still be exiting.
+  const [request, setRequest] = React.useState(() => ({ sourceKey, key: 0 }));
+  if (request.sourceKey !== sourceKey) {
+    setRequest({ sourceKey, key: request.key + 1 });
+  }`,
+      );
+      body.replace(
+        "const { setImageLoadingStatus",
+        "const { setImageLoadingStatus } = useAvatarRootContext();",
+      );
+      body.replace(
+        "const [ imageLoadingStatus",
+        `const [result, setResult] = React.useState<{
     request: typeof request;
     status: ImageLoadingStatus;
   }>();
+  const status = result?.request === request ? result.status : hasSource ? "loading" : "error";
+  const visible = status === "loaded";
+  const enabled = keepMounted || (hasSource && status !== "error");
+  const currentRequest = React.useRef<typeof request | null>(enabled ? request : null);
+  const lastVisible = React.useRef<{ key: number; props: AvatarImageProps } | null>(null);
+  const [finishedExit, setFinishedExit] = React.useState<number>();
+  const previous = lastVisible.current;
+  const exiting = !visible && !keepMounted && onExit && previous && previous.key !== finishedExit
+    ? previous
+    : null;
 
-const currentRequest = React.useRef<typeof request | null>(request);
-
-const status = result?.request === request ? result.status : hasSource ? "loading" : "error";
-
-const notify = useStableCallback((nextStatus: ImageLoadingStatus) => {
+  const notify = useStableCallback((nextStatus: ImageLoadingStatus) => {
     onLoadingStatusChange?.(nextStatus);
     setImageLoadingStatus(nextStatus);
   });
 
-React.useLayoutEffect(() => {
-    currentRequest.current = request;
-    return () => {
-      currentRequest.current = null;
-    };
-  }, [request]);
+  React.useLayoutEffect(() => {
+    currentRequest.current = enabled ? request : null;
+    return () => { currentRequest.current = null; };
+  }, [enabled, request]);
 
-React.useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
+    if (visible) {
+      lastVisible.current = { key: request.key, props: componentProps };
+    } else if (!exiting) {
+      lastVisible.current = null;
+    }
+  }, [componentProps, exiting, request.key, visible]);
+
+  React.useLayoutEffect(() => {
     notify(status);
   }, [status, notify]);
 
-React.useLayoutEffect(() => () => setImageLoadingStatus("idle"), [setImageLoadingStatus]);
+  React.useLayoutEffect(() => () => setImageLoadingStatus("idle"), [setImageLoadingStatus]);
 
-function setStatus(nextStatus: ImageLoadingStatus) {
-    if (currentRequest.current === request) setResult({ request, status: nextStatus });
+  function isCurrent() {
+    return currentRequest.current === request;
   }
 
-const visible = status === "loaded";
+  function setStatus(nextStatus: ImageLoadingStatus) {
+    if (!isCurrent()) return;
+    if (!keepMounted && nextStatus === "error") currentRequest.current = null;
+    setResult((previousResult) =>
+      previousResult?.request === request && previousResult.status === nextStatus
+        ? previousResult
+        : { request, status: nextStatus },
+    );
+  }`,
+      );
+      body.remove(
+        "const isVisible",
+        "const { mounted",
+        "const imageRef",
+        "const initialCommitRef",
+        "useIsoLayoutEffect ( ( ) => { if ( !",
+        "const renderedStatusProps",
+        "const handleLoadingStatusChange",
+        "useIsoLayoutEffect ( ( ) => { if ( imageLoadingStatus",
+        "useIsoLayoutEffect ( ( ) => { return",
+        "useOpenChangeComplete ( { enabled",
+        "const state",
+        "const shouldRender",
+        "const sourceProps",
+        "if ( sizes !==",
+        "if ( srcSet !==",
+        "if ( src !==",
+        "const element",
+        "if ( ! shouldRender",
+      );
+      body.replace(
+        "return",
+        `return [
+    exiting && (
+      <NativeAvatarImageHost
+        key={exiting.key}
+        componentProps={exiting.props}
+        imageRef={forwardedRef}
+        status={status}
+        onExit={onExit}
+        onExitComplete={() => setFinishedExit(exiting.key)}
+      />
+    ),
+    enabled && exiting?.key !== request.key && (
+      <NativeAvatarImageHost
+        key={request.key}
+        componentProps={componentProps}
+        imageRef={exiting ? null : forwardedRef}
+        status={status}
+        isCurrent={isCurrent}
+        setStatus={setStatus}
+      />
+    ),
+  ];`,
+      );
+      module.remove("export interface AvatarImageState");
+      module.replace(
+        "export interface AvatarImageProps",
+        `export interface AvatarImageProps extends SharedAvatarImageProps {
+  /** Animate the outgoing image, then call complete to remove it. Return cleanup if needed. */
+  onExit?: ((complete: () => void) => void | (() => void)) | undefined;
+}
 
-const enabled = keepMounted || (hasSource && status !== "error");`,
-        );
-        body.remove(
-          "const isVisible",
-          "const { mounted",
-          "const imageRef",
-          "const initialCommitRef",
-          "useIsoLayoutEffect ( ( ) => { if ( !",
-          "const renderedStatusProps",
-          "const handleLoadingStatusChange",
-          "useIsoLayoutEffect ( ( ) => { if ( imageLoadingStatus",
-          "useIsoLayoutEffect ( ( ) => { return",
-          "useOpenChangeComplete ( { enabled",
-        );
-        body.replace(
-          "const state",
-          `const { mounted, setMounted, transitionStatus } = useTransitionStatus(visible);
+const probeStyle = { position: "absolute", width: 1, height: 1, opacity: 0 } as const;
 
-React.useLayoutEffect(() => {
-    if (!visible && mounted) setMounted(false);
-  }, [mounted, setMounted, visible]);
+interface NativeAvatarImageHostProps {
+  componentProps: AvatarImageProps;
+  imageRef: React.ForwardedRef<HTMLImageElement>;
+  status: ImageLoadingStatus;
+  isCurrent?: () => boolean;
+  setStatus?: (status: ImageLoadingStatus) => void;
+  onExit?: AvatarImageProps["onExit"];
+  onExitComplete?: () => void;
+}
 
-const state: AvatarImageState = {
-    imageLoadingStatus: status,
-    transitionStatus: visible ? transitionStatus : undefined,
-  };`,
-        );
-        body.replace(
-          "const shouldRender",
-          `const hiddenProbe = !visible && !keepMounted;
+function NativeAvatarImageHost({
+  componentProps,
+  imageRef,
+  status,
+  isCurrent,
+  setStatus,
+  onExit,
+  onExitComplete,
+}: NativeAvatarImageHostProps) {
+  const {
+    className,
+    render,
+    style,
+    keepMounted = false,
+    onExit: _onExit,
+    onLoadingStatusChange: _onLoadingStatusChange,
+    ...elementProps
+  } = componentProps;
+  const visible = status === "loaded";
+  const ending = onExit !== undefined;
+  const hiddenProbe = !visible && !ending && !keepMounted;
+  const { mounted, setMounted, transitionStatus } = useTransitionStatus(visible);
 
-const probeStyle = { position: "absolute", width: 1, height: 1, opacity: 0 } as const;`,
-        );
-        body.remove(
-          "const sourceProps",
-          "if ( sizes !==",
-          "if ( srcSet !==",
-          "if ( src !==",
-          "const element",
-          "if ( ! shouldRender",
-        );
-        body.replace(
-          "return",
-          `const renderImage: typeof render = typeof render === "function"
-    ? (props, state) => {
-        // Omitted host props should not erase values supplied by the render callback.
-        const definedProps = Object.fromEntries(
-          Object.entries(props).filter(([, value]) => value !== undefined),
-        ) as typeof props;
-        return render(definedProps, state);
+  React.useLayoutEffect(() => {
+    if (!visible && !ending && mounted) setMounted(false);
+  }, [ending, mounted, setMounted, visible]);
+
+  const runExit = useStableCallback(onExit);
+  const finishExit = useStableCallback(onExitComplete);
+  React.useLayoutEffect(() => {
+    if (!ending) return undefined;
+    let active = true;
+    const cleanup = runExit(() => {
+      if (active) {
+        active = false;
+        finishExit();
       }
-    : render;
+    });
+    return () => {
+      active = false;
+      cleanup?.();
+    };
+  }, [ending, finishExit, runExit]);
 
-  const element = useRenderElement(
+  const state: AvatarImageState = {
+    imageLoadingStatus: status,
+    transitionStatus: visible || ending ? transitionStatus : undefined,
+  };
+
+  function guardEvent<Event>(handler: ((event: Event) => void) | undefined) {
+    return handler && ((event: Event) => {
+      if (isCurrent?.()) handler(event);
+    });
+  }
+
+  let renderImage = render;
+  if (typeof render === "function") {
+    renderImage = (props, imageState) => {
+      // Omitted host props should not erase values supplied by the render callback.
+      const definedProps = Object.fromEntries(
+        Object.entries(props).filter(([, value]) => value !== undefined),
+      ) as typeof props;
+      return render(definedProps, imageState);
+    };
+  } else if (React.isValidElement<ImageProps>(render)) {
+    renderImage = React.cloneElement(render, {
+      onLoad: guardEvent(render.props.onLoad),
+      onError: guardEvent(render.props.onError),
+    });
+  }
+
+  return useRenderElement(
     "img",
     { className, render: renderImage, style: hiddenProbe ? probeStyle : style },
     {
-      ref: forwardedRef,
+      ref: imageRef,
       state,
-      enabled,
       props: [
         {
           "aria-hidden": !visible || undefined,
           "data-loading": keepMounted && status === "loading" ? "" : undefined,
           "data-error": keepMounted && status === "error" ? "" : undefined,
-          // The same Image performs the load and is revealed on success. A nonzero frame is
-          // required on iOS to start the native image request.
-          onLoad() {
-            setStatus("loaded");
-          },
-          onError() {
-            setStatus("error");
-          },
+          onLoad() { setStatus?.("loaded"); },
+          onError() { setStatus?.("error"); },
         },
         elementProps,
-        hiddenProbe ? { "aria-hidden": true } : undefined,
+        (props) => ({
+          ...props,
+          ...(hiddenProbe || ending ? { "aria-hidden": true } : undefined),
+          onLoad: guardEvent(props.onLoad),
+          onError: guardEvent(props.onError),
+        }),
       ],
       stateAttributesMapping,
     },
   );
-
-  // Keep request identity out of the callback props while replacing stale native Image hosts.
-  return element && <React.Fragment key={sourceKey}>{element}</React.Fragment>;`,
-        );
-      }
-      module.remove("export interface AvatarImageState", "export interface AvatarImageProps");
+}`,
+      );
     });
   },
 });
