@@ -292,6 +292,20 @@ describe("<Field.Root />", () => {
   });
 
   describe("prop: validate", () => {
+    it("publishes an imperative mount validation before any control registers", async () => {
+      function Example() {
+        const actions = React.useRef<Field.Root.Actions>(null);
+        React.useLayoutEffect(() => actions.current?.validate(), []);
+        return (
+          <Field.Root actionsRef={actions} validate={() => "Mount-time error"}>
+            <Field.Error testID="error" />
+          </Field.Root>
+        );
+      }
+      await render(<Example />);
+      expect(screen.getByTestId("error")).toHaveTextContent("Mount-time error");
+    });
+
     describe("async validation pending state", () => {
       it("retires a stale native error to neutral once the constraint passes again", async () => {
         const onSubmit = jest.fn((event: React.FormEvent) => event.preventDefault());

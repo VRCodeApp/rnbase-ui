@@ -310,16 +310,19 @@ export function NativeHardwareViewTarget({
   targetRef,
   onKeyDown,
   menuFocus = false,
-}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean }) {
+  imperativeFocus = false,
+}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean }) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [targets, setTargets] = React.useState<readonly NativeHardwareMenuTarget[]>(noTargets);
+  const pendingFocus = React.useRef<HTMLElement | null>(null);
+  const target = targets[0];
   React.useLayoutEffect(() => {
     if (!hasNativeHardwareMenu) {
       return;
     }
     const element = targetRef.current as HTMLElement | null;
     // A filtered menu's closed trigger still owns the return-focus command.
-    const tag = menuFocus || keys.length > 0 ? nativeHardwareMenuTag(element) : null;
+    const tag = menuFocus || imperativeFocus || keys.length > 0 ? nativeHardwareMenuTag(element) : null;
     setTargets((previous) => {
       if (element == null || tag == null) {
         return noTargets;
@@ -329,8 +332,41 @@ export function NativeHardwareViewTarget({
         : [{ element, tag, keys: none }];
     });
   });
+  React.useLayoutEffect(() => {
+    const element = targetRef.current as HTMLElement | null;
+    if (!imperativeFocus || !menuCommands || pendingFocus.current !== element) {
+      pendingFocus.current = null;
+    }
+    if (!imperativeFocus || !menuCommands || !element || nativeHardwareMenuTag(element) == null) {
+      return;
+    }
+    // Stock Fabric can leave View.focus() disabled. Retain the actual host ref
+    // and wait for the tagged native scope if focus is requested during mount.
+    const ownFocus = Object.getOwnPropertyDescriptor(element, "focus");
+    const focus = () => {
+      const scope = scopeRef.current;
+      if (!scope || target?.element !== element) {
+        pendingFocus.current = element;
+        return;
+      }
+      pendingFocus.current = null;
+      menuCommands.focusMenuTarget(scope, target.tag);
+    };
+    Object.defineProperty(element, "focus", { configurable: true, writable: true, value: focus });
+    if (pendingFocus.current === element && target?.element === element) {
+      focus();
+    }
+    return () => {
+      if (element.focus === focus) {
+        if (ownFocus) {
+          Object.defineProperty(element, "focus", ownFocus);
+        } else {
+          Reflect.deleteProperty(element, "focus");
+        }
+      }
+    };
+  });
   useMenuFocusRegistration(scopeRef, menuFocus ? targets : noTargets);
-  const target = targets[0];
   if (!hasNativeHardwareMenu || !HardwareScope || !target) {
     return children;
   }

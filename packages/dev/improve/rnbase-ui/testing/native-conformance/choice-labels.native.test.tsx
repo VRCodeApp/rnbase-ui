@@ -583,6 +583,29 @@ describe("<CheckboxGroup />", () => {
       },
     );
 
+    it("registers a generated child ID through a composed native render callback", async () => {
+      function CustomControl({ hostProps }: { hostProps: React.ComponentProps<typeof Pressable> }) {
+        return <Pressable {...hostProps} />;
+      }
+      await render(
+        <CheckboxGroup allValues={["apple", "pear"]}>
+          <Checkbox.Root parent testID="parent" />
+          <Checkbox.Root
+            value="apple"
+            testID="apple"
+            render={(props) => <CustomControl hostProps={props} />}
+          />
+          <Checkbox.Root value="pear" testID="pear" />
+        </CheckboxGroup>,
+      );
+      const apple = screen.getByTestId("apple").props.nativeID;
+      const pear = screen.getByTestId("pear").props.nativeID;
+      expect(apple).toEqual(expect.stringMatching(/\S/));
+      expect(pear).toEqual(expect.stringMatching(/\S/));
+      expect(apple).not.toBe(pear);
+      expect(screen.getByTestId("parent")).toHaveProp("aria-controls", `${apple} ${pear}`);
+    });
+
     it("implicit association", async () => {
       const change = jest.fn();
       await render(

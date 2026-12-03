@@ -326,7 +326,8 @@ export interface CheckboxRootProps extends Omit<SharedCheckboxRootProps, "inputR
   );
 
   const registerChildId = parentContext?.registerChildId;
-  const renderedId = (element as React.ReactElement<{ id?: string }>).props.id;
+  const renderedProps = (element as React.ReactElement<{ id?: string; nativeID?: string }>).props;
+  const renderedId = renderedProps.id ?? renderedProps.nativeID ?? id;
   React.useLayoutEffect(() => {
     if (registerChildId && !parent && value !== undefined && renderedId) {
       return registerChildId(value, renderedId);
@@ -339,6 +340,7 @@ export interface CheckboxRootProps extends Omit<SharedCheckboxRootProps, "inputR
       <NativeHardwareViewTarget
         keys={disabled ? noKeys : enterKey}
         targetRef={controlRef}
+        imperativeFocus={!disabled && !componentProps.hidden}
         onKeyDown={(event) => {
           const keyDown = (element.props as React.HTMLAttributes<HTMLElement>).onKeyDown;
           keyDown?.(event);

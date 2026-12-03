@@ -44,6 +44,10 @@ import type { NativeRadioInput } from "../../radio-group/RadioGroupContext.nativ
 
 import { useCompositeItem } from "../../internals/composite/item/useCompositeItem";
 
+import { useCompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
+
+import { NativeHardwareViewTarget } from "../../internals/NativeHardwareKeyScope.native";
+
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
@@ -61,6 +65,9 @@ import { REASONS } from "../../internals/reasons";`,
 import type { RadioRootProps as SharedRadioRootProps, RadioRootState } from "./RadioRoot.tsx";
 
 export type { RadioRootState } from "./RadioRoot.tsx";
+
+const radioArrowKeys = ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"] as const;
+const noKeys = [] as const;
 
 export interface RadioRootProps<Value = any> extends Omit<SharedRadioRootProps<Value>, "inputRef"> {
   inputRef?: React.Ref<HTMLButtonElement>;
@@ -230,6 +237,8 @@ const { compositeProps, compositeRef, index } = useCompositeItem({
     metadata,
   });
 
+const composite = useCompositeRootContext(true);
+
 const onClick = useStableCallback((event: React.MouseEvent) => {
     if (!isNativeEventPrevented(event)) {
       select(event);
@@ -298,7 +307,25 @@ const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel);`,
         );
         body.replace(
           "return",
-          "return <RadioRootContext.Provider value={state}>{element}</RadioRootContext.Provider>;",
+          `return (
+    <RadioRootContext.Provider value={state}>
+      <NativeHardwareViewTarget
+        keys={group && !disabled && !hidden ? radioArrowKeys : noKeys}
+        targetRef={controlRef}
+        imperativeFocus={!disabled && !hidden}
+        onKeyDown={(event) => {
+          const keyDown = (element.props as React.HTMLAttributes<HTMLElement>).onKeyDown;
+          keyDown?.(event);
+          // The Android bridge starts at the focused host, outside the composite's bubbling path.
+          if (!event.isPropagationStopped()) {
+            composite?.relayKeyboardEvent?.(event);
+          }
+        }}
+      >
+        {element}
+      </NativeHardwareViewTarget>
+    </RadioRootContext.Provider>
+  );`,
         );
       }
       module.remove("export interface RadioRootState", "export interface RadioRootProps");
