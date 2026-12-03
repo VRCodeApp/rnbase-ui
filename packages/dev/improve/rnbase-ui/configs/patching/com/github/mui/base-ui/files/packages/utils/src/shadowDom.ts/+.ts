@@ -1,8 +1,31 @@
-import { definePatch, editStatements } from "#patch";
+import { definePatch, editStatements, requireNode } from "#patch";
 
 export default definePatch({
-  nativeDeclaration(root) {
+  nativeRuntime(root) {
     return editStatements(root, (module) => {
+      module
+        .body("export function closest (")
+        .body("while ( current )")
+        .replace(
+          "if ( isElement ( current ) && current . matches",
+          `if (typeof current.matches === "function" && isElement(current) && current.matches(selector)) {
+      return current;
+    }`,
+        );
+    });
+  },
+
+  nativeDeclaration(root) {
+    const comment = requireNode(
+      root
+        .children()
+        .find(
+          (node) =>
+            node.is("comment") && node.text().includes("Finds the closest matching element"),
+        ),
+      "closest documentation",
+    );
+    const declaration = editStatements(root, (module) => {
       module.replace(
         "import from ../internals/nativeEventTypes.native.js",
         `import type { NativeHostRef } from './nativeHostTypes.js';
@@ -37,5 +60,12 @@ type Host = NativeHostRef<'div'>;`,
 }): Target | null;`,
       );
     });
+    return declaration.replace(
+      comment.text(),
+      `/**
+ * Delegates selectors to an available Element.matches method while walking the ancestry.
+ * Stock Fabric nodes have no selector matcher, so their ancestry yields null.
+ */`,
+    );
   },
 });

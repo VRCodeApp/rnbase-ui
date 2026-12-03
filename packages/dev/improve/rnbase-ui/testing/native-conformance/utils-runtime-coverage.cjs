@@ -65,21 +65,21 @@ const exceptions = {
   "shadowDom.test.ts": {
     "shadow DOM utilities › closest › finds an ancestor across nested shadow roots from a non-Element node":
       {
-        open: "Requires nested ShadowRoots, a DOM text node and selector matching.",
+        open: "Fabric text-node ancestry is available. The positive button selector across nested ShadowRoots requires a browser.",
       },
     "shadow DOM utilities › closest › follows the composed tree through slots": {
-      open: "Requires a slotted DOM element and ShadowRoot ancestry.",
+      open: "The slot-assigned ancestry and positive data-testid selector require browser slot and ShadowRoot APIs.",
     },
     "shadow DOM utilities › closest › returns null for a detached node instead of falling back to the document element":
       {
-        open: "Requires a detached Element and a CSS selector matching the document root.",
+        open: "The detached Fabric host terminates safely. The matching .match document-root control requires browser class and selector APIs.",
       },
     "shadow DOM utilities › closest › preserves native selector validation": {
-      open: "Requires a browser Element that validates CSS selectors.",
+      open: "The invalid [ selector exception requires Element.matches with a browser selector parser.",
     },
     "shadow DOM utilities › closest › finds an interactive ancestor outside a composed event target shadow root":
       {
-        open: "Requires pointer dispatch across a ShadowRoot and selector matching on its outer host.",
+        open: "The native event composed path has separate coverage. Pointer retargeting across a ShadowRoot and a positive outer button match require a browser.",
       },
     "shadow DOM utilities › getTarget › returns the composed-path target while the event is being dispatched":
       {
