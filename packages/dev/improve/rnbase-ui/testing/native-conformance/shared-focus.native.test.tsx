@@ -11,11 +11,15 @@ for (const mode of ["modal", "non-modal"]) {
     { Dialog },
     {
       fixtureTitle: `<Dialog.Popup /> › ${mode}`,
+      nativeFile: "shared-focus.native.test.tsx",
     },
   );
 }
 registerSharedHelper("src/menu/popup/MenuPopup.test.tsx", "popupFocusPropsTests", { Menu });
-registerSharedHelper("src/popover/popup/PopoverPopup.test.tsx", "popupFocusPropsTests", {
-  Popover,
-});
+registerSharedHelper(
+  "src/popover/popup/PopoverPopup.test.tsx",
+  "popupFocusPropsTests",
+  { Popover },
+  { nativeFile: "shared-focus.native.test.tsx" },
+);
 registerSharedHelper("src/select/popup/SelectPopup.test.tsx", "popupFocusPropsTests", { Select });
