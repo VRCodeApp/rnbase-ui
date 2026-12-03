@@ -192,25 +192,33 @@ const behaviorGaps = [
     "The assertion inspects the browser useAnchorPositioning shift middleware argument rootBoundary: layoutViewport. Native uses the window measurement and keyboard bounds in useNativeAnchoredLayout.",
     "<NavigationMenu.Positioner /> › uses the layout viewport",
   ),
-  ...native(
+  ...browser(
     "navigation-menu/positioner/NavigationMenuPositioner.test.tsx",
-    "Native supports an inline Positioner under NavigationMenu.Root without a Portal. That public native configuration renders successfully instead of throwing the web portal-context diagnostic.",
+    "The browser requires a Portal around the Positioner. The native Positioner supports placement inline under NavigationMenu.Root.",
     "<NavigationMenu.Positioner /> › throws a descriptive error when rendered outside <NavigationMenu.Portal>",
   ),
-  ...native(
+  ...browser(
     "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "The nested default popup must mount while the Positioner measures 250 by 220, with Popup sizing automatic. The native fixture needs to supply and observe that nested measurement without relying on CSS size variables.",
-    "<NavigationMenu.Root /> › nested menus › inline nested viewport › does not animate popup sizing when nested default content mounts during opening",
+    "Asserts explicit pointer-events CSS mutations and computed hit testing for a DOM list, its siblings or the document body during a top-level safe polygon traversal.",
+    ...inSuite(
+      "<NavigationMenu.Root /> › interactions",
+      "blocks pointer events on the list while traversing from a top-level trigger to the popup",
+      "reapplies top-level safePolygon pointer events after returning from the popup and switching triggers",
+      "keeps top-level safePolygon pointer events active when switching directly to a different trigger",
+      "clears top-level safePolygon pointer events on trigger pointerdown",
+      "scopes safePolygon pointer events to the document for a custom list element",
+      "blocks pointer events on sibling top-level triggers when opened through real hover",
+    ),
   ),
-  ...native(
+  ...browser(
     "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "The kept nested content must become visible when portaled and every intermediate fixed Popup height write must already be 220px. Native needs a commit-level measured style observer for the visibility and no-intermediate-size assertions.",
-    "<NavigationMenu.Root /> › nested menus › inline nested viewport › does not animate popup sizing when kept nested default content first moves into the portal",
+    "Manually focuses a generated DOM focus guard. The native viewport has no corresponding guard host.",
+    "<NavigationMenu.Root /> › tabbing › returns focus to the trigger when no viewport focus guard is rendered",
   ),
-  ...native(
+  ...browser(
     "navigation-menu/root/NavigationMenuRoot.test.tsx",
-    "The portable outcome is that the second content mutation becomes visible and placement advances from the 190px target to 260px during an interrupted resize. The original also observes CSS setProperty and automatic final Popup height.",
-    "<NavigationMenu.Root /> › nested menus › inline nested viewport › keeps inline mutation resize interruptible when content updates again mid-transition",
+    "Directly mutates the DOM hidden attribute to exercise MutationObserver. The adjacent native switching case verifies React-driven visibility and measured placement.",
+    "<NavigationMenu.Root /> › nested menus › inline nested viewport › updates popup sizing when a kept nested content hidden attribute changes",
   ),
   ...browser(
     "popover/root/PopoverRoot.test.tsx",

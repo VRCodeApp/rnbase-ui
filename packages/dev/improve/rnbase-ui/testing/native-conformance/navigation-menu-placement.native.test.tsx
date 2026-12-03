@@ -5,7 +5,7 @@ import { PortalHost } from "@rnbase-ui/react/host";
 import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { DeviceEventEmitter, Dimensions, StyleSheet, View } from "react-native";
-import { nativePointer, nativePublicHost } from "#overlay-fixture";
+import { nativeBubble, nativePointer, nativePublicHost } from "#overlay-fixture";
 
 type Node = ReturnType<typeof screen.getByTestId>;
 type PositionerProps = NavigationMenu.Positioner.Props;
@@ -25,6 +25,13 @@ function position() {
   return StyleSheet.flatten(screen.getByTestId("positioner").props.style);
 }
 
+function getLayoutDelivery() {
+  const onLayout = screen.getByTestId("positioner", includeHidden).props.onLayout;
+  return async (width: number, height: number) => {
+    await act(() => onLayout({ nativeEvent: { layout: { x: 0, y: 0, width, height } } }));
+  };
+}
+
 function Popup({ side, keepMounted }: Pick<PositionerProps, "side"> & { keepMounted?: boolean }) {
   return (
     <NavigationMenu.Portal keepMounted={keepMounted}>
@@ -40,10 +47,28 @@ function Popup({ side, keepMounted }: Pick<PositionerProps, "side"> & { keepMoun
   );
 }
 
-function ControlledNavigationMenu({ value }: { value: string | null }) {
+function ControlledNavigationMenu({
+  value,
+  keepMounted = true,
+  actionsRef,
+}: {
+  value: string | null;
+  keepMounted?: boolean;
+  actionsRef?: NavigationMenu.Root.Props["actionsRef"];
+}) {
   return (
     <PortalHost>
-      <NavigationMenu.Root value={value}>
+      <NavigationMenu.Root
+        value={value}
+        actionsRef={actionsRef}
+        onValueChange={
+          actionsRef
+            ? (next, details) => {
+                if (next == null) details.preventUnmountOnClose();
+              }
+            : undefined
+        }
+      >
         <NavigationMenu.List>
           {[1, 2].map((number) => (
             <NavigationMenu.Item key={number} value={`item-${number}`}>
@@ -65,7 +90,7 @@ function ControlledNavigationMenu({ value }: { value: string | null }) {
             </NavigationMenu.Item>
           ))}
         </NavigationMenu.List>
-        <Popup keepMounted />
+        <Popup side={actionsRef ? "top" : undefined} keepMounted={keepMounted} />
       </NavigationMenu.Root>
     </PortalHost>
   );
@@ -74,14 +99,28 @@ function ControlledNavigationMenu({ value }: { value: string | null }) {
 function TestInlineNestedNavigationMenu({
   keepMountedContent = false,
   dynamic = false,
+  initialContentStage = 0,
+  actionsRef,
 }: {
   keepMountedContent?: boolean;
   dynamic?: boolean;
+  initialContentStage?: number;
+  actionsRef?: NavigationMenu.Root.Props["actionsRef"];
 }) {
-  const [inserted, setInserted] = React.useState(false);
+  const [stage, setStage] = React.useState(initialContentStage);
   return (
     <PortalHost>
-      <NavigationMenu.Root>
+      <Button testID="outside">Outside</Button>
+      <NavigationMenu.Root
+        actionsRef={actionsRef}
+        onValueChange={
+          actionsRef
+            ? (value, details) => {
+                if (value == null) details.preventUnmountOnClose();
+              }
+            : undefined
+        }
+      >
         <NavigationMenu.List>
           <NavigationMenu.Item value="item-1">
             <NavigationMenu.Trigger testID="trigger-1">Item 1</NavigationMenu.Trigger>
@@ -99,10 +138,13 @@ function TestInlineNestedNavigationMenu({
                     >
                       {dynamic ? (
                         <>
-                          <Button testID="insert-content" onClick={() => setInserted(true)}>
+                          <Button
+                            testID="insert-content"
+                            onClick={() => setStage((current) => Math.min(current + 1, 2))}
+                          >
                             Insert content
                           </Button>
-                          {inserted && (
+                          {stage >= 1 && (
                             <View testID="extra-content">
                               <NavigationMenu.Link href="#nested-link-1">
                                 Nested Link 1
@@ -112,6 +154,16 @@ function TestInlineNestedNavigationMenu({
                               </NavigationMenu.Link>
                               <NavigationMenu.Link href="#nested-link-3">
                                 Nested Link 3
+                              </NavigationMenu.Link>
+                            </View>
+                          )}
+                          {stage >= 2 && (
+                            <View testID="extra-content-2">
+                              <NavigationMenu.Link href="#nested-link-4">
+                                Nested Link 4
+                              </NavigationMenu.Link>
+                              <NavigationMenu.Link href="#nested-link-5">
+                                Nested Link 5
                               </NavigationMenu.Link>
                             </View>
                           )}
@@ -150,10 +202,28 @@ function TestInlineNestedNavigationMenu({
   );
 }
 
-function TestNavigationMenuWithKeepMountedContent() {
+function TestNavigationMenuWithKeepMountedContent({
+  initiallyClosed = false,
+  onOpenChangeComplete,
+  keepHoverExit = false,
+}: {
+  initiallyClosed?: boolean;
+  onOpenChangeComplete?: NavigationMenu.Root.Props["onOpenChangeComplete"];
+  keepHoverExit?: boolean;
+} = {}) {
   return (
     <PortalHost>
-      <NavigationMenu.Root defaultValue="item-1">
+      <NavigationMenu.Root
+        defaultValue={initiallyClosed ? null : "item-1"}
+        onOpenChangeComplete={onOpenChangeComplete}
+        onValueChange={
+          keepHoverExit
+            ? (value, details) => {
+                if (value == null) details.preventUnmountOnClose();
+              }
+            : undefined
+        }
+      >
         <NavigationMenu.List>
           <NavigationMenu.Item value="item-1">
             <NavigationMenu.Trigger testID="trigger-product">Product</NavigationMenu.Trigger>
@@ -168,6 +238,45 @@ function TestNavigationMenuWithKeepMountedContent() {
             <NavigationMenu.Content keepMounted testID="learn-panel">
               <View style={{ width: 500, height: 180 }}>
                 <NavigationMenu.Link href="#learn">Learn panel</NavigationMenu.Link>
+              </View>
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+          {keepHoverExit && (
+            <NavigationMenu.Item>
+              <NavigationMenu.Link href="#top-level-link" testID="top-level-link">
+                Top-level link
+              </NavigationMenu.Link>
+            </NavigationMenu.Item>
+          )}
+        </NavigationMenu.List>
+        <Popup side="top" keepMounted={initiallyClosed} />
+      </NavigationMenu.Root>
+    </PortalHost>
+  );
+}
+
+function TestNavigationMenuRapidHoverSizing() {
+  const [expanded, setExpanded] = React.useState(false);
+  return (
+    <PortalHost>
+      <NavigationMenu.Root>
+        <NavigationMenu.List style={{ flexDirection: "row" }}>
+          <NavigationMenu.Item value="product">
+            <NavigationMenu.Trigger>Product</NavigationMenu.Trigger>
+            <NavigationMenu.Content>
+              <Button onClick={() => setExpanded(true)}>Expand Product</Button>
+              <View style={{ width: expanded ? 760 : 700, height: expanded ? 460 : 420 }}>
+                <NavigationMenu.Link href="#product">
+                  {expanded ? "Expanded product panel" : "Product panel"}
+                </NavigationMenu.Link>
+              </View>
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+          <NavigationMenu.Item value="solutions">
+            <NavigationMenu.Trigger>Solutions</NavigationMenu.Trigger>
+            <NavigationMenu.Content>
+              <View style={{ width: 500, height: 320 }}>
+                <NavigationMenu.Link href="#solutions">Solutions panel</NavigationMenu.Link>
               </View>
             </NavigationMenu.Content>
           </NavigationMenu.Item>
@@ -190,6 +299,88 @@ async function openInlineMenu() {
 }
 
 describe("<NavigationMenu.Trigger />", () => {
+  it("handles positioner width correctly", async () => {
+    await render(
+      <PortalHost>
+        <NavigationMenu.Root>
+          <NavigationMenu.List>
+            <NavigationMenu.Item>
+              <NavigationMenu.Trigger>noContent</NavigationMenu.Trigger>
+            </NavigationMenu.Item>
+            <NavigationMenu.Item>
+              <NavigationMenu.Trigger>withContent</NavigationMenu.Trigger>
+              <NavigationMenu.Content>
+                <NavigationMenu.Link href="#">Styling Base UI components</NavigationMenu.Link>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+          <Popup />
+        </NavigationMenu.Root>
+      </PortalHost>,
+    );
+    const empty = screen.getByRole("button", { name: "noContent" });
+    const populated = screen.getByRole("button", { name: "withContent" });
+    measureTrigger(empty, 30, 60);
+    measureTrigger(populated, 100, 60);
+
+    await nativePointer(populated, "pointerEnter", { pointerType: "mouse" });
+    await screen.findByRole("link", { name: "Styling Base UI components" });
+    await nativePointer(populated, "pointerLeave", { pointerType: "mouse" });
+    await nativePointer(empty, "pointerEnter", { pointerType: "mouse" });
+    await waitFor(() => expect(empty).toBeExpanded());
+    await nativePointer(empty, "pointerLeave", { pointerType: "mouse" });
+    await nativePointer(populated, "pointerEnter", { pointerType: "mouse" });
+    expect(await screen.findByRole("link", { name: "Styling Base UI components" })).toBeVisible();
+    await layoutPositioner(183, 18);
+    await waitFor(() => expect(position()).toMatchObject({ left: 48.5, top: 92 }));
+  });
+
+  async function checkRapidHoverSizing(expandProduct: boolean) {
+    const initialWindow = Dimensions.get("window");
+    await setWindow({ ...initialWindow, width: 1200, height: 1000 });
+    try {
+      await render(<TestNavigationMenuRapidHoverSizing />);
+      const product = screen.getByRole("button", { name: "Product" });
+      const solutions = screen.getByRole("button", { name: "Solutions" });
+      measureTrigger(product, 460, 630);
+      measureTrigger(solutions, 560, 630);
+
+      await nativePointer(product, "pointerEnter", { pointerType: "mouse" });
+      expect(await screen.findByText("Product panel")).toBeVisible();
+      const deliverProductLayout = getLayoutDelivery();
+      await deliverProductLayout(700, 420);
+      await waitFor(() => expect(position()).toMatchObject({ left: 150, top: 210 }));
+
+      if (expandProduct) {
+        await fireEvent.press(screen.getByRole("button", { name: "Expand Product" }));
+        expect(screen.getByText("Expanded product panel")).toBeVisible();
+        await deliverProductLayout(760, 460);
+        await waitFor(() => expect(position()).toMatchObject({ left: 120, top: 170 }));
+      }
+
+      await nativePointer(product, "pointerLeave", { pointerType: "mouse" });
+      await nativePointer(solutions, "pointerEnter", { pointerType: "mouse" });
+      expect(await screen.findByText("Solutions panel")).toBeVisible();
+      await layoutPositioner(500, 320);
+      await waitFor(() => expect(position()).toMatchObject({ left: 350, top: 310 }));
+      await deliverProductLayout(expandProduct ? 760 : 700, expandProduct ? 460 : 420);
+      expect(position()).toMatchObject({ left: 350, top: 310 });
+      expect(
+        StyleSheet.flatten(screen.getByTestId("popup-root").props.style)?.width,
+      ).toBeUndefined();
+    } finally {
+      await setWindow(initialWindow);
+    }
+  }
+
+  it("does not let a previously hovered trigger reapply popup sizes after a later switch", async () => {
+    await checkRapidHoverSizing(false);
+  });
+
+  it("does not let interrupted mutation resizing reapply popup sizes after a later switch", async () => {
+    await checkRapidHoverSizing(true);
+  });
+
   it("repositions the positioner when switching triggers via hover", async () => {
     await render(
       <PortalHost>
@@ -237,6 +428,56 @@ describe("<NavigationMenu.Trigger />", () => {
 
 describe("<NavigationMenu.Root />", () => {
   describe("prop: onValueChange", () => {
+    async function expectSizeRetainedOnExternalClose(keepMounted: boolean) {
+      const initialWindow = Dimensions.get("window");
+      await setWindow({ ...initialWindow, width: 1000, height: 800 });
+      try {
+        const actionsRef = React.createRef<NavigationMenu.Root.Actions>();
+        const { rerender } = await render(
+          <ControlledNavigationMenu
+            value="item-1"
+            keepMounted={keepMounted}
+            actionsRef={actionsRef}
+          />,
+        );
+        const trigger = screen.getByTestId("trigger-1");
+        measureTrigger(trigger, 420, 400);
+        await layoutPositioner(675, 220);
+        await waitFor(() => expect(position()).toMatchObject({ left: 122.5, top: 180 }));
+
+        // Request a caller-owned native exit. The controlled value still changes
+        // only when the owner supplies the new prop.
+        await act(() => actionsRef.current?.close());
+        expect(trigger).toBeExpanded();
+        await rerender(
+          <ControlledNavigationMenu
+            value={null}
+            keepMounted={keepMounted}
+            actionsRef={actionsRef}
+          />,
+        );
+        expect(trigger).toBeCollapsed();
+        expect(screen.getByTestId("popup-root")).toHaveProp("data-ending-style", "");
+        await layoutPositioner(0, 0);
+        expect(position()).toMatchObject({ left: 122.5, top: 180 });
+
+        await act(() => actionsRef.current?.unmount());
+        const popup = screen.queryByTestId("popup-root", includeHidden);
+        if (keepMounted) expect(popup).not.toBeVisible();
+        else expect(popup).toBe(null);
+      } finally {
+        await setWindow(initialWindow);
+      }
+    }
+
+    it("preserves popup size when controlled value closes externally", async () => {
+      await expectSizeRetainedOnExternalClose(false);
+    });
+
+    it("preserves popup size when controlled value closes externally with keepMounted portal", async () => {
+      await expectSizeRetainedOnExternalClose(true);
+    });
+
     it("clears activation direction when controlled value closes externally after switching triggers", async () => {
       const { rerender } = await render(<ControlledNavigationMenu value="item-1" />);
       const trigger1 = screen.getByTestId("trigger-1");
@@ -315,6 +556,165 @@ describe("<NavigationMenu.Root />", () => {
 
   describe("nested menus", () => {
     describe("inline nested viewport", () => {
+      it("does not animate popup sizing when nested default content mounts during opening", async () => {
+        await render(<TestInlineNestedNavigationMenu />);
+        const popup = await openInlineMenu();
+        await layoutPositioner(250, 120);
+        expect(screen.getByTestId("nested-popup-1")).toBeVisible();
+        await layoutPositioner(250, 220);
+        await waitFor(() => expect(position()).toMatchObject({ left: 65, top: 110 }));
+        expect(StyleSheet.flatten(popup.props.style)?.height).toBeUndefined();
+        expect(StyleSheet.flatten(popup.props.style)?.width).toBeUndefined();
+      });
+
+      it("does not animate popup sizing when kept nested default content first moves into the portal", async () => {
+        await render(<TestInlineNestedNavigationMenu keepMountedContent />);
+        expect(screen.getByTestId("nested-popup-1", includeHidden)).not.toBeVisible();
+        const popup = await openInlineMenu();
+        const viewport = screen.getByTestId("inline-nested-viewport");
+        const content = screen.getByTestId("nested-popup-1");
+        expect(viewport).toContainElement(content);
+        expect(content).toBeVisible();
+        await layoutPositioner(250, 120);
+        expect(StyleSheet.flatten(popup.props.style)?.height).toBeUndefined();
+        await layoutPositioner(250, 220);
+        await waitFor(() => expect(position()).toMatchObject({ left: 65, top: 110 }));
+        expect(StyleSheet.flatten(popup.props.style)?.height).toBeUndefined();
+      });
+
+      it("keeps inline mutation resize interruptible when content updates again mid-transition", async () => {
+        await render(<TestInlineNestedNavigationMenu dynamic initialContentStage={1} />);
+        const popup = await openInlineMenu();
+        await layoutPositioner(250, 220);
+        await waitFor(() => expect(position()).toMatchObject({ left: 65, top: 110 }));
+
+        await fireEvent.press(screen.getByTestId("insert-content"));
+        expect(screen.getByTestId("extra-content-2")).toBeVisible();
+        await layoutPositioner(250, 190);
+        await waitFor(() => expect(position()).toMatchObject({ left: 65, top: 140 }));
+        await layoutPositioner(250, 260);
+        await waitFor(() => expect(position()).toMatchObject({ left: 65, top: 70 }));
+        expect(StyleSheet.flatten(popup.props.style)?.height).toBeUndefined();
+      });
+
+      it("preserves the current size when an interrupted mutation temporarily measures zero", async () => {
+        await render(<TestInlineNestedNavigationMenu dynamic initialContentStage={1} />);
+        const popup = await openInlineMenu();
+        await layoutPositioner(250, 220);
+        await waitFor(() => expect(position()).toMatchObject({ left: 65, top: 110 }));
+
+        await fireEvent.press(screen.getByTestId("insert-content"));
+        expect(screen.getByTestId("extra-content-2")).toBeVisible();
+        await layoutPositioner(0, 0);
+        expect(position()).toMatchObject({ left: 65, top: 110 });
+        expect(StyleSheet.flatten(popup.props.style)?.height).toBeUndefined();
+        expect(StyleSheet.flatten(popup.props.style)?.width).toBeUndefined();
+      });
+
+      it("ignores the initial open size reset once a trigger switch has started", async () => {
+        const initialWindow = Dimensions.get("window");
+        await setWindow({ ...initialWindow, width: 1000, height: 800 });
+        try {
+          await render(<TestNavigationMenuWithKeepMountedContent initiallyClosed />);
+          const product = screen.getByTestId("trigger-product");
+          const learn = screen.getByTestId("trigger-learn");
+          measureTrigger(product, 380, 540);
+          measureTrigger(learn, 540, 540);
+
+          await fireEvent.press(product);
+          const deliverOpeningLayout = getLayoutDelivery();
+          await deliverOpeningLayout(675, 220);
+          await waitFor(() => expect(position()).toMatchObject({ left: 82.5, top: 320 }));
+          await fireEvent.press(learn);
+          await layoutPositioner(500, 180);
+          await waitFor(() => expect(position()).toMatchObject({ left: 330, top: 360 }));
+          await deliverOpeningLayout(675, 220);
+          expect(position()).toMatchObject({ left: 330, top: 360 });
+          expect(
+            StyleSheet.flatten(screen.getByTestId("popup-root").props.style)?.width,
+          ).toBeUndefined();
+        } finally {
+          await setWindow(initialWindow);
+        }
+      });
+
+      it("seeds the popup width from the exiting panel when reopening after hovering a top-level link", async () => {
+        const initialWindow = Dimensions.get("window");
+        await setWindow({ ...initialWindow, width: 1000, height: 800 });
+        try {
+          await render(<TestNavigationMenuWithKeepMountedContent initiallyClosed keepHoverExit />);
+          const product = screen.getByTestId("trigger-product");
+          const learn = screen.getByTestId("trigger-learn");
+          const link = screen.getByTestId("top-level-link");
+          measureTrigger(product, 380, 540);
+          measureTrigger(learn, 540, 540);
+          await nativePointer(product, "pointerEnter", { pointerType: "mouse" });
+          await waitFor(() => expect(product).toBeExpanded());
+          await layoutPositioner(675, 220);
+          await waitFor(() => expect(position()).toMatchObject({ left: 82.5, top: 320 }));
+          const exitingLayout = getLayoutDelivery();
+
+          await nativePointer(product, "pointerLeave", {
+            pointerType: "mouse",
+            relatedTarget: link,
+          });
+          await nativePointer(link, "pointerEnter", { pointerType: "mouse" });
+          await waitFor(() => expect(product).toBeCollapsed());
+          expect(screen.getByTestId("popup-root")).toHaveProp("data-ending-style", "");
+          expect(position()).toMatchObject({ left: 82.5, top: 320 });
+
+          await nativePointer(learn, "pointerEnter", { pointerType: "mouse" });
+          await waitFor(() => expect(learn).toBeExpanded());
+          await waitFor(() => expect(position()).toMatchObject({ left: 242.5, top: 320 }));
+          await layoutPositioner(500, 180);
+          await waitFor(() => expect(position()).toMatchObject({ left: 330, top: 360 }));
+          await exitingLayout(675, 220);
+          expect(position()).toMatchObject({ left: 330, top: 360 });
+        } finally {
+          await setWindow(initialWindow);
+        }
+      });
+
+      it("closes on the short exit path after switching content", async () => {
+        const onOpenChangeComplete = jest.fn();
+        await render(
+          <TestNavigationMenuWithKeepMountedContent
+            initiallyClosed
+            onOpenChangeComplete={onOpenChangeComplete}
+          />,
+        );
+        const product = screen.getByTestId("trigger-product");
+        const learn = screen.getByTestId("trigger-learn");
+        await fireEvent.press(product);
+        await fireEvent.press(learn);
+        expect(product).toBeCollapsed();
+        expect(learn).toBeExpanded();
+        const start = performance.now();
+        await nativeBubble(learn, "onKeyDown", { key: "Escape", nativeEvent: { key: "Escape" } });
+        expect(onOpenChangeComplete.mock.calls).toEqual([[false]]);
+        expect(performance.now() - start).toBeLessThan(325);
+        expect(learn).toBeCollapsed();
+      });
+
+      it("does not collapse auto-sized popup to zero on close if measurement temporarily returns 0", async () => {
+        const actionsRef = React.createRef<NavigationMenu.Root.Actions>();
+        await render(<TestInlineNestedNavigationMenu dynamic actionsRef={actionsRef} />);
+        const popup = await openInlineMenu();
+        await layoutPositioner(250, 120);
+        await waitFor(() => expect(position()).toMatchObject({ left: 65, top: 210 }));
+
+        const trigger = screen.getByTestId("trigger-1");
+        await nativeBubble(trigger, "onBlur", {
+          nativeEvent: { relatedTarget: nativePublicHost(screen.getByTestId("outside")) },
+        });
+        expect(trigger).toBeCollapsed();
+        expect(popup).toHaveProp("data-ending-style", "");
+        await layoutPositioner(0, 0);
+        expect(position()).toMatchObject({ left: 65, top: 210 });
+        await act(() => actionsRef.current?.unmount());
+        expect(screen.queryByTestId("popup-root", includeHidden)).toBe(null);
+      });
+
       it("updates popup sizing when inline nested content is inserted while active", async () => {
         await render(<TestInlineNestedNavigationMenu dynamic />);
         const popup = await openInlineMenu();

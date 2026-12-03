@@ -77,7 +77,7 @@ export interface NavigationMenuPositionerProps extends Omit<
         );
         body.replace(
           "const { open",
-          "const { open, activeTrigger, mounted, setPositionerElement } = useNavigationMenuRootContext();",
+          "const { open, displayedValue, activeTrigger, mounted, setPositionerElement } = useNavigationMenuRootContext();",
         );
         body.replace(
           "const { className",
@@ -112,7 +112,14 @@ export interface NavigationMenuPositionerProps extends Omit<
         );
         body.before(
           "const state",
-          `const { width, height } = useWindowDimensions();
+          `const sizeOwner = React.useMemo(() => ({ displayedValue, open }), [displayedValue, open]);
+  const currentSizeOwner = React.useRef<typeof sizeOwner | null>(null);
+  React.useLayoutEffect(() => {
+    currentSizeOwner.current = sizeOwner;
+    return () => { currentSizeOwner.current = null; };
+  }, [sizeOwner]);
+
+  const { width, height } = useWindowDimensions();
   const previousWindow = React.useRef({ width, height });
   const [instant, setInstant] = React.useState(open);
   const instantTimeout = useTimeout();
@@ -152,7 +159,14 @@ export interface NavigationMenuPositionerProps extends Omit<
     props: [
       {
         style: layout.style,
-        onLayout: layout.onLayout,
+        onLayout(event: Parameters<typeof layout.onLayout>[0]) {
+          const { width, height } = event.nativeEvent.layout;
+          // Ignore queued layout for the previous panel and preserve the measured
+          // size through a transient empty layout or an explicitly retained exit.
+          if (currentSizeOwner.current === sizeOwner && sizeOwner.open && (width > 0 || height > 0)) {
+            layout.onLayout(event);
+          }
+        },
         hidden: !mounted,
         "aria-hidden": !mounted || undefined,
       },

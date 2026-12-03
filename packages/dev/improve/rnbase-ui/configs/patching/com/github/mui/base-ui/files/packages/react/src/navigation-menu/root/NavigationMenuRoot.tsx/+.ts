@@ -107,6 +107,63 @@ function getMenuFocusOwner() {
     store = parent.store;
   }
   return store;
+}
+
+function pointerPosition(event: React.PointerEvent) {
+  const { clientX, clientY, pageX, pageY } = event.nativeEvent;
+  return { x: clientX ?? pageX, y: clientY ?? pageY };
+}
+
+function getInlineHoverPath(
+  trigger: HTMLElement,
+  viewport: HTMLElement,
+  event: React.PointerEvent,
+) {
+  const from = trigger.getBoundingClientRect?.();
+  const to = viewport.getBoundingClientRect?.();
+  if (!from?.width || !from.height || !to?.width || !to.height) {
+    return undefined;
+  }
+
+  const horizontalGap = Math.max(to.left - from.right, from.left - to.right);
+  const verticalGap = Math.max(to.top - from.bottom, from.top - to.bottom);
+  if (horizontalGap <= 0 && verticalGap <= 0) {
+    return undefined;
+  }
+
+  const horizontal = horizontalGap >= verticalGap;
+  const start = pointerPosition(event);
+  // Pointer coordinates are root-relative. Offsets on the trigger recover
+  // window coordinates when the native root has a nonzero window origin.
+  const { offsetX, offsetY } = event.nativeEvent;
+  const origin = {
+    x: Number.isFinite(offsetX) ? from.left + offsetX : start.x,
+    y: Number.isFinite(offsetY) ? from.top + offsetY : start.y,
+  };
+  if (!Number.isFinite(origin.x) || !Number.isFinite(origin.y)) {
+    return undefined;
+  }
+
+  const main = horizontal ? "x" : "y";
+  const cross = horizontal ? "y" : "x";
+  const edge = horizontal
+    ? to.left > from.right ? to.left : to.right
+    : to.top > from.bottom ? to.top : to.bottom;
+  const crossMin = horizontal ? to.top : to.left;
+  const crossMax = horizontal ? to.bottom : to.right;
+  const distance = edge - origin[main];
+  if (!distance) {
+    return undefined;
+  }
+
+  return (move: React.PointerEvent) => {
+    const point = pointerPosition(move);
+    const travel = (point[main] - start[main]) / distance;
+    const across = origin[cross] + point[cross] - start[cross];
+    return travel >= 0 && travel <= 1 &&
+      across >= origin[cross] + travel * (crossMin - origin[cross]) - 1 &&
+      across <= origin[cross] + travel * (crossMax - origin[cross]) + 1;
+  };
 }`,
       );
       module.ending(
@@ -154,6 +211,13 @@ const parentLayer = React.useContext(NativeOverlayContext);`,
         body.replace(
           "const closeReasonRef",
           `const hover = useTimeout();
+
+const moveThroughInlineGap = React.useRef<React.PointerEventHandler | null>(null);
+
+function clearHover() {
+  moveThroughInlineGap.current = null;
+  hover.clear();
+}
 
 const hoverOpenedAt = React.useRef<{ value: Value; time: number } | null>(null);
 
@@ -252,7 +316,9 @@ const registerTrigger = useStableCallback((itemValue: unknown, node: HTMLElement
       }
       return next;
     });
-  });`,
+  });
+
+const currentTrigger = useStableCallback((itemValue: unknown) => triggers.get(itemValue));`,
         );
         body.remove(
           "const [ popupElement",
@@ -290,7 +356,7 @@ const registerTrigger = useStableCallback((itemValue: unknown, node: HTMLElement
       if (eventDetails.isCanceled) {
         return;
       }
-      hover.clear();
+      clearHover();
       if (next == null) {
         hoverOpenedAt.current = null;
         setRetainOnClose(retain);
@@ -346,22 +412,45 @@ const dismiss = useDismiss(store, {
 });
 
 const cancelHover = useStableCallback(() => {
-    hover.clear();
+    clearHover();
     parent?.cancelHover();
   });
 
 const requestHover = useStableCallback<NavigationMenuRootContext<Value>["requestHover"]>(
     (next, event, leavePortal = false) => {
+      clearHover();
       if (next != null) {
         parent?.cancelHover();
       }
       const details = createChangeEventDetails(REASONS.triggerHover, event.nativeEvent);
-      hover.start(next == null ? closeDelay : open ? 0 : delay, () => {
+      const trigger = currentTrigger(next);
+      const complete = () => {
+        moveThroughInlineGap.current = null;
         // A child menu shares its ancestor's hover region even when portaled.
-        if (next != null || ownsHoveredMenu(store)) {
+        if (next == null ? ownsHoveredMenu(store) : trigger && currentTrigger(next) === trigger) {
           setValue(next, details);
         }
-      });
+      };
+      hover.start(next == null ? closeDelay : open ? 0 : delay, complete);
+
+      if (next == null && sharesParentFocusScope && activeTrigger && viewport &&
+          event.currentTarget === activeTrigger) {
+        const bridge = getInlineHoverPath(activeTrigger, viewport, event as React.PointerEvent);
+        if (bridge) {
+          moveThroughInlineGap.current = (move) => {
+            if (move.nativeEvent.pointerType !== "mouse" && move.nativeEvent.pointerType !== "pen") {
+              return;
+            }
+            const stillCrossing = bridge(move);
+            if (!stillCrossing) {
+              moveThroughInlineGap.current = null;
+            }
+            // A cursor still crossing the gap gets the upstream safe polygon's
+            // 40 ms idle window in addition to the menu's usual close delay.
+            hover.start(closeDelay + (stillCrossing ? 40 : 0), complete);
+          };
+        }
+      }
       if (next == null && leavePortal) {
         parent?.requestHover(null, event, true);
       }
@@ -507,6 +596,9 @@ const element = useRenderElement("nav", componentProps, {
           dismissNativeBack();
         },
         onBlur: handleBlur,
+        onPointerMove(event: React.PointerEvent) {
+          moveThroughInlineGap.current?.(event);
+        },
         onTouchStart: markTouch,
         onTouchEnd: markTouch,
       },

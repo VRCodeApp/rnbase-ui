@@ -4,7 +4,7 @@ import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
-import { TextInput, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
 import {
   nativeBubble,
   nativeOutsidePress,
@@ -85,6 +85,15 @@ function exposeHostContainment(container: Node) {
   });
 }
 
+async function deliverFocusOrder(from: string, ...targets: string[]) {
+  let previous = screen.getByTestId(from);
+  for (const id of targets) {
+    const next = screen.getByTestId(id);
+    await deliverFocus(next, previous);
+    previous = next;
+  }
+}
+
 async function moveByArrow(from: Node, to: Node, key: string) {
   const command = observeFocus(to);
   await keyboard(from, key);
@@ -103,10 +112,10 @@ async function mount(element: React.ReactElement) {
   return render(<PortalHost>{element}</PortalHost>);
 }
 
-function HostedPopup() {
+function HostedPopup({ side }: Pick<NavigationMenu.Positioner.Props, "side"> = {}) {
   return (
     <NavigationMenu.Portal>
-      <NavigationMenu.Positioner testID="top-level-positioner">
+      <NavigationMenu.Positioner side={side} testID="top-level-positioner">
         <NavigationMenu.Popup testID="popup-root">
           <NavigationMenu.Viewport />
         </NavigationMenu.Popup>
@@ -222,6 +231,102 @@ function Level({ level, children }: React.PropsWithChildren<{ level: 2 | 3 }>) {
   );
 }
 
+function NestedTabMenu({ lastPanel = false }: { lastPanel?: boolean }) {
+  const panels = lastPanel
+    ? [
+        {
+          value: "engineering-leads",
+          trigger: "nested-trigger-1",
+          label: "Engineering Leads",
+          content: "nested-popup-1",
+          links: [["releases", "Releases"]],
+        },
+        {
+          value: "startups",
+          trigger: "nested-trigger-2",
+          label: "Startups",
+          content: "nested-popup-2",
+          links: [
+            ["quick-start", "Quick start"],
+            ["menu", "Menu"],
+            ["last-link", "Select"],
+          ],
+        },
+      ]
+    : [
+        {
+          value: "developers",
+          trigger: "nested-trigger-developers",
+          label: "Developers",
+          content: "nested-popup-developers",
+          links: [
+            ["link-get-started", "Get started"],
+            ["link-composition", "Composition"],
+          ],
+        },
+        {
+          value: "design-systems",
+          trigger: "nested-trigger-design-systems",
+          label: "Design Systems",
+          content: "nested-popup-design-systems",
+          links: [
+            ["link-design-systems-styling", "Styling"],
+            ["accessibility", "Accessibility"],
+          ],
+        },
+        {
+          value: "engineering-leads",
+          trigger: "engineering-leads",
+          label: "Engineering Leads",
+          content: "nested-popup-engineering-leads",
+          links: [["releases", "Releases"]],
+        },
+      ];
+  return (
+    <NavigationMenu.Root testID="menu-root">
+      <NavigationMenu.List>
+        <NavigationMenu.Item value="item-1">
+          <FocusTrigger testID={lastPanel ? "trigger-1" : "trigger-product"}>Product</FocusTrigger>
+          <NavigationMenu.Content testID={lastPanel ? "popup-1" : "popup-product"}>
+            <NavigationMenu.Root
+              defaultValue={lastPanel ? "startups" : "developers"}
+              orientation={lastPanel ? "horizontal" : "vertical"}
+            >
+              <NavigationMenu.List>
+                {panels.map(({ value, trigger, label, content, links }) => (
+                  <NavigationMenu.Item key={value} value={value}>
+                    <FocusTrigger testID={trigger}>{label}</FocusTrigger>
+                    <NavigationMenu.Content testID={content}>
+                      {links.map(([id, name]) => (
+                        <FocusLink key={id} href={"#" + id} testID={"nested-" + id}>
+                          {name}
+                        </FocusLink>
+                      ))}
+                    </NavigationMenu.Content>
+                  </NavigationMenu.Item>
+                ))}
+              </NavigationMenu.List>
+              <NavigationMenu.Viewport />
+            </NavigationMenu.Root>
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+        <NavigationMenu.Item value="item-2">
+          <FocusTrigger testID={lastPanel ? "trigger-2" : "trigger-learn"}>Learn</FocusTrigger>
+          <NavigationMenu.Content>
+            <FocusLink href="#learn">Learn link</FocusLink>
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+      <HostedPopup />
+    </NavigationMenu.Root>
+  );
+}
+
+function exposeTabFlowContainment() {
+  exposeHostContainment(screen.getByTestId("menu-root"));
+  exposeHostContainment(screen.getByTestId("popup-root"));
+}
+
 describe("<NavigationMenu.List />", () => {
   it("stops vertical navigation keys from escaping the list", async () => {
     const handleKeyDown = jest.fn();
@@ -287,6 +392,78 @@ describe("<NavigationMenu.List />", () => {
 });
 
 describe("<NavigationMenu.Trigger />", () => {
+  it("handles focus and positioner height", async () => {
+    await mount(
+      <NavigationMenu.Root testID="menu-root">
+        <NavigationMenu.List>
+          <NavigationMenu.Item>
+            <FocusTrigger testID="overview">Overview</FocusTrigger>
+            <NavigationMenu.Content>
+              <FocusLink href="#" testID="quick-start">
+                Quick Start
+              </FocusLink>
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+          <NavigationMenu.Item>
+            <FocusTrigger testID="handbook">Handbook</FocusTrigger>
+            <NavigationMenu.Content>
+              <FocusLink href="#" testID="styling">
+                Styling Base UI components
+              </FocusLink>
+            </NavigationMenu.Content>
+            <NavigationMenu.Content>
+              <FocusLink href="#" testID="second-link">
+                Second Link
+              </FocusLink>
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+        <HostedPopup side="top" />
+      </NavigationMenu.Root>,
+    );
+    const overview = screen.getByTestId("overview");
+    const handbook = screen.getByTestId("handbook");
+    for (const [node, x] of [
+      [overview, 100],
+      [handbook, 220],
+    ] as const) {
+      const measure: ReturnType<typeof nativePublicHost>["measureInWindow"] = (receive) =>
+        receive(x, 100, 80, 32);
+      Object.defineProperty(nativePublicHost(node), "measureInWindow", {
+        configurable: true,
+        value: measure,
+      });
+    }
+
+    async function expectPositionerHeight(height: number) {
+      const positioner = screen.getByTestId("top-level-positioner");
+      await fireEvent.layout(positioner, { x: 0, y: 0, width: 183, height });
+      await waitFor(() => {
+        const position = StyleSheet.flatten(positioner.props.style);
+        expect(100 - position.top).toBeCloseTo(height);
+      });
+    }
+
+    await deliverFocus(overview);
+    await keyboard(overview, "ArrowDown");
+    await expectPositionerHeight(18);
+    exposeTabFlowContainment();
+    expectFocused(overview);
+    await deliverFocusOrder("overview", "quick-start", "overview");
+
+    await moveByArrow(overview, handbook, "ArrowRight");
+    await keyboard(handbook, "ArrowDown");
+    await expectPositionerHeight(36);
+    expect(screen.getByTestId("second-link")).toBeVisible();
+    expectFocused(handbook);
+    await deliverFocusOrder("handbook", "styling", "handbook");
+
+    await moveByArrow(handbook, overview, "ArrowLeft");
+    await keyboard(overview, "ArrowDown");
+    await expectPositionerHeight(18);
+    expectFocused(overview);
+  });
+
   function Overview() {
     return (
       <>
@@ -544,6 +721,65 @@ describe("<NavigationMenu.Root />", () => {
   });
 
   describe("tabbing", () => {
+    async function startTabFlow() {
+      await mount(
+        <>
+          <TextInput testID="first" />
+          <TestNavigationMenu focusTargets />
+          <TextInput testID="last" />
+        </>,
+      );
+      const trigger = screen.getByTestId("trigger-1");
+      await deliverFocus(trigger);
+      await fireEvent.press(trigger);
+      exposeTabFlowContainment();
+      expect(screen.getByTestId("popup-1")).toBeVisible();
+      expectFocused(trigger);
+      return trigger;
+    }
+
+    it("moves focus through the menu correctly", async () => {
+      const trigger = await startTabFlow();
+      const unsolicitedFocus = observeFocus(trigger);
+      await deliverFocusOrder("trigger-1", "link-1", "link-2", "trigger-2");
+      expect(trigger).toBeExpanded();
+      const nextTrigger = screen.getByTestId("trigger-2");
+      await fireEvent.press(nextTrigger);
+      expect(screen.getByTestId("popup-2")).toBeVisible();
+      await deliverFocusOrder("trigger-2", "link-3", "link-4", "link-3", "trigger-2", "trigger-1");
+      expectFocused(trigger);
+      expect(nextTrigger).toBeExpanded();
+      expect(unsolicitedFocus).not.toHaveBeenCalled();
+    });
+
+    it("closes the menu when tabbing forward out", async () => {
+      const trigger = await startTabFlow();
+      const unsolicitedFocus = observeFocus(trigger);
+      await deliverFocusOrder("trigger-1", "link-1", "link-2", "trigger-2");
+      expect(trigger).toBeExpanded();
+      await deliverFocusOrder("trigger-2", "last");
+      expect(screen.queryByTestId("popup-1")).toBe(null);
+      expect(unsolicitedFocus).not.toHaveBeenCalled();
+    });
+
+    it("returns to the last submenu item when shift+tabbing after tabbing out of it", async () => {
+      const trigger = await startTabFlow();
+      await deliverFocusOrder("trigger-1", "link-1", "link-2", "trigger-2", "link-2");
+      expectFocused(screen.getByTestId("link-2"));
+      expect(trigger).toBeExpanded();
+      expect(screen.getByTestId("trigger-2")).toBeCollapsed();
+    });
+
+    it("closes the menu when tabbing back out", async () => {
+      const trigger = await startTabFlow();
+      const unsolicitedFocus = observeFocus(trigger);
+      await deliverFocusOrder("trigger-1", "link-1", "trigger-1");
+      expect(trigger).toBeExpanded();
+      await deliverFocusOrder("trigger-1", "first");
+      expect(screen.queryByTestId("popup-1")).toBe(null);
+      expect(unsolicitedFocus).not.toHaveBeenCalled();
+    });
+
     it("closes after tabbing out of arbitrary tabbable content", async () => {
       await mount(
         <>
@@ -579,6 +815,53 @@ describe("<NavigationMenu.Root />", () => {
 
   describe("nested menus", () => {
     describe("inline nested viewport", () => {
+      it("tabs from the last link of the last nested panel to the next top-level trigger", async () => {
+        await mount(<NestedTabMenu lastPanel />);
+        await fireEvent.press(screen.getByTestId("trigger-1"));
+        exposeTabFlowContainment();
+        await deliverFocus(screen.getByTestId("nested-last-link"));
+        await deliverFocusOrder("nested-last-link", "trigger-2");
+        expect(screen.getByTestId("nested-popup-2")).toBeVisible();
+        expect(screen.getByTestId("nested-trigger-2")).toBeExpanded();
+      });
+
+      it("tabs between nested triggers and links without opening inactive panels", async () => {
+        await mount(<NestedTabMenu />);
+        await fireEvent.press(screen.getByTestId("trigger-product"));
+        exposeTabFlowContainment();
+        await deliverFocus(screen.getByTestId("nested-trigger-developers"));
+        await deliverFocusOrder(
+          "nested-trigger-developers",
+          "nested-link-get-started",
+          "nested-trigger-developers",
+          "nested-link-get-started",
+          "nested-link-composition",
+          "nested-trigger-design-systems",
+        );
+        expect(screen.queryByTestId("nested-popup-design-systems")).toBe(null);
+        await deliverFocusOrder("nested-trigger-design-systems", "engineering-leads");
+        expect(screen.queryByTestId("nested-popup-engineering-leads")).toBe(null);
+        expect(screen.getByTestId("nested-popup-developers")).toBeVisible();
+      });
+
+      it("returns to the last inline submenu item when shift+tabbing after leaving it", async () => {
+        await mount(<NestedTabMenu />);
+        const trigger = screen.getByTestId("trigger-product");
+        await deliverFocus(trigger);
+        await fireEvent.press(trigger);
+        exposeTabFlowContainment();
+        await deliverFocusOrder(
+          "trigger-product",
+          "nested-trigger-developers",
+          "nested-link-get-started",
+          "nested-link-composition",
+          "nested-trigger-design-systems",
+          "nested-link-composition",
+        );
+        expectFocused(screen.getByTestId("nested-link-composition"));
+        expect(screen.getByTestId("nested-trigger-developers")).toBeExpanded();
+      });
+
       it("allows arrow key navigation to submenu triggers", async () => {
         await mount(
           <TestNavigationMenu focusTargets>

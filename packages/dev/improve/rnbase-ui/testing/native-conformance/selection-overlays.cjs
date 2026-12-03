@@ -1144,6 +1144,56 @@ extendBehaviorCases(
   },
 );
 
+const navigationTabCases = [
+  ...cases(
+    "<NavigationMenu.Root /> › tabbing",
+    "moves focus through the menu correctly",
+    "closes the menu when tabbing forward out",
+    "returns to the last submenu item when shift+tabbing after tabbing out of it",
+    "closes the menu when tabbing back out",
+  ),
+  ...cases(
+    "<NavigationMenu.Root /> › nested menus › inline nested viewport",
+    "tabs from the last link of the last nested panel to the next top-level trigger",
+    "tabs between nested triggers and links without opening inactive panels",
+    "returns to the last inline submenu item when shift+tabbing after leaving it",
+  ),
+];
+const navigationResizeCases = cases(
+  "<NavigationMenu.Root /> › nested menus › inline nested viewport",
+  "does not animate popup sizing when nested default content mounts during opening",
+  "does not animate popup sizing when kept nested default content first moves into the portal",
+  "keeps inline mutation resize interruptible when content updates again mid-transition",
+  "preserves the current size when an interrupted mutation temporarily measures zero",
+  "ignores the initial open size reset once a trigger switch has started",
+  "seeds the popup width from the exiting panel when reopening after hovering a top-level link",
+  "closes on the short exit path after switching content",
+  "does not collapse auto-sized popup to zero on close if measurement temporarily returns 0",
+);
+const navigationCloseSizeCases = cases(
+  "<NavigationMenu.Root /> › prop: onValueChange",
+  "preserves popup size when controlled value closes externally",
+  "preserves popup size when controlled value closes externally with keepMounted portal",
+);
+const navigationTriggerSizeCases = cases(
+  "<NavigationMenu.Trigger />",
+  "handles positioner width correctly",
+  "does not let a previously hovered trigger reapply popup sizes after a later switch",
+  "does not let interrupted mutation resizing reapply popup sizes after a later switch",
+);
+const navigationHoverPathCases = cases(
+  "<NavigationMenu.Root /> › nested menus › inline nested viewport",
+  "scopes inline safePolygon pointer events to the submenu list while traversing to the viewport",
+  "keeps an inline submenu open while traversing toward a viewport on the %s",
+  "clears inline safePolygon pointer events when the pointer leaves the traversal path",
+  "keeps inline safePolygon pointer events when returning to the original trigger before traversing again",
+);
+const navigationTriggerHoverCases = cases(
+  "<NavigationMenu.Trigger />",
+  "releases the pointer-events lock on the list when the open trigger unmounts",
+  "releases the pointer-events lock when the pointer sweeps across a trigger without the menu opening",
+);
+
 const dedicatedCases = {
   "navigation-menu/list/NavigationMenuList.test.tsx": {
     "navigation-menu-keyboard.native.test.tsx": [
@@ -1156,11 +1206,13 @@ const dedicatedCases = {
       "<NavigationMenu.Trigger />",
       "opens a vertical menu with the mirrored arrow key in RTL mode",
       "keeps focus on the trigger when opened with %s",
+      "handles focus and positioner height",
     ),
-    "navigation-menu-placement.native.test.tsx": cases(
-      "<NavigationMenu.Trigger />",
-      "repositions the positioner when switching triggers via hover",
-    ),
+    "navigation-menu-placement.native.test.tsx": [
+      "<NavigationMenu.Trigger /> › repositions the positioner when switching triggers via hover",
+      ...navigationTriggerSizeCases,
+    ],
+    "navigation-menu-hover-requests.native.test.tsx": navigationTriggerHoverCases,
   },
   "navigation-menu/root/NavigationMenuRoot.test.tsx": {
     "navigation-menu-direction.native.test.tsx": cases(
@@ -1181,6 +1233,7 @@ const dedicatedCases = {
       "<NavigationMenu.Root /> › prop: disabled › does not open via keyboard when the trigger is disabled",
       "<NavigationMenu.Root /> › prop: actionsRef › keeps the opt-out when focus leaves the trigger during a manual exit",
       "<NavigationMenu.Root /> › tabbing › closes after tabbing out of arbitrary tabbable content",
+      ...navigationTabCases,
       ...cases(
         "<NavigationMenu.Root /> › nested menus › inline nested viewport",
         "allows arrow key navigation to submenu triggers",
@@ -1188,6 +1241,8 @@ const dedicatedCases = {
       ),
     ],
     "navigation-menu-placement.native.test.tsx": [
+      ...navigationCloseSizeCases,
+      ...navigationResizeCases,
       "<NavigationMenu.Root /> › prop: onValueChange › clears activation direction when controlled value closes externally after switching triggers",
       "<NavigationMenu.Root /> › prop: side › pins the popup to the right edge when side is %s so it grows leftward",
       ...cases(
@@ -1199,6 +1254,7 @@ const dedicatedCases = {
       ),
       "initial open › suppresses the positioner transition for the first frame while initially open",
     ],
+    "navigation-menu-hover-requests.native.test.tsx": navigationHoverPathCases,
   },
   "navigation-menu/root/NavigationMenuRootContext.test.ts": {
     "navigation-menu-context.native.test.tsx": cases(
@@ -1342,6 +1398,9 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "navigation-menu-hover-requests.native.test.tsx": {
+    "native hover request ownership › cancels an unopened trigger's request when the trigger unmounts": 1,
+  },
   "navigation-menu-keyboard.native.test.tsx": {
     "native inline submenu ownership › dismisses the submenu when pressing inside the parent panel": 1,
   },
@@ -1424,6 +1483,54 @@ for (const [file, titles] of Object.entries(navigationFocusResiduals)) {
       remaining:
         "The renderer delivers native focus and key events and observes component focus commands. Stock-host focus and physical key delivery still need device verification.",
     });
+  }
+}
+for (const { file, titles, remaining } of [
+  {
+    file: "root/NavigationMenuRoot.test.tsx",
+    titles: navigationTabCases,
+    remaining:
+      "The renderer delivers the focus sequence and checks menu ownership and visibility. Physical Tab and Shift+Tab traversal still need device verification.",
+  },
+  {
+    file: "trigger/NavigationMenuTrigger.test.tsx",
+    titles: ["<NavigationMenu.Trigger /> › handles focus and positioner height"],
+    remaining:
+      "Native verifies the actual focus command for arrow navigation and placement after 18- and 36-point layout samples. Physical Tab traversal and the browser's CSS height remain unverified by this fixture.",
+  },
+  {
+    file: "root/NavigationMenuRoot.test.tsx",
+    titles: navigationResizeCases,
+    remaining:
+      "Native verifies layout sample ordering, popup visibility and caller-owned exit where applicable. CSS size writes and Web Animations timing remain browser assertions.",
+  },
+  {
+    file: "root/NavigationMenuRoot.test.tsx",
+    titles: navigationCloseSizeCases,
+    remaining:
+      "Native requests caller-owned retention before the controlled prop changes and verifies measured placement until completion. The browser discovers an automatic exit animation.",
+  },
+  {
+    file: "trigger/NavigationMenuTrigger.test.tsx",
+    titles: navigationTriggerSizeCases,
+    remaining:
+      "Native verifies placement and rejects superseded native layout deliveries. Browser CSS width writes remain browser assertions.",
+  },
+  {
+    file: "root/NavigationMenuRoot.test.tsx",
+    titles: navigationHoverPathCases,
+    remaining:
+      "Native verifies measured pointer travel within the inline menu and timed dismissal. DOM pointer-event locks and physical pointer routing remain outside this renderer fixture.",
+  },
+  {
+    file: "trigger/NavigationMenuTrigger.test.tsx",
+    titles: navigationTriggerHoverCases,
+    remaining:
+      "Native verifies that the first panel closes or stays closed and a sibling can still open. DOM pointer-event locks and physical pointer routing remain outside this renderer fixture.",
+  },
+]) {
+  for (const title of titles) {
+    behaviorResiduals.push({ file: `src/navigation-menu/${file}`, title, remaining });
   }
 }
 behaviorResiduals.push({
