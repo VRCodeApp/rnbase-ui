@@ -1598,6 +1598,9 @@ const nativeContracts = {
     "<Radio.Root /> › preserves the Apple native label when the explicit label is blank": 1,
     "<RadioGroup /> › preserves explicit, Field.Label and Legend precedence while normalizing name overrides": 1,
   },
+  "field-registration.native.test.tsx": {
+    "<Field.Control /> native edit registration › submits the latest accepted edit from the active control": 1,
+  },
   "field-validation.native.test.tsx": {
     "<Field.Root /> › prop: validate › async validation pending state › reads the current native constraint when asynchronous validation settles": 1,
   },
