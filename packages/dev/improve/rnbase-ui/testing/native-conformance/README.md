@@ -169,9 +169,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `1a5f9802` passed 11,201 renderer tests across 752 suites. The audit matched 10,644 upstream product executions, 549 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `a5096f13` passed 11,204 renderer tests across 753 suites. The audit matched 10,645 upstream product executions, 551 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,281 upstream declarations, including 8,743 public and 538 private cases. Of these, 6,674 have complete native equivalents and 2,607 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,282 upstream declarations, including 8,744 public and 538 private cases. Of these, 6,674 have complete native equivalents and 2,608 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+On the iPhone simulator, Select now keeps the background page still during a trigger swipe when a touch-opened modal popup spans 380 of 390 points. A 240-point modal popup and a full-width nonmodal popup still allow the same swipe to scroll the page by about 93 points. A separate packed Form replay verifies that Space on a stock Toolbar submit button sends one submission on key-down and avoids a second submission on key-up. The HTML document lock and the browser form reset action remain separate. [Select offsets, threshold and nested controls](../device/select-ios-page-scroll/repair-report.md) · [Composite Form key sequence](composite-form-space.md)
 
 The stock native Slider now releases capture for the initiating pointer and ends a mouse drag when the primary button is released between move samples. The renderer recorded values 1 and 10 and ignored the subsequent move. The focus registry kept the one-point Button and Checkbox styled with the packed visuallyHidden exports ahead of their siblings. Six original useDismiss assertions exercise the native normalization function directly. The pointer and focus checks leave system delivery and traversal open. [Slider pointer delivery](slider-mouse-capture.native.test.tsx) · [Clipped focus candidates](tabbable-registry.native.test.tsx) · [Dismissal options](utility-use-dismiss.native.test.tsx)
 
@@ -275,7 +277,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          343 |                     460 |
+| Browser-only                             |          342 |                     459 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
