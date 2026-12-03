@@ -1180,6 +1180,7 @@ const navigationCloseSizeCases = cases(
 );
 const navigationAnimatedUnmount =
   "<NavigationMenu.Root /> › prop: actionsRef › unmounts immediately when called while the popup is closing";
+const navigationLayoutViewport = "<NavigationMenu.Positioner /> › uses the layout viewport";
 const navigationTriggerSizeCases = cases(
   "<NavigationMenu.Trigger />",
   "handles positioner width correctly",
@@ -1230,6 +1231,9 @@ const dedicatedCases = {
       "<NavigationMenu.List /> › stops vertical navigation keys from escaping the list",
       "<NavigationMenu.List /> › item removal › navigates from the focused trigger after an earlier item is removed",
     ],
+  },
+  "navigation-menu/positioner/NavigationMenuPositioner.test.tsx": {
+    "navigation-menu-placement.native.test.tsx": [navigationLayoutViewport],
   },
   "navigation-menu/trigger/NavigationMenuTrigger.test.tsx": {
     "navigation-menu-keyboard.native.test.tsx": cases(
@@ -1438,6 +1442,9 @@ const nativeContracts = {
     "native NavigationMenu exit › honors a controlled close request's manual hold after the native animation finishes": 1,
   },
   "navigation-menu-placement.native.test.tsx": {
+    "<NavigationMenu.Positioner /> › centers the popup when no keyboard occludes the window": 1,
+    "<NavigationMenu.Positioner /> › clips the layout-viewport shift to the caller's collision boundary": 1,
+    "<NavigationMenu.Positioner /> › still flips a bottom popup above the keyboard": 1,
     "native inline NavigationMenu.Positioner › positions a popup under the Root without a Portal": 1,
   },
   "navigation-menu-hover-requests.native.test.tsx": {
@@ -1593,6 +1600,12 @@ for (const { file, titles, remaining } of [
     behaviorResiduals.push({ file: `src/navigation-menu/${file}`, title, remaining });
   }
 }
+behaviorResiduals.push({
+  file: "src/navigation-menu/positioner/NavigationMenuPositioner.test.tsx",
+  title: navigationLayoutViewport,
+  remaining:
+    "Native measures placement using the window and an overlay keyboard. The literal browser useAnchorPositioning shift argument { rootBoundary: 'layoutViewport' } remains a browser assertion.",
+});
 behaviorResiduals.push({
   file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
   title:

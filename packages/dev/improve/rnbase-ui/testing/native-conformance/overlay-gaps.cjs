@@ -130,11 +130,6 @@ const behaviorGaps = [
   ),
   ...browser(
     "navigation-menu/positioner/NavigationMenuPositioner.test.tsx",
-    "The assertion inspects the browser useAnchorPositioning shift middleware argument rootBoundary: layoutViewport. Native uses the window measurement and keyboard bounds in useNativeAnchoredLayout.",
-    "<NavigationMenu.Positioner /> › uses the layout viewport",
-  ),
-  ...browser(
-    "navigation-menu/positioner/NavigationMenuPositioner.test.tsx",
     "The browser requires a Portal around the Positioner. The native Positioner supports placement inline under NavigationMenu.Root.",
     "<NavigationMenu.Positioner /> › throws a descriptive error when rendered outside <NavigationMenu.Portal>",
   ),

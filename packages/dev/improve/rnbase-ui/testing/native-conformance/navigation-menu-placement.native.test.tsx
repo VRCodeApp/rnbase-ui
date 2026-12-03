@@ -4,7 +4,7 @@ import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { DeviceEventEmitter, Dimensions, StyleSheet, View } from "react-native";
+import { DeviceEventEmitter, Dimensions, Keyboard, StyleSheet, View } from "react-native";
 import { nativeBubble, nativePointer, nativePublicHost } from "#overlay-fixture";
 
 type Node = ReturnType<typeof screen.getByTestId>;
@@ -32,10 +32,18 @@ function getLayoutDelivery() {
   };
 }
 
-function Popup({ side, keepMounted }: Pick<PositionerProps, "side"> & { keepMounted?: boolean }) {
+function Popup({
+  side,
+  collisionBoundary,
+  keepMounted,
+}: Pick<PositionerProps, "side" | "collisionBoundary"> & { keepMounted?: boolean }) {
   return (
     <NavigationMenu.Portal keepMounted={keepMounted}>
-      <NavigationMenu.Positioner side={side} testID="positioner">
+      <NavigationMenu.Positioner
+        side={side}
+        collisionBoundary={collisionBoundary}
+        testID="positioner"
+      >
         <NavigationMenu.Popup
           testID="popup-root"
           render={(props, state) => <View {...props} accessibilityValue={{ text: state.side }} />}
@@ -859,5 +867,77 @@ describe("native inline NavigationMenu.Positioner", () => {
     expect(screen.getByTestId("inline-popup")).toContainElement(
       screen.getByRole("link", { name: "Inline link" }),
     );
+  });
+});
+
+describe("<NavigationMenu.Positioner />", () => {
+  const window = { width: 320, height: 300, scale: 1, fontScale: 1 };
+  let initialWindow: ReturnType<typeof Dimensions.get>;
+
+  beforeEach(async () => {
+    initialWindow = Dimensions.get("window");
+    await setWindow(window);
+  });
+
+  afterEach(async () => {
+    await setWindow(initialWindow);
+  });
+
+  async function place({
+    keyboard = false,
+    side = "right",
+    collisionBoundary,
+  }: Pick<PositionerProps, "side" | "collisionBoundary"> & { keyboard?: boolean } = {}) {
+    jest
+      .spyOn(Keyboard, "metrics")
+      .mockReturnValue(keyboard ? { screenX: 0, screenY: 220, width: 320, height: 80 } : undefined);
+    await render(
+      <PortalHost>
+        <NavigationMenu.Root defaultValue="test">
+          <NavigationMenu.List>
+            <NavigationMenu.Item value="test">
+              <NavigationMenu.Trigger testID="trigger">Product</NavigationMenu.Trigger>
+              <NavigationMenu.Content>
+                <NavigationMenu.Link href="#product">Product link</NavigationMenu.Link>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+          <Popup side={side} collisionBoundary={collisionBoundary} />
+        </NavigationMenu.Root>
+      </PortalHost>,
+    );
+    measureTrigger(screen.getByTestId("trigger"), 70, 190);
+    await layoutPositioner(100, 60);
+  }
+
+  it("uses the layout viewport", async () => {
+    await place({ keyboard: true });
+
+    // The trigger center is at 206. Shifting at the keyboard edge would move the top to 155.
+    await waitFor(() => expect(position()).toMatchObject({ left: 150, top: 176 }));
+    expect(screen.getByTestId("popup-root")).toHaveProp("accessibilityValue", { text: "right" });
+    expect(screen.getByRole("link", { name: "Product link" })).toBeOnTheScreen();
+  });
+
+  it("centers the popup when no keyboard occludes the window", async () => {
+    await place();
+
+    await waitFor(() => expect(position()).toMatchObject({ left: 150, top: 176 }));
+  });
+
+  it("clips the layout-viewport shift to the caller's collision boundary", async () => {
+    await place({
+      keyboard: true,
+      collisionBoundary: { x: 0, y: 0, width: 320, height: 210 },
+    });
+
+    await waitFor(() => expect(position()).toMatchObject({ left: 150, top: 145 }));
+  });
+
+  it("still flips a bottom popup above the keyboard", async () => {
+    await place({ keyboard: true, side: "bottom" });
+
+    await waitFor(() => expect(position()).toMatchObject({ left: 60, top: 130 }));
+    expect(screen.getByTestId("popup-root")).toHaveProp("accessibilityValue", { text: "top" });
   });
 });

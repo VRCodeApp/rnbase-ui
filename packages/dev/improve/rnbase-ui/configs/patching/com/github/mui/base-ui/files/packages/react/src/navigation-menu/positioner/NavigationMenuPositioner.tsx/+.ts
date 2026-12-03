@@ -94,6 +94,7 @@ export interface NavigationMenuPositionerProps extends Omit<
     arrowPadding,
     sticky,
     disableAnchorTracking,
+    shift: { rootBoundary: "layoutViewport" },
     active: mounted,
   });`,
         );
