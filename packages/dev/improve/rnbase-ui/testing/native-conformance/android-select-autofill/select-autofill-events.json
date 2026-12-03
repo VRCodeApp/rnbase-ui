@@ -1,0 +1,18 @@
+{
+  "letters": {
+    "optionId": "b",
+    "triggerTag": 21
+  },
+  "country": {
+    "optionId": "CA",
+    "triggerTag": 21
+  },
+  "collision": {
+    "optionId": "US",
+    "triggerTag": 21
+  },
+  "emptyEarlierLabel": {
+    "optionId": "CA",
+    "triggerTag": 21
+  }
+}

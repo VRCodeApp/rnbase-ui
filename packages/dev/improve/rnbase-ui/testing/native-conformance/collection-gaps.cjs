@@ -33,8 +33,12 @@ function browserReason(file, title, body) {
     ) {
       return "Calling preventDefault on a DOM MouseEvent to suppress the browser's mousedown focus transfer.";
     }
-    if (title.includes(" › link handling › ")) {
-      return "HTML anchor activation uses the rendered anchor's href, including document fragments and the absence of href.";
+    if (
+      title.endsWith(
+        "clicking a hash link inside an item does not select and closes popup (anchor with #hash)",
+      )
+    ) {
+      return "The rendered HTML anchor activates a fragment in the current document. The native anchor opens scheme-qualified URIs and has no document-fragment action.";
     }
   }
   if (file.endsWith("/MenuFilterRoot.webkit.test.tsx")) {

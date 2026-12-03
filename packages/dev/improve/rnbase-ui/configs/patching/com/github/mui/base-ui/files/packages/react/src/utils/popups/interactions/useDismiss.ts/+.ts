@@ -93,8 +93,8 @@ const escape = useStableCallback((event?: KeyboardEvent) => {
     return details.isPropagationAllowed || escapeBubbles ? "bubble" : "dismissed";
   });
 
-const outside = useStableCallback((event: MouseEvent | TouchEvent, backdrop: boolean) => {
-    if (outsidePress === false || (backdropOnly && !backdrop)) {
+const outside = useStableCallback((event: MouseEvent | TouchEvent, modalBoundary: boolean) => {
+    if (outsidePress === false || (backdropOnly && !modalBoundary)) {
       return false;
     }
     if (typeof outsidePress === "function" && !outsidePress(event)) return false;

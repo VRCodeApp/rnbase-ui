@@ -7,9 +7,10 @@ import { PortalHost } from "@rnbase-ui/react/host";
 import { Input } from "@rnbase-ui/react/input";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Popover } from "@rnbase-ui/react/popover";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { Animated, Platform, Pressable, Text, TextInput, View } from "react-native";
 import {
+  deliverPressEvent,
   flushOverlayCloseFocus,
   internalBackdropBeside,
   measureNestedFixtureAnchor,
@@ -83,6 +84,90 @@ describe("<Popover.Root />", () => {
   describe.each(arrangements.map((arrangement) => ({ name: arrangement })))(
     "when using $name",
     ({ name: arrangement }) => {
+      describe("outside press event with backdrops", () => {
+        async function renderedDestination(veto = false) {
+          const container = React.createRef<React.ComponentRef<typeof PortalHost>>();
+          const change = jest.fn<void, [boolean, Popover.Root.ChangeEventDetails]>(
+            (_open, details) => {
+              if (veto) details.cancel();
+            },
+          );
+          const outsideClick = jest.fn();
+          await render(
+            <View>
+              <PortalHost testID="app-surface" onClick={outsideClick}>
+                <PortalHost ref={container} testID="destination">
+                  <View testID="outside" accessibilityRole="button" />
+                  <PortalHost testID="source">
+                    <PopoverArrangement
+                      arrangement={arrangement}
+                      rootProps={{ defaultOpen: true, onOpenChange: change }}
+                      portalProps={{ container }}
+                    >
+                      <View testID="inside" />
+                    </PopoverArrangement>
+                  </PortalHost>
+                </PortalHost>
+                <PortalHost testID="neighbor" />
+              </PortalHost>
+              <PortalHost testID="other-surface" />
+            </View>,
+          );
+          const source = within(screen.getByTestId("source"));
+          const destination = within(screen.getByTestId("destination"));
+          const [expanded, ...others] = source.getAllByRole("button", { expanded: true });
+          expect(others).toHaveLength(0);
+          const trigger = nativePublicHost(expanded!);
+          expect(source.queryByTestId("popover-popup", { includeHiddenElements: true })).toBeNull();
+          await placeNestedFixturePopover("Toggle", "popover-popup");
+          expect(destination.getByTestId("popover-popup")).toBeVisible();
+          await deliverPressEvent(destination.getByTestId("inside"), "Click", {});
+          await deliverPressEvent(screen.getByTestId("other-surface"), "Click", {});
+          await deliverPressEvent(screen.getByTestId("neighbor"), "Click", {});
+          expect(change).not.toHaveBeenCalled();
+          outsideClick.mockClear();
+          return { change, outsideClick, trigger };
+        }
+
+        async function verifyOutside(target: "outside" | "app-surface") {
+          const { change, outsideClick, trigger } = await renderedDestination();
+          const activation = {};
+          await deliverPressEvent(screen.getByTestId(target), "Click", activation);
+          expect(outsideClick).toHaveBeenCalledTimes(1);
+          expect(outsideClick.mock.lastCall?.[0].nativeEvent).toBe(activation);
+          expect(change).toHaveBeenCalledTimes(1);
+          const [open, details] = change.mock.calls[0]!;
+          expect(open).toBe(false);
+          expect(details.reason).toBe("outside-press");
+          expect(details.event).toBe(activation);
+          expect(details.trigger).toBe(trigger);
+          await waitFor(() =>
+            expect(
+              screen.queryByTestId("popover-popup", { includeHiddenElements: true }),
+            ).toBeNull(),
+          );
+        }
+
+        it("closing via outside press: works when clicking another element inside the same shadow root", () =>
+          verifyOutside("outside"));
+
+        it("closing via outside press: works when clicking outside the shadow root", () =>
+          verifyOutside("app-surface"));
+
+        it("preserves an open native popup after a vetoed activation on the enclosing host", async () => {
+          const { change, trigger } = await renderedDestination(true);
+          const activation = {};
+          await deliverPressEvent(screen.getByTestId("app-surface"), "Click", activation);
+          expect(change).toHaveBeenCalledTimes(1);
+          const [open, details] = change.mock.calls[0]!;
+          expect(open).toBe(false);
+          expect(details.event).toBe(activation);
+          expect(details.trigger).toBe(trigger);
+          expect(details.isCanceled).toBe(true);
+          expect(screen.getByTestId("popover-popup")).toBeVisible();
+        });
+      });
+
       describe("nested menu interactions", () => {
         async function renderSharedContainer(includeItem: boolean) {
           function SharedContainer() {

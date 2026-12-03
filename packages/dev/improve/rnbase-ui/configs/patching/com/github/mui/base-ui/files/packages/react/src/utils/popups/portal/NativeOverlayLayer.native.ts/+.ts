@@ -21,7 +21,7 @@ interface Layer {
   parent?: PopupInteractionStore | undefined;
   inheritPortalHost?: boolean | undefined;
   escape: (event?: KeyboardEvent) => "blocked" | "dismissed" | "bubble";
-  outside: (event: MouseEvent | TouchEvent, backdrop: boolean) => boolean;
+  outside: (event: MouseEvent | TouchEvent, modalBoundary: boolean) => boolean;
   outsideMousePhase?: () => "click" | "pointerdown";
   dismissOnTouchDrag?: boolean | undefined;
 }
@@ -168,6 +168,7 @@ export function dismissNativeOutside(
   event: MouseEvent | TouchEvent,
   backdrop?: { owner: PopupInteractionStore | undefined },
   insideStore?: PopupInteractionStore,
+  enclosingSurface = false,
 ) {
   let layer = getTopLayer();
   if (!layer || layer.store !== store || outsideTouches.has(event)) {
@@ -186,7 +187,8 @@ export function dismissNativeOutside(
   outsideTouches.add(event);
   while (layer && layer.store !== insideStore) {
     const appliedToBackdrop = Boolean(backdrop && (!owner || owner === layer.store));
-    if (!layer.outside(event, appliedToBackdrop) || layer.store === owner) break;
+    const modalBoundary = appliedToBackdrop || (enclosingSurface && layer.store === store);
+    if (!layer.outside(event, modalBoundary) || layer.store === owner) break;
     layer = layer.parent ? layers.get(layer.parent) : undefined;
   }
 }

@@ -211,36 +211,48 @@ const arrangements = [
   { name: "multiple detached triggers" },
 ] as const;
 
-async function outsideFixture(arrangement: (typeof arrangements)[number]["name"], modal: boolean) {
+async function outsideFixture(
+  arrangement: (typeof arrangements)[number]["name"],
+  modal: boolean,
+  enclosingHost = false,
+) {
   const onChange = jest.fn<ReturnType<OnChange>, Parameters<OnChange>>();
   const onBackgroundClick = jest.fn();
   const handle = Dialog.createHandle();
   const detached = arrangement !== "contained triggers";
+  const tree = hostTree(
+    ({ outer }) => (
+      <>
+        {detached && <Dialog.Trigger handle={handle}>Open detached</Dialog.Trigger>}
+        {arrangement === "multiple detached triggers" && (
+          <Dialog.Trigger handle={handle}>Open second</Dialog.Trigger>
+        )}
+        <Dialog.Root
+          defaultOpen
+          modal={modal}
+          handle={detached ? handle : undefined}
+          onOpenChange={onChange}
+        >
+          {!detached && <Dialog.Trigger>Open contained</Dialog.Trigger>}
+          <Dialog.Portal container={outer}>
+            {modal && !enclosingHost && <Dialog.Backdrop testID="user-backdrop" />}
+            <Dialog.Popup testID="dialog" initialFocus={false} finalFocus={false}>
+              <View testID="inside" style={{ height: 40 }} onClick={onBackgroundClick} />
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </>
+    ),
+    onBackgroundClick,
+  );
   await render(
-    hostTree(
-      ({ outer }) => (
-        <>
-          {detached && <Dialog.Trigger handle={handle}>Open detached</Dialog.Trigger>}
-          {arrangement === "multiple detached triggers" && (
-            <Dialog.Trigger handle={handle}>Open second</Dialog.Trigger>
-          )}
-          <Dialog.Root
-            defaultOpen
-            modal={modal}
-            handle={detached ? handle : undefined}
-            onOpenChange={onChange}
-          >
-            {!detached && <Dialog.Trigger>Open contained</Dialog.Trigger>}
-            <Dialog.Portal container={outer}>
-              {modal && <Dialog.Backdrop testID="user-backdrop" />}
-              <Dialog.Popup testID="dialog" initialFocus={false} finalFocus={false}>
-                <View testID="inside" style={{ height: 40 }} onClick={onBackgroundClick} />
-              </Dialog.Popup>
-            </Dialog.Portal>
-          </Dialog.Root>
-        </>
-      ),
-      onBackgroundClick,
+    enclosingHost ? (
+      <PortalHost testID="app-surface">
+        <View testID="app-control" accessibilityRole="button" />
+        {tree}
+      </PortalHost>
+    ) : (
+      tree
     ),
   );
   expect(popupAt("dialog", "outer")).toBeVisible();
@@ -250,6 +262,22 @@ async function outsideFixture(arrangement: (typeof arrangements)[number]["name"]
 describe("<Dialog.Root />", () => {
   describe.each(arrangements)("when using $name", ({ name }) => {
     describe("outside press event with backdrops", () => {
+      async function clickEnclosingHost(modal: boolean) {
+        const { onChange } = await outsideFixture(name, modal, true);
+        await deliver(screen.getByTestId("inner-background"), "Click");
+        if (modal) await deliver(screen.getByTestId("app-control"), "Click");
+        expect(onChange).not.toHaveBeenCalled();
+        const click = await deliver(screen.getByTestId("app-surface"), "Click");
+        expectChange(onChange, 0, false, "outside-press", click);
+        await waitFor(() => expectRemoved("dialog"));
+      }
+
+      it("closing via outside press: works when clicking outside the shadow root", () =>
+        clickEnclosingHost(false));
+
+      it("closing via outside press: works for a modal dialog when clicking outside the shadow root", () =>
+        clickEnclosingHost(true));
+
       it("closing via intentional outside press with user backdrop (modal=true): works when portaled into a shadow DOM", async () => {
         const { onChange } = await outsideFixture(name, true);
         const backdrop = within(screen.getByTestId("host-outer")).getByTestId("user-backdrop", {

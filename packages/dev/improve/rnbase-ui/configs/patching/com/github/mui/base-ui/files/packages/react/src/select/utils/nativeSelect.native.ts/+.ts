@@ -3,12 +3,15 @@ import { createModule } from "#patch";
 export default createModule(
   "Connect native option registration, activation and input modality to Select.",
   `import * as React from "react";
+import { findNodeHandle, Platform, requireNativeComponent, StyleSheet, UIManager, type NativeSyntheticEvent, type ViewProps } from "react-native";
+import { useIsoLayoutEffect } from "@base-ui/utils/useIsoLayoutEffect";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import type { CompositeMetadata } from "../../internals/composite/list/CompositeList";
 import { nativeCompositeOrder } from "../../internals/composite/list/compareNativeOrder.native";
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
-import { findItemIndex, findSelectionIndex } from "../../internals/itemEquality";
+import { compareItemEquality, findItemIndex, findSelectionIndex } from "../../internals/itemEquality";
+import { flattenLeafItems, stringifyAsLabel, stringifyAsValue } from "../../internals/resolveValueLabel";
 import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
 import { REASONS } from "../../internals/reasons";
 import type { HTMLProps } from "../../internals/types";
@@ -18,6 +21,105 @@ import { useSelectRootContext, useSelectSelectionContext } from "../root/SelectR
 import type { SelectStore } from "../store";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { measureNativeRect } from "../../internals/useNativeAnchoredLayout.native";
+
+interface AutofillOption {
+  id: string;
+  label: string;
+  value: unknown;
+}
+
+interface AutofillAttempt {
+  optionId: string;
+  triggerTag: number;
+}
+
+interface AutofillTargetProps extends ViewProps {
+  autofillConfiguration: { hint: string; ids: string[]; labels: string[]; locked: boolean; selected: number };
+  onSelectAutofill: (event: NativeSyntheticEvent<AutofillAttempt>) => void;
+}
+
+const autofillManager = "RnbaseSelectAutofill";
+const SelectAutofillTarget = Platform.OS === "android" && Platform.Version >= 26 &&
+  UIManager.hasViewManagerConfig?.(autofillManager)
+  ? requireNativeComponent<AutofillTargetProps>(autofillManager) : null;
+export const hasNativeSelectAutofill = SelectAutofillTarget !== null;
+
+export function NativeSelectAutofill({ triggerRef, disabled }: {
+  triggerRef: React.RefObject<HTMLElement | null>;
+  disabled: boolean;
+}) {
+  const store = useSelectRootContext();
+  const hint = store.useState("autoComplete")?.trim();
+  const items = store.useState("items");
+  const value = store.useState("selectedValue");
+  const multiple = store.useState("multiple");
+  const readOnly = store.useState("readOnly");
+  const valueAsString = store.useState("itemToStringValue");
+  const labelAsString = store.useState("itemToStringLabel");
+  const comparer = store.useState("isItemEqualToValue");
+  if (!hint || hint === "off" || !items) return null;
+
+  type Choice = { value: unknown; label: React.ReactNode; disabled?: boolean };
+  const catalog = Array.isArray(items) ? flattenLeafItems<Choice>(items) :
+    Object.entries(items).map(([key, label]): Choice => ({ value: key, label }));
+  const options: AutofillOption[] = [];
+  const identities = new Set<string>();
+  for (const item of catalog) {
+    if (item?.value == null || item.disabled) continue;
+    const id = stringifyAsValue(item.value, valueAsString);
+    if (!id || identities.has(id)) return null;
+    identities.add(id);
+    const label = typeof item.label === "string" && item.label.trim() ? item.label :
+      stringifyAsLabel(item.value, labelAsString) || id;
+    options.push({ id, label, value: item.value });
+  }
+  if (!options.length) return null;
+
+  // AutofillValue.forList carries only an index. A different catalog gets a new native view
+  // and AutofillId so an old dataset cannot select a different item at the same index.
+  const key = JSON.stringify([hint, options.map(({ id, label }) => [id, label])]);
+  return React.createElement(SelectAutofillRegistration, {
+    key, triggerRef, hint, options, store, locked: disabled || readOnly || multiple,
+    selected: options.findIndex((option) => compareItemEquality(option.value, value, comparer)),
+  });
+}
+
+function SelectAutofillRegistration({ triggerRef, hint, options, store, locked, selected }: {
+  triggerRef: React.RefObject<HTMLElement | null>;
+  hint: string;
+  options: AutofillOption[];
+  store: SelectStore;
+  locked: boolean;
+  selected: number;
+}) {
+  const mounted = React.useRef(false);
+  useIsoLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const onSelectAutofill = useStableCallback((event: NativeSyntheticEvent<AutofillAttempt>) => {
+    const { triggerTag, optionId } = event.nativeEvent;
+    const root = store.state;
+    if (!mounted.current || locked || root.disabled || root.readOnly || root.selectionMode === "multiple" ||
+        triggerTag !== findNodeHandle(triggerRef.current as unknown as React.Component | null)) return;
+    const option = options.find(({ id }) => id === optionId);
+    if (!option) return;
+    const registeredIndex = findItemIndex(store.context.valuesRef.current, option.value, root.isItemEqualToValue);
+    const registeredItem = store.context.listRef.current[registeredIndex];
+    if (registeredItem && selectItemDisabled(registeredItem)) return;
+    store.context.setValue(option.value, createChangeEventDetails(REASONS.none, event.nativeEvent as unknown as Event));
+  });
+  if (!SelectAutofillTarget) return null;
+  return React.createElement(SelectAutofillTarget, {
+    autofillConfiguration: { hint, locked, selected, ids: options.map(({ id }) => id), labels: options.map(({ label }) => label) },
+    style: StyleSheet.absoluteFill,
+    accessible: false,
+    focusable: false,
+    importantForAccessibility: "no-hide-descendants",
+    pointerEvents: "none",
+    onSelectAutofill,
+  });
+}
 
 const SELECTED_DELAY = 400;
 const DRAG_THRESHOLD = 8;

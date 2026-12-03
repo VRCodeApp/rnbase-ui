@@ -8,6 +8,7 @@ const menuFilterTail = require("#menu-filter-tail-catalog");
 const menuTabRows = require("#menu-tab-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
+const selectAutofill = require("#select-autofill-cases");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
 const selectFollowup = require("#select-followup-catalog");
@@ -2317,13 +2318,18 @@ const dedicatedCases = {
     ],
   },
   "combobox/item/ComboboxItem.test.tsx": {
+    "combobox-item-links.native.test.tsx": [
+      "<Combobox.Item /> › link handling › clicking a link inside an item does not select or close (anchor with href)",
+      "<Combobox.Item /> › link handling › clicking an anchor without href behaves like normal item (selects and closes)",
+    ],
     "combobox-virtualized.native.test.tsx": [
       "<Combobox.Item /> › keeps the input focused after selecting an item with touch",
       "<Combobox.Item /> › virtualized without explicit index › registers a rendered window at its filtered indexes",
       "<Combobox.Item /> › prop: index › updates the highlight on hover in a non-virtualized list",
     ],
   },
-  "select/root/SelectRoot.test.tsx": {
+  [selectAutofill.file]: {
+    ...selectAutofill.dedicated,
     "collection-form.native.test.tsx": [
       "<Select.Root /> › prop: itemToStringValue › uses itemToStringValue for form submission",
       "<Select.Root /> › prop: itemToStringValue › uses itemToStringValue for multiple selection form submission",
@@ -2433,6 +2439,7 @@ const nativeContracts = {
     "<Menu.Trigger /> › honors a canceled outside release without repeating its close request": 1,
   },
   ...comboboxAutofill.nativeContracts,
+  ...selectAutofill.nativeContracts,
   "menu-tab-boundary.native.test.tsx": {
     "retains the focused item when the Menu owner cancels the hardware Tab close": 1,
     "leaves the editor selected by the consumer during a hardware Tab dismissal focused": 1,
@@ -2446,6 +2453,14 @@ const nativeContracts = {
   },
   "combobox-modal-keyboard.native.test.tsx": {
     "does not trap a nonmodal popup or a popup with an external editor": 1,
+  },
+  "combobox-item-links.native.test.tsx": {
+    "<Combobox.Item /> › link handling › keeps option activation for an anchor with only a document fragment": 1,
+    "<Combobox.Item /> › link handling › activates the highlighted render callback anchor with the editor's Enter event": 1,
+    "<Combobox.Item /> › link handling › delegates the option's %s to the same anchor default once": 2,
+    "<Combobox.Item /> › link handling › honors %s on a controlled link's press and keeps the same option host": 2,
+    "<Combobox.Item /> › link handling › ignores presses when disabled by the %s": 2,
+    "<Combobox.Item /> › link handling › does not activate a link entered during a held trigger drag": 1,
   },
   [menuTabFixture]: {
     "<Menu.Root /> › keeps the trigger expanded when stock traversal focuses the popup without requesting a close": 1,
@@ -2619,6 +2634,7 @@ const behaviorGaps = [
         ...menuFilterTail.behaviorResiduals,
         ...autocompleteServerForm,
         ...comboboxAutofill.residuals,
+        ...selectAutofill.residuals,
       ].some((row) => row.file === file && row.title === title),
   ),
   ...comboboxBrowserGaps,
@@ -2669,7 +2685,18 @@ behaviorResiduals.push({
   remaining:
     "A separate stock host receives the mouse release inside the measured trigger rectangle. The public portal preserves the hover opening and consumes that release. Browser body dispatch, pseudo-element bounds and physical native retargeting remain open.",
 });
-behaviorResiduals.push(...autocompleteServerForm, ...comboboxAutofill.residuals);
+behaviorResiduals.push(
+  ...autocompleteServerForm,
+  ...comboboxAutofill.residuals,
+  ...selectAutofill.residuals,
+);
+behaviorResiduals.push({
+  file: "src/combobox/item/ComboboxItem.test.tsx",
+  title:
+    "<Combobox.Item /> › link handling › clicking a link inside an item does not select or close (anchor with href)",
+  remaining:
+    "The native option delegates a scheme-qualified URL to Linking.openURL. Resolution of the original relative href against a browser document and platform handling of the native URL are outside the renderer replay.",
+});
 for (const [file, cases] of Object.entries(menuNativeParts)) {
   behaviorResiduals.push(
     ...cases.map(({ title, remaining }) => ({ file: `src/${file}`, title, remaining })),

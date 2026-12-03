@@ -3475,6 +3475,8 @@ const dialogPortalTitles = [
     "<Dialog.Root /> › when using $name › outside press event with backdrops",
     "closing via intentional outside press with user backdrop (modal=true): works when portaled into a shadow DOM",
     "closing via outside press: works when clicking another element inside the same shadow root",
+    "closing via outside press: works when clicking outside the shadow root",
+    "closing via outside press: works for a modal dialog when clicking outside the shadow root",
   ),
   ...cases(
     "<Dialog.Root /> › closed shadow root",
@@ -3484,7 +3486,7 @@ const dialogPortalTitles = [
 ];
 
 // Expand the pinned describe.for and it.for tables independently of the native fixture.
-function dialogPortalRowTitles(node, title) {
+function portalRowTitles(node, title) {
   const keys = [...title.matchAll(/\$(\w+)/g)].map(([, name]) => name);
   let rows = [title];
   for (let call = node; call; call = call.parent) {
@@ -3512,14 +3514,14 @@ function dialogPortalRowTitles(node, title) {
     });
   }
   if (rows.some((row) => /\$\w+/.test(row))) {
-    throw new Error(`Unresolved Dialog portal label in ${title}`);
+    throw new Error(`Unresolved portal label in ${title}`);
   }
   return rows;
 }
 
 dedicatedCases[dialogPortalRoot][dialogPortalFixture] = dialogPortalTitles.map((title) => ({
   title,
-  parameterTitles: (node) => dialogPortalRowTitles(node, title),
+  parameterTitles: (node) => portalRowTitles(node, title),
 }));
 behaviorResiduals.push(
   ...dialogPortalTitles.map((title) => ({
@@ -3533,6 +3535,33 @@ behaviorResiduals.push(
 nativeContracts[dialogPortalFixture] = {
   "native Dialog portal destinations › keeps the parent open when the nested %s uses a sibling host": 3,
   "native Dialog portal destinations › leaves a Dialog open after another host receives background input (modal: %s)": 2,
+};
+
+const popoverPortalGroup =
+  "<Popover.Root /> › when using $name › outside press event with backdrops";
+const popoverPortalCases = cases(
+  popoverPortalGroup,
+  "closing via outside press: works when clicking another element inside the same shadow root",
+  "closing via outside press: works when clicking outside the shadow root",
+);
+dedicatedCases[popoverRootFile]["popover-interactions.native.test.tsx"].push(
+  ...popoverPortalCases.map((title) => ({
+    title,
+    parameterTitles: (node) => portalRowTitles(node, title),
+  })),
+);
+behaviorResiduals.push(
+  ...popoverPortalCases.map((title) => ({
+    file: `src/${popoverRootFile}`,
+    title,
+    remaining:
+      "An untyped native activation at the explicit portal destination or its enclosing app host dismisses once with the original event and expanded trigger. Native siblings stay isolated. DOM ShadowRoot retargeting, physical hit testing and OS dispatch remain open.",
+  })),
+);
+nativeContracts["popover-interactions.native.test.tsx"] = {
+  ...nativeContracts["popover-interactions.native.test.tsx"],
+  [popoverPortalGroup +
+  " › preserves an open native popup after a vetoed activation on the enclosing host"]: 3,
 };
 
 module.exports = {

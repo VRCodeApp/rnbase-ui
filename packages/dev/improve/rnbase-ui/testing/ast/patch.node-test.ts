@@ -149,14 +149,17 @@ void test("native patches distinguish executable syntax from comments and string
       assert.match(read(menuItem), /onMouseMove\(\) \{ return "nodeItemHover"; \}/);
       assert.match(read(menuTrigger), /useEffect\(\(\) => 'doc\.addEventListener', \[\]\)/);
       assert.doesNotMatch(read(menuTrigger), /addEventListener\('mouseup'/);
-      assert.match(read(select), /\/\* example autoComplete, \*\/\s*\/\* kept binding note \*\//);
+      assert.match(
+        read(select),
+        /\/\* example autoComplete, \*\/\s*autoComplete \/\* kept binding note \*\/,/,
+      );
       assert.match(
         read(select),
         /validationMode,\s+\/\* trailing binding note \*\/\s+\} = useFieldRootContext/,
       );
       assert.doesNotMatch(
         read(select),
-        /\n\s+autoComplete\s+\/\*|\n\s+setValidityData\s+\/\*|form validation|getValidationProps\(disabled|removed with expression/,
+        /\n\s+setValidityData\s+\/\*|form validation|getValidationProps\(disabled|removed with expression/,
       );
       assert.match(read(select), /<input data-message='getValidationProps' \/>/);
       assert.match(read(dialog), /const element = \/\* keep label anchor \*\/ useRenderElement/);

@@ -66,6 +66,8 @@
     "#selection": "./selection.cjs",
     "#select-keyboard-fixture": "./select-keyboard-fixture.jsx",
     "#select-aligned-resizing-catalog": "./select-aligned-resizing-catalog.cjs",
+    "#select-autofill-cases": "./select-autofill-cases.cjs",
+    "#select-autofill-events": "./android-select-autofill/select-autofill-events.json",
     "#select-followup-catalog": "./select-followup-catalog.cjs",
     "#select-keyboard-source": "./select-keyboard-source.cjs",
     "#select-scroll-fixture": "./select-scroll-fixture.jsx",
