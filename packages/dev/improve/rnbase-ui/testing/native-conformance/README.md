@@ -59,7 +59,7 @@ node --test packages/dev/improve/rnbase-ui/testing/native-conformance/parameter-
 
 The [Dialog portal fixture](dialog-portal-containers.native.test.tsx) replays the 15 pinned parent-preservation rows across modal Dialog, non-modal Dialog and AlertDialog. The three sibling-host controls add a destination distinct from both the parent and the default root. Trigger and Close requests receive the original native payload, and closing the child preserves the mounted parent and its sibling. The fixture also checks the user backdrop and in-destination background across all three trigger arrangements, and a pointerless activation on the in-destination background.
 
-The renderer delivers the stock host click, pointer and press callbacks. Input at an independent PortalHost reaches that host's background without dismissing the other host's Dialog. The two originals that click `document.body` outside the ShadowRoot remain browser coverage, along with shadow retargeting and the closed-root commit timing. Physical hit testing and dispatch remain unverified.
+An activation delivered directly to an enclosing app surface closes the nested modal or non-modal Dialog once. A background control still leaves the modal open. Across all three Popover trigger arrangements, activation at the explicit destination or its enclosing surface reports the expanded trigger and the original native event. A canceled request keeps the popup open, and input in an independent host leaves it alone. ShadowRoot retargeting, closed-root commit timing and physical input delivery remain open. [Popover tests](popover-interactions.native.test.tsx)
 
 ### Shared popup completion
 

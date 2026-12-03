@@ -17,15 +17,6 @@ const behaviorGaps = [
   ),
   ...browser(
     "dialog/root/DialogRoot.test.tsx",
-    "Uses document.body as an outside target for a popup rendered in another DOM tree. The native fixture observes background input at the other mounted PortalHosts and confirms that dismissal is scoped to the destination. A native modal dismisses from its own backdrop.",
-    ...inSuite(
-      "<Dialog.Root /> › when using $name › outside press event with backdrops",
-      "closing via outside press: works when clicking outside the shadow root",
-      "closing via outside press: works for a modal dialog when clicking outside the shadow root",
-    ),
-  ),
-  ...browser(
-    "dialog/root/DialogRoot.test.tsx",
     "Asserts ownership and release of documentElement and body CSS overflow locks.",
     ...inSuite(
       "<Dialog.Root /> › external scroll lock handoff",
@@ -112,15 +103,6 @@ const behaviorGaps = [
       "<NavigationMenu.Root /> (Safari)",
       "blocks top-level pointer events for hover-open menus",
       "keeps nested safePolygon pointer events scoped on WebKit",
-    ),
-  ),
-  ...browser(
-    "popover/root/PopoverRoot.test.tsx",
-    "Uses a DOM ShadowRoot and retargeted composed pointer paths across its boundary.",
-    ...inSuite(
-      "<Popover.Root /> › when using $name › outside press event with backdrops",
-      "closing via outside press: works when clicking another element inside the same shadow root",
-      "closing via outside press: works when clicking outside the shadow root",
     ),
   ),
   ...browser(

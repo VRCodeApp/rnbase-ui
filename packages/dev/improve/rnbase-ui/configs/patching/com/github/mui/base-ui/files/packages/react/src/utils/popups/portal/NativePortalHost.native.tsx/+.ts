@@ -62,6 +62,7 @@ type AcceptedFocusListener = (
 
 function createDestination() {
   const slots = new Map<string, PortalEntry>();
+  const childHosts = new Set<(store: PopupInteractionStore) => boolean>();
   const listeners = new Set<() => void>();
   const inputListeners = new Set<(input: PortalInput) => void>();
   const pointerReleases = new WeakMap<object, PointerRelease>();
@@ -114,6 +115,17 @@ function createDestination() {
       };
     },
     snapshot: () => entries,
+    containsStore(store: PopupInteractionStore): boolean {
+      if (entries.some((entry) => entry.store === store)) return true;
+      for (const contains of childHosts) {
+        if (contains(store)) return true;
+      }
+      return false;
+    },
+    attachChild(contains: (store: PopupInteractionStore) => boolean) {
+      childHosts.add(contains);
+      return () => { childHosts.delete(contains); };
+    },
     watchNextMouseRelease(listener: PointerRelease) {
       nextMouseReleases.add(listener);
       return () => { nextMouseReleases.delete(listener); };
@@ -211,6 +223,8 @@ export function useAcceptedNativePortalFocusOut(
 }
 
 const hostListeners = new Set<() => void>();
+// Capture visits every enclosing host. Only the nearest one can act for a nested destination.
+const clickDestinations = new WeakMap<object, PortalDestination>();
 const portalEvents = new WeakMap<object, PopupInteractionStore>();
 const backdropTouches = new WeakSet<object>();
 
@@ -292,7 +306,12 @@ export const PortalHost = React.forwardRef(function PortalHost(
   }: PortalHostProps,
   ref: React.ForwardedRef<PortalHostHandle>,
 ) {
+  const parentDestination = React.useContext(NativePortalDestinationContext);
   const [destination] = React.useState(createDestination);
+  React.useLayoutEffect(
+    () => parentDestination?.attachChild(destination.containsStore),
+    [parentDestination, destination],
+  );
   const entries = React.useSyncExternalStore(destination.subscribe, destination.snapshot);
   const openModal = entries.findLastIndex((entry) => entry.modal);
   const focusScope = React.useRef<NativeOverlayFocusScope>({
@@ -330,7 +349,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
     release: "pending" | "blocked" | "completed";
   } | null>(null);
   const releases = React.useRef(new WeakMap<object, PointerRelease>());
-  const clickLayers = React.useRef(new WeakMap<object, DismissalLayer>());
+  const clickLayers = React.useRef(new WeakMap<object, {
+    layer: NonNullable<DismissalLayer>;
+    throughChild: boolean;
+  }>());
 
   function hostedLayer() {
     const hosted = destination.snapshot();
@@ -412,12 +434,14 @@ export const PortalHost = React.forwardRef(function PortalHost(
 
   function handleClickCapture(event: PortalClick) {
     onClickCapture?.(event);
+    clickDestinations.set(event.nativeEvent, destination);
     const sample = event.nativeEvent as Partial<PointerEvent["nativeEvent"]>;
     if (sample.pointerType != null || sample.pointerId != null ||
         pointer.current?.release === "pending" || touch.current) return;
     pointer.current = null;
-    const layer = hostedLayer();
-    if (layer) clickLayers.current.set(event.nativeEvent, layer);
+    const direct = hostedLayer();
+    const layer = direct ?? getNativeDismissalLayer(destination.containsStore);
+    if (layer) clickLayers.current.set(event.nativeEvent, { layer, throughChild: !direct });
   }
 
   function handleClick(event: PortalClick) {
@@ -431,15 +455,20 @@ export const PortalHost = React.forwardRef(function PortalHost(
     // Native pointer-backed clicks carry a pointer identity, including when detail is zero.
     // Android ViewGroup activation sends a separate click without pointer fields.
     const mousePointer = isMousePointer(sample);
+    const activation = clickLayers.current.get(event.nativeEvent);
+    const inScope = !activation?.throughChild || clickDestinations.get(event.nativeEvent) === destination;
     const layer = mousePointer && matchesPress
       ? (press.accepted && press.release !== "blocked" && !press.inside ? press.layer : undefined)
-      : clickLayers.current.get(event.nativeEvent);
+      : inScope ? activation?.layer : undefined;
     // An activation without a pointer has no pointer-down phase to dismiss in.
     if (!layer || layer !== getNativeDismissalLayer() ||
         (mousePointer && layer.outsideMousePhase?.() !== "click") ||
         isAnchorTarget(layer, event.target)) return;
     const owner = portalEvents.get(event.nativeEvent);
-    dismissNativeOutside(layer.store, event.nativeEvent as unknown as MouseEvent, undefined, owner);
+    // A click on the enclosing surface can dismiss a modal. A control whose
+    // click merely bubbles through this surface still needs the owning backdrop.
+    const enclosingSurface = !mousePointer && event.target != null && event.target === event.currentTarget;
+    dismissNativeOutside(layer.store, event.nativeEvent as unknown as MouseEvent, undefined, owner, enclosingSurface);
   }
 
   function handleTouchStart(event: GestureResponderEvent) {
