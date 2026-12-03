@@ -11,7 +11,9 @@ export default definePatch({
       importFrom("../../utils/popups/interactions/useHoverTriggerInteraction").replace(
         "import { useNativePreviewCardTriggerHover } from '../utils/useNativePreviewCardTriggerHover.native';",
       ),
-      importFrom("../../utils/popups/interactions/safePolygon").replace(""),
+      importFrom("../../utils/popups/interactions/safePolygon").replace(
+        "import { REASONS } from '../../internals/reasons';",
+      ),
     );
     const hoverHook = value("hoverProps")?.field("function");
     const handleClose = pair("handleClose", "safePolygon()");
@@ -39,9 +41,8 @@ export default definePatch({
     replace(
       "() => ({ open: delayWithDefault, close: closeDelayWithDefault })",
       `() => ({
-        // A caller can retain the exiting popup with preventUnmountOnClose. Hover during
-        // that exit reverses it immediately, while a fully unmounted popup starts a new delay.
-        open: store.select('transitionStatus') === 'ending' ? 0 : delayWithDefault,
+        open: store.select('transitionStatus') === 'ending' &&
+          store.state.openChangeReason === REASONS.triggerHover ? 0 : delayWithDefault,
         close: closeDelayWithDefault,
       })`,
     );
