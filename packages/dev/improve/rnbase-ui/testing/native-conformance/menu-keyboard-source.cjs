@@ -209,6 +209,15 @@ const filterPointerFocusCases = [
   `${filtering}closes a hover-opened submenu from a virtually focused parent`,
 ];
 const filterPopupOwnership = `${filter}focus ownership inside the popup › `;
+const filterHoverOwnership = `${filter}hover-opened submenu ownership › `;
+const filterHoverLeavesTrigger = `${filterHoverOwnership}closes when the pointer sweeps off the trigger`;
+const filterHoverLeavesPopup = `${filterHoverOwnership}closes when the pointer leaves the submenu popup`;
+const filterHoverResetsQuery = `${filterHoverOwnership}closes and resets after a query was typed into the hover-opened submenu`;
+const filterHoverOwnershipCases = [
+  filterHoverLeavesTrigger,
+  filterHoverLeavesPopup,
+  filterHoverResetsQuery,
+];
 const filterPopupKeepsAuxFocus = `${filterPopupOwnership}leaves focus on another control in the popup when the pointer moves`;
 const filterPopupDeferredFocus = `${filterPopupOwnership}opens a hovered submenu without moving focus until the pointer enters it`;
 const filterPopupReturnsOnMove = `${filterPopupOwnership}returns focus to the parent input when the pointer moves back over the parent popup`;
@@ -234,6 +243,7 @@ const menuRetainedQueryCases = [
 ];
 const filterNativePointerCases = [
   ...filterPointerFocusCases,
+  ...filterHoverOwnershipCases,
   filterPopupKeepsAuxFocus,
   filterPopupDeferredFocus,
   filterPopupReturnsOnMove,
@@ -602,6 +612,15 @@ function menuKeyboardEdits(source, _path, wanted) {
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
+  if (tests.some((test) => filterHoverOwnershipCases.includes(testName(test)))) {
+    const menu = findAll(source, ts.isFunctionDeclaration).find(
+      (node) => node.name?.text === "HoverMenu",
+    );
+    const [, submenu] = findAll(menu, ts.isJsxOpeningElement).filter(
+      (node) => text(node.tagName) === "Menu.Popup",
+    );
+    edits.push([submenu.tagName.end, submenu.tagName.end, ' data-testid="submenu-hover-popup"']);
+  }
   if (tests.some((test) => testName(test) === detachedControlled)) {
     const inspector = source.statements.find(
       (node) => node.moduleSpecifier?.text === "@base-ui/utils/store",
@@ -844,11 +863,14 @@ function menuKeyboardEdits(source, _path, wanted) {
         "focusItem",
         "waitForParentFocus",
         "openByHover",
+        "openAndHoverTrigger",
         "leakedSubscriptionsAfterSubmenuUnmount",
       ].includes(node.name?.text),
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    const opensHoverOwner =
+      ts.isFunctionDeclaration(test) && test.name?.text === "openAndHoverTrigger";
     if (title === initialTouch) {
       const touch = findAll(test, ts.isVariableDeclaration).find(
         (node) => text(node.name) === "touch",
@@ -1223,6 +1245,7 @@ function menuKeyboardEdits(source, _path, wanted) {
             filterPopupCloseKeyMatrix,
           ].includes(title) ||
           menuAccessibilityCases.has(title) ||
+          filterHoverOwnershipCases.includes(title) ||
           [initialScreenReader, initialTouch].includes(title) ||
           menuPopupBoundaryCases.includes(title) ||
           menuRetainedScopingCases.includes(title)
@@ -1261,6 +1284,38 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call, `renderMenuKeyboard(render, ${text(arg)})`);
       } else if (title === filterOpeningQueryKeepsItems && name === "expect.toContainElement") {
         replace(call, `expectMenuContainsHost(rename, ${text(arg)})`);
+      } else if (opensHoverOwner && name === "user.click") {
+        replace(call, `pressMenuPointer(${text(arg)}, true)`);
+      } else if (opensHoverOwner && name === "user.hover") {
+        replace(call.expression, "hoverMenuPointer");
+      } else if (opensHoverOwner && name === "fireEvent.mouseMove") {
+        replace(call, `await moveMenuPointer(${text(arg)})`);
+      } else if (filterHoverOwnershipCases.includes(title) && name === "user.hover") {
+        const to = text(arg).replace(/^await /, "");
+        const popup = 'screen.getByTestId("submenu-hover-popup")';
+        const trigger = 'screen.getByRole("menuitem", { name: "Share" })';
+        if (to.includes("'Email'")) {
+          replace(
+            call,
+            `sendMenuPointer(${trigger}, "pointerLeave", { relatedTarget: menuCallbackHost(await ${to}) });
+            await sendMenuPointer(${popup}, "pointerEnter", { relatedTarget: menuCallbackHost(${trigger}) });
+            await hoverMenuPointer(await ${to});
+            await waitMenuFrame();
+            expect(${popup}).toBeOnTheScreen()`,
+          );
+        } else if (to.includes("'Duplicate'")) {
+          replace(
+            call,
+            `sendMenuPointer(${popup}, "pointerLeave", { relatedTarget: menuCallbackHost(${to}) }); await hoverMenuPointer(${to})`,
+          );
+        } else if (to.includes("'Rename'")) {
+          replace(
+            call,
+            `sendMenuPointer(${trigger}, "pointerLeave", { relatedTarget: menuCallbackHost(${to}) }); await hoverMenuPointer(${to})`,
+          );
+        } else {
+          replace(call.expression, "hoverMenuPointer");
+        }
       } else if (name === "ReactDOM.flushSync" && call.arguments.length === 1) {
         replace(
           call,
@@ -1858,6 +1913,7 @@ module.exports = {
   filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
   filterNativePointerCases,
+  filterHoverOwnershipCases,
   filterRestoreMatrix,
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,

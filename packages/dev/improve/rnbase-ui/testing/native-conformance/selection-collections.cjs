@@ -29,6 +29,7 @@ const {
   filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
   filterNativePointerCases,
+  filterHoverOwnershipCases,
   filterRestoreMatrix,
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,
@@ -2186,6 +2187,14 @@ behaviorResiduals.push({
   remaining:
     "The renderer tests subtree navigation and closure after changing the owning Popover. Physical keyboard delivery and focus in the portaled native subtree still need device evidence.",
 });
+behaviorResiduals.push(
+  ...filterHoverOwnershipCases.map((title) => ({
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer verifies trigger leave, popup entry and exit, and query reset with native pointer events on the measured submenu. Physical travel across the gap and OS pointer delivery remain device checks.",
+  })),
+);
 behaviorResiduals.push(
   ...menuPopupBoundaryCases.map((title) => ({
     file: "src/menu/popup/MenuPopup.test.tsx",
