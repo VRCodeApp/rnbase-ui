@@ -1727,6 +1727,11 @@ const nativeContracts = {
   "android-editability.native.test.tsx": {
     "keeps public Android text fields non-editable when accessibilityState declares them enabled": 1,
   },
+  "default-form-submitter.native.test.tsx": {
+    "shares the public lookup with Enter as keyed buttons reorder and unmount": 1,
+    "follows a swapped Form host and ignores unrelated native Views": 1,
+    "moves an external submitter between Forms and stops Enter at a disabled first button": 1,
+  },
   "form.native.test.tsx": {
     "<Form /> › renders multiple validation errors as native list items": 1,
   },
