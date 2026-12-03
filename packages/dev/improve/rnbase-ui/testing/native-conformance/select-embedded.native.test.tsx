@@ -3,7 +3,8 @@ import { Button } from "@rnbase-ui/react/button";
 import { PortalHost, type PortalHostHandle } from "@rnbase-ui/react/host";
 import { Popover } from "@rnbase-ui/react/popover";
 import { Select } from "@rnbase-ui/react/select";
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { DeviceEventEmitter, Dimensions, View } from "react-native";
 
 const { renderFixture, queryNativeRole } = require("#fixture");
 const {
@@ -65,6 +66,10 @@ function EmbeddedSelect({
   modal = false,
   children,
   popupRef,
+  measured = false,
+  label,
+  placeholder = "Pick one",
+  withList = false,
 }: {
   open?: boolean;
   defaultValue?: string;
@@ -73,8 +78,55 @@ function EmbeddedSelect({
   modal?: boolean;
   children?: React.ReactNode;
   popupRef?: React.RefCallback<React.ComponentRef<typeof Select.Popup>>;
+  measured?: boolean;
+  label?: string;
+  placeholder?: string;
+  withList?: boolean;
 }) {
   const trackPopup = selectKeyboardRef("select-popup");
+  const trackTrigger = selectKeyboardRef("select-trigger");
+  const parent = React.useRef<React.ComponentRef<typeof View> | null>(null);
+  const content = children ?? (
+    <>
+      <Choice value="one">One</Choice>
+      <Choice value="two">Two</Choice>
+    </>
+  );
+  const popup = (
+    <Select.Positioner
+      anchor={selectAnchor}
+      testID="select-positioner"
+      sideOffset={withList ? 8 : undefined}
+      ref={(element) => {
+        if (!measured || !element) return;
+        Object.defineProperties(element, {
+          measureInWindow: {
+            configurable: true,
+            value: (receive: Measure) => receive(115, 188, 132, 72),
+          },
+          parentElement: { configurable: true, get: () => parent.current },
+        });
+      }}
+    >
+      <Select.Popup
+        testID="select-popup"
+        ref={(element) => {
+          trackPopup(element);
+          popupRef?.(element);
+        }}
+      >
+        {withList ? (
+          <>
+            <Select.ScrollUpArrow />
+            <Select.List>{content}</Select.List>
+            <Select.ScrollDownArrow />
+          </>
+        ) : (
+          content
+        )}
+      </Select.Popup>
+    </Select.Positioner>
+  );
   return (
     <Select.Root
       open={open}
@@ -83,26 +135,47 @@ function EmbeddedSelect({
       onValueChange={onValueChange}
       modal={modal}
     >
-      <Select.Trigger testID="select-trigger" ref={selectKeyboardRef("select-trigger")}>
-        <Select.Value placeholder="Pick one" />
+      {label && <Select.Label>{label}</Select.Label>}
+      <Select.Trigger
+        testID="select-trigger"
+        ref={(element) => {
+          if (measured && element)
+            Object.defineProperty(element, "measureInWindow", {
+              configurable: true,
+              value: selectAnchor.measureInWindow,
+            });
+          trackTrigger(element);
+        }}
+      >
+        <Select.Value
+          testID="select-value"
+          placeholder={placeholder}
+          ref={(element) => {
+            if (measured && element)
+              Object.defineProperty(element, "measureInWindow", {
+                configurable: true,
+                value: (receive: Measure) => receive(122, 164, 62, 18),
+              });
+          }}
+        />
       </Select.Trigger>
       <Select.Portal>
-        <Select.Positioner anchor={selectAnchor} testID="select-positioner">
-          <Select.Popup
-            testID="select-popup"
+        {measured ? (
+          <View
             ref={(element) => {
-              trackPopup(element);
-              popupRef?.(element);
+              if (element)
+                Object.defineProperty(element, "measureInWindow", {
+                  configurable: true,
+                  value: (receive: Measure) => receive(0, 0, 400, 720),
+                });
+              parent.current = element;
             }}
           >
-            {children ?? (
-              <>
-                <Choice value="one">One</Choice>
-                <Choice value="two">Two</Choice>
-              </>
-            )}
-          </Select.Popup>
-        </Select.Positioner>
+            {popup}
+          </View>
+        ) : (
+          popup
+        )}
       </Select.Portal>
     </Select.Root>
   );
@@ -149,6 +222,174 @@ describe("<Select.Root />", () => {
   });
 
   describe("select inside popover", () => {
+    function withMouseClock(test: () => Promise<void>) {
+      return async () => {
+        jest.useFakeTimers();
+        const window = Dimensions.get("window");
+        const screenSize = Dimensions.get("screen");
+        await act(() =>
+          DeviceEventEmitter.emit("didUpdateDimensions", {
+            window: { ...window, width: 400, height: 720 },
+            screen: screenSize,
+          }),
+        );
+        try {
+          await test();
+        } finally {
+          await act(() =>
+            DeviceEventEmitter.emit("didUpdateDimensions", { window, screen: screenSize }),
+          );
+          jest.useRealTimers();
+        }
+      };
+    }
+
+    async function sendPointer(
+      target: string,
+      type: "pointerDown" | "pointerMove" | "pointerUp",
+      x = 169,
+      y = 173,
+    ) {
+      await selectKeyboardPointer(host(target), type, {
+        pointerType: "mouse",
+        pointerId: 12,
+        isPrimary: true,
+        button: 0,
+        buttons: type === "pointerUp" ? 0 : 1,
+        screenX: x,
+        screenY: y,
+        pageX: x,
+        pageY: y,
+      });
+    }
+
+    async function openAligned() {
+      await sendPointer("select-trigger", "pointerDown");
+      expect(host("select-trigger").props.accessibilityState.expanded).toBe(true);
+      await fireEvent.layout(host("select-positioner"), {
+        x: 115,
+        y: 188,
+        width: 132,
+        height: 72,
+      });
+      await waitFor(() => expect(host("select-positioner")).toHaveProp("data-side", "none"));
+    }
+
+    async function outsideHold() {
+      const backdrop = host("popover-backdrop");
+      const outside = { pageX: 400, pageY: 20, identifier: 1 };
+      await fireEvent(backdrop, "touchStart", {
+        nativeEvent: { ...outside, touches: [outside] },
+      });
+      await act(() => jest.advanceTimersByTimeAsync(50));
+      await fireEvent(backdrop, "touchEnd", {
+        nativeEvent: { ...outside, touches: [], changedTouches: [outside] },
+      });
+      await fireEvent.press(backdrop, { nativeEvent: outside });
+    }
+
+    async function verifyReopening(reopen: boolean) {
+      const popoverChange = jest.fn();
+      const onValueChange = jest.fn();
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <PopoverFrame defaultOpen={!reopen} onOpenChange={popoverChange}>
+          <EmbeddedSelect
+            modal
+            measured
+            defaultValue={reopen ? undefined : "gala"}
+            label={reopen ? "Apple" : undefined}
+            placeholder={reopen ? "Select apple" : "Pick one"}
+            withList={reopen}
+            onValueChange={onValueChange}
+          >
+            <Choice value="gala">Gala</Choice>
+            <Choice value="fuji">Fuji</Choice>
+            {reopen && <Choice value="honeycrisp">Honeycrisp</Choice>}
+          </EmbeddedSelect>
+        </PopoverFrame>,
+      );
+      if (reopen) {
+        await user.press(host("popover-trigger"));
+        await user.press(host("select-trigger"));
+        await user.press(host("item-gala"));
+        expect(host("select-trigger").props.accessibilityState.expanded).toBe(false);
+        expect(onValueChange).toHaveBeenCalledWith(
+          "gala",
+          expect.objectContaining({ reason: "item-press" }),
+        );
+      }
+      expect(host("popover-popup")).toBeVisible();
+      await openAligned();
+      expect(host("item-gala").props.accessibilityState.selected).toBe(true);
+      const callCount = onValueChange.mock.calls.length;
+      await sendPointer("item-gala", "pointerUp");
+      expect(onValueChange).toHaveBeenCalledTimes(callCount);
+      expect(host("select-trigger").props.accessibilityState.expanded).toBe(true);
+      await user.press(host("item-fuji"));
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(
+        reopen ? ["gala", "fuji"] : ["fuji"],
+      );
+      expect(host("select-value")).toHaveTextContent(/^fuji$/);
+      expect(host("select-trigger").props.accessibilityState.expanded).toBe(false);
+      expect(queryNativeRole("queryByRole", "list")).toBeNull();
+      expect(host("popover-popup")).toBeVisible();
+
+      await outsideHold();
+      await waitFor(() => expect(screen.queryByTestId("popover-popup")).toBeNull());
+      expect(popoverChange.mock.calls).toEqual([
+        ...(reopen ? [[true, expect.objectContaining({ reason: "trigger-press" })]] : []),
+        [false, expect.objectContaining({ reason: "outside-press" })],
+      ]);
+    }
+
+    it(
+      "dismisses the popover with one outside press after reopening an aligned select",
+      withMouseClock(() => verifyReopening(false)),
+    );
+
+    it(
+      "dismisses the popover after reopening a selected aligned select",
+      withMouseClock(() => verifyReopening(true)),
+    );
+
+    it(
+      "does not consume the next outside press after a native drag from a modal select trigger outside all popups",
+      withMouseClock(async () => {
+        const popoverChange = jest.fn();
+        const selectChange = jest.fn();
+        await renderSelectKeyboardFixture(
+          renderFixture,
+          <PopoverFrame onOpenChange={popoverChange}>
+            <EmbeddedSelect measured modal onOpenChange={selectChange} />
+          </PopoverFrame>,
+        );
+        await openAligned();
+        await sendPointer("select-trigger", "pointerMove", 400, 20);
+        await sendPointer("select-trigger", "pointerUp", 400, 20);
+        expect(host("select-trigger").props.accessibilityState.expanded).toBe(false);
+        expect(queryNativeRole("queryByRole", "list")).toBeNull();
+        expect(selectChange.mock.calls).toEqual([
+          [true, expect.objectContaining({ reason: "trigger-press" })],
+          [
+            false,
+            expect.objectContaining({
+              reason: "cancel-open",
+              event: expect.objectContaining({ screenX: 400, screenY: 20 }),
+            }),
+          ],
+        ]);
+        expect(host("popover-popup")).toBeVisible();
+        expect(popoverChange).not.toHaveBeenCalled();
+
+        await fireEvent.press(host("popover-backdrop"));
+        await waitFor(() => expect(screen.queryByTestId("popover-popup")).toBeNull());
+        expect(popoverChange.mock.calls).toEqual([
+          [false, expect.objectContaining({ reason: "outside-press" })],
+        ]);
+      }),
+    );
+
     it("keeps a modal popover open when choosing a non-modal aligned select item", async () => {
       const popoverChange = jest.fn();
       const selectChange = jest.fn();

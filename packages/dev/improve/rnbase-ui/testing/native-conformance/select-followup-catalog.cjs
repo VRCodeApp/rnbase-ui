@@ -171,6 +171,11 @@ const heldTrigger = [
 ].map((title) => `<Select.Trigger /> › releasing the opening press › ${title}`);
 const heldFilter =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › drag to select › keeps focus on the input after drag-to-select";
+const heldNested = [
+  "dismisses the popover with one outside press after reopening an aligned select",
+  "dismisses the popover after reopening a selected aligned select",
+  "does not consume the next outside press after a native drag from a modal select trigger outside all popups",
+].map((title) => `<Select.Root /> › select inside popover › ${title}`);
 const nativeTouchRelease =
   "<Select.Item /> › quick selection › should not select on mouseup that follows a touch interaction";
 const nativeClickCancellation =
@@ -317,7 +322,7 @@ const dedicatedCases = {
     ],
     [exitFixture]: [initialClose],
     [viewportFixture]: [...rootViewport, ...replacedOptions, alignedHover, alignedGrowth],
-    [embeddedFixture]: [...rootEmbedded, restoreOpener],
+    [embeddedFixture]: [...rootEmbedded, restoreOpener, ...heldNested],
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
     [highlightFixture]: [...rootHighlight, touchHighlight],
     [focusRoutingFixture]: fieldFocus,
@@ -567,6 +572,11 @@ const behaviorResiduals = [
     "Checks the original value and close callback sequence in nested native popovers. Physical item overlap and hit testing remain unverified.",
   ),
   ...residual(rootPath, rootEmbedded.slice(2), rendererFocus),
+  ...residual(
+    rootPath,
+    heldNested,
+    "Checks measured native alignment, the held release or trigger cancellation, and dismissal of the remaining Popover after one delivered backdrop press. Physical pointer routing and dismissal via the browser document remain unverified.",
+  ),
   ...residual(popupPath, popupEmbedded, rendererFocus),
   ...residual(rootPath, rootForm.slice(0, 3), rendererFocus),
   ...residual(rootPath, rootForm.slice(2, 5), readOnly).slice(1),
