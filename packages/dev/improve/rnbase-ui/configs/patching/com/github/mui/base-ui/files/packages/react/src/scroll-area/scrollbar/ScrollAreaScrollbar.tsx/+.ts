@@ -99,7 +99,7 @@ const dragRef = React.useRef<Drag | null>(null);`,
     const drag = dragRef.current;
     if (!drag) return;
     dragRef.current = null;
-    root.scrollbarGestures.current[drag.axis] -= 1;
+    root.changeScrollbarGesture(drag.axis, -1);
     root.endScroll(drag.axis);
   });
 
@@ -148,7 +148,7 @@ function start(touch: Touch, position: number) {
       : clamp(((coord - thumb.length / 2) * max) / thumb.travel, 0, max);
     const drag = { axis, start: touch, latest: touch, offset };
     dragRef.current = drag;
-    root.scrollbarGestures.current[axis] += 1;
+    root.changeScrollbarGesture(axis, 1);
     if (!hitThumb) updateDrag(drag);
   }`,
         );

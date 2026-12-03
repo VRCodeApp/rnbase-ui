@@ -36,6 +36,8 @@ export interface ScrollMetrics {
   direction: "ltr" | "rtl";
   commands: React.RefObject<Partial<Record<Axis, (offset: number) => void>>>;
   scrollbarGestures: React.RefObject<Record<Axis, number>>;
+  scrollbarDragCounts: Record<Axis, number>;
+  changeScrollbarGesture: (axis: Axis, delta: 1 | -1) => void;
   update: (axis: Axis, values: Partial<ScrollMetrics>, isScrollEvent?: boolean) => void;
   beginScroll: (axis: Axis) => void;
   endScroll: (axis: Axis) => void;

@@ -64,6 +64,8 @@ type ExampleProps = {
   thumbLength?: number;
   offset?: number;
   snapToInterval?: number;
+  snapToOffsets?: number[];
+  pagingEnabled?: boolean;
   onPointerMove?: ScrollArea.Thumb.Props["onPointerMove"];
   onPointerUp?: ScrollArea.Thumb.Props["onPointerUp"];
 };
@@ -93,6 +95,8 @@ async function renderAxis(initial: ExampleProps = {}) {
     content = overflowingSize,
     thumbLength,
     snapToInterval,
+    snapToOffsets,
+    pagingEnabled,
     onPointerMove,
     onPointerUp,
   }: ExampleProps) {
@@ -105,6 +109,8 @@ async function renderAxis(initial: ExampleProps = {}) {
               ref={observeViewport}
               horizontal={horizontal}
               snapToInterval={snapToInterval}
+              snapToOffsets={snapToOffsets}
+              pagingEnabled={pagingEnabled}
               onMomentumScrollEnd={onMomentumScrollEnd}
             >
               <ScrollArea.Content>
@@ -455,13 +461,51 @@ describe("<ScrollArea.Thumb />", () => {
   });
 
   describe("scroll snap", () => {
+    it("disables viewport scroll snap while dragging and restores it on release", async () => {
+      const area = await renderAxis({ snapToInterval: 100 });
+      expect(area.viewport()).toHaveProp("snapToInterval", 100);
+      await area.grant(0);
+      expect(area.viewport().props.snapToInterval).toBeUndefined();
+      await area.release(0);
+      expect(area.viewport()).toHaveProp("snapToInterval", 100);
+    });
+
+    it("restores viewport scroll snap on pointer cancel", async () => {
+      const area = await renderAxis({ snapToInterval: 100 });
+      await area.grant(0);
+      expect(area.viewport().props.snapToInterval).toBeUndefined();
+      await area.terminate();
+      expect(area.viewport()).toHaveProp("snapToInterval", 100);
+    });
+
+    it("restores the latest snap offsets and paging policy when the thumb detaches", async () => {
+      const area = await renderAxis({
+        horizontal: true,
+        snapToOffsets: [0, 160],
+        pagingEnabled: true,
+      });
+      await area.grant(0);
+      expect(area.viewport().props.snapToOffsets).toBeUndefined();
+      await area.rerender({ snapToOffsets: undefined });
+      expect(area.viewport().props.pagingEnabled).toBe(false);
+      await area.rerender({ snapToOffsets: [0, 80] });
+      expect(area.viewport().props.snapToOffsets).toBeUndefined();
+      expect(area.viewport().props.pagingEnabled).toBe(false);
+      await area.rerender({ snapToOffsets: [0, 80], thumb: false });
+      expect(area.viewport()).toHaveProp("snapToOffsets", [0, 80]);
+      await area.rerender({ snapToOffsets: undefined, thumb: false });
+      expect(area.viewport()).toHaveProp("pagingEnabled", true);
+    });
+
     it("ignores a second pointer while a drag is active", async () => {
       const area = await renderAxis({ snapToInterval: 100 });
       await area.grant(0);
+      expect(area.viewport().props.snapToInterval).toBeUndefined();
       await area.move(20);
       expect(area.thumb()).toHaveProp("data-scrolling", "");
       await area.grant(0, 2);
       await area.release(0, 2);
+      expect(area.viewport().props.snapToInterval).toBeUndefined();
       expect(area.thumb()).toHaveProp("data-scrolling", "");
       await area.move(40);
       expect(area.scrollTo).toHaveBeenLastCalledWith({ y: 200, animated: false });
