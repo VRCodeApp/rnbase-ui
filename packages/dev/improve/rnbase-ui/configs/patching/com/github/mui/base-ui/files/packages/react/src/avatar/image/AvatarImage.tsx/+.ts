@@ -52,13 +52,16 @@ export type { AvatarImageState } from "./AvatarImage.tsx";`,
   const uri = render || keepMounted || onExit || srcSet || crossOrigin || referrerPolicy
     ? undefined
     : stockImageUri(source, src);
-  const decodedDimensions = uri && getDecodedDimensions(componentProps);
+  const decodedCache = uri ? getDecodedAvatarCache() : null;
+  const decodedDimensions = decodedCache && getDecodedDimensions(componentProps);
   function newRequest(key: number) {
     return {
       sourceKey,
       key,
       warm: uri !== undefined && hasWarmImage(sourceKey),
-      decoded: uri && decodedDimensions ? claimDecodedImage(uri, decodedDimensions) : undefined,
+      decoded: uri && decodedCache && decodedDimensions
+        ? claimDecodedImage(decodedCache, uri, decodedDimensions)
+        : undefined,
     };
   }
   const [request, setRequest] = React.useState(() => newRequest(0));
@@ -212,12 +215,16 @@ interface DecodedCache extends TurboModule {
   claimNetworkImage(uri: string, width: number, height: number, scale: number): string | null;
 }
 
-const decodedCache = Platform.OS === "ios"
-  ? TurboModuleRegistry.get<DecodedCache>("RnbaseAvatarDecodedCache")
-  : null;
+export function getDecodedAvatarCache(): DecodedCache | null {
+  // This private host needs Fabric's static view config in the bridgeless runtime.
+  const runtime = globalThis as typeof globalThis & { RN$Bridgeless?: boolean };
+  if (Platform.OS !== "ios" || runtime.RN$Bridgeless !== true) return null;
+  const cache = TurboModuleRegistry.get<DecodedCache>("RnbaseAvatarDecodedCache");
+  return typeof cache?.claimNetworkImage === "function" ? cache : null;
+}
 
 function getDecodedDimensions(props: AvatarImageProps): [number, number, number] | undefined {
-  if (!decodedCache || props.className != null || typeof props.style === "function") return undefined;
+  if (props.className != null || typeof props.style === "function") return undefined;
   const image = props as ImageProps;
   if (image.defaultSource || image.blurRadius || image.capInsets || image.tintColor || image.resizeMode === "repeat") {
     return undefined;
@@ -241,9 +248,9 @@ function getDecodedDimensions(props: AvatarImageProps): [number, number, number]
   return [width, height, scale];
 }
 
-function claimDecodedImage(uri: string, dimensions: [number, number, number]) {
+function claimDecodedImage(cache: DecodedCache, uri: string, dimensions: [number, number, number]) {
   try {
-    return decodedCache?.claimNetworkImage(uri, ...dimensions) || undefined;
+    return cache.claimNetworkImage(uri, ...dimensions) || undefined;
   } catch {
     return undefined;
   }

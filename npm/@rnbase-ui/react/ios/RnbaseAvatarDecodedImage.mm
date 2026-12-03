@@ -4,7 +4,8 @@
 #include <cxxreact/ReactNativeVersion.h>
 #endif
 
-#if REACT_NATIVE_VERSION_MAJOR == 0 && REACT_NATIVE_VERSION_MINOR == 88 && REACT_NATIVE_VERSION_PATCH == 1
+#if !defined(RCT_REMOVE_LEGACY_MODULE_INTEROP) && defined(REACT_NATIVE_VERSION_MAJOR) && \
+    REACT_NATIVE_VERSION_MAJOR == 0 && REACT_NATIVE_VERSION_MINOR == 88 && REACT_NATIVE_VERSION_PATCH == 1
 #import <React/RCTComponentViewFactory.h>
 #import <React/RCTImageComponentView.h>
 #import <React/RCTImageLoader.h>

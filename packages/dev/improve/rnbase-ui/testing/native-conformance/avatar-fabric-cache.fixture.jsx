@@ -42,7 +42,8 @@ function AvatarTile({ phase, source }) {
       <Avatar.Root style={styles.tile}>
         <Avatar.Image
           testID="avatar-image"
-          source={source}
+          source={phase === "warm-default" ? undefined : source}
+          src={phase === "warm-default" ? source.uri : undefined}
           alt={phase}
           style={styles.tile}
           onLoad={() => setEvent({ phase, type: "load" })}
@@ -56,8 +57,8 @@ function AvatarTile({ phase, source }) {
 }
 
 function Fixture({ phase, uri, cache }) {
-  if (!global.HermesInternal || !global.nativeFabricUIManager) {
-    throw new Error("Expected Hermes and Fabric");
+  if (!global.HermesInternal || !global.nativeFabricUIManager || !global.RN$Bridgeless) {
+    throw new Error("Expected Hermes and bridgeless Fabric");
   }
   const source = { uri, cache };
   const avatar = phase && !["idle", "ready", "warm", "pulse", "pulse-end"].includes(phase);

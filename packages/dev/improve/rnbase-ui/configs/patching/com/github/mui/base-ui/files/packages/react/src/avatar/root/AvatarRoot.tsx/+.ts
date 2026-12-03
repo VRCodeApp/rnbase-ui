@@ -7,7 +7,7 @@ export default definePatch({
     edits.push(
       one("import * as React from 'react';").replace(
         `import * as React from 'react';
-import { Platform, TurboModuleRegistry } from "react-native";`,
+import { getDecodedAvatarCache } from "../image/AvatarImage";`,
       ),
     );
     edits.push(
@@ -23,8 +23,7 @@ import { Platform, TurboModuleRegistry } from "react-native";`,
       one("const contextValue = $VALUE;").replace(
         `const [previewOwner, setPreviewOwner] = React.useState<object | null>(null);
   const [settledInitialFallback, setSettledInitialFallback] = React.useState(false);
-  const deferInitialFallback = !settledInitialFallback && Platform.OS === "ios" &&
-    TurboModuleRegistry.get("RnbaseAvatarDecodedCache") !== null;
+  const deferInitialFallback = !settledInitialFallback && getDecodedAvatarCache() !== null;
   React.useLayoutEffect(() => {
     if (deferInitialFallback) setSettledInitialFallback(true);
   }, [deferInitialFallback]);

@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
 import os
 from pathlib import Path
 import plistlib
@@ -20,6 +21,17 @@ from run import blue_png, fixture
 
 HOST_ID = "com.rnbaseui.avatar-fabric-test-host"
 SESSION = "rnbase-avatar-fabric-xctest"
+
+AVATAR_MODULES = (
+    "dist/native/@exports/avatar/index.js",
+    "dist/native/avatar/index.js",
+    "dist/native/avatar/index.parts.js",
+    "dist/native/avatar/fallback/AvatarFallback.js",
+    "dist/native/avatar/image/AvatarImage.native.js",
+    "dist/native/avatar/root/AvatarRoot.native.js",
+    "dist/native/avatar/root/AvatarRootContext.native.js",
+    "dist/native/rn-host.native.js",
+)
 
 
 def parse_args():
@@ -61,6 +73,32 @@ def verify_archive(archive, installed):
     print(f"Archive {archive.name} sha256={sha256(archive.read_bytes()).hexdigest()}", flush=True)
 
 
+def mapped_sources(source_map):
+    if "sections" in source_map:
+        for section in source_map["sections"]:
+            yield from mapped_sources(section["map"])
+    else:
+        yield from zip(source_map["sources"], source_map["sourcesContent"], strict=True)
+
+
+def verify_avatar_sources(source_map, react, output):
+    expected = {str(react / module): module for module in AVATAR_MODULES}
+    verified = {}
+    for source, content in mapped_sources(json.loads(source_map.read_text())):
+        if source not in expected:
+            continue
+        relative = expected[source]
+        original = (react / relative).read_bytes()
+        if original != content.encode("utf-8"):
+            raise ValueError(f"Metro source map bytes differ for {source}")
+        verified[relative] = sha256(original).hexdigest()
+    if missing := set(AVATAR_MODULES) - verified.keys():
+        raise ValueError(f"Metro did not resolve the packed native modules: {sorted(missing)}")
+    for relative in ("ios/RnbaseAvatarDecodedImage.mm", "RnbaseAvatarDecodedCache.podspec"):
+        verified[relative] = sha256((react / relative).read_bytes()).hexdigest()
+    output.write_text(json.dumps(verified, indent=2, sort_keys=True) + "\n")
+
+
 def build(args, platform, bundle):
     consumer = args.consumer.resolve()
     modules = consumer / "node_modules"
@@ -69,14 +107,16 @@ def build(args, platform, bundle):
     verify_archive(args.utils_archive, modules / "@rnbase-ui" / "utils")
     entry = consumer / "avatar-fabric-cache.fixture.jsx"
     javascript = bundle.parent / "main.jsbundle"
+    source_map = bundle.parent / "main.jsbundle.map"
     bundle.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(fixture.parent / entry.name, entry)
     subprocess.run([
         "node", str(modules / "react-native" / "cli.js"), "bundle",
         "--platform", "ios", "--entry-file", entry.name, "--dev", "false",
         "--minify", "false", "--bundle-output", str(javascript),
-        "--sourcemap-output", str(bundle.parent / "main.jsbundle.map"), "--max-workers", "2",
+        "--sourcemap-output", str(source_map), "--max-workers", "2",
     ], cwd=consumer, check=True)
+    verify_avatar_sources(source_map, react, bundle.parent / "avatar-source-sha256.json")
     subprocess.run([
         str(modules / "hermes-compiler" / "hermesc" / "osx-bin" / "hermesc"),
         "-emit-binary", "-out", str(bundle / "main.hbc"), str(javascript),
@@ -209,7 +249,7 @@ def run(args, platform, bundle, app):
             print(f"Stock HTTP requests: {dict(requests)}", flush=True)
     expected = Counter({"/alpha.png": 1, "/cold.png": 1, "/changed.png": 1, "/missing.png": 1, "/evicted-raw.png": 1})
     if requests != expected:
-        raise AssertionError(f"Expected one seed request and three control requests, got {requests}")
+        raise AssertionError(f"Expected only the two seed and three control requests, got {requests}")
 
 
 def main():

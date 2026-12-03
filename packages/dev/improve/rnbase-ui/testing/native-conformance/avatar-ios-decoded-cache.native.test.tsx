@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  Platform,
   PixelRatio,
   Text,
   TurboModuleRegistry,
@@ -7,9 +8,10 @@ import {
   type TurboModule,
 } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Avatar } from "@rnbase-ui/react/avatar";
 import type { Avatar as AvatarType } from "@rnbase-ui/react/avatar";
 
-const warmUri = "https://example.com/decoded-alpha.png";
+const warmUri = "https://example.com/cached-avatar.png";
 const coldUri = "https://example.com/cold.png";
 const hit = jest.fn((uri: string) => (uri === warmUri ? "decoded-claim" : null));
 const mockFallbackMount = jest.fn();
@@ -17,26 +19,27 @@ const load = { nativeEvent: { source: { width: 96, height: 96, uri: warmUri } } 
 const error = { nativeEvent: { error: "Image unavailable" } };
 const includeHiddenElements = { includeHiddenElements: true };
 
-// Only the capability is mocked. Use the packed public component and the
-// registered native host name, with the stock RN renderer and view config.
-let Avatar: typeof AvatarType;
-beforeAll(() => {
-  const get = TurboModuleRegistry.get;
+const runtime = globalThis as typeof globalThis & { RN$Bridgeless?: boolean };
+const originalBridgeless = runtime.RN$Bridgeless;
+const getModule = TurboModuleRegistry.get;
+const capability = { claimNetworkImage: hit } as TurboModule & { claimNetworkImage: typeof hit };
+
+function provideCache(cache: TurboModule | null) {
   jest
     .spyOn(TurboModuleRegistry, "get")
-    .mockImplementation((name) =>
-      name === "RnbaseAvatarDecodedCache"
-        ? ({ claimNetworkImage: hit } as TurboModule & { claimNetworkImage: typeof hit })
-        : get(name),
-    );
-  Avatar = require("@rnbase-ui/react/avatar").Avatar;
-});
-afterAll(() => jest.restoreAllMocks());
+    .mockImplementation((name) => (name === "RnbaseAvatarDecodedCache" ? cache : getModule(name)));
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   jest.useFakeTimers();
+  runtime.RN$Bridgeless = true;
+  provideCache(capability);
 });
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  runtime.RN$Bridgeless = originalBridgeless;
+  jest.useRealTimers();
+});
 
 function FallbackContent() {
   React.useLayoutEffect(() => {
@@ -45,7 +48,10 @@ function FallbackContent() {
   return <Text>JD</Text>;
 }
 
-function fixture(source: ImageSourcePropType, callbacks: Partial<AvatarType.Image.Props> = {}) {
+function fixture(
+  source: ImageSourcePropType | undefined,
+  props: Partial<AvatarType.Image.Props> = {},
+) {
   return (
     <Avatar.Root>
       <Avatar.Image
@@ -53,7 +59,7 @@ function fixture(source: ImageSourcePropType, callbacks: Partial<AvatarType.Imag
         testID="image"
         source={source}
         style={{ width: 96, height: 96 }}
-        {...callbacks}
+        {...props}
       />
       <Avatar.Fallback>
         <FallbackContent />
@@ -62,7 +68,21 @@ function fixture(source: ImageSourcePropType, callbacks: Partial<AvatarType.Imag
   );
 }
 
-it("mounts the full-size accessible image without a fallback while native load is still pending", async () => {
+describe("<Avatar.Image />", () => {
+  it("shows the image immediately for a cached src", async () => {
+    await render(fixture(undefined, { src: warmUri }));
+
+    expect(hit).toHaveBeenCalledWith(warmUri, 96, 96, PixelRatio.get());
+    const image = screen.getByRole("img", { name: "Jane Doe" });
+    expect(image.type).toBe("RnbaseAvatarDecodedImage");
+    expect(image).toHaveProp("source", [{ uri: warmUri }]);
+    expect(image).toHaveStyle({ width: 96, height: 96 });
+    expect(screen.queryByText("JD")).toBeNull();
+    expect(mockFallbackMount).not.toHaveBeenCalled();
+  });
+});
+
+it("keeps the cache-only image exposed before its public load event", async () => {
   const onLoad = jest.fn();
   const onLoadingStatusChange = jest.fn();
   await render(
@@ -86,6 +106,24 @@ it("mounts the full-size accessible image without a fallback while native load i
   expect(screen.queryByText("JD")).toBeNull();
   expect(mockFallbackMount).toHaveBeenCalledTimes(0);
 });
+
+it.each(["absent module", "absent method", "bridge", "android"] as const)(
+  "uses a stock loading probe with %s",
+  async (mode) => {
+    if (mode === "absent module") provideCache(null);
+    if (mode === "absent method") provideCache({} as TurboModule);
+    if (mode === "bridge") runtime.RN$Bridgeless = false;
+    if (mode === "android") jest.replaceProperty(Platform, "OS", "android");
+    await render(fixture(undefined, { src: warmUri }));
+
+    expect(hit).not.toHaveBeenCalled();
+    expect(screen.getByText("JD")).toBeOnTheScreen();
+    expect(screen.queryByRole("img")).toBeNull();
+    const probe = screen.getByTestId("image", includeHiddenElements);
+    expect(probe.type).not.toBe("RnbaseAvatarDecodedImage");
+    expect(probe).toHaveStyle({ width: 1, height: 1, opacity: 0 });
+  },
+);
 
 it("exposes the fallback for a cold or failed request and ignores a replaced request's callbacks", async () => {
   const onLoad = jest.fn();
