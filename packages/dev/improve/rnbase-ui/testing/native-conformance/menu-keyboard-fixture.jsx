@@ -67,6 +67,12 @@ afterEach(() => {
   refs.clear();
 });
 
+function renderedText(node) {
+  if (typeof node === "string") return node;
+  if (typeof node.text === "string") return node.text;
+  return node.children.map(renderedText).join("");
+}
+
 export function observeMenuHost(id, input) {
   if (!refs.has(id)) {
     refs.set(id, (host) => {
@@ -86,6 +92,14 @@ export function observeMenuHost(id, input) {
           value: (receive) => collectionAnchor.measureInWindow(receive),
         },
       });
+      if (state.observeText) {
+        // The RN preset gives refs a mock class around a single renderer host. Read its committed
+        // children to model Fabric textContent, including text emitted by opaque components.
+        Object.defineProperty(host, "textContent", {
+          configurable: true,
+          get: () => renderedText(host._reactInternals?.child?.stateNode ?? host),
+        });
+      }
       if (state.observeOrder) {
         // Fabric compares connected native hosts by tree order. The preset's refs have no
         // traversal API, so read renderer order at comparison time, including after insertion.
@@ -117,7 +131,7 @@ function MenuFixture({ element, ...props }) {
 export async function renderMenuKeyboard(
   render,
   element,
-  { observeOrder = false, deliverFocusTransitions = false } = {},
+  { observeOrder = false, observeText = false, deliverFocusTransitions = false } = {},
 ) {
   current = {
     hosts: new Map(),
@@ -127,6 +141,7 @@ export async function renderMenuKeyboard(
     lastKeyPayload: undefined,
     layout: undefined,
     observeOrder,
+    observeText,
     deliverFocusTransitions,
   };
   jest.spyOn(TextInput.State, "currentlyFocusedInput").mockImplementation(() => {

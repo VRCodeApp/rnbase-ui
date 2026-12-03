@@ -108,11 +108,18 @@ const filterQueryNavigation = `${filterNavigation}resets the highlight when the 
 const filterConsumerHandlers = `${filter}consumer props › runs a consumer handler once per interaction on each composed part`;
 const disabledFilterActivation =
   "filtered Menu items › disabled items › does not activate a highlighted disabled item with Enter";
+const filteredItemText = "filtered Menu items › item text resolution › ";
+const filterRenderedTextCases = [
+  `${filteredItemText}matches text that a descendant rendered after the item registered`,
+  `${filteredItemText}stops matching text that a descendant no longer renders`,
+  `${filteredItemText}keeps the rendered text of a hidden item whose children render different text`,
+];
 const menuFilteredItemCases = [
   "filtered Menu items › keeps focus on the input when items are pressed",
   "filtered Menu items › item text resolution › matches an item whose children are an array while it is filtered out",
   "filtered Menu items › disabled items › keeps a disabled item reachable with the arrow keys",
   disabledFilterActivation,
+  ...filterRenderedTextCases,
 ];
 const detachedMenu = "<MenuRoot /> › nested menus › with $mode triggers › ";
 const mouseDetachedKeyboard = `${detachedMenu}supports keyboard navigation regardless of which trigger opened the menu`;
@@ -140,6 +147,9 @@ const filterHighlightReport = `${filter}prop: onItemHighlighted › `;
 const filterHighlightByOrientation = `${filterHighlightReport}passes the keydown event to onItemHighlighted in a %s menu`;
 const filterHighlightSubmenu = `${filterHighlightReport}passes the keydown events when entering and leaving a filterable submenu`;
 const filterRestoreAfterEscape = `${filtering}returns virtual focus to the parent input on Escape and resumes filtering`;
+const filterHiddenComponentText = `${filter}keeps component-rendered item text after the item is filtered out`;
+const filterHiddenComponentNavigation =
+  "filterable menu navigation regressions › does not repeat matching when navigating past hidden component labels";
 const filterSelectOnInput = `${filtering}filters items and selects the active item while focus remains on the input`;
 const menuFilterKeyboardCases = [
   `${filtering}keeps Home and End as caret keys until an item is highlighted`,
@@ -172,6 +182,8 @@ const menuFilterKeyboardCases = [
   `${filterHighlightReport}reports no keyboard reason when Enter opens a filterable submenu`,
   `${filtering}opens a virtually focused submenu with Enter from the input`,
   filterRestoreAfterEscape,
+  filterHiddenComponentText,
+  filterHiddenComponentNavigation,
   `${filtering}filters each menu item variant without changing its role`,
   filterSelectOnInput,
   `${filter}leaves modified editing keys to the input while an item is highlighted`,
@@ -573,6 +585,13 @@ function menuKeyboardEdits(source, _path, wanted) {
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    if (filterRenderedTextCases.includes(title)) {
+      const component = findAll(test, ts.isFunctionDeclaration).find((node) =>
+        ["AsyncLabel", "Translate"].includes(node.name?.text),
+      );
+      const returnedText = component.body.statements.find(ts.isReturnStatement).expression;
+      replace(returnedText, `<Text>{${text(returnedText)}}</Text>`);
+    }
     const itemRerenders = title?.endsWith("perf: does not rerender menu items unnecessarily");
     if (itemRerenders) {
       const callback = test.arguments.find(ts.isArrowFunction);
@@ -765,6 +784,14 @@ function menuKeyboardEdits(source, _path, wanted) {
         edits.push([arg.getStart(source), arg.getStart(source), `${name}, `]);
         if (title === collectionHighlightCase || title === insertedHighlight) {
           edits.push([arg.end, arg.end, ", { observeOrder: true }"]);
+        } else if (
+          [
+            filterHiddenComponentText,
+            filterHiddenComponentNavigation,
+            ...filterRenderedTextCases,
+          ].includes(title)
+        ) {
+          edits.push([arg.end, arg.end, ", { observeText: true }"]);
         } else if (
           [submenuDirectionalOpen, triggerlessExternalAnchor, restoreProgrammaticOpener].includes(
             title,
