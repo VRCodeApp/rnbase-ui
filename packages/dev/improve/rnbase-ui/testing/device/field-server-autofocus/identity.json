@@ -1,0 +1,23 @@
+{
+  "source": "6c2c4b009f12aa7f568df96624ffdb1f7ceee61d",
+  "fixtureSha256": "dc924d5ad330ed52e1675c1ea9af00f88c948a067a136fd3b8a425a3ce0b4f2b",
+  "archivesSha256": {
+    "react": "b45d57d164c1e07e2e630eda8f294e01547a69d1ca59e5e405c6ffef0981f6dd",
+    "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+  },
+  "modulesSha256": {
+    "react/dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+    "react/dist/native/field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
+    "react/dist/native/field/label/FieldLabel.native.js": "e0fea840f88da5b415b4830e6622ef4fe050839678c798b20e7244b159dde710",
+    "react/dist/native/field/control/FieldControl.native.js": "1f93296ec5f8456fcef72c2ac6609331a016b89dba68bfa3efe2fccf8706fad9",
+    "react/dist/native/internals/field-root-context/useSetFieldFocused.native.js": "eb146ed2a31d4e68bdfd1e5df3457b10117cc20508004e06c9d080e07e6baea8",
+    "utils/dist/native/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+  },
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "installedExecutableSha256": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322"
+}
