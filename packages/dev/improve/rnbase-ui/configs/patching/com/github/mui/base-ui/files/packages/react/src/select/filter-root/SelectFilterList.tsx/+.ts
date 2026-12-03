@@ -24,6 +24,10 @@ import { useRenderedId } from "../../internals/resolveRenderedId";
 
 import { useRenderElement } from "../../internals/useRenderElement";`,
       );
+      module.before(
+        "import from ../../filter-dropdown/root/FilterDropdownRootContext",
+        'import { useNativeFilterListFocus } from "../../filter-dropdown/list/useNativeFilterListFocus.native";',
+      );
       module.replace(
         "import from ../../internals/resolvePopupLabel",
         'import type { SelectListProps } from "../list/SelectList";',
@@ -78,6 +82,7 @@ const handleKeyDown = useSelectFilterKeyDown(value !== "");`,
         body.replace(
           "const value",
           `const scroll = useNativeSelectScroll(store, "list", true);
+const focusProps = useNativeFilterListFocus({ focusOwnerRef, setKeyboardModality });
 
 const previous = React.useRef<readonly (HTMLElement | null)[] | null>(null);`,
         );
@@ -121,6 +126,7 @@ const previous = React.useRef<readonly (HTMLElement | null)[] | null>(null);`,
     ref: [forwardedRef, ref],
     props: [
       scroll.props,
+      focusProps,
       {
         id,
         role: "listbox",

@@ -24,6 +24,7 @@ const {
 const {
   deliverAcceptedNativeFocus,
   deliverPressEvent,
+  focusFixtureInput,
   nativeBubble,
   withNativeHostAncestors,
 } = require("#overlay-fixture");
@@ -303,6 +304,17 @@ async function clickPopupListTrigger(node, pointerType = "mouse") {
   );
 }
 
+async function openFilterWithPointer(trigger, { pointerType }, filterListFocus) {
+  await clickPopupListTrigger(trigger, pointerType);
+  const input = await nativeScreen.findByRole("searchbox", { name: "Filter" });
+  await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  // RNTL records the focus command without dispatching its native acknowledgement.
+  if (latestFocusedHost(popupFocusHosts()) === input) {
+    if (filterListFocus) filterListFocus.blur = await focusFixtureInput(input);
+    await deliverAcceptedNativeFocus(input);
+  }
+}
+
 async function render(
   element,
   {
@@ -312,6 +324,7 @@ async function render(
     focusPropsFixture,
     pressEditorSpace,
     pressFilterKeys,
+    filterListFocus,
     wrapList,
     filterableFixture,
   } = {},
@@ -331,6 +344,9 @@ async function render(
     setProps: (props) => result.rerender(wrap(React.cloneElement(element, props))),
     user: {
       async click(node) {
+        if (filterListFocus && node.props.testID === "trigger") {
+          return openFilterWithPointer(node, { pointerType: "mouse" }, filterListFocus);
+        }
         if (focusPropsFixture) {
           const contact = { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true };
           await focusPointerDown(node, contact, focusPropsFixture);
@@ -860,6 +876,20 @@ function nativeSyntax(selected, helper) {
         }
         if (ts.isIdentifier(receiver) && receiver.text === "fireEvent") {
           if (
+            helper === "filterablePopupConformanceTests" &&
+            ["pointerDown", "pointerUp"].includes(name.text)
+          ) {
+            return factory.createAwaitExpression(
+              call("listPointerEvent", [
+                ts.visitNode(node.arguments[0], visit),
+                factory.createStringLiteral(name.text),
+                node.arguments[1]
+                  ? ts.visitNode(node.arguments[1], visit)
+                  : factory.createObjectLiteralExpression([]),
+              ]),
+            );
+          }
+          if (
             helper === "popupListConformanceTests" &&
             ["pointerDown", "pointerCancel", "pointerLeave"].includes(name.text)
           ) {
@@ -1148,6 +1178,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       return render(element, {
         wrapList: components.wrapList,
         filterableFixture: helper === "filterablePopupConformanceTests",
+        filterListFocus: components.filterListFocus,
         ...options,
         selectFixture: file.startsWith("src/select/"),
         pressEditorSpace: components.pressEditorSpace,
@@ -1167,13 +1198,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       // Preserve the exact whitespace checked by the upstream input-value assertion.
       expect(editor).toHaveDisplayValue(value, { normalizer: (text) => text });
     },
-    async openFilterWithPointer(trigger, { pointerType }) {
-      await clickPopupListTrigger(trigger, pointerType);
-      const input = await nativeScreen.findByRole("searchbox", { name: "Filter" });
-      await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
-      // The RN test renderer records focus commands without dispatching the OS focus event.
-      if (latestFocusedHost(popupFocusHosts()) === input) await deliverAcceptedNativeFocus(input);
-    },
+    openFilterWithPointer,
     hasFilterInputFocus(input) {
       return latestFocusedHost(popupFocusHosts()) === input;
     },
@@ -1197,6 +1222,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     async listPointerEvent(node, type, { relatedTarget, ...fields }) {
       if (type === "pointerLeave") return leavePopupListHost(node, relatedTarget, fields);
       return deliverPressEvent(node, type[0].toUpperCase() + type.slice(1), {
+        pointerType: "mouse",
         ...fields,
         isPrimary: true,
         pointerId: 2,
@@ -1216,6 +1242,10 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       expect(onSubmit).toHaveBeenCalledTimes(1);
     },
     expectNativeFocus: (node, expected) => {
+      if (components.filterListFocus) {
+        expect(latestFocusedHost(popupFocusHosts()) === node).toBe(expected);
+        return;
+      }
       if (listRefs) {
         expect(hostInstance(focusedPopupListHost(listRefs)) === hostInstance(node)).toBe(expected);
         return;
@@ -1238,7 +1268,21 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       }
       return { pointerEvents: "auto" };
     },
-    nativeFocusEvent,
+    nativeFocusEvent: components.filterListFocus
+      ? async (node, type) => {
+          const host = hostInstance(node);
+          if (components.filterListFocus.blur) {
+            await components.filterListFocus.blur();
+            components.filterListFocus.blur = null;
+          }
+          if (type === "blur") {
+            await nativeFocusEvent(node, "blur");
+          } else {
+            host.focus();
+            await deliverAcceptedNativeFocus(node);
+          }
+        }
+      : nativeFocusEvent,
     expectRemovedControlFocus() {
       const removed = focusPropsFixture.current;
       expect(removed).toBeTruthy();

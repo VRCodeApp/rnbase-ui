@@ -685,6 +685,21 @@ for (const part of ["Menu", "Select"]) {
   addCases(
     {
       ...registration,
+      nativeFile: "filterable-list-focus.native.test.tsx",
+      remaining:
+        "The renderer delivers primary pointer and focus events on native list and editor hosts. Platform scrolling, actual screen-reader navigation, browser compatibility events and OS focus remain open.",
+    },
+    "filterable popup conformance › list focus",
+    [
+      "returns focus to the input when a press focuses the list",
+      "returns focus to the input when a touch press focuses the list after the touch ends",
+      "keeps focus on the list when a screen reader moves it there from the input",
+      "leaves focus on the list when the input did not have it",
+    ],
+  );
+  addCases(
+    {
+      ...registration,
       nativeFile: "filterable-editor.native.test.tsx",
       nativeParameter: "pointerType",
       nativeParameterNames: ["mouse", "touch", "pen"],
