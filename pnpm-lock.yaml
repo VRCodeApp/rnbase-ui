@@ -2572,6 +2572,12 @@ importers:
         specifier: workspace:*
         version: link:../../../../../_lib/patch
 
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/utils/src/visuallyHidden.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../_lib/patch
+
   packages/dev/improve/rnbase-ui/host:
     dependencies:
       typescript-js:
