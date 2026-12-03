@@ -40,6 +40,13 @@ The native adapters use actual press, text-change, focus, blur, and image events
 
 The unfiltered gate compares actual Jest results with every harness mapping. Missing, extra, duplicate, skipped, and pending cases fail the audit. Test failures keep their original Jest diagnostics. Each run uses its own temporary generation directory. Jest starts in UTC to match upstream's unit command for the date-fns and Luxon fixtures.
 
+The exact parameter audit expands the pinned Slider keyboard and indicator tables into 68 titles across eight declarations. It also expands the Menu popup transition table into 16 titles across controlled and uncontrolled, initially open and closed, kept and unmounted, and nearest and explicit ancestor portal hosts. The Menu fixture supplies a measured anchor and checks committed states, entry callback counts, explicit enter completion, close retention, and reopening the same host during a retained exit. The ledger preserves browser CSS animation and RAF timing and OS paint as separate evidence gaps.
+
+```sh
+vp run test:rn:native-conformance -- --testPathPattern 'menu-popup-transition-state|slider-keyboard'
+node --test packages/dev/improve/rnbase-ui/testing/native-conformance/parameter-audit.node-test.cjs
+```
+
 The [collection device replay](../device/collections/README.md) checks native Autocomplete scroll offsets and Combobox chip focus on Android and iOS using the built public packages. The [Android Button replay](../device/button/README.md) checks hardware activation, native click propagation, link navigation, and disabled focus behavior.
 
 The pinned [NavigationMenu Positioner test](../../../../../../repos/com/github/mui/base-ui/packages/react/src/navigation-menu/positioner/NavigationMenuPositioner.test.tsx) requires a Portal on the web. The [native placement fixture](navigation-menu-placement.native.test.tsx) verifies that an inline Positioner under Root measures its trigger, positions the popup, and renders the active viewport content. The [native hover fixture](navigation-menu-hover-requests.native.test.tsx) supplies measured rectangles and mouse events to verify that a sibling activates when the cursor leaves the path toward the popup. The pinned assertions about document and list CSS pointer-event locks remain browser coverage. The [Android replay](../device/navigation-menu/README.md) measures both popup layouts and checks focus and dismissal on the emulator.

@@ -3,6 +3,7 @@ const { selectedNames } = require("#behavior-planning");
 const { findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
 const { collectionSourceEdits, collectionValueSourceEdits } = require("#collection-source");
 const { collectionBrowserGaps } = require("#collection-gaps");
+const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
@@ -2053,7 +2054,10 @@ const nativeContracts = {
 };
 
 const behaviorGaps = [
-  ...collectionBrowserGaps(),
+  ...collectionBrowserGaps().filter(
+    ({ file, title }) =>
+      !menuTransitionResiduals.some((row) => row.file === file && row.title === title),
+  ),
   ...comboboxBrowserGaps,
   {
     file: `src/${submenuTriggerPath}`,

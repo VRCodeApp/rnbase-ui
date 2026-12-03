@@ -184,7 +184,14 @@ function behaviorRows(file, source) {
       if (selected.has(title) || dedicated.has(node)) {
         throw new Error(`Duplicate native behavior mapping for ${file} › ${title}`);
       }
-      dedicated.set(node, { nativeFile, nativeTitle });
+      const parameterTitles = typeof entry === "object" ? entry.parameterTitles?.(node) : undefined;
+      if (
+        parameterTitles &&
+        (!parameterTitles.length || new Set(parameterTitles).size !== parameterTitles.length)
+      ) {
+        throw new Error(`Expected distinct native parameter titles for ${file} › ${title}`);
+      }
+      dedicated.set(node, { nativeFile, nativeTitle, parameterTitles });
     }
   }
   return cases.map((node) => {
@@ -229,11 +236,13 @@ function behaviorRows(file, source) {
       };
     }
     if (dedicated.has(node)) {
-      const exactTitles = selection?.exactParameterTitles?.(node, title, source);
+      const { parameterTitles, ...mapping } = dedicated.get(node);
+      const exactTitles = parameterTitles ?? selection?.exactParameterTitles?.(node, title, source);
       return {
         ...row,
         status: "dedicated",
-        ...dedicated.get(node),
+        ...mapping,
+        ...(parameterTitles ? { parameterRows: parameterTitles.length } : {}),
         ...(exactTitles ? { nativeTitleVariants: exactTitles, exactNativeTitles: true } : {}),
       };
     }
