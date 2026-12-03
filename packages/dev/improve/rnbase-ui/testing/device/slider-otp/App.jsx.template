@@ -1,0 +1,126 @@
+import React, { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+import { Slider } from "@rnbase-ui/react/slider";
+
+const identities = new WeakMap();
+let sequence = 0;
+
+function trace(type, event, fields = {}) {
+  const native = event?.nativeEvent ?? event;
+  if (native && !identities.has(native)) {
+    identities.set(native, ++sequence);
+  }
+  const target = native?.target;
+  console.log(
+    `[slider-otp] ${JSON.stringify({
+      type,
+      identity: identities.get(native),
+      target: typeof target === "number" ? target : undefined,
+      sameTarget: event ? event.target === event.currentTarget : undefined,
+      pointerType: native?.pointerType,
+      button: native?.button,
+      buttons: native?.buttons,
+      x: native?.pageX,
+      key: native?.key,
+      text: native?.text,
+      eventCount: native?.eventCount,
+      keys: native ? Object.keys(native) : undefined,
+      ...fields,
+    })}`,
+  );
+}
+
+export default function App() {
+  const [range, setRange] = useState([20, 50]);
+  const [code, setCode] = useState("1");
+  const [commits, setCommits] = useState(0);
+  const [width, setWidth] = useState(0);
+  return (
+    <View style={styles.screen}>
+      <Text testID="range-status" accessibilityLabel={JSON.stringify({ range, commits, width })}>
+        Slider {range.join(" – ")} · {commits} commits
+      </Text>
+      <View onPointerDown={(event) => trace("slider-ancestor-pointer", event)}>
+        <Slider.Root
+          value={range}
+          onValueChange={(value, details) => {
+            trace("slider-change", details.event, {
+              value,
+              reason: details.reason,
+              index: details.activeThumbIndex,
+              changeTarget: details.event.target,
+            });
+            setRange(value);
+          }}
+          onValueCommitted={(value, details) => {
+            trace("slider-commit", details.event, { value, reason: details.reason });
+            setCommits((count) => count + 1);
+          }}
+        >
+          <Slider.Control
+            testID="track-control"
+            collapsable={false}
+            style={styles.control}
+            onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+            onPointerDown={(event) => trace("slider-control-pointer", event)}
+            onTouchStart={(event) => trace("slider-touch", event)}
+          >
+            <Slider.Track style={styles.track}>
+              <Slider.Indicator style={styles.indicator} />
+            </Slider.Track>
+            {[0, 1].map((index) => (
+              <Slider.Thumb
+                key={index}
+                index={index}
+                testID={`thumb-${index}`}
+                aria-label={index === 0 ? "Lower value" : "Upper value"}
+                onFocus={(event) => trace("slider-focus", event, { index })}
+                style={styles.thumb}
+              />
+            ))}
+          </Slider.Control>
+        </Slider.Root>
+      </View>
+      <Text testID="otp-status" accessibilityLabel={JSON.stringify({ code })}>
+        OTP {code}
+      </Text>
+      <OTPField.Root
+        length={3}
+        validationType="alphanumeric"
+        value={code}
+        onValueChange={(value, details) => {
+          trace("otp-value", details.event, { value, reason: details.reason });
+          setCode(value);
+        }}
+        style={styles.otp}
+      >
+        {[0, 1, 2].map((index) => (
+          <OTPField.Input
+            key={index}
+            testID={`slot-${index}`}
+            style={styles.slot}
+            onFocus={(event) => trace("otp-focus", event, { index })}
+            onBlur={(event) => trace("otp-blur", event, { index })}
+            onPressIn={(event) => {
+              if (index === 2) event.preventDefault();
+              trace("otp-press-in", event, { index, prevented: event.defaultPrevented });
+            }}
+            onChange={(event) => trace("otp-change", event, { index })}
+            onKeyPress={(event) => trace("otp-key", event, { index })}
+          />
+        ))}
+      </OTPField.Root>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, padding: 24, paddingTop: 56, backgroundColor: "#fff" },
+  control: { width: 240, height: 36, marginTop: 12, marginBottom: 28, justifyContent: "center" },
+  track: { height: 6, borderRadius: 3, backgroundColor: "#ccc" },
+  indicator: { height: 6, borderRadius: 3, backgroundColor: "#4168aa" },
+  thumb: { width: 18, height: 20, borderRadius: 9, backgroundColor: "#214e91" },
+  otp: { flexDirection: "row", gap: 12, marginTop: 10 },
+  slot: { width: 44, height: 44, borderWidth: 1, textAlign: "center" },
+});
