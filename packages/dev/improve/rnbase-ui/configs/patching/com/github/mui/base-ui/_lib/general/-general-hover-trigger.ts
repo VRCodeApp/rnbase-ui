@@ -1,4 +1,4 @@
-import { definePatch } from "#patch";
+import { definePatch, requireNode } from "#patch";
 
 import { createOverlaysEdits } from "#overlays";
 export default definePatch({
@@ -31,12 +31,11 @@ export default definePatch({
         (node) => node.field("name")?.text() === "handleNestedTriggerHover",
         "nested hover declaration",
       );
-      edits.push(
-        nestedHover
-          .field("value")
-          .field("parameters")
-          .replace("(event: MouseEvent, target: Element | null)"),
+      const hoverParameters = requireNode(
+        nestedHover.field("value")?.field("parameters"),
+        "handleNestedTriggerHover parameters",
       );
+      edits.push(hoverParameters.replace("(event: MouseEvent, target: Element | null)"));
       replace("const target = getTargetElement(event);", "");
       replace(
         "store.setOpen(true, createChangeEventDetails(REASONS.triggerHover, event, triggerEl))",
@@ -59,7 +58,9 @@ export default definePatch({
         (node) => node.field("name")?.text() === "onMouseLeave",
         "nested hover leave handler",
       );
-      edits.push(mouseLeave.field("name").replace("onPointerLeave"));
+      edits.push(
+        requireNode(mouseLeave.field("name"), "onMouseLeave name").replace("onPointerLeave"),
+      );
       for (const node of root.findAll({ rule: { pattern: "event.pointerType" } })) {
         edits.push(node.replace("event.nativeEvent.pointerType"));
       }
