@@ -214,9 +214,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `7d0176e0` passed 11,319 renderer tests across 768 suites. The audit matched 10,713 upstream product executions, 598 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `855e153c` passed 11,333 renderer tests across 768 suites. The audit matched 10,725 upstream product executions, 600 supplemental native runs and eight infrastructure checks to their expected titles.
 
 The inventory maps 9,319 upstream declarations, including 8,760 public and 559 private cases. Of these, 6,675 have complete native equivalents and 2,644 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+Menu and Popover preserved the accepted Android Tab destination through a 200 ms retained exit in all 16 combinations of direction, trigger tab index and explicit final focus. All 16 had moved focus back to the trigger or to the explicit ref on the earlier archives. Two ordinary Escape controls still selected the app's requested button. The renderer supplied the outside focus transitions for Popover and backward Menu traversal. Installed Android destination selection and browser focus guard timing remain open for this fixture. [Exit focus replay](menu-tab-exit-focus.native.test.tsx)
 
 On the retained iPhone, the Menubar held the underlying page still in all six wide modal contacts on the bar and triggers. Before the fix the same contacts moved the page about 93 points. On Android, Home and End reached 0 and 5 in an RTL Combobox containing `apple`, and 4 and 0 with Hebrew text. Both matched the stock editor. The Gecko assertion for Latin text remains browser-only. A separate Android JVM test routed a Slider arrow down and up to the same focused adjustable thumb through the new manager. Installed delivery of that manager remains open. [Menubar measurements](../device/menubar-ios-page-pan/README.md) · [Android caret selections](../device/combobox-android-overflow/README.md) · [Slider key routing](android-focus-scope/README.md)
 
