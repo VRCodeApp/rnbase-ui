@@ -5,6 +5,7 @@ const { collectionSourceEdits, collectionValueSourceEdits } = require("#collecti
 const { collectionBrowserGaps } = require("#collection-gaps");
 const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition-cases");
 const menuFilterTail = require("#menu-filter-tail-catalog");
+const menuTabRows = require("#menu-tab-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
@@ -1875,6 +1876,28 @@ const menuDetachedHoverCloseCases = [
   "does not restore the trigger-change instant when a controlled close commits late",
 ].map((title) => `<MenuRoot /> › multiple detached triggers › ${title}`);
 
+const menuTabFixture = "menu-tab-focus.native.test.tsx";
+const menuTabOriginals = Object.values(
+  Object.groupBy(menuTabRows, ({ file, line }) => `${file}:${line}`),
+);
+const menuTabLimits = {
+  ignored:
+    "ArrowDown focuses the item and Escape dismisses the Menu and restores trigger focus on stock Android and in the renderer. Android began on the item and Shift+Tab focused the popup without a close request. Initial popup focus, returning to the expanded trigger on Shift+Tab and ignoring a close request on that move remain unverified.",
+  canceled:
+    "After the stock Shift+Tab focus move, the popup has focus and the renderer verifies the trigger remains expanded. Android initially focused the item. The physical key made no close request, so cancellation on that key path remains unverified. A separate outside focus command is supplemental evidence.",
+  "nested-contained":
+    "Both stock Shift+Tab variants focused the still-open submenu popup after the touch-opened submenu item. The original mouse-hover opening, dismissal and return to the submenu trigger remain unported.",
+  "dialog-contained":
+    "Physical Shift+Tab blurred the focused native button and left both popups open in both rows. The renderer checks mounted open state after that delivered blur without a destination. Stock button ref focus failed, so the Android replay established the button's focus with a separate keyboard setup.",
+  "forward-contained":
+    "Physical first Tab focused the second item and left the menu open in both rows. Dismissal and retention after separately focusing the outside TextInput do not establish the original Tab destination or dismissal.",
+  "reverse-contained":
+    "Physical Shift+Tab focused the popup and left the menu open in both rows. Trigger focus and dismissal on that key remain unported.",
+  kept: "Physical first Tab focused the second item. The imperative close and subsequent traversal confirmed that the hidden item did not regain focus, but the original first-Tab destination, focus preservation through close, and browser tabindex and data-open checks remain unported.",
+  "trigger-modal":
+    "Both stock Android Shift+Tab rows reach the preceding button and dismiss once. The renderer verifies native expanded state and dismissal after the accepted destination event. The initial Android pointer opening focuses the item instead of the popup, and the stock snapshot does not expose expanded state.",
+};
+
 const dedicatedCases = {
   "combobox/empty/ComboboxEmpty.test.tsx": {
     "combobox-live-regions.native.test.tsx": Object.keys(
@@ -2248,9 +2271,24 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
   };
 }
 
+for (const rows of menuTabOriginals) {
+  const [{ file, title, status }] = rows;
+  if (status !== "dedicated-partial") continue;
+  const fixtures = dedicatedCases[file.slice(4)];
+  (fixtures[menuTabFixture] ??= []).push({
+    title,
+    parameterTitles: () =>
+      rows.map(({ parameter }) => title.replace(/\$name|%s/g, String(parameter))),
+  });
+}
+
 const nativeContracts = {
   "combobox-modal-keyboard.native.test.tsx": {
     "does not trap a nonmodal popup or a popup with an external editor": 1,
+  },
+  [menuTabFixture]: {
+    "uses the accepted host rather than always sending focus to the preceding button": 1,
+    "observes a committed nested Dialog close after otherwise identical focus setup": 1,
   },
   "autocomplete-server-form.native.test.tsx": {
     "selects the enclosing native server form and keeps a standalone editor out of it": 1,
@@ -2403,14 +2441,9 @@ const behaviorGaps = [
     reason:
       "The assertion targets a synthetic document.body MouseEvent inside a getBoundingClientRect while bypassing target containment. Native has no corresponding document listener or independently retargeted body.",
   },
-  {
-    file: "src/menu/trigger/MenuTrigger.test.tsx",
-    title:
-      "<Menu.Trigger /> › tabbing backward from the open trigger › focuses the preceding element when modal=%s",
-    status: "unported-behavior",
-    reason:
-      "The plain native trigger hardware scope has no Shift+Tab binding or DOM focus guard. Real backward sequential focus from the already-open trigger and resulting dismissal need device verification in modal and non-modal modes.",
-  },
+  ...menuTabOriginals.flatMap(([{ id, file, title, status }]) =>
+    status === "unported-behavior" ? [{ file, title, status, reason: menuTabLimits[id] }] : [],
+  ),
 ];
 
 const behaviorResiduals = [
@@ -2715,6 +2748,11 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...menuTabOriginals.flatMap(([{ id, file, line, title, status }]) =>
+    status === "dedicated-partial" ? [{ file, line, title, remaining: menuTabLimits[id] }] : [],
+  ),
+);
 behaviorResiduals.push(
   ...Object.entries(comboboxEditorMountCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),

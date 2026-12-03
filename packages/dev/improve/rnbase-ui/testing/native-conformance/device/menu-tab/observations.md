@@ -19,4 +19,13 @@ The installed host moved focus through three consecutive TextInputs in this orde
 
 The fixture recorded no renderer Tab key event from the retained bridge. Stock Android traversal and the resulting direct focus events are the device evidence. The first-Tab destination differences and browser focus guard assertions remain in the inventory. No original has been marked wholly covered by these replays.
 
+## Renderer disposition
+
+[cases.json](cases.json) lists the exact 13 parameter rows and the checkpoint names in `verified-device/checkpoints.ndjson`. The repeatable [packed renderer tests](../../menu-tab-focus.native.test.tsx) cover six of those rows in part.
+
+- `trigger-modal` and `trigger-nonmodal` replay the accepted focus transition from the public trigger to the preceding stock button and verify one dismissal, the expanded state change, and focus retention. Android also repeated both outcomes in `verified-mouse`. The original initial popup focus differs on Android, and its snapshot lacks expanded-state information.
+- `dialog-contained` and `dialog-detached` replay the delivered blur from the focused Dialog button. Both popup surfaces stay mounted and open after the blur. The stock Android button reached that focus through separate keyboard setup after its ref request failed. The renderer does not treat that setup as the Shift+Tab under test.
+- `ignored` replays the open popup's accepted focus, then ArrowDown to the item and Escape to dismiss and restore trigger focus. The Android Shift+Tab did not return to the trigger or request a close. `canceled` replays the final popup focus and checks the expanded native trigger. The physical key began inside the menu and produced no close request, so the original cancellation behavior still differs. The independent outside-focus cancellation probe is supplemental.
+- Both nested submenu rows, both forward rows, both backward rows, and `kept` remain unported. The submenu did not close. The forward and kept routes visited another item on first Tab. The reverse routes stayed open. The supplemental outside-input commands do not stand in for the missing Tab outcomes, and the kept-mounted row's DOM attributes remain outside the stock replay.
+
 Raw snapshots, Android key commands and ordered app events are under `/tmp/rnbase-menu-android-tab.SxkYCH` in `baseline-device`, `baseline-underlay`, `trigger-device`, `verified-device`, and `verified-mouse`. Each directory includes `checkpoints.ndjson` and `actions.ndjson`. The packed library passed 1,145 renderer tests across 63 suites. The inventory audit matched 1,089 upstream parameter rows and 56 native contracts with no mismatches, duplicates or unmatched tests. The archive digests and per-module identity receipt are under `verified-pack`.

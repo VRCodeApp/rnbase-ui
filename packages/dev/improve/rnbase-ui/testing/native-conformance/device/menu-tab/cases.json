@@ -3,88 +3,120 @@
     "id": "ignored",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 114,
-    "title": "<Menu.Root /> › returns focus on Escape after a controlled root ignores a Shift+Tab close"
+    "title": "<Menu.Root /> › returns focus on Escape after a controlled root ignores a Shift+Tab close",
+    "status": "dedicated-partial",
+    "deviceSteps": ["open", "ignored-exit", "item-after-arrow", "escape-closed"]
   },
   {
     "id": "canceled",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 163,
-    "title": "<Menu.Root /> › keeps focus in the menu when a Shift+Tab close is canceled"
+    "title": "<Menu.Root /> › keeps focus in the menu when a Shift+Tab close is canceled",
+    "status": "dedicated-partial",
+    "deviceSteps": ["default-open", "canceled-exit"]
   },
   {
     "id": "nested-contained",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 1307,
     "title": "<Menu.Root /> › when using $name › nested menus › closes submenus when focus is lost by shift-tabbing from a nested menu",
-    "parameter": "contained triggers"
+    "parameter": "contained triggers",
+    "status": "unported-behavior",
+    "deviceSteps": ["open", "submenu-item", "submenu-tab"]
   },
   {
     "id": "nested-detached",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 1307,
     "title": "<Menu.Root /> › when using $name › nested menus › closes submenus when focus is lost by shift-tabbing from a nested menu",
-    "parameter": "detached triggers"
+    "parameter": "detached triggers",
+    "status": "unported-behavior",
+    "deviceSteps": ["open", "submenu-item", "submenu-tab"]
   },
   {
     "id": "dialog-contained",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 1506,
     "title": "<Menu.Root /> › when using $name › nested popups › keeps the menu and dialog open when pressing Shift+Tab inside a nested dialog",
-    "parameter": "contained triggers"
+    "parameter": "contained triggers",
+    "status": "dedicated-partial",
+    "deviceSteps": ["dialog-button", "dialog-button-keyboard-setup", "dialog-tab"]
   },
   {
     "id": "dialog-detached",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 1506,
     "title": "<Menu.Root /> › when using $name › nested popups › keeps the menu and dialog open when pressing Shift+Tab inside a nested dialog",
-    "parameter": "detached triggers"
+    "parameter": "detached triggers",
+    "status": "dedicated-partial",
+    "deviceSteps": ["dialog-button", "dialog-button-keyboard-setup", "dialog-tab"]
   },
   {
     "id": "forward-contained",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 1877,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the next element when tabbing forward from the open menu",
-    "parameter": "contained triggers"
+    "parameter": "contained triggers",
+    "status": "unported-behavior",
+    "deviceSteps": ["focused-first-item", "tab-out", "stock-underlay-control"]
   },
   {
     "id": "forward-detached",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 1877,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the next element when tabbing forward from the open menu",
-    "parameter": "detached triggers"
+    "parameter": "detached triggers",
+    "status": "unported-behavior",
+    "deviceSteps": ["focused-first-item", "tab-out", "stock-underlay-control"]
   },
   {
     "id": "reverse-contained",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 1904,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the trigger when shift-tabbing from the open menu",
-    "parameter": "contained triggers"
+    "parameter": "contained triggers",
+    "status": "unported-behavior",
+    "deviceSteps": ["focused-first-item", "tab-out"]
   },
   {
     "id": "reverse-detached",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 1904,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the trigger when shift-tabbing from the open menu",
-    "parameter": "detached triggers"
+    "parameter": "detached triggers",
+    "status": "unported-behavior",
+    "deviceSteps": ["focused-first-item", "tab-out"]
   },
   {
     "id": "kept",
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 3271,
-    "title": "<Menu.Root /> › does not leave a tabbable item after tabbing out of a keepMounted menu before close"
+    "title": "<Menu.Root /> › does not leave a tabbable item after tabbing out of a keepMounted menu before close",
+    "status": "unported-behavior",
+    "deviceSteps": [
+      "trigger-before-enter",
+      "item-after-enter",
+      "tab-out",
+      "actions-closed",
+      "closed-reverse"
+    ]
   },
   {
     "id": "trigger-modal",
     "file": "src/menu/trigger/MenuTrigger.test.tsx",
     "line": 41,
     "title": "<Menu.Trigger /> › tabbing backward from the open trigger › focuses the preceding element when modal=%s",
-    "parameter": true
+    "parameter": true,
+    "status": "dedicated-partial",
+    "deviceSteps": ["open", "refocused-trigger", "tab-out"]
   },
   {
     "id": "trigger-nonmodal",
     "file": "src/menu/trigger/MenuTrigger.test.tsx",
     "line": 41,
     "title": "<Menu.Trigger /> › tabbing backward from the open trigger › focuses the preceding element when modal=%s",
-    "parameter": false
+    "parameter": false,
+    "status": "dedicated-partial",
+    "deviceSteps": ["open", "refocused-trigger", "tab-out"]
   }
 ]
