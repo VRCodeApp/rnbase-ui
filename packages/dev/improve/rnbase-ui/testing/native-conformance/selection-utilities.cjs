@@ -1234,8 +1234,13 @@ function utilityDisposition(file, title) {
     };
   }
   if (file === `src/${anchorPositioningFile}`) {
-    if (dedicatedCases[anchorPositioningFile]["anchor-positioning.native.test.tsx"].includes(title))
-      return classified;
+    if (dedicatedCases[anchorPositioningFile]["anchor-positioning.native.test.tsx"].includes(title)) {
+      return {
+        ...classified,
+        reason:
+          "The native renderer checks placement updates. The iOS Fabric replay measures the corresponding anchor, popup and arrow positions. See testing/device/anchor/README.md.",
+      };
+    }
     if (title.includes("visual viewport") || title.includes("configured shift options")) {
       return {
         ...classified,
@@ -1287,14 +1292,6 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
-  ...anchorGeometryCases.map((title) => ({
-    file: `src/${anchorPositioningFile}`,
-    title: `useAnchorPositioning › ${title}`,
-    remaining:
-      title === "flips a capped popup to the larger side when it grows while open"
-        ? "The fixture delivers the native onLayout heights at the two layout caps. Native host growth and the final measured position still need a device replay."
-        : "The renderer checks the hook's positioned styles after native layout and measurement callbacks. The final host coordinates still need an on-device measurement.",
-  })),
   ...nativeButtonBehaviorTitles.map((title) => ({
     file: `src/${useButton}`,
     title: `useButton › ${title}`,
