@@ -2364,18 +2364,27 @@ function popoverPositionerSourceEdits(source, path, wanted) {
     }
     if (!title.startsWith("remains anchored if keepMounted=")) continue;
     measured = true;
+    const body = test.arguments[1].body;
+    edits.push(
+      [
+        body.getStart() + 1,
+        body.getStart() + 1,
+        '\njest.useFakeTimers({ doNotFake: ["queueMicrotask", "setImmediate"] });\ntry {\n',
+      ],
+      [body.getEnd() - 1, body.getEnd() - 1, "\n} finally {\n  jest.useRealTimers();\n}\n"],
+    );
     const trigger = findAll(
       test,
       (node) => ts.isJsxOpeningElement(node) && node.tagName.getText() === "Trigger",
     )[0];
     edits.push([trigger.tagName.getEnd(), trigger.tagName.getEnd(), ' testID="trigger"']);
-    for (const statement of test.arguments[1].body.statements) {
+    for (const statement of body.statements) {
       if (statement.getText().startsWith("const positioner =")) {
         edits.push([
           statement.getEnd(),
           statement.getEnd(),
           `\nlet top = 0;
-          measureNativeFixture(screen.getByTestId("trigger"), () => ({ x: 5, y: top, width: 100, height: 100 }));
+          const measureAnchor = measureNativeFixture(screen.getByTestId("trigger"), () => ({ x: 5, y: top, width: 100, height: 100 }));
           await nativeLayout(positioner, 100, 100);`,
         ]);
       }
@@ -2392,7 +2401,22 @@ function popoverPositionerSourceEdits(source, path, wanted) {
         edits.push([
           statement.getStart(),
           statement.getEnd(),
-          "top = 100; await setProps({ top });",
+          `measureAnchor.mockClear();
+          top = 100;
+          await setProps({ top });`,
+        ]);
+      }
+      if (
+        statement.getText().startsWith("await waitFor(") &&
+        statement.getText().includes("getBoundingClientRect()).not.toMatchObject(initial)")
+      ) {
+        edits.push([
+          statement.getStart(),
+          statement.getEnd(),
+          `// Drive the native anchor tracking interval and flush its position update.
+          await nativeClock.tickAsync(64);
+          expect(measureAnchor).toHaveBeenCalled();
+          expect(nativePositionerRect(positioner)).not.toMatchObject(initial);`,
         ]);
       }
     }
@@ -2402,12 +2426,6 @@ function popoverPositionerSourceEdits(source, path, wanted) {
       }
     }
     for (const node of findAll(test, ts.isCallExpression)) {
-      if (
-        callName(node.expression) === "positioner.getBoundingClientRect" &&
-        node.parent.parent.parent.expression?.name?.text !== "toMatchObject"
-      ) {
-        edits.push([node.getStart(), node.getEnd(), "nativePositionerRect(positioner)"]);
-      }
       if (node.getText() === "expect(positioner.getBoundingClientRect()).toMatchObject(final)") {
         edits.push([
           node.getStart(),
@@ -2421,7 +2439,7 @@ function popoverPositionerSourceEdits(source, path, wanted) {
     edits.push([
       source.end,
       source.end,
-      '\nimport { measureNativeFixture, nativeLayout, nativePositionerRect } from "#overlay-fixture";\n',
+      '\nimport { measureNativeFixture, nativeClock, nativeLayout, nativePositionerRect } from "#overlay-fixture";\n',
     ]);
   }
   if (measuredCollision) {

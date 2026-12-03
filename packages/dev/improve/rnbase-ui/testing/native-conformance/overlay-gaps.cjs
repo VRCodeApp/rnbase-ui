@@ -132,15 +132,6 @@ const behaviorGaps = [
     ),
   ),
   ...browser(
-    "navigation-menu/content/NavigationMenuContent.test.tsx",
-    "Asserts post-hydration mounting of content after React DOM has hydrated server markup.",
-    ...inSuite(
-      "<NavigationMenu.Content />",
-      "keeps the content mounted (hidden) post-hydration when keepMounted is true",
-      "does not keep the content mounted post-hydration when keepMounted is false",
-    ),
-  ),
-  ...browser(
     "navigation-menu/root/NavigationMenuRoot.test.tsx",
     "Mocks Element.getAnimations() and a Web Animations completion promise to keep a DOM exit pending.",
     "<NavigationMenu.Root /> › prop: actionsRef › unmounts immediately when called while the popup is closing",

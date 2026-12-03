@@ -1204,7 +1204,23 @@ const navigationTriggerHoverCases = cases(
   "releases the pointer-events lock when the pointer sweeps across a trigger without the menu opening",
 );
 
+const navigationContentAfterHydration = cases(
+  "<NavigationMenu.Content />",
+  "keeps the content mounted (hidden) post-hydration when keepMounted is true",
+  "does not keep the content mounted post-hydration when keepMounted is false",
+);
+
 const dedicatedCases = {
+  "navigation-menu/content/NavigationMenuContent.test.tsx": {
+    "navigation-menu-content-server.native.test.tsx": [
+      ...cases(
+        "<NavigationMenu.Content /> › server-side rendering",
+        "keeps the content mounted (hidden) in the DOM when keepMounted is true",
+        "does not keep the content mounted in the DOM when keepMounted is false",
+      ),
+      ...navigationContentAfterHydration,
+    ],
+  },
   "navigation-menu/list/NavigationMenuList.test.tsx": {
     "navigation-menu-keyboard.native.test.tsx": [
       "<NavigationMenu.List /> › stops vertical navigation keys from escaping the list",
@@ -1502,6 +1518,12 @@ for (const [file, titles] of Object.entries(navigationFocusResiduals)) {
   }
 }
 for (const { file, titles, remaining } of [
+  {
+    file: "content/NavigationMenuContent.test.tsx",
+    titles: navigationContentAfterHydration,
+    remaining:
+      "The native renderer verifies hidden content and its link on a fresh mount. The original observes the content after hydration of the server tree.",
+  },
   {
     file: "root/NavigationMenuRoot.test.tsx",
     titles: navigationTabCases,
