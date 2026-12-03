@@ -91,7 +91,8 @@ export default definePatch({
       importFrom("../../internals/useRenderElement"),
       `
 import { NativeHardwareMenuTrigger } from '../../internals/NativeHardwareKeyScope.native';
-import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';`,
+import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';
+import { useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod.native';`,
     );
     replace(
       "return <React.Fragment key={thisTriggerId}>{element}</React.Fragment>;",
@@ -175,10 +176,24 @@ import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';`,
       "useFocus(store, { enabled: !disabled && parentMenubarHasSubmenuOpen })",
       "useFocus(store, { enabled: !disabled && parentMenubarHasSubmenuOpen, triggerElementRef })",
     );
+    replace(
+      "const localInteractionProps = React.useMemo($$$ARGS);",
+      `const { trackPointerPress, allowsClick } = useNativeMenuPressCancellation();
+  const localInteractionProps = React.useMemo(
+    () => mergeProps(focus.reference, click.reference && {
+      ...click.reference,
+      onClick(event: React.MouseEvent) {
+        if (allowsClick(event)) click.reference?.onClick?.(event);
+      },
+    }),
+    [allowsClick, click.reference, focus.reference],
+  );`,
+    );
     const triggerProps = find("const props = [$$$PROPS];").find({
       rule: { kind: "array" },
     })!;
     for (const part of triggerProps.children()) {
+      if (part.text() === "getButtonProps") after(part, ", trackPointerPress");
       if (["rootTriggerProps", "filterTriggerProps"].includes(part.text())) {
         const name = part.text();
         edits.push(

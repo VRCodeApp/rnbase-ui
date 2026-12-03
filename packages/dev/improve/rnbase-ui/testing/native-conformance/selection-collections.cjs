@@ -20,6 +20,7 @@ const {
   menuCheckboxKeyboardCases,
   menuRadioKeyboardCases,
   menuTriggerKeyboardCases,
+  triggerPointerCancellation,
   menuInitialHighlightCases,
   menuRovingCases,
   menuListKeyboardCases,
@@ -984,6 +985,8 @@ const additionalCollectionCases = {
   ],
   "menu/trigger/MenuTrigger.test.tsx": [
     ...menuTriggerKeyboardCases,
+    triggerPointerCancellation,
+    "<Menu.Trigger /> › prop: disabled › should render a disabled button",
     "<Menu.Trigger /> › style hooks › should have the data-popup-open and data-pressed attributes when open",
     "<Menu.Trigger /> › throws without Menu.Root or a handle",
     "<Menu.Trigger /> › prop: disabled › should not open the menu when clicked",

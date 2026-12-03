@@ -106,6 +106,7 @@ const closeTimeout = useTimeout();`,
         body.replace(
           "const intent",
           `const isTooltip = tooltip !== undefined;
+const acceptedHoverOpen = React.useRef<Event | undefined>(undefined);
 
 React.useEffect(() => {
     if (!enabled || !isTooltip) return undefined;
@@ -158,6 +159,7 @@ const open = useStableCallback((event: PointerEvent | GestureResponderEvent, wai
       }
       nativeHoverOpenEvents.add(details.event);
       store.setOpen(true, details);
+      if (store.context.openEvent === details.event) acceptedHoverOpen.current = details.event;
     };
     if (wait > 0) {
       if (trigger) nativeHoverCancelPendingOpen.set(trigger, openTimeout.clear);
@@ -187,10 +189,13 @@ const onPointerLeave = useStableCallback((event: PointerEvent) => {
     const openEvent = store.context.openEvent;
     const initiallyOpen = closeOnInitialLeave && !openEvent;
     const trigger = triggerElementRef?.current;
+    const open = store.select("open");
+    // An accepted request can leave a controlled popup visually closed until its owner commits.
+    const pendingControlledOpen =
+      cancelOpenOnDroppedClose && !open && openEvent != null && openEvent === acceptedHoverOpen.current;
     if (
       event.nativeEvent.pointerType === "touch" ||
-      !store.select("open") ||
-      store.select("anchorElement") !== trigger ||
+      (!pendingControlledOpen && (!open || store.select("anchorElement") !== trigger)) ||
       (!initiallyOpen && (!openEvent || (tooltip && !nativeHoverOpenEvents.has(openEvent))))
     ) {
       return;

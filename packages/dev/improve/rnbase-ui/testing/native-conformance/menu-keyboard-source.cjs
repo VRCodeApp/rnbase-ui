@@ -12,6 +12,7 @@ const hoverRoot = `${root}prop: openOnHover › `;
 const hoverHighlight = "<Menu.Root /> › prop: highlightItemOnHover › ";
 const highlightOnMove = `${hoverHighlight}highlights an item on mouse move by default`;
 const controlledHoverClose = `${root}controlled open interactions › closes after hovering out of a popup opened by its trigger`;
+const openRequests = "<Menu.Root /> › open change requests › ";
 const menuHoverCases = [
   `${root}hover close › does not close after hovering out of a popup opened without trigger hover`,
   `${root}controlled open interactions › does not close after hovering out of a popup opened externally`,
@@ -21,6 +22,8 @@ const menuHoverCases = [
   `${hoverRoot}opens the submenu on hover with zero delay`,
   highlightOnMove,
   `${hoverHighlight}does not highlight items from mouse movement when disabled`,
+  `${openRequests}reports a close after the parent declined a hover open without canceling it`,
+  `${openRequests}does not report a close after the parent canceled a hover open`,
 ];
 const menuRovingCases = [
   `${typeahead}changes the highlighted item`,
@@ -62,7 +65,15 @@ const menuKeyboardCases = [
   "<Menu.Root /> › data-instant with a controlled `open` prop › keeps the instant type of a close request the parent accepts",
   "<Menu.Root /> › data-instant with a controlled `open` prop › drops the instant type of the open request when the prop closes the popup",
   "<Menu.Root /> › data-instant with a controlled `open` prop › drops the instant type of a dismissal when the prop reopens the popup",
-  "<Menu.Root /> › open change requests › reports the committed active trigger for a close that carries no trigger",
+  `${openRequests}reports the committed active trigger for a close that carries no trigger`,
+  `${openRequests}reports two identical requests made in one tick twice`,
+  `${openRequests}ignores a request made before the root has mounted`,
+  `${openRequests}accepts a request made after the root has mounted in the same commit`,
+  `${openRequests}ignores a request identical to the open state the root committed`,
+  `${openRequests}ignores a close request while the menu is already closed`,
+  `${openRequests}drops a request made after the root unmounts`,
+  `${openRequests}resets allowMouseEnter once the menu unmounts after closing`,
+  `${openRequests}marks a close without a reason as a dismissal`,
 ];
 const filter = "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › ";
 const filtering = `${filter}filtering › `;
@@ -130,6 +141,9 @@ const menuTriggerKeyboardCases = [
   "<Menu.Trigger /> › preventBaseUIHandler › prevents opening the menu with keyboard when `preventBaseUIHandler` is called in onClick",
   "<Menu.Trigger /> › keyboard navigation › opens the menu when pressing $key on a $buttonType button",
 ];
+const triggerPointerCancellation =
+  "<Menu.Trigger /> › preventBaseUIHandler › prevents opening the menu with a mouse when `preventBaseUIHandler` is called in onMouseDown";
+const disabledTrigger = "<Menu.Trigger /> › prop: disabled › should render a disabled button";
 
 const initialHighlight = "filterable menu initial highlight › ";
 const menuInitialHighlightCases = [
@@ -215,6 +229,8 @@ const menuNativeKeyboardCases = new Set([
   ...menuCheckboxKeyboardCases,
   ...menuRadioKeyboardCases,
   ...menuTriggerKeyboardCases,
+  triggerPointerCancellation,
+  disabledTrigger,
   ...menuInitialHighlightCases,
   ...menuListKeyboardCases,
   ...menuPositionerCases,
@@ -222,6 +238,7 @@ const menuNativeKeyboardCases = new Set([
 ]);
 
 const pointerPressCases = new Set([
+  triggerPointerCancellation,
   ...menubarMixedInputCases,
   ...menubarNestedPointerCases,
   menuItemKeyboardCases[0],
@@ -248,6 +265,12 @@ function menuKeyboardEdits(source, _path, wanted) {
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
+  const changeDetails = source.statements.find(
+    (node) => node.moduleSpecifier?.text === "../../internals/createBaseUIEventDetails",
+  );
+  if (changeDetails) {
+    replace(changeDetails.moduleSpecifier, '"@rnbase-ui/react/internals/createBaseUIEventDetails"');
+  }
   const menuHosts = new Set([
     "Menu.Trigger",
     "Menu.Item",
@@ -305,6 +328,11 @@ function menuKeyboardEdits(source, _path, wanted) {
     if (pointerPressCases.has(title)) {
       for (const node of findAll(test, ts.isJsxSelfClosingElement)) {
         if (text(node.tagName) === "input") replace(node, "<TextInput />");
+      }
+    }
+    if (title === triggerPointerCancellation) {
+      for (const node of findAll(test, ts.isJsxAttribute)) {
+        if (text(node.name) === "onMouseDown") replace(node.name, "onPointerDown");
       }
     }
     if (title === menuTriggerKeyboardCases[1]) {
@@ -412,6 +440,12 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (name === "user.click" && pointerPressCases.has(title)) {
         replace(call.expression, "pressMenuPointer");
         if (menubarMixedInputCases.includes(title)) edits.push([arg.end, arg.end, ", true"]);
+      } else if (
+        name === "expect.toHaveProperty" &&
+        title === disabledTrigger &&
+        arg.text === "disabled"
+      ) {
+        replace(call, `expect(${text(call.expression.expression.arguments[0])}).toBeDisabled()`);
       } else if (name === "fireEvent" && menubarDelayedTouchCases.includes(title)) {
         const payload = call.arguments[1];
         if (
@@ -536,6 +570,7 @@ module.exports = {
   menuCheckboxKeyboardCases,
   menuRadioKeyboardCases,
   menuTriggerKeyboardCases,
+  triggerPointerCancellation,
   menuInitialHighlightCases,
   menuRovingCases,
   menuListKeyboardCases,

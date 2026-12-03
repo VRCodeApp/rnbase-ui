@@ -6,6 +6,7 @@ export default createModule(
 import { Platform } from "react-native";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { isNativeKeyboardActivation } from "../../internals/nativeKeyboardEvent.native";
 import { useValueChanged } from "../../internals/useValueChanged";
 
@@ -28,6 +29,30 @@ export function isNativeMenuKeyboardPress(event: Event | undefined): boolean {
     typeof press.timeStamp === "number" &&
     Object.keys(press).every((key) => key === "target" || key === "timeStamp")
   );
+}
+
+export function useNativeMenuPressCancellation() {
+  const canceledMousePress = React.useRef(false);
+  const trackPointerPress = React.useCallback((props: React.HTMLAttributes<HTMLElement>) => ({
+    ...props,
+    onPointerDown(event: React.PointerEvent<HTMLElement>) {
+      canceledMousePress.current = false;
+      props.onPointerDown?.(event);
+      canceledMousePress.current =
+        event.nativeEvent.pointerType === "mouse" && isNativeEventPrevented(event);
+    },
+    onPointerCancel(event: React.PointerEvent<HTMLElement>) {
+      canceledMousePress.current = false;
+      props.onPointerCancel?.(event);
+    },
+  }), []);
+  const allowsClick = useStableCallback((event: React.MouseEvent) => {
+    // Pressability delivers activation in a separate event from the pointer down.
+    const canceled = canceledMousePress.current;
+    canceledMousePress.current = false;
+    return !canceled || isNativeMenuKeyboardPress(event.nativeEvent);
+  });
+  return { trackPointerPress, allowsClick };
 }
 
 export function useNativeMenuOpenMethod(open: boolean) {
