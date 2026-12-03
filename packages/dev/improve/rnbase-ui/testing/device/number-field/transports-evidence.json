@@ -1,0 +1,242 @@
+{
+  "source": "d046f53b0be8007400116143d002d8f520a1d554",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "runtime": {
+    "reactNative": "0.88.1",
+    "renderer": "Fabric",
+    "appId": "com.helloworld",
+    "apiLevel": 36,
+    "avd": "stim-app",
+    "serial": "emulator-5556",
+    "installedApkSha256": "54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae"
+  },
+  "packedSha256": {
+    "rnbase-ui-react-0.1.0.tgz": "8e38549776aee462e598eca9da252e775305222282e77a83f5ba7bac14938be7",
+    "rnbase-ui-utils-0.1.0.tgz": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a"
+  },
+  "androidMetroBundleSha256": "7170ea8306278436ff277eea3fb78d5b0aceb63d03c32f5d897546d13e3c00b9",
+  "nativeImportResolution": {
+    "@rnbase-ui/react/number-field": "@rnbase-ui/react/dist/native/@exports/number-field/index.js",
+    "@rnbase-ui/react/field": "@rnbase-ui/react/dist/native/@exports/field/index.js"
+  },
+  "clipboard": {
+    "agentDeviceService": "UNSUPPORTED_OPERATION",
+    "systemCopyAndPasteUsesStockEditor": true,
+    "emulatorTextEmptyBeforeAndAfter": true,
+    "systemCopyObserved": [true, true]
+  },
+  "wheelOffsetsInLogicalPoints": [64, 0],
+  "observations": {
+    "clipboard-source-selected": {
+      "displayValue": "123",
+      "focused": false,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "paste",
+        "text": "123",
+        "change": 0,
+        "commit": 0
+      }
+    },
+    "paste-selection": {
+      "displayValue": "123",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "paste",
+        "text": "123",
+        "change": 0,
+        "commit": 0,
+        "focused": true,
+        "selection": {
+          "end": 2,
+          "start": 1
+        }
+      }
+    },
+    "paste-after": {
+      "displayValue": "193",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "paste",
+        "text": "193",
+        "change": 1,
+        "commit": 0,
+        "focused": true,
+        "selection": {
+          "end": 2,
+          "start": 2
+        },
+        "changeEventKeys": ["eventCount", "selection", "target", "text", "timeStamp"],
+        "value": 193,
+        "reason": "input-change"
+      }
+    },
+    "paste-append-selection": {
+      "displayValue": "123",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "paste",
+        "text": "123",
+        "change": 0,
+        "commit": 0,
+        "focused": true,
+        "selection": {
+          "end": 3,
+          "start": 3
+        }
+      }
+    },
+    "paste-append-after": {
+      "displayValue": "1235",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "paste",
+        "text": "1235",
+        "change": 1,
+        "commit": 0,
+        "focused": true,
+        "selection": {
+          "end": 4,
+          "start": 4
+        },
+        "changeEventKeys": ["eventCount", "selection", "target", "text", "timeStamp"],
+        "value": 1235,
+        "reason": "input-change"
+      }
+    },
+    "empty-clipboard-start": {
+      "displayValue": "12",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "pad",
+        "text": "12",
+        "change": 0,
+        "commit": 0,
+        "focused": true,
+        "selection": {
+          "end": 2,
+          "start": 2
+        }
+      }
+    },
+    "empty-clipboard-after": {
+      "displayValue": "12",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "pad",
+        "text": "12",
+        "change": 0,
+        "commit": 0,
+        "focused": true,
+        "selection": {
+          "end": 2,
+          "start": 2
+        }
+      }
+    },
+    "canceled-7": {
+      "displayValue": "7",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "canceled",
+        "text": "7",
+        "change": 1,
+        "commit": 0,
+        "focused": true,
+        "key": "7",
+        "changeEventKeys": ["eventCount", "selection", "target", "text", "timeStamp"],
+        "value": 7,
+        "reason": "input-change",
+        "selection": {
+          "end": 1,
+          "start": 1
+        }
+      }
+    },
+    "wheel-down": {
+      "displayValue": "4",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "wheel",
+        "text": "4",
+        "change": 0,
+        "commit": 0,
+        "focused": true,
+        "selection": {
+          "end": 1,
+          "start": 1
+        }
+      }
+    },
+    "wheel-up": {
+      "displayValue": "4",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "wheel",
+        "text": "4",
+        "change": 0,
+        "commit": 0,
+        "focused": true,
+        "selection": {
+          "end": 1,
+          "start": 1
+        }
+      }
+    },
+    "wheel-key-control": {
+      "displayValue": "5",
+      "focused": true,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "wheel",
+        "text": "4",
+        "change": 1,
+        "commit": 1,
+        "focused": true,
+        "selection": {
+          "end": 1,
+          "start": 1
+        },
+        "key": "ArrowUp",
+        "value": 5,
+        "reason": "keyboard",
+        "committed": 5,
+        "commitReason": "keyboard"
+      }
+    },
+    "scrub-after": {
+      "displayValue": "6.734",
+      "focused": false,
+      "visibleCursorHost": false,
+      "trace": {
+        "name": "wheel",
+        "text": "4",
+        "change": 6,
+        "commit": 1,
+        "value": 6.7336273193359375,
+        "reason": "scrub",
+        "committed": 6.7336273193359375,
+        "commitReason": "scrub"
+      }
+    }
+  },
+  "restoration": {
+    "serial": "emulator-5556",
+    "avd": "stim-app",
+    "appStopped": true,
+    "preferencesMatch": true,
+    "imeAndAutofillSettingsMatch": true,
+    "reverseMappingsMatch": true,
+    "apkMatches": true,
+    "emulatorLeftWarm": true
+  }
+}
