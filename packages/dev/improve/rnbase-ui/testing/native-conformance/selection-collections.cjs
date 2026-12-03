@@ -3552,6 +3552,19 @@ for (const title of [
   });
 }
 
+const androidCompositionFile = "combobox/input/ComboboxInput.android.test.tsx";
+const androidCompositionTitle =
+  "<Combobox.Input /> on Android › propagates changes during Android composition";
+dedicatedCases[androidCompositionFile] = {
+  "combobox-composing-editor.native.test.tsx": [androidCompositionTitle],
+};
+behaviorResiduals.push({
+  file: `src/${androidCompositionFile}`,
+  title: androidCompositionTitle,
+  remaining:
+    "A mounted Android InputConnection produces stock TextInput changes while the marked spans are active. The packed Combobox publishes both the initial and replacement edits. Browser compositionStart and delivery by an installed IME remain outside this replay.",
+});
+
 module.exports = {
   behaviorCases,
   behaviorGaps,

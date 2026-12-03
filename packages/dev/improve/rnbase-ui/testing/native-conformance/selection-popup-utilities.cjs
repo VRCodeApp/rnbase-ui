@@ -331,9 +331,15 @@ const hideThresholds = "hideMiddleware › matches Floating UI hide() for refere
 const hideUnmeasured = "hideMiddleware › treats an all-zero reference rect as hidden";
 const hideCases = [hideThresholds, hideUnmeasured];
 
+const elementPath = "element.test.ts";
+const elementCases = [
+  "isEventTargetWithin › returns false for an outside target when the event lacks composedPath",
+  "isEventTargetWithin › returns true for a light-DOM child when the event lacks composedPath",
+];
+
 const browserOnlySuites = {
   "element.test.ts":
-    "Checks composed paths and Shadow DOM in isEventTargetWithin. Native dismissal uses the native overlay ownership and responder path.",
+    "This case needs a ShadowRoot whose inner target is outside the ordinary containment tree. Fabric host ancestry covers the separate child and outside-target cases.",
   "useTriggerFocusGuards.test.tsx":
     "Checks document Tab guards and browser focus traversal. Native portals use native focus and host ancestry.",
 };
@@ -427,6 +433,7 @@ const registryHostCases = [
 const dedicatedCases = {
   ...focusDismiss.dedicatedCases,
   ...tabbable.dedicatedCases,
+  [`${pathPrefix}${elementPath}`]: { "popup-target-ancestry.native.test.tsx": elementCases },
   [`${pathPrefix}${hidePath}`]: {
     "anchor-positioning.native.test.tsx": hideCases,
   },
@@ -529,6 +536,7 @@ function popupUtilityDisposition(file, title) {
     };
   }
   if (
+    (path === elementPath && elementCases.includes(title)) ||
     (path === delayGroupPath && delayGroupCases.includes(title)) ||
     (path === registryPath && registryHostCases.includes(title))
   ) {

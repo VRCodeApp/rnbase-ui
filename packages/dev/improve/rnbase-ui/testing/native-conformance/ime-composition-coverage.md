@@ -13,6 +13,10 @@ The comparison uses Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601` and basel
 | `useDismiss.test.tsx:241`    | The composing Escape leaves the first popup open. An explicit close removes its editor. The same hook opens with a new editor, then ordinary Escape dismisses once.                                                 | The actual composition ending after the first editor detaches.                                                              |
 | `useDismiss.test.tsx:210`    | Browser-only.                                                                                                                                                                                                       | Safari delivers an unmarked Escape after document `compositionend`. The native renderer has no such document or event pair. |
 
+## Combobox edits before Android composition ends
+
+For `ComboboxInput.android.test.tsx:23`, a focused stock Android editor received `setComposingText("a", 1)` and then `setComposingText("ab", 1)` through its input connection. The composing span covered each value when React Native emitted the change. Finishing composition cleared the span and emitted no further change. The packed Combobox replay delivers each captured event to the stock Android TextInput and checks that the public callback and visible editor value update before finish. Installed keyboard delivery and the browser's `compositionStart` event remain separate. [Android change payloads](android-number-field-autofill/combobox-composing-edits.json) · [Packed editor replay](combobox-composing-editor.native.test.tsx)
+
 ## Stock React Native 0.88.1 editor events
 
 - Android's `ReactEditTextInputConnectionWrapper.kt` handles `setComposingText`, `commitText`, and `deleteSurroundingText`. It emits ordinary key-press notifications. `ReactTextChangedEvent.kt` serializes text, target, event count, and selection. Android's underlying `BaseInputConnection` has access to composing spans, but that state never reaches these JavaScript events.

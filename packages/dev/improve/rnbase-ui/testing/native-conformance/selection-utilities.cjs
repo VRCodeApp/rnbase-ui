@@ -1547,6 +1547,10 @@ dedicatedCases[nativeAnimationFile] = {
   ),
 };
 
+const driftFile = "utils/getPseudoElementBounds.test.ts";
+const driftTitle = "getPseudoElementBounds › allows up to 5px of mouse drift around element bounds";
+dedicatedCases[driftFile] = { "select-trigger-release.native.test.tsx": [driftTitle] };
+
 const browserFiles = new Map([
   [
     "src/filter-dropdown/input/FilterDropdownInput.webkit.test.tsx",
@@ -1614,6 +1618,14 @@ function utilityDisposition(file, title) {
   const swipe = swipeDismiss.utilityDisposition(file, title);
   if (swipe) return swipe;
   const path = file.replace(/^src\//, "");
+  if (path === driftFile && title === driftTitle) {
+    return {
+      coverageScope: "native-internal",
+      publicEntries: ["@rnbase-ui/react/select"],
+      exactNativeTitles: true,
+      nativeTitleVariants: [title],
+    };
+  }
   if (path === markOthersFile) {
     const reason = markOthersBrowserGaps.get(title);
     if (reason) return { status: "browser-only", reason };
@@ -1832,6 +1844,12 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: `src/${driftFile}`,
+    title: driftTitle,
+    remaining:
+      "The stock Select trigger accepts all four five-point releases and rejects all four six-point releases through its enclosing PortalHost using the original rectangle. Direct browser MouseEvent dispatch and platform hit testing remain separate.",
+  },
   ...modalSiblingCases.flatMap(({ line, title, remaining }) =>
     remaining ? [{ file: `src/${markOthersFile}`, line, title, remaining }] : [],
   ),

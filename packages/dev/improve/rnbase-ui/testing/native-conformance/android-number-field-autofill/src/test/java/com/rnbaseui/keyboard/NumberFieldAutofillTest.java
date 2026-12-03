@@ -12,7 +12,9 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.view.View;
 import android.view.autofill.AutofillValue;
+import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
 import android.widget.LinearLayout;
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.BridgeReactContext;
@@ -36,6 +38,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -235,6 +238,35 @@ public class NumberFieldAutofillTest {
     assertSame(input, layout.findFocus());
     assertTrue(events("topChange").isEmpty());
     assertTrue(events("topNumberFieldAutofill").isEmpty());
+  }
+
+  @Test
+  public void stockEditorReportsMarkedReplacementsBeforeCompositionFinishes() throws Exception {
+    InputConnection connection = input.onCreateInputConnection(new EditorInfo());
+    assertNotNull(connection);
+    JSONArray changes = new JSONArray();
+    for (String marked : List.of("a", "ab")) {
+      EventBridge.events.clear();
+      assertTrue(connection.setComposingText(marked, 1));
+      assertEquals(0, BaseInputConnection.getComposingSpanStart(input.getText()));
+      assertEquals(marked.length(), BaseInputConnection.getComposingSpanEnd(input.getText()));
+      assertStockChange(input, marked);
+      JSONArray batch = new JSONArray();
+      for (Event<?> change : events("topChange")) {
+        batch.put(new JSONObject(data(change).toHashMap()));
+      }
+      changes.put(batch);
+    }
+
+    EventBridge.events.clear();
+    assertTrue(connection.finishComposingText());
+    assertEquals(-1, BaseInputConnection.getComposingSpanStart(input.getText()));
+    assertEquals("ab", input.getText().toString());
+    assertTrue(events("topChange").isEmpty());
+    String path = System.getProperty("rnbase.combobox.composingReceipt");
+    if (path != null) {
+      Files.writeString(Path.of(path), changes.toString(2) + "\n");
+    }
   }
 
   @Test
