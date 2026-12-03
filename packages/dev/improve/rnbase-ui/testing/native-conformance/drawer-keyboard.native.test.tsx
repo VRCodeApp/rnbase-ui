@@ -13,7 +13,7 @@ import {
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { PortalHost } from "@rnbase-ui/react/host";
-import { nativeBubble } from "#overlay-fixture";
+import { layoutDrawer, nativeBubble, nativeDrawerPointer } from "#overlay-fixture";
 
 type Measure = (x: number, y: number, width: number, height: number) => void;
 type FocusedField = ReturnType<typeof TextInput.State.currentlyFocusedInput>;
@@ -536,6 +536,95 @@ describe("<Drawer.VirtualKeyboardProvider />", () => {
     expect(TextInput.State.currentlyFocusedInput()).toBeNull();
     expect(Keyboard.metrics()).toBeUndefined();
     expect(spacers()).toEqual([]);
+  });
+
+  it("focuses a keyboard input with data-base-ui-swipe-ignore without starting drawer swipe", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const onFocus = jest.fn();
+    const onOpenChange = jest.fn();
+    await render(
+      <PortalHost>
+        <Drawer.Root open modal={false} onOpenChange={onOpenChange}>
+          <Drawer.VirtualKeyboardProvider>
+            <Drawer.Portal>
+              <Drawer.Backdrop testID="backdrop" />
+              <Drawer.Viewport testID="viewport">
+                <Drawer.Popup initialFocus={false} testID="popup" style={{ height: 300 }}>
+                  <Drawer.Content data-base-ui-swipe-ignore>
+                    <Contents id="scroll" shape="default" onFieldFocus={onFocus} />
+                  </Drawer.Content>
+                </Drawer.Popup>
+              </Drawer.Viewport>
+            </Drawer.Portal>
+          </Drawer.VirtualKeyboardProvider>
+        </Drawer.Root>
+      </PortalHost>,
+    );
+    const viewport = screen.getByTestId("viewport");
+    const target = screen.getByTestId("scroll-field");
+    const backdrop = screen.getByTestId("backdrop", { includeHiddenElements: true });
+    await layoutDrawer(target, viewport);
+    await fireEvent.layout(screen.getByTestId("popup"), { x: 0, y: 0, width: 390, height: 300 });
+
+    const input = measureField("scroll", 310);
+    await nativeDrawerPointer(viewport, "down", { clientX: 24, clientY: 310 });
+    await nativeDrawerPointer(viewport, "move", { clientX: 24, clientY: 450 });
+    expect(backdrop).not.toHaveProp("data-swiping");
+    await nativeDrawerPointer(viewport, "cancel", { clientX: 24, clientY: 450 });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onFocus).not.toHaveBeenCalled();
+
+    await startTap("scroll-field");
+    expect(backdrop).not.toHaveProp("data-swiping");
+    expect((await finishTap("scroll-field")).defaultPrevented).toBe(false);
+    await deliverFocus(input, "scroll-field");
+    await act(() => setIme(450));
+    await frames();
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(TextInput.State.currentlyFocusedInput()).toBe(input);
+    expect(backdrop).not.toHaveProp("data-swiping");
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(scrollViews.get("scroll")?.scrollTo).not.toHaveBeenCalled();
+    nativeFocus.blurInput(input);
+  });
+
+  it("preserves a focus change from a label click handler", async () => {
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockRestore();
+    const labelAction = jest.fn(() => scrollViews.get("scroll")?.secondInput?.focus());
+    await render(
+      <Sheet
+        secondField
+        body={
+          <Pressable testID="note-label" accessibilityRole="button" onPress={labelAction}>
+            <Text>Note</Text>
+          </Pressable>
+        }
+      />,
+    );
+    const input = measureField("scroll", 310);
+    const other = measureField("scroll", 640, true);
+    const requestInputFocus = jest.fn();
+    const requestOtherFocus = jest.fn();
+    // The preset otherwise gives both host instances the same focus mock.
+    Object.defineProperty(input, "focus", { configurable: true, value: requestInputFocus });
+    Object.defineProperty(other, "focus", { configurable: true, value: requestOtherFocus });
+
+    await startTap("note-label");
+    expect((await finishTap("note-label")).defaultPrevented).toBe(false);
+    await userEvent.setup().press(screen.getByRole("button", { name: "Note" }));
+    expect(labelAction).toHaveBeenCalledTimes(1);
+    expect(requestOtherFocus).toHaveBeenCalledTimes(1);
+    try {
+      await deliverFocus(other, "scroll-second-field");
+      await act(() => setIme(450));
+      await frames();
+
+      expect(TextInput.State.currentlyFocusedInput()).toBe(other);
+      expect(requestInputFocus).not.toHaveBeenCalled();
+      expect(scrollViews.get("scroll")?.scrollTo).toHaveBeenCalledWith({ y: 240, animated: false });
+    } finally {
+      nativeFocus.blurInput(other);
+    }
   });
 
   it("preserves native taps on an already-focused keyboard input", async () => {

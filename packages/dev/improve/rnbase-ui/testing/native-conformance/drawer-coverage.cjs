@@ -457,6 +457,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "expands a collapsed sheet when the first move from a %s leaves the popup";
   const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
   const keyboardResiduals = {
+    "focuses a keyboard input with data-base-ui-swipe-ignore without starting drawer swipe":
+      "A marked native Drawer.Content yields the field's drag and preserves the tap. After the delivered TextInput focus, an already visible field stays visible without scrolling or entering swipe state. The browser's touchend cancellation and preventScroll call and physical focus delivery on a marked field remain open.",
+    "preserves a focus change from a label click handler":
+      "A native Pressable label requests focus on its alternate field exactly once. Native alignment follows that field after delivered focus and never redirects to the original field. HTML label association, synthetic click ordering, and browser default focus remain open.",
     "focuses an unfocused keyboard input on touchend without page scroll":
       "The supplied native release permits delivered focus, preserves scale and opacity, and does not reposition a visible field. The Android trace observed touch-end and focus at the same callback timestamp. Browser pre-release swiping, synthetic click payload, preventScroll, and inline CSS transitions remain open.",
     "preserves native taps on disabled inputs":
@@ -530,6 +534,32 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "leaves focus on the trigger when initial focus is disabled":
       "The packed fixture asserts that opening schedules no imperatively focused popup or accessibility focus request. Actual focus retention on hardware remains a device check.",
   };
+  const gestureTargetResiduals = {
+    "allows clicks on non-interactive elements without data-base-ui-swipe-ignore":
+      "A native role-less Pressable receives one activation after a stationary contact with no drawer motion or close. DOM click synthesis and eligibility for OS hit testing remain open.",
+    "does not start touch swipes from elements with data-base-ui-swipe-ignore":
+      "A bare marker on native Drawer.Content leaves the popup and backdrop idle through a decisive native drag. Arbitrary DOM descendant matching and physical responder negotiation remain open.",
+    'data-base-ui-swipe-ignore axis values › ignores %s touch swipes from elements with the drawer axis value "%s"':
+      "Both axis rows deliver native movement to the marked Content with no drawer transform or close. The DOM touchmove cancellation flag and physical responder negotiation remain open.",
+    'data-base-ui-swipe-ignore axis values › hands cross-axis drags in %s drawers to elements with the value "%s"':
+      "Both rows deliver the ambiguous and decisive cross-axis samples to Content. The drawer stays at its resting transform and issues no close. The DOM's two movement CSS variables and cancelability and physical ownership remain open.",
+    "data-base-ui-swipe-ignore axis values › does not swipe or settle snap points while a %s cross-axis target handles the drag":
+      "Both marked Content and a horizontal native ScrollView receive the two touch moves while the popup stays at the original snap. No snap or close is requested. Native scroll displacement is separately observed on Android for cross-axis ownership, while browser cancellation and the marked-target device case remain open.",
+    'data-base-ui-swipe-ignore axis values › still swipes %s drawers from elements with the cross-axis value "%s"':
+      "Both rows remain idle at the first sub-slop sample, move 40 and 100 points on the drawer axis, then request one swipe close. Browser touchmove cancellation and the native responder claim on a device remain open.",
+    "data-base-ui-swipe-ignore axis values › keeps an ancestor that ignores all directions in effect over a nested axis value":
+      "A marked outer native Content vetoes the child Content's cross-axis opt-out and leaves the drawer resting through release. DOM closest traversal and physical responder arbitration remain open.",
+    "still allows touch swipes from elements with legacy data-swipe-ignore":
+      "The legacy marker leaves the native drawer draggable and a slow 80-point release of a 200-point panel returns to rest without closing. Physical ownership and DOM hit testing remain open.",
+    "does not start non-touch swipes from Drawer.Content":
+      "A delivered native mouse pointerdown reaches Content without starting a drawer contact. Browser pointer emulation and physical mouse delivery remain open.",
+    "does not start a mouse drag swipe from an SVG inside scrollable content":
+      "Native mouse pointerdown and pointermove reach a View inside a native ScrollView with no drawer motion or close. Browser SVG hit testing and physical mouse delivery remain open.",
+    "does not jump when touch starts outside the popup and then enters it":
+      "A native contact beginning on the viewport leaves the popup at zero translation when the samples cross into it, while a new contact beginning inside drives the popup. The browser additionally claims the original contact at the crossing, where native Fabric retains its original touch target.",
+    "ignores compatibility touch pointer gestures with real displacement":
+      "All five supplied native compatibility pointer samples reach the target without starting a Drawer responder, moving the popup, or requesting dismissal. Browser compatibility synthesis and simultaneous physical native event delivery remain open.",
+  };
   dedicatedCases[viewport] = {
     ...dedicatedCases[viewport],
     "drawer-scroll-gestures.native.test.tsx": [
@@ -540,6 +570,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
     "drawer-responder.native.test.tsx": Object.keys(viewportResponderResiduals).map(
+      (title) => `<Drawer.Viewport /> › ${title}`,
+    ),
+    "drawer-gesture-targets.native.test.tsx": Object.keys(gestureTargetResiduals).map(
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
     "drawer-snap-ownership.native.test.tsx": [`<Drawer.Viewport /> › ${detachedMoveTitle}`],
@@ -580,6 +613,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "keeps an unattributed snap gesture with a cross-axis native ScrollView": 1,
     "honors ScrollView ownership on a release without an earlier move ($name)": 3,
     "does not let a decisive drawer release overtake a committed cross-axis scroll": 1,
+  };
+  nativeContracts["drawer-gesture-targets.native.test.tsx"] = {
+    "<Drawer.Viewport /> › leaves an Android ScrollView available when its wrapping Content ignores drawer swipes": 1,
+    "<Drawer.Viewport /> › does not reclaim a cross-axis marker after a decisive competing move": 1,
   };
   nativeContracts[keyboardFixture] = {
     ...nativeContracts[keyboardFixture],
@@ -631,6 +668,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       ...scrollOwnershipResiduals,
       ...layoutTeardownResiduals,
       ...viewportResponderResiduals,
+      ...gestureTargetResiduals,
     }).map(([title, remaining]) => ({
       file: `src/${viewport}`,
       title: `<Drawer.Viewport /> › ${title}`,

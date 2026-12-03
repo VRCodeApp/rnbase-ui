@@ -1,0 +1,426 @@
+import * as React from "react";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Platform, Pressable, ScrollView, View } from "react-native";
+import {
+  flushOverlayCloseFocus,
+  layoutDrawer,
+  nativeBubble,
+  nativeDrawerPointer,
+  nativeDrawerSteps,
+} from "#overlay-fixture";
+
+type Direction = "down" | "right";
+type Axis = "x" | "y";
+
+afterEach(() => jest.restoreAllMocks());
+afterAll(flushOverlayCloseFocus);
+
+async function openDrawer(
+  direction: Direction,
+  target: React.ReactNode,
+  snapPoints?: Drawer.Root.Props["snapPoints"],
+  height = snapPoints ? 360 : 100,
+) {
+  const onOpenChange = jest.fn();
+  const onSnapPointChange = jest.fn();
+  await render(
+    <Drawer.Root
+      open
+      swipeDirection={direction}
+      snapPoints={snapPoints}
+      onOpenChange={onOpenChange}
+      onSnapPointChange={onSnapPointChange}
+    >
+      <Drawer.Portal>
+        <Drawer.Backdrop testID="backdrop" />
+        <Drawer.Viewport testID="viewport">
+          <Drawer.Popup testID="popup" style={{ width: 100, height }}>
+            {target}
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>,
+  );
+  const viewport = screen.getByTestId("viewport");
+  const popup = screen.getByTestId("popup");
+  const backdrop = screen.getByTestId("backdrop", { includeHiddenElements: true });
+  const origin = screen.getByTestId("target");
+  await layoutDrawer(origin, viewport);
+  await fireEvent.layout(popup, {
+    x: 0,
+    y: 0,
+    width: 100,
+    height,
+  });
+  const axis = direction === "down" ? "translateY" : "translateX";
+  const activeOffset = snapPoints ? 160 : 0;
+
+  async function swipe(
+    points: [number, number][],
+    onMove?: (index: number) => void,
+    release?: { point: [number, number]; time: number },
+  ) {
+    await nativeDrawerPointer(viewport, "down", { clientX: 100, clientY: 100, timeStamp: 100 });
+    for (const [index, [x, y]] of points.entries()) {
+      await nativeBubble(origin, "onTouchMove", {
+        nativeEvent: { pageX: x, pageY: y, touches: [{ pageX: x, pageY: y }] },
+      });
+      await nativeDrawerPointer(viewport, "move", {
+        clientX: x,
+        clientY: y,
+        timeStamp: 120 + index * 20,
+      });
+      onMove?.(index);
+    }
+    const [x, y] = release?.point ?? points[points.length - 1]!;
+    await nativeDrawerPointer(viewport, "up", {
+      clientX: x,
+      clientY: y,
+      timeStamp: release?.time ?? 140 + points.length * 20,
+    });
+    await flushOverlayCloseFocus();
+  }
+
+  function expectResting() {
+    expect(backdrop).not.toHaveProp("data-swiping");
+    expect(popup).not.toHaveProp("data-swiping");
+    expect(popup).toHaveStyle({ transform: [{ [axis]: activeOffset }] });
+  }
+
+  return {
+    viewport,
+    popup,
+    backdrop,
+    origin,
+    swipe,
+    expectResting,
+    onOpenChange,
+    onSnapPointChange,
+  };
+}
+
+describe("<Drawer.Viewport />", () => {
+  it("allows clicks on non-interactive elements without data-base-ui-swipe-ignore", async () => {
+    const onActivate = jest.fn();
+    const { origin, swipe, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <Pressable testID="target" onPress={onActivate} />,
+    );
+    expect(origin.props.accessibilityRole).toBeUndefined();
+    await swipe([[100, 100]]);
+    await fireEvent.press(origin);
+    expect(onActivate).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expectResting();
+  });
+
+  it("does not start touch swipes from elements with data-base-ui-swipe-ignore", async () => {
+    const { swipe, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <Drawer.Content testID="target" data-base-ui-swipe-ignore />,
+    );
+    await swipe([[100, 140]], expectResting);
+    expectResting();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  describe("data-base-ui-swipe-ignore axis values", () => {
+    it.each([
+      ["down", "y", [100, 140]],
+      ["right", "x", [140, 100]],
+    ] as [Direction, Axis, [number, number]][])(
+      'ignores %s touch swipes from elements with the drawer axis value "%s"',
+      async (direction, axis, end) => {
+        const onTouchMove = jest.fn();
+        const { swipe, expectResting, onOpenChange } = await openDrawer(
+          direction,
+          <Drawer.Content
+            testID="target"
+            data-base-ui-swipe-ignore={axis}
+            onTouchMove={onTouchMove}
+          />,
+        );
+        await swipe([end], expectResting);
+        expect(onTouchMove).toHaveBeenCalledTimes(1);
+        expect(onOpenChange).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([
+      ["down", "x", [103, 101], [140, 104]],
+      ["right", "y", [101, 103], [104, 140]],
+    ] as [Direction, Axis, [number, number], [number, number]][])(
+      'hands cross-axis drags in %s drawers to elements with the value "%s"',
+      async (direction, axis, ambiguous, crossAxis) => {
+        const onTouchMove = jest.fn();
+        const { swipe, expectResting, onOpenChange } = await openDrawer(
+          direction,
+          <Drawer.Content
+            testID="target"
+            data-base-ui-swipe-ignore={axis}
+            onTouchMove={onTouchMove}
+          />,
+        );
+        await swipe([ambiguous, crossAxis], expectResting);
+        expect(onTouchMove).toHaveBeenCalledTimes(2);
+        expect(onOpenChange).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(["marked", "scrollable"] as const)(
+      "does not swipe or settle snap points while a %s cross-axis target handles the drag",
+      async (kind) => {
+        const onTouchMove = jest.fn();
+        const target =
+          kind === "marked" ? (
+            <Drawer.Content
+              testID="target"
+              data-base-ui-swipe-ignore="x"
+              onTouchMove={onTouchMove}
+            />
+          ) : (
+            <Drawer.Content>
+              <ScrollView
+                testID="target"
+                horizontal
+                style={{ width: 100 }}
+                onTouchMove={onTouchMove}
+              >
+                <View style={{ width: 400 }} />
+              </ScrollView>
+            </Drawer.Content>
+          );
+        const { swipe, origin, expectResting, onSnapPointChange, onOpenChange } = await openDrawer(
+          "down",
+          target,
+          [200, 360],
+        );
+        if (kind === "scrollable") {
+          await fireEvent.scroll(origin, {
+            nativeEvent: {
+              contentOffset: { x: 0, y: 0 },
+              contentSize: { width: 400, height: 100 },
+              layoutMeasurement: { width: 100, height: 100 },
+            },
+          });
+        }
+        await swipe(
+          [
+            [103, 101],
+            [140, 104],
+          ],
+          expectResting,
+        );
+        expect(onTouchMove).toHaveBeenCalledTimes(2);
+        expectResting();
+        expect(onSnapPointChange).not.toHaveBeenCalled();
+        expect(onOpenChange).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([
+      [
+        "down",
+        "x",
+        [
+          [101, 103],
+          [102, 140],
+          [102, 200],
+        ],
+      ],
+      [
+        "right",
+        "y",
+        [
+          [103, 101],
+          [140, 102],
+          [200, 102],
+        ],
+      ],
+    ] as [Direction, Axis, [number, number][]][])(
+      'still swipes %s drawers from elements with the cross-axis value "%s"',
+      async (direction, axis, points) => {
+        const { swipe, expectResting, popup, backdrop, onOpenChange } = await openDrawer(
+          direction,
+          <Drawer.Content testID="target" data-base-ui-swipe-ignore={axis} />,
+        );
+        await swipe(points, (index) => {
+          if (index === 0) {
+            expectResting();
+            return;
+          }
+          const property = direction === "down" ? "translateY" : "translateX";
+          expect(backdrop).toHaveProp("data-swiping", "");
+          expect(popup).toHaveStyle({ transform: [{ [property]: index === 1 ? 40 : 100 }] });
+        });
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        expect(onOpenChange).toHaveBeenCalledWith(
+          false,
+          expect.objectContaining({ reason: "swipe" }),
+        );
+      },
+    );
+
+    it("keeps an ancestor that ignores all directions in effect over a nested axis value", async () => {
+      const { swipe, expectResting, onOpenChange } = await openDrawer(
+        "down",
+        <Drawer.Content data-base-ui-swipe-ignore>
+          <Drawer.Content testID="target" data-base-ui-swipe-ignore="x" />
+        </Drawer.Content>,
+      );
+      await swipe([[100, 140]], expectResting);
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+  });
+
+  it("still allows touch swipes from elements with legacy data-swipe-ignore", async () => {
+    const { swipe, backdrop, onOpenChange } = await openDrawer(
+      "down",
+      <Drawer.Content testID="target" data-swipe-ignore="" />,
+      undefined,
+      200,
+    );
+    await swipe([[100, 140]], () => expect(backdrop).toHaveProp("data-swiping", ""), {
+      point: [100, 180],
+      time: 700,
+    });
+    expect(backdrop).not.toHaveProp("data-swiping");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("does not start non-touch swipes from Drawer.Content", async () => {
+    const onPointerDown = jest.fn();
+    const { origin, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <Drawer.Content testID="target" onPointerDown={onPointerDown} />,
+    );
+    await nativeBubble(origin, "onPointerDown", {
+      nativeEvent: {
+        pointerType: "mouse",
+        pointerId: 1,
+        button: 0,
+        buttons: 1,
+        clientX: 0,
+        clientY: 0,
+      },
+    });
+    expect(onPointerDown).toHaveBeenCalledTimes(1);
+    expectResting();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("does not start a mouse drag swipe from an SVG inside scrollable content", async () => {
+    const onPointerDown = jest.fn();
+    const onPointerMove = jest.fn();
+    const { origin, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <Drawer.Content>
+        <ScrollView style={{ height: 40 }}>
+          <View
+            testID="target"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            style={{ height: 20 }}
+          />
+          <View style={{ height: 120 }} />
+        </ScrollView>
+      </Drawer.Content>,
+    );
+    const pointer = { pointerType: "mouse", pointerId: 1, button: 0, buttons: 1, clientX: 0 };
+    await nativeBubble(origin, "onPointerDown", { nativeEvent: { ...pointer, clientY: 0 } });
+    await nativeBubble(origin, "onPointerMove", { nativeEvent: { ...pointer, clientY: 40 } });
+    expect(onPointerDown).toHaveBeenCalledTimes(1);
+    expect(onPointerMove).toHaveBeenCalledTimes(1);
+    expectResting();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("does not jump when touch starts outside the popup and then enters it", async () => {
+    const { viewport, expectResting, onOpenChange, swipe, popup } = await openDrawer(
+      "down",
+      <Drawer.Content testID="target" />,
+      undefined,
+      200,
+    );
+    await layoutDrawer(viewport, viewport);
+    await nativeDrawerSteps(viewport, [
+      { type: "down", x: 0, y: 0, time: 100 },
+      { type: "move", x: 0, y: 120, time: 120 },
+      { type: "move", x: 0, y: 170, time: 140 },
+      { type: "up", x: 0, y: 170, time: 160 },
+    ]);
+    expectResting();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await layoutDrawer(screen.getByTestId("target"), viewport);
+    await swipe([[100, 140]], () => expect(popup).toHaveStyle({ transform: [{ translateY: 40 }] }));
+  });
+
+  it("ignores compatibility touch pointer gestures with real displacement", async () => {
+    const pointerLog = jest.fn();
+    const { origin, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <View
+        testID="target"
+        onPointerDown={pointerLog}
+        onPointerMove={pointerLog}
+        onPointerUp={pointerLog}
+        onPointerCancel={pointerLog}
+      />,
+    );
+    const pointer = { pointerType: "touch", pointerId: 1, button: 0, clientX: 0 };
+    const steps = [
+      ["onPointerDown", 0, 1],
+      ["onPointerMove", 1, 1],
+      ["onPointerMove", 100, 1],
+      ["onPointerUp", 100, 0],
+      ["onPointerCancel", 100, 0],
+    ] as const;
+    for (const [handler, clientY, buttons] of steps) {
+      await nativeBubble(origin, handler, { nativeEvent: { ...pointer, clientY, buttons } });
+      expectResting();
+    }
+    expect(pointerLog).toHaveBeenCalledTimes(5);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("leaves an Android ScrollView available when its wrapping Content ignores drawer swipes", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const { swipe, origin, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <Drawer.Content data-base-ui-swipe-ignore="y">
+        <ScrollView testID="target" style={{ height: 100 }}>
+          <View style={{ height: 400 }} />
+        </ScrollView>
+      </Drawer.Content>,
+    );
+    await fireEvent.scroll(origin, {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 0 },
+        contentSize: { width: 100, height: 400 },
+        layoutMeasurement: { width: 100, height: 100 },
+      },
+    });
+    await swipe([[100, 140]], () => {
+      expect(origin).not.toHaveProp("scrollEnabled", false);
+      expectResting();
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("does not reclaim a cross-axis marker after a decisive competing move", async () => {
+    const { swipe, expectResting, onOpenChange } = await openDrawer(
+      "down",
+      <Drawer.Content testID="target" data-base-ui-swipe-ignore="x" />,
+    );
+    await swipe(
+      [
+        [125, 103],
+        [125, 240],
+      ],
+      expectResting,
+    );
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
