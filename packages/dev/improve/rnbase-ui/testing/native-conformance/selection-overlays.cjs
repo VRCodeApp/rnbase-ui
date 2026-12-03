@@ -2636,7 +2636,7 @@ const scopedToastCases = {
   "returns focus to previous element when pressing shift+Tab on first toast":
     "Android hardware Shift+Tab returns from the first toast to the exact TextInput that had focus for F6 entry. The renderer checks the scoped chord and outside focus notification.",
   "returns focus to previous element when pressing shift+Tab on last toast":
-    "The pinned input is seven forward Tabs. The renderer verifies six eligible hosts, keeps intermediate Tab unscoped, then checks the return command and outside focus notification. The Android replay independently checks the actual tab order and focus.",
+    "The pinned input is seven forward Tabs. The renderer verifies six eligible hosts and models intermediate Tab delivery, the return command, and the outside focus notification. Actual traversal through every Close and Action remains unobserved.",
   "returns focus to previous element when F6 is pressed from inside the viewport":
     "The Android replay sends F6, Tab, and F6 and observes the stock TextInput regain focus. The renderer checks delivery from the toast and relinquishing viewport focus.",
   "keeps focus where the viewport moves it on F6 and returns it to the F6 origin":
@@ -2650,13 +2650,13 @@ const scopedToastCases = {
   "returns focus to the page on $name after F6 with two providers":
     "Both hardware F6 and Shift+Tab return to the actual TextInput in the same Android PortalHost with two providers. The renderer verifies that only the first viewport expands and that the chord reaches the bridge.",
   "handles F6 in the focused viewport $name before other providers":
-    "Both rows verify a single command from the focused viewport and expansion of at most one provider. The Android replay checks real focus both with and without an entry origin. The browser's dispatchEvent return value differs from Android key reservation and JavaScript consumer cancellation.",
+    "Both rows verify a single command from the focused viewport and expansion of at most one provider. Prior physical Android evidence covers the row with an F6 origin. Ordinary Android focus directly on the viewport remains unobserved. The browser dispatchEvent return value differs from Android key reservation and JavaScript consumer cancellation.",
   "timers › restores focus and resumes timers on shift+Tab out of the focused viewport":
     "The Android replay keeps the toast mounted through its timeout while focused, restores actual origin focus on Shift+Tab, and observes expiration. The renderer checks the remaining timer duration.",
   "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled":
-    "The renderer verifies unscoped Tab and exact timer remainder after the outside focus notification. The Android replay checks ordinary Tab, the destination, and timeout. The browser trailing focus guard has no native host.",
+    "The renderer verifies the exact timer remainder after modeled unscoped Tab and the outside focus notification. The actual destination and timer after Android Tab with a disabled origin remain unobserved. The browser trailing focus guard has no native host.",
   "focus management › returns focus to the trigger when every toast is closed":
-    "Closing all toasts requests native restoration while the focused toast is still mounted. The renderer checks the command before onClose and checks that closing after focus leaves or with a surviving sibling leaves focus alone. The Android replay checks the next focused host following manager.close().",
+    "Closing all toasts requests native restoration while the focused toast is still mounted. The renderer checks the command before onClose and verifies that outside focus and a surviving sibling suppress the request. Actual restoration following manager.close() remains unobserved.",
   "focus management › returns focus when no toast can receive focus":
     "Android F6 focuses the viewport with a limit-zero stack and Tab restores the TextInput. The renderer verifies that there is no eligible first tag. The original browser focus guard has no Android host.",
 };
