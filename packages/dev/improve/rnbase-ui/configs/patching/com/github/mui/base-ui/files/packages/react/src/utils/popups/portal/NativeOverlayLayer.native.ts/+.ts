@@ -35,10 +35,10 @@ function getTopLayer() {
   return openLayers.findLast((layer) => !parents.has(layer.store));
 }
 
-export function getNativeDismissalStore(isHosted?: (store: PopupInteractionStore) => boolean) {
+export function getNativeDismissalLayer(isHosted?: (store: PopupInteractionStore) => boolean) {
   const top = getTopLayer();
   if (!isHosted) {
-    return top?.store;
+    return top;
   }
   for (
     let layer = top;
@@ -46,14 +46,14 @@ export function getNativeDismissalStore(isHosted?: (store: PopupInteractionStore
     layer = layer.inheritPortalHost && layer.parent ? layers.get(layer.parent) : undefined
   ) {
     if (isHosted(layer.store)) {
-      return top?.store;
+      return top;
     }
   }
   return undefined;
 }
 
-export function dismissesNativeTouchDrag(store: PopupInteractionStore) {
-  return layers.get(store)?.dismissOnTouchDrag === true;
+export function getNativeDismissalStore() {
+  return getTopLayer()?.store;
 }
 
 export function registerNativeOverlay(layer: Layer) {

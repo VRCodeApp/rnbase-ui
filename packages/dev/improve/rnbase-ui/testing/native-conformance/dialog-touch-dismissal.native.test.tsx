@@ -1,6 +1,7 @@
 import { Dialog } from "@rnbase-ui/react/dialog";
-import { screen, waitFor } from "@testing-library/react-native";
-import { View } from "react-native";
+import * as React from "react";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { Pressable, Text, View } from "react-native";
 import {
   flushOverlayCloseFocus,
   nativeBubble,
@@ -76,6 +77,67 @@ describe("<Dialog.Root /> › touch outside press", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
     await tap();
   });
+
+  it.each([6, 12])(
+    "drops a touch from the earlier opening before processing a new contact (%s points)",
+    async (distance) => {
+      const changes = jest.fn();
+      function App() {
+        const [open, setOpen] = React.useState(true);
+        return (
+          <>
+            <View testID="outside" />
+            <Pressable testID="toggle" onPress={() => setOpen((value) => !value)}>
+              <Text>Toggle</Text>
+            </Pressable>
+            <Dialog.Root
+              open={open}
+              modal={false}
+              onOpenChange={(value, details) => {
+                changes(value, details.reason);
+                setOpen(value);
+              }}
+            >
+              <Dialog.Portal>
+                <Dialog.Popup testID="popup">Open</Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root>
+          </>
+        );
+      }
+      await renderUnderPortalHost(<App />);
+      const outside = screen.getByTestId("outside");
+      const source = { identifier: 1, pageX: 10, pageY: 10, timestamp: 1 };
+      async function start() {
+        await nativeBubble(outside, "onTouchStart", {
+          nativeEvent: { ...source, touches: [source] },
+        });
+      }
+      async function move(points: number) {
+        const changed = { ...source, pageX: 10 + points, timestamp: 60 };
+        await nativeBubble(outside, "onTouchMove", {
+          nativeEvent: { ...changed, touches: [changed] },
+        });
+        return changed;
+      }
+
+      await start();
+      await fireEvent.press(screen.getByTestId("toggle"));
+      expect(screen.queryByTestId("popup")).toBeNull();
+      await fireEvent.press(screen.getByTestId("toggle"));
+      expect(screen.getByTestId("popup")).toBeVisible();
+      const changed = await move(distance);
+      await nativeBubble(outside, "onTouchEnd", {
+        nativeEvent: { ...changed, timestamp: 130, touches: [], changedTouches: [changed] },
+      });
+      expect(changes).not.toHaveBeenCalled();
+      expect(screen.getByTestId("popup")).toBeVisible();
+      await start();
+      await move(12);
+      expect(changes.mock.calls).toEqual([[false, "outside-press"]]);
+      expect(screen.queryByTestId("popup")).toBeNull();
+    },
+  );
 
   it("does not close when another touch is still active on touchend", async () => {
     const { onOpenChange, start, end, second, touchStart, touchMove, touchEnd, tap } =

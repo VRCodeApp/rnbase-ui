@@ -2860,6 +2860,7 @@ dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-touch-dismissal.native
 );
 nativeContracts["dialog-touch-dismissal.native.test.tsx"] = {
   "<Dialog.Root /> › touch outside press › keeps a nonmodal dialog open when an inside-origin contact ends outside": 1,
+  "<Dialog.Root /> › touch outside press › drops a touch from the earlier opening before processing a new contact (%s points)": 2,
 };
 const dialogInsideOriginTitle =
   "<Dialog.Root /> › when using $name › outside press event with backdrops › suppresses only the click of a press that starts inside and ends on the document";

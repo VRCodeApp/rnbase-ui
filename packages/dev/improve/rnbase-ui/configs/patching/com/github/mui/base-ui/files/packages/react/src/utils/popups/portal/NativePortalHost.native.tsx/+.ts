@@ -22,8 +22,7 @@ import {
 import type { PopupInteractionStore } from "../types";
 import {
   dismissNativeOutside,
-  dismissesNativeTouchDrag,
-  getNativeDismissalStore,
+  getNativeDismissalLayer,
 } from "./NativeOverlayLayer.native";
 
 const TAP_DISTANCE = 8;
@@ -174,6 +173,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     y: number;
     timestamp: number;
     identifier: GestureResponderEvent["nativeEvent"]["identifier"];
+    layer: NonNullable<ReturnType<typeof getNativeDismissalLayer>>;
     store: PopupInteractionStore;
     anchor: Element | null;
     dismissOnDrag: boolean;
@@ -188,9 +188,11 @@ export const PortalHost = React.forwardRef(function PortalHost(
     touch.current = null;
     const hosted = destination.snapshot();
     // An inline overlay shares the portal entry of its nearest hosted ancestor.
-    const store = getNativeDismissalStore((candidate) => hosted.some((entry) => entry.store === candidate));
+    const layer = getNativeDismissalLayer((candidate) => hosted.some((entry) => entry.store === candidate));
+    const store = layer?.store;
     const { pageX: x, pageY: y, touches, timestamp } = event.nativeEvent;
     if (
+      !layer ||
       !store ||
       backdropTouches.has(event.nativeEvent) ||
       (touches?.length ?? 1) !== 1
@@ -203,9 +205,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
       y,
       timestamp,
       identifier: touches?.[0]?.identifier ?? event.nativeEvent.identifier,
+      layer,
       store,
       anchor: store.select("anchorElement"),
-      dismissOnDrag: dismissesNativeTouchDrag(store),
+      dismissOnDrag: layer.dismissOnTouchDrag === true,
       inside: insideStore === store,
       insideStore,
     };
@@ -243,7 +246,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
       !start.inside &&
       portalTouches.get(nativeEvent) !== start.store &&
       start.anchor === start.store.select("anchorElement") &&
-      Math.hypot(contact.pageX - start.x, contact.pageY - start.y) > DISMISS_TOUCH_DRAG_DISTANCE
+      Math.hypot(contact.pageX - start.x, contact.pageY - start.y) > DISMISS_TOUCH_DRAG_DISTANCE &&
+      getNativeDismissalLayer() === start.layer
     ) {
       touch.current = null;
       dismissNativeOutside(start.store, nativeEvent as unknown as TouchEvent);
@@ -272,6 +276,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
       if (
         !start.inside &&
         insideStore !== start.store &&
+        getNativeDismissalLayer() === start.layer &&
         start.anchor === start.store.select("anchorElement")
       ) {
         dismissNativeOutside(start.store, nativeEvent as unknown as TouchEvent, undefined, insideStore);
