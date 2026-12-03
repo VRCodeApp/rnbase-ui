@@ -62,8 +62,6 @@ export type NativeFormControlRef = React.RefObject<HTMLElement | null>;
 export function useNativeForm(id?: string, controlRef?: NativeFormControlRef) {
   const enclosing = React.useContext(NativeFormContext);
   const useEnclosing = id === undefined || (id !== "" && id === enclosing?.id);
-  // Native refs and registrations are unavailable during a server render.
-  const getServerSnapshot = () => (useEnclosing ? enclosing : null);
 
   // Only in-tree providers exist before native refs and external registrations mount.
   const getServerSnapshot = () => (useEnclosing ? enclosing : null);
