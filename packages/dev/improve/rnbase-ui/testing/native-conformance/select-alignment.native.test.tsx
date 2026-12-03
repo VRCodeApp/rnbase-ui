@@ -1,8 +1,14 @@
 import * as React from "react";
 import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { Select } from "@rnbase-ui/react/select";
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { StyleSheet, View, type ViewStyle } from "react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import {
+  DeviceEventEmitter,
+  Dimensions as WindowDimensions,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from "react-native";
 
 const {
   focusSelectKeyboardHost,
@@ -11,7 +17,7 @@ const {
   selectKeyboardPointer,
   selectKeyboardRef,
 } = require("#select-keyboard-fixture");
-const { renderFixture } = require("#fixture");
+const { queryNativeRole, renderFixture } = require("#fixture");
 
 type Rect = readonly [x: number, y: number, width: number, height: number];
 type Measure = (...rect: Rect) => void;
@@ -56,6 +62,7 @@ function Dimensions({
   align = true,
   side,
   popupStyle,
+  actionsRef,
 }: {
   geometry: Geometry;
   defaultValue?: string | string[];
@@ -71,6 +78,7 @@ function Dimensions({
   align?: boolean;
   side?: Select.Positioner.Props["side"];
   popupStyle?: Select.Popup.Props["style"];
+  actionsRef?: React.RefObject<Select.Root.Actions | null>;
 }) {
   const parent = React.useRef<NativeHost | null>(null);
   const measureParent = measuredHost<React.ComponentRef<typeof View>>([parentX, parentY, 390, 640]);
@@ -96,6 +104,7 @@ function Dimensions({
         defaultValue={defaultValue}
         multiple={multiple}
         onOpenChange={onOpenChange}
+        actionsRef={actionsRef}
       >
         <Select.Trigger
           testID="trigger"
@@ -125,7 +134,7 @@ function Dimensions({
               ref={measurePositioner}
             >
               <Select.Popup testID="popup" ref={selectKeyboardRef("popup")} style={popupStyle}>
-                {withList ? <Select.List>{items}</Select.List> : items}
+                {withList ? <Select.List testID="list">{items}</Select.List> : items}
               </Select.Popup>
             </Select.Positioner>
           </View>
@@ -138,6 +147,12 @@ function Dimensions({
 async function openWithMouse(user: { press: (host: ReturnType<typeof node>) => Promise<void> }) {
   await selectKeyboardPointer(node("trigger"), "pointerDown");
   await user.press(node("trigger"));
+}
+
+async function pressWithTouch() {
+  const trigger = node("trigger");
+  await selectKeyboardPointer(trigger, "pointerDown", { pointerType: "touch" });
+  await selectKeyboardPointer(trigger, "press", { pointerType: "touch" });
 }
 
 async function assertAligned(
@@ -183,6 +198,67 @@ function inlineGeometry(direction: "ltr" | "rtl", padding = false): Geometry {
 }
 
 describe("<Select.Popup />", () => {
+  describe("aligned popup scroll resizing", () => {
+    it("closes the aligned popup when the window is resized", async () => {
+      const originalWindow = WindowDimensions.get("window");
+      const originalScreen = WindowDimensions.get("screen");
+      const geometry: Geometry = {
+        trigger: [10, 300, 80, 30],
+        value: [10, 300, 60, 30],
+        positioner: [10, 0, 108, 200],
+        options: [
+          { value: "selected", label: "Selected", text: [10, 0, 80, 30] },
+          { value: "other", label: "Other", text: [10, 30, 80, 30] },
+        ],
+      };
+      const resize = (height: number) =>
+        act(() =>
+          DeviceEventEmitter.emit("didUpdateDimensions", {
+            window: { ...originalWindow, width: 400, height },
+            screen: originalScreen,
+          }),
+        );
+      const onOpenChange = jest.fn();
+      await resize(720);
+      try {
+        await renderSelectKeyboardFixture(
+          renderFixture,
+          <Dimensions
+            geometry={geometry}
+            defaultOpen
+            defaultValue="selected"
+            onOpenChange={onOpenChange}
+            withList
+          />,
+        );
+        await assertAligned(geometry, "selected", "center");
+        expect(queryNativeRole("getByRole", "list") === node("list")).toBe(true);
+        await fireEvent(node("list"), "scroll", {
+          nativeEvent: {
+            contentOffset: { x: 0, y: 0 },
+            contentSize: { width: 108, height: 400 },
+            layoutMeasurement: { width: 108, height: 200 },
+          },
+        });
+        expect(onOpenChange).not.toHaveBeenCalled();
+
+        await resize(660);
+        expect(WindowDimensions.get("window").height).toBe(660);
+        await waitFor(() => expect(queryNativeRole("queryByRole", "list")).toBeNull());
+        expect(onOpenChange.mock.calls).toEqual([
+          [false, expect.objectContaining({ reason: "window-resize" })],
+        ]);
+      } finally {
+        await act(() =>
+          DeviceEventEmitter.emit("didUpdateDimensions", {
+            window: originalWindow,
+            screen: originalScreen,
+          }),
+        );
+      }
+    });
+  });
+
   it("restores transform-related inline styles after measurement", async () => {
     const geometry: Geometry = {
       ...inlineGeometry("ltr"),
@@ -300,6 +376,60 @@ describe("<Select.Popup />", () => {
 });
 
 describe("<Select.Root />", () => {
+  describe("scroll locking", () => {
+    describe("interaction type tracking (openMethod)", () => {
+      it("keeps touch positioning during the close transition", async () => {
+        const geometry: Geometry = {
+          trigger: [40, 80, 108, 30],
+          value: [48, 86, 52, 18],
+          positioner: [40, 110, 120, 80],
+          options: [{ value: "item", label: "Item", text: [48, 118, 52, 18] }],
+        };
+        const actionsRef = React.createRef<Select.Root.Actions>();
+        const onOpenChange = jest.fn<
+          void,
+          Parameters<NonNullable<Select.Root.Props<string>["onOpenChange"]>>
+        >((open, details) => {
+          if (!open) details.preventUnmountOnClose();
+        });
+        await renderSelectKeyboardFixture(
+          renderFixture,
+          <Dimensions
+            geometry={geometry}
+            actionsRef={actionsRef}
+            onOpenChange={onOpenChange}
+            valuePlaceholder="Open"
+            noItemText
+          />,
+        );
+        await pressWithTouch();
+        await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "bottom"));
+        const before = StyleSheet.flatten(node("positioner").props.style);
+        expect(before.position).toBe("absolute");
+        expect(queryNativeRole("getByRole", "list") === node("popup")).toBe(true);
+
+        await pressWithTouch();
+        await waitFor(() => expect(node("popup")).toHaveProp("data-ending-style", ""));
+        const after = StyleSheet.flatten(node("positioner").props.style);
+        expect(after.position).toBe("absolute");
+        expect(after.transform).toEqual(before.transform);
+        expect(node("positioner")).toHaveProp("data-side", "bottom");
+        expect(
+          onOpenChange.mock.calls.map(([open, { reason, event }]) => [
+            open,
+            reason,
+            (event as PointerEvent).pointerType,
+          ]),
+        ).toEqual([
+          [true, "trigger-press", "touch"],
+          [false, "trigger-press", "touch"],
+        ]);
+        await act(() => actionsRef.current?.unmount());
+        expect(queryNativeRole("queryByRole", "list")).toBeNull();
+      });
+    });
+  });
+
   describe("prop: highlightItemOnHover", () => {
     it("highlights the first item after opening when alignItemWithTrigger is active and no value is selected", async () => {
       const geometry: Geometry = {

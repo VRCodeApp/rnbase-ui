@@ -6,6 +6,7 @@ import * as React from "react";
 const { queryNativeRole, renderFixture } = require("#fixture");
 const { waitForNativeTimer } = require("#collection-fixture");
 const {
+  activateSelectKeyboardHost,
   expectSelectKeyboardFocus,
   focusSelectKeyboardHost,
   renderSelectKeyboardFixture,
@@ -75,6 +76,22 @@ async function focusDisabledOption(onValueChange?: Select.Root.Props<string>["on
 }
 
 describe("<Select.Item />", () => {
+  it("navigating with keyboard should focus item", async () => {
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <Select.Root>
+        <Parts values={["one", "two", "three"]} />
+      </Select.Root>,
+    );
+    await activateSelectKeyboardHost(host("trigger"));
+    expect(queryNativeRole("getByRole", "list")).toBe(popup());
+    expectSelectKeyboardFocus(host("one"));
+    await selectKeyboard("{ArrowDown}");
+    expectSelectKeyboardFocus(host("two"));
+    await selectKeyboard("{ArrowDown}");
+    expectSelectKeyboardFocus(host("three"));
+  });
+
   it("should focus disabled items", () => focusDisabledOption());
 
   it("should not select disabled item when Enter is pressed", async () => {

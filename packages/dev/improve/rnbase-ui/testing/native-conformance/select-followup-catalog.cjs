@@ -22,6 +22,12 @@ const firstAlignedHighlight =
   "<Select.Root /> › prop: highlightItemOnHover › highlights the first item after opening when alignItemWithTrigger is active and no value is selected";
 const popupTransforms =
   "<Select.Popup /> › restores transform-related inline styles after measurement";
+const windowResize =
+  "<Select.Popup /> › aligned popup scroll resizing › closes the aligned popup when the window is resized";
+const touchPositioning =
+  "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps touch positioning during the close transition";
+const restoreOpener =
+  "<Select.Root /> › select inside popover › returns focus to the opener when a select is opened programmatically inside a popover";
 const triggerSides = [
   "sets data-popup-side to the current popup side",
   "sets data-popup-side to the resolved side when alignItemWithTrigger is active",
@@ -109,6 +115,7 @@ const rootHighlight = [
   "closing › keeps the highlight on the item while the popup animates out",
 ].map((title) => `<Select.Root /> › ${title}`);
 const itemFocus = [
+  "navigating with keyboard should focus item",
   "should focus disabled items",
   "should not select disabled item when Enter is pressed",
 ].map((title) => `<Select.Item /> › ${title}`);
@@ -140,7 +147,7 @@ const serializeEmptyMultiple =
 
 const dedicatedCases = {
   [popupPath]: {
-    [alignmentFixture]: [...popupAlignment, popupTransforms],
+    [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize],
     [embeddedFixture]: popupEmbedded,
     [focusRoutingFixture]: [toolbarKeys],
     [viewportFixture]: [earlyScroll],
@@ -165,10 +172,10 @@ const dedicatedCases = {
     [focusRoutingFixture]: [screenReaderOpen],
   },
   [rootPath]: {
-    [alignmentFixture]: [...rootAlignment, firstAlignedHighlight],
+    [alignmentFixture]: [...rootAlignment, firstAlignedHighlight, touchPositioning],
     [exitFixture]: [initialClose],
     [viewportFixture]: [...rootViewport, ...replacedOptions],
-    [embeddedFixture]: rootEmbedded,
+    [embeddedFixture]: [...rootEmbedded, restoreOpener],
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
     [highlightFixture]: rootHighlight,
     [focusRoutingFixture]: fieldFocus,
@@ -218,6 +225,21 @@ const behaviorResiduals = [
     rootPath,
     [firstAlignedHighlight],
     "Checks the first option highlight after mouse opening and verified native overlap. Physical mouse-down timing and device alignment remain unverified.",
+  ),
+  ...residual(
+    popupPath,
+    [windowResize],
+    "Closes a measured item-aligned popup on the native Dimensions notification and checks the window-resize reason. The initial CSS bottom pin and a physical window resize remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [touchPositioning],
+    "Checks the absolute positioning, resolved side and transform through a retained native ending phase with a touch payload. Physical touch dispatch and browser CSS animation timing remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [restoreOpener],
+    "Checks the selected value, parent popup and native opener focus command after replaying PortalHost focus capture. Platform focus delivery remains unverified.",
   ),
   ...residual(
     triggerPath,

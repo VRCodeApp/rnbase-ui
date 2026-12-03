@@ -57,6 +57,10 @@ import { normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, use
       "highlightEventRef.current = event?.nativeEvent === store.context.openEvent ? undefined : event?.nativeEvent;",
     );
     replace("nextActiveIndex === null && !open", "!store.select('open')");
+    replace(
+      "filterable ? keyboardOpen || navigationSelectedIndex !== null : undefined",
+      "filterable ? keyboardOpen || navigationSelectedIndex !== null : keyboardOpen || undefined",
+    );
     after(
       kind(
         "function_declaration",

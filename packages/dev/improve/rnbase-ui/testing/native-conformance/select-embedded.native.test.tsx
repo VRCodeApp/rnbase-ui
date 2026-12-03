@@ -3,7 +3,7 @@ import { Button } from "@rnbase-ui/react/button";
 import { PortalHost, type PortalHostHandle } from "@rnbase-ui/react/host";
 import { Popover } from "@rnbase-ui/react/popover";
 import { Select } from "@rnbase-ui/react/select";
-import { screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 
 const { renderFixture, queryNativeRole } = require("#fixture");
 const {
@@ -64,6 +64,7 @@ function EmbeddedSelect({
   onValueChange,
   modal = false,
   children,
+  popupRef,
 }: {
   open?: boolean;
   defaultValue?: string;
@@ -71,7 +72,9 @@ function EmbeddedSelect({
   onValueChange?: Select.Root.Props<string>["onValueChange"];
   modal?: boolean;
   children?: React.ReactNode;
+  popupRef?: React.RefCallback<React.ComponentRef<typeof Select.Popup>>;
 }) {
+  const trackPopup = selectKeyboardRef("select-popup");
   return (
     <Select.Root
       open={open}
@@ -85,7 +88,13 @@ function EmbeddedSelect({
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner anchor={selectAnchor} testID="select-positioner">
-          <Select.Popup testID="select-popup" ref={selectKeyboardRef("select-popup")}>
+          <Select.Popup
+            testID="select-popup"
+            ref={(element) => {
+              trackPopup(element);
+              popupRef?.(element);
+            }}
+          >
             {children ?? (
               <>
                 <Choice value="one">One</Choice>
@@ -189,6 +198,83 @@ describe("<Select.Root />", () => {
         [true, expect.objectContaining({ reason: "trigger-press" })],
         [false, expect.objectContaining({ reason: "escape-key" })],
       ]);
+    });
+
+    it("returns focus to the opener when a select is opened programmatically inside a popover", async () => {
+      const openerRef = React.createRef<React.ComponentRef<typeof Button>>();
+      const popupRef = React.createRef<React.ComponentRef<typeof Select.Popup>>();
+      const valueChange = jest.fn();
+      const openChange = jest.fn();
+      let requestPopupFocus: ReturnType<typeof observeFocus> | undefined;
+
+      function observeFocus(element: { focus: () => void }) {
+        const focus = jest.fn(element.focus.bind(element));
+        Object.defineProperty(element, "focus", { configurable: true, value: focus });
+        return focus;
+      }
+
+      const trackPopup: React.RefCallback<React.ComponentRef<typeof Select.Popup>> = (element) => {
+        popupRef.current = element;
+        if (element && !requestPopupFocus) requestPopupFocus = observeFocus(element);
+      };
+
+      async function deliverCapture(
+        node: ReturnType<typeof host>,
+        phase: "focus" | "blur",
+        target: object,
+      ) {
+        await fireEvent(node, `${phase}Capture`, { target, nativeEvent: { target } });
+      }
+
+      function Controlled() {
+        const [open, setOpen] = React.useState(false);
+        const trackOpener = selectKeyboardRef("select-opener");
+        return (
+          <PopoverFrame>
+            <Button
+              testID="select-opener"
+              ref={(host) => {
+                openerRef.current = host;
+                trackOpener(host);
+              }}
+              onPress={() => setOpen(true)}
+            >
+              Open select programmatically
+            </Button>
+            <EmbeddedSelect
+              open={open}
+              modal
+              popupRef={trackPopup}
+              onOpenChange={(next, details) => {
+                openChange(next, details.reason);
+                setOpen(next);
+              }}
+              onValueChange={(next, details) => valueChange(next, details.reason)}
+            />
+          </PopoverFrame>
+        );
+      }
+
+      const { user } = await renderSelectKeyboardFixture(renderFixture, <Controlled />);
+      const opener = screen.getByRole("button", { name: "Open select programmatically" });
+      await focusSelectKeyboardHost(opener);
+      if (!openerRef.current) throw new Error("Missing native opener host");
+      // RNTL dispatches each focus phase separately. PortalHost tracks the native capture phase.
+      await deliverCapture(opener, "focus", openerRef.current);
+      await user.press(opener);
+      expect(queryNativeRole("getByRole", "list")).toBeVisible();
+      await waitFor(() => expect(requestPopupFocus).toHaveBeenCalled());
+      if (!popupRef.current) throw new Error("Missing native popup host");
+      await deliverCapture(opener, "blur", openerRef.current);
+      await deliverCapture(host("select-popup"), "focus", popupRef.current);
+      const returnFocus = observeFocus(openerRef.current);
+
+      await user.press(screen.getByRole("option", { name: "Two" }));
+      await waitFor(() => expect(queryNativeRole("queryByRole", "list")).toBeNull());
+      await waitFor(() => expect(returnFocus).toHaveBeenCalledTimes(1));
+      expect(host("popover-popup")).toBeVisible();
+      expect(openChange.mock.calls).toEqual([[false, "item-press"]]);
+      expect(valueChange.mock.calls).toEqual([["two", "item-press"]]);
     });
   });
 });

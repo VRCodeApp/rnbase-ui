@@ -3,9 +3,11 @@ import { createModule } from "#patch";
 export default createModule(
   "Measure the selected native item to align the popup with its trigger.",
   `import * as React from "react";
-import { useWindowDimensions } from "react-native";
+import { Dimensions, useWindowDimensions } from "react-native";
 import { measureNativeRect, type NativeRect } from "../../internals/useNativeAnchoredLayout.native";
 import { useDirection } from "../../internals/direction-context/DirectionContext";
+import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
+import { REASONS } from "../../internals/reasons";
 import type { SelectStore } from "../store";
 
 export function useNativeSelectAlignment(
@@ -20,8 +22,19 @@ export function useNativeSelectAlignment(
   const open = store.useState("open");
   const selected = store.useState("selectedIndex");
   const [offset, setOffset] = React.useState<{ left: number; top: number } | null>(null);
+  const positioned = offset !== null;
   const placed = React.useRef(false);
   const { left, top, opacity } = style;
+
+  React.useLayoutEffect(() => {
+    if (!active || !open || !positioned) return undefined;
+    const subscription = Dimensions.addEventListener("change", ({ window }) => {
+      if (window.width !== width || window.height !== height) {
+        store.setOpen(false, createChangeEventDetails(REASONS.windowResize));
+      }
+    });
+    return () => subscription.remove();
+  }, [active, height, open, positioned, store, width]);
 
   React.useLayoutEffect(() => {
     if (!open) placed.current = false;
