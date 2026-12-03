@@ -16,7 +16,7 @@ export default definePatch({
 import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
-import { nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
+import { beginNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, releaseNativeComboboxDragTrigger, suppressNativeComboboxDragPress } from '../utils/nativeCombobox.native';`,
     );
     replace(
       "const listElement = store.useState('listElement');",
@@ -44,7 +44,23 @@ import { nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyE
       "nativeComboboxContains(positionerElement, event.relatedTarget)",
     );
     edits.push(
-      method("onMouseDown").replace(`onClick() {
+      method("onMouseDown").replace(`onPointerDown(event) {
+          if (disabled || !beginNativeComboboxOpeningDrag(store, event)) return;
+          store.context.forceMount();
+          if (!inputInsidePopup) store.context.inputRef.current?.focus();
+          store.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event.nativeEvent, event.currentTarget));
+        },
+        onPointerUp(event) {
+          releaseNativeComboboxDragTrigger(store, event);
+        },
+        onPointerCancel(event) {
+          releaseNativeComboboxDragTrigger(store, event, true);
+        },
+        onClick(event) {
+          if (suppressNativeComboboxDragPress(store, event)) {
+            event.preventBaseUIHandler();
+            return;
+          }
           if (!disabled) {
             store.context.forceMount();
             if (!inputInsidePopup) {

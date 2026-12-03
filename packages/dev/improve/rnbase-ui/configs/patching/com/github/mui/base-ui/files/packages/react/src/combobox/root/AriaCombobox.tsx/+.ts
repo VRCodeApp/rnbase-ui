@@ -41,7 +41,7 @@ import { useNativeValueForm } from '../../slider/root/useNativeValueForm.native'
 import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
 import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
-import { isNativeComboboxInputFocused, nativeComboboxContains, nativeComboboxDialog } from '../utils/nativeCombobox.native';`,
+import { clearNativeComboboxOpeningDrag, hasNativeComboboxOpeningDrag, isNativeComboboxInputFocused, nativeComboboxContains, nativeComboboxDialog } from '../utils/nativeCombobox.native';`,
     );
     edits.push(
       pair("disabledIndices", "EMPTY_ARRAY").replace(`disabledIndices(index) {
@@ -73,7 +73,13 @@ import { isNativeComboboxInputFocused, nativeComboboxContains, nativeComboboxDia
       "const { openMethod, triggerProps } = useOpenInteractionType(open);",
       `const { openMethod: pressMethod, triggerProps } = useOpenInteractionType(open, true);
   const openChangeReason = store.useState('openChangeReason');
-  const openMethod = open && openChangeReason === REASONS.listNavigation ? 'keyboard' : pressMethod;`,
+  const openMethod = open && openChangeReason === REASONS.listNavigation
+    ? 'keyboard'
+    : open && openChangeReason === REASONS.triggerPress && hasNativeComboboxOpeningDrag(store) ? 'mouse' : pressMethod;`,
+    );
+    after(
+      find("pointerDownItemRef.current = null;"),
+      "\n      clearNativeComboboxOpeningDrag(store);",
     );
     replace("const isTypedInput = $TYPE;", "");
     replace("const event = eventDetails.event as Event;");

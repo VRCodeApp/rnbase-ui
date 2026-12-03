@@ -11,7 +11,7 @@ export default definePatch({
       `
 import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { getNativeLabelText } from '../../internals/labelable-provider/NativeLabelContext.native';
-import { nativeComboboxItemActivation, useNativeComboboxItemOrder } from '../utils/nativeCombobox.native';`,
+import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItemActivation, recordNativeComboboxItemPointer, releaseNativeComboboxDragItem, suppressNativeComboboxDragPress, useNativeComboboxItemOrder } from '../utils/nativeCombobox.native';`,
     );
     after(
       find("const itemRef = React.useRef<HTMLDivElement | null>(null);"),
@@ -45,9 +45,30 @@ import { nativeComboboxItemActivation, useNativeComboboxItemOrder } from '../uti
       "item click selection",
     );
     edits.push(clickCommit.replace("commitSelection(event);"));
-    removeProperty(method("onPointerDownCapture"));
+    edits.push(
+      method("onPointerDownCapture").replace(`onPointerDownCapture(event) {
+      recordNativeComboboxItemPointer(store, event);
+    }`),
+    );
     removeProperty(method("onMouseDown"));
-    removeProperty(method("onMouseUp"));
+    edits.push(
+      method("onMouseUp").replace(`onPointerMove(event) {
+      hoverNativeComboboxDrag(store, event);
+    },
+    onPointerUp(event) {
+      if (!releaseNativeComboboxDragItem(store, event, highlighted) || disabled || readOnly) return;
+      activateNativeComboboxItem(event.currentTarget, event);
+    }`),
+    );
+    replace(
+      "[itemProps, defaultProps, elementProps, getButtonProps]",
+      `[itemProps, defaultProps, elementProps, (props: HTMLProps) => {
+      const { onClick, ...rest } = getButtonProps(props);
+      return { ...rest, onClick(event: React.MouseEvent) {
+        if (!suppressNativeComboboxDragPress(store, event)) onClick?.(event as never);
+      } };
+    }]`,
+    );
     after(
       find("const element = useRenderElement('div', componentProps, $PARAMS);"),
       `

@@ -6,7 +6,9 @@ export default createModule(
 import { TextInput } from "react-native";
 import type { GestureResponderEvent } from "react-native";
 import { nativeCompositeOrder } from "../../internals/composite/list/compareNativeOrder.native";
+import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
+import { measureNativeRect } from "../../internals/useNativeAnchoredLayout.native";
 import { REASONS } from "../../internals/reasons";
 import { getHighlightReason } from "../../utils/getHighlightReason";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
@@ -15,6 +17,105 @@ import type { DialogStore } from "../../dialog/store/DialogStore";
 import type { ComboboxStore } from "../store";
 
 export const nativeComboboxDialog = new WeakMap<ComboboxStore, DialogStore<unknown>>();
+
+type NativeComboboxPointerEvent = React.PointerEvent<HTMLElement>;
+type OpeningDrag = { pointerId: number; held: boolean; hovered?: HTMLElement };
+const openingDrags = new WeakMap<ComboboxStore, OpeningDrag>();
+// Pressability can deliver a press after the pointer handler has already committed or vetoed it.
+const consumedReleases = new WeakMap<ComboboxStore, { target: HTMLElement; event: PointerEvent }>();
+
+function mouseDrag(store: ComboboxStore, event: PointerEvent) {
+  const drag = openingDrags.get(store);
+  return event.pointerType === "mouse" && event.isPrimary !== false && drag?.pointerId === event.pointerId ? drag : undefined;
+}
+
+export function hasNativeComboboxOpeningDrag(store: ComboboxStore) {
+  return openingDrags.has(store);
+}
+
+export function clearNativeComboboxOpeningDrag(store: ComboboxStore) {
+  openingDrags.delete(store);
+}
+
+export function beginNativeComboboxOpeningDrag(store: ComboboxStore, event: NativeComboboxPointerEvent) {
+  const native = event.nativeEvent;
+  if (native.isPrimary === false) return false;
+  consumedReleases.delete(store);
+  if (store.select("open") || store.state.inline) return false;
+  openingDrags.delete(store);
+  if (isNativeEventPrevented(event) ||
+      native.pointerType !== "mouse" || native.button !== 0 || native.buttons !== 1 || !Number.isFinite(native.pointerId)) {
+    return false;
+  }
+  openingDrags.set(store, { pointerId: native.pointerId, held: true });
+  consumedReleases.set(store, { target: event.currentTarget, event: native });
+  return true;
+}
+
+export function recordNativeComboboxItemPointer(store: ComboboxStore, event: NativeComboboxPointerEvent) {
+  // Only the primary touch can own the press that follows a compatibility release.
+  if (event.nativeEvent.isPrimary === false || event.nativeEvent.button !== 0) return;
+  consumedReleases.delete(store);
+  store.context.pointerDownItemRef.current = event.currentTarget;
+}
+
+export function hoverNativeComboboxDrag(store: ComboboxStore, event: NativeComboboxPointerEvent) {
+  const drag = mouseDrag(store, event.nativeEvent);
+  if (drag?.held && event.nativeEvent.buttons === 1) drag.hovered = event.currentTarget;
+}
+
+function consumeNativeComboboxDrag(store: ComboboxStore, event: NativeComboboxPointerEvent) {
+  const drag = mouseDrag(store, event.nativeEvent);
+  if (!drag?.held) return undefined;
+  drag.held = false;
+  return drag;
+}
+
+export function releaseNativeComboboxDragItem(store: ComboboxStore, event: NativeComboboxPointerEvent, highlighted: boolean) {
+  const native = event.nativeEvent;
+  const drag = native.button === 0 ? consumeNativeComboboxDrag(store, event) : undefined;
+  if (!drag) return false;
+  const startedOnItem = store.context.pointerDownItemRef.current === event.currentTarget;
+  store.context.pointerDownItemRef.current = null;
+  if (startedOnItem) return false;
+  consumedReleases.set(store, { target: event.currentTarget, event: native });
+  return store.select("open") && highlighted && drag.hovered === event.currentTarget && !isNativeEventPrevented(event);
+}
+
+export function releaseNativeComboboxDragTrigger(store: ComboboxStore, event: NativeComboboxPointerEvent, canceled = false) {
+  const native = event.nativeEvent;
+  const drag = canceled || native.button === 0 ? consumeNativeComboboxDrag(store, event) : undefined;
+  if (!drag) return;
+  const trigger = event.currentTarget;
+  consumedReleases.set(store, { target: trigger, event: native });
+  if (isNativeEventPrevented(event) || !store.select("open")) return;
+  const cancel = () => {
+    if (openingDrags.get(store) === drag && store.select("open")) {
+      store.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, native));
+    }
+  };
+  if (canceled) {
+    cancel();
+    return;
+  }
+  const tolerance = 5;
+  measureNativeRect(trigger, (bounds) => {
+    if (bounds && (native.screenX < bounds.x - tolerance ||
+        native.screenX > bounds.x + bounds.width + tolerance ||
+        native.screenY < bounds.y - tolerance ||
+        native.screenY > bounds.y + bounds.height + tolerance)) cancel();
+  });
+}
+
+export function suppressNativeComboboxDragPress(store: ComboboxStore, event: React.MouseEvent) {
+  const release = consumedReleases.get(store);
+  const native = event.nativeEvent as PointerEvent & { actionName?: string; key?: string };
+  if (!release || release.target !== event.currentTarget || release.event === native || native.actionName || native.key) {
+    return false;
+  }
+  if (native.pointerType) return native.pointerType === "mouse" && native.pointerId === release.event.pointerId;
+  return Number.isFinite(native.pageX) && native.pageX === release.event.pageX && native.pageY === release.event.pageY;
+}
 
 const NativeComboboxOrder = React.createContext<{ collection: object; ordinal: number } | null>(null);
 
@@ -51,7 +152,7 @@ export const nativeComboboxItemActivation = new WeakMap<
   }
 >();
 
-export function activateNativeComboboxItem(item: HTMLElement, source: React.KeyboardEvent) {
+export function activateNativeComboboxItem(item: HTMLElement, source: React.KeyboardEvent | React.PointerEvent) {
   if (nativePopupItemMetadata.get(item)?.disabled) {
     return;
   }

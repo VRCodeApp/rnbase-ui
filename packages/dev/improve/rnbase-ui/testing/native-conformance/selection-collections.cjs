@@ -1418,6 +1418,18 @@ const comboboxTriggerAnchorCases = {
 
 const comboboxTriggerMultilineTitle =
   "<Combobox.Trigger /> › interaction behavior › does not open on ArrowDown/ArrowUp when reference is a textarea";
+const comboboxTriggerDragCases = {
+  "<Combobox.Trigger /> › drag selection › commits selection when the input is outside the popup":
+    "Replays held mouse opening, option movement and release, then checks the selected value, outside editor focus and exact input/value/open callback order. Platform hit testing and focus remain unverified.",
+  "<Combobox.Trigger /> › drag selection › commits selection when the input is inside the popup and the pointer is released over an item":
+    "Replays held mouse opening and option release, checks focus in the popup editor during the gesture, and preserves the exact item-press event through selection and close. Platform pointer routing remains unverified.",
+  "<Combobox.Trigger /> › drag selection › does not double-commit when a non-primary touch lands on another item":
+    "Replays distinct primary and secondary touch IDs after a held mouse open and observes a single Pressability selection. Actual multi-touch and browser compatibility-event delivery remain unverified.",
+  "<Combobox.Trigger /> › drag selection › commits a later drag-select onto an item whose earlier pointerdown never released":
+    "Replays Escape after an unmatched item pointerdown and verifies a later release selects the same retained option host. Physical Escape and pointer routing remain unverified.",
+  "<Combobox.Trigger /> › drag selection › does not commit selection if the pointer never hovers the item":
+    "Replays an unhovered item release without committing, then checks a deliberate press commits once. Physical hover and pointer routing remain unverified.",
+};
 
 const menuPopupEntryFile = "menu/popup/MenuPopupEnterTransition.test.tsx";
 const menuPopupEntryCases = [
@@ -1753,6 +1765,7 @@ const dedicatedCases = {
       comboboxTriggerAnchorCases["combobox/trigger/ComboboxTrigger.test.tsx"],
     ),
     "combobox-trigger-editor.native.test.tsx": [comboboxTriggerMultilineTitle],
+    "combobox-trigger-drag.native.test.tsx": Object.keys(comboboxTriggerDragCases),
   },
   "combobox/popup/ComboboxPopup.test.tsx": {
     "combobox-popup-lifecycle.native.test.tsx": [
@@ -2012,6 +2025,9 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
 }
 
 const nativeContracts = {
+  "combobox-trigger-drag.native.test.tsx": {
+    "<Combobox.Trigger /> › drag selection › honors controlled open and value vetoes on a native drag": 1,
+  },
   // The generated upstream tests own these mappings. Keep the separate native responder replays.
   [submenuNativeFixture]: Object.fromEntries(
     submenuFixtureTitles
@@ -2434,6 +2450,11 @@ behaviorResiduals.push(
     remaining:
       "Checks forwarded ArrowDown and ArrowUp on the public multiline TextInput, its focus and unprevented editor default, and a separate trigger arrow opening. Actual multiline caret motion, hardware delivery and the browser textarea remain unverified.",
   },
+  ...Object.entries(comboboxTriggerDragCases).map(([title, remaining]) => ({
+    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
+    title,
+    remaining,
+  })),
 );
 behaviorResiduals.push(
   ...comboboxInlineRegistrationCases.map((title) => ({
