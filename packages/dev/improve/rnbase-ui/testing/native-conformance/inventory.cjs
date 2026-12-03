@@ -3,7 +3,7 @@ const { readFileSync } = require("node:fs");
 const { basename, join } = require("node:path");
 const ts = require("typescript-js");
 const { apiSuiteTitle } = require("#generate");
-const { behaviorDependencies, selectedNames } = require("#behavior-planning");
+const { behaviorDependencies, dedicatedSelection, selectedNames } = require("#behavior-planning");
 const {
   behaviorCases,
   behaviorGaps,
@@ -14,8 +14,11 @@ const {
 } = require("#selection");
 const { apiFixtureDisposition } = require("#api-selection");
 const { utilityDisposition } = require("#selection-utilities");
+const { privateComboboxDisposition } = require("#combobox-private-selection");
 const { popupUtilityDisposition } = require("#selection-popup-utilities");
 const { privateListDisposition } = require("#selection-private-list");
+const { privatePointerDisposition } = require("#selection-private-pointer");
+const { focusTestHelperDisposition } = require("#selection-focus-test-helpers");
 const { sharedCases, sharedGaps } = require("#shared-selection");
 const { temporalRows } = require("#temporal-cases");
 const {
@@ -172,20 +175,25 @@ function behaviorRows(file, source) {
   const selected = selection ? new Set(selectedNames(cases, selection, source)) : new Set();
   const dedicated = new Map();
   for (const [nativeFile, titles] of Object.entries(dedicatedCases[path] ?? {})) {
-    for (const title of titles) {
-      if (cases.filter((test) => testName(test) === title).length !== 1) {
+    for (const entry of titles) {
+      const { title, nativeTitle, matches } = dedicatedSelection(cases, source, entry);
+      if (matches.length !== 1) {
         throw new Error(`Expected a unique upstream case for ${nativeFile}: ${file} › ${title}`);
       }
-      if (selected.has(title) || dedicated.has(title)) {
+      const [node] = matches;
+      if (selected.has(title) || dedicated.has(node)) {
         throw new Error(`Duplicate native behavior mapping for ${file} › ${title}`);
       }
-      dedicated.set(title, nativeFile);
+      dedicated.set(node, { nativeFile, nativeTitle });
     }
   }
   return cases.map((node) => {
     const title = testName(node);
     const utility =
+      privateComboboxDisposition(file, title) ??
       privateListDisposition(file, title) ??
+      privatePointerDisposition(file, title) ??
+      focusTestHelperDisposition(file, title) ??
       popupUtilityDisposition(file, title) ??
       (!families.has(family) || family === "use-render" ? utilityDisposition(file, title) : {});
     const row = {
@@ -220,13 +228,15 @@ function behaviorRows(file, source) {
         ...(exactTitles ? { exactNativeTitles: true } : {}),
       };
     }
-    if (dedicated.has(title))
+    if (dedicated.has(node)) {
+      const exactTitles = selection?.exactParameterTitles?.(node, title, source);
       return {
         ...row,
         status: "dedicated",
-        nativeTitle: title,
-        nativeFile: dedicated.get(title),
+        ...dedicated.get(node),
+        ...(exactTitles ? { nativeTitleVariants: exactTitles, exactNativeTitles: true } : {}),
       };
+    }
     if (
       browserOnly.get(path)?.includes(title) ||
       suiteNames(node).some((name) => /^server.side rendering$/i.test(name)) ||
@@ -404,8 +414,14 @@ function classifyBehaviorDispositions(rows) {
     row.status = status;
     row.reason = reason;
   }
-  for (const { file, title, remaining } of behaviorResiduals) {
-    const matches = rows.filter((row) => row.file === file && row.title === title && !row.helper);
+  for (const { file, title, line, remaining } of behaviorResiduals) {
+    const matches = rows.filter(
+      (row) =>
+        row.file === file &&
+        row.title === title &&
+        !row.helper &&
+        (line === undefined || row.line === line),
+    );
     if (
       matches.length !== 1 ||
       !["generated-behavior", "dedicated"].includes(matches[0].status) ||
@@ -578,13 +594,14 @@ function attachNativeResults(report, results) {
             !titles.some((test) => [...test.ancestorTitles, test.title].join(" › ") === title),
         )
       : [];
+    const expectedRows = row.nativeParameterRows ?? row.parameterRows;
     if (
       !titles.length ||
       missingVariants.length ||
-      (row.parameterRows !== null && titles.length !== row.parameterRows)
+      (expectedRows !== null && titles.length !== expectedRows)
     ) {
       row.runMismatch = {
-        expected: row.parameterRows,
+        expected: expectedRows,
         observed: titles.length,
         ...(missingVariants.length ? { missingVariants } : {}),
         ...(suite?.message && titles.length === 0
@@ -598,10 +615,15 @@ function attachNativeResults(report, results) {
     failed: results.numFailedTests,
     pending: results.numPendingTests + (results.numTodoTests ?? 0),
     mappedRuns: report.cases
-      .filter((row) => row.status !== "native-contract")
+      .filter(
+        (row) => row.status !== "native-contract" && row.coverageScope !== "test-infrastructure",
+      )
       .reduce((sum, row) => sum + (row.nativeResults?.length ?? 0), 0),
     nativeContractRuns: report.cases
       .filter((row) => row.status === "native-contract")
+      .reduce((sum, row) => sum + (row.nativeResults?.length ?? 0), 0),
+    testInfrastructureRuns: report.cases
+      .filter((row) => row.coverageScope === "test-infrastructure")
       .reduce((sum, row) => sum + (row.nativeResults?.length ?? 0), 0),
     mappingMismatches: report.cases.filter((row) => row.runMismatch).length,
     duplicateMappings,
@@ -625,12 +647,14 @@ function checkResults(results) {
     pending,
     mappedRuns,
     nativeContractRuns,
+    testInfrastructureRuns,
     mappingMismatches,
     duplicateMappings,
     unmatchedTests,
   } = report.jest;
   console.log(
-    `Native conformance mapped ${mappedRuns} upstream runs and ${nativeContractRuns} native-only runs ` +
+    `Native conformance mapped ${mappedRuns} upstream product runs, ${nativeContractRuns} native-only runs, ` +
+      `and ${testInfrastructureRuns} test infrastructure runs ` +
       `(${passed} passed, ${failed} failed, ${pending} pending).`,
   );
   if (
@@ -638,7 +662,7 @@ function checkResults(results) {
     pending ||
     duplicateMappings ||
     unmatchedTests.length ||
-    mappedRuns + nativeContractRuns !== passed + failed + pending
+    mappedRuns + nativeContractRuns + testInfrastructureRuns !== passed + failed + pending
   ) {
     const files = new Set(
       report.cases.filter((row) => row.runMismatch).map((row) => row.nativeFile),

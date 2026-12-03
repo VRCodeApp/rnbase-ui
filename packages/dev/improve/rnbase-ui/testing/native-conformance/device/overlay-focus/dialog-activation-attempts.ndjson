@@ -1,0 +1,4 @@
+{"attempt":"android-replay","open":false,"error":"DEVICE_IN_USE","labels":[]}
+{"attempt":"android-hardware","open":false,"error":"COMMAND_FAILED","labels":[]}
+{"attempt":"android-hardware-retry","open":true,"error":null,"labels":["System UI isn't responding","Close app","Wait"]}
+{"attempt":"android-hardware-rebooted","open":true,"error":null,"labels":["System UI isn't responding","Close app","Wait"]}

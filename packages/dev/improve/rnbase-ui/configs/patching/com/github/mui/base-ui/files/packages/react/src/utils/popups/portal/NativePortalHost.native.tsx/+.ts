@@ -14,8 +14,9 @@ import {
   type ViewProps,
 } from "react-native";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
+import { NativeToastKeyboardHost } from "../../../internals/NativeHardwareKeyScope.native";
 import {
-  getNativeFocusTarget,
+  captureNativeOverlayFocus,
   NativeOverlayFocusContext,
   type NativeOverlayFocusScope,
 } from "../focus/NativeOverlayFocusContext.native";
@@ -40,11 +41,14 @@ type PortalInput =
   | { kind: "touchStart"; event: GestureResponderEvent }
   | { kind: "pointerOver"; event: PointerEvent };
 
+type PortalFocusEvent = Parameters<NonNullable<ViewProps["onFocus"]>>[0];
+
 function createDestination() {
   const slots = new Map<string, PortalEntry>();
   const listeners = new Set<() => void>();
   const inputListeners = new Set<(input: PortalInput) => void>();
   const pointerListeners = new Set<(event: PointerEvent["nativeEvent"]) => void>();
+  const focusListeners = new Set<(event: PortalFocusEvent) => void>();
   let entries: PortalEntry[] = [];
 
   function update() {
@@ -61,6 +65,15 @@ function createDestination() {
     },
     notifyInput(input: PortalInput) {
       inputListeners.forEach((listener) => listener(input));
+    },
+    subscribeToUnderlayFocus(listener: (event: PortalFocusEvent) => void) {
+      focusListeners.add(listener);
+      return () => {
+        focusListeners.delete(listener);
+      };
+    },
+    notifyUnderlayFocus(event: PortalFocusEvent) {
+      focusListeners.forEach((listener) => listener(event));
     },
     subscribe(onChange: () => void) {
       listeners.add(onChange);
@@ -192,6 +205,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     const store = layer?.store;
     const { pageX: x, pageY: y, touches, timestamp } = event.nativeEvent;
     if (
+      event.defaultPrevented ||
       !layer ||
       !store ||
       backdropTouches.has(event.nativeEvent) ||
@@ -286,7 +300,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
 
   const focusEvents = {
     onFocusCapture(event: Parameters<NonNullable<PortalHostProps["onFocus"]>>[0]) {
-      focusScope.current.focused = getNativeFocusTarget(event.target);
+      captureNativeOverlayFocus(focusScope.current, event);
       onFocusCapture?.(event);
     },
     onBlurCapture(event: Parameters<NonNullable<PortalHostProps["onBlur"]>>[0]) {
@@ -303,9 +317,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
 
   return (
     <NativePortalDestinationContext.Provider value={destination}>
-      <View
+      <NativeToastKeyboardHost
         {...props}
         {...focusEvents}
+        toastShortcutsEnabled={openModal < 0}
         style={[styles.root, style]}
         onPointerOver={(event) => {
           onPointerOver?.(event);
@@ -325,6 +340,9 @@ export const PortalHost = React.forwardRef(function PortalHost(
       >
         <View
           style={styles.root}
+          onFocusCapture={(event: PortalFocusEvent) => {
+            if (!touch.current) destination.notifyUnderlayFocus(event);
+          }}
           accessibilityElementsHidden={openModal >= 0 || undefined}
           importantForAccessibility={openModal >= 0 ? "no-hide-descendants" : undefined}
         >
@@ -345,7 +363,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
             </View>
           ))}
         </View>
-      </View>
+      </NativeToastKeyboardHost>
     </NativePortalDestinationContext.Provider>
   );
 });

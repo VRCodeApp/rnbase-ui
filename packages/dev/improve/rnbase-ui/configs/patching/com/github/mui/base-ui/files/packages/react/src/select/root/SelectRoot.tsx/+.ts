@@ -31,9 +31,35 @@ import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/
 import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, useNativeSelectOpenMethod, useSettledNativeSelectHighlight } from '../utils/nativeSelect.native';`,
     );
     edits.push(from("../../utils/getHighlightReason").replace(""));
+    const popupRoot = find("const { store, open } = useSingleAnchorPopupRoot($$$ARGS);");
+    edits.push({
+      startPos: popupRoot.range().start.index,
+      endPos: popupRoot.range().start.index,
+      insertedText: "const popupActionsRef = React.useRef<SelectRootActions>(null);\n  ",
+    });
+    edits.push(
+      one(
+        popupRoot
+          .findAll({ rule: { kind: "shorthand_property_identifier" } })
+          .filter((node) => node.text() === "actionsRef"),
+        "popup root actionsRef",
+      ).replace("actionsRef: popupActionsRef"),
+    );
     after(
-      find("const { store, open } = useSingleAnchorPopupRoot($$$ARGS);"),
+      popupRoot,
       `
+  React.useImperativeHandle(actionsRef, () => ({
+    close() {
+      popupActionsRef.current?.close();
+    },
+    unmount() {
+      if (!store.select('open')) {
+        // A closed trigger can cache its options for typeahead, even after the exit finishes.
+        store.set('forceMounted', false);
+      }
+      popupActionsRef.current?.unmount();
+    },
+  }), [store]);
   useIsoLayoutEffect(() => {
     if (open) {
       store.set('forceMounted', true);

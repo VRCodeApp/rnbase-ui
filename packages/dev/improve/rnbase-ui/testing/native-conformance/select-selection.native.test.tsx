@@ -1,16 +1,155 @@
 import * as React from "react";
 import { Select } from "@rnbase-ui/react/select";
-import { fireEvent, screen } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { Pressable } from "react-native";
 
 const { renderFixture, queryNativeRole } = require("#fixture");
 const {
   expectSelectKeyboardFocus,
   renderSelectKeyboardFixture,
+  selectKeyboardPointer,
   selectKeyboardRef,
 } = require("#select-keyboard-fixture");
 const { collectionKeyEvent } = require("#collection-fixture");
 
 const host = (testID: string) => screen.getByTestId(testID, { includeHiddenElements: true });
+type ItemClick = NonNullable<Select.Item.Props["onClick"]>;
+const anchor = {
+  measureInWindow(receive: (x: number, y: number, width: number, height: number) => void) {
+    receive(40, 96, 108, 30);
+  },
+};
+
+describe("<Select.Item />", () => {
+  describe("quick selection", () => {
+    it("should not select on mouseup that follows a touch interaction", async () => {
+      const itemRef = React.createRef<React.ComponentRef<typeof Select.Item>>();
+      const onPressIn = jest.fn();
+      const onPressOut = jest.fn();
+      const onPointerUp = jest.fn();
+      const onValueChange = jest.fn();
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Select.Root onValueChange={onValueChange}>
+          <Select.Trigger testID="trigger" ref={selectKeyboardRef("trigger")}>
+            <Select.Value testID="value" placeholder="Select font" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner anchor={anchor}>
+              <Select.Popup>
+                <Select.Item
+                  value="one"
+                  testID="one"
+                  ref={itemRef}
+                  render={<Pressable onPressIn={onPressIn} onPressOut={onPressOut} />}
+                >
+                  one
+                </Select.Item>
+                <Select.Item
+                  value="two"
+                  testID="two"
+                  ref={selectKeyboardRef("two")}
+                  onPointerUp={onPointerUp}
+                >
+                  two
+                </Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>,
+      );
+
+      await selectKeyboardPointer(host("trigger"), "press", { pointerType: "touch" });
+      await waitFor(() => expect(queryNativeRole("getByRole", "list")).toBeVisible());
+      const item = host("one");
+      const target = itemRef.current!;
+      const bounds = [0, 0, 108, 34, 40, 100];
+      Object.defineProperty(target, "measure", {
+        configurable: true,
+        value: (receive: (...rect: number[]) => void) => receive(...bounds),
+      });
+
+      function contact(pageY: number) {
+        const touch = { identifier: 0, pageX: 52, pageY, locationX: 12, locationY: pageY - 100 };
+        return {
+          ...collectionKeyEvent({ target, currentTarget: target }),
+          nativeEvent: { ...touch, touches: [touch], changedTouches: [touch] },
+        };
+      }
+
+      await fireEvent(item, "responderGrant", contact(115));
+      expect(onPressIn).toHaveBeenCalledTimes(1);
+      await fireEvent(item, "responderMove", contact(174));
+      expect(item.props.onResponderTerminationRequest()).toBe(true);
+      await fireEvent(item, "responderTerminate", contact(174));
+      await selectKeyboardPointer(host("two"), "pointerUp", { pointerType: "touch" });
+      expect(onPointerUp).toHaveBeenCalledTimes(1);
+      expect(onPointerUp.mock.calls[0][0].nativeEvent.pointerType).toBe("touch");
+      await waitFor(() => expect(onPressOut).toHaveBeenCalledTimes(1));
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(host("value")).toHaveTextContent("Select font");
+      expect(queryNativeRole("getByRole", "list")).toBeVisible();
+
+      await user.press(item);
+      expect(onValueChange.mock.calls).toEqual([
+        ["one", expect.objectContaining({ reason: "item-press" })],
+      ]);
+      expect(host("value")).toHaveTextContent("one");
+    });
+
+    it("should not select item when onClick calls preventBaseUIHandler during drag-to-select", async () => {
+      let cancel = true;
+      const onClick = jest.fn<void, Parameters<ItemClick>>((event) => {
+        if (cancel) event.preventBaseUIHandler();
+      });
+      const onValueChange = jest.fn();
+      const onOpenChange = jest.fn();
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Select.Root defaultOpen onValueChange={onValueChange} onOpenChange={onOpenChange}>
+          <Select.Trigger testID="trigger">
+            <Select.Value testID="value" placeholder="Select font" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner anchor={anchor}>
+              <Select.Popup>
+                <Select.Item value="one" testID="one" onClick={onClick}>
+                  one
+                </Select.Item>
+                <Select.Item value="two">two</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>,
+      );
+
+      const item = host("one");
+      await user.press(item);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(host("value")).toHaveTextContent("Select font");
+
+      const activate = { actionName: "activate" };
+      await fireEvent(item, "accessibilityAction", { nativeEvent: activate, preventDefault() {} });
+      expect(onClick).toHaveBeenCalledTimes(2);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(queryNativeRole("getByRole", "list")).toBeVisible();
+
+      cancel = false;
+      await fireEvent(item, "accessibilityAction", { nativeEvent: activate, preventDefault() {} });
+      expect(onClick).toHaveBeenCalledTimes(3);
+      expect(onValueChange.mock.calls).toEqual([
+        ["one", expect.objectContaining({ reason: "item-press", event: activate })],
+      ]);
+      expect(onOpenChange.mock.calls).toEqual([
+        [false, expect.objectContaining({ reason: "item-press", event: activate })],
+      ]);
+      expect(host("value")).toHaveTextContent("one");
+    });
+  });
+});
 
 function Option({ id, children }: { id: string; children?: React.ReactNode }) {
   return (

@@ -1,0 +1,717 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "baseline": {
+    "sourceCommit": "aa77c57de6cbc8cf3440f8eb885753588d9402ab",
+    "packages": {
+      "react": "de92248ebd6b05ab35f0c1943d12ea1c19fed7f7ec39c4c548d53d678411695d",
+      "utils": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+    },
+    "cases": {
+      "overlap": {
+        "initial": {
+          "value": [25, 30],
+          "output": "25 – 30",
+          "bounds": {
+            "track": {
+              "x": 40,
+              "y": 167,
+              "width": 100,
+              "height": 20
+            },
+            "thumbs": [
+              {
+                "x": 55,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              },
+              {
+                "x": 60,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              }
+            ]
+          }
+        },
+        "steps": [
+          {
+            "name": "overlap-drag",
+            "trackStart": [25, 10],
+            "trackEnd": [100, 10],
+            "screenStart": [65, 177],
+            "screenEnd": [140, 177],
+            "action": ["gesture", "pan", 65, 177, 75, 0, 520, "--hold-ms", 80],
+            "output": "100 – 100",
+            "touchStart": {
+              "x": 65,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 140,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": [27, 30],
+              "index": 0,
+              "reason": "drag",
+              "contact": {
+                "x": 66.66666666666666,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": [100, 100],
+              "index": 0,
+              "reason": "drag",
+              "contact": {
+                "x": 139.66666666666666,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": [100, 100],
+              "reason": "drag",
+              "contact": {
+                "x": 140,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 1
+          }
+        ]
+      },
+      "maximum": {
+        "initial": {
+          "value": [100, 100],
+          "output": "100 – 100",
+          "bounds": {
+            "track": {
+              "x": 40,
+              "y": 167,
+              "width": 100,
+              "height": 20
+            },
+            "thumbs": [
+              {
+                "x": 130,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              },
+              {
+                "x": 130,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              }
+            ]
+          }
+        },
+        "steps": [
+          {
+            "name": "maximum-drag",
+            "trackStart": [100, 10],
+            "trackEnd": [50, 10],
+            "screenStart": [140, 177],
+            "screenEnd": [90, 177],
+            "action": ["gesture", "pan", 140, 177, -50, 0, 520, "--hold-ms", 80],
+            "output": "50 – 100",
+            "touchStart": {
+              "x": 140,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 90,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": [99, 100],
+              "index": 0,
+              "reason": "drag",
+              "contact": {
+                "x": 138.66666666666666,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": [50, 100],
+              "index": 0,
+              "reason": "drag",
+              "contact": {
+                "x": 90,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": [50, 100],
+              "reason": "drag",
+              "contact": {
+                "x": 90,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 1
+          }
+        ]
+      },
+      "inset": {
+        "initial": {
+          "value": 30,
+          "output": "30",
+          "bounds": {
+            "track": {
+              "x": 40,
+              "y": 167,
+              "width": 120,
+              "height": 20
+            },
+            "thumbs": [
+              {
+                "x": 70,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              }
+            ]
+          }
+        },
+        "steps": [
+          {
+            "name": "inset-left-tap",
+            "trackStart": [10, 10],
+            "trackEnd": [10, 10],
+            "screenStart": [50, 177],
+            "screenEnd": [50, 177],
+            "action": ["press", 50, 177, "--settle"],
+            "output": "0",
+            "touchStart": {
+              "x": 50,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 50,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": 0,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": 0,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 1
+          },
+          {
+            "name": "inset-right-tap",
+            "trackStart": [110, 10],
+            "trackEnd": [110, 10],
+            "screenStart": [150, 177],
+            "screenEnd": [150, 177],
+            "action": ["press", 150, 177, "--settle"],
+            "output": "100",
+            "touchStart": {
+              "x": 150,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 150,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": 0,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": 100,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 150,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": 100,
+              "reason": "track-press",
+              "contact": {
+                "x": 150,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 2
+          },
+          {
+            "name": "inset-drag",
+            "trackStart": [110, 10],
+            "trackEnd": [90, 10],
+            "screenStart": [150, 177],
+            "screenEnd": [130, 177],
+            "action": ["gesture", "pan", 150, 177, -20, 0, 520, "--hold-ms", 80],
+            "output": "80",
+            "touchStart": {
+              "x": 150,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 130,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": 0,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": 80,
+              "index": 0,
+              "reason": "drag",
+              "contact": {
+                "x": 130.33333333333331,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": 80,
+              "reason": "drag",
+              "contact": {
+                "x": 130,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 3
+          }
+        ]
+      }
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "metro": {
+      "bundle": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "sourceMap": "http://127.0.0.1:8084/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "modules": {
+        "@exports/slider/index.js": "a4534ce018272357b5ad43b5cc6717279a4801c159dbdae90937004bca13d66f",
+        "slider/index.js": "b141b58a97aa4a632f7b843703966341e884d8698da63d796fa37e41c6fa52fd",
+        "slider/control/SliderControl.native.js": "61f54ad562de9b8d425d8fcf9edfcf5dfc1be888092ae844926e827a8c95a2ce",
+        "slider/thumb/SliderThumb.native.js": "c31d0a0332e80bb45300e6ef37252c4edb18a08257adad1384ac24c9a4e56344",
+        "slider/root/SliderRoot.native.js": "bd5edeff6361518f3b0ac0e5f30b5c0874315a5ffca6d4dc2596b48e02f11f1d",
+        "slider/value/SliderValue.js": "fe0f2a0f4befec01111e3ac9bd39901333fc71f3b6b96e5786fe7fd944311264"
+      },
+      "fixtureSha256": "01647268cd020c311de20379bff7cfeadddd9d044ea934cd8288f9e85dbd4758"
+    }
+  },
+  "candidate": {
+    "sourceCommit": "e13b080a24cd430719a9b6654142ea9ff9c37a32",
+    "packages": {
+      "react": "8bcb3abf0aeee13a4b17c1cbb0f6a0667ffc2bc5415d865a606846eb74fb7049",
+      "utils": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+    },
+    "cases": {
+      "overlap": {
+        "initial": {
+          "value": [25, 30],
+          "output": "25 – 30",
+          "bounds": {
+            "track": {
+              "x": 40,
+              "y": 167,
+              "width": 100,
+              "height": 20
+            },
+            "thumbs": [
+              {
+                "x": 55,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              },
+              {
+                "x": 60,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              }
+            ]
+          }
+        },
+        "steps": [
+          {
+            "name": "overlap-drag",
+            "trackStart": [25, 10],
+            "trackEnd": [100, 10],
+            "screenStart": [65, 177],
+            "screenEnd": [140, 177],
+            "action": ["gesture", "pan", 65, 177, 75, 0, 520, "--hold-ms", 80],
+            "output": "25 – 100",
+            "touchStart": {
+              "x": 65,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 140,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": [25, 32],
+              "index": 1,
+              "reason": "drag",
+              "contact": {
+                "x": 66.66666666666666,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": [25, 100],
+              "index": 1,
+              "reason": "drag",
+              "contact": {
+                "x": 135,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": [25, 100],
+              "reason": "drag",
+              "contact": {
+                "x": 140,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 1
+          }
+        ]
+      },
+      "maximum": {
+        "initial": {
+          "value": [100, 100],
+          "output": "100 – 100",
+          "bounds": {
+            "track": {
+              "x": 40,
+              "y": 167,
+              "width": 100,
+              "height": 20
+            },
+            "thumbs": [
+              {
+                "x": 130,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              },
+              {
+                "x": 130,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              }
+            ]
+          }
+        },
+        "steps": [
+          {
+            "name": "maximum-drag",
+            "trackStart": [100, 10],
+            "trackEnd": [50, 10],
+            "screenStart": [140, 177],
+            "screenEnd": [90, 177],
+            "action": ["gesture", "pan", 140, 177, -50, 0, 520, "--hold-ms", 80],
+            "output": "50 – 100",
+            "touchStart": {
+              "x": 140,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 90,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": [99, 100],
+              "index": 0,
+              "reason": "drag",
+              "contact": {
+                "x": 138.66666666666666,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": [50, 100],
+              "index": 0,
+              "reason": "drag",
+              "contact": {
+                "x": 90,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": [50, 100],
+              "reason": "drag",
+              "contact": {
+                "x": 90,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 1
+          }
+        ]
+      },
+      "inset": {
+        "initial": {
+          "value": 30,
+          "output": "30",
+          "bounds": {
+            "track": {
+              "x": 40,
+              "y": 167,
+              "width": 120,
+              "height": 20
+            },
+            "thumbs": [
+              {
+                "x": 70,
+                "y": 167,
+                "width": 20,
+                "height": 20
+              }
+            ]
+          }
+        },
+        "steps": [
+          {
+            "name": "inset-left-tap",
+            "trackStart": [10, 10],
+            "trackEnd": [10, 10],
+            "screenStart": [50, 177],
+            "screenEnd": [50, 177],
+            "action": ["press", 50, 177, "--settle"],
+            "output": "0",
+            "touchStart": {
+              "x": 50,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 50,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": 0,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": 0,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 1
+          },
+          {
+            "name": "inset-right-tap",
+            "trackStart": [110, 10],
+            "trackEnd": [110, 10],
+            "screenStart": [150, 177],
+            "screenEnd": [150, 177],
+            "action": ["press", 150, 177, "--settle"],
+            "output": "100",
+            "touchStart": {
+              "x": 150,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 150,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": 0,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": 100,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 150,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": 100,
+              "reason": "track-press",
+              "contact": {
+                "x": 150,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 2
+          },
+          {
+            "name": "inset-drag",
+            "trackStart": [110, 10],
+            "trackEnd": [90, 10],
+            "screenStart": [150, 177],
+            "screenEnd": [130, 177],
+            "action": ["gesture", "pan", 150, 177, -20, 0, 520, "--hold-ms", 80],
+            "output": "80",
+            "touchStart": {
+              "x": 150,
+              "y": 177,
+              "id": 0
+            },
+            "touchEnd": {
+              "x": 130,
+              "y": 177,
+              "id": 0
+            },
+            "firstChange": {
+              "value": 0,
+              "index": 0,
+              "reason": "track-press",
+              "contact": {
+                "x": 50,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "lastChange": {
+              "value": 80,
+              "index": 0,
+              "reason": "drag",
+              "contact": {
+                "x": 130.33333333333331,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commit": {
+              "value": 80,
+              "reason": "drag",
+              "contact": {
+                "x": 130,
+                "y": 177,
+                "id": 0
+              }
+            },
+            "commitCount": 3
+          }
+        ]
+      }
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "metro": {
+      "bundle": "http://127.0.0.1:8090/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "sourceMap": "http://127.0.0.1:8090/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "modules": {
+        "@exports/slider/index.js": "a4534ce018272357b5ad43b5cc6717279a4801c159dbdae90937004bca13d66f",
+        "slider/index.js": "b141b58a97aa4a632f7b843703966341e884d8698da63d796fa37e41c6fa52fd",
+        "slider/control/SliderControl.native.js": "c83e76bde1d3943da094bad7cf978a34a46039f419a10ace452b1279d300c5b4",
+        "slider/thumb/SliderThumb.native.js": "c31d0a0332e80bb45300e6ef37252c4edb18a08257adad1384ac24c9a4e56344",
+        "slider/root/SliderRoot.native.js": "bd5edeff6361518f3b0ac0e5f30b5c0874315a5ffca6d4dc2596b48e02f11f1d",
+        "slider/value/SliderValue.js": "fe0f2a0f4befec01111e3ac9bd39901333fc71f3b6b96e5786fe7fd944311264"
+      },
+      "fixtureSha256": "01647268cd020c311de20379bff7cfeadddd9d044ea934cd8288f9e85dbd4758"
+    }
+  }
+}

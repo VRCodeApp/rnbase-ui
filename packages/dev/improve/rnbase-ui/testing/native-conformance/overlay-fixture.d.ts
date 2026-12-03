@@ -12,7 +12,7 @@ export function nativePublicHost(node: Node): React.ComponentRef<typeof View> & 
 export function nativeBubble(
   target: Node,
   handler: string,
-  event: { nativeEvent: object; key?: string },
+  event: { nativeEvent: object; key?: string; relatedTarget?: object | null },
 ): Promise<{ defaultPrevented: boolean }>;
 export function flushOverlayCloseFocus(): Promise<void>;
 export function nativeEscape(target: Node, stopPropagation?: () => void): Promise<void>;
@@ -26,13 +26,22 @@ export function placeNestedFixturePopover(label: string, popupId: string): Promi
 export function nativePointer(
   target: Node,
   type: "pointerDown" | "pointerUp" | "pointerEnter" | "pointerLeave" | "pointerMove",
-  fields?: { pointerType?: "mouse" | "touch" | "pen"; relatedTarget?: Node; button?: number },
+  fields?: {
+    pointerType?: "mouse" | "touch" | "pen";
+    relatedTarget?: Node;
+    button?: number;
+    buttons?: number;
+    pointerId?: number;
+    timeStamp?: number;
+    clientX?: number;
+    clientY?: number;
+  },
 ): Promise<void>;
 export function layoutDrawer(popup: Node, viewport?: Node): Promise<void>;
 export function nativeDrawerPointer(
   target: Node,
   phase: DrawerPhase,
-  fields: Point & { timeStamp?: number; pointerId?: number; buttons?: number },
+  fields: Partial<Point> & { timeStamp?: number; pointerId?: number; buttons?: number },
 ): Promise<void>;
 export function nativeDrawerSteps(
   target: Node,

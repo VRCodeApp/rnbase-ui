@@ -112,11 +112,20 @@ const onKeyDown = useStableCallback((event: React.KeyboardEvent) => {
     dismissNativeKeyboardEscape(event, isScopedNativeHardwareKey(event.nativeEvent) ? store : undefined);
   });
 
-const onClick = useStableCallback((event: React.MouseEvent) => {
+const closeOnTriggerPress = useStableCallback((event: React.MouseEvent) => {
     if (store.select("open") && referencePress?.() && !isNativeEventPrevented(event)) {
       requestNativeDismiss(store, REASONS.triggerPress, event.nativeEvent);
     }
-  });`,
+  });
+
+const onPointerDown = useStableCallback((event: React.PointerEvent) => {
+    const { button, pointerType } = event.nativeEvent;
+    if (button === 0 && (pointerType === "mouse" || pointerType === "pen")) {
+      closeOnTriggerPress(event);
+    }
+  });
+
+const dismissesOnTriggerPress = referencePress !== undefined;`,
         );
         body.remove(
           "const storeContext",
@@ -157,9 +166,11 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
     if (!enabled) {
       return {};
     }
-    const reference = { onClick, onKeyDown };
+    const reference = dismissesOnTriggerPress
+      ? { onClick: closeOnTriggerPress, onKeyDown, onPointerDown }
+      : { onKeyDown };
     return { reference, trigger: reference, floating: { onKeyDown } };
-  }, [enabled, onClick, onKeyDown]);`,
+  }, [closeOnTriggerPress, dismissesOnTriggerPress, enabled, onKeyDown, onPointerDown]);`,
         );
       }
     });

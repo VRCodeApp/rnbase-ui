@@ -92,11 +92,7 @@ export function useToastSwipe(
     // Ignore contact jitter when choosing an axis, but keep the entire native
     // displacement. A quick swipe can arrive as a single coalesced move.
     if (!drag.axis && Math.hypot(dx, dy) >= axisLockDistance) {
-      if (horizontal && vertical) {
-        drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-      } else {
-        drag.axis = horizontal ? "x" : "y";
-      }
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     }
     const distance = drag.axis === "x" && horizontal ? dx : drag.axis === "y" && vertical ? dy : 0;
     if (Math.abs(distance) <= slop) {

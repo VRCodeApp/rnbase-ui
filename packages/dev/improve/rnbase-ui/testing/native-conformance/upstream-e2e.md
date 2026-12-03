@@ -1,0 +1,20 @@
+# Pinned upstream browser e2e replays
+
+Build the native packages with `vp run build:rn`, then run `vp run test:rn:native-e2e` from the repository root. The runner reads `test/e2e/index.test.ts` from the committed Base UI submodule revision and compares the exact suite and declaration titles with both the scenario list and executed Jest results. Run `vp run test:rn:native-e2e -- --report /absolute/path/to/report.json` to save the per-original JSON. These counts are independent of the component unit inventory.
+
+The fixtures import the public `@rnbase-ui/react` entry points under the React Native export condition. For a tarball check, pack both workspace packages with `pnpm pack --ignore-scripts`, extract the archives, and run the same suite with their extracted `dist` directories in the matching package roots of an isolated checkout. Verify the exported manifests against those in the archives.
+
+| Original group                    | Declarations | Renderer equivalents | Renderer partials | Exact device runs |
+| --------------------------------- | -----------: | -------------------: | ----------------: | ----------------: |
+| Field text and Select validation  |            2 |                    2 |                 0 |                 0 |
+| Radio focus loop                  |            1 |                    0 |                 1 |                 0 |
+| Slider measured overlap and inset |            3 |                    0 |                 3 |                 3 |
+| Menu link activation              |            3 |                    0 |                 3 |                 0 |
+| NavigationMenu inline branch      |            1 |                    0 |                 1 |                 0 |
+| Total                             |           10 |                    2 |                 8 |                 3 |
+
+The Field cases replay the upstream values, option choices, and error visibility. The Radio case observes focus commands and delivers native focus events in order. The Slider cases use the original dimensions, contact coordinates, and status text through the native responder handlers. The Menu cases exercise the compiled default link handler and a consumer-rendered link, with URI handoff observed at Linking and a local fixture router for destination text and Back. The NavigationMenu case computes the submenu gap from the supplied layout and the actual positioner style and delivers 24 pointer positions. The scenario list records the residuals for each declaration.
+
+The iPhone 17e simulator independently replayed all three Slider touch scenarios at the pinned coordinates on both packed builds. The original overlapping-thumb case produced `100 – 100` on the baseline and `25 – 100` on the candidate. Both builds produced the expected maximum and inset results. The device column counts candidate passes. The JSON report separately counts the three baseline trials. [Slider touch replay and observations](../device/upstream-e2e/README.md)
+
+The related Android Field and Radio replay used two radios and different keys. The Android Slider replay used a 240 dp track and different values. The iOS Select replay checked scroll, selection, and dismissal. The Android NavigationMenu replay checked measured growth, nesting, and dismissal. These captures provide supplemental observations. [Field and Radio](./field-radio-device.md) · [Slider](../device/slider-otp/README.md) · [Select](../device/select/README.md) · [NavigationMenu](../device/navigation-menu/README.md)

@@ -114,6 +114,11 @@ async function renderMeasuredTabs({
     ["tab", rect(200, 20, 80, 32)],
   ]);
   const scroll = { list: 0, scroller: 0 };
+  const extent = {
+    current: borderedScrollList ? 504 : 300,
+    previous: undefined as number | undefined,
+  };
+  let setTranslation: React.Dispatch<React.SetStateAction<ViewStyle["transform"]>>;
   const layoutState = callback();
 
   // Jest has no Fabric layout. Supply untransformed measurements and separate
@@ -141,7 +146,14 @@ async function renderMeasuredTabs({
         },
         clientLeft: { configurable: true, value: isList && borderedScrollList ? 6 : 0 },
         clientTop: { configurable: true, value: isList && borderedScrollList ? 4 : 0 },
-        scrollWidth: { configurable: true, value: isList && borderedScrollList ? 504 : 300 },
+        scrollWidth: {
+          configurable: true,
+          get: () => {
+            const width = extent.previous ?? extent.current;
+            extent.previous = undefined;
+            return width;
+          },
+        },
         scrollHeight: { configurable: true, value: 64 },
         getBoundingClientRect: {
           configurable: true,
@@ -173,13 +185,24 @@ async function renderMeasuredTabs({
     };
   }
 
+  const attachTab = attach("tab", nestedScroll ? "scroller" : "list");
+  function ActiveTab() {
+    const [translation, set] = React.useState<ViewStyle["transform"]>([]);
+    React.useLayoutEffect(() => {
+      setTranslation = set;
+    }, [set]);
+    return (
+      <Tabs.Tab value={3} ref={attachTab} style={{ transform: translation }}>
+        Three
+      </Tabs.Tab>
+    );
+  }
+
   const tabs = (
     <>
       <Tabs.Tab value={1}>One</Tabs.Tab>
       <Tabs.Tab value={2}>Two</Tabs.Tab>
-      <Tabs.Tab value={3} ref={attach("tab", nestedScroll ? "scroller" : "list")}>
-        Three
-      </Tabs.Tab>
+      <ActiveTab />
     </>
   );
   await render(
@@ -215,7 +238,7 @@ async function renderMeasuredTabs({
       });
     });
   }
-  return { scroll, expectLayout, layoutState };
+  return { scroll, extent, setTranslation: setTranslation!, expectLayout, layoutState };
 }
 
 describe("<Tabs.Indicator />", () => {
@@ -327,6 +350,27 @@ describe("<Tabs.Indicator />", () => {
       );
       await begin();
       expectPosition(indicators, 120, 100, 300, 16);
+    });
+
+    it("refreshes the opposite edge when clearing a translation shrinks the native overflow", async () => {
+      const { extent, setTranslation, expectLayout, layoutState } = await renderMeasuredTabs({
+        transform: [],
+      });
+      await expectLayout(160, 8);
+      await act(() => {
+        extent.current = 340;
+        setTranslation([{ translateX: "50%" }]);
+      });
+      await expectLayout(200, 8);
+
+      await act(() => {
+        // Fabric can still expose the old extent on the first read after a style commit.
+        extent.previous = 340;
+        extent.current = 300;
+        setTranslation([]);
+      });
+      await expectLayout(160, 8);
+      await waitFor(() => expect(layoutState.mock.lastCall?.[0].activeTabPosition?.right).toBe(60));
     });
 
     it("updates position when a different tab resizes", async () => {

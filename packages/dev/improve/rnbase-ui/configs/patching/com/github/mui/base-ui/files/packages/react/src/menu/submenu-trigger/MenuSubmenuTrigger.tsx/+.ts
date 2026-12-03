@@ -22,26 +22,22 @@ export default definePatch({
       "useCompositeListItem({ guess: true, label })",
       "useCompositeListItem({ guess: true, label: label ?? nativeMenuLabel(componentProps) })",
     );
-    if (file === "menu/item/MenuItem.native.tsx") {
-      after(
-        importFrom("../../internals/useBaseUiId"),
-        "\nimport { resolveRenderedId } from '../../internals/resolveRenderedId';",
-      );
-      replace(
-        "const id = useBaseUiId(idProp);",
-        "const id = resolveRenderedId(componentProps, useBaseUiId(idProp));",
-      );
-      replace(
-        "const disabled = disabledProp || rootDisabled;",
-        `const renderedDisabled = nativeButton &&
-    React.isValidElement<{ disabled?: boolean }>(componentProps.render) &&
-    componentProps.render.props.disabled === true;
-  const disabled = disabledProp || rootDisabled || renderedDisabled;`,
-      );
-    }
     after(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';\nimport { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';\nimport { isNativeMenuKeyboardPress } from '../utils/useNativeMenuOpenMethod.native';",
+      "\nimport { TextInput } from 'react-native';\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';\nimport { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';\nimport { isNativeMenuKeyboardPress } from '../utils/useNativeMenuOpenMethod.native';",
+    );
+    replace(
+      "const itemProps = parentMenuStore.useState('itemProps');",
+      `const parentItemProps = parentMenuStore.useState('itemProps');
+  const itemProps = React.useMemo(() => ({
+    ...parentItemProps,
+    onPointerMove(event: React.PointerEvent<HTMLElement>) {
+      const input = store.context.virtualFocusRef?.current;
+      if (!store.select('open') || !input || TextInput.State.currentlyFocusedInput() as unknown !== input) {
+        parentItemProps.onPointerMove?.(event);
+      }
+    },
+  }), [parentItemProps, store]);`,
     );
     edits.push(
       prop("tabIndex", "parentVirtualFocus || !(open || highlighted) ? -1 : 0").replace(
@@ -51,8 +47,6 @@ export default definePatch({
     removeImports(
       "@base-ui/utils/shadowDom",
       "@base-ui/utils/isElementDisabled",
-      "@base-ui/utils/warn",
-      "@base-ui/utils/safeReact",
       "../../utils/popups/interactions/safePolygon",
     );
     replace("const focusReturnedThroughGuardRef = React.useRef(false);");
@@ -63,7 +57,11 @@ export default definePatch({
         "positionerElement.addEventListener('focusout', $$$ARGS)",
       ).replace(""),
     );
-    replace("if (process.env.NODE_ENV !== 'production') { $$$BODY }");
+    replace("const element = triggerElementRef.current;");
+    replace(
+      "element && isElementDisabled(element) && !disabled",
+      "nativeButton && !disabled && React.isValidElement<{ disabled?: boolean }>(render) && render.props.disabled === true",
+    );
     const focus = method("onFocus", "focusReturnedThroughGuardRef.current = false;");
     removeProperty(focus);
     after(

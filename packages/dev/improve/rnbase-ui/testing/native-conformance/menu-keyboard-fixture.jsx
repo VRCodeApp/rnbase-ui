@@ -6,6 +6,7 @@ import {
   collectionAnchor,
   collectionKeyEvent,
   renderMeasuredCollection,
+  waitForNativeTimer,
 } from "#collection-fixture";
 
 // Supply the Android view manager boundary. The packed package still binds its real
@@ -75,6 +76,10 @@ function renderedText(node) {
 
 function rendererHost(host) {
   return host?._reactInternals?.child?.stateNode ?? host;
+}
+
+export function expectMenuContainsHost(parent, child) {
+  expect(containsRendererHost(hostOf(parent), child)).toBe(true);
 }
 
 function containsRendererHost(host, descendant) {
@@ -297,7 +302,7 @@ export async function pressMenuPointer(element, settleFocus = false) {
   if (settleFocus) await waitMenuFrame();
 }
 
-export async function pressMenuPointerType(element, pointerType) {
+export async function pressMenuPointerType(element, pointerType, holdMs) {
   const host = hostOf(element);
   const tag = findNodeHandle(host);
   const timeStamp = Date.now();
@@ -310,20 +315,42 @@ export async function pressMenuPointerType(element, pointerType) {
     pressure: 0.5,
     timeStamp,
   });
-  await waitMenuFrame();
+  if (holdMs === undefined) {
+    await waitMenuFrame();
+  } else {
+    await waitForNativeTimer(holdMs);
+  }
+  const releaseTime = holdMs === undefined ? timeStamp + 10 : Date.now();
   await sendMenuPointer(element, "pointerUp", {
     pointerType,
     button: 0,
     buttons: 0,
-    timeStamp: timeStamp + 10,
+    timeStamp: releaseTime,
   });
-  await releaseMenuPress(element, host, tag, timeStamp + 10);
+  await releaseMenuPress(element, host, tag, releaseTime);
 }
 
 export async function releaseMenuTouch(element) {
   element = observedElement(element);
   const host = hostOf(element);
   await releaseMenuPress(element, host, findNodeHandle(host), Date.now());
+}
+
+export async function activateMenuAccessibility(element, settle = true) {
+  const owner = observedElement(element);
+  const host = hostOf(owner);
+  const target = element === owner ? host : element;
+  const event = collectionKeyEvent({ target, currentTarget: host, actionName: "activate" });
+  expect(owner.props.accessibilityActions).toContainEqual({ name: "activate" });
+  await fireEvent(owner, "accessibilityAction", {
+    ...event,
+    type: "accessibilityAction",
+    nativeEvent: { actionName: "activate", target: findNodeHandle(target) },
+  });
+  if (settle) {
+    await current.layout();
+    await deliverFocus();
+  }
 }
 
 export async function pressOutsideMenu(target, pressTarget) {
@@ -352,8 +379,9 @@ export function menuBackdropSurfaces() {
 }
 
 export async function hoverMenuPointer(element) {
-  await sendMenuPointer(element, "pointerEnter");
-  await moveMenuPointer(element);
+  const point = { pageX: 48, pageY: 90 };
+  await sendMenuPointer(element, "pointerEnter", point);
+  await moveMenuPointer(element, point);
 }
 
 function menuPointer(target, phase, fieldsOverride) {
@@ -580,7 +608,9 @@ export async function pressMenuKeys(sequence, { requireEditorBinding = false } =
       } else {
         await dispatchMenuHostEvent(target, "keyDown", event);
       }
-      if (!event.isDefaultPrevented()) await editorDefaultKey(target, key);
+      if (!event.isDefaultPrevented() && current.hosts.has(idOf(target))) {
+        await editorDefaultKey(target, key);
+      }
     } else if (key === "Enter" && target.type !== "Text" && target.props.onClick) {
       await dispatchMenuDefaultClick(target, host, tag);
     } else {

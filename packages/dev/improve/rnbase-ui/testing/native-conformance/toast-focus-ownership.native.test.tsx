@@ -118,6 +118,11 @@ describe("<Toast.Root />", () => {
       const start = { clientX: 100, clientY: 100 };
       expect(toast).not.toHaveProp("data-swiping");
       await toastPointer(toast, "start", start);
+      await toastPointer(toast, "move", { clientX: 132, clientY: 87 });
+      expect(toast).not.toHaveProp("data-swiping");
+      await toastPointer(toast, "end", { clientX: 132, clientY: 87 });
+
+      await toastPointer(toast, "start", start);
       await toastPointer(toast, "move", { clientX: 100, clientY: 98 });
       expect(toast).not.toHaveProp("data-swiping");
       await toastPointer(toast, "move", { clientX: 100, clientY: 81 });

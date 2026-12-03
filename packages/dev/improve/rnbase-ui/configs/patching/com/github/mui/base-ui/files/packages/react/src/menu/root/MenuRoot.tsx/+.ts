@@ -26,9 +26,13 @@ export default definePatch({
       "[seededInstantType, open, transitionStatus, runOnceAnimationsFinish, store]",
       "[seededInstantType, open, transitionStatus, nativeEntryPending, runOnceAnimationsFinish, store]",
     );
-    replace(
-      "getHighlightReason(event)",
-      "typeof event?.type === 'string' ? getHighlightReason(event) : REASONS.none",
+    after(
+      importFrom("../../utils/popups/interactions/useListNavigation"),
+      `
+import { isCrossOrientationOpenKey, isMainOrientationKey, isMainOrientationToEndKey } from '../../utils/popups/interactions/useListNavigation';
+import { getMaxListIndex, getMinListIndex } from '../../internals/composite/listIndex';
+import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
+import { stopEvent } from '../../utils/popups/event';`,
     );
     after(
       importFrom("../../internals/reasons"),
@@ -61,7 +65,16 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     edits.push(highlightSync.field("name").replace("flushHighlightedItem"));
     after(
       find("const direction = useDirection();"),
-      "\n  const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');",
+      `
+  const pointerHighlightedItem = React.useRef<HTMLElement | undefined>(undefined);
+  const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');
+  const hoverChildOfFilteredMenu =
+    parent.type === 'menu' && parentVirtualFocus && !virtualFocus && lastOpenChangeReason === REASONS.triggerHover;
+  const navigateNativeMenu = useStableCallback((nextActiveIndex: number | null, event?: React.SyntheticEvent) => {
+    const reason = typeof event?.type === 'string' ? getHighlightReason(event) : REASONS.none;
+    store.setActiveIndex(nextActiveIndex, reason, event?.nativeEvent);
+    if (hardwareMenu) requestNativeMenuItemFocus(store, nextActiveIndex, event);
+  });`,
     );
     edits.push(
       prop("disabledIndices", "EMPTY_ARRAY")
@@ -74,12 +87,14 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       prop("focusItemOnOpen", "virtualFocus ? keyboardOpen : undefined").replace(
-        "focusItemOnOpen: virtualFocus || parent.type === 'menubar' || (parent.type === undefined && openMethod === 'mouse') ? keyboardOpen : keyboardOpen || undefined",
+        "focusItemOnOpen: virtualFocus || hoverChildOfFilteredMenu || parent.type === 'menubar' || (parent.type === undefined && openMethod === 'mouse') ? keyboardOpen : keyboardOpen || undefined",
       ),
     );
-    after(
-      find("store.setActiveIndex(nextActiveIndex, getHighlightReason(event), event?.nativeEvent);"),
-      "\n      if (hardwareMenu) requestNativeMenuItemFocus(store, nextActiveIndex, event);",
+    edits.push(
+      method(
+        "onNavigate",
+        "store.setActiveIndex(nextActiveIndex, getHighlightReason(event), event?.nativeEvent)",
+      ).replace("onNavigate: navigateNativeMenu"),
     );
     after(
       find("const index = store.state.activeIndex;"),
@@ -88,12 +103,28 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     after(
       find("const { highlightReason, highlightEvent } = store.context;"),
       `
+    pointerHighlightedItem.current = highlightReason === REASONS.pointer ? item : undefined;
     setNativeListPointerHighlight(store, highlightReason === REASONS.pointer ? item ?? null : null);
     refreshNativeListViewport(store);`,
     );
     edits.push(
       variable("openTriggerProps").replace(
-        "const triggerNavigationKeyDown = listNavigation.trigger?.onKeyDown;",
+        `const triggerNavigationKeyDown = useStableCallback((event: React.KeyboardEvent<HTMLElement>) => {
+    if (open && !disabled && hoverChildOfFilteredMenu &&
+        !isNativeEventPrevented(event) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+        isCrossOrientationOpenKey(event.key, parentMenuRootContext?.orientation ?? 'vertical', direction === 'rtl')) {
+      const items = store.context.itemDomElements;
+      const index = getMinListIndex(items, (itemIndex) => isUnavailableNativeMenuItem(items.current[itemIndex]));
+      const item = items.current[index];
+      if (item) {
+        stopEvent(event);
+        navigateNativeMenu(index, event);
+        if (!hardwareMenu) item.focus();
+        return;
+      }
+    }
+    listNavigation.trigger?.onKeyDown?.(event);
+  });`,
       ),
     );
     edits.push(
@@ -115,13 +146,72 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
       "[listNavigation.trigger, dismiss.trigger, interactionTypeProps]",
       "[triggerNavigationKeyDown, dismiss.trigger, interactionTypeProps]",
     );
+    after(
+      find("const listNavigation = useListNavigation(store, $OPTIONS);"),
+      `
+  const popupNavigationKeyDown = useStableCallback((event: React.KeyboardEvent<HTMLElement>) => {
+    const native = event.nativeEvent;
+    const key = event.key ?? native.key;
+    if (!disabled && !virtualFocus && store.select('open') &&
+        isMainOrientationKey(key, orientation) && !isNativeEventPrevented(event) &&
+        !event.altKey && !native.altKey && !event.ctrlKey && !native.ctrlKey &&
+        !event.metaKey && !native.metaKey && !native.isComposing && native.keyCode !== 229) {
+      const target = event.target as Node;
+      const popup = store.context.popupRef.current;
+      const items = store.context.itemDomElements;
+      if (popup && (target === popup || popup.contains?.(target)) &&
+          !items.current.some((item) => item === target || item?.contains?.(target))) {
+        const boundary = isMainOrientationToEndKey(key, orientation, direction === 'rtl')
+          ? getMinListIndex
+          : getMaxListIndex;
+        const index = boundary(items, (itemIndex) => isUnavailableNativeMenuItem(items.current[itemIndex]));
+        const item = items.current[index];
+        if (item) {
+          // A custom popup control can have focus while a menu item stays highlighted.
+          // Enter the list at its boundary even if that item is already highlighted.
+          const alreadyHighlighted = index === store.select('activeIndex');
+          stopEvent(event);
+          navigateNativeMenu(index, event);
+          if (!hardwareMenu && alreadyHighlighted) item.focus();
+          return;
+        }
+      }
+    }
+    listNavigation.floating?.onKeyDown?.(event);
+  });`,
+    );
+    edits.push(
+      kind(
+        "member_expression",
+        (node) =>
+          node.text() === "listNavigation.floating" && node.parent()?.is("arguments") === true,
+        "popup list navigation props",
+      ).replace("{ ...listNavigation.floating, onKeyDown: popupNavigationKeyDown }"),
+    );
+    replace(
+      "[parent.type, store, typeahead.floating, listNavigation.floating, dismiss.floating]",
+      "[parent.type, store, typeahead.floating, listNavigation.floating, popupNavigationKeyDown, dismiss.floating]",
+    );
     replace(
       "const itemProps = listNavigation.item ?? EMPTY_OBJECT;",
       `const { onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave: onItemPointerLeave } =
     listNavigation.item ?? EMPTY_OBJECT;
+  const onPlainItemPointerLeave = useStableCallback((event: React.PointerEvent<HTMLElement>) => {
+    if (!store.select('open') || !highlightItemOnHover || !resetOnPointerLeave ||
+        event.nativeEvent.pointerType === 'touch' || event.currentTarget !== pointerHighlightedItem.current) {
+      return;
+    }
+    const related = (event.relatedTarget ?? event.nativeEvent.relatedTarget) as Node | null;
+    if (related && typeof related === 'object' &&
+        store.context.itemDomElements.current.some((item) => item === related || item?.contains?.(related))) {
+      return;
+    }
+    store.setActiveIndex(null, REASONS.pointer, event.nativeEvent);
+  });
+  const onPointerLeave = virtualFocus ? onItemPointerLeave : onPlainItemPointerLeave;
   const itemProps = React.useMemo(
-    () => ({ onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave: onItemPointerLeave }),
-    [onItemFocus, onItemPointerMove, onItemPointerLeave],
+    () => ({ onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave }),
+    [onItemFocus, onItemPointerMove, onPointerLeave],
   );`,
     );
     for (const node of root.findAll<"method_definition">({

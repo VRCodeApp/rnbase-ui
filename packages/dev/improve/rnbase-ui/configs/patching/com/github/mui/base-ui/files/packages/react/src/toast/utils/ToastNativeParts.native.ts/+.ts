@@ -5,6 +5,7 @@ export default createModule(
   `"use client";
 import * as React from "react";
 import type { GestureResponderEvent } from "react-native";
+import { nativeHardwareMenuTag } from "../../internals/NativeHardwareKeyScope.native";
 import { getNativeLabelText } from "../../internals/labelable-provider/NativeLabelContext.native";
 import { focusNativeOverlayTarget } from "../../utils/popups/focus/FloatingFocusManager.native";
 import { getNativeFocusTarget } from "../../utils/popups/focus/NativeOverlayFocusContext.native";
@@ -58,6 +59,35 @@ export function clearToastHostFocus(store: ToastStore) {
   const scope = focusScopes.get(store);
   if (scope) {
     scope.focused = null;
+  }
+}
+
+export function firstToastKeyboardTag(store: ToastStore) {
+  const roots = focusScopes.get(store)?.roots;
+  for (const toast of store.state.toasts) {
+    const candidate = roots?.get(toast.id);
+    if (candidate?.eligible && toast.transitionStatus !== "ending" && !toast.limited) {
+      const tag = nativeHardwareMenuTag(candidate.ref.current);
+      if (tag != null) return tag;
+    }
+  }
+  return 0;
+}
+
+export function setToastKeyboardFocus(store: ToastStore, tag: number) {
+  const scope = focusScopes.get(store);
+  if (scope) {
+    const root = tag
+      ? [...scope.roots.values()].find(({ ref }) => nativeHardwareMenuTag(ref.current) === tag)
+      : undefined;
+    scope.focused = root?.ref.current ?? null;
+  }
+  const focused = tag !== 0 && store.state.toasts.some((toast) => toast.transitionStatus !== "ending");
+  store.set("focused", focused);
+  if (focused) {
+    store.pauseTimers();
+  } else if (!store.select("expandedOrOutOfFocus")) {
+    store.resumeTimers();
   }
 }
 

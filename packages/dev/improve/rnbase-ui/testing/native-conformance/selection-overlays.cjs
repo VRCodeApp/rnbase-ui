@@ -28,6 +28,7 @@ const {
   tooltipDisabledHostSourceEdits,
 } = require("#overlay-behavior");
 const { behaviorGaps } = require("#overlay-gaps");
+const { drawerPlatformGaps } = require("#drawer-platform-gaps");
 
 function cases(suite, ...titles) {
   return titles.map((title) => `${suite} › ${title}`);
@@ -1933,7 +1934,7 @@ behaviorResiduals.push(
 behaviorResiduals.push(
   ...Object.entries({
     "closes when pressing escape":
-      "Dispatches Escape to the focused toast host callback and observes prevention and dismissal. Physical F6, Tab, and Escape require native keyboard scope delivery.",
+      "Verifies dismissal for a delivered Escape. A companion renderer test verifies the Android bridge binds Escape to the exact toast host and requests native focus on the next active toast. Physical Escape, F6 entry, and Tab traversal remain unverified.",
     "ignores Escape when focus is in portaled content":
       "Dispatches Escape to the real portaled child and the original toast separately. The physical focus transfer and Escape delivery remain device assertions.",
   }).map(([title, remaining]) => ({
@@ -2579,7 +2580,7 @@ const toastFocusCoverage = {
     "<Toast.Root /> › moves focus to the next toast when closing in an index-keyed list":
       "Closing the focused native host requests focus on the current next host after its index key was reused. Browser F6, Escape delivery and CSS animation are outside this fixture.",
     "<Toast.Root /> › swipe behavior › prevents native touchmove only during an active touch swipe":
-      "An injected native responder sequence observes no swipe at rest or below slop, active ownership after sufficient motion, and reset on termination. DOM touchmove.defaultPrevented and arbitration with a real native ScrollView are outside the renderer.",
+      "The renderer verifies responder slop, dominant-axis filtering, active ownership, and reset. An iOS ScrollView replay moved horizontally with the toast retained, then dismissed it on an upward swipe. The DOM touchmove.defaultPrevented assertion and Android scroll routing remain distinct.",
   },
   "toast/viewport/ToastViewport.test.tsx": {
     "<Toast.Viewport /> › focus management › skips toasts animating out when tabbing into the viewport":
@@ -2621,47 +2622,66 @@ for (const [path, mappings] of Object.entries(toastFocusCoverage)) {
   );
 }
 
-for (const { reason, titles } of [
-  {
-    reason:
-      "Native Toast has no app-wide F6 dispatcher that can enter a viewport from an unrelated host or arbitrate multiple providers.",
-    titles: [
-      "gets focused when F6 is pressed",
-      "ignores F6 while the viewport is empty",
-      "handles F6 in the focused viewport $name before other providers",
-    ],
-  },
-  {
-    reason:
-      "Native Toast has no keyboard-entry origin to restore on F6 or Tab boundaries. The renderer can deliver host focus and blur without exercising this routing.",
-    titles: [
-      "returns focus to previous element when pressing shift+Tab on first toast",
-      "returns focus to previous element when pressing shift+Tab on last toast",
-      "returns focus to previous element when F6 is pressed from inside the viewport",
-      "keeps focus where the viewport moves it on F6 and returns it to the F6 origin",
-      "returns focus to the F6 origin when focusing the viewport closes the last toast",
-      "does not restore focus on an F6 press prevented by the consumer",
-      "returns focus to the page on $name after F6 with two providers",
-      "timers › restores focus and resumes timers on shift+Tab out of the focused viewport",
-      "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled",
-      "focus management › returns focus when no toast can receive focus",
-      "focus management › returns focus to the trigger when every toast is closed",
-    ],
-  },
-  {
-    reason:
-      "Native toast hosts declare focus eligibility. Focus traversal from the viewport needs OS keyboard routing and the viewport has no F6 entry.",
-    titles: ["focuses first toast upon tab after viewport is focused"],
-  },
-]) {
-  behaviorGaps.push(
-    ...cases("<Toast.Viewport />", ...titles).map((title) => ({
-      file: "src/toast/viewport/ToastViewport.test.tsx",
-      title,
-      status: "unported-behavior",
-      reason,
-    })),
-  );
+const scopedToastViewportFile = "toast/viewport/ToastViewport.test.tsx";
+const scopedToastViewport = "<Toast.Viewport /> › ";
+const scopedToastCases = {
+  "gets focused when F6 is pressed":
+    "Android hardware F6 moves focus from a stock TextInput to the viewport within one registered PortalHost. The renderer checks the scoped key and resulting focus notification. Browser-global entry and the HTML button origin remain platform-specific.",
+  "focuses first toast upon tab after viewport is focused":
+    "Android hardware Tab moves real focus from the F6-focused viewport to the first eligible toast. The renderer verifies the first host tag and focus notification. Browser focus guards differ.",
+  "returns focus to previous element when pressing shift+Tab on first toast":
+    "Android hardware Shift+Tab returns from the first toast to the exact TextInput that had focus for F6 entry. The renderer checks the scoped chord and outside focus notification.",
+  "returns focus to previous element when F6 is pressed from inside the viewport":
+    "The Android replay sends F6, Tab, and F6 and observes the stock TextInput regain focus. The renderer checks delivery from the toast and relinquishing viewport focus.",
+  "keeps focus where the viewport moves it on F6 and returns it to the F6 origin":
+    "The real Android viewport focus callback redirects to its toast with two active providers, then Shift+Tab restores the exact origin. The renderer verifies the consumer focus request and that the other viewport remains unexpanded.",
+  "returns focus to the F6 origin when focusing the viewport closes the last toast":
+    "The Android viewport focus callback closes its toast and restores the TextInput while the other provider remains active. The renderer verifies dismissal and the inactive registration before the outside focus notification.",
+  "does not restore focus on an F6 press prevented by the consumer":
+    "A real hardware F6 reaches the consuming Android viewport handler. Its preventDefault keeps the viewport focused. The renderer verifies that cancellation suppresses the native command.",
+  "ignores F6 while the viewport is empty":
+    "The empty Android providers leave the stock TextInput focused after F6. The renderer verifies inactive bindings and no command for an unscoped key. A browser key event's dispatchEvent return value has no native equivalent.",
+  "returns focus to the page on $name after F6 with two providers":
+    "Both hardware F6 and Shift+Tab return to the actual TextInput in the same Android PortalHost with two providers. The renderer verifies that only the first viewport expands and that the chord reaches the bridge.",
+  "timers › restores focus and resumes timers on shift+Tab out of the focused viewport":
+    "The Android replay keeps the toast mounted through its timeout while focused, restores actual origin focus on Shift+Tab, and observes expiration. The renderer checks the remaining timer duration.",
+  "focus management › returns focus when no toast can receive focus":
+    "Android F6 focuses the viewport with a limit-zero stack and Tab restores the TextInput. The renderer verifies that there is no eligible first tag. The original browser focus guard has no Android host.",
+};
+
+dedicatedCases[scopedToastViewportFile] = {
+  ...dedicatedCases[scopedToastViewportFile],
+  "toast-scoped-keyboard.native.test.tsx": Object.keys(scopedToastCases).map(
+    (title) => scopedToastViewport + title,
+  ),
+};
+behaviorResiduals.push(
+  ...Object.entries(scopedToastCases).map(([title, remaining]) => ({
+    file: `src/${scopedToastViewportFile}`,
+    title: scopedToastViewport + title,
+    remaining,
+  })),
+);
+nativeContracts["toast-scoped-keyboard.native.test.tsx"] = {
+  "native Toast viewport keyboard scope › keeps eligibility in activation order and publishes the first committed toast host": 1,
+};
+
+for (const [title, reason] of Object.entries({
+  "returns focus to previous element when pressing shift+Tab on last toast":
+    "The Android replay measured entry and the first toast. The complete forward Tab sequence through both toasts and their close and action controls remains unverified.",
+  "handles F6 in the focused viewport $name before other providers":
+    "Entry and return with an F6 origin are measured inside one Android PortalHost. The parameter row for a directly focused viewport without a shortcut origin needs a native focus replay.",
+  "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled":
+    "The Android bridge checks that a return target is enabled before claiming boundary Tab. Native traversal and timer resumption with a disabled origin remain unverified.",
+  "focus management › returns focus to the trigger when every toast is closed":
+    "The Android replay closed the focused final toast. Android selected the next focusable control before the registry update could restore the original TextInput. The removal case remains open.",
+})) {
+  behaviorGaps.push({
+    file: `src/${scopedToastViewportFile}`,
+    title: scopedToastViewport + title,
+    status: "unported-behavior",
+    reason,
+  });
 }
 
 behaviorGaps.push({
@@ -2698,6 +2718,10 @@ const tooltipRemainingCoverage = {
     "<Tooltip.Root /> › hover changes › reopens immediately when re-hovering the trigger during its close transition":
       "The public close-retention callback holds the native exit, and the same trigger reopens it before its original delay without remounting. The renderer observes subscription state and native host identity in place of CSS keyframe execution.",
   },
+  "tooltip/trigger/TooltipTrigger.test.tsx": {
+    "<Tooltip.Trigger /> › once the tooltip has unmounted › stays closed when focus returns to the trigger after leaving the window":
+      "The renderer delivers focus and Escape to the trigger and verifies dismissal across the Android AppState focus sequence. The iOS replay recorded app lifecycle changes and stock trigger touch opening. Physical stock-trigger keyboard focus and Escape delivery remain unverified.",
+  },
   "tooltip/viewport/TooltipViewport.test.tsx": {
     "<Tooltip.Viewport /> › anchors the positioner from the far edge while it transitions":
       "The measured native popup keeps its facing edge fixed as the width changes at left placement. This verifies recomputed native coordinates after each layout, without browser right-style writes or animation interpolation.",
@@ -2710,7 +2734,9 @@ for (const [path, mappings] of Object.entries(tooltipRemainingCoverage)) {
   const titles = Object.keys(mappings);
   dedicatedCases[path] = {
     ...dedicatedCases[path],
-    "tooltip-remaining.native.test.tsx": titles.filter((title) => title !== cursorTitle),
+    ...(path === "tooltip/trigger/TooltipTrigger.test.tsx"
+      ? { "hover-overlay-window-focus.native.test.tsx": titles }
+      : { "tooltip-remaining.native.test.tsx": titles.filter((title) => title !== cursorTitle) }),
     ...(titles.includes(cursorTitle) && {
       "tooltip-cursor.native.test.tsx": [
         ...(dedicatedCases[path]?.["tooltip-cursor.native.test.tsx"] ?? []),
@@ -2727,24 +2753,29 @@ for (const [path, mappings] of Object.entries(tooltipRemainingCoverage)) {
   );
 }
 
-behaviorGaps.push(
-  {
-    file: "src/tooltip/root/TooltipRoot.test.tsx",
-    title:
-      "<Tooltip.Root /> › when using $name › animations › inline opacity: 0 is removed before user CSS transitions run",
-    status: "browser-only",
-    reason:
-      "The assertions read computed opacity and enumerate CSS transitions. Native has no inline DOM opacity attribute or CSS transition list.",
-  },
-  {
-    file: "src/tooltip/trigger/TooltipTrigger.test.tsx",
-    title:
-      "<Tooltip.Trigger /> › once the tooltip has unmounted › stays closed when focus returns to the trigger after leaving the window",
-    status: "unported-behavior",
-    reason:
-      "Native Tooltip responds to a delivered trigger focus but does not distinguish restored window focus from a fresh focus visit after dismissal. A native window lifecycle and focus ordering probe is still needed.",
-  },
-);
+behaviorGaps.push({
+  file: "src/tooltip/root/TooltipRoot.test.tsx",
+  title:
+    "<Tooltip.Root /> › when using $name › animations › inline opacity: 0 is removed before user CSS transitions run",
+  status: "browser-only",
+  reason:
+    "The assertions read computed opacity and enumerate CSS transitions. Native has no inline DOM opacity attribute or CSS transition list.",
+});
+
+nativeContracts["hover-overlay-window-focus.native.test.tsx"] = {
+  "native hover overlay window focus › %s preserves dismissal when iOS app state changes before the host blur": 2,
+  "native hover overlay window focus › %s accepts fresh focus after returning without a restored host event": 2,
+  "native hover overlay window focus › %s accepts focus from another host and cleans up Android lifecycle listeners": 2,
+};
+
+nativeContracts["toast-hardware.native.test.tsx"] = {
+  "native Toast keyboard scope › routes Escape from the registered host and requests focus on the next toast": 1,
+  "native Toast keyboard scope › honors %s on the delivered host Escape event": 2,
+};
+
+nativeContracts["toast-public-contracts.native.test.tsx"] = {
+  "native Toast announcement requests › queues a normal toast and requests an immediate announcement when its priority changes": 1,
+};
 
 nativeContracts["overlay-menu-hover-regression.native.test.tsx"] = {
   "native controlled Menu hover coordination › respects the request when delayed hover leaves with cancellation=%s": 2,
@@ -2867,6 +2898,26 @@ const dialogInsideOriginTitle =
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-exit-backdrop.native.test.tsx"].push(
   dialogInsideOriginTitle,
 );
+const dialogOpeningContact =
+  "<Dialog.Root /> › ignores a native click whose pointerdown opened the dialog";
+const dialogPresslessOutside =
+  "<Dialog.Root /> › when using $name › outside press event with backdrops › closes when the outside press targets the document";
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-exit-backdrop.native.test.tsx"].push(
+  dialogOpeningContact,
+  dialogPresslessOutside,
+);
+behaviorResiduals.push({
+  file: "src/dialog/root/DialogRoot.test.tsx",
+  title: dialogPresslessOutside,
+  remaining:
+    "All three arrangements dispatch a pressless activation to the native modal backdrop and check one outside-press close with the original event identity. A Document event target is browser-specific.",
+});
+behaviorResiduals.push({
+  file: "src/dialog/root/DialogRoot.test.tsx",
+  title: dialogOpeningContact,
+  remaining:
+    "The hosted contact begins before opening, the original pointer-down opens the controlled Dialog, and release over its backdrop leaves it open. A fresh backdrop press dismisses once. Blink's trusted Document click and target retargeting require a browser surface.",
+});
 behaviorResiduals.push({
   file: "src/dialog/root/DialogRoot.test.tsx",
   title: dialogInsideOriginTitle,
@@ -2924,6 +2975,33 @@ behaviorResiduals.push({
 nativeContracts["overlay-item-focus-ownership.native.test.tsx"] = {
   "native focus after a popup item opens a Dialog › preserves $source focus ownership when item close cancellation is $canceled": 4,
 };
+nativeContracts["overlay-android-reachability.native.test.tsx"] = Object.fromEntries(
+  cases(
+    "Android overlay focus replay setup",
+    "exposes the short Dialog viewport and restores the underlay on close",
+    "keeps the same Popover host while removing and restoring accessible content",
+    "reopens the nested Combobox with the two original options",
+  ).map((title) => [title, 1]),
+);
+nativeContracts["overlay-android-reachability.native.test.tsx"][
+  "Android overlay focus replay setup › preserves outside focus when a hosted Popover's focus-out cancellation is %s"
+] = 2;
+nativeContracts["dialog-default-focus.native.test.tsx"] = {
+  "Dialog default native initial focus › settles $method activation on the correct native host": 4,
+  "Dialog default native initial focus › preserves an explicit ref and explicit focus suppression": 1,
+  "Dialog default native initial focus › leaves initial focus with a nested Dialog that is already open": 1,
+};
+const propDrivenPopoverClose =
+  "<Popover.Root /> › multiple detached triggers › does not apply the trigger-change instant to a prop-driven close after a switch";
+dedicatedCases["popover/root/PopoverRoot.detached-triggers.test.tsx"][
+  "popover-retained-exit.native.test.tsx"
+].push(propDrivenPopoverClose);
+behaviorResiduals.push({
+  file: "src/popover/root/PopoverRoot.detached-triggers.test.tsx",
+  title: propDrivenPopoverClose,
+  remaining:
+    "The second registered trigger becomes the controlled anchor, every native ending state excludes trigger-change, and a prop-driven re-open on that trigger clears the old instant without any open-change callback. CSS positioner and exit animation durations remain web-specific.",
+});
 const pointerRemovalMethod =
   "moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses";
 for (const [family, root] of [
@@ -2943,7 +3021,7 @@ for (const [family, root] of [
 
 module.exports = {
   behaviorCases,
-  behaviorGaps,
+  behaviorGaps: [...behaviorGaps, ...drawerPlatformGaps],
   behaviorResiduals,
   dedicatedCases,
   nativeContracts,

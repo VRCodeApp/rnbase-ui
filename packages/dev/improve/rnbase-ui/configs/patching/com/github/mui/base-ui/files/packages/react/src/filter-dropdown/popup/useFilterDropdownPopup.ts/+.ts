@@ -7,9 +7,13 @@ export default definePatch({
       createMenusEdits(root, file);
     after(
       importFrom("@base-ui/utils/owner"),
-      "\nimport { TextInput } from 'react-native';\nimport { getNativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';",
+      "\nimport { TextInput } from 'react-native';\nimport { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';",
     );
     removeImports("@base-ui/utils/owner", "../../utils/popups/element");
+    after(
+      find("const { focusOwnerRef } = context;"),
+      "\n  const focusScope = React.useContext(NativeOverlayFocusContext);",
+    );
     after(
       importFrom("../../utils/popups/interactions/useListNavigation"),
       "\nconst nativePointerPopups = new WeakMap<object, EventTarget>();",
@@ -44,7 +48,8 @@ export default definePatch({
     }
     replace(
       "activeElement(ownerDocument(event.currentTarget))",
-      "TextInput.State.currentlyFocusedInput() as unknown as HTMLElement | null",
+      `(getNativeFocusTarget(focusScope?.current.focused) ??
+      TextInput.State.currentlyFocusedInput()) as unknown as HTMLElement | null`,
     );
     for (const args of [
       "event.currentTarget, activeEl",

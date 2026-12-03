@@ -3,26 +3,48 @@ import { definePatch } from "#patch";
 import { createMenusEdits } from "#menus";
 export default definePatch({
   native: (root, file) => {
-    const { edits, find, replace, importFrom, removeImports, after, prop } = createMenusEdits(
-      root,
-      file,
-    );
+    const { edits, find, replace, importFrom, removeImports, after, prop, method } =
+      createMenusEdits(root, file);
     removeImports("@base-ui/utils/owner", "@base-ui/utils/shadowDom");
     after(
       importFrom("react"),
       `
 import { TextInput } from 'react-native';
+import { isRefocusingOwner } from '../../filter-dropdown/utils/refocusOwner';
+import { getPreviousNativeOverlayFocus } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
+import { REASONS } from '../../internals/reasons';
 import type { TextInputKeyPressEvent, TextInputSelectionChangeEvent, TextInputSubmitEditingEvent } from 'react-native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { dispatchNativeHardwareEscape as dispatchNativePopupKey } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
 import { useDirection } from '../../internals/direction-context/DirectionContext';
 import { nativeMenuItems } from '../item/useNativeMenuItemProps.native';
-import { nativeMenuInputKeys, nativeMenuInputSelections, nativeMenuKeyEvent } from './nativeMenuInput.native';`,
+import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections, nativeMenuKeyEvent } from './nativeMenuInput.native';`,
     );
     replace(
       "activeElement(ownerDocument(input)) === input",
       "TextInput.State.currentlyFocusedInput() as unknown === input",
+    );
+    edits.push(
+      method("onBlur", "store.set('inputFocused', false)").replace(`onBlur(event) {
+        nativeMenuHoverParents.delete(event.currentTarget);
+        store.set('inputFocused', false);
+      }`),
+    );
+    edits.push(
+      method("onFocus", "store.set('inputFocused', true)").replace(`onFocus(event) {
+        store.set('inputFocused', true);
+        const previous = getPreviousNativeOverlayFocus(event);
+        // Native key replay can request focus before its updated highlight is committed.
+        if (
+          previous &&
+          autoHighlight !== 'always' &&
+          !isRefocusingOwner() &&
+          store.select('highlightedItem') === previous
+        ) {
+          store.setActiveIndex(null, REASONS.none);
+        }
+      }`),
     );
     replace("useMenuFilterKeyDown(value !== '')", "useMenuFilterKeyDown(value)");
     replace(
@@ -36,7 +58,7 @@ import { nativeMenuInputKeys, nativeMenuInputSelections, nativeMenuKeyEvent } fr
     after(
       find("const activeItemId = store.useState('highlightedItemId');"),
       `
-  const { setKeyboardModality } = useFilterDropdownRootContext();
+  const { autoHighlight, setKeyboardModality } = useFilterDropdownRootContext();
   const open = store.useState('open');
   const disabled = store.useState('disabled');
   const activeItem = store.useState('highlightedItem');

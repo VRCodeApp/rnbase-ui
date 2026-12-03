@@ -4,6 +4,7 @@
 - [Platform host](host/README.md)
 - [Native runtime](native/README.md)
 - [Native conformance](native-conformance/README.md)
+- `vp run test:rn:native-e2e` replays the ten upstream end-to-end scenarios through the public React Native components. The [scenario inventory](native-conformance/e2e-scenarios.cjs) records the native assertions and remaining device or browser checks for each scenario.
 - [Web runtime, types, and exports](web/README.md)
 - [Packed package and Metro](package/README.md)
 - [Packed integration](integration/README.md)

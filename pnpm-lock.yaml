@@ -640,6 +640,15 @@ importers:
         specifier: workspace:*
         version: link:../../../../../../../_lib/patch
 
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/combobox/collection/ComboboxCollection.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.comboboxes':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/comboboxes
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
   packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/combobox/empty/ComboboxEmpty.tsx:
     dependencies:
       '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.comboboxes':
@@ -1332,6 +1341,15 @@ importers:
 
   packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/menu/input/nativeMenuInput.native.ts:
     dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/menu/item/MenuItem.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.menus':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/menus
       '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
         specifier: workspace:*
         version: link:../../../../../../../_lib/patch

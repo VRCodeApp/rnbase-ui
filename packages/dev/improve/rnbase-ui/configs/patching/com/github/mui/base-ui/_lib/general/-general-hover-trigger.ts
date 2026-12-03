@@ -110,7 +110,7 @@ export default definePatch({
       );
       replace(
         "useFocus(store, { enabled: !disabled })",
-        "useFocus(store, { enabled: !disabled, triggerElementRef })",
+        "useFocus(store, { enabled: !disabled, triggerElementRef, preserveWindowDismissal: true })",
       );
       const focus = findKind(
         "method_definition",
@@ -144,7 +144,7 @@ export default definePatch({
     } else {
       replace(
         "useFocus(store, { delay: delayWithDefault })",
-        "useFocus(store, { delay: delayWithDefault, triggerElementRef })",
+        "useFocus(store, { delay: delayWithDefault, triggerElementRef, preserveWindowDismissal: true })",
       );
       replace(
         "{ id: thisTriggerId }",

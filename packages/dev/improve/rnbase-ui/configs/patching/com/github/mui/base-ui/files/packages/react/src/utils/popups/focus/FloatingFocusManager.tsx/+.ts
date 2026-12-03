@@ -345,7 +345,7 @@ export default definePatch({
 
 import { nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
-import { registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
+import { getNativeDismissalStore, registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
 
 import { useAnimationFrame } from "@base-ui/utils/useAnimationFrame";
 
@@ -356,6 +356,7 @@ import type { FloatingFocusManagerProps as SharedFocusManagerProps } from "./Flo
 import {
   consumeNativeItemClose,
   deferNativeOverlayFocus,
+  firstNativeInitialFocus,
   getClosedNativeOverlayTrigger,
   getNativeParentModalFocus,
   getNativeFocusTarget,
@@ -376,10 +377,12 @@ export type FloatingFocusManagerProps = Omit<
   "initialFocus" | "returnFocus"
 > & {
   initialFocus?: NativeOverlayFocus | undefined;
+  initialFocusCandidates?: ReadonlySet<NativeFocusTarget> | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
   restoreOnUnmount?: boolean | undefined;
   restorePreviousTrigger?: boolean | undefined;
   restoreItemTrigger?: boolean | undefined;
+  preserveFocusOnFocusOut?: boolean | undefined;
 };
 
 const previousTriggerByStore = new WeakMap<object, NativeFocusTarget>();
@@ -465,10 +468,12 @@ export function useRestoreNativePopupFocusOnRemoval(store: PopupInteractionStore
   disabled = false,
   modal = true,
   initialFocus,
+  initialFocusCandidates,
   returnFocus,
   restoreOnUnmount = false,
   restorePreviousTrigger = false,
   restoreItemTrigger = false,
+  preserveFocusOnFocusOut = false,
   openInteractionType,
   previousFocusableElement,
 }: FloatingFocusManagerProps) `,
@@ -498,6 +503,7 @@ const wasModal = React.useRef(false);
 const focusCycle = React.useRef(0);
 
 const closeType = React.useRef<InteractionType>("touch");
+const closedFromFocusOut = React.useRef(false);
 
 React.useLayoutEffect(() => {
     const events = store.context.events;
@@ -510,6 +516,7 @@ React.useLayoutEffect(() => {
         const keyboard = details.reason === "escape-key" ||
           (details.reason === "item-press" && event != null && ("key" in event || event.type?.startsWith("key")));
         closeType.current = itemPress ?? (keyboard ? "keyboard" : "touch");
+        closedFromFocusOut.current = details.reason === "focus-out";
         if (details.reason === "item-press" && focusScope) {
           recordNativeItemClose(focusScope.current, store, returnTarget.current);
         }
@@ -520,7 +527,20 @@ React.useLayoutEffect(() => {
   }, [focusScope, store]);
 
 const runInitialFocus = useStableCallback(() => {
-    const target = resolveFocus(initialFocus, openInteractionType ?? "touch", element);
+    const type = openInteractionType ?? "touch";
+    const resolved = resolveFocus(initialFocus, type, null);
+    let target = resolved === null ? element : resolved;
+    if (resolved === null && initialFocusCandidates && type !== "touch") {
+      const owner = getNativeDismissalStore();
+      if (owner && owner !== store) return;
+      const current = getNativeFocusTarget(
+        TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused,
+      );
+      if (current && (initialFocusCandidates.has(current) || element?.contains?.(current))) {
+        return;
+      }
+      target = firstNativeInitialFocus(initialFocusCandidates, element) ?? element;
+    }
     if (target) {
       focusNativeOverlayTarget(target, target === element);
     }
@@ -582,6 +602,9 @@ const restoreAfterClose = useStableCallback(
         return;
       }
       wasOpen.current = false;
+      if (preserveFocusOnFocusOut && closedFromFocusOut.current) {
+        return;
+      }
       const cycle = focusCycle.current;
       const inputAtClose = TextInput.State.currentlyFocusedInput();
       const interactions = focusScope?.current.interactions;
@@ -664,6 +687,7 @@ React.useLayoutEffect(() => {
       wasOpen.current = true;
       focusCycle.current += 1;
       closeType.current = "touch";
+      closedFromFocusOut.current = false;
       const frame = requestAnimationFrame(runInitialFocus);
       return () => cancelAnimationFrame(frame);
     }

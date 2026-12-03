@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Dialog } from "@rnbase-ui/react/dialog";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { Animated } from "react-native";
+import { Animated, Text, View } from "react-native";
 import {
   flushOverlayCloseFocus,
   internalBackdropPressTarget,
@@ -52,6 +52,53 @@ function DialogArrangement({
 afterAll(flushOverlayCloseFocus);
 
 describe("<Dialog.Root />", () => {
+  it("ignores a native click whose pointerdown opened the dialog", async () => {
+    const onOpenChange = jest.fn();
+    function Example() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <View testID="pointer-opener" onPointerDown={() => setOpen(true)}>
+            <Text>Open on contact</Text>
+          </View>
+          <Dialog.Root
+            open={open}
+            onOpenChange={(next, details) => {
+              onOpenChange(next, details.reason);
+              setOpen(next);
+            }}
+          >
+            <Dialog.Portal>
+              <Dialog.Backdrop testID="user-backdrop" />
+              <Dialog.Popup testID="popup">Dialog</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </>
+      );
+    }
+    await renderUnderPortalHost(<Example />);
+    const opener = screen.getByTestId("pointer-opener");
+    const down = { identifier: 1, pageX: 50, pageY: 50, timestamp: 1 };
+    await nativeBubble(opener, "onTouchStart", { nativeEvent: { ...down, touches: [down] } });
+    await nativePointer(opener, "pointerDown", { pointerType: "touch" });
+    const popup = await screen.findByTestId("popup");
+    const backdrop = screen.getByTestId("user-backdrop", { includeHiddenElements: true });
+    const release = { ...down, timestamp: 130 };
+    await nativeBubble(backdrop, "onTouchEnd", {
+      nativeEvent: { ...release, touches: [], changedTouches: [release] },
+    });
+    expect(popup).toBeVisible();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    const fresh = { ...down, identifier: 2, timestamp: 200 };
+    await nativeBubble(backdrop, "onTouchStart", { nativeEvent: { ...fresh, touches: [fresh] } });
+    await fireEvent.press(backdrop, {
+      nativeEvent: { ...fresh, timestamp: 250, pointerType: "touch" },
+    });
+    await waitFor(() => expect(screen.queryByTestId("popup")).toBeNull());
+    expect(onOpenChange.mock.calls).toEqual([[false, "outside-press"]]);
+  });
+
   describe.each(configurations)("when using $name", ({ name }) => {
     nativeClock.withFakeTimers({ doNotFake: ["queueMicrotask"] });
     describe("prop: onOpenChange › clicks on user backdrop", () => {
@@ -88,6 +135,27 @@ describe("<Dialog.Root />", () => {
     });
 
     describe("outside press event with backdrops", () => {
+      it("closes when the outside press targets the document", async () => {
+        const onOpenChange = jest.fn<void, [boolean, Dialog.Root.ChangeEventDetails]>();
+        await renderUnderPortalHost(
+          <DialogArrangement
+            name={name}
+            rootProps={{ defaultOpen: true, modal: true, onOpenChange }}
+          />,
+        );
+        const popup = screen.getByTestId("popup");
+        const backdrop = internalBackdropPressTarget(popup);
+        const click = { type: "click", button: 0 };
+        // The backdrop is the native outside target for a pressless activation.
+        await nativeBubble(backdrop, "onClick", { nativeEvent: click });
+        await waitFor(() => expect(screen.queryByTestId("popup")).toBeNull());
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        const [open, details] = onOpenChange.mock.calls[0]!;
+        expect(open).toBe(false);
+        expect(details.reason).toBe("outside-press");
+        expect(details.event === click).toBe(true);
+      });
+
       it("suppresses only the click of a press that starts inside and ends on the document", async () => {
         const onOpenChange = jest.fn();
         await renderUnderPortalHost(

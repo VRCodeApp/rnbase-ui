@@ -110,6 +110,7 @@ const closeTimeout = useTimeout();`,
         body.replace(
           "const intent",
           `const isTooltip = tooltip !== undefined;
+const restPoint = React.useRef<{ x: number; y: number } | null>(null);
 const acceptedHoverOpen = React.useRef<Event | undefined>(undefined);
 
 React.useEffect(() => {
@@ -168,6 +169,10 @@ const open = useStableCallback((event: PointerEvent | GestureResponderEvent, wai
 
 const onPointerEnter = useStableCallback((event: PointerEvent) => {
     if (event.nativeEvent.pointerType !== "touch") {
+      const { pageX, pageY } = event.nativeEvent;
+      restPoint.current = Number.isFinite(pageX) && Number.isFinite(pageY)
+        ? { x: pageX, y: pageY }
+        : null;
       if (
         closeTimeout.isStarted() &&
         store.select("open") &&
@@ -182,7 +187,31 @@ const onPointerEnter = useStableCallback((event: PointerEvent) => {
     }
   });
 
+const onPointerMove = useStableCallback((event: PointerEvent) => {
+    const { pageX, pageY, pointerType } = event.nativeEvent;
+    const wait = typeof restMs === "function" ? restMs() : restMs;
+    if (
+      !wait ||
+      pointerType === "touch" ||
+      !Number.isFinite(pageX) ||
+      !Number.isFinite(pageY) ||
+      (store.select("open") && store.select("anchorElement") === triggerElementRef?.current)
+    ) {
+      return;
+    }
+    const previous = restPoint.current;
+    restPoint.current = { x: pageX, y: pageY };
+    // Derive movement from native window coordinates. Ignore sub-two squared-pixel jitter
+    // while the rest timer is already pending, matching the web hover intent threshold.
+    if (previous && openTimeout.isStarted() &&
+      (pageX - previous.x) ** 2 + (pageY - previous.y) ** 2 < 2) {
+      return;
+    }
+    open(event, wait);
+  });
+
 const onPointerLeave = useStableCallback((event: PointerEvent) => {
+    restPoint.current = null;
     openTimeout.clear();
     if (!tooltip) closeTimeout.clear();
     const openEvent = store.context.openEvent;
@@ -302,12 +331,13 @@ const onPressIn = useStableCallback(() => {
       enabled
         ? {
             onPointerEnter,
+            onPointerMove,
             onPointerLeave,
             onPressIn,
             ...(longPress && { onLongPress }),
           }
         : undefined,
-    [enabled, longPress, onLongPress, onPointerEnter, onPointerLeave, onPressIn],
+    [enabled, longPress, onLongPress, onPointerEnter, onPointerLeave, onPointerMove, onPressIn],
   );`,
         );
       }

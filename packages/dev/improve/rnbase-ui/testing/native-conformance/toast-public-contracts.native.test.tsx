@@ -184,6 +184,43 @@ describe("useToast", () => {
   });
 });
 
+describe("native Toast announcement requests", () => {
+  it("queues a normal toast and requests an immediate announcement when its priority changes", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    const announce = jest
+      .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")
+      .mockClear();
+    const manager = Toast.createToastManager();
+    await render(
+      <Toast.Provider toastManager={manager}>
+        <Toast.Viewport>
+          <Toasts />
+        </Toast.Viewport>
+      </Toast.Provider>,
+    );
+    await act(() => {
+      manager.add({ id: "announcement", title: "Build", description: "In progress" });
+    });
+    const root = screen.getByTestId("root");
+    expect(root).toHaveProp("role", "status");
+    expect(root).toHaveProp("accessibilityLiveRegion", "polite");
+    await waitFor(() =>
+      expect(announce.mock.calls).toEqual([["Build. In progress", { queue: true }]]),
+    );
+    await act(() => {
+      manager.update("announcement", { description: "Failed", priority: "high" });
+    });
+    expect(root).toHaveProp("role", "alert");
+    expect(root).toHaveProp("accessibilityLiveRegion", "assertive");
+    await waitFor(() =>
+      expect(announce.mock.calls).toEqual([
+        ["Build. In progress", { queue: true }],
+        ["Build. Failed", { queue: false }],
+      ]),
+    );
+  });
+});
+
 describe("<Toast.Arrow />", () => {
   it("mirrors the resolved side of its positioner", async () => {
     const anchor = React.createRef<React.ComponentRef<typeof View>>();

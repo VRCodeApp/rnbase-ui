@@ -1,5 +1,12 @@
 const ts = require("typescript-js");
-const { callName, findAll, isWebEnvironmentGuard, suiteNames, testName } = require("#upstream");
+const {
+  callName,
+  findAll,
+  isWebEnvironmentGuard,
+  lineOf,
+  suiteNames,
+  testName,
+} = require("#upstream");
 
 const domGlobals = new Set([
   "window",
@@ -514,4 +521,12 @@ function selectedNames(cases, selection, source) {
   return [...include];
 }
 
-module.exports = { behaviorDependencies, selectedNames };
+function dedicatedSelection(cases, source, entry) {
+  const { title, line, nativeTitle = title } = typeof entry === "string" ? { title: entry } : entry;
+  const matches = cases.filter(
+    (test) => testName(test) === title && (line === undefined || lineOf(test, source) === line),
+  );
+  return { title, nativeTitle, matches };
+}
+
+module.exports = { behaviorDependencies, dedicatedSelection, selectedNames };

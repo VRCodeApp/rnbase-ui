@@ -5,11 +5,12 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @floating-ui/utils",
-        `import { useWindowDimensions } from "react-native";
+        `import { TextInput, useWindowDimensions } from "react-native";
 
 import { useOpenChangeComplete } from "../../internals/useOpenChangeComplete";
 
 import { resolveRenderedId } from "../../internals/resolveRenderedId";
+import type { BaseUIEvent } from "../../internals/types";
 
 import { useRenderElement } from "../../internals/useRenderElement";
 
@@ -167,11 +168,20 @@ const interactionRouting = {
     store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent));
     blurCloseEvent.current = null;
   },
-  onKeyDown(event: React.KeyboardEvent) {
+  onKeyDown(event: BaseUIEvent<React.KeyboardEvent>) {
     const key = event.key ?? event.nativeEvent.key;
     if (open && insideToolbar && COMPOSITE_KEYS.has(key)) event.stopPropagation();
-    if (!open || isNativeEventPrevented(event) || (key !== "ArrowDown" && key !== "ArrowUp")) return;
     const target = event.target;
+    if (
+      open && !store.context.filterable && target != null &&
+      target === (TextInput.State.currentlyFocusedInput() as unknown) &&
+      (key?.length === 1 || key === "ArrowDown" || key === "ArrowUp" || key === "Home" || key === "End")
+    ) {
+      // Keep the editor's default action and skip the popup's typeahead and list navigation.
+      event.preventBaseUIHandler();
+      return;
+    }
+    if (!open || isNativeEventPrevented(event) || (key !== "ArrowDown" && key !== "ArrowUp")) return;
     if (!target || typeof target !== "object" || target === event.currentTarget) return;
 
     const items = store.context.listRef.current;

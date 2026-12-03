@@ -1,0 +1,275 @@
+import React, { useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
+
+const options = Array.from({ length: 30 }, (_, index) => `Item ${index}`);
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+function log(name, fields) {
+  console.log(`[select-registration] ${JSON.stringify({ name, ...fields })}`);
+}
+
+function measure(host) {
+  const element = host?.getNativeScrollRef?.() ?? host;
+  if (!element?.measureInWindow) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    element.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+  });
+}
+
+function keyEvent(host, type = "keydown") {
+  return {
+    type,
+    key: "ArrowDown",
+    target: host,
+    currentTarget: host,
+    nativeEvent: { type, key: "ArrowDown" },
+    defaultPrevented: false,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    isDefaultPrevented() {
+      return this.defaultPrevented;
+    },
+    stopPropagation() {},
+    persist() {},
+  };
+}
+
+function Action({ id, text, onPress }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" onPress={onPress} style={styles.action}>
+      <Text>{text}</Text>
+    </Pressable>
+  );
+}
+
+function Replay({ mode }) {
+  const isKeyboard = mode === "keyboard";
+  const [open, setOpen] = useState(false);
+  const [evidence, setEvidence] = useState({ stage: "ready" });
+  const trigger = useRef(null);
+  const positioner = useRef(null);
+  const viewport = useRef(null);
+  const rows = useRef(new Map());
+  const triggerKeyDown = useRef(null);
+  const popupKeyDown = useRef(null);
+  const offset = useRef(0);
+  const active = useRef(-1);
+  const side = useRef(null);
+
+  async function measureStage(stage) {
+    await nextFrame();
+    await nextFrame();
+    const indices = [0, 1, 9, 25, active.current].filter((index) => index >= 0);
+    const [triggerRect, positionerRect, viewportRect, ...items] = await Promise.all([
+      measure(trigger.current),
+      measure(positioner.current),
+      measure(viewport.current),
+      ...indices.map((index) => measure(rows.current.get(index))),
+    ]);
+    const result = {
+      stage,
+      mode,
+      active: active.current,
+      offset: offset.current,
+      side: side.current,
+      triggerRect,
+      positionerRect,
+      viewportRect,
+      items: Object.fromEntries(indices.map((index, i) => [index, items[i]])),
+    };
+    log("geometry", result);
+    setEvidence(result);
+  }
+
+  async function fromKeys(count, stage) {
+    for (let index = 0; index < count; index += 1) {
+      const isOpening = !open && index === 0;
+      const hit = isOpening ? trigger.current : rows.current.get(active.current);
+      const handler = isOpening ? triggerKeyDown.current : popupKeyDown.current;
+      if (!handler || !hit) {
+        log("missing forwarded key target", { isOpening, active: active.current });
+        return;
+      }
+      handler(keyEvent(hit));
+      await nextFrame();
+      await nextFrame();
+    }
+    await measureStage(stage);
+  }
+
+  return (
+    <>
+      {isKeyboard ? (
+        <View style={styles.controls}>
+          <Action
+            id="relay-open"
+            text="Relay opening ArrowDown"
+            onPress={() => fromKeys(1, "open")}
+          />
+          <Action
+            id="relay-nine"
+            text="Relay eight ArrowDown"
+            onPress={() => fromKeys(8, "nine")}
+          />
+          <Action
+            id="relay-25"
+            text="Relay sixteen ArrowDown"
+            onPress={() => fromKeys(16, "twenty-five")}
+          />
+          <Action
+            id="measure-keyboard"
+            text="Measure keyboard state"
+            onPress={() => measureStage("manual")}
+          />
+        </View>
+      ) : (
+        <View style={styles.controls}>
+          <Text>Touch and drag mode</Text>
+          <Action
+            id="measure-touch"
+            text="Measure touch state"
+            onPress={() => measureStage("touch")}
+          />
+        </View>
+      )}
+      <Text
+        accessibilityLabel={JSON.stringify(evidence)}
+        testID="select-evidence"
+        style={styles.summary}
+      >
+        {evidence.stage}
+      </Text>
+      <View style={styles.anchor}>
+        <Select.Root
+          modal={false}
+          open={open}
+          defaultValue="Item 1"
+          onOpenChange={(next, details) => {
+            log("openChange", { next, reason: details.reason, type: details.event?.type });
+            if (details.reason === "outside-press") {
+              details.cancel();
+            } else {
+              setOpen(next);
+            }
+          }}
+          onItemHighlighted={(item, details) => {
+            active.current = details.index;
+            log("highlight", { item, index: details.index, reason: details.reason });
+          }}
+          onValueChange={(value, details) => log("selection", { value, reason: details.reason })}
+        >
+          <Select.Trigger
+            ref={trigger}
+            testID="select-trigger"
+            style={styles.trigger}
+            render={(props) => {
+              triggerKeyDown.current = props.onKeyDown;
+              return <Pressable {...props} />;
+            }}
+            onTouchStart={() => log("trigger contact", { phase: "start" })}
+            onTouchEnd={() => log("trigger contact", { phase: "end" })}
+            onTouchCancel={() => log("trigger contact", { phase: "cancel" })}
+          >
+            <Select.Value style={styles.value} />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner
+              ref={positioner}
+              testID="select-positioner"
+              style={(state) => {
+                side.current = state.side;
+                return styles.positioner;
+              }}
+              onLayout={({ nativeEvent }) => log("positioner layout", nativeEvent.layout)}
+            >
+              <Select.Popup
+                ref={viewport}
+                testID="select-popup"
+                style={styles.popup}
+                render={(props) => {
+                  popupKeyDown.current = props.onKeyDown;
+                  return <ScrollView {...props} />;
+                }}
+                onLayout={({ nativeEvent }) => log("viewport layout", nativeEvent.layout)}
+                onScroll={({ nativeEvent }) => {
+                  offset.current = nativeEvent.contentOffset.y;
+                  log("scroll", {
+                    offset: offset.current,
+                    viewport: nativeEvent.layoutMeasurement.height,
+                    content: nativeEvent.contentSize.height,
+                  });
+                }}
+              >
+                {options.map((item, index) => (
+                  <Select.Item
+                    key={item}
+                    value={item}
+                    testID={`option-${index}`}
+                    style={styles.row}
+                    ref={(element) => {
+                      if (element) rows.current.set(index, element);
+                      else rows.current.delete(index);
+                    }}
+                    onFocus={() => log("item focus", { index })}
+                  >
+                    <Select.ItemText style={styles.value}>{item}</Select.ItemText>
+                  </Select.Item>
+                ))}
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </View>
+    </>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = useState("keyboard");
+  return (
+    <View style={styles.screen}>
+      <PortalHost style={styles.host}>
+        <View style={styles.mode}>
+          <Action
+            id="mode-keyboard"
+            text="Keyboard relay mode"
+            onPress={() => setMode("keyboard")}
+          />
+          <Action id="mode-touch" text="Touch and drag mode" onPress={() => setMode("touch")} />
+        </View>
+        <Replay key={mode} mode={mode} />
+      </PortalHost>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white" },
+  host: { flex: 1 },
+  mode: { flexDirection: "row", left: 12, top: 64, position: "absolute" },
+  controls: {
+    position: "absolute",
+    top: 114,
+    left: 12,
+    right: 12,
+    flexDirection: "row",
+    flexWrap: "wrap",
+  },
+  action: { padding: 10, backgroundColor: "#dce8ef", margin: 3 },
+  summary: { position: "absolute", top: 218, left: 20 },
+  anchor: { position: "absolute", left: 20, bottom: 160 },
+  trigger: {
+    height: 30,
+    width: 160,
+    justifyContent: "center",
+    paddingLeft: 10,
+    backgroundColor: "#e3eedf",
+  },
+  value: { fontSize: 16 },
+  positioner: { width: 180 },
+  popup: { maxHeight: 400, backgroundColor: "#efeadc" },
+  row: { height: 30, justifyContent: "center", paddingLeft: 10 },
+});

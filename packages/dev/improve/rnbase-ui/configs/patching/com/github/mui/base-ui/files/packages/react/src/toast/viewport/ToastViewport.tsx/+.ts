@@ -6,7 +6,8 @@ export default definePatch({
       module.replace(
         "import from @base-ui/utils/addEventListener",
         `import { useRenderElement } from "../../internals/useRenderElement";
-import { clearToastHostFocus } from "../utils/ToastNativeParts.native";
+import { nativeHardwareMenuTag, NativeToastKeyboardContext } from "../../internals/NativeHardwareKeyScope.native";
+import { clearToastHostFocus, firstToastKeyboardTag, setToastKeyboardFocus } from "../utils/ToastNativeParts.native";
 import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";`,
       );
       module.remove(
@@ -53,6 +54,19 @@ const focusRevision = React.useRef(0);
 const insideInput = React.useRef(new WeakSet<object>());
 
 const portal = React.useContext(NativePortalDestinationContext);
+
+const keyboard = React.useContext(NativeToastKeyboardContext);
+
+const [keyboardTag, setKeyboardTag] = React.useState<number | null>(null);
+
+const registerKeyboardViewport = React.useCallback((viewport: HTMLElement | null) => {
+    if (keyboard) setKeyboardTag(nativeHardwareMenuTag(viewport));
+}, [keyboard]);
+
+const onKeyboardFocus = useStableCallback((tag: number) => {
+    focusRevision.current += 1;
+    setToastKeyboardFocus(store, tag);
+});
 
 function updateHovering() {
     const interacting = touch.current || hover.current;
@@ -124,6 +138,24 @@ React.useLayoutEffect(() => {
 
 const hasActiveToasts = toasts.some((toast) => toast.transitionStatus !== "ending");
 
+React.useLayoutEffect(() => {
+    if (keyboard && keyboardTag != null) {
+      keyboard.update({
+        tag: keyboardTag,
+        active: hasActiveToasts,
+        firstTag: firstToastKeyboardTag(store),
+        onFocusChange: onKeyboardFocus,
+      });
+    }
+  });
+
+React.useLayoutEffect(() => {
+    if (keyboard && keyboardTag != null) {
+      return () => keyboard.remove(keyboardTag);
+    }
+    return undefined;
+  }, [keyboard, keyboardTag]);
+
 React.useEffect(() => {
     if (!portal || !hasActiveToasts) {
       return undefined;
@@ -156,11 +188,12 @@ React.useEffect(() => {
           "return",
           `return useRenderElement("div", componentProps, {
     state: { expanded, frontmostHeight },
-    ref: [forwardedRef, store.setViewport],
+    ref: [forwardedRef, store.setViewport, registerKeyboardViewport],
     props: [
       {
         role: "region",
         "aria-label": "Notifications",
+        collapsable: keyboard ? false : undefined,
         onTouchStart(event: React.TouchEvent) {
           insideInput.current.add(event.nativeEvent);
           touch.current = true;
@@ -189,6 +222,7 @@ React.useEffect(() => {
         },
         onPointerLeave: leaveHover,
         onFocus(event: React.FocusEvent) {
+          if (keyboardTag != null) return;
           focusRevision.current += 1;
           if (event.target === event.currentTarget) {
             clearToastHostFocus(store);
@@ -200,6 +234,7 @@ React.useEffect(() => {
           store.pauseTimers();
         },
         onBlur() {
+          if (keyboardTag != null) return;
           const revision = ++focusRevision.current;
           queueMicrotask(() => {
             if (focusRevision.current === revision) {

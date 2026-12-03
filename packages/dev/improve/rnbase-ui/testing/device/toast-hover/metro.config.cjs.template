@@ -1,0 +1,24 @@
+const { appendFileSync } = require("node:fs");
+const { join } = require("node:path");
+const config = require("./metro.base.config");
+
+module.exports = {
+  ...config,
+  server: {
+    ...config.server,
+    enhanceMiddleware(middleware) {
+      return (request, response, next) => {
+        if (request.url !== "/_rnbase/toast-hover" || request.method !== "POST") {
+          return middleware(request, response, next);
+        }
+        let record = "";
+        request.setEncoding("utf8");
+        request.on("data", (chunk) => { record += chunk; });
+        request.on("end", () => {
+          appendFileSync(join(__dirname, "toast-hover.ndjson"), record + "\n");
+          response.writeHead(204).end();
+        });
+      };
+    },
+  },
+};

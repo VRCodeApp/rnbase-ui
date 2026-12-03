@@ -32,3 +32,7 @@ The archived baseline loaded integrated package revision `4cf11ecffd1d94a6c16e86
 Raw rows are in [the Menu baseline](baseline-menu.ndjson), [the remaining baseline cases](baseline-device.ndjson), and [the candidate capture](candidate-device.ndjson).
 
 The [per-original audit](remaining-originals.md) lists the remaining predicates and parameter rows.
+
+The [Android keyboard replay](android.md) records stock Tab, Shift+Tab and Escape results for the public Dialog, Popover, Menu and Combobox components.
+
+The [Dialog activation replay](dialog-activation.md) exercises the default initial focus for stock hardware Enter and touch.

@@ -1,0 +1,293 @@
+const portalPath = "utils/popups/portal/FloatingPortal.test.tsx";
+const containerSuite = "$name container resolution › ";
+const attachedTitle =
+  "mounts directly inside a ref attached later in the commit (ancestor=$ancestor, strict=$strict)";
+const queuedTitle =
+  "cancels a queued container check when the container prop changes (clear=$clear)";
+const portalTitles = [
+  ...[
+    "allows custom containers",
+    "allows refs as containers",
+    "allows containers to be initially null",
+    "reattaches the portal when the container changes",
+    "forwards HTML props to the portal element",
+    "FloatingPortalLite forwards HTML props to the portal element",
+  ].map((title) => `FloatingPortal › ${title}`),
+  ...[
+    attachedTitle,
+    "mounts inside an ancestor ref before the next paint",
+    "mounts children once in a connected container when a later update replaces its ref",
+    "mounts deeply nested portals inside their ancestor refs",
+    "batches sibling portals without adding commits for each container ref",
+    queuedTitle,
+  ].map((title) => containerSuite + title),
+];
+const clickPath = "utils/popups/interactions/useClick.test.tsx";
+const clickTitles = [
+  "useClick › opens and closes on repeated clicks",
+  "useClick › keeps open on repeated clicks when toggle is false",
+  "useClick › ignores mouse input when ignoreMouse is true",
+  "useClick › delays touch opening when touchOpenDelay is set",
+  "useClick › does not delay touch closing",
+  "useClick › uses the configured reason",
+  "useClick › stickIfOpen true keeps a hover-opened popup open on first click",
+  "useClick › stickIfOpen false closes a hover-opened popup on first click",
+];
+
+const clientPointPath = "utils/popups/interactions/useClientPoint.test.tsx";
+const clientPointTitles = [
+  "updates position from trigger props",
+  "uses trigger element when dom reference is missing",
+  "renders at mouse event coords",
+  "cleans up window listener when closing or disabling",
+  "clears virtual references on unmount without retaining a stale DOM reference",
+  "axis x",
+  "axis y",
+  "keeps the reference size on the untracked axis when tracking $axis",
+  "removes window listener when cursor lands on floating element",
+  "reattaches window listener after cursor returns from floating element to reference",
+  "restores the DOM reference when opened by a non-mouse event",
+];
+
+const hoverTriggerPath = "utils/popups/interactions/useHoverTriggerInteraction.test.tsx";
+const hoverTriggerTitles = [
+  "useHoverTriggerInteraction › does not treat child target as inactive when handlers are on a wrapper",
+  "useHoverTriggerInteraction › does not treat a synthetic child target as inactive when the native path differs",
+  "useHoverTriggerInteraction › reopens immediately for same trigger in delegated wrapper mode during close transition",
+  "useHoverTriggerInteraction › hover semantics › opens on mouseenter",
+  "useHoverTriggerInteraction › hover semantics › closes on mouseleave",
+  "useHoverTriggerInteraction › hover semantics › closes when the pointer moves onto the floating element without safePolygon",
+  "useHoverTriggerInteraction › hover semantics › prop: delay › symmetric number",
+  "useHoverTriggerInteraction › hover semantics › prop: delay › open",
+  "useHoverTriggerInteraction › hover semantics › prop: delay › close",
+  "useHoverTriggerInteraction › hover semantics › prop: delay › open with close 0",
+  "useHoverTriggerInteraction › hover semantics › prop: delay › restMs + nullish open delay should respect restMs",
+  "useHoverTriggerInteraction › hover semantics › restMs",
+  "useHoverTriggerInteraction › hover semantics › restMs does not reset timer for minor mouse movement",
+  "useHoverTriggerInteraction › hover semantics › reports the hover reason",
+];
+
+const hoverPopupPath = "utils/popups/interactions/useHoverPopupInteraction.test.tsx";
+const hoverPopupTitles = [
+  "useHoverPopupInteraction › keeps the popup open when the pointer leaves it for the floating element of a $childState descendant",
+  "useHoverPopupInteraction › uses the node it renders in for a popup without its own node, and $name on leave",
+];
+const hoverPopupExisting = [
+  "useHoverPopupInteraction › closes after the close delay when the pointer leaves the floating element",
+  "useHoverPopupInteraction › keeps the popup open when the floating element is entered before closeDelay elapses",
+];
+
+const dedicatedCases = {
+  [clickPath]: { "private-pointer-click.native.test.tsx": clickTitles },
+  [clientPointPath]: { "private-client-point.native.test.tsx": clientPointTitles },
+  [hoverTriggerPath]: { "private-hover-trigger.native.test.tsx": hoverTriggerTitles },
+  [hoverPopupPath]: {
+    "utility-hover-popup.native.test.tsx": hoverPopupExisting,
+    "private-hover-popup-nesting.native.test.tsx": hoverPopupTitles,
+  },
+  [portalPath]: { "private-floating-portal.native.test.tsx": portalTitles },
+};
+
+const behaviorResiduals = [
+  [
+    "FloatingPortal › forwards HTML props to the portal element",
+    "Checks native testID, nativeID, style and the presentation wrapper in the actual PortalHost. The HTML class list and data-base-ui-portal attribute belong to the browser host.",
+  ],
+  [
+    containerSuite + "mounts inside an ancestor ref before the next paint",
+    "Checks that the content is under the actual ancestor destination when React finishes the mount update. The renderer does not show the next OS frame or a browser paint checkpoint.",
+  ],
+  [
+    containerSuite + queuedTitle,
+    "Checks both replacement and detachment with real PortalHost handles. The native clear row uses an unresolved explicit ref to hold mounting, since undefined selects the nearest destination. This exercises native layout and ref subscriptions without the browser's queued DOM check.",
+  ],
+].map(([title, remaining]) => ({ file: `src/${portalPath}`, title, remaining }));
+
+const residualsByPath = {
+  [clickPath]: [
+    [
+      "useClick › ignores mouse input when ignoreMouse is true",
+      "Checks native mouse pointer-down plus a separate unlabeled press and confirms a touch press still opens. Physical mouse, pen and accessibility click payloads require device delivery.",
+    ],
+  ],
+  [hoverTriggerPath]: [
+    [
+      "useHoverTriggerInteraction › does not treat a synthetic child target as inactive when the native path differs",
+      "Delivers a native target tag that differs from the synthetic child and checks ownership remains with the registered active trigger. The browser composedPath is not part of the native event.",
+    ],
+    [
+      "useHoverTriggerInteraction › reopens immediately for same trigger in delegated wrapper mode during close transition",
+      "The native wrapper runs the registered trigger's reopenWhileEnding branch at the pinned 500 ms delay. Physical entry during the closing transition remains a device observation.",
+    ],
+    [
+      "useHoverTriggerInteraction › hover semantics › closes on mouseleave",
+      "Checks immediate leave through the native Tooltip trigger path. Generic native hover popups retain a separate transit grace period.",
+    ],
+    [
+      "useHoverTriggerInteraction › hover semantics › closes when the pointer moves onto the floating element without safePolygon",
+      "Checks native Tooltip leave toward the actual floating host with no safe polygon. Physical related-target delivery and hit testing require a device.",
+    ],
+    [
+      "useHoverTriggerInteraction › hover semantics › reports the hover reason",
+      "Checks both accepted reasons on the immediate native Tooltip entry and leave path. Generic native hover popups retain a separate transit grace period.",
+    ],
+    [
+      "useHoverTriggerInteraction › hover semantics › restMs",
+      "Replays the pinned 10 by 10 movement deltas through native page coordinates and checks the timer boundaries. Physical pointer-event sampling remains a device observation.",
+    ],
+    [
+      "useHoverTriggerInteraction › hover semantics › restMs does not reset timer for minor mouse movement",
+      "Replays the pinned one-point horizontal deltas in native coordinates and checks the timer boundary. Physical pointer-event sampling remains a device observation.",
+    ],
+  ],
+  [hoverPopupPath]: [
+    [
+      "useHoverPopupInteraction › keeps the popup open when the pointer leaves it for the floating element of a $childState descendant",
+      "Both variants use a real registered native descendant and a delivered related host. Platform delivery of relatedTarget for open and retained closed surfaces requires a device.",
+    ],
+  ],
+  [clientPointPath]: [
+    [
+      "uses trigger element when dom reference is missing",
+      "Checks the exact cursor coordinate and measured untracked native anchor axis via the registered host. React Native has no separate DOM reference slot.",
+    ],
+    [
+      "renders at mouse event coords",
+      "Checks all pinned trigger coordinates and delivers the original outside movements. The native trigger scope ignores unrelated movement where the browser follows document.body while open.",
+    ],
+    [
+      "cleans up window listener when closing or disabling",
+      "Checks native anchor stability while closed, trigger-scope isolation on reopen, and real-host restoration on disable. React Native has no window listener to unregister.",
+    ],
+    [
+      "clears virtual references on unmount without retaining a stale DOM reference",
+      "Installs a hook-owned virtual anchor by delivering a pointer event, verifies disable restores the measured host, and checks unmount clears the override. The native hook avoids clearing an override owned by another interaction.",
+    ],
+    [
+      "removes window listener when cursor lands on floating element",
+      "Replays landing and outside movement and verifies the native cursor anchor stays put. The native trigger never installs a window listener.",
+    ],
+    [
+      "reattaches window listener after cursor returns from floating element to reference",
+      "Replays landing, leaves the native cursor unchanged on outside movement, and checks resumed position updates when the pointer returns to the trigger. Following a subsequent document.body move is browser-specific.",
+    ],
+  ],
+};
+for (const [path, entries] of Object.entries(residualsByPath)) {
+  behaviorResiduals.push(
+    ...entries.map(([title, remaining]) => ({ file: `src/${path}`, title, remaining })),
+  );
+}
+
+const clickDomOnly = new Set([
+  "useClick › opens from the mousedown event path",
+  "useClick › closes from the mousedown event path",
+  "useClick › ignores the click event after mousedown when event is mousedown-only",
+  "useClick › delays touch opening from the deferred mousedown event path",
+]);
+const alternateTitles = new Map([
+  [
+    hoverPopupTitles[0],
+    ["open", "closed"].map((state) => hoverPopupTitles[0].replace("$childState", state)),
+  ],
+  [
+    hoverPopupTitles[1],
+    ["stays open", "closes"].map((name) => hoverPopupTitles[1].replace("$name", name)),
+  ],
+  ...clientPointTitles
+    .filter((title) => title.includes("$axis"))
+    .map((title) => [title, ["x", "y"].map((axis) => title.replace("$axis", axis))]),
+]);
+
+function portalTitleVariants(title) {
+  const suites = ["FloatingPortal", "FloatingPortalLite"];
+  if (title === containerSuite + attachedTitle) {
+    return suites.flatMap((suite) =>
+      [true, false].flatMap((ancestor) =>
+        [false, true].map((strict) =>
+          title
+            .replace("$name", suite)
+            .replace("$ancestor", String(ancestor))
+            .replace("$strict", String(strict)),
+        ),
+      ),
+    );
+  }
+  if (title === containerSuite + queuedTitle) {
+    return suites.flatMap((suite) =>
+      [false, true].map((clear) => title.replace("$name", suite).replace("$clear", String(clear))),
+    );
+  }
+  return title.startsWith(containerSuite)
+    ? suites.map((suite) => title.replace("$name", suite))
+    : [title];
+}
+
+function privatePointerDisposition(file, title) {
+  const path = file.replace(/^src\//, "");
+  if (path === clickPath && clickDomOnly.has(title)) {
+    return {
+      status: "browser-only",
+      reason:
+        "The pinned case dispatches separate pointerdown, mousedown and click events, sometimes across browser animation frames. Native useClick binds a Pressability activation and has no DOM mousedown or mousedown-only phase.",
+    };
+  }
+  if (
+    path === hoverTriggerPath &&
+    title.endsWith("updates the handleClose options during render")
+  ) {
+    return {
+      status: "browser-only",
+      reason:
+        "The source reads blockPointerEvents from the browser hover intent during render. Native measured hover uses registered hosts and has no DOM-wide pointer-events mutation or browser intent options object.",
+    };
+  }
+  if (
+    path === hoverTriggerPath &&
+    title.endsWith("treats disabled child trigger as inactive in wrapper fallback mode")
+  ) {
+    return {
+      status: "browser-only",
+      reason:
+        "This uses the DOM delegate's data-trigger-disabled fallback to resolve another trigger from a bubbling event. Native binds each registered trigger with its own enabled state and does not infer trigger identity from DOM descendants.",
+    };
+  }
+  if (
+    path !== portalPath &&
+    Object.values(dedicatedCases[path] ?? {}).some((titles) => titles.includes(title))
+  ) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: alternateTitles.get(title) ?? [title],
+    };
+  }
+  if (file !== `src/${portalPath}`) return undefined;
+  if (portalTitles.includes(title)) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: portalTitleVariants(title),
+    };
+  }
+  let reason;
+  if (title.includes("aria-owns relationship")) {
+    reason =
+      "The DOM focus guard's aria-owns links to the rendered portal ID. The native PortalHost uses scoped focus and accessibility ownership and emits no aria-owns guard.";
+  } else if (title.includes("view transition")) {
+    reason =
+      "The browser-guarded rows check document.startViewTransition readiness with React ViewTransition. React Native provides no equivalent document transition.";
+  } else if (title.includes("indicator exit removes")) {
+    reason =
+      "The browser-guarded case synchronizes the Checkbox indicator's CSS Animation finished promise with ReactDOM.flushSync. Neither DOM checkpoint exists in React Native.";
+  } else if (title.includes("fallback container when a ref stays empty")) {
+    reason =
+      "The DOM falls back to document.body or a containing portal when the explicit ref stays empty. The native contract waits for an explicit PortalHost ref and selects the nearest destination only when the container is omitted.";
+  } else if (title.includes("tab order of non-modal portal content")) {
+    reason =
+      "These cases assert the DOM focus guard rewrites tabindex and data-tabindex from relatedTarget. Native portal focus capture delivers related-target events without rewriting host tab stop attributes.";
+  }
+  return reason ? { status: "browser-only", reason } : undefined;
+}
+
+module.exports = { behaviorResiduals, dedicatedCases, privatePointerDisposition };

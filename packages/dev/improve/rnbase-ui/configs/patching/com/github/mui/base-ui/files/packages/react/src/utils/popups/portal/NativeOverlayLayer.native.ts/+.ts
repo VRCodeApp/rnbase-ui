@@ -58,10 +58,21 @@ export function getNativeDismissalStore() {
 }
 
 export function registerNativeOverlay(layer: Layer) {
-  layers.set(layer.store, layer);
+  const { store } = layer;
+  const { events } = store.context;
+  layers.set(store, layer);
+  // A close and reopen can be batched without unregistering the layer.
+  // Give the next gesture a new identity while preserving registration order.
+  function resetTouchOwnership(details: { open: boolean }) {
+    if (!details.open) {
+      layers.set(store, { ...layer });
+    }
+  }
+  events.on("openChange", resetTouchOwnership);
   subscription ??= BackHandler.addEventListener("hardwareBackPress", () => dismissNativeBack());
   return () => {
-    layers.delete(layer.store);
+    events.off("openChange", resetTouchOwnership);
+    layers.delete(store);
     if (!layers.size) {
       subscription?.remove();
       subscription = undefined;

@@ -5,13 +5,21 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @base-ui/utils/useAnimationFrame",
-        'import { useStableCallback } from "@base-ui/utils/useStableCallback";',
+        `import type { PointerEvent } from "react-native";
+
+import { useStableCallback } from "@base-ui/utils/useStableCallback";`,
       );
       module.replace(
         "import from @base-ui/utils/empty",
         `import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
+
+import { isNativeKeyboardActivation } from "../../../internals/nativeKeyboardEvent.native";
+
+import { isMouseLikePointerType } from "../event";
+
+import { nativePopupItemPressType } from "./nativePopupItemMetadata.native";
 
 import { REASONS } from "../../../internals/reasons";`,
       );
@@ -47,6 +55,7 @@ export type { UseClickProps } from "./useClick.ts";`,
     toggle = true,
     stickIfOpen = true,
     touchOpenDelay = 0,
+    ignoreMouse = false,
     reason = REASONS.triggerPress,
     triggerElementRef,
     singleAnchor = false,
@@ -55,14 +64,32 @@ export type { UseClickProps } from "./useClick.ts";`,
         body.replace(
           "const storeContext",
           `const timeout = useTimeout();
+const pointerType = React.useRef<string | undefined>(undefined);
+
+const onPointerDown = useStableCallback((event: PointerEvent) => {
+    pointerType.current = event.nativeEvent.pointerType;
+  });
+
+const onPointerCancel = useStableCallback(() => {
+    pointerType.current = undefined;
+  });
 
 const onClick = useStableCallback((event: React.MouseEvent) => {
-    if (isNativeEventPrevented(event)) {
+    const native = event.nativeEvent as MouseEvent & { pointerType?: string };
+    const pendingPointer = pointerType.current;
+    pointerType.current = undefined;
+    // Native accessibility actions have their own payload. Compact mouse pointer
+    // geometry is still ordinary mouse input when the pointer type is present.
+    const activation = isNativeKeyboardActivation(native)
+      ? "keyboard"
+      : (nativePopupItemPressType.get(native) ?? native.pointerType ?? pendingPointer);
+    if (isNativeEventPrevented(event) || (ignoreMouse && isMouseLikePointerType(activation, true))) {
       return;
     }
     const trigger = triggerElementRef?.current ?? event.currentTarget;
     const open = store.select("open");
     const preserve = typeof stickIfOpen === "function" ? stickIfOpen() : stickIfOpen;
+    const openType = store.context.openEvent?.type;
     // Single-anchor comboboxes can be positioned on the input even when a trigger is pressed.
     const inactiveTrigger =
       !singleAnchor && trigger != null && store.select("anchorElement") !== trigger;
@@ -70,7 +97,7 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
       !open ||
       !toggle ||
       inactiveTrigger ||
-      (preserve && store.context.openEvent?.type === "pointerenter");
+      (preserve && (openType === "pointerenter" || openType === "pointermove"));
     const details = createChangeEventDetails(reason, event.nativeEvent, trigger ?? undefined);
     timeout.clear();
     if (nextOpen && touchOpenDelay > 0) {
@@ -88,7 +115,10 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
         );
         body.replace(
           "return",
-          "return React.useMemo(() => (enabled ? { reference: { onClick } } : {}), [enabled, onClick]);",
+          `return React.useMemo(
+    () => (enabled ? { reference: ignoreMouse ? { onPointerDown, onPointerCancel, onClick } : { onClick } } : {}),
+    [enabled, ignoreMouse, onClick, onPointerCancel, onPointerDown],
+  );`,
         );
       }
     });

@@ -14,6 +14,7 @@ function collectionSourceEdits({
   hostRoles = [],
   contextButton = false,
   nativeBrowserFixture = false,
+  nativeBrowserPress = () => true,
   customItemText = false,
   nativeBackdropSiblings = false,
   nativeTimers = false,
@@ -570,7 +571,12 @@ function collectionSourceEdits({
           (part) => ts.isVariableStatement(part) || ts.isCallExpression(part),
         )) {
           if (ts.isCallExpression(node)) {
-            if (callName(node.expression) !== "user.click" || node.arguments.length !== 2) continue;
+            if (
+              callName(node.expression) !== "user.click" ||
+              node.arguments.length !== 2 ||
+              !nativeBrowserPress(test)
+            )
+              continue;
             const [target, options] = node.arguments;
             if (!ts.isObjectLiteralExpression(options) || options.properties.length !== 1) continue;
             const [delay] = options.properties;

@@ -12,6 +12,7 @@ import {
 } from "../../utils/popups/viewport/nativeListViewport.native";
 import type { SelectStore } from "../store";
 import { nativeSelectPointerIndex } from "./nativeSelect.native";
+import { getNativeSelectViewportGrowth } from "./useNativeSelectAlignment.native";
 
 type Viewport = {
   scrollBy: (direction: "up" | "down") => void;
@@ -113,15 +114,29 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     const { height, content } = viewport.metrics();
     if (!item || !height || !content) return;
     const node = viewport.node;
-    revealNativeListItem(
-      viewport,
-      item,
-      () => node === viewport.node && store.select("open") && currentItem() === item,
-      () => {
-        initialReveal.current = true;
-        needsReveal.current = false;
-      },
-    );
+    const isCurrent = () => node === viewport.node && store.select("open") && currentItem() === item;
+    const reveal = () => revealNativeListItem(viewport, item, isCurrent, () => {
+      initialReveal.current = true;
+      needsReveal.current = false;
+    });
+    const grow = part === "popup" ? getNativeSelectViewportGrowth(store) : undefined;
+    if (!grow) {
+      reveal();
+      return;
+    }
+    const offset = viewport.metrics().offset;
+    void Promise.all([measure(node), measure(item)]).then(([bounds, target]) => {
+      if (!isCurrent() || offset !== viewport.metrics().offset) return;
+      if (bounds && target && target.y >= bounds.y && target.height > 0) {
+        const requiredHeight = target.y - bounds.y + target.height;
+        if (
+          requiredHeight > bounds.height &&
+          offset + requiredHeight <= viewport.metrics().content + 1 &&
+          grow(requiredHeight, bounds.height)
+        ) return;
+      }
+      reveal();
+    });
   });
 
   React.useLayoutEffect(() => {

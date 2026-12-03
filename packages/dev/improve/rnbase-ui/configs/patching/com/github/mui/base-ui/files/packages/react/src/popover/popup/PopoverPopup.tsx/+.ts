@@ -53,6 +53,45 @@ export default definePatch({
     addNativePopupEnter(overlay);
     addNativePopupRemovalFocus(overlay, "usePopoverRootContext");
     addAfter(
+      importFrom("../../utils/popups/focus/FloatingFocusManager"),
+      `
+import { Platform } from 'react-native';
+import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';
+import { getNativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
+import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';`,
+    );
+    addAfter(
+      one("const disabled = store.useState('disabled');"),
+      `
+  const destination = React.useContext(NativePortalDestinationContext);
+  const focusedWithin = React.useRef(false);
+  React.useLayoutEffect(() => {
+    focusedWithin.current = false;
+    if (Platform.OS !== 'android' || !destination || !open || disabled || modal !== false ||
+        openReason === REASONS.triggerHover) {
+      return undefined;
+    }
+    return destination.subscribeToUnderlayFocus((event) => {
+      const target = getNativeFocusTarget(event.target) as unknown as Element | null;
+      if (!target || !store.select('open')) {
+        return;
+      }
+      // Backward traversal can move onto the trigger before leaving the owner.
+      const onTrigger = store.context.triggerElements.hasMatchingElement(
+        (trigger) => trigger === target || trigger.contains?.(target),
+      );
+      if (focusedWithin.current && !onTrigger) {
+        focusedWithin.current = false;
+        store.setOpen(
+          false,
+          createChangeEventDetails(REASONS.focusOut, event.nativeEvent as unknown as FocusEvent),
+        );
+      }
+    });
+  }, [destination, disabled, modal, open, openReason, store]);`,
+    );
+    addAfter(pair("role", "'dialog'"), ",\n        onFocus() { focusedWithin.current = true; }");
+    addAfter(
       importFrom("../../internals/useRenderElement"),
       "\nimport { useRenderedId } from '../../internals/resolveRenderedId';",
     );
@@ -107,6 +146,10 @@ export default definePatch({
       "Popover focus manager",
     );
     addAfter(focusManager.field("name")!, " restorePreviousTrigger");
+    addAfter(
+      focusManager.field("name")!,
+      " preserveFocusOnFocusOut={Platform.OS === 'android' && finalFocus === undefined}",
+    );
     replace(
       "isHTMLElement(activeTriggerElement) ? activeTriggerElement : undefined",
       "activeTriggerElement ?? undefined",

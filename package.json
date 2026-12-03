@@ -13,6 +13,7 @@
     "test:rn:host": "vp run @-/dev.improve.rnbase-ui.testing.host#test",
     "test:rn:native": "vp run @-/dev.improve.rnbase-ui.testing.native#test",
     "test:rn:native-conformance": "vp run @-/dev.improve.rnbase-ui.testing.native-conformance#test",
+    "test:rn:native-e2e": "vp run @-/dev.improve.rnbase-ui.testing.native-conformance#test:e2e",
     "test:rn:web": "vp run @-/dev.improve.rnbase-ui.testing.web#test:jsdom",
     "test:rn:browser": "vp run @-/dev.improve.rnbase-ui.testing.web#test:browser",
     "test:rn:types": "vp run @-/dev.improve.rnbase-ui.testing.web#test:types",

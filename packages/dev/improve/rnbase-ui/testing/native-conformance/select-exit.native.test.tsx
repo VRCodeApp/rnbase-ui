@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Select } from "@rnbase-ui/react/select";
-import { act, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 
 const { queryNativeRole, renderFixture } = require("#fixture");
 const {
@@ -67,7 +67,9 @@ type FilteredProps = {
   actionsRef?: React.RefObject<Select.Root.Actions | null>;
   defaultValue?: string;
   filtered?: typeof items;
+  modal?: boolean;
   onItemHighlighted?: Select.Root.Props<string>["onItemHighlighted"];
+  onValueChange?: Select.Root.Props<string>["onValueChange"];
   provider?: Select.FilterProvider.Props;
 };
 
@@ -75,7 +77,9 @@ function Filtered({
   actionsRef,
   defaultValue,
   filtered = items,
+  modal = false,
   onItemHighlighted,
+  onValueChange,
   provider,
 }: FilteredProps) {
   return (
@@ -83,9 +87,10 @@ function Filtered({
       <Select.Root
         defaultValue={defaultValue}
         items={filtered}
-        modal={false}
+        modal={modal}
         actionsRef={actionsRef}
         onItemHighlighted={onItemHighlighted}
+        onValueChange={onValueChange}
         onOpenChange={(open, details) => {
           if (!open) details.preventUnmountOnClose();
         }}
@@ -122,6 +127,41 @@ function Filtered({
 }
 
 describe("<Select.FilterProvider><Select.Root/></Select.FilterProvider>", () => {
+  describe("typing on the closed trigger", () => {
+    it("does not select a matching item when typing in the input while it animates out", async () => {
+      const actionsRef = React.createRef<Select.Root.Actions>();
+      const onValueChange = jest.fn();
+      const { user } = await renderSelectKeyboardFixture(
+        renderFixture,
+        <Filtered actionsRef={actionsRef} modal onValueChange={onValueChange} />,
+      );
+      await mouseOpen(user);
+      const input = host("input");
+      const edit = (editor: ReturnType<typeof host>) =>
+        fireEvent(editor, "change", { nativeEvent: { text: "j", eventCount: 1, target: 0 } });
+      expect(options().map(({ props }) => props.accessibilityLabel)).toContain("Japan");
+
+      await selectKeyboard("{Escape}");
+      expect(host("popup")).toHaveProp("data-ending-style", "");
+      expectSelectKeyboardFocus(host("trigger"));
+      await edit(input);
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(input).toHaveProp("value", "");
+      expect(host("popup")).toHaveProp("data-ending-style", "");
+      await act(() => actionsRef.current?.unmount());
+      expect(queryNativeRole("queryByRole", "dialog")).toBeNull();
+
+      await mouseOpen(user);
+      await edit(host("input"));
+      expect(host("input")).toHaveProp("value", "j");
+      await user.press(host("jp"));
+      expect(onValueChange.mock.calls).toEqual([
+        ["jp", expect.objectContaining({ reason: "item-press" })],
+      ]);
+    });
+  });
+
   describe("closing", () => {
     it("opens at the selected option when reopened during the exit animation", async () => {
       const { user } = await renderSelectKeyboardFixture(

@@ -67,9 +67,18 @@ export default definePatch({
         "const dynamicReturnFocus = submenuRootContext?.getReturnElement ?? parentVirtualFocusRef;",
       ),
       `
-  const nativeReturnFocus = virtualFocus && submenuRootContext?.getReturnElement
+  const nativeReturnFocus = parent.type === 'menu' && dynamicReturnFocus
     ? () => {
-        const target = submenuRootContext.getReturnElement?.();
+        // A tree close can retain the parent's popup while its input is already leaving.
+        if (!parent.store.select('open')) {
+          return false;
+        }
+        const target = typeof dynamicReturnFocus === 'function'
+          ? dynamicReturnFocus()
+          : dynamicReturnFocus.current;
+        if (!virtualFocus) {
+          return target;
+        }
         const focused = currentNativeFocus();
         const popup = store.context.popupRef.current;
         if (focused && focused !== target && focused !== popup && !popup?.contains?.(focused)) {
@@ -84,11 +93,13 @@ export default definePatch({
       `
   const secondaryContextPress = isContextMenu && (store.context.openEvent as MouseEvent | undefined)?.button === 2;
   const focusPopupOnPointerOpen = secondaryContextPress ||
-    ((parent.type === undefined || parent.type === 'menubar') && openMethod === 'mouse');`,
+    ((parent.type === undefined || parent.type === 'menubar') && openMethod === 'mouse');
+  const focusMenuOnInitialOpen = !virtualFocus && parent.type === undefined &&
+    openMethod === null && initialFocusProp === undefined;`,
     );
     replace(
       "initialFocusProp === undefined && listElement && parent.type !== 'menu'",
-      "initialFocusProp === undefined && (listElement || focusPopupOnPointerOpen) && parent.type !== 'menu'",
+      "initialFocusProp === undefined && (listElement || focusPopupOnPointerOpen || focusMenuOnInitialOpen) && parent.type !== 'menu'",
     );
     replace(
       "return listElement;",
@@ -100,14 +111,16 @@ export default definePatch({
       startPos,
       endPos: startPos,
       insertedText:
-        "focusable: focusPopupOnPointerOpen && !listElement ? true : undefined,\n        ",
+        "focusable: (focusPopupOnPointerOpen || focusMenuOnInitialOpen) && !listElement ? true : undefined,\n        ",
     });
     after(
       find("const listElement = store.useState('listElement');"),
       `
   useNativeMenuDefaultInitialFocus(
     store,
-    initialFocusProp === undefined || initialFocusProp === true,
+    initialFocusProp === true ||
+      (initialFocusProp === undefined &&
+        (parent.type !== 'menu' || lastOpenChangeReason !== REASONS.triggerHover)),
     parent.type === undefined && openMethod === null && initialFocusProp === undefined,
   );`,
     );
@@ -120,6 +133,7 @@ export default definePatch({
       `
 import { TextInput } from 'react-native';
 import { refocusOwner } from '../../filter-dropdown/utils/refocusOwner';
+import { nativeMenuHoverParents } from '../input/nativeMenuInput.native';
 import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
     );
     after(
@@ -135,8 +149,7 @@ import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/pop
   }
 
   function focusHoveredFilterInput(event: React.PointerEvent<HTMLDivElement>) {
-    if (!open || !virtualFocus || parent.type !== 'menu' ||
-        lastOpenChangeReason !== REASONS.triggerHover || event.nativeEvent.pointerType !== 'mouse') {
+    if (!open || !virtualFocus || event.nativeEvent.pointerType !== 'mouse') {
       return;
     }
     const input = store.context.virtualFocusRef?.current;
@@ -147,7 +160,13 @@ import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/pop
       return;
     }
     const focused = currentNativeFocus();
-    if (focused !== input && !popup.contains?.(focused)) {
+    if (focused === input || popup.contains?.(focused)) {
+      return;
+    }
+    if (focused && nativeMenuHoverParents.get(focused) === store) {
+      refocusOwner(input);
+    } else if (parent.type === 'menu' && lastOpenChangeReason === REASONS.triggerHover) {
+      nativeMenuHoverParents.set(input, parent.store);
       refocusOwner(input);
     }
   }`,

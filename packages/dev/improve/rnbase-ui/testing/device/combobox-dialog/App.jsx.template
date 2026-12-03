@@ -1,0 +1,188 @@
+import React from "react";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Dialog } from "@rnbase-ui/react/dialog";
+
+const source = "__RNBASE_SOURCE_FINGERPRINT__";
+const cases = [
+  { multiple: false, query: "" },
+  { multiple: false, query: "Ba" },
+  { multiple: true, query: "" },
+  { multiple: true, query: "Ba" },
+];
+const items = ["Apple", "Banana"];
+
+function record(event, details) {
+  console.log("[combobox-dialog-device] " + JSON.stringify({ event, ...details }));
+}
+
+function Button({ id, onPress, children }) {
+  return (
+    <Pressable accessibilityRole="button" testID={id} onPress={onPress} style={styles.button}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+function Scenario({ index }) {
+  const { multiple, query } = cases[index];
+  const [open, setOpen] = React.useState(false);
+  const [status, setStatus] = React.useState("Awaiting open");
+  const [queryStatus, setQueryStatus] = React.useState("Empty editor");
+  const editor = React.useRef(null);
+  const popup = React.useRef(null);
+  const trigger = React.useRef(null);
+  const triggerPress = React.useRef(null);
+  const done = React.useRef(null);
+  const previousEditor = React.useRef(null);
+  const cycle = React.useRef(0);
+  const request = React.useRef("none");
+  const positiveTimer = React.useRef(null);
+
+  React.useEffect(() => {
+    const send = AccessibilityInfo.sendAccessibilityEvent;
+    AccessibilityInfo.sendAccessibilityEvent = (host, type) => {
+      if (type === "focus") {
+        const target = host === popup.current ? "popup"
+          : host === editor.current ? "editor"
+          : host === trigger.current ? "trigger" : "other";
+        if (target === "popup" || target === "editor") request.current = target;
+        record("accessibility-request", { index, cycle: cycle.current, target });
+      }
+      return send(host, type);
+    };
+    return () => {
+      clearTimeout(positiveTimer.current);
+      AccessibilityInfo.sendAccessibilityEvent = send;
+    };
+  }, [index]);
+
+  const sample = React.useCallback((phase) => {
+    const host = editor.current;
+    const inputFocused = host?.isFocused() === true;
+    const registryMatch = host != null && TextInput.State.currentlyFocusedInput() === host;
+    const retainedHost = previousEditor.current === host;
+    if (phase === "initial") previousEditor.current = host;
+    record("focus-sample", {
+      index, cycle: cycle.current, phase, inputFocused, registryMatch, retainedHost,
+      request: request.current,
+    });
+    setStatus(
+      phase + " | request " + request.current + " | editor " + (inputFocused ? "focused" : "idle") +
+      " | registry " + (registryMatch ? "match" : "empty"),
+    );
+  }, [index]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => sample("initial"), 200);
+    return () => clearTimeout(timer);
+  }, [open, sample]);
+
+  function acceptDialog(next, details) {
+    if (next) {
+      cycle.current += 1;
+      request.current = "none";
+    }
+    record("dialog-open-change", {
+      index, cycle: cycle.current, open: next, reason: details.reason,
+      originMatches: details.event === (next ? triggerPress.current : done.current),
+      triggerMatches: next && details.trigger === trigger.current,
+    });
+    setOpen(next);
+  }
+
+  function focusControl() {
+    record("editor-focus-command", { index, cycle: cycle.current, target: "editor" });
+    editor.current?.focus();
+    clearTimeout(positiveTimer.current);
+    positiveTimer.current = setTimeout(() => sample("positive"), 140);
+  }
+
+  return (
+    <Combobox.Root
+      inline
+      multiple={multiple}
+      items={items}
+      open={open}
+      onOpenChange={setOpen}
+      onValueChange={(value, details) => {
+        record("selection", { index, cycle: cycle.current, value, reason: details.reason });
+        setOpen(false);
+      }}
+    >
+      <Dialog.Root open={open} onOpenChange={acceptDialog}>
+        <Dialog.Trigger
+          testID="open-dialog"
+          ref={trigger}
+          onClick={(event) => { triggerPress.current = event.nativeEvent; }}
+          style={styles.button}
+        >
+          Open retained dialog
+        </Dialog.Trigger>
+        <Dialog.Portal keepMounted>
+          <Dialog.Popup ref={popup} aria-label="Fruit chooser" style={styles.popup}>
+            <Text>Row {index + 1} expected query {query || "empty"}</Text>
+            <Text testID="focus-status">{status}</Text>
+            <Text testID="query-status">{queryStatus}</Text>
+            <Combobox.Input
+              testID="fruit-editor"
+              aria-label="Fruit editor"
+              ref={editor}
+              onFocus={(event) => record("editor-focus", {
+                index, cycle: cycle.current, hostFocused: editor.current?.isFocused() === true,
+                eventType: event.type,
+              })}
+              onBlur={() => record("editor-blur", { index, cycle: cycle.current })}
+              onChangeText={(text) => {
+                setQueryStatus(text ? "Editor " + text : "Empty editor");
+                record("editor-text", { index, cycle: cycle.current, text });
+              }}
+              style={styles.editor}
+            />
+            <Button id="focus-positive" onPress={focusControl}>Focus editor explicitly</Button>
+            <Combobox.List>
+              {(item) => (
+                <Combobox.Item key={item} value={item} testID={"option-" + item} style={styles.button}>
+                  {item}
+                </Combobox.Item>
+              )}
+            </Combobox.List>
+            <Dialog.Close
+              testID="done"
+              onClick={(event) => { done.current = event.nativeEvent; }}
+              style={styles.button}
+            >
+              Done
+            </Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </Combobox.Root>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  React.useEffect(() => record("source", { source }), []);
+  return (
+    <View style={styles.page}>
+      <Text>Retained Combobox Dialog</Text>
+      <Text testID="source-fingerprint">{source}</Text>
+      {cases.map(({ multiple, query }, row) => (
+        <Button id={"case-" + row} key={row} onPress={() => setIndex(row)}>
+          {multiple ? "Multiple" : "Single"} with {query || "empty query"}
+        </Button>
+      ))}
+      <Text testID="selected-case">Row {index + 1}</Text>
+      <Scenario key={index} index={index} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: "white", paddingTop: 70, paddingHorizontal: 20, gap: 9 },
+  popup: { marginTop: 70, marginHorizontal: 15, padding: 14, gap: 6, backgroundColor: "white" },
+  button: { backgroundColor: "#e9f2ff", padding: 10, borderRadius: 5, minHeight: 38 },
+  editor: { borderWidth: 1, padding: 10, minHeight: 36, color: "#14243a" },
+});

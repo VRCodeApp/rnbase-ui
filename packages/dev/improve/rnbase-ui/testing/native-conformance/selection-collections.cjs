@@ -14,17 +14,24 @@ const {
 } = require("#combobox-portable");
 const {
   menuKeyboardCases,
+  menuRootAccessibilityCases,
+  menuSubmenuAccessibilityCases,
+  filterPlainTabBoundary,
+  menuRetainedQueryCases,
   menuFilteredItemCases,
   menuDetachedCases,
   menuSubmenuTriggerCases,
   menuPopupLabelCase,
   menuPopupFinalFocus,
+  menuPopupBoundaryCases,
+  filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
-  filterPointerSubmenuCases,
+  filterNativePointerCases,
   filterRestoreMatrix,
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,
   menuScopingKeyboardCases,
+  menuRetainedScopingCases,
   menuSubmenuKeyboardCases,
   menuSubmenuPointerCases,
   menuItemKeyboardCases,
@@ -35,6 +42,8 @@ const {
   triggerPointerCancellation,
   menuTriggerTimers,
   menuInitialHighlightCases,
+  initialScreenReader,
+  initialTouch,
   menuRovingCases,
   menuListKeyboardCases,
   menuPositionerCases,
@@ -50,15 +59,23 @@ const {
 } = require("#menu-keyboard-source");
 
 const selectScrollPath = "select/scroll-arrow/SelectScrollArrow.test.tsx";
+const retainedComboboxDialogTitle =
+  '<Combobox.Root /> › dialog pattern › clears the highlight when a keepMounted dialog closes (multiple=%s, query="%s")';
 
 function withMenuKeyboard(options) {
   const base = collectionSourceEdits(options);
-  return (...args) => [...base(...args), ...menuKeyboardEdits(...args)];
+  return (...args) => {
+    const collection = base(...args);
+    const [setup, ...keyboard] = menuKeyboardEdits(...args);
+    // Register the mock Android view manager before the collection fixture loads PortalHost.
+    return setup ? [setup, ...collection, ...keyboard] : collection;
+  };
 }
 
 const behaviorCases = {
   "menu/store/MenuStore.test.ts": { sourceEdits: menuStoreSourceEdits },
   "menu/utils/menuTreeEvents.test.ts": { sourceEdits: menuStoreSourceEdits },
+  "select/store.test.tsx": selectFollowup.storeBehavior,
   "combobox/items/createItems.test.tsx": {
     portable: true,
     preserveTypingFocus: true,
@@ -83,6 +100,12 @@ const behaviorCases = {
   },
   "combobox/root/ComboboxRoot.test.tsx": {
     portable: true,
+    exactParameterTitles(_node, title) {
+      if (title !== retainedComboboxDialogTitle) return undefined;
+      return [false, true].flatMap((multiple) =>
+        ["", "Ba"].map((query) => title.replace("%s", String(multiple)).replace("%s", query)),
+      );
+    },
     preserveTypingFocus: true,
     nativeTextFocus: true,
     textInputValueNames: ["input"],
@@ -293,7 +316,7 @@ const behaviorCases = {
       searchbox: true,
       hiddenClear: true,
       fixtureRef: true,
-      nativeHover: (test) => !filterPointerSubmenuCases.includes(testName(test)),
+      nativeHover: (test) => !filterNativePointerCases.includes(testName(test)),
       hostRoles: ["status"],
       visibleGroupLabels: ["Empty section"],
       measuredCases: [
@@ -439,6 +462,17 @@ const selectFilterListFocusCases = [
     `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
 );
 const collectionCaseOptions = {
+  "menu/filter-root/MenuFilterParts.test.tsx": {
+    sourceEdits(source, path, wanted) {
+      const screen = source.statements.find(
+        (node) => node.moduleSpecifier?.text === "@testing-library/react",
+      ).moduleSpecifier;
+      return [
+        [screen.getStart(source), screen.end, '"@testing-library/react-native"'],
+        ...collectionSourceEdits({ hiddenClear: true })(source, path, wanted),
+      ];
+    },
+  },
   "autocomplete/root/AutocompleteRoot.test.tsx": {
     omitSetup: ["beforeEach", "clock.withFakeTimers"],
     sourceEdits: collectionSourceEdits({ nativeTimers: true, nativeHover: true }),
@@ -539,6 +573,9 @@ const collectionCaseOptions = {
     omitDeclarations: ["pressLikeIOSVoiceOver"],
     sourceEdits: withMenuKeyboard({ searchbox: true, nativeHover: true }),
   },
+  "menu/filter-root/MenuFilterPopup.test.tsx": {
+    sourceEdits: withMenuKeyboard({ searchbox: true }),
+  },
   "menu/portal/MenuPortal.test.tsx": {
     sourceEdits: collectionSourceEdits({ nativePortalContainers: ["container"] }),
   },
@@ -564,6 +601,10 @@ const collectionCaseOptions = {
   },
   "menu/filter-submenu-root/MenuFilterSubmenuRoot.pointerFocus.test.tsx": {
     omitSetup: ["beforeEach"],
+    sourceEdits: withMenuKeyboard({ searchbox: true }),
+  },
+  "menu/submenu-trigger/MenuSubmenuTrigger.screenReaderPress.test.tsx": {
+    omitDeclarations: ["fireScreenReaderMouseDown", "waitForFrames"],
     sourceEdits: withMenuKeyboard({ searchbox: true }),
   },
   "menu/item/MenuItem.test.tsx": {
@@ -593,6 +634,7 @@ const collectionCaseOptions = {
   "menubar/Menubar.test.tsx": {
     sourceEdits: withMenuKeyboard({
       nativeBrowserFixture: true,
+      nativeBrowserPress: (test) => !menubarNestedPointerCases.includes(testName(test)),
       nativeHover: (test) => !menubarNestedPointerCases.includes(testName(test)),
       searchbox: true,
     }),
@@ -919,8 +961,10 @@ const additionalCollectionCases = {
   "menu/filter-root/MenuFilterParts.test.tsx": [
     "Menu filter parts conformance › throws when Trigger is rendered without a root or handle",
     "Menu filter parts conformance › throws when <Menu.%s> is rendered without a filter provider",
+    "Menu filter parts conformance › excludes Clear from the tab order and accessibility tree",
   ],
   "menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx": menuInitialHighlightCases,
+  "menu/filter-root/MenuFilterPopup.test.tsx": [filterPopupCloseKeyMatrix],
   "menu/filter-root/MenuFilterRoot.scoping.test.tsx": [
     ...menuScopingKeyboardCases,
     "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › supports a controlled query",
@@ -981,6 +1025,8 @@ const additionalCollectionCases = {
     "<Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › prop: value › renders the controlled query and reports changes",
   ],
   "menu/filter-submenu-root/MenuFilterSubmenuRoot.pointerFocus.test.tsx": menuSubmenuPointerCases,
+  "menu/submenu-trigger/MenuSubmenuTrigger.screenReaderPress.test.tsx":
+    menuSubmenuAccessibilityCases,
   "menu/group/MenuGroup.test.tsx": ["<Menu.Group /> › renders a div with the `group` role"],
   "menu/item/MenuItem.test.tsx": [
     ...menuItemKeyboardCases,
@@ -998,6 +1044,7 @@ const additionalCollectionCases = {
   "menu/popup/MenuPopup.test.tsx": [
     menuPopupLabelCase,
     menuPopupFinalFocus,
+    ...menuPopupBoundaryCases,
     "<Menu.Popup /> › throws when rendered outside Menu.Positioner",
     "<Menu.Popup /> › uses an aria-label instead of the trigger label",
   ],
@@ -1281,6 +1328,50 @@ const inactiveNonNativeChipTitle =
 const conditionalChipEditorTitle =
   "<Combobox.Chip /> › interaction behavior › focuses a conditional input when reopening from a chip with %s";
 
+const comboboxEditorBoundaryCases = {
+  "combobox/input/ComboboxInput.test.tsx": {
+    "<Combobox.Input /> › prop: readOnly › should open popup when readOnly":
+      "The readonly native editor opens the list on press. The list's browser aria-readonly attribute has no native equivalent.",
+    ...Object.fromEntries(
+      [
+        "closes the popup when tabbing out",
+        "removes the last chip after leaving a chip and tabbing back to the input",
+        "removes the last chip after tabbing from a chip back to the input",
+        "focuses the last chip with ArrowLeft after tabbing from a chip back to the input",
+      ].map((title) => [
+        `<Combobox.Input /> › interaction behavior › ${title}`,
+        "The renderer delivers the key, models focus traversal, and observes native focus and selection or dismissal effects. Physical Tab delivery and traversal remain unverified.",
+      ]),
+    ),
+  },
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › prop: readOnly › should not submit the form with Enter on a highlighted item when readOnly":
+      "The renderer delivers Enter and submitEditing to the native editor and observes the Form callback. Physical Enter delivery remains unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › should handle readOnly state with chips":
+      "The renderer verifies the native non-editable input and inert removal control. The DOM chip aria-readonly attribute has no stock Native View equivalent.",
+    ...Object.fromEntries(
+      [
+        "bubbles Escape key when rendered inline without Positioner/Popup",
+        "bubbles Escape key when list is empty and popup hidden with CSS",
+        "does not bubble Escape key when Empty component is present",
+      ].map((title) => [
+        `<Combobox.Root /> › keyboard interaction › ${title}`,
+        "The renderer delivers Escape through the mounted native key handlers and observes actual propagation and dismissal. Physical key delivery remains unverified.",
+      ]),
+    ),
+  },
+};
+
+const comboboxInterruptedSelectionCases = [
+  "input inside popup composition › selects with the keyboard, restores focus, and resets the query on reopen",
+  "input inside popup composition › clears a single-select query and restores the selection when reopening during the close animation",
+  "input inside popup composition › preserves a typed query when input reopens single-select during the close animation",
+  "reopening during the close animation › shows every item when a controlled reopen interrupts a canceled mirrored-selection clear",
+  "reopening during the close animation › opens blank when the input only mirrors the selection (single, input inside popup)",
+  "reopening during the close animation › keeps an input value set in the same batch as a controlled reopen (input inside popup)",
+  "reopening during the close animation › shows every item when selection reopens the popup",
+].map((title) => `<Combobox.Root /> › ${title}`);
+
 const comboboxTriggerAnchorCases = {
   "combobox/positioner/ComboboxPositioner.test.tsx": {
     "<Combobox.Positioner /> › default anchor › uses the input when input group is absent":
@@ -1334,8 +1425,255 @@ const menuIndicatorExitCases = [
 ];
 const menuIndicatorInterruption =
   "cancels an interrupted indicator exit and ignores its obsolete completion";
+const comboboxMultipleRestorationCases = {
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › selection behavior › multiple › opens with an empty input and highlights the first selected item (input inside popup)":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › restores the anchor rather than the toggled item when deselecting while filtering":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › restores the highlight to the first selected item when clearing (input inside popup)":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › keeps the popup open and highlights the newly selected item after clearing its query":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › keeps the toggled item highlighted when deselecting a selected item":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › clears the highlight when filtering deselects the only selected item":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › clears a closing query and restores the first selected item on reopen":
+      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › single › does not navigate kept-mounted items while controlled closed":
+      "The renderer retains the native list and observes the visible options, active-descendant relationship and highlight callbacks. The private activeIndex probe and physical text delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › single › consumes a query-clear restore when the selected item is absent":
+      "The renderer retains the native list and observes the visible options, active-descendant relationship and highlight callbacks. The private activeIndex probe and physical text delivery remain unverified.",
+  },
+};
+
+const comboboxPointerBoundaryCases = {
+  "combobox/chips/ComboboxChips.test.tsx": {
+    "<Combobox.Chips /> › focuses the input when clicking anywhere in the Chips area":
+      "The renderer observes focus through mounted native hosts and dispatches a press. DOM mousedown and physical focus delivery remain unverified.",
+    "<Combobox.Chips /> › does not focus the input when pressing content in a nested React portal":
+      "The renderer dispatches an actual press in the native portal tree and observes editor focus and list state. Physical pointer delivery remains unverified.",
+    "<Combobox.Chips /> › lets onMouseDown prevent the built-in focus and open behavior":
+      "The native onClick callback cancels the translated press, and the mounted input receives no focus command. DOM mousedown delivery remains outside the native assertion.",
+    "<Combobox.Chips /> › lets nested chip onMouseDown prevent the built-in focus and open behavior":
+      "The renderer delivers the translated child press and passes the same canceled public event to the parent press handler. Physical responder routing and DOM mousedown delivery remain unverified.",
+    "<Combobox.Chips /> › lets nested chip onContextMenu call preventBaseUIHandler":
+      "The mounted native host handler makes the callback event preventable. Physical context-menu delivery remains unverified.",
+    "<Combobox.Chips /> › opens and focuses an input rendered inside the popup when the chips area is pressed":
+      "The renderer routes a native mouse pointer and press, then observes the focus command on the input mounted inside the dialog. Physical pointer and focus delivery remain unverified.",
+  },
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › dismisses the popup when clicking a plain wrapper around the input":
+      "The native portal host receives the full touch sequence from the plain wrapper. Physical touch delivery remains unverified.",
+    "<Combobox.Root /> › does not dismiss when pressing portalled content inside the popup but outside the list":
+      "The renderer dispatches the touch sequence to portalled content outside the list and observes popup and callback state. Physical touch delivery remains unverified.",
+    "<Combobox.Root /> › does not navigate the list with arrow keys from portalled controls inside the popup":
+      "The native active option, active-descendant relationship and callback report the unchanged highlight. The private browser probe and physical key delivery remain unverified.",
+    "<Combobox.Root /> › prop: onItemHighlighted › passes native mouse and pointer events for pointer highlights":
+      "The renderer checks the original native payload by identity for pointer move and leave. Browser MouseEvent and PointerEvent classes and physical delivery remain unverified.",
+    "<Combobox.Root /> › prop: onItemHighlighted › reports no keyboard reason when the clear button clears the highlight":
+      "The renderer checks the exact native press event type and none reason. The browser click event class and physical delivery remain unverified.",
+  },
+  "combobox/input/ComboboxInput.test.tsx": {
+    "<Combobox.Input /> › interaction behavior › treats a null selectionStart as the beginning of a custom input":
+      "The native numeric TextInput has no selection notification before ArrowLeft. The renderer observes focus moving to the chip. DOM selectionStart and physical key or focus delivery remain unverified.",
+  },
+  "combobox/trigger/ComboboxTrigger.test.tsx": {
+    "<Combobox.Trigger /> › does not select when closed typeahead matches a sparse label without a value":
+      "The pinned sparse registry is seeded in the same public package's live context. The renderer observes the missing match and the next valid selection. Physical key and focus delivery remain unverified.",
+  },
+};
+
+const comboboxRootRetainedStateCases = {
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › selection behavior › single › registers selectedIndex before opening with a keepMounted portal (no items prop)":
+      null,
+    "<Combobox.Root /> › selection behavior › multiple › moves the anchor when the anchor item value changes":
+      null,
+    "<Combobox.Root /> › selection behavior › multiple › moves the anchor to the next selected item when the anchor item leaves the list":
+      null,
+    "<Combobox.Root /> › selection behavior › multiple › resets selectedIndex when clearing all selections while open":
+      "The renderer dispatches native focus and press events to the external clear control. Physical focus and pointer delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › re-syncs selectedIndex after an external controlled update when closing":
+      "The renderer dispatches native focus and press events to the external control before reopening. Physical outside-press and focus delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › clears selectedIndex when all values are removed externally while closed (no items prop)":
+      "The renderer dispatches Escape and a native press while closed, then checks the reopened option. Physical keyboard and pointer delivery remain unverified.",
+    "<Combobox.Root /> › prop: defaultOpen › mounts the popup on the first render": null,
+    "<Combobox.Root /> › prop: onOpenChange › ignores a request to open an open popup before anything is notified":
+      "The renderer observes the native input and the exact live interaction emitter counts. Physical editing and press delivery remain unverified.",
+    "<Combobox.Root /> › coverage edge cases › normalizes a controlled null value while closed in multiple mode":
+      null,
+    "<Combobox.Root /> › coverage edge cases › does not seed an initial highlight for an unmatched inline value":
+      null,
+    "<Combobox.Root /> › coverage edge cases › seeds the initial highlight for a matched inline value":
+      null,
+  },
+};
+
+const menuPositionerFile = "menu/positioner/MenuPositioner.test.tsx";
+const menuPositionerPlacementResiduals = {
+  "enables lazy flipping for a filter menu":
+    "The measured filter popup retains its flipped alignment after shrinking. The original spies on the browser positioning hook option.",
+  "collision avoidance › uses the dropdown default for a context menu":
+    "A secondary pointer activation opens the retained ContextMenu. At a constrained anchor the popup stays on its requested axis. The original observes the dropdown configuration object through a browser hook spy.",
+  "collision avoidance › uses the dropdown default for a menubar menu":
+    "The measured vertical Menubar popup keeps its requested axis when neither horizontal side can fit the entire popup. The original observes the dropdown configuration object through a browser hook spy.",
+  "collision avoidance › uses the popup default for a submenu":
+    "The measured submenu takes the available perpendicular placement when neither horizontal side fits. The original observes the popup configuration object through a browser hook spy.",
+  "collision avoidance › uses the collisionAvoidance prop over the default":
+    "The same measured submenu preserves its requested side and alignment with collision avoidance disabled. The original compares the configuration object's identity.",
+  "leaves lazy flipping off for a plain menu":
+    "The measured plain Menu flips back to the preferred side after shrinking. The original spies on the browser positioning hook option.",
+  "layout viewport › uses the layout viewport for a root context menu":
+    "Native shift uses the reported app window and respects an explicit clipping boundary with simulated overlay keyboard metrics. Browser pinch-zoom and actual OS window resizing are outside the renderer.",
+  "layout viewport › disables cross-axis shifting when side collision avoidance is flip":
+    "The measured root ContextMenu flips to the top instead of shifting from the bottom. The original spies on the browser shift middleware options.",
+  "layout viewport › preserves explicit context-menu placement and offsets":
+    "The native positioner resolves side and alignment offsets to measured coordinates. The original spies on the input options passed to the browser hook.",
+  "layout viewport › uses the visual viewport for a context menu submenu":
+    "The measured submenu avoids the simulated overlay keyboard. Browser visual viewport behavior and OS keyboard routing are outside the renderer.",
+};
+const menuPositionerNodeCases = [
+  "nodeOpenChange across popup families › fires while the positioner is mounted for a menu nested in a popover",
+  "nodeOpenChange across popup families › fires while the positioner is mounted for a menu with a popover nested in it",
+];
+
+const submenuTriggerPath = "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx";
+const submenuScreenReaderPath =
+  "menu/submenu-trigger/MenuSubmenuTrigger.screenReaderPress.test.tsx";
+const submenuScreenReaderCases = {
+  "toggles the submenu on repeated screen reader activation with the default `openOnHover`":
+    "The renderer dispatches the installed Android accessibility action and checks open, close and reopen. TalkBack and VoiceOver activation delivery are device behavior.",
+  "does not close the submenu on the trailing click of a screen reader press with `openOnHover={false}`":
+    "One registered Android action opens once. React Native Pressability ignores a trailing pointer-typed click. The browser's virtual mousedown and click pair uses a different event sequence.",
+  "opens on a screen reader press without waiting a frame":
+    "The submenu mounts from the registered native accessibility action before the test advances a frame. Device screen-reader cursor synchronization is outside this renderer run.",
+  "reports the trigger, not a pressed descendant, as the opener":
+    "The trigger's registered native action receives a composed event with the descendant as its target. The renderer checks the public callback's trigger host. Native accessibility actions are dispatched to the registered view.",
+  "ignores an ordinary mouse press with the default `openOnHover`":
+    "A small mouse pointer with an active button followed by native press release leaves the submenu closed. OS pointer and responder delivery are outside this renderer run.",
+  "opens a filterable submenu from a filterable parent and focuses its input":
+    "The renderer drives the installed accessibility action and records the child TextInput focus request and observed focus. Screen-reader cursor routing requires a device.",
+  "keeps focus in a kept-mounted filterable submenu opened by a screen reader press":
+    "The renderer observes the child TextInput retaining focus across queued frames after the accessibility action. Screen-reader cursor routing requires a device.",
+};
+const submenuTriggerRemainingCases = {
+  "keeps a hover-opened submenu open when pressing %s":
+    "The Enter and Space rows use native hover and the hardware-key fixture. Both preserve the popup and start with focus on the trigger. OS key delivery remains a device check.",
+  "keeps a submenu open on direct trigger focus but closes it on guard return":
+    "The renderer preserves the submenu on direct trigger focus and closes it through the native directional key handler. It records return focus and continuation to the next parent item. The DOM focus guard route is browser-specific.",
+  "sets tabIndex to 0 on the submenu trigger after opening the submenu with a keydown event":
+    "After the open key, the rendered trigger retains its native focusable flag. The original checks HTML tabIndex serialization.",
+  "prop: disabled › should warn when a disabled element is detected via render prop with JSX element":
+    "The exact diagnostic is checked on a rendered React Native Pressable. The browser case supplies an HTML button.",
+  "prop: disabled › warns without an owner stack when React cannot provide one":
+    "The exact diagnostic without an owner stack is checked on a rendered React Native Pressable. The browser case supplies an HTML button.",
+  "prop: disabled › does not inspect rendered disabled elements in production":
+    "The native Pressable render emits no production warning, matching the original console assertion. The browser case supplies an HTML button.",
+};
+const submenuTriggerSuite = "<Menu.SubmenuTrigger />";
+const submenuScreenReaderSuite = `${submenuTriggerSuite} with a screen reader press`;
+const submenuNativeFixture = "menu-submenu-trigger.native.test.tsx";
+const submenuFixtureTitles = Object.keys(submenuScreenReaderCases).map(
+  (title) => `${submenuScreenReaderSuite} › ${title}`,
+);
+const menuNativePartFile = "menu-native-parts.native.test.tsx";
+const menuNativeParts = {
+  "menu/item/MenuItem.test.tsx": [
+    {
+      title:
+        "<Menu.Item /> › native press focuses a $name item before mouseup and click without hover focus",
+      nativeTitle:
+        "<Menu.Item /> › primary mouse pointer down requests focus on a $name item before release and click",
+      remaining:
+        "Both upstream rows use native mouse pointer and Pressability events, and observe the item focus command before pointer up and click. Device mouse dispatch, actual host focus at both phases and DOM activeElement are outside the renderer.",
+    },
+  ],
+  "menu/link-item/MenuLinkItem.test.tsx": [
+    {
+      title:
+        "<Menu.LinkItem /> › rendering links › react-router <Link> activates with Enter and Space",
+      nativeTitle:
+        "<Menu.LinkItem /> › rendering links › a custom native link host requests navigation with Enter and Space",
+      remaining:
+        "A custom Pressable host requests the same four path transitions through mocked native Linking using absolute URLs. React Router's MemoryRouter, browser page rendering and OS hardware key or URL delivery remain unverified.",
+    },
+    {
+      title:
+        "<Menu.LinkItem /> › rendering links › does not navigate when Space is pressed during an active typeahead session",
+      remaining:
+        "The exact Item T sequence moves the renderer-observed focus and highlight to Item Two. Space makes no Linking request, with Enter as a positive control. Live hardware delivery and browser history mutation remain outside the fixture.",
+    },
+  ],
+  "menu/portal/MenuPortal.test.tsx": [
+    {
+      title:
+        "<Menu.Portal /> › prop: container › mounts and focuses an initially open menu inside an ancestor ref (controlled=$controlled, keepMounted=$keepMounted)",
+      remaining:
+        "All three upstream rows mount without StrictMode. The renderer observes PortalHost placement and the popup focus request after simulated measurement. DOM ancestry and physical initial focus are outside the fixture.",
+    },
+  ],
+  "menu/trigger/MenuTrigger.test.tsx": [
+    {
+      title: "<Menu.Trigger /> › removes the hover mouseup listener when unmounted before mouseup",
+      nativeTitle:
+        "<Menu.Trigger /> › removes pending native hover work when the open trigger unmounts",
+      remaining:
+        "An open native hover trigger is unmounted with its pointer-leave close timer pending. No late close request is delivered. Native hover has no document mouseup listener whose identity can be checked.",
+    },
+    {
+      title:
+        "<Menu.Trigger /> › impatient clicks with `openOnHover=true` › should keep the menu open when re-hovered and clicked within the patient threshold",
+      remaining:
+        "The fixture replays the 100 ms open delay, patient threshold, leave, reentry, pointer move and press with native host callbacks. Actual mouse movement and OS press delivery are outside the renderer.",
+    },
+    {
+      title: "<Menu.Trigger /> › does not have role prop inside a Popover",
+      nativeTitle: "<Menu.Trigger /> › uses the default native button semantics inside a Popover",
+      remaining:
+        "The native trigger inside Popover retains button semantics and toggles its expanded state. The presence or absence of a literal HTML role attribute and what a device screen reader announces are outside the renderer.",
+    },
+  ],
+};
+
+const comboboxDialogRetentionCases = {
+  "combobox/root/ComboboxRoot.test.tsx": {
+    [retainedComboboxDialogTitle]:
+      "The renderer verifies the default mouse focus command on the mounted editor and the exact selection and dismiss events across all rows. The native Modal recreates its editor host between opens. The separate iOS replay verifies the touch focus policy and physical first-responder positive controls.",
+    "<Combobox.Root /> › dialog pattern › clears the highlight when an inline list in an unbound dialog unmounts":
+      "The renderer delivers the mouse activation and keys and verifies the native default editor focus command. Physical non-touch delivery remains unverified.",
+  },
+};
+
+const comboboxEditorMountCases = {
+  "combobox/input/ComboboxInput.test.tsx": {
+    "<Combobox.Input /> › interaction behavior › closes on an empty composition update when input clicks do not open the popup":
+      "The native editor delivers committed text, and the same native payload reaches both input callbacks and the close callback. Physical IME composition phase delivery remains unverified.",
+    "<Combobox.Input /> › interaction behavior › clears the highlight on an empty composition update while staying open":
+      "The native committed text payload clears the active descendant and reports one highlight clear while the list stays open. Physical IME composition phase delivery remains unverified.",
+  },
+  "combobox/root/ComboboxRoot.test.tsx": {
+    "<Combobox.Root /> › prop: autoHighlight › highlights the first matching item after IME composition":
+      "The renderer delivers the native committed text notification and verifies its open callback and matching active descendant. The OS composition session remains unverified.",
+  },
+  "combobox/chip/ComboboxChip.test.tsx": {
+    "<Combobox.Chip /> › prop: disabled › should prevent keyboard navigation when disabled":
+      "The renderer issues the fixture focus request directly and delivers a key to the live disabled host. Physical focus and keyboard delivery remain unverified.",
+  },
+};
 
 const dedicatedCases = {
+  [submenuTriggerPath]: {
+    [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
+      (title) => `${submenuTriggerSuite} › ${title}`,
+    ),
+  },
+  [submenuScreenReaderPath]: {
+    [submenuNativeFixture]: submenuFixtureTitles.filter(
+      (title) => !menuSubmenuAccessibilityCases.includes(title),
+    ),
+  },
   [menuPopupEntryFile]: { "menu-popup-entry.native.test.tsx": menuPopupEntryCases },
   ...Object.fromEntries(
     menuIndicatorEntries.map(({ file, suite }) => [
@@ -1347,6 +1685,22 @@ const dedicatedCases = {
       },
     ]),
   ),
+  "combobox/chips/ComboboxChips.test.tsx": {
+    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
+      comboboxPointerBoundaryCases["combobox/chips/ComboboxChips.test.tsx"],
+    ),
+  },
+  "combobox/input/ComboboxInput.test.tsx": {
+    "combobox-editor-mounts.native.test.tsx": Object.keys(
+      comboboxEditorMountCases["combobox/input/ComboboxInput.test.tsx"],
+    ),
+    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
+      comboboxPointerBoundaryCases["combobox/input/ComboboxInput.test.tsx"],
+    ),
+    "combobox-editor-boundaries.native.test.tsx": Object.keys(
+      comboboxEditorBoundaryCases["combobox/input/ComboboxInput.test.tsx"],
+    ),
+  },
   "combobox/chip-remove/ComboboxChipRemove.test.tsx": {
     "combobox-chip-activation.native.test.tsx": [inactiveNonNativeChipTitle],
   },
@@ -1356,6 +1710,9 @@ const dedicatedCases = {
     ),
   },
   "combobox/trigger/ComboboxTrigger.test.tsx": {
+    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
+      comboboxPointerBoundaryCases["combobox/trigger/ComboboxTrigger.test.tsx"],
+    ),
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/trigger/ComboboxTrigger.test.tsx"],
     ),
@@ -1367,6 +1724,9 @@ const dedicatedCases = {
     "select-popup-lifecycle.native.test.tsx": selectPopupInstantCases,
   },
   "combobox/chip/ComboboxChip.test.tsx": {
+    "combobox-editor-mounts.native.test.tsx": Object.keys(
+      comboboxEditorMountCases["combobox/chip/ComboboxChip.test.tsx"],
+    ),
     "combobox-chip-activation.native.test.tsx": [conditionalChipEditorTitle],
     "combobox-chip-focus.native.test.tsx": [
       "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
@@ -1401,8 +1761,14 @@ const dedicatedCases = {
       "<Menu.Trigger /> › style hooks › keeps the data-popup-open attribute and handle.isOpen when a controlled close is vetoed",
     ],
   },
-  "menu/positioner/MenuPositioner.test.tsx": {
+  [menuPositionerFile]: {
+    "menu-positioner-node-events.native.test.tsx": menuPositionerNodeCases.map(
+      (title) => `<Menu.Positioner /> › ${title}`,
+    ),
     "menu-positioner-geometry.native.test.tsx": [
+      ...Object.keys(menuPositionerPlacementResiduals).map(
+        (title) => `<Menu.Positioner /> › ${title}`,
+      ),
       "<Menu.Positioner /> › prop: anchor › should be placed near the specified element when a ref is passed",
       "<Menu.Positioner /> › prop: anchor › should be placed near the specified element when an element is passed",
       "<Menu.Positioner /> › prop: anchor › should be placed near the specified element when a function returning an element is passed",
@@ -1447,6 +1813,25 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    "combobox-editor-mounts.native.test.tsx": Object.keys(
+      comboboxEditorMountCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
+    "combobox-dialog-retention.native.test.tsx": Object.keys(
+      comboboxDialogRetentionCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
+    "combobox-root-retained-state.native.test.tsx": Object.keys(
+      comboboxRootRetainedStateCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
+    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
+      comboboxPointerBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
+    "combobox-multiple-restoration.native.test.tsx": Object.keys(
+      comboboxMultipleRestorationCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
+    "combobox-editor-boundaries.native.test.tsx": Object.keys(
+      comboboxEditorBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
+    ),
+    "combobox-interrupted-selection.native.test.tsx": comboboxInterruptedSelectionCases,
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -1569,12 +1954,43 @@ for (const [path, fixtures] of Object.entries(selectFollowup.dedicatedCases)) {
   dedicatedCases[path] = { ...dedicatedCases[path], ...fixtures };
 }
 
+for (const [file, cases] of Object.entries(menuNativeParts)) {
+  dedicatedCases[file] = {
+    ...dedicatedCases[file],
+    [menuNativePartFile]: cases.map(({ title, nativeTitle }) => ({ title, nativeTitle })),
+  };
+}
+
 const nativeContracts = {
+  // The generated upstream tests own these mappings. Keep the separate native responder replays.
+  [submenuNativeFixture]: Object.fromEntries(
+    submenuFixtureTitles
+      .filter((title) => menuSubmenuAccessibilityCases.includes(title))
+      .map((title) => [title, 1]),
+  ),
+  [menuNativePartFile]: {
+    "opens a default native link once and respects a custom link's activation veto": 1,
+  },
+  "menubar-nested-pointer.native.test.tsx": Object.fromEntries(
+    ["mouse", "touch", "keyboard"].map((modality) => [
+      `honors closeOnClick on a Menubar submenu item activated by ${modality}`,
+      1,
+    ]),
+  ),
   "menu-indicator-exit.native.test.tsx": Object.fromEntries(
     menuIndicatorEntries.map(({ suite }) => [`${suite} › ${menuIndicatorInterruption}`, 1]),
   ),
+  "combobox-dialog-retention.native.test.tsx": {
+    "directs native touch initial focus to the Dialog popup": 1,
+  },
   "combobox-chip-activation.native.test.tsx": {
     "does not carry a canceled chip focus request into an external reopen": 1,
+  },
+  "select-alignment.native.test.tsx": {
+    "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › opens with a touch press after an unfinished mouse press": 1,
+  },
+  "select-focus-routing.native.test.tsx": {
+    "<Select.Popup /> › keeps text and navigation keys with an embedded native editor": 1,
   },
   "select-viewport.native.test.tsx": {
     "<Select.Root /> › dynamic items › resets a retained non-modal viewport after replacing its selected option": 1,
@@ -1636,7 +2052,33 @@ const nativeContracts = {
   },
 };
 
-const behaviorGaps = [...collectionBrowserGaps(), ...comboboxBrowserGaps];
+const behaviorGaps = [
+  ...collectionBrowserGaps(),
+  ...comboboxBrowserGaps,
+  {
+    file: `src/${submenuTriggerPath}`,
+    title: `${submenuTriggerSuite} › closes a submenu when its focus guard is in a shadow-root portal`,
+    status: "browser-only",
+    reason:
+      "Requires a DOM ShadowRoot portal and its focus guard, shadow-root activeElement, and focusout relatedTarget retargeting.",
+  },
+  {
+    file: "src/menu/trigger/MenuTrigger.test.tsx",
+    title:
+      "<Menu.Trigger /> › keeps a hover-opened menu open when mouseup lands outside the trigger DOM but within its bounds",
+    status: "browser-only",
+    reason:
+      "The assertion targets a synthetic document.body MouseEvent inside a getBoundingClientRect while bypassing target containment. Native has no corresponding document listener or independently retargeted body.",
+  },
+  {
+    file: "src/menu/trigger/MenuTrigger.test.tsx",
+    title:
+      "<Menu.Trigger /> › tabbing backward from the open trigger › focuses the preceding element when modal=%s",
+    status: "unported-behavior",
+    reason:
+      "The plain native trigger hardware scope has no Shift+Tab binding or DOM focus guard. Real backward sequential focus from the already-open trigger and resulting dismissal need device verification in modal and non-modal modes.",
+  },
+];
 
 const behaviorResiduals = [
   "keeps filtering when typing reopens the popup (input outside popup)",
@@ -1650,6 +2092,17 @@ const behaviorResiduals = [
   remaining:
     "The browser holds the closing phase with CSS keyframes. Native holds it with the public preventUnmountOnClose event detail and asserts the ending state before reopening.",
 }));
+for (const [file, cases] of Object.entries(menuNativeParts)) {
+  behaviorResiduals.push(
+    ...cases.map(({ title, remaining }) => ({ file: `src/${file}`, title, remaining })),
+  );
+}
+behaviorResiduals.push({
+  file: "src/menu/list/MenuList.test.tsx",
+  title: "<Menu.List /> › clears the highlight when focus returns to the input from an item",
+  remaining:
+    "The native focus fixture delivers blur and focus capture on the item and input without relatedTarget, then checks active-descendant and highlight removal. Screen-reader focus transfer and the committed physical highlight remain unverified.",
+});
 behaviorResiduals.push(...comboboxEditorResiduals);
 behaviorResiduals.push(...selectFollowup.behaviorResiduals);
 behaviorResiduals.push(
@@ -1665,6 +2118,67 @@ behaviorResiduals.push(
     remaining:
       "The renderer verifies the native trigger is not focusable and checks the input handoff. Browser tabindex and physical Tab traversal have separate platform behavior.",
   },
+);
+behaviorResiduals.push(
+  ...menuRootAccessibilityCases.map((title) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      "The renderer delivers Android's registered accessibility activate action to a public native host. Browser-synthesized pointer and click delivery, and physical assistive-technology activation, remain separate assertions.",
+  })),
+);
+behaviorResiduals.push(
+  {
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title: filterPlainTabBoundary,
+    remaining:
+      "Native focusable props and accessibility expanded state are covered. DOM tabindex and physical Tab traversal remain separate assertions.",
+  },
+  {
+    file: "src/menu/filter-root/MenuFilterParts.test.tsx",
+    title:
+      "Menu filter parts conformance › excludes Clear from the tab order and accessibility tree",
+    remaining:
+      "The renderer checks native focus eligibility, accessibility-hidden state and role exclusion. DOM tabindex and physical Tab traversal remain separate assertions.",
+  },
+);
+behaviorResiduals.push(
+  ...menuRetainedScopingCases.map((title) => ({
+    file: "src/menu/filter-root/MenuFilterRoot.scoping.test.tsx",
+    title,
+    remaining:
+      "The native renderer holds the ending state with the public preventUnmountOnClose event detail and checks focus before release. Browser CSS opacity timing remains a separate assertion.",
+  })),
+);
+behaviorResiduals.push(
+  ...menuRetainedQueryCases.map((title) => ({
+    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+    title,
+    remaining:
+      "The native renderer holds the ending subtree with preventUnmountOnClose and observes its retained hosts through reopening or imperative unmount. Browser CSS keyframes are a separate assertion.",
+  })),
+);
+behaviorResiduals.push(
+  {
+    file: "src/menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx",
+    title: initialScreenReader,
+    remaining:
+      "The native renderer routes Android accessibility activation to the submenu and checks TextInput focus. The original simulates an iOS browser VoiceOver touch sequence, and physical assistive-technology focus delivery remains separate.",
+  },
+  {
+    file: "src/menu/filter-root/MenuFilterRoot.initialHighlight.test.tsx",
+    title: initialTouch,
+    remaining:
+      "The native renderer verifies the editor focus observer across touch pointer contact and movement. Browser-generated compatibility mouse events and native delivery on a device remain separate checks.",
+  },
+);
+behaviorResiduals.push(
+  ...menuPopupBoundaryCases.map((title) => ({
+    file: "src/menu/popup/MenuPopup.test.tsx",
+    title,
+    remaining:
+      "The renderer verifies boundary entry from a focused native button or link. Physical arrow-key delivery from a custom descendant and browser hyperlink focus remain separate checks.",
+  })),
 );
 behaviorResiduals.push(
   ...menuRovingCases.map((title) => ({
@@ -1697,6 +2211,49 @@ behaviorResiduals.push({
   remaining:
     "The renderer verifies the supplied native render override and all six keyboard rows. React Native adapts the interactive Text override to a pressable View, so the original BUTTON versus SPAN tag assertion is browser-specific.",
 });
+behaviorResiduals.push(
+  ...Object.entries(comboboxEditorMountCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
+behaviorResiduals.push(
+  ...Object.entries(comboboxDialogRetentionCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
+behaviorResiduals.push(
+  ...Object.entries(comboboxRootRetainedStateCases).flatMap(([file, cases]) =>
+    Object.entries(cases).flatMap(([title, remaining]) =>
+      remaining ? [{ file: `src/${file}`, title, remaining }] : [],
+    ),
+  ),
+);
+behaviorResiduals.push(
+  ...Object.entries(comboboxPointerBoundaryCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
+behaviorResiduals.push(
+  ...Object.entries(comboboxMultipleRestorationCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
+behaviorResiduals.push(
+  ...comboboxInterruptedSelectionCases.map((title) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title,
+    remaining: title.includes("restores focus")
+      ? "The renderer observes mounted native focus commands, keyboard selection, and the reset editor. Physical focus and keyboard delivery remain unverified."
+      : title.includes("restores the selection")
+        ? "Native close retention and the emitted highlight index verify the reopened selection. The browser stylesheet duration and private selectedIndex probe remain outside the renderer assertion."
+        : "The public preventUnmountOnClose event detail retains the native ending phase. Browser animation timing and physical gesture delivery remain unverified.",
+  })),
+);
+behaviorResiduals.push(
+  ...Object.entries(comboboxEditorBoundaryCases).flatMap(([file, cases]) =>
+    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+  ),
+);
 behaviorResiduals.push({
   file: "src/combobox/chip-remove/ComboboxChipRemove.test.tsx",
   title: inactiveNonNativeChipTitle,
@@ -1918,11 +2475,15 @@ behaviorResiduals.push({
 });
 
 for (const title of menuPopupEntryCases) {
-  const remaining = title.includes("controlled close interrupts")
-    ? "The close interrupts a registered 300 ms RN Animated entry in progress and ignores its completion. The original CSS transition discovery and native device paint frames are outside the renderer."
-    : title.includes("instantly") || title.includes("instant type") || title.includes("as instant")
-      ? "The native renderer checks committed starting and instant state through the original sequence. Enter uses the Android host activation fixture and registered RN Animated entry. OS key delivery, device paint frames and CSS selector effects are outside the renderer."
-      : "The renderer checks committed starting state and whether the registered RN Animated entry runs. Browser selector polling, CSS styling and device paint frames are outside the renderer.";
+  const remaining = title.endsWith("plays the enter transition for a submenu opened by the user")
+    ? "A native responder press opens the submenu and starts its registered RN Animated entry. Browser CSS activation and device paint frames are outside the renderer."
+    : title.includes("controlled close interrupts")
+      ? "The close interrupts a registered 300 ms RN Animated entry in progress and ignores its completion. The original CSS transition discovery and native device paint frames are outside the renderer."
+      : title.includes("instantly") ||
+          title.includes("instant type") ||
+          title.includes("as instant")
+        ? "The native renderer checks committed starting and instant state through the original sequence. Enter uses the Android host activation fixture and registered RN Animated entry. OS key delivery, device paint frames and CSS selector effects are outside the renderer."
+        : "The renderer checks committed starting state and whether the registered RN Animated entry runs. Browser selector polling, CSS styling and device paint frames are outside the renderer.";
   behaviorResiduals.push({ file: `src/${menuPopupEntryFile}`, title, remaining });
 }
 for (const { file, suite } of menuIndicatorEntries) {
@@ -1935,6 +2496,35 @@ for (const { file, suite } of menuIndicatorEntries) {
           ? "The renderer flushes scheduled frames and checks host removal with no native exit registration. The browser's mocked window frame queue is specific to the DOM."
           : "The renderer supplies a 1 ms RN Animated opacity exit via onExit and observes its completion. CSS keyframe discovery, the DOM animationend event and device paint frames are outside the renderer.",
     });
+  }
+}
+
+for (const [title, remaining] of Object.entries(menuPositionerPlacementResiduals)) {
+  behaviorResiduals.push({
+    file: `src/${menuPositionerFile}`,
+    title: `<Menu.Positioner /> › ${title}`,
+    remaining,
+  });
+}
+for (const title of menuPositionerNodeCases) {
+  behaviorResiduals.push({
+    file: `src/${menuPositionerFile}`,
+    title: `<Menu.Positioner /> › ${title}`,
+    remaining:
+      "The mounted native ref replaces the DOM query in the same emitter log. Escape reaches the popup's native host handler in the renderer. OS delivery and native focus at dispatch are outside this case.",
+  });
+}
+
+for (const { file, suite, cases } of [
+  { file: submenuTriggerPath, suite: submenuTriggerSuite, cases: submenuTriggerRemainingCases },
+  {
+    file: submenuScreenReaderPath,
+    suite: submenuScreenReaderSuite,
+    cases: submenuScreenReaderCases,
+  },
+]) {
+  for (const [title, remaining] of Object.entries(cases)) {
+    behaviorResiduals.push({ file: `src/${file}`, title: `${suite} › ${title}`, remaining });
   }
 }
 

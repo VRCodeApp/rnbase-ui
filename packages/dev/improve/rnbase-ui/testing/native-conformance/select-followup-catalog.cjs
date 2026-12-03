@@ -1,3 +1,6 @@
+const ts = require("typescript-js");
+const { callName, findAll } = require("#upstream");
+
 const popupPath = "select/popup/SelectPopup.test.tsx";
 const triggerPath = "select/trigger/SelectTrigger.test.tsx";
 const rootPath = "select/root/SelectRoot.test.tsx";
@@ -5,6 +8,83 @@ const itemPath = "select/item/SelectItem.test.tsx";
 const alignmentFixture = "select-alignment.native.test.tsx";
 const highlightFixture = "select-highlight.native.test.tsx";
 const focusRoutingFixture = "select-focus-routing.native.test.tsx";
+
+// Generated tests sit one directory below this catalog and use the same packed modules as Select.
+const nativeModule = (path) => `../../../../../../../npm/@rnbase-ui/react/dist/native/${path}`;
+const storeBehavior = {
+  coverageScope: "native-internal",
+  only: [
+    "publishes synchronized values in a single store transaction",
+    "provides setOpen to a descendant ref callback on the first commit",
+    "synchronizes an updated disabled prop after descendant ref callbacks",
+  ].map((title) => `select store synchronization › ${title}`),
+  importReplacements: {
+    "./root/SelectRootContext": nativeModule("select/root/SelectRootContext.js"),
+    "./store": nativeModule("select/store.native.js"),
+    "../internals/createBaseUIEventDetails": nativeModule("internals/createBaseUIEventDetails.js"),
+    "../internals/reasons": nativeModule("internals/reasons.js"),
+  },
+  sourceEdits(source) {
+    const edit = (node, replacement) => [node.getStart(source), node.end, replacement];
+    const [hover, click] = ["user.hover", "element.click"].map((name) => {
+      const matches = findAll(
+        source,
+        (node) => ts.isCallExpression(node) && callName(node.expression) === name,
+      );
+      if (matches.length !== 1) throw new Error(`Review the Select store fixture's ${name}`);
+      return matches[0];
+    });
+    const [clicked] = findAll(source, (node) => {
+      return (
+        ts.isVariableStatement(node) &&
+        node.declarationList.declarations[0]?.name.getText(source) === "clicked"
+      );
+    });
+    const [item] = clicked
+      ? findAll(clicked.parent, (node) => {
+          return ts.isJsxOpeningElement(node) && node.tagName.getText(source) === "Select.Item";
+        })
+      : [];
+    const itemRef = item?.attributes.properties.find((prop) => prop.name?.text === "ref")
+      ?.initializer?.expression;
+    const firstRefStatement = itemRef?.body?.statements?.[0];
+    if (!firstRefStatement) throw new Error("Review the Select store ref fixture");
+    return [
+      [
+        0,
+        0,
+        'import { fireEvent } from "@testing-library/react-native";\nimport { collectionKeyEvent } from "#collection-fixture";\n',
+      ],
+      [clicked.end, clicked.end, "\n    let pressItem;\n    let itemHost;"],
+      [
+        item.tagName.end,
+        item.tagName.end,
+        `
+                  render={(props) => {
+                    pressItem = props.onPress;
+                    return <Pressable {...props} />;
+                  }}`,
+      ],
+      [
+        firstRefStatement.getStart(source),
+        firstRefStatement.getStart(source),
+        "itemHost = element;\n",
+      ],
+      edit(
+        click,
+        'pressItem(collectionKeyEvent({ pointerType: "mouse", target: element, currentTarget: element }))',
+      ),
+      edit(
+        hover.parent.parent,
+        `const item = ${hover.arguments[0].getText(source)};
+    await fireEvent(item, "pointerMove", collectionKeyEvent({
+      pointerType: "mouse", movementX: 1, target: itemHost, currentTarget: itemHost,
+    }));
+    expect(item).toHaveProp("data-highlighted", "");`,
+      ),
+    ];
+  },
+};
 
 const popupAlignment = [
   "aligns the selected item with the trigger inline start in ltr",
@@ -26,6 +106,14 @@ const windowResize =
   "<Select.Popup /> › aligned popup scroll resizing › closes the aligned popup when the window is resized";
 const touchPositioning =
   "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps touch positioning during the close transition";
+const touchReopen =
+  "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps touch interaction type when reopening quickly after close";
+const touchReposition =
+  "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › recomputes positioning before the popup becomes visible again after touch dismiss";
+const rtlCustomAnchor =
+  "<Select.Popup /> › rtl alignment › seeds anchor width from the custom anchor on first open";
+const retainedOptionFocus =
+  "<Select.Root /> › prop: actionsRef › does not leave a tabbable option while closed and kept mounted after tabbing out";
 const restoreOpener =
   "<Select.Root /> › select inside popover › returns focus to the opener when a select is opened programmatically inside a popover";
 const triggerSides = [
@@ -43,11 +131,15 @@ const labelPath = "select/label/SelectLabel.test.tsx";
 const positionerPath = "select/positioner/SelectPositioner.test.tsx";
 const earlyScroll =
   "<Select.Popup /> › does not resize the positioner when the list scrolls before the popup is placed";
+const listOwnsScroll =
+  "<Select.Popup /> › aligned popup scroll resizing › ignores scroll events bubbling to the popup while a Select.List owns scrolling";
 const closedCoordinates =
   "<Select.Positioner /> › kept-mounted positioner › does not retain stale coordinates while closed";
 const viewportFixture = "select-viewport.native.test.tsx";
 const alignedHover =
   "<Select.Root /> › item-aligned popup interaction › does not move the popup or its list when hovering items at its edges";
+const alignedGrowth =
+  "<Select.Root /> › item-aligned popup interaction › keeps the highlighted item visible while keyboard navigation grows the popup";
 const replacedOptions = [
   "resets aligned positioning after controlled value reset and option replacement",
   "resets aligned positioning when value reset, option replacement, and controlled open happen together",
@@ -56,13 +148,20 @@ const replacedOptions = [
 const formFixture = "select-form-state.native.test.tsx";
 const embeddedFixture = "select-embedded.native.test.tsx";
 const selectionsFixture = "select-selection.native.test.tsx";
+const nativeTouchRelease =
+  "<Select.Item /> › quick selection › should not select on mouseup that follows a touch interaction";
+const nativeClickCancellation =
+  "<Select.Item /> › quick selection › should not select item when onClick calls preventBaseUIHandler during drag-to-select";
 const exitFixture = "select-exit.native.test.tsx";
+const lifecycleFixture = "select-popup-lifecycle.native.test.tsx";
 const exits =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › query lifecycle › keeps externally filtered options while the popup animates out";
 const interruptedExit =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › closing › opens at the selected option when reopened during the exit animation";
 const clearedQueryExit =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › closing › does not highlight the selected option during the exit after the query was cleared";
+const inputDuringExit =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › typing on the closed trigger › does not select a matching item when typing in the input while it animates out";
 const initialClose =
   "<Select.Root /> › closing before the popup attaches › finishes closing when a layout effect closes it on mount";
 const disabledTrigger = "<Select.Trigger /> › disabled state › cannot be focused when disabled";
@@ -79,6 +178,10 @@ const filteredFocus = [
   (title) =>
     `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
 );
+const filteredTab =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › closes and moves focus past the popup on Tab from a $name select";
+const filterListClass =
+  "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › resolves a function className on the list alongside scroll arrows";
 const toolbarKeys =
   "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar";
 const fieldFocus = [
@@ -116,6 +219,8 @@ const rootHighlight = [
   "prop: highlightItemOnHover › does not remove highlight when mousing out of popup when disabled",
   "closing › keeps the highlight on the item while the popup animates out",
 ].map((title) => `<Select.Root /> › ${title}`);
+const touchHighlight =
+  "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps the selected item highlighted when reopening after a touch-driven mouseleave";
 const itemFocus = [
   "navigating with keyboard should focus item",
   "should focus disabled items",
@@ -149,10 +254,10 @@ const serializeEmptyMultiple =
 
 const dedicatedCases = {
   [popupPath]: {
-    [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize],
+    [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize, rtlCustomAnchor],
     [embeddedFixture]: popupEmbedded,
     [focusRoutingFixture]: [toolbarKeys],
-    [viewportFixture]: [earlyScroll],
+    [viewportFixture]: [earlyScroll, listOwnsScroll],
     [formFixture]: [
       "<Select.Popup /> › places aria attributes on Select.List instead if it is present",
     ],
@@ -163,24 +268,38 @@ const dedicatedCases = {
     [selectionsFixture]: [disabledTrigger],
   },
   [filterPath]: {
-    [viewportFixture]: filterViewport,
+    [viewportFixture]: [...filterViewport, filterListClass],
     [formFixture]: [filteredForm],
-    [exitFixture]: [exits, interruptedExit, clearedQueryExit],
-    [focusRoutingFixture]: filteredFocus,
+    [exitFixture]: [exits, interruptedExit, clearedQueryExit, inputDuringExit],
+    [focusRoutingFixture]: [...filteredFocus, filteredTab],
   },
-  [itemPath]: { [highlightFixture]: itemFocus },
+  [itemPath]: {
+    [highlightFixture]: itemFocus,
+    [selectionsFixture]: [nativeTouchRelease, nativeClickCancellation],
+  },
   [screenReaderPath]: {
     [selectionsFixture]: screenReader,
     [focusRoutingFixture]: [screenReaderOpen],
   },
   [rootPath]: {
-    [alignmentFixture]: [...rootAlignment, firstAlignedHighlight, touchPositioning],
+    [alignmentFixture]: [
+      ...rootAlignment,
+      firstAlignedHighlight,
+      touchPositioning,
+      touchReopen,
+      touchReposition,
+    ],
     [exitFixture]: [initialClose],
-    [viewportFixture]: [...rootViewport, ...replacedOptions, alignedHover],
+    [viewportFixture]: [...rootViewport, ...replacedOptions, alignedHover, alignedGrowth],
     [embeddedFixture]: [...rootEmbedded, restoreOpener],
     [formFixture]: [...rootForm, ...fieldValidation, serializeEmptyMultiple],
-    [highlightFixture]: rootHighlight,
+    [highlightFixture]: [...rootHighlight, touchHighlight],
     [focusRoutingFixture]: fieldFocus,
+    [lifecycleFixture]: [
+      "<Select.Root /> › prop: actionsRef › unmounts the select when the `unmount` method is called",
+      retainedOptionFocus,
+      "<Select.Root /> › closing › does not notify the interactions of a close that onOpenChange cancels",
+    ],
   },
   [labelPath]: {
     [formFixture]: [
@@ -234,9 +353,29 @@ const behaviorResiduals = [
     "Closes a measured item-aligned popup on the native Dimensions notification and checks the window-resize reason. The initial CSS bottom pin and a physical window resize remain unverified.",
   ),
   ...residual(
+    popupPath,
+    [rtlCustomAnchor],
+    "Checks the custom host's 240-point width in the first public sideOffset calculation and compares the aligned RTL text edges. The browser --anchor-width property and device-side layout remain unverified.",
+  ),
+  ...residual(
     rootPath,
     [touchPositioning],
     "Checks the absolute positioning, resolved side and transform through a retained native ending phase with a touch payload. Physical touch dispatch and browser CSS animation timing remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [touchReopen],
+    "Checks the original rapid touch open, close and reopen sequence across a retained native exit. The popup keeps its offset side and scroll host, and a subsequent mouse open overlaps the trigger. Browser document scroll locking and physical pointer delivery remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [touchReposition],
+    "Replays touch dismissal and the zero-size layout observed on iOS when hidden. Reopening waits for the new anchor measurement before revealing the popup at the expected top offset. The physical reopen, actual viewport height and CSS animation remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [retainedOptionFocus],
+    "Forwards Tab from the focused native option, checks the public close reason and non-focusable retained hosts, and verifies that the following editor keeps its fixture focus through unmount. Physical Tab traversal and browser tabindex remain unverified.",
   ),
   ...residual(
     rootPath,
@@ -274,7 +413,22 @@ const behaviorResiduals = [
     [clearedQueryExit],
     "Replays typing and Backspace, observes the complete public highlight callback during a retained native exit, and verifies the absence of a highlighted row before public unmount. CSS timing and DOM mutation delivery remain unverified.",
   ),
+  ...residual(
+    filterPath,
+    [inputDuringExit],
+    "Focus returns to the native trigger during retained exit. The replay delivers a queued text edit to the mounted editor, verifies that the query and selection stay unchanged, and selects successfully after reopening. Browser exit-time focus and physical keyboard delivery remain unverified.",
+  ),
   ...residual(itemPath, itemFocus, rendererFocus),
+  ...residual(
+    itemPath,
+    [nativeTouchRelease],
+    "Checks the measured native item's touch responder handoff during a drag, followed by a release and a separate successful tap. A browser-generated mouseup following touch remains unverified.",
+  ),
+  ...residual(
+    itemPath,
+    [nativeClickCancellation],
+    "Checks the public onClick cancellation on native touch and accessibility activation and verifies that an uncanceled activation commits once. Held-mouse drag-to-select delivery remains unverified.",
+  ),
   ...residual(popupPath, [toolbarKeys], rendererFocus),
   ...residual(
     rootPath,
@@ -290,6 +444,11 @@ const behaviorResiduals = [
     filterPath,
     filteredFocus,
     "Replays a printable key at the native list or option, verifies the input focus request and committed query, and checks the original results where asserted. Actual screen-reader keyboard routing remains unverified.",
+  ),
+  ...residual(
+    filterPath,
+    [filteredTab],
+    "Checks both original modal values, the filter input's requested focus, and dismissal after forwarding Tab and replaying the input's blur at the native popup. The following editor receives a fixture focus command and retains it. Physical Tab traversal and focus-event bubbling remain unverified.",
   ),
   ...residual(rootPath, rootHighlight.slice(0, 4), rendererFocus),
   ...residual(
@@ -309,6 +468,11 @@ const behaviorResiduals = [
   ),
   ...residual(filterPath, filterViewport, viewportLayout),
   ...residual(
+    filterPath,
+    [filterListClass],
+    "Checks the resolved className on the native ScrollView while measured scroll makes the up arrow visible. The second generated CSS class and browser scrollbar styling remain browser-specific.",
+  ),
+  ...residual(
     rootPath,
     replacedOptions,
     "Verifies the original replacement transactions, expanded state, zero scroll offset and first visible option with native measurements. React Native Modal attaches a fresh ScrollView. Physical viewport geometry and the browser layout remain unverified.",
@@ -318,6 +482,16 @@ const behaviorResiduals = [
     [alignedHover],
     "Verifies measured native popup geometry and ScrollView commands at both edges, then checks that ArrowUp still reveals its focus target. Physical mouse movement, platform focus and browser geometry remain unverified.",
   ),
+  ...residual(
+    rootPath,
+    [alignedGrowth],
+    "Checks the original keyboard sequence, popup height changes, simultaneous early-row visibility and the final ScrollView command from delivered native host measurements. Physical focus, scrolling and painted layout remain unverified.",
+  ),
+  ...residual(
+    rootPath,
+    [touchHighlight],
+    "Checks a native touch press, item selection, pointer leave and highlighted selection after reopening. Platform generation of a compatibility mouseleave after touch remains unverified.",
+  ),
   ...residual(rootPath, [rootViewport[1]], viewportLayout),
   ...residual(
     rootPath,
@@ -325,6 +499,11 @@ const behaviorResiduals = [
     "Checks both StrictMode rows from native viewport events through manual unmount and reopening. The native fixture closes by Escape. The browser case closes by pressing the trigger.",
   ),
   ...residual(popupPath, [earlyScroll], viewportLayout),
+  ...residual(
+    popupPath,
+    [listOwnsScroll],
+    "A delivered popup scroll leaves the measured geometry and list arrows unchanged, while a native Select.List scroll changes the arrows. Browser scroll-driven popup growth and re-pinning remain unverified.",
+  ),
   ...residual(
     positionerPath,
     [closedCoordinates],
@@ -371,4 +550,4 @@ for (const [file, titles] of Object.entries(keyboardCases)) {
   );
 }
 
-module.exports = { dedicatedCases, behaviorResiduals, keyboardCases };
+module.exports = { dedicatedCases, behaviorResiduals, keyboardCases, storeBehavior };

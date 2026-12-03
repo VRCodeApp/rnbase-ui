@@ -1,0 +1,2953 @@
+{
+  "baseline": "4dd17ff",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "platform": {
+    "simulator": "iPhone 17e",
+    "os": "iOS 27.2",
+    "mode": "Fabric Debug",
+    "reactNative": "0.88.1",
+    "react": "19.3.1",
+    "retainedExecutableSha256": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322"
+  },
+  "archiveSha256": {
+    "baseline": {
+      "rnbase-ui-react-0.1.0.tgz": "cf1d1cdc2af72a96ec781be28ce3d8ed32b66409cc88632d05339912b2cb0333",
+      "rnbase-ui-utils-0.1.0.tgz": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+    },
+    "fixed": {
+      "rnbase-ui-react-0.1.0.tgz": "94c6326d399e2327ddf595fc4efaad80039b82f316226800ffa5e373940a5fd8",
+      "rnbase-ui-utils-0.1.0.tgz": "983b30b9aaad59ee12ec415195c87a00a2eeea5dd61de6c73586aa20f34b03d3"
+    }
+  },
+  "metroResolutions": {
+    "@rnbase-ui/react/button": "@rnbase-ui/react/dist/native/@exports/button/index.js",
+    "@rnbase-ui/react/tabs": "@rnbase-ui/react/dist/native/@exports/tabs/index.js",
+    "@rnbase-ui/react/direction-provider": "@rnbase-ui/react/dist/native/@exports/direction-provider/index.js"
+  },
+  "frameCoordinates": ["x", "y", "width", "height"],
+  "baselineSamples": {
+    "translation-before": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 868,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [152, 320.6667, 108, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [152, 320.6667, 108, 35],
+          [152, 320.6667, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "translation-percent": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 2,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 288,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 173,
+            "top": 15.75,
+            "right": 7,
+            "bottom": 16.25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 173,
+            "top": 15.75,
+            "right": 7,
+            "bottom": 16.25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 868,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [22, 22],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [206, 329.4167, 108, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [206, 329.3333, 108, 35],
+          [206, 329.3333, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "translation-cleared": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 61,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 61,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 868,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [28, 28],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [152, 320.6667, 108, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [152, 320.6667, 108, 35],
+          [152, 320.6667, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "perf-before": {
+      "mode": "perf",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 4642,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 2277,
+            "top": 7,
+            "right": 2307,
+            "bottom": 25
+          },
+          "size": {
+            "width": 58,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 2277,
+            "top": 7,
+            "right": 2307,
+            "bottom": 25
+          },
+          "size": {
+            "width": 58,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 176,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [29, 237.6667, 242, 75],
+        "selected": [2310, 248.6667, 58, 35],
+        "inactive": null,
+        "indicators": [
+          [2310, 248.6667, 58, 35],
+          [2310, 248.6667, 58, 35]
+        ]
+      },
+      "layoutCount": 101,
+      "tabLayouts": {
+        "b": [11, 11, 54, 35],
+        "c": [2281, 11, 58, 35]
+      }
+    },
+    "perf-after": {
+      "mode": "perf",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 4666,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 2301,
+            "top": 7,
+            "right": 2307,
+            "bottom": 25
+          },
+          "size": {
+            "width": 58,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 2301,
+            "top": 7,
+            "right": 2307,
+            "bottom": 25
+          },
+          "size": {
+            "width": 58,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 176,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [14, 14],
+      "viewportFrames": {
+        "list": [29, 237.6667, 242, 75],
+        "selected": [2334, 248.6667, 58, 35],
+        "inactive": null,
+        "indicators": [
+          [2334, 248.6667, 58, 35],
+          [2334, 248.6667, 58, 35]
+        ]
+      },
+      "layoutCount": 101,
+      "tabLayouts": {
+        "b": [11, 11, 78, 35],
+        "c": [2305, 11, 58, 35]
+      }
+    }
+  },
+  "fixedSamples": {
+    "translation-before": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 236,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [152, 320.6667, 108, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [152, 320.6667, 108, 35],
+          [152, 320.6667, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "translation-numeric": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 1,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 246,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 131,
+            "top": 11,
+            "right": 7,
+            "bottom": 21
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 131,
+            "top": 11,
+            "right": 7,
+            "bottom": 21
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 236,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [18, 18],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [164, 324.6667, 108, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [164, 324.6667, 108, 35],
+          [164, 324.6667, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "translation-percent": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 2,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 288,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 173,
+            "top": 15.75,
+            "right": 7,
+            "bottom": 16.25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 173,
+            "top": 15.75,
+            "right": 7,
+            "bottom": 16.25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 236,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [26, 26],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [206, 329.4167, 108, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [206, 329.3333, 108, 35],
+          [206, 329.3333, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "translation-cleared": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 236,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [34, 34],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [152, 320.6667, 108, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [152, 320.6667, 108, 35],
+          [152, 320.6667, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "rotate": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "rotate",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 236,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [38, 38],
+      "viewportFrames": {
+        "list": [29.3613, 240.6923, 250.386, 173.4954],
+        "selected": [152.6257, 304.4987, 112.4127, 78.8019],
+        "inactive": [51.9608, 255.4011, 53.0923, 49.8694],
+        "indicators": [
+          [152.6257, 304.4987, 112.4127, 78.8019],
+          [152.6257, 304.4987, 112.4127, 78.8019]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "flip": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "flip",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 236,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [42, 42],
+      "viewportFrames": {
+        "list": [119, 309.6667, 242, 75],
+        "selected": [130, 320.6667, 108, 35],
+        "inactive": [308, 320.6667, 42, 35],
+        "indicators": [
+          [130, 320.6667, 108, 35],
+          [130, 320.6667, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "perspective": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "perspective",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 236,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [46, 46],
+      "viewportFrames": {
+        "list": [59.0208, 309.6667, 198.2348, 75],
+        "selected": [159.7765, 320.6667, 88.4684, 35],
+        "inactive": [68.0314, 320.6667, 34.4044, 35],
+        "indicators": [
+          [159.7765, 320.6667, 88.4684, 35],
+          [159.7765, 320.6667, 88.4684, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "collapsed": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "collapsed",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 236,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [50, 50],
+      "viewportFrames": {
+        "list": [195, 347.1667, 0, 0],
+        "selected": [195, 347.1667, 0, 0],
+        "inactive": [195, 347.1667, 0, 0],
+        "indicators": [
+          [195, 347.1667, 0, 0],
+          [195, 347.1667, 0, 0]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "different-containing-block": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "rotate",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 236,
+      "containingBlockIsList": false,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [66, 66],
+      "viewportFrames": {
+        "list": [46.2853, 262.6786, 250.386, 173.4954],
+        "selected": [169.5498, 326.485, 112.4127, 78.8019],
+        "inactive": [68.8848, 277.3874, 53.0923, 49.8694],
+        "indicators": [
+          [169.5498, 326.485, 112.4127, 78.8019],
+          [169.5498, 326.485, 112.4127, 78.8019]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "perf-before": {
+      "mode": "perf",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 4642,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 2277,
+            "top": 7,
+            "right": 2307,
+            "bottom": 25
+          },
+          "size": {
+            "width": 58,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 2277,
+            "top": 7,
+            "right": 2307,
+            "bottom": 25
+          },
+          "size": {
+            "width": 58,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 294,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [29, 237.6667, 242, 75],
+        "selected": [2310, 248.6667, 58, 35],
+        "inactive": null,
+        "indicators": [
+          [2310, 248.6667, 58, 35],
+          [2310, 248.6667, 58, 35]
+        ]
+      },
+      "layoutCount": 101,
+      "tabLayouts": {
+        "b": [11, 11, 54, 35],
+        "c": [2281, 11, 58, 35]
+      }
+    },
+    "perf-after": {
+      "mode": "perf",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 4666,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 2301,
+            "top": 7,
+            "right": 2307,
+            "bottom": 25
+          },
+          "size": {
+            "width": 58,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 2301,
+            "top": 7,
+            "right": 2307,
+            "bottom": 25
+          },
+          "size": {
+            "width": 58,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 294,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [14, 14],
+      "viewportFrames": {
+        "list": [29, 237.6667, 242, 75],
+        "selected": [2334, 248.6667, 58, 35],
+        "inactive": null,
+        "indicators": [
+          [2334, 248.6667, 58, 35],
+          [2334, 248.6667, 58, 35]
+        ]
+      },
+      "layoutCount": 101,
+      "tabLayouts": {
+        "b": [11, 11, 78, 35],
+        "c": [2305, 11, 58, 35]
+      }
+    },
+    "horizontal-initial": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 986,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [152, 320.6667, 108, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [152, 320.6667, 108, 35],
+          [152, 320.6667, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "horizontal-select-a": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "a",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "left"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 7,
+            "right": 185,
+            "bottom": 25
+          },
+          "size": {
+            "width": 42,
+            "height": 35
+          },
+          "direction": "left"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 7,
+            "right": 185,
+            "bottom": 25
+          },
+          "size": {
+            "width": 42,
+            "height": 35
+          },
+          "direction": "left"
+        }
+      ],
+      "siblingTag": 986,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [18, 18],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [40, 320.6667, 42, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [40, 320.6667, 42, 35],
+          [40, 320.6667, 42, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "horizontal-select-c": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "left"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "right"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "right"
+        }
+      ],
+      "siblingTag": 986,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [26, 26],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [152, 320.6667, 108, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [152, 320.6667, 108, 35],
+          [152, 320.6667, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 108, 35]
+      }
+    },
+    "horizontal-resize-list": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "left"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 270,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 144,
+            "height": 35
+          },
+          "direction": "right"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 144,
+            "height": 35
+          },
+          "direction": "right"
+        }
+      ],
+      "siblingTag": 986,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [34, 34],
+      "viewportFrames": {
+        "list": [29, 309.6667, 278, 75],
+        "selected": [152, 320.6667, 144, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [152, 320.6667, 144, 35],
+          [152, 320.6667, 144, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 144, 35]
+      }
+    },
+    "horizontal-replace-host": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "left"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 270,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 144,
+            "height": 35
+          },
+          "direction": "right"
+        },
+        {
+          "position": {
+            "left": 119,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 144,
+            "height": 35
+          },
+          "direction": "right"
+        }
+      ],
+      "siblingTag": 1016,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [38, 38],
+      "viewportFrames": {
+        "list": [29, 309.6667, 278, 75],
+        "selected": [152, 320.6667, 144, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [152, 320.6667, 144, 35],
+          [152, 320.6667, 144, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 54, 35],
+        "c": [123, 11, 144, 35]
+      }
+    },
+    "horizontal-resize-replacement": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "left"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 270,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 143,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 120,
+            "height": 35
+          },
+          "direction": "right"
+        },
+        {
+          "position": {
+            "left": 143,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 120,
+            "height": 35
+          },
+          "direction": "right"
+        }
+      ],
+      "siblingTag": 1016,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [46, 46],
+      "viewportFrames": {
+        "list": [29, 309.6667, 278, 75],
+        "selected": [176, 320.6667, 120, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [176, 320.6667, 120, 35],
+          [176, 320.6667, 120, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 78, 35],
+        "c": [147, 11, 120, 35]
+      }
+    },
+    "horizontal-insert-tab": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "left"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 270,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 177,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 86,
+            "height": 35
+          },
+          "direction": "right"
+        },
+        {
+          "position": {
+            "left": 177,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 86,
+            "height": 35
+          },
+          "direction": "right"
+        }
+      ],
+      "siblingTag": 1016,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [54, 54],
+      "viewportFrames": {
+        "list": [29, 309.6667, 278, 75],
+        "selected": [210, 320.6667, 86, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [210, 320.6667, 86, 35],
+          [210, 320.6667, 86, 35]
+        ]
+      },
+      "layoutCount": 5,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 78, 35],
+        "c": [181, 11, 86, 35],
+        "inserted": [147, 11, 26, 35]
+      }
+    },
+    "horizontal-resize-insert": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "left"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 270,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 195,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 68,
+            "height": 35
+          },
+          "direction": "right"
+        },
+        {
+          "position": {
+            "left": 195,
+            "top": 7,
+            "right": 7,
+            "bottom": 25
+          },
+          "size": {
+            "width": 68,
+            "height": 35
+          },
+          "direction": "right"
+        }
+      ],
+      "siblingTag": 1016,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [62, 62],
+      "viewportFrames": {
+        "list": [29, 309.6667, 278, 75],
+        "selected": [228, 320.6667, 68, 35],
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [228, 320.6667, 68, 35],
+          [228, 320.6667, 68, 35]
+        ]
+      },
+      "layoutCount": 5,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 78, 35],
+        "c": [199, 11, 68, 35],
+        "inserted": [147, 11, 44, 35]
+      }
+    },
+    "horizontal-missing": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "missing",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "left"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 270,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": null,
+          "size": null,
+          "direction": "right"
+        },
+        {
+          "position": null,
+          "size": null,
+          "direction": "right"
+        }
+      ],
+      "siblingTag": 1016,
+      "containingBlockIsList": false,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [66, 66],
+      "viewportFrames": {
+        "list": [29, 309.6667, 278, 75],
+        "selected": null,
+        "inactive": [40, 320.6667, 42, 35],
+        "indicators": [
+          [0, 0, 0, 0],
+          [0, 0, 0, 0]
+        ]
+      },
+      "layoutCount": 5,
+      "tabLayouts": {
+        "a": [11, 11, 42, 35],
+        "b": [61, 11, 78, 35],
+        "c": [199, 11, 68, 35],
+        "inserted": [147, 11, 44, 35]
+      }
+    },
+    "vertical-initial": {
+      "mode": "plain",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 234
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 119,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 108
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 119,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 108
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1218,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [29, 309.6667, 148, 242],
+        "selected": [40, 432.6667, 92, 108],
+        "inactive": [40, 320.6667, 92, 42],
+        "indicators": [
+          [40, 432.6667, 92, 108],
+          [40, 432.6667, 92, 108]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 92, 42],
+        "b": [11, 61, 92, 54],
+        "c": [11, 123, 92, 108]
+      }
+    },
+    "vertical-select-a": {
+      "mode": "plain",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "a",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "up"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 234
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 7,
+            "right": 41,
+            "bottom": 185
+          },
+          "size": {
+            "width": 92,
+            "height": 42
+          },
+          "direction": "up"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 7,
+            "right": 41,
+            "bottom": 185
+          },
+          "size": {
+            "width": 92,
+            "height": 42
+          },
+          "direction": "up"
+        }
+      ],
+      "siblingTag": 1218,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [18, 18],
+      "viewportFrames": {
+        "list": [29, 309.6667, 148, 242],
+        "selected": [40, 320.6667, 92, 42],
+        "inactive": [40, 320.6667, 92, 42],
+        "indicators": [
+          [40, 320.6667, 92, 42],
+          [40, 320.6667, 92, 42]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 92, 42],
+        "b": [11, 61, 92, 54],
+        "c": [11, 123, 92, 108]
+      }
+    },
+    "vertical-select-c": {
+      "mode": "plain",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "up"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 234
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 119,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 108
+          },
+          "direction": "down"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 119,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 108
+          },
+          "direction": "down"
+        }
+      ],
+      "siblingTag": 1218,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [26, 26],
+      "viewportFrames": {
+        "list": [29, 309.6667, 148, 242],
+        "selected": [40, 432.6667, 92, 108],
+        "inactive": [40, 320.6667, 92, 42],
+        "indicators": [
+          [40, 432.6667, 92, 108],
+          [40, 432.6667, 92, 108]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 92, 42],
+        "b": [11, 61, 92, 54],
+        "c": [11, 123, 92, 108]
+      }
+    },
+    "vertical-resize-list": {
+      "mode": "plain",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "up"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 270
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 119,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 144
+          },
+          "direction": "down"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 119,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 144
+          },
+          "direction": "down"
+        }
+      ],
+      "siblingTag": 1218,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [34, 34],
+      "viewportFrames": {
+        "list": [29, 309.6667, 148, 278],
+        "selected": [40, 432.6667, 92, 144],
+        "inactive": [40, 320.6667, 92, 42],
+        "indicators": [
+          [40, 432.6667, 92, 144],
+          [40, 432.6667, 92, 144]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 92, 42],
+        "b": [11, 61, 92, 54],
+        "c": [11, 123, 92, 144]
+      }
+    },
+    "vertical-replace-host": {
+      "mode": "plain",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "up"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 270
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 119,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 144
+          },
+          "direction": "down"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 119,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 144
+          },
+          "direction": "down"
+        }
+      ],
+      "siblingTag": 1248,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [38, 38],
+      "viewportFrames": {
+        "list": [29, 309.6667, 148, 278],
+        "selected": [40, 432.6667, 92, 144],
+        "inactive": [40, 320.6667, 92, 42],
+        "indicators": [
+          [40, 432.6667, 92, 144],
+          [40, 432.6667, 92, 144]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 92, 42],
+        "b": [11, 61, 92, 54],
+        "c": [11, 123, 92, 144]
+      }
+    },
+    "vertical-resize-replacement": {
+      "mode": "plain",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "up"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 270
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 143,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 120
+          },
+          "direction": "down"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 143,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 120
+          },
+          "direction": "down"
+        }
+      ],
+      "siblingTag": 1248,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [46, 46],
+      "viewportFrames": {
+        "list": [29, 309.6667, 148, 278],
+        "selected": [40, 456.6667, 92, 120],
+        "inactive": [40, 320.6667, 92, 42],
+        "indicators": [
+          [40, 456.6667, 92, 120],
+          [40, 456.6667, 92, 120]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [11, 11, 92, 42],
+        "b": [11, 61, 92, 78],
+        "c": [11, 147, 92, 120]
+      }
+    },
+    "vertical-insert-tab": {
+      "mode": "plain",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "up"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 270
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 177,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 86
+          },
+          "direction": "down"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 177,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 86
+          },
+          "direction": "down"
+        }
+      ],
+      "siblingTag": 1248,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [54, 54],
+      "viewportFrames": {
+        "list": [29, 309.6667, 148, 278],
+        "selected": [40, 490.6667, 92, 86],
+        "inactive": [40, 320.6667, 92, 42],
+        "indicators": [
+          [40, 490.6667, 92, 86],
+          [40, 490.6667, 92, 86]
+        ]
+      },
+      "layoutCount": 5,
+      "tabLayouts": {
+        "a": [11, 11, 92, 42],
+        "b": [11, 61, 92, 78],
+        "c": [11, 181, 92, 86],
+        "inserted": [11, 147, 92, 26]
+      }
+    },
+    "vertical-resize-insert": {
+      "mode": "plain",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "up"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 270
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 195,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 68
+          },
+          "direction": "down"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 195,
+            "right": 41,
+            "bottom": 7
+          },
+          "size": {
+            "width": 92,
+            "height": 68
+          },
+          "direction": "down"
+        }
+      ],
+      "siblingTag": 1248,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [62, 62],
+      "viewportFrames": {
+        "list": [29, 309.6667, 148, 278],
+        "selected": [40, 508.6667, 92, 68],
+        "inactive": [40, 320.6667, 92, 42],
+        "indicators": [
+          [40, 508.6667, 92, 68],
+          [40, 508.6667, 92, 68]
+        ]
+      },
+      "layoutCount": 5,
+      "tabLayouts": {
+        "a": [11, 11, 92, 42],
+        "b": [11, 61, 92, 78],
+        "c": [11, 199, 92, 68],
+        "inserted": [11, 147, 92, 44]
+      }
+    },
+    "vertical-missing": {
+      "mode": "plain",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "missing",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "up"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 270
+      },
+      "states": [
+        {
+          "position": null,
+          "size": null,
+          "direction": "down"
+        },
+        {
+          "position": null,
+          "size": null,
+          "direction": "down"
+        }
+      ],
+      "siblingTag": 1248,
+      "containingBlockIsList": false,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [66, 66],
+      "viewportFrames": {
+        "list": [29, 309.6667, 148, 278],
+        "selected": null,
+        "inactive": [40, 320.6667, 92, 42],
+        "indicators": [
+          [0, 0, 0, 0],
+          [0, 0, 0, 0]
+        ]
+      },
+      "layoutCount": 5,
+      "tabLayouts": {
+        "a": [11, 11, 92, 42],
+        "b": [11, 61, 92, 78],
+        "c": [11, 199, 92, 68],
+        "inserted": [11, 147, 92, 44]
+      }
+    },
+    "rtl-initial": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "rtl",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 245,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 7,
+            "right": 130,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 7,
+            "right": 130,
+            "bottom": 25
+          },
+          "size": {
+            "width": 108,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1452,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [40, 320.6667, 108, 35],
+        "inactive": [218, 320.6667, 42, 35],
+        "indicators": [
+          [40, 320.6667, 108, 35],
+          [40, 320.6667, 108, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [189, 11, 42, 35],
+        "b": [127, 11, 54, 35],
+        "c": [11, 11, 108, 35]
+      }
+    },
+    "rtl-select-a": {
+      "mode": "plain",
+      "orientation": "horizontal",
+      "direction": "rtl",
+      "value": "a",
+      "transform": "none",
+      "translation": 0,
+      "changes": [
+        {
+          "value": "a",
+          "direction": "right"
+        }
+      ],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 245,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 185,
+            "top": 7,
+            "right": 18,
+            "bottom": 25
+          },
+          "size": {
+            "width": 42,
+            "height": 35
+          },
+          "direction": "right"
+        },
+        {
+          "position": {
+            "left": 185,
+            "top": 7,
+            "right": 18,
+            "bottom": 25
+          },
+          "size": {
+            "width": 42,
+            "height": 35
+          },
+          "direction": "right"
+        }
+      ],
+      "siblingTag": 1452,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [18, 18],
+      "viewportFrames": {
+        "list": [29, 309.6667, 242, 75],
+        "selected": [218, 320.6667, 42, 35],
+        "inactive": [218, 320.6667, 42, 35],
+        "indicators": [
+          [218, 320.6667, 42, 35],
+          [218, 320.6667, 42, 35]
+        ]
+      },
+      "layoutCount": 4,
+      "tabLayouts": {
+        "a": [189, 11, 42, 35],
+        "b": [127, 11, 54, 35],
+        "c": [11, 11, 108, 35]
+      }
+    },
+    "horizontal-nested-scroll-before": {
+      "mode": "nested-scroll",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 152,
+            "top": 7,
+            "right": 22,
+            "bottom": 25
+          },
+          "size": {
+            "width": 60,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 152,
+            "top": 7,
+            "right": 22,
+            "bottom": 25
+          },
+          "size": {
+            "width": 60,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1604,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [29, 237.6667, 242, 75],
+        "selected": [185, 248.6667, 60, 35],
+        "inactive": [40, 248.6667, 64, 35],
+        "indicators": [
+          [185, 248.6667, 60, 35],
+          [185, 248.6667, 60, 35]
+        ]
+      },
+      "layoutCount": 6,
+      "tabLayouts": {
+        "a": [7, 7, 64, 35],
+        "b": [79, 7, 65, 35],
+        "c": [152, 7, 60, 35]
+      }
+    },
+    "horizontal-nested-scroll-after": {
+      "mode": "nested-scroll",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 234,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 5,
+            "top": 7,
+            "right": 169,
+            "bottom": 25
+          },
+          "size": {
+            "width": 60,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 5,
+            "top": 7,
+            "right": 169,
+            "bottom": 25
+          },
+          "size": {
+            "width": 60,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1604,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 147,
+        "y": 0
+      },
+      "renderCounts": [44, 44],
+      "viewportFrames": {
+        "list": [29, 237.6667, 242, 75],
+        "selected": [38, 248.6667, 60, 35],
+        "inactive": [-107, 248.6667, 64, 35],
+        "indicators": [
+          [38, 248.6667, 60, 35],
+          [38, 248.6667, 60, 35]
+        ]
+      },
+      "layoutCount": 6,
+      "tabLayouts": {
+        "a": [7, 7, 64, 35],
+        "b": [79, 7, 65, 35],
+        "c": [152, 7, 60, 35]
+      }
+    },
+    "horizontal-list-scroll-before": {
+      "mode": "list-scroll",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 381,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 152,
+            "top": 7,
+            "right": 169,
+            "bottom": 25
+          },
+          "size": {
+            "width": 60,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 152,
+            "top": 7,
+            "right": 169,
+            "bottom": 25
+          },
+          "size": {
+            "width": 60,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1670,
+      "containingBlockIsList": false,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [9.08, 233.1667, 271.04, 84.0],
+        "selected": [183.8, 245.4867, 67.2, 39.2],
+        "inactive": [21.4, 245.4867, 71.68, 39.2],
+        "indicators": [
+          [183.8, 245.4867, 67.2, 39.2],
+          [183.8, 245.4867, 67.2, 39.2]
+        ]
+      },
+      "layoutCount": 6,
+      "tabLayouts": {
+        "a": [7, 7, 64, 35],
+        "b": [79, 7, 65, 35],
+        "c": [152, 7, 60, 35]
+      }
+    },
+    "horizontal-list-scroll-after": {
+      "mode": "list-scroll",
+      "orientation": "horizontal",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 381,
+        "contentHeight": 67
+      },
+      "states": [
+        {
+          "position": {
+            "left": 152,
+            "top": 7,
+            "right": 169,
+            "bottom": 25
+          },
+          "size": {
+            "width": 60,
+            "height": 35
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 152,
+            "top": 7,
+            "right": 169,
+            "bottom": 25
+          },
+          "size": {
+            "width": 60,
+            "height": 35
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1670,
+      "containingBlockIsList": false,
+      "scroll": {
+        "x": 78,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [9.08, 233.1667, 271.04, 84.0],
+        "selected": [96.44, 245.4867, 67.2, 39.2],
+        "inactive": [-65.96, 245.4867, 71.68, 39.2],
+        "indicators": [
+          [96.44, 245.4867, 67.2, 39.2],
+          [96.44, 245.4867, 67.2, 39.2]
+        ]
+      },
+      "layoutCount": 6,
+      "tabLayouts": {
+        "a": [7, 7, 64, 35],
+        "b": [79, 7, 65, 35],
+        "c": [152, 7, 60, 35]
+      }
+    },
+    "vertical-nested-scroll-before": {
+      "mode": "nested-scroll",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 234
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 152,
+            "right": 41,
+            "bottom": 22
+          },
+          "size": {
+            "width": 92,
+            "height": 60
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 152,
+            "right": 41,
+            "bottom": 22
+          },
+          "size": {
+            "width": 92,
+            "height": 60
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1796,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [29, 237.6667, 148, 242],
+        "selected": [40, 393.6667, 92, 60],
+        "inactive": [40, 248.6667, 92, 64],
+        "indicators": [
+          [40, 393.6667, 92, 60],
+          [40, 393.6667, 92, 60]
+        ]
+      },
+      "layoutCount": 6,
+      "tabLayouts": {
+        "a": [7, 7, 92, 64],
+        "b": [7, 79, 92, 65],
+        "c": [7, 152, 92, 60]
+      }
+    },
+    "vertical-nested-scroll-after": {
+      "mode": "nested-scroll",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 234
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 5,
+            "right": 41,
+            "bottom": 169
+          },
+          "size": {
+            "width": 92,
+            "height": 60
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 5,
+            "right": 41,
+            "bottom": 169
+          },
+          "size": {
+            "width": 92,
+            "height": 60
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1796,
+      "containingBlockIsList": true,
+      "scroll": {
+        "x": 0,
+        "y": 147
+      },
+      "renderCounts": [44, 44],
+      "viewportFrames": {
+        "list": [29, 237.6667, 148, 242],
+        "selected": [40, 246.6667, 92, 60],
+        "inactive": [40, 101.6667, 92, 64],
+        "indicators": [
+          [40, 246.6667, 92, 60],
+          [40, 246.6667, 92, 60]
+        ]
+      },
+      "layoutCount": 6,
+      "tabLayouts": {
+        "a": [7, 7, 92, 64],
+        "b": [7, 79, 92, 65],
+        "c": [7, 152, 92, 60]
+      }
+    },
+    "vertical-list-scroll-before": {
+      "mode": "list-scroll",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 381
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 152,
+            "right": 41,
+            "bottom": 169
+          },
+          "size": {
+            "width": 92,
+            "height": 60
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 152,
+            "right": 41,
+            "bottom": 169
+          },
+          "size": {
+            "width": 92,
+            "height": 60
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1862,
+      "containingBlockIsList": false,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [9.08, 223.1467, 165.76, 271.04],
+        "selected": [21.4, 397.8667, 103.04, 67.2],
+        "inactive": [21.4, 235.4667, 103.04, 71.68],
+        "indicators": [
+          [21.4, 397.8667, 103.04, 67.2],
+          [21.4, 397.8667, 103.04, 67.2]
+        ]
+      },
+      "layoutCount": 6,
+      "tabLayouts": {
+        "a": [7, 7, 92, 64],
+        "b": [7, 79, 92, 65],
+        "c": [7, 152, 92, 60]
+      }
+    },
+    "vertical-list-scroll-after": {
+      "mode": "list-scroll",
+      "orientation": "vertical",
+      "direction": "ltr",
+      "value": "c",
+      "transform": "none",
+      "translation": 0,
+      "changes": [],
+      "listMetrics": {
+        "borderX": 4,
+        "borderY": 4,
+        "contentWidth": 140,
+        "contentHeight": 381
+      },
+      "states": [
+        {
+          "position": {
+            "left": 7,
+            "top": 152,
+            "right": 41,
+            "bottom": 169
+          },
+          "size": {
+            "width": 92,
+            "height": 60
+          },
+          "direction": "none"
+        },
+        {
+          "position": {
+            "left": 7,
+            "top": 152,
+            "right": 41,
+            "bottom": 169
+          },
+          "size": {
+            "width": 92,
+            "height": 60
+          },
+          "direction": "none"
+        }
+      ],
+      "siblingTag": 1862,
+      "containingBlockIsList": false,
+      "scroll": {
+        "x": 0,
+        "y": 78
+      },
+      "renderCounts": [10, 10],
+      "viewportFrames": {
+        "list": [9.08, 223.1467, 165.76, 271.04],
+        "selected": [21.4, 310.5067, 103.04, 67.2],
+        "inactive": [21.4, 148.1067, 103.04, 71.68],
+        "indicators": [
+          [21.4, 310.5067, 103.04, 67.2],
+          [21.4, 310.5067, 103.04, 67.2]
+        ]
+      },
+      "layoutCount": 6,
+      "tabLayouts": {
+        "a": [7, 7, 92, 64],
+        "b": [7, 79, 92, 65],
+        "c": [7, 152, 92, 60]
+      }
+    }
+  },
+  "inventory": {
+    "deviceBackedEquivalents": 5,
+    "deviceBackedPartials": 12,
+    "rendererCasesPassed": 229,
+    "rendererSuitesPassed": 12
+  }
+}

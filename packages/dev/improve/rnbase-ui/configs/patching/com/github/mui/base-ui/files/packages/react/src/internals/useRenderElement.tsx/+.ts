@@ -18,8 +18,13 @@ export default definePatch({
     const namespaceImports = root.findAll({
       rule: { kind: "import_statement", pattern: "import * as React from 'react';" },
     });
+    const output = root.find({
+      rule: {
+        pattern: "const outProps = useRenderElementProps(componentProps, params, renderProp);",
+      },
+    });
     const [reactImport] = namespaceImports;
-    if (matches.length !== 1 || namespaceImports.length !== 1)
+    if (matches.length !== 1 || namespaceImports.length !== 1 || !output)
       throw new Error(
         "Expected the native renderer import and one render callback in evaluateRenderProp",
       );
@@ -29,7 +34,16 @@ export default definePatch({
       {
         startPos: start,
         endPos: start,
-        insertedText: 'import { prepareHostRenderProps } from "../rn-host";\n',
+        insertedText: `import { prepareHostRenderProps } from "../rn-host";
+import { useNativeInitialFocusRef } from "../utils/popups/focus/NativeOverlayFocusContext.native";\n`,
+      },
+      {
+        startPos: output.range().end.index,
+        endPos: output.range().end.index,
+        insertedText: `
+  const focusRef = useNativeInitialFocusRef(element, outProps);
+  const nativeRef = useMergedRefs(outProps.ref, focusRef);
+  if (focusRef && params.enabled !== false) outProps.ref = nativeRef;`,
       },
       props.replace(`prepareHostRenderProps(element, ${props.text()})`),
     ]);

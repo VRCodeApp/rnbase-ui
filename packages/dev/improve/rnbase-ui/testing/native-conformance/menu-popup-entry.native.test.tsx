@@ -8,7 +8,7 @@ import {
 } from "#menu-keyboard-fixture";
 import * as React from "react";
 import { Menu } from "@rnbase-ui/react/menu";
-import { render, screen, waitFor } from "@testing-library/react-native";
+import { render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { Animated, type ViewProps } from "react-native";
 import { nativeClock } from "#overlay-fixture";
 
@@ -158,8 +158,8 @@ async function renderEntry(
       await focusMenuHost(screen.getByRole("button", { name: "Trigger" }));
       await pressMenuKeys("[Enter]");
     },
-    async mouseOpenSubmenu() {
-      await pressMenuPointer(screen.getByRole("menuitem", { name: "Submenu" }));
+    async pressSubmenu() {
+      await userEvent.setup().press(screen.getByRole("menuitem", { name: "Submenu" }));
       await fixture.layoutNewPositioners();
     },
   };
@@ -238,7 +238,7 @@ describe("Menu enter transition", () => {
 
   it("plays the enter transition for a submenu opened by the user", async () => {
     const fixture = await renderEntry({ defaultOpen: true, showItem: false });
-    await fixture.mouseOpenSubmenu();
+    await fixture.pressSubmenu();
     expect(screen.getByTestId(childId, hidden)).toBeOnTheScreen();
     await expectEntry(fixture.child);
   });

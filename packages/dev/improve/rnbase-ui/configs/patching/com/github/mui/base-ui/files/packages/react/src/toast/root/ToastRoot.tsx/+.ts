@@ -38,6 +38,8 @@ import type { GestureResponderEvent, LayoutChangeEvent } from "react-native";`,
         "import from ../useToastManager",
         `import { transitionStatusMapping } from "../../internals/stateAttributesMapping";
 
+import { isScopedNativeHardwareKey, NativeHardwareViewTarget, NativeToastKeyboardContext } from "../../internals/NativeHardwareKeyScope.native";
+
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
 import { getNativeLabelText } from "../../internals/labelable-provider/NativeLabelContext.native";
@@ -107,6 +109,9 @@ export type { ToastRootToastObject } from "./ToastRoot.tsx";`,
         "export namespace ToastRoot",
         `const defaultDirections = ["down", "right"] as const;
 
+const escapeKey = ["Escape"] as const;
+const noKeys = [] as const;
+
 const stateAttributesMapping = {
   ...transitionStatusMapping,
   type: (type: string | undefined) => ({ "data-type": type }),
@@ -137,6 +142,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
   const ending = toast.transitionStatus === "ending";
   const hidden = Boolean(toast.limited || (ending && !onExit));
   const inactive = hidden || ending;
+  const keyboard = React.useContext(NativeToastKeyboardContext);
   const focusHost = useToastFocusHost(store, toast.id, !inactive);
   const measuredHeight = React.useRef<number | undefined>(undefined);
   useToastExit(store, toast.id, ending, onExit);
@@ -227,6 +233,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
         "aria-hidden": inactive || undefined,
         hidden,
         tabIndex: inactive ? -1 : 0,
+        collapsable: false,
         pointerEvents: inactive ? "none" : undefined,
         onFocus() {
           if (!inactive) {
@@ -247,6 +254,11 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
           ) {
             event.preventDefault();
             event.stopPropagation();
+            // The Android scope has verified keyboard focus even if the View
+            // did not deliver a separate focus event.
+            if (isScopedNativeHardwareKey(event.nativeEvent)) {
+              updateToastHostFocus(store, focusHost.current, true);
+            }
             store.closeToast(toast.id);
           }
         },
@@ -276,7 +288,18 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
   return (
     <ToastRootContext.Provider value={context}>
       <ToastNativeLabelsContext.Provider value={registerLabel}>
-        {element}
+        <NativeHardwareViewTarget
+          keys={inactive ? noKeys : escapeKey}
+          menuFocus={!inactive}
+          imperativeFocus={!inactive && keyboard !== null}
+          targetRef={focusHost}
+          onKeyDown={(event) => {
+            const keyDown = (element.props as React.HTMLAttributes<HTMLElement>).onKeyDown;
+            keyDown?.(event);
+          }}
+        >
+          {element}
+        </NativeHardwareViewTarget>
       </ToastNativeLabelsContext.Provider>
     </ToastRootContext.Provider>
   );

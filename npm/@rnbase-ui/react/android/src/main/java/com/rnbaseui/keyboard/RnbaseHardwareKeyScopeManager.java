@@ -54,6 +54,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setReadOnlyText(text);
   }
 
+  @ReactProp(name = "toastViewports")
+  public void setToastViewports(ReactViewGroup view, ReadableArray viewports) {
+    ((RnbaseHardwareKeyScope) view).toastKeyboard.setViewports(viewports);
+  }
+
   @Override
   protected void onAfterUpdateTransaction(ReactViewGroup view) {
     super.onAfterUpdateTransaction(view);
@@ -69,6 +74,9 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     } else if ("activateButton".equals(commandId) && args != null && args.size() == 6) {
       ((RnbaseHardwareKeyScope) view).activateButton(args.getInt(0), args.getString(1),
           args.getBoolean(2), args.getBoolean(3), args.getBoolean(4), args.getBoolean(5));
+    } else if ("applyToastShortcut".equals(commandId) && args != null && args.size() == 3) {
+      ((RnbaseHardwareKeyScope) view).toastKeyboard.apply(args.getInt(0), args.getString(1),
+          args.getBoolean(2));
     } else {
       super.receiveCommand(view, commandId, args);
     }
@@ -78,6 +86,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
   public Map<String, Object> getExportedCustomDirectEventTypeConstants() {
     return MapBuilder.of(
         RnbaseHardwareKeyScope.KEY_EVENT,
-        MapBuilder.of("registrationName", "onHardwareKey"));
+        MapBuilder.of("registrationName", "onHardwareKey"),
+        RnbaseToastKeyboard.FOCUS_EVENT,
+        MapBuilder.of("registrationName", "onToastScopeFocus"));
   }
 }

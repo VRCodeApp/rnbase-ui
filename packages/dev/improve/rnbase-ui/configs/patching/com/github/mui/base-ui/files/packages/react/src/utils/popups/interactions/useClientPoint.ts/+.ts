@@ -38,7 +38,19 @@ export type { UseClientPointProps } from "./useClientPoint.ts";`,
         const body = module.body("export function useClientPoint");
         body.replace(
           "const { enabled",
-          "const point = React.useRef<{ x: number; y: number } | null>(null);",
+          `const point = React.useRef<{
+    x: number;
+    y: number;
+    origin?: { x: number; y: number };
+  } | null>(null);
+
+const allowsPoint = useStableCallback(() => {
+    const input = store.context.openEvent as
+      | (Event & Partial<PointerEvent["nativeEvent"]>)
+      | undefined;
+    return !input || (input.pointerType !== "touch" &&
+      (input.type?.startsWith("pointer") || Number.isFinite(input.pageX)));
+  });`,
         );
         body.remove(
           "const open",
@@ -68,9 +80,18 @@ export type { UseClientPointProps } from "./useClientPoint.ts";`,
           if (!cursor && !anchor) {
             return;
           }
+          if (anchor && cursor && !cursor.origin) {
+            cursor.origin = { x: anchor.x, y: anchor.y };
+          }
+          const openType = store.context.openEvent?.type;
+          const followsPointer = openType === "pointerenter" || openType === "pointermove";
+          const offsetX = anchor && cursor?.origin && !followsPointer ? anchor.x - cursor.origin.x : 0;
+          const offsetY = anchor && cursor?.origin && !followsPointer ? anchor.y - cursor.origin.y : 0;
+          const x = cursor ? cursor.x + offsetX : anchor?.x ?? 0;
+          const y = cursor ? cursor.y + offsetY : anchor?.y ?? 0;
           receive(
-            axis === "y" ? (anchor?.x ?? 0) : (cursor?.x ?? anchor?.x ?? 0),
-            axis === "x" ? (anchor?.y ?? 0) : (cursor?.y ?? anchor?.y ?? 0),
+            axis === "y" ? (anchor?.x ?? 0) : x,
+            axis === "x" ? (anchor?.y ?? 0) : y,
             axis === "y" ? (anchor?.width ?? 0) : 0,
             axis === "x" ? (anchor?.height ?? 0) : 0,
           );
@@ -83,20 +104,39 @@ export type { UseClientPointProps } from "./useClientPoint.ts";`,
         body.before(
           "return",
           `React.useLayoutEffect(() => {
-    if (!enabled) return undefined;
-    if (point.current) {
-      store.set("anchorOverride", reference as unknown as ReferenceType);
+    if (!enabled) {
+      point.current = null;
+      return undefined;
     }
-    return () => {
+    const clearOwnedAnchor = () => {
       if (store.select("anchor") === reference) {
         store.set("anchorOverride", null);
       }
     };
-  }, [enabled, reference, store]);
+    function onOpenChange({ open }: { open: boolean }) {
+      if (open && !allowsPoint()) {
+        point.current = null;
+        clearOwnedAnchor();
+      }
+    }
+    if (point.current) {
+      store.set("anchorOverride", reference as unknown as ReferenceType);
+    }
+    store.context.events.on("openChange", onOpenChange);
+    return () => {
+      store.context.events.off("openChange", onOpenChange);
+      clearOwnedAnchor();
+    };
+  }, [allowsPoint, enabled, reference, store]);
 
 const onPointerMove = useStableCallback((event: PointerEvent) => {
     const { pageX, pageY, pointerType } = event.nativeEvent;
-    if (pointerType !== "touch") {
+    if (
+      pointerType !== "touch" &&
+      Number.isFinite(pageX) &&
+      Number.isFinite(pageY) &&
+      (!store.select("open") || allowsPoint())
+    ) {
       point.current = { x: pageX, y: pageY };
       if (store.select("anchor") !== reference) {
         store.set("anchorOverride", reference as unknown as ReferenceType);

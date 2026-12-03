@@ -7,6 +7,7 @@ export default createModule(
 import * as React from "react";
 import type { GestureResponderEvent } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import type { DrawerSwipeDirection } from "../root/DrawerRootContext";
 
 export const oppositeDrawerDirection = {
@@ -54,7 +55,7 @@ type ScrollGesture = {
   onClaim(): void;
   onEnd(): void;
 };
-export type NativeScrollContact = { scrolling: boolean };
+export type NativeScrollContact = { scrolling: boolean; lockOnCrossAxis?: boolean };
 
 // Drawer.Content supplies the current scroll bounds from its native render target.
 export const scrollGesture = new WeakMap<GestureResponderEvent["nativeEvent"], ScrollGesture>();
@@ -62,6 +63,34 @@ export const scrollTargets = new WeakMap<
   GestureResponderEvent["nativeEvent"],
   NativeScrollContact[]
 >();
+
+const swipeIgnoreAxes = new WeakMap<
+  GestureResponderEvent["nativeEvent"],
+  { x?: true; y?: true }
+>();
+
+export function markDrawerSwipeIgnore(event: GestureResponderEvent, axis: string | true) {
+  const axes = swipeIgnoreAxes.get(event.nativeEvent) ?? {};
+  if (axis !== "y") axes.x = true;
+  if (axis !== "x") axes.y = true;
+  swipeIgnoreAxes.set(event.nativeEvent, axes);
+}
+
+export function canSwipeFromDrawerTarget(event: GestureResponderEvent, horizontal: boolean) {
+  const nativeEvent = event.nativeEvent;
+  const axes = swipeIgnoreAxes.get(nativeEvent);
+  if (!axes) return true;
+  if (horizontal ? axes.x : axes.y) {
+    // A marked ancestor can veto after an inner ScrollView reserved the contact.
+    scrollGesture.get(nativeEvent)?.onEnd();
+    return false;
+  }
+  const contact = { scrolling: false, lockOnCrossAxis: true };
+  const targets = scrollTargets.get(nativeEvent);
+  if (targets) targets.push(contact);
+  else scrollTargets.set(nativeEvent, [contact]);
+  return true;
+}
 
 function hasNativeScrollOwner(gesture: Drag) {
   return !gesture.attributed && gesture.scrollContacts?.some((contact) => contact.scrolling);
@@ -129,7 +158,12 @@ export function useNativeDrawerPan({
   }, [enabled, finish]);
   const onTouchStart = useStableCallback((event: GestureResponderEvent) => {
     finish();
-    if (enabled && (event.nativeEvent.touches?.length ?? 1) === 1 && canStart?.(event) !== false) {
+    if (
+      enabled &&
+      !isNativeEventPrevented(event) &&
+      (event.nativeEvent.touches?.length ?? 1) === 1 &&
+      canStart?.(event) !== false
+    ) {
       const origin = point(event);
       drag.current = {
         origin,
@@ -151,7 +185,13 @@ export function useNativeDrawerPan({
     const next = point(event);
     const { origin } = gesture;
     const distance = next.primary - origin.primary;
-    const attributed = Math.abs(distance) > Math.abs(next.cross - origin.cross);
+    const cross = Math.abs(next.cross - origin.cross);
+    const attributed = Math.abs(distance) > cross;
+    if (cross >= DRAG_SLOP && cross > Math.abs(distance)) {
+      for (const contact of gesture.scrollContacts ?? []) {
+        if (contact.lockOnCrossAxis) contact.scrolling = true;
+      }
+    }
     recordSample(gesture, next);
     return (
       (allowReverse ? Math.abs(distance) : distance) >= DRAG_SLOP &&

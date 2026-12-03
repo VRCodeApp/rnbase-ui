@@ -241,7 +241,16 @@ export function nativeDrawerTranslation(node, axis = "translateY") {
   return offset;
 }
 
+function validatePointerTimestamp(timeStamp) {
+  if (timeStamp !== undefined && !(timeStamp > 0)) {
+    throw new Error(
+      `Native pointer fixture: timeStamp must be greater than 0, received ${timeStamp}.`,
+    );
+  }
+}
+
 export async function nativeDrawerPointer(target, type, fields) {
+  validatePointerTimestamp(fields.timeStamp);
   if (type === "down") {
     const origin = drawerGestureOrigins.get(target) ?? target;
     drawerGestures.set(target, {
@@ -372,6 +381,7 @@ export async function pressWithOverlayMouse(user, target) {
 }
 
 export async function nativePointer(target, type, fields = {}) {
+  validatePointerTimestamp(fields.timeStamp);
   const previous = hoverPointers.get(target);
   const pointerType = fields.pointerType ?? previous?.pointerType ?? "mouse";
   let event = type;
@@ -388,6 +398,7 @@ export async function nativePointer(target, type, fields = {}) {
   const relatedTarget = fields.relatedTarget ? nativePublicHost(fields.relatedTarget) : null;
   const payload = {
     relatedTarget,
+    ...(fields.timeStamp === undefined ? {} : { timeStamp: fields.timeStamp }),
     nativeEvent: {
       type: event.toLowerCase(),
       pointerType,
@@ -396,6 +407,8 @@ export async function nativePointer(target, type, fields = {}) {
       pageY: fields.clientY,
       button: fields.button ?? 0,
       buttons: fields.buttons ?? 0,
+      ...(fields.pointerId === undefined ? {} : { pointerId: fields.pointerId }),
+      ...(fields.timeStamp === undefined ? {} : { timestamp: fields.timeStamp }),
     },
   };
   if (fields.direct) {
