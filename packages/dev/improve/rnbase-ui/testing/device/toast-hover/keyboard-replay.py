@@ -13,7 +13,7 @@ def main():
     parser.add_argument("--metro", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--session", default="rnbase-toast-keyboard")
-    parser.add_argument("--phase", choices=["baseline", "entry", "return", "close", "controls"], required=True)
+    parser.add_argument("--phase", choices=["baseline", "entry", "return", "close", "controls", "boundaries", "swipe"], required=True)
     args = parser.parse_args()
     if not args.serial.startswith("emulator-"):
         parser.error("Use the serial of the allocated Android emulator.")
@@ -146,7 +146,7 @@ def main():
             snapshot("limited-return")
             check("no eligible toast returns focus to the TextInput", focused("stock-origin"))
         if args.phase == "close":
-            start("standard")
+            start("close-all")
             f6()
             tab()
             snapshot("close-all-before")
@@ -155,6 +155,72 @@ def main():
             snapshot("close-all-return")
             check("closing the focused last toast returns to the TextInput",
                   focused("stock-origin") and "toast-first-1" not in nodes)
+        if args.phase == "boundaries":
+            start("two-toasts")
+            f6()
+            snapshot("two-toasts-viewport")
+            check("two-toast traversal starts at the viewport", focused("viewport-first"))
+            for index, expected in enumerate([
+                "toast-first-1", "close-toast-first-1", "action-toast-first-1",
+                "toast-first-2", "close-toast-first-2", "action-toast-first-2", "stock-origin",
+            ], 1):
+                tab()
+                snapshot(f"two-toasts-tab-{index}")
+                check(f"forward Tab {index} focuses {expected}", focused(expected))
+
+            tap("mode-direct")
+            tap("direct-previous")
+            tab()
+            snapshot("direct-viewport")
+            check("ordinary Tab directly focuses the first viewport", focused("viewport-first"))
+            check("both providers have a toast before direct F6",
+                  "toast-first-1" in nodes and "toast-second-1" in nodes)
+            f6()
+            snapshot("direct-viewport-f6")
+            check("F6 stays on the directly focused viewport with both providers active",
+                  focused("viewport-first") and not focused("viewport-second"))
+            tap("mode-empty")
+            device("wait", "absent", "id=toast-first-1", "5000")
+            start("two")
+            f6()
+            snapshot("arbitration-visited")
+            check("F6 visits the first of the two active providers", focused("viewport-first"))
+            f6()
+            snapshot("arbitration-return")
+            check("the visited provider handles F6 and returns to its own origin", focused("stock-origin"))
+
+            tap("mode-disable")
+            tap("stock-origin")
+            f6()
+            tab()
+            snapshot("disabled-root")
+            check("disabling the origin preserves focus on the first toast", focused("toast-first-1"))
+            check("the original input is disabled", nodes.get("stock-origin", {}).get("enabled") is False)
+            for expected in ["close-toast-first-1", "action-toast-first-1"]:
+                tab()
+                snapshot(f"disabled-{expected}")
+                check(f"Tab still reaches {expected}", focused(expected))
+            time.sleep(4.2)
+            snapshot("disabled-paused")
+            check("the timer stays paused on the final action", focused("action-toast-first-1") and "toast-first-1" in nodes)
+            tab()
+            snapshot("disabled-exit")
+            check("the final Tab takes ordinary focus to the next input", focused("after-toast"))
+            check("the timer does not expire immediately upon focus exit", "toast-first-1" in nodes)
+            device("wait", "absent", "id=toast-first-1", "6500")
+            snapshot("disabled-expired")
+            check("the timer expires after leaving the last toast", "toast-first-1" not in nodes)
+        if args.phase == "swipe":
+            for target in ["current-swipe-marker", "legacy-swipe-marker", "unmarked-swipe-target"]:
+                tap("mode-swipe")
+                snapshot(f"swipe-{target}-before")
+                rect = nodes[target]["rect"]
+                x = rect["x"] + rect["width"] // 2
+                y = rect["y"] + rect["height"] // 2
+                device("swipe", str(x), str(y), str(x), str(y - 230))
+                snapshot(f"swipe-{target}-after")
+                check(f"swipe from {target} has the expected dismissal result",
+                      ("toast-first-1" not in nodes) == (target == "unmarked-swipe-target"))
         if args.phase == "return":
             tap("mode-timer")
             tap("stock-origin")

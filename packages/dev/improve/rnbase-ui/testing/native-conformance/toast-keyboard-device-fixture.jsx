@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { NativeModules, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Field } from "@rnbase-ui/react/field";
 import { PortalHost } from "@rnbase-ui/react/host";
@@ -9,8 +9,8 @@ import { Toast } from "@rnbase-ui/react/toast";
 
 const first = Toast.createToastManager();
 const second = Toast.createToastManager();
-const origin =
-  NativeModules.SourceCode?.getConstants?.().scriptURL?.match(/^https?:\/\/[^/]+/)?.[0];
+const bundleUrl = NativeModules.SourceCode?.getConstants?.().scriptURL;
+const origin = bundleUrl?.match(/^https?:\/\/[^/]+/)?.[0];
 let sequence = 0;
 
 function record(event, values) {
@@ -33,15 +33,18 @@ function Stack({ name, manager, behavior, onEnter }) {
   return (
     <Toast.Viewport
       testID={`viewport-${name}`}
+      render={behavior === "direct" ? <View focusable /> : undefined}
       accessibilityLabel={`${name} viewport`}
       style={styles.viewport}
       onKeyDown={(event) => {
+        if (behavior === "veto" && event.nativeEvent.key === "F6") event.preventDefault();
         record("viewport-key", {
           name,
           key: event.nativeEvent.key,
           shift: event.nativeEvent.shiftKey,
+          scoped: event.nativeEvent.rnbaseToastKey,
+          prevented: event.isDefaultPrevented(),
         });
-        if (behavior === "veto" && event.nativeEvent.key === "F6") event.preventDefault();
       }}
       onFocus={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -60,8 +63,39 @@ function Stack({ name, manager, behavior, onEnter }) {
           testID={toast.id}
           accessibilityLabel={toast.title}
           style={styles.row}
+          swipeDirection={behavior === "swipe" ? "up" : undefined}
+          onKeyDown={(event) => {
+            if (behavior === "close-all" && event.nativeEvent.key === "Escape") {
+              event.preventDefault();
+              record("manager-close-all", { focused: toast.id });
+              manager.close();
+            }
+          }}
         >
           <Toast.Title />
+          {behavior === "swipe" && (
+            <View style={styles.swipeRow}>
+              <View
+                data-base-ui-swipe-ignore
+                onTouchStart={() => record("swipe-marker", { name: "current" })}
+              >
+                <Text testID="current-swipe-marker" style={styles.swipeTile}>
+                  Current marker
+                </Text>
+              </View>
+              <View
+                data-swipe-ignore
+                onTouchStart={() => record("swipe-marker", { name: "legacy" })}
+              >
+                <Text testID="legacy-swipe-marker" style={styles.swipeTile}>
+                  Legacy marker
+                </Text>
+              </View>
+              <Text testID="unmarked-swipe-target" style={styles.swipeTile}>
+                Swipe here
+              </Text>
+            </View>
+          )}
           <Toast.Close testID={`close-${toast.id}`}>Dismiss {toast.title}</Toast.Close>
           <Toast.Action testID={`action-${toast.id}`} onClick={() => manager.close(toast.id)}>
             Action {toast.title}
@@ -82,12 +116,15 @@ export default function App() {
   const [radio, setRadio] = useState("a");
   const firstRadio = useRef(null);
   const [showOrigin, setShowOrigin] = useState(true);
+  useEffect(() => record("bundle", { url: bundleUrl }), []);
   function reset(mode) {
     first.close();
     second.close();
     setBehavior(mode);
     setEditable(true);
     setShowOrigin(true);
+    if (mode === "direct") add(second, "toast-second-1", "Second toast");
+    if (mode === "two-toasts") add(first, "toast-first-2", "Another toast");
     if (mode !== "empty") {
       add(first, "toast-first-1", "First toast", ["timer", "disable"].includes(mode) ? 4000 : 0);
     }
@@ -103,6 +140,7 @@ export default function App() {
         record("host-key", {
           key: event.nativeEvent.key,
           scoped: event.nativeEvent.rnbaseToastKey,
+          prevented: event.isDefaultPrevented(),
         });
       }}
     >
@@ -117,6 +155,10 @@ export default function App() {
           "limited",
           "timer",
           "disable",
+          "direct",
+          "close-all",
+          "two-toasts",
+          "swipe",
         ].map((mode) => (
           <Control id={`mode-${mode}`} key={mode} onPress={() => reset(mode)}>
             {mode}
@@ -197,6 +239,14 @@ export default function App() {
           </Menu.Positioner>
         </Menu.Portal>
       </Menu.Root>
+      {behavior === "direct" && (
+        <TextInput
+          testID="direct-previous"
+          accessibilityLabel="Before viewport"
+          showSoftInputOnFocus={false}
+          style={styles.field}
+        />
+      )}
       <Toast.Provider toastManager={first} timeout={0} limit={behavior === "limited" ? 0 : 4}>
         <Stack
           name="first"
@@ -208,6 +258,15 @@ export default function App() {
       <Toast.Provider toastManager={second} timeout={0}>
         <Stack name="second" manager={second} />
       </Toast.Provider>
+      {behavior === "disable" && (
+        <TextInput
+          testID="after-toast"
+          accessibilityLabel="After toast"
+          showSoftInputOnFocus={false}
+          style={styles.field}
+          onFocus={() => record("input-focus", { name: "after-toast" })}
+        />
+      )}
     </PortalHost>
   );
 }
@@ -219,4 +278,6 @@ const styles = StyleSheet.create({
   field: { minHeight: 42, padding: 6, borderWidth: 1, borderColor: "#445b79" },
   viewport: { minHeight: 30, padding: 4, backgroundColor: "#c9ecdd" },
   row: { minHeight: 45, padding: 4, borderWidth: 1, borderColor: "#466150" },
+  swipeRow: { flexDirection: "row", gap: 4 },
+  swipeTile: { paddingHorizontal: 4, minHeight: 60, backgroundColor: "#e6f2da" },
 });

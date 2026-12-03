@@ -33,6 +33,10 @@ python3 "$testing/device/toast-hover/keyboard-replay.py" \
 
 Run the `return` and `controls` phases with separate evidence directories for the candidate. Run the `baseline` phase with the retained Debug app whose native bridge omits Toast shortcuts. Use the same JavaScript bundle across both apps. The replay sends hardware F6, Tab, Shift+Tab, and Escape through Android's input service and reads actual keyboard focus from the native tree through agent-device. Keep the structured JavaScript trace alongside the snapshots. Stop your Stim server, clear your agent-device claim, and restore the retained app's preferences after the replay.
 
-The separate `close` phase reproduces an open focus issue. Android can move focus to an unrelated control when the final focused toast is removed.
+The `close` phase focuses the last toast root with F6 and Tab. Its consuming Escape handler calls `manager.close()` while that root still owns native keyboard focus. The replay checks removal and restoration to the original TextInput. Compare with the preceding scoped bridge build to check the prior Android fallback to an unrelated control.
+
+The `boundaries` phase sends the seven forward Tabs from the pinned traversal test. It records both roots and each Close and Action, then checks return focus. It also runs F6 with two providers when the viewport was reached through F6 and when ordinary Tab directly focused it. The disabled-origin case observes focus on the next TextInput and eventual expiry after the timer has paused on the final Action.
+
+The `swipe` phase drags upward from each declared ignore marker and from an unmarked sibling. Keep the touch callback and close trace to establish which contact was delivered.
 
 The keyboard scope applies to registered viewports within one Android PortalHost when the installed Debug app includes the bridge. F6 replay outside that host and screen-reader focus are separate platform behaviors.
