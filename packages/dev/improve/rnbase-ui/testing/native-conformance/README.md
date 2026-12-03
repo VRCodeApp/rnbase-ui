@@ -147,9 +147,9 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-At `87834421`, the packed public exports passed all 10,729 native conformance tests across 705 suites. The audit matched 10,346 upstream product executions, 375 supplemental native runs and eight infrastructure checks. It retained every earlier declaration and test title.
+At `5d7d3465`, the packed public exports passed all 10,762 native conformance tests across 708 suites. The audit matched 10,362 upstream product executions, 392 supplemental native runs and eight infrastructure checks. It retained every earlier declaration and test title.
 
-The inventory maps 9,032 upstream declarations, including 8,524 public and 508 private implementation cases. Of these, 6,652 have complete native equivalents and 2,380 retain one or more assertions. The same revision passed all 224 native family tests, 162 of the 183 utility runtime rows and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,048 upstream declarations, including 8,539 public and 509 private implementation cases. Of these, 6,652 have complete native equivalents and 2,396 retain one or more assertions. The same revision passed all 224 native family tests, 162 of the 183 utility runtime rows and all ten end-to-end renderer scenarios. Six of those scenarios have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
 
 A native ScrollArea thumb suspends the owning ScrollView’s snap interval, offsets and paging while held. Release, responder termination and thumb removal restore the current configuration. The packed checks observe the mounted host settings. The final native scroll offset and browser CSS snap behavior remain open. [ScrollArea gesture tests](scroll-area-gestures.native.test.tsx)
 
@@ -163,7 +163,7 @@ On Android, two contained Popover forward Tab trials reached the trigger and kep
 
 The shared popup-list tests verify that Menu, Select and Combobox prevent the default action on the navigation keys each handles. Eight popup families keep an open popup when a delivered Escape is marked as composing. Numeric browser key code 229 and stock editor composition delivery remain open. [Shared popup tests](shared-upstream.cjs) · [Composing Escape tests](shared-popup-ime.native.test.tsx)
 
-A Dialog opened through the native accessibility activate action requests focus on its first eligible button before the next animation frame, including in React Strict Mode. A mouse opening still waits for a frame. OTP and popup handlers preserve the value or open popup when a delivered key is marked as composing. Stock editor composition buffering and physical screen-reader delivery remain open. [Focus timing](floating-focus-lifecycle.native.test.tsx) · [IME evidence](ime-composition-coverage.md)
+A Dialog opened through the native accessibility activate action requests focus on its first eligible button before the next animation frame, including in React Strict Mode. A mouse opening still waits for a frame. OTP and popup handlers preserve the value or open popup when a delivered key is marked as composing. With the Android composition observer, the stock OTP editor buffers `d`, `dd` and `ddd` and commits once when composition ends. The packed public tests replay the composing spans captured in Android JVM tests. Installed IME delivery and physical screen-reader activation remain open. [Focus timing](floating-focus-lifecycle.native.test.tsx) · [IME evidence](ime-composition-coverage.md)
 
 On Android, Shift+Tab from the focused Menu trigger dismissed the popup once and focused the preceding button in both modal variants. Forward Tab from the first item still focused the second item. The renderer also verifies that an application can veto a delivered Shift+Tab dismissal and keep the popup focused. On the retained Android binary the physical key stayed inside the popup and produced no dismissal request in that case. Four Android JVM tests exercise the new Menu bridge with mounted native controls, including forward and reverse traversal, editor focus and nested Dialog ownership. The new bridge still needs an emulator replay. [Menu traversal results](device/menu-tab/observations.md)
 
@@ -193,14 +193,16 @@ The inventory classifies source cases and lists the operation dependencies of ev
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |            6 |                       6 |
+| Unported public renderer behavior        |            4 |                       4 |
 | Reviewed, unported private behavior      |            1 |                       1 |
-| Browser-only                             |          587 |                     752 |
+| Browser-only                             |          573 |                     738 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
+
+Two of the four public declarations without a renderer replay have Android device evidence. DrawerViewport lines 204 and 2150 retained the selected word during a swipe start and let the native selection handle extend the range with zero Drawer movement. Each inventory row links its pinned source, device observations and verifier. [Drawer selection replay](../device/drawer-android-selection/README.md)
 
 The browser-only cases include DOM class-list assertions, computed CSS placement and motion, inline style and CSP behavior, SSR and hydration, Pointer Lock for NumberField.ScrubAreaCursor, and the HTML image-cache path where `complete` skips a loading notification. Every declaration has a known parameter row count. The inventory retains the original title templates and audits concrete parameter titles for the registered Slider and Menu transition tables. The inventory records 45 shared helper invocations, including 38 with native mappings, and lists the reviewed titles and source definitions for each.
 
-Combobox has a native replay for every upstream declaration. On iPhone, updating a stock editor through its native text command displayed the new value and kept the list closed. Typing on the same host opened the list. On Android, clipboard replacement and selection measurements completed three NumberField paste cases. Canceled OS autofill and focused wheel scrubbing remain open. [Combobox text command](../device/combobox-programmatic-input/README.md) · [NumberField transport evidence](../device/number-field/README.md)
+Combobox has a native replay for every upstream declaration. On iPhone, updating a stock editor through its native text command displayed the new value and kept the list closed. Typing on the same host opened the list. On Android, clipboard replacement and selection measurements completed three NumberField paste cases. For all 13 wheel-policy cases, Android JVM tests dispatched mouse wheel input through a stock editor and its scroll parent. The packed renderer verified stepping, clamping, commits and the six cases where the parent handles the event. Canceled autofill and installed-device delivery of the new wheel manager remain open. [Wheel dispatch and captured events](android-number-field-wheel/README.md) [Combobox text command](../device/combobox-programmatic-input/README.md) · [NumberField transport evidence](../device/number-field/README.md)
 
 After a confirmed Avatar load, an iPhone remount displayed the image in the first sampled frame in all three candidate launches for both cache policies. Warming the URL through a separate stock Image still produced a fallback frame, leaving the broader upstream assertion open. Other open cases include screen-reader activation, hardware focus traversal, and IME composition. [Avatar presentation evidence](../device/avatar-presentation/README.md)
 
