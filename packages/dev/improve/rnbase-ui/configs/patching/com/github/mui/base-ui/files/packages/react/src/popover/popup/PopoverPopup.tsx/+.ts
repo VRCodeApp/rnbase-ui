@@ -58,6 +58,11 @@ export default definePatch({
 import { Platform } from 'react-native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';
 import { getNativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
+import { dismissNativeKeyboardEscape, getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
+import { PreviewCardStore } from '../../preview-card/store/PreviewCardStore';
+import { isNativePopupTriggerHost } from '../../rn-host.native';
+import { nativeHoverClose, nativeHoverOpenEvents } from '../../utils/popups/interactions/useHoverTriggerInteraction.native';
+import { nativePopoverHoverPresses } from '../trigger/PopoverTrigger';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';`,
     );
     addAfter(
@@ -157,12 +162,57 @@ import { NativePortalDestinationContext } from '../../utils/popups/portal/Native
 
     const hover = one("useHoverPopupInteraction(store, $$$ARGS);");
     edits.push(hover.replace("const nativeHoverProps = " + hover.text()));
+    addAfter(
+      hover,
+      `
+  const nativeHoverInteractions = nativeHoverProps && {
+    ...nativeHoverProps,
+    onPointerLeave(event: React.PointerEvent<HTMLElement>) {
+      const openEvent = store.context.openEvent;
+      if (!openEvent || !nativePopoverHoverPresses.get(store)?.has(openEvent)) {
+        nativeHoverProps.onPointerLeave(event);
+      }
+    },
+  };
+  const nativePopupProps = {
+    ...popupProps,
+    onPointerDownCapture(event: React.PointerEvent<HTMLElement>) {
+      const openEvent = store.context.openEvent;
+      if (!openEvent || !nativeHoverOpenEvents.has(openEvent)) return;
+      if (isNativePopupTriggerHost(event.target)) {
+        nativePopoverHoverPresses.set(store, new WeakSet([openEvent]));
+        nativeHoverClose.get(store)?.();
+      } else {
+        nativePopoverHoverPresses.delete(store);
+      }
+    },
+    onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+      if ((event.key ?? event.nativeEvent.key) === 'Escape') {
+        const layer = getNativeDismissalStore();
+        const popup = store.context.popupRef.current;
+        const target = event.target as Node;
+        // An unfocused, hover-opened PreviewCard should not take Escape from
+        // the enclosing Popover. A key from its own trigger or portal still
+        // goes to the PreviewCard.
+        if (layer instanceof PreviewCardStore && layer.state.openChangeReason === REASONS.triggerHover) {
+          const anchor = layer.select('activeTriggerElement');
+          if (anchor && popup?.contains?.(anchor) && popup.contains(target) &&
+              target !== anchor && !anchor.contains?.(target)) {
+            dismissNativeKeyboardEscape(event, store);
+            return;
+          }
+        }
+      }
+      popupProps.onKeyDown?.(event);
+    },
+  };`,
+    );
     const popupProps = findKind(
       "identifier",
       (node) => (node.text() === "popupProps" && node.parent()?.is("array")) ?? false,
       "rendered popup props",
     );
-    edits.push(popupProps.replace("popupProps, nativeHoverProps"));
+    edits.push(popupProps.replace("nativePopupProps, nativeHoverInteractions"));
     return root.commitEdits(edits);
   },
 });

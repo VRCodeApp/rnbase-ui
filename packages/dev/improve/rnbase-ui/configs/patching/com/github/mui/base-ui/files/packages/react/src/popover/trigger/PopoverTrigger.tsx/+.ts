@@ -3,12 +3,41 @@ import { definePatch } from "#patch";
 import { createOverlaysEdits } from "#overlays";
 export default definePatch({
   native: (root, file) => {
-    const { edits, one, replace, removeImport, addAfter, callOptions, importFrom } =
+    const { edits, one, replace, findKind, removeImport, addAfter, callOptions, importFrom } =
       createOverlaysEdits(root, file);
     addAfter(
       importFrom("../../internals/useRenderElement"),
       "\nimport { PATIENT_CLICK_THRESHOLD } from '../../internals/constants';",
     );
+    addAfter(
+      importFrom("../../utils/popups/interactions/useHoverTriggerInteraction"),
+      `
+import type { PopoverStore } from '../store/PopoverStore';
+
+export const nativePopoverHoverPresses = new WeakMap<PopoverStore, WeakSet<Event>>();`,
+    );
+    const hoverProps = one("const hoverProps = useHoverTriggerInteraction($$$ARGS);");
+    addAfter(
+      hoverProps,
+      `
+    const triggerHoverProps = hoverProps && {
+      ...hoverProps,
+      onPointerLeave(event: React.PointerEvent<HTMLElement>) {
+        const openEvent = store.context.openEvent;
+        if (openEvent && nativePopoverHoverPresses.get(store)?.has(openEvent) &&
+            store.select('anchorElement') === triggerElementRef.current) {
+          return;
+        }
+        hoverProps.onPointerLeave(event);
+      },
+    };`,
+    );
+    const hoverArgument = findKind(
+      "identifier",
+      (node) => node.text() === "hoverProps" && node.parent()?.is("array") === true,
+      "rendered trigger hover props",
+    );
+    edits.push(hoverArgument.replace("triggerHoverProps"));
     addAfter(
       callOptions("hoverProps")
         .children()

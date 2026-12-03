@@ -545,13 +545,47 @@ function renderNativeHost(tag: string, props: HostProps, ref: React.ForwardedRef
 }
 
 const hosts = new Map<string, React.ForwardRefExoticComponent<any>>();
+const popupTriggerHosts = new WeakSet<object>();
+
+export function isNativePopupTriggerHost(target: unknown): boolean {
+  for (
+    let node = target as { parentElement?: object | null } | null;
+    node && typeof node === "object";
+    node = node.parentElement ?? null
+  ) {
+    if (popupTriggerHosts.has(node)) return true;
+  }
+  return false;
+}
 
 export function host<Tag extends string>(
   tag: Tag,
 ): React.ForwardRefExoticComponent<NativeAdapterProps<Tag>> {
   let component = hosts.get(tag);
   if (!component) {
-    component = React.forwardRef((props: HostProps, ref) => renderNativeHost(tag, props, ref));
+    component = React.forwardRef(function NativeHost(props: HostProps, ref) {
+      const trackPopupTrigger = React.useCallback(
+        (node: React.ComponentRef<typeof View> | null) => {
+          if (!node) return;
+          popupTriggerHosts.add(node);
+          const cleanup = typeof ref === "function" ? ref(node) : undefined;
+          if (ref && typeof ref !== "function") ref.current = node;
+          return () => {
+            popupTriggerHosts.delete(node);
+            if (typeof cleanup === "function") cleanup();
+            else if (typeof ref === "function") ref(null);
+            else if (ref) ref.current = null;
+          };
+        },
+        [ref],
+      );
+      const hasPopup = props["aria-haspopup"];
+      return renderNativeHost(
+        tag,
+        props,
+        hasPopup && hasPopup !== "false" ? trackPopupTrigger : ref,
+      );
+    });
     component.displayName = `BaseUIHost(${tag})`;
     hosts.set(tag, component);
   }

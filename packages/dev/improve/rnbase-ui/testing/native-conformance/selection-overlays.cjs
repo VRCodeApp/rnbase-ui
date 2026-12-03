@@ -3019,6 +3019,93 @@ for (const [family, root] of [
   });
 }
 
+const popoverRootFile = "popover/root/PopoverRoot.test.tsx";
+const popoverAttachment = cases(
+  "<Popover.Root /> › closing before the popup attaches",
+  "waits for the closing animation once the popup attaches",
+);
+const popoverTriggerRaces = cases(
+  "<Popover.Root /> › multiple detached triggers",
+  "does not restore the trigger-change instant after a reopen on the same trigger",
+  "does not restore the trigger-change instant when a controlled close commits late",
+  "does not restore the trigger-change instant after a hover close has started",
+);
+const popoverHoverSessions = [
+  "<Popover.Root /> › hover intent across opens › closes a later hover open on leave after a press inside an earlier one",
+  "<Popover.Root /> › when using $name › controlled open › cleans up the safe polygon handler after a hover-opened popup becomes click-sticky",
+  "<Popover.Root /> › nested popups from other families › currently closes the popover along with a hover-opened preview card inside it on Escape from the popover",
+];
+const popoverFocusOut =
+  "<Popover.Root /> › when using $name › non-modal focus transitions › closes as soon as focus leaves the popup on pointer down outside";
+const popoverNestedMenu =
+  "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover content tabbable after closing a nested menu with $name using a shared container";
+const popoverDetachedGuards =
+  "<Popover.Root /> › multiple detached triggers › renders focus guards around the active detached trigger and reports it on close";
+Object.assign(dedicatedCases[popoverRootFile], {
+  "popover-attachment-races.native.test.tsx": popoverAttachment,
+  "popover-hover-sessions.native.test.tsx": popoverHoverSessions,
+  "popover-focus-boundaries.native.test.tsx": [popoverFocusOut, popoverNestedMenu],
+});
+Object.assign(dedicatedCases[popoverDetachedRootFile], {
+  "popover-attachment-races.native.test.tsx": popoverTriggerRaces,
+  "popover-focus-boundaries.native.test.tsx": [popoverDetachedGuards],
+});
+nativeContracts["popover-hover-sessions.native.test.tsx"] = {
+  "<Popover.Root /> › when using $name › controlled open › keeps hover dismissal after the sticky press is canceled": 3,
+};
+for (const { file, titles, remaining } of [
+  {
+    file: popoverRootFile,
+    titles: popoverAttachment,
+    remaining:
+      "The controlled layout-effect close precedes the host ref attachment. A fixture-supplied finite animation promise holds the native ending host until completion. CSS keyframe discovery and timing remain browser-only.",
+  },
+  {
+    file: popoverDetachedRootFile,
+    titles: popoverTriggerRaces,
+    remaining:
+      "Independent fixture animation promises hold the native positioner switch and popup exit. The tests observe their effect on the same hosts and controlled open cycle. Browser CSS animation discovery, duration, and painting remain unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverHoverSessions[0]],
+    remaining:
+      "Native pointer events land on an adapted popup-trigger button and the first leave, scoped Escape, and second leave are checked. Browser document mousemove dispatch and native device pointer delivery remain unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverHoverSessions[1]],
+    remaining:
+      "All three trigger arrangements replay the hover handoff and accepted sticky press. The popup survives the subsequent leave without a close request. Document mousemove listener registration and removal are browser-only.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverHoverSessions[2]],
+    remaining:
+      "Escape originates from the focused native input inside the Popover while the PreviewCard is hover open. Both public popup hosts disappear. The renderer supplies native ancestry and dispatches the key, so physical focus and keyboard delivery remain unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverFocusOut],
+    remaining:
+      "All three trigger arrangements receive Android underlay focus while the outside pointer is still down. The fixture asserts the focus-out reason and the exact outside input host. Physical pointer and focus routing remain unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverNestedMenu],
+    remaining:
+      "All three trigger arrangements and both dismissal keys use a shared PortalHost, explicitly focus the item, and verify dismissal, focus return to the nested trigger, and the visible Save control. Automatic initial item focus and physical Tab to Save remain unverified.",
+  },
+  {
+    file: popoverDetachedRootFile,
+    titles: [popoverDetachedGuards],
+    remaining:
+      "The native close callback reports the second trigger's exact public host and its expanded state clears. DOM focus-guard siblings and their attributes have no native host equivalent.",
+  },
+]) {
+  behaviorResiduals.push(...titles.map((title) => ({ file: `src/${file}`, title, remaining })));
+}
+
 module.exports = {
   behaviorCases,
   behaviorGaps: [...behaviorGaps, ...drawerPlatformGaps],
