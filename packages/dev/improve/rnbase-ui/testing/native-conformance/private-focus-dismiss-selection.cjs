@@ -71,6 +71,10 @@ const dismissCases = new Map(
       "The native Escape handler closes the popup and reports escape-key. DOM body dispatch and physical keyboard delivery remain unverified.",
     ],
     [
+      "default options › calls preventDefault on escape key dismiss",
+      "An accepted native Escape closes the layer, prevents default, and stops the delivered key event before an ancestor. DOM body dispatch and physical keyboard delivery remain separate.",
+    ],
+    [
       "default options › does not call preventDefault on escape key if close is canceled",
       "Native Escape leaves defaultPrevented false, invokes the cancelable close callback once, and preserves the popup and its parent. Native propagation is stopped at the veto. Document KeyboardEvent default prevention remains browser-specific.",
     ],
@@ -96,6 +100,15 @@ const dismissCases = new Map(
     [
       "options set to false › does not dismiss when clicking portaled children",
       "A child in the public Dialog Portal receives a native press without dismissal, and a press on the underlay closes it. The original child is in an additional nested DOM portal, which is outside this assertion.",
+    ],
+    ["prop: bubbles › normalizeProp › undefined"],
+    ["prop: bubbles › normalizeProp › when false"],
+    ["prop: bubbles › normalizeProp › {}"],
+    ["prop: bubbles › normalizeProp › { escapeKey: false }"],
+    ["prop: bubbles › normalizeProp › { outsidePress: false }"],
+    [
+      bubblePrefix + "outsidePress › when true",
+      "The native registry closes the child and parent in order on one delivered outside press using the original default options. Browser pointer-down dispatch through the document remains separate.",
     ],
     [
       bubblePrefix + "outsidePress › when false",
@@ -150,6 +163,8 @@ const nativeContracts = {
     "native floating focus routes › resets close modality between kept-mounted native open sessions": 1,
   },
   [dismissFile]: {
+    "native dismissal routes › consumes Android Back when a bubbling root accepts dismissal": 1,
+    "native dismissal routes › prevents default for an accepted child Escape even if its parent vetoes": 1,
     "native dismissal routes › uses the explicit outside press bubble policy of a nested layer": 1,
     "native dismissal routes › keeps both layers open when the child vetoes a bubbling outside press": 1,
     "native dismissal routes › honors a public controlled Dialog veto before accepting the next Escape": 1,
@@ -200,9 +215,9 @@ function disposition(file, title) {
         nativeTitleVariants: [title],
       };
     }
-    if (/as passive|normalizeProp|prop: capture|third party elements|shadow root/.test(title)) {
+    if (/as passive|prop: capture|third party elements|shadow root/.test(title)) {
       return browserOnly(
-        "Asserts a browser listener, normalization helper, DOM marker or shadow-root routing absent from the selected native useDismiss module.",
+        "Asserts browser listener capture, a DOM marker, or shadow-root routing absent from the selected native useDismiss module.",
       );
     }
     if (
@@ -210,16 +225,6 @@ function disposition(file, title) {
     ) {
       return unported(
         "Both pinned distances reproduce a stale outside touch closing a newly opened controlled Dialog. The native PortalHost records the store and anchor across the close and reopen.",
-      );
-    }
-    if (title.endsWith("calls preventDefault on escape key dismiss")) {
-      return unported(
-        "The native handler stops propagation on a handled Escape without preventDefault. Native Escape closure and controlled veto are exercised separately.",
-      );
-    }
-    if (title.endsWith("prop: bubbles.outsidePress › when true")) {
-      return unported(
-        "The pinned test expects an unspecified bubble policy to close both layers. The native registry stops at the top layer by default. An explicit outsidePress bubble policy is exercised separately.",
       );
     }
     return unported(

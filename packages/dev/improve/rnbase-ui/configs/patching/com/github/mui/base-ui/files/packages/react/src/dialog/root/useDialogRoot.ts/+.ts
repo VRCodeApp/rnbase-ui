@@ -23,6 +23,7 @@ export default definePatch({
           "dismissOnTouchDrag: !isDrawer && modal === false," +
           "outsidePress: () => isTopmost && !disablePointerDismissal && store.context.outsidePressEnabledRef.current," +
           "escapeKey: isTopmost," +
+          "bubbles: { outsidePress: false }," +
           "}",
       ),
     );

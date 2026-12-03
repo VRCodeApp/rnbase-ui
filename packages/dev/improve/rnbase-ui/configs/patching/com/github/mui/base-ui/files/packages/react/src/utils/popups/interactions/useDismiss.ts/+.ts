@@ -17,8 +17,7 @@ import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.
 import { REASONS } from "../../../internals/reasons";
 
 import {
-  dismissNativeBack,
-  dismissNativeEscape,
+  dismissNativeKeyboardEscape,
   NativeOverlayContext,
   registerNativeOverlay,
   requestNativeDismiss,
@@ -52,7 +51,6 @@ type NativeDismissProps = UseDismissProps & {
         "const escapeLayers",
         "const pressLayers",
         "function alwaysFalse",
-        "export function normalizeProp",
         "export interface UseDismissProps",
       );
       module.signature(
@@ -81,13 +79,17 @@ type NativeDismissProps = UseDismissProps & {
           "const positionerElement",
           `const { store: parent } = React.useContext(NativeOverlayContext);
 
+const { escapeKey: escapeBubbles, outsidePress: outsideBubbles } = normalizeProp(bubbles);
+
 const escape = useStableCallback((event?: KeyboardEvent) => {
     if (!escapeKey) {
-      return true;
+      return "blocked";
     }
     const details = requestNativeDismiss(store, REASONS.escapeKey, event);
-    const bubble = typeof bubbles === "boolean" ? bubbles : bubbles?.escapeKey;
-    return details.isCanceled || (!details.isPropagationAllowed && !bubble);
+    if (details.isCanceled) {
+      return "blocked";
+    }
+    return details.isPropagationAllowed || escapeBubbles ? "bubble" : "dismissed";
   });
 
 const outside = useStableCallback((event: MouseEvent | TouchEvent, backdrop: boolean) => {
@@ -96,7 +98,7 @@ const outside = useStableCallback((event: MouseEvent | TouchEvent, backdrop: boo
     }
     if (typeof outsidePress === "function" && !outsidePress(event)) return false;
     const details = requestNativeDismiss(store, REASONS.outsidePress, event);
-    return !details.isCanceled && typeof bubbles === "object" && bubbles.outsidePress === true;
+    return !details.isCanceled && outsideBubbles;
   });
 
 React.useLayoutEffect(() => {
@@ -107,24 +109,7 @@ React.useLayoutEffect(() => {
   }, [dismissOnTouchDrag, enabled, escape, inheritPortalHost, open, outside, parent, store]);
 
 const onKeyDown = useStableCallback((event: React.KeyboardEvent) => {
-    if (
-      (event.key ?? event.nativeEvent.key) === "Escape" &&
-      !isNativeEventPrevented(event) &&
-      !(event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) &&
-      !(
-        event.nativeEvent.altKey ||
-        event.nativeEvent.ctrlKey ||
-        event.nativeEvent.shiftKey ||
-        event.nativeEvent.metaKey
-      )
-    ) {
-      const handled = isScopedNativeHardwareKey(event.nativeEvent)
-        ? dismissNativeEscape(store, event.nativeEvent)
-        : dismissNativeBack(event.nativeEvent);
-      if (handled) {
-        event.stopPropagation();
-      }
-    }
+    dismissNativeKeyboardEscape(event, isScopedNativeHardwareKey(event.nativeEvent) ? store : undefined);
   });
 
 const onClick = useStableCallback((event: React.MouseEvent) => {

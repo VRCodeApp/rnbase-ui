@@ -12,6 +12,7 @@ import {
   dismissNativeOutside,
   getNativeDismissalStore,
   NativeOverlayContext,
+  normalizeProp,
   useDismiss,
   useFloatingRootStore,
   type DismissOptions,
@@ -92,6 +93,21 @@ describe("useDismiss", () => {
       await key();
       closed();
       expectCloseRequest(change, "escape-key", { key: "Escape" });
+    });
+
+    it("calls preventDefault on escape key dismiss", async () => {
+      const change = jest.fn();
+      const ancestor = jest.fn();
+      await render(
+        <View {...{ onKeyDown: ancestor }}>
+          <Layer onChange={change} />
+        </View>,
+      );
+      const event = await key();
+      expect(event.defaultPrevented).toBe(true);
+      closed();
+      expectCloseRequest(change, "escape-key", { key: "Escape" });
+      expect(ancestor).not.toHaveBeenCalled();
     });
 
     it("does not call preventDefault on escape key if close is canceled", async () => {
@@ -233,7 +249,56 @@ describe("useDismiss", () => {
   });
 
   describe("prop: bubbles", () => {
+    describe("normalizeProp", () => {
+      it("undefined", () => {
+        expect(normalizeProp()).toEqual({ escapeKey: false, outsidePress: true });
+      });
+
+      it("when false", () => {
+        expect(normalizeProp(false)).toEqual({ escapeKey: false, outsidePress: false });
+      });
+
+      it("{}", () => {
+        expect(normalizeProp({})).toEqual({ escapeKey: false, outsidePress: true });
+      });
+
+      it("{ escapeKey: false }", () => {
+        expect(normalizeProp({ escapeKey: false })).toEqual({
+          escapeKey: false,
+          outsidePress: true,
+        });
+      });
+
+      it("{ outsidePress: false }", () => {
+        expect(normalizeProp({ outsidePress: false })).toEqual({
+          escapeKey: false,
+          outsidePress: false,
+        });
+      });
+    });
+
     describe("prop: bubbles.outsidePress", () => {
+      it("when true", async () => {
+        const requests = jest.fn();
+        await render(
+          <Layer id="outer" onChange={(open, details) => requests("outer", open, details.reason)}>
+            <Layer
+              id="inner"
+              onChange={(open, details) => requests("inner", open, details.reason)}
+            />
+          </Layer>,
+        );
+        expect(opened("outer")).toBeVisible();
+        expect(opened("inner")).toBeVisible();
+        await outside();
+        closed("inner");
+        closed("outer");
+        expect(requests.mock.calls).toEqual([
+          ["inner", false, "outside-press"],
+          ["outer", false, "outside-press"],
+        ]);
+      });
+
       it("when false", async () => {
         await render(
           nested({ bubbles: { outsidePress: false } }, { bubbles: { outsidePress: false } }),
@@ -341,6 +406,34 @@ describe("useDismiss", () => {
 });
 
 describe("native dismissal routes", () => {
+  it("consumes Android Back when a bubbling root accepts dismissal", async () => {
+    const back = observeNativeBack();
+    const change = jest.fn();
+    await render(<Layer options={{ bubbles: true }} onChange={change} />);
+    const request = back.registeredRequest();
+    expect(await back.request(request)).toBe(true);
+    closed();
+    expectCloseRequest(change, "escape-key");
+    expect(await back.request(request)).toBe(false);
+  });
+
+  it("prevents default for an accepted child Escape even if its parent vetoes", async () => {
+    const cancel: OnChange = (_, details) => details.cancel();
+    const outerChange = jest.fn(cancel);
+    const innerChange = jest.fn();
+    await render(
+      <Layer id="outer" onChange={outerChange}>
+        <Layer id="inner" options={{ bubbles: true }} onChange={innerChange} />
+      </Layer>,
+    );
+    const event = await key("inner");
+    expect(event.defaultPrevented).toBe(true);
+    expectCloseRequest(innerChange, "escape-key");
+    expectCloseRequest(outerChange, "escape-key");
+    closed("inner");
+    expect(opened("outer")).toBeVisible();
+  });
+
   it("uses the explicit outside press bubble policy of a nested layer", async () => {
     await render(nested({ bubbles: { outsidePress: false } }, { bubbles: { outsidePress: true } }));
     await outside();
@@ -352,9 +445,7 @@ describe("native dismissal routes", () => {
     const cancel = jest.fn<ReturnType<OnChange>, Parameters<OnChange>>((_, details) =>
       details.cancel(),
     );
-    await render(
-      nested({ bubbles: { outsidePress: true } }, { bubbles: { outsidePress: true } }, cancel),
-    );
+    await render(nested(undefined, undefined, cancel));
     const event = await outside();
     expectCloseRequest(cancel, "outside-press", event);
     expect(opened("inner")).toBeVisible();

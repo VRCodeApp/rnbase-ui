@@ -6,6 +6,7 @@ export default createModule(
 
 import * as React from "react";
 import { BackHandler } from "react-native";
+import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import type { REASONS } from "../../../internals/reasons";
 import type { PopupInteractionStore } from "../types";
@@ -19,7 +20,7 @@ interface Layer {
   store: PopupInteractionStore;
   parent?: PopupInteractionStore | undefined;
   inheritPortalHost?: boolean | undefined;
-  escape: (event?: KeyboardEvent) => boolean;
+  escape: (event?: KeyboardEvent) => "blocked" | "dismissed" | "bubble";
   outside: (event: MouseEvent | TouchEvent, backdrop: boolean) => boolean;
   dismissOnTouchDrag?: boolean | undefined;
 }
@@ -69,21 +70,37 @@ export function registerNativeOverlay(layer: Layer) {
 }
 
 export function dismissNativeBack(event?: KeyboardEvent) {
-  return dismissEscapeLayer(getTopLayer(), event);
+  const { accepted, stop } = dismissEscapeLayer(getTopLayer(), event);
+  return accepted || stop;
 }
 
 function dismissEscapeLayer(layer: Layer | undefined, event?: KeyboardEvent) {
+  let accepted = false;
   while (layer) {
-    if (layer.escape(event)) {
-      return true;
+    const result = layer.escape(event);
+    accepted ||= result !== "blocked";
+    if (result !== "bubble") {
+      return { accepted, stop: true };
     }
     layer = layer.parent ? layers.get(layer.parent) : undefined;
   }
-  return false;
+  return { accepted, stop: false };
 }
 
-export function dismissNativeEscape(store: PopupInteractionStore, event: KeyboardEvent) {
-  return dismissEscapeLayer(layers.get(store), event);
+export function dismissNativeKeyboardEscape(event: React.KeyboardEvent, store?: PopupInteractionStore) {
+  const native = event.nativeEvent;
+  if (
+    (event.key ?? native.key) !== "Escape" ||
+    isNativeEventPrevented(event) ||
+    event.altKey || event.ctrlKey || event.shiftKey || event.metaKey ||
+    native.altKey || native.ctrlKey || native.shiftKey || native.metaKey
+  ) {
+    return;
+  }
+  const layer = store ? layers.get(store) : getTopLayer();
+  const { accepted, stop } = dismissEscapeLayer(layer, native);
+  if (accepted) event.preventDefault?.();
+  if (stop) event.stopPropagation?.();
 }
 
 export function registerNativeHardwareEscape(
@@ -105,8 +122,8 @@ export function dispatchNativeHardwareEscape(
   const handler = hardwareEscapeHandlers.get(store);
   if (handler) {
     handler(event);
-  } else if (event.key === "Escape") {
-    dismissNativeEscape(store, event.nativeEvent);
+  } else {
+    dismissNativeKeyboardEscape(event, store);
   }
 }
 
