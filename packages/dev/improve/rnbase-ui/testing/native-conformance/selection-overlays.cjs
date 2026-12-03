@@ -3059,9 +3059,26 @@ const popoverNestedMenu =
   "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover content tabbable after closing a nested menu with $name using a shared container";
 const popoverRetainedFocus =
   "<Popover.Root /> › when using $name › focus management › restores temporarily disabled focus before focusing a reopened keepMounted popover";
+const popoverComboFocus = cases(
+  "<Popover.Root /> › when using $name › focus management › with the popup following immediately the only trigger",
+  "closes a nested combobox popup when tabbing out of the popover",
+  "closes a nested combobox popup when tabbing backward to the trigger",
+);
+const popoverMenuFocus =
+  "<Popover.Root /> › when using $name › non-modal focus transitions › moves focus to the next element when tabbing out of a nested menu inside the popover";
+const popoverModalFocus = cases(
+  "<Popover.Root /> › when using $name › prop: modal",
+  "should only render focus guards inside the popup when `true`",
+  "should keep trigger focus guards when `true` without a close part",
+);
 const popoverDetachedGuards =
   "<Popover.Root /> › multiple detached triggers › renders focus guards around the active detached trigger and reports it on close";
 Object.assign(dedicatedCases[popoverRootFile], {
+  "popover-subtree-focus.native.test.tsx": [
+    ...popoverComboFocus,
+    popoverMenuFocus,
+    ...popoverModalFocus,
+  ],
   "popover-attachment-races.native.test.tsx": popoverAttachment,
   "popover-hover-sessions.native.test.tsx": popoverHoverSessions,
   "popover-focus-boundaries.native.test.tsx": [
@@ -3070,6 +3087,12 @@ Object.assign(dedicatedCases[popoverRootFile], {
     popoverRetainedFocus,
   ],
 });
+nativeContracts["popover-subtree-focus.native.test.tsx"] = {
+  "<Popover.Root /> › when using $name › nested focus vetoes › keeps the popover open when it vetoes an accepted transition out of both popups": 3,
+  "<Popover.Root /> › when using $name › nested focus vetoes › keeps the nested list open when it vetoes accepting focus on the popover trigger": 3,
+  "<Popover.Root /> › when using $name › nested focus vetoes › keeps the nested menu open when it vetoes an accepted focus transition inside the popover": 3,
+  "<Popover.Root /> › when using $name › closes both popups when focus leaves a portaled menu for the underlay": 3,
+};
 Object.assign(dedicatedCases[popoverDetachedRootFile], {
   "popover-attachment-races.native.test.tsx": popoverTriggerRaces,
   "popover-focus-boundaries.native.test.tsx": [popoverDetachedGuards],
@@ -3125,6 +3148,24 @@ for (const { file, titles, remaining } of [
     titles: [popoverRetainedFocus],
     remaining:
       "All three arrangements check that the retained native popup closes when the following input gains focus and issues a fresh focus request for the same inside button after a mouse reopen. The fixture delivers the outside focus event directly. Physical forward Tab and OS focus delivery remain unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: popoverComboFocus,
+    remaining:
+      "All three trigger arrangements replay each direction. Tab is unconsumed, blur with no destination does not close the popup, and delivered focus on the exact outside input or original trigger closes the appropriate layers. Physical Tab navigation remains unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverMenuFocus],
+    remaining:
+      "All three trigger arrangements deliver Tab, blur, and accepted focus on the following button. The nested Menu closes without returning focus, while the Popover stays visible. The renderer supplies the focus destination and has no physical Tab traversal.",
+  },
+  {
+    file: popoverRootFile,
+    titles: popoverModalFocus,
+    remaining:
+      "All three arrangements check the native accessibility boundary with a Close part and the open underlay without one. Without Close, delivered Tab leaves navigation to the platform and the following input's focus closes the popup. DOM guard nodes and physical Tab behavior remain unverified.",
   },
   {
     file: popoverDetachedRootFile,

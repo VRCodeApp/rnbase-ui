@@ -53,7 +53,7 @@ export default definePatch({
     after(
       requireNode(manager.field("name"), "name"),
       `
-      preserveFocusOnFocusOut={virtualFocus && finalFocus === undefined}
+      preserveFocusOnFocusOut={(virtualFocus || Platform.OS === 'android') && finalFocus === undefined}
       restoreOnUnmount={
         (parent.type === undefined && activeTriggerElement == null) ||
         (hasNativeHardwareMenu && Boolean(store.context.virtualFocusRef))
@@ -132,7 +132,7 @@ export default definePatch({
     after(
       importFrom("react"),
       `
-import { TextInput } from 'react-native';
+import { Platform, TextInput } from 'react-native';
 import { refocusOwner } from '../../filter-dropdown/utils/refocusOwner';
 import { nativeMenuHoverParents } from '../input/nativeMenuInput.native';
 import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,

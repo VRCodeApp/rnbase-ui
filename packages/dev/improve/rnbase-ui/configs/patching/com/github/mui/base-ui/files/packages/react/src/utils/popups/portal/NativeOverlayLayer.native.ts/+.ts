@@ -58,6 +58,24 @@ export function getNativeDismissalStore() {
   return getTopLayer()?.store;
 }
 
+export function nativeOverlayDescendantContains(
+  owner: PopupInteractionStore,
+  contains: (element: unknown) => boolean,
+) {
+  for (const { parent, store } of layers.values()) {
+    if (!parent || !store.select("open")) continue;
+    let ancestor: PopupInteractionStore | undefined = parent;
+    while (ancestor && ancestor !== owner) {
+      ancestor = layers.get(ancestor)?.parent;
+    }
+    if (ancestor === owner &&
+        (contains(store.select("positionerElement")) || contains(store.select("anchorElement")))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function registerNativeOverlay(layer: Layer) {
   const { store } = layer;
   const { events } = store.context;

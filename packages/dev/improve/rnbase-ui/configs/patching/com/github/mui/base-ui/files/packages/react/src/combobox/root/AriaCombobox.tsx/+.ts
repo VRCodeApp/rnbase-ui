@@ -40,6 +40,7 @@ export default definePatch({
 import { useNativeValueForm } from '../../slider/root/useNativeValueForm.native';
 import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
 import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
+import { nativePortalContains, useAcceptedNativePortalFocusOut } from '../../utils/popups/portal/NativePortalHost.native';
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
 import { clearNativeComboboxOpeningDrag, hasNativeComboboxOpeningDrag, isNativeComboboxInputFocused, nativeComboboxContains, nativeComboboxDialog } from '../utils/nativeCombobox.native';`,
     );
@@ -53,6 +54,21 @@ import { clearNativeComboboxOpeningDrag, hasNativeComboboxOpeningDrag, isNativeC
     replace("const hiddenInputElementRef = React.useRef<HTMLInputElement | null>(null);");
     replace("const positionerElement = store.useState('positionerElement');");
     replace("const inputOwnsFormValue = store.useState('inputOwnsFormValue');");
+    after(
+      find("const inline = store.useState('inline');"),
+      `
+  useAcceptedNativePortalFocusOut(store.interactions, !disabled && !inline, (target) =>
+    [
+      store.context.inputRef.current,
+      store.state.inputGroupElement,
+      store.state.positionerElement,
+      store.state.listElement,
+      store.state.triggerElement,
+      store.context.clearRef.current,
+      store.context.chipsContainerRef.current,
+    ].some((boundary) => nativePortalContains(boundary, target)),
+  );`,
+    );
     after(
       find("const triggerRef = useValueAsRef(triggerElement);"),
       `

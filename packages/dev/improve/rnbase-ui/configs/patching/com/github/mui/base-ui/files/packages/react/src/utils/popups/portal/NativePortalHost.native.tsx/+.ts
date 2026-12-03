@@ -5,7 +5,9 @@ export default createModule(
   `"use client";
 
 import * as React from "react";
+import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import {
+  Platform,
   StyleSheet,
   View,
   type GestureResponderEvent,
@@ -14,17 +16,22 @@ import {
   type ViewProps,
 } from "react-native";
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
+import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
 import { NativeToastKeyboardHost } from "../../../internals/NativeHardwareKeyScope.native";
 import {
   captureNativeOverlayFocus,
+  getNativeFocusTarget,
+  getPreviousNativeOverlayFocus,
   NativeOverlayFocusContext,
+  type NativeFocusTarget,
   type NativeOverlayFocusScope,
 } from "../focus/NativeOverlayFocusContext.native";
 import type { PopupInteractionStore } from "../types";
 import {
   dismissNativeOutside,
   getNativeDismissalLayer,
+  nativeOverlayDescendantContains,
 } from "./NativeOverlayLayer.native";
 
 const TAP_DISTANCE = 8;
@@ -50,6 +57,7 @@ function createDestination() {
   const inputListeners = new Set<(input: PortalInput) => void>();
   const pointerListeners = new Set<(event: PointerEvent["nativeEvent"]) => void>();
   const focusListeners = new Set<(event: PortalFocusEvent) => void>();
+  const acceptedFocusListeners = new Set<(event: PortalFocusEvent) => void>();
   let entries: PortalEntry[] = [];
 
   function update() {
@@ -75,6 +83,15 @@ function createDestination() {
     },
     notifyUnderlayFocus(event: PortalFocusEvent) {
       focusListeners.forEach((listener) => listener(event));
+    },
+    subscribeToAcceptedFocus(listener: (event: PortalFocusEvent) => void) {
+      acceptedFocusListeners.add(listener);
+      return () => {
+        acceptedFocusListeners.delete(listener);
+      };
+    },
+    notifyAcceptedFocus(event: PortalFocusEvent) {
+      acceptedFocusListeners.forEach((listener) => listener(event));
     },
     subscribe(onChange: () => void) {
       listeners.add(onChange);
@@ -116,6 +133,42 @@ export type NativePortalContainer =
 export type PortalContextBridge = (children: React.ReactNode) => React.ReactNode;
 
 export const NativePortalDestinationContext = React.createContext<PortalDestination | null>(null);
+
+export function nativePortalContains(element: unknown, target: NativeFocusTarget) {
+  const host = getNativeFocusTarget(element);
+  if (!host) return false;
+  if (host.contains?.(target)) return true;
+  for (let node = target; node; node = node.parentElement as typeof target) {
+    if (node === host) return true;
+  }
+  return false;
+}
+
+export function useAcceptedNativePortalFocusOut(
+  store: PopupInteractionStore,
+  enabled: boolean,
+  directlyOwnsFocus: (target: NativeFocusTarget) => boolean,
+) {
+  const destination = React.useContext(NativePortalDestinationContext);
+  const onFocus = useStableCallback((event: PortalFocusEvent) => {
+    if (!store.select("open")) return;
+    const previous = getPreviousNativeOverlayFocus(event);
+    const target = getNativeFocusTarget(event.target);
+    const ownsFocus = (host: NativeFocusTarget) =>
+      directlyOwnsFocus(host) ||
+      nativeOverlayDescendantContains(store, (element) => nativePortalContains(element, host));
+    if (previous && target && ownsFocus(previous) && !ownsFocus(target)) {
+      store.setOpen(false, createChangeEventDetails("focus-out", event.nativeEvent as unknown as FocusEvent));
+    }
+  });
+  React.useLayoutEffect(() => {
+    if (Platform.OS === "android" && enabled) {
+      return destination?.subscribeToAcceptedFocus(onFocus);
+    }
+    return undefined;
+  }, [destination, enabled, onFocus]);
+}
+
 const hostListeners = new Set<() => void>();
 const portalEvents = new WeakMap<object, PopupInteractionStore>();
 const backdropTouches = new WeakSet<object>();
@@ -433,6 +486,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
   const focusEvents = {
     onFocusCapture(event: Parameters<NonNullable<PortalHostProps["onFocus"]>>[0]) {
       captureNativeOverlayFocus(focusScope.current, event);
+      destination.notifyAcceptedFocus(event);
       onFocusCapture?.(event);
     },
     onBlurCapture(event: Parameters<NonNullable<PortalHostProps["onBlur"]>>[0]) {
