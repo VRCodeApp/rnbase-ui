@@ -1,0 +1,169 @@
+const { readFileSync, statSync } = require("node:fs");
+const { join } = require("node:path");
+
+const drawer = "../device/drawer-android-selection";
+const drawerManifest = `${drawer}/cases.json`;
+const avatar = "../device/avatar-presentation";
+
+function read(path) {
+  return JSON.parse(readFileSync(join(__dirname, path), "utf8"));
+}
+
+function isUnportedPublic(row) {
+  return row.status === "unported-behavior" && (row.coverageScope ?? "public") === "public";
+}
+
+function avatarEvidence(upstreamCommit) {
+  const file = "src/avatar/image/AvatarImage.test.tsx";
+  const line = 1133;
+  const declaration = `packages/react/${file}:${line}`;
+  const iosPath = `${avatar}/raw-cache-observations.json`;
+  const androidPath = `${avatar}/android-decoded-cache-observations.json`;
+  const remountPath = `${avatar}/warm-remount-observations.json`;
+  const ios = read(iosPath);
+  const android = read(androidPath);
+  const remount = read(remountPath);
+  const iosBaseline = ios.runs.baseline;
+  const androidBaseline = android.runs.baseline;
+  const androidDefault = androidBaseline.cases["4-default"];
+  const remountRuns = remount.runs.filter(({ archive }) => archive === "green");
+
+  if (
+    ios.upstream !== upstreamCommit ||
+    ios.upstreamDeclaration !== declaration ||
+    !["3-default", "4-cached"].every((name) => {
+      const sample = iosBaseline.cases[name];
+      return (
+        sample.preMountCache === "disk/memory" &&
+        sample.newImageRequests === 0 &&
+        sample.firstMountedFrame.tile === "pink"
+      );
+    })
+  ) {
+    throw new Error(`Invalid iPhone Avatar raw-cache counterexample in ${iosPath}`);
+  }
+  if (
+    android.upstream !== upstreamCommit ||
+    android.declaration !== declaration ||
+    androidDefault.cacheBeforeMount !== "memory" ||
+    androidDefault.requestsAfterMount !== 0 ||
+    androidDefault.firstMountedFrame.tile !== "pink"
+  ) {
+    throw new Error(`Invalid Android Avatar raw-cache counterexample in ${androidPath}`);
+  }
+  if (
+    remount.upstreamCommit !== upstreamCommit ||
+    remount.sourceLine !== line ||
+    remountRuns.length !== 3 ||
+    new Set(remountRuns.map(({ capture }) => capture)).size !== 3 ||
+    !remountRuns.every(
+      ({ cases }) =>
+        cases.pulse.pinkFrames === 1 &&
+        ["reuse-default", "reuse-cached"].every((name) => {
+          const sample = cases[name];
+          return (
+            sample.previousAvatarConfirmed &&
+            sample.nativeCache === "disk/memory" &&
+            sample.requestsAfterMountStart === 0 &&
+            sample.firstMountedFrame.tile === "image" &&
+            sample.pinkFrames === 0
+          );
+        }),
+    )
+  ) {
+    throw new Error(`Invalid confirmed iPhone Avatar remount in ${remountPath}`);
+  }
+  return {
+    file,
+    line,
+    title: "<Avatar.Image /> › shows the image immediately for a cached src",
+    fixture: {
+      id: "avatar-cached-src-immediate-image",
+      status: "device-assertion-unmet",
+      counterexamples: [
+        { platform: "ios", sourceCommit: iosBaseline.package, path: iosPath },
+        { platform: "android", sourceCommit: androidBaseline.sourceCommit, path: androidPath },
+      ],
+      confirmedRemount: {
+        platform: "ios",
+        sourceCommit: remount.archives.green.sourceCommit,
+        path: remountPath,
+        assertion:
+          "The same request showed the image in the first sampled frame after a prior stock Avatar load.",
+      },
+      remaining: [
+        "Show an image immediately without a fallback after a separate Image warms the cache.",
+      ],
+    },
+  };
+}
+
+function attachDeviceEvidence(rows, upstreamCommit, drawerCases = read(drawerManifest)) {
+  const trials = new Set();
+  const deviceCases = drawerCases.map((entry) => {
+    const receipt = `${drawer}/${entry.receipt}`;
+    const identityPath = `${receipt}/identity.json`;
+    const identity = read(identityPath);
+    const actions = read(`${receipt}/actions.json`);
+    const verifier = `${drawer}/${entry.verifier}`;
+    const [trial] = entry.deviceSteps;
+    if (
+      entry.upstreamCommit !== upstreamCommit ||
+      identity.upstreamCommit !== upstreamCommit ||
+      entry.rendererStatus !== "unported-behavior" ||
+      entry.status !== "device-backed-partial" ||
+      entry.platform !== "android-api-36" ||
+      trials.has(trial) ||
+      !entry.deviceSteps.every((step) => Object.hasOwn(actions, step)) ||
+      !trial ||
+      !statSync(join(__dirname, verifier)).isFile()
+    ) {
+      throw new Error(`Invalid or duplicate Drawer trial receipt for ${entry.id}`);
+    }
+    trials.add(trial);
+    return {
+      file: entry.file,
+      line: entry.line,
+      title: entry.title,
+      fixture: {
+        id: entry.id,
+        platform: entry.platform,
+        status: entry.status,
+        sourceCommit: identity.sourceCommit,
+        identity: identityPath,
+        manifest: drawerManifest,
+        verifier,
+        deviceSteps: entry.deviceSteps,
+        remaining: entry.remaining,
+      },
+    };
+  });
+  deviceCases.push(avatarEvidence(upstreamCommit));
+
+  const ids = new Set();
+  const matched = new Set();
+  for (const { file, line, title, fixture } of deviceCases) {
+    const matches = rows.filter(
+      (row) => row.file === file && row.line === line && row.title === title,
+    );
+    if (matches.length !== 1 || !isUnportedPublic(matches[0]) || matched.has(matches[0])) {
+      throw new Error(
+        `Expected a unique unported public source for device evidence: ${file}:${line} › ${title}`,
+      );
+    }
+    if (!fixture.id || ids.has(fixture.id)) {
+      throw new Error(`Missing or duplicate device receipt ID: ${fixture.id}`);
+    }
+    ids.add(fixture.id);
+    matched.add(matches[0]);
+    matches[0].deviceFixture = fixture;
+  }
+  const missing = rows.find((row) => isUnportedPublic(row) && !matched.has(row));
+  if (missing) {
+    throw new Error(
+      `Missing device evidence for ${missing.file}:${missing.line} › ${missing.title}`,
+    );
+  }
+}
+
+module.exports = { attachDeviceEvidence, isUnportedPublic };

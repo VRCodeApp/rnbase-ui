@@ -4,6 +4,7 @@ const { basename, join } = require("node:path");
 const ts = require("typescript-js");
 const { apiSuiteTitle } = require("#generate");
 const { behaviorDependencies, dedicatedSelection, selectedNames } = require("#behavior-planning");
+const { attachDeviceEvidence, isUnportedPublic } = require("#device-evidence");
 const {
   behaviorCases,
   behaviorGaps,
@@ -564,38 +565,7 @@ function inventory() {
   const upstreamCommit = execFileSync("git", ["-C", repo, "rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim();
-  const selectionReplay = "../device/drawer-android-selection";
-  const deviceCases = JSON.parse(
-    readFileSync(join(__dirname, selectionReplay, "cases.json"), "utf8"),
-  );
-  for (const entry of deviceCases) {
-    const matches = rows.filter(
-      (row) => row.file === entry.file && row.line === entry.line && row.title === entry.title,
-    );
-    if (
-      entry.upstreamCommit !== upstreamCommit ||
-      matches.length !== 1 ||
-      matches[0].deviceFixture
-    ) {
-      throw new Error(
-        `Invalid Android selection replay: ${entry.file}:${entry.line} › ${entry.title}`,
-      );
-    }
-    const identityPath = `${selectionReplay}/${entry.receipt}/identity.json`;
-    const identity = JSON.parse(readFileSync(join(__dirname, identityPath), "utf8"));
-    if (identity.upstreamCommit !== upstreamCommit)
-      throw new Error(`Stale upstream pin in ${identityPath}`);
-    matches[0].deviceFixture = {
-      id: entry.id,
-      platform: entry.platform,
-      status: entry.status,
-      sourceCommit: identity.sourceCommit,
-      identity: identityPath,
-      manifest: `${selectionReplay}/cases.json`,
-      verifier: `${selectionReplay}/${entry.verifier}`,
-      remaining: entry.remaining,
-    };
-  }
+  attachDeviceEvidence(rows, upstreamCommit);
   for (const [nativeFile, titles] of Object.entries(nativeContracts)) {
     if (!titles || typeof titles !== "object" || Array.isArray(titles)) {
       throw new Error(`Expected a native test title-to-row-count map in ${nativeFile}`);
@@ -617,6 +587,13 @@ function inventory() {
     upstreamCommit,
     files: files.length,
     byStatus: countBy(rows, "status"),
+    unportedPublicDeviceEvidence: countBy(
+      rows.filter(isUnportedPublic).map(({ deviceFixture, parameterRows }) => ({
+        status: deviceFixture.status,
+        parameterRows,
+      })),
+      "status",
+    ),
     unportedBehaviorByScope: countBy(
       rows
         .filter((row) => row.status === "unported-behavior")
