@@ -8,7 +8,8 @@ export default definePatch({
         "import from ./drawerContentAttribute",
         `import type { NativeHostRef, NativeHostRenderProps } from "../../rn-host.native";
 
-import { useDrawerRootContext } from "../root/DrawerRootContext";`,
+import { useDrawerRootContext } from "../root/DrawerRootContext";
+import { markDrawerSwipeIgnore } from "../viewport/useNativeDrawerPan.native";`,
       );
       module.before(
         "export const DrawerContent",
@@ -27,6 +28,11 @@ type DrawerContentRenderProps = Omit<NativeHostRenderProps<"div">, "ref"> & {
 };
 
 export interface DrawerContentProps extends Omit<SharedDrawerContentProps, "render"> {
+  /**
+   * Leave gestures on this axis to the content and its descendants. An empty
+   * attribute or true leaves gestures on both axes to the content.
+   */
+  "data-base-ui-swipe-ignore"?: string | boolean | undefined;
   render?:
     | React.ReactElement
     | ((props: DrawerContentRenderProps, state: DrawerContentState) => React.ReactElement)
@@ -42,13 +48,23 @@ export interface DrawerContentProps extends Omit<SharedDrawerContentProps, "rend
       );
       {
         const body = module.body("export const DrawerContent");
+        body.replace(
+          "const { render",
+          'const { render, className, style, "data-base-ui-swipe-ignore": swipeIgnore, ...elementProps } = componentProps;',
+        );
         body.before(
           "return",
           `useDrawerRootContext();
 
 const element = useRenderElement("div", componentProps, {
     ref: forwardedRef,
-    props: [{ [DRAWER_CONTENT_ATTRIBUTE]: "" }, elementProps],
+    props: [
+      { [DRAWER_CONTENT_ATTRIBUTE]: "" },
+      elementProps,
+      swipeIgnore == null || swipeIgnore === false
+        ? undefined
+        : { onTouchStart: (event) => markDrawerSwipeIgnore(event, swipeIgnore) },
+    ],
   });`,
         );
         body.replace("return", "return adaptDrawerKeyboardScrollViews(element);");

@@ -3,7 +3,7 @@ const { readFileSync } = require("node:fs");
 const { basename, join } = require("node:path");
 const ts = require("typescript-js");
 const { apiSuiteTitle } = require("#generate");
-const { behaviorDependencies, selectedNames } = require("#behavior-planning");
+const { behaviorDependencies, dedicatedSelection, selectedNames } = require("#behavior-planning");
 const {
   behaviorCases,
   behaviorGaps,
@@ -17,6 +17,7 @@ const { utilityDisposition } = require("#selection-utilities");
 const { privateComboboxDisposition } = require("#combobox-private-selection");
 const { popupUtilityDisposition } = require("#selection-popup-utilities");
 const { privateListDisposition } = require("#selection-private-list");
+const { privatePointerDisposition } = require("#selection-private-pointer");
 const { sharedCases, sharedGaps } = require("#shared-selection");
 const { temporalRows } = require("#temporal-cases");
 const {
@@ -173,14 +174,16 @@ function behaviorRows(file, source) {
   const selected = selection ? new Set(selectedNames(cases, selection, source)) : new Set();
   const dedicated = new Map();
   for (const [nativeFile, titles] of Object.entries(dedicatedCases[path] ?? {})) {
-    for (const title of titles) {
-      if (cases.filter((test) => testName(test) === title).length !== 1) {
+    for (const entry of titles) {
+      const { title, nativeTitle, matches } = dedicatedSelection(cases, source, entry);
+      if (matches.length !== 1) {
         throw new Error(`Expected a unique upstream case for ${nativeFile}: ${file} › ${title}`);
       }
-      if (selected.has(title) || dedicated.has(title)) {
+      const [node] = matches;
+      if (selected.has(title) || dedicated.has(node)) {
         throw new Error(`Duplicate native behavior mapping for ${file} › ${title}`);
       }
-      dedicated.set(title, nativeFile);
+      dedicated.set(node, { nativeFile, nativeTitle });
     }
   }
   return cases.map((node) => {
@@ -188,6 +191,7 @@ function behaviorRows(file, source) {
     const utility =
       privateComboboxDisposition(file, title) ??
       privateListDisposition(file, title) ??
+      privatePointerDisposition(file, title) ??
       popupUtilityDisposition(file, title) ??
       (!families.has(family) || family === "use-render" ? utilityDisposition(file, title) : {});
     const row = {
@@ -222,12 +226,11 @@ function behaviorRows(file, source) {
         ...(exactTitles ? { exactNativeTitles: true } : {}),
       };
     }
-    if (dedicated.has(title))
+    if (dedicated.has(node))
       return {
         ...row,
         status: "dedicated",
-        nativeTitle: title,
-        nativeFile: dedicated.get(title),
+        ...dedicated.get(node),
       };
     if (
       browserOnly.get(path)?.includes(title) ||
@@ -406,8 +409,14 @@ function classifyBehaviorDispositions(rows) {
     row.status = status;
     row.reason = reason;
   }
-  for (const { file, title, remaining } of behaviorResiduals) {
-    const matches = rows.filter((row) => row.file === file && row.title === title && !row.helper);
+  for (const { file, title, line, remaining } of behaviorResiduals) {
+    const matches = rows.filter(
+      (row) =>
+        row.file === file &&
+        row.title === title &&
+        !row.helper &&
+        (line === undefined || row.line === line),
+    );
     if (
       matches.length !== 1 ||
       !["generated-behavior", "dedicated"].includes(matches[0].status) ||

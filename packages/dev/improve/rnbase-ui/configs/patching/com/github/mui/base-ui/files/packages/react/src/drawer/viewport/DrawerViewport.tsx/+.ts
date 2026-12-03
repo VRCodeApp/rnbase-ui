@@ -57,6 +57,7 @@ import { REASONS } from "../../internals/reasons";`,
 import { resolveNativeDrawerSnap } from "./resolveNativeDrawerSnap.native";
 
 import {
+  canSwipeFromDrawerTarget,
   drawerTransform,
   isHorizontalDrawer,
   useNativeDrawerPan,
@@ -283,7 +284,10 @@ const pan = useNativeDrawerPan({
     allowReverse: useSnaps,
     canStart(event) {
       // Native touches begin in the popup, then bubble to the viewport for negotiation.
-      return event.target == null || popupTouches.current.has(event.nativeEvent);
+      return (
+        (event.target == null || popupTouches.current.has(event.nativeEvent)) &&
+        canSwipeFromDrawerTarget(event, horizontal)
+      );
     },
     onMove(distance) {
       const movement = useSnaps

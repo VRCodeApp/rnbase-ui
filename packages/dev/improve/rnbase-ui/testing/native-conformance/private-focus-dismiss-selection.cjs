@@ -4,6 +4,9 @@ const dismissPath = prefix + "interactions/useDismiss.test.tsx";
 const focusFile = "utility-floating-focus-manager.native.test.tsx";
 const dismissFile = "utility-use-dismiss.native.test.tsx";
 const hostFile = "utility-popup-native-host.native.test.tsx";
+const layerFile = "utility-popup-layer-ownership.native.test.tsx";
+const staleContactTitle =
+  "useDismiss › default options › does not dismiss a reopened popup when an old touch moves %s pixels and ends";
 
 const focusCases = new Map(
   [
@@ -66,6 +69,11 @@ const focusCases = new Map(
     "FloatingFocusManager › JSDOM-only coverage › prop: " + suite + " › " + title,
     remaining,
   ]),
+);
+
+focusCases.set(
+  "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › returns focus to last connected element",
+  "The public Popover gives its focused action to a Drawer while closing. Native Escape restores the original Popover trigger after the disconnected action has unmounted. Physical focus remains unverified.",
 );
 
 const bubblePrefix = "prop: bubbles › prop: bubbles.";
@@ -196,11 +204,27 @@ const dismissHostCases = new Map(
   ].map(([title, remaining]) => ["useDismiss › " + title, remaining]),
 );
 
+const dismissLayerCases = new Map([
+  [
+    staleContactTitle,
+    "Both pinned distances exercise a controlled child Dialog closing and reopening while an outside native contact remains active. Fresh contacts dismiss each owner in order. Device touch delivery remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › press seen before a same-batch close and reopen does not leak into the new session",
+    "A public Dialog handle accepts close and reopen in one batch without replacing its native popup host. The old contact is rejected and a fresh contact dismisses. The browser's intentional mouse mode remains separate.",
+  ],
+  [
+    "useDismiss › outsidePressEvent: intentional › press survives a redundant open dispatch while already open",
+    "The controlled native Dialog keeps the pending outside contact after a redundant handle open. The browser's intentional mouse mode remains separate.",
+  ],
+]);
+
 const dedicatedCases = {
   [focusPath]: { [focusFile]: [...focusCases.keys()], [hostFile]: [...focusHostCases.keys()] },
   [dismissPath]: {
     [dismissFile]: [...dismissCases.keys()],
     [hostFile]: [...dismissHostCases.keys()],
+    [layerFile]: [...dismissLayerCases.keys()],
   },
 };
 
@@ -210,12 +234,17 @@ const behaviorResiduals = [
     title,
     remaining,
   })),
-  ...[...dismissCases, ...dismissHostCases].flatMap(([title, remaining]) =>
+  ...[...dismissCases, ...dismissHostCases, ...dismissLayerCases].flatMap(([title, remaining]) =>
     remaining ? [{ file: "src/" + dismissPath, title, remaining }] : [],
   ),
 ];
 
 const nativeContracts = {
+  [layerFile]: {
+    "native overlay touch ownership › preserves an in-flight contact when a controlled Dialog vetoes a close": 1,
+    "native overlay touch ownership › discards an earlier %s point contact after reopening an inline NavigationMenu": 2,
+    "native overlay touch ownership › rejects touches from an unrelated PortalHost and still accepts touches at the owning host": 1,
+  },
   [focusFile]: {
     "native floating focus routes › resolves initial focus with the current open interaction": 1,
   },
@@ -282,11 +311,14 @@ function disposition(file, title) {
     );
   }
   if (file === "src/" + dismissPath) {
-    if (dismissCases.has(title) || dismissHostCases.has(title)) {
+    if (dismissCases.has(title) || dismissHostCases.has(title) || dismissLayerCases.has(title)) {
       return {
         coverageScope: "native-internal",
         exactNativeTitles: true,
-        nativeTitleVariants: [title],
+        nativeTitleVariants:
+          title === staleContactTitle
+            ? [6, 12].map((distance) => title.replace("%s", String(distance)))
+            : [title],
       };
     }
     if (/as passive|prop: capture|third party elements|shadow root/.test(title)) {
@@ -306,13 +338,6 @@ function disposition(file, title) {
     if (/IME|composition spans a reopen/.test(title)) {
       return unported(
         "The pinned native popup hardware bridge delivers key, modifiers, and repeat state without IME composition lifecycle samples. The physical keyboard interaction during active composition remains unverified.",
-      );
-    }
-    if (
-      title.endsWith("does not dismiss a reopened popup when an old touch moves %s pixels and ends")
-    ) {
-      return unported(
-        "Both pinned distances reproduce a stale outside touch closing a newly opened controlled Dialog. The native PortalHost records the store and anchor across the close and reopen.",
       );
     }
     return unported(

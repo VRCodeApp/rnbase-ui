@@ -124,6 +124,87 @@ function measuredViewport(
 afterEach(() => jest.mocked(dispatchCommand).mockReset());
 
 describe("<Select.Popup />", () => {
+  describe("aligned popup scroll resizing", () => {
+    it("ignores scroll events bubbling to the popup while a Select.List owns scrolling", async () => {
+      const viewport = measuredViewport(200, 200);
+      const parent = React.createRef<React.ComponentRef<typeof View>>();
+      const onPopupScroll = jest.fn();
+      await render(
+        <View
+          ref={(host) => {
+            parent.current = host;
+            measureHost(host, (receive) => receive(0, 0, 400, 720));
+          }}
+        >
+          <Select.Root open defaultValue="selected">
+            <Select.Trigger
+              ref={(host) => measureHost(host, (receive) => receive(10, 300, 80, 30))}
+            >
+              <Select.Value
+                ref={(host) => measureHost(host, (receive) => receive(10, 300, 60, 30))}
+              />
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner
+                testID="positioner"
+                ref={(host) =>
+                  measureViewportPositioner(host, parent, (receive) => receive(10, 0, 108, 200))
+                }
+              >
+                <Select.Popup testID="popup" onScroll={onPopupScroll}>
+                  <Select.ScrollUpArrow testID="up" keepMounted />
+                  <Select.List
+                    testID="list"
+                    style={{ height: 200 }}
+                    render={<ScrollView ref={viewport.ref} />}
+                  >
+                    <Select.Item value="selected" ref={viewport.item(0)} style={{ height: 200 }}>
+                      <Select.ItemText
+                        ref={(host) => measureHost(host, (receive) => receive(10, 0, 60, 30))}
+                      >
+                        Selected
+                      </Select.ItemText>
+                    </Select.Item>
+                    <Select.Item value="other" ref={viewport.item(1)} style={{ height: 200 }}>
+                      <Select.ItemText>Other</Select.ItemText>
+                    </Select.Item>
+                  </Select.List>
+                  <Select.ScrollDownArrow testID="down" keepMounted />
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </View>,
+      );
+      await waitFor(() => expect(node("positioner")).toHaveProp("data-side", "none"));
+      await viewport.report(400);
+      expect(node("popup")).toHaveProp("scrollEnabled", false);
+      expect(node("list")).toHaveProp("scrollEnabled", true);
+      expect(node("up")).not.toHaveProp("data-visible");
+      expect(node("down")).toHaveProp("data-visible", "");
+      const before = StyleSheet.flatten(node("positioner").props.style);
+
+      const parentScroll = {
+        contentOffset: { x: 0, y: 50 },
+        contentSize: { width: 108, height: 400 },
+        layoutMeasurement: { width: 108, height: 200 },
+      };
+      // RNTL blocks scrolling a disabled host. Deliver the event already routed to this listener.
+      await act(() => node("popup").props.onScroll({ nativeEvent: parentScroll }));
+      expect(onPopupScroll).toHaveBeenCalledTimes(1);
+      expect(onPopupScroll.mock.calls[0][0].nativeEvent).toBe(parentScroll);
+      expect(StyleSheet.flatten(node("positioner").props.style)).toEqual(before);
+      expect(viewport.offset()).toBe(0);
+      expect(node("up")).not.toHaveProp("data-visible");
+
+      await viewport.report(400, 100);
+      expect(viewport.offset()).toBe(100);
+      expect(node("up")).toHaveProp("data-visible", "");
+      expect(node("down")).toHaveProp("data-visible", "");
+      expect(onPopupScroll).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("does not resize the positioner when the list scrolls before the popup is placed", async () => {
     const viewport = measuredViewport(200, 100);
     await render(

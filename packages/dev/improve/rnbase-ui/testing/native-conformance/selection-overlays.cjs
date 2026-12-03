@@ -2878,6 +2878,17 @@ const dialogInsideOriginTitle =
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-exit-backdrop.native.test.tsx"].push(
   dialogInsideOriginTitle,
 );
+const dialogOpeningContact =
+  "<Dialog.Root /> › ignores a native click whose pointerdown opened the dialog";
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-exit-backdrop.native.test.tsx"].push(
+  dialogOpeningContact,
+);
+behaviorResiduals.push({
+  file: "src/dialog/root/DialogRoot.test.tsx",
+  title: dialogOpeningContact,
+  remaining:
+    "The hosted contact begins before opening, the original pointer-down opens the controlled Dialog, and release over its backdrop leaves it open. A fresh backdrop press dismisses once. Blink's trusted Document click and target retargeting require a browser surface.",
+});
 behaviorResiduals.push({
   file: "src/dialog/root/DialogRoot.test.tsx",
   title: dialogInsideOriginTitle,
@@ -2935,6 +2946,28 @@ behaviorResiduals.push({
 nativeContracts["overlay-item-focus-ownership.native.test.tsx"] = {
   "native focus after a popup item opens a Dialog › preserves $source focus ownership when item close cancellation is $canceled": 4,
 };
+nativeContracts["overlay-android-reachability.native.test.tsx"] = Object.fromEntries(
+  cases(
+    "Android overlay focus replay setup",
+    "exposes the short Dialog viewport and restores the underlay on close",
+    "keeps the same Popover host while removing and restoring accessible content",
+    "reopens the nested Combobox with the two original options",
+  ).map((title) => [title, 1]),
+);
+nativeContracts["overlay-android-reachability.native.test.tsx"][
+  "Android overlay focus replay setup › preserves outside focus when a hosted Popover's focus-out cancellation is %s"
+] = 2;
+const propDrivenPopoverClose =
+  "<Popover.Root /> › multiple detached triggers › does not apply the trigger-change instant to a prop-driven close after a switch";
+dedicatedCases["popover/root/PopoverRoot.detached-triggers.test.tsx"][
+  "popover-retained-exit.native.test.tsx"
+].push(propDrivenPopoverClose);
+behaviorResiduals.push({
+  file: "src/popover/root/PopoverRoot.detached-triggers.test.tsx",
+  title: propDrivenPopoverClose,
+  remaining:
+    "The second registered trigger becomes the controlled anchor, every native ending state excludes trigger-change, and a prop-driven re-open on that trigger clears the old instant without any open-change callback. CSS positioner and exit animation durations remain web-specific.",
+});
 const pointerRemovalMethod =
   "moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses";
 for (const [family, root] of [

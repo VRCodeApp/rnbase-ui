@@ -2,7 +2,9 @@ import { Button } from "@rnbase-ui/react/button";
 import { Field } from "@rnbase-ui/react/field";
 import { Select } from "@rnbase-ui/react/select";
 import { Toolbar } from "@rnbase-ui/react/toolbar";
-import { screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import * as React from "react";
+import { TextInput } from "react-native";
 
 const { queryNativeRole, renderFixture } = require("#fixture");
 const {
@@ -17,6 +19,9 @@ const {
 
 const host = (id: string) => screen.getByTestId(id, { includeHiddenElements: true });
 const trigger = () => host("trigger");
+type InputHost = React.ComponentRef<typeof TextInput>;
+const inputFocus: { focusInput(host: InputHost): void; blurInput(host: InputHost): void } =
+  require("react-native/Libraries/Components/TextInput/TextInputState").default;
 const countries = [
   { value: "au", label: "Australia" },
   { value: "fr", label: "France" },
@@ -71,6 +76,107 @@ function Filtered({
 }
 
 describe("<Select.Popup />", () => {
+  it("keeps text and navigation keys with an embedded native editor", async () => {
+    const editor = React.createRef<InputHost>();
+    const positioner = React.createRef<React.ComponentRef<typeof Select.Positioner>>();
+    const trackEditor = selectKeyboardRef("editor");
+    const trackPopup = selectKeyboardRef("popup");
+    const popupFocused = jest.fn();
+    const onChangeText = jest.fn();
+    const onItemHighlighted = jest.fn();
+    const onValueChange = jest.fn();
+    const editorKeys: string[] = [];
+    await renderSelectKeyboardFixture(
+      renderFixture,
+      <Select.Root
+        defaultOpen
+        modal={false}
+        onItemHighlighted={onItemHighlighted}
+        onValueChange={onValueChange}
+      >
+        <Select.Trigger testID="trigger" ref={selectKeyboardRef("trigger")}>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner alignItemWithTrigger={false} ref={positioner}>
+            <Select.Popup
+              testID="popup"
+              ref={(element) => {
+                trackPopup(element);
+                if (!element) return;
+                const focus = element.focus.bind(element);
+                Object.defineProperty(element, "focus", {
+                  configurable: true,
+                  value() {
+                    focus();
+                    popupFocused();
+                  },
+                });
+              }}
+              onKeyDown={(event) => {
+                if (event.target === (editor.current as unknown)) {
+                  editorKeys.push((event.nativeEvent as { key: string }).key);
+                }
+              }}
+            >
+              <TextInput
+                testID="editor"
+                ref={(element) => {
+                  editor.current = element;
+                  trackEditor(element);
+                }}
+                onFocus={() => inputFocus.focusInput(editor.current!)}
+                onBlur={() => inputFocus.blurInput(editor.current!)}
+                onChangeText={onChangeText}
+              />
+              <Select.Item value="one" testID="one" ref={selectKeyboardRef("one")}>
+                One
+              </Select.Item>
+              <Select.Item value="two" testID="two" ref={selectKeyboardRef("two")}>
+                Two
+              </Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>,
+    );
+
+    await waitFor(() => expect(popupFocused).toHaveBeenCalled());
+    expect(host("popup")).toContainElement(host("editor"));
+    // The renderer does not expose Fabric's native ancestry for the mocked TextInput.
+    Object.defineProperty(positioner.current!, "contains", {
+      configurable: true,
+      value: (target: unknown) => target === editor.current,
+    });
+    await focusSelectKeyboardHost(host("editor"));
+    expect(TextInput.State.currentlyFocusedInput()).toBe(editor.current);
+    onItemHighlighted.mockClear();
+
+    await selectKeyboard("t{ArrowDown}{End}");
+    await fireEvent.changeText(host("editor"), "t");
+    expect(onItemHighlighted.mock.calls.map(([value, details]) => [value, details.reason])).toEqual(
+      [],
+    );
+    expect(editorKeys).toEqual(["t", "ArrowDown", "End"]);
+    expectSelectKeyboardFocus(host("editor"));
+    expect(onChangeText.mock.calls).toEqual([["t"]]);
+    expect(host("popup")).toHaveProp("data-open", "");
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await focusSelectKeyboardHost(host("one"));
+    await selectKeyboard("{ArrowDown}");
+    expectSelectKeyboardFocus(host("two"));
+    await selectKeyboard("{Enter}");
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith(
+      "two",
+      expect.objectContaining({
+        reason: "item-press",
+        event: expect.objectContaining({ key: "Enter" }),
+      }),
+    );
+  });
+
   it("keeps arrow keys inside the popup when the trigger lives in a toolbar", async () => {
     const onToolbarKeyDown = jest.fn();
     await renderSelectKeyboardFixture(

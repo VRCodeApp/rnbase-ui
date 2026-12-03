@@ -251,6 +251,7 @@ const registryCases = [
   "descendants includes open descendants behind contextless intermediary nodes",
   "ancestors returns an array of ancestors",
   "getNode returns the node with the given id",
+  "lists every node, including one whose parent is in another tree",
 ];
 
 const behaviorCases = {
@@ -396,27 +397,48 @@ const safePolygonCases = [
 ];
 const measuredSafePolygonCases = safePolygonCases.map(([title]) => `safePolygon › ${title}`);
 
-const hoverPopupPath = "interactions/useHoverPopupInteraction.test.tsx";
-const hoverPopupCases = [
-  "closes after the close delay when the pointer leaves the floating element",
-  "keeps the popup open when the floating element is entered before closeDelay elapses",
-].map((title) => `useHoverPopupInteraction › ${title}`);
+const delayGroupPath = "delay-group/FloatingDelayGroup.test.tsx";
+const delayGroupCases = [
+  "groups delays correctly",
+  "timeoutMs",
+  "resets the instant phase after Strict Mode replays the lifecycle effects",
+  "keeps the active context when an inactive consumer unmounts",
+  "keeps the timeout active when the last closed consumer unmounts",
+  "does not re-render unrelated consumers",
+].map((title) => `FloatingDelayGroup › ${title}`);
+const registryPath = "tree/PopupTreeRegistry.test.ts";
+const registryRemoval = "PopupTreeRegistry › leaves a removed node out of its queries";
 
 const dedicatedCases = {
   ...focusDismiss.dedicatedCases,
+  [`${pathPrefix}${delayGroupPath}`]: {
+    "private-floating-delay-group.native.test.tsx": delayGroupCases,
+  },
+  [`${pathPrefix}${registryPath}`]: {
+    "private-popup-tree-registry.native.test.tsx": [registryRemoval],
+  },
   [`${pathPrefix}${inlineRectPath}`]: {
     "preview-card-geometry.native.test.tsx": [inlineFocusCase, ...measuredInlineCases],
   },
   [`${pathPrefix}${safePolygonPath}`]: {
     "preview-card-hover-intent.native.test.tsx": measuredSafePolygonCases,
   },
-  [`${pathPrefix}${hoverPopupPath}`]: {
-    "utility-hover-popup.native.test.tsx": hoverPopupCases,
-  },
 };
 
 const behaviorResiduals = [
   ...focusDismiss.behaviorResiduals,
+  {
+    file: `src/${pathPrefix}${delayGroupPath}`,
+    title: "FloatingDelayGroup › does not re-render unrelated consumers",
+    remaining:
+      "Checks the same handoff and the unchanged unrelated consumer with native commit counts of 12, 8, and 3. The pinned browser positioning fixture records 11, 7, and 3.",
+  },
+  {
+    file: `src/${pathPrefix}${registryPath}`,
+    title: registryRemoval,
+    remaining:
+      "Checks all six registry results against rendered native parent and child hosts. The renderer supplies host containment from its tree because the Jest View ref does not expose Fabric's native ancestry implementation.",
+  },
   ...measuredInlineCases.map((title) => ({
     file: `src/${pathPrefix}${inlineRectPath}`,
     title,
@@ -433,6 +455,9 @@ const behaviorResiduals = [
 const hoverIntent = "Preview Card native hover intent";
 const nativeContracts = {
   ...focusDismiss.nativeContracts,
+  "private-floating-delay-group.native.test.tsx": {
+    "native delay group inputs › uses updated close and open delays across the instant-phase timeout": 1,
+  },
   "preview-card-hover-intent.native.test.tsx": Object.fromEntries(
     [
       "closes immediately for a pen leaving the measured corridor",
@@ -454,6 +479,16 @@ function popupUtilityDisposition(file, title) {
   const focusDismissResult = focusDismiss.disposition(file, title);
   if (focusDismissResult) return focusDismissResult;
   const path = file.slice(`src/${pathPrefix}`.length);
+  if (
+    (path === delayGroupPath && delayGroupCases.includes(title)) ||
+    (path === registryPath && title === registryRemoval)
+  ) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: [title],
+    };
+  }
   if (path === safePolygonPath && measuredSafePolygonCases.includes(title)) {
     return {
       coverageScope: "native-internal",
@@ -461,13 +496,6 @@ function popupUtilityDisposition(file, title) {
       nativeTitleVariants: title.includes("%s")
         ? ["top", "bottom", "left", "right"].map((side) => title.replace("%s", side))
         : [title],
-    };
-  }
-  if (path === hoverPopupPath && hoverPopupCases.includes(title)) {
-    return {
-      coverageScope: "native-internal",
-      exactNativeTitles: true,
-      nativeTitleVariants: [title],
     };
   }
   if (Object.hasOwn(browserOnlySuites, path)) {

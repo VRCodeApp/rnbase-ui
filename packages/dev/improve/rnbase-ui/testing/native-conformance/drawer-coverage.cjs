@@ -372,6 +372,30 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   const reopenTitle = "clears kept-mounted swipe state before descendant layout effects on reopen";
   const androidRetryTitle =
     "alignment on Android › re-issues a canceled alignment scroll within a few frames";
+  const alignmentTableTitle = "<Drawer.VirtualKeyboardProvider /> › alignment on Android › $name";
+  const alignmentTables = [
+    {
+      line: 4663,
+      nativeTitle:
+        "<Drawer.VirtualKeyboardProvider /> › alignment on Android › measured focus: $name",
+      remaining:
+        "All seven native measurements check field position and exact host scroll commands, including three multiline sizes. The Android replay also measures a visible text field and one covered multiline reveal with Gboard. Browser centering and CSS margins, native iOS geometry, and the other physical multiline sizes remain open.",
+    },
+    {
+      line: 4764,
+      nativeTitle:
+        "<Drawer.VirtualKeyboardProvider /> › alignment on Android › resizing layout: $name",
+      remaining:
+        "Both renderer rows exercise native layout with and without an IME frame. In the Android replay the real Gboard frame drives an inset-aware drawer from 914.29 to 577.90 points while the edge-to-edge root retains its size. Browser visual and layout viewport inference and iOS delivery remain open.",
+    },
+    {
+      line: 4810,
+      nativeTitle:
+        "<Drawer.VirtualKeyboardProvider /> › alignment on Android › rounds keyboard overlap ($name)",
+      remaining:
+        "Both supplied native overlaps check the actual spacer. Browser scroll padding and VisualViewport inference, plus physical fractional layout delivery, remain open.",
+    },
+  ];
   const scrollOwnershipResiduals = {
     "starts a swipe away from the page scroll edge when the body is a scroll container":
       "A native background ScrollView reports overflow at offset zero while the portaled Drawer starts a reverse snap drag. Browser body overflow and device scroll routing remain open.",
@@ -386,7 +410,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "prevents touchmove when a scrollable ancestor wraps the popup at the top":
       "The Android responder branch leaves an ancestor ScrollView enabled away from the dismiss edge and reserves it at the top until cancellation. Browser default prevention and Android touch interception remain open.",
     "does not hijack cross-axis gestures from mixed-axis scroll containers":
-      "Nested vertical and horizontal native ScrollViews retain a cross-axis drag without a Drawer swipe or snap request, even when the contact turns after native horizontal scrolling begins. Browser dual-axis overflow and device scroll movement remain open.",
+      "Nested vertical and horizontal native ScrollViews retain a cross-axis drag without a Drawer swipe or snap request, even when the contact turns after native horizontal scrolling begins. On Android the nested horizontal scroll moved 127.24 points and both drawers stayed open. Browser dual-axis overflow and a turning native contact remain open.",
     "leaves pinch-zoom touchmove to the browser":
       "The native Drawer declines two-contact movement and still accepts a later single-contact drag. The retained Fabric iPhone replay also kept both nested sheets open during a pinch. Browser zoom and Android delivery remain open.",
     "prevents touchmove when there is no scroll container":
@@ -433,6 +457,30 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "expands a collapsed sheet when the first move from a %s leaves the popup";
   const nestedPresenceTitle = "reports nested presence and frontmost height before passive effects";
   const keyboardResiduals = {
+    "focuses a keyboard input with data-base-ui-swipe-ignore without starting drawer swipe":
+      "A marked native Drawer.Content yields the field's drag and preserves the tap. After the delivered TextInput focus, an already visible field stays visible without scrolling or entering swipe state. The browser's touchend cancellation and preventScroll call and physical focus delivery on a marked field remain open.",
+    "preserves a focus change from a label click handler":
+      "A native Pressable label requests focus on its alternate field exactly once. Native alignment follows that field after delivered focus and never redirects to the original field. HTML label association, synthetic click ordering, and browser default focus remain open.",
+    "focuses an unfocused keyboard input on touchend without page scroll":
+      "The supplied native release permits delivered focus, preserves scale and opacity, and does not reposition a visible field. The Android trace observed touch-end and focus at the same callback timestamp. Browser pre-release swiping, synthetic click payload, preventScroll, and inline CSS transitions remain open.",
+    "preserves native taps on disabled inputs":
+      "A native noneditable single-line input leaves touch release unprevented and issues no edit, focus, or alignment. Browser disabled-click synthesis and Android or iOS tap delivery remain open.",
+    "preserves native taps on disabled textareas":
+      "A native noneditable multiline input leaves touch release unprevented and issues no edit, focus, or alignment. Browser disabled-click synthesis and Android or iOS tap delivery remain open.",
+    "does not focus a keyboard input on touchend without touchstart":
+      "An isolated native touch-end handler preserves default routing and issues no field focus or alignment. Native touch-system delivery of an isolated release and browser default prevention remain open.",
+    "does not focus a keyboard input after touchcancel":
+      "A delivered native contact cancel followed by release does not focus or align the field. The Android trace also recorded a canceled drag without any focus. OS ordering for a subsequent release and browser default prevention remain open.",
+    "preserves native taps on an already-focused keyboard input on Android when no keyboard is detected":
+      "The Android renderer branch with no IME metrics keeps the same focused input across a native tap without requesting blur, refocus, or alignment. Physical focus with a hardware keyboard and browser event cancellation remain open.",
+    "refocuses a tapped input after focus moves from another input while the keyboard is closed":
+      "A supplied native focus transfer keeps the second field focused while the keyboard is closed, then reveals it once a real-shaped keyboard frame is delivered. The original browser preventScroll refocus call and physical keyboard reopening remain open.",
+    "does not steal a tap that lands on an interactive element near a keyboard input":
+      "A neighboring native Pressable accepts the first press without focusing the field, scrolling it, or opening the keyboard. Browser elementFromPoint and exact physical hit testing remain open.",
+    "preserves native taps on an already-focused keyboard input":
+      "A supplied RN tap leaves native focus and slack unchanged without invoking focus or blur. The Android Gboard replay also records a real second touch with one total focus transition. DOM compatibility events and iOS delivery remain open.",
+    "does not focus a keyboard input when the touch moves past the tap threshold":
+      "A native drag touch is allowed without any focus command and a new delivered tap focus still aligns. On Android a 26-point native pan canceled the touch and scrolled without focusing, and the following tap acquired focus at release. The web 5-pixel movement and DOM default-prevention assertions remain open.",
     "compensates for keyboard overlap without adding extra spacing and centers the focused input":
       "The native provider adds exactly the covered distance while preserving caller padding, reveals the focused field to the visibility margin, and clears slack on blur. Browser centering, CSS scroll padding and overflow anchoring, and actual OS keyboard geometry remain open.",
     "centers a field focused without a tap inside the scrollable body":
@@ -486,6 +534,32 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "leaves focus on the trigger when initial focus is disabled":
       "The packed fixture asserts that opening schedules no imperatively focused popup or accessibility focus request. Actual focus retention on hardware remains a device check.",
   };
+  const gestureTargetResiduals = {
+    "allows clicks on non-interactive elements without data-base-ui-swipe-ignore":
+      "A native role-less Pressable receives one activation after a stationary contact with no drawer motion or close. DOM click synthesis and eligibility for OS hit testing remain open.",
+    "does not start touch swipes from elements with data-base-ui-swipe-ignore":
+      "A bare marker on native Drawer.Content leaves the popup and backdrop idle through a decisive native drag. Arbitrary DOM descendant matching and physical responder negotiation remain open.",
+    'data-base-ui-swipe-ignore axis values › ignores %s touch swipes from elements with the drawer axis value "%s"':
+      "Both axis rows deliver native movement to the marked Content with no drawer transform or close. The DOM touchmove cancellation flag and physical responder negotiation remain open.",
+    'data-base-ui-swipe-ignore axis values › hands cross-axis drags in %s drawers to elements with the value "%s"':
+      "Both rows deliver the ambiguous and decisive cross-axis samples to Content. The drawer stays at its resting transform and issues no close. The DOM's two movement CSS variables and cancelability and physical ownership remain open.",
+    "data-base-ui-swipe-ignore axis values › does not swipe or settle snap points while a %s cross-axis target handles the drag":
+      "Both marked Content and a horizontal native ScrollView receive the two touch moves while the popup stays at the original snap. No snap or close is requested. Native scroll displacement is separately observed on Android for cross-axis ownership, while browser cancellation and the marked-target device case remain open.",
+    'data-base-ui-swipe-ignore axis values › still swipes %s drawers from elements with the cross-axis value "%s"':
+      "Both rows remain idle at the first sub-slop sample, move 40 and 100 points on the drawer axis, then request one swipe close. Browser touchmove cancellation and the native responder claim on a device remain open.",
+    "data-base-ui-swipe-ignore axis values › keeps an ancestor that ignores all directions in effect over a nested axis value":
+      "A marked outer native Content vetoes the child Content's cross-axis opt-out and leaves the drawer resting through release. DOM closest traversal and physical responder arbitration remain open.",
+    "still allows touch swipes from elements with legacy data-swipe-ignore":
+      "The legacy marker leaves the native drawer draggable and a slow 80-point release of a 200-point panel returns to rest without closing. Physical ownership and DOM hit testing remain open.",
+    "does not start non-touch swipes from Drawer.Content":
+      "A delivered native mouse pointerdown reaches Content without starting a drawer contact. Browser pointer emulation and physical mouse delivery remain open.",
+    "does not start a mouse drag swipe from an SVG inside scrollable content":
+      "Native mouse pointerdown and pointermove reach a View inside a native ScrollView with no drawer motion or close. Browser SVG hit testing and physical mouse delivery remain open.",
+    "does not jump when touch starts outside the popup and then enters it":
+      "A native contact beginning on the viewport leaves the popup at zero translation when the samples cross into it, while a new contact beginning inside drives the popup. The browser additionally claims the original contact at the crossing, where native Fabric retains its original touch target.",
+    "ignores compatibility touch pointer gestures with real displacement":
+      "All five supplied native compatibility pointer samples reach the target without starting a Drawer responder, moving the popup, or requesting dismissal. Browser compatibility synthesis and simultaneous physical native event delivery remain open.",
+  };
   dedicatedCases[viewport] = {
     ...dedicatedCases[viewport],
     "drawer-scroll-gestures.native.test.tsx": [
@@ -496,6 +570,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
     "drawer-responder.native.test.tsx": Object.keys(viewportResponderResiduals).map(
+      (title) => `<Drawer.Viewport /> › ${title}`,
+    ),
+    "drawer-gesture-targets.native.test.tsx": Object.keys(gestureTargetResiduals).map(
       (title) => `<Drawer.Viewport /> › ${title}`,
     ),
     "drawer-snap-ownership.native.test.tsx": [`<Drawer.Viewport /> › ${detachedMoveTitle}`],
@@ -525,6 +602,11 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       ...Object.keys(keyboardResiduals).map(
         (title) => `<Drawer.VirtualKeyboardProvider /> › ${title}`,
       ),
+      ...alignmentTables.map(({ line, nativeTitle }) => ({
+        line,
+        title: alignmentTableTitle,
+        nativeTitle,
+      })),
     ],
   };
   nativeContracts["drawer-scroll-gestures.native.test.tsx"] = {
@@ -532,12 +614,17 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "honors ScrollView ownership on a release without an earlier move ($name)": 3,
     "does not let a decisive drawer release overtake a committed cross-axis scroll": 1,
   };
-  nativeContracts["drawer-snap-ownership.native.test.tsx"] = {
-    "<Drawer.Viewport /> › discards a rejected swipe close when a controlled drawer reopens before recovery": 1,
+  nativeContracts["drawer-gesture-targets.native.test.tsx"] = {
+    "<Drawer.Viewport /> › leaves an Android ScrollView available when its wrapping Content ignores drawer swipes": 1,
+    "<Drawer.Viewport /> › does not reclaim a cross-axis marker after a decisive competing move": 1,
   };
   nativeContracts[keyboardFixture] = {
     ...nativeContracts[keyboardFixture],
-    "<Drawer.VirtualKeyboardProvider /> › alignment on Android › rounds keyboard overlap ($name)": 2,
+    "<Drawer.VirtualKeyboardProvider /> › reveals a newly focused field when the active native scroll drag ends": 1,
+    "<Drawer.VirtualKeyboardProvider /> › recalculates host overlap after successive layouts while the keyboard stays open": 1,
+  };
+  nativeContracts["drawer-snap-ownership.native.test.tsx"] = {
+    "<Drawer.Viewport /> › discards a rejected swipe close when a controlled drawer reopens before recovery": 1,
   };
   nativeContracts["drawer-swipe-size.native.test.tsx"] = {
     "<Drawer.SwipeArea /> › uses measured width for a slow %s drawer opening": 2,
@@ -549,6 +636,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
 
   behaviorResiduals.push(
+    ...alignmentTables.map(({ line, remaining }) => ({
+      file: `src/${keyboardProvider}`,
+      title: alignmentTableTitle,
+      line,
+      remaining,
+    })),
     ...[...viewportTitles, ...scrollTitles, ...nestedViewportTitles].map((title) => ({
       file: `src/${viewport}`,
       title: `<Drawer.Viewport /> › ${title}`,
@@ -575,6 +668,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       ...scrollOwnershipResiduals,
       ...layoutTeardownResiduals,
       ...viewportResponderResiduals,
+      ...gestureTargetResiduals,
     }).map(([title, remaining]) => ({
       file: `src/${viewport}`,
       title: `<Drawer.Viewport /> › ${title}`,

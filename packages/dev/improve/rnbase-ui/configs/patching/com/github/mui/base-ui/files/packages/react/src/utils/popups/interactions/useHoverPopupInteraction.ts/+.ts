@@ -91,6 +91,14 @@ const onPointerLeave = useStableCallback((event: PointerEvent) => {
       unsubscribeChildClose.current = () => tree.events.off("nodeHoverClose", onChildClose);
       return;
     }
+    const related = event.nativeEvent.relatedTarget;
+    if (tree && owner != null && related && typeof related === "object" &&
+      tree.descendants(owner, false).some(({ context }) => {
+        const child = context?.elements.floating;
+        return child === related || child?.contains?.(related as unknown as Node);
+      })) {
+      return;
+    }
     scheduleClose(event.nativeEvent as unknown as MouseEvent, openEvent);
   });
 
