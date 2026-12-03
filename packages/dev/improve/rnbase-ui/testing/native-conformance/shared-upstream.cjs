@@ -87,21 +87,30 @@ function focusedPopupListHost(listRefs, required = true) {
     ...nativeScreen.queryAllByRole("menuitem"),
     ...nativeScreen.queryAllByRole("option"),
   ];
+  const focused = latestFocusedHost(
+    candidates,
+    (node) => listRefs.get(node.props.testID) ?? hostInstance(node),
+  );
+  if (!focused && required) throw new Error("No native popup list host received focus");
+  return focused;
+}
+
+function latestFocusedHost(candidates, resolveHost = hostInstance) {
   const input = TextInput.State.currentlyFocusedInput();
   let focused;
   let latest = -1;
   for (const node of candidates) {
     if (!node) continue;
-    const host = listRefs.get(node.props.testID) ?? hostInstance(node);
+    const host = resolveHost(node);
     if (input === host) return node;
     const calls = host.focus.mock;
+    if (!calls) continue;
     const index = calls.contexts.lastIndexOf(host);
     if (index >= 0 && calls.invocationCallOrder[index] > latest) {
       latest = calls.invocationCallOrder[index];
       focused = node;
     }
   }
-  if (!focused && required) throw new Error("No native popup list host received focus");
   return focused;
 }
 
@@ -210,7 +219,7 @@ async function clickPopupListTrigger(node) {
   );
 }
 
-async function render(element, { strict, selectFixture, listRefs } = {}) {
+async function render(element, { strict, selectFixture, listRefs, focusPropsFixture } = {}) {
   const wrap = (node) => (strict ? React.createElement(React.StrictMode, null, node) : node);
   // Bind screen to the native root before a mount-time Profiler callback can query it.
   const result = await renderFixture(React.createElement(View));
@@ -222,6 +231,17 @@ async function render(element, { strict, selectFixture, listRefs } = {}) {
     setProps: (props) => result.rerender(wrap(React.cloneElement(element, props))),
     user: {
       async click(node) {
+        if (focusPropsFixture) {
+          let button = node;
+          while (button && (button.props.role ?? button.props.accessibilityRole) !== "button")
+            button = button.parent;
+          if (!button) throw new Error("The popup focus fixture expected a button press");
+          const contact = { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true };
+          await deliverPressEvent(node, "PointerDown", { ...contact, buttons: 1 });
+          await nativeFocusEvent(button, "focus");
+          await deliverPressEvent(node, "PointerUp", { ...contact, buttons: 0 });
+          return pressNativeTarget(node, "press", { identifier: 0 }, "responderRelease");
+        }
         if (listRefs && node.props.testID === "trigger") return clickPopupListTrigger(node);
         if (node.type === "TextInput") return pressNativeTarget(node, "pressIn");
         if (selectFixture && (node.props.role ?? node.props.accessibilityRole) === "combobox") {
@@ -238,6 +258,16 @@ async function render(element, { strict, selectFixture, listRefs } = {}) {
           : pointer(node, "pointerMove"),
       async keyboard(sequence) {
         const key = /^\{(\w+)\}$|^\[(\w+)\]$/.exec(sequence)?.slice(1).find(Boolean);
+        if (focusPropsFixture && key) {
+          const opener = nativeScreen.getByRole("button", { name: "Open", hidden: true });
+          const editors = ["inside-1", "inside-2", "outside-target"].map(
+            nativeScreen.queryByTestId,
+          );
+          const focused = latestFocusedHost([opener, ...editors]);
+          if (!focused) throw new Error("No native popup focus target received the key");
+          await nativeBubble(focused, "onKeyDown", { key, type: "keydown", nativeEvent: { key } });
+          return;
+        }
         const trigger =
           testing.screen.queryByTestId("trigger") ?? testing.screen.queryByTestId("trigger-1");
         const popup =
@@ -616,6 +646,16 @@ function nativeSyntax(selected, helper) {
             : event;
         }
         if (ts.isIdentifier(receiver) && receiver.text === "fireEvent") {
+          if (helper === "popupFocusPropsTests" && name.text === "pointerDown") {
+            return factory.createAwaitExpression(
+              call("focusPointerDown", ts.visitNodes(node.arguments, visit)),
+            );
+          }
+          if (helper === "popupFocusPropsTests" && name.text === "click") {
+            return factory.createAwaitExpression(
+              call("focusPointerRelease", [ts.visitNode(node.arguments[0], visit)]),
+            );
+          }
           if (
             name.text === "mouseEnter" ||
             name.text === "mouseLeave" ||
@@ -866,6 +906,9 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       render(element, {
         ...options,
         selectFixture: file.startsWith("src/select/"),
+        focusPropsFixture:
+          helper === "popupFocusPropsTests" &&
+          (file.startsWith("src/dialog/") || file.startsWith("src/popover/")),
         listRefs,
       }),
     REASONS,
@@ -915,6 +958,16 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       return { pointerEvents: "auto" };
     },
     nativeFocusEvent,
+    focusPointerDown: (node, { pointerType }) =>
+      deliverPressEvent(node, "PointerDown", {
+        pointerId: 1,
+        isPrimary: true,
+        button: 0,
+        buttons: 1,
+        pointerType,
+      }),
+    focusPointerRelease: (node) =>
+      pressNativeTarget(node, "press", { identifier: 0 }, "responderRelease"),
     enterWithMouse: (target) => pointer(target, "pointerEnter"),
     wait: (delay) => new Promise((resolve) => setTimeout(resolve, delay)),
     waitSingleFrame: () => new Promise((resolve) => requestAnimationFrame(resolve)),

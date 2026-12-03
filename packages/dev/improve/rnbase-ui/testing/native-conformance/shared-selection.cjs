@@ -341,6 +341,31 @@ for (const [file, fixtureTitle] of focusInvocations) {
   };
   if (file.includes("dialog") || file.includes("popover")) {
     addCases(registration, "prop: initialFocus", ["focuses the element of a ref"]);
+    const initialFocus = {
+      ...registration,
+      remaining:
+        "The native renderer observes focus on opening and the focus callback result. Physical input and OS focus remain unverified.",
+    };
+    addCases(initialFocus, "prop: initialFocus", [
+      "does not move focus when `false`",
+      "is not called again when the popup closes",
+      "passes the interaction type to a function, and does nothing when it returns undefined",
+    ]);
+    const registeredInput = {
+      ...registration,
+      nativeFile: "shared-focus-default.native.test.tsx",
+      remaining:
+        "The public native Input participates in popup focus registration. A bare React Native TextInput is not registered for default discovery. OS focus and hardware delivery remain unverified.",
+    };
+    addCases(registeredInput, "prop: initialFocus", [
+      "focuses the first focusable element by default",
+    ]);
+    addCases(
+      { ...registeredInput, nativeParameterNames: ["an element", "true", "null"] },
+      "prop: initialFocus",
+      ["focuses the right element when a function returns $name"],
+      3,
+    );
   }
   addCases(registration, "prop: finalFocus", ["focuses the element of a ref"]);
   const finalFocus = {
