@@ -16,6 +16,7 @@ export default definePatch({
 import { removeItem } from '../../internals/itemEquality';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { mergeProps } from '../../merge-props';
+import { useNativePopupClosePressProps } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemRef, moveNativeSelectMouse, releaseNativeSelectMouseItem, resetNativeSelectMouse, suppressNativeSelectOpeningPress } from '../utils/nativeSelect.native';`,
     );
     const collection = find("const listItem = useCompositeListItem($PARAMS);");
@@ -24,6 +25,7 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
     after(
       disabled,
       `
+  const closePressProps = useNativePopupClosePressProps();
   const open = store.useState('open');
   const id = resolveRenderedId(componentProps, componentProps.id);
   const metadata = React.useMemo(() => ({ value: itemValue, disabled }), [itemValue, disabled]);
@@ -43,7 +45,7 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
     replace("function resetDragMovement() { $$$BODY }");
     replace(
       "[itemProps, defaultProps, elementProps, getButtonProps]",
-      "[itemProps, defaultProps, elementProps, open ? undefined : { focusable: false }, getItemButtonProps]",
+      "[itemProps, defaultProps, closePressProps, elementProps, open ? undefined : { focusable: false }, getItemButtonProps]",
     );
     replace(
       "if (selectDisabled || readOnly) { return; }",
@@ -91,7 +93,7 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
       find("const defaultProps: HTMLProps = $OBJECT;"),
       `
   const itemRef = useNativeSelectItemRef(id, disabled, (event) => {
-    const handlers = getButtonProps(mergeProps(defaultProps, elementProps)) as HTMLProps & {
+    const handlers = getButtonProps(mergeProps(defaultProps, closePressProps, elementProps)) as HTMLProps & {
       onPress?: (event: React.SyntheticEvent) => void;
     };
     handlers.onPress?.(event);
