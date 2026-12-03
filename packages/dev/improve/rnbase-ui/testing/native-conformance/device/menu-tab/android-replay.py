@@ -23,9 +23,15 @@ def main():
     parser.add_argument("--session", default="rn-menu-tab")
     parser.add_argument("--reuse-session", action="store_true")
     parser.add_argument("--leave-open", action="store_true")
+    parser.add_argument("--mouse-open", action="store_true",
+                        help="Use Android's stock mouse transport to activate the initial Menu trigger.")
+    parser.add_argument("--probe-underlay", action="store_true",
+                        help="After a failed forward Tab, separately focus the stock outside input.")
     parser.add_argument("--require-original", action="store_true",
                         help="Return failure if any stock snapshot expectation is absent or unreadable.")
-    parser.add_argument("--case", choices=["control", *CASE_IDS], action="append")
+    parser.add_argument("--case", choices=[
+        "control", "control-input", "canceled-control", *CASE_IDS,
+    ], action="append")
     options = parser.parse_args()
     if not options.serial.startswith("emulator-"):
         parser.error("Pass the exclusive Android emulator serial.")
@@ -104,7 +110,7 @@ def main():
         elif not wait_event(lambda item: item["event"] == "operator" and item["detail"]["sequence"] == sequence):
             raise RuntimeError(f"No acknowledged {action} for {value}")
 
-    def capture(checkpoint, *, focus=None, visible=(), absent=()):
+    def capture(checkpoint, *, focus=None, visible=(), absent=(), changes=None):
         nonlocal previous_event
         snapshot = agent("snapshot", "--timeout", "22000", required=False)
         nodes = [node for node in snapshot.get("nodes", []) if node.get("bundleId") == options.bundle_id]
@@ -114,6 +120,10 @@ def main():
         new = [item for item in current if item["seq"] > previous_event]
         if new:
             previous_event = new[-1]["seq"]
+        observed_changes = [
+            (event["event"], event["detail"]["reason"], event["detail"].get("canceled", False))
+            for event in new if event["event"].endswith("-change") and not event["detail"]["open"]
+        ]
         event_focus = None
         for event in current:
             if event["event"] == "focus":
@@ -130,12 +140,15 @@ def main():
                 "focusInTrace": (event_focus == focus) if focus else None,
                 "visible": {id: (id in ids if nodes else None) for id in visible},
                 "absent": {id: (id not in ids if nodes else None) for id in absent},
+                "changes": observed_changes == changes if changes is not None else None,
             },
         }
         checks = summary["checks"]
         expected = [*checks["visible"].values(), *checks["absent"].values()]
         if focus:
-            expected.append(checks["focus"])
+            expected.extend([checks["focus"], checks["focusInTrace"]])
+        if changes is not None:
+            expected.append(checks["changes"])
         if any(value is not True for value in expected):
             failures.append((case_id, checkpoint))
         path = options.evidence / f"{case_id}-{checkpoint}.json"
@@ -147,6 +160,19 @@ def main():
     def press(id):
         agent("press", f"id={id}", "--settle", "--timeout", "2500")
 
+    def open_menu():
+        if not options.mouse_open:
+            press("trigger")
+            return
+        snapshot = agent("snapshot", "--timeout", "22000")
+        matches = [node for node in snapshot["nodes"] if node.get("identifier") == "trigger"]
+        if len(matches) != 1:
+            raise RuntimeError("Expected exactly one stock Menu trigger for the mouse transport")
+        rect = matches[0]["rect"]
+        x = round(rect["x"] + rect["width"] / 2)
+        y = round(rect["y"] + rect["height"] / 2)
+        run(["adb", "-s", options.serial, "shell", "input", "mouse", "tap", str(x), str(y)])
+
     def key(*codes):
         # The agent-device Android keyboard commands cover Return and dismissal, not Tab chords.
         transport = "keycombination" if len(codes) > 1 else "keyevent"
@@ -156,7 +182,7 @@ def main():
         key(*(("KEYCODE_SHIFT_LEFT", "KEYCODE_TAB") if back else ("KEYCODE_TAB",)))
 
     def replay():
-        if case_id == "control":
+        if case_id.startswith("control"):
             press("before")
             capture("focused-before", focus="before")
             tab()
@@ -167,6 +193,12 @@ def main():
             capture("shift-tab-middle", focus="middle")
             tab(back=True)
             capture("shift-tab-before", focus="before")
+            return
+        if case_id == "canceled-control":
+            capture("default-item", focus="item-1", visible=("menu",))
+            operator("focus", "after")
+            capture("cancel-stock-underlay", focus="item-1", visible=("menu",),
+                    changes=[("menu-change", "focus-out", True)])
             return
         if case_id == "kept":
             operator("focus", "trigger")
@@ -183,31 +215,41 @@ def main():
         if case_id == "canceled":
             capture("default-open", focus="menu", visible=("menu",))
             tab(back=True)
-            capture("canceled-exit", focus="menu", visible=("menu",))
+            capture("canceled-exit", focus="menu", visible=("menu",),
+                    changes=[("menu-change", "focus-out", True)])
             return
 
-        press("trigger")
+        open_menu()
         focus_public_popup = case_id == "ignored" or case_id.startswith("trigger-")
         capture("open", focus="menu" if focus_public_popup else None, visible=("menu",), absent=("submenu",))
         if case_id == "ignored":
             tab(back=True)
-            capture("ignored-exit", focus="trigger", visible=("menu",))
+            capture("ignored-exit", focus="trigger", visible=("menu",),
+                    changes=[("menu-change", "focus-out", False)])
             key("KEYCODE_DPAD_DOWN")
             capture("item-after-arrow", focus="item-1", visible=("menu",))
             key("KEYCODE_ESCAPE")
-            capture("escape-closed", focus="trigger", absent=("menu",))
+            capture("escape-closed", focus="trigger", absent=("menu",),
+                    changes=[("menu-change", "escape-key", False)])
         elif case_id.startswith("trigger-"):
             operator("focus", "trigger")
-            capture("refocused-trigger", focus="trigger", visible=("menu",))
+            capture("refocused-trigger", focus="trigger", visible=("menu",), changes=[])
             tab(back=True)
-            capture("tab-out", focus="before", absent=("menu",))
+            capture("tab-out", focus="before", absent=("menu",),
+                    changes=[("menu-change", "focus-out", False)])
         elif case_id.startswith("dialog-"):
             press("dialog-trigger")
             capture("dialog-open", visible=("menu", "dialog-popup"))
             operator("focus", "dialog-button")
-            capture("dialog-button", focus="dialog-button", visible=("dialog-popup",))
+            initial = capture("dialog-button", focus="dialog-button", visible=("dialog-popup",))
+            if not initial["checks"]["focus"]:
+                tab()
+                forward = capture("dialog-button-setup-forward", visible=("menu", "dialog-popup"))
+                if "dialog-button" not in forward["focus"]:
+                    tab(back=True)
+                capture("dialog-button-keyboard-setup", focus="dialog-button", visible=("dialog-popup",))
             tab(back=True)
-            capture("dialog-tab", visible=("menu", "dialog-popup"))
+            capture("dialog-tab", visible=("menu", "dialog-popup"), changes=[])
         elif case_id.startswith("nested-"):
             # A native touch press is the available submenu opener on this emulator transport.
             press("submenu-trigger")
@@ -221,7 +263,11 @@ def main():
             capture("focused-first-item", focus="item-1", visible=("menu",))
             backwards = case_id.startswith("reverse-")
             tab(back=backwards)
-            capture("tab-out", focus="trigger" if backwards else "after", absent=("menu",))
+            outcome = capture("tab-out", focus="trigger" if backwards else "after", absent=("menu",))
+            if not backwards and options.probe_underlay and outcome["checks"]["absent"]["menu"] is False:
+                operator("focus", "after")
+                capture("stock-underlay-control", focus="after", absent=("menu",),
+                        changes=[("menu-change", "focus-out", False)])
 
     opened = options.reuse_session
     try:
@@ -231,7 +277,7 @@ def main():
             opened = True
         if not wait_event(lambda item: item["event"] == "fixture-ready", timeout=45):
             raise RuntimeError("Android never committed the fixture")
-        for case_id in options.case or ["control", *CASE_IDS]:
+        for case_id in options.case or ["control", "control-input", *CASE_IDS]:
             try:
                 operator("case", case_id)
                 replay()

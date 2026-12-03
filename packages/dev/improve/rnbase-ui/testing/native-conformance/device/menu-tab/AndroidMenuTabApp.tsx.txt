@@ -71,6 +71,7 @@ function TestMenu({
 }) {
   const [handle] = React.useState(() => Menu.createHandle());
   const [open, setOpen] = React.useState(false);
+  const cancelDismissal = route === "canceled" || route === "canceled-control";
   const detached = route.endsWith("-detached") || route === "kept";
   const nested =
     route.startsWith("nested-") ||
@@ -95,11 +96,15 @@ function TestMenu({
         modal={modal}
         handle={detached ? handle : undefined}
         open={route === "ignored" ? open : undefined}
-        defaultOpen={route === "canceled"}
+        defaultOpen={cancelDismissal}
         actionsRef={actions}
         onOpenChange={(next, details) => {
-          report("menu-change", { open: next, reason: details.reason });
-          if (!next && route === "canceled") details.cancel();
+          if (!next && cancelDismissal) details.cancel();
+          report("menu-change", {
+            open: next,
+            reason: details.reason,
+            canceled: details.isCanceled,
+          });
           if (route === "ignored" && details.reason !== "focus-out") setOpen(next);
         }}
         onOpenChangeComplete={(next) => report("menu-complete", next)}
@@ -287,20 +292,31 @@ export default function App() {
   const surrounding =
     current.route.startsWith("forward-") ||
     current.route.startsWith("reverse-") ||
-    current.route === "kept";
-  const control = current.route === "control";
+    current.route === "kept" ||
+    current.route === "canceled-control";
+  const control = current.route.startsWith("control");
 
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>Android Menu Tab evidence</Text>
       <Text testID="active-case">{current.route}</Text>
-      <PortalHost key={current.sequence} style={styles.stage}>
+      <PortalHost
+        key={current.sequence}
+        style={styles.stage}
+        onPointerDownCapture={(event) => report("native-pointer", event.nativeEvent.pointerType)}
+        onKeyDownCapture={(event) =>
+          report("native-key", {
+            key: event.nativeEvent.key,
+            shiftKey: event.nativeEvent.shiftKey,
+          })
+        }
+      >
         {control || surrounding ? <Outside id="before" observe={observe} /> : null}
         {current.route.startsWith("trigger-") ? (
           <Outside id="before" observe={observe} button />
         ) : null}
         {control ? (
-          <Outside id="middle" observe={observe} button />
+          <Outside id="middle" observe={observe} button={current.route === "control"} />
         ) : (
           <TestMenu route={current.route} observe={observe} report={report} actions={actions} />
         )}
