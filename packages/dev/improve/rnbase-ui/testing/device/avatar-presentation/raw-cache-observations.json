@@ -1,0 +1,866 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamDeclaration": "packages/react/src/avatar/image/AvatarImage.test.tsx:1133",
+  "simulator": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "reactNative": "0.88.1",
+  "capture": "Fabric / agent-device",
+  "runs": {
+    "baseline": {
+      "fixtureSha256": "145eb934dd55f0652ebd7f4e42aa54c62e52b4e5d75708325dcfe34b7804c6e4",
+      "imageSha256": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+      "cases": {
+        "1-pulse": {
+          "firstMountedFrame": {
+            "frame": 38,
+            "time": 0.625,
+            "tile": "pink"
+          },
+          "videoSha256": "948f62bdc3c1f2f356f0460752609624952301045bfe87513c3b6111fb15de4b",
+          "requestUri": "http://127.0.0.1:18944/pulse.png?run=1796293691984",
+          "preMountCache": null,
+          "newImageRequests": 0,
+          "pinkCount": 1,
+          "longestEdgeGapMs": 16.67
+        },
+        "2-cold": {
+          "firstMountedFrame": {
+            "frame": 72,
+            "time": 1.196667,
+            "tile": "pink"
+          },
+          "videoSha256": "f23942084c33e9562252f809f9385e86d371fe6753bd2019a13c929526e28169",
+          "requestUri": "http://127.0.0.1:18944/cold.png?run=1796293691984",
+          "preMountCache": "miss",
+          "newImageRequests": 1,
+          "pinkCount": 26,
+          "longestEdgeGapMs": 21.67
+        },
+        "3-default": {
+          "firstMountedFrame": {
+            "frame": 39,
+            "time": 0.646667,
+            "tile": "pink"
+          },
+          "videoSha256": "ab81a22c58b39e426e8895f6c17c916d9e7e01962dbb78b3e4e31e4d38d493c3",
+          "requestUri": "http://127.0.0.1:18944/default.png?run=1796293691984",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 1,
+          "longestEdgeGapMs": 23.33
+        },
+        "4-cached": {
+          "firstMountedFrame": {
+            "frame": 37,
+            "time": 0.611667,
+            "tile": "pink"
+          },
+          "videoSha256": "2339b4fe0475c456e0626dc62e0e397378afc6f1d36279a20d599a9503fb611f",
+          "requestUri": "http://127.0.0.1:18944/cached.png?run=1796293691984",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 1,
+          "longestEdgeGapMs": 25.0
+        },
+        "5-raw-default": {
+          "firstMountedFrame": {
+            "frame": 50,
+            "time": 0.835,
+            "tile": "image"
+          },
+          "videoSha256": "33282030620144afe94880631eb2977ba93dc5356d3b39c7d4f14136be7b946b",
+          "requestUri": "http://127.0.0.1:18944/raw-default.png?run=1796293691984",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 18.33
+        },
+        "6-raw-cached": {
+          "firstMountedFrame": {
+            "frame": 40,
+            "time": 0.668333,
+            "tile": "image"
+          },
+          "videoSha256": "9f15260af37aaaa288e17802dde0ea5ccd6a050bb9bd993ff35b2df06be0764c",
+          "requestUri": "http://127.0.0.1:18944/raw-cached.png?run=1796293691984",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 18.33
+        }
+      },
+      "package": "bd594e4cf76c022cbbe8f361f0cc2e2e4417d852"
+    },
+    "overlay1": {
+      "fixtureSha256": "145eb934dd55f0652ebd7f4e42aa54c62e52b4e5d75708325dcfe34b7804c6e4",
+      "imageSha256": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+      "alphaImageSha256": "71e2c72d515eb2891cc609f93d837a0fdf1e85dc062ae3bf40864c10bbf99486",
+      "cases": {
+        "1-pulse": {
+          "firstMountedFrame": {
+            "frame": 55,
+            "time": 0.911667,
+            "tile": "pink"
+          },
+          "videoSha256": "f318398d443ff4ffa6eb9c3abae999dcae3917d6718ed2eb61c6603da4448d7e",
+          "requestUri": "http://127.0.0.1:18944/pulse.png?run=1796293785920",
+          "preMountCache": null,
+          "newImageRequests": 0,
+          "pinkCount": 1,
+          "longestEdgeGapMs": 16.67
+        },
+        "2-cold": {
+          "firstMountedFrame": {
+            "frame": 42,
+            "time": 0.656667,
+            "tile": "pink"
+          },
+          "videoSha256": "fddca14bc9b60e8720627af3856f35cef1487d3e1bb61a9fd242babdd81d1974",
+          "requestUri": "http://127.0.0.1:18944/cold.png?run=1796293785920",
+          "preMountCache": "miss",
+          "newImageRequests": 1,
+          "pinkCount": 26,
+          "longestEdgeGapMs": 28.33
+        },
+        "3-default": {
+          "firstMountedFrame": {
+            "frame": 53,
+            "time": 0.896667,
+            "tile": "image"
+          },
+          "videoSha256": "d200e660e55fde4a946e83dd0797ed608c675908e52ccf2baf45b644d5982101",
+          "requestUri": "http://127.0.0.1:18944/default.png?run=1796293785920",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 31.67
+        },
+        "4-cached": {
+          "firstMountedFrame": {
+            "frame": 46,
+            "time": 0.77,
+            "tile": "image"
+          },
+          "videoSha256": "a615afe4152cebc83624d2c180d0498cfa44a6f306d740d437f22ef8771dde94",
+          "requestUri": "http://127.0.0.1:18944/cached.png?run=1796293785920",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 26.67
+        },
+        "5-raw-default": {
+          "firstMountedFrame": {
+            "frame": 49,
+            "time": 0.816667,
+            "tile": "image"
+          },
+          "videoSha256": "3648026a8a19e514917fb879d5a32767ace25e86dfdb118886e9388e60a5523f",
+          "requestUri": "http://127.0.0.1:18944/raw-default.png?run=1796293785920",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 18.33
+        },
+        "6-raw-cached": {
+          "firstMountedFrame": {
+            "frame": 88,
+            "time": 1.465,
+            "tile": "image"
+          },
+          "videoSha256": "bd1236094c249f7a92555f1d14e92d1b43590e26f8e4f3d80bbffd49ac64224c",
+          "requestUri": "http://127.0.0.1:18944/raw-cached.png?run=1796293785920",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 18.33
+        }
+      },
+      "package": "a47202d20ef7689a6493d175e16c390bb7bc9904"
+    },
+    "overlay2": {
+      "fixtureSha256": "145eb934dd55f0652ebd7f4e42aa54c62e52b4e5d75708325dcfe34b7804c6e4",
+      "imageSha256": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+      "alphaImageSha256": "71e2c72d515eb2891cc609f93d837a0fdf1e85dc062ae3bf40864c10bbf99486",
+      "cases": {
+        "1-pulse": {
+          "firstMountedFrame": {
+            "frame": 40,
+            "time": 0.661667,
+            "tile": "pink"
+          },
+          "videoSha256": "04f574227c85d40c34f1a71ad647e590c2d5ab53a4f3e0acfac9ecbf2d18066e",
+          "requestUri": "http://127.0.0.1:18944/pulse.png?run=1796293833154",
+          "preMountCache": null,
+          "newImageRequests": 0,
+          "pinkCount": 1,
+          "longestEdgeGapMs": 18.33
+        },
+        "2-cold": {
+          "firstMountedFrame": {
+            "frame": 46,
+            "time": 0.756667,
+            "tile": "pink"
+          },
+          "videoSha256": "0029cf5249a04a3239a9a714cecfb5a363ea3fa832a643538aa88122bfb742ea",
+          "requestUri": "http://127.0.0.1:18944/cold.png?run=1796293833154",
+          "preMountCache": "miss",
+          "newImageRequests": 1,
+          "pinkCount": 26,
+          "longestEdgeGapMs": 31.67
+        },
+        "3-default": {
+          "firstMountedFrame": {
+            "frame": 39,
+            "time": 0.65,
+            "tile": "image"
+          },
+          "videoSha256": "c0d4f2be695c636bec09dbc1f08dd0b3e2afb7f62aafb9de0b3156ab36396519",
+          "requestUri": "http://127.0.0.1:18944/default.png?run=1796293833154",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 25.0
+        },
+        "4-cached": {
+          "firstMountedFrame": {
+            "frame": 52,
+            "time": 0.866667,
+            "tile": "image"
+          },
+          "videoSha256": "104d69b89e17592f1f98a2fedb205dbb3735303a9acfd789a8e3323c8c60b038",
+          "requestUri": "http://127.0.0.1:18944/cached.png?run=1796293833154",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 28.33
+        },
+        "5-raw-default": {
+          "firstMountedFrame": {
+            "frame": 64,
+            "time": 1.068333,
+            "tile": "image"
+          },
+          "videoSha256": "9d6777602b8662ed89e5fb089a945ef0019c30cf9128e59111fef671543dc8c0",
+          "requestUri": "http://127.0.0.1:18944/raw-default.png?run=1796293833154",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 18.33
+        },
+        "6-raw-cached": {
+          "firstMountedFrame": {
+            "frame": 39,
+            "time": 0.64,
+            "tile": "image"
+          },
+          "videoSha256": "f19c263f7c492875d4922fb5d3726f44624ee32575f2cb5ab0f153220974c0b4",
+          "requestUri": "http://127.0.0.1:18944/raw-cached.png?run=1796293833154",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 21.67
+        }
+      },
+      "package": "a47202d20ef7689a6493d175e16c390bb7bc9904"
+    },
+    "overlay3": {
+      "fixtureSha256": "145eb934dd55f0652ebd7f4e42aa54c62e52b4e5d75708325dcfe34b7804c6e4",
+      "imageSha256": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+      "alphaImageSha256": "71e2c72d515eb2891cc609f93d837a0fdf1e85dc062ae3bf40864c10bbf99486",
+      "cases": {
+        "1-pulse": {
+          "firstMountedFrame": {
+            "frame": 40,
+            "time": 0.663333,
+            "tile": "pink"
+          },
+          "videoSha256": "f49ea9ffa7908b1b7fe830d2538c552b8e0853e32387970ec48430f8b8289c16",
+          "requestUri": "http://127.0.0.1:18944/pulse.png?run=1796293896711",
+          "preMountCache": null,
+          "newImageRequests": 0,
+          "pinkCount": 1,
+          "longestEdgeGapMs": 16.67
+        },
+        "2-cold": {
+          "firstMountedFrame": {
+            "frame": 46,
+            "time": 0.763333,
+            "tile": "pink"
+          },
+          "videoSha256": "5b6664a3faabf390bbb94510d4cfabb517d389724bef397a94e1a0423d1c3bba",
+          "requestUri": "http://127.0.0.1:18944/cold.png?run=1796293896711",
+          "preMountCache": "miss",
+          "newImageRequests": 1,
+          "pinkCount": 26,
+          "longestEdgeGapMs": 25.0
+        },
+        "3-default": {
+          "firstMountedFrame": {
+            "frame": 39,
+            "time": 0.656667,
+            "tile": "image"
+          },
+          "videoSha256": "bedcff7267a5cccfdb79ef069bfe3859464ec0eb816b356eec7414e65e2d5e2f",
+          "requestUri": "http://127.0.0.1:18944/default.png?run=1796293896711",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 28.33
+        },
+        "4-cached": {
+          "firstMountedFrame": {
+            "frame": 37,
+            "time": 0.623333,
+            "tile": "image"
+          },
+          "videoSha256": "503ceffb37a1a29f2a8912708863e382e0c83b0c2b164a1c981ed352574a696d",
+          "requestUri": "http://127.0.0.1:18944/cached.png?run=1796293896711",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 26.67
+        },
+        "5-raw-default": {
+          "firstMountedFrame": {
+            "frame": 38,
+            "time": 0.62,
+            "tile": "image"
+          },
+          "videoSha256": "4ca0cda1a53f7a13e770524eaba40b5d96168ffd73e58a47136a9afe79fd2c60",
+          "requestUri": "http://127.0.0.1:18944/raw-default.png?run=1796293896711",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 20.0
+        },
+        "6-raw-cached": {
+          "firstMountedFrame": {
+            "frame": 37,
+            "time": 0.613333,
+            "tile": "image"
+          },
+          "videoSha256": "34ba0b90f2c43eb03ef8bf483158d92ec9172a048547ade5acc363aa56bbf71b",
+          "requestUri": "http://127.0.0.1:18944/raw-cached.png?run=1796293896711",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 20.0
+        }
+      },
+      "package": "a47202d20ef7689a6493d175e16c390bb7bc9904"
+    },
+    "overlayStatusMarker": {
+      "fixtureSha256": "fa3fc9fe8a854a083b072ddd068894f1bcf18be861576f4be8688be172293224",
+      "imageSha256": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+      "alphaImageSha256": "71e2c72d515eb2891cc609f93d837a0fdf1e85dc062ae3bf40864c10bbf99486",
+      "cases": {
+        "1-pulse": {
+          "firstMountedFrame": {
+            "frame": 36,
+            "time": 0.586667,
+            "tile": "pink"
+          },
+          "videoSha256": "38ce40de98b665ae8a5c91de6ec3f3698d58cb0573b4ed840f84a9c6ad0dd9a5",
+          "requestUri": "http://127.0.0.1:18944/pulse.png?run=1796293983196",
+          "preMountCache": null,
+          "newImageRequests": 0,
+          "pinkCount": 1,
+          "longestEdgeGapMs": 16.67
+        },
+        "2-cold": {
+          "firstMountedFrame": {
+            "frame": 38,
+            "time": 0.623333,
+            "tile": "pink"
+          },
+          "videoSha256": "30e59b9ffc6ed4cd4d9284ffa89b73f8f50ef9222a03e2df2bd5c9d6d17b7885",
+          "requestUri": "http://127.0.0.1:18944/cold.png?run=1796293983196",
+          "preMountCache": "miss",
+          "newImageRequests": 1,
+          "pinkCount": 25,
+          "longestEdgeGapMs": 25.0
+        },
+        "3-default": {
+          "timestamps": {
+            "frames": 82,
+            "firstCommit": 0.576667,
+            "firstBlue": 0.576667,
+            "nearTransitionGapsSeconds": [0.02833, 0.00667],
+            "nearTransitionClock": [84.5, 89.0, 93.0]
+          },
+          "firstMountedFrame": {
+            "frame": 34,
+            "time": 0.576667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "image",
+            "clock": 89.0
+          },
+          "pinkFrames": [],
+          "firstBlueFrame": {
+            "frame": 34,
+            "time": 0.576667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "image",
+            "clock": 89.0
+          },
+          "videoSha256": "4acda48d9eb237a4b59384ee2e9bcf97756d34b5ddd7af9a3711c00165642ba7",
+          "requestUri": "http://127.0.0.1:18944/default.png?run=1796293983196",
+          "preMountCache": "disk/memory",
+          "callbacks": [
+            {
+              "phase": "presentation-start",
+              "mode": "default",
+              "cache": "disk/memory",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 7
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 7
+            },
+            {
+              "phase": "presentation-avatar-load",
+              "uri": "http://127.0.0.1:18944/default.png?run=1796293983196",
+              "width": 3,
+              "height": 3,
+              "ms": 21
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 22
+            }
+          ],
+          "newImageRequests": 0,
+          "pinkCount": 0
+        },
+        "4-cached": {
+          "timestamps": {
+            "frames": 97,
+            "firstCommit": 0.785,
+            "firstBlue": 0.808333,
+            "nearTransitionGapsSeconds": [0.01833, 0.02333, 0.00833],
+            "nearTransitionClock": [42.0, 46.0, 50.5, 55.0]
+          },
+          "firstMountedFrame": {
+            "frame": 48,
+            "time": 0.785,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 46.0
+          },
+          "pinkFrames": [
+            {
+              "frame": 48,
+              "time": 0.785,
+              "tile": "pink",
+              "tileRGB": [243, 61, 93],
+              "leftTile": "pink",
+              "leftTileRGB": [243, 61, 93],
+              "commit": "live",
+              "commitRGB": [20, 161, 72],
+              "statusMarker": "live",
+              "fallbackMarker": "fallback-marker",
+              "clock": 46.0
+            }
+          ],
+          "firstBlueFrame": {
+            "frame": 49,
+            "time": 0.808333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 50.5
+          },
+          "videoSha256": "b8a96c2a633b470fb3257adedf7c556b2a754fc5a53722b0a7b7b26c4e1bbeaf",
+          "requestUri": "http://127.0.0.1:18944/cached.png?run=1796293983196",
+          "preMountCache": "disk/memory",
+          "callbacks": [
+            {
+              "phase": "presentation-start",
+              "mode": "cached",
+              "cache": "disk/memory",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 7
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 7
+            },
+            {
+              "phase": "presentation-avatar-load",
+              "uri": "http://127.0.0.1:18944/cached.png?run=1796293983196",
+              "width": 3,
+              "height": 3,
+              "ms": 17
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 19
+            }
+          ],
+          "newImageRequests": 0,
+          "pinkCount": 1
+        }
+      },
+      "package": "a47202d20ef7689a6493d175e16c390bb7bc9904"
+    },
+    "layerControls": {
+      "fixtureSha256": "fa3fc9fe8a854a083b072ddd068894f1bcf18be861576f4be8688be172293224",
+      "imageSha256": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+      "alphaImageSha256": "71e2c72d515eb2891cc609f93d837a0fdf1e85dc062ae3bf40864c10bbf99486",
+      "cases": {
+        "1-pulse": {
+          "firstMountedFrame": {
+            "frame": 34,
+            "time": 0.558333,
+            "tile": "pink"
+          },
+          "videoSha256": "f934ae4702d2e251cefeec328c620ba7029cb1e100c7f113e2a37014776912fe",
+          "requestUri": "http://127.0.0.1:18944/pulse.png?run=1796294080070",
+          "preMountCache": null,
+          "newImageRequests": 0,
+          "pinkCount": 1,
+          "longestEdgeGapMs": 16.67
+        },
+        "2-alpha": {
+          "timestamps": {
+            "frames": 84,
+            "firstCommit": 0.598333,
+            "firstBlue": 0.598333,
+            "nearTransitionGapsSeconds": [0.02833, 0.005],
+            "nearTransitionClock": [187.0, 191.0, 195.5]
+          },
+          "firstMountedFrame": {
+            "frame": 36,
+            "time": 0.598333,
+            "tile": "image",
+            "tileRGB": [37, 100, 239],
+            "leftTile": "pink",
+            "leftTileRGB": [239, 62, 95],
+            "centerTileRGB": [88, 89, 200],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 191.0
+          },
+          "pinkFrames": [],
+          "firstBlueFrame": {
+            "frame": 36,
+            "time": 0.598333,
+            "tile": "image",
+            "tileRGB": [37, 100, 239],
+            "leftTile": "pink",
+            "leftTileRGB": [239, 62, 95],
+            "centerTileRGB": [88, 89, 200],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 191.0
+          },
+          "videoSha256": "9b392c3c004d5c17e048a60827cd3176e130cbe05a7ab98b11925835b29cdc77",
+          "fallbackThroughAlphaFrames": [
+            {
+              "frame": 36,
+              "time": 0.598333,
+              "tile": "image",
+              "tileRGB": [37, 100, 239],
+              "leftTile": "pink",
+              "leftTileRGB": [239, 62, 95],
+              "centerTileRGB": [88, 89, 200],
+              "commit": "live",
+              "commitRGB": [20, 161, 72],
+              "statusMarker": "live",
+              "fallbackMarker": "fallback-marker",
+              "clock": 191.0
+            }
+          ],
+          "requestUri": "http://127.0.0.1:18944/alpha.png?run=1796294080070",
+          "preMountCache": "disk/memory",
+          "callbacks": [
+            {
+              "phase": "presentation-start",
+              "mode": "alpha",
+              "cache": "disk/memory",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 22
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 22
+            },
+            {
+              "phase": "presentation-avatar-load",
+              "uri": "http://127.0.0.1:18944/alpha.png?run=1796294080070",
+              "width": 3,
+              "height": 3,
+              "ms": 37
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 39
+            }
+          ],
+          "newImageRequests": 0,
+          "pinkCount": 0
+        },
+        "3-raw-layer-default": {
+          "firstMountedFrame": {
+            "frame": 36,
+            "time": 0.598333,
+            "tile": "image"
+          },
+          "videoSha256": "180890024dbdb79ad3d52017bed6e54a844518c31696265bf0ad1143f1741e60",
+          "requestUri": "http://127.0.0.1:18944/raw-layer-default.png?run=1796294080070",
+          "preMountCache": "disk/memory",
+          "newImageRequests": 0,
+          "pinkCount": 0,
+          "longestEdgeGapMs": 18.33
+        },
+        "4-raw-layer-alpha": {
+          "timestamps": {
+            "frames": 91,
+            "firstCommit": 0.578333,
+            "firstBlue": 0.578333,
+            "nearTransitionGapsSeconds": [0.01833, 0.01667],
+            "nearTransitionClock": [123.0, 127.0, 131.5]
+          },
+          "firstMountedFrame": {
+            "frame": 35,
+            "time": 0.578333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "waiting",
+            "leftTileRGB": [238, 244, 246],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 127.0
+          },
+          "pinkFrames": [],
+          "firstBlueFrame": {
+            "frame": 35,
+            "time": 0.578333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "waiting",
+            "leftTileRGB": [238, 244, 246],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 127.0
+          },
+          "videoSha256": "845fae05b60bb168b4858161c3a2f70abd22026f9a8641de4202fce9d1c8e56e",
+          "fallbackThroughAlphaFrames": [],
+          "requestUri": "http://127.0.0.1:18944/raw-layer-alpha.png?run=1796294080070",
+          "preMountCache": "disk/memory",
+          "callbacks": [
+            {
+              "phase": "presentation-start",
+              "mode": "raw-layer-alpha",
+              "cache": "disk/memory",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 6
+            },
+            {
+              "phase": "presentation-native-image-load",
+              "ms": 8
+            }
+          ],
+          "newImageRequests": 0,
+          "pinkCount": 0
+        }
+      },
+      "package": "a47202d20ef7689a6493d175e16c390bb7bc9904"
+    },
+    "baselineAlpha": {
+      "fixtureSha256": "fa3fc9fe8a854a083b072ddd068894f1bcf18be861576f4be8688be172293224",
+      "imageSha256": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+      "alphaImageSha256": "71e2c72d515eb2891cc609f93d837a0fdf1e85dc062ae3bf40864c10bbf99486",
+      "cases": {
+        "1-pulse": {
+          "firstMountedFrame": {
+            "frame": 35,
+            "time": 0.576667,
+            "tile": "pink"
+          },
+          "videoSha256": "92e5a74e8513666e601acdbb40c2db4d183bf35d300b71f530a1ee5c459320c2",
+          "requestUri": "http://127.0.0.1:18944/pulse.png?run=1796294142397",
+          "preMountCache": null,
+          "newImageRequests": 0,
+          "pinkCount": 1,
+          "longestEdgeGapMs": 18.33
+        },
+        "2-alpha": {
+          "timestamps": {
+            "frames": 82,
+            "firstCommit": 0.596667,
+            "firstBlue": 0.618333,
+            "nearTransitionGapsSeconds": [0.02, 0.02167, 0.01],
+            "nearTransitionClock": [200.0, 204.0, 208.0, 212.5]
+          },
+          "firstMountedFrame": {
+            "frame": 36,
+            "time": 0.596667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 204.0
+          },
+          "pinkFrames": [
+            {
+              "frame": 36,
+              "time": 0.596667,
+              "tile": "pink",
+              "tileRGB": [243, 61, 93],
+              "leftTile": "pink",
+              "leftTileRGB": [243, 61, 93],
+              "centerTileRGB": [243, 61, 93],
+              "commit": "live",
+              "commitRGB": [20, 161, 72],
+              "statusMarker": "live",
+              "fallbackMarker": "fallback-marker",
+              "clock": 204.0
+            }
+          ],
+          "firstBlueFrame": {
+            "frame": 37,
+            "time": 0.618333,
+            "tile": "image",
+            "tileRGB": [37, 100, 239],
+            "leftTile": "waiting",
+            "leftTileRGB": [236, 242, 245],
+            "centerTileRGB": [86, 135, 238],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 208.0
+          },
+          "videoSha256": "22e8425416d02a90bbad0516a31697ce5c6d07a0c30cb3888164e22f898f0bc4",
+          "fallbackThroughAlphaFrames": [],
+          "requestUri": "http://127.0.0.1:18944/alpha.png?run=1796294142397",
+          "preMountCache": "disk/memory",
+          "callbacks": [
+            {
+              "phase": "presentation-start",
+              "mode": "alpha",
+              "cache": "disk/memory",
+              "ms": 0
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loading",
+              "ms": 21
+            },
+            {
+              "phase": "presentation-fallback-commit",
+              "ms": 22
+            },
+            {
+              "phase": "presentation-avatar-load",
+              "uri": "http://127.0.0.1:18944/alpha.png?run=1796294142397",
+              "width": 3,
+              "height": 3,
+              "ms": 37
+            },
+            {
+              "phase": "presentation-status",
+              "status": "loaded",
+              "ms": 39
+            }
+          ],
+          "newImageRequests": 0,
+          "pinkCount": 1
+        }
+      },
+      "package": "bd594e4cf76c022cbbe8f361f0cc2e2e4417d852"
+    }
+  },
+  "packages": {
+    "bd594e4cf76c022cbbe8f361f0cc2e2e4417d852": {
+      "sha256": {
+        "react": "6d0ef6445b5be9a30d1bb8812fce6d36315288f30b1106151f8cd20ab562e8ed",
+        "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a"
+      },
+      "metroModules": {
+        "@exports/avatar/index.js": "7211e90c3383a96dd78a78843eeb696057eabc35ffc703826536775e45747937",
+        "avatar/image/AvatarImage.native.js": "4caf20b5e8466dfa8f7652668c8dcae91eb4721ece42cbf1926d304d128c0e4c",
+        "avatar/fallback/AvatarFallback.js": "6dbd15f9ff6a4a4cda41942507387d8055bbbed1afd1a53b444d54f7cd8591b3",
+        "avatar/root/AvatarRoot.native.js": "52cd318a3b960f78ddc258d293834d8df7e15e82bc4c9579ba30f406e70411d6",
+        "rn-host.native.js": "c52cf57b1259386f3aa2d586ff6c1e39d0b5fb0cc73109e82237c30f8ef069b1",
+        "avatar/root/AvatarRootContext.native.js": "0c2685654c2f4578d8e9e0c5d7f697b9045fe878f99a3810e2abc11b170e2b90"
+      }
+    },
+    "a47202d20ef7689a6493d175e16c390bb7bc9904": {
+      "sha256": {
+        "react": "8ef4039cbb10e132f05c9d20e864e07a31a202b465c18eb6c29af73be247ad0a",
+        "utils": "17d6bebd5d176cf559f86b594ebe90e755b036bdb5cae879501b15fc1bd4615a"
+      },
+      "metroModules": {
+        "@exports/avatar/index.js": "7211e90c3383a96dd78a78843eeb696057eabc35ffc703826536775e45747937",
+        "avatar/image/AvatarImage.native.js": "0d6546f27c11fff5a97b593d6d602d7945da20c6fb25ce22a6a6e0844d702287",
+        "avatar/fallback/AvatarFallback.js": "6dbd15f9ff6a4a4cda41942507387d8055bbbed1afd1a53b444d54f7cd8591b3",
+        "avatar/root/AvatarRoot.native.js": "52cd318a3b960f78ddc258d293834d8df7e15e82bc4c9579ba30f406e70411d6",
+        "rn-host.native.js": "c52cf57b1259386f3aa2d586ff6c1e39d0b5fb0cc73109e82237c30f8ef069b1",
+        "avatar/root/AvatarRootContext.native.js": "0c2685654c2f4578d8e9e0c5d7f697b9045fe878f99a3810e2abc11b170e2b90"
+      }
+    }
+  }
+}

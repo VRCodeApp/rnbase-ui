@@ -132,6 +132,7 @@ function CacheExitProbe() {
 }
 
 const presentation = "__AVATAR_PRESENTATION_MODE__" === "frames";
+const layerControls = "__AVATAR_LAYER_CONTROLS__" === "enabled";
 const presentationOrigin = "http://127.0.0.1:__AVATAR_PRESENTATION_PORT__";
 const sampleId = Date.now();
 
@@ -141,8 +142,10 @@ const frameStyles = StyleSheet.create({
   clock: { width: 264, height: 24, backgroundColor: "#000000", overflow: "hidden" },
   tick: { width: 8, height: 24, backgroundColor: "#ffffff" },
   commit: { width: 32, height: 32 },
+  loadedDash: { position: "absolute", bottom: 0, width: 32, height: 8, backgroundColor: "#ea580c" },
   fallbackDot: { width: 22, height: 22, alignSelf: "flex-end", backgroundColor: "#facc15" },
   controlTile: { width: 96, height: 96 },
+  imageLayer: { position: "absolute", top: 0, left: 0, zIndex: 1 },
 });
 
 const colors = {
@@ -285,6 +288,7 @@ function PresentationProbe() {
 
   const control = mode === "pulse";
   const raw = mode.startsWith("raw-");
+  const layered = mode.startsWith("raw-layer-");
   const reuse = mode.startsWith("reuse-");
   const shouldWarm = mode !== "pulse" && mode !== "cold";
   const marker = control
@@ -303,6 +307,13 @@ function PresentationProbe() {
           ["raw-cached", "Image cache only"],
           ["reuse-default", "Remount default"],
           ["reuse-cached", "Remount cache only"],
+          ...(layerControls
+            ? [
+                ["alpha", "Avatar alpha"],
+                ["raw-layer-default", "Layered Image"],
+                ["raw-layer-alpha", "Layered alpha"],
+              ]
+            : []),
         ].map(([id, text]) => (
           <Pressable
             testID={`case-${id}`}
@@ -320,15 +331,22 @@ function PresentationProbe() {
           {control ? (
             <View style={[frameStyles.controlTile, { backgroundColor: colors[pulse] }]} />
           ) : mounted && raw ? (
-            <Image
-              source={source}
-              testID="presentation-native-image"
-              style={styles.image}
-              onLoad={() => {
-                mark("presentation-native-image-load");
-                setStatus("loaded");
-              }}
-            />
+            <>
+              {layered && status !== "loaded" && (
+                <View style={styles.fallback}>
+                  <FallbackChildren onCommit={fallbackCommit} />
+                </View>
+              )}
+              <Image
+                source={source}
+                testID="presentation-native-image"
+                style={[styles.image, layered && frameStyles.imageLayer]}
+                onLoad={() => {
+                  mark("presentation-native-image-load");
+                  setStatus("loaded");
+                }}
+              />
+            </>
           ) : mounted ? (
             <Avatar.Root>
               <Avatar.Image
@@ -336,6 +354,17 @@ function PresentationProbe() {
                 testID="presentation-image"
                 alt="Jane Doe"
                 style={styles.image}
+                onLoad={
+                  layerControls
+                    ? ({ nativeEvent }) => mark("presentation-avatar-load", nativeEvent.source)
+                    : undefined
+                }
+                onError={
+                  layerControls
+                    ? ({ nativeEvent }) =>
+                        mark("presentation-avatar-error", { error: nativeEvent.error })
+                    : undefined
+                }
                 onLoadingStatusChange={(next) => {
                   mark("presentation-status", { status: next });
                   setStatus(next);
@@ -351,7 +380,9 @@ function PresentationProbe() {
           ref={commitRef}
           collapsable={false}
           style={[frameStyles.commit, { backgroundColor: marker }]}
-        />
+        >
+          {layerControls && status === "loaded" && <View style={frameStyles.loadedDash} />}
+        </View>
       </View>
       <Pressable
         testID="start-presentation"
