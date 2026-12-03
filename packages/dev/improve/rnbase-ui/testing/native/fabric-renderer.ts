@@ -56,6 +56,25 @@ export function createFabricHarness({ viewFocus = false } = {}) {
     return root && findNode(root, (node) => (node.tag === reference.tag ? node : undefined));
   }
 
+  // The document has an empty path. Its root element is child zero.
+  function documentPath(reference: ShadowNode | number): number[] | undefined {
+    const surface = typeof reference === "number" ? reference : reference.surface;
+    const root = roots.get(surface);
+    if (!root) return undefined;
+    if (typeof reference === "number") return [];
+
+    function search(node: ShadowNode, path: number[]): number[] | undefined {
+      if (node.tag === referenceTag) return path;
+      for (const [index, child] of node.children.entries()) {
+        const found = search(child, [...path, index]);
+        if (found) return found;
+      }
+      return undefined;
+    }
+    const referenceTag = reference.tag;
+    return search(root, [0]);
+  }
+
   function clone(node: ShadowNode, props: ShadowNode["props"], children: ShadowNode[]): ShadowNode {
     return { ...node, props: { ...node.props, ...props }, children };
   }
@@ -87,6 +106,27 @@ export function createFabricHarness({ viewFocus = false } = {}) {
     },
     isConnected(reference: ShadowNode | number) {
       return typeof reference === "number" ? roots.has(reference) : Boolean(currentNode(reference));
+    },
+    compareDocumentPosition(reference: ShadowNode | number, other: ShadowNode | number) {
+      const surface = (node: ShadowNode | number) =>
+        typeof node === "number" ? node : node.surface;
+      const first = documentPath(reference);
+      const second = documentPath(other);
+      if (!first || !second || surface(reference) !== surface(other)) {
+        return Node.DOCUMENT_POSITION_DISCONNECTED;
+      }
+      for (let index = 0; index < Math.min(first.length, second.length); index++) {
+        if (first[index] !== second[index]) {
+          return first[index]! < second[index]!
+            ? Node.DOCUMENT_POSITION_FOLLOWING
+            : Node.DOCUMENT_POSITION_PRECEDING;
+        }
+      }
+      if (first.length < second.length)
+        return Node.DOCUMENT_POSITION_CONTAINED_BY | Node.DOCUMENT_POSITION_FOLLOWING;
+      if (first.length > second.length)
+        return Node.DOCUMENT_POSITION_CONTAINS | Node.DOCUMENT_POSITION_PRECEDING;
+      return 0;
     },
     getElementById(surface: number, id: string) {
       const root = roots.get(surface);
