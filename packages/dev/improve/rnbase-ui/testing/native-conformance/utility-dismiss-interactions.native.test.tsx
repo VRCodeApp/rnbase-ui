@@ -365,6 +365,20 @@ describe("useDismiss", () => {
       expect(screen.queryByTestId("popup")).toBeNull();
     });
 
+    it("requires mouse contact history for a pointer-backed click with detail zero", async () => {
+      const onChange = jest.fn();
+      const outside = await renderPointerDismiss(onChange);
+      const unpaired = await mousePress(outside)("Click");
+      expect(unpaired.nativeEvent).toMatchObject({ pointerType: "mouse", pointerId: 1, detail: 0 });
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByTestId("popup")).toBeVisible();
+
+      // Stock Android ViewGroupClickEvent contributes neither a pointer identity nor a count.
+      const stock = { target: nativePublicHost(outside)._nativeTag, timeStamp: 45 };
+      expectPointerDismiss(onChange, await deliverPressEvent(outside, "Click", stock));
+      expect(screen.queryByTestId("popup")).toBeNull();
+    });
+
     it("pointerdown-only press while open allows the outside click to close", async () => {
       const onChange = jest.fn();
       const outside = await renderPointerDismiss(onChange);

@@ -364,6 +364,7 @@ const nativeContracts = {
     "public native outside pointer dismissal › honors the Dialog outside phase and consumes a vetoed gesture": 1,
     "public native outside pointer dismissal › honors the Popover outside phase and consumes a vetoed gesture": 1,
     "useDismiss › outsidePressEvent: intentional › rejects cancelled mouse input and pairs touch and pointer events without duplicate closes": 1,
+    "useDismiss › outsidePressEvent: intentional › requires mouse contact history for a pointer-backed click with detail zero": 1,
     "useDismiss › outsidePressEvent: intentional › keeps a pointer press inside the current layer and dismisses its child without closing the parent": 1,
     "native touch start cancellation › does not dismiss when an outside start is prevented and still accepts a fresh contact": 1,
     "native Tooltip reference dismissal › honors the trigger pointer-down veto before accepting a primary mouse press": 1,
@@ -488,7 +489,7 @@ function disposition(file, title) {
     }
     if (title.endsWith("press-less outside click reporting a pointer type closes")) {
       return unported(
-        "Stock React Native pointer-backed clicks report detail zero too. The Android ViewGroup activation route emits no pointer metadata, and a distinct pointer-typed assistive activation without a preceding press has not been observed.",
+        "The mounted native PortalHost rejects an unpaired pointer-backed mouse click even when detail is zero, and accepts a stock Android ViewGroup click without pointer fields. The original browser MouseEvent uses detail to identify a pointer-typed assistive activation without a prior press. Equivalent assistive delivery in a native event remains unobserved.",
       );
     }
     return unported(
