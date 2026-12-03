@@ -539,6 +539,51 @@ function positionerConfig(config) {
   };
 }
 
+// Preserve the original 50 ms and 100 ms waits. The two Escape events should both reach
+// the still-open popup before the consumer's first asynchronous close is allowed to finish.
+function retainedSelectClock(file, helper) {
+  if (file !== "src/select/root/SelectRoot.test.tsx" || helper !== "popupConformanceTests") {
+    return { act, it };
+  }
+
+  let active = false;
+  const title =
+    "keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name";
+  return {
+    act: (callback) => {
+      if (!active) return act(callback);
+      return act(async () => {
+        const result = callback();
+        await jest.runOnlyPendingTimersAsync();
+        return result;
+      });
+    },
+    it: new Proxy(it, {
+      get(target, property) {
+        if (property !== "each") return Reflect.get(target, property);
+        return (rows) => (name, check, timeout) => {
+          if (name !== title) return target.each(rows)(name, check, timeout);
+          return target.each(rows)(
+            name,
+            async (row) => {
+              jest.useFakeTimers();
+              active = true;
+              try {
+                // Explicit waitFor polling and the final timed act advance the virtual clock.
+                await check(row);
+              } finally {
+                active = false;
+                jest.useRealTimers();
+              }
+            },
+            timeout,
+          );
+        };
+      },
+    }),
+  };
+}
+
 function registerSharedHelper(file, helper, components, overrides = {}) {
   const { fixtureTitle, registerNative, ...configOverrides } = overrides;
   const mappings = sharedCases.filter(
@@ -550,6 +595,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
   );
   if (!mappings.length) return;
   const selected = new Set(mappings.map(({ helperTitle }) => helperTitle));
+  const clock = retainedSelectClock(file, helper);
   const bindings = {
     React,
     View,
@@ -557,7 +603,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     TextInput,
     Image,
     Pressable,
-    act,
+    act: clock.act,
     fireEvent,
     screen: nativeScreen,
     waitFor,
@@ -568,7 +614,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     expect,
     vi: jest,
     describe,
-    it,
+    it: clock.it,
     render: (element, options) =>
       render(element, { ...options, selectFixture: file.startsWith("src/select/") }),
     REASONS,
