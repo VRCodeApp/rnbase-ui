@@ -1,0 +1,235 @@
+import * as React from "react";
+import {
+  findNodeHandle,
+  NativeModules,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
+import identity from "./identity.json";
+
+const panels = { first: 120, second: 200 };
+const parts = ["trigger", "positioner", "popup", "first", "second"];
+
+function createProbe(mode) {
+  const hosts = new Map();
+  const ids = new WeakMap();
+  let identityCount = 0;
+  let sequence = 0;
+  let changeCount = 0;
+  let value = null;
+  let active = "first";
+
+  function report(event, detail) {
+    console.info(
+      "NAV_RETAINED " +
+        JSON.stringify({
+          mode,
+          sequence: ++sequence,
+          time: Date.now(),
+          event,
+          ...detail,
+        }),
+    );
+  }
+
+  function identify(node) {
+    if (!ids.has(node)) ids.set(node, ++identityCount);
+    return { object: ids.get(node), tag: findNodeHandle(node) };
+  }
+
+  const refs = Object.fromEntries(
+    parts.map((part) => [
+      part,
+      (node) => {
+        const previous = hosts.get(part);
+        if (node === previous || (!node && !previous)) return;
+        if (node) hosts.set(part, node);
+        else hosts.delete(part);
+        report("ref", { part, node: node ? identify(node) : null });
+      },
+    ]),
+  );
+
+  function read(part) {
+    const node = hosts.get(part);
+    if (!node) return Promise.resolve(null);
+    const host = identify(node);
+    return new Promise((resolve) => {
+      node.measureInWindow((x, y, width, height) => {
+        resolve({ ...host, left: x, top: y, right: x + width, bottom: y + height, width, height });
+      });
+    });
+  }
+
+  async function measure(request, delay, requestedActive) {
+    const started = Date.now();
+    const before = changeCount;
+    const frames = await Promise.all(parts.map(read));
+    report("measure", {
+      request,
+      delay,
+      requestedActive,
+      started,
+      before,
+      after: changeCount,
+      value,
+      active,
+      frames: Object.fromEntries(parts.map((part, index) => [part, frames[index]])),
+    });
+  }
+
+  return {
+    refs,
+    report,
+    touch(part, { nativeEvent }) {
+      report("touch-start", {
+        part,
+        identifier: nativeEvent.identifier,
+        x: nativeEvent.pageX,
+        y: nativeEvent.pageY,
+      });
+    },
+    layout(part, { nativeEvent }) {
+      report("layout", { part, value, active, frame: nativeEvent.layout });
+    },
+    change(scope, next, { reason }) {
+      if (scope === "root") value = next;
+      else active = next;
+      const request = ++changeCount;
+      report("change", { request, scope, next, reason });
+      if (!value) return;
+      const requestedActive = active;
+      for (const delay of [40, 160, 500]) {
+        setTimeout(() => void measure(request, delay, requestedActive), delay);
+      }
+    },
+  };
+}
+
+function RetainedMenu({ mode }) {
+  const [probe] = React.useState(() => createProbe(mode));
+  const popup = (
+    <NavigationMenu.Positioner
+      ref={probe.refs.positioner}
+      testID="positioner"
+      side="top"
+      onLayout={(event) => probe.layout("positioner", event)}
+    >
+      <NavigationMenu.Popup
+        ref={probe.refs.popup}
+        testID="popup"
+        style={styles.popup}
+        onLayout={(event) => probe.layout("popup", event)}
+      >
+        <NavigationMenu.Viewport />
+      </NavigationMenu.Popup>
+    </NavigationMenu.Positioner>
+  );
+
+  return (
+    <NavigationMenu.Root
+      style={styles.root}
+      onValueChange={(next, detail) => probe.change("root", next, detail)}
+    >
+      <NavigationMenu.List style={styles.parentList}>
+        <NavigationMenu.Item value="parent">
+          <NavigationMenu.Trigger
+            ref={probe.refs.trigger}
+            testID="parent-trigger"
+            style={[styles.trigger, styles.parentTrigger]}
+            onTouchStart={(event) => probe.touch("parent", event)}
+          >
+            Parent
+          </NavigationMenu.Trigger>
+          <NavigationMenu.Content keepMounted>
+            <View style={styles.parentRow}>
+              <NavigationMenu.Link href="#parent">Parent link</NavigationMenu.Link>
+            </View>
+            <NavigationMenu.Root
+              defaultValue="first"
+              onValueChange={(next, detail) => probe.change("nested", next, detail)}
+            >
+              <NavigationMenu.List style={styles.nestedList}>
+                {Object.entries(panels).map(([name, height]) => (
+                  <NavigationMenu.Item value={name} key={name}>
+                    <NavigationMenu.Trigger
+                      testID={`trigger-${name}`}
+                      style={[styles.trigger, styles.nestedTrigger]}
+                      onTouchStart={(event) => probe.touch(name, event)}
+                    >
+                      {name}
+                    </NavigationMenu.Trigger>
+                    <NavigationMenu.Content
+                      ref={probe.refs[name]}
+                      testID={`panel-${name}`}
+                      keepMounted
+                    >
+                      <View style={[styles.panel, { height }]}>
+                        <Text testID={`visible-${name}`}>{name} panel</Text>
+                      </View>
+                    </NavigationMenu.Content>
+                  </NavigationMenu.Item>
+                ))}
+              </NavigationMenu.List>
+              <NavigationMenu.Viewport testID="nested-viewport" />
+            </NavigationMenu.Root>
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+      {mode === "inline" ? popup : <NavigationMenu.Portal>{popup}</NavigationMenu.Portal>}
+    </NavigationMenu.Root>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState("portal");
+  React.useEffect(() => {
+    console.info(
+      "NAV_RETAINED " +
+        JSON.stringify({
+          event: "runtime",
+          ...identity,
+          fabric: global.nativeFabricUIManager != null,
+          scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+          version: Platform.constants.reactNativeVersion,
+        }),
+    );
+  }, []);
+  return (
+    <PortalHost style={styles.host}>
+      <View style={styles.screen}>
+        <RetainedMenu key={mode} mode={mode} />
+        <View style={styles.controls}>
+          <Text testID="placement-mode">{mode} placement</Text>
+          <Pressable
+            accessibilityRole="button"
+            testID="toggle-placement"
+            onPress={() => setMode(mode === "portal" ? "inline" : "portal")}
+          >
+            <Text>Switch placement</Text>
+          </Pressable>
+        </View>
+      </View>
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  host: { flex: 1 },
+  screen: { flex: 1, backgroundColor: "#f2f5fa" },
+  controls: { alignItems: "center", paddingTop: 105, gap: 18 },
+  root: StyleSheet.absoluteFill,
+  parentList: { position: "absolute", top: 580, left: 0, right: 0, alignItems: "center" },
+  parentTrigger: { width: 80, height: 48 },
+  nestedList: { width: 250, height: 56, flexDirection: "row" },
+  nestedTrigger: { width: 125, height: 56 },
+  trigger: { alignItems: "center", justifyContent: "center", backgroundColor: "#dbe5ff" },
+  popup: { backgroundColor: "#e7efff" },
+  parentRow: { width: 250, height: 44, justifyContent: "center", paddingHorizontal: 12 },
+  panel: { width: 250, padding: 12 },
+});
