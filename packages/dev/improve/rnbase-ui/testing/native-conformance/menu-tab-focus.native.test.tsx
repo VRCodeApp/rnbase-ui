@@ -215,7 +215,7 @@ describe("<Menu.Root />", () => {
     expect(change.mock.calls).toEqual([[false, expect.objectContaining({ reason: "escape-key" })]]);
   });
 
-  it("keeps focus in the menu when a Shift+Tab close is canceled", async () => {
+  it("keeps the trigger expanded when stock traversal focuses the popup without requesting a close", async () => {
     const change = jest.fn();
     await renderMenuKeyboard(
       render,

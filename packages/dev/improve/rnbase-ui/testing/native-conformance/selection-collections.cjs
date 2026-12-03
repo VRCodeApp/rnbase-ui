@@ -1884,7 +1884,7 @@ const menuTabLimits = {
   ignored:
     "ArrowDown focuses the item and Escape dismisses the Menu and restores trigger focus on stock Android and in the renderer. Android began on the item and Shift+Tab focused the popup without a close request. Initial popup focus, returning to the expanded trigger on Shift+Tab and ignoring a close request on that move remain unverified.",
   canceled:
-    "After the stock Shift+Tab focus move, the popup has focus and the renderer verifies the trigger remains expanded. Android initially focused the item. The physical key made no close request, so cancellation on that key path remains unverified. A separate outside focus command is supplemental evidence.",
+    "The renderer establishes popup focus, delivers one canceled Shift+Tab close and checks retained focus and expanded state. Verified Android hardware starts on the item and moves to the popup without a close request. The Android keyboard cancellation remains partial. A separate genuine outside focus move produces one canceled request and leaves the outside editor focused.",
   "nested-contained":
     "Both stock Shift+Tab variants focused the still-open submenu popup after the touch-opened submenu item. The original mouse-hover opening, dismissal and return to the submenu trigger remain unported.",
   "dialog-contained":
@@ -1978,9 +1978,6 @@ const dedicatedCases = {
   },
   "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
   "menu/root/MenuRoot.test.tsx": {
-    "menu-accepted-focus.native.test.tsx": [
-      "<Menu.Root /> › keeps focus in the menu when a Shift+Tab close is canceled",
-    ],
     "menu-alert-focus.native.test.tsx": [menuAlertFocus],
     "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
@@ -2334,10 +2331,10 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
 }
 
 for (const rows of menuTabOriginals) {
-  const [{ file, title, status }] = rows;
+  const [{ file, title, status, rendererFixture = menuTabFixture }] = rows;
   if (status !== "dedicated-partial") continue;
   const fixtures = dedicatedCases[file.slice(4)];
-  (fixtures[menuTabFixture] ??= []).push({
+  (fixtures[rendererFixture] ??= []).push({
     title,
     parameterTitles: () =>
       rows.map(({ parameter }) => title.replace(/\$name|%s/g, String(parameter))),
@@ -2357,6 +2354,7 @@ const nativeContracts = {
     "does not trap a nonmodal popup or a popup with an external editor": 1,
   },
   [menuTabFixture]: {
+    "<Menu.Root /> › keeps the trigger expanded when stock traversal focuses the popup without requesting a close": 1,
     "uses the accepted host rather than always sending focus to the preceding button": 1,
     "observes a committed nested Dialog close after otherwise identical focus setup": 1,
   },
@@ -2726,12 +2724,7 @@ behaviorResiduals.push(
       "Native pointer boundaries and timers run on the rendered menu and submenu. Physical pointer travel and browser mouseout and safe-polygon behavior remain separate checks.",
   })),
 );
-behaviorResiduals.push({
-  file: "src/menu/root/MenuRoot.test.tsx",
-  title: "<Menu.Root /> › keeps focus in the menu when a Shift+Tab close is canceled",
-  remaining:
-    "The renderer establishes popup focus, delivers one canceled Shift+Tab close and checks retained focus and expanded state. Verified Android hardware starts on the item and moves to the popup without a close request. The Android keyboard cancellation remains partial. A separate genuine outside focus move produces one canceled request and leaves the outside editor focused.",
-});
+
 behaviorResiduals.push({
   file: "src/menu/root/MenuRoot.test.tsx",
   title: menuHoverGap,

@@ -13,6 +13,7 @@
     "line": 163,
     "title": "<Menu.Root /> › keeps focus in the menu when a Shift+Tab close is canceled",
     "status": "dedicated-partial",
+    "rendererFixture": "menu-accepted-focus.native.test.tsx",
     "deviceSteps": ["default-open", "canceled-exit"]
   },
   {
