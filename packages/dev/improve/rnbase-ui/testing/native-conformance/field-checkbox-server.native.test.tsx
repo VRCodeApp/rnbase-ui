@@ -43,6 +43,39 @@ function SelectControl({ serverTrigger }: { serverTrigger?: ServerHost }) {
   );
 }
 
+describe("<Select.Root /> › server-side rendering", () => {
+  it("does not link Select.Label before hydration", async () => {
+    function LabeledSelect({ server }: { server?: { label: ServerHost; trigger: ServerHost } }) {
+      return (
+        <Select.Root>
+          <Select.Label testID="label" render={server?.label}>
+            Font
+          </Select.Label>
+          <Select.Trigger testID="trigger" render={server?.trigger}>
+            <Select.Value render={server && renderChildren} />
+          </Select.Trigger>
+        </Select.Root>
+      );
+    }
+
+    const server = { label: serverHost(), trigger: serverHost() };
+    expect(renderToStaticMarkup(<LabeledSelect server={server} />)).toBe("Font");
+    const label = readServerHost(server.label, "label");
+    const trigger = readServerHost(server.trigger, "trigger", "combobox");
+    expect(label.nativeID).toEqual(expect.stringMatching(/\S/));
+    expect(trigger.nativeID).toEqual(expect.stringMatching(/\S/));
+    expect(label.nativeID).not.toBe(trigger.nativeID);
+    expect(trigger.accessibilityLabelledBy).toBeUndefined();
+
+    await render(<LabeledSelect />);
+    const mountedLabelId = screen.getByTestId("label").props.nativeID;
+    expect(mountedLabelId).toEqual(expect.stringMatching(/\S/));
+    expect(screen.getByRole("combobox", { name: "Font" })).toHaveProp("accessibilityLabelledBy", [
+      mountedLabelId,
+    ]);
+  });
+});
+
 function ToggleControl({
   server,
 }: {

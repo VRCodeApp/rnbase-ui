@@ -1,4 +1,5 @@
 const { join } = require("node:path");
+const nativeServer = require("#selection-native-server");
 const {
   findAll,
   isTest,
@@ -70,6 +71,9 @@ function browserReason(file, title, body) {
   }
   if (
     /(?:server.render|before hydration|across hydration)/i.test(title) &&
+    !Object.values(nativeServer.dedicatedCases[file.slice("src/".length)] ?? {}).some((titles) =>
+      titles.includes(title),
+    ) &&
     /\b(?:renderToString|renderToStaticMarkup|hydrate|hydrateRoot)\b/.test(body)
   ) {
     return "HTML serialization and hydration through the React DOM renderer";

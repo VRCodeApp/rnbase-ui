@@ -44,6 +44,11 @@ module.exports = {
       ],
     },
     [fieldRoot]: { [fieldCheckboxFixture]: fieldLabelCases },
+    "select/root/SelectRoot.test.tsx": {
+      [fieldCheckboxFixture]: [
+        "<Select.Root /> › server-side rendering › does not link Select.Label before hydration",
+      ],
+    },
     [checkboxRoot]: { [fieldCheckboxFixture]: [checkboxLabel] },
   },
   behaviorGaps: [
