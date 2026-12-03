@@ -170,6 +170,19 @@ export function useNativeDrawerPan({
     if (gesture && enabled) {
       const next = point(event);
       const distance = next.primary - gesture.origin.primary;
+      // The release can carry the first sample past slop. Honor the same directional
+      // and scroll-edge restrictions as responder negotiation for a new attribution.
+      const releaseAttributed =
+        (allowReverse ? Math.abs(distance) : distance) >= DRAG_SLOP &&
+        Math.abs(distance) > Math.abs(next.cross - gesture.origin.cross);
+      if (
+        !gesture.attributed &&
+        (gesture.scroll?.canStart(distance) === false ||
+          (!releaseAttributed && (!allowReverse || gesture.overScrollView)))
+      ) {
+        finish();
+        return;
+      }
       const duration = next.time - gesture.origin.time;
       const sampleDistance = next.primary - gesture.sample.primary;
       const sampleAge = next.time - gesture.sample.time;
@@ -183,7 +196,7 @@ export function useNativeDrawerPan({
         distance,
         velocity: duration > 0 ? distance / Math.max(duration, 50) : 0,
         releaseVelocity,
-        attributed: gesture.attributed,
+        attributed: gesture.attributed || releaseAttributed,
         event,
       });
     }

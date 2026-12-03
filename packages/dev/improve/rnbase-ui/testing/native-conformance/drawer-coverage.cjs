@@ -395,6 +395,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
   nativeContracts["drawer-scroll-gestures.native.test.tsx"] = {
     "keeps an unattributed snap gesture with a cross-axis native ScrollView": 1,
+    "honors ScrollView ownership on a release without an earlier move ($name)": 3,
   };
 
   behaviorResiduals.push(

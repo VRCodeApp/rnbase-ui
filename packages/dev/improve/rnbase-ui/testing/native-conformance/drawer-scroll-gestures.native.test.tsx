@@ -69,6 +69,11 @@ async function drawer(
     await nativeDrawerPointer(viewport, "up", { clientX: x, clientY: y });
     await flushOverlayCloseFocus();
   }
+  function releaseWithoutMove(x: number, y: number) {
+    return fireEvent(viewport, "responderRelease", {
+      nativeEvent: { pageX: x, pageY: y, timestamp: Date.now() + 300 },
+    });
+  }
   function expectSwiping(swiping: boolean) {
     if (swiping) {
       expect(backdrop).toHaveProp("data-swiping", "");
@@ -86,6 +91,7 @@ async function drawer(
     start,
     move,
     release,
+    releaseWithoutMove,
     onOpenChange,
     onSnapPointChange,
     expectSwiping,
@@ -109,6 +115,37 @@ it("keeps an unattributed snap gesture with a cross-axis native ScrollView", asy
   expect(onSnapPointChange).not.toHaveBeenCalled();
   expect(onOpenChange).not.toHaveBeenCalled();
 });
+
+it.each([
+  { name: "cross-axis", horizontal: true, offset: 30, x: 180, dismiss: false },
+  { name: "away from the dismiss edge", horizontal: false, offset: 30, x: 0, dismiss: false },
+  { name: "at the dismiss edge", horizontal: false, offset: 0, x: 0, dismiss: true },
+])(
+  "honors ScrollView ownership on a release without an earlier move ($name)",
+  async ({ horizontal, offset, x, dismiss }) => {
+    const { start, releaseWithoutMove, onOpenChange, onSnapPointChange } = await drawer(
+      "down",
+      horizontal,
+      offset,
+      ["100px", "200px"],
+    );
+    await start(0, 0);
+    await releaseWithoutMove(x, 145);
+    if (dismiss) {
+      expect(onSnapPointChange).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ reason: "swipe" }),
+      );
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: "swipe" }),
+      );
+    } else {
+      expect(onSnapPointChange).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    }
+  },
+);
 
 describe("<Drawer.Viewport />", () => {
   it("starts swipe-to-dismiss after a scrollable container reaches the dismiss edge", async () => {
