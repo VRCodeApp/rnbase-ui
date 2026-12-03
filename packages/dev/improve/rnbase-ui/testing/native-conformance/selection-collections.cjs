@@ -8,6 +8,7 @@ const menuFilterTail = require("#menu-filter-tail-catalog");
 const menuTabRows = require("#menu-tab-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
+const selectAutofill = require("#select-autofill-cases");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
 const selectFollowup = require("#select-followup-catalog");
@@ -2323,7 +2324,8 @@ const dedicatedCases = {
       "<Combobox.Item /> › prop: index › updates the highlight on hover in a non-virtualized list",
     ],
   },
-  "select/root/SelectRoot.test.tsx": {
+  [selectAutofill.file]: {
+    ...selectAutofill.dedicated,
     "collection-form.native.test.tsx": [
       "<Select.Root /> › prop: itemToStringValue › uses itemToStringValue for form submission",
       "<Select.Root /> › prop: itemToStringValue › uses itemToStringValue for multiple selection form submission",
@@ -2433,6 +2435,7 @@ const nativeContracts = {
     "<Menu.Trigger /> › honors a canceled outside release without repeating its close request": 1,
   },
   ...comboboxAutofill.nativeContracts,
+  ...selectAutofill.nativeContracts,
   "menu-tab-boundary.native.test.tsx": {
     "retains the focused item when the Menu owner cancels the hardware Tab close": 1,
     "leaves the editor selected by the consumer during a hardware Tab dismissal focused": 1,
@@ -2619,6 +2622,7 @@ const behaviorGaps = [
         ...menuFilterTail.behaviorResiduals,
         ...autocompleteServerForm,
         ...comboboxAutofill.residuals,
+        ...selectAutofill.residuals,
       ].some((row) => row.file === file && row.title === title),
   ),
   ...comboboxBrowserGaps,
@@ -2669,7 +2673,11 @@ behaviorResiduals.push({
   remaining:
     "A separate stock host receives the mouse release inside the measured trigger rectangle. The public portal preserves the hover opening and consumes that release. Browser body dispatch, pseudo-element bounds and physical native retargeting remain open.",
 });
-behaviorResiduals.push(...autocompleteServerForm, ...comboboxAutofill.residuals);
+behaviorResiduals.push(
+  ...autocompleteServerForm,
+  ...comboboxAutofill.residuals,
+  ...selectAutofill.residuals,
+);
 for (const [file, cases] of Object.entries(menuNativeParts)) {
   behaviorResiduals.push(
     ...cases.map(({ title, remaining }) => ({ file: `src/${file}`, title, remaining })),

@@ -98,7 +98,7 @@ export default definePatch({
       `
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
-import { nativeSelectInputMethod, selectPopupContains, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, startNativeSelectMouse } from '../utils/nativeSelect.native';`,
+import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, startNativeSelectMouse } from '../utils/nativeSelect.native';`,
     );
     replace("const SELECTED_DELAY = 400;");
     replace(
@@ -126,6 +126,13 @@ import { nativeSelectInputMethod, selectPopupContains, isNativeSelectOpeningMous
       find("const setFocused = useSetFieldFocused(disabled, triggerRef);"),
       `
   const fieldLabel = useNativeLabelAction(id, !disabled, () => triggerRef.current?.focus?.(), triggerRef);`,
+    );
+    after(
+      find("const props = validation.getValidationProps(disabled, mergedProps);"),
+      `
+  if (hasNativeSelectAutofill && !render && typeof props.children !== 'function') {
+    props.children = <>{props.children}<NativeSelectAutofill triggerRef={triggerRef} disabled={disabled} /></>;
+  }`,
     );
     edits.push(
       pair(

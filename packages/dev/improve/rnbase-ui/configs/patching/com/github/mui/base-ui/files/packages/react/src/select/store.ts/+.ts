@@ -14,14 +14,22 @@ export default definePatch({
   listId: string | undefined;
   popupNativeId: string | undefined;
   triggerId: string | undefined;
-  nativeLabel: string | undefined`,
+  nativeLabel: string | undefined;
+  autoComplete: string | undefined`,
     );
     edits.push(
       pair("highlightedItemId", "(state: State) => state.highlightedItem?.id || undefined").replace(
         "highlightedItemId: (state: State) => state.highlightedItem ? nativePopupItemMetadata.get(state.highlightedItem)?.id : undefined",
       ),
     );
-    for (const name of ["listId", "popupNativeId", "triggerId", "nativeLabel"]) {
+    for (const name of [
+      "listId",
+      "popupNativeId",
+      "triggerId",
+      "nativeLabel",
+      "autoComplete",
+      "itemToStringValue",
+    ]) {
       after(
         pair("inputProps", "(state: State) => state.inputProps"),
         `,\n  ${name}: (state: State) => state.${name}`,

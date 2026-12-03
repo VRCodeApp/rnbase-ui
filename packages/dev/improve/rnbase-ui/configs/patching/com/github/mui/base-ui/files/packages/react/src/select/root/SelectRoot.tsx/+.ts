@@ -147,8 +147,25 @@ import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, 
         ": React.Ref<import('react-native').View> | undefined",
       ),
     );
+    const itemsType = requireNode(property("items").field("type"), "items type");
+    const choice = one(itemsType.findAll({ rule: { kind: "object_type" } }), "labeled item type");
+    edits.push(choice.replace("{ label: React.ReactNode; value: any; disabled?: boolean }"));
+    const hintDoc = property("autoComplete").prev();
+    if (!hintDoc?.is("comment") || !hintDoc.text().includes("autofill")) {
+      throw new Error(`Native select patch drift in ${file}: expected autofill hint documentation`);
+    }
+    edits.push(
+      hintDoc.replace(`/**
+   * Android autofill hint for a stock Select.Trigger with a configured items catalog.
+   * List autofill is available for single selection on Android API 26 and later.
+   */`),
+    );
     removeBinding("setValidityData", "useFieldRootContext()");
-    removeBinding("autoComplete", "props");
+    after(
+      pair("itemRoot", "{ props: EMPTY_OBJECT, multiple, disabled, readOnly, isItemEqualToValue }"),
+      ",\n          autoComplete",
+    );
+    after(pair("openMethod", "renderedOpenMethod"), ",\n    autoComplete");
     edits.push(
       from("../../internals/resolveValueLabel", "stringifyAsValue").replace(
         "import { stringifyAsValue } from '../../internals/resolveValueLabel';",
