@@ -1468,6 +1468,7 @@ const nativeContracts = {
   "navigation-menu-tab-boundary.native.test.tsx": {
     "native NavigationMenu tab destinations › replays backward traversal for the %s setup": 4,
     "native NavigationMenu tab destinations › replays forward traversal for the %s setup": 3,
+    "native NavigationMenu tab destinations › preserves a focus-out veto with a related blur target: %s": 2,
     "native NavigationMenu tab destinations › dismisses a bare popup when the user activates an outside button": 1,
   },
   "navigation-menu-direction.native.test.tsx": {
