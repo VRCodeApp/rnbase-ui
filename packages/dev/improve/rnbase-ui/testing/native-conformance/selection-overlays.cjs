@@ -3066,6 +3066,8 @@ const popoverComboFocus = cases(
 );
 const popoverMenuFocus =
   "<Popover.Root /> › when using $name › non-modal focus transitions › moves focus to the next element when tabbing out of a nested menu inside the popover";
+const popoverExitTab =
+  "<Popover.Root /> › when using $name › non-modal focus transitions › during the exit animation › moves focus to the element following the trigger when tabbing forward from the trigger";
 const popoverModalFocus = cases(
   "<Popover.Root /> › when using $name › prop: modal",
   "should only render focus guards inside the popup when `true`",
@@ -3077,6 +3079,7 @@ Object.assign(dedicatedCases[popoverRootFile], {
   "popover-subtree-focus.native.test.tsx": [
     ...popoverComboFocus,
     popoverMenuFocus,
+    popoverExitTab,
     ...popoverModalFocus,
   ],
   "popover-attachment-races.native.test.tsx": popoverAttachment,
@@ -3091,6 +3094,7 @@ nativeContracts["popover-subtree-focus.native.test.tsx"] = {
   "<Popover.Root /> › when using $name › nested focus vetoes › keeps the popover open when it vetoes an accepted transition out of both popups": 3,
   "<Popover.Root /> › when using $name › nested focus vetoes › keeps the nested list open when it vetoes accepting focus on the popover trigger": 3,
   "<Popover.Root /> › when using $name › nested focus vetoes › keeps the nested menu open when it vetoes an accepted focus transition inside the popover": 3,
+  "<Popover.Root /> › when using $name › nested focus vetoes › keeps the popover open when it vetoes leaving a portaled menu for the underlay": 3,
   "<Popover.Root /> › when using $name › closes both popups when focus leaves a portaled menu for the underlay": 3,
 };
 Object.assign(dedicatedCases[popoverDetachedRootFile], {
@@ -3151,15 +3155,27 @@ for (const { file, titles, remaining } of [
   },
   {
     file: popoverRootFile,
-    titles: popoverComboFocus,
+    titles: [popoverComboFocus[0]],
     remaining:
-      "All three trigger arrangements replay each direction. Tab is unconsumed, blur with no destination does not close the popup, and delivered focus on the exact outside input or original trigger closes the appropriate layers. Physical Tab navigation remains unverified.",
+      "All three trigger arrangements leave Tab unconsumed and keep both popups open on blur without a destination. Delivered focus on the specified outside input closes both layers. The Android replay records the physical destination and the remaining traversal mismatch separately.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverComboFocus[1]],
+    remaining:
+      "All three arrangements leave Shift+Tab unconsumed and close only the Combobox when the original trigger accepts focus. The Android replay distinguishes actual reverse traversal from playback started with an explicit input tap. Automatic initial input focus and any unverified or mismatching physical order remain open.",
   },
   {
     file: popoverRootFile,
     titles: [popoverMenuFocus],
     remaining:
-      "All three trigger arrangements deliver Tab, blur, and accepted focus on the following button. The nested Menu closes without returning focus, while the Popover stays visible. The renderer supplies the focus destination and has no physical Tab traversal.",
+      "All three trigger arrangements deliver Tab, blur, and accepted focus on the following button. The nested Menu closes without returning focus, while the Popover stays visible. The Android replay focuses the native menu item on opening and separately records the physical Tab destination.",
+  },
+  {
+    file: popoverRootFile,
+    titles: [popoverExitTab],
+    remaining:
+      "All three arrangements retain the same ending popup while a delivered Tab on the trigger remains unconsumed. Delivered focus on the original following input survives animation completion and popup unmount. Physical Tab selection during the exit and browser CSS timing remain unverified.",
   },
   {
     file: popoverRootFile,

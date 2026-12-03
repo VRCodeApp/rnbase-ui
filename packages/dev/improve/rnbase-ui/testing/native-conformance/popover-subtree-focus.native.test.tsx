@@ -8,6 +8,7 @@ import { AccessibilityInfo, Platform, TextInput } from "react-native";
 import {
   flushOverlayCloseFocus,
   focusFixtureInput,
+  holdNativeHostAnimation,
   measureNestedFixtureAnchor,
   nativeBubble,
   nativePublicHost,
@@ -68,6 +69,7 @@ function PopupFixture({
   afterTrigger,
   modal = false,
   defaultOpen = true,
+  keepMounted = true,
 }: {
   arrangement: Arrangement;
   children: React.ReactNode;
@@ -76,6 +78,7 @@ function PopupFixture({
   afterTrigger?: React.ReactNode;
   modal?: boolean;
   defaultOpen?: boolean;
+  keepMounted?: boolean;
 }) {
   const [handle] = React.useState(() => Popover.createHandle());
   const anchor = (
@@ -100,7 +103,7 @@ function PopupFixture({
       >
         {!arrangement.detached && anchor}
         {!arrangement.detached && afterTrigger}
-        <Popover.Portal keepMounted>
+        <Popover.Portal keepMounted={keepMounted}>
           <Popover.Positioner testID="popover-popup-positioner">
             <Popover.Popup testID="popover-popup">{children}</Popover.Popup>
           </Popover.Positioner>
@@ -203,7 +206,11 @@ async function openNestedCombo(arrangement: Arrangement, cancel?: ComboGuard, fo
   };
 }
 
-async function moveFromNestedMenu(arrangement: Arrangement, veto: boolean, leavePopover = false) {
+async function moveFromNestedMenu(
+  arrangement: Arrangement,
+  veto?: "menu" | "popover",
+  leavePopover = false,
+) {
   jest.replaceProperty(Platform, "OS", "android");
   const popoverChanges = jest.fn();
   const menuChanges = jest.fn();
@@ -213,13 +220,16 @@ async function moveFromNestedMenu(arrangement: Arrangement, veto: boolean, leave
     <PopupFixture
       arrangement={arrangement}
       onTriggerFocus={() => {}}
-      onOpenChange={popoverChanges}
+      onOpenChange={(next, details) => {
+        if (!next && veto === "popover") details.cancel();
+        popoverChanges(next, details);
+      }}
       afterTrigger={leavePopover ? <TextInput onFocus={afterFocus} testID="outside" /> : undefined}
     >
       <Button>Before</Button>
       <Menu.Root
         onOpenChange={(next, details) => {
-          if (!next && veto) details.cancel();
+          if (!next && veto === "menu") details.cancel();
           menuChanges(next, details.reason, details.event);
         }}
       >
@@ -275,8 +285,9 @@ async function moveFromNestedMenu(arrangement: Arrangement, veto: boolean, leave
       false,
     );
     if (leavePopover) {
-      expect(parent).toHaveProp("data-closed", "");
       expect(TextInput.State.currentlyFocusedInput() === nativePublicHost(after)).toBe(true);
+      if (veto === "popover") expect(parent).toBeVisible();
+      else expect(parent).toHaveProp("data-closed", "");
     } else {
       expect(popoverChanges).not.toHaveBeenCalled();
       expect(parent).toBeVisible();
@@ -329,20 +340,73 @@ describe("<Popover.Root />", () => {
       });
 
       it("keeps the nested menu open when it vetoes an accepted focus transition inside the popover", async () => {
-        await moveFromNestedMenu(arrangement, true);
+        await moveFromNestedMenu(arrangement, "menu");
         expect(screen.getByTestId("nested-menu")).toBeVisible();
+      });
+
+      it("keeps the popover open when it vetoes leaving a portaled menu for the underlay", async () => {
+        await moveFromNestedMenu(arrangement, "popover", true);
+        await waitFor(() => expect(screen.queryByTestId("nested-menu", hidden)).toBeNull());
       });
     });
 
     describe("non-modal focus transitions", () => {
       it("moves focus to the next element when tabbing out of a nested menu inside the popover", async () => {
-        await moveFromNestedMenu(arrangement, false);
+        await moveFromNestedMenu(arrangement);
         await waitFor(() => expect(screen.queryByTestId("nested-menu", hidden)).toBeNull());
+      });
+
+      describe("during the exit animation", () => {
+        it("moves focus to the element following the trigger when tabbing forward from the trigger", async () => {
+          jest.replaceProperty(Platform, "OS", "android");
+          const exit = holdNativeHostAnimation();
+          const triggerFocus = jest.fn();
+          const change = jest.fn();
+          await renderUnderPortalHost(
+            <PopupFixture
+              arrangement={arrangement}
+              defaultOpen={false}
+              keepMounted={false}
+              onTriggerFocus={triggerFocus}
+              onOpenChange={change}
+              afterTrigger={<TextInput testID="after-trigger" />}
+            >
+              <TextInput testID="inside-popup" />
+            </PopupFixture>,
+          );
+          const trigger = screen.getByTestId("popover-trigger");
+          measureNestedFixtureAnchor(trigger);
+          await fireEvent.press(trigger);
+          await placeNestedFixturePopover("Toggle", "popover-popup");
+          const popup = screen.getByTestId("popover-popup");
+          await waitFor(() => expect(popup).not.toHaveProp("data-starting-style"));
+          exit.attach(nativePublicHost(popup));
+          await deliverFocus(trigger);
+          await fireEvent.press(trigger);
+          expect(triggerFocus).toHaveBeenLastCalledWith(nativePublicHost(trigger));
+          expect(popup).toHaveProp("data-ending-style", "");
+          await waitFor(() => expect(exit.read).toHaveBeenCalled());
+
+          const target = screen.getByTestId("after-trigger");
+          expect((await tab(trigger)).defaultPrevented).toBe(false);
+          const blurTarget = await focusFixtureInput(target);
+          try {
+            await deliverFocus(target);
+            expect(TextInput.State.currentlyFocusedInput()).toBe(nativePublicHost(target));
+            expect(screen.getByTestId("popover-popup", hidden)).toBe(popup);
+            await exit.finish();
+            await waitFor(() => expect(screen.queryByTestId("popover-popup", hidden)).toBeNull());
+            expect(TextInput.State.currentlyFocusedInput()).toBe(nativePublicHost(target));
+            expect(change).toHaveBeenCalledTimes(2);
+          } finally {
+            await blurTarget();
+          }
+        });
       });
     });
 
     it("closes both popups when focus leaves a portaled menu for the underlay", async () => {
-      await moveFromNestedMenu(arrangement, false, true);
+      await moveFromNestedMenu(arrangement, undefined, true);
       await waitFor(() => expect(screen.queryByTestId("nested-menu", hidden)).toBeNull());
     });
 
