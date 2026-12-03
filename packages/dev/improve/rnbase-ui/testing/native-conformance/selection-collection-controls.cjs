@@ -440,6 +440,18 @@ const toolbarInteractionCases = {
     "<Toolbar.Input /> › disabled › does not trap keyboard focus when disabled",
   ],
 };
+const toolbarHostCases = {
+  "toolbar/button/ToolbarButton.test.tsx": {
+    "<Toolbar.Button /> › prop: disabled › uses the disabled attribute when focusableWhenDisabled is false":
+      "The stock native button exposes disabled state, suppresses presses, and changes focusability with focusableWhenDisabled. The HTML disabled and aria-disabled attribute distinction remains browser-specific.",
+    "<Toolbar.Button /> › rendering other Base UI components › Switch › renders a switch":
+      "The Toolbar button's test ID resolves to the native switch role when it renders Switch.Root. The intrinsic HTML button warning remains browser-specific.",
+  },
+  "toolbar/input/ToolbarInput.test.tsx": {
+    "<Toolbar.Input /> › pointer interactions › prevents click default actions while disabled":
+      "The stock TextInput is noneditable and suppresses press delivery while disabled. Its registered pointer handler vetoes the default, and enabling restores press delivery. The HTML checkbox toggle remains browser-specific.",
+  },
+};
 const tabsInteractionCases = {
   "tabs/list/TabsList.test.tsx": ["<Tabs.List /> › can be named via `aria-labelledby`"],
   "tabs/panel/TabsPanel.test.tsx": [
@@ -524,7 +536,10 @@ const dedicatedCases = {
   ...Object.fromEntries(
     Object.entries(toolbarInteractionCases).map(([file, titles]) => [
       file,
-      { "toolbar-interactions.native.test.tsx": titles },
+      {
+        "toolbar-interactions.native.test.tsx": titles,
+        "toolbar-host-semantics.native.test.tsx": Object.keys(toolbarHostCases[file]),
+      },
     ]),
   ),
   ...Object.fromEntries(
@@ -559,13 +574,6 @@ const hiddenUntilFoundGaps = {
   ],
   "collapsible/panel/CollapsiblePanel.test.tsx": [
     "<Collapsible.Panel /> › warns when hiddenUntilFound overrides keepMounted={false}",
-  ],
-};
-
-const htmlButtonGaps = {
-  "toolbar/button/ToolbarButton.test.tsx": [
-    "<Toolbar.Button /> › prop: disabled › uses the disabled attribute when focusableWhenDisabled is false",
-    "<Toolbar.Button /> › rendering other Base UI components › Switch › renders a switch",
   ],
 };
 
@@ -613,6 +621,13 @@ module.exports = {
   },
   behaviorResiduals: [
     ...behaviorResiduals,
+    ...Object.entries(toolbarHostCases).flatMap(([file, titles]) =>
+      Object.entries(titles).map(([title, remaining]) => ({
+        file: `src/${file}`,
+        title,
+        remaining,
+      })),
+    ),
     {
       file: "src/tabs/tab/TabsTab.test.tsx",
       title:
@@ -675,20 +690,8 @@ module.exports = {
       "The pinned react-router Link renders an HTML anchor and this fixture queries its href attribute.",
     ),
     ...browserGaps(
-      {
-        "toolbar/input/ToolbarInput.test.tsx": [
-          "<Toolbar.Input /> › pointer interactions › prevents click default actions while disabled",
-        ],
-      },
-      "The case toggles a browser input with type=checkbox through the HTML click default action. Native Toolbar.Input renders a TextInput.",
-    ),
-    ...browserGaps(
       hiddenUntilFoundGaps,
       "HTML hidden=until-found and browser find-in-page behavior",
-    ),
-    ...browserGaps(
-      htmlButtonGaps,
-      "HTML button disabled attribute distinction or intrinsic-tag warning",
     ),
     ...browserSuiteGaps(
       "tabs/indicator/TabsIndicator.test.tsx",
