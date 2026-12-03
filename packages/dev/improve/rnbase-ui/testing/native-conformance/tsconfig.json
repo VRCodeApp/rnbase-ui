@@ -13,6 +13,7 @@
     "*.native.test.tsx",
     "e2e-*.test.tsx",
     "combobox-android-overflow-fixture.tsx",
+    "combobox-android-rtl-caret-fixture.tsx",
     "drawer-device-fixture.tsx",
     "drawer-android-device-fixture.tsx",
     "drawer-android-keyboard-fixture.tsx",
