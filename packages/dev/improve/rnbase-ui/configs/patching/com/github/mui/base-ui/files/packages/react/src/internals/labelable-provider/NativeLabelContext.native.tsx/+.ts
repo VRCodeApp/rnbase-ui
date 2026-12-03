@@ -16,6 +16,7 @@ export const NativeLabelContext = React.createContext<{
 } | null>(null);
 
 export function NativeLabelProvider({ children }: { children?: React.ReactNode }) {
+  const parentHint = React.useContext(NativeLabelContext)?.hint;
   const [label, setLabel] = React.useState<string>();
   const [actions] = React.useState(() => new Map<string, LabelAction>());
   const [messages, setMessages] = React.useState(() => new Map<symbol, string>());
@@ -24,10 +25,10 @@ export function NativeLabelProvider({ children }: { children?: React.ReactNode }
       label,
       setLabel,
       actions,
-      hint: [...messages.values()].join(" ") || undefined,
+      hint: [parentHint, ...messages.values()].filter(Boolean).join(" ") || undefined,
       setMessages,
     }),
-    [label, actions, messages],
+    [label, actions, messages, parentHint],
   );
 
   return <NativeLabelContext.Provider value={context}>{children}</NativeLabelContext.Provider>;

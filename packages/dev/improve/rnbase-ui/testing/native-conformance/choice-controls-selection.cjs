@@ -4,6 +4,7 @@ const group = "checkbox-group/CheckboxGroup.test.tsx";
 const parent = "checkbox-group/useCheckboxGroupParent.test.tsx";
 const radio = "radio/root/RadioRoot.test.tsx";
 const radioGroup = "radio-group/RadioGroup.test.tsx";
+const fieldLabel = "field/label/FieldLabel.test.tsx";
 const switchRoot = "switch/root/SwitchRoot.test.tsx";
 const interactions = "choice-interactions.native.test.tsx";
 const labels = "choice-labels.native.test.tsx";
@@ -53,6 +54,16 @@ const implicitEnterAncestor =
   " The Android bridge relays the same cancellation state to the actual enclosing Form. Generic View ancestors are outside this transport.";
 const radioLabel =
   "Native Field.Item and Field.Label provide the associated name. The browser's wrapping HTML label and its implicit association are platform-specific.";
+const radioName =
+  "Native Form submits the selected option under the registered name and separates it from the visible host. The per-radio HTML input name and value attributes are browser-specific.";
+const radioFocus =
+  "The renderer checks the native eligibility or logical highlight and the requested focus command. Hardware key delivery and OS Tab traversal depend on the platform.";
+const radioKey =
+  "The renderer delivers separate native key phases and checks selection and the original payload. Physical key delivery to a generic native radio host remains unverified.";
+const radioAction =
+  "The public native accessibility activation exercises the visible control and its inputRef alias. React Native does not have a separately clickable hidden input.";
+const labelFocus =
+  "The fixture presses the native label and verifies the selected TextInput receives the focus command. The renderer cannot prove the operating system transferred focus.";
 
 const activation = [
   [
@@ -85,6 +96,134 @@ const form = [
   ["Form › matches native checkbox form submission behavior", values],
 ];
 const originalCases = [
+  [
+    fieldLabel,
+    "<Field.Label />",
+    "field-registration.native.test.tsx",
+    [
+      ["should set htmlFor referencing the control automatically", labelFocus],
+      ["when nativeLabel={false}, clicking focuses the associated control", labelFocus],
+      [
+        "control selection › keeps the selected control id when another control unmounts",
+        labelFocus,
+      ],
+      [
+        "control selection › falls over to the remaining control when the selected one unmounts",
+        labelFocus,
+      ],
+      "dev warnings › does not warn by default",
+      "dev warnings › does not warn when the render function returns no element",
+      "prop: render › labels the control with the id prop when the render element id goes away",
+    ],
+  ],
+  [
+    "field/item/FieldItem.test.tsx",
+    "<Field.Item />",
+    "field-registration.native.test.tsx",
+    ["associates a Field.Item label with a parent checkbox"],
+  ],
+  [
+    "field/validity/FieldValidity.test.tsx",
+    "<Field.Validity />",
+    "field-registration.native.test.tsx",
+    ["surfaces valueMissing immediately after a stale custom error in $validationMode mode"],
+  ],
+  [
+    checkbox,
+    "<Checkbox.Root /> › Field › [data-focused] without a blur event",
+    "checkbox-mount-focus.native.test.tsx",
+    [
+      [
+        "is kept when the checkbox is focused during mount in StrictMode",
+        "React 19 StrictMode replays both effects and focus commands on the same native View, and the test host delivers its focus events. Generic View.focus delivery depends on the operating system and hardware bridge.",
+      ],
+    ],
+  ],
+  [
+    radioGroup,
+    "<RadioGroup />",
+    "radio-navigation.native.test.tsx",
+    [
+      [
+        "prop: onValueChange › should report keyboard modifier event properties when calling onCheckedChange",
+        "A delivered Shift+Space gesture verifies the original modifier payload, selection and activation count. The original Shift+mouse click and physical key transport remain unverified.",
+      ],
+      ["prop: onValueChange › should select an item with Space on keyup", radioKey],
+      ["prop: onValueChange › should not select an item with Enter", radioKey],
+      [
+        "should manage arrow key navigation › direction: $direction › moves focus with arrow keys and Tab",
+        "Both LTR and RTL preserve all Arrow moves, wraparound, selected values and focus commands. The fixture delivers native focus changes at each Tab boundary and checks the remembered roving highlight. The OS Tab traversal is unverified.",
+      ],
+      [
+        "should manage arrow key navigation › direction: $direction › modifier keys › when Shift is pressed arrow keys move focus normally",
+        radioKey,
+      ],
+      [
+        "item removal › moves the tab stop to the checked radio when the highlighted radio is removed",
+        radioFocus,
+      ],
+      ["sets tabIndex=0 to the correct element initially", radioFocus],
+    ],
+  ],
+  [
+    radioGroup,
+    "<RadioGroup />",
+    "radio-registration.native.test.tsx",
+    [
+      [
+        "prop: onValueChange › does not change state when canceled via a hidden input click",
+        radioAction,
+      ],
+      ["prop: disabled › should have the `aria-disabled` attribute", disabled],
+      ["prop: disabled › is not a tab stop when the whole group is disabled", radioFocus],
+      ["prop: disabled › lets a tabIndex prop override the disabled group tab index", radioFocus],
+      ["prop: readOnly › should have the `aria-readonly` attribute", readOnly],
+      ["prop: readOnly › should not have the aria attribute when `readOnly` is not set", readOnly],
+      ["should update its state if the underlying input is toggled", radioAction],
+      ["should set the name attribute on each radio input", radioName],
+      ["with native <label> › associates implicitly", radioLabel],
+      ["with native <label> › associates explicitly", radioLabel],
+      ["Field › passes the `name` prop to the radio input", radioName],
+      ["Field › Field.Root › should receive name prop from Field.Root", radioName],
+      "Field › Field.Label › associates implicitly",
+      "Field › Field.Label › associates explicitly",
+      [
+        "Field › Field.Description › links the group and individual radios",
+        "The native group and radio host retain the merged description IDs and expose the Field.Description text as an accessibility hint. External ID interpretation and OS accessibility announcements remain platform-specific.",
+      ],
+    ],
+  ],
+  [
+    radio,
+    "<Radio.Root />",
+    "radio-registration.native.test.tsx",
+    [
+      ["associates `id` with the native button when `nativeButton=true`", labelFor],
+      ["sets `aria-labelledby` from a sibling label associated with the hidden input", labelFor],
+      ["updates fallback `aria-labelledby` when the hidden input id changes", labelFor],
+      [
+        "prop: onClick › propagates a single click event to ancestors per user click (nativeButton=%s)",
+        ancestorClick,
+      ],
+      [
+        "prop: onClick › does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
+        stopPropagation,
+      ],
+      ["prop: disabled › uses aria-disabled instead of HTML disabled", disabled],
+    ],
+  ],
+  [
+    radio,
+    "<Radio.Root />",
+    "radio-navigation.native.test.tsx",
+    [
+      [
+        "prop: onClick › does not propagate a click to ancestors when selecting with arrow keys",
+        "The ArrowDown event selects the next radio without invoking the child or parent press handler. Hardware delivery and browser click bubbling are distinct.",
+      ],
+      ["prop: disabled › keeps the tab stop on a checked radio that is disabled", radioFocus],
+    ],
+  ],
   [
     checkbox,
     "<Checkbox.Root />",
@@ -349,11 +488,21 @@ const behaviorGaps = [
     "The original removes React.useId in a React 17 compatibility fixture. The supported native runtime uses React 19 with useId, and explicit/generated native ID handoff is covered separately.",
   ),
   ...unportedCases(
-    checkbox,
-    "<Checkbox.Root /> › Field › [data-focused] without a blur event",
-    ["is kept when the checkbox is focused during mount in StrictMode"],
-    "The source imperatively moves focus during StrictMode mount. RNTL cannot deliver a native focus event from a generic View ref's focus call, so this exact mount-time lifecycle remains unverified.",
+    "field/control/FieldControl.test.tsx",
+    "<Field.Control />",
+    ["avoids rerendering for uncontrolled input changes"],
+    "The native TextInput uses controlled host text to reconcile accepted edits and restore canceled edits. The baseline public case displays each value but rerenders its custom host for the second and third changes. Removing those renders needs a native text and selection reconciliation design.",
   ),
+  ...[
+    "errors if nativeLabel=true but ref is not a label",
+    "errors if nativeLabel=false but ref is a label",
+  ].map((title) => ({
+    file: "src/" + fieldLabel,
+    title: "<Field.Label /> › dev warnings › " + title,
+    status: "browser-only",
+    reason:
+      "The warnings assert an actual HTML label tag and its implicit association rules. The native label adapter dispatches focus or activation through its registered control and has no HTML label tag.",
+  })),
 ];
 
 module.exports = { behaviorGaps, behaviorResiduals, dedicatedCases };

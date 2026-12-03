@@ -133,7 +133,10 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
   const fieldset = useFieldsetRootContext(true);
   const item = useFieldItemContext();
   const { labelId } = useLabelableContext();
-  const id = useLabelableId({ id: idProp });
+  const registeredId = useLabelableId({ id: idProp });
+  // The selected label action is shared by the field. Each explicitly named
+  // TextInput still needs its own host ID and action during that selection.
+  const id = idProp ?? registeredId;
   const disabled = Boolean(fieldDisabled || fieldset?.disabled || item.disabled || disabledProp);
   const name = fieldName ?? nameProp;
   const inputRef = React.useRef<HTMLInputElement>(null);

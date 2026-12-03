@@ -34,7 +34,7 @@ export default definePatch({
       );
       module.replace(
         "import from ../../radio-group/RadioGroupContext",
-        `import { useNativeLabelAction } from "../../internals/labelable-provider/NativeLabelContext.native";
+        `import { NativeLabelContext, useNativeLabelAction } from "../../internals/labelable-provider/NativeLabelContext.native";
 
 import { resolveNativeChoiceLabel } from "../../internals/labelable-provider/resolveNativeChoiceLabel.native";
 
@@ -180,10 +180,13 @@ React.useLayoutEffect(() => {
     }
   }, [disabled, isFocusedControl, setFocused]);
 
+const focusableWhenActive = Boolean(checked && group && !group.disabled);
+
 const { getButtonProps, buttonRef } = useButton({
     disabled,
     native: nativeButton,
     composite: group !== undefined,
+    focusableWhenDisabled: focusableWhenActive || undefined,
   });
 
 const ownsControlId = group?.registerControlId !== registerControlId;`,
@@ -215,10 +218,11 @@ const metadata = React.useMemo(
       required,
       disabled,
       active: checked,
+      focusableWhenActive,
       hidden: componentProps.hidden,
       onNavigate: select,
     }),
-    [value, required, disabled, checked, componentProps.hidden, select],
+    [value, required, disabled, checked, focusableWhenActive, componentProps.hidden, select],
   );
 
 const { compositeProps, compositeRef, index } = useCompositeItem({
@@ -233,6 +237,8 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
   });
 
 const label = useNativeLabelAction(id, !disabled && ownsControlId, onClick, controlRef);
+
+const hint = React.useContext(NativeLabelContext)?.hint;
 
 const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel);`,
         );
@@ -261,6 +267,7 @@ const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel);`,
           id,
           role: "radio",
           accessibilityLabel: ownsControlId ? label : undefined,
+          ...(hint && { accessibilityHint: hint }),
           "aria-label": explicitLabel.label,
           "aria-labelledby": ownsControlId && !explicitLabel.label ? labelId : undefined,
           "aria-checked": checked,

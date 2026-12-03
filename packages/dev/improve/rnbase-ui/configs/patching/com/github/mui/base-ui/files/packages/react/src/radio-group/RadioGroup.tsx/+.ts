@@ -19,7 +19,9 @@ export default definePatch({
       module.remove("import from ../internals/composite/composite");
       module.before(
         "import from ../internals/field-root-context/FieldRootContext",
-        'import type { CompositeMetadata } from "../internals/composite/list/CompositeList";',
+        `import type { CompositeMetadata } from "../internals/composite/list/CompositeList";
+
+import { nativeCompositeOrder } from "../internals/composite/list/compareNativeOrder.native";`,
       );
       module.remove(
         "import from ../field/root/FieldRoot",
@@ -171,6 +173,7 @@ export interface RadioGroupProps<Value = any> extends Omit<
   });
 
   const options = React.useRef(new Map<Element, CompositeMetadata<NativeRadioOption>>());
+  const radioOrder = React.useRef({ nextOrdinal: 0 });
   const activeControl = React.useRef<HTMLElement | null>(null);
   const blurFrame = useAnimationFrame();
   const getSelectedControl = useStableCallback(() => {
@@ -228,6 +231,12 @@ export interface RadioGroupProps<Value = any> extends Omit<
   }, [mergedInputRef, setInputRef]);
 
   const registerInputRef = useStableCallback((input: NativeRadioInput) => {
+    // A checked-state change reattaches the same host ref. On renderers that
+    // cannot compare native view order, keep its original place in the group.
+    const collection = radioOrder.current;
+    if (nativeCompositeOrder.get(input.control)?.collection !== collection) {
+      nativeCompositeOrder.set(input.control, { collection, ordinal: collection.nextOrdinal++ });
+    }
     const { checked, disabled: inputDisabled } = input.getState();
     if (inputDisabled) {
       return;

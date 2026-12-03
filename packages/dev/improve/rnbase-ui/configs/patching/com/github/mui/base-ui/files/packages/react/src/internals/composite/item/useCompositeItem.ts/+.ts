@@ -64,7 +64,9 @@ React.useLayoutEffect(() => {
     // Android D-pad traversal depends on the native focus graph even when the
     // app does not deliver hardware key events to JavaScript.
     focusable:
-      !metadata?.hidden && (!metadata?.disabled || metadata.focusableWhenDisabled === true),
+      !metadata?.hidden &&
+      (!metadata?.disabled || metadata.focusableWhenDisabled === true ||
+        (metadata.active === true && metadata.focusableWhenActive === true)),
     "data-composite-highlighted": isHighlighted ? "" : undefined,
     onFocus(event: React.FocusEvent) {
       if (event.target === event.currentTarget || event.target == null) {

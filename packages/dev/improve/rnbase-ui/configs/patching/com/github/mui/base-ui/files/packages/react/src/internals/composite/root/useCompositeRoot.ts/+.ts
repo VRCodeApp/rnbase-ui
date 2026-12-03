@@ -34,6 +34,7 @@ export type { UseCompositeRootParameters } from "./useCompositeRoot.ts";
 export interface NativeCompositeItemMetadata {
   disabled?: boolean;
   focusableWhenDisabled?: boolean;
+  focusableWhenActive?: boolean;
   active?: boolean;
   hidden?: boolean;
   canNavigateFromInput?: (key: string, rtl: boolean) => boolean;
@@ -109,6 +110,7 @@ const ref = useMergedRefs(rootRef);`,
       !item?.hidden &&
       !disabledIndices?.includes(index) &&
       (!item?.disabled ||
+        (entering && item.active && item.focusableWhenActive) ||
         (item.focusableWhenDisabled && (!entering || disabledIndices?.length === 0))),
     );
   }`,

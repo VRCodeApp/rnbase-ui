@@ -79,6 +79,7 @@ React.useLayoutEffect(() => {
       const canActivate = !disabled && Boolean(onClick || onPress);
       const role = rest.role ?? rest.accessibilityRole;
       const spaceOnly = role === "checkbox" || role === "radio";
+      const activateSpaceOnKeyDown = composite && role !== "radio";
       const isTextNavigationRole =
         role?.startsWith("menuitem") || role === "option" || role === "gridcell" || role === "cell";
       const keepCompositeFocus =
@@ -181,7 +182,7 @@ React.useLayoutEffect(() => {
             }
             const keyEvent = event.nativeEvent;
             const key = keyEvent.key ?? event.key;
-            if (canActivate && key === " " && composite) {
+            if (canActivate && key === " " && activateSpaceOnKeyDown) {
               if (!isTextNavigationRole || !isNativeEventPrevented(event)) {
                 if (keyEvent.repeat) event.preventDefault();
                 else activateKey(event);
@@ -217,7 +218,7 @@ React.useLayoutEffect(() => {
             if ((event.nativeEvent.key ?? event.key) !== " " || !isOwnKeyEvent(event)) {
               return;
             }
-            if (composite) {
+            if (activateSpaceOnKeyDown) {
               if (canActivate && native) event.preventDefault();
               return;
             }
