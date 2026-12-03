@@ -49,7 +49,7 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     edits.push(highlightSync.field("name").replace("flushHighlightedItem"));
     after(
       find("const direction = useDirection();"),
-      "\n  const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu');",
+      "\n  const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');",
     );
     edits.push(
       prop("disabledIndices", "EMPTY_ARRAY")
@@ -64,7 +64,7 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       prop("focusItemOnOpen", "virtualFocus ? keyboardOpen : undefined").replace(
-        "focusItemOnOpen: virtualFocus ? keyboardOpen : keyboardOpen || undefined",
+        "focusItemOnOpen: virtualFocus || parent.type === 'menubar' ? keyboardOpen : keyboardOpen || undefined",
       ),
     );
     after(
@@ -120,6 +120,11 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
       "import { EMPTY_OBJECT } from '@base-ui/utils/empty';",
     );
     const outside = method("outsidePress", "allowOutsidePressDismissalRef.current");
+    edits.push(
+      prop("bubbles", "{ escapeKey: closeParentOnEsc && parent.type === 'menu' }").replace(
+        "bubbles: { escapeKey: closeParentOnEsc && parent.type === 'menu', outsidePress: parent.type === 'menu' }",
+      ),
+    );
     edits.push(
       outside.replace(
         "outsidePress() { return allowsNativeContextMenuOutsidePress(contextMenuContext); }",

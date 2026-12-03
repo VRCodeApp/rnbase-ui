@@ -46,6 +46,59 @@ it("dismisses a hosted Menu from its native backdrop", async () => {
   );
 });
 
+it.each([false, true])(
+  "stops outside dismissal at an ancestor or a canceled submenu (%s)",
+  async (cancel) => {
+    const rootChange = jest.fn();
+    const childChange = jest.fn((open: boolean, details: Menu.SubmenuRoot.ChangeEventDetails) => {
+      if (cancel && !open) details.cancel();
+    });
+    await render(
+      <PortalHost testID="host">
+        <Menu.Root defaultOpen onOpenChange={rootChange}>
+          <Menu.Portal testID="root-portal">
+            <Menu.Positioner>
+              <Menu.Popup testID="root-menu">
+                <Menu.SubmenuRoot defaultOpen onOpenChange={childChange}>
+                  <Menu.SubmenuTrigger>More</Menu.SubmenuTrigger>
+                  <Menu.Portal>
+                    <Menu.Positioner>
+                      <Menu.Popup testID="child-menu">
+                        <Menu.Item>Nested action</Menu.Item>
+                      </Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.SubmenuRoot>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </PortalHost>,
+    );
+
+    const host = screen.getByTestId("host", { includeHiddenElements: true });
+    const root = screen.getByTestId("root-portal", { includeHiddenElements: true });
+    const point = { pageX: 20, pageY: 20, timestamp: 100 };
+    const start = { nativeEvent: { ...point, touches: [point] } };
+    const end = { nativeEvent: { ...point, timestamp: 200, touches: [] } };
+    if (!cancel) await fireEvent(root, "touchStart", start);
+    await fireEvent(host, "touchStart", start);
+    if (!cancel) await fireEvent(root, "touchEnd", end);
+    await fireEvent(host, "touchEnd", end);
+
+    expect(rootChange).not.toHaveBeenCalled();
+    expect(childChange).toHaveBeenCalledTimes(1);
+    expect(childChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "outside-press" }),
+    );
+    expect(screen.getByTestId("root-menu", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(Boolean(screen.queryByTestId("child-menu", { includeHiddenElements: true }))).toBe(
+      cancel,
+    );
+  },
+);
+
 // MenuRoot.detached-triggers.test.tsx
 it("opens a detached menu with its registered payload and reports a canceled close", async () => {
   const handle = Menu.createHandle<string>();

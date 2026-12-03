@@ -19,7 +19,7 @@ interface Layer {
   store: PopupInteractionStore;
   parent?: PopupInteractionStore | undefined;
   escape: (event?: KeyboardEvent) => boolean;
-  outside: (event: MouseEvent | TouchEvent, backdrop: boolean) => void;
+  outside: (event: MouseEvent | TouchEvent, backdrop: boolean) => boolean;
 }
 
 const layers = new Map<PopupInteractionStore, Layer>();
@@ -95,8 +95,9 @@ export function dismissNativeOutside(
   store: PopupInteractionStore,
   event: MouseEvent | TouchEvent,
   backdrop?: { owner: PopupInteractionStore | undefined },
+  insideStore?: PopupInteractionStore,
 ) {
-  const layer = getTopLayer();
+  let layer = getTopLayer();
   if (!layer || layer.store !== store || outsideTouches.has(event)) {
     return;
   }
@@ -111,7 +112,11 @@ export function dismissNativeOutside(
     }
   }
   outsideTouches.add(event);
-  layer.outside(event, Boolean(backdrop && (!owner || owner === store)));
+  while (layer && layer.store !== insideStore) {
+    const appliedToBackdrop = Boolean(backdrop && (!owner || owner === layer.store));
+    if (!layer.outside(event, appliedToBackdrop) || layer.store === owner) break;
+    layer = layer.parent ? layers.get(layer.parent) : undefined;
+  }
 }
 
 export function requestNativeDismiss(

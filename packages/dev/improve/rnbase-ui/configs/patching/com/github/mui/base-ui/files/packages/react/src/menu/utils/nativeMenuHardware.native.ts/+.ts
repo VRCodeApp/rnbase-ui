@@ -124,6 +124,11 @@ export function useNativeMenuPortalHardware(
   const revision = React.useSyncExternalStore(state.subscribe, () => state.snapshot());
   const parent = store.useState("parent");
   const open = store.useState("open");
+  const popup = store.useState("popupElement");
+  const list = store.useState("listElement");
+  let ancestor = parent;
+  while (ancestor.type === "menu") ancestor = ancestor.store.select("parent");
+  const menubarOrientation = ancestor.type === "menubar" ? ancestor.context.orientation : undefined;
   const hardware = hasNativeHardwareMenu && enabled && open;
   const targets = React.useMemo(() => {
     if (!hardware) return [];
@@ -131,11 +136,12 @@ export function useNativeMenuPortalHardware(
       ...menuOpeningKeys(orientation),
       "Home",
       "End",
+      ...(menubarOrientation ? menuOpeningKeys(menubarOrientation) : []),
       ...directions.filter(
         (key) => parent.type === "menu" && isCrossOrientationCloseKey(key, orientation, rtl, false),
       ),
     ];
-    return store.context.itemDomElements.current.flatMap((element): NativeHardwareMenuTarget[] => {
+    const rows = store.context.itemDomElements.current.flatMap((element): NativeHardwareMenuTarget[] => {
       const item = element && nativeMenuItems.get(element);
       if (!element || !item || isUnavailableNativeMenuItem(element)) return [];
       const tag = nativeHardwareMenuTag(element);
@@ -153,9 +159,13 @@ export function useNativeMenuPortalHardware(
         },
       ];
     });
+    const boundary = parent.type === "menubar" ? (list ?? popup) : null;
+    const tag = nativeHardwareMenuTag(boundary);
+    if (boundary && tag != null) rows.push({ element: boundary, tag, keys });
+    return rows;
     // The registry updates in batches independently of the root's active index.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hardware, orientation, parent.type, revision, rtl, store]);
+  }, [hardware, list, menubarOrientation, orientation, parent.type, popup, revision, rtl, store]);
 
   React.useLayoutEffect(() => {
     if (!hardware) {

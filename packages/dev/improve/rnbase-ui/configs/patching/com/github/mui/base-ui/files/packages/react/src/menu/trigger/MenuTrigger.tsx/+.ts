@@ -166,6 +166,7 @@ import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';`,
       ),
     );
     removeProperty(prop("handleClose", "safePolygon($$$ARGS)"));
+    after(prop("mouseOnly", "true"), ", cancelOpenOnDroppedClose: true");
     after(
       prop("stickIfOpen", "parent.type === undefined ? stickIfOpen : false"),
       ", triggerElementRef",

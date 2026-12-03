@@ -67,6 +67,7 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
         `export function useHoverTriggerInteraction(
   store: PopupInteractionStore,
   props: UseHoverTriggerInteractionProps & {
+    cancelOpenOnDroppedClose?: boolean;
     longPress?: boolean;
     tooltip?: { closeOnClick: boolean };
     closeOnInitialLeave?: boolean;
@@ -85,6 +86,7 @@ function reachesPopup(event: PointerEvent, popup: HTMLElement) {
     restMs = 0,
     triggerElementRef,
     shouldOpen,
+    cancelOpenOnDroppedClose,
     longPress,
     tooltip,
     closeOnInitialLeave,
@@ -117,6 +119,16 @@ React.useEffect(() => {
       openTimeout.clear();
     };
   }, [enabled, events, isTooltip, openTimeout, store]);
+
+React.useEffect(() => {
+    if (!enabled || !cancelOpenOnDroppedClose) return undefined;
+    const cancelOpen = () => openTimeout.clear();
+    events.on("droppedClose", cancelOpen);
+    return () => {
+      events.off("droppedClose", cancelOpen);
+      cancelOpen();
+    };
+  }, [cancelOpenOnDroppedClose, enabled, events, openTimeout]);
 
 const resolveDelay = useStableCallback((type: "open" | "close") =>
     getDelay(typeof delay === "function" ? delay() : delay, type),

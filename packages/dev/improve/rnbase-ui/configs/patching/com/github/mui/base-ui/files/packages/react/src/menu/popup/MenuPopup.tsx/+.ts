@@ -3,10 +3,8 @@ import { requireNode, definePatch } from "#patch";
 import { createMenusEdits } from "#menus";
 export default definePatch({
   native: (root, file) => {
-    const { edits, kind, find, replace, importFrom, removeImports, after } = createMenusEdits(
-      root,
-      file,
-    );
+    const { edits, kind, find, replace, importFrom, removeImports, after, method } =
+      createMenusEdits(root, file);
     after(
       importFrom("../../internals/useRenderElement"),
       "\nimport { useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';",
@@ -24,6 +22,23 @@ export default definePatch({
       "finalFocus ?? dynamicReturnFocus ?? returnFocus",
       "finalFocus ?? (lastOpenChangeReason === REASONS.siblingOpen ? false : dynamicReturnFocus ?? returnFocus)",
     );
+    after(
+      find("const isContextMenu = parent.type === 'context-menu';"),
+      "\n  const focusPopupOnMouseOpen = parent.type === 'menubar' && openMethod === 'mouse';",
+    );
+    replace(
+      "initialFocusProp === undefined && listElement && parent.type !== 'menu'",
+      "initialFocusProp === undefined && (listElement || focusPopupOnMouseOpen) && parent.type !== 'menu'",
+    );
+    replace("return listElement;", "return listElement ?? store.context.popupRef.current;");
+    const popupKeys = method("onKeyDown", "submenuRootContext?.onPopupKeyDown?.(event)");
+    const startPos = popupKeys.range().start.index;
+    edits.push({
+      startPos,
+      endPos: startPos,
+      insertedText:
+        "focusable: focusPopupOnMouseOpen && !listElement ? true : undefined,\n        ",
+    });
     after(
       find("const listElement = store.useState('listElement');"),
       "\n  useNativeMenuDefaultInitialFocus(store, initialFocusProp === undefined || initialFocusProp === true);",

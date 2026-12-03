@@ -143,6 +143,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     store: PopupInteractionStore;
     anchor: Element | null;
     inside: boolean;
+    insideStore?: PopupInteractionStore | undefined;
   } | null>(null);
 
   function handleTouchStart(event: GestureResponderEvent) {
@@ -159,13 +160,15 @@ export const PortalHost = React.forwardRef(function PortalHost(
     ) {
       return;
     }
+    const insideStore = portalTouches.get(event.nativeEvent);
     const gesture = {
       x,
       y,
       timestamp,
       store,
       anchor: store.select("anchorElement"),
-      inside: portalTouches.get(event.nativeEvent) === store,
+      inside: insideStore === store,
+      insideStore,
     };
     touch.current = gesture;
     measureNativeRect(gesture.anchor, (anchor) => {
@@ -198,12 +201,13 @@ export const PortalHost = React.forwardRef(function PortalHost(
     }
     // Let the target's native press run before considering outside dismissal.
     queueMicrotask(() => {
+      const insideStore = portalTouches.get(nativeEvent) ?? start.insideStore;
       if (
         !start.inside &&
-        portalTouches.get(nativeEvent) !== start.store &&
+        insideStore !== start.store &&
         start.anchor === start.store.select("anchorElement")
       ) {
-        dismissNativeOutside(start.store, nativeEvent as unknown as TouchEvent);
+        dismissNativeOutside(start.store, nativeEvent as unknown as TouchEvent, undefined, insideStore);
       }
     });
   }

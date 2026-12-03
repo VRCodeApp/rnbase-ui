@@ -88,11 +88,11 @@ const escape = useStableCallback((event?: KeyboardEvent) => {
 
 const outside = useStableCallback((event: MouseEvent | TouchEvent, backdrop: boolean) => {
     if (outsidePress === false || (backdropOnly && !backdrop)) {
-      return;
+      return false;
     }
-    if (typeof outsidePress !== "function" || outsidePress(event)) {
-      requestNativeDismiss(store, REASONS.outsidePress, event);
-    }
+    if (typeof outsidePress === "function" && !outsidePress(event)) return false;
+    const details = requestNativeDismiss(store, REASONS.outsidePress, event);
+    return !details.isCanceled && typeof bubbles === "object" && bubbles.outsidePress === true;
   });
 
 React.useLayoutEffect(() => {

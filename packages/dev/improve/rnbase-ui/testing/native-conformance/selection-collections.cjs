@@ -529,6 +529,7 @@ const collectionCaseOptions = {
     sourceEdits: withMenuKeyboard({ hostRoles: ["textbox"] }),
   },
   "menu/trigger/MenuTrigger.test.tsx": {
+    nativeClicks: true,
     sourceEdits: withMenuKeyboard({}),
   },
   "menu/root/MenuRoot.test.tsx": {
@@ -975,6 +976,7 @@ const additionalCollectionCases = {
   ],
   "menu/trigger/MenuTrigger.test.tsx": [
     ...menuTriggerKeyboardCases,
+    "<Menu.Trigger /> › style hooks › should have the data-popup-open and data-pressed attributes when open",
     "<Menu.Trigger /> › throws without Menu.Root or a handle",
     "<Menu.Trigger /> › prop: disabled › should not open the menu when clicked",
     "<Menu.Trigger /> › has a role prop inside a Popover when not a native button",

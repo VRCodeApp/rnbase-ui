@@ -202,7 +202,7 @@ export function requestMenuHostFocus(element) {
   hostOf(element).focus();
 }
 
-export async function pressMenuPointer(element) {
+export async function pressMenuPointer(element, settleFocus = false) {
   element = observedElement(element);
   const host = hostOf(element);
   const target = findNodeHandle(host);
@@ -214,6 +214,7 @@ export async function pressMenuPointer(element) {
     nativeEvent: { pointerType: "mouse", detail: 0, button: -1, buttons: 0, target, timeStamp },
   });
   await releaseMenuPress(element, host, target, timeStamp);
+  if (settleFocus) await waitMenuFrame();
 }
 
 export async function releaseMenuTouch(element) {
@@ -222,9 +223,26 @@ export async function releaseMenuTouch(element) {
   await releaseMenuPress(element, host, findNodeHandle(host), Date.now());
 }
 
+export async function pressOutsideMenu(target) {
+  const touch = { identifier: 0, pageX: 12, pageY: 12, timestamp: Date.now() };
+  for (const [phase, touches] of [
+    ["touchStart", [touch]],
+    ["touchEnd", []],
+  ]) {
+    const event = collectionKeyEvent({ target });
+    event.type = phase.toLowerCase();
+    event.nativeEvent = { ...touch, touches, changedTouches: [touch] };
+    await dispatchMenuHostEvent(target, phase, event);
+  }
+}
+
 export async function hoverMenuPointer(element) {
-  const target = observedElement(element);
-  const host = hostOf(target);
+  await sendMenuPointer(element, "pointerEnter");
+  await moveMenuPointer(element);
+}
+
+function menuPointer(target, phase) {
+  const host = idOf(target) ? hostOf(target) : target;
   const fields = {
     pointerType: "mouse",
     button: -1,
@@ -234,13 +252,21 @@ export async function hoverMenuPointer(element) {
     target: host,
     currentTarget: host,
   };
-  const enter = collectionKeyEvent(fields);
-  enter.type = enter.nativeEvent.type = "pointerenter";
-  await fireEvent(target, "pointerEnter", enter);
-  const move = collectionKeyEvent(fields);
-  move.type = move.nativeEvent.type = "pointermove";
-  await dispatchMenuHostEvent(target, "pointerMove", move);
+  const event = collectionKeyEvent(fields);
+  event.type = event.nativeEvent.type = phase.toLowerCase();
+  return event;
+}
+
+export async function sendMenuPointer(target, phase) {
+  await fireEvent(target, phase, menuPointer(target, phase));
   await current.layout();
+}
+
+export async function moveMenuPointer(target) {
+  const event = menuPointer(target, "pointerMove");
+  await dispatchMenuHostEvent(target, "pointerMove", event);
+  await current.layout();
+  return event.nativeEvent;
 }
 
 async function releaseMenuPress(element, host, target, timeStamp) {

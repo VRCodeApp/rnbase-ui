@@ -8,6 +8,20 @@ const focusManagement = `${root}focus management › `;
 const closeParent = `${root}prop: closeParentOnEsc › `;
 const collectionHighlightCase =
   "<Menu.Root /> › prop: onItemHighlighted › reporting after the callback or the list changes › does not report a stale highlight reason for a later list change";
+const hoverRoot = `${root}prop: openOnHover › `;
+const hoverHighlight = "<Menu.Root /> › prop: highlightItemOnHover › ";
+const highlightOnMove = `${hoverHighlight}highlights an item on mouse move by default`;
+const controlledHoverClose = `${root}controlled open interactions › closes after hovering out of a popup opened by its trigger`;
+const menuHoverCases = [
+  `${root}hover close › does not close after hovering out of a popup opened without trigger hover`,
+  `${root}controlled open interactions › does not close after hovering out of a popup opened externally`,
+  controlledHoverClose,
+  `${hoverRoot}opens when the trigger is hovered and closes when it is no longer hovered`,
+  `${hoverRoot}cancels a pending hover open when the \`close\` action is called`,
+  `${hoverRoot}opens the submenu on hover with zero delay`,
+  highlightOnMove,
+  `${hoverHighlight}does not highlight items from mouse movement when disabled`,
+];
 const menuRovingCases = [
   `${typeahead}changes the highlighted item`,
   `${typeahead}skips natively disabled items in text navigation`,
@@ -21,6 +35,7 @@ const menuRovingCases = [
 ];
 const menuKeyboardCases = [
   ...menuRovingCases,
+  ...menuHoverCases,
   "<Menu.Root /> › opening › highlights the first item when the items render a microtask after a keyboard opening",
   `${keyboard}changes the highlighted item using the arrow keys`,
   `${keyboard}includes disabled items during keyboard navigation`,
@@ -164,9 +179,16 @@ const menubarNestedPointerCases = [
   `${menubar}closeOnClick on nested items behavior › should respect closeOnClick on nested items when the menu was opened on click`,
   `${menubar}closeOnClick on nested items behavior › should respect closeOnClick on nested items when the menu was opened on hover`,
 ];
+const menubarMixedInputCases = [
+  `${menubar}mixed mouse and keyboard interactions › should allow keyboard navigation after opening a menu with mouse click`,
+  `${menubar}mixed mouse and keyboard interactions › should allow clicking a menu trigger then navigating to another menu with keyboard`,
+];
+const menubarOutsideTouch = `${menubar}touch interactions › closes the entire tree on a single outside press after opening a submenu`;
 const menubarKeyboardCases = [
   ...menubarDelayedTouchCases,
   ...menubarNestedPointerCases,
+  ...menubarMixedInputCases,
+  menubarOutsideTouch,
   `${menubarKeys}should navigate between menubar items with arrow keys`,
   `${menubarKeys}moves focus to the first and last triggers with Home and End`,
   `${menubarKeys}should open the menu with Space key`,
@@ -200,6 +222,8 @@ const menuNativeKeyboardCases = new Set([
 ]);
 
 const pointerPressCases = new Set([
+  ...menubarMixedInputCases,
+  ...menubarNestedPointerCases,
   menuItemKeyboardCases[0],
   `${typeahead}changes the highlighted item using text navigation on label prop`,
   `${focusManagement}focuses the trigger after the menu is closed`,
@@ -216,7 +240,7 @@ function menuKeyboardEdits(source, _path, wanted) {
     [
       0,
       0,
-      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, hoverMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
+      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, pressOutsideMenu, hoverMenuPointer, moveMenuPointer, sendMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n',
     ],
   ];
   if (tests.some((test) => menubarNestedPointerCases.includes(testName(test)))) {
@@ -348,6 +372,38 @@ function menuKeyboardEdits(source, _path, wanted) {
         replace(call.expression, "waitForNativeTimer");
       } else if (name === "user.hover" && menubarNestedPointerCases.includes(title)) {
         replace(call.expression, "hoverMenuPointer");
+      } else if (name === "pressWithTouch" && title === menubarOutsideTouch) {
+        const press = text(arg) === "outside" ? "pressOutsideMenu" : "releaseMenuTouch";
+        replace(call, `await ${press}(${text(arg)})`);
+      } else if (menuHoverCases.includes(title) && name === "wait") {
+        // The browser wait is already inside act. Keep that scope around the timer.
+        replace(call, `new Promise((resolve) => setTimeout(resolve, ${text(arg)}))`);
+      } else if (
+        menuHoverCases.includes(title) &&
+        (name === "enterWithMouse" || name === "userEvent.hover")
+      ) {
+        const prefix = ts.isAwaitExpression(call.parent) ? "" : "await ";
+        replace(call, `${prefix}hoverMenuPointer(${text(arg)})`);
+      } else if (menuHoverCases.includes(title) && name === "moveMouse") {
+        replace(call, `await sendMenuPointer(${text(arg)}, "pointerLeave")`);
+      } else if (menuHoverCases.includes(title) && name === "fireEvent.mouseMove") {
+        replace(
+          call,
+          `${title === highlightOnMove ? "const hoverPayload = " : ""}await moveMenuPointer(${text(arg)})`,
+        );
+      } else if (
+        menuHoverCases.includes(title) &&
+        (name === "fireEvent.mouseEnter" || name === "fireEvent.mouseLeave")
+      ) {
+        const target = text(arg) === "positioner" ? 'screen.getByRole("menu")' : text(arg);
+        const phase = name === "fireEvent.mouseEnter" ? "pointerEnter" : "pointerLeave";
+        const settle = title === controlledHoverClose && phase === "pointerLeave";
+        replace(
+          call,
+          `await sendMenuPointer(${target}, "${phase}")${settle ? "; await waitMenuFrame()" : ""}`,
+        );
+      } else if (title === highlightOnMove && name === "expect.any" && text(arg) === "Event") {
+        replace(call, "hoverPayload");
       } else if (name === "user.keyboard" || name === "userEvent.keyboard") {
         replace(call.expression, "pressMenuKeys");
         if (call === afterQuery) {
@@ -355,6 +411,7 @@ function menuKeyboardEdits(source, _path, wanted) {
         }
       } else if (name === "user.click" && pointerPressCases.has(title)) {
         replace(call.expression, "pressMenuPointer");
+        if (menubarMixedInputCases.includes(title)) edits.push([arg.end, arg.end, ", true"]);
       } else if (name === "fireEvent" && menubarDelayedTouchCases.includes(title)) {
         const payload = call.arguments[1];
         if (
@@ -402,9 +459,9 @@ function menuKeyboardEdits(source, _path, wanted) {
       } else if (
         name === "expect.toHaveBeenLastCalledWith" &&
         text(call.expression.expression.arguments[0]) === "onItemHighlighted" &&
-        text(arg) === "one"
+        (text(arg) === "one" || title === highlightOnMove)
       ) {
-        replace(arg, "menuCallbackHost(one)");
+        replace(arg, `menuCallbackHost(${text(arg)})`);
       } else if (name === "isHiddenFromAssistiveTechnology") {
         replace(call.expression, "isHiddenFromAccessibility");
       } else if (
