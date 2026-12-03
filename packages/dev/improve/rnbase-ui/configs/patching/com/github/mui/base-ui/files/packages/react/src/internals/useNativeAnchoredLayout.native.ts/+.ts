@@ -13,7 +13,7 @@ import type {
   Placement,
   Side as PhysicalSide,
 } from "@floating-ui/core";
-import { getAlignment, getSide } from "@floating-ui/utils";
+import { getAlignment, getSide, getSideAxis, getPaddingObject } from "@floating-ui/utils";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { useDirection } from "./direction-context/DirectionContext";
 import type { Align, Side } from "./useAnchorPositioning";
@@ -132,12 +132,14 @@ export function useNativeAnchoredLayout({
   positionMethod = "absolute",
   sticky = false,
   disableAnchorTracking,
+  lazyFlip = false,
   arrowPadding = 5,
   active = true,
 }: UseAnchorPositioningSharedParameters & {
   side: Side;
   align: Align;
   active?: boolean;
+  lazyFlip?: boolean | "placement";
 }): NativeAnchoredLayout {
   const { width, height: windowHeight } = useWindowDimensions();
   const [keyboardTop, setKeyboardTop] = React.useState(() => Keyboard.metrics()?.screenY);
@@ -151,6 +153,7 @@ export function useNativeAnchoredLayout({
   const [origin, setOrigin] = useMeasuredRect();
   const [boundary, setBoundary] = useMeasuredRect();
   const [result, setResult] = React.useState<ComputePositionReturn | null>(null);
+  const [mountPlacement, setMountPlacement] = React.useState<Placement | null>(null);
   const generation = React.useRef(0);
   const measuringAnchor = React.useRef<NativeAnchor | null>(null);
 
@@ -223,6 +226,7 @@ export function useNativeAnchoredLayout({
     if (!active) {
       setReference(null);
       setResult(null);
+      setMountPlacement(null);
       return undefined;
     }
     update();
@@ -286,13 +290,20 @@ export function useNativeAnchoredLayout({
   const sideMode = collisionAvoidance?.side ?? "flip";
   const alignMode = collisionAvoidance?.align ?? "flip";
   const fallbackAxisSide = collisionAvoidance?.fallbackAxisSide ?? "end";
-  const placement = (align === "center" ? physicalSide : physicalSide + "-" + align) as Placement;
+  const preferredSide = lazyFlip && mountPlacement ? getSide(mountPlacement) : physicalSide;
+  const preferredAlign = lazyFlip === "placement" && mountPlacement
+    ? getAlignment(mountPlacement) ?? "center"
+    : align;
+  const placement = (preferredAlign === "center"
+    ? preferredSide
+    : preferredSide + "-" + preferredAlign) as Placement;
 
   React.useLayoutEffect(() => {
     if (!active || !reference || !boundary) {
       return undefined;
     }
     let current = true;
+    const padding = getPaddingObject(collisionPadding);
     const middleware: Middleware[] = [
       offset((state) => {
         const sides = getSide(state.placement);
@@ -313,7 +324,14 @@ export function useNativeAnchoredLayout({
     const flipMiddleware =
       sideMode !== "none" &&
       flip({
-        padding: collisionPadding,
+        // A popup that grows to its current layout cap can use more room on the other side.
+        // Apply the pinned one-point flip bias only to collision detection, never to resting offsets.
+        padding: {
+          top: padding.top + 1 + Number(side === "bottom"),
+          bottom: padding.bottom + 1 + Number(side === "top"),
+          left: padding.left + 1 + Number(side === "right"),
+          right: padding.right + 1 + Number(side === "left"),
+        },
         mainAxis: sideMode === "flip",
         crossAxis: alignMode === "flip" ? "alignment" : false,
         fallbackAxisSideDirection: fallbackAxisSide,
@@ -324,7 +342,13 @@ export function useNativeAnchoredLayout({
         padding: collisionPadding,
         mainAxis: alignMode !== "none",
         crossAxis: sticky || sideMode === "shift",
-        limiter: sticky ? undefined : limitShift(),
+        limiter: sticky ? undefined : limitShift(({ placement: currentPlacement }) => {
+          if (!arrowElement || !arrowRect) return {};
+          const vertical = getSideAxis(currentPlacement) === "y";
+          const arrowSize = vertical ? arrowRect.width : arrowRect.height;
+          const paddingSum = vertical ? padding.left + padding.right : padding.top + padding.bottom;
+          return { offset: (arrowSize + paddingSum) / 2 };
+        }),
       });
     if (align === "center" || alignMode === "shift" || sideMode === "shift") {
       if (shiftMiddleware) {
@@ -364,6 +388,12 @@ export function useNativeAnchoredLayout({
       if (!current) {
         return;
       }
+      // The provisional zero-size popup cannot determine which placement fits after layout.
+      if (lazyFlip && floating && floating.width > 0 && floating.height > 0 &&
+          (getSide(next.placement) !== getSide(placement) ||
+            (lazyFlip === "placement" && next.placement !== placement))) {
+        setMountPlacement(next.placement);
+      }
       setResult((previous) => {
         const prevArrow = previous?.middlewareData.arrow;
         const nextArrow = next.middlewareData.arrow;
@@ -397,11 +427,13 @@ export function useNativeAnchoredLayout({
     fallbackAxisSide,
     floating,
     getLogicalSide,
+    lazyFlip,
     placement,
     positionMethod,
     reference,
     resolveAnchor,
     rtl,
+    side,
     sideMode,
     sideOffset,
     sticky,

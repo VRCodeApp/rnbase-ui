@@ -996,7 +996,24 @@ const behaviorCases = {
   },
 };
 
+const anchorPositioningFile = "internals/useAnchorPositioning.test.tsx";
+const anchorGeometryCases = [
+  "locks a flipped alignment after the popup shrinks",
+  "locks a flipped side after the popup shrinks",
+  "centers an arrow that mounts after the popup is positioned",
+  "positions against the new anchor when the arrow mounts as the anchor changes",
+  "repositions when the arrow unmounts after the popup is positioned",
+  "flips a capped popup to the larger side when it grows while open",
+];
+
 const dedicatedCases = {
+  [anchorPositioningFile]: {
+    "anchor-positioning.native.test.tsx": [
+      ...anchorGeometryCases,
+      "leaves the alignment free when lazy flipping is side-only",
+      "flips back to the preferred side without lazy flipping",
+    ].map((title) => `useAnchorPositioning › ${title}`),
+  },
   [compositeRoot]: {
     "utility-composite-mount-focus.native.test.tsx": [
       "Composite › tab stop › keeps the tab stop on an item focused $name",
@@ -1216,7 +1233,9 @@ function utilityDisposition(file, title) {
         "Requires native Pressable focus/blur and keyboard delivery. Upstream HTML tests also distinguish Space activation at keydown versus keyup, Enter's default click, and browser propagation and Tab behavior.",
     };
   }
-  if (file === "src/internals/useAnchorPositioning.test.tsx") {
+  if (file === `src/${anchorPositioningFile}`) {
+    if (dedicatedCases[anchorPositioningFile]["anchor-positioning.native.test.tsx"].includes(title))
+      return classified;
     if (title.includes("visual viewport") || title.includes("configured shift options")) {
       return {
         ...classified,
@@ -1249,6 +1268,9 @@ function utilityDisposition(file, title) {
 }
 
 const nativeContracts = {
+  "anchor-positioning.native.test.tsx": {
+    "useAnchorPositioning › resets its flipped placement when the positioner reopens": 1,
+  },
   "utility-composite-grid.native.test.tsx": {
     "native CompositeRoot grid › advances from index 0 to index 3 on a native ArrowDown payload": 1,
     "native CompositeRoot grid › skips hidden and disabled metadata while allowing focusable disabled items": 1,
@@ -1264,6 +1286,14 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...anchorGeometryCases.map((title) => ({
+    file: `src/${anchorPositioningFile}`,
+    title: `useAnchorPositioning › ${title}`,
+    remaining:
+      title === "flips a capped popup to the larger side when it grows while open"
+        ? "The fixture delivers the native onLayout heights at the two layout caps. Native host growth and the final measured position still need a device replay."
+        : "The renderer checks the hook's positioned styles after native layout and measurement callbacks. The final host coordinates still need an on-device measurement.",
+  })),
   ...nativeButtonBehaviorTitles.map((title) => ({
     file: `src/${useButton}`,
     title: `useButton › ${title}`,
