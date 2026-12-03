@@ -362,9 +362,12 @@ const menuSubmenuPointerCases = [
 ];
 const submenuHoverKeepsHighlight = `${submenu}keeps the automatic highlight when the keyboard enters a hover-opened submenu`;
 const submenuKeepsTypingOnHover = `${submenu}keeps focus in the submenu input when the pointer crosses the trigger again`;
+const mixedSubmenuClose =
+  "closing a filtered submenu from the keyboard › moves a horizontal parent on when a vertical submenu closes on its main-axis key (filterable parent: $parentFilterable, filterable submenu: $submenuFilterable)";
 const retainedExternalSubmenu =
   "<Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › prop: filter › keeps externally filtered items while the submenu animates out";
 const menuSubmenuKeyboardCases = [
+  mixedSubmenuClose,
   retainedExternalSubmenu,
   submenuHoverKeepsHighlight,
   submenuKeepsTypingOnHover,
@@ -633,6 +636,21 @@ function menuKeyboardEdits(source, _path, wanted) {
   }
   const replace = (node, replacement) => edits.push([node.getStart(source), node.end, replacement]);
   const text = (node) => node.getText(source);
+  if (tests.some((test) => testName(test) === mixedSubmenuClose)) {
+    const submenu = findAll(source, ts.isFunctionDeclaration).find(
+      (node) => node.name?.text === "Submenu",
+    );
+    const props = submenu.parameters[0].type;
+    edits.push([
+      props.end - 1,
+      props.end - 1,
+      "; onOpenChange?: Menu.SubmenuRoot.Props['onOpenChange']",
+    ]);
+    const root = findAll(submenu, ts.isJsxOpeningElement).find(
+      (node) => text(node.tagName) === "Menu.SubmenuRoot",
+    );
+    edits.push([root.tagName.end, root.tagName.end, " onOpenChange={props.onOpenChange}"]);
+  }
   if (tests.some((test) => filterHoverOwnershipCases.includes(testName(test)))) {
     const menu = findAll(source, ts.isFunctionDeclaration).find(
       (node) => node.name?.text === "HoverMenu",
@@ -890,6 +908,22 @@ function menuKeyboardEdits(source, _path, wanted) {
   );
   for (const test of [...tests, ...keyboardHelpers]) {
     const title = ts.isCallExpression(test) ? testName(test) : undefined;
+    if (title === mixedSubmenuClose) {
+      const body = test.arguments.find(ts.isArrowFunction).body;
+      edits.push([
+        body.getStart(source) + 1,
+        body.getStart(source) + 1,
+        "let cancelClose = true; const onCloseAttempt = vi.fn();",
+      ]);
+      const child = findAll(test, ts.isJsxSelfClosingElement).find(
+        (node) => text(node.tagName) === "Submenu",
+      );
+      edits.push([
+        child.tagName.end,
+        child.tagName.end,
+        " onOpenChange={(open, details) => { if (!open) { onCloseAttempt(details.reason); if (cancelClose) details.cancel(); } }}",
+      ]);
+    }
     const opensHoverOwner =
       ts.isFunctionDeclaration(test) && test.name?.text === "openAndHoverTrigger";
     if (title === initialTouch) {
@@ -1303,6 +1337,7 @@ function menuKeyboardEdits(source, _path, wanted) {
             filterPopupReturnsBetweenTriggers,
             filterPopupEntersPlainWithKey,
             submenuKeepsTypingOnHover,
+            mixedSubmenuClose,
             filterShowsPointerFocus,
             clearBeforeHighlightObserver,
             filterPopupRtlCloseKey,
@@ -1769,6 +1804,19 @@ function menuKeyboardEdits(source, _path, wanted) {
       ) {
         replace(call, 'dispatchMenuHostKey(trigger, { key: "r", ctrlKey: true }, "keyDown")');
       } else if (name === "user.keyboard" || name === "userEvent.keyboard") {
+        if (title === mixedSubmenuClose && arg.text === "[ArrowLeft]") {
+          const before = call.parent.parent.getStart(source);
+          edits.push([
+            before,
+            before,
+            `await pressMenuKeys("[ArrowLeft]");
+            expect(onCloseAttempt).toHaveBeenCalledWith("list-navigation");
+            expectNativeAttribute(trigger, "data-popup-open", false);
+            expectNativeAttribute(screen.getByRole("menuitem", { name: "First" }), "data-highlighted", true);
+            cancelClose = false;
+          `,
+          ]);
+        }
         if (title === disabledFilterActivation && arg.text === "[ArrowDown][ArrowDown][Enter]") {
           replace(
             call,
@@ -2054,6 +2102,7 @@ module.exports = {
   menuScopingKeyboardCases,
   menuRetainedScopingCases,
   menuSubmenuKeyboardCases,
+  mixedSubmenuClose,
   retainedExternalSubmenu,
   menuSubmenuPointerCases,
   menuItemKeyboardCases,

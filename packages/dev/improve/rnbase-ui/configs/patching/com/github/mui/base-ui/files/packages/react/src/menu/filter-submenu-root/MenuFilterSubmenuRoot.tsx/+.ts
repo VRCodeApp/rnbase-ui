@@ -22,6 +22,32 @@ export default definePatch({
       find("const { store, orientation } = useMenuRootContext();"),
       "\n  const focusScope = React.useContext(NativeOverlayFocusContext);",
     );
+    after(
+      find("const mounted = store.useState('mounted');"),
+      `
+  const open = store.useState('open');
+  const closingParentItem = React.useRef<HTMLElement | null>(null);
+  useIsoLayoutEffect(() => {
+    if (open) {
+      closingParentItem.current = null;
+    }
+  }, [open]);`,
+    );
+    replace(
+      "return getReturnElement() ?? (isHTMLElement(ownTrigger) ? ownTrigger : null);",
+      "return closingParentItem.current ?? getReturnElement() ?? (isMenuFocusTarget(ownTrigger) ? ownTrigger : null);",
+    );
+    after(
+      find("if (!parentVirtualFocus) { item?.focus({ preventScroll: true }); }"),
+      "\n    return item;",
+    );
+    replace(
+      "moveInParent(trigger, event);",
+      `const item = moveInParent(trigger, event);
+      if (!parentVirtualFocus) {
+        closingParentItem.current = item ?? null;
+      }`,
+    );
     replace("activeElement(ownerDocument(trigger))", "trigger");
     replace("const doc = ownerDocument(returnElement);");
     replace(
@@ -38,6 +64,9 @@ export default definePatch({
       "TextInput.State.currentlyFocusedInput() as unknown !== returnElement",
     );
     for (const node of root.findAll({ rule: { pattern: "isHTMLElement($VALUE)" } })) {
+      if (node.text() === "isHTMLElement(ownTrigger)") {
+        continue;
+      }
       edits.push(node.replace(`isMenuFocusTarget(${node.getMatch("VALUE")?.text()})`));
     }
     const trigger = find(

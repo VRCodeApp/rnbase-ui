@@ -40,6 +40,7 @@ const {
   menuScopingKeyboardCases,
   menuRetainedScopingCases,
   menuSubmenuKeyboardCases,
+  mixedSubmenuClose,
   retainedExternalSubmenu,
   menuSubmenuPointerCases,
   menuItemKeyboardCases,
@@ -2227,6 +2228,12 @@ behaviorResiduals.push({
   title: detachedAcrossPopovers,
   remaining:
     "The renderer tests subtree navigation and closure after changing the owning Popover. Physical keyboard delivery and focus in the portaled native subtree still need device evidence.",
+});
+behaviorResiduals.push({
+  file: "src/menu/filter-submenu-root/MenuFilterSubmenuRoot.test.tsx",
+  title: mixedSubmenuClose,
+  remaining:
+    "All filterable and plain parent/submenu combinations run through the native keyboard handlers. Physical key delivery across portals remains a device check.",
 });
 behaviorResiduals.push(
   ...[filterPopupReturnsAfterTap, filterPopupReturnsFromPlain].map((title) => ({

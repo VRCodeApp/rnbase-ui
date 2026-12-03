@@ -29,9 +29,10 @@ export default definePatch({
     after(
       importFrom("../../utils/popups/interactions/useListNavigation"),
       `
-import { isCrossOrientationOpenKey, isMainOrientationKey, isMainOrientationToEndKey } from '../../utils/popups/interactions/useListNavigation';
+import { isCrossOrientationCloseKey, isCrossOrientationOpenKey, isMainOrientationKey, isMainOrientationToEndKey } from '../../utils/popups/interactions/useListNavigation';
 import { getMaxListIndex, getMinListIndex } from '../../internals/composite/listIndex';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
+import { moveHighlightFrom } from '../filter-root/moveHighlightFrom';
 import { stopEvent } from '../../utils/popups/event';`,
     );
     after(
@@ -152,14 +153,33 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
   const popupNavigationKeyDown = useStableCallback((event: React.KeyboardEvent<HTMLElement>) => {
     const native = event.nativeEvent;
     const key = event.key ?? native.key;
-    if (!disabled && !virtualFocus && store.select('open') &&
-        isMainOrientationKey(key, orientation) && !isNativeEventPrevented(event) &&
+    const canNavigate = !disabled && !virtualFocus && store.select('open') && !isNativeEventPrevented(event) &&
         !event.altKey && !native.altKey && !event.ctrlKey && !native.ctrlKey &&
-        !event.metaKey && !native.metaKey && !native.isComposing && native.keyCode !== 229) {
-      const target = event.target as Node;
+        !event.metaKey && !native.metaKey && !native.isComposing && native.keyCode !== 229;
+    const parentMenu = parent.type === 'menu' && parentMenuRootContext?.virtualFocus
+      ? parentMenuRootContext
+      : null;
+    if (canNavigate && parentMenu && isMainOrientationKey(key, parentMenu.orientation) &&
+        isCrossOrientationCloseKey(key, orientation, direction === 'rtl', false)) {
+      const trigger = store.select('activeTriggerElement');
+      listNavigation.floating?.onKeyDown?.(event);
+      if (!store.select('open') && trigger) {
+        // A native portal does not bubble the closing key to its filtered parent.
+        stopEvent(event);
+        moveHighlightFrom(parentMenu.store, trigger, event, {
+          orientation: parentMenu.orientation,
+          rtl: direction === 'rtl',
+          loopFocus: parentMenu.loopFocus,
+          allowEscape: parentMenu.allowEscape && parentMenu.loopFocus,
+        });
+      }
+      return;
+    }
+    if (canNavigate && isMainOrientationKey(key, orientation)) {
+      const target = event.target as Node | null;
       const popup = store.context.popupRef.current;
       const items = store.context.itemDomElements;
-      if (popup && (target === popup || popup.contains?.(target)) &&
+      if (target && popup && (target === popup || popup.contains?.(target)) &&
           !items.current.some((item) => item === target || item?.contains?.(target))) {
         const boundary = isMainOrientationToEndKey(key, orientation, direction === 'rtl')
           ? getMinListIndex
