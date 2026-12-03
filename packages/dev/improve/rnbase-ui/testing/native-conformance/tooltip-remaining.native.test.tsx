@@ -55,7 +55,10 @@ function layout(width: number, height = 40) {
   return fireEvent.layout(screen.getByTestId("positioner", hidden), { x: 0, y: 0, width, height });
 }
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
 
 describe("<Tooltip.Arrow />", () => {
   it("is marked uncentered when it cannot point at the anchor", async () => {
@@ -315,6 +318,7 @@ describe("<Tooltip.Root />", () => {
   });
 
   it("keeps the tooltip open when moving across spaced triggers without a closeDelay", async () => {
+    jest.useFakeTimers();
     const handle = Tooltip.createHandle<number>();
     const onOpenChange = jest.fn();
     await render(
@@ -362,8 +366,11 @@ describe("<Tooltip.Root />", () => {
           pageY: 98,
         },
       });
+      // Move into the next trigger one frame later, within the native hover transit window.
+      await act(() => jest.advanceTimersByTime(16));
       expect(popup).toHaveProp("data-open", "");
       await pointerHover(entering, true);
+      await act(() => jest.advanceTimersByTime(100));
       expect(screen.getByTestId("popup")).toBe(popup);
       expect(popup).toHaveTextContent(`Payload ${index}`);
     }
