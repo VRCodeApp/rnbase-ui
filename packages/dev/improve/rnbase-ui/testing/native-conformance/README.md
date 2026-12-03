@@ -159,9 +159,13 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `f1dfad5d` passed 11,140 renderer tests across 743 suites. The audit matched 10,608 upstream product executions, 524 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `d2fe949a` passed 11,159 renderer tests across 745 suites. The audit matched 10,622 upstream product executions, 529 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,247 upstream declarations, including 8,721 public and 526 private cases. Of these, 6,663 have complete native equivalents and 2,584 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,260 upstream declarations, including 8,733 public and 527 private cases. Of these, 6,666 have complete native equivalents and 2,594 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+On the iPhone simulator the native Select popup previously pivoted 36 points below its top for both options. It now pivots 12 points down for the first option and 60 for the last, matching the selected text. The zero-height and caller-specified pivots stayed stable. The modal tests cover which siblings stay accessible when two overlays share a portal host. The collection Form tests check the server-prepared editor, inherited field name, submitted values and required-state changes. [Select paint measurements](../device/select-origin/README.md) · [Modal accessibility](modal-sibling-exposure.native.test.tsx) · [Collection Form tests](collection-form.native.test.tsx)
+
+On the iPhone simulator, a long press on selectable Drawer text offered Copy for the entire paragraph. The same gesture on an ordinary panel behaved identically. Only the editable control exposed handles for selecting part of the paragraph. The two plain-text range assertions retain their Android device coverage. [iPhone Drawer replay](../device/drawer-ios-text-selection/report.md)
 
 Select now distinguishes a held press released inside the popup from one released on a separate native surface. A portaled Slider label focuses its own thumb even if another host has the same ID. The Android Toast JVM tests cover an F6 cycle that begins and ends with no focused control. The new Dialog and Tooltip tests cover triggers mounted after their popup state changes. [Select release](select-trigger-release.native.test.tsx) · [Toast keyboard replay](toast-f6-no-origin.md) · [Dialog delayed triggers](dialog-delayed-trigger.md) · [Tooltip delayed triggers](tooltip-delayed-triggers.md)
 
@@ -249,7 +253,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          377 |                     495 |
+| Browser-only                             |          364 |                     482 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 The two public declarations still awaiting a renderer replay are DrawerViewport lines 204 and 2150. Both have direct Android evidence. On the retained emulator at `cec2d652`, a held contact preserved the selected word at offsets 6–11 and the system selection handle extended the range to 6–38 with zero Drawer movement. The matched surface drag moved the Drawer 65.35 points. The Jest renderer lacks the stock Text selection range and native handle window used by these assertions. [Drawer selection replay](../device/drawer-android-selection/cec2d652.md)
