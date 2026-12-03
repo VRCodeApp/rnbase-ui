@@ -1,0 +1,170 @@
+{
+  "drawer-hold": {
+    "args": ["longpress", "207", "611", "3600"],
+    "commandStartMs": 1796310845938,
+    "commandEndMs": 1796310850605,
+    "captureWindowMs": [1796310847648, 1796310849673],
+    "result": {
+      "x": 207,
+      "y": 611,
+      "durationMs": 3600,
+      "referenceWidth": 390,
+      "referenceHeight": 844,
+      "message": "Long pressed (207, 611)",
+      "runnerMainThreadBusy": false,
+      "targetKind": "point",
+      "gesture": "longpress"
+    }
+  },
+  "plain-hold": {
+    "args": ["longpress", "207", "611", "3600"],
+    "commandStartMs": 1796310910229,
+    "commandEndMs": 1796310914648,
+    "captureWindowMs": [1796310911937, 1796310914389],
+    "result": {
+      "x": 207,
+      "y": 611,
+      "durationMs": 3600,
+      "referenceWidth": 390,
+      "referenceHeight": 844,
+      "message": "Long pressed (207, 611)",
+      "runnerMainThreadBusy": false,
+      "targetKind": "point",
+      "gesture": "longpress"
+    }
+  },
+  "drawer-word-drag": {
+    "args": ["gesture", "pan", "120", "474", "36", "62", "950", "--hold-ms", "1050"],
+    "commandStartMs": 1796310878980,
+    "commandEndMs": 1796310881808,
+    "captureWindowMs": null,
+    "result": {
+      "kind": "pan",
+      "durationMs": 2000,
+      "pointerCount": 1,
+      "from": {
+        "x": 120,
+        "y": 474
+      },
+      "to": {
+        "x": 156,
+        "y": 536
+      },
+      "gestureEndUptimeMs": 78409483.15358333,
+      "currentUptimeMs": 78409483.58054167,
+      "executionProfile": "timed-pan",
+      "gestureStartUptimeMs": 78407212.19579166,
+      "message": "Panned (120, 474) by (36, 62)",
+      "runnerMainThreadBusy": false,
+      "timing": {
+        "executionProfile": "timed-pan",
+        "gestureDurationMs": 2000
+      }
+    }
+  },
+  "plain-word-drag": {
+    "args": ["gesture", "pan", "120", "474", "36", "62", "950", "--hold-ms", "1050"],
+    "commandStartMs": 1796310933582,
+    "commandEndMs": 1796310936171,
+    "captureWindowMs": null,
+    "result": {
+      "kind": "pan",
+      "durationMs": 2000,
+      "pointerCount": 1,
+      "from": {
+        "x": 120,
+        "y": 474
+      },
+      "to": {
+        "x": 156,
+        "y": 536
+      },
+      "gestureStartUptimeMs": 78461596.29991667,
+      "executionProfile": "timed-pan",
+      "gestureEndUptimeMs": 78463871.59679167,
+      "currentUptimeMs": 78463871.86691667,
+      "message": "Panned (120, 474) by (36, 62)",
+      "runnerMainThreadBusy": false,
+      "timing": {
+        "executionProfile": "timed-pan",
+        "gestureDurationMs": 2000
+      }
+    }
+  },
+  "editor-double": {
+    "args": ["press", "133", "690", "--double-tap"],
+    "commandStartMs": 1796310941294,
+    "commandEndMs": 1796310942059,
+    "captureWindowMs": null,
+    "result": {
+      "x": 133,
+      "y": 690,
+      "completedSteps": 1,
+      "sequenceOrientation": 1,
+      "message": "Tapped (133, 690)",
+      "referenceWidth": 390,
+      "referenceHeight": 844,
+      "runnerMainThreadBusy": false,
+      "doubleTap": true,
+      "targetKind": "point"
+    }
+  },
+  "editor-handle": {
+    "args": ["gesture", "pan", "167", "707", "93", "-17", "950"],
+    "commandStartMs": 1796310944690,
+    "commandEndMs": 1796310946468,
+    "captureWindowMs": null,
+    "result": {
+      "kind": "pan",
+      "durationMs": 950,
+      "pointerCount": 1,
+      "from": {
+        "x": 167,
+        "y": 707
+      },
+      "to": {
+        "x": 260,
+        "y": 690
+      },
+      "runnerMainThreadBusy": false,
+      "message": "Panned (167, 707) by (93, -17)",
+      "currentUptimeMs": 78474144.53425,
+      "gestureStartUptimeMs": 78472910.03258334,
+      "gestureEndUptimeMs": 78474144.08658335,
+      "executionProfile": "timed-pan",
+      "timing": {
+        "executionProfile": "timed-pan",
+        "gestureDurationMs": 950
+      }
+    }
+  },
+  "drawer-swipe": {
+    "args": ["gesture", "pan", "207", "611", "0", "110", "3200"],
+    "commandStartMs": 1796310953281,
+    "commandEndMs": 1796310957255,
+    "captureWindowMs": [1796310954988, 1796310957144],
+    "result": {
+      "kind": "pan",
+      "durationMs": 3200,
+      "pointerCount": 1,
+      "from": {
+        "x": 207,
+        "y": 611
+      },
+      "to": {
+        "x": 207,
+        "y": 721
+      },
+      "currentUptimeMs": 78484649.99570835,
+      "executionProfile": "timed-pan",
+      "runnerMainThreadBusy": false,
+      "message": "Panned (207, 611) by (0, 110)",
+      "gestureStartUptimeMs": 78481183.464125,
+      "gestureEndUptimeMs": 78484649.30354166,
+      "timing": {
+        "executionProfile": "timed-pan",
+        "gestureDurationMs": 3200
+      }
+    }
+  }
+}
