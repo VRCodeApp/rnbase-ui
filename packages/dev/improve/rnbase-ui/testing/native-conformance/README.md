@@ -22,7 +22,7 @@ RNBASE_UTILS_RUNTIME_REPORT_FILE=/tmp/rnbase-utils-jest.json vp run --no-cache t
 
 The utility inventory covers 183 original rows in 27 files. Each row records the pinned declaration and its exact test title, including parameter expansions. The result report adds the native test outcome. Utility counts are independent of the React inventory below.
 
-The audited replay passes 160 rows across 24 suites, including seven partial replays. The other 23 rows cover HTML forms, Shadow DOM, and browser geometry and focus.
+The audited replay passes 162 rows across 25 suites, including nine partial replays. Two cases exercise React Native’s event dispatcher. A parent listener sees the child at the start of the composed path. After dispatch the path is empty and the utility still returns the original target. The fixture supplies the parent relationship. The 21 open rows cover HTML forms, Shadow DOM ancestry and selectors, and browser geometry and focus.
 
 The StoreInspector replay checks the circular-reference label for a store reached through a Map. The inline native development panel reads live store and handle updates, labels repeated objects as shared references, and summarizes native host handles. The browser inspector uses a separate window with drag and resize controls.
 

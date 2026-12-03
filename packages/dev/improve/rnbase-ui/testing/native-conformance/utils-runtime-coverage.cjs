@@ -8,6 +8,7 @@ const replay = [
   "formatNumber.test.ts",
   "getReactElementRef.test.tsx",
   "mergeCleanups.test.ts",
+  "shadowDom.test.ts",
   "store/Store.test.ts",
   "store/StoreInspector.test.tsx",
   "store/createSelector.test.ts",
@@ -28,8 +29,6 @@ const replay = [
 const open = {
   "getDefaultFormSubmitter.test.ts":
     "Requires DOM form ownership, form.elements ordering and HTML submit controls.",
-  "shadowDom.test.ts":
-    "Requires DOM ancestry, composed event paths, selector validation and ShadowRoot slotting.",
   "visuallyHidden.test.tsx":
     "Requires CSS scrollWidth/clientWidth, page scrollY after HTML input focus, or getBoundingClientRect at the viewport edge.",
 };
@@ -40,6 +39,35 @@ const legacyServer =
   "Runs the original fallback branch with React 17 capabilities simulated on React 19. Execution on React 17 remains open.";
 
 const exceptions = {
+  "shadowDom.test.ts": {
+    "shadow DOM utilities › closest › finds an ancestor across nested shadow roots from a non-Element node":
+      {
+        open: "Requires nested ShadowRoots, a DOM text node and selector matching.",
+      },
+    "shadow DOM utilities › closest › follows the composed tree through slots": {
+      open: "Requires a slotted DOM element and ShadowRoot ancestry.",
+    },
+    "shadow DOM utilities › closest › returns null for a detached node instead of falling back to the document element":
+      {
+        open: "Requires a detached Element and a CSS selector matching the document root.",
+      },
+    "shadow DOM utilities › closest › preserves native selector validation": {
+      open: "Requires a browser Element that validates CSS selectors.",
+    },
+    "shadow DOM utilities › closest › finds an interactive ancestor outside a composed event target shadow root":
+      {
+        open: "Requires pointer dispatch across a ShadowRoot and selector matching on its outer host.",
+      },
+    "shadow DOM utilities › getTarget › returns the composed-path target while the event is being dispatched":
+      {
+        partial:
+          "Uses React Native's event dispatcher with a supplied parent relationship. Browser element dispatch remains open.",
+      },
+    "shadow DOM utilities › getTarget › falls back to `target` once dispatch has completed": {
+      partial:
+        "Uses React Native's event dispatcher and its cleared composed path. Browser element dispatch remains open.",
+    },
+  },
   "hydration.test.tsx": {
     "hydration › React 17 paths › never reports hydrated on the server": { partial: legacyServer },
     "hydration › React 17 paths › reports hydrating while rendering on the server": {
