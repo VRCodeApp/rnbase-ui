@@ -1,0 +1,154 @@
+import * as React from "react";
+import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
+import type { PointerEvent } from "react-native";
+
+jest.unmock("react-native/Libraries/Components/View/View");
+jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
+jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
+jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
+  jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
+);
+
+const fabric = createFabricHarness();
+const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+registry.setRuntimeConfigProvider(() => ({ native: false, verify: false }));
+const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
+const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { View } = require("react-native") as typeof import("react-native");
+const surface = 1;
+
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+});
+
+async function mount() {
+  const close = jest.fn();
+  const stopped = jest.fn((event: PointerEvent) => {
+    event.stopPropagation();
+    return event.nativeEvent;
+  });
+  const stopKey = jest.fn((event: { stopPropagation(): void }) => event.stopPropagation());
+  await React.act(async () => {
+    fabric.renderer.render(
+      <PortalHost>
+        <View onPointerDown={stopped} onKeyDown={stopKey}>
+          <View testID="outside" />
+          <View testID="other" />
+          <View testID="prevent-down" onPointerDown={(event) => event.preventDefault()} />
+          <View testID="prevent-up" onPointerUp={(event) => event.preventDefault()} />
+          <View testID="prevent-click" onClick={(event) => event.preventDefault()} />
+        </View>
+        <Dialog.Root
+          defaultOpen
+          modal={false}
+          onOpenChange={(open, details) => {
+            if (!open) close("parent", details.reason, details.event);
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Popup testID="parent">
+              <View testID="parent-inside" />
+              <Dialog.Root
+                defaultOpen
+                modal={false}
+                onOpenChange={(open, details) => {
+                  if (!open) close("child", details.reason, details.event);
+                }}
+              >
+                <Dialog.Portal>
+                  <Dialog.Popup testID="child" />
+                </Dialog.Portal>
+              </Dialog.Root>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </PortalHost>,
+      surface,
+      null,
+      true,
+    );
+  });
+  expect(fabric.find(surface, "parent")).toBeDefined();
+  expect(fabric.find(surface, "child")).toBeDefined();
+  return { close, stopped, stopKey };
+}
+
+function phase(id: string, type: string, pointerId = 1, button = 0) {
+  return fabric.dispatch(surface, id, type, {
+    pointerId,
+    button,
+    pointerType: "mouse",
+    buttons: type === "topPointerDown" ? 1 << button : 0,
+  });
+}
+
+async function click(id: string, pointerId = 1, button = 0) {
+  await phase(id, "topPointerDown", pointerId, button);
+  await phase(id, "topPointerUp", pointerId, button);
+  await phase(id, "topClick", pointerId, button);
+}
+
+describe("useDismiss", () => {
+  describe("prop: capture", () => {
+    describe("prop: capture.outsidePress", () => {
+      it("when true", async () => {
+        const { close, stopped } = await mount();
+        await click("parent-inside");
+        expect(close.mock.calls.map(([id, reason]) => [id, reason])).toEqual([
+          ["child", "outside-press"],
+        ]);
+        expect(fabric.find(surface, "child")).toBeUndefined();
+        expect(fabric.find(surface, "parent")).toBeDefined();
+        await click("outside", 2);
+        expect(stopped).toHaveBeenCalledTimes(1);
+        expect(close).toHaveBeenCalledTimes(2);
+        expect(close.mock.lastCall?.slice(0, 2)).toEqual(["parent", "outside-press"]);
+        expect(close.mock.lastCall?.[2]).toBe(stopped.mock.results[0]?.value);
+        expect(fabric.find(surface, "parent")).toBeUndefined();
+      });
+    });
+
+    describe("prop: capture.escapeKey", () => {
+      it("when false", async () => {
+        const { close, stopKey } = await mount();
+        const key = (id: string) => fabric.dispatch(surface, id, "topKeyDown", { key: "Escape" });
+        await key("outside");
+        expect(stopKey).toHaveBeenCalledTimes(1);
+        expect(close).not.toHaveBeenCalled();
+        await key("child");
+        expect(close.mock.calls.map(([id, reason]) => [id, reason])).toEqual([
+          ["child", "escape-key"],
+        ]);
+        expect(fabric.find(surface, "child")).toBeUndefined();
+        expect(fabric.find(surface, "parent")).toBeDefined();
+        await key("parent");
+        expect(close.mock.calls.map(([id, reason]) => [id, reason])).toEqual([
+          ["child", "escape-key"],
+          ["parent", "escape-key"],
+        ]);
+        expect(fabric.find(surface, "parent")).toBeUndefined();
+      });
+    });
+  });
+});
+
+it("keeps the layer open for canceled, secondary and retargeted stopped presses", async () => {
+  const { close } = await mount();
+  await click("parent-inside");
+  close.mockClear();
+  for (const target of ["prevent-down", "prevent-up", "prevent-click"]) await click(target);
+  await click("outside", 2, 2);
+  await phase("outside", "topPointerDown");
+  await phase("other", "topPointerUp");
+  await phase("outside", "topClick");
+  await phase("outside", "topPointerDown");
+  await phase("outside", "topPointerCancel");
+  await phase("outside", "topClick");
+  expect(close).not.toHaveBeenCalled();
+  expect(fabric.find(surface, "parent")).toBeDefined();
+  await click("outside", 3);
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(fabric.find(surface, "parent")).toBeUndefined();
+});
