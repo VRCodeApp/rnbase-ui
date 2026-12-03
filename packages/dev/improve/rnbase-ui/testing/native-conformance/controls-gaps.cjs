@@ -47,9 +47,27 @@ const behaviorGaps = [
   ),
   ...gaps(
     "number-field/root/NumberFieldRoot.test.tsx",
-    / › hidden input › .*autofill/,
+    / › hidden input › validates the autofilled value even when the change is canceled$/,
     "Native input edits deliver text without a distinct autofill event; numeric normalization, cancellation and validation from autofill still need a platform-level check.",
     "unported-behavior",
+  ),
+  ...gaps(
+    "number-field/input/NumberFieldInput.test.tsx",
+    /warns in development when clipboard text cannot be read|warns without an owner stack when React cannot provide one|reports an unchanged value once when a paste event carries no clipboard data/,
+    "Requires clipboard provenance or clipboard-read errors. Core React Native TextInput receives the resulting text after a platform clipboard operation.",
+    unported,
+  ),
+  ...gaps(
+    "number-field/root/NumberFieldRoot.test.tsx",
+    /includes the reason for wheel scrubbing/,
+    "Requires a wheel event on TextInput and a way to prevent native wheel scrolling.",
+    unported,
+  ),
+  ...gaps(
+    "number-field/root/NumberFieldRoot.test.tsx",
+    /keeps the caret just after the pasted text/,
+    "Requires a platform clipboard selection replacement and verification of the resulting native selection range.",
+    unported,
   ),
   ...gaps(
     "checkbox/root/CheckboxRoot.test.tsx",
@@ -224,20 +242,8 @@ const behaviorGaps = [
   ),
   ...gaps(
     "number-field/utils/parse.test.ts",
-    /returns the number locale details|accepts a digit from every supported numeral system|rejects non-digit characters/,
-    "Directly inspects private locale metadata or the numeral classifier. Public input also applies format-specific character allowances.",
-    unported,
-  ),
-  ...gaps(
-    "number-field/utils/parse.test.ts",
-    /reads back formatted values with and without a typed minus sign/,
-    "The full locale and format round-trip table still needs a public-input fixture that accounts for the field's character filter.",
-    unported,
-  ),
-  ...gaps(
-    "number-field/utils/parse.test.ts",
-    /parses percentages by default|parses percentages with (Arabic|Han) numerals|parses scientific notation percentages|parses fullwidth digits and punctuation|parses Persian digits$|parses permille values|strips bidi\/control characters|parses scientific notation permille values|handles additional percent symbol variants|does not rescale a unit whose label contains a percent sign|treats bidi\/format controls as ignorable in the middle of input/,
-    "One or more exact input strings are rejected by the public field's format-specific character filter before the private parser runs.",
+    /returns the number locale details/,
+    "Directly inspects private locale metadata that the public TextInput does not expose.",
     unported,
   ),
   ...gaps(

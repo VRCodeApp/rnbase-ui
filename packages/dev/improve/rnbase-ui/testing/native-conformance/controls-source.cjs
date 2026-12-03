@@ -125,9 +125,96 @@ function numberFieldTextEdits(_source, _file, wanted, handled) {
 }
 
 function numberParseEdits(source, file, wanted) {
-  return controlVectorEdits(source, file, wanted, {
-    parseNumber: "readNumberFieldValue",
-  });
+  const tests = Array.from(wanted);
+  const findTest = (prefix) => tests.find((test) => test.arguments[0].text.startsWith(prefix));
+  const roundTrip = findTest("reads back formatted values");
+  const akan = findTest("strips a label that contains a shorter label");
+  const arabic = findTest("parses a number with Arabic numerals");
+  const custom = new Set([roundTrip, akan, arabic]);
+  const edits = controlVectorEdits(
+    source,
+    file,
+    tests.filter((test) => !custom.has(test)),
+    {
+      parseNumber: "readNumberFieldValue",
+      isNumeralChar: "canReadNumberFieldDigit",
+    },
+  );
+  for (const test of tests) {
+    if (isCallOf(test.expression, "it.skipIf")) edits.push(replace(test.expression, "it"));
+  }
+  if (arabic) {
+    const callback = arabic.arguments[1];
+    const [skip] = callback.body.statements;
+    const [parse] = findAll(callback, (node) => isCallOf(node, "parseNumber"));
+    if (skip.getText() !== "skip();" || !parse)
+      throw new Error(`Expected the Arabic fixture in ${file}`);
+    edits.push(
+      [callback.getStart(), callback.getStart(), "async "],
+      replace(callback.parameters[0], ""),
+      replace(skip, ""),
+      replace(parse.expression, "await readNumberFieldValue"),
+    );
+  }
+  if (roundTrip || akan) {
+    edits.push(
+      importFixture(source, 'import { readNumberFieldValues } from "../controls-fixture.jsx";'),
+    );
+  }
+  if (akan) {
+    const callback = akan.arguments[1];
+    const [parse] = findAll(callback, (node) => isCallOf(node, "parseNumber"));
+    const map = parse.parent.parent;
+    if (!ts.isCallExpression(map) || map.expression.name?.text !== "map") {
+      throw new Error(`Expected the Akan formatter vectors in ${file}`);
+    }
+    edits.push(
+      [callback.getStart(), callback.getStart(), "async "],
+      replace(
+        map,
+        `await readNumberFieldValues(${map.expression.getText()}((value) => ${parse.arguments[0].getText()}), ${parse.arguments[1].getText()}, ${parse.arguments[2].getText()})`,
+      ),
+    );
+  }
+  if (!roundTrip) return edits;
+  const loops = findAll(
+    roundTrip,
+    (node) =>
+      ts.isCallExpression(node) &&
+      /^(FORMATS|VALUES|inputs)\.forEach$/.test(callName(node.expression)),
+  );
+  if (loops.length !== 3) throw new Error(`Expected three formatter round-trip loops in ${file}`);
+  const [formats, values, inputs] = loops;
+  const callback = roundTrip.arguments[1];
+  const formatStart = values.getStart();
+  const formatEnd = values.parent.getEnd();
+  const check = inputs.arguments[0];
+  const parse = findAll(
+    check,
+    (node) => ts.isCallExpression(node) && callName(node.expression) === "parseNumber",
+  );
+  if (parse.length !== 1) throw new Error(`Expected one formatter round-trip assertion in ${file}`);
+
+  edits.push(
+    [callback.getStart(), callback.getStart(), "async "],
+    [callback.getEnd(), callback.getEnd(), ", 90_000"],
+    replace(formats.expression, "await forEachControlVector"),
+    [formats.arguments[0].getStart(), formats.arguments[0].getStart(), "FORMATS, async "],
+    [formatStart, formatStart, "const checks = [];\n"],
+    replace(inputs, "checks.push(...inputs)"),
+    [
+      formatEnd,
+      formatEnd,
+      `
+      const parsedValues = await readNumberFieldValues(checks.map(([text]) => text), locale, format);
+      checks.forEach(([input, number], index) => ${check.body.getText().replace(parse[0].getText(), "parsedValues[index]")});`,
+    ],
+  );
+  return edits;
+}
+
+function isCallOf(node, name) {
+  return ts.isCallExpression(node) && callName(node.expression) === name;
 }
 
 function numberValidationEdits(source, file, wanted) {

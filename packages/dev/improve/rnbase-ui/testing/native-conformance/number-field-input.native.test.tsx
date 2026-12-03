@@ -134,6 +134,39 @@ describe("<NumberField />", () => {
   });
 
   describe("pasting at the caret", () => {
+    it("inserts pasted text at the caret instead of replacing the whole value", async () => {
+      const onValueChange = jest.fn();
+      await render(
+        <NumberField.Root defaultValue={123} onValueChange={onValueChange}>
+          <NumberField.Input testID="number" />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      await fireEvent(input, "focus", { nativeEvent: {} });
+      await fireEvent(input, "selectionChange", {
+        nativeEvent: { selection: { start: 3, end: 3 } },
+      });
+      // The OS applies the clipboard edit before sending the full text to TextInput.
+      await fireEvent(input, "change", textEdit("1235"));
+      expect(input).toHaveDisplayValue("1235");
+      expect(onValueChange.mock.lastCall?.[0]).toBe(1235);
+    });
+
+    it("replaces the selected range when pasting over a selection", async () => {
+      await render(
+        <NumberField.Root defaultValue={123}>
+          <NumberField.Input testID="number" />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("number");
+      await fireEvent(input, "focus", { nativeEvent: {} });
+      await fireEvent(input, "selectionChange", {
+        nativeEvent: { selection: { start: 1, end: 2 } },
+      });
+      await fireEvent(input, "change", textEdit("193"));
+      expect(input).toHaveDisplayValue("193");
+    });
+
     it("ignores a paste that does not parse to a number", async () => {
       const onValueChange = jest.fn();
       await render(

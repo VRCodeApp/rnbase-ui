@@ -35,6 +35,7 @@ function QuantityForm({
       {field ? (
         <Field.Root name="quantity">
           {numberField}
+          <Field.Error match="valueMissing">Required</Field.Error>
           <Field.Error match="stepMismatch">Step mismatch</Field.Error>
           <Field.Error match="rangeOverflow">Too large</Field.Error>
         </Field.Root>
@@ -47,6 +48,65 @@ function QuantityForm({
 }
 
 describe("<NumberField />", () => {
+  describe("prop: required", () => {
+    it("should mark the input as required", async () => {
+      const onFormSubmit = jest.fn();
+      await render(<QuantityForm required field onFormSubmit={onFormSubmit} />);
+      expect(screen.getByTestId("number")).toHaveProp("required", true);
+      await submit();
+      expect(screen.getByText("Required")).toBeOnTheScreen();
+      expect(onFormSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("prop: name", () => {
+    it("should set the name attribute on the hidden input", async () => {
+      const onFormSubmit = jest.fn();
+      await render(<QuantityForm name="test" defaultValue={5} onFormSubmit={onFormSubmit} />);
+      await submit();
+      expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ test: 5 });
+    });
+
+    it("marks the hidden input readOnly when the field is readOnly", async () => {
+      const onFormSubmit = jest.fn();
+      const onValueChange = jest.fn();
+      await render(
+        <QuantityForm
+          name="test"
+          defaultValue={5}
+          readOnly
+          onValueChange={onValueChange}
+          onFormSubmit={onFormSubmit}
+        />,
+      );
+      expect(screen.getByTestId("number")).toHaveProp("editable", false);
+      await act(() => screen.getByTestId("number").props.onChange({ nativeEvent: { text: "7" } }));
+      expect(onValueChange).not.toHaveBeenCalled();
+      await submit();
+      expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ test: 5 });
+    });
+  });
+
+  describe("hidden input", () => {
+    it("clears the value when autofill empties the hidden input", async () => {
+      const onValueChange = jest.fn();
+      await render(
+        <QuantityForm defaultValue={5} onValueChange={onValueChange} onFormSubmit={jest.fn()} />,
+      );
+      await typeNumber("");
+      expect(screen.getByTestId("number")).toHaveDisplayValue("");
+      expect(onValueChange.mock.lastCall?.[0]).toBe(null);
+    });
+
+    it("applies an autofilled value to the visible input", async () => {
+      const onValueChange = jest.fn();
+      await render(<QuantityForm onValueChange={onValueChange} onFormSubmit={jest.fn()} />);
+      await typeNumber("7");
+      expect(screen.getByTestId("number")).toHaveDisplayValue("7");
+      expect(onValueChange.mock.lastCall?.[0]).toBe(7);
+    });
+  });
+
   it("blocks submission when step mismatch occurs", async () => {
     const onFormSubmit = jest.fn();
     await render(<QuantityForm min={0} step={0.1} field onFormSubmit={onFormSubmit} />);

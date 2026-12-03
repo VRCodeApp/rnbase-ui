@@ -1,6 +1,6 @@
 import * as React from "react";
 import { StyleSheet } from "react-native";
-import { fireEvent, render, screen, within } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { NumberField } from "@rnbase-ui/react/number-field";
 import { OTPField } from "@rnbase-ui/react/otp-field";
 import { Slider } from "@rnbase-ui/react/slider";
@@ -16,6 +16,41 @@ export async function readNumberFieldValue(text, locale, format) {
     const input = field.getByTestId("number");
     await nativeChangeText(input, text);
     return input.props.accessibilityValue.now ?? null;
+  } finally {
+    await field.unmount();
+  }
+}
+
+export async function canReadNumberFieldDigit(text) {
+  return (await readNumberFieldValue(text)) !== null;
+}
+
+export async function readNumberFieldValues(texts, locale, format) {
+  let value;
+  const field = await render(
+    <NumberField.Root
+      locale={locale}
+      format={format}
+      allowOutOfRange
+      onValueChange={(next) => {
+        value = next;
+      }}
+    >
+      <NumberField.Input testID="number" />
+    </NumberField.Root>,
+  );
+  try {
+    const input = field.getByTestId("number");
+    let parsed;
+    await act(() => {
+      // Deliver the independent vectors in one batch to avoid remounting the input for each.
+      parsed = texts.map((text, index) => {
+        value = null;
+        input.props.onChange({ nativeEvent: { text, eventCount: index + 1 } });
+        return value;
+      });
+    });
+    return parsed;
   } finally {
     await field.unmount();
   }

@@ -771,6 +771,23 @@ const behaviorCases = {
     lowerBrowserGuards: true,
     only: [
       "NumberField parse › parseNumber › parses a number",
+      "NumberField parse › parseNumber › parses a number with Arabic numerals",
+      "NumberField parse › parseNumber › parses percentages by default",
+      "NumberField parse › parseNumber › parses percentages with Arabic numerals",
+      "NumberField parse › parseNumber › parses percentages with Han numerals",
+      "NumberField parse › parseNumber › parses scientific notation percentages",
+      "NumberField parse › parseNumber › parses fullwidth digits and punctuation",
+      "NumberField parse › parseNumber › parses Persian digits",
+      "NumberField parse › parseNumber › parses permille values",
+      "NumberField parse › parseNumber › strips bidi/control characters",
+      "NumberField parse › parseNumber › parses scientific notation permille values",
+      "NumberField parse › parseNumber › handles additional percent symbol variants",
+      "NumberField parse › parseNumber › does not rescale a unit whose label contains a percent sign",
+      "NumberField parse › parseNumber › treats bidi/format controls as ignorable in the middle of input",
+      "NumberField parse › formatter round trip › reads back formatted values with and without a typed minus sign ($name)",
+      "NumberField parse › parseNumber › does not read a hyphen inside a unit label as a minus sign",
+      "NumberField parse › parseNumber › strips a label that contains a shorter label of the same format",
+      "NumberField parse › parseNumber › strips a label that contains a format control character",
       "NumberField parse › parseNumber › returns null for an invalid number",
       "NumberField parse › parseNumber › returns null for Infinity-like inputs",
       "NumberField parse › parseNumber › returns null when parsing overflows to Infinity",
@@ -830,6 +847,8 @@ const behaviorCases = {
       "NumberField parse › parseNumber › maps the full Arabic-Indic digit range",
       "NumberField parse › parseNumber › maps the full Han digit range",
       "NumberField parse › parseNumber › maps both Han zero forms to 0",
+      "NumberField parse › isNumeralChar › accepts a digit from every supported numeral system",
+      "NumberField parse › isNumeralChar › rejects non-digit characters",
     ],
   },
   "otp-field/input/OTPFieldInput.test.tsx": {
@@ -1440,8 +1459,15 @@ const dedicatedCases = {
       "<NumberField /> › pasting › should not allow pasting an invalid number",
       "<NumberField /> › pasting at the caret › ignores a paste that does not parse to a number",
       "<NumberField /> › pasting at the caret › does not paste into a readOnly field",
+      "<NumberField /> › pasting at the caret › inserts pasted text at the caret instead of replacing the whole value",
+      "<NumberField /> › pasting at the caret › replaces the selected range when pasting over a selection",
     ],
     "number-field-form.native.test.tsx": [
+      "<NumberField /> › prop: required › should mark the input as required",
+      "<NumberField /> › prop: name › should set the name attribute on the hidden input",
+      "<NumberField /> › prop: name › marks the hidden input readOnly when the field is readOnly",
+      "<NumberField /> › hidden input › clears the value when autofill empties the hidden input",
+      "<NumberField /> › hidden input › applies an autofilled value to the visible input",
       "<NumberField /> › Field › Field.Label",
       "<NumberField /> › Form › should handle browser autofill",
       "<NumberField /> › Form › validates the parsed number when handling browser autofill",
@@ -1782,7 +1808,7 @@ const behaviorResiduals = [
     ],
     [
       "blocks percent and permille symbols on keydown when not formatted as percent",
-      "Checks rejection of both symbols when TextInput delivers the resulting text. React Native has separate key notification and text edit events, so browser keydown cancellation remains unverified.",
+      "Checks both delivered key cancellations and rejection of the subsequent TextInput edits. Physical keyboard event ordering remains unverified.",
     ],
     [
       "allows space key when locale uses space-like grouping (pl-PL)",
@@ -1793,6 +1819,76 @@ const behaviorResiduals = [
     title: "<NumberField.Input /> › " + title,
     remaining,
   })),
+  ...[
+    "allows parentheses on keydown only for accounting formats that accept negatives ($name)",
+    "applies locale-aware decimal/group gating (de-DE)",
+    "single sign character › blocks a second minus sign when the existing one is not selected",
+    "single sign character › allows a minus sign that replaces the selected existing sign",
+    "single sign character › allows a minus sign when the whole value is selected",
+    "focus selection › keeps the selection the browser set when focus moves into the input",
+  ].map((title) => ({
+    file: "src/number-field/input/NumberFieldInput.test.tsx",
+    title: "<NumberField.Input /> › " + title,
+    remaining:
+      "The fixture delivers native key, selection, and edit events to TextInput. Physical keyboard and selection delivery remain unverified.",
+  })),
+  ...[
+    [
+      "integration: exotic inputs and IME › allows composition key events (IME) without preventing default",
+      "Checks delivered composition metadata. Physical IME event delivery and ordering remain unverified.",
+    ],
+    [
+      "prop: largeStep › should not use the `largeStep` prop if no longer holding the shift key",
+      "Checks two shifted pointer payloads and the next unshifted payload. Modifier delivery from a physical mouse remains unverified.",
+    ],
+    ...[
+      "hidden input › clears the value when autofill empties the hidden input",
+      "hidden input › applies an autofilled value to the visible input",
+    ].map((title) => [
+      title,
+      "Checks native TextInput replacement and the value callback. OS autofill delivery remains unverified.",
+    ]),
+    ...[
+      "pasting at the caret › inserts pasted text at the caret instead of replacing the whole value",
+      "pasting at the caret › replaces the selected range when pasting over a selection",
+    ].map((title) => [
+      title,
+      "Checks the TextInput edit payload that follows the splice. The platform clipboard and caret movement remain unverified.",
+    ]),
+  ].map(([title, remaining]) => ({
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    title: "<NumberField /> › " + title,
+    remaining,
+  })),
+  ...[
+    [
+      "increment/NumberFieldIncrement.test.tsx",
+      "<NumberField.Increment /> › press and hold › stops the hold on release when an ancestor stops pointerup propagation",
+      "Checks responder release when the ancestor handles pointerup. Physical pointer propagation remains unverified.",
+    ],
+    [
+      "increment/NumberFieldIncrement.test.tsx",
+      "<NumberField.Increment /> › places the caret at the end of the input when a mouse press focuses it",
+      "Checks the focus and selection commands sent to TextInput. Physical focus and caret behavior remain unverified.",
+    ],
+    [
+      "root/useNumberFieldStepperButton.test.tsx",
+      "useNumberFieldStepperButton › <$name /> › press and hold › removes the global release listener when unmounted during a hold",
+      "Checks cancellation of the specific native hold timer during unmount. The browser installs a separate global release listener.",
+    ],
+    [
+      "scrub-area/NumberFieldScrubArea.test.tsx",
+      "<NumberField.ScrubArea /> › pointerdown guards › keeps a selection the consumer sets in onFocus when a mouse press focuses the input",
+      "Checks command order and a delivered focus event. Physical focus and caret behavior remain unverified.",
+    ],
+    ...["accepts a digit from every supported numeral system", "rejects non-digit characters"].map(
+      (title) => [
+        "utils/parse.test.ts",
+        "NumberField parse › isNumeralChar › " + title,
+        "Checks each original vector through the public TextInput's numeric result. The private classifier's direct return value lies outside that interface.",
+      ],
+    ),
+  ].map(([path, title, remaining]) => ({ file: "src/number-field/" + path, title, remaining })),
   ...[
     [
       "typing behavior (parseable changes) › allows typing a decimal while replacing a selection",
