@@ -22,7 +22,11 @@ RNBASE_UTILS_RUNTIME_REPORT_FILE=/tmp/rnbase-utils-jest.json vp run --no-cache t
 
 The utility inventory covers 183 original rows in 27 files. Each row records the pinned declaration and its exact test title, including parameter expansions. The result report adds the native test outcome. Utility counts are independent of the React inventory below.
 
-The audited replay passes 153 rows across 23 suites, including three partial replays. The other 30 rows retain their original titles and open reasons. The three partial replays check IDs on native mounts. The corresponding upstream cases also hydrate server HTML. Six server-only rows remain open, alongside the HTML form, Shadow DOM, browser geometry and focus, and web StoreInspector cases.
+The audited replay passes 159 rows across 23 suites, including seven partial replays. The inventory gives an open reason for each of the other 24 rows. These cover HTML forms, Shadow DOM, browser geometry and focus, and the web StoreInspector's circular-reference label. The native StoreInspector renders null.
+
+The hydration cases use the same React server dispatcher as the [native server boundary fixture](native-server-boundaries.native.test.tsx). The current client-only mount starts with `useIsHydrating() === false`. The simulated React 17 fallback starts with `true` and settles to `false` after the mount effect. On the server, both paths report hydrating and return false from `useIsHydrated`.
+
+The ID cases check a caller-supplied or generated ID in server markup and the corresponding props on a fresh native mount. The simulated React 17 fallback has no ID in server markup or on the first native render, then assigns one after mount. The inventory records partial coverage for same-tree Fabric hydration and for standalone server assertions that name a React version unavailable in the installed lane.
 
 The React fixtures keep the original synchronous `act` batching, Strict Mode warning counts, and cleanup assertions. ID associations use rendered `nativeID` and `accessibilityLabelledBy` props. The legacy ID and hydration cases simulate React 17 capabilities under the installed React version. The animation frame fixture checks that canceling twice still delivers the second callback exactly once. It also checks native cancellation of the released frame and ignores its stale delivery.
 

@@ -5,6 +5,10 @@ function replace(text, original, replacement, count = 1) {
   return text.replaceAll(original, replacement);
 }
 
+const serverImports = `import { Text } from "react-native";
+import { renderToStaticMarkup } from "react-dom/server";
+`;
+
 function idSource(file, text) {
   const legacy = file === "useId.react17.test.tsx";
   if (legacy) {
@@ -20,29 +24,77 @@ function idSource(file, text) {
     );
     text = replace(
       text,
+      "function TestComponent({ id: idProp, prefix }: TestComponentProps)",
+      "function TestComponent({ id: idProp, prefix, server }: TestComponentProps)",
+    );
+    text = replace(
+      text,
       "    const { hydrate } = renderToString(<TestComponent />);\n\n    renderedIds = [];\n\n    hydrate();",
-      "    renderedIds = [];\n\n    render(<TestComponent />);",
+      `    expect(renderToStaticMarkup(<TestComponent server />)).toBe('<span></span>');
+    expect(lastRenderedId()).toBeUndefined();
+
+    renderedIds = [];
+
+    render(<TestComponent />);`,
     );
     text = replace(
       text,
       "    // The server emits no id, so generating the fallback any earlier than the passive\n    // effect would put an id on the first client pass and mismatch the markup.",
-      "    // Observe the native render before the mount effect installs the generated ID.",
+      "    // A fresh native mount also waits for the passive effect to install the fallback ID.",
+    );
+    text = replace(
+      text,
+      `    renderToString(<TestComponent />);
+
+    expect(lastRenderedId()).toBe(undefined);
+    expect(screen.getByTestId('target')).not.toHaveAttribute('id');`,
+      `    const markup = renderToStaticMarkup(<TestComponent server />);
+
+    expect(lastRenderedId()).toBe(undefined);
+    expect(markup).toBe('<span></span>');`,
     );
   } else {
     text = replace(
       text,
+      "function TestComponent({ id: idProp }: TestComponentProps)",
+      "function TestComponent({ id: idProp, server }: TestComponentProps)",
+      2,
+    );
+    text = replace(
+      text,
       '    const { hydrate } = renderToString(<TestComponent id="some-id" />);\n    const { setProps } = hydrate();',
-      '    const { setProps } = render(<TestComponent id="some-id" />);',
+      `    expect(renderToStaticMarkup(<TestComponent id="some-id" server />)).toBe('<span id="some-id"></span>');
+    const { setProps } = render(<TestComponent id="some-id" />);`,
     );
     text = replace(
       text,
       "    const { hydrate } = renderToString(<TestComponent />);\n    const { setProps } = hydrate();",
-      "    const { setProps } = render(<TestComponent />);",
+      `    expect(renderToStaticMarkup(<TestComponent server />)).toMatch(/^<span id="[^"]+"><\\/span>$/);
+    const { setProps } = render(<TestComponent />);`,
     );
     text = replace(
       text,
       "expect(screen.getByTestId('target').id).not.toBe('');",
       "expect(screen.getByTestId('target').props.nativeID ?? '').not.toBe('');",
+      2,
+    );
+    text = replace(
+      text,
+      `({ skip }) => {
+    if (React.useId === undefined) {
+      skip();
+    }
+    function TestComponent() {`,
+      `() => {
+    expect(typeof React.useId).toBe('function');
+    function TestComponent({ server }: TestComponentProps) {`,
+    );
+    text = replace(
+      text,
+      `    renderToString(<TestComponent />);
+
+    expect(screen.getByTestId('target').props.nativeID ?? '').not.toBe('');`,
+      `    expect(renderToStaticMarkup(<TestComponent server />)).toMatch(/^<span id="[^"]+"><\\/span>$/);`,
     );
     text = replace(
       text,
@@ -64,32 +116,94 @@ function idSource(file, text) {
   }
   text = replace(
     text,
+    "interface TestComponentProps {",
+    "interface TestComponentProps {\n  server?: boolean;",
+  );
+  text = replace(
+    text,
     "const { render, renderToString } = createRenderer();",
     "const { render } = createRenderer();",
   );
-  // Read the native host property in place of the HTML ID reflection.
+  // Keep the HTML server sink and read nativeID on the separately mounted host.
   text = text
     .replaceAll("<span data-testid=", "<Text testID=")
-    .replaceAll("</span>", "</Text>")
+    .replace(/^(\s*)<\/span>/gm, "$1</Text>")
     .replaceAll(" id={id}", " nativeID={id}")
     .replaceAll(" id={labelId}", " nativeID={labelId}")
     .replaceAll(" id={labelPartA}", " nativeID={labelPartA}")
     .replaceAll(" id={labelPartB}", " nativeID={labelPartB}")
     .replaceAll(".toHaveProperty('id',", ".toHaveProp('nativeID',")
     .replace(/(screen\.getByTestId\('\w+'\))\.id\b/g, "$1.props.nativeID");
-  return `import { Text } from "react-native";\n${text}`;
+  text = replace(
+    text,
+    'return <Text testID="target" nativeID={id} />;',
+    'return server ? <span id={id} /> : <Text testID="target" nativeID={id} />;',
+    legacy ? 1 : 3,
+  );
+  return serverImports + text;
 }
 
 function hydrationSource(text) {
   text = replace(
     text,
-    "<span data-testid={testId}>{hook() ? 'yes' : 'no'}</span>",
-    "<Text testID={testId}>{hook() ? 'yes' : 'no'}</Text>",
+    `  return function Probe() {
+    return <span data-testid={testId}>{hook() ? 'yes' : 'no'}</span>;
+  };`,
+    `  return function Probe({ server, observe }: { server?: boolean; observe?: (value: boolean) => void }) {
+    const value = hook();
+    observe?.(value);
+    const content = value ? 'yes' : 'no';
+    return server ? content : <Text testID={testId}>{content}</Text>;
+  };`,
   );
   text = replace(
     text,
     "const { render, renderToString } = createRenderer();",
     "const { render } = createRenderer();",
+  );
+  for (const [testId, expected] of [
+    ["hydrated", "no"],
+    ["hydrating", "yes"],
+  ]) {
+    text = replace(
+      text,
+      `renderToString(<Probe />);
+
+      expect(screen.getByTestId('${testId}')).toHaveTextContent('${expected}');`,
+      `expect(renderToStaticMarkup(<Probe server />)).toBe('${expected}');`,
+      2,
+    );
+  }
+  text = replace(
+    text,
+    `render(<Probe />);
+
+      expect(screen.getByTestId('hydrating')).toHaveTextContent('no');`,
+    `const observe = vi.fn();
+      render(<Probe observe={observe} />);
+
+      expect(observe).toHaveBeenNthCalledWith(1, false);
+      expect(screen.getByTestId('hydrating')).toHaveTextContent('no');`,
+    2,
+  );
+  text = replace(
+    text,
+    `it('stops reporting hydrating once mounted on the client', async () => {
+      const legacy = await loadLegacy();
+      const Probe = createProbe(legacy.useIsHydrating, 'hydrating');
+
+      const observe = vi.fn();
+      render(<Probe observe={observe} />);
+
+      expect(observe).toHaveBeenNthCalledWith(1, false);`,
+    `it('stops reporting hydrating once mounted on the client', async () => {
+      const legacy = await loadLegacy();
+      const Probe = createProbe(legacy.useIsHydrating, 'hydrating');
+
+      const observe = vi.fn();
+      render(<Probe observe={observe} />);
+
+      expect(observe).toHaveBeenNthCalledWith(1, true);`,
   );
   text = replace(text, "describe.skipIf(!isJSDOM)", "describe");
   text = replace(
@@ -98,7 +212,7 @@ function hydrationSource(text) {
   // version branch, remove \`useSyncExternalStore\` as React 17 lacks it, and
   // re-import. Module mocking only takes effect in the jsdom environment; in the
   // browser these would silently exercise the modern path instead.`,
-    "  // Isolate the legacy branch while retaining the React used by the native renderer.",
+    "  // Isolate the legacy branch while retaining the React shared by the server and native renderers.",
   );
   text = replace(
     text,
@@ -125,7 +239,7 @@ function hydrationSource(text) {
       let legacy;
       try {
         vi.isolateModules(() => {
-          legacy = require("@rnbase-ui/utils/hydration");
+          legacy = vi.requireActual("@rnbase-ui/utils/hydration");
         });
       } finally {
         vi.dontMock("react");
@@ -135,7 +249,7 @@ function hydrationSource(text) {
       return legacy;
     }`,
   );
-  return `import { Text } from "react-native";\n${text}`;
+  return serverImports + text;
 }
 
 function idleSource(text) {

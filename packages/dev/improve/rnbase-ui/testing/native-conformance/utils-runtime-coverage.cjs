@@ -35,35 +35,34 @@ const open = {
     "Requires CSS scrollWidth/clientWidth, page scrollY after HTML input focus, or getBoundingClientRect at the viewport edge.",
 };
 
-const domServer =
-  "Requires rendering HTML on the server. The native renderer mounts React Native hosts.";
-const domHydration =
-  "Requires hydrating server-rendered DOM markup. The identifier assertions run on a fresh native mount.";
+const fabricHydration =
+  "Checks the server ID and a fresh native mount. Same-tree Fabric hydration remains open.";
+const legacyServer =
+  "Runs the original fallback branch with React 17 capabilities simulated on React 19. Execution on React 17 remains open.";
 
 const exceptions = {
   "hydration.test.tsx": {
-    "hydration › useIsHydrated › does not report hydrated while rendering on the server": {
-      open: domServer,
-    },
-    "hydration › useIsHydrating › reports hydrating while rendering on the server": {
-      open: domServer,
-    },
-    "hydration › React 17 paths › never reports hydrated on the server": { open: domServer },
+    "hydration › React 17 paths › never reports hydrated on the server": { partial: legacyServer },
     "hydration › React 17 paths › reports hydrating while rendering on the server": {
-      open: domServer,
+      partial: legacyServer,
     },
   },
   "useId.test.tsx": {
-    "useId › returns the provided ID": { partial: domHydration },
-    "useId › generates an ID if one isn't provided": { partial: domHydration },
-    "useId › provides an ID on server in React 18": { open: domServer },
+    "useId › returns the provided ID": { partial: fabricHydration },
+    "useId › generates an ID if one isn't provided": { partial: fabricHydration },
+    "useId › provides an ID on server in React 18": {
+      partial:
+        "Checks the unmocked useId branch under the React 19 server dispatcher. Execution on React 18 remains open.",
+    },
   },
   "useId.react17.test.tsx": {
     "useId with the React 17 id fallback › matches the server markup on the first client render": {
       partial:
-        "Asserts the first native render has no fallback ID and the mounted host receives the fallback ID. Comparison with server HTML remains open.",
+        "Checks absence of the server ID and the first native render, then observes the generated ID after mount. Same-tree Fabric hydration and execution on React 17 remain open.",
     },
-    "useId with the React 17 id fallback › returns undefined on the server": { open: domServer },
+    "useId with the React 17 id fallback › returns undefined on the server": {
+      partial: legacyServer,
+    },
   },
 };
 
