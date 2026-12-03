@@ -71,7 +71,12 @@
     "#upstream": "./upstream.cjs",
     "#utility-button-fixture": "./utility-button-fixture.jsx",
     "#utility-composite-fixture": "./utility-composite-fixture.jsx",
-    "#utility-list-fixture": "./utility-list-fixture.jsx"
+    "#utility-list-fixture": "./utility-list-fixture.jsx",
+    "#utils-runtime-adapters": "./utils-runtime-adapters.cjs",
+    "#utils-runtime-react": "./utils-runtime-react.cjs",
+    "#utils-runtime": "./utils-runtime.cjs",
+    "#utils-runtime-coverage": "./utils-runtime-coverage.cjs",
+    "#utils-runtime-resolver": "./utils-runtime-resolver.cjs"
   },
   "exports": {
     ".": "./+.ts"
@@ -79,7 +84,9 @@
   "scripts": {
     "test": "node ./__run.cjs",
     "inventory": "node ./__inventory.cjs",
-    "typecheck": "node ./node_modules/typescript-js/bin/tsc -p tsconfig.json"
+    "typecheck": "node ./node_modules/typescript-js/bin/tsc -p tsconfig.json",
+    "test:utils": "node ./__run-utils.cjs",
+    "inventory:utils": "node ./__run-utils.cjs --inventory"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
@@ -101,6 +108,7 @@
     "react": "19.3.1",
     "react-dom": "catalog:",
     "react-native": "0.88.1",
+    "reselect": "^5.3.0",
     "test-renderer": "^1.0.0",
     "typescript-js": "npm:typescript@5.9.3"
   }

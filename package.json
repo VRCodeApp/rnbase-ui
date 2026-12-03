@@ -20,7 +20,8 @@
     "test:rn:parity": "vp run @-/dev.improve.rnbase-ui.testing#verify",
     "pack:rn": "vp run build:rn && pnpm -C npm/@rnbase-ui/utils pack --ignore-scripts && pnpm -C npm/@rnbase-ui/react pack --ignore-scripts",
     "dev": "vp run website#dev",
-    "prepare": "vp config"
+    "prepare": "vp config",
+    "test:rn:native-utils": "vp run @-/dev.improve.rnbase-ui.testing.native-conformance#test:utils"
   },
   "devDependencies": {
     "eslint-plugin-flatcap": "catalog:",

@@ -11,6 +11,17 @@ RNBASE_CONFORMANCE_REPORT_FILE=/tmp/rnbase-native-jest.json vp run --no-cache te
 vp run @-/dev.improve.rnbase-ui.testing.native-conformance#inventory -- --results /tmp/rnbase-native-jest.json
 ```
 
+## Upstream utility runtime tests
+
+After `vp run build:rn`, run `vp run test:rn:native-utils` to replay the runtime suites pinned under upstream `packages/utils/src`. The parity gate runs this command alongside the React conformance lane. It reads the originals at the tracked upstream commit and checks the resolved native entry of every utility imported by a fixture.
+
+```sh
+vp run @-/dev.improve.rnbase-ui.testing.native-conformance#inventory:utils
+RNBASE_UTILS_RUNTIME_REPORT_FILE=/tmp/rnbase-utils-jest.json vp run --no-cache test:rn:native-utils
+```
+
+The utility inventory covers 183 original rows in 27 files. Each row records the pinned declaration and its exact test title, including parameter expansions. The result report adds the native test outcome. Utility counts are independent of the React inventory below.
+
 ## Upstream mapping
 
 The generator lowers tests from the pinned Base UI checkout. It preserves upstream fixture names, case bodies, and parameter tables. [`selection.cjs`](selection.cjs) identifies reviewed files and suites, deliberate exceptions, and cases that require a different native tree or action. [`behavior-planning.cjs`](behavior-planning.cjs) selects portable cases in reviewed suites from their operations and local fixture dependencies. [`shared-selection.cjs`](shared-selection.cjs) maps each shared helper case to the specific upstream invocation and native case.
