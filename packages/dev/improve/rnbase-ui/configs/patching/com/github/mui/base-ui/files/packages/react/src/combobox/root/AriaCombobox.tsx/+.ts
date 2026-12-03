@@ -38,6 +38,8 @@ export default definePatch({
       from("react"),
       `
 import { useNativeValueForm } from '../../slider/root/useNativeValueForm.native';
+import { useForcedRerendering } from '@base-ui/utils/useForcedRerendering';
+import type { NativeTextInputAutofillEvent } from '../../internals/NativeTextInputAutofill.native';
 import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
 import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { nativePortalContains, useAcceptedNativePortalFocusOut } from '../../utils/popups/portal/NativePortalHost.native';
@@ -54,6 +56,7 @@ import { clearNativeComboboxOpeningDrag, hasNativeComboboxOpeningDrag, isNativeC
     replace("const hiddenInputElementRef = React.useRef<HTMLInputElement | null>(null);");
     replace("const positionerElement = store.useState('positionerElement');");
     replace("const inputOwnsFormValue = store.useState('inputOwnsFormValue');");
+    after(pair("requestSubmit", "NOOP"), ",\n          handleNativeAutofill: NOOP");
     after(
       find("const inline = store.useState('inline');"),
       `
@@ -98,6 +101,10 @@ import { clearNativeComboboxOpeningDrag, hasNativeComboboxOpeningDrag, isNativeC
       "\n      clearNativeComboboxOpeningDrag(store);",
     );
     replace("const isTypedInput = $TYPE;", "");
+    after(
+      find("hadInputClearRef.current = eventDetails.reason === REASONS.inputClear;"),
+      "\n      nativeAutofilledLabel.current = null;",
+    );
     replace("const event = eventDetails.event as Event;");
     replace("const inputType = (event as InputEvent).inputType;");
     const typed = find("if (isTypedInput) { $$$BODY }");
@@ -122,9 +129,23 @@ import { clearNativeComboboxOpeningDrag, hasNativeComboboxOpeningDrag, isNativeC
     replace("const href = closest(targetEl, 'a')?.getAttribute('href');");
     replace("if (href) { $$$BODY }");
     replace("setSelectedValueUnwrapped(nextValue);");
+    const selectValue = find("const setSelectedValue = useStableCallback($CALLBACK);");
+    const selectionParameters = selectValue.find({
+      rule: {
+        pattern:
+          "(nextValue: Value | Value[] | null, eventDetails: AriaCombobox.ChangeEventDetails)",
+      },
+    });
+    if (!selectionParameters)
+      throw new Error(`Native combobox patch drift in ${file}: missing selection parameters`);
+    edits.push(
+      selectionParameters.replace(
+        "(nextValue: Value | Value[] | null, eventDetails: AriaCombobox.ChangeEventDetails, fillSelectedLabel = true)",
+      ),
+    );
     const shouldFillInput = find("if (shouldFillInput) { $$$BODY }");
     edits.push(
-      shouldFillInput.replace(`if (shouldFillInput) {
+      shouldFillInput.replace(`if (shouldFillInput && fillSelectedLabel) {
         const inputDetails = createChangeEventDetails(eventDetails.reason, eventDetails.event);
         setInputValue(stringifyValueLabel(nextValue), inputDetails);
         if (selectionMode === 'none' && inputDetails.isCanceled) {
@@ -300,6 +321,86 @@ import { clearNativeComboboxOpeningDrag, hasNativeComboboxOpeningDrag, isNativeC
     replace("const hasMultipleSelection = $VALUE;");
     replace("const hiddenInputName = $VALUE;");
     replace("const hiddenInputs = React.useMemo($CALLBACK, $DEPS);");
+    // Reuse the pinned HTML handler's two lookups with the native editor transport.
+    const serializedAutofillLookup = find("const findSerializedMatchIndex = $LOOKUP;")
+      .getMatch("LOOKUP")!
+      .text();
+    const renderedAutofillLookup = find("matchingIndex = $LOOKUP;").getMatch("LOOKUP")!.text();
+    after(
+      find("const [queryChangedAfterOpen, setQueryChangedAfterOpen] = React.useState(false);"),
+      "\n  const nativeAutofilledLabel = React.useRef<string | null>(null);",
+    );
+    replace(
+      "query !== String(initialDefaultInputValue)",
+      "query !== String(initialDefaultInputValue) && query !== nativeAutofilledLabel.current",
+    );
+    after(
+      find("store.useContextCallback('requestSubmit', requestSubmit);"),
+      `
+
+  const pendingNativeAutofill = React.useRef<(() => void) | null>(null);
+  const resolveNativeAutofillAfterCommit = useForcedRerendering();
+  const handleNativeAutofill = useStableCallback(
+    (event: NativeTextInputAutofillEvent, isCurrentTarget: () => boolean) => {
+      pendingNativeAutofill.current = null;
+      if (disabled || readOnly || multiple) return;
+
+      const nextValue = event.text;
+      const details = createChangeEventDetails(REASONS.none, event as unknown as Event);
+      if (selectionMode === 'none') {
+        setInputValue(nextValue, details);
+        return;
+      }
+
+      const nextValueLower = nextValue.toLowerCase();
+      const findSerializedMatchIndex = ${serializedAutofillLookup};
+      const applyMatch = (index: number) => {
+        const matchingValue: Value | undefined = valuesRef.current[index];
+        // A fill matching the current label can update its spelling without turning it into a query.
+        if (selectedValue != null && selectedLabelString.toLowerCase() === nextValueLower &&
+            (matchingValue == null || compareItemEquality(matchingValue, selectedValue, isItemEqualToValue))) {
+          if (nextValue === inputValue) return;
+          setInputValue(nextValue, details);
+          if (!details.isCanceled) {
+            nativeAutofilledLabel.current = nextValue;
+            setQueryChangedAfterOpen(false);
+          }
+        } else if (matchingValue != null) {
+          // An owner-controlled selection fills its label when the new value is committed.
+          setSelectedValue(matchingValue, details, selectedValueProp === undefined);
+        }
+      };
+      const findRenderedMatchIndex = () => ${renderedAutofillLookup};
+      const serializedIndex = findSerializedMatchIndex();
+      if (serializedIndex !== -1) {
+        applyMatch(serializedIndex);
+      } else if (virtualized || (store.state.listElement && (!items || store.state.forceMounted))) {
+        applyMatch(findRenderedMatchIndex());
+      } else {
+        // A closed List can provide rendered labels only after its item registry commits.
+        pendingNativeAutofill.current = () => {
+          if (isCurrentTarget() && store.select('open') === open &&
+              store.state.selectedValue === selectedValue && currentInputValue.current === inputValue) {
+            const index = findSerializedMatchIndex();
+            applyMatch(index === -1 ? findRenderedMatchIndex() : index);
+          }
+        };
+        store.set('forceMounted', true);
+        resolveNativeAutofillAfterCommit();
+      }
+    },
+  );
+  useIsoLayoutEffect(() => {
+    const pending = pendingNativeAutofill.current;
+    if (!pending) return;
+    queueMicrotask(() => {
+      if (pendingNativeAutofill.current !== pending) return;
+      pendingNativeAutofill.current = null;
+      pending();
+    });
+  });
+  store.useContextCallback('handleNativeAutofill', handleNativeAutofill);`,
+    );
     replace("const children = $FRAGMENT;", "const children = props.children;");
     const inputRefType = property("inputRef").field("type")!;
     edits.push(inputRefType.replace(": React.Ref<import('react-native').TextInput> | undefined"));

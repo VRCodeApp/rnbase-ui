@@ -7,6 +7,7 @@ const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition
 const menuFilterTail = require("#menu-filter-tail-catalog");
 const menuTabRows = require("#menu-tab-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
+const comboboxAutofill = require("#combobox-autofill-cases");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
 const selectFollowup = require("#select-followup-catalog");
@@ -2207,6 +2208,7 @@ const dedicatedCases = {
     ],
   },
   "combobox/items/createItems.test.tsx": {
+    ...comboboxAutofill.dedicated("combobox/items/createItems.test.tsx"),
     "combobox-virtualized.native.test.tsx": [
       "Combobox.createItems › integration › resolves $label as a primitive selection",
     ],
@@ -2217,6 +2219,7 @@ const dedicatedCases = {
     ],
   },
   "combobox/root/ComboboxRoot.test.tsx": {
+    ...comboboxAutofill.dedicated("combobox/root/ComboboxRoot.test.tsx"),
     ...Object.fromEntries(
       Object.entries(comboboxRootResidualCases).map(([fixture, cases]) => [
         fixture,
@@ -2334,6 +2337,7 @@ const dedicatedCases = {
     ],
   },
   "autocomplete/root/AutocompleteRoot.test.tsx": {
+    ...comboboxAutofill.dedicated("autocomplete/root/AutocompleteRoot.test.tsx"),
     "autocomplete-form-ownership.native.test.tsx": [
       "<Autocomplete.Root /> › prop: submitOnItemClick › submits the form of the input when only the input is inside the form",
       "<Autocomplete.Root /> › prop: submitOnItemClick › submits its own form when an unscoped control in another form owns the validation ref",
@@ -2421,6 +2425,7 @@ const nativeContracts = {
     "<Menu.Trigger /> › ignores a stale measurement after the same trigger reopens": 1,
     "<Menu.Trigger /> › honors a canceled outside release without repeating its close request": 1,
   },
+  ...comboboxAutofill.nativeContracts,
   "menu-tab-boundary.native.test.tsx": {
     "retains the focused item when the Menu owner cancels the hardware Tab close": 1,
     "leaves the editor selected by the consumer during a hardware Tab dismissal focused": 1,
@@ -2596,6 +2601,7 @@ const behaviorGaps = [
         ...menuTransitionResiduals,
         ...menuFilterTail.behaviorResiduals,
         ...autocompleteServerForm,
+        ...comboboxAutofill.residuals,
       ].some((row) => row.file === file && row.title === title),
   ),
   ...comboboxBrowserGaps,
@@ -2646,7 +2652,7 @@ behaviorResiduals.push({
   remaining:
     "A separate stock host receives the mouse release inside the measured trigger rectangle. The public portal preserves the hover opening and consumes that release. Browser body dispatch, pseudo-element bounds and physical native retargeting remain open.",
 });
-behaviorResiduals.push(...autocompleteServerForm);
+behaviorResiduals.push(...autocompleteServerForm, ...comboboxAutofill.residuals);
 for (const [file, cases] of Object.entries(menuNativeParts)) {
   behaviorResiduals.push(
     ...cases.map(({ title, remaining }) => ({ file: `src/${file}`, title, remaining })),

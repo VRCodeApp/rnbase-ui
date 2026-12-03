@@ -171,6 +171,8 @@ export function NativeCollections({ onText }: { onText: (text: string) => void }
       <Combobox.Root items={["one"]}>
         <Combobox.Input
           ref={input}
+          enableNativeAutofill
+          autoComplete="country"
           onChangeText={onText}
           render={(props) => <TextInput {...props} />}
         />
@@ -181,7 +183,12 @@ export function NativeCollections({ onText }: { onText: (text: string) => void }
           onText(value);
         }}
       >
-        <Autocomplete.Input ref={input} render={(props) => <TextInput {...props} />} />
+        <Autocomplete.Input
+          ref={input}
+          enableNativeAutofill
+          autoComplete="postal-code"
+          render={(props) => <TextInput {...props} />}
+        />
       </Autocomplete.Root>
       <NavigationMenu.Root>
         <NavigationMenu.List>

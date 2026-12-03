@@ -17,6 +17,8 @@
     "#collection-controls-source": "./collection-controls-source.cjs",
     "#collection-gaps": "./collection-gaps.cjs",
     "#collection-source": "./collection-source.cjs",
+    "#combobox-autofill-cases": "./combobox-autofill-cases.cjs",
+    "#combobox-autofill-events": "./android-number-field-autofill/combobox-autofill-events.json",
     "#combobox-editing-fixture": "./combobox-editing-fixture.jsx",
     "#combobox-native-text-command": "./combobox-native-text-command.ts",
     "#combobox-portable": "./combobox-portable.cjs",

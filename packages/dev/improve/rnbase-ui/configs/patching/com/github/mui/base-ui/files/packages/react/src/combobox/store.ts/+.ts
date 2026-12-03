@@ -35,6 +35,14 @@ export default definePatch({
       property("requestSubmit").field("type")!.replace(": (event: React.SyntheticEvent) => void"),
     );
     after(
+      property("requestSubmit"),
+      `;
+  handleNativeAutofill: (
+    event: import('../internals/NativeTextInputAutofill.native').NativeTextInputAutofillEvent,
+    isCurrentTarget: () => boolean,
+  ) => void`,
+    );
+    after(
       method("isOpenChangeIgnored"),
       `
 

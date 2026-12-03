@@ -16,6 +16,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.LinearLayout;
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.BridgeReactContext;
+import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
 import com.facebook.react.bridge.ReactContext;
 import com.facebook.react.bridge.WritableMap;
@@ -197,6 +198,8 @@ public class NumberFieldAutofillTest {
     other.requestFocusFromJS();
     JSONObject receipt = new JSONObject();
     View editor = input;
+    assertEquals(View.AUTOFILL_TYPE_NONE, registration.getAutofillType());
+    assertFalse(registration.isFocusable());
 
     for (String text : List.of("b", "B", "CA", "Canada", "canada", "US", "2", "Bob", "beta", "apple",
         "orange")) {
@@ -218,6 +221,20 @@ public class NumberFieldAutofillTest {
     if (path != null) {
       Files.writeString(Path.of(path), receipt.toString(2) + "\n");
     }
+  }
+
+  @Test
+  public void programmaticTextAndSelectionDoNotDispatchAutofill() {
+    manager.setInputTag(registration, INPUT_TAG);
+    new ReactTextInputManager().receiveCommand(
+        input, "setTextAndSelection", JavaOnlyArray.of(0, "b", 1, 1));
+
+    assertEquals("b", input.getText().toString());
+    assertEquals(1, input.getSelectionStart());
+    assertEquals(1, input.getSelectionEnd());
+    assertSame(input, layout.findFocus());
+    assertTrue(events("topChange").isEmpty());
+    assertTrue(events("topNumberFieldAutofill").isEmpty());
   }
 
   @Test

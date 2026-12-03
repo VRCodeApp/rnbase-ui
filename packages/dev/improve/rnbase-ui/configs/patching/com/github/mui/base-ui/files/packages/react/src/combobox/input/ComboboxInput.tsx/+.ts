@@ -13,6 +13,7 @@ export default definePatch({
       from,
       removeImports,
       method,
+      property,
       pair,
       highlightReason,
     } = createComboboxesEdits(root, file);
@@ -21,15 +22,42 @@ export default definePatch({
     after(
       from("react"),
       `
-import { Platform } from 'react-native';
+import { Platform, type TextInputProps } from 'react-native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { NativeFormContext } from '../../internals/form-context/NativeFormContext.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
+import { NativeTextInputAutofill } from '../../internals/NativeTextInputAutofill.native';
 import { nativeComboboxBoundaryProps, nativeComboboxContains, setNativeComboboxInputFocused } from '../utils/nativeCombobox.native';
 import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './nativeComboboxInputProps.native';`,
+    );
+    after(
+      kind(
+        "shorthand_property_identifier_pattern",
+        (node) => node.text() === "style",
+        "style prop",
+      ),
+      ",\n    enableNativeAutofill = false",
+    );
+    after(
+      property("disabled"),
+      `;
+  /**
+   * Apply Android 31+ autofill to the combobox or autocomplete value.
+   * Use autoComplete to specify the editor's Android autofill hint.
+   * @default false
+   */
+  enableNativeAutofill?: boolean | undefined`,
+    );
+    after(
+      find("const store = useComboboxRootContext();"),
+      "\n  const autofillTargetRef = React.useRef<HTMLInputElement | null>(null);",
+    );
+    replace(
+      "[forwardedRef, store.context.inputRef, setInputElement]",
+      "[forwardedRef, store.context.inputRef, setInputElement, enableNativeAutofill ? autofillTargetRef : null]",
     );
     after(
       find("const inputOwnsFormValue = selectionMode === 'none' && !hasPositionerParent;"),
@@ -213,7 +241,13 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       hardwareKeys.push('Escape');
     }
   }
-  const hardwareKeyDown = (element?.props as React.ComponentPropsWithoutRef<'input'> | undefined)?.onKeyDown;`,
+  const hardwareKeyDown = (element?.props as React.ComponentPropsWithoutRef<'input'> | undefined)?.onKeyDown;
+  const hostProps = element?.props as TextInputProps | undefined;
+  const receivesAutofill = enableNativeAutofill && !disabled && !readOnly &&
+    (open || inline || !hasPositionerParent) && hostProps?.editable !== false && !hostProps?.readOnly;
+  const isCurrentAutofillTarget = useStableCallback((target: HTMLInputElement) =>
+    receivesAutofill && autofillTargetRef.current === target && store.context.inputRef.current === target,
+  );`,
     );
     const renderedInputChild = kind(
       "jsx_expression",
@@ -227,7 +261,18 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         onKeyDown={hardwareKeyDown}
       >
         {renderedInput}
-      </NativeHardwareInput>`),
+      </NativeHardwareInput>
+      {receivesAutofill && (
+        <NativeTextInputAutofill
+          targetRef={autofillTargetRef}
+          onAutofill={(event) => {
+            const target = autofillTargetRef.current;
+            if (target && isCurrentAutofillTarget(target)) {
+              store.context.handleNativeAutofill(event, () => isCurrentAutofillTarget(target));
+            }
+          }}
+        />
+      )}`),
     );
     return root.commitEdits(edits);
   },
