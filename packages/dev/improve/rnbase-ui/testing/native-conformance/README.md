@@ -153,13 +153,15 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packages built at `74e9dd6f` passed all 10,787 tests in the full renderer run. The catalog at `8c9464bf` adds three Tabs transform rows and one Avatar server row. Replaying the affected suites against byte-identical archives brings the verified total to 10,791 tests across 713 suites. The audit matches 10,375 upstream product executions, 408 supplemental native runs and eight infrastructure checks.
+The packages built at `1867ba3a` passed 10,797 tests across 714 suites in a full renderer run. At `c5cc43be`, all eight Field suites selected for the default-value replay passed against those archives. The combined audit matches 10,799 passing tests across 715 suites, including 10,380 upstream product executions, 411 supplemental native runs and eight infrastructure checks.
 
-The inventory maps 9,061 upstream declarations, including 8,551 public and 510 private cases. Of these, 6,652 have complete native equivalents and 2,409 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass, and seven have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
+The inventory maps 9,066 upstream declarations, including 8,556 public and 510 private cases. Of these, 6,654 have complete native equivalents and 2,412 retain one or more assertions. The native family suite passes 227 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass, and seven have exact device replays. [Per-scenario device evidence](upstream-e2e.md)
 
 TalkBack activated a popup’s outside sibling twice on fresh Android launches. Each time, the app received one click and closed the popup once with the original event and the outside-press reason. Neither launch delivered a preceding app touch or pointer event. The browser-generated mouse click properties remain open. [Android TalkBack replay](../device/use-dismiss-talkback/README.md)
 
-Switching tabs or revealing a validation error starts the native entry animation. On exit, both components keep the same host mounted until the animation finishes. Reopening during exit cancels the outgoing animation. On iPhone, a rotated or flipped tab ancestor and a translated active tab all kept the indicator aligned on all four edges. A Collapsible panel also retained its 120 × 48 point size while a preceding entry animation completed during close. [Field and Tabs animation tests](component-presence-animation.native.test.tsx) · [Tabs device results](../device/tabs/README.md) · [Collapsible measurements](../device/collapsible-panel/README.md)
+On the iPhone simulator, both Field.Error and Tabs.Panel showed intermediate frames during entry and exit. Their original Fabric hosts remained mounted until exit completed. Switching back during exit kept the same visible panel even after the canceled callback ran. A rotated or flipped tab ancestor and a translated active tab also kept the indicator aligned on all four edges. [Animation recordings and checks](../device/field-tabs-presence/README.md) · [Tabs measurements](../device/tabs/README.md)
+
+Focusing a stock Field.Control on iPhone preserved text written through its mounted native ref. The empty and nonempty replacements both survived focus without emitting a change, and typing on the same hosts produced `X` and `abcX`. In the packed Dialog renderer, an initially open focus trap now requests its first wrapped native editor. The separate Android JVM replay verifies both Tab directions inside the mounted scope. [Field text and focus](../device/field-programmatic-focus/README.md) · [Dialog keyboard checks](android-focus-scope/README.md) · [Collapsible measurements](../device/collapsible-panel/README.md)
 
 On Android, keyboard navigation focused the Menu trigger and both link items. Enter on the second link opened the destination with a successful HTTP response and visible page text. TalkBack separately displayed Fuji’s checked state, name and radio role. Two of three service activations completed the Save filter sequence. The third entered Sae. The timing of Menu announcements and the audible output remain open. [Menu Enter replay](../device/upstream-e2e/README.md) · [TalkBack captions](../device/screen-reader/README.md)
 
@@ -207,7 +209,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            3 |                       3 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          562 |                     727 |
+| Browser-only                             |          557 |                     722 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
 Two of the three public declarations without a renderer replay have Android device evidence. DrawerViewport lines 204 and 2150 retained the selected word during a swipe start and let the native selection handle extend the range with zero Drawer movement. Each inventory row links its pinned source, device observations and verifier. [Drawer selection replay](../device/drawer-android-selection/README.md)
