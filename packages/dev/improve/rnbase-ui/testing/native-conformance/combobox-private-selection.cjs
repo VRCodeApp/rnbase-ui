@@ -1,6 +1,7 @@
 const nativeModule = (path) => `../../../../../../../npm/@rnbase-ui/react/dist/native/${path}`;
 const partsFile = "combobox/utils/parts.test.ts";
 const pressFile = "combobox/utils/handleInputPress.test.ts";
+const storeFile = "combobox/store.test.tsx";
 
 const contextModules = [
   "root/ComboboxRootContext",
@@ -43,12 +44,42 @@ const partsTitles = [
 ];
 const pressTitle = "handleInputPress › handles an event whose target is not an Element";
 
+const storeSuite = "combobox store synchronization";
+const anchorTitle = `${storeSuite} › interaction anchor › follows the input, and returns to it after a trigger press or a change of open state`;
+const hydrationTitle = `${storeSuite} › keeps form value ownership across hydration`;
+const storeTitles = [
+  "publishes an inline transition in a single store transaction",
+  "settles inputOwnsFormValue through the useStore path when inline is set",
+  "exposes real commands to a descendant ref callback on the first commit",
+  "gives form value ownership to the hidden input when the input is inside the popup",
+].map((title) => `${storeSuite} › ${title}`);
+storeTitles.push(anchorTitle);
+
 const dedicatedCases = {
+  [storeFile]: { "combobox-private-store.native.test.tsx": storeTitles },
   [partsFile]: { [nativeFile]: partsTitles },
   [pressFile]: { [nativeFile]: [pressTitle] },
 };
 
 const behaviorResiduals = [
+  {
+    file: `src/${storeFile}`,
+    title: storeTitles[2],
+    remaining:
+      "The installed native trigger handler receives ArrowDown from its host ref callback before ancestor layout effects. The opening command carries the originating event. The browser dispatches a DOM KeyboardEvent while this fixture calls the native host prop at the same commit phase.",
+  },
+  {
+    file: `src/${storeFile}`,
+    title: storeTitles[3],
+    remaining:
+      "StrictMode ref replay leaves the unnamed popup editor and one native Form registry entry owned by the root's trigger. That entry survives popup editor detach and reattach. The original counts an aria-hidden HTML input in the document.",
+  },
+  {
+    file: `src/${storeFile}`,
+    title: anchorTitle,
+    remaining:
+      "Observes the native input host's identity in the store on mount, open, close, and re-open after clearPositioning. The native renderer delivers press and Escape rather than browser mouse dispatch and physical input.",
+  },
   {
     file: `src/${partsFile}`,
     title: partsTitles[1],
@@ -64,6 +95,13 @@ const behaviorResiduals = [
 ];
 
 function privateComboboxDisposition(file, title) {
+  if (file === `src/${storeFile}` && title === hydrationTitle) {
+    return {
+      status: "browser-only",
+      reason:
+        "The source verifies HTML input form-name ownership before and after ReactDOM hydration. Native Form value ownership is a host registration with no HTML hydration phase.",
+    };
+  }
   const cases = dedicatedCases[file.replace(/^src\//, "")];
   if (cases && Object.values(cases).some((titles) => titles.includes(title))) {
     return { coverageScope: "native-internal" };
