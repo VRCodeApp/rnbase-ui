@@ -93,16 +93,18 @@ The replacement Drawer keyboard fixture passed 4 of 11 tests on `344137de` and t
 
 ## Remaining coverage
 
-At source commit `000364f`, all 8,619 native conformance tests passed across 566 suites. The audit matched 8,475 runs to pinned upstream assertions and 144 to native-only tests. All 215 native family tests and both strict consumer type checks also passed.
+At source commit `89dea8e`, all 8,742 native conformance tests passed across 578 suites. The initial audit identified two unregistered Avatar exit tests. After both were registered as native-only, the same Jest report matched 8,584 runs to pinned upstream assertions and 158 to native-only tests, with zero missing, duplicate or unmatched cases. All 215 native family tests and both strict consumer type checks also passed.
 
-The inventory maps 7,382 upstream declarations, including 7,199 public cases and 183 private implementation cases. Of these, 930 retain explicit gaps in their native assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
+The inventory maps 7,470 upstream declarations, including 7,285 public cases and 185 private implementation cases. Of these, 999 retain explicit gaps in their native assertions. The [iOS Fabric positioning replay](../device/anchor/README.md) measures the final host coordinates for six positioning tests. The [Drawer device replay](drawer-device-evidence.md) exercises nested gesture ownership and measures the distances that open or dismiss a Drawer.
+
+The [Android NumberField replay](../device/number-field/README.md) covers hardware key delivery and committed text. The [Slider and OTPField replay](../device/slider-otp/README.md) checks thumb focus, range changes and OTP input focus on Android. It also records the secondary mouse input that Fabric delivered as a touch without button metadata.
 
 The inventory classifies source cases and lists the operation dependencies of every unported behavior. For example, DOM focus assertions often need native focus and device accessibility verification, DOM geometry needs native layout measurements, and HTML form serialization needs assertions against the native form registry and submission payload. A declaration can have several dependencies. A case marked for native fixture review has no dependency the classifier recognized.
 
 | Remaining in the source inventory        | Declarations | Statically counted runs |
 | ---------------------------------------- | -----------: | ----------------------: |
-| Unported public behavior                 |          603 |                     756 |
-| Browser-only                             |        1,320 |                   1,491 |
+| Unported public behavior                 |          523 |                     656 |
+| Browser-only                             |        1,312 |                   1,482 |
 | Internal                                 |          330 |                     388 |
 | Upstream adapter guard excludes the case |            3 |                       3 |
 
