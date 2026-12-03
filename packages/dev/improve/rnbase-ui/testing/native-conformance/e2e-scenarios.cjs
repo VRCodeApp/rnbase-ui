@@ -23,19 +23,34 @@ module.exports = [
   {
     title: "e2e › <Slider /> › overlapping thumbs",
     renderer: "partial",
-    residual: "Physical pointer hit testing and responder grant where two thumbs overlap.",
+    residual:
+      "Browser mouse events and browser hit testing. The exact coordinates were replayed with iOS simulator touch.",
+    exactDeviceRuns: 1,
+    baselineDeviceRuns: 1,
+    baselineDeviceResult: "mismatch",
+    exactDeviceEvidence: "../device/upstream-e2e/observations.json",
     relatedDeviceEvidence: "../device/slider-otp/README.md",
   },
   {
     title: "e2e › <Slider /> › overlapping thumbs at max",
     renderer: "partial",
-    residual: "Physical pointer hit testing and responder grant at the overlapping maximum.",
+    residual:
+      "Browser mouse events and browser hit testing. The exact coordinates were replayed with iOS simulator touch.",
+    exactDeviceRuns: 1,
+    baselineDeviceRuns: 1,
+    baselineDeviceResult: "passed",
+    exactDeviceEvidence: "../device/upstream-e2e/observations.json",
     relatedDeviceEvidence: "../device/slider-otp/README.md",
   },
   {
     title: "e2e › <Slider /> › inset thumbs",
     renderer: "partial",
-    residual: "Physical pointer taps and drag on the inset endpoints.",
+    residual:
+      "Browser mouse events and browser hit testing. The exact coordinates were replayed with iOS simulator touch.",
+    exactDeviceRuns: 1,
+    baselineDeviceRuns: 1,
+    baselineDeviceResult: "passed",
+    exactDeviceEvidence: "../device/upstream-e2e/observations.json",
     relatedDeviceEvidence: "../device/slider-otp/README.md",
   },
   {

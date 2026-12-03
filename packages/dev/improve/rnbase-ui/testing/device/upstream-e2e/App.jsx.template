@@ -1,0 +1,202 @@
+import * as React from "react";
+import { NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Field } from "@rnbase-ui/react/field";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
+import { Slider } from "@rnbase-ui/react/slider";
+
+const sliderCases = {
+  overlap: { initial: [25, 30], width: 100 },
+  maximum: { initial: [100, 100], width: 100 },
+  inset: { initial: 30, width: 120, thumbAlignment: "edge" },
+};
+const options = [
+  { label: "select", value: null },
+  { label: "one", value: "one" },
+  { label: "two", value: "two" },
+  { label: "three", value: "three" },
+  { label: "four", value: "four" },
+];
+
+function readRect(host) {
+  return new Promise((resolve) => {
+    host.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+  });
+}
+
+function contact(event) {
+  const touch = event.changedTouches?.[0] ?? event;
+  return { x: touch.pageX, y: touch.pageY, id: touch.identifier };
+}
+
+function SliderCase({ name }) {
+  const { initial, width, thumbAlignment } = sliderCases[name];
+  const control = React.useRef(null);
+  const first = React.useRef(null);
+  const second = React.useRef(null);
+  const [value, setValue] = React.useState(initial);
+  const [bounds, setBounds] = React.useState(null);
+  const [change, setChange] = React.useState(null);
+  const [firstChange, setFirstChange] = React.useState(null);
+  const [commits, setCommits] = React.useState([]);
+  const [start, setStart] = React.useState(null);
+  const [end, setEnd] = React.useState(null);
+  const range = Array.isArray(initial);
+
+  React.useEffect(() => {
+    let current = true;
+    const frame = requestAnimationFrame(async () => {
+      const [track, ...thumbs] = await Promise.all(
+        [control.current, first.current, ...(range ? [second.current] : [])].map(readRect),
+      );
+      if (current) setBounds({ track, thumbs });
+    });
+    return () => {
+      current = false;
+      cancelAnimationFrame(frame);
+    };
+  }, [range, value]);
+
+  return (
+    <View>
+      <Slider.Root
+        defaultValue={initial}
+        thumbAlignment={thumbAlignment}
+        onValueChange={(next, details) => {
+          const row = {
+            value: next,
+            index: details.activeThumbIndex,
+            reason: details.reason,
+            contact: contact(details.event),
+          };
+          setValue(next);
+          setFirstChange((previous) => previous ?? row);
+          setChange(row);
+        }}
+        onValueCommitted={(next, details) => {
+          const row = { value: next, reason: details.reason, contact: contact(details.event) };
+          setCommits((previous) => [...previous, row]);
+        }}
+      >
+        <Slider.Control
+          ref={control}
+          collapsable={false}
+          testID="slider-control"
+          style={[styles.track, { width }]}
+          onTouchStart={({ nativeEvent }) => {
+            setStart(contact(nativeEvent));
+            setEnd(null);
+          }}
+          onTouchEnd={({ nativeEvent }) => setEnd(contact(nativeEvent))}
+        >
+          <Slider.Thumb ref={first} index={0} testID="thumb-0" style={styles.lower} />
+          {range && <Slider.Thumb ref={second} index={1} testID="thumb-1" style={styles.upper} />}
+        </Slider.Control>
+        <Slider.Value testID="slider-output" style={styles.output} />
+      </Slider.Root>
+      <View
+        accessible
+        testID="slider-trace"
+        style={styles.trace}
+        accessibilityLabel={JSON.stringify({
+          name,
+          value,
+          bounds,
+          start,
+          end,
+          firstChange,
+          change,
+          commits,
+          bundle: NativeModules.SourceCode?.getConstants?.()?.scriptURL,
+        })}
+      />
+    </View>
+  );
+}
+
+function InputCase() {
+  return (
+    <Field.Root validationMode="onChange" validate={(val) => (val === "abcd" ? "custom error" : null)}>
+      <Field.Control required minLength={3} defaultValue="" testID="field-control" style={styles.input} />
+      <Field.Error match="valueMissing">valueMissing error</Field.Error>
+      <Field.Error match="tooShort">tooShort error</Field.Error>
+      <Field.Error match="customError" />
+    </Field.Root>
+  );
+}
+
+function SelectCase() {
+  return (
+    <Field.Root
+      validationMode="onChange"
+      validate={(value) => (value === "one" || value === "three" ? `error ${value}` : null)}
+    >
+      <Select.Root items={options} required>
+        <Select.Trigger testID="select-trigger" style={styles.input}>
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner sideOffset={8}>
+            <Select.Popup style={styles.popup} testID="select-popup">
+              <Select.ScrollUpArrow />
+              <Select.List>
+                {options.map(({ label, value }) => (
+                  <Select.Item value={value} key={label} testID={`option-${label}`} style={styles.option}>
+                    <Select.ItemText>{label}</Select.ItemText>
+                  </Select.Item>
+                ))}
+              </Select.List>
+              <Select.ScrollDownArrow />
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+      <Field.Error match="valueMissing">valueMissing error</Field.Error>
+      <Field.Error match="customError" />
+    </Field.Root>
+  );
+}
+
+export default function App() {
+  const [choice, setChoice] = React.useState({ name: "overlap", revision: 0 });
+  return (
+    <DirectionProvider direction="ltr">
+      <PortalHost>
+        <View style={styles.screen}>
+          <View style={styles.buttons}>
+            {Object.keys(sliderCases).concat("field", "select").map((name) => (
+              <Pressable
+                key={name}
+                testID={`case-${name}`}
+                accessibilityRole="button"
+                onPress={() => setChoice((previous) => ({ name, revision: previous.revision + 1 }))}
+                style={styles.button}
+              >
+                <Text>{name}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {choice.name === "field" ? <InputCase /> : choice.name === "select" ? <SelectCase /> : (
+            <SliderCase name={choice.name} key={choice.revision} />
+          )}
+        </View>
+      </PortalHost>
+    </DirectionProvider>
+  );
+}
+
+const thumb = { width: 20, height: 20, borderRadius: 10 };
+const styles = StyleSheet.create({
+  screen: { paddingTop: 92, paddingHorizontal: 40, backgroundColor: "white", flex: 1 },
+  buttons: { flexDirection: "row", gap: 5, marginBottom: 46 },
+  button: { padding: 6, backgroundColor: "#e9edf5" },
+  track: { height: 20, backgroundColor: "#e5e7eb", overflow: "visible" },
+  lower: { ...thumb, backgroundColor: "red" },
+  upper: { ...thumb, backgroundColor: "blue" },
+  output: { marginTop: 18 },
+  trace: { minHeight: 2 },
+  input: { minHeight: 42, borderWidth: 1, padding: 8 },
+  popup: { backgroundColor: "white", borderWidth: 1 },
+  option: { minHeight: 35, justifyContent: "center", paddingHorizontal: 12 },
+});

@@ -77,6 +77,7 @@ try {
     rendererStatus: results.get(title),
     rendererPasses: Number(results.get(title) === "passed"),
     exactDeviceRuns: 0,
+    baselineDeviceRuns: 0,
     ...scenario,
   }));
   const report = {
@@ -91,7 +92,11 @@ try {
       rendererPartial: originals.filter(
         ({ renderer, rendererPasses }) => renderer === "partial" && rendererPasses,
       ).length,
-      exactDeviceRuns: 0,
+      exactDeviceRuns: originals.reduce((total, { exactDeviceRuns }) => total + exactDeviceRuns, 0),
+      baselineDeviceRuns: originals.reduce(
+        (total, { baselineDeviceRuns }) => total + baselineDeviceRuns,
+        0,
+      ),
     },
     originals,
   };
