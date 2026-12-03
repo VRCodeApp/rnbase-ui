@@ -155,7 +155,12 @@ class AvatarReplay(Replay):
                                  "--launch-console", str(self.dir / "app-console.log"))
             self.report["device"] = {k: opened[k] for k in ("device_udid", "model", "osVersion", "appBundleId")}
             initial = self.wait_trace("ready", lambda row: row["renderer"] == "Fabric")
-            self.verify_bundle(initial, MODULES)
+            context = "avatar/root/AvatarRootContext"
+            native_directory = self.app / "node_modules/@rnbase-ui/react/dist/native"
+            context_file = f"{context}.native.js"
+            if not (native_directory / context_file).exists():
+                context_file = f"{context}.js"
+            self.verify_bundle(initial, [*MODULES, context_file])
             for n, mode in enumerate(self.args.case, 1):
                 self.trial(n, mode)
         finally:

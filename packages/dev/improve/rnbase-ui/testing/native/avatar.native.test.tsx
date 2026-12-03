@@ -206,6 +206,18 @@ describe("Avatar confirmed warm native requests", () => {
     await miss.unmount();
     expect(queryCache.mock.calls).toEqual([[[uri]], [[missed]]]);
 
+    const oldOnLoad = jest.fn();
+    const switched = await render(avatar({ source: { uri }, onLoad: oldOnLoad }));
+    expect(screen.queryByTestId("fallback")).toBeNull();
+    const oldHostLoad = nativeImage().props.onLoad;
+    await switched.rerender(avatar({ source: { uri, headers: { Authorization: "different" } } }));
+    expect(screen.getByTestId("fallback")).toBeOnTheScreen();
+    await act(() => oldHostLoad(load));
+    expect(oldOnLoad).not.toHaveBeenCalled();
+    expect(nativeImage()).toHaveStyle({ opacity: 0 });
+    expect(queryCache).toHaveBeenCalledTimes(2);
+    await switched.unmount();
+
     for (const source of [
       { uri: missed },
       { uri: "https://warm-avatar.test/new.png" },
