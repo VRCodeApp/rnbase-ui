@@ -3198,13 +3198,13 @@ for (const { file, titles, remaining } of [
     file: popoverRootFile,
     titles: popoverForwardTraversal,
     remaining:
-      "All three arrangements leave delivered Tab unconsumed and close on focus accepted by the pinned following input. The seven exact Android forward captures reached the trigger and left the popup open. Physical selection of the following input remains open.",
+      "All three arrangements leave delivered Tab unconsumed and close on focus accepted by the pinned following input. The nine exact Android forward captures across the retained packages reached the trigger and left the popup open. Physical selection of the following input remains open.",
   },
   {
     file: popoverRootFile,
     titles: popoverReverseReentry,
     remaining:
-      "All three arrangements leave delivered Shift+Tab and Tab unconsumed, keep the same popup open when the trigger accepts focus, and accept focus again on the inside editor. For the separated layout the native Input receives the initial focus request. Physical initial focus and reverse traversal and reentry remain open.",
+      "All three arrangements leave delivered Shift+Tab and Tab unconsumed, keep the same popup open when the trigger accepts focus, and accept focus again on the inside editor. The separated layout requests native Input focus in the renderer. The physical contained rows close on Shift+Tab to the trailing editor and then go to the trigger. Physical initial focus and the required reverse round trip remain open.",
   },
   {
     file: popoverRootFile,
