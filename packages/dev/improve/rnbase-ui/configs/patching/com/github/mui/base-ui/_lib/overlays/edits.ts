@@ -128,13 +128,10 @@ export function createOverlaysEdits(root: Node, file: string) {
   };
 }
 
-export function addNativePopupEnter({
-  addAfter,
-  edits,
-  findKind,
-  importFrom,
-  replace,
-}: ReturnType<typeof createOverlaysEdits>) {
+export function addNativePopupEnter(
+  { addAfter, edits, findKind, importFrom, replace }: ReturnType<typeof createOverlaysEdits>,
+  emptyPropsInterface?: string,
+) {
   edits.push(
     importFrom("../../internals/useOpenChangeComplete").replace(
       "import { useNativePopupEnter, type NativeAnimation } from '../../internals/useNativeAnimation.native';",
@@ -150,19 +147,31 @@ export function addNativePopupEnter({
     "useOpenChangeComplete($OPTIONS);",
     "useNativePopupEnter(open, store.context.popupRef, onEnter, () => store.context.onOpenChangeComplete?.(true));",
   );
+  const onEnterProp = `
+  /**
+   * Runs a native entry animation and calls complete when it finishes.
+   * A different function restarts an unfinished entry. Return a cleanup to
+   * stop the animation if the popup closes or its entry is replaced.
+   */
+  onEnter?: NativeAnimation | undefined`;
+  if (emptyPropsInterface) {
+    const props = findKind(
+      "interface_declaration",
+      (node) => node.field("name")?.text() === emptyPropsInterface,
+      emptyPropsInterface,
+    );
+    const body = requireNode(props.field("body"), "popup props body");
+    const start = body.range().start.index + 1;
+    edits.push({ startPos: start, endPos: start, insertedText: `${onEnterProp};\n` });
+    return;
+  }
   addAfter(
     findKind(
       "property_signature",
       (node) => node.field("name")?.text() === "finalFocus",
       "popup finalFocus",
     ),
-    `;
-  /**
-   * Runs a native entry animation and calls complete when it finishes.
-   * A different function restarts an unfinished entry. Return a cleanup to
-   * stop the animation if the popup closes or its entry is replaced.
-   */
-  onEnter?: NativeAnimation | undefined`,
+    `;${onEnterProp}`,
   );
 }
 
