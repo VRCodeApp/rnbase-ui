@@ -184,6 +184,22 @@ function rememberedPoint(trigger: Host | null) {
 describe("inlineRect", () => {
   afterEach(() => jest.useRealTimers());
 
+  it("stores undefined when the trigger does not wrap", async () => {
+    jest.useFakeTimers();
+    const fixture = geometry({ delay: 100 });
+    await render(fixture.scene());
+    await fixture.textLines(shortLines);
+    await pointer("pointerEnter", 5, 25);
+    expect(rememberedPoint(fixture.trigger.current)).toEqual({ x: 5, y: 25 });
+
+    await fixture.textLines([shortLines[0]]);
+    await pointer("pointerMove", 5, 5);
+    expect(screen.queryByTestId("popup")).toBeNull();
+    await fixture.textLines(shortLines);
+    await act(() => jest.advanceTimersByTime(100));
+    await fixture.expectAnchor(shortLines[1]);
+  });
+
   it("updates stored coords on mouse move while closed", async () => {
     jest.useFakeTimers();
     const fixture = geometry({ delay: 100 });

@@ -1572,6 +1572,17 @@ const driftFile = "utils/getPseudoElementBounds.test.ts";
 const driftTitle = "getPseudoElementBounds › allows up to 5px of mouse drift around element bounds";
 dedicatedCases[driftFile] = { "select-trigger-release.native.test.tsx": [driftTitle] };
 
+const liveRegionFile = "internals/useInitialLiveRegionTextMutation.test.tsx";
+const liveRegionTitles = [
+  "does nothing when its ref is not attached",
+  "marks the text when the element appears after mount",
+  "skips empty text nodes when finding the announcement text",
+  "with fake timers › does not overwrite text that changes before the reset",
+].map((title) => `useInitialLiveRegionTextMutation › ${title}`);
+dedicatedCases[liveRegionFile] = {
+  "utility-initial-live-region.native.test.tsx": liveRegionTitles,
+};
+
 const browserFiles = new Map([
   [
     "src/filter-dropdown/input/FilterDropdownInput.webkit.test.tsx",
@@ -1584,10 +1595,6 @@ const browserFiles = new Map([
   [
     "src/internals/useAnimationsFinished.test.tsx",
     "Web Animations API timelines, animation events, and document/shadow-root animation lookup.",
-  ],
-  [
-    "src/internals/useInitialLiveRegionTextMutation.test.tsx",
-    "HTML text-node mutations triggering live region announcements.",
   ],
   ["src/utils/getCssDimensions.test.ts", "Computed CSS dimensions."],
   ["src/utils/getPseudoElementBounds.test.ts", "CSS pseudo-element layout and geometry."],
@@ -1631,6 +1638,13 @@ function utilityDisposition(file, title) {
   const swipe = swipeDismiss.utilityDisposition(file, title);
   if (swipe) return swipe;
   const path = file.replace(/^src\//, "");
+  if (path === liveRegionFile && liveRegionTitles.includes(title)) {
+    return {
+      coverageScope: "native-internal",
+      exactNativeTitles: true,
+      nativeTitleVariants: [title],
+    };
+  }
   if (path === driftFile && title === driftTitle) {
     return {
       coverageScope: "native-internal",
@@ -1870,6 +1884,15 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  ...[
+    "The iOS announcement request is queued when the native Text appears. The DOM word joiner and assistive-service delivery are outside the renderer replay.",
+    "The Android status label skips a trailing empty Text child. DOM TreeWalker traversal and mutation of the nonempty text node are browser assertions.",
+    "The Android host keeps its updated text and label across first layout and the 200 ms checkpoint. Direct Text.nodeValue edits and marker rollback use the DOM.",
+  ].map((remaining, index) => ({
+    file: `src/${liveRegionFile}`,
+    title: liveRegionTitles[index + 1],
+    remaining,
+  })),
   {
     file: `src/${compositeRoot}`,
     line: 996,
