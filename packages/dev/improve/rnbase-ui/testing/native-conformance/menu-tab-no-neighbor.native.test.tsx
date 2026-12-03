@@ -12,7 +12,7 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { render, screen, waitFor } from "@testing-library/react-native";
 
 describe("useTriggerFocusGuards › Menu › tabbing forward", () => {
-  it.each([0, -1])(
+  it.each([0, -1] as const)(
     "returns focus to the trigger when no outside element is tabbable and trigger tabIndex=%s",
     async (tabIndex) => {
       const closed = jest.fn();
