@@ -13,6 +13,19 @@ export default definePatch({
         .find((node) => node.is("string"))!
         .replace("'div'"),
     );
+    edits.push(
+      one("const contextValue = $VALUE;").replace(
+        `const [previewOwner, setPreviewOwner] = React.useState<object | null>(null);
+  const contextValue = React.useMemo(
+    () => ({
+      imageLoadingStatus: previewOwner && imageLoadingStatus === "loading" ? "loaded" as const : imageLoadingStatus,
+      setImageLoadingStatus,
+      setPreviewOwner,
+    }),
+    [imageLoadingStatus, previewOwner],
+  );`,
+      ),
+    );
     return root.commitEdits(edits);
   },
 });

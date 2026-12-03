@@ -26,6 +26,7 @@ MODULES = [
     "avatar/root/AvatarRoot.native.js",
     "rn-host.native.js",
 ]
+CASES = ("pulse", "cold", "default", "cached", "raw-default", "raw-cached", "reuse-default", "reuse-cached")
 COLORS = {
     "waiting": (241, 245, 249),
     "pink": (244, 63, 94),
@@ -56,7 +57,7 @@ class AvatarReplay(Replay):
         class AvatarHandler(BaseHTTPRequestHandler):
             def do_GET(handler):
                 parts = urlsplit(handler.path)
-                if parts.path not in ("/cold.png", "/default.png", "/cached.png", "/raw-default.png", "/raw-cached.png"):
+                if parts.path not in {f"/{mode}.png" for mode in CASES if mode != "pulse"}:
                     handler.send_error(404)
                     return
                 with self.log.open("a") as out:
@@ -99,6 +100,7 @@ class AvatarReplay(Replay):
 
         def ready(trace):
             return (trace["mode"] == mode and not trace["mounted"] and trace["pulse"] == "waiting"
+                    and (not mode.startswith("reuse-") or trace["prepared"])
                     and (mode == "pulse" or
                          (trace["cache"] == "miss" if mode == "cold"
                           else trace["cache"] not in (None, "miss"))))
@@ -230,6 +232,5 @@ if __name__ == "__main__":
     parser.add_argument("--bundle-id", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--session", default="avatar-presentation")
-    parser.add_argument("--case", choices=("pulse", "cold", "default", "cached", "raw-default", "raw-cached"),
-                        nargs="+", default=["pulse", "cold", "default", "cached", "raw-default", "raw-cached"])
+    parser.add_argument("--case", choices=CASES, nargs="+", default=CASES)
     AvatarReplay(parser.parse_args()).run()

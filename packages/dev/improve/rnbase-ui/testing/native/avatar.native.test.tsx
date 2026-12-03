@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Image } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Avatar } from "@rnbase-ui/react/avatar";
 
@@ -136,5 +137,140 @@ describe("Avatar native Image lifecycle", () => {
     expect(screen.queryByTestId("image", includeHiddenElements)).toBeNull();
     expect(screen.getByText("AB")).toBeOnTheScreen();
     expect(change.mock.calls).toEqual([["loading"], ["error"]]);
+  });
+});
+
+describe("Avatar confirmed warm native requests", () => {
+  function avatar(image: React.ComponentProps<typeof Avatar.Image>) {
+    return (
+      <Avatar.Root>
+        <Avatar.Fallback testID="fallback">AB</Avatar.Fallback>
+        <Avatar.Image testID="image" alt="Profile" style={{ width: 32, height: 32 }} {...image} />
+      </Avatar.Root>
+    );
+  }
+
+  function nativeImage() {
+    return screen.getByTestId("image", includeHiddenElements);
+  }
+
+  it.each(["default", "only-if-cached"] as const)(
+    "previews an exact confirmed %s source while delivering the real loading and load callbacks",
+    async (cache) => {
+      const uri = `https://warm-avatar.test/${cache}.png`;
+      const source = { uri, cache };
+      const queryCache = jest
+        .spyOn(Image, "queryCache")
+        .mockResolvedValue({ [uri]: "disk/memory" });
+      const seed = await render(avatar({ source }));
+      expect(nativeImage()).toHaveStyle({ width: 1, height: 1, opacity: 0 });
+      expect(screen.getByTestId("fallback")).toBeOnTheScreen();
+
+      await fireEvent(nativeImage(), "load", load);
+      await fireEvent(nativeImage(), "load", load);
+      expect(queryCache).toHaveBeenCalledTimes(1);
+      expect(queryCache).toHaveBeenCalledWith([uri]);
+      await seed.unmount();
+
+      const onLoad = jest.fn();
+      const onLoadingStatusChange = jest.fn();
+      await render(avatar({ source: { ...source }, onLoad, onLoadingStatusChange }));
+      const image = nativeImage();
+      expect(image).toHaveProp("source", source);
+      expect(image).toHaveStyle({ width: 32, height: 32 });
+      expect(screen.queryByTestId("fallback")).toBeNull();
+      expect(onLoad).not.toHaveBeenCalled();
+      expect(onLoadingStatusChange.mock.calls).toEqual([["loading"]]);
+
+      await fireEvent(image, "load", load);
+      expect(screen.getByTestId("image")).toBe(image);
+      expect(onLoad).toHaveBeenCalledWith(load);
+      expect(onLoadingStatusChange.mock.calls).toEqual([["loading"], ["loaded"]]);
+      expect(queryCache).toHaveBeenCalledTimes(1);
+      queryCache.mockRestore();
+    },
+  );
+
+  it("uses the loading probe for a cache miss, a new URL, or changed request headers", async () => {
+    const uri = "https://warm-avatar.test/matching.png";
+    const missed = "https://warm-avatar.test/miss.png";
+    const queryCache = jest
+      .spyOn(Image, "queryCache")
+      .mockResolvedValueOnce({ [uri]: "memory" })
+      .mockResolvedValueOnce({});
+    const seed = await render(avatar({ source: { uri } }));
+    await fireEvent(nativeImage(), "load", load);
+    await seed.unmount();
+    const miss = await render(avatar({ source: { uri: missed } }));
+    await fireEvent(nativeImage(), "load", load);
+    await miss.unmount();
+    expect(queryCache.mock.calls).toEqual([[[uri]], [[missed]]]);
+
+    for (const source of [
+      { uri: missed },
+      { uri: "https://warm-avatar.test/new.png" },
+      { uri, headers: { Authorization: "different" } },
+    ]) {
+      const mounted = await render(avatar({ source }));
+      expect(screen.getByTestId("fallback")).toBeOnTheScreen();
+      expect(nativeImage()).toHaveStyle({ opacity: 0, width: 1, height: 1 });
+      expect(nativeImage()).toHaveProp("source", source);
+      await mounted.unmount();
+    }
+    queryCache.mockRestore();
+  });
+
+  it("restores the error fallback and forgets a confirmed source when its new host fails", async () => {
+    const uri = "https://warm-avatar.test/evicted.png";
+    const source = { uri };
+    const queryCache = jest.spyOn(Image, "queryCache").mockResolvedValue({ [uri]: "disk" });
+    const seed = await render(avatar({ source }));
+    await fireEvent(nativeImage(), "load", load);
+    await seed.unmount();
+
+    const onError = jest.fn();
+    const onLoadingStatusChange = jest.fn();
+    const mounted = await render(avatar({ source, onError, onLoadingStatusChange }));
+    const image = nativeImage();
+    expect(screen.queryByTestId("fallback")).toBeNull();
+    await fireEvent(image, "error", error);
+    expect(onError).toHaveBeenCalledWith(error);
+    expect(onLoadingStatusChange.mock.calls).toEqual([["loading"], ["error"]]);
+    expect(screen.getByTestId("fallback")).toBeOnTheScreen();
+    expect(screen.queryByTestId("image", includeHiddenElements)).toBeNull();
+    await mounted.unmount();
+
+    await render(avatar({ source }));
+    expect(screen.getByTestId("fallback")).toBeOnTheScreen();
+    expect(nativeImage()).toHaveStyle({ opacity: 0 });
+    queryCache.mockRestore();
+  });
+
+  it("restores the ordinary loading probe if a warm host still has no load result", async () => {
+    jest.useFakeTimers();
+    const uri = "https://warm-avatar.test/slow.png";
+    const source = { uri };
+    const queryCache = jest.spyOn(Image, "queryCache").mockResolvedValue({ [uri]: "memory" });
+    try {
+      const seed = await render(avatar({ source }));
+      await fireEvent(nativeImage(), "load", load);
+      await seed.unmount();
+
+      const onLoad = jest.fn();
+      await render(avatar({ source, onLoad }));
+      expect(screen.queryByTestId("fallback")).toBeNull();
+      const image = nativeImage();
+      await act(() => jest.advanceTimersByTime(100));
+      expect(screen.getByTestId("fallback")).toBeOnTheScreen();
+      expect(nativeImage()).toBe(image);
+      expect(image).toHaveStyle({ opacity: 0 });
+
+      await fireEvent(image, "load", load);
+      expect(onLoad).toHaveBeenCalledWith(load);
+      expect(screen.queryByTestId("fallback")).toBeNull();
+    } finally {
+      queryCache.mockRestore();
+      jest.useRealTimers();
+    }
   });
 });
