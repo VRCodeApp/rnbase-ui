@@ -212,6 +212,18 @@ for (const [part, file] of Object.entries(rootInvocations)) {
       {
         ...animated,
         remaining:
+          "The caller holds a controlled React Native opacity exit with preventUnmountOnClose and releases after Animated.timing finishes. The same host stays visible during exit and becomes inaccessible after release. CSS keyframe discovery, Web Animations API state, and physical paint and timing remain unverified." +
+          (part === "Select"
+            ? " The native Select portal uses keepMounted only after the first open."
+            : ""),
+      },
+      `${popup} › animations`,
+      ["hides the kept-mounted popup once the exit animation finishes"],
+    );
+    addCases(
+      {
+        ...animated,
+        remaining:
           "Exercises a renderer Escape and a caller-owned React Native opacity exit. Browser CSS keyframes and physical keyboard dispatch and paint remain separate.",
       },
       completion,
@@ -251,13 +263,14 @@ for (const [part, file] of Object.entries(rootInvocations)) {
         `${file} › ${registration.fixtureTitle} › ${completion} › completes open independently of a caller animation without an entry hook`
       ] = 1;
     }
+  } else {
+    addGaps(
+      registration,
+      `${popup} › animations`,
+      ["hides the kept-mounted popup once the exit animation finishes"],
+      "The pinned Combobox invocation sets exitAnimation: false and skips this declaration.",
+    );
   }
-  addGaps(
-    registration,
-    `${popup} › animations`,
-    ["hides the kept-mounted popup once the exit animation finishes"],
-    "Requires a CSS exit animation and its completion event.",
-  );
 }
 
 const focusInvocations = [
