@@ -4,7 +4,7 @@ export default createModule(
   "Coordinate toast control touches, positions and accessible labels across native parts.",
   `"use client";
 import * as React from "react";
-import type { GestureResponderEvent } from "react-native";
+import type { GestureResponderEvent, PointerEvent } from "react-native";
 import { nativeHardwareMenuTag } from "../../internals/NativeHardwareKeyScope.native";
 import { getNativeLabelText } from "../../internals/labelable-provider/NativeLabelContext.native";
 import { focusNativeOverlayTarget } from "../../utils/popups/focus/FloatingFocusManager.native";
@@ -12,14 +12,15 @@ import { getNativeFocusTarget } from "../../utils/popups/focus/NativeOverlayFocu
 import type { ToastStore } from "../store";
 import type { ToastRootToastObject } from "../root/ToastRoot.tsx";
 
-const controlTouches = new WeakSet<object>();
+type SwipeStartEvent = GestureResponderEvent | PointerEvent;
+const controlEvents = new WeakSet<object>();
 
-export function markToastControlTouch(event: GestureResponderEvent) {
-  controlTouches.add(event.nativeEvent);
+export function markToastControlEvent(event: SwipeStartEvent) {
+  controlEvents.add(event.nativeEvent);
 }
 
-export function isToastControlTouch(event: GestureResponderEvent) {
-  return controlTouches.has(event.nativeEvent);
+export function isToastControlEvent(event: SwipeStartEvent) {
+  return controlEvents.has(event.nativeEvent);
 }
 
 type SwipeIgnoreProps = {
@@ -27,10 +28,11 @@ type SwipeIgnoreProps = {
   "data-base-ui-swipe-ignore"?: unknown;
   "data-swipe-ignore"?: unknown;
   onTouchStart?: (event: GestureResponderEvent) => void;
+  onPointerDown?: (event: PointerEvent) => void;
 };
 
-// A native touch target cannot expose arbitrary data props. Mark the same
-// bubbled event at a declared descendant that forwards its native touch props.
+// A native target cannot expose arbitrary data props. Mark the same bubbled
+// event at a declared descendant that forwards its native event props.
 export function protectToastSwipeTargets(node: React.ReactNode): React.ReactNode {
   if (Array.isArray(node)) {
     let changed = false;
@@ -43,11 +45,15 @@ export function protectToastSwipeTargets(node: React.ReactNode): React.ReactNode
   }
   if (!React.isValidElement<SwipeIgnoreProps>(node)) return node;
   if (node.props["data-base-ui-swipe-ignore"] != null || node.props["data-swipe-ignore"] != null) {
-    const onTouchStart = node.props.onTouchStart;
+    const { onTouchStart, onPointerDown } = node.props;
     return React.cloneElement(node, {
       onTouchStart(event: GestureResponderEvent) {
-        markToastControlTouch(event);
+        markToastControlEvent(event);
         onTouchStart?.(event);
+      },
+      onPointerDown(event: PointerEvent) {
+        markToastControlEvent(event);
+        onPointerDown?.(event);
       },
     });
   }

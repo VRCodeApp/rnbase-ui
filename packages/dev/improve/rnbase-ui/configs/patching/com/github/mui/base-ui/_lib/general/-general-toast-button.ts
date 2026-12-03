@@ -8,7 +8,7 @@ export default definePatch({
     const anchor = importFrom("../../internals/useRenderElement");
     edits.push(
       anchor.replace(
-        `${anchor.text()}\nimport { markToastControlTouch } from '../utils/ToastNativeParts.native';`,
+        `${anchor.text()}\nimport { markToastControlEvent } from '../utils/ToastNativeParts.native';`,
       ),
     );
     const button = one("useButton({ disabled, native: nativeButton })");
@@ -21,10 +21,18 @@ export default definePatch({
       const props = one(
         "[elementProps, toast.actionProps, getButtonProps, { children: computedChildren }]",
       );
-      edits.push(props.replace(`[{ onTouchStart: markToastControlTouch }, ...${props.text()}]`));
+      edits.push(
+        props.replace(
+          `[{ onTouchStart: markToastControlEvent, onPointerDown: markToastControlEvent }, ...${props.text()}]`,
+        ),
+      );
     } else {
       const hidden = one("!expanded && !hasFocus").parent();
-      edits.push(requireNode(hidden, "hidden").replace("onTouchStart: markToastControlTouch"));
+      edits.push(
+        requireNode(hidden, "hidden").replace(
+          "onTouchStart: markToastControlEvent, onPointerDown: markToastControlEvent",
+        ),
+      );
     }
     return root.commitEdits(edits);
   },

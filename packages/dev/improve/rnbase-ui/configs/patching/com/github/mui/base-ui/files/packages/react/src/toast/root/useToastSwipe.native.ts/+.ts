@@ -1,22 +1,25 @@
 import { createModule } from "#patch";
 
 export default createModule(
-  "Derive swipe dismissal from native responder displacement.",
+  "Derive swipe dismissal from native responder and pointer displacement.",
   `import * as React from "react";
 import { PanResponder } from "react-native";
-import type { PanResponderInstance } from "react-native";
+import type { PanResponderInstance, PointerEvent } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import {
   applyDirectionalDamping,
   getDismissDirection,
   getDisplacement,
   shouldCancelReverseSwipe,
+  tryPointerCapture,
   updateSwipeCancelBaseline,
 } from "../../utils/useSwipeDismiss";
 import type { ToastRootState } from "./ToastRoot.tsx";
 
 type Direction = NonNullable<ToastRootState["swipeDirection"]>;
 type Point = { x: number; y: number };
+type PointerInput = PointerEvent["nativeEvent"];
+type PointerContact = Pick<PointerInput, "pointerId" | "pointerType"> & { origin: Point | null };
 type Contact = {
   grantedAt: Point | undefined;
   skip: boolean;
@@ -37,7 +40,25 @@ interface ToastSwipe {
   offset: Point | null;
   direction: Direction | undefined;
   handlers: PanResponderInstance["panHandlers"];
-  start(skip: boolean): void;
+  startTouch(skip: boolean): void;
+  startPointer(event: PointerEvent, skip: boolean): void;
+  movePointer(event: PointerEvent): void;
+  releasePointer(event: PointerEvent): void;
+  cancelPointer(event: PointerEvent): void;
+}
+
+function createContact(skip: boolean): Contact {
+  return {
+    grantedAt: undefined,
+    skip,
+    axis: undefined,
+    direction: undefined,
+    baseline: { x: 0, y: 0 },
+    point: { x: 0, y: 0 },
+    offset: { x: 0, y: 0 },
+    armedAt: 0,
+    canceled: false,
+  };
 }
 
 export function useToastSwipe(
@@ -50,25 +71,19 @@ export function useToastSwipe(
   const [offset, setOffset] = React.useState<Point | null>(null);
   const [direction, setDirection] = React.useState<Direction>();
   const contact = React.useRef<Contact | null>(null);
+  const pointer = React.useRef<PointerContact | null>(null);
   const horizontal = directions.includes("left") || directions.includes("right");
   const vertical = directions.includes("up") || directions.includes("down");
 
-  function start(skip: boolean) {
+  function startTouch(skip: boolean) {
+    if (pointer.current) {
+      return;
+    }
     if (contact.current?.grantedAt) {
       contact.current.skip ||= skip;
       return;
     }
-    contact.current = {
-      grantedAt: undefined,
-      skip,
-      axis: undefined,
-      direction: undefined,
-      baseline: { x: 0, y: 0 },
-      point: { x: 0, y: 0 },
-      offset: { x: 0, y: 0 },
-      armedAt: 0,
-      canceled: false,
-    };
+    contact.current = createContact(skip);
   }
 
   const reset = React.useCallback(() => {
@@ -79,6 +94,7 @@ export function useToastSwipe(
   const lastId = React.useRef(id);
   React.useLayoutEffect(() => {
     if (lastId.current !== id || starting) {
+      pointer.current = null;
       reset();
     }
     lastId.current = id;
@@ -98,12 +114,11 @@ export function useToastSwipe(
     if (Math.abs(distance) <= slop) {
       return false;
     }
-    // PanResponder resets dx and dy when the host becomes the responder.
     drag.grantedAt = { x: dx, y: dy };
     return true;
   });
 
-  const track = useStableCallback((x: number, y: number, touches: number) => {
+  const track = useStableCallback((point: Point, touches: number) => {
     const drag = contact.current;
     if (!enabled || !drag?.grantedAt) {
       return;
@@ -115,10 +130,6 @@ export function useToastSwipe(
       return;
     }
 
-    const point = {
-      x: x + drag.grantedAt.x,
-      y: y + drag.grantedAt.y,
-    };
     drag.baseline = updateSwipeCancelBaseline(drag.baseline, point, {
       x: point.x - drag.point.x,
       y: point.y - drag.point.y,
@@ -167,29 +178,110 @@ export function useToastSwipe(
     onDismiss();
   });
 
+  const trackTouch = useStableCallback((dx: number, dy: number, touches: number) => {
+    const grant = contact.current?.grantedAt;
+    if (!pointer.current && grant) {
+      // PanResponder resets dx and dy when the host becomes the responder.
+      track({ x: dx + grant.x, y: dy + grant.y }, touches);
+    }
+  });
+
+  const resetTouch = useStableCallback(() => {
+    if (!pointer.current) {
+      reset();
+    }
+  });
+
   const responder = React.useMemo(
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponder: (_event, { dx, dy, numberActiveTouches }) =>
-          shouldClaim(dx, dy, numberActiveTouches),
-        onPanResponderGrant: (_event, { numberActiveTouches }) => track(0, 0, numberActiveTouches),
+          !pointer.current && shouldClaim(dx, dy, numberActiveTouches),
+        onPanResponderGrant: (_event, { numberActiveTouches }) =>
+          trackTouch(0, 0, numberActiveTouches),
         onPanResponderStart: (_event, { numberActiveTouches }) => {
-          if (contact.current && numberActiveTouches > 1) {
+          if (!pointer.current && contact.current && numberActiveTouches > 1) {
             contact.current.skip = true;
           }
         },
         onPanResponderMove: (_event, { dx, dy, numberActiveTouches }) =>
-          track(dx, dy, numberActiveTouches),
-        onPanResponderRelease: release,
-        onPanResponderTerminate: reset,
+          trackTouch(dx, dy, numberActiveTouches),
+        onPanResponderRelease: () => {
+          if (!pointer.current) {
+            release();
+          }
+        },
+        onPanResponderTerminate: resetTouch,
         // React Native can issue a provisional grant before asking the
         // existing responder whether it will give up the touch.
-        onPanResponderReject: reset,
+        onPanResponderReject: resetTouch,
       }),
-    [release, reset, shouldClaim, track],
+    [release, resetTouch, shouldClaim, trackTouch],
   );
 
-  return { offset, direction, handlers: responder.panHandlers, start };
+  function startPointer(event: PointerEvent, skip: boolean) {
+    const { button, clientX, clientY, pointerId, pointerType } = event.nativeEvent;
+    if (
+      !enabled ||
+      !(horizontal || vertical) ||
+      (pointerType !== "mouse" && pointerType !== "pen") ||
+      pointer.current ||
+      contact.current?.grantedAt
+    ) {
+      return;
+    }
+    const origin = button === 0 && !skip ? { x: clientX, y: clientY } : null;
+    pointer.current = { pointerId, pointerType, origin };
+    // A native mouse or pen contact may also start a touch before its pointerdown.
+    // Discard that unclaimed touch even when the pointer button cannot swipe.
+    contact.current = origin ? createContact(false) : null;
+    if (origin) {
+      const target = event.currentTarget;
+      tryPointerCapture(() => target.setPointerCapture?.(pointerId));
+    }
+  }
+
+  function matchPointer({ pointerId, pointerType }: PointerInput) {
+    const active = pointer.current;
+    return active?.pointerId === pointerId && active.pointerType === pointerType ? active : null;
+  }
+
+  function movePointer({ nativeEvent }: PointerEvent) {
+    const origin = matchPointer(nativeEvent)?.origin;
+    if (!origin) {
+      return;
+    }
+    const x = nativeEvent.clientX - origin.x;
+    const y = nativeEvent.clientY - origin.y;
+    if (contact.current?.grantedAt || shouldClaim(x, y, 1)) {
+      track({ x, y }, 1);
+    }
+  }
+
+  function releasePointer({ nativeEvent }: PointerEvent) {
+    if (matchPointer(nativeEvent)) {
+      pointer.current = null;
+      release();
+    }
+  }
+
+  function cancelPointer({ nativeEvent }: PointerEvent) {
+    if (matchPointer(nativeEvent)) {
+      pointer.current = null;
+      reset();
+    }
+  }
+
+  return {
+    offset,
+    direction,
+    handlers: responder.panHandlers,
+    startTouch,
+    startPointer,
+    movePointer,
+    releasePointer,
+    cancelPointer,
+  };
 }
 `,
 );

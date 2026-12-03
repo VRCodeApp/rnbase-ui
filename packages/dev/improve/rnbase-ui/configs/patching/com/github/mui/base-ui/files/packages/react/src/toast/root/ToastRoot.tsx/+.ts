@@ -18,7 +18,7 @@ export default definePatch({
         "import from react-dom",
         `import { AccessibilityInfo, Platform } from "react-native";
 
-import type { GestureResponderEvent, LayoutChangeEvent } from "react-native";`,
+import type { GestureResponderEvent, LayoutChangeEvent, PointerEvent } from "react-native";`,
       );
       module.remove(
         "import from @base-ui/utils/addEventListener",
@@ -52,7 +52,7 @@ import { useToastProviderContext } from "../provider/ToastProviderContext";`,
 
 import {
   ToastNativeLabelsContext,
-  isToastControlTouch,
+  isToastControlEvent,
   protectToastSwipeTargets,
   updateToastHostFocus,
   useToastFocusHost,
@@ -245,8 +245,15 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
           updateToastHostFocus(store, focusHost.current, false);
         },
         onTouchStart(event: GestureResponderEvent) {
-          swipe.start((event.nativeEvent.touches?.length ?? 1) > 1 || isToastControlTouch(event));
+          swipe.startTouch((event.nativeEvent.touches?.length ?? 1) > 1 || isToastControlEvent(event));
         },
+        onPointerDown(event: PointerEvent) {
+          swipe.startPointer(event, isNativeEventPrevented(event) || isToastControlEvent(event));
+        },
+        onPointerMove: swipe.movePointer,
+        onPointerUp: swipe.releasePointer,
+        onPointerCancel: swipe.cancelPointer,
+        onPointerLeave: swipe.cancelPointer,
         onKeyDown(event: React.KeyboardEvent) {
           if (
             !inactive &&

@@ -228,11 +228,6 @@ const behaviorGaps = [
     "Imports the browser swipe-direction data attribute mapper directly. Public native responder cases assert the direction during the real gesture.",
     "<Toast.Root /> › maps the active swipe direction to its data attribute",
   ),
-  ...browser(
-    "toast/root/ToastRoot.test.tsx",
-    "Asserts that a secondary browser mouse button does not start the primary PointerEvent swipe. Native Toast negotiates single-touch responders.",
-    "<Toast.Root /> › swipe behavior › does not start a swipe from a non-primary pointer button",
-  ),
 ];
 
 module.exports = { behaviorGaps };

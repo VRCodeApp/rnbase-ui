@@ -1658,6 +1658,23 @@ const toastInterruptResiduals = {
     "Browser document-level pointercancel and CSS transition and variable serialization remain browser checks. Native responder termination returns both translations to rest, clears styling and leaves the same toast open.",
 };
 const toastRootFile = "toast/root/ToastRoot.test.tsx";
+const toastPointerSuite = "<Toast.Root /> › swipe behavior";
+const toastSecondaryPointer = `${toastPointerSuite} › does not start a swipe from a non-primary pointer button`;
+dedicatedCases[toastRootFile]["toast-pointer-swipe.native.test.tsx"] = [toastSecondaryPointer];
+behaviorResiduals.push({
+  file: `src/${toastRootFile}`,
+  title: toastSecondaryPointer,
+  remaining:
+    "The renderer delivers a secondary mouse down, 100-point move, and up to the mounted native Toast. It verifies no swipe state, translation, or close. A primary mouse control dismisses and stock PanResponder is exercised with compatibility touches. Browser DOM event delivery and physical native mouse routing and capture remain open.",
+});
+nativeContracts["toast-pointer-swipe.native.test.tsx"] = {
+  [`${toastPointerSuite} › dismisses on the owning primary mouse release`]: 1,
+  [`${toastPointerSuite} › resets on the owning pointer cancel and accepts a fresh drag`]: 1,
+  [`${toastPointerSuite} › keeps compatibility touches from swiping for mouse button 0`]: 1,
+  [`${toastPointerSuite} › keeps compatibility touches from swiping for mouse button 2`]: 1,
+  [`${toastPointerSuite} › ignores a pointer swipe starting inside a marked descendant`]: 1,
+  [`${toastPointerSuite} › leaves pointer events and activation on the toast action`]: 1,
+};
 const toastPositionerFile = "toast/positioner/ToastPositioner.test.tsx";
 const toastManagerFile = "toast/useToastManager.test.tsx";
 const toastPositionerIndexTitle =
