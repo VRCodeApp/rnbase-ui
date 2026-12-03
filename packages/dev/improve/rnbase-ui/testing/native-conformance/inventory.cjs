@@ -650,7 +650,10 @@ function inventory() {
 function titlePattern(title) {
   const parts = title.split(/(\$[\w]+(?:\.[\w]+)*|%[sdifjoOp#%])/g);
   const source = parts
-    .map((part, index) => (index % 2 === 0 ? RegExp.escape(part) : "(?:(?! › ).)+"))
+    .map((part, index) => {
+      if (index % 2 === 0) return RegExp.escape(part);
+      return part === "%s" ? "(?:(?! › ).)*" : "(?:(?! › ).)+";
+    })
     .join("");
   return new RegExp(`^${source}$`);
 }
