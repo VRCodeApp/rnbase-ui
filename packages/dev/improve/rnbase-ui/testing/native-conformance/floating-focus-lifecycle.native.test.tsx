@@ -191,41 +191,40 @@ describe("FloatingFocusManager", () => {
     });
 
     describe("prop: returnFocus", () => {
-      it.each([
-        { mode: "modal", modal: true },
-        { mode: "non-modal", modal: false },
-      ])(
-        "preserves tabbable context next to reference element if removed ($mode)",
-        async ({ modal }) => {
-          const requests = observeFocusRequests();
-          const frames = holdFrames();
-          const { rerender } = await render(
-            <PortalHost>
-              <FocusApp modal={modal} />
-            </PortalHost>,
-          );
-          await toggle();
-          await frames.next();
-          expectRequests(requests, "one");
-          const reference = nativePublicHost(node("reference"));
-          requests.mockClear();
+      async function checkRemovedReference(modal: boolean) {
+        const requests = observeFocusRequests();
+        const frames = holdFrames();
+        const { rerender } = await render(
+          <PortalHost>
+            <FocusApp modal={modal} />
+          </PortalHost>,
+        );
+        await toggle();
+        await frames.next();
+        expectRequests(requests, "one");
+        const reference = nativePublicHost(node("reference"));
+        requests.mockClear();
 
-          await rerender(
-            <PortalHost>
-              <FocusApp modal={modal} removeTrigger />
-            </PortalHost>,
-          );
-          await fireEvent.press(node("close"));
-          expect(screen.queryByTestId("reference")).toBeNull();
-          expect(screen.queryByTestId("floating")).toBeNull();
-          await frames.next();
-          await frames.next();
-          expect(requests.mock.calls.some(([target]) => target === reference)).toBe(false);
-          const blur = await focusEditor("fallback");
-          expect(TextInput.State.currentlyFocusedInput()).toBe(nativePublicHost(node("fallback")));
-          await blur();
-        },
-      );
+        await rerender(
+          <PortalHost>
+            <FocusApp modal={modal} removeTrigger />
+          </PortalHost>,
+        );
+        await fireEvent.press(node("close"));
+        expect(screen.queryByTestId("reference")).toBeNull();
+        expect(screen.queryByTestId("floating")).toBeNull();
+        await frames.next();
+        await frames.next();
+        expect(requests.mock.calls.some(([target]) => target === reference)).toBe(false);
+        const blur = await focusEditor("fallback");
+        expect(TextInput.State.currentlyFocusedInput()).toBe(nativePublicHost(node("fallback")));
+        await blur();
+      }
+
+      it("preserves tabbable context next to reference element if removed (modal)", () =>
+        checkRemovedReference(true));
+      it("preserves tabbable context next to reference element if removed (non-modal)", () =>
+        checkRemovedReference(false));
     });
 
     describe("prop: disabled", () => {
