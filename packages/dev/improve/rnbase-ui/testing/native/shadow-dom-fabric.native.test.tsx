@@ -103,7 +103,8 @@ it("exposes Fabric host ancestry and exact native IDs independently of CSS selec
   expect(renderer.isChildPublicInstance(sibling, child)).toBe(false);
 
   expect(parent.id).toBe("match");
-  expect(parent.tagName).toBe("RN:RCTView");
+  expect(parent.tagName).toBe("RN:View");
+  expect(paragraph.tagName).toBe("RN:Paragraph");
   expect(document.getElementById("match")).toBe(parent);
   expect(document.getElementById("child")).toBe(child);
   expect(document.getElementById("sibling")).toBe(sibling);

@@ -1,5 +1,6 @@
 const { join } = require("node:path");
 const nativeServer = require("#selection-native-server");
+const { touchScrollLock } = require("#select-followup-catalog");
 const {
   findAll,
   isTest,
@@ -79,6 +80,8 @@ function browserReason(file, title, body) {
     return "HTML serialization and hydration through the React DOM renderer";
   }
   if (/\bscroll lock\b/i.test(title) && /\bisScrollLocked\(/.test(body)) {
+    if (file === "src/select/root/SelectRoot.test.tsx" && touchScrollLock.includes(title))
+      return undefined;
     return "Document scroll lock measured on the browser viewport";
   }
   if (/\bshadow root\b/i.test(title) && /\battachShadow\(/.test(body)) {

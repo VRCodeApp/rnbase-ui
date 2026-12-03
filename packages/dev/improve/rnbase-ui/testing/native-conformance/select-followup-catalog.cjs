@@ -286,6 +286,11 @@ const fieldValidation = [
 const serializeEmptyMultiple =
   "<Select.Root /> › prop: multiple › should serialize empty array as empty string in multiple mode";
 
+const touchScrollLock = [
+  "applies scroll lock when a touch-opened popup covers the viewport width",
+  "does not apply scroll lock when a touch-opened popup is narrower than the viewport",
+].map((title) => `<Select.Root /> › scroll locking › touch scroll lock › ${title}`);
+const scrollLockFixture = "select-touch-scroll-lock.native.test.tsx";
 const dedicatedCases = {
   [popupPath]: {
     [alignmentFixture]: [...popupAlignment, popupTransforms, windowResize, rtlCustomAnchor],
@@ -320,6 +325,7 @@ const dedicatedCases = {
     [focusRoutingFixture]: [screenReaderOpen],
   },
   [rootPath]: {
+    [scrollLockFixture]: touchScrollLock,
     [alignmentFixture]: [
       ...rootAlignment,
       firstAlignedHighlight,
@@ -366,6 +372,11 @@ const labelFocus =
   "Checks the native label association and the trigger focus request. HTML label default activation and physical focus remain unverified.";
 
 const behaviorResiduals = [
+  ...residual(
+    rootPath,
+    touchScrollLock,
+    "Stock ReactFabric touch delivery holds the containing iOS scroll view for a 380-point modal and leaves a 240-point one free on a 390-point viewport. The retained iPhone replay measured the corresponding page offsets. Browser document lock state, Android and physical devices remain open.",
+  ),
   ...residual(
     popupPath,
     popupAlignment.filter((_, index) => index !== 2),
@@ -653,7 +664,12 @@ const triggerReleaseContracts = {
   "closes against delayed bounds using the original background release": 1,
   "discards asynchronous bounds after %s": 3,
 };
-const heldReleaseContracts = {
+const nativeContracts = {
+  [scrollLockFixture]: {
+    "checks the iOS responder at width 370 with modal=true": 1,
+    "checks the iOS responder at width 369 with modal=true": 1,
+    "checks the iOS responder at width 380 with modal=false": 1,
+  },
   [triggerReleaseFixture]: Object.fromEntries(
     Object.entries(triggerReleaseContracts).map(([title, count]) => [
       `<Select.Trigger /> › ${title}`,
@@ -663,9 +679,10 @@ const heldReleaseContracts = {
 };
 
 module.exports = {
+  touchScrollLock,
   dedicatedCases,
   behaviorResiduals,
   keyboardCases,
   storeBehavior,
-  heldReleaseContracts,
+  nativeContracts,
 };

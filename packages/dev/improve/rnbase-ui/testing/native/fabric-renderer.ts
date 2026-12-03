@@ -50,6 +50,22 @@ export function createFabricHarness({
   viewFocus = false,
   getBoundingClientRect = (_node: ShadowNode) => [0, 0, 0, 0],
 } = {}) {
+  // React Native's componentNameByReactViewName and DOM::getTagName use renderer
+  // names even when JavaScript creates the host through a legacy view manager.
+  const componentNames: Record<string, string> = {
+    Text: "Paragraph",
+    SelectableText: "SelectableParagraph",
+    VirtualText: "Text",
+    ImageView: "Image",
+    AndroidHorizontalScrollView: "ScrollView",
+    RKShimmeringView: "ShimmeringView",
+    RefreshControl: "PullToRefreshView",
+    ScrollContentView: "View",
+    MultilineTextInputView: "TextInput",
+    SinglelineTextInputView: "TextInput",
+    AndroidTextInput: "TextInput",
+    AndroidSwitch: "Switch",
+  };
   const roots = new Map<number, ShadowNode>();
   const capturedPointers = new Map<number, number>();
   let dispatchEvent: (target: object, type: string, event: object) => void;
@@ -89,6 +105,17 @@ export function createFabricHarness({
   // come from the installed React Native modules.
   const nativeDOM = {
     getBoundingClientRect,
+    measure(node: ShadowNode, callback: (...bounds: number[]) => void) {
+      const [x = 0, y = 0, width = 0, height = 0] = getBoundingClientRect(node);
+      const root = roots.get(node.surface);
+      const parent =
+        root && findNode(root, (child, owner) => (child.tag === node.tag ? owner : undefined));
+      const [parentX = 0, parentY = 0] = parent ? getBoundingClientRect(parent) : [];
+      callback(x - parentX, y - parentY, width, height, x, y);
+    },
+    measureInWindow(node: ShadowNode, callback: (...bounds: number[]) => void) {
+      callback(...getBoundingClientRect(node));
+    },
     setPointerCapture: jest.fn((node: ShadowNode, pointerId: number) => {
       capturedPointers.set(pointerId, node.tag);
     }),
@@ -150,7 +177,8 @@ export function createFabricHarness({
       );
     },
     getTagName(node: ShadowNode) {
-      return `RN:${node.name}`;
+      const name = node.name.replace(/^RCT/, "");
+      return `RN:${componentNames[name] ?? name}`;
     },
     getTextContent(node: ShadowNode) {
       return node.props?.text ?? "";
@@ -167,6 +195,13 @@ export function createFabricHarness({
     nativeFabricUIManager: {
       dispatchCommand,
       setIsJSResponder,
+      findShadowNodeByTag_DEPRECATED(tag: number) {
+        for (const root of roots.values()) {
+          const match = findNode(root, (node) => (node.tag === tag ? node : undefined));
+          if (match) return match;
+        }
+        return null;
+      },
       registerEventHandler(handler: typeof dispatchEvent) {
         dispatchEvent = handler;
       },

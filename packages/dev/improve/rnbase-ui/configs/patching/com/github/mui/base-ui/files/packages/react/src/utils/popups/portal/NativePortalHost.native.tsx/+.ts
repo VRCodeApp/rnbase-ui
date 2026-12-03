@@ -407,6 +407,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     layer: DismissalLayer | undefined;
     inside: boolean;
     accepted: boolean;
+    capturedDown?: PointerEvent | undefined;
     release: "pending" | "blocked" | "completed";
   } | null>(null);
   const releases = React.useRef(new WeakMap<object, PointerRelease>());
@@ -429,7 +430,14 @@ export const PortalHost = React.forwardRef(function PortalHost(
       pointer.current = null;
       return;
     }
-    pointer.current = { sample: nativeEvent, layer: hostedLayer(), inside: false, accepted: false, release: "pending" };
+    const layer = hostedLayer();
+    pointer.current = { sample: nativeEvent, layer, inside: false, accepted: false, release: "pending" };
+    if (nativeEvent.button === 0 && layer) {
+      // A child can stop the down from bubbling while the same native click still completes.
+      // Keep its final cancellation state until the host sees the down or the gesture ends.
+      event.persist?.();
+      pointer.current.capturedDown = event;
+    }
     const start = touch.current;
     if (start && matchesTouchStart(nativeEvent, start.x, start.y, start.timestamp)) {
       touch.current = null;
@@ -440,6 +448,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     onPointerDown?.(event);
     const press = pointer.current;
     if (!press || press.sample !== event.nativeEvent || !press.layer) return;
+    press.capturedDown = undefined;
     if (press.sample.button !== 0 || isNativeEventPrevented(event)) return;
 
     const { layer } = press;
@@ -478,6 +487,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
     }
     const press = pointer.current;
     if (!press || press.sample.pointerId !== event.nativeEvent.pointerId || !press.layer) return;
+    if (press.capturedDown?.target !== event.target || press.sample.button !== event.nativeEvent.button ||
+        press.sample.pointerType !== event.nativeEvent.pointerType) press.capturedDown = undefined;
     // A cancelled or secondary press stays ineligible, even if the click reports button zero.
     press.release = isNativeEventPrevented(event) ? "blocked" : "completed";
     press.inside ||= portalEvents.get(event.nativeEvent) === press.layer.store ||
@@ -517,20 +528,27 @@ export const PortalHost = React.forwardRef(function PortalHost(
     // Native pointer-backed clicks carry a pointer identity, including when detail is zero.
     // Android ViewGroup activation sends a separate click without pointer fields.
     const mousePointer = isMousePointer(sample);
+    // When down never bubbled here, require a completed click on its original target.
+    // Cancellation, retargeting and layer replacement still disqualify the gesture.
+    const down = mousePointer && matchesPress ? press.capturedDown : undefined;
+    const stoppedDown = down && press?.release === "completed" && down.target === event.target &&
+      sample.button === 0 && sample.pointerType === press.sample.pointerType && !isNativeEventPrevented(down)
+      ? down.nativeEvent : undefined;
     const activation = clickLayers.current.get(event.nativeEvent);
     const inScope = !activation?.throughChild || clickDestinations.get(event.nativeEvent) === destination;
     const layer = mousePointer && matchesPress
-      ? (press.accepted && press.release !== "blocked" && !press.inside ? press.layer : undefined)
+      ? ((press.accepted || stoppedDown) && press.release !== "blocked" && !press.inside ? press.layer : undefined)
       : inScope ? activation?.layer : undefined;
     // An activation without a pointer has no pointer-down phase to dismiss in.
     if (!layer || layer !== getNativeDismissalLayer() ||
-        (mousePointer && layer.outsideMousePhase?.() !== "click") ||
+        (mousePointer && layer.outsideMousePhase?.() !== (stoppedDown ? "pointerdown" : "click")) ||
         isAnchorTarget(layer, event.target)) return;
-    const owner = portalEvents.get(event.nativeEvent);
+    const dismissEvent = stoppedDown ?? event.nativeEvent;
+    const owner = portalEvents.get(dismissEvent);
     // A click on the enclosing surface can dismiss a modal. A control whose
     // click merely bubbles through this surface still needs the owning backdrop.
     const enclosingSurface = !mousePointer && event.target != null && event.target === event.currentTarget;
-    dismissNativeOutside(layer.store, event.nativeEvent as unknown as MouseEvent, undefined, owner, enclosingSurface);
+    dismissNativeOutside(layer.store, dismissEvent as unknown as MouseEvent, undefined, owner, enclosingSurface);
   }
 
   function handleTouchStart(event: GestureResponderEvent) {

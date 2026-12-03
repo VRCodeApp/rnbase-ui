@@ -243,6 +243,18 @@ const dismissHostCases = new Map(
   ].map(([title, remaining]) => ["useDismiss › " + title, remaining]),
 );
 
+const captureFile = "dismiss-capture-fabric.native.test.tsx";
+const captureCases = new Map([
+  [
+    "useDismiss › prop: capture › prop: capture.outsidePress › when true",
+    "In nested nonmodal Dialogs, clicking the parent closes the child. A background wrapper stops pointer-down propagation, and the completed click closes the parent with the original down payload. Browser document listener timing and physical mouse delivery remain open.",
+  ],
+  [
+    "useDismiss › prop: capture › prop: capture.escapeKey › when false",
+    "A stopped background Escape leaves both nonmodal Dialogs open. Delivered Escape closes each visible Dialog in turn. Browser document listeners, OS focus and physical key delivery remain open.",
+  ],
+]);
+
 const dismissLayerCases = new Map([
   [
     staleContactTitle,
@@ -346,6 +358,7 @@ const dedicatedCases = {
   [dismissPath]: {
     [dismissFile]: [...dismissCases.keys()],
     [hostFile]: [...dismissHostCases.keys()],
+    [captureFile]: [...captureCases.keys()],
     [layerFile]: [...dismissLayerCases.keys()],
     [interactionsFile]: [...dismissInteractionCases.keys()],
   },
@@ -361,6 +374,7 @@ const behaviorResiduals = [
   ...[
     ...dismissCases,
     ...dismissHostCases,
+    ...captureCases,
     ...dismissLayerCases,
     ...dismissInteractionCases,
   ].flatMap(([title, remaining]) =>
@@ -378,6 +392,9 @@ const nativeContracts = {
     "useDismiss › outsidePressEvent: intentional › keeps a pointer press inside the current layer and dismisses its child without closing the parent": 1,
     "native touch start cancellation › does not dismiss when an outside start is prevented and still accepts a fresh contact": 1,
     "native Tooltip reference dismissal › honors the trigger pointer-down veto before accepting a primary mouse press": 1,
+  },
+  [captureFile]: {
+    "keeps the layer open for canceled, secondary and retargeted stopped presses": 1,
   },
   [layerFile]: {
     "native overlay touch ownership › preserves an in-flight contact when a controlled Dialog vetoes a close": 1,
@@ -463,6 +480,7 @@ function disposition(file, title) {
     if (
       dismissCases.has(title) ||
       dismissHostCases.has(title) ||
+      captureCases.has(title) ||
       dismissLayerCases.has(title) ||
       dismissInteractionCases.has(title)
     ) {
