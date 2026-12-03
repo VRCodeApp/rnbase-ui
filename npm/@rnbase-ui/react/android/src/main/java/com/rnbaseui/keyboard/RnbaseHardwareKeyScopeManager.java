@@ -51,6 +51,17 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setPopoverTabBindings(bindings);
   }
 
+  @ReactProp(name = "comboboxTabBindings")
+  public void setComboboxTabBindings(ReactViewGroup view, ReadableArray bindings) {
+    RnbaseComboboxKeyboard keyboard = ((RnbaseHardwareKeyScope) view).comboboxKeyboard;
+    keyboard.clearBindings();
+    if (bindings == null) return;
+    for (int index = 0; index < bindings.size(); index++) {
+      ReadableMap binding = bindings.getMap(index);
+      keyboard.bind(binding.getInt("inputTag"), binding.getInt("popupTag"));
+    }
+  }
+
   @ReactProp(name = "dialogKeyboardMode")
   public void setDialogKeyboardMode(ReactViewGroup view, String mode) {
     ((RnbaseHardwareKeyScope) view).dialogKeyboard.setMode(mode);

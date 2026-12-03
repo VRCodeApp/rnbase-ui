@@ -1,8 +1,16 @@
 import * as React from "react";
+import { Popover } from "@rnbase-ui/react/popover";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Pressable, Text, View, type ViewProps } from "react-native";
 import type { FocusOption, Host, OnChange } from "#popup-focus-dismiss-fixture";
-import { nativeBubble, nativePublicHost } from "#overlay-fixture";
+import {
+  deliverAcceptedNativeFocus,
+  flushOverlayCloseFocus,
+  measureNestedFixtureAnchor,
+  nativeBubble,
+  nativePublicHost,
+  renderUnderPortalHost,
+} from "#overlay-fixture";
 import {
   FloatingFocusManager,
   deliverFocus,
@@ -11,6 +19,7 @@ import {
   privateNative,
   useDismiss,
   useFloatingRootStore,
+  useNativeOverlayFocusOwner,
   type FocusStore,
   type MountedNode,
 } from "#floating-focus-replay-fixture";
@@ -93,6 +102,52 @@ function Navigation({
   );
 }
 
+function HoverSurface({
+  onFocus,
+  onOpenChange,
+  returnFocus,
+}: {
+  onFocus: NonNullable<ViewProps["onFocus"]>;
+  onOpenChange: OnChange;
+  returnFocus?: true;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const reference = React.useRef<Host>(null);
+  const store = useFloatingRootStore({
+    open,
+    onOpenChange(next, details) {
+      onOpenChange(next, details);
+      setOpen(next);
+    },
+  });
+  useNativeOverlayFocusOwner(store, open);
+  const trigger = useHoverTriggerInteraction(store, { triggerElementRef: reference });
+  const popup = useHoverPopupInteraction(store);
+  const anchor = React.useCallback(
+    (host: Host | null) => {
+      reference.current = host;
+      store.update({ anchorElement: host });
+    },
+    [store],
+  );
+  const floating = React.useCallback(
+    (host: Host | null) => store.update({ positionerElement: host }),
+    [store],
+  );
+  return (
+    <>
+      <Pressable testID="reference" ref={anchor} {...trigger} onFocus={onFocus}>
+        <Text>Reference</Text>
+      </Pressable>
+      {open && (
+        <FloatingFocusManager store={store} returnFocus={returnFocus}>
+          <View testID="floating" ref={floating} {...popup} onFocus={onFocus} />
+        </FloatingFocusManager>
+      )}
+    </>
+  );
+}
+
 const node = (id: string) => screen.getByTestId(id);
 
 async function hover(target: MountedNode, entering: boolean, includeType = true) {
@@ -112,7 +167,45 @@ async function escape() {
   return nativeEvent;
 }
 
+async function moveFocusOnHover(returnFocus?: true) {
+  const changes = jest.fn();
+  const focused = jest.fn();
+  const requests = observeFocusRequests();
+  await renderUnderPortalHost(
+    <HoverSurface onFocus={focused} onOpenChange={changes} returnFocus={returnFocus} />,
+  );
+  const reference = node("reference");
+  await act(() => nativePublicHost(reference).focus());
+  await deliverAcceptedNativeFocus(reference);
+  const enter = await hover(reference, true);
+  const floating = node("floating");
+  const floatingHost = nativePublicHost(floating);
+  await waitFor(() => expectRequests(requests, "floating"));
+  await deliverAcceptedNativeFocus(floating);
+  const leave = await hover(floating, false);
+  await waitFor(() => expect(screen.queryByTestId("floating")).toBeNull());
+  await flushOverlayCloseFocus();
+  expect(changes).toHaveBeenCalledTimes(2);
+  expect(changes.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+    [true, "trigger-hover"],
+    [false, "trigger-hover"],
+  ]);
+  expect(changes.mock.calls[0]?.[1].event).toBe(enter);
+  expect(changes.mock.calls[1]?.[1].event).toBe(leave);
+  expect(node("reference")).toBe(reference);
+  expect(focused).toHaveBeenCalledTimes(2);
+  expect(focused.mock.calls[0]?.[0].target === nativePublicHost(reference)).toBe(true);
+  expect(focused.mock.calls[1]?.[0].target === floatingHost).toBe(true);
+  expect(requests).toHaveBeenCalledTimes(returnFocus ? 2 : 1);
+  expect(requests.mock.calls[0]?.[0] === floatingHost).toBe(true);
+  if (returnFocus) expect(requests.mock.calls[1]?.[0] === nativePublicHost(reference)).toBe(true);
+}
+
 describe("FloatingFocusManager", () => {
+  describe("JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios", () => {
+    it("focus does not return to reference when floating element is triggered by hover", () =>
+      moveFocusOnHover());
+  });
   describe("JSDOM-only coverage", () => {
     describe("Navigation", () => {
       it("does not focus reference when hovering it", async () => {
@@ -183,6 +276,55 @@ describe("FloatingFocusManager", () => {
 });
 
 describe("native mouse hover focus return", () => {
+  it("restores the initially focused reference after hover with an explicit return option", () =>
+    moveFocusOnHover(true));
+
+  it("keeps pointer hover from stealing focus in a public Popover", async () => {
+    const changes = jest.fn();
+    const focused = jest.fn();
+    const requests = observeFocusRequests();
+    await renderUnderPortalHost(
+      <Popover.Root modal onOpenChange={changes}>
+        <Popover.Trigger
+          testID="hover-trigger"
+          openOnHover
+          delay={0}
+          closeDelay={0}
+          onFocus={focused}
+        >
+          Hover
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner testID="hover-positioner">
+            <Popover.Popup testID="hover-popup" />
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>,
+    );
+    const trigger = node("hover-trigger");
+    measureNestedFixtureAnchor(trigger);
+    await deliverAcceptedNativeFocus(trigger);
+    const enter = await hover(trigger, true);
+    await fireEvent.layout(await screen.findByTestId("hover-positioner"), {
+      x: 0,
+      y: 0,
+      width: 120,
+      height: 64,
+    });
+    const popup = await screen.findByTestId("hover-popup");
+    await flushOverlayCloseFocus();
+    expectRequests(requests);
+    const leave = await hover(popup, false);
+    await waitFor(() => expect(screen.queryByTestId("hover-popup")).toBeNull());
+    await flushOverlayCloseFocus();
+    expect(changes.mock.calls.map(([open, details]) => [open, details.event])).toEqual([
+      [true, enter],
+      [false, leave],
+    ]);
+    expect(focused).toHaveBeenCalledTimes(1);
+    expect(focused.mock.lastCall?.[0].target === nativePublicHost(trigger)).toBe(true);
+    expectRequests(requests);
+  });
   it("uses the mouse pointer payload when native omits the event type", async () => {
     const requests = observeFocusRequests();
     const changed = jest.fn();

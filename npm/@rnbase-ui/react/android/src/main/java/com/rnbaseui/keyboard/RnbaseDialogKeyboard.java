@@ -142,7 +142,7 @@ final class RnbaseDialogKeyboard {
     return false;
   }
 
-  private static boolean requestFocus(View target, boolean fallback) {
+  static boolean requestFocus(View target, boolean fallback) {
     if (!target.isFocusable()) return false;
     if (target instanceof ReactEditText) {
       ((ReactEditText) target).requestFocusFromJS();

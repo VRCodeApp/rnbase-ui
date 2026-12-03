@@ -3206,6 +3206,21 @@ for (const [family, root] of [
   });
 }
 
+const dialogScrubDismiss =
+  "<Dialog.Root /> › when using $name › pointerdown removal › dismisses on first outside click after NumberField scrub interaction (pointer lock path)";
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-scrub-dismiss.native.test.tsx"] = [
+  dialogScrubDismiss,
+];
+behaviorResiduals.push({
+  file: "src/dialog/root/DialogRoot.test.tsx",
+  title: dialogScrubDismiss,
+  remaining:
+    "The mounted ReactFabric scrubber acquires the responder, commits the original value on release outside, and the first independent outside click dismisses the nonmodal Dialog. DOM pointer lock acquisition, browser mousedown and mouseup dispatch, and OS pointer delivery remain open.",
+});
+nativeContracts["dialog-scrub-dismiss.native.test.tsx"] = {
+  "commits the scrub across host boundaries and ignores its pointer-backed compatibility click": 1,
+};
+
 const popoverRootFile = "popover/root/PopoverRoot.test.tsx";
 const popoverAttachment = cases(
   "<Popover.Root /> › closing before the popup attaches",

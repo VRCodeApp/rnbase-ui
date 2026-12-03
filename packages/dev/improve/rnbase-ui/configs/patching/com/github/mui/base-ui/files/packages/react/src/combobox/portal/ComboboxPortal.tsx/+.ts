@@ -15,6 +15,7 @@ import type { NativePortalContainer, PortalContextBridge } from '../../utils/pop
       `
   const modal = store.useState('modal');
   const inputInsidePopup = store.useState('inputInsidePopup');
+  const managePopupFocus = store.useState('nativePopupFocusManaged');
   const bridge = useNativeComboboxPortalBridge(keepMounted);`,
     );
     replace(
@@ -25,7 +26,7 @@ import type { NativePortalContainer, PortalContextBridge } from '../../utils/pop
         store={store.interactions}
         hidden={!mounted}
         modal={modal && inputInsidePopup}
-        dialogKeyboardMode={modal && inputInsidePopup ? 'trap' : undefined}
+        dialogKeyboardMode={modal && (inputInsidePopup || managePopupFocus) ? 'trap' : undefined}
         bridge={bridge}
       />`,
     );

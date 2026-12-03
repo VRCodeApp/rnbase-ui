@@ -13,11 +13,11 @@ export default definePatch({
     );
     after(
       property("popupElementId"),
-      ";\n  listId: string | undefined;\n  activeItemId: string | undefined",
+      ";\n  listId: string | undefined;\n  activeItemId: string | undefined;\n  nativePopupFocusManaged?: boolean",
     );
     after(
       pair("popupElementId", "(state: State) => state.popupElementId"),
-      ",\n  listId: (state: State) => state.listId,\n  activeItemId: (state: State) => state.activeItemId",
+      ",\n  listId: (state: State) => state.listId,\n  activeItemId: (state: State) => state.activeItemId,\n  nativePopupFocusManaged: (state: State) => state.nativePopupFocusManaged",
     );
     after(
       property("listProps"),
