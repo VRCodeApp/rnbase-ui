@@ -13,8 +13,6 @@ function gaps(file, titles, reason, status = "browser-only") {
 const nativeLabel = "Requires an HTML label's for/implicit association with a browser input.";
 const hiddenInput = "Requires the browser-only hidden HTML input and its native DOM events.";
 const pointerLock = "Requires the browser Pointer Lock API and a software cursor coupled to it.";
-const domHydration =
-  "Asserts markup before or after React DOM hydration, including DOM ID linkage.";
 const domPointerCapture = "Asserts the DOM Pointer Capture API or its lost-capture lifecycle.";
 const unported = "unported-behavior";
 
@@ -103,11 +101,6 @@ const behaviorGaps = [
     "field/root/FieldRoot.react17.test.tsx",
     /with the React 17 id fallback › reports .*label mismatches without the owner-stack API/,
     "The original diagnostics compare actual HTML tags with the owner-stack API removed. Native Field.Label uses its registered control to activate or focus and accepts both native hosts.",
-  ),
-  ...gaps(
-    "checkbox-group/CheckboxGroup.test.tsx",
-    /keeps checkbox ids unique in a shared Field.Root during SSR/,
-    domHydration,
   ),
   ...gaps(
     "checkbox-group/CheckboxGroup.test.tsx",
