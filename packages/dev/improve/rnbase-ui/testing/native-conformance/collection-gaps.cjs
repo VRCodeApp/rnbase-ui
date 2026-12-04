@@ -59,9 +59,6 @@ function browserReason(file, title, body) {
   if (file.endsWith("/ComboboxStatus.iOS.test.tsx")) {
     return "iOS browser user-agent branch of the DOM live-region text mutation";
   }
-  if (file.endsWith("/MenuSubmenuTrigger.voiceOver.test.tsx")) {
-    return "Browser VoiceOver platform flag controlling DOM expanded-state announcements";
-  }
   if (
     /(?:restores the marker|initial text mutation)/.test(title) &&
     /INITIAL_LIVE_REGION_TEXT_MUTATION_RESET_DELAY|\\u2060/.test(body)
