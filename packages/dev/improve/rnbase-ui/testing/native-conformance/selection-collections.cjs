@@ -1726,6 +1726,18 @@ const submenuTriggerRemainingCases = {
 };
 const submenuTriggerSuite = "<Menu.SubmenuTrigger />";
 const submenuScreenReaderSuite = `${submenuTriggerSuite} with a screen reader press`;
+const submenuVoiceOverPath = "menu/submenu-trigger/MenuSubmenuTrigger.voiceOver.test.tsx";
+const submenuVoiceOverSuite = `${submenuTriggerSuite} with VoiceOver`;
+const submenuVoiceOverCases = {
+  ...Object.fromEntries(
+    ["ArrowRight", "Enter"].map((key) => [
+      `omits the expanded state when the submenu is opened with ${key}`,
+      "The iOS renderer checks the collapsed and omitted accessibility states and the focus requests on the trigger and first item. Device key transport, UIKit focus and VoiceOver announcements remain unverified. The browser also exposes aria-haspopup.",
+    ]),
+  ),
+  "keeps the expanded state when the submenu is opened with a pointer":
+    "The native Pressability touch sequence opens both menus and the same submenu trigger exposes expanded. Browser mouse dispatch, physical pointers and VoiceOver announcements remain unverified.",
+};
 const submenuNativeFixture = "menu-submenu-trigger.native.test.tsx";
 const submenuFixtureTitles = Object.keys(submenuScreenReaderCases).map(
   (title) => `${submenuScreenReaderSuite} › ${title}`,
@@ -2130,6 +2142,11 @@ const dedicatedCases = {
   },
   [menuDetachedHoverCloseFile]: {
     "menu-detached-hover-close.native.test.tsx": menuDetachedHoverCloseCases,
+  },
+  [submenuVoiceOverPath]: {
+    "menu-submenu-voiceover.native.test.tsx": Object.keys(submenuVoiceOverCases).map(
+      (title) => `${submenuVoiceOverSuite} › ${title}`,
+    ),
   },
   [submenuTriggerPath]: {
     [submenuNativeFixture]: Object.keys(submenuTriggerRemainingCases).map(
@@ -3568,6 +3585,7 @@ for (const [title, remaining] of Object.entries(contextMenuSecondaryCases)) {
 }
 
 for (const { file, suite, cases } of [
+  { file: submenuVoiceOverPath, suite: submenuVoiceOverSuite, cases: submenuVoiceOverCases },
   { file: submenuTriggerPath, suite: submenuTriggerSuite, cases: submenuTriggerRemainingCases },
   {
     file: submenuScreenReaderPath,
