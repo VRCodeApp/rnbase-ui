@@ -846,6 +846,20 @@ for (const part of ["Menu", "Popover", "PreviewCard", "Tooltip"]) {
     12,
   );
   addCases(
+    {
+      ...registration,
+      implementation: "native",
+      remaining:
+        "The native Viewport replays the trigger sequence with measured host refs and a timed React Native animation. Browser CSS animation discovery and device presentation remain open.",
+    },
+    "Viewport conformance › morphing containers",
+    [
+      "sets `data-activation-direction` from the previous to the new trigger",
+      "creates morphing containers after a kept-mounted popup closes and reopens",
+      "shows the latest content after rapid trigger changes",
+    ],
+  );
+  addCases(
     { ...registration, implementation: "native" },
     "Viewport conformance › morphing containers",
     [
