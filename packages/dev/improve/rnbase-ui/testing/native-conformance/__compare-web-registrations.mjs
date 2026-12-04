@@ -39,18 +39,30 @@ const byFile = new Map();
 for (const row of catalog.cases) {
   if (!row.file) continue;
   if (!byFile.has(row.file)) byFile.set(row.file, []);
-  byFile.get(row.file).push(nativeInventory.titlePattern(row.title));
+  byFile.get(row.file).push({
+    pattern: nativeInventory.titlePattern(row.title),
+    upstreamRegistration: row.upstreamRegistration,
+  });
 }
 const unmapped = [];
 let matchesMultipleTemplates = 0;
+let reviewedSkippedRegistrations = 0;
 for (const suite of suites) {
   const file = relative(upstreamReact, suite.name);
   const patterns = byFile.get(file) ?? [];
   for (const test of suite.assertionResults) {
     const title = [...test.ancestorTitles, test.title].join(" › ");
-    const matches = patterns.filter((pattern) => pattern.test(title)).length;
-    if (matches === 0) unmapped.push({ file, title, status: test.status });
-    if (matches > 1) matchesMultipleTemplates++;
+    const matches = patterns.filter(({ pattern }) => pattern.test(title));
+    if (matches.some((row) => row.upstreamRegistration === "skipped")) {
+      if (test.status !== "skipped") {
+        throw new Error(
+          `Expected a skipped upstream registration, received ${test.status}: ${file} › ${title}`,
+        );
+      }
+      reviewedSkippedRegistrations++;
+    }
+    if (matches.length === 0) unmapped.push({ file, title, status: test.status });
+    if (matches.length > 1) matchesMultipleTemplates++;
   }
 }
 
@@ -62,6 +74,7 @@ console.log(
       fingerprint,
       matchedRegistrations: fingerprint.count - unmapped.length,
       matchesMultipleTemplates,
+      reviewedSkippedRegistrations,
       unmappedRegistrations: unmapped.length,
       unmapped,
     },

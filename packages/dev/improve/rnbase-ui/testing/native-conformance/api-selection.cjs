@@ -1,5 +1,5 @@
 const { readFileSync } = require("node:fs");
-const { fixtureName } = require("#upstream");
+const { callName, fixtureName } = require("#upstream");
 const { privateListApiImport } = require("#selection-private-list");
 
 const publicExports = JSON.parse(
@@ -19,6 +19,15 @@ function apiFixtureDisposition(file, source, node) {
       status: "generated-api",
       publicEntry: "@rnbase-ui/react/menu",
       observeClassName: true,
+    };
+  }
+  if (callName(node.expression) === "describeConformance.skip") {
+    return {
+      status: "generated-api",
+      observeClassName: true,
+      upstreamRegistration: "skipped",
+      nativeFixture:
+        "The controlled NavigationMenu.Item uses the root's selected value so its Content mounts.",
     };
   }
   const [, family] = /^src\/([^/]+)\//.exec(file) ?? [];

@@ -23,6 +23,31 @@ function adaptApiFixtureSource(source) {
   const edits = [];
   for (const node of conformanceCalls(source)) {
     const { render } = conformanceOptions(node);
+    if (
+      fixtureName(node, source) === "NavigationMenu.Content" &&
+      callName(node.expression) === "describeConformance.skip"
+    ) {
+      const opening = (tag) =>
+        findAll(render, (part) => ts.isJsxOpeningElement(part) && callName(part.tagName) === tag);
+      const [root] = opening("NavigationMenu.Root");
+      const items = opening("NavigationMenu.Item");
+      const value = root?.attributes.properties.find((prop) => prop.name?.text === "value");
+      if (
+        !value ||
+        !ts.isJsxAttribute(value) ||
+        !value.initializer ||
+        !ts.isStringLiteral(value.initializer) ||
+        items.length !== 1 ||
+        items[0].attributes.properties.length
+      ) {
+        throw new Error(
+          "Expected the skipped controlled NavigationMenu.Content fixture with one unnamed item",
+        );
+      }
+      // The pinned root has a fixed value and the item generates its own ID. Select
+      // that item so the content host is mounted before running the API assertions.
+      edits.push([items[0], `<NavigationMenu.Item value=${value.initializer.getText(source)}>`]);
+    }
     if (fixtureName(node, source) === "FilterDropdown.Clear") {
       const module = source.statements.find(
         (statement) =>
