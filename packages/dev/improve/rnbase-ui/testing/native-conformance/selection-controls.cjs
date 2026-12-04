@@ -1759,6 +1759,7 @@ const nativeContracts = {
     "<Form /> › selects the displayed otp editor text when validation fails": 1,
   },
   "number-field-keys.native.test.tsx": {
+    "<NumberField.Input /> › single sign character › checks the iOS smart dash from a rejected minus for a %s": 5,
     "<NumberField /> › prop: largeStep › steps the editor up by the default large step on Shift+ArrowUp": 1,
     "<NumberField /> › prop: largeStep › steps the editor down by the default large step on Shift+ArrowDown": 1,
     "<NumberField /> › prop: largeStep › uses the configured large step on Shift+ArrowUp": 1,
@@ -2205,33 +2206,20 @@ const behaviorResiduals = [
   ...[
     [
       "allows unicode plus/minus, permille and fullwidth digits on keydown when formatted as percent",
-      "Checks the delivered native keys and the corresponding text edits, including the normalized permille value. Physical keyboard delivery remains unverified.",
+      "The renderer accepts all four keys. UIKit inserted the Unicode sign, digit and permille strings and committed 0.001. Hardware key delivery for those Unicode characters remains open.",
     ],
     [
       "blocks percent and permille symbols on keydown when not formatted as percent",
-      "Checks both delivered key cancellations and rejection of the subsequent TextInput edits. Physical keyboard event ordering remains unverified.",
+      "The renderer cancels both keys. The iPhone rejected a keyboard percent and a UIKit-inserted permille, preserving the text and caret. Hardware delivery of the permille key remains open.",
     ],
     [
-      "allows space key when locale uses space-like grouping (pl-PL)",
-      "Checks the displayed plain space and the parsed Polish grouping value. Physical keyboard delivery remains unverified.",
+      "focus selection › keeps the selection the browser set when focus moves into the input",
+      "The iPhone selected the whole value on a ref focus request with selectTextOnFocus, then replaced it with one key. The original also relies on selection established by the browser before focus on its default input.",
     ],
   ].map(([title, remaining]) => ({
     file: "src/number-field/input/NumberFieldInput.test.tsx",
     title: "<NumberField.Input /> › " + title,
     remaining,
-  })),
-  ...[
-    "allows parentheses on keydown only for accounting formats that accept negatives ($name)",
-    "applies locale-aware decimal/group gating (de-DE)",
-    "single sign character › blocks a second minus sign when the existing one is not selected",
-    "single sign character › allows a minus sign that replaces the selected existing sign",
-    "single sign character › allows a minus sign when the whole value is selected",
-    "focus selection › keeps the selection the browser set when focus moves into the input",
-  ].map((title) => ({
-    file: "src/number-field/input/NumberFieldInput.test.tsx",
-    title: "<NumberField.Input /> › " + title,
-    remaining:
-      "The fixture delivers native key, selection, and edit events to TextInput. Physical keyboard and selection delivery remain unverified.",
   })),
   ...[
     [
@@ -2345,7 +2333,7 @@ const behaviorResiduals = [
     file: "src/number-field/input/NumberFieldInput.test.tsx",
     title: "<NumberField.Input /> › does not report a change when blurring a NaN value",
     remaining:
-      "Checks callback suppression for NaN on native TextInput blur. The React DOM NaN attribute diagnostic applies to the web host.",
+      "The iPhone displayed NaN before and after blur with no change or commit. The original also checks a React DOM warning about the NaN value attribute.",
   },
   ...[
     [

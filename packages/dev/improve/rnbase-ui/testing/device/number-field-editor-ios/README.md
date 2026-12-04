@@ -24,6 +24,8 @@ The source is Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. The packed ren
 | 2065 · Entire value selected               | HID minus replaced `-5` with `-` at caret 1. HID `7` then produced `-7`.                                                                                                                                      |
 | 2073 · Stock focus selection               | Typing in the separate editor kept NumberField at `100`. A public ref focus request with `selectTextOnFocus` selected 0–3 in UIKit. HID `7` replaced the full selection and blur committed 7.                 |
 
+The renderer checks the native key cancellation flag. Together with the iPhone keyboard and caret observations, this covers six original declarations and nine parameter cases for parentheses, German separators, Polish space grouping and single-sign edits. The Unicode key delivery, NaN diagnostic and focus-selection differences above keep the other four declarations partial.
+
 ## UIKit smart dashes
 
 From `-5` with the caret immediately after the hyphen, the pinned build at `59bd814b` received a HID minus. UIKit replaced the adjacent hyphens with an em dash while retaining the caret at 1. Fabric delivered `—5`, and NumberField reported −5 from that payload. The repair pairs the rewrite with the rejected key using the same Fabric target, the next edit count, and the unchanged collapsed selection. The repaired editor kept the original `-5` at caret 1 without a numeric callback. Typing `8` there then produced `-85` and reported the clamped value −10. A direct UIKit insertion of `—5` over a selection still reported −5. The plain-string rejection path works with legacy payloads. [Baseline capture](baseline.json) · [Repaired capture](repaired.json)

@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 BASE_UI = "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601"
 UPSTREAM_BLOB = "b77f47745df8ff1e4cfcfe8462ba70b18c52a707"
 SOURCE = "src/number-field/input/NumberFieldInput.test.tsx"
+COMPLETE_EDIT_LINES = {448, 533, 564, 2053, 2059, 2065}
 LINES = {408, 429, 448, 533, 564, 1829, 2053, 2059, 2065, 2073}
 
 
@@ -51,7 +52,8 @@ def verify_mapping(mapping, trials, inventory=None):
             assert original["nativeTitle"] == row["title"]
             assert original["nativeFile"] == row["nativeFile"]
             assert original["parameterRows"] == len(row["rows"])
-            assert original["status"] == "dedicated-partial"
+            expected = "dedicated" if row["line"] in COMPLETE_EDIT_LINES else "dedicated-partial"
+            assert original["status"] == expected, (row["line"], original["status"], expected)
             assert {(result["fullName"], result["status"]) for result in original["nativeResults"]} == {
                 (item["rendererTitle"], "passed") for item in row["rows"]
             }
