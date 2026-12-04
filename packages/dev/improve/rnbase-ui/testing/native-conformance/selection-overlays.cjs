@@ -2578,6 +2578,7 @@ dedicatedCases[popoverGeometryFile] = {
   ),
 };
 nativeContracts["popover-transform-origin.native.test.tsx"] = {
+  "native Popover transform origin controls › retains fractional layout dimensions for a scaled arrow": 1,
   "native Popover transform origin controls › uses inherited RTL when the positioner has no local direction": 1,
   "native Popover transform origin controls › uses local native layout direction ahead of inherited direction": 1,
   "native Popover transform origin controls › follows a clamped arrow center on a horizontal side": 1,

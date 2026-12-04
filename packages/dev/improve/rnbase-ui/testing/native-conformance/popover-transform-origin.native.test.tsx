@@ -10,7 +10,7 @@ type Scale = [{ scaleX: number }, { scaleY: number }];
 type Rect = { x: number; y: number; width: number; height: number };
 type Direction = "ltr" | "rtl";
 type PositionerSettings = Omit<Popover.Positioner.Props, "children" | "testID" | "ref">;
-type Arrow = { size: Point; edge: Partial<ViewStyle> };
+type Arrow = { size: Point; edge: Partial<ViewStyle>; windowSize?: Point };
 type Geometry = {
   settings?: PositionerSettings;
   direction?: Direction;
@@ -89,22 +89,42 @@ async function mountGeometry(geometry: Geometry) {
   const positioner = screen.getByTestId("positioner", hidden);
   expect(positionerRef.current).toBe(nativePublicHost(positioner));
   const measureAnchor = supplyMeasurement(screen.getByTestId("trigger", hidden), () => anchorRect);
-  const measureArrow = arrow
-    ? supplyMeasurement(screen.getByTestId("arrow", hidden), () => ({
-        x: 0,
-        y: 0,
-        width: arrow.size[0],
-        height: arrow.size[1],
-      }))
-    : undefined;
+  const arrowNode = arrow ? screen.getByTestId("arrow", hidden) : undefined;
+  const measureArrow =
+    arrow && arrowNode
+      ? supplyMeasurement(arrowNode, () => ({
+          x: 0,
+          y: 0,
+          width: (arrow.windowSize ?? arrow.size)[0],
+          height: (arrow.windowSize ?? arrow.size)[1],
+        }))
+      : undefined;
+  let measureArrowLayout: jest.Mock | undefined;
+  if (arrow?.windowSize && arrowNode) {
+    const host = nativePublicHost(arrowNode);
+    measureArrowLayout = jest.fn((relativeTo, receive) => {
+      expect(relativeTo).toBe(host);
+      receive(0, 0, ...arrow.size);
+    });
+    const [width, height] = arrow.windowSize;
+    Object.defineProperties(host, {
+      measureLayout: { configurable: true, value: measureArrowLayout },
+      getBoundingClientRect: { configurable: true, value: () => ({ x: 0, y: 0, width, height }) },
+    });
+  }
 
   async function layout(nextAnchor = anchorRect) {
     anchorRect = nextAnchor;
     measureAnchor.mockClear();
     measureArrow?.mockClear();
+    measureArrowLayout?.mockClear();
     await fireEvent.layout(positioner, { x: 0, y: 0, width, height });
     expect(measureAnchor).toHaveBeenCalled();
-    if (measureArrow) expect(measureArrow).toHaveBeenCalled();
+    if (measureArrow) {
+      expect(
+        measureArrow.mock.calls.length + (measureArrowLayout?.mock.calls.length ?? 0),
+      ).toBeGreaterThan(0);
+    }
   }
 
   await layout();
@@ -315,7 +335,7 @@ describe("<Popover.Positioner />", () => {
       "points to the arrow when present regardless of alignment",
       verifyGeometry({
         settings: { align: "start" },
-        arrow: { size: [10, 10], edge: { left: 31, top: 0 } },
+        arrow: { size: [10, 10], windowSize: [5, 15], edge: { left: 31, top: 0 } },
         position: [50, 86],
         origin: [36, 0],
       }),
@@ -355,9 +375,20 @@ describe("native Popover transform origin controls", () => {
   it("follows a clamped arrow center on a horizontal side", async () => {
     const geometry: Geometry = {
       settings: { side: "right", align: "end", arrowPadding: 6 },
-      arrow: { size: [12, 8], edge: { left: 0, top: 6 } },
+      arrow: { size: [12, 8], windowSize: [6, 12], edge: { left: 0, top: 6 } },
       position: [122, 62],
       origin: [0, 10],
+    };
+    const { positioner } = await mountGeometry(geometry);
+    expectPivot(readStyle(positioner), geometry);
+  });
+
+  it("retains fractional layout dimensions for a scaled arrow", async () => {
+    const geometry: Geometry = {
+      settings: { side: "right", align: "end", arrowPadding: 6 },
+      arrow: { size: [11.5, 7.5], windowSize: [5.75, 11.25], edge: { left: 0, top: 6 } },
+      position: [122, 62],
+      origin: [0, 9.75],
     };
     const { positioner } = await mountGeometry(geometry);
     expectPivot(readStyle(positioner), geometry);

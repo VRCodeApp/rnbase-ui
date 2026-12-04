@@ -206,11 +206,21 @@ export function useNativeAnchoredLayout({
       });
     }
     if (arrowElement) {
-      measureNativeRect(arrowElement, (next) => {
-        if (current === generation.current) {
-          setArrowRect(next && { ...emptyRect, width: next.width, height: next.height });
-        }
+      const publish = (rect: NativeRect | null) => {
+        if (current === generation.current) setArrowRect(rect);
+      };
+      const measureWindow = () => measureNativeRect(arrowElement, (next) => {
+        publish(next && { ...emptyRect, width: next.width, height: next.height });
       });
+      // Arrow offsets and the transform origin are calculated in local layout points.
+      // A window measurement includes the Positioner's scale and would apply it twice.
+      if (arrowElement.measureLayout && (arrowElement as NativeAnchor).getBoundingClientRect) {
+        arrowElement.measureLayout(arrowElement, (_x, _y, width, height) => {
+          publish({ ...emptyRect, width, height });
+        }, measureWindow);
+      } else {
+        measureWindow();
+      }
     }
     const viewport = { x: 0, y: 0, width, height: windowHeight };
     const boundaries =
