@@ -1,0 +1,81 @@
+import React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const session = String(Date.now());
+const trace = (event, details) => console.log("INLINE_IOS " + JSON.stringify({ session, event, ...details }));
+const modes = ["wrapped", "single", "empty"];
+const collisionAvoidance = { side: "none", align: "none" };
+const size = { width: 30, height: 20 };
+
+export default function App() {
+  const [step, setStep] = React.useState(0);
+  const [lines, setLines] = React.useState(null);
+  const [bounds, setBounds] = React.useState(null);
+  const trigger = React.useRef(null);
+  const marker = React.useRef(null);
+  const lastAnchor = React.useRef(null);
+  const mode = modes[step];
+  React.useEffect(() => {
+    trace("runtime", { fabric: Boolean(global.nativeFabricUIManager), scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  const anchor = React.useMemo(() => {
+    if (!lines || !bounds) return null;
+    const fragments = lines.map(({ x, y, width, height }) => ({
+      left: bounds.x + x, top: bounds.y + y, right: bounds.x + x + width,
+      bottom: bounds.y + y + height, width, height,
+    }));
+    trace("geometry", { mode, bounds, fragments });
+    return {
+      contextElement: trigger.current,
+      getBoundingClientRect: () => bounds,
+      getClientRects: () => mode === "wrapped" ? fragments : mode === "single" ? fragments.slice(0, 1) : [],
+    };
+  }, [lines, bounds, mode]);
+  const offset = React.useCallback(({ anchor: measured }) => {
+    lastAnchor.current = measured;
+    return 0;
+  }, []);
+  React.useEffect(() => {
+    if (!anchor) return undefined;
+    const timer = setInterval(() => {
+      if (!lastAnchor.current) return;
+      marker.current?.measureInWindow((x, y, width, height) => {
+        if (width === size.width && height === size.height) trace("sample", {
+          mode, anchor: lastAnchor.current, marker: { x, y, width, height },
+        });
+      });
+    }, 300);
+    return () => clearInterval(timer);
+  }, [anchor, mode]);
+  return <View style={{ flex: 1, backgroundColor: "white", paddingTop: 100, paddingHorizontal: 24 }}>
+    <PortalHost>
+      <Pressable accessible accessibilityRole="button" testID="advance" accessibilityLabel={mode}
+        onTouchStart={() => trace("touch", { mode })}
+        onPointerDown={({ nativeEvent }) => trace("pointerDown", { mode, pointerType: nativeEvent.pointerType })}
+        onPress={() => setStep((current) => (current + 1) % modes.length)}
+        style={{ height: 48, width: 150, backgroundColor: "#dadada" }}>
+        <Text>{mode}</Text>
+      </Pressable>
+      <PreviewCard.Root open={Boolean(anchor)}>
+        <PreviewCard.Trigger ref={trigger} id="label" testID="trigger"
+          onPointerEnter={({nativeEvent}) => trace("enter", {kind:nativeEvent.pointerType})}
+          style={{ marginTop: 52, width: 280 }}>
+          <Text testID="wrapped-text" style={{ width: 280, fontSize: 17, lineHeight: 28 }}
+            onTextLayout={({ nativeEvent }) => {
+              const next = nativeEvent.lines.map(({ x, y, width, height }) => ({ x, y, width, height }));
+              setLines((old) => JSON.stringify(old) === JSON.stringify(next) ? old : next);
+            }}
+            onLayout={({ currentTarget }) => currentTarget.measureInWindow((x, y, width, height) => {
+              if (width && height) setBounds({ x, y, width, height });
+            })}>{"Preview this wrapped label\nShort"}</Text>
+        </PreviewCard.Trigger>
+        <PreviewCard.Portal><PreviewCard.Positioner anchor={anchor} align="end" side="bottom"
+          sideOffset={offset} collisionAvoidance={collisionAvoidance} style={size}>
+          <PreviewCard.Popup ref={marker} testID="marker" style={{ ...size, backgroundColor: "#bf0077" }} />
+        </PreviewCard.Positioner></PreviewCard.Portal>
+      </PreviewCard.Root>
+    </PortalHost>
+  </View>;
+}

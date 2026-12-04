@@ -1,0 +1,310 @@
+{
+  "baseline": {
+    "sourceCommit": "ccf99088fdd3b043bd76ebb8cac1223bc52f0069",
+    "fixtureSha256": "f451176e564019be7238492a50c5365b27287fd4f04cc427ae924344acc6d3e8",
+    "bundleSha256": "565e3551784dfa4e01263ba18fd14fd1897f9d1336fedabd1bc0f1992c22537f",
+    "mapSha256": "bc1ba8dee62bc1dab7f5d8755950d3e184e3e621415376d93a15f0432dc24748",
+    "packages": {
+      "react": {
+        "archiveSha256": "417ddb54d86da9b1f84f63d621d08f0f0cc5b72dd664a52ab64c4adffa594e32",
+        "verifiedRegularFiles": 7555,
+        "metroMatchedNativeModules": 124
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 29
+      }
+    },
+    "cases": [
+      {
+        "mode": "wrapped",
+        "bounds": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "fragments": [
+          {
+            "left": 24,
+            "top": 200,
+            "right": 227.3193359375,
+            "bottom": 228,
+            "width": 203.3193359375,
+            "height": 28
+          },
+          {
+            "left": 24,
+            "top": 228,
+            "right": 65.537109375,
+            "bottom": 256,
+            "width": 41.537109375,
+            "height": 28
+          }
+        ],
+        "anchor": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "marker": {
+          "x": 274,
+          "y": 256.3333282470703,
+          "width": 30,
+          "height": 20
+        }
+      },
+      {
+        "mode": "single",
+        "bounds": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "fragments": [
+          {
+            "left": 24,
+            "top": 200,
+            "right": 227.3193359375,
+            "bottom": 228,
+            "width": 203.3193359375,
+            "height": 28
+          },
+          {
+            "left": 24,
+            "top": 228,
+            "right": 65.537109375,
+            "bottom": 256,
+            "width": 41.537109375,
+            "height": 28
+          }
+        ],
+        "anchor": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "marker": {
+          "x": 274,
+          "y": 256.3333282470703,
+          "width": 30,
+          "height": 20
+        }
+      },
+      {
+        "mode": "empty",
+        "bounds": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "fragments": [
+          {
+            "left": 24,
+            "top": 200,
+            "right": 227.3193359375,
+            "bottom": 228,
+            "width": 203.3193359375,
+            "height": 28
+          },
+          {
+            "left": 24,
+            "top": 228,
+            "right": 65.537109375,
+            "bottom": 256,
+            "width": 41.537109375,
+            "height": 28
+          }
+        ],
+        "anchor": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "marker": {
+          "x": 274,
+          "y": 256.3333282470703,
+          "width": 30,
+          "height": 20
+        }
+      }
+    ],
+    "w3cPointerDispatch": false,
+    "inputs": [
+      {
+        "event": "touch",
+        "mode": "wrapped"
+      },
+      {
+        "event": "touch",
+        "mode": "single"
+      }
+    ],
+    "restoredSha256": {
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+    }
+  },
+  "candidate": {
+    "sourceCommit": "53d9c265d8e24f745ea0a2da7f8b341a92d7b352",
+    "fixtureSha256": "f451176e564019be7238492a50c5365b27287fd4f04cc427ae924344acc6d3e8",
+    "bundleSha256": "e3a9f5b4e4715f0b11469353571eee6c03f0a6333cf5e426f3aed4027c1a2f03",
+    "mapSha256": "de9d526c3941933f152b73bfbe96062c73349a594e5753454b0bd171eed252a5",
+    "packages": {
+      "react": {
+        "archiveSha256": "3f584e76ec3e10cbfdd8f8594f4ccca997a2798f14c62c995718f32e246d9ec8",
+        "verifiedRegularFiles": 7555,
+        "metroMatchedNativeModules": 124
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 29
+      }
+    },
+    "cases": [
+      {
+        "mode": "wrapped",
+        "bounds": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "fragments": [
+          {
+            "left": 24,
+            "top": 200,
+            "right": 227.3193359375,
+            "bottom": 228,
+            "width": 203.3193359375,
+            "height": 28
+          },
+          {
+            "left": 24,
+            "top": 228,
+            "right": 65.537109375,
+            "bottom": 256,
+            "width": 41.537109375,
+            "height": 28
+          }
+        ],
+        "anchor": {
+          "x": 24,
+          "y": 200,
+          "width": 41.537109375,
+          "height": 56
+        },
+        "marker": {
+          "x": 35.666666984558105,
+          "y": 256,
+          "width": 30,
+          "height": 20
+        }
+      },
+      {
+        "mode": "single",
+        "bounds": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "fragments": [
+          {
+            "left": 24,
+            "top": 200,
+            "right": 227.3193359375,
+            "bottom": 228,
+            "width": 203.3193359375,
+            "height": 28
+          },
+          {
+            "left": 24,
+            "top": 228,
+            "right": 65.537109375,
+            "bottom": 256,
+            "width": 41.537109375,
+            "height": 28
+          }
+        ],
+        "anchor": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "marker": {
+          "x": 274,
+          "y": 256.3333282470703,
+          "width": 30,
+          "height": 20
+        }
+      },
+      {
+        "mode": "empty",
+        "bounds": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "fragments": [
+          {
+            "left": 24,
+            "top": 200,
+            "right": 227.3193359375,
+            "bottom": 228,
+            "width": 203.3193359375,
+            "height": 28
+          },
+          {
+            "left": 24,
+            "top": 228,
+            "right": 65.537109375,
+            "bottom": 256,
+            "width": 41.537109375,
+            "height": 28
+          }
+        ],
+        "anchor": {
+          "x": 24,
+          "y": 200,
+          "width": 280,
+          "height": 56.33333206176758
+        },
+        "marker": {
+          "x": 274,
+          "y": 256.3333282470703,
+          "width": 30,
+          "height": 20
+        }
+      }
+    ],
+    "w3cPointerDispatch": false,
+    "inputs": [
+      {
+        "event": "touch",
+        "mode": "wrapped"
+      },
+      {
+        "event": "touch",
+        "mode": "single"
+      }
+    ],
+    "restoredSha256": {
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+    }
+  }
+}
