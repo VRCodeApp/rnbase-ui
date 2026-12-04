@@ -291,26 +291,22 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     ime,
     ["preserves the popup for an IME Escape identified by $name"],
   );
-  if (part === "Combobox") {
-    addCases(
-      {
-        ...registration,
-        nativeFile: "floating-focus-combobox.native.test.tsx",
-        implementation: "native",
-        remaining:
-          "The mounted Android editor loses its composing span without finishComposingText. The first subsequent Escape from the packed key scope closes the default-open public Combobox once. Browser compositionstart on the popup, installed IME key routing and iOS remain open.",
-      },
-      ime,
-      ["dismisses after a composition is dropped without compositionend"],
-    );
-  } else {
-    addGaps(
-      registration,
-      ime,
-      ["dismisses after a composition is dropped without compositionend"],
-      "The original dispatches compositionstart on the popup and delivers the first unmarked Escape with no intervening compositionend. Native has no composition lifecycle event for the popup. An unmarked Escape after a composing key is exercised in the separate isComposing row.",
-    );
-  }
+  addCases(
+    {
+      ...registration,
+      nativeFile:
+        part === "Combobox"
+          ? "floating-focus-combobox.native.test.tsx"
+          : "shared-popup-dropped-ime.native.test.tsx",
+      implementation: "native",
+      remaining:
+        part === "Combobox"
+          ? "The mounted Android editor loses its composing span without finishComposingText. The first subsequent Escape from the packed key scope closes the default-open public Combobox once. Browser compositionstart on the popup, installed IME key routing and iOS remain open."
+          : "A stock Android editor in a mounted popup scope loses its composing span without finishComposingText. The renderer delivers the resulting first Escape through the editor’s actual ancestor scope in the public popup and observes one close. DOM compositionstart on a popup, installed IME delivery and iOS remain open.",
+    },
+    ime,
+    ["dismisses after a composition is dropped without compositionend"],
+  );
   if (part !== "Combobox") {
     const completion = `${popup} › prop: onOpenChangeComplete`;
     const animated = {

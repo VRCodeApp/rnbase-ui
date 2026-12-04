@@ -177,12 +177,25 @@ public class PopupImeEscapeTest {
     compose();
     dropMark();
     ordinaryEscape(registration);
+    checkCapturedKey();
+  }
+
+  @Test
+  public void firstEscapeAfterADroppedMarkUsesTheAncestorPopup() throws Exception {
+    compose();
+    dropMark();
+    assertTrue(events.isEmpty());
+    ordinaryEscape(popup);
+    checkCapturedKey();
+  }
+
+  private void checkCapturedKey() throws Exception {
     JSONObject key = new JSONObject(events.get(0).internal_getEventData$ReactAndroid().toHashMap());
     String capture = System.getenv("RNBASE_POPUP_IME_CAPTURE");
     if (capture != null) {
       Files.writeString(Path.of(capture), key.toString(2) + "\n");
     } else {
-      JSONObject replay = new JSONObject(Files.readString(Path.of("combobox-dropped-mark-key.json")));
+      JSONObject replay = new JSONObject(Files.readString(Path.of("popup-dropped-mark-key.json")));
       assertEquals(replay.length(), key.length());
       for (var names = replay.keys(); names.hasNext();) {
         String name = names.next();

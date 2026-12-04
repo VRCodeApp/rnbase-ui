@@ -322,7 +322,7 @@ describe("native Combobox focus transitions", () => {
   });
 });
 
-const droppedMarkKey = require("#combobox-dropped-mark-key") as {
+const droppedMarkKey = require("#popup-dropped-mark-key") as {
   focusedTag: number;
   key: string;
 };
