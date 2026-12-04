@@ -99,6 +99,28 @@ const siblingActivation =
   "A stock Pressable Field.Label activates the explicitly identified sibling through the shared Field.Item registration. The original arbitrary HTML label can target a control by htmlFor without a Field provider.";
 
 const originalCases = [
+  [
+    radio,
+    "<Radio.Root />",
+    "radio-hardware-arrows.native.test.tsx",
+    [
+      [
+        "prop: onClick › does not propagate a click to ancestors when selecting with arrow keys",
+        "The Android mouse click reaches the parent once. A mounted ArrowDown focuses and selects the second radio with zero child or parent clicks in the paired Fabric replay. Installed keyboard delivery and iOS traversal remain open.",
+      ],
+    ],
+  ],
+  [
+    radioGroup,
+    "<RadioGroup />",
+    "radio-hardware-arrows.native.test.tsx",
+    [
+      [
+        "should manage arrow key navigation › direction: $direction › modifier keys › when Shift is pressed arrow keys move focus normally",
+        "The Android Activity receives Tab, then Shift+horizontal and Shift+Down. The packed group moves focus to the second and third stock radios in LTR and RTL. Installed keyboard delivery and iOS traversal remain open.",
+      ],
+    ],
+  ],
   [checkbox, "<Checkbox.Root />", choiceClick, clickPropagation],
   [switchRoot, "<Switch.Root />", choiceClick, clickPropagation],
   [radio, "<Radio.Root />", choiceClick, clickPropagation],
@@ -194,10 +216,6 @@ const originalCases = [
         "Both LTR and RTL preserve all Arrow moves, wraparound, selected values and focus commands. The fixture delivers native focus changes at each Tab boundary and checks the remembered roving highlight. The OS Tab traversal is unverified.",
       ],
       [
-        "should manage arrow key navigation › direction: $direction › modifier keys › when Shift is pressed arrow keys move focus normally",
-        radioKey,
-      ],
-      [
         "item removal › moves the tab stop to the checked radio when the highlighted radio is removed",
         radioFocus,
       ],
@@ -247,13 +265,7 @@ const originalCases = [
     radio,
     "<Radio.Root />",
     "radio-navigation.native.test.tsx",
-    [
-      [
-        "prop: onClick › does not propagate a click to ancestors when selecting with arrow keys",
-        "The ArrowDown event selects the next radio without invoking the child or parent press handler. Hardware delivery and browser click bubbling are distinct.",
-      ],
-      ["prop: disabled › keeps the tab stop on a checked radio that is disabled", radioFocus],
-    ],
+    [["prop: disabled › keeps the tab stop on a checked radio that is disabled", radioFocus]],
   ],
   [
     checkbox,
@@ -550,6 +562,9 @@ const behaviorGaps = [
 }));
 
 const nativeContracts = {
+  "radio-hardware-arrows.native.test.tsx": {
+    "uses one selection per shifted arrow with generic Android key events enabled": 1,
+  },
   [choiceClick]: {
     "Android choice click delivery › consumes only the matching pointer click after a stopped release": 1,
     "Android choice click delivery › keeps a nested radio press on the inner Pressable": 1,

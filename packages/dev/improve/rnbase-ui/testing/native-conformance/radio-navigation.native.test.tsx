@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Pressable } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
@@ -209,16 +208,6 @@ describe("<RadioGroup />", () => {
           "c",
         ]);
       });
-
-      describe("modifier keys", () => {
-        it("when Shift is pressed arrow keys move focus normally", async () => {
-          const { entries, move } = await prepareNavigation(direction);
-          expectHighlighted("a");
-          await deliverFocus(entries.a, "focus");
-          await move("a", "b", next, true);
-          await move("b", "c", "ArrowDown", true);
-        });
-      });
     });
   });
 
@@ -268,32 +257,6 @@ describe("<RadioGroup />", () => {
 });
 
 describe("<Radio.Root />", () => {
-  describe("prop: onClick", () => {
-    it("does not propagate a click to ancestors when selecting with arrow keys", async () => {
-      const parent = jest.fn();
-      const onClick = jest.fn();
-      const a = observeFocus("a");
-      const b = observeFocus("b");
-      await render(
-        <Pressable onPress={parent}>
-          <RadioGroup defaultValue="a">
-            <Radio.Root value="a" {...a} onClick={onClick} />
-            <Radio.Root value="b" {...b} onClick={onClick} />
-          </RadioGroup>
-        </Pressable>,
-      );
-      await fireEvent.press(screen.getByTestId("a"));
-      expect(onClick).toHaveBeenCalledTimes(1);
-      onClick.mockClear();
-      parent.mockClear();
-      await deliverFocus(a, "focus");
-      await key(a, "keyDown", "ArrowDown");
-      expect(screen.getByTestId("b")).toBeChecked();
-      expect(onClick).not.toHaveBeenCalled();
-      expect(parent).not.toHaveBeenCalled();
-    });
-  });
-
   describe("prop: disabled", () => {
     it("keeps the tab stop on a checked radio that is disabled", async () => {
       await render(

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { dispatchMousePhase, mouse, type MousePhase } from "#android-choice-mouse";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
 
 jest.unmock("react-native/Libraries/Components/View/View");
@@ -24,28 +25,8 @@ const { Radio } = require("@rnbase-ui/react/radio") as typeof import("@rnbase-ui
 const { RadioGroup } =
   require("@rnbase-ui/react/radio-group") as typeof import("@rnbase-ui/react/radio-group");
 const surface = 1;
-type Phase = {
-  type: string;
-  payload: {
-    target: number;
-    pointerId?: number;
-    timestamp: number;
-    touches?: { target: number }[];
-    changedTouches?: { target: number }[];
-  };
-};
-const mouse = require(
-  process.env.RNBASE_CHOICE_CLICK_EVENTS ??
-    "./android-drawer-text-selection/choice-click-events.json",
-) as Record<"default" | "enabled", Phase[]>;
-
-async function dispatchPhase(phase: Phase, id = "control") {
-  const target = fabric.find(surface, id)!.tag;
-  const payload = { ...phase.payload, target };
-  for (const field of ["touches", "changedTouches"] as const) {
-    if (payload[field]) payload[field] = payload[field].map((touch) => ({ ...touch, target }));
-  }
-  await fabric.dispatch(surface, id, phase.type, payload);
+function dispatchPhase(phase: MousePhase, id = "control") {
+  return dispatchMousePhase(fabric, surface, id, phase);
 }
 
 afterEach(async () => {

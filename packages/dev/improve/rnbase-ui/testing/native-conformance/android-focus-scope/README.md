@@ -154,3 +154,23 @@ For a live exchange, create an empty directory with `open`, `key`, `command` and
 4. Repeat the Gradle test to execute the commands on their registered trigger scopes. Run the renderer again with `RNBASE_LIST_TAB_PHASE` unset to verify every observed destination against the original assertion.
 
 The Android fixture projects the app-hosted portal and places its controls in a column using the renderer's ordering and sizes. It assigns no next-focus IDs. Its commands run while the source row is mounted. Native commit ordering during removal, a separate modal window, iOS traversal and installed Fabric hardware input remain open.
+
+## Radio selection with arrow keys
+
+The packed Fabric replay checks RadioRoot line 226 and the two direction variants of RadioGroup line 941 at Base UI revision `ecd391a1`. An Android mouse contact on the already selected radio reaches the plain View ancestor once. After the counters are cleared, ArrowDown focuses and selects the second radio with zero child or parent clicks. The LTR and RTL groups also accept Tab from the preceding View. With Shift held, the horizontal next arrow moves to the second radio and ArrowDown moves to the third. The Activity checks the actual focused View before and after each command and key release. [Radio renderer replay](../radio-hardware-arrows.native.test.tsx) · [Android Activity](src/test/java/com/rnbaseui/keyboard/RadioArrowKeyTest.java)
+
+Previously the scope ignored both shifted horizontal keys. The Radio group's bindings now opt in to Shift for all four arrow keys. The JVM checks that Alt, Ctrl, Meta, and Ctrl+Shift produce no scoped key. With generic React Native key events enabled, the stock JSKeyDispatcher supplies the events on the focused host. The renderer issues one focus command for each accepted press in both modes.
+
+To repeat the exchange, use the same extracted React and Utils packages for both renderer runs, with the React archive supplied to Gradle. Start in the native conformance directory. The first Jest run writes the mounted tags, focusability, key bindings and focus commands. Gradle returns the dispatched events and resulting focus. Verification reads those files back into the same four cases.
+
+```sh
+export RNBASE_RADIO_ARROW_EXCHANGE="$(mktemp -d)"
+node __run.cjs --testPathPattern=radio-hardware-arrows
+gradle --offline -p android-focus-scope test --tests '*RadioArrowKeyTest' \
+  -PrnbaseTarball="$react_tarball" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir" \
+  -PradioArrowExchange="$RNBASE_RADIO_ARROW_EXCHANGE"
+RNBASE_RADIO_ARROW_PHASE=verify node __run.cjs --testPathPattern=radio-hardware-arrows
+```
+
+The exchange joins two mounted runtimes. The Android Activity receives the keyboard events and applies the renderer’s focus commands. The mouse payloads come from the separate React Native dispatcher replay. Installed Android hardware delivery remains unverified. [Android mouse payloads](../android-drawer-text-selection/choice-click.md)

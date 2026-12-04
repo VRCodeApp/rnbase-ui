@@ -520,6 +520,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       pressed.put(id, event.getDownTime());
       return true;
     }
+    // These radios handle the stock root's key event when generic key delivery is enabled.
+    // Let it reach the root after pre-IME, then consume the arrow without a second JS dispatch.
+    boolean rootHandlesArrow = menuTrigger && input == focused && bindings.contains("Shift+" + key)
+        && ReactNativeFeatureFlags.enableKeyEvents();
+    if (rootHandlesArrow && preIme) return false;
     boolean escape = key.equals("Escape");
     if (escape && focused instanceof EditText && (tracked || accepts(event, focused, key))) {
       // The IME can drop its mark between pre-IME and normal dispatch of the same down,
@@ -556,7 +561,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (event.getAction() != KeyEvent.ACTION_DOWN || (!tracked && !accepts(event, focused, key))) {
       return false;
     }
-    if (!escape && !(buttonActivation ? emitButtonKey(event, focused, key) : emit(event, focused, key))) {
+    if (!escape && !rootHandlesArrow && !(buttonActivation ? emitButtonKey(event, focused, key) : emit(event, focused, key))) {
       return false;
     }
     pressed.put(id, event.getDownTime());
@@ -611,6 +616,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     Set<String> menuKeys = focused instanceof EditText ? null : menuBindings.get(focused.getId());
     return (event.hasNoModifiers() && (bindings.contains(key) || (menuKeys != null && menuKeys.contains(key))))
+        || (event.hasModifiers(KeyEvent.META_SHIFT_ON) && bindings.contains("Shift+" + key))
         || ((event.hasModifiers(KeyEvent.META_CTRL_ON) || event.hasModifiers(KeyEvent.META_META_ON))
             && bindings.contains("Mod+" + key));
   }

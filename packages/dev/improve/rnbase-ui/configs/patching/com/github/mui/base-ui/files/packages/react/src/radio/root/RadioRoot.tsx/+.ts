@@ -67,7 +67,10 @@ import type { RadioRootProps as SharedRadioRootProps, RadioRootState } from "./R
 
 export type { RadioRootState } from "./RadioRoot.tsx";
 
-const radioArrowKeys = ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"] as const;
+const radioArrowKeys = [
+  "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight",
+  "Shift+ArrowDown", "Shift+ArrowUp", "Shift+ArrowLeft", "Shift+ArrowRight",
+] as const;
 const noKeys = [] as const;
 
 export interface RadioRootProps<Value = any> extends Omit<SharedRadioRootProps<Value>, "inputRef"> {

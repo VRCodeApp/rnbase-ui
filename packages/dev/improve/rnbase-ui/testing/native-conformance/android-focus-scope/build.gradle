@@ -65,6 +65,12 @@ test {
     if (providers.gradleProperty('navigationTabExchange').isPresent()) {
         systemProperty 'rnbase.navigationTabExchange', providers.gradleProperty('navigationTabExchange').get()
     }
+    if (providers.gradleProperty('radioArrowExchange').isPresent()) {
+        def exchange = file(providers.gradleProperty('radioArrowExchange').get())
+        inputs.files(fileTree(exchange) { include '*-tree.json' })
+        outputs.files(['click', 'ltr', 'rtl', 'generic'].collect { new File(exchange, it + '-events.json') })
+        systemProperty 'rnbase.radioArrowExchange', exchange.absolutePath
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'

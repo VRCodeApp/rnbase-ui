@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "imports": {
+    "#android-choice-mouse": "./android-choice-mouse.ts",
     "#android-editor-hardware-fixture": "./android-editor-hardware-fixture.ts",
     "#anchored-touch-scroll-catalog": "./anchored-touch-scroll-catalog.cjs",
     "#api": "./api.jsx",
