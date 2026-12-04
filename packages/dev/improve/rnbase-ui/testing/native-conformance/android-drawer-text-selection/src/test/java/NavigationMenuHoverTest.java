@@ -62,7 +62,7 @@ public class NavigationMenuHoverTest {
       assertTrue(origin.x > 0 && origin.y > 0);
       respond(directory, "surface", new JSONObject().put("x", origin.x).put("y", origin.y));
       for (int step = 0; ; step++) {
-        var request = read(directory.resolve("request-" + step + ".json"));
+        var request = read(directory.resolve("request-" + step + ".json"), step == 0 ? 300 : 60);
         if (request.optBoolean("done")) break;
         if (request.optBoolean("reset")) {
           root.removeAllViews();
@@ -135,8 +135,8 @@ public class NavigationMenuHoverTest {
     }
   }
 
-  private static JSONObject read(Path file) throws Exception {
-    long end = System.nanoTime() + 60_000_000_000L;
+  private static JSONObject read(Path file, int timeoutSeconds) throws Exception {
+    long end = System.nanoTime() + timeoutSeconds * 1_000_000_000L;
     while (!Files.exists(file) && System.nanoTime() < end) Thread.sleep(10);
     assertTrue("Missing exchange request " + file, Files.exists(file));
     return new JSONObject(Files.readString(file));

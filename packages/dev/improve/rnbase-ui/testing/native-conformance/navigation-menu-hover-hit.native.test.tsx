@@ -137,6 +137,8 @@ const recording: Recording = exchange
   ? { origin: { x: 0, y: 0 }, frames: {} }
   : require("#navigation-hover-hit-events");
 const wait = setTimeout;
+const wallTime = Date.now;
+const startupTimeout = 300_000;
 let request = 0;
 let trial = "";
 let sample = 0;
@@ -148,9 +150,11 @@ function write(name: string, value: unknown) {
   renameSync(path + ".tmp", path);
 }
 
-async function read<T>(name: string): Promise<T> {
+async function read<T>(name: string, timeout = 60_000): Promise<T> {
   const path = join(exchange!, name + ".json");
-  for (let count = 0; !existsSync(path) && count < 6_000; count++) {
+  const deadline = wallTime() + timeout;
+  while (!existsSync(path)) {
+    if (wallTime() >= deadline) throw new Error("Timed out waiting for Android to write " + path);
     await new Promise<void>((resolve) => wait(resolve, 10));
   }
   return JSON.parse(readFileSync(path, "utf8")) as T;
@@ -208,9 +212,9 @@ async function tick(ms: number) {
 }
 
 beforeAll(async () => {
-  if (exchange) recording.origin = await read("surface");
+  if (exchange) recording.origin = await read("surface", startupTimeout);
   origin = recording.origin;
-}, 75_000);
+}, startupTimeout + 10_000);
 afterAll(() => {
   if (exchange) {
     write("request-" + request, { done: true });
