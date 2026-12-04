@@ -1,0 +1,150 @@
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import com.facebook.react.config.ReactFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
+import com.facebook.react.touch.JSResponderHandler;
+import com.facebook.react.uimanager.DisplayMetricsHolder;
+import com.facebook.react.uimanager.RootViewUtil;
+import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.TouchTargetHelper;
+import com.facebook.react.views.view.ReactViewGroup;
+import com.facebook.react.views.view.ReactViewManager;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.Map;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 35, manifest = Config.NONE, qualifiers = "w600dp-h720dp-mdpi",
+    shadows = {ReactInputTestRoot.MapFactory.class, DrawerSelectionTest.MouseCursor.class})
+public class NavigationMenuHoverTest {
+  private ReactViewManager manager;
+  private final JSResponderHandler responder = new JSResponderHandler();
+  private final Map<Integer, ReactViewGroup> views = new HashMap<>();
+  private ThemedReactContext context;
+
+  @Test public void exchangeMountedHoverEvents() throws Exception {
+    var directory = Path.of(System.getProperty("navigation.hover.exchange"));
+    ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
+        ReactNativeFeatureFlagsLocalAccessor::new);
+    manager = new ReactViewManager();
+    try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+      var activity = controller.get();
+      DisplayMetricsHolder.initDisplayMetrics(activity);
+      assertEquals(1f, activity.getResources().getDisplayMetrics().density, 0f);
+      context = new ThemedReactContext(new ReactInputTestRoot.Context(activity), activity, "NavigationHover", 1);
+      var root = new ReactInputTestRoot(context, 1);
+      var window = new FrameLayout(activity);
+      var layout = new FrameLayout.LayoutParams(400, 400);
+      layout.leftMargin = 17;
+      layout.topMargin = 31;
+      window.addView(root, layout);
+      activity.setContentView(window);
+      controller.windowFocusChanged(true);
+      DrawerSelectionTest.idle(100);
+      var origin = RootViewUtil.getViewportOffset(root);
+      assertTrue(origin.x > 0 && origin.y > 0);
+      respond(directory, "surface", new JSONObject().put("x", origin.x).put("y", origin.y));
+      for (int step = 0; ; step++) {
+        var request = read(directory.resolve("request-" + step + ".json"));
+        if (request.optBoolean("done")) break;
+        if (request.optBoolean("reset")) {
+          root.removeAllViews();
+          views.clear();
+          root.enablePointerEvents();
+        }
+        DrawerSelectionTest.idle(request.getInt("elapsed"));
+        var visited = new HashMap<Integer, ReactViewGroup>();
+        mount(root, request.getJSONObject("tree"), 0, 0, 0, visited);
+        views.keySet().retainAll(visited.keySet());
+        float x = request.getInt("x");
+        float y = request.getInt("y");
+        int hit = TouchTargetHelper.findTargetTagForTouch(x, y, root);
+        hover(root, x, y);
+        respond(directory, "response-" + step,
+            new JSONObject().put("hit", hit).put("events", root.takeEvents()));
+      }
+    } finally {
+      ReactFeatureFlags.dispatchPointerEvents = false;
+    }
+  }
+
+  private void mount(ViewGroup parent, JSONObject node, int index, int parentX, int parentY,
+      Map<Integer, ReactViewGroup> visited) throws Exception {
+    assertEquals("RCTView", node.getString("name"));
+    int tag = node.getInt("tag");
+    ReactViewGroup view = views.computeIfAbsent(tag,
+        key -> manager.createView(key, context, null, null, responder));
+    visited.put(tag, view);
+    if (view.getParent() != parent || parent.indexOfChild(view) != index) {
+      if (view.getParent() instanceof ViewGroup oldParent) oldParent.removeView(view);
+      parent.addView(view, index);
+    }
+    var listeners = node.getJSONObject("listeners");
+    manager.setPointerEvents(view, node.optString("pointerEvents", "auto"));
+    manager.setPointerEnter(view, listeners.optBoolean("onPointerEnter"));
+    manager.setPointerEnterCapture(view, listeners.optBoolean("onPointerEnterCapture"));
+    manager.setPointerLeave(view, listeners.optBoolean("onPointerLeave"));
+    manager.setPointerLeaveCapture(view, listeners.optBoolean("onPointerLeaveCapture"));
+    manager.setPointerMove(view, listeners.optBoolean("onPointerMove"));
+    manager.setPointerMoveCapture(view, listeners.optBoolean("onPointerMoveCapture"));
+    manager.setPointerOver(view, listeners.optBoolean("onPointerOver"));
+    manager.setPointerOverCapture(view, listeners.optBoolean("onPointerOverCapture"));
+    var rect = node.getJSONArray("rect");
+    int x = rect.getInt(0);
+    int y = rect.getInt(1);
+    view.layout(x - parentX, y - parentY, x - parentX + rect.getInt(2), y - parentY + rect.getInt(3));
+    JSONArray children = node.getJSONArray("children");
+    for (int i = 0; i < children.length(); i++) {
+      mount(view, children.getJSONObject(i), i, x, y, visited);
+    }
+    while (view.getChildCount() > children.length()) view.removeViewAt(children.length());
+  }
+
+  private static void hover(ReactInputTestRoot root, float x, float y) {
+    var pointer = new MotionEvent.PointerProperties();
+    pointer.id = 0;
+    pointer.toolType = MotionEvent.TOOL_TYPE_MOUSE;
+    var coords = new MotionEvent.PointerCoords();
+    coords.x = x;
+    coords.y = y;
+    long now = SystemClock.uptimeMillis();
+    var event = MotionEvent.obtain(now, now, MotionEvent.ACTION_HOVER_MOVE, 1,
+        new MotionEvent.PointerProperties[] { pointer }, new MotionEvent.PointerCoords[] { coords },
+        0, 0, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
+    try {
+      root.dispatchGenericMotionEvent(event);
+    } finally {
+      event.recycle();
+    }
+  }
+
+  private static JSONObject read(Path file) throws Exception {
+    long end = System.nanoTime() + 60_000_000_000L;
+    while (!Files.exists(file) && System.nanoTime() < end) Thread.sleep(10);
+    assertTrue("Missing exchange request " + file, Files.exists(file));
+    return new JSONObject(Files.readString(file));
+  }
+
+  private static void respond(Path directory, String name, JSONObject response) throws Exception {
+    var temporary = directory.resolve(name + ".tmp");
+    Files.writeString(temporary, response.toString());
+    Files.move(temporary, directory.resolve(name + ".json"), StandardCopyOption.ATOMIC_MOVE);
+  }
+}

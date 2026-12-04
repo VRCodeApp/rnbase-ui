@@ -1219,8 +1219,32 @@ const navigationContentAfterHydration = cases(
   "keeps the content mounted (hidden) post-hydration when keepMounted is true",
   "does not keep the content mounted post-hydration when keepMounted is false",
 );
+const navigationHoverHitFile = "navigation-menu/root/NavigationMenuRoot.webkit.test.tsx";
+const navigationHoverHitTests = [
+  {
+    line: 104,
+    title:
+      "<NavigationMenu.Root /> (Safari) › blocks top-level pointer events for hover-open menus",
+    nativeTitle:
+      "top NavigationMenu › keeps the hovered panel open across its sibling trigger and a separately hit view",
+    remaining:
+      "The Android JVM hits the sibling trigger and adjacent view while the original panel stays open, then hits its link. WebKit list and body CSS pointer-events assertions remain browser coverage. Installed Fabric and iOS pointer delivery are unverified.",
+  },
+  {
+    line: 120,
+    title:
+      "<NavigationMenu.Root /> (Safari) › keeps nested safePolygon pointer events scoped on WebKit",
+    nativeTitle:
+      "inline NavigationMenu › keeps the hovered panel open across its sibling trigger and a separately hit view",
+    remaining:
+      "The Android JVM hits the sibling submenu trigger and a view in the parent panel while the inline panel stays open, then hits its link. WebKit submenu-list and body CSS pointer-events assertions remain browser coverage. Installed Fabric and iOS pointer delivery are unverified.",
+  },
+];
 
 const dedicatedCases = {
+  [navigationHoverHitFile]: {
+    "navigation-menu-hover-hit.native.test.tsx": navigationHoverHitTests,
+  },
   "navigation-menu/content/NavigationMenuContent.test.tsx": {
     "navigation-menu-content-server.native.test.tsx": [
       ...cases(
@@ -1462,6 +1486,14 @@ const nativeContracts = {
   "navigation-menu-hover-requests.native.test.tsx": {
     "native hover request ownership › cancels an unopened trigger's request when the trigger unmounts": 1,
   },
+  "navigation-menu-hover-hit.native.test.tsx": Object.fromEntries(
+    ["top", "inline"].flatMap((scope) =>
+      [
+        "activates a directly hovered sibling outside the path",
+        "closes after a stationary pointer leaves the active trigger",
+      ].map((title) => [`${scope} NavigationMenu › ${title}`, 1]),
+    ),
+  ),
   "navigation-menu-keyboard.native.test.tsx": {
     "native inline submenu ownership › dismisses the submenu when pressing inside the parent panel": 1,
   },
@@ -1511,6 +1543,14 @@ const behaviorResiduals = Object.entries(drawerBackCases).map(([title, remaining
   title: `<Drawer.Root /> › CloseWatcher › ${title}`,
   remaining,
 }));
+behaviorResiduals.push(
+  ...navigationHoverHitTests.map(({ title, line, remaining }) => ({
+    file: `src/${navigationHoverHitFile}`,
+    title,
+    line,
+    remaining,
+  })),
+);
 
 const navigationFocusResiduals = {
   "list/NavigationMenuList.test.tsx": cases(
@@ -1605,13 +1645,13 @@ for (const { file, titles, remaining } of [
     file: "root/NavigationMenuRoot.test.tsx",
     titles: navigationHoverPathCases,
     remaining:
-      "Native verifies measured pointer travel within the inline menu and timed dismissal. DOM pointer-event locks and physical pointer routing remain outside this renderer fixture.",
+      "The renderer verifies measured pointer travel in four directions and timed dismissal. The Android hit-test fixture also verifies rightward travel to an inline viewport across an adjacent view. DOM pointer-event locks and physical mouse delivery remain unverified in native.",
   },
   {
     file: "root/NavigationMenuRoot.test.tsx",
     titles: navigationTopLevelHoverPathCases,
     remaining:
-      "The native renderer supplies measured trigger and popup coordinates and delivers mouse events through public native hosts. It checks sibling activation, path reset, and caller-owned pointer props. CSS list and body locks, computed hit testing, and physical mouse delivery remain browser assertions or device residuals.",
+      "The renderer checks sibling activation, path reset, and caller-owned pointer props. The Android hit-test fixture also verifies crossing a sibling trigger, switching outside the path, and keeping unrelated views hittable. CSS list and body locks and physical mouse delivery remain browser or device assertions.",
   },
   {
     file: "trigger/NavigationMenuTrigger.test.tsx",

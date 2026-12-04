@@ -53,7 +53,7 @@ import {
   NativeOverlayContext,
 } from "../../utils/popups/portal/NativeOverlayLayer.native";
 
-import { markNativePortalTouch, nativePortalContains, useAcceptedNativePortalFocusOut } from "../../utils/popups/portal/NativePortalHost.native";
+import { markNativePortalTouch, nativePortalContains, NativePortalDestinationContext, useAcceptedNativePortalFocusOut } from "../../utils/popups/portal/NativePortalHost.native";
 
 import {
   NavigationMenuRootContext,
@@ -111,15 +111,15 @@ function getMenuFocusOwner() {
   return store;
 }
 
-function pointerPosition(event: React.PointerEvent) {
-  const { clientX, clientY, pageX, pageY } = event.nativeEvent;
-  return { x: clientX ?? pageX, y: clientY ?? pageY };
-}
+type HoverPointer = Pick<
+  React.PointerEvent["nativeEvent"],
+  "clientX" | "clientY" | "pageX" | "pageY" | "pointerType" | "pointerId"
+>;
 
 function getHoverPath(
   trigger: HTMLElement,
   popup: HTMLElement,
-  event: React.PointerEvent,
+  leave: HoverPointer,
 ) {
   const from = trigger.getBoundingClientRect?.();
   const to = popup.getBoundingClientRect?.();
@@ -134,37 +134,40 @@ function getHoverPath(
   }
 
   const horizontal = horizontalGap >= verticalGap;
-  const start = pointerPosition(event);
-  // Pointer coordinates are root-relative. Offsets on the trigger recover
-  // window coordinates when the native root has a nonzero window origin.
-  const { offsetX, offsetY } = event.nativeEvent;
-  const origin = {
-    x: Number.isFinite(offsetX) ? from.left + offsetX : start.x,
-    y: Number.isFinite(offsetY) ? from.top + offsetY : start.y,
-  };
-  if (!Number.isFinite(origin.x) || !Number.isFinite(origin.y)) {
-    return undefined;
+  const viewport = trigger.ownerDocument?.documentElement?.getBoundingClientRect?.();
+  function position(sample: HoverPointer) {
+    // Client coordinates are surface-relative. A native leave can carry offsets
+    // from the newly hit view, so those offsets cannot locate the old trigger.
+    return {
+      x: (sample.clientX ?? sample.pageX) + (viewport?.left ?? 0),
+      y: (sample.clientY ?? sample.pageY) + (viewport?.top ?? 0),
+    };
   }
+
+  const start = position(leave);
+  if (!Number.isFinite(start.x) || !Number.isFinite(start.y)) return undefined;
 
   const main = horizontal ? "x" : "y";
   const cross = horizontal ? "y" : "x";
   const edge = horizontal
     ? to.left > from.right ? to.left : to.right
     : to.top > from.bottom ? to.top : to.bottom;
+  const startEdge = horizontal
+    ? to.left > from.right ? from.right : from.left
+    : to.top > from.bottom ? from.bottom : from.top;
+  const triggerMin = horizontal ? from.top : from.left;
+  const triggerMax = horizontal ? from.bottom : from.right;
+  const startCross = Math.max(triggerMin, Math.min(start[cross], triggerMax));
   const crossMin = horizontal ? to.top : to.left;
   const crossMax = horizontal ? to.bottom : to.right;
-  const distance = edge - origin[main];
-  if (!distance) {
-    return undefined;
-  }
+  const distance = edge - startEdge;
 
-  return (move: React.PointerEvent) => {
-    const point = pointerPosition(move);
-    const travel = (point[main] - start[main]) / distance;
-    const across = origin[cross] + point[cross] - start[cross];
+  return (sample: HoverPointer) => {
+    const point = position(sample);
+    const travel = (point[main] - startEdge) / distance;
     return travel >= 0 && travel <= 1 &&
-      across >= origin[cross] + travel * (crossMin - origin[cross]) - 1 &&
-      across <= origin[cross] + travel * (crossMax - origin[cross]) + 1;
+      point[cross] >= startCross + travel * (crossMin - startCross) - 1 &&
+      point[cross] <= startCross + travel * (crossMax - startCross) + 1;
   };
 }`,
       );
@@ -197,7 +200,9 @@ function getHoverPath(
 
 const parent = useNavigationMenuRootContext(true);
 
-const parentLayer = React.useContext(NativeOverlayContext);`,
+const parentLayer = React.useContext(NativeOverlayContext);
+
+const portalDestination = React.useContext(NativePortalDestinationContext);`,
         );
         body.replace("const nested", "const nested = parent !== undefined;");
         body.replace("const parentRootContext", 'const rtl = useDirection() === "rtl";');
@@ -215,11 +220,13 @@ const parentLayer = React.useContext(NativeOverlayContext);`,
           `const hover = useTimeout();
 
 const hoverPath = React.useRef<{
-  contains: (event: React.PointerEvent) => boolean;
-  move: React.PointerEventHandler;
+  contains: (sample: HoverPointer) => boolean;
+  move: (sample: HoverPointer) => void;
+  unsubscribe?: () => void;
 } | null>(null);
 
 const cancelHoverPath = useStableCallback(() => {
+  hoverPath.current?.unsubscribe?.();
   hoverPath.current = null;
 });
 
@@ -227,6 +234,8 @@ function clearHover() {
   cancelHoverPath();
   hover.clear();
 }
+
+React.useLayoutEffect(() => cancelHoverPath, [cancelHoverPath, portalDestination]);
 
 const hoverOpenedAt = React.useRef<{ value: Value; time: number } | null>(null);
 
@@ -448,7 +457,7 @@ const cancelHover = useStableCallback(() => {
 const requestHover = useStableCallback<NavigationMenuRootContext<Value>["requestHover"]>(
     (next, event, leavePortal = false) => {
       const path = hoverPath.current;
-      const pointer = event as React.PointerEvent;
+      const pointer = (event as React.PointerEvent).nativeEvent;
       if (next != null && next !== value && path?.contains(pointer)) {
         path.move(pointer);
         return false;
@@ -473,13 +482,18 @@ const requestHover = useStableCallback<NavigationMenuRootContext<Value>["request
           event.currentTarget === activeTrigger) {
         const bridge = getHoverPath(activeTrigger, destination, pointer);
         if (bridge) {
-          hoverPath.current = {
-            contains: bridge,
-            move(move) {
-              if (move.nativeEvent.pointerType !== "mouse" && move.nativeEvent.pointerType !== "pen") {
+          const samePointer = (sample: HoverPointer) =>
+            sample.pointerType === pointer.pointerType && sample.pointerId === pointer.pointerId;
+          let lastMove: HoverPointer | undefined;
+          const path = {
+            contains: (sample: HoverPointer) => samePointer(sample) && bridge(sample),
+            move(sample: HoverPointer) {
+              // A move inside the root also bubbles to its portal host.
+              if (sample === lastMove || !samePointer(sample)) {
                 return;
               }
-              const stillCrossing = bridge(move);
+              lastMove = sample;
+              const stillCrossing = bridge(sample);
               if (!stillCrossing) {
                 cancelHoverPath();
               }
@@ -487,6 +501,10 @@ const requestHover = useStableCallback<NavigationMenuRootContext<Value>["request
               // 40 ms idle window in addition to the menu's usual close delay.
               hover.start(closeDelay + (stillCrossing ? 40 : 0), complete);
             },
+          };
+          hoverPath.current = {
+            ...path,
+            unsubscribe: portalDestination?.subscribePointerMove(path.move),
           };
         }
       }
@@ -648,7 +666,7 @@ const element = useRenderElement("nav", componentProps, {
         },
         onBlur: handleBlur,
         onPointerMove(event: React.PointerEvent) {
-          hoverPath.current?.move(event);
+          hoverPath.current?.move(event.nativeEvent);
         },
         onTouchStart: markTouch,
         onTouchEnd: markTouch,

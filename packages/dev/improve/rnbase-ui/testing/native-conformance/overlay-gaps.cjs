@@ -83,15 +83,6 @@ const behaviorGaps = [
     ),
   ),
   ...browser(
-    "navigation-menu/root/NavigationMenuRoot.webkit.test.tsx",
-    "Exercises WebKit hit testing after safePolygon mutates the DOM pointer-events style.",
-    ...inSuite(
-      "<NavigationMenu.Root /> (Safari)",
-      "blocks top-level pointer events for hover-open menus",
-      "keeps nested safePolygon pointer events scoped on WebKit",
-    ),
-  ),
-  ...browser(
     "navigation-menu/root/NavigationMenuRoot.test.tsx",
     "The assertions compare the inline CSS transition property on Popup and Arrow before and after the first web animation frame.",
     "<NavigationMenu.Root /> › prop: defaultValue › disables popup and arrow transitions while a kept portal opens",
