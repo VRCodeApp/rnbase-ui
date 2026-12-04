@@ -1,0 +1,46 @@
+import React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Dialog } from "@rnbase-ui/react/dialog";
+
+const log = (event, fields = {}) => console.log("POPUP_IME " + JSON.stringify({ event, ...fields }));
+const style = { padding: 10, minHeight: 46, borderWidth: 1 };
+
+function Trial({ hosted }) {
+  const [open, setOpen] = React.useState(true);
+  const editor = React.useRef(null);
+  const mode = hosted ? "host" : "modal";
+  const observeKey = e => log("key", { mode, key: e.nativeEvent.key, isComposing: e.nativeEvent.isComposing });
+  const dialog = <Dialog.Root open={open} onOpenChange={(next, details) => {
+    log("openChange", { mode, open: next, reason: details.reason });
+    setOpen(next);
+  }}>
+    <Dialog.Trigger testID="open" style={style}>Open dialog</Dialog.Trigger>
+    <Dialog.Portal>
+      <Dialog.Popup onAccessibilityEscape={() => log("accessibilityEscape", {mode, host: "popup"})} testID="popup" style={{ marginTop: 130, padding: 18, backgroundColor: "white" }}>
+        <Dialog.Title>Editor Escape</Dialog.Title>
+        <TextInput testID="ime-editor" ref={editor} style={style} autoCorrect={false} autoCapitalize="none"
+          onFocus={() => log("focus", {mode})} onBlur={() => log("blur", {mode})}
+          onChangeText={text => log("text", {mode, text})}
+          onSelectionChange={e => log("selection", {mode, ...e.nativeEvent.selection})}
+          onKeyPress={e => log("editorKeyPress", {mode, key:e.nativeEvent.key})}
+          onAccessibilityEscape={() => log("accessibilityEscape", {mode, host: "editor"})}
+          onKeyDown={observeKey} />
+        <Dialog.Close testID="close" style={style}>Close dialog</Dialog.Close>
+      </Dialog.Popup>
+    </Dialog.Portal>
+  </Dialog.Root>;
+  return hosted ? <PortalHost>{dialog}</PortalHost> : dialog;
+}
+
+export default function App() {
+  const [hosted, setHosted] = React.useState(false);
+  React.useEffect(() => log("runtime", {fabric: !!global.nativeFabricUIManager,
+    scriptURL: NativeModules.SourceCode.getConstants().scriptURL}), []);
+  return <View style={{ flex: 1, paddingTop: 60, paddingHorizontal: 16 }}>
+    <Pressable testID="switch-host" style={style} onPress={() => setHosted(value => !value)}>
+      <Text>Switch portal destination</Text>
+    </Pressable>
+    <Trial key={String(hosted)} hosted={hosted} />
+  </View>;
+}

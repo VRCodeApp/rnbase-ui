@@ -1,0 +1,319 @@
+{
+  "fixtureSha256": "b0c498cf22c0b427a919f1e809438ad81829f78e4b088c5b8981f0b86df63e12",
+  "bundleSha256": "cbd13cd729b800344427f430eca603f0c43642cc9cf7f6ded93bfa64ec8fc311",
+  "mapSha256": "d1329de6a5d07e8f1b03795b9713d6e1a482dbd2b6b75063388124961d2cdec8",
+  "packages": {
+    "react": {
+      "archiveSha256": "77474245c7b944d6efb0963306868e9a46e79701a1e0380f9b0a476092dcb84e",
+      "verifiedRegularFiles": 7555,
+      "metroMatchedNativeModules": 111
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 30
+    }
+  },
+  "cases": [
+    {
+      "event": "focus",
+      "mode": "modal"
+    },
+    {
+      "event": "text",
+      "mode": "modal",
+      "text": "a"
+    },
+    {
+      "event": "selection",
+      "mode": "modal",
+      "start": 1,
+      "end": 1
+    },
+    {
+      "event": "editorKeyPress",
+      "mode": "modal",
+      "key": "b"
+    },
+    {
+      "event": "text",
+      "mode": "modal",
+      "text": "ab"
+    },
+    {
+      "event": "selection",
+      "mode": "modal",
+      "start": 2,
+      "end": 2
+    },
+    {
+      "event": "openChange",
+      "mode": "modal",
+      "open": false,
+      "reason": "close-press"
+    },
+    {
+      "event": "openChange",
+      "mode": "modal",
+      "open": true,
+      "reason": "trigger-press"
+    },
+    {
+      "event": "focus",
+      "mode": "modal"
+    },
+    {
+      "event": "editorKeyPress",
+      "mode": "modal",
+      "key": "b"
+    },
+    {
+      "event": "text",
+      "mode": "modal",
+      "text": "b"
+    },
+    {
+      "event": "selection",
+      "mode": "modal",
+      "start": 1,
+      "end": 1
+    },
+    {
+      "event": "openChange",
+      "mode": "modal",
+      "open": false,
+      "reason": "close-press"
+    },
+    {
+      "event": "focus",
+      "mode": "host"
+    },
+    {
+      "event": "text",
+      "mode": "host",
+      "text": "a"
+    },
+    {
+      "event": "editorKeyPress",
+      "mode": "host",
+      "key": "b"
+    },
+    {
+      "event": "text",
+      "mode": "host",
+      "text": "ab"
+    },
+    {
+      "event": "selection",
+      "mode": "host",
+      "start": 2,
+      "end": 2
+    },
+    {
+      "event": "openChange",
+      "mode": "host",
+      "open": false,
+      "reason": "close-press"
+    },
+    {
+      "event": "openChange",
+      "mode": "host",
+      "open": true,
+      "reason": "trigger-press"
+    },
+    {
+      "event": "focus",
+      "mode": "host"
+    },
+    {
+      "event": "editorKeyPress",
+      "mode": "host",
+      "key": "b"
+    },
+    {
+      "event": "text",
+      "mode": "host",
+      "text": "b"
+    },
+    {
+      "event": "selection",
+      "mode": "host",
+      "start": 1,
+      "end": 1
+    },
+    {
+      "event": "openChange",
+      "mode": "host",
+      "open": false,
+      "reason": "close-press"
+    }
+  ],
+  "trials": [
+    {
+      "mode": "modal",
+      "trial": "drop",
+      "states": [
+        {
+          "action": "before",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "mark",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "a",
+          "mark": [0, 1],
+          "focused": true
+        },
+        {
+          "action": "assign",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "a",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "afterEscape",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "a",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "afterKeyboardB",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "ab",
+          "mark": [-1, -1],
+          "focused": true
+        }
+      ],
+      "escapeEvents": [],
+      "closeRequests": []
+    },
+    {
+      "mode": "modal",
+      "trial": "fresh",
+      "states": [
+        {
+          "action": "before",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "afterEscape",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "afterKeyboardB",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "b",
+          "mark": [-1, -1],
+          "focused": true
+        }
+      ],
+      "escapeEvents": [],
+      "closeRequests": []
+    },
+    {
+      "mode": "host",
+      "trial": "drop",
+      "states": [
+        {
+          "action": "before",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "mark",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "a",
+          "mark": [0, 1],
+          "focused": true
+        },
+        {
+          "action": "assign",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "a",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "afterEscape",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "a",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "afterKeyboardB",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "ab",
+          "mark": [-1, -1],
+          "focused": true
+        }
+      ],
+      "escapeEvents": [],
+      "closeRequests": []
+    },
+    {
+      "mode": "host",
+      "trial": "fresh",
+      "states": [
+        {
+          "action": "before",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "afterEscape",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "",
+          "mark": [-1, -1],
+          "focused": true
+        },
+        {
+          "action": "afterKeyboardB",
+          "host": "0x1029c4f00",
+          "class": "RCTUITextField",
+          "text": "b",
+          "mark": [-1, -1],
+          "focused": true
+        }
+      ],
+      "escapeEvents": [],
+      "closeRequests": []
+    }
+  ],
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  }
+}

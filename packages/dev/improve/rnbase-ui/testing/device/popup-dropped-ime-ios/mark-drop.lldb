@@ -1,0 +1,12 @@
+thread select 1
+expression -l objc++ -- @import UIKit;
+expression -l objc++ -- UITextField *$ed = nil; for (UIScene *scene in [[UIApplication sharedApplication] connectedScenes]) { if (![scene isKindOfClass:[UIWindowScene class]]) continue; NSMutableArray *views = [[(UIWindowScene *)scene windows] mutableCopy]; while (views.count) { UIView *view = views.lastObject; [views removeLastObject]; if ([view isKindOfClass:[UITextField class]] && view.isFirstResponder) { $ed = (UITextField *)view; break; } [views addObjectsFromArray:view.subviews]; } if ($ed) break; }
+expression -l objc++ -O -- $ed
+expression -l objc++ -- (void)[$ed setMarkedText:@"a" selectedRange:NSMakeRange(1, 0)]
+expression -l objc++ -- (NSInteger)[$ed offsetFromPosition:$ed.beginningOfDocument toPosition:$ed.markedTextRange.start]
+expression -l objc++ -- (NSInteger)[$ed offsetFromPosition:$ed.beginningOfDocument toPosition:$ed.markedTextRange.end]
+expression -l objc++ -- (void)[$ed setText:[[$ed text] copy]]
+expression -l objc++ -O -- $ed.markedTextRange
+expression -l objc++ -O -- $ed.text
+expression -l objc++ -- (BOOL)$ed.isFirstResponder
+process detach
