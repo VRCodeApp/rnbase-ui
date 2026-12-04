@@ -1,0 +1,4 @@
+command script import --relative-to-command-file notification_probe.py
+command script add -f notification_probe.capture otp-mark-signals
+otp-mark-signals
+process detach

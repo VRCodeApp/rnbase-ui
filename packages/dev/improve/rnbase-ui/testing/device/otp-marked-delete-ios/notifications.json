@@ -1,0 +1,152 @@
+{
+  "sourceCommit": "338e57fe6c8a3da9b92cb09e0d03287d417c4fab",
+  "editor": "raw",
+  "reactNative": "0.88.1",
+  "system": "iPhone 17e simulator, iOS 27.2",
+  "events": [
+    {
+      "op": "before",
+      "mark": [-1, -1],
+      "signal": "checkpoint",
+      "focused": true,
+      "text": ""
+    },
+    {
+      "op": "mark",
+      "mark": [0, 1],
+      "signal": "editingChanged",
+      "focused": true,
+      "text": "a"
+    },
+    {
+      "op": "mark",
+      "mark": [0, 1],
+      "signal": "textDidChange",
+      "focused": true,
+      "text": "a"
+    },
+    {
+      "op": "mark",
+      "mark": [0, 1],
+      "signal": "returned",
+      "focused": true,
+      "text": "a"
+    },
+    {
+      "op": "extend",
+      "mark": [0, 2],
+      "signal": "editingChanged",
+      "focused": true,
+      "text": "ab"
+    },
+    {
+      "op": "extend",
+      "mark": [0, 2],
+      "signal": "textDidChange",
+      "focused": true,
+      "text": "ab"
+    },
+    {
+      "op": "extend",
+      "mark": [0, 2],
+      "signal": "returned",
+      "focused": true,
+      "text": "ab"
+    },
+    {
+      "op": "finish",
+      "mark": [-1, -1],
+      "signal": "editingChanged",
+      "focused": true,
+      "text": "ab"
+    },
+    {
+      "op": "finish",
+      "mark": [-1, -1],
+      "signal": "textDidChange",
+      "focused": true,
+      "text": "ab"
+    },
+    {
+      "op": "finish",
+      "mark": [-1, -1],
+      "signal": "returned",
+      "focused": true,
+      "text": "ab"
+    },
+    {
+      "op": "ordinary",
+      "mark": [-1, -1],
+      "signal": "editingChanged",
+      "focused": true,
+      "text": "abd"
+    },
+    {
+      "op": "ordinary",
+      "mark": [-1, -1],
+      "signal": "textDidChange",
+      "focused": true,
+      "text": "abd"
+    },
+    {
+      "op": "ordinary",
+      "mark": [-1, -1],
+      "signal": "returned",
+      "focused": true,
+      "text": "abd"
+    },
+    {
+      "op": "remark",
+      "mark": [3, 4],
+      "signal": "editingChanged",
+      "focused": true,
+      "text": "abde"
+    },
+    {
+      "op": "remark",
+      "mark": [3, 4],
+      "signal": "textDidChange",
+      "focused": true,
+      "text": "abde"
+    },
+    {
+      "op": "remark",
+      "mark": [3, 4],
+      "signal": "returned",
+      "focused": true,
+      "text": "abde"
+    },
+    {
+      "op": "erase",
+      "mark": [-1, -1],
+      "signal": "editingChanged",
+      "focused": true,
+      "text": "abd"
+    },
+    {
+      "op": "erase",
+      "mark": [-1, -1],
+      "signal": "textDidChange",
+      "focused": true,
+      "text": "abd"
+    },
+    {
+      "op": "erase",
+      "mark": [-1, -1],
+      "signal": "returned",
+      "focused": true,
+      "text": "abd"
+    }
+  ],
+  "rawEdit": ["a", "ab", "ab", "abd", "abde", "abd"],
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  },
+  "verifiedArchives": {
+    "react": "da1c66a094e92c8f3d4cd285f10db44a8dda19c68640b02687fcd1a8185fb2f1",
+    "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07"
+  }
+}

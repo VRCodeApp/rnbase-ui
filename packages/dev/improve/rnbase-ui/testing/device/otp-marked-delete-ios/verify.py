@@ -50,6 +50,24 @@ def verify(path):
           [(3, "Backspace")], "key destination")
 
 
+def verify_notifications():
+    baseline = json.loads((HERE / "observations.json").read_text())
+    signals = json.loads((HERE / "notifications.json").read_text())
+    for name in ("react", "utils"):
+        check(signals["verifiedArchives"][name], baseline["packages"][name]["archiveSha256"], name)
+    check(signals["restoredSha256"], baseline["restoredSha256"], "restored app and preferences")
+    edits = [("mark", "a", [0, 1]), ("extend", "ab", [0, 2]), ("finish", "ab", [-1, -1]),
+             ("ordinary", "abd", [-1, -1]), ("remark", "abde", [3, 4]), ("erase", "abd", [-1, -1])]
+    expected = [("before", "checkpoint", "", [-1, -1], True)]
+    for op, text, mark in edits:
+        expected.extend((op, event, text, mark, True)
+                        for event in ("editingChanged", "textDidChange", "returned"))
+    check([(r["op"], r["signal"], r["text"], r["mark"], r["focused"]) for r in signals["events"]],
+          expected, "UIKit notifications and checkpoints")
+    check(signals["rawEdit"], [text for _, text, _ in edits], "stock TextInput callbacks")
+
+
 if __name__ == "__main__":
     verify(HERE / "observations.json")
-    print("Verified the marked OTP, stock TextInput and ordinary Backspace trials")
+    verify_notifications()
+    print("Verified the OTP trials, stock editor callbacks and UIKit mark notifications")
