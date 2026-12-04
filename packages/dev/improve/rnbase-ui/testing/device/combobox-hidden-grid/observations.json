@@ -1,0 +1,1228 @@
+{
+  "baseline": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "trials": [
+      {
+        "mode": "hidden",
+        "cells": [
+          "cell-0",
+          "cell-1",
+          "cell-2",
+          "cell-3",
+          "cell-4",
+          "cell-5",
+          "cell-6",
+          "cell-7",
+          "cell-8",
+          "cell-9",
+          "cell-10",
+          "cell-11",
+          "cell-12",
+          "cell-13"
+        ],
+        "editor": null,
+        "events": [
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "0",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "1",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "2",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "3",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "4",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "9",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "14",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "selection",
+            "value": {
+              "mode": "hidden",
+              "item": "14",
+              "reason": "item-press"
+            }
+          }
+        ]
+      },
+      {
+        "mode": "visible",
+        "cells": [
+          "cell-0",
+          "cell-1",
+          "cell-2",
+          "cell-3",
+          "cell-4",
+          "cell-5",
+          "cell-6",
+          "cell-7",
+          "cell-8",
+          "cell-9",
+          "cell-10",
+          "cell-11",
+          "cell-12",
+          "cell-13",
+          "cell-14"
+        ],
+        "editor": null,
+        "events": [
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "0",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "1",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "2",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "3",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "4",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "9",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "14",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "selection",
+            "value": {
+              "mode": "visible",
+              "item": "14",
+              "reason": "item-press"
+            }
+          }
+        ]
+      },
+      {
+        "mode": "transparent",
+        "cells": [
+          "cell-0",
+          "cell-1",
+          "cell-2",
+          "cell-3",
+          "cell-4",
+          "cell-5",
+          "cell-6",
+          "cell-7",
+          "cell-8",
+          "cell-9",
+          "cell-10",
+          "cell-11",
+          "cell-12",
+          "cell-13"
+        ],
+        "editor": null,
+        "events": [
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "0",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "1",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "2",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "3",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "4",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "9",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "14",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "selection",
+            "value": {
+              "mode": "transparent",
+              "item": "14",
+              "reason": "item-press"
+            }
+          }
+        ]
+      },
+      {
+        "mode": "contents",
+        "cells": [
+          "cell-0",
+          "cell-1",
+          "cell-2",
+          "cell-3",
+          "cell-4",
+          "cell-5",
+          "cell-6",
+          "cell-7",
+          "cell-8",
+          "cell-9",
+          "cell-10",
+          "cell-11",
+          "cell-12",
+          "cell-13"
+        ],
+        "editor": null,
+        "events": [
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "0",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "1",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "2",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "3",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "4",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "9",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "14",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "selection",
+            "value": {
+              "mode": "contents",
+              "item": "14",
+              "reason": "item-press"
+            }
+          }
+        ]
+      }
+    ],
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "d02895aacda344671cdc44446518579d6c62e8a70ee9df21a719bb9145690709",
+      "mapSha256": "73654318c716e8dba8982a3754f49469ab9c5c1554f7cd4a1c1f68dd8d8f5278",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "7beae99b82b866c3416c1396aa88de5acaf6f879dc00bc4fa7a246effaf5e705",
+          "verifiedRegularFiles": 7563,
+          "metroMatchedNativeModules": 193
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 38
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    }
+  },
+  "candidate": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "trials": [
+      {
+        "mode": "hidden",
+        "cells": [
+          "cell-0",
+          "cell-1",
+          "cell-2",
+          "cell-3",
+          "cell-4",
+          "cell-5",
+          "cell-6",
+          "cell-7",
+          "cell-8",
+          "cell-9",
+          "cell-10",
+          "cell-11",
+          "cell-12",
+          "cell-13"
+        ],
+        "editor": null,
+        "events": [
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "0",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "1",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "2",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "3",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "4",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "9",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "hidden",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "hidden",
+              "item": "13",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "selection",
+            "value": {
+              "mode": "hidden",
+              "item": "13",
+              "reason": "item-press"
+            }
+          }
+        ]
+      },
+      {
+        "mode": "visible",
+        "cells": [
+          "cell-0",
+          "cell-1",
+          "cell-2",
+          "cell-3",
+          "cell-4",
+          "cell-5",
+          "cell-6",
+          "cell-7",
+          "cell-8",
+          "cell-9",
+          "cell-10",
+          "cell-11",
+          "cell-12",
+          "cell-13",
+          "cell-14"
+        ],
+        "editor": null,
+        "events": [
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "0",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "1",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "2",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "3",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "4",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "9",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "visible",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "visible",
+              "item": "14",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "selection",
+            "value": {
+              "mode": "visible",
+              "item": "14",
+              "reason": "item-press"
+            }
+          }
+        ]
+      },
+      {
+        "mode": "transparent",
+        "cells": [
+          "cell-0",
+          "cell-1",
+          "cell-2",
+          "cell-3",
+          "cell-4",
+          "cell-5",
+          "cell-6",
+          "cell-7",
+          "cell-8",
+          "cell-9",
+          "cell-10",
+          "cell-11",
+          "cell-12",
+          "cell-13"
+        ],
+        "editor": null,
+        "events": [
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "0",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "1",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "2",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "3",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "4",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "9",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "transparent",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "transparent",
+              "item": "14",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "selection",
+            "value": {
+              "mode": "transparent",
+              "item": "14",
+              "reason": "item-press"
+            }
+          }
+        ]
+      },
+      {
+        "mode": "contents",
+        "cells": [
+          "cell-0",
+          "cell-1",
+          "cell-2",
+          "cell-3",
+          "cell-4",
+          "cell-5",
+          "cell-6",
+          "cell-7",
+          "cell-8",
+          "cell-9",
+          "cell-10",
+          "cell-11",
+          "cell-12",
+          "cell-13"
+        ],
+        "editor": null,
+        "events": [
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "0",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "1",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "2",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "3",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowRight",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "4",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "9",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "fixtureKey",
+            "value": {
+              "mode": "contents",
+              "key": "ArrowDown",
+              "focused": true
+            }
+          },
+          {
+            "event": "highlight",
+            "value": {
+              "mode": "contents",
+              "item": "13",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "selection",
+            "value": {
+              "mode": "contents",
+              "item": "13",
+              "reason": "item-press"
+            }
+          }
+        ]
+      }
+    ],
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "d02895aacda344671cdc44446518579d6c62e8a70ee9df21a719bb9145690709",
+      "mapSha256": "4dcc088693b5bf51fd327426af659f293a2fa608422d01e92993214504972659",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "c480ff4b0dc538d844bf6914b15c53d55725af0f6f47efc1ebc3b93308daee00",
+          "verifiedRegularFiles": 7563,
+          "metroMatchedNativeModules": 193
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 38
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    }
+  }
+}

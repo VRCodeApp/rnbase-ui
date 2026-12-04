@@ -1,0 +1,56 @@
+import React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+
+function record(event, value) {
+  console.log("GRID_VISIBILITY " + JSON.stringify({ event, value }));
+}
+const rows = Array.from({length: 3}, (_, r) => Array.from({length: 5}, (_, c) => r * 5 + c));
+const modes = ["hidden", "visible", "transparent", "contents"];
+const lastCellStyle = { hidden: {display: "none"}, transparent: {opacity: 0}, contents: {display: "contents"} };
+
+function Control({ id, children, onPress }) {
+  return <Pressable testID={id} accessibilityRole="button" style={{ padding: 8 }} onPress={onPress}><Text>{children}</Text></Pressable>;
+}
+
+function Grid({ mode }) {
+  const input = React.useRef(null);
+  const keyPress = React.useRef(null);
+  function key(key) {
+    const target = input.current;
+    record("fixtureKey", { mode, key, focused: target.isFocused() });
+    keyPress.current({ type: "keypress", target, currentTarget: target, nativeEvent: { key },
+      preventDefault() { this.defaultPrevented = true; }, stopPropagation() {} });
+  }
+  return <>
+    <View style={{ flexDirection: "row" }}>
+      <Control id="down" onPress={() => key("ArrowDown")}>Down</Control>
+      <Control id="right" onPress={() => key("ArrowRight")}>Right</Control>
+    </View>
+    <Combobox.Root defaultOpen grid inline
+      onItemHighlighted={(item, details) => record("highlight", {mode, item, reason: details.reason})}
+      onValueChange={(item, details) => record("selection", {mode, item, reason: details.reason})}>
+      <Combobox.Input ref={input} testID="editor" returnKeyType="done" submitBehavior="submit"
+        style={{borderWidth: 1, height: 38}}
+        render={(props) => { keyPress.current = props.onKeyPress; return <TextInput {...props} />; }} />
+      <Combobox.List>
+        {rows.map((row, r) => <Combobox.Row key={r} style={{flexDirection: "row"}}>
+          {row.map(i => <Combobox.Item key={i} testID={"cell-" + i} accessibilityLabel={"Cell " + i} value={String(i)}
+            render={<View />} style={[{width: 50, height: 29}, i === 14 && lastCellStyle[mode]]}>
+            <Text>Cell {i}</Text>
+          </Combobox.Item>)}
+        </Combobox.Row>)}
+      </Combobox.List>
+    </Combobox.Root>
+  </>;
+}
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  React.useEffect(() => record("ready", {fabric: !!global.nativeFabricUIManager, hermes: !!global.HermesInternal,
+    scriptURL: NativeModules.SourceCode.getConstants().scriptURL}), []);
+  return <View style={{paddingTop: 50, paddingHorizontal: 12}}>
+    <Control id="next" onPress={() => setIndex(i => (i + 1) % modes.length)}>Next trial</Control>
+    <Text testID="mode">{modes[index]}</Text>
+    <Grid key={index} mode={modes[index]} />
+  </View>;
+}
