@@ -1,0 +1,144 @@
+import * as React from "react";
+import { Dimensions, NativeModules, Text, View } from "react-native";
+import * as Host from "@rnbase-ui/react/host";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Select } from "@rnbase-ui/react/select";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
+
+const parts = { Combobox, Menu, Popover, PreviewCard, Select, Tooltip };
+const trials = [
+  ...Object.keys(parts).map((family) => ({ family, name: family })),
+  { family: "Popover", name: "padding20", padding: 20 },
+  { family: "Popover", name: "short", height: 96 },
+  { family: "Popover", name: "unconstrained", constrain: false },
+];
+const log = (entry) => console.log("POPUP_EDGE " + JSON.stringify(entry));
+const useSpace = Host.useNativePopupAvailableSize ?? (() => undefined);
+
+function measure(host) {
+  return new Promise((resolve) => {
+    if (!host) return resolve(null);
+    host.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+  });
+}
+
+function Content({ part: Part, trial, popup, space }) {
+  const available = useSpace();
+  React.useLayoutEffect(() => {
+    space.current = available;
+  }, [available, space]);
+  return (
+    <Part.Popup
+      ref={popup}
+      style={{
+        width: 200,
+        height: trial.height ?? 1000,
+        maxHeight: trial.constrain === false ? undefined : available?.height,
+        backgroundColor: "#2070ab",
+      }}
+    >
+      <Text>{trial.name}</Text>
+    </Part.Popup>
+  );
+}
+
+function Trial({ trial, next }) {
+  const [open, setOpen] = React.useState(false);
+  const anchor = React.useRef(null);
+  const positioner = React.useRef(null);
+  const popup = React.useRef(null);
+  const space = React.useRef();
+  const side = React.useRef();
+  const Part = parts[trial.family];
+  React.useEffect(() => {
+    const timer = setTimeout(() => setOpen(true), 180);
+    return () => clearTimeout(timer);
+  }, []);
+  React.useEffect(() => {
+    if (!open) return;
+    let active = true;
+    async function sample(index) {
+      const rects = await Promise.all(
+        [anchor, positioner, popup].map((ref) => measure(ref.current)),
+      );
+      if (active)
+        log({
+          name: trial.name,
+          index,
+          side: side.current,
+          available: space.current,
+          window: Dimensions.get("window"),
+          anchor: rects[0],
+          positioner: rects[1],
+          popup: rects[2],
+        });
+    }
+    const timers = [
+      setTimeout(() => sample(1), 800),
+      setTimeout(() => sample(2), 1400),
+      setTimeout(next, 1900),
+    ];
+    return () => {
+      active = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [open, trial, next]);
+  return (
+    <View style={{ position: "absolute", bottom: 8, left: 16 }}>
+      <Part.Root open={open}>
+        {Part === Combobox ? (
+          <Combobox.Input ref={anchor} style={{ width: 72, height: 36 }} />
+        ) : (
+          <Part.Trigger ref={anchor} style={{ width: 72, height: 36 }}>
+            <Text>Anchor</Text>
+          </Part.Trigger>
+        )}
+        <Part.Portal>
+          <Part.Positioner
+            ref={positioner}
+            anchor={anchor}
+            {...(Part === Select && { alignItemWithTrigger: false })}
+            side="bottom"
+            align="center"
+            sideOffset={8}
+            collisionPadding={trial.padding ?? 12}
+            collisionAvoidance={{ fallbackAxisSide: "none" }}
+            style={(state) => {
+              side.current = state.side;
+              return {};
+            }}
+          >
+            <Content part={Part} trial={trial} popup={popup} space={space} />
+          </Part.Positioner>
+        </Part.Portal>
+      </Part.Root>
+    </View>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  const next = React.useCallback(() => setIndex((value) => value + 1), []);
+  React.useEffect(() => {
+    log({
+      event: "runtime",
+      fabric: Boolean(global.nativeFabricUIManager),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  React.useEffect(() => {
+    if (index === trials.length) log({ event: "complete" });
+  }, [index]);
+  return (
+    <Host.PortalHost style={{ flex: 1, backgroundColor: "white" }}>
+      {index < trials.length ? (
+        <Trial key={index} trial={trials[index]} next={next} />
+      ) : (
+        <Text testID="popup-edge-complete">Complete</Text>
+      )}
+    </Host.PortalHost>
+  );
+}
