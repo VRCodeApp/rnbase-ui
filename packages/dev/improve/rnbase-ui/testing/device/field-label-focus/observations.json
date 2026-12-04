@@ -1,0 +1,578 @@
+{
+  "retainedSha256": {
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+  },
+  "trials": [
+    {
+      "mode": "automatic",
+      "removed": null,
+      "digit": "1",
+      "outside": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "pressed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "typed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "1",
+          "focused": true,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "events": [
+        {
+          "mode": "automatic",
+          "removed": null,
+          "event": "focus",
+          "id": "a",
+          "value": 2
+        },
+        {
+          "mode": "automatic",
+          "removed": null,
+          "event": "value",
+          "id": "a",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "mode": "custom",
+      "removed": null,
+      "digit": "2",
+      "outside": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "pressed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "typed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "2",
+          "focused": true,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "events": [
+        {
+          "mode": "custom",
+          "removed": null,
+          "event": "focus",
+          "id": "a",
+          "value": 28
+        },
+        {
+          "mode": "custom",
+          "removed": null,
+          "event": "value",
+          "id": "a",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "mode": "remove-b",
+      "removed": null,
+      "digit": "3",
+      "outside": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "b": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "pressed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Label"
+        },
+        "b": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "typed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "3",
+          "focused": true,
+          "name": "Label"
+        },
+        "b": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "events": [
+        {
+          "mode": "remove-b",
+          "removed": null,
+          "event": "focus",
+          "id": "a",
+          "value": 40
+        },
+        {
+          "mode": "remove-b",
+          "removed": null,
+          "event": "value",
+          "id": "a",
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "mode": "remove-b",
+      "removed": "b",
+      "digit": "4",
+      "outside": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "3",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "pressed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "3",
+          "focused": true,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "typed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "34",
+          "focused": true,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "events": [
+        {
+          "mode": "remove-b",
+          "removed": "b",
+          "event": "focus",
+          "id": "a",
+          "value": 40
+        },
+        {
+          "mode": "remove-b",
+          "removed": "b",
+          "event": "value",
+          "id": "a",
+          "value": "34"
+        }
+      ]
+    },
+    {
+      "mode": "remove-a",
+      "removed": null,
+      "digit": "5",
+      "outside": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "b": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "pressed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Label"
+        },
+        "b": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "typed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "5",
+          "focused": true,
+          "name": "Label"
+        },
+        "b": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "events": [
+        {
+          "mode": "remove-a",
+          "removed": null,
+          "event": "focus",
+          "id": "a",
+          "value": 58
+        },
+        {
+          "mode": "remove-a",
+          "removed": null,
+          "event": "value",
+          "id": "a",
+          "value": "5"
+        }
+      ]
+    },
+    {
+      "mode": "remove-a",
+      "removed": "a",
+      "digit": "6",
+      "outside": {
+        "b": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "pressed": {
+        "b": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "typed": {
+        "b": {
+          "role": "RCTUITextField",
+          "text": "6",
+          "focused": true,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Outside"
+        }
+      },
+      "events": [
+        {
+          "mode": "remove-a",
+          "removed": "a",
+          "event": "focus",
+          "id": "b",
+          "value": 60
+        },
+        {
+          "mode": "remove-a",
+          "removed": "a",
+          "event": "value",
+          "id": "b",
+          "value": "6"
+        }
+      ]
+    },
+    {
+      "mode": "prevented",
+      "removed": null,
+      "digit": "7",
+      "outside": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "pressed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "typed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "7",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "events": [
+        {
+          "mode": "prevented",
+          "removed": null,
+          "event": "prevent",
+          "id": null,
+          "value": true
+        },
+        {
+          "mode": "prevented",
+          "removed": null,
+          "event": "value",
+          "id": "outside",
+          "value": "7"
+        }
+      ]
+    },
+    {
+      "mode": "disabled",
+      "removed": null,
+      "digit": "8",
+      "outside": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "pressed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "typed": {
+        "a": {
+          "role": "RCTUITextField",
+          "text": "",
+          "focused": false,
+          "name": "Label"
+        },
+        "outside": {
+          "role": "RCTUITextField",
+          "text": "8",
+          "focused": true,
+          "name": "Outside"
+        }
+      },
+      "events": [
+        {
+          "mode": "disabled",
+          "removed": null,
+          "event": "value",
+          "id": "outside",
+          "value": "8"
+        }
+      ]
+    }
+  ],
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "identity": {
+    "reactVersion": "19.3.1",
+    "reactNativeVersion": "0.88.1",
+    "fixtureSha256": "d68d6f757fd2040a928a1b661a521fa02ba4e787dd542cb46ed3bc64c7db53a9",
+    "mapSha256": "817d14845d049e3945b03018b414609ba95b188279d47ffe0ec87ca3e5537c0e",
+    "runtime": {
+      "fabric": true,
+      "hermes": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    "packages": {
+      "react": {
+        "archiveSha256": "f807dd5dbc58d3e958a9cb95079bc364ddaa1ae7db94f03e6cd296f4b2d6abb6",
+        "verifiedRegularFiles": 7563,
+        "metroMatchedNativeModules": 68
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 21
+      }
+    }
+  },
+  "restored": {
+    "power": "Shutdown",
+    "fileHashesMatch": true,
+    "metroExit": 0
+  },
+  "sourceCommit": "c80628c49d2e4d9a33c2d11d12468e22cf759488"
+}

@@ -1,0 +1,53 @@
+import React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { Field } from "@rnbase-ui/react/field";
+
+const modes = ["automatic", "custom", "remove-b", "remove-a", "prevented", "disabled"];
+const row = { minHeight: 40, margin: 2, padding: 6, borderWidth: 1 };
+function Action({ id, children, onPress }) {
+  return <Pressable testID={id} accessibilityRole="button" onPress={onPress} style={row}>
+    <Text>{children}</Text>
+  </Pressable>;
+}
+function Trial({ mode }) {
+  const [removed, setRemoved] = React.useState(null);
+  const multiple = mode.startsWith("remove-");
+  function record(event, id, value) {
+    console.log("FIELD_LABEL " + JSON.stringify({ mode, removed, event, id, value }));
+  }
+  React.useEffect(() => {
+    record("ready", null, {
+      fabric: !!global.nativeFabricUIManager, hermes: !!global.HermesInternal,
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, [mode, removed]);
+
+  function editor(id) {
+    return <Field.Control key={id} id={mode === "automatic" ? undefined : id} testID={id} style={row}
+      autoCorrect={false} autoCapitalize="none"
+      onFocus={e => record("focus", id, e.nativeEvent.target)}
+      onBlur={e => record("blur", id, e.nativeEvent.target)}
+      onValueChange={text => record("value", id, text)} />;
+  }
+  return <>
+    <Field.Root disabled={mode === "disabled"}>
+      {removed !== "a" && editor("a")}
+      {multiple && removed !== "b" && editor("b")}
+      <Field.Label testID="field-label" style={row}
+        {...((mode === "custom" || mode === "prevented") && { nativeLabel: false, render: <View /> })}
+        {...(mode === "prevented" && { onClick: e => { record("prevent", null, true); e.preventDefault(); } })}>
+        Label
+      </Field.Label>
+    </Field.Root>
+    <TextInput testID="outside" accessibilityLabel="Outside" style={row}
+      autoCorrect={false} autoCapitalize="none" onChangeText={t => record("value", "outside", t)} />
+    {multiple && !removed && <Action id="remove" onPress={() => setRemoved(mode.slice(-1))}>Remove control</Action>}
+  </>;
+}
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  return <View style={{ paddingHorizontal: 14, paddingTop: 48 }}>
+    <Trial key={modes[index]} mode={modes[index]} />
+    <Action id="next" onPress={() => setIndex((index + 1) % modes.length)}>Next case</Action>
+  </View>;
+}

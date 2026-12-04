@@ -61,7 +61,7 @@ const radioKey =
 const radioAction =
   "The public native accessibility activation exercises the visible control and its inputRef alias. React Native does not have a separately clickable hidden input.";
 const labelFocus =
-  "The fixture presses the native label and verifies the selected TextInput receives the focus command. The renderer cannot prove the operating system transferred focus.";
+  "The renderer verifies the native label and control IDs. On iPhone the label focused the first editor, kept targeting it after its sibling unmounted, and targeted the remaining editor after the first unmounted. The HTML for attribute remains browser-specific.";
 
 const choiceClick = "choice-click-fabric.native.test.tsx";
 const clickPropagation = [
@@ -171,7 +171,7 @@ const originalCases = [
     "field-registration.native.test.tsx",
     [
       ["should set htmlFor referencing the control automatically", labelFocus],
-      ["when nativeLabel={false}, clicking focuses the associated control", labelFocus],
+      "when nativeLabel={false}, clicking focuses the associated control",
       [
         "control selection › keeps the selected control id when another control unmounts",
         labelFocus,

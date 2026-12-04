@@ -113,6 +113,8 @@ describe("<Field.Label />", () => {
       </Field.Root>,
     );
     const label = screen.getByTestId("label");
+    expect(label.props.htmlFor).toBeUndefined();
+    expect(label.props.for).toBeUndefined();
     expect(screen.getByTestId("control")).toHaveProp("accessibilityLabelledBy", [
       label.props.nativeID,
     ]);
