@@ -2005,19 +2005,19 @@ const behaviorResiduals = [
   ...[
     [
       "commits an IME composition once on compositionend instead of per intermediate change",
-      "Robolectric verifies the packed Android observer's InputConnection marks and unchanged finish. The packed public renderer buffers d, dd and ddd in the first host, commits ddd once, and accepts the fourth-slot focus request. Physical IME delivery through Fabric and the browser composition event remain unverified.",
+      "Android's stock InputConnection and the packed renderer verify the composing marks and unchanged finish. On iOS Fabric the same first editor held d, dd and ddd with zero value callbacks. UIKit unmark committed ddd once and focused slot four. Physical keyboard, installed IME and browser composition event delivery remain open.",
     ],
     [
       "ignores keyboard commands while a composition is buffered",
-      "The stock Android editor produced a marked a and inferred Backspace when the IME deleted it. The packed OTP keeps 12 and focus on slot three through that edit. The next ordinary Backspace removes 2 and focuses slot two. A later-message Android batch still deletes the preceding digit. On iPhone the mark committed 12a and moved focus to slot four before Backspace. Installed Android IME delivery and browser key ordering remain open.",
+      "The stock Android editor produced a marked a and inferred Backspace when the IME deleted it. The packed OTP keeps 12 and focus on slot three through that edit. The next ordinary Backspace removes 2 and focuses slot two. A later-message Android batch still deletes the preceding digit. On iOS Fabric the third slot held the UIKit mark and received Backspace, with zero value callbacks. An independent Backspace emitted 1 once. Installed IME delivery and browser key ordering remain open.",
     ],
     [
       "reports characters rejected from a committed IME composition",
-      "The packed Android OTP buffers 1a without callbacks until the composition observer delivers finish. It reports 1a as invalid once, commits 1 once and focuses slot two. Installed IME delivery and Safari composition events remain open.",
+      "The packed Android OTP and iOS Fabric OTP buffer 1a without callbacks. Finishing the composition reports 1a as invalid once, commits 1 once and focuses slot two. The iPhone simulator used UIKit marked text. Installed IME delivery and Safari composition events remain open.",
     ],
     [
       "does not commit a composition that ends after the field becomes $prop",
-      "After buffering abc in slot one, switching to disabled or readOnly drops the buffer. A late finish leaves six empty slots and calls no value listener. Installed IME delivery and browser composition events remain open.",
+      "The Android renderer buffered abc and iOS Fabric buffered a in slot one. Switching to disabled or readOnly cleared the marked input on iOS. Finishing after either transition left six empty slots and zero value callbacks on both. Installed IME delivery and browser composition events remain open.",
     ],
     [
       "selects the slot value on mousedown",

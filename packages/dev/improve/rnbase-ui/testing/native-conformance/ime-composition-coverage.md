@@ -45,7 +45,11 @@ On the same stock Android editor, API 35 `replaceText(0, 1, "", 1, null)` erased
 
 The split batch and the keyless replacement produce identical JavaScript events through the first Backspace. In the split batch that key belongs to the erased mark. In the replacement trial it belongs to the next edit. In a copy of the extracted runtime, ignoring the first Backspace after an empty finish whenever no Backspace had arrived during composition passed the split-batch test and failed the independent-key test. [Keyless replacement trace](android-focus-scope/otp-replace-composition.json)
 
-On an iPhone 17e simulator, UIKit still reported offsets 0–1 in slot three after the OTP emitted `12a` and moved focus to slot four. The Backspace reached slot four and emitted a second callback restoring `12`. A stock TextInput retained focus and its mark until the same simulator key deleted only the marked character. Ordinary Backspace on the empty third OTP slot emitted `1` once. [iPhone fixture and observations](../device/otp-marked-delete-ios/README.md)
+## iOS OTP composition
+
+On the iPhone 17e simulator the previous package committed the marked character, moved focus and sent two public value changes. The module-enabled package kept slot three focused while UIKit marked `a`. Simulator Backspace removed only the mark. The committed code stayed `12` with zero callbacks. Backspace on the same empty slot in a fresh trial still emitted `1` once. [Baseline](../device/otp-marked-delete-ios/README.md) · [Eight iOS Fabric trials](../device/otp-marked-delete-ios/module-enabled/README.md)
+
+The optional iOS module samples the stock single-line editor's marked range during Fabric change dispatch and associates the result with the original event count. On React Native 0.88.1, unmarking unchanged text delivered a second stock change. After three marked edits the field committed `ddd` once and advanced to the fourth slot. Numeric validation, a canceled public value change, and transitions to disabled and read-only each had their own trials. Installed language keyboard delivery, other React Native versions and the browser composition sequence remain open. [Packed renderer controls](otp-ios-composition.native.test.tsx)
 
 ## Public popup conformance
 

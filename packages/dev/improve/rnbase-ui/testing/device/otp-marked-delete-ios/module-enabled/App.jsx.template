@@ -1,0 +1,39 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+
+const slots = [0, 1, 2, 3, 4, 5];
+const editor = { width: 42, height: 44, borderWidth: 1 };
+function report(event, fields = {}) {
+  console.log("OTP_IME " + JSON.stringify({ event, ...fields }));
+}
+
+export default function App() {
+  const [trial, reset] = React.useReducer((value) => value + 1, 0);
+  const [lockTrial, setLockTrial] = React.useState(-1);
+  React.useEffect(() => {
+    report("ready", { trial, fabric: !!globalThis.nativeFabricUIManager, hermes: !!globalThis.HermesInternal,
+      moduleAvailable: !!NativeModules.RnbaseOtpMarkedText, scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, [trial]);
+  return <View style={{ flex: 1, paddingTop: 100, paddingHorizontal: 20 }}>
+    <View key={trial}>
+      <OTPField.Root length={6} readOnly={trial === 6 && lockTrial === 6} disabled={trial === 7 && lockTrial === 7} defaultValue={trial < 3 ? "12" : ""} validationType={trial === 4 ? "numeric" : "alphanumeric"}
+        onValueInvalid={(value, details) => report("invalid", { trial, value, reason: details.reason })}
+        onValueChange={(value, details) => {
+          report("value", { trial, value, reason: details.reason });
+          if (trial === 5) details.cancel();
+        }}
+        style={{ flexDirection: "row" }}>
+        {slots.map((slot) => <OTPField.Input key={slot} testID={"slot-" + slot} style={editor}
+          onFocus={() => report("focus", { trial, slot })}
+          onKeyPress={(event) => report("key", { trial, slot, key: event.nativeEvent.key })}
+          onChange={(event) => report("edit", { trial, slot, text: event.nativeEvent.text })} />)}
+      </OTPField.Root>
+      <TextInput testID="raw" style={editor} autoCorrect={false} autoCapitalize="none"
+        onChangeText={(text) => report("rawEdit", { trial, text })}
+        onKeyPress={(event) => report("rawKey", { trial, key: event.nativeEvent.key })} />
+    </View>
+    <Pressable testID="lock" onPress={() => setLockTrial(trial)}><Text>Lock field</Text></Pressable>
+    <Pressable testID="reset" onPress={reset}><Text>Reset</Text></Pressable>
+  </View>;
+}

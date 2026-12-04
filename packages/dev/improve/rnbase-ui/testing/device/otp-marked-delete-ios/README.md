@@ -2,7 +2,7 @@
 
 The pinned Base UI test starts with `12`, marks `a` in the third input, and deletes the marked text. It expects zero value changes, the third slot to keep focus, and the committed code to stay `12`. [Original test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/otp-field/input/OTPFieldInput.test.tsx#L235)
 
-On the iPhone 17e simulator, the public OTP field committed `12a` as soon as UIKit marked the text and moved focus to the fourth slot. The simulator Backspace reached that fourth slot and emitted a second callback for `12`. The final digits matched the original. The two callbacks and intervening focus change leave the iOS assertion open.
+The baseline package at `338e57fe` on the iPhone 17e simulator committed `12a` as soon as UIKit marked the text and moved focus to the fourth slot. The simulator Backspace reached that fourth slot and emitted a second callback for `12`. The final digits matched the original. With the marked-text module loaded, the same six-slot field retained focus and produced zero value changes. [Repaired package and eight iOS trials](module-enabled/README.md)
 
 | Trial                                   | After marking                                                          | After Backspace                                   |
 | --------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------- |
