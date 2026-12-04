@@ -76,6 +76,17 @@ function caseTitle(node) {
   }
   let text = title.head.text;
   for (const span of title.templateSpans) {
+    if (sharedHelper && ts.isConditionalExpression(span.expression)) {
+      const { condition, whenTrue, whenFalse } = span.expression;
+      if (
+        !ts.isIdentifier(condition) ||
+        !ts.isStringLiteralLike(whenTrue) ||
+        !ts.isStringLiteralLike(whenFalse)
+      )
+        return undefined;
+      text += `$${condition.text}${span.literal.text}`;
+      continue;
+    }
     if (
       !ts.isIdentifier(span.expression) ||
       (!sharedHelper && !parameters.has(span.expression.text))
