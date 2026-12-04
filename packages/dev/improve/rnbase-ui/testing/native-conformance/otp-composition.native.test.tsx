@@ -109,6 +109,27 @@ async function renderField(props: RootProps = {}, inputProps?: OTPField.Input.Pr
   };
 }
 
+async function deliverEditorEvent(
+  field: Awaited<ReturnType<typeof renderField>>,
+  slot: number,
+  event: string,
+) {
+  const separator = event.indexOf(":");
+  const kind = event.slice(0, separator);
+  const text = event.slice(separator + 1);
+  switch (kind) {
+    case "start":
+    case "finish":
+      return field.phase(slot, kind, text);
+    case "key":
+      return fireEvent(field.node(slot), "keyPress", { nativeEvent: { key: text } });
+    case "change":
+      return field.change(slot, text);
+    default:
+      throw new Error("Unknown OTP input event " + event);
+  }
+}
+
 describe("<OTPField.Input />", () => {
   it("ignores keyboard commands while a composition is buffered", async () => {
     const onValueChange = jest.fn();
@@ -125,21 +146,7 @@ describe("<OTPField.Input />", () => {
     expect(events.slice(3, -1).sort()).toEqual(["change:", "finish:", "key:Backspace"]);
     expect(events.at(-1)).toBe("key:Backspace");
     for (const event of events.slice(0, -1)) {
-      const [kind, text] = event.split(":");
-      switch (kind) {
-        case "start":
-        case "finish":
-          await field.phase(2, kind, text);
-          break;
-        case "key":
-          await fireEvent(field.node(2), "keyPress", { nativeEvent: { key: text } });
-          break;
-        case "change":
-          await field.change(2, text);
-          break;
-        default:
-          throw new Error("Unknown OTP input event " + event);
-      }
+      await deliverEditorEvent(field, 2, event);
       expect(onValueChange).not.toHaveBeenCalled();
       expect(TextInput.State.currentlyFocusedInput() === third).toBe(true);
       if (event === "change:a" || event === "key:a") {
@@ -229,6 +236,30 @@ describe("<OTPField.Input />", () => {
 });
 
 describe("native OTP composition bridge", () => {
+  it("deletes the preceding digit on the first Backspace after a keyless replacement", async () => {
+    const onValueChange = jest.fn();
+    const field = await renderField({ defaultValue: "12", onValueChange });
+    await field.focus(2);
+    const capture =
+      process.env.RNBASE_OTP_REPLACE_CAPTURE ??
+      join(__dirname, "android-focus-scope/otp-replace-composition.json");
+    const events: string[] = JSON.parse(readFileSync(capture, "utf8"));
+    expect(events.slice(-2)).toEqual(["finish:", "key:Backspace"]);
+    for (const event of events.slice(0, -1)) {
+      await deliverEditorEvent(field, 2, event);
+    }
+    expect(field.values()).toEqual(["1", "2", "", "", "", ""]);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(TextInput.State.currentlyFocusedInput() === field.host(2)).toBe(true);
+
+    await deliverEditorEvent(field, 2, events.at(-1)!);
+    expect(onValueChange.mock.calls.map(([value, details]) => [value, details.reason])).toEqual([
+      ["1", "keyboard"],
+    ]);
+    expect(field.values()).toEqual(["1", "", "", "", "", ""]);
+    expect(TextInput.State.currentlyFocusedInput() === field.host(1)).toBe(true);
+  });
+
   it("keeps unmarked typing, paste, and deletion immediate", async () => {
     const onValueChange = jest.fn();
     const field = await renderField({ onValueChange });

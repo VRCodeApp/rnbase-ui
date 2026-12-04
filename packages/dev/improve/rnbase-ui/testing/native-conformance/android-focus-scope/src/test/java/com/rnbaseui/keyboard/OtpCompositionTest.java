@@ -12,6 +12,7 @@ import android.app.Activity;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.InputFilter;
+import android.text.SpannableStringBuilder;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.inputmethod.BaseInputConnection;
@@ -216,6 +217,34 @@ public class OtpCompositionTest {
     if (capture != null) Files.writeString(Path.of(capture), actual.toString(2) + "\n");
     else assertEquals(new JSONArray(Files.readString(Path.of("otp-empty-composition.json"))).toString(),
         actual.toString());
+  }
+
+  @Test
+  @Config(shadows = {AndroidMenuTabBridgeTest.MapFactory.class})
+  public void explicitReplacementLeavesTheNextBackspaceIndependent() throws Exception {
+    enableStockKeyPress();
+    // IMEs can pass plain or styled text to the API 34+ replacement operation.
+    for (CharSequence empty : List.of("", new SpannableStringBuilder(""))) {
+      events.clear();
+      assertTrue(connection.setComposingText("a", 1));
+      assertTrue(observer.hasActiveMark());
+      assertTrue(connection.beginBatchEdit());
+      assertTrue(connection.replaceText(0, 1, empty, 1, null));
+      assertTrue(connection.finishComposingText());
+      shadowOf(Looper.getMainLooper()).idle();
+      connection.endBatchEdit();
+      assertFalse(observer.hasActiveMark());
+      assertEquals("", input.getText().toString());
+      assertEquals(List.of("start:", "change:a", "key:a", "change:", "finish:"), events);
+
+      assertTrue(connection.deleteSurroundingText(1, 0));
+      assertSame(input, root.findFocus());
+      var actual = new JSONArray(events);
+      assertEquals(new JSONArray(Files.readString(Path.of("otp-replace-composition.json"))).toString(),
+          actual.toString());
+      var capture = System.getenv("RNBASE_OTP_REPLACE_CAPTURE");
+      if (capture != null) Files.writeString(Path.of(capture), actual.toString(2) + "\n");
+    }
   }
 
   @Test

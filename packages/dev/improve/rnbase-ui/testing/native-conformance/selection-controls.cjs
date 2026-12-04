@@ -1894,6 +1894,7 @@ const nativeContracts = {
     "<OTPField.Root /> › Field › validates the latest complete value after focus leaves the OTP field in onBlur mode": 1,
   },
   "otp-composition.native.test.tsx": {
+    "native OTP composition bridge › deletes the preceding digit on the first Backspace after a keyless replacement": 1,
     "native OTP composition bridge › keeps unmarked typing, paste, and deletion immediate": 1,
     "native OTP composition bridge › preserves a canceled final OTP request and editor focus": 1,
     "native OTP composition bridge › discards a composition whose final text change was prevented": 1,
