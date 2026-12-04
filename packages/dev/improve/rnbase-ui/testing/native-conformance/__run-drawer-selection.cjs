@@ -3,6 +3,7 @@ const { execFileSync } = require("node:child_process");
 const { createHash, randomUUID } = require("node:crypto");
 const {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -230,11 +231,16 @@ try {
     assertClean(root, fixtureRevision);
     assertClean(upstream, upstreamCommit);
     report = combinedInventory(platform, readRunFile("renderer-jest.json"));
-    if (process.env.RNBASE_CONFORMANCE_REPORT_FILE) {
-      copyFileSync(rendererReport, process.env.RNBASE_CONFORMANCE_REPORT_FILE);
-    }
   }
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 } finally {
-  rmSync(run, { recursive: true, force: true });
+  try {
+    const requestedReport = process.env.RNBASE_CONFORMANCE_REPORT_FILE;
+    const rendererReport = join(run, "renderer-jest.json");
+    if (combined && requestedReport && existsSync(rendererReport)) {
+      copyFileSync(rendererReport, requestedReport);
+    }
+  } finally {
+    rmSync(run, { recursive: true, force: true });
+  }
 }
