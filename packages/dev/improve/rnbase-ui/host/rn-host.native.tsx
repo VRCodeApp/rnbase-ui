@@ -417,6 +417,13 @@ const DisabledFocusRegistration =
     ? requireNativeComponent<ViewProps & { targetTag: number }>(disabledFocusRegistrationName)
     : null;
 
+const radioGroupName = "RnbaseRadioGroup";
+const RadioGroupView =
+  Platform.OS === "android" && UIManager.hasViewManagerConfig?.(radioGroupName)
+    ? requireNativeComponent<ViewProps>(radioGroupName)
+    : null;
+export const hasNativeRadioGroup = RadioGroupView !== null;
+
 const scrollAreaWheelName = "RnbaseScrollAreaWheel";
 const ScrollAreaWheel =
   Platform.OS === "android" &&
@@ -540,6 +547,9 @@ function renderNativeHost(
   const { children } = nativeProps;
   const wrapped = component === View || component === Pressable || component === ScrollView;
   let viewComponent = component;
+  if (tag === "rn-radio-group" && component === View && RadioGroupView) {
+    viewComponent = RadioGroupView;
+  }
   if (tag === "rn-scroll-area-wheel") {
     if (component === View && ScrollAreaWheel) {
       viewComponent = ScrollAreaWheel;

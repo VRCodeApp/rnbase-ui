@@ -47,6 +47,8 @@ import { useCompositeItem } from "../../internals/composite/item/useCompositeIte
 
 import { useCompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
 
+import { hasNativeRadioGroup } from "../../rn-host";
+
 import { NativeHardwareViewTarget } from "../../internals/NativeHardwareKeyScope.native";
 
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
@@ -317,6 +319,8 @@ const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel);`,
         keys={group && !disabled && !hidden ? radioArrowKeys : noKeys}
         targetRef={controlRef}
         imperativeFocus={!disabled && !hidden}
+        excludeFromTab={hasNativeRadioGroup && group != null && index >= 0 &&
+          (componentProps.tabIndex == null ? index !== composite?.highlightedIndex : componentProps.tabIndex < 0)}
         onKeyDown={(event) => {
           const keyDown = (element.props as React.HTMLAttributes<HTMLElement>).onKeyDown;
           keyDown?.(event);

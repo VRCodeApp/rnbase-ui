@@ -27,8 +27,12 @@ import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.ReactStylesDiffMap;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.views.view.ReactViewManager;
+import com.facebook.react.views.view.ReactViewGroup;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assume;
@@ -49,6 +53,9 @@ public class RadioArrowKeyTest {
   @Test public void shiftedLtrArrows() throws Exception { replay("ltr"); }
   @Test public void shiftedRtlArrows() throws Exception { replay("rtl"); }
 
+  @Test public void tabAndArrowsLtr() throws Exception { replay("tab-ltr"); }
+  @Test public void tabAndArrowsRtl() throws Exception { replay("tab-rtl"); }
+
   @Test public void genericArrows() throws Exception { replay("generic"); }
 
   private static void dispatch(View decor, KeyEvent key) {
@@ -60,6 +67,25 @@ public class RadioArrowKeyTest {
   private static KeyEvent down(int code, int modifiers) {
     long time = SystemClock.uptimeMillis();
     return new KeyEvent(time, time, KeyEvent.ACTION_DOWN, code, 0, modifiers, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+  }
+
+  private static void applyExclusions(ReactViewGroup group, RnbaseHardwareKeyScopeManager manager,
+      JSONArray radios, JSONArray excluded) throws Exception {
+    Set<Integer> tags = new HashSet<>();
+    for (int i = 0; i < excluded.length(); i++) tags.add(excluded.getInt(i));
+    for (int i = 0; i < radios.length(); i++) {
+      JSONObject radio = radios.getJSONObject(i);
+      manager.updateProperties(group.findViewById(radio.getInt("scope")),
+          new ReactStylesDiffMap(JavaOnlyMap.of("skipKeyboardTab", tags.contains(radio.getInt("tag")))));
+    }
+  }
+
+  private static JSONObject radioByTag(JSONArray radios, int tag) throws Exception {
+    for (int i = 0; i < radios.length(); i++) {
+      JSONObject radio = radios.getJSONObject(i);
+      if (radio.getInt("tag") == tag) return radio;
+    }
+    throw new AssertionError("Missing radio " + tag);
   }
 
   private static void replay(String route) throws Exception {
@@ -76,15 +102,30 @@ public class RadioArrowKeyTest {
     try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
       Activity activity = controller.get();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var context = new ThemedReactContext(new BridgeReactContext(activity) {
+      var appContext = new BridgeReactContext(activity) {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
-      }, activity, "RadioArrows", 1);
+      };
+      var context = new ThemedReactContext(appContext, activity, "RadioArrows", 1);
       var root = new LinearLayout(activity);
       root.setOrientation(LinearLayout.VERTICAL);
-      var before = new View(context);
-      before.setFocusableInTouchMode(true);
-      root.addView(before, 100, 40);
       var views = new ReactViewManager();
+      var before = views.createViewInstance(context);
+      before.setId(tree.has("before") ? tree.getJSONObject("before").getInt("tag") : View.generateViewId());
+      views.setFocusable(before, !tree.has("before") || tree.getJSONObject("before").getBoolean("focusable"));
+      root.addView(before, 100, 40);
+      // Resolve the manager used by the packed JS; the pristine archive has only the stock View.
+      ReactViewManager groupManager = tree.getString("groupHost").equals("RnbaseRadioGroup")
+          ? (ReactViewManager) new RnbaseHardwareKeyboardPackage().createViewManagers(appContext).stream()
+              .filter(manager -> manager.getName().equals("RnbaseRadioGroup")).findFirst().orElseThrow()
+          : views;
+      ReactViewGroup group = groupManager.createViewInstance(context);
+      JSONObject groupProps = tree.getJSONObject("groupProps");
+      JavaOnlyMap nativeProps = JavaOnlyMap.of("role", groupProps.getString("role"));
+      for (String prop : new String[] { "focusable", "accessible" }) {
+        if (groupProps.has(prop)) nativeProps.putBoolean(prop, groupProps.getBoolean(prop));
+      }
+      groupManager.updateProperties(group, new ReactStylesDiffMap(nativeProps));
+      root.addView(group, 100, radios.length() * 40);
       var manager = new RnbaseHardwareKeyScopeManager();
       for (int i = 0; i < radios.length(); i++) {
         JSONObject row = radios.getJSONObject(i);
@@ -93,20 +134,30 @@ public class RadioArrowKeyTest {
         views.updateProperties(radio, new ReactStylesDiffMap(JavaOnlyMap.of(
             "accessible", row.getBoolean("accessible"), "focusable", row.getBoolean("focusable"),
             "role", row.getString("role"), "accessibilityState", JavaOnlyMap.of("checked", row.getBoolean("checked")))));
-        root.addView(radio, 100, 40);
+        group.addView(radio);
         var scope = manager.createViewInstance(context);
         scope.setId(row.getInt("scope"));
         var bindings = new JavaOnlyArray();
         for (int j = 0; j < row.getJSONArray("keys").length(); j++) bindings.pushString(row.getJSONArray("keys").getString(j));
         manager.updateProperties(scope, new ReactStylesDiffMap(JavaOnlyMap.of(
             "inputTag", radio.getId(), "menuTrigger", true, "keyBindings", bindings)));
-        root.addView(scope, 0, 0);
+        group.addView(scope);
+      }
+      if (tree.has("after")) {
+        var after = views.createViewInstance(context);
+        after.setId(tree.getJSONObject("after").getInt("tag"));
+        views.setFocusable(after, tree.getJSONObject("after").getBoolean("focusable"));
+        root.addView(after, 100, 40);
       }
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       int width = View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY);
       root.measure(width, width);
       root.layout(0, 0, 320, 320);
+      for (int i = 0; i < radios.length(); i++) {
+        group.<View>findViewById(radios.getJSONObject(i).getInt("tag")).layout(0, i * 40, 100, (i + 1) * 40);
+      }
+      applyExclusions(group, manager, radios, tree.getJSONArray("initialExcluded"));
       View decor = activity.getWindow().getDecorView();
       View first = root.findViewById(radios.getJSONObject(0).getInt("tag"));
       if (route.equals("click")) {
@@ -130,9 +181,21 @@ public class RadioArrowKeyTest {
       JSONArray steps = tree.getJSONArray("steps");
       for (int i = 0; i < steps.length(); i++) {
         JSONObject step = steps.getJSONObject(i);
-        JSONObject from = radios.getJSONObject(i);
-        JSONObject to = radios.getJSONObject(i + 1);
+        int fromTag = step.getInt("from");
+        int toTag = step.getInt("to");
+        assertEquals(fromTag, decor.findFocus().getId());
         String name = step.getString("key");
+        if (name.equals("Tab") || name.equals("Shift+Tab")) {
+          KeyEvent tab = down(KeyEvent.KEYCODE_TAB, name.equals("Shift+Tab") ? KeyEvent.META_SHIFT_ON : 0);
+          dispatch(decor, tab);
+          dispatch(decor, KeyEvent.changeAction(tab, KeyEvent.ACTION_UP));
+          assertEquals(name + " from " + fromTag, toTag, decor.findFocus().getId());
+          returned.put(new JSONObject().put("focusedAfter", decor.findFocus().getId()));
+          applyExclusions(group, manager, radios, step.getJSONArray("excluded"));
+          continue;
+        }
+        JSONObject from = radioByTag(radios, fromTag);
+        JSONObject to = radioByTag(radios, toTag);
         int code = KeyEvent.keyCodeFromString("KEYCODE_DPAD_" + name.substring("Arrow".length()).toUpperCase(java.util.Locale.ROOT));
         boolean shift = step.getBoolean("shiftKey");
         KeyEvent key = down(code, shift ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0);
@@ -158,6 +221,7 @@ public class RadioArrowKeyTest {
         assertEquals(to.getInt("tag"), target);
         manager.receiveCommand(root.findViewById(command.getInt("scope")), command.getString("name"), JavaOnlyArray.of(target));
         assertSame(root.findViewById(target), decor.findFocus());
+        applyExclusions(group, manager, radios, step.getJSONArray("excluded"));
         KeyEvent up = KeyEvent.changeAction(key, KeyEvent.ACTION_UP);
         if (generic) {
           stock.setFocusedView(decor.findFocus().getId());
@@ -174,6 +238,25 @@ public class RadioArrowKeyTest {
           result.put("up", new JSONObject(events.get(1).internal_getEventData$ReactAndroid().toHashMap()));
         }
         returned.put(result);
+      }
+      if (tree.has("after")) {
+        var extra = views.createViewInstance(context);
+        views.setFocusable(extra, true);
+        group.addView(extra);
+        extra.layout(0, 0, 20, 20);
+        for (int direction : new int[] { View.FOCUS_FORWARD, View.FOCUS_BACKWARD, View.FOCUS_DOWN }) {
+          ArrayList<View> candidates = new ArrayList<>();
+          candidates.add(before);
+          group.addFocusables(candidates, direction, View.FOCUSABLES_ALL);
+          assertTrue(candidates.contains(before));
+          assertTrue(candidates.contains(extra));
+          for (int i = 0; i < radios.length(); i++) {
+            View radio = group.findViewById(radios.getJSONObject(i).getInt("tag"));
+            assertTrue(radio.isClickable());
+            assertTrue(radio.isFocusable());
+            assertEquals(direction == View.FOCUS_DOWN || radio == decor.findFocus(), candidates.contains(radio));
+          }
+        }
       }
       Files.writeString(directory.resolve(route + "-events.json"), returned.toString());
     }

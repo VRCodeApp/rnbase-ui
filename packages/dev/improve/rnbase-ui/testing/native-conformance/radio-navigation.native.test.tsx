@@ -1,7 +1,5 @@
 import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Button } from "@rnbase-ui/react/button";
-import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { Radio } from "@rnbase-ui/react/radio";
 import { RadioGroup } from "@rnbase-ui/react/radio-group";
 
@@ -53,48 +51,6 @@ function expectHighlighted(id: string) {
   for (const other of screen.getAllByRole("radio")) {
     if (other.props.testID !== id) expect(other).not.toHaveProp("data-composite-highlighted");
   }
-}
-
-async function prepareNavigation(direction: "ltr" | "rtl" = "ltr") {
-  const entries = {
-    a: observeFocus("a"),
-    b: observeFocus("b"),
-    c: observeFocus("c"),
-    before: observeFocus("before"),
-    after: observeFocus("after"),
-  };
-  const onValueChange = jest.fn();
-  await render(
-    <DirectionProvider direction={direction}>
-      <Button {...entries.before}>Before</Button>
-      <RadioGroup onValueChange={onValueChange}>
-        <Radio.Root value="a" {...entries.a} />
-        <Radio.Root value="b" {...entries.b} />
-        <Radio.Root value="c" {...entries.c} />
-      </RadioGroup>
-      <Button {...entries.after}>After</Button>
-    </DirectionProvider>,
-  );
-  const commands = { a: jest.fn(), b: jest.fn(), c: jest.fn() };
-  for (const id of ["a", "b", "c"] as const) {
-    Object.defineProperty(host(entries[id]), "focus", { configurable: true, value: commands[id] });
-  }
-  type Id = keyof typeof commands;
-  async function move(from: Id, next: Id, arrow: string, shiftKey = false) {
-    const calls = commands[next].mock.calls.length;
-    const event = await key(entries[from], "keyDown", arrow, shiftKey);
-    expect(event.isDefaultPrevented()).toBe(true);
-    expect(onValueChange).toHaveBeenLastCalledWith(
-      next,
-      expect.objectContaining({ event: event.nativeEvent }),
-    );
-    expect(commands[next]).toHaveBeenCalledTimes(calls + 1);
-    expectHighlighted(next);
-    expect(screen.getByTestId(next)).toBeChecked();
-    await deliverFocus(entries[from], "blur");
-    await deliverFocus(entries[next], "focus");
-  }
-  return { entries, onValueChange, move };
 }
 
 describe("<RadioGroup />", () => {
@@ -158,56 +114,6 @@ describe("<RadioGroup />", () => {
       await key(item, "keyUp", "Enter");
       expect(onValueChange).not.toHaveBeenCalled();
       expect(screen.getByTestId("item")).not.toBeChecked();
-    });
-  });
-
-  describe("should manage arrow key navigation", () => {
-    describe.each([
-      { direction: "ltr", next: "ArrowRight", previous: "ArrowLeft" },
-      { direction: "rtl", next: "ArrowLeft", previous: "ArrowRight" },
-    ] as const)("direction: $direction", ({ direction, next, previous }) => {
-      it("moves focus with arrow keys and Tab", async () => {
-        const { entries, move, onValueChange } = await prepareNavigation(direction);
-        expectHighlighted("a");
-        await deliverFocus(entries.before, "focus");
-        await deliverFocus(entries.before, "blur");
-        await deliverFocus(entries.a, "focus");
-        await move("a", "b", "ArrowDown");
-        await move("b", "c", "ArrowDown");
-        await move("c", "a", "ArrowDown");
-        await move("a", "c", "ArrowUp");
-        await move("c", "b", "ArrowUp");
-        await move("b", "a", "ArrowUp");
-        await move("a", "c", previous);
-        await move("c", "a", next);
-
-        await deliverFocus(entries.a, "blur");
-        await deliverFocus(entries.after, "focus");
-        expectHighlighted("a");
-        await deliverFocus(entries.after, "blur");
-        await deliverFocus(entries.a, "focus");
-        await move("a", "c", previous);
-        await deliverFocus(entries.c, "blur");
-        await deliverFocus(entries.before, "focus");
-        expectHighlighted("c");
-        await deliverFocus(entries.before, "blur");
-        await deliverFocus(entries.c, "focus");
-        expectHighlighted("c");
-        expect(entries.c.onFocus).toHaveBeenLastCalledWith(
-          expect.objectContaining(focusEvent(entries.c)),
-        );
-        expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([
-          "b",
-          "c",
-          "a",
-          "c",
-          "b",
-          "a",
-          "c",
-          "a",
-          "c",
-        ]);
-      });
     });
   });
 

@@ -557,7 +557,8 @@ export function NativeHardwareViewTarget({
   menuFocus = false,
   imperativeFocus = false,
   filterTrigger = false,
-}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; filterTrigger?: boolean }) {
+  excludeFromTab = false,
+}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean }) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [targets, setTargets] = React.useState<readonly NativeHardwareMenuTarget[]>(noTargets);
   const pendingFocus = React.useRef<HTMLElement | null>(null);
@@ -629,6 +630,7 @@ export function NativeHardwareViewTarget({
         ref={scopeRef}
         inputTag={target.tag}
         menuTrigger
+        skipKeyboardTab={(hasNativeKeyboardTabExclusion && excludeFromTab) || undefined}
         filterTrigger={(hasNativeFilterTrigger && filterTrigger) || undefined}
         keyBindings={keys}
         style={styles.registration}

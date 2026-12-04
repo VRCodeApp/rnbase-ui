@@ -22,8 +22,18 @@ jest.mock("react-native", () => {
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
   const Scope = registry.get(name, () => ({
     uiViewClassName: name,
-    validAttributes: { menuTrigger: true, keyBindings: true, inputTag: true },
+    validAttributes: {
+      menuTrigger: true,
+      keyBindings: true,
+      inputTag: true,
+      skipKeyboardTab: true,
+    },
     directEventTypes: { topHardwareKey: { registrationName: "onHardwareKey" } },
+  }));
+  const groupName = "RnbaseRadioGroup";
+  const Group = registry.get(groupName, () => ({
+    uiViewClassName: groupName,
+    validAttributes: {},
   }));
   function Registration(props: { inputTag: number }) {
     return react.createElement(Scope, { ...props, testID: `keys-${props.inputTag}` });
@@ -34,14 +44,19 @@ jest.mock("react-native", () => {
         return {
           ...native.UIManager,
           hasViewManagerConfig: (key: string) =>
-            key === name || native.UIManager.hasViewManagerConfig(key),
+            key === name || key === groupName || native.UIManager.hasViewManagerConfig(key),
           getViewManagerConfig: (key: string) =>
             key === name
-              ? { NativeProps: { menuBindings: "Array" } }
+              ? { NativeProps: { menuBindings: "Array", skipKeyboardTab: "boolean" } }
               : native.UIManager.getViewManagerConfig(key),
         };
       if (prop === "requireNativeComponent")
-        return (key: string) => (key === name ? Registration : native.requireNativeComponent(key));
+        return (key: string) =>
+          key === groupName
+            ? Group
+            : key === name
+              ? Registration
+              : native.requireNativeComponent(key);
       return Reflect.get(target, prop, receiver);
     },
   });
@@ -51,7 +66,7 @@ const fabric = createFabricHarness();
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View } = require("react-native") as typeof import("react-native");
+const { View, Pressable } = require("react-native") as typeof import("react-native");
 const { RadioGroup } =
   require("@rnbase-ui/react/radio-group") as typeof import("@rnbase-ui/react/radio-group");
 const { Radio } = require("@rnbase-ui/react/radio") as typeof import("@rnbase-ui/react/radio");
@@ -67,20 +82,63 @@ afterEach(async () => {
   fabric.dispatchCommand.mockClear();
 });
 
-async function run(route: "click" | "ltr" | "rtl", generic = false) {
+type Route = "click" | "ltr" | "rtl" | "tab-ltr" | "tab-rtl";
+
+function keySequence(route: Route) {
+  const rtl = route.endsWith("rtl");
+  const next = rtl ? "ArrowLeft" : "ArrowRight";
+  const previous = rtl ? "ArrowRight" : "ArrowLeft";
+  if (route === "click") return [["ArrowDown", "b"]] as const;
+  if (route === "ltr" || route === "rtl")
+    return [
+      [next, "b"],
+      ["ArrowDown", "c"],
+    ] as const;
+  return [
+    ["ArrowDown", "b"],
+    ["ArrowDown", "c"],
+    ["ArrowDown", "a"],
+    ["ArrowUp", "c"],
+    ["ArrowUp", "b"],
+    ["ArrowUp", "a"],
+    [previous, "c"],
+    [next, "a"],
+    ["Tab", "after"],
+    ["Shift+Tab", "a"],
+    [previous, "c"],
+    ["Shift+Tab", "before"],
+    ["Tab", "c"],
+  ] as const;
+}
+
+async function run(route: Route, generic = false) {
+  const tabRoute = route.startsWith("tab-");
+  const focus = jest.fn();
   const parent = jest.fn();
   const child = jest.fn();
   const change = jest.fn();
   const ids = route === "click" ? ["a", "b"] : ["a", "b", "c"];
   await React.act(async () =>
     fabric.renderer.render(
-      <DirectionProvider direction={route === "rtl" ? "rtl" : "ltr"}>
+      <DirectionProvider direction={route.endsWith("rtl") ? "rtl" : "ltr"}>
         <View onClick={parent}>
-          <RadioGroup defaultValue={route === "click" ? "a" : undefined} onValueChange={change}>
+          {tabRoute && <Pressable testID="before" accessibilityRole="button" focusable />}
+          <RadioGroup
+            testID="group"
+            defaultValue={route === "click" ? "a" : undefined}
+            onValueChange={change}
+          >
             {ids.map((id) => (
-              <Radio.Root key={id} testID={id} value={id} onClick={child} />
+              <Radio.Root
+                key={id}
+                testID={id}
+                value={id}
+                onClick={child}
+                onFocus={(event) => focus(id, event.currentTarget)}
+              />
             ))}
           </RadioGroup>
+          {tabRoute && <Pressable testID="after" accessibilityRole="button" focusable />}
         </View>
       </DirectionProvider>,
       root,
@@ -104,6 +162,20 @@ async function run(route: "click" | "ltr" | "rtl", generic = false) {
       checked: props.accessibilityState?.checked,
     };
   });
+  const exclusions = () =>
+    ids
+      .filter((id) => (host(scopeID(id)).props as { skipKeyboardTab?: boolean }).skipKeyboardTab)
+      .map((id) => host(id).tag);
+  function verifyTabStop(id: string) {
+    expect(exclusions()).toEqual(
+      ids.filter((other) => id !== other).map((other) => host(other).tag),
+    );
+  }
+  if (tabRoute) {
+    expect(host("group").name).toBe("RnbaseRadioGroup");
+    verifyTabStop("a");
+  }
+  const initialExcluded = exclusions();
   const first = host("a").tag;
   if (route === "click") {
     for (const phase of mouse.enabled) await dispatchMousePhase(fabric, root, "a", phase);
@@ -117,8 +189,7 @@ async function run(route: "click" | "ltr" | "rtl", generic = false) {
   }
   await fabric.dispatch(root, "a", "topFocus", { target: first });
   change.mockClear();
-  const keys =
-    route === "click" ? ["ArrowDown"] : [route === "rtl" ? "ArrowLeft" : "ArrowRight", "ArrowDown"];
+  const values: string[] = [];
   const directory = process.env.RNBASE_RADIO_ARROW_EXCHANGE;
   const sample = generic ? "generic" : route;
   const path = directory && join(directory, sample + "-events.json");
@@ -127,13 +198,29 @@ async function run(route: "click" | "ltr" | "rtl", generic = false) {
       ? JSON.parse(readFileSync(path, "utf8"))
       : undefined;
   const steps = [];
-  for (const [index, key] of keys.entries()) {
-    const source = ids[index]!;
-    const destination = ids[index + 1]!;
-    const shiftKey = route !== "click";
-    const binding = shiftKey ? "Shift+" + key : key;
-    expect(initial[index]?.keys).toContain(binding);
+  let source = "a";
+  for (const [index, [key, destination]] of keySequence(route).entries()) {
+    const from = host(source).tag;
+    const to = host(destination).tag;
     const row = recorded?.[index];
+    if (key === "Tab" || key === "Shift+Tab") {
+      const focusedTag = row?.focusedAfter ?? to;
+      expect(focusedTag).toBe(to);
+      await fabric.dispatch(root, source, "topBlur");
+      await fabric.dispatch(root, destination, "topFocus", { target: focusedTag });
+      expect(change.mock.calls.map(([value]) => value)).toEqual(values);
+      if (ids.includes(destination)) {
+        expect(focus).toHaveBeenLastCalledWith(destination, expect.anything());
+        expect(host(destination).props).toHaveProperty("accessibilityState.checked", true);
+      }
+      verifyTabStop(values[values.length - 1]!);
+      steps.push({ key, from, to, excluded: exclusions() });
+      source = destination;
+      continue;
+    }
+    const shiftKey = route === "ltr" || route === "rtl";
+    const binding = shiftKey ? "Shift+" + key : key;
+    expect(initial.find((item) => item.tag === from)?.keys).toContain(binding);
     const targetField = generic ? "target" : "focusedTag";
     const payload = row?.payload ?? {
       key,
@@ -161,7 +248,10 @@ async function run(route: "click" | "ltr" | "rtl", generic = false) {
     await fabric.dispatch(root, destination, "topFocus", { target: focusedTag });
     expect(host(destination).props).toHaveProperty("accessibilityState.checked", true);
     expect(host(source).props).toHaveProperty("accessibilityState.checked", false);
-    expect(change.mock.calls.map(([value]) => value)).toEqual(ids.slice(1, index + 2));
+    if (tabRoute) verifyTabStop(destination);
+    values.push(destination);
+    expect(change.mock.calls.map(([value]) => value)).toEqual(values);
+    expect(focus).toHaveBeenLastCalledWith(destination, expect.anything());
     if (generic)
       await fabric.dispatch(
         root,
@@ -173,12 +263,39 @@ async function run(route: "click" | "ltr" | "rtl", generic = false) {
     expect(child).not.toHaveBeenCalled();
     steps.push({
       key,
+      from,
+      to,
+      excluded: exclusions(),
       shiftKey,
       commands: commands.map(([scope, name, args]) => ({ scope: scope.tag, name, args })),
     });
+    source = destination;
   }
   if (directory && !recorded)
-    writeFileSync(join(directory, sample + "-tree.json"), JSON.stringify({ initial, steps }));
+    writeFileSync(
+      join(directory, sample + "-tree.json"),
+      JSON.stringify({
+        initial,
+        initialExcluded,
+        groupHost: host("group").name,
+        groupProps: {
+          role: (host("group").props as ViewProps).role,
+          focusable: (host("group").props as ViewProps).focusable,
+          accessible: (host("group").props as ViewProps).accessible,
+        },
+        steps,
+        ...(tabRoute && {
+          before: {
+            tag: host("before").tag,
+            focusable: (host("before").props as ViewProps).focusable,
+          },
+          after: {
+            tag: host("after").tag,
+            focusable: (host("after").props as ViewProps).focusable,
+          },
+        }),
+      }),
+    );
 }
 
 describe("<Radio.Root /> › prop: onClick", () => {
@@ -195,3 +312,49 @@ describe("<RadioGroup /> › should manage arrow key navigation", () => {
 
 it("uses one selection per shifted arrow with generic Android key events enabled", () =>
   run("ltr", true));
+
+describe("<RadioGroup /> › should manage arrow key navigation", () => {
+  describe.each(["ltr", "rtl"] as const)("direction: %s", (direction) => {
+    it("moves focus with arrow keys and Tab", () =>
+      run(direction === "ltr" ? "tab-ltr" : "tab-rtl"));
+  });
+});
+
+it("updates Android tab eligibility when a highlighted radio unmounts or the caller overrides it", async () => {
+  const change = jest.fn();
+  function choices(showLast: boolean, override = false) {
+    return React.act(async () =>
+      fabric.renderer.render(
+        <RadioGroup value="b" testID="group" onValueChange={change}>
+          <Radio.Root value="a" testID="a" tabIndex={override ? 0 : undefined} />
+          <Radio.Root value="b" testID="b" tabIndex={override ? -1 : undefined} />
+          {showLast && <Radio.Root value="c" testID="c" />}
+        </RadioGroup>,
+        root,
+        null,
+        true,
+      ),
+    );
+  }
+  const skipped = (id: string) =>
+    (host(scopeID(id)).props as { skipKeyboardTab?: boolean }).skipKeyboardTab === true;
+  await choices(true);
+  expect(["a", "b", "c"].filter(skipped)).toEqual(["a", "c"]);
+  await fabric.dispatch(root, "b", "topFocus", { target: host("b").tag });
+  await fabric.dispatch(root, scopeID("b"), "topHardwareKey", {
+    key: "ArrowDown",
+    focusedTag: host("b").tag,
+    repeat: false,
+  });
+  expect(change.mock.calls.map(([value]) => value)).toEqual(["c"]);
+  expect(["a", "b", "c"].filter(skipped)).toEqual(["a", "b"]);
+  expect(host("b").props).toHaveProperty("accessibilityState.checked", true);
+
+  await choices(false);
+  expect(fabric.find(root, "c")).toBeUndefined();
+  expect(["a", "b"].filter(skipped)).toEqual(["a"]);
+  await choices(false, true);
+  expect(["a", "b"].filter(skipped)).toEqual(["b"]);
+  await choices(false);
+  expect(["a", "b"].filter(skipped)).toEqual(["a"]);
+});

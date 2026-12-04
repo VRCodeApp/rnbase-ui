@@ -104,6 +104,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     else excludedFromTab.remove(this);
   }
 
+  static boolean skipsRadioTab(View view) {
+    RnbaseHardwareKeyScope owner = registeredInput(view);
+    return owner != null && owner.menuTrigger && owner.skipKeyboardTab;
+  }
+
   static boolean skipsKeyboardTab(View target) {
     View root = target.getRootView();
     for (RnbaseHardwareKeyScope registration : excludedFromTab) {

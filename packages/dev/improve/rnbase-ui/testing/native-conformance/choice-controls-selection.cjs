@@ -116,6 +116,10 @@ const originalCases = [
     "radio-hardware-arrows.native.test.tsx",
     [
       [
+        "should manage arrow key navigation › direction: $direction › moves focus with arrow keys and Tab",
+        "The packed group and mounted Android Activity replay all nine arrow moves and four Tab transitions in LTR and RTL. Android returns to the remembered radio from either side. Installed Android delivery and iOS traversal remain open.",
+      ],
+      [
         "should manage arrow key navigation › direction: $direction › modifier keys › when Shift is pressed arrow keys move focus normally",
         "The Android Activity receives Tab, then Shift+horizontal and Shift+Down. The packed group moves focus to the second and third stock radios in LTR and RTL. The iPhone group had no focused radio after these keys in either direction. Installed Android keyboard delivery remains open.",
       ],
@@ -212,14 +216,13 @@ const originalCases = [
       ["prop: onValueChange › should select an item with Space on keyup", radioKey],
       ["prop: onValueChange › should not select an item with Enter", radioKey],
       [
-        "should manage arrow key navigation › direction: $direction › moves focus with arrow keys and Tab",
-        "Both LTR and RTL preserve all Arrow moves, wraparound, selected values and focus commands. The fixture delivers native focus changes at each Tab boundary and checks the remembered roving highlight. The OS Tab traversal is unverified.",
+        "item removal › moves the tab stop to the checked radio when the highlighted radio is removed",
+        "With controlled value b, the packed Android registration moves its tab stop to c after ArrowDown, then restores b after c unmounts. OS focus at removal, iOS traversal and the HTML tabindex attributes remain open.",
       ],
       [
-        "item removal › moves the tab stop to the checked radio when the highlighted radio is removed",
-        radioFocus,
+        "sets tabIndex=0 to the correct element initially",
+        "The initially checked radio owns the Android group's sole sequential focus stop in the packed registration. Installed focus traversal, iOS and the literal HTML tabindex remain open.",
       ],
-      ["sets tabIndex=0 to the correct element initially", radioFocus],
     ],
   ],
   [
@@ -564,6 +567,7 @@ const behaviorGaps = [
 const nativeContracts = {
   "radio-hardware-arrows.native.test.tsx": {
     "uses one selection per shifted arrow with generic Android key events enabled": 1,
+    "updates Android tab eligibility when a highlighted radio unmounts or the caller overrides it": 1,
   },
   [choiceClick]: {
     "Android choice click delivery › consumes only the matching pointer click after a stopped release": 1,

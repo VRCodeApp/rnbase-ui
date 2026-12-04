@@ -31,7 +31,9 @@ import { DEFAULT_FIELD_ROOT_CONTEXT, useFieldRootContext } from "../internals/fi
       );
       module.before(
         "import from ../internals/labelable-provider/LabelableContext",
-        `import { NativeFormContext } from "../internals/form-context/NativeFormContext.native";
+        `import { hasNativeRadioGroup } from "../rn-host";
+
+import { NativeFormContext } from "../internals/form-context/NativeFormContext.native";
 import { useNativeValueForm } from "../slider/root/useNativeValueForm.native";
 
 import { NativeStandaloneField } from "../field/root/NativeStandaloneField.native";`,
@@ -378,6 +380,7 @@ export interface RadioGroupProps<Value = any> extends Omit<
   return (
     <RadioGroupContext.Provider value={context}>
       <CompositeRoot<NativeRadioOption, RadioGroupState>
+        tag={hasNativeRadioGroup ? "rn-radio-group" as "div" : "div"}
         render={explicitLabel.render}
         className={className}
         style={style}

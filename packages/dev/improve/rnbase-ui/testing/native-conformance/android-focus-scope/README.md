@@ -161,7 +161,7 @@ The packed Fabric replay checks RadioRoot line 226 and the two direction variant
 
 Previously the scope ignored both shifted horizontal keys. The Radio group's bindings now opt in to Shift for all four arrow keys. The JVM checks that Alt, Ctrl, Meta, and Ctrl+Shift produce no scoped key. With generic React Native key events enabled, the stock JSKeyDispatcher supplies the events on the focused host. The renderer issues one focus command for each accepted press in both modes.
 
-To repeat the exchange, use the same extracted React and Utils packages for both renderer runs, with the React archive supplied to Gradle. Start in the native conformance directory. The first Jest run writes the mounted tags, focusability, key bindings and focus commands. Gradle returns the dispatched events and resulting focus. Verification reads those files back into the same four cases.
+To repeat the exchange, use the same extracted React and Utils packages for both renderer runs, with the React archive supplied to Gradle. Start in the native conformance directory. The first Jest run writes the mounted tags, focusability, key bindings and focus commands. Gradle returns the dispatched events and resulting focus. Verification reads those files back into the same six cases.
 
 ```sh
 export RNBASE_RADIO_ARROW_EXCHANGE="$(mktemp -d)"
@@ -174,3 +174,7 @@ RNBASE_RADIO_ARROW_PHASE=verify node __run.cjs --testPathPattern=radio-hardware-
 ```
 
 The exchange joins two mounted runtimes. The Android Activity receives the keyboard events and applies the renderer’s focus commands. For the click case the Activity first focuses the radio with requestFocusFromTouch. The renderer delivers the recorded mouse stream separately. Installed Android hardware delivery remains unverified. [Android mouse payloads](../android-drawer-text-selection/choice-click.md)
+
+The RadioGroup test at line 866 starts with three radios and a button on either side. The former Android package exposed all three radios during sequential focus search. After eight arrow moves returned to the first radio, Tab advanced to the second radio in both LTR and RTL. The stock group now supplies one radio to Android's forward and backward focus search. The full replay exits to the following button, returns to the first radio, moves to the third radio with the direction-specific previous arrow, exits backward, and returns to the third radio. The Activity checks each resulting focused View. All three radios remain clickable and available to directional focus search, and an unrelated focusable child survives the group filter. [Pinned RadioGroup declaration](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/radio-group/RadioGroup.test.tsx#L866)
+
+This behavior uses the Android view manager for the default group View. Groups rendered through an app-supplied native root or a group-level Pressable keep that host's focus search. The retained app was unavailable for an installed Android replay. The iPhone measurements cover the related ArrowDown and shifted-arrow sequences. [iPhone results](../../device/radio-arrows-ios/README.md)
