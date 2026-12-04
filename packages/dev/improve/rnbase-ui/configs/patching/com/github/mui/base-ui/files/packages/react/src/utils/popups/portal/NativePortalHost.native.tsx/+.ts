@@ -21,6 +21,7 @@ import {
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
+import { NativeAccessibilityBoundary } from "../../../internals/NativeAccessibilityBoundary.native";
 import { NativeToastKeyboardHost } from "../../../internals/NativeHardwareKeyScope.native";
 import {
   captureNativeOverlayBlur,
@@ -770,7 +771,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
           importantForAccessibility={openModal >= 0 ? "no-hide-descendants" : undefined}
         >
           <NativeOverlayFocusContext.Provider value={focusScope}>
-            {children}
+            <NativeAccessibilityBoundary hidden={openModal >= 0}>{children}</NativeAccessibilityBoundary>
           </NativeOverlayFocusContext.Provider>
         </View>
         <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.surface]}>
@@ -786,7 +787,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
               importantForAccessibility={index < openModal ? "no-hide-descendants" : undefined}
               style={[StyleSheet.absoluteFill, { zIndex: index }]}
             >
-              {node}
+              <NativeAccessibilityBoundary hidden={index < openModal}>{node}</NativeAccessibilityBoundary>
             </View>
           ))}
         </View>

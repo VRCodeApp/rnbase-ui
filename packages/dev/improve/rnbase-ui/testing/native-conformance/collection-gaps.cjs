@@ -53,11 +53,8 @@ function browserReason(file, title, body) {
       return "The rendered HTML anchor activates a fragment in the current document. The native anchor opens scheme-qualified URIs and has no document-fragment action.";
     }
   }
-  if (file.endsWith("/ComboboxStatus.iOS.test.tsx")) {
-    return "iOS browser user-agent branch of the DOM live-region text mutation";
-  }
   if (
-    /(?:restores the marker|initial text mutation)/.test(title) &&
+    /(?:restores the marker|removes the initial text mutation)/.test(title) &&
     /INITIAL_LIVE_REGION_TEXT_MUTATION_RESET_DELAY|\\u2060/.test(body)
   ) {
     return "DOM live-region word-joiner mutation and its timed restoration";

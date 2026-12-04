@@ -31,6 +31,7 @@ import {
         'import type { UseRenderElementComponentProps } from "../../../internals/useRenderElement" ;',
         `import type { PopupInteractionStore } from "../types";
 
+import { NativeAccessibilityBoundary } from "../../../internals/NativeAccessibilityBoundary.native";
 import {
   dismissNativeBack,
   dispatchNativeHardwareEscape,
@@ -208,7 +209,11 @@ const content = useRenderElement("div", componentProps, {
     ],
   });
 
-const bridged = contextBridge ? contextBridge(content) : content;
+const bridged = (
+  <NativeAccessibilityBoundary hidden={hidden}>
+    {contextBridge ? contextBridge(content) : content}
+  </NativeAccessibilityBoundary>
+);
 
 const scoped = (
     <NativeOverlayContext.Provider value={context}>

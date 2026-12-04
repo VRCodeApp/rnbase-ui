@@ -4,6 +4,7 @@ export default createModule(
   "Deliver live-region updates through the native accessibility API.",
   `import * as React from "react";
 import { AccessibilityInfo, Platform, type ViewProps } from "react-native";
+import { NativeAccessibilityHiddenContext } from "./NativeAccessibilityBoundary.native";
 import { getNativeLabelText } from "./labelable-provider/NativeLabelContext.native";
 import { unwrapLazyRenderProp } from "./useRenderElement";
 
@@ -42,22 +43,33 @@ export function useNativeLiveRegionAnnouncement(
     live["aria-hidden"] === "true" ||
     live.accessibilityElementsHidden ||
     live.importantForAccessibility === "no-hide-descendants";
-  const enabled = present && !hidden && region !== "off";
+  const ancestorHidden = React.useContext(NativeAccessibilityHiddenContext);
+  const enabled = present && !ancestorHidden && !hidden && region !== "off";
   const text = rendered && Object.hasOwn(rendered, "children") ? rendered.children : children;
   const message =
     enabled && (live["aria-label"] ?? live.accessibilityLabel ?? getNativeLabelText(text));
   const previous = React.useRef<string>();
 
   React.useEffect(() => {
-    const announced = previous.current;
-    previous.current = message || undefined;
-    if (message && message !== announced && Platform.OS === "ios") {
+    if (!message) {
+      previous.current = undefined;
+      return undefined;
+    }
+    if (Platform.OS !== "ios" || message === previous.current) return undefined;
+
+    // PortalHost registers modal siblings during layout. Let visibility settle before
+    // posting an announcement that UIKit cannot retract.
+    let current = true;
+    void Promise.resolve().then(() => {
+      if (!current) return;
+      previous.current = message;
       if (region === "polite" && AccessibilityInfo.announceForAccessibilityWithOptions) {
         AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
       } else {
         AccessibilityInfo.announceForAccessibility(message);
       }
-    }
+    });
+    return () => { current = false; };
   }, [message, region]);
   return region;
 }

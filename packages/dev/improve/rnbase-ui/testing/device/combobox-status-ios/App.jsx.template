@@ -1,0 +1,86 @@
+import React from "react";
+import { AccessibilityInfo, NativeModules, Pressable, Text, View, findNodeHandle } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const phases = [
+  ["original", true, "Searching…"],
+  ["hidden", false, "Draft"],
+  ["revealed", true, "Draft"],
+  ["closed", false, "Draft"],
+  ["hidden-update", false, "Finished"],
+  ["reopened", true, "Finished"],
+];
+const session = String(Date.now());
+let phase = phases[0][0];
+const trace = (event, details) =>
+  console.log("STATUS_IOS " + JSON.stringify({ session, event, phase, ...details }));
+const announce = AccessibilityInfo.announceForAccessibilityWithOptions.bind(AccessibilityInfo);
+AccessibilityInfo.announceForAccessibilityWithOptions = (message, options) => {
+  trace("announcement", { message, queue: options.queue });
+  return announce(message, options);
+};
+
+function Search({ step }) {
+  const [name, open, message] = phases[step];
+  const status = React.useRef(null);
+  const calibration = React.useRef(null);
+  React.useEffect(() => {
+    let frame;
+    let timer;
+    function measure() {
+      if (!status.current?.isConnected || !calibration.current?.isConnected) {
+        frame = requestAnimationFrame(measure);
+        return;
+      }
+      const start = Date.now();
+      function sample(checkpoint) {
+        trace("sample", {
+          checkpoint, elapsed: Date.now() - start,
+          tag: findNodeHandle(status.current), connected: status.current?.isConnected,
+          text: status.current?.textContent, control: calibration.current?.textContent,
+        });
+      }
+      sample("mounted");
+      timer = setTimeout(() => sample("after-delay"), 200);
+    }
+    frame = requestAnimationFrame(measure);
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, [step]);
+  return (
+    <PortalHost>
+      <View ref={calibration} collapsable={false}><Text>{"Control\u2060"}</Text></View>
+      <Combobox.Root {...(name === "original" ? { defaultOpen: true } : { open })}>
+        <Combobox.Input accessibilityLabel="Search" />
+        <Combobox.Portal keepMounted={name !== "original"}>
+          <Combobox.Positioner><Combobox.Popup>
+            <Combobox.Status testID="status" ref={status}>{message}</Combobox.Status>
+            <Combobox.List><Combobox.Item value="a">a</Combobox.Item></Combobox.List>
+          </Combobox.Popup></Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+    </PortalHost>
+  );
+}
+
+export default function App() {
+  const [step, setStep] = React.useState(0);
+  React.useEffect(() => {
+    trace("runtime", { fabric: Boolean(global.nativeFabricUIManager), scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  return (
+    <View style={{ flex: 1, paddingTop: 80 }}>
+      <Pressable testID="advance" accessibilityRole="button" accessibilityLabel={phases[step][0]}
+        style={{ height: 60, justifyContent: "center" }}
+        onPress={() => {
+          if (step + 1 < phases.length) {
+            phase = phases[step + 1][0];
+            setStep(step + 1);
+          }
+        }}>
+        <Text>{phases[step][0]}</Text>
+      </Pressable>
+      <View style={{ flex: 1 }}><Search key={step === 0 ? "original" : "retained"} step={step} /></View>
+    </View>
+  );
+}

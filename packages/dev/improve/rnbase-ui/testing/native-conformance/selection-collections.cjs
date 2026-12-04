@@ -2145,6 +2145,11 @@ const dedicatedCases = {
       comboboxLiveRegionCases["combobox/empty/ComboboxEmpty.test.tsx"],
     ),
   },
+  "combobox/status/ComboboxStatus.iOS.test.tsx": {
+    "combobox-live-regions.native.test.tsx": [
+      "<Combobox.Status /> iOS › skips the initial text mutation",
+    ],
+  },
   "combobox/status/ComboboxStatus.test.tsx": {
     "combobox-live-regions.native.test.tsx": Object.keys(
       comboboxLiveRegionCases["combobox/status/ComboboxStatus.test.tsx"],
@@ -2652,6 +2657,10 @@ const nativeContracts = {
     "selects the enclosing native server form and keeps a standalone editor out of it": 1,
   },
   "combobox-live-regions.native.test.tsx": {
+    "suppresses an underlay status when a sibling modal opens on the same commit": 1,
+    "keeps an earlier portal's nested status silent under a later modal": 1,
+    "queues iOS announcements only from exposed PortalHost content": 1,
+    "announces the current iOS status when a kept-mounted Combobox popup becomes visible": 1,
     "lets the Android host announce status changes from a stable live region": 1,
     "gives the Android empty host a description only while its text is shown": 1,
     "preserves the Android custom host and a caller's explicit region label": 1,
