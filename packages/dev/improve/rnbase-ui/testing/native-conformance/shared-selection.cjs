@@ -846,6 +846,20 @@ for (const part of ["Menu", "Popover", "PreviewCard", "Tooltip"]) {
     12,
   );
   addCases(
+    {
+      ...registration,
+      implementation: "native",
+      remaining:
+        "The native Viewport replays the trigger sequence with measured host refs and a timed React Native animation. Browser CSS animation discovery and device presentation remain open.",
+    },
+    "Viewport conformance › morphing containers",
+    [
+      "sets `data-activation-direction` from the previous to the new trigger",
+      "creates morphing containers after a kept-mounted popup closes and reopens",
+      "shows the latest content after rapid trigger changes",
+    ],
+  );
+  addCases(
     { ...registration, implementation: "native" },
     "Viewport conformance › morphing containers",
     [
@@ -876,6 +890,22 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
       "passes the same state object while nothing it holds changes",
     ]);
   }
+  const collisionDefault = ["Popover", "PreviewCard", "Tooltip"].includes(part)
+    ? "popup"
+    : "dropdown";
+  addCases(
+    {
+      ...registration,
+      resolveFixtureTitle: (title) => title.replace("$defaultCollisionAvoidance", collisionDefault),
+      remaining:
+        "The original side assertions use a mounted native Positioner with the anchor and popup measured against the window. Browser viewport units and layout, and device paint remain open.",
+    },
+    "Positioner conformance › prop: collisionAvoidance",
+    [
+      "uses the $defaultCollisionAvoidance default when the prop is not set",
+      "uses the prop over the default",
+    ],
+  );
   const placement = {
     ...registration,
     remaining:

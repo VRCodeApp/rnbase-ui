@@ -18,7 +18,8 @@ import { registerSharedHelper } from "#shared-upstream";
 
 type ViewportFixture = {
   createComponent: (props: {
-    root?: { open: boolean };
+    root?: { open: boolean; onOpenChange?: (open: boolean) => void };
+    portal?: { keepMounted: boolean };
     positioner?: {
       "data-testid": string;
       side: Side;
@@ -60,21 +61,35 @@ const anchorCases: AnchorCase[] = [
 ];
 
 function registerNative({ createComponent, openOn }: ViewportFixture) {
-  const element = (transitionDuration: number) =>
-    createComponent({
-      triggers: [
+  type Options = Pick<
+    Parameters<ViewportFixture["createComponent"]>[0],
+    "root" | "portal" | "popup"
+  > & {
+    positions?: number[][];
+    firstPayload?: number;
+  };
+  function element(transitionDuration: number, options: Options = {}) {
+    const {
+      positions = [
         [10, 10],
         [200, 100],
         [100, 50],
-      ].map(([left, top], index) => ({
+      ],
+      firstPayload = 0,
+      ...props
+    } = options;
+    return createComponent({
+      ...props,
+      triggers: positions.map(([left, top], index) => ({
         children: `Trigger ${index + 1}`,
-        payload: index,
+        payload: firstPayload + index,
         "data-testid": `trigger${index + 1}`,
         style: { position: "absolute", left, top },
       })),
       viewport: { "data-testid": "viewport", transitionDuration },
       renderContent: (payload) => `Content ${payload}`,
     });
+  }
 
   const layer = (name: "current" | "previous") =>
     screen.container.queryAll((node) => node.props[`data-${name}`] !== undefined)[0];
@@ -182,6 +197,70 @@ function registerNative({ createComponent, openOn }: ViewportFixture) {
         expect(layer("current")).toHaveTextContent("Content 0");
         expect(layer("previous")).toBeUndefined();
         expect(viewport.props["data-transitioning"]).toBeUndefined();
+      });
+
+      it("sets `data-activation-direction` from the previous to the new trigger", async () => {
+        await render(
+          element(200, {
+            positions: [
+              [200, 100],
+              [10, 10],
+            ],
+          }),
+        );
+        await activate(1);
+        expect(layer("current")).toHaveTextContent("Content 0");
+        expect(layer("current")).toBeVisible();
+        await activate(2);
+        expect(
+          screen.getByTestId("viewport").props["data-activation-direction"].split(" "),
+        ).toEqual(["left", "up"]);
+      });
+
+      it("creates morphing containers after a kept-mounted popup closes and reopens", async () => {
+        let setOpenExternal: React.Dispatch<React.SetStateAction<boolean>>;
+        function Test() {
+          const [open, setOpen] = React.useState(false);
+          setOpenExternal = setOpen;
+          return element(200, {
+            positions: [
+              [0, 0],
+              [0, 0],
+            ],
+            root: { open, onOpenChange: setOpen },
+            portal: { keepMounted: true },
+            popup: { "data-testid": "popup" },
+          });
+        }
+        await render(<Test />);
+        await activate(1);
+        const popup = screen.getByTestId("popup");
+        expect(screen.getByText("Content 0")).toBeVisible();
+        await activate(2);
+        expect(layer("previous")).toHaveTextContent("Content 0");
+        await act(() => jest.advanceTimersByTime(240));
+        expect(layer("previous")).toBeUndefined();
+        await act(() => setOpenExternal(false));
+        await waitFor(() => {
+          expect(popup).toBeOnTheScreen();
+          expect(popup).not.toBeVisible();
+          expect(popup).not.toHaveProp("data-ending-style");
+        });
+        await activate(1);
+        await waitFor(() => expect(screen.getByText("Content 0")).toBeVisible());
+        await activate(2);
+        expect(layer("previous")).toHaveTextContent("Content 0");
+        await waitFor(() => expect(screen.getByText("Content 1")).toBeVisible());
+      });
+
+      it("shows the latest content after rapid trigger changes", async () => {
+        await render(element(200, { firstPayload: 1 }));
+        await activate(1);
+        await activate(2);
+        await activate(3);
+        await activate(1);
+        await waitFor(() => expect(screen.getByText("Content 1")).toBeVisible());
+        expect(layer("current")).toHaveTextContent("Content 1");
       });
 
       it("keeps the latest transition active during rapid trigger changes", async () => {
