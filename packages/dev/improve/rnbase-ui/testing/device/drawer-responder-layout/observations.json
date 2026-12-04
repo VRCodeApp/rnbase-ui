@@ -1,0 +1,785 @@
+{
+  "baseline": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "d6617cb8022b0836866426068673818587211c6c3bcd28a2a819fc1b799534e5",
+      "mapSha256": "a1eeb524a25180136ecf77294f424a0950f653ea283b5fd1450f18ea05eec47e",
+      "runtime": {
+        "scriptURL": "http://127.0.0.1:8086/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "fabric": true,
+        "hermes": true
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "18550874165f6fb3d2aef2dd83c78d57c81bdeb979192c3a3b4c4ba73e387c27",
+          "verifiedRegularFiles": 7563,
+          "metroMatchedNativeModules": 138
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 32
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "trials": {
+      "top": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 195,
+          "y": 562
+        },
+        "durationMs": 600,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 40,
+          "height": 120
+        },
+        "scrollStart": [],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0.69,
+        "backdropSwiping": true,
+        "closeRequests": [
+          {
+            "open": false,
+            "reason": "swipe"
+          }
+        ],
+        "popupOpenAtEnd": false
+      },
+      "bottom": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 195,
+          "y": 282
+        },
+        "durationMs": 600,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 40,
+          "height": 120
+        },
+        "scrollStart": [
+          {
+            "x": 0,
+            "y": 80
+          }
+        ],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0,
+        "backdropSwiping": false,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      },
+      "left": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 335,
+          "y": 422
+        },
+        "durationMs": 600,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 120,
+          "height": 40
+        },
+        "scrollStart": [],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0.69,
+        "backdropSwiping": true,
+        "closeRequests": [
+          {
+            "open": false,
+            "reason": "swipe"
+          }
+        ],
+        "popupOpenAtEnd": false
+      },
+      "right": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 55,
+          "y": 422
+        },
+        "durationMs": 600,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 120,
+          "height": 40
+        },
+        "scrollStart": [
+          {
+            "x": 80,
+            "y": 0
+          }
+        ],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0,
+        "backdropSwiping": false,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      },
+      "vertical-interior": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 195,
+          "y": 442
+        },
+        "durationMs": 350,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 40,
+          "height": 120
+        },
+        "scrollStart": [
+          {
+            "x": 0,
+            "y": 30
+          }
+        ],
+        "firstOffset": {
+          "x": 0,
+          "y": 29
+        },
+        "lastOffset": {
+          "x": 0,
+          "y": 20.666666666666668
+        },
+        "peakBackdropProgress": 0.09333333333333314,
+        "backdropSwiping": true,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      },
+      "horizontal-interior": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 215,
+          "y": 422
+        },
+        "durationMs": 350,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 120,
+          "height": 40
+        },
+        "scrollStart": [],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0.09666666666666657,
+        "backdropSwiping": true,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      }
+    }
+  },
+  "repaired": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "d6617cb8022b0836866426068673818587211c6c3bcd28a2a819fc1b799534e5",
+      "mapSha256": "b99dc78789bfb6ab5494572a7cbbd3b5bc433be240a0cd35164097380db6ec67",
+      "runtime": {
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "fabric": true,
+        "hermes": true
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "cfaf4059f03342b5b683893166524c67c368a69c08b026827d9c31a887849295",
+          "verifiedRegularFiles": 7563,
+          "metroMatchedNativeModules": 138
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 32
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "trials": {
+      "top": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 195,
+          "y": 562
+        },
+        "durationMs": 600,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 40,
+          "height": 120
+        },
+        "scrollStart": [],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0.69,
+        "backdropSwiping": true,
+        "closeRequests": [
+          {
+            "open": false,
+            "reason": "swipe"
+          }
+        ],
+        "popupOpenAtEnd": false
+      },
+      "bottom": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 195,
+          "y": 282
+        },
+        "durationMs": 600,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 40,
+          "height": 120
+        },
+        "scrollStart": [],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0.69,
+        "backdropSwiping": true,
+        "closeRequests": [
+          {
+            "open": false,
+            "reason": "swipe"
+          }
+        ],
+        "popupOpenAtEnd": false
+      },
+      "left": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 335,
+          "y": 422
+        },
+        "durationMs": 600,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 120,
+          "height": 40
+        },
+        "scrollStart": [],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0.69,
+        "backdropSwiping": true,
+        "closeRequests": [
+          {
+            "open": false,
+            "reason": "swipe"
+          }
+        ],
+        "popupOpenAtEnd": false
+      },
+      "right": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 55,
+          "y": 422
+        },
+        "durationMs": 600,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 120,
+          "height": 40
+        },
+        "scrollStart": [],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0.69,
+        "backdropSwiping": true,
+        "closeRequests": [
+          {
+            "open": false,
+            "reason": "swipe"
+          }
+        ],
+        "popupOpenAtEnd": false
+      },
+      "vertical-right": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 195,
+          "y": 402
+        },
+        "durationMs": 350,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 40,
+          "height": 120
+        },
+        "scrollStart": [
+          {
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "firstOffset": {
+          "x": 0,
+          "y": 1
+        },
+        "lastOffset": {
+          "x": 0,
+          "y": 9.333333333333334
+        },
+        "peakBackdropProgress": 0,
+        "backdropSwiping": false,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      },
+      "vertical-left": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 195,
+          "y": 402
+        },
+        "durationMs": 350,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 40,
+          "height": 120
+        },
+        "scrollStart": [
+          {
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "firstOffset": {
+          "x": 0,
+          "y": 1
+        },
+        "lastOffset": {
+          "x": 0,
+          "y": 9.333333333333334
+        },
+        "peakBackdropProgress": 0,
+        "backdropSwiping": false,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      },
+      "horizontal-down": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 175,
+          "y": 422
+        },
+        "durationMs": 350,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 120,
+          "height": 40
+        },
+        "scrollStart": [
+          {
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "firstOffset": {
+          "x": 1,
+          "y": 0
+        },
+        "lastOffset": {
+          "x": 9.333333333333334,
+          "y": 0
+        },
+        "peakBackdropProgress": 0,
+        "backdropSwiping": false,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      },
+      "horizontal-up": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 175,
+          "y": 422
+        },
+        "durationMs": 350,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 120,
+          "height": 40
+        },
+        "scrollStart": [
+          {
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "firstOffset": {
+          "x": 1,
+          "y": 0
+        },
+        "lastOffset": {
+          "x": 9.333333333333334,
+          "y": 0
+        },
+        "peakBackdropProgress": 0,
+        "backdropSwiping": false,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      },
+      "vertical-interior": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 195,
+          "y": 442
+        },
+        "durationMs": 350,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 40,
+          "height": 120
+        },
+        "scrollStart": [
+          {
+            "x": 0,
+            "y": 30
+          }
+        ],
+        "firstOffset": {
+          "x": 0,
+          "y": 29
+        },
+        "lastOffset": {
+          "x": 0,
+          "y": 20.666666666666668
+        },
+        "peakBackdropProgress": 0,
+        "backdropSwiping": false,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      },
+      "horizontal-interior": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 215,
+          "y": 422
+        },
+        "durationMs": 350,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 120,
+          "height": 40
+        },
+        "scrollStart": [
+          {
+            "x": 30,
+            "y": 0
+          }
+        ],
+        "firstOffset": {
+          "x": 29,
+          "y": 0
+        },
+        "lastOffset": {
+          "x": 20.666666666666668,
+          "y": 0
+        },
+        "peakBackdropProgress": 0,
+        "backdropSwiping": false,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      },
+      "horizontal-dismiss": {
+        "from": {
+          "x": 195,
+          "y": 422
+        },
+        "to": {
+          "x": 215,
+          "y": 422
+        },
+        "durationMs": 350,
+        "popupLayout": {
+          "x": 95,
+          "y": 322,
+          "width": 200,
+          "height": 200
+        },
+        "scrollLayout": {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40
+        },
+        "contentSize": {
+          "width": 40,
+          "height": 120
+        },
+        "scrollStart": [],
+        "firstOffset": null,
+        "lastOffset": null,
+        "peakBackdropProgress": 0.09666666666666657,
+        "backdropSwiping": true,
+        "closeRequests": [],
+        "popupOpenAtEnd": true
+      }
+    }
+  }
+}

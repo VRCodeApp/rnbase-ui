@@ -369,6 +369,60 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "clears nested swiping when a nested drawer swipe is reversed before release",
     "does not start swipe dismissal when closing the snap point is canceled",
   ];
+  const viewportInteractionResiduals = {
+    "keeps damped snap-point styles when a duplicate-coordinate pointermove arrives":
+      "A measured 100-point native popup retains its −10-point translation after duplicate and cross-axis-only samples. Inline DOM transform and CSS custom-property serialization, and physical mouse delivery, remain open.",
+    "uses regular horizontal dismissal when snap points are configured":
+      "The native 140-point horizontal drag requests one close with snap points configured. The pinned mouse contact and release have no device replay.",
+    "does not dismiss from a fast swipe that was never attributed to the snap point axis":
+      "The original timed diagonal samples select 100px without a null point, close request, or ending and dismiss state. The native scroller contrast leaves the same contact with the original scroll owner. Physical mouse arbitration remains open.",
+    "navigates snap points from a drag that was never attributed to the swipe axis":
+      "The original diagonal samples expand to 200px without requesting a close or marking the popup as ending. Physical mouse arbitration remains open.",
+    "clears nested swipe state after an unattributed snap point gesture":
+      "The original diagonal child gesture sets the native parent's nested swiping state and positive visual progress, then clears both on release. Browser custom-property serialization and physical diagonal contact remain open.",
+    "clears nested swipe state after an attributed drag settles on a snap point":
+      "The child settles without ending or dismiss state and clears the native parent's progress and nested swiping state. The earlier iPhone nested replay cleared progress on a short release without snap points. The attributed snap-point release and browser CSS serialization remain open.",
+    "does not dismiss from an unattributed fast swipe with snapToSequentialPoints":
+      "Timed diagonal samples with sequential snap points leave the drawer open, request no null point, and keep the popup's ending and dismiss state clear. Physical mouse arbitration remains open.",
+    "settles on the nearest snap point when an unattributed drag ends past the last snap point":
+      "The 300-point native popup selects 100px and stays open without ending state after the original diagonal samples. Physical mouse arbitration remains open.",
+    "settles on the nearest snap point when an unattributed drag ends past the last snap point with snapToSequentialPoints":
+      "The same diagonal path selects 100px and stays open without ending state in sequential mode. Physical mouse arbitration remains open.",
+    "keeps the resting snap point progress when a press never starts a swipe":
+      "At the measured 400-point viewport and 300-point popup, native Backdrop opacity stays at 1 across the stationary contact. Browser custom-property serialization and the exact mouse contact remain open.",
+    "does not resolve snap points before the popup has a measurable height":
+      "A zero-height native layout and the original 40-point drag produce no close request. The resize and contact ordering on a device remains open.",
+    "falls back to regular dismissal when all snap points are invalid":
+      "The original unsupported percentage point on a measured 200-point popup permits the 140-point native drag to close. The pinned mouse route has no device replay.",
+    "ends swipe drag when the primary mouse button is released mid-gesture":
+      "Responder termination clears native swiping and rejects the following samples. The adapter explicitly translates the browser's secondary-only mouse move into termination. A delivered native mouse button transition is unverified.",
+    "starts swipe-to-dismiss after a scrollable container reaches the dismiss edge":
+      "A drag starts at offset 30, remains with the native scroller, and claims the Drawer on the next move after a delivered offset of zero. Browser touchmove dispatch results and a continuous physical scroll-to-Drawer handoff remain open.",
+    "does not prevent a sub-slop first touchmove over cross-axis scrollable content":
+      "The −3-point and −40-point vertical samples both reach the ScrollView consumer and leave the rightward Drawer untouched. Browser dispatch return values and a measured physical sub-slop sample remain open.",
+    "claims the gesture once the drawer axis passes the slop over cross-axis scrollable content":
+      "The 3-by-1 sample reaches the native scroller and leaves translation zero. The 12-by-1 sample moves the Drawer 12 points and marks the backdrop swiping. Browser dispatch return values and that exact physical two-step movement remain open.",
+    "keeps tracking the finger when a claimed drag returns inside the slop":
+      "A claimed native contact follows the full displacement from first touch, reaching 50 and returning to 3 points while still swiping. The web movement is relative to the first claimed move, 30 then a negative value, and its return move is canceled. A physical reversal on the native scroller remains open.",
+    "does not lock vertical swipe after minor cross-axis jitter in down drawers":
+      "The 4-by-3 sample leaves the backdrop idle. At 4-by-28 the native Drawer claims the same contact over a horizontal scroller. Exact physical jitter and arbitration remain open.",
+    "does not block vertical scrolling in right drawers when only vertical overflow exists":
+      "A 20-point upward pan on iPhone moves the stock vertical ScrollView 9.33 points without starting the rightward Drawer. The DOM touchmove dispatch return value remains browser-specific.",
+    "does not block vertical scrolling in left drawers when only vertical overflow exists":
+      "A 20-point upward pan on iPhone moves the stock vertical ScrollView 9.33 points without starting the leftward Drawer. The DOM touchmove dispatch return value remains browser-specific.",
+    "does not block horizontal scrolling in down drawers when only horizontal overflow exists":
+      "A 20-point leftward pan on iPhone moves the stock horizontal ScrollView 9.33 points without starting the downward Drawer. The DOM touchmove dispatch return value remains browser-specific.",
+    "does not block horizontal scrolling in up drawers when only horizontal overflow exists":
+      "A 20-point leftward pan on iPhone moves the stock horizontal ScrollView 9.33 points without starting the upward Drawer. The DOM touchmove dispatch return value remains browser-specific.",
+    "does not claim a stationary touch in overflowing content":
+      "A same-coordinate native move reaches the scroll consumer with no Drawer claim or dismissal. The browser checks dispatch return and defaultPrevented on a real DOM touchmove. Device delivery of a same-coordinate move remains open.",
+    "does not mark nested drawers as swiping until movement passes the threshold":
+      "An interactive native child stays below the threshold at 5 points, then marks the parent swiping with 0.1 progress at 20 points. Both viewport props omit the nested-dialog marker. The earlier 75-point iPhone swipe verifies positive nested progress after claim. A device check at both original steps remains open.",
+    "clears nested swiping when a nested drawer swipe is reversed before release":
+      "A reversed native child contact resets the parent's state and progress before release while the child remains swiping. The earlier iPhone receipt resets the parent after release. A physical reversal before release and browser custom-property serialization remain open.",
+    "does not start swipe dismissal when closing the snap point is canceled":
+      "The null snap request is canceled, the drawer does not request closure, and no native host commit publishes an ending or dismiss marker. The physical cancel-at-release path remains open.",
+  };
   const reopenTitle = "clears kept-mounted swipe state before descendant layout effects on reopen";
   const androidRetryTitle =
     "alignment on Android › re-issues a canceled alignment scroll within a few frames";
@@ -731,6 +785,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "keeps an unattributed snap gesture with a cross-axis native ScrollView": 1,
     "honors ScrollView ownership on a release without an earlier move ($name)": 3,
     "does not let a decisive drawer release overtake a committed cross-axis scroll": 1,
+    "<Drawer.Viewport /> › preserves the first scroll at an initial non-edge content offset": 1,
   };
   nativeContracts["drawer-gesture-targets.native.test.tsx"] = {
     "<Drawer.Viewport /> › does not capture an outside contact without measured popup bounds": 1,
@@ -788,11 +843,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       line,
       remaining,
     })),
-    ...[...viewportTitles, ...scrollTitles, ...nestedViewportTitles].map((title) => ({
+    ...Object.entries(viewportInteractionResiduals).map(([title, remaining]) => ({
       file: `src/${viewport}`,
       title: `<Drawer.Viewport /> › ${title}`,
-      remaining:
-        "Verifies the native responder and layout events in the renderer. Device delivery, touch arbitration and measured layout remain unverified.",
+      remaining,
     })),
     ...Object.entries(nestPopupResiduals).map(([title, remaining]) => ({
       file: `src/${popup}`,

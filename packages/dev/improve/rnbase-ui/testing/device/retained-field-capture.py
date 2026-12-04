@@ -18,7 +18,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def bundle_identity(app, archives, runtime, port, fixture_dir, entries):
+def bundle_identity(app, archives, runtime, port, fixture_dir, entries, fixture_name="App.jsx.template"):
     check = runpy.run_path(str(HERE / "select-ios-page-scroll/verify-identity.py"))
     url = urlsplit(runtime["scriptURL"])
     assert url.hostname == "127.0.0.1" and url.port == port and runtime["fabric"] and runtime["hermes"]
@@ -30,7 +30,7 @@ def bundle_identity(app, archives, runtime, port, fixture_dir, entries):
         content = response.read()
     mapped = [(unquote(path), text) for path, text in check["sources"](json.loads(content))]
     fixture, = [s for p, s in mapped if p.endswith("/App.tsx") and "node_modules" not in p]
-    assert fixture.encode() == (app / "App.tsx").read_bytes() == (fixture_dir / "App.jsx.template").read_bytes()
+    assert fixture.encode() == (app / "App.tsx").read_bytes() == (fixture_dir / fixture_name).read_bytes()
     packages = {}
     for name in ("react", "utils"):
         files = check["verify_package"](name, archives, app, mapped, entries[0], additional_exports=entries[1:])
@@ -41,7 +41,10 @@ def bundle_identity(app, archives, runtime, port, fixture_dir, entries):
             "runtime": runtime, "packages": packages}
 
 
-def capture(args, fixture_dir, entries, primary_id, prefix, measure):
+def capture(
+    args, fixture_dir, entries, primary_id, prefix, measure,
+    fixture_name="App.jsx.template", open_timeout=90000, open_flags=(),
+):
     run, udid, bundle_id = args.run, args.udid, args.app_id
     metro = json.loads((run / "metro.json").read_text())
     app = run / "app"
@@ -51,7 +54,8 @@ def capture(args, fixture_dir, entries, primary_id, prefix, measure):
         cmd = ["agent-device", *map(str, args), "--udid", udid, "--platform", "ios",
                "--session", f"rnbase-{fixture_dir.name}", "--json"]
         for attempt in range(3):
-            result = subprocess.run(cmd, env=env, cwd=app, capture_output=True, timeout=150)
+            timeout = max(150, open_timeout / 1000 + 30) if args[0] == "open" else 150
+            result = subprocess.run(cmd, env=env, cwd=app, capture_output=True, timeout=timeout)
             if result.returncode == 0:
                 return json.loads(result.stdout)["data"]
             message = (result.stdout + result.stderr).decode()
@@ -88,12 +92,17 @@ def capture(args, fixture_dir, entries, primary_id, prefix, measure):
         cfg = plistlib.loads(original)
         cfg.update(RCT_jsLocation=f"127.0.0.1:{metro['port']}", RCT_packager_scheme="http")
         prefs.write_bytes(plistlib.dumps(cfg, fmt=plistlib.FMT_BINARY))
-        opened = device("open", bundle_id, "--foreground", "--relaunch", "--metro-port", metro["port"])
+        opened = device(
+            "open", bundle_id, "--foreground", "--relaunch", "--metro-port", metro["port"],
+            "--timeout", open_timeout, *open_flags,
+        )
         device("wait", f"id={primary_id}", 45000)
         report["device"] = {k: opened[k] for k in ("device_udid", "model", "osVersion", "appBundleId")}
         measure(device, lambda: records()[start:], report["trials"])
         runtime = next(row["value"] for row in records()[start:] if row["event"] == "ready")
-        report["identity"] = bundle_identity(app, run / "archives", runtime, metro["port"], fixture_dir, entries)
+        report["identity"] = bundle_identity(
+            app, run / "archives", runtime, metro["port"], fixture_dir, entries, fixture_name
+        )
     finally:
         try:
             if state() != "Shutdown":
