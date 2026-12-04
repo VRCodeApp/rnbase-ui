@@ -34,6 +34,8 @@ Android lists Items 1, 2, 4, and 5 as focusable in all six cases. The disabled t
 
 The captured package source was `fb1aa83c`. The React archive SHA-256 was `572835c8ba46f4021ae6d950c1a78c0bc4528d474765b1d594b5709d02663eac` and Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
 
+Two additional trials continue from the first focused item. For both contained and detached triggers, the Android window received Enter twice. The first release opened the Menu and its focus command moved focus to Item 1. The second Enter down left focus on Item 1, and release emitted one stock click there. The packed Menu called the item once, closed once with the reason `item-press`, and passed the same native event object to the item and the close callback. The Android click payload was empty before Fabric attached the target tag. The browser checks `MouseEvent.detail === 0`. Changing the native item’s default `closeOnClick` to false failed both activation trials and all six opening trials still passed. These two receipts use the React archive at `0b231796` with SHA-256 `a539f491efc0ecfa7f783e29b30cf76dda35b4f2cce7ebd1af8ba0e941adb6d9` and the same Utils archive. [Pinned activation test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/root/MenuRoot.test.tsx#L608)
+
 Repeat with the packed archive resolver and a fresh `$exchange`. Use the Android dependency paths in the first section. Running Jest without exchange variables replays the checked-in Android samples.
 
 ```sh

@@ -71,6 +71,8 @@ public class MenuOpeningFocusTest {
   @Test public void detachedEnter() throws Exception { replay("detached-Enter"); }
   @Test public void detachedDown() throws Exception { replay("detached-ArrowDown"); }
   @Test public void detachedUp() throws Exception { replay("detached-ArrowUp"); }
+  @Test public void containedItemEnter() throws Exception { replay("contained-item-Enter"); }
+  @Test public void detachedItemEnter() throws Exception { replay("detached-item-Enter"); }
 
   private void replay(String id) throws Exception {
     String location = System.getProperty("rnbase.menuOpeningExchange");
@@ -165,6 +167,16 @@ public class MenuOpeningFocusTest {
           .put("withoutFocusCommand", withoutCommand).put("focused", focused(decor))
           .put("scope", start.getInt("tag")).put("rows", rows)
           .put("keyboardFocusables", keyboardFocusables);
+      if (id.endsWith("-item-Enter")) {
+        KeyEvent activate = down(KeyEvent.KEYCODE_ENTER);
+        var itemDown = dispatch(window, activate);
+        assertEquals(0, itemDown.length());
+        assertEquals(target, focused(decor));
+        var itemUp = dispatch(window, KeyEvent.changeAction(activate, KeyEvent.ACTION_UP));
+        assertEquals(1, itemUp.length());
+        assertEvent(itemUp.getJSONObject(0), "topClick", target);
+        receipt.put("itemDown", itemDown).put("itemUp", itemUp);
+      }
       Files.writeString(exchange.resolve(id + "-opening.json"), receipt.toString());
     }
   }

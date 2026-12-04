@@ -1947,6 +1947,10 @@ const menuExitReopen =
 const filterDuringExit =
   "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › keeps submenu filtering updated during the exit transition";
 const menuExitFixture = "menu-retained-exit.native.test.tsx";
+const menuKeyboardItemClose =
+  "<Menu.Root /> › when using $name › keyboard navigation › closes with a `detail === 0` click event on keyboard item activation";
+const nativeMenuKeyboardItemClose = (mode) =>
+  `<Menu.Root /> › when using ${mode} › keyboard navigation › closes after the focused item receives Enter`;
 
 const menuTabFixture = "menu-tab-focus.native.test.tsx";
 const menuTabOriginals = Object.values(
@@ -2156,11 +2160,20 @@ const dedicatedCases = {
   },
   "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
   "menu/root/MenuRoot.test.tsx": {
-    "menu-opening-focus-window.native.test.tsx": menuOpeningFocusCases.map((title) => ({
-      title,
-      parameterTitles: () =>
-        ["contained triggers", "detached triggers"].map((name) => title.replace("$name", name)),
-    })),
+    "menu-opening-focus-window.native.test.tsx": [
+      ...menuOpeningFocusCases.map((title) => ({
+        title,
+        parameterTitles: () =>
+          ["contained triggers", "detached triggers"].map((name) => title.replace("$name", name)),
+      })),
+      {
+        line: 608,
+        title: menuKeyboardItemClose,
+        nativeTitle: nativeMenuKeyboardItemClose("$name"),
+        parameterTitles: () =>
+          ["contained triggers", "detached triggers"].map(nativeMenuKeyboardItemClose),
+      },
+    ],
     [menuExitFixture]: [
       {
         title: menuExitReopen,
@@ -3200,6 +3213,12 @@ behaviorResiduals.push(
     remaining:
       "Both trigger arrangements verify the sole highlight and the mounted Android focus destination through key release. Android lists all four enabled rows as focusable. The original exclusive DOM tabindex assertion and installed Fabric keyboard delivery remain open.",
   })),
+  {
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title: menuKeyboardItemClose,
+    remaining:
+      "In both trigger arrangements an Android Activity focuses Item 1, then emits a single stock View click on Enter release. The packed Menu closes once with item-press and the same native event the item received. Android supplies no MouseEvent.detail. Browser click counting and installed Fabric event delivery remain open.",
+  },
   ...menuRovingCases.map((title) => ({
     file: "src/menu/root/MenuRoot.test.tsx",
     title,

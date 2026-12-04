@@ -25,13 +25,6 @@ const families = ["autocomplete", "combobox", "context-menu", "menu", "menubar",
 
 function browserReason(file, title, body) {
   if (
-    file === "src/menu/root/MenuRoot.test.tsx" &&
-    title.endsWith(" › closes with a `detail === 0` click event on keyboard item activation") &&
-    /as MouseEvent\)\.detail/.test(body)
-  ) {
-    return "DOM MouseEvent.detail is absent from the native Android View activation payload.";
-  }
-  if (
     file.endsWith("/ComboboxList.test.tsx") &&
     / › sets aria-readonly on the (?:Autocomplete )?listbox when the root is readOnly$/.test(title)
   ) {

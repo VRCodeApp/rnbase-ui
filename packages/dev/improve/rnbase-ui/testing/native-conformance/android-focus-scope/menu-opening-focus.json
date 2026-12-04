@@ -282,5 +282,105 @@
     "scope": 220,
     "rows": [228, 234, 240, 246, 252],
     "keyboardFocusables": [228, 234, 246, 252]
+  },
+  "contained-item-Enter": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 210,
+        "payload": {
+          "target": 210
+        }
+      }
+    ],
+    "down": [],
+    "up": [
+      {
+        "type": "topClick",
+        "tag": 210,
+        "payload": {}
+      }
+    ],
+    "focus": [
+      {
+        "type": "topBlur",
+        "tag": 210,
+        "payload": {
+          "target": 210
+        }
+      },
+      {
+        "type": "topFocus",
+        "tag": 228,
+        "payload": {
+          "target": 228
+        }
+      }
+    ],
+    "initialFocus": 210,
+    "heldFocus": 210,
+    "withoutFocusCommand": 210,
+    "focused": 228,
+    "scope": 220,
+    "rows": [228, 234, 240, 246, 252],
+    "keyboardFocusables": [228, 234, 246, 252],
+    "itemDown": [],
+    "itemUp": [
+      {
+        "type": "topClick",
+        "tag": 228,
+        "payload": {}
+      }
+    ]
+  },
+  "detached-item-Enter": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 482,
+        "payload": {
+          "target": 482
+        }
+      }
+    ],
+    "down": [],
+    "up": [
+      {
+        "type": "topClick",
+        "tag": 482,
+        "payload": {}
+      }
+    ],
+    "focus": [
+      {
+        "type": "topBlur",
+        "tag": 482,
+        "payload": {
+          "target": 482
+        }
+      },
+      {
+        "type": "topFocus",
+        "tag": 500,
+        "payload": {
+          "target": 500
+        }
+      }
+    ],
+    "initialFocus": 482,
+    "heldFocus": 482,
+    "withoutFocusCommand": 482,
+    "focused": 500,
+    "scope": 492,
+    "rows": [500, 506, 512, 518, 524],
+    "keyboardFocusables": [500, 506, 518, 524],
+    "itemDown": [],
+    "itemUp": [
+      {
+        "type": "topClick",
+        "tag": 500,
+        "payload": {}
+      }
+    ]
   }
 }

@@ -80,6 +80,8 @@ type Receipt = {
   heldFocus: number;
   focused: number;
   keyboardFocusables: number[];
+  itemDown?: NativeEvent[];
+  itemUp?: NativeEvent[];
   withoutFocusCommand: number;
   scope: number;
   rows: number[];
@@ -93,10 +95,12 @@ const highlightStyle = ({ highlighted }: { highlighted: boolean }) => ({
 function MenuContents({
   detached,
   onOpenChange,
+  onItemClick,
   trigger,
 }: {
   detached: boolean;
   onOpenChange: React.ComponentProps<typeof Menu.Root>["onOpenChange"];
+  onItemClick: React.ComponentProps<typeof Menu.Item>["onClick"];
   trigger: React.RefObject<React.ComponentRef<typeof View> | null>;
 }) {
   const [handle] = React.useState(() => new Menu.Handle());
@@ -112,7 +116,7 @@ function MenuContents({
         <Menu.Portal>
           <Menu.Positioner testID="menu-positioner">
             <Menu.Popup testID="menu">
-              <Menu.Item style={highlightStyle} testID="item-1">
+              <Menu.Item onClick={onItemClick} style={highlightStyle} testID="item-1">
                 <Text>Item 1</Text>
               </Menu.Item>
               <Menu.Item style={highlightStyle} testID="item-2">
@@ -217,8 +221,10 @@ async function checkOpening(
   mode: TriggerMode,
   key: "Enter" | "ArrowDown" | "ArrowUp",
   end: "item-1" | "item-5",
+  activate = false,
 ) {
   const onOpenChange = jest.fn();
+  const onItemClick = jest.fn();
   const trigger = React.createRef<React.ComponentRef<typeof View>>();
   await React.act(async () =>
     fabric.renderer.render(
@@ -227,6 +233,7 @@ async function checkOpening(
           <MenuContents
             detached={mode === "detached triggers"}
             onOpenChange={onOpenChange}
+            onItemClick={onItemClick}
             trigger={trigger}
           />
         </PortalHost>
@@ -236,7 +243,7 @@ async function checkOpening(
       true,
     ),
   );
-  const id = `${mode.split(" ")[0]}-${key}`;
+  const id = `${mode.split(" ")[0]}-${activate ? "item-" : ""}${key}`;
   const triggerTag = view("trigger").tag;
   await React.act(async () => trigger.current!.focus());
   const [startCommand] = commands();
@@ -355,6 +362,19 @@ async function checkOpening(
     });
     expect(rows.filter((item) => props(view(item)).borderBottomWidth === 2)).toEqual([end]);
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    if (activate) {
+      expect(receipt.itemDown).toEqual([]);
+      expect(receipt.itemUp).toEqual([{ type: "topClick", tag: recordedTarget, payload: {} }]);
+      expect(onItemClick).not.toHaveBeenCalled();
+      await fabric.dispatchNode(target, "topClick", receipt.itemUp![0]!.payload);
+      expect(onItemClick).toHaveBeenCalledTimes(1);
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false]);
+      const details = onOpenChange.mock.lastCall![1];
+      expect(details.reason).toBe("item-press");
+      expect(details.event).toBe(onItemClick.mock.calls[0]![0].nativeEvent);
+      expect(details.event.target).toBe(target.tag);
+      expect(view("menu")).toBeUndefined();
+    }
   }
   if (exchange) {
     const planFile = join(exchange, `${id}-plan.json`);
@@ -372,6 +392,10 @@ describe("<Menu.Root />", () => {
         checkOpening(name, "ArrowDown", "item-1"));
       it("focuses the last item when up arrow key opens the menu", () =>
         checkOpening(name, "ArrowUp", "item-5"));
+    });
+    describe("keyboard navigation", () => {
+      it("closes after the focused item receives Enter", () =>
+        checkOpening(name, "Enter", "item-1", true));
     });
   });
 });
