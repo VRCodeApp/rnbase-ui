@@ -11,7 +11,7 @@ import java.util.List;
 public final class RnbaseHardwareKeyboardPackage implements ReactPackage {
   @Override
   public List<NativeModule> createNativeModules(ReactApplicationContext context) {
-    return Collections.emptyList();
+    return Collections.singletonList(new RnbaseMouseModifiers(context));
   }
 
   @Override

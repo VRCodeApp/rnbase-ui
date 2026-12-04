@@ -5,6 +5,7 @@
   "type": "module",
   "imports": {
     "#android-choice-mouse": "./android-choice-mouse.ts",
+    "#android-choice-modifier-events": "./android-drawer-text-selection/choice-modifier-events.json",
     "#android-editor-hardware-fixture": "./android-editor-hardware-fixture.ts",
     "#anchored-touch-scroll-catalog": "./anchored-touch-scroll-catalog.cjs",
     "#api": "./api.jsx",

@@ -167,7 +167,7 @@ describe("<Checkbox.Root />", () => {
       expect(change).toHaveBeenCalledTimes(1);
       expect(change).toHaveBeenCalledWith(true, expect.objectContaining({ reason: "none" }));
     });
-    it("should report keyboard modifier event properties when calling onCheckedChange", async () => {
+    it("preserves the Shift modifier and change details on Shift+Space", async () => {
       const change = jest.fn();
       await render(<Checkbox.Root onCheckedChange={change} />);
       await pressKey(role, "Space", true);
@@ -260,7 +260,7 @@ describe("<Switch.Root />", () => {
   });
 
   describe("prop: onCheckedChange", () => {
-    it("should report keyboard modifier event properties when calling onCheckedChange", async () => {
+    it("preserves the Shift modifier and change details on Shift+Space", async () => {
       const change = jest.fn();
       await render(<Switch.Root onCheckedChange={change} />);
       await pressKey(role, "Space", true);

@@ -55,7 +55,7 @@ function expectHighlighted(id: string) {
 
 describe("<RadioGroup />", () => {
   describe("prop: onValueChange", () => {
-    it("should report keyboard modifier event properties when calling onCheckedChange", async () => {
+    it("preserves the Shift modifier and change details on Shift+Space", async () => {
       const onValueChange = jest.fn();
       const item = observeFocus("item");
       await render(

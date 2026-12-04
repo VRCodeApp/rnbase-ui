@@ -4,6 +4,18 @@ plugins {
 
 layout.buildDirectory = file(providers.gradleProperty('buildDirectory').get())
 
+if (project.hasProperty('choiceModifierEvents')) {
+    def nativeSources = layout.buildDirectory.dir('packed-android')
+    tasks.register('unpackChoiceModifiers', Sync) {
+        from(tarTree(resources.gzip(providers.gradleProperty('rnbaseTarball').get()))) {
+            include 'package/android/src/main/java/com/rnbaseui/keyboard/*.java'
+        }
+        into nativeSources
+    }
+    sourceSets.test.java.srcDirs 'src/choiceModifiers/java', nativeSources.map { it.dir('package/android/src/main/java') }
+    tasks.named('compileTestJava') { dependsOn 'unpackChoiceModifiers' }
+}
+
 repositories {
     google()
     mavenCentral()
@@ -26,7 +38,15 @@ dependencies {
 test {
     systemProperty 'robolectric.offline', 'true'
     systemProperty 'robolectric.dependency.dir', providers.gradleProperty('robolectricSdk').get()
-    if (project.hasProperty('selectMouseEvents')) {
+    if (project.hasProperty('choiceModifierEvents')) {
+        include '**/ChoiceModifierTest.class'
+        def hosts = file(providers.gradleProperty('choiceModifierHosts').get())
+        def events = file(providers.gradleProperty('choiceModifierEvents').get())
+        inputs.file hosts
+        outputs.file events
+        systemProperty 'choice.modifier.hosts', hosts.absolutePath
+        systemProperty 'choice.modifier.events', events.absolutePath
+    } else if (project.hasProperty('selectMouseEvents')) {
         include '**/SelectMouseTransportTest.class'
         def events = file(providers.gradleProperty('selectMouseEvents').get())
         outputs.file events

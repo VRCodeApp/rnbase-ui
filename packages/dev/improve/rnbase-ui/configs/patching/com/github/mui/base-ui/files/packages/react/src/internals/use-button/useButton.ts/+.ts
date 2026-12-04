@@ -7,7 +7,8 @@ export default definePatch({
         "import from @floating-ui/utils/dom",
         `import { Platform, type PressableProps } from "react-native";
 
-import { isNativeEventPrevented } from "../nativeEventPrevented.native";`,
+import { isNativeEventPrevented } from "../nativeEventPrevented.native";
+import { applyNativeMouseModifiers, getNativeMouseModifiers } from "../nativeMouseModifiers.native";`,
       );
       module.remove(
         "import from @base-ui/utils/useStableCallback",
@@ -87,6 +88,8 @@ React.useLayoutEffect(() => {
       const role = rest.role ?? rest.accessibilityRole;
       const androidChoice = Platform.OS === "android" &&
         (role === "checkbox" || role === "radio" || role === "switch");
+      // Start listening before the native host can receive its first press, including with Metro inline requires.
+      const mouseModifiers = androidChoice ? getNativeMouseModifiers() : null;
       const spaceOnly = role === "checkbox" || role === "radio";
       const activateSpaceOnKeyDown = composite && role !== "radio";
       const isTextNavigationRole =
@@ -270,6 +273,7 @@ React.useLayoutEffect(() => {
             if (disabled) {
               event.preventDefault();
             } else if (!isNativeEventPrevented(event)) {
+              if (mouseModifiers) applyNativeMouseModifiers(mouseModifiers, event);
               onClick?.(event);
               if (androidChoice && event.isPropagationStopped?.()) {
                 // Android sends the responder release before the compatibility click for the same MotionEvent.

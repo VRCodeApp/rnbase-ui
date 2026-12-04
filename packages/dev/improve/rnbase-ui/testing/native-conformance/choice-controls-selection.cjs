@@ -11,6 +11,10 @@ const labels = "choice-labels.native.test.tsx";
 const labelActions = "choice-label-actions.native.test.tsx";
 const field = "choice-field.native.test.tsx";
 const fallback = "choice-id-fallback.native.test.tsx";
+const choiceModifier = "choice-modifier-fabric.native.test.tsx";
+const modifierTitle =
+  "should report keyboard modifier event properties when calling onCheckedChange";
+const shiftSpaceTitle = "preserves the Shift modifier and change details on Shift+Space";
 
 const hidden =
   "The native fixture exercises the exposed control and its state. A separate hidden HTML checkbox and its ID, checked state or click target are specific to the browser.";
@@ -25,7 +29,7 @@ const disabled =
 const hardware =
   "The public native key handlers preserve the asserted key and resulting checked value. The browser's Tab focus traversal is not simulated.";
 const modifier =
-  "The native key handler preserves the Shift modifier and checked-change payload on a supported keyboard activation. A browser click while Shift is held is a distinct DOM input route.";
+  "Mounted Android API 35 dispatchers and the packed Fabric controls preserve Shift at mouse release and emit one change with default and opt-in pointer events. Browser DOM delivery, iOS mouse input and installed Android hardware delivery remain open.";
 const ref =
   "The forwarded and input refs resolve to the same native host, and focus and blur are callable during attachment. The HTML click method and hidden-input mount interval have no native equivalent.";
 const values =
@@ -140,6 +144,19 @@ const originalCases = [
   [checkbox, "<Checkbox.Root />", choiceClick, clickPropagation],
   [switchRoot, "<Switch.Root />", choiceClick, clickPropagation],
   [radio, "<Radio.Root />", choiceClick, clickPropagation],
+  [checkbox, "<Checkbox.Root />", choiceModifier, [[`interactions › ${modifierTitle}`, modifier]]],
+  [
+    switchRoot,
+    "<Switch.Root />",
+    choiceModifier,
+    [[`prop: onCheckedChange › ${modifierTitle}`, modifier]],
+  ],
+  [
+    radioGroup,
+    "<RadioGroup />",
+    choiceModifier,
+    [[`prop: onValueChange › ${modifierTitle}`, modifier]],
+  ],
   [
     switchRoot,
     "<Switch.Root /> › prop: inputRef",
@@ -221,10 +238,6 @@ const originalCases = [
     "<RadioGroup />",
     "radio-navigation.native.test.tsx",
     [
-      [
-        "prop: onValueChange › should report keyboard modifier event properties when calling onCheckedChange",
-        "A delivered Shift+Space gesture verifies the original modifier payload, selection and activation count. The original Shift+mouse click and physical key transport remain unverified.",
-      ],
       ["prop: onValueChange › should select an item with Space on keyup", radioKey],
       ["prop: onValueChange › should not select an item with Enter", radioKey],
       [
@@ -292,10 +305,6 @@ const originalCases = [
       ["interactions › should change its state when clicked", hidden],
       "interactions › should update its state when changed from outside",
       "interactions › should call onCheckedChange when clicked",
-      [
-        "interactions › should report keyboard modifier event properties when calling onCheckedChange",
-        modifier,
-      ],
       ["interactions › should update its state if the underlying input is toggled", hidden],
       ["should update its state if the underlying input is toggled", hidden],
       ["interactions › can be activated with Space key", hardware],
@@ -339,10 +348,6 @@ const originalCases = [
       ...activation,
       ["interactions › can be activated with $key key", hardware],
       ["interactions › ignores a hidden input click canceled before React handles it", hidden],
-      [
-        "prop: onCheckedChange › should report keyboard modifier event properties when calling onCheckedChange",
-        modifier,
-      ],
     ],
   ],
   [
@@ -597,6 +602,17 @@ const nativeContracts = {
   [choiceClick]: {
     "Android choice click delivery › consumes only the matching pointer click after a stopped release": 1,
     "Android choice click delivery › keeps a nested radio press on the inner Pressable": 1,
+  },
+  [choiceModifier]: {
+    "Android choice modifier delivery › keeps finger and Space activation separate from mouse modifiers": 1,
+    "Android choice modifier delivery › preserves choice cancellation and parent propagation on the original responder event": 1,
+  },
+  [interactions]: {
+    [`<Checkbox.Root /> › interactions › ${shiftSpaceTitle}`]: 1,
+    [`<Switch.Root /> › prop: onCheckedChange › ${shiftSpaceTitle}`]: 1,
+  },
+  "radio-navigation.native.test.tsx": {
+    [`<RadioGroup /> › prop: onValueChange › ${shiftSpaceTitle}`]: 1,
   },
   [labelActions]: {
     "Native label actions › keeps the selected checkbox action distinct from other explicit IDs": 1,

@@ -9,6 +9,7 @@ import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
 import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
+import com.facebook.react.bridge.UiThreadUtil;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.config.ReactFeatureFlags;
@@ -19,6 +20,7 @@ import com.facebook.react.uimanager.events.BlackHoleEventDispatcher;
 import com.facebook.react.uimanager.events.Event;
 import com.facebook.react.uimanager.events.EventDispatcher;
 import com.facebook.react.uimanager.events.EventDispatcherProvider;
+import com.facebook.react.uimanager.events.FabricEventDispatcher;
 import com.facebook.react.uimanager.events.RCTModernEventEmitter;
 import java.lang.reflect.Proxy;
 import java.util.List;
@@ -36,9 +38,11 @@ public class ReactInputTestRoot extends ReactRootView {
   }
 
   static class Context extends BridgeReactContext implements EventDispatcherProvider {
+    EventDispatcher dispatcher = BlackHoleEventDispatcher.INSTANCE;
     Context(Activity activity) { super(activity); }
     @Override public boolean isBridgeless() { return true; }
-    @Override public EventDispatcher getEventDispatcher() { return BlackHoleEventDispatcher.INSTANCE; }
+    @Override public boolean isOnUiQueueThread() { return UiThreadUtil.isOnUiThread(); }
+    @Override public EventDispatcher getEventDispatcher() { return dispatcher; }
   }
 
   private final JSTouchDispatcher dispatcher = new JSTouchDispatcher(this);
@@ -47,6 +51,10 @@ public class ReactInputTestRoot extends ReactRootView {
   private JSONArray events = new JSONArray();
 
   ReactInputTestRoot(ThemedReactContext context, int surface) {
+    this(context, surface, null);
+  }
+
+  ReactInputTestRoot(ThemedReactContext context, int surface, Context application) {
     super(context);
     setRootViewTag(surface);
     setIsFabric(true);
@@ -59,6 +67,11 @@ public class ReactInputTestRoot extends ReactRootView {
           events.put(new JSONObject().put("type", args[2]).put("payload", jsonMap(payload)));
           return null;
         });
+    if (application != null) {
+      transport = new FabricEventDispatcher(application, emitter);
+      application.dispatcher = transport;
+      return;
+    }
     transport = (EventDispatcher) Proxy.newProxyInstance(
         EventDispatcher.class.getClassLoader(), new Class<?>[] { EventDispatcher.class },
         (proxy, method, args) -> {

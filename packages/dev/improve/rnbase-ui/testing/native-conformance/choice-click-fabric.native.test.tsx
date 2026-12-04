@@ -86,6 +86,7 @@ async function click(name: "Checkbox" | "Switch" | "Radio", nativeButton: boolea
     expect(parent).toHaveBeenCalledTimes(route === "default" || stop ? 0 : 1);
     expect(change).toHaveBeenCalledTimes(1);
     expect(change.mock.calls[0][0]).toBe(name === "Radio" ? "a" : true);
+    if (route !== "click") expect(change.mock.calls[0][1].event).not.toHaveProperty("shiftKey");
     if (route === "click") expect(capture.mock.calls[0][0] === child.mock.calls[0][0]).toBe(true);
     if (parent.mock.calls.length) {
       expect(parent.mock.calls[0][0] === capture.mock.calls[0][0]).toBe(true);

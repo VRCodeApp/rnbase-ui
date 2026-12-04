@@ -24,3 +24,18 @@ RNBASE_CHOICE_CLICK_EVENTS="$work/events.json" node ../__run.cjs --testPathPatte
 ```
 
 The NumberField replay uses the same Android mouse dispatcher. Add `-PstepperPointerEvents="$work/modifiers.json"` to the Gradle invocation to capture plain, Shift and Alt mouse presses and stock keyboard events from focused Android views. Set `RNBASE_CHOICE_CLICK_EVENTS="$work/events.json"` and `RNBASE_STEPPER_POINTER_EVENTS="$work/modifiers.json"` when running `number-field-pointer-hold.native.test.tsx`. The JavaScript Fabric renderer retargets each payload to its mounted stock host. It checks the value at pointer-down, three successive hold ticks, release after a veto, and the single change produced by a complete Android mouse click. [NumberField replay](../number-field-pointer-hold.native.test.tsx)
+
+## Mouse release modifiers
+
+The Android API 35 exchange covers the pinned `CheckboxRoot.test.tsx:293`, `SwitchRoot.test.tsx:248`, and `RadioGroup.test.tsx:54` Shift+click declarations. React Native's touch payload omits the modifier bits. The packaged Java module reads them from the originating mouse release and the packed controls include them in the change callback. Holding Shift or pressing it between down and up reports `shiftKey: true`. Releasing Shift before up or clicking without a modifier reports `false`. The tests also check Control, Alt and Meta, a finger tap, Space, vetoed changes, and ancestor click propagation. [Fabric assertions](../choice-modifier-fabric.native.test.tsx) · [Android assertions](src/choiceModifiers/java/ChoiceModifierTest.java)
+
+The Java fixture uses the RN 0.88.1 legacy package delegate and checks the blocking synchronous method descriptor. It mounts the surface and host tags supplied by ReactFabric in an Android Activity, uses the real Fabric, touch and pointer dispatchers, and returns the resulting payloads and synchronous lookup results to the same packed controls. The JVM substitutes for JNI map allocation and frame scheduling, and records delivery at the event emitter. Live Hermes/JNI, native Fabric mounting, installed Android input, iOS mouse input and browser delivery remain outside this test.
+
+Build and pack with `vp run pack:rn`, then run from the repository root with the dependencies in the [JVM setup](README.md). The runner writes a JSON receipt with the two archive hashes. Set `RNBASE_CHOICE_MODIFIER_RECORDING` to regenerate the checked-in, normalized fixture used by the ordinary native suite. [Offline event fixture](choice-modifier-events.json)
+
+```sh
+node packages/dev/improve/rnbase-ui/testing/native-conformance/__run-choice-modifiers.cjs \
+  npm/@rnbase-ui/react/rnbase-ui-react-0.1.0.tgz \
+  npm/@rnbase-ui/utils/rnbase-ui-utils-0.1.0.tgz \
+  "$ANDROID_HOME/platforms/android-35/android.jar" "$dependency_jars" "$instrumented_sdk_dir"
+```
