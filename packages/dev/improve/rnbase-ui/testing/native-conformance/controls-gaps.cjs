@@ -94,7 +94,7 @@ const behaviorGaps = [
   ...gaps(
     "checkbox-group/CheckboxGroup.test.tsx",
     /ignores a checkbox portaled into another form without a form attribute/,
-    "A different HTML form physically contains the portal host and takes ownership of its descendants. A native Modal preserves React form context independently of its presentation host.",
+    "HTML assigns the checkbox to the form containing the portal destination. In the packed React Native Popover.Portal replay, a second Form hosts the checkbox, the source CheckboxGroup still validates and submits its selected value, and the destination Form submits an empty object.",
   ),
   ...gaps(
     "field/validity/FieldValidity.test.tsx",

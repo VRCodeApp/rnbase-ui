@@ -5,7 +5,10 @@ import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
 import { Switch } from "@rnbase-ui/react/switch";
+import { deliverPressEvent } from "#overlay-fixture";
 
 function submitButton(name = "Submit") {
   return screen.getByRole("button", { name });
@@ -246,6 +249,58 @@ describe("<Checkbox.Root />", () => {
 });
 
 describe("<CheckboxGroup />", () => {
+  it("keeps a required checkbox in its source group when a different Form hosts the popup", async () => {
+    const destination = React.createRef<React.ComponentRef<typeof PortalHost>>();
+    const checkbox = React.createRef<React.ComponentRef<typeof Checkbox.Root>>();
+    const sourceSubmit = jest.fn();
+    const destinationSubmit = jest.fn();
+    const groupChange = jest.fn();
+    const host = await render(
+      <Form onFormSubmit={destinationSubmit}>
+        <PortalHost ref={destination} />
+        <Button type="submit" testID="destination-submit">
+          Submit destination
+        </Button>
+      </Form>,
+    );
+    const source = await render(
+      <Form onFormSubmit={sourceSubmit}>
+        <Field.Root name="choices">
+          <CheckboxGroup defaultValue={[]} onValueChange={groupChange}>
+            <Popover.Root defaultOpen modal={false}>
+              <Popover.Portal container={destination}>
+                <Checkbox.Root value="portaled" required ref={checkbox} testID="portaled" />
+              </Popover.Portal>
+            </Popover.Root>
+          </CheckboxGroup>
+        </Field.Root>
+        <Button type="submit" testID="source-submit">
+          Submit source
+        </Button>
+      </Form>,
+    );
+    const control = host.getByTestId("portaled");
+    expect(source.queryByTestId("portaled")).toBeNull();
+    const focus = jest.spyOn(checkbox.current!, "focus");
+    await deliverPressEvent(host.getByTestId("destination-submit"), "Click", {});
+    expect(destinationSubmit.mock.calls.map(([values]) => values)).toEqual([{}]);
+    const submit = source.getByTestId("source-submit");
+    await fireEvent.press(submit);
+    expect(sourceSubmit).not.toHaveBeenCalled();
+    expect(focus).toHaveBeenCalledTimes(1);
+    await deliverPressEvent(control, "Click", {});
+    expect(control).toBeChecked();
+    expect(groupChange.mock.calls.map(([values]) => values)).toEqual([["portaled"]]);
+    await fireEvent.press(submit);
+    expect(sourceSubmit.mock.calls.map(([values]) => values)).toEqual([{ choices: ["portaled"] }]);
+    await deliverPressEvent(control, "Click", {});
+    expect(control).not.toBeChecked();
+    expect(groupChange.mock.calls.map(([values]) => values)).toEqual([["portaled"], []]);
+    await fireEvent.press(submit);
+    expect(sourceSubmit).toHaveBeenCalledTimes(1);
+    expect(focus).toHaveBeenCalledTimes(2);
+  });
+
   describe("Field", () => {
     it("clears custom validity from disabled registered inputs when the group becomes valid", async () => {
       const validate = jest.fn((value: unknown) =>

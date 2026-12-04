@@ -5,6 +5,7 @@ export default createModule(
   `"use client";
 
 import * as React from "react";
+import { CheckboxGroupContext } from "../../../checkbox-group/CheckboxGroupContext";
 import { DirectionContext } from "../../../internals/direction-context/DirectionContext";
 import { FormContext } from "../../../internals/form-context/FormContext";
 import { NativeFormContext } from "../../../internals/form-context/NativeFormContext.native";
@@ -25,6 +26,7 @@ import { NativeOverlayFocusContext } from "../focus/NativeOverlayFocusContext.na
 import { PopupTreeContext, PopupTreeNode, usePopupParentNodeId } from "../tree/PopupTree";
 
 const portalContexts = [
+  CheckboxGroupContext,
   DirectionContext,
   FormContext,
   NativeFormContext,

@@ -569,6 +569,9 @@ const behaviorGaps = [
 }));
 
 const nativeContracts = {
+  [field]: {
+    "<CheckboxGroup /> › keeps a required checkbox in its source group when a different Form hosts the popup": 1,
+  },
   "radio-hardware-arrows.native.test.tsx": {
     "uses one selection per shifted arrow with generic Android key events enabled": 1,
     "updates Android tab eligibility when a highlighted radio unmounts or the caller overrides it": 1,
