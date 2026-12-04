@@ -49,6 +49,7 @@ jest.mock("react-native", () => {
                   NativeProps: {
                     menuBindings: "Array",
                     filterTrigger: "boolean",
+                    comboboxTabBindings: "Array",
                     menuTabAnchor: "Map",
                     dialogKeyboardMode: "String",
                     popoverTabBindings: "Array",
@@ -92,6 +93,10 @@ jest.mock("react-native", () => {
           if (options.supportedCommands.includes("focusMenuTabTarget")) {
             return {
               focusMenuTabTarget(scope, source, target) {
+                if (mockListTabCommand.getMockImplementation()) {
+                  mockListTabCommand(triggerTags.get(scope), source, target);
+                  return;
+                }
                 if (mockRecordTabCommand("focusMenuTabTarget", [source, target])) return;
                 if (hosts.get(source)?.deref()?.isFocused())
                   focus(target || triggerTags.get(scope));
@@ -116,6 +121,10 @@ jest.mock("react-native", () => {
 let current;
 const mockHostFocus = new WeakMap();
 export const mockCommitFilterKey = jest.fn();
+export const mockListTabCommand = jest.fn();
+export function acceptListTabFocus(host) {
+  mockHostFocus.get(host).call(host);
+}
 export function filterFocusCalls(host) {
   return (mockHostFocus.get(host) ?? host.focus).mock;
 }
@@ -131,6 +140,7 @@ function mockRecordTabCommand(name, args) {
 afterEach(() => {
   current = undefined;
   refs.clear();
+  mockListTabCommand.mockReset();
 });
 
 function renderedText(node) {

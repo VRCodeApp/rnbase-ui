@@ -25,7 +25,7 @@ import { useSelectFilterImpl } from "../filter-root/SelectFilterContext";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
-import { selectContains, selectItemDisabled, selectPopupContains } from "../utils/nativeSelect.native";
+import { selectContains, selectItemDisabled, selectPopupContains, useNativeSelectTabOptions } from "../utils/nativeSelect.native";
 
 import { COMPOSITE_KEYS } from "../../internals/composite/composite";
 import { CompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
@@ -151,6 +151,7 @@ const popupId = resolveRenderedId(componentProps, id ? id + (listElement ? "-pop
 
 const insideToolbar = useToolbarRootContext(true) != null;
 const focusLeftPopup = React.useRef(false);
+useNativeSelectTabOptions(store, finalFocus == null, elementProps.onKeyDown);
 const blurCloseEvent = React.useRef<Event | null>(null);
 React.useLayoutEffect(() => {
   if (open) focusLeftPopup.current = false;
@@ -158,7 +159,7 @@ React.useLayoutEffect(() => {
 React.useLayoutEffect(() => {
   const events = store.context.events;
   function onChange(details: { open: boolean; reason: string; nativeEvent?: Event }) {
-    focusLeftPopup.current = !details.open && details.reason === REASONS.focusOut && details.nativeEvent === blurCloseEvent.current;
+    focusLeftPopup.current = !details.open && details.reason === REASONS.focusOut && (details.nativeEvent === blurCloseEvent.current || !!details.nativeEvent && "menuTabTarget" in details.nativeEvent);
   }
   events.on("openChange", onChange);
   return () => { events.off("openChange", onChange); };

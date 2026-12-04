@@ -150,6 +150,22 @@ public class ComboboxTabTest {
   }
 
   @Test
+  public void virtualOptionsKeepAccessibilityWhileRealPopupControlsTakeTab() throws Exception {
+    registerPopup();
+    var views = new com.facebook.react.views.view.ReactViewManager();
+    views.setRole(one, "option");
+    views.setAccessible(one, true);
+    assertTrue(one.isFocusable());
+    assertConsumedTab(10, 0, two);
+    assertConsumedTab(20, KeyEvent.META_SHIFT_ON, input);
+    views.setRole(two, "option");
+    views.setAccessible(two, true);
+    assertPlatformTab(30, after);
+    assertTrue(one.isFocusable());
+    assertTrue(two.isFocusable());
+  }
+
+  @Test
   public void modifiedTabLeavesTheFocusedEditorAlone() throws Exception {
     registerPopup();
     assertFalse(host.dispatchKeyEvent(tab(10, KeyEvent.ACTION_DOWN, KeyEvent.META_ALT_ON)));

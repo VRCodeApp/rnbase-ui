@@ -12,6 +12,8 @@ import { nativeCompositeOrder } from "../../internals/composite/list/compareNati
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { compareItemEquality, findItemIndex, findSelectionIndex } from "../../internals/itemEquality";
 import { flattenLeafItems, stringifyAsLabel, stringifyAsValue } from "../../internals/resolveValueLabel";
+import { focusNativeMenuTabTarget, nativeHardwareMenuTag, hasNativeMenuTab } from "../../internals/NativeHardwareKeyScope.native";
+import type { NativePortalMenuHardware } from "../../utils/popups/portal/FloatingPortal.native";
 import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
 import { REASONS } from "../../internals/reasons";
 import type { HTMLProps } from "../../internals/types";
@@ -265,10 +267,62 @@ export function suppressNativeSelectOpeningPress(store: SelectStore, event: Reac
     native.pageX === release.pageX && native.pageY === release.pageY;
 }
 
+type TabHandler = React.KeyboardEventHandler<HTMLElement>;
+const tabOptions = new WeakMap<SelectStore, { defaultFocus: boolean; keyDown: TabHandler }>();
+
+export function useNativeSelectTabOptions(store: SelectStore, defaultFocus: boolean, onKeyDown?: TabHandler) {
+  const keyDown = useStableCallback(onKeyDown);
+  useIsoLayoutEffect(() => {
+    if (!hasNativeMenuTab) return;
+    const options = { defaultFocus, keyDown };
+    tabOptions.set(store, options);
+    return () => { if (tabOptions.get(store) === options) tabOptions.delete(store); };
+  }, [store, defaultFocus, keyDown]);
+}
+
+export function useNativeSelectPortalTab(store: SelectStore): NativePortalMenuHardware | undefined {
+  const open = store.useState("open");
+  const anchor = store.useState("triggerElement");
+  const index = store.useState("activeIndex");
+  const item = index == null ? null : store.context.listRef.current[index];
+  if (!hasNativeMenuTab || !open || store.context.filterable || !anchor || !item || selectItemDisabled(item)) return undefined;
+  const tag = nativeHardwareMenuTag(item);
+  const anchorTag = nativeHardwareMenuTag(anchor);
+  if (tag == null || anchorTag == null) return undefined;
+  return {
+    targets: [{ element: item, tag, keys: ["Tab"] }],
+    tabAnchor: { tag: anchorTag, backwardOnly: false },
+    onKeyDown(event, focusedTag) {
+      const destination = (event.nativeEvent as KeyboardEvent & { menuTabTarget?: number }).menuTabTarget;
+      if (event.key !== "Tab" || focusedTag !== tag || destination == null) return event;
+      const options = tabOptions.get(store);
+      const delivered = nativeKeyboardEvent(event, "Tab", item, item);
+      nativeSelectItems.get(item)?.keyDown(delivered);
+      if (isNativeEventPrevented(delivered) || delivered.isPropagationStopped()) return null;
+      if (store.state.popupElement) {
+        const popupEvent = nativeKeyboardEvent(delivered, "Tab", item, store.state.popupElement);
+        options?.keyDown(popupEvent);
+        if (isNativeEventPrevented(popupEvent) || popupEvent.isPropagationStopped()) return null;
+      }
+      const details = createChangeEventDetails(REASONS.focusOut, event.nativeEvent);
+      store.setOpen(false, details);
+      if (!details.isCanceled && options?.defaultFocus) {
+        const move = () => focusNativeMenuTabTarget(anchor, tag, destination);
+        if (!store.select("open")) move();
+        else requestAnimationFrame(() => {
+          if (!store.select("open") && store.state.openChangeReason === REASONS.focusOut) move();
+        });
+      }
+      return null;
+    },
+  };
+}
+
 const nativeSelectItems = new WeakMap<
   Element,
   {
     activate: (event: React.SyntheticEvent) => void;
+    keyDown: TabHandler;
   }
 >();
 export const nativeSelectInputMethod = new WeakMap<SelectStore, string>();
@@ -343,16 +397,18 @@ export function useNativeSelectItemRef(
   id: string | undefined,
   disabled: boolean,
   onActivate: (event: React.SyntheticEvent) => void,
+  onKeyDown?: TabHandler,
 ) {
+  const keyDown = useStableCallback(onKeyDown);
   const activate = useStableCallback(onActivate);
   return React.useCallback(
     (node: HTMLElement | null) => {
       if (node) {
-        nativeSelectItems.set(node, { activate });
+        nativeSelectItems.set(node, { activate, keyDown });
         nativePopupItemMetadata.set(node, { id, disabled });
       }
     },
-    [activate, disabled, id],
+    [activate, disabled, id, keyDown],
   );
 }
 

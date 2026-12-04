@@ -97,7 +97,7 @@ export default definePatch({
       from("react"),
       `
 import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';
-import { hasNativeFilterTrigger, NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
+import { hasNativeFilterTrigger, hasNativeMenuTab, NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
@@ -185,8 +185,10 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
     const render = find("useRenderElement('button', componentProps, $OPTIONS)");
     edits.push(
       requireNode(render.parent(), "trigger return").replace(`const element = ${render.text()};
-  if (!hasNativeFilterTrigger || !store.context.filterable) return element;
-  return <NativeHardwareViewTarget targetRef={triggerRef} keys={[]} filterTrigger={open && !disabled && !readOnly}
+  const tabAnchor = hasNativeMenuTab && !store.context.filterable;
+  const filterTrigger = hasNativeFilterTrigger && store.context.filterable;
+  if (!tabAnchor && !filterTrigger) return element;
+  return <NativeHardwareViewTarget targetRef={triggerRef} keys={[]} menuFocus={tabAnchor} filterTrigger={filterTrigger && open && !disabled && !readOnly}
     onKeyDown={(element?.props as React.HTMLAttributes<HTMLElement> | undefined)?.onKeyDown}
   >{element}</NativeHardwareViewTarget>;`),
     );

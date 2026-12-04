@@ -98,7 +98,7 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
     };
     handlers.onPress?.(event);
     handlers.onClick?.(event as never);
-  });
+  }, elementProps.onKeyDown);
   function getItemButtonProps(props: HTMLProps) {
     const { onClick, ...rest } = getButtonProps(props);
     return {

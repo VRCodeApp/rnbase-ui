@@ -59,6 +59,9 @@ test {
     if (providers.gradleProperty('triggerOrderExchange').isPresent()) {
         systemProperty 'rnbase.triggerOrderExchange', providers.gradleProperty('triggerOrderExchange').get()
     }
+    if (providers.gradleProperty('listTabExchange').isPresent()) {
+        systemProperty 'rnbase.listTabExchange', providers.gradleProperty('listTabExchange').get()
+    }
     if (providers.gradleProperty('navigationTabExchange').isPresent()) {
         systemProperty 'rnbase.navigationTabExchange', providers.gradleProperty('navigationTabExchange').get()
     }

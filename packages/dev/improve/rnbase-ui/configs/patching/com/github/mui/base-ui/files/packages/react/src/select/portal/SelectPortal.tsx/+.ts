@@ -7,6 +7,7 @@ export default definePatch({
     after(
       from("react"),
       `
+import { useNativeSelectPortalTab } from '../utils/nativeSelect.native';
 import { useNativeSelectPortalBridge } from './useNativeSelectPortalBridge.native';
 import type { NativePortalContainer, PortalContextBridge } from '../../utils/popups/portal/NativePortalHost.native';`,
     );
@@ -15,6 +16,7 @@ import type { NativePortalContainer, PortalContextBridge } from '../../utils/pop
       `
   const modal = store.useState('modal');
   const bridge = useNativeSelectPortalBridge();
+  const hardwareMenu = useNativeSelectPortalTab(store);
   const { keepMounted, ...props } = portalProps;`,
     );
     replace(
@@ -23,7 +25,7 @@ import type { NativePortalContainer, PortalContextBridge } from '../../utils/pop
     );
     replace(
       "<FloatingPortal ref={forwardedRef} {...portalProps} />",
-      "<FloatingPortal ref={forwardedRef} {...props} store={store} hidden={!mounted} modal={modal && mounted} bridge={bridge} />",
+      "<FloatingPortal ref={forwardedRef} {...props} store={store} hidden={!mounted} modal={modal && mounted} bridge={bridge} hardwareMenu={hardwareMenu} />",
     );
     edits.push(
       requireNode(property("container").field("type"), "type").replace(
