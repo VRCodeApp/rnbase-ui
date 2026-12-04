@@ -135,18 +135,8 @@ for (const [name, component] of Object.entries({ Combobox, Menu, Select })) {
         mouse = undefined;
         boundaryChanges = 0;
       },
-      withListPointer(
-        callback: (context: { onTestFinished(fn: () => void): void }) => Promise<void>,
-      ) {
-        return async () => {
-          const cleanup: Array<() => void> = [];
-          try {
-            await callback({ onTestFinished: (fn) => cleanup.push(fn) });
-            expect(boundaryChanges).toBeGreaterThan(0);
-          } finally {
-            for (const fn of cleanup) fn();
-          }
-        };
+      verifyListPointer() {
+        expect(boundaryChanges).toBeGreaterThan(0);
       },
       listScrollOffset(node: HostNode) {
         expect(node === viewport).toBe(true);

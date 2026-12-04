@@ -1,0 +1,112 @@
+{
+  "simulator": "iPhone 17e, iOS 27.2",
+  "application": "dev.improve.rnbase.fabric21dff9",
+  "identity": {
+    "commit": "fc496ff8b8954ccefb15c9ee75ae3290c29ddaac",
+    "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "fabric": true,
+    "bundleSha256": "39e7b58d9351fa6740248db8ad534e44f00c235c922a84cfd5fc9cde5f8bc303",
+    "sourceMapSha256": "9c8d7a6c7e1bcfab78e3b8afc089d2a74fd0c4fe2f66340d97741fd77c8727eb",
+    "fixtureSha256": "3ae5ecdfebfbe28af8ae3eb1080790532bed2734b989f97774585f52676f6e16",
+    "packages": {
+      "react": {
+        "archiveSha256": "02a7f0b5e61c3cfc8e2d99837f1e6e56192226bc966e7e6725bcd67aa410f708",
+        "verifiedRegularFiles": 7546,
+        "metroMatchedNativeModules": 385,
+        "publicNativeExports": {
+          "@rnbase-ui/react/menu": "dist/native/@exports/menu/index.js",
+          "@rnbase-ui/react/select": "dist/native/@exports/select/index.js",
+          "@rnbase-ui/react/combobox": "dist/native/@exports/combobox/index.js",
+          "@rnbase-ui/react/host": "dist/native/@exports/host/index.js",
+          "@rnbase-ui/react/button": "dist/native/@exports/button/index.js"
+        }
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 41,
+        "publicNativeExports": {
+          "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+          "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+          "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+          "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+          "@rnbase-ui/utils/empty": "dist/native/empty.js",
+          "@rnbase-ui/utils/usePreviousValue": "dist/native/usePreviousValue.js",
+          "@rnbase-ui/utils/useValueAsRef": "dist/native/useValueAsRef.js",
+          "@rnbase-ui/utils/useOnFirstRender": "dist/native/useOnFirstRender.js",
+          "@rnbase-ui/utils/stringifyLocale": "dist/native/stringifyLocale.js",
+          "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+          "@rnbase-ui/utils/safeReact": "dist/native/safeReact.js",
+          "@rnbase-ui/utils/warn": "dist/native/warn.js",
+          "@rnbase-ui/utils/platform": "dist/native/platform/index.js",
+          "@rnbase-ui/utils/fastHooks": "dist/native/fastHooks.js",
+          "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+          "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+          "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+          "@rnbase-ui/utils/error": "dist/native/error.js",
+          "@rnbase-ui/utils/useAnimationFrame": "dist/native/useAnimationFrame.native.js",
+          "@rnbase-ui/utils/inertValue": "dist/native/inertValue.js",
+          "@rnbase-ui/utils/store": "dist/native/store/index.js",
+          "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+          "@rnbase-ui/utils/owner": "dist/native/owner.js",
+          "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+          "@rnbase-ui/utils/areArraysEqual": "dist/native/areArraysEqual.js",
+          "@rnbase-ui/utils/useId": "dist/native/useId.js",
+          "@rnbase-ui/utils/hydration": "dist/native/hydration.js",
+          "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+          "@rnbase-ui/utils/useEnhancedClickHandler": "dist/native/useEnhancedClickHandler.js"
+        }
+      }
+    }
+  },
+  "routes": [
+    {
+      "family": "Menu",
+      "buttonBounds": {
+        "x": 262,
+        "y": 167,
+        "width": 108,
+        "height": 48
+      },
+      "outsideCounts": [0, 1, 1, 2],
+      "changes": [
+        [true, "trigger-press"],
+        [false, "outside-press"]
+      ]
+    },
+    {
+      "family": "Select",
+      "buttonBounds": {
+        "x": 262,
+        "y": 167,
+        "width": 108,
+        "height": 48
+      },
+      "outsideCounts": [0, 1, 1, 2],
+      "changes": [
+        [true, "trigger-press"],
+        [false, "outside-press"]
+      ]
+    },
+    {
+      "family": "Combobox",
+      "buttonBounds": {
+        "x": 262,
+        "y": 167,
+        "width": 108,
+        "height": 48
+      },
+      "outsideCounts": [0, 1, 2, 3],
+      "changes": [
+        [true, "input-press"],
+        [false, "outside-press"]
+      ]
+    }
+  ],
+  "restoredSha256": {
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  }
+}

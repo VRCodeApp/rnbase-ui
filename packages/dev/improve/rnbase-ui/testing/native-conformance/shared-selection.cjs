@@ -590,6 +590,24 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   addCases(
     {
       ...registration,
+      nativeFile: "shared-list-outside.native.test.tsx",
+      resolveFixtureTitle: (title) =>
+        title.replace(
+          "$modal",
+          part === "Combobox"
+            ? "that reaches the page underneath"
+            : "that the page underneath does not receive",
+        ),
+      remaining:
+        "The mounted native popup closes after a delivered press at the outside button. On iPhone Fabric a touch at that button activated the nonmodal Combobox underlay and left the modal Menu and Select underlays untouched. Physical mouse delivery and browser hit testing remain open.",
+    },
+    "Popup list conformance › dismissal",
+    ["closes on a real outside click $modal"],
+  );
+
+  addCases(
+    {
+      ...registration,
       remaining:
         "The mounted trigger and item receive secondary mouse down, up and the Android pointer-backed compatibility click. Physical mouse delivery, Android responder synthesis and browser context-menu dispatch remain open.",
     },

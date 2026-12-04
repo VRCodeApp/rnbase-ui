@@ -1219,6 +1219,18 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
   if (listRefs) listRefs.focusCalls = components.listFocusCalls;
   const focusPropsFixture = helper === "popupFocusPropsTests" ? { current: null } : undefined;
   const bindings = {
+    resetBrowserPointer: () => {},
+    withListPointer(callback) {
+      return async () => {
+        const cleanup = [];
+        try {
+          await callback({ onTestFinished: (fn) => cleanup.push(fn) });
+          components.verifyListPointer?.();
+        } finally {
+          for (const fn of cleanup) fn();
+        }
+      };
+    },
     React,
     View,
     Text,

@@ -11,18 +11,19 @@ import {
 } from "#overlay-fixture";
 import { registerSharedHelper } from "#shared-upstream";
 
-function outsideSurface(modal: boolean) {
-  const hidden = { includeHiddenElements: true };
-  if (!modal) return screen.getByTestId("outside-surface", hidden);
-  const popup = screen.getByTestId("popup", hidden);
-  let positioner: typeof popup | null = popup;
-  while (positioner && !internalBackdropBeside(positioner)) positioner = positioner.parent;
-  if (!positioner) throw new Error("The open modal list has no mounted backdrop");
-  return internalBackdropPressTarget(positioner);
+function mountedBackdrop() {
+  const popup = screen.getByTestId("popup", { includeHiddenElements: true });
+  let owner: typeof popup | null = popup;
+  while (owner && !internalBackdropBeside(owner)) owner = owner.parent;
+  if (!owner || internalBackdropBeside(owner)?.props.pointerEvents === "none") return null;
+  return internalBackdropPressTarget(owner);
 }
 
 async function pressListOutside(modal: boolean) {
-  const surface = outsideSurface(modal);
+  const surface = modal
+    ? mountedBackdrop()
+    : screen.getByTestId("outside-surface", { includeHiddenElements: true });
+  if (!surface) throw new Error("The open modal list has no mounted backdrop");
   const mouse = { pointerId: 3, pointerType: "mouse", button: 0, isPrimary: true };
   await deliverPressEvent(surface, "PointerDown", { ...mouse, type: "pointerdown", buttons: 1 });
   await deliverPressEvent(surface, "PointerUp", { ...mouse, type: "pointerup", buttons: 0 });
@@ -33,6 +34,20 @@ async function pressListOutside(modal: boolean) {
   }
 }
 
+type Target = ReturnType<typeof screen.getByTestId>;
+
+async function clickAtButton(button: Target, options: { force: boolean }) {
+  expect(options.force).toBe(true);
+  const target = mountedBackdrop() ?? button;
+  const mouse = { pointerId: 1, pointerType: "mouse", button: 0, isPrimary: true };
+  await deliverPressEvent(target, "PointerDown", { ...mouse, type: "pointerdown", buttons: 1 });
+  await deliverPressEvent(target, "PointerUp", { ...mouse, type: "pointerup", buttons: 0 });
+  await deliverPressEvent(target, "Click", { ...mouse, type: "click", buttons: 0, detail: 1 });
+  await fireEvent.press(target, {
+    nativeEvent: { ...mouse, type: "responderRelease", buttons: 0 },
+  });
+}
+
 const components = { Combobox, Menu, Select };
 for (const name of ["Combobox", "Menu", "Select"] as const) {
   registerSharedHelper(
@@ -41,6 +56,7 @@ for (const name of ["Combobox", "Menu", "Select"] as const) {
     {
       [name]: components[name],
       pressListOutside,
+      listPointer: { click: clickAtButton },
       wrapList: (node: React.ReactNode) => <PortalHost testID="outside-surface">{node}</PortalHost>,
     },
     {

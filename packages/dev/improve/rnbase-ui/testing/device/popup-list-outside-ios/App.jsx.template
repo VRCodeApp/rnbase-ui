@@ -1,0 +1,118 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Select } from "@rnbase-ui/react/select";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const names = ["Menu", "Select", "Combobox"];
+const items = Array.from({ length: 12 }, (_, index) => "Item " + index);
+const triggerStyle = {
+  width: 140,
+  height: 48,
+  backgroundColor: "#daeaff",
+  justifyContent: "center",
+};
+const popupStyle = { width: 152, backgroundColor: "#eef3fb" };
+const itemStyle = { height: 30, justifyContent: "center" };
+const log = (data) => console.log("LIST_OUTSIDE " + JSON.stringify(data));
+
+function Popup({ name, onOpenChange }) {
+  const Part = { Menu, Select, Combobox }[name];
+  const listItem = (value) => (
+    <Part.Item key={value} {...(name === "Menu" ? {} : { value })} style={itemStyle}>
+      {name === "Select" ? <Select.ItemText>{value}</Select.ItemText> : <Text>{value}</Text>}
+    </Part.Item>
+  );
+  return (
+    <Part.Root {...(name === "Combobox" ? { items } : {})} onOpenChange={onOpenChange}>
+      {name === "Combobox" ? (
+        <Combobox.Input
+          aria-label="Open Combobox"
+          placeholder="Open Combobox"
+          testID="trigger"
+          style={triggerStyle}
+        />
+      ) : (
+        <Part.Trigger accessibilityLabel={"Open " + name} testID="trigger" style={triggerStyle}>
+          <Text>Open {name}</Text>
+        </Part.Trigger>
+      )}
+      <Part.Portal>
+        <Part.Positioner {...(name === "Select" ? { alignItemWithTrigger: false } : {})}>
+          <Part.Popup testID="popup" style={popupStyle}>
+            <Part.List testID="scroller" style={{ height: 100 }}>
+              {name === "Combobox" ? listItem : items.map(listItem)}
+            </Part.List>
+          </Part.Popup>
+        </Part.Positioner>
+      </Part.Portal>
+    </Part.Root>
+  );
+}
+export default function App() {
+  const [route, setRoute] = React.useState(0);
+  const [opens, setOpens] = React.useState(0);
+  const [closes, setCloses] = React.useState(0);
+  const [outside, setOutside] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const name = names[route];
+  React.useEffect(() => {
+    log({
+      event: "runtime",
+      fabric: Boolean(global.nativeFabricUIManager),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  const next = () => {
+    setRoute((route + 1) % names.length);
+    setOpen(false);
+    setOpens(0);
+    setCloses(0);
+    setOutside(0);
+  };
+  React.useEffect(() => {
+    log({ name, open, opens, closes, outside });
+  }, [name, open, opens, closes, outside]);
+  return (
+    <PortalHost style={{ flex: 1, backgroundColor: "white" }}>
+      <View style={{ paddingTop: 86, paddingHorizontal: 20 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Next case"
+          onPress={next}
+          style={{ width: 115, height: 40 }}
+        >
+          <Text>Next case</Text>
+        </Pressable>
+        <Text>
+          {name} {open ? "open" : "closed"} · {opens} opens · {closes} closes · {outside} outside
+        </Text>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 24 }}>
+          <Popup
+            key={name}
+            name={name}
+            onOpenChange={(value, details) => {
+              log({ name, event: "open-change", value, reason: details.reason });
+              setOpen(value);
+              if (value) setOpens((count) => count + 1);
+              else setCloses((count) => count + 1);
+            }}
+          />
+          <Button
+            testID="after"
+            accessibilityLabel="After"
+            style={{ width: 108, height: 48, justifyContent: "center", backgroundColor: "#ffdfa8" }}
+            onClick={() => {
+              log({ name, event: "outside-click" });
+              setOutside((count) => count + 1);
+            }}
+          >
+            <Text>After</Text>
+          </Button>
+        </View>
+      </View>
+    </PortalHost>
+  );
+}
