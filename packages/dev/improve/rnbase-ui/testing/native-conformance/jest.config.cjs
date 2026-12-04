@@ -6,9 +6,15 @@ module.exports = {
   testTimeout: 30_000,
   testResultsProcessor: require.resolve("#jest-results"),
   rootDir: __dirname,
-  testPathIgnorePatterns: process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE
-    ? ["/node_modules/"]
-    : ["/node_modules/", "/toolbar-focus-window\\.native\\.test\\.tsx$"],
+  testPathIgnorePatterns: [
+    "/node_modules/",
+    ...(process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE
+      ? []
+      : ["/toolbar-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_POPUP_SCROLL_EXCHANGE
+      ? []
+      : ["/popup-list-scroll-window\\.native\\.test\\.tsx$"]),
+  ],
   testMatch: [
     "<rootDir>/*.native.test.tsx",
     ...(process.env.RNBASE_CONFORMANCE_GENERATED
