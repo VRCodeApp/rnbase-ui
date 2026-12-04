@@ -1,0 +1,70 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { Accordion } from "@rnbase-ui/react/accordion";
+import { Collapsible } from "@rnbase-ui/react/collapsible";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const scenarios = ["accordion", "accordion-view", "collapsible", "disabled", "pressable"];
+const buttonStyle = { padding: 12, backgroundColor: "#ddd", marginVertical: 10 };
+function report(event, fields) {
+  console.log("DISCLOSURE " + JSON.stringify({ event, ...fields }));
+}
+
+function Trial({ step, next }) {
+  const scenario = scenarios[step];
+  const panel = React.useRef(null);
+  const changes = React.useRef([]);
+  const presses = React.useRef(0);
+  const expanded = React.useRef(false);
+  const panelRef = React.useCallback(host => { panel.current = host; }, []);
+  const change = open => { changes.current.push(open); };
+  const triggerProps = {
+    testID: "trigger",
+    accessibilityLabel: "Trigger",
+    style: state => { expanded.current = state.open; return buttonStyle; },
+  };
+  React.useEffect(() => {
+    const timer = setInterval(() => report("sample", {
+      step, scenario, changes: changes.current, expanded: expanded.current,
+      mounted: panel.current != null, presses: presses.current,
+    }), 150);
+    report("ready", { step, scenario, fabric: !!globalThis.nativeFabricUIManager,
+      hermes: !!globalThis.HermesInternal, scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+    return () => clearInterval(timer);
+  }, [scenario, step]);
+  const label = <Text>Trigger</Text>;
+  const content = <Text testID="panel-content">This is panel content</Text>;
+  return <View style={{ flex: 1, paddingTop: 112, paddingHorizontal: 36, backgroundColor: "white" }}>
+    {scenario === "pressable" ?
+      <Pressable testID="trigger" accessibilityLabel="Trigger" accessibilityRole="button"
+        style={buttonStyle} onPress={() => { presses.current++; }}>{label}</Pressable> :
+      scenario.startsWith("accordion") ?
+        <Accordion.Root>
+          <Accordion.Item onOpenChange={change}>
+            <Accordion.Header>
+              <Accordion.Trigger {...triggerProps} nativeButton={scenario === "accordion"}
+                render={scenario === "accordion-view" ? <View /> : undefined}>{label}</Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel ref={panelRef} testID="panel">{content}</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion.Root> :
+        <Collapsible.Root disabled={scenario === "disabled"} onOpenChange={change}>
+          <Collapsible.Trigger {...triggerProps}>{label}</Collapsible.Trigger>
+          <Collapsible.Panel ref={panelRef} testID="panel">{content}</Collapsible.Panel>
+        </Collapsible.Root>}
+    <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={{ position: "absolute", left: 20, top: 520, width: 180, height: 60, backgroundColor: "#eee" }}
+      onTouchEnd={next}><Text>Next trial</Text></View>
+  </View>;
+}
+
+export default function App() {
+  const [step, setStep] = React.useState(0);
+  const [active, setActive] = React.useState(false);
+  React.useEffect(() => { if (!active) report("start", { step }); }, [active, step]);
+  if (!active) return <Pressable testID="start" accessibilityRole="button" accessibilityLabel="Start"
+    style={{ ...buttonStyle, marginTop: 112 }} onPress={() => setActive(true)}><Text>Start</Text></Pressable>;
+  return <PortalHost><Trial key={step} step={step} next={() => {
+    setStep((step + 1) % scenarios.length); setActive(false);
+  }} /></PortalHost>;
+}

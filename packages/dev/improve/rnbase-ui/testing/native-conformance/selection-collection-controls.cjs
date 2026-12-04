@@ -143,6 +143,17 @@ const behaviorResiduals = [
   },
 ];
 
+const disclosureKeyResult =
+  "In an Android Activity, Tab from the preceding button reached the trigger. Enter and Space each emitted one click on release. Passing those events to the packed component opened and closed its panel. On iPhone with Full Keyboard Access the trigger held UIKit focus after Tab. Enter and Space left it closed. Installed Android key delivery remains open.";
+const disclosureKeyboardResiduals = {
+  "<Accordion.Root /> › keyboard interactions › key: $key toggles the Accordion open state with $triggerKind triggers":
+    disclosureKeyResult,
+  "<Accordion.Root /> › keyboard activation timing › opens and closes on Space keyup when rendering $triggerKind triggers":
+    "Both stock Android trigger variants emitted zero clicks on Space down and one on release. Each packed item reported true, then false exactly once. Both iPhone variants held UIKit focus and responded to touch. Space produced zero changes. Installed Android delivery remains open.",
+  "<Collapsible.Root /> › keyboard interactions › key: $key should toggle the Collapsible":
+    disclosureKeyResult,
+};
+
 function register(path, predicates, options = {}) {
   const source = readSource(join(upstreamReact, "src", path));
   const tests = findAll(source, isTest);
@@ -182,7 +193,8 @@ function register(path, predicates, options = {}) {
         title.includes("toolbar items can"))
     ) {
       remaining.push(
-        "The native renderer exercises key dispatch and the composite highlight. System focus delivery and tab traversal require a device.",
+        disclosureKeyboardResiduals[title] ??
+          "The native renderer exercises key dispatch and the composite highlight. System focus delivery and tab traversal require a device.",
       );
     }
     if (
@@ -509,7 +521,7 @@ const disclosureCases = {
     "<Collapsible.Root /> › state callbacks › passes state to className and style callbacks":
       "Native callbacks see the open and closed state and apply their opacity to each host. DOM class membership has no equivalent on a core React Native host.",
     "<Collapsible.Root /> › keyboard interactions › key: $key does not toggle or call onOpenChange when disabled":
-      "Both Enter and Space payloads are delivered to the disabled trigger. Its focusable flag excludes it from native eligibility; actual system Tab traversal and key delivery require a device.",
+      "A mounted Android window skipped the disabled trigger on Tab and activated the following button on Enter and Space release. The packed Collapsible stayed closed with zero callbacks. On iPhone the disabled trigger kept UIKit focus after Tab and remained closed through keys and touch. Installed Android key delivery remains open.",
   },
   "collapsible/trigger/CollapsibleTrigger.test.tsx": {
     "<Collapsible.Trigger /> › renders the disabled attribute when disabled": null,
@@ -696,6 +708,9 @@ module.exports = {
   behaviorCases,
   dedicatedCases,
   nativeContracts: {
+    "disclosure-keyboard-fabric.native.test.tsx": {
+      "routes the stock Android activation click to the %s disclosure or the next button": 4,
+    },
     "tabs-indicator.native.test.tsx": {
       [indicatorTitle(
         "refreshes the opposite edge when clearing a translation shrinks the native overflow",

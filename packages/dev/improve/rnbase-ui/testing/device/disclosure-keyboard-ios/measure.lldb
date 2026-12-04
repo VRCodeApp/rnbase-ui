@@ -1,0 +1,8 @@
+thread select 1
+expression -l objc++ -- @import UIKit;
+expression -l objc++ -- UIWindowScene *$scene = nil; for (UIScene *s in UIApplication.sharedApplication.connectedScenes) { if ([s isKindOfClass:UIWindowScene.class] && [(UIWindowScene *)s keyWindow]) { $scene=(UIWindowScene *)s; break; } }
+expression -l objc++ -- UIWindow *$window=$scene.keyWindow; UIView *$trigger=nil; UIView *$panel=nil; NSMutableArray *$stack=[NSMutableArray arrayWithObject:$window]; while ($stack.count) { UIView *v=$stack.lastObject; [$stack removeLastObject]; if ([v.accessibilityIdentifier isEqual:@"trigger"]) $trigger=v; if ([v.accessibilityIdentifier isEqual:@"panel-content"]) $panel=v; [$stack addObjectsFromArray:v.subviews]; }
+expression -l objc++ -- NSObject *$item=(NSObject *)$scene.focusSystem.focusedItem; UIView *$focus=[$item isKindOfClass:UIView.class]?(UIView *)$item:nil; while ($focus && !$focus.accessibilityIdentifier.length) $focus=$focus.superview;
+expression -l objc++ -- CGRect $rect=$panel?[$panel convertRect:$panel.bounds toView:$window]:CGRectZero; BOOL $visible=$panel && !CGRectIsEmpty(CGRectIntersection($rect,$window.bounds)); for(UIView *v=$panel; v; v=v.superview) { if (v.hidden || v.alpha<=0) $visible=NO; }
+expression -l objc++ -O -- [NSString stringWithFormat:@"DISCLOSURE_STATE|%d|%@|%@|%@|%d|%d|%d|%d", (int)($scene.focusSystem!=nil), $trigger?NSStringFromClass($trigger.class):@"none", $focus.accessibilityIdentifier?:@"none", $item?NSStringFromClass($item.class):@"none", (int)($panel!=nil), (int)$visible, (int)(($trigger.accessibilityTraits & UIAccessibilityTraitButton)!=0), (int)(($trigger.accessibilityTraits & UIAccessibilityTraitNotEnabled)!=0)]
+process detach

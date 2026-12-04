@@ -186,3 +186,22 @@ RadioGroup line 819 has four cases. In three, two radios are enabled and Android
 The React archive at `326ce28c` passed all four cases. The modified arrows produced zero scoped key events. With only one enabled radio the Activity emitted one ArrowDown on its registered scope. The packed renderer delivered that event, issued zero focus commands, and kept both radios unchecked through the observed focus transitions. The change callback remained silent. The companion renderer cases also send the modifier payloads directly and check default prevention.
 
 Allowing any modifier through the scope broke all three modifier cases. Removing the forward Tab filter landed on the second enabled radio. Selecting on refocus checked the first radio in all four cases. Each control used an independently modified archive. The Android exchange uses a Robolectric API 35 Activity. Installed Android input delivery remains open.
+
+## Accordion and Collapsible activation
+
+The packed ReactFabric renderer captures the mounted View hierarchy, tags, focusability, roles and accessibility state for both Accordion trigger shapes and for an enabled and disabled Collapsible. A Robolectric API 35 Activity mounts stock ReactViewGroups with those properties. It gives the preceding button input focus and sends Tab down and up through the window. The enabled trigger receives focus. The disabled trigger is skipped in favor of the following button. The Accordion header stays an Android accessibility heading while its trigger receives keyboard focus.
+
+Two Enter presses and two Space presses per route emitted no click on key down and one click at the focused tag on key up. The renderer replays the captured events against the same public components. Each enabled panel mounts, unmounts, mounts and unmounts, emitting exactly the corresponding four changes. In the disabled case, the following button receives all four clicks while the panel stays closed. This joins the window's actual key dispatch and default click payloads to the JavaScript Fabric renderer. Installed Android input delivery for these disclosures remains unmeasured. [Android Activity](src/test/java/com/rnbaseui/keyboard/DisclosureKeyboardTest.java) · [ReactFabric test](../disclosure-keyboard-fabric.native.test.tsx) · [iPhone observations](../../device/disclosure-keyboard-ios/README.md)
+
+Three independently altered event recordings failed the corresponding renderer test. They moved the first Space click to key down, duplicated a release click, and reported the preceding button as the disabled trial’s Tab destination. Setting the header’s Android `accessible` flag to true also failed both Accordion Activity cases because Tab focused the heading.
+
+Use the dependency and archive locator arguments from the Gradle example above. From the native conformance directory, set `RNBASE_DISCLOSURE_EXCHANGE` to a new directory and use the same packed React and Utils archives for both Jest runs. Provide `SELECT_PACKAGE_STAGE` (the standalone package directory containing node_modules), `SELECT_PEER_ROOT` (the workspace npm/@rnbase-ui directory), and `SELECT_PACKAGE_RESOLUTION` (a writable log file).
+
+```sh
+node __run.cjs --resolver "$PWD/select-aligned-packed-resolver.cjs" --testPathPattern=disclosure-keyboard-fabric
+gradle --offline -p android-focus-scope test --tests '*DisclosureKeyboardTest' \
+  -PrnbaseTarball="$react_tarball" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir" \
+  -PdisclosureExchange="$RNBASE_DISCLOSURE_EXCHANGE"
+RNBASE_DISCLOSURE_PHASE=verify node __run.cjs --resolver "$PWD/select-aligned-packed-resolver.cjs" --testPathPattern=disclosure-keyboard-fabric
+```

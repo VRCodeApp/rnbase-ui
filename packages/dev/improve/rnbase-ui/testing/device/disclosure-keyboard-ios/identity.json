@@ -1,0 +1,204 @@
+{
+  "simulator": "iPhone 17e",
+  "iOS": "27.2",
+  "reactNative": "0.88.1",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "runs": {
+    "baseline": {
+      "sourceCommit": "c93c2dc7b420d56be851380952f795bc008f7d55",
+      "fixtureSha256": "cc23692ec48689e650392937e6ee76fd716e0108291e31725b86c7183cc4aff0",
+      "bundleSha256": "3f514e24cc2690d33e37b39e0c5cb5d952f841d205c3887bfd8294ec2ae8bc33",
+      "mapSha256": "bb334acbea82e4cd5f12ff9c84d9d8e841c4152fc6b5c8ff60884309aa5a8a45",
+      "packages": {
+        "react": {
+          "archiveSha256": "bf8088bf4642b296a4a672dd66f2d9c992be14e9c7ed5ae4addec792ab196049",
+          "verifiedRegularFiles": 7559,
+          "metroMatchedNativeModules": 69,
+          "publicNativeExports": {
+            "@rnbase-ui/react/accordion": "dist/native/@exports/accordion/index.js",
+            "@rnbase-ui/react/collapsible": "dist/native/@exports/collapsible/index.js",
+            "@rnbase-ui/react/host": "dist/native/@exports/host/index.js"
+          }
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 15,
+          "publicNativeExports": {
+            "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+            "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+            "@rnbase-ui/utils/empty": "dist/native/empty.js",
+            "@rnbase-ui/utils/warn": "dist/native/warn.js",
+            "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+            "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+            "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+            "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+            "@rnbase-ui/utils/useId": "dist/native/useId.js",
+            "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+            "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js"
+          }
+        }
+      },
+      "restoredSha256": {
+        "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+        "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+        "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+        "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+      },
+      "fabric": true,
+      "hermes": true,
+      "fullKeyboardAccess": true,
+      "commands": {
+        "Move forward": "⇥",
+        "Activate": "Space"
+      },
+      "treeAfterStart": [
+        "@e2 [text] \"￼\"",
+        "@e2 [text] \"￼\"",
+        "@e2 [button] \"Trigger\"",
+        "@e2 [button] \"Trigger\" [disabled]",
+        "@e2 [button] \"Trigger\""
+      ],
+      "systemPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "8dcf8b17f6f56bec85741ba3de4c4fd6ab7ad62298b7cd91980c2e336aa0de8c",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "9043ae9a79075c49312895a9874c997077ed39ff3ad48172ce351c2f9f06fc57",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      }
+    },
+    "repair": {
+      "sourceCommit": "0872b49eb3e5ae48262c8a03df72ccc4aa9d5950",
+      "fixtureSha256": "cc23692ec48689e650392937e6ee76fd716e0108291e31725b86c7183cc4aff0",
+      "bundleSha256": "8de8d1e7a506f99ec870fd0f3ff74260de4d1c487f071e085eb46da1a75959eb",
+      "mapSha256": "8ff403df8239c39f54e3ed71df0f28908a35b21d9dd26bd5ea2a5106a8b864dc",
+      "packages": {
+        "react": {
+          "archiveSha256": "5f147c371699db99700d978302835edbc385629d99336c69e207356fcb59a11c",
+          "verifiedRegularFiles": 7562,
+          "metroMatchedNativeModules": 69,
+          "publicNativeExports": {
+            "@rnbase-ui/react/accordion": "dist/native/@exports/accordion/index.js",
+            "@rnbase-ui/react/collapsible": "dist/native/@exports/collapsible/index.js",
+            "@rnbase-ui/react/host": "dist/native/@exports/host/index.js"
+          }
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 15,
+          "publicNativeExports": {
+            "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+            "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+            "@rnbase-ui/utils/warn": "dist/native/warn.js",
+            "@rnbase-ui/utils/empty": "dist/native/empty.js",
+            "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+            "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+            "@rnbase-ui/utils/useId": "dist/native/useId.js",
+            "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+            "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+            "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+            "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js"
+          }
+        }
+      },
+      "restoredSha256": {
+        "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+        "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+        "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+        "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+      },
+      "fabric": true,
+      "hermes": true,
+      "fullKeyboardAccess": true,
+      "commands": {
+        "Move forward": "⇥",
+        "Activate": "Space"
+      },
+      "treeAfterStart": [
+        {
+          "kind": "button",
+          "identifier": "trigger",
+          "label": "Trigger",
+          "enabled": true,
+          "hittable": true,
+          "rect": {
+            "x": 36,
+            "y": 122,
+            "width": 318,
+            "height": 41
+          }
+        },
+        {
+          "kind": "button",
+          "identifier": "trigger",
+          "label": "Trigger",
+          "enabled": true,
+          "hittable": true,
+          "rect": {
+            "x": 36,
+            "y": 122,
+            "width": 318,
+            "height": 41
+          }
+        },
+        {
+          "kind": "button",
+          "identifier": "trigger",
+          "label": "Trigger",
+          "enabled": true,
+          "hittable": true,
+          "rect": {
+            "x": 36,
+            "y": 122,
+            "width": 318,
+            "height": 41
+          }
+        },
+        {
+          "kind": "button",
+          "identifier": "trigger",
+          "label": "Trigger",
+          "enabled": false,
+          "hittable": false,
+          "rect": {
+            "x": 36,
+            "y": 122,
+            "width": 318,
+            "height": 41
+          }
+        },
+        {
+          "kind": "button",
+          "identifier": "trigger",
+          "label": "Trigger",
+          "enabled": true,
+          "hittable": true,
+          "rect": {
+            "x": 36,
+            "y": 122,
+            "width": 318,
+            "height": 41
+          }
+        }
+      ],
+      "systemPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "8dcf8b17f6f56bec85741ba3de4c4fd6ab7ad62298b7cd91980c2e336aa0de8c",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "9043ae9a79075c49312895a9874c997077ed39ff3ad48172ce351c2f9f06fc57",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      }
+    }
+  },
+  "probeSha256": {
+    "measure.lldb": "301063b2a6f18a581ed755e32770500eaf675c9f1b1d52836964b01ae0627def",
+    "key-edge.py": "c933c98cf9f8ed80a3b5df35f8ce1e448434e44c4ac7bea21a61ef970792b368"
+  }
+}
