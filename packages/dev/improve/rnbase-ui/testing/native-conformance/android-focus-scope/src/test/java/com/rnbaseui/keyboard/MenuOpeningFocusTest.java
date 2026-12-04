@@ -17,6 +17,7 @@ import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.ReactContext;
+import com.facebook.react.bridge.UIManager;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
@@ -59,10 +60,15 @@ public class MenuOpeningFocusTest {
     @Implementation protected static EventDispatcher getEventDispatcherForReactTag(ReactContext context, int tag) {
       return AndroidMenuTabBridgeTest.EventBridge.getEventDispatcherForReactTag(context, tag);
     }
+
+    @Implementation protected static UIManager getUIManagerForReactTag(ReactContext context, int tag) {
+      return null;
+    }
   }
 
   private ReactViewManager views;
   private RnbaseHardwareKeyScopeManager scopes;
+  private RnbaseDisabledFocusManager disabledFocus;
   private final JSResponderHandler responder = new JSResponderHandler();
 
   @Test public void containedEnter() throws Exception { replay("contained-Enter"); }
@@ -73,6 +79,163 @@ public class MenuOpeningFocusTest {
   @Test public void detachedUp() throws Exception { replay("detached-ArrowUp"); }
   @Test public void containedItemEnter() throws Exception { replay("contained-item-Enter"); }
   @Test public void detachedItemEnter() throws Exception { replay("detached-item-Enter"); }
+
+  @Test public void privateListNavigation() throws Exception {
+    String location = System.getProperty("rnbase.listNavigationExchange");
+    Assume.assumeNotNull(location);
+    Path exchange = Path.of(location);
+    List<Path> plans;
+    try (var files = Files.list(exchange)) {
+      plans = files.filter(path -> path.toString().endsWith("-tree.json")).sorted().toList();
+    }
+    assertTrue("Supply the committed private list projections", !plans.isEmpty());
+    var failures = new ArrayList<String>();
+    for (Path plan : plans) {
+      try {
+        JSONObject result = replayList(new JSONObject(Files.readString(plan)));
+        Files.writeString(exchange.resolve(plan.getFileName().toString().replace("-tree.json", "-events.json")),
+            result.toString());
+      } catch (AssertionError | Exception error) {
+        failures.add(plan.getFileName() + " " + error.getMessage());
+      }
+    }
+    assertTrue(String.join("\n", failures), failures.isEmpty());
+  }
+
+  private JSONObject replayList(JSONObject plan) throws Exception {
+    ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
+    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+      @Override public boolean enableImperativeFocus() { return Boolean.getBoolean("rnbase.listStockViewFocus"); }
+      @Override public boolean enableImperativeEvents() { return true; }
+    });
+    views = new ReactViewManager();
+    scopes = new RnbaseHardwareKeyScopeManager();
+    disabledFocus = new RnbaseDisabledFocusManager();
+    try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+      Activity activity = controller.get();
+      DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
+      var app = new BridgeReactContext(activity) {
+        @Override public boolean hasActiveReactInstance() { return true; }
+        @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
+      };
+      var context = new ThemedReactContext(app, activity, "PrivateList", 1);
+      JSONObject initial = plan.getJSONObject("initial");
+      ReactViewGroup root = create(context, initial);
+      var outside = new FrameLayout(activity);
+      outside.setFocusableInTouchMode(true);
+      outside.addView(root);
+      activity.setContentView(outside);
+      mountList(context, root, initial, plan);
+      controller.windowFocusChanged(true);
+      var decor = activity.getWindow().getDecorView();
+      var window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
+      ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
+      var steps = plan.getJSONArray("steps");
+      int start = steps.getJSONObject(0).getInt("from");
+      assertTrue(outside.requestFocus());
+      takeEvents();
+      assertTrue(root.findViewById(start).requestFocus());
+      var result = new JSONObject().put("setup", takeEvents());
+      var measured = new JSONArray();
+      for (int i = 0; i < steps.length(); i++) {
+        JSONObject step = steps.getJSONObject(i);
+        String action = step.getString("action");
+        int from = step.getInt("from");
+        int target = step.getInt("target");
+        assertEquals("sender of " + action, from, focused(decor));
+        JSONArray down = new JSONArray();
+        JSONArray up = new JSONArray();
+        KeyEvent key = switch (action) {
+          case "ArrowDown" -> down(KeyEvent.KEYCODE_DPAD_DOWN);
+          case "ArrowUp" -> down(KeyEvent.KEYCODE_DPAD_UP);
+          case "ArrowRight" -> down(KeyEvent.KEYCODE_DPAD_RIGHT);
+          case "ArrowLeft" -> down(KeyEvent.KEYCODE_DPAD_LEFT);
+          case "Enter" -> down(KeyEvent.KEYCODE_ENTER);
+          default -> null;
+        };
+        if (action.equals("focus")) {
+          assertTrue(root.findViewById(target).requestFocus());
+          down = takeEvents();
+        } else if (key != null) {
+          down = dispatch(window, key);
+        }
+        int held = focused(decor);
+        assertEquals("focus before React commands for " + action, action.equals("focus") ? target : from, held);
+        if (action.equals("Enter")) {
+          assertEquals("Enter down emits no events", 0, down.length());
+          up = dispatch(window, KeyEvent.changeAction(key, KeyEvent.ACTION_UP));
+          assertEquals("One native click on Enter release", 1, up.length());
+          assertEvent(up.getJSONObject(0), "topClick", from);
+        } else if (key != null) {
+          assertEquals("one delivery of " + action, 1, down.length());
+          var payload = down.getJSONObject(0).getJSONObject("payload");
+          assertEquals("native focused tag for " + action, from, payload.getInt("focusedTag"));
+          assertEquals(action, payload.getString("key"));
+        }
+        mountList(context, root, step.getJSONObject("tree"), plan);
+        assertEquals("committing the list does not move focus", held, focused(decor));
+        var commands = step.getJSONArray("commands");
+        for (int j = 0; j < commands.length(); j++) runCommand(root, commands.getJSONObject(j));
+        assertEquals("focus after React commands for " + action, target, focused(decor));
+        var focus = takeEvents();
+        if (key != null && !action.equals("Enter")) {
+          up = dispatch(window, KeyEvent.changeAction(key, KeyEvent.ACTION_UP));
+          assertEquals("no second delivery or focus change on arrow release", 0, up.length());
+        }
+        assertEquals("focus after release of " + action, target, focused(decor));
+        measured.put(new JSONObject().put("before", from).put("held", held).put("after", focused(decor))
+            .put("down", down).put("up", up).put("focus", focus));
+      }
+      return result.put("steps", measured);
+    } finally {
+      takeEvents();
+    }
+  }
+
+  private void mountList(ThemedReactContext context, ReactViewGroup parent, JSONObject node, JSONObject plan)
+      throws Exception {
+    JSONArray children = node.getJSONArray("children");
+    int columns = plan.getInt("columns");
+    for (int i = 0; i < children.length(); i++) {
+      JSONObject child = children.getJSONObject(i);
+      var props = child.getJSONObject("props");
+      String id = props.optString("testID");
+      ReactViewGroup view = parent.findViewById(child.getInt("tag"));
+      if (view == null) {
+        view = create(context, child);
+        parent.addView(view, i);
+      } else if (view instanceof RnbaseHardwareKeyScope) {
+        scopes.updateProperties(view, projectedProps(child));
+      } else if (id.startsWith("item-")) {
+        var selected = props.getJSONObject("accessibilityState").getBoolean("selected");
+        if (view.isSelected() != selected) views.updateProperties(view, projectedProps(child));
+        assertEquals(selected, view.isSelected());
+      }
+      if (id.startsWith("item-")) {
+        int index = Integer.parseInt(id.substring(5));
+        int column = index % columns;
+        int x = (plan.getBoolean("rtl") ? columns - column - 1 : column) * 45;
+        int y = index / columns * 40;
+        view.layout(x, y, x + 42, y + 38);
+        if ("none".equals(props.optString("display"))) view.setVisibility(View.GONE);
+        if (!props.optBoolean("focusable")) {
+          assertTrue("disabled list item remains disabled and cannot click", !view.isEnabled() && !view.isClickable());
+        }
+      } else if (child.getString("name").equals("RnbaseDisabledFocusRegistration")) {
+        view.layout(0, 0, 0, 0);
+      } else if (id.equals("reference")) {
+        view.layout(0, 0, 100, 42);
+      } else {
+        int top = id.equals("floating") ? 45 : 0;
+        view.layout(0, top, 340, 420);
+      }
+      mountList(context, view, child, plan);
+    }
+    if (node.getJSONObject("props").optString("testID").equals("surface")) {
+      parent.layout(0, 0, 340, 420);
+      shadowOf(Looper.getMainLooper()).idle();
+    }
+  }
 
   private void replay(String id) throws Exception {
     String location = System.getProperty("rnbase.menuOpeningExchange");
@@ -182,7 +345,11 @@ public class MenuOpeningFocusTest {
   }
 
   private ReactViewGroup create(ThemedReactContext context, JSONObject node) throws Exception {
-    var manager = node.getString("name").equals("RnbaseHardwareKeyScope") ? scopes : views;
+    var manager = switch (node.getString("name")) {
+      case "RnbaseHardwareKeyScope" -> scopes;
+      case "RnbaseDisabledFocusRegistration" -> disabledFocus;
+      default -> views;
+    };
     return manager.createView(node.getInt("tag"), context, projectedProps(node), null, responder);
   }
 
@@ -198,12 +365,13 @@ public class MenuOpeningFocusTest {
     if (projected.has("accessibilityState")) {
       JSONObject state = projected.getJSONObject("accessibilityState");
       var value = new JavaOnlyMap();
-      for (String name : List.of("disabled", "expanded")) {
+      for (String name : List.of("disabled", "expanded", "selected")) {
         if (state.has(name)) value.putBoolean(name, state.getBoolean(name));
       }
       props.putMap("accessibilityState", value);
     }
     if (projected.has("inputTag")) props.putInt("inputTag", projected.getInt("inputTag"));
+    if (projected.has("targetTag")) props.putInt("targetTag", projected.getInt("targetTag"));
     if (projected.has("menuTabAnchor")) {
       var anchor = projected.getJSONObject("menuTabAnchor");
       props.putMap("menuTabAnchor", JavaOnlyMap.of("tag", anchor.getInt("tag"),
@@ -215,7 +383,9 @@ public class MenuOpeningFocusTest {
       JSONArray specs = projected.getJSONArray("menuBindings");
       for (int i = 0; i < specs.length(); i++) {
         JSONObject spec = specs.getJSONObject(i);
-        bindings.pushMap(JavaOnlyMap.of("tag", spec.getInt("tag"), "keys", keys(spec.getJSONArray("keys"))));
+        var registered = i > 0 && Boolean.getBoolean("rnbase.listNavigationUnbound")
+            ? new JavaOnlyArray() : keys(spec.getJSONArray("keys"));
+        bindings.pushMap(JavaOnlyMap.of("tag", spec.getInt("tag"), "keys", registered));
       }
       props.putArray("menuBindings", bindings);
     }
@@ -262,8 +432,10 @@ public class MenuOpeningFocusTest {
     JSONArray raw = command.getJSONArray("args");
     for (int i = 0; i < raw.length(); i++) args.pushInt(raw.getInt(i));
     ReactViewGroup view = root.findViewById(command.getInt("tag"));
-    if (view instanceof RnbaseHardwareKeyScope) scopes.receiveCommand(view, command.getString("name"), args);
-    else views.receiveCommand(view, command.getString("name"), args);
+    String name = command.getString("name");
+    if (view instanceof RnbaseHardwareKeyScope) scopes.receiveCommand(view, name, args);
+    else if (name.equals("focusTarget")) disabledFocus.receiveCommand(view, name, args);
+    else views.receiveCommand(view, name, args);
     shadowOf(Looper.getMainLooper()).idle();
   }
 

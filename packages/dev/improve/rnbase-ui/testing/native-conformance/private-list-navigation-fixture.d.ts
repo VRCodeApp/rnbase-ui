@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { JSX, SyntheticEvent } from "react";
 
 export interface NavigationFixtureProps {
   initiallyOpen?: boolean;
@@ -32,3 +32,10 @@ export interface NavigationFixtureProps {
 }
 
 export function NavigationFixture(props: NavigationFixtureProps): JSX.Element;
+
+export function WindowNavigationFixture(
+  props: Omit<NavigationFixtureProps, "onNavigate" | "disabledIndices"> & {
+    onNavigate?: (index: number | null, event?: SyntheticEvent) => void;
+    disabledIndices?: number[];
+  },
+): JSX.Element;

@@ -59,6 +59,48 @@ gradle --offline --no-daemon -p "$conformance/android-focus-scope" test \
 run_menu_opening
 ```
 
+## Private list arrow navigation and grid focus
+
+The mounted replay covers 29 declarations and 32 expanded cases from Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`, test blob `50032c6b6f6a7b58f25dd5b9e528c01f367ee878`. The exact upstream titles stay associated with the original renderer tests. Each Android exchange case is registered by source line and, where applicable, RTL setting. [Pinned tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useListNavigation.test.tsx) · [Exact titles and mappings](../selection-private-list.cjs) · [Fabric exchange](../private-list-navigation-window.native.test.tsx)
+
+| Lines                             | Cases | Focus assertions                                                                                                                                                                                                   |
+| --------------------------------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 183, 194, 204, 214, 240           |     5 | Arrow opening selects and focuses the first or last native row. The menu adds no `aria-orientation` on line 183. Subsequent presses move focus and stop at the endpoints.                                          |
+| 266, 291, 732                     |     3 | Opening skips an accessibility-disabled or hidden first row. An explicit disabled index stays skipped. An accessibility-disabled row receives focus on a later arrow when the supplied disabled indices are empty. |
+| 444, 470, 498, 524, 552, 578, 686 |     7 | Both vertical wrap directions, horizontal LTR and RTL movement, and clearing selection when the open reference receives focus.                                                                                     |
+| 898–1049                          |    10 | First enabled option after a click and ArrowDown or an Enter release, disabled-cell skips, same-column movement and wrapping, and row-local wrapping including the last row.                                       |
+| 1197, 1210, 1250, 1296            |     7 | First enabled option, both horizontal directions through the wider grid, and wrapping on its last row in LTR and RTL.                                                                                              |
+
+The packed private hook and the shipped `NativeHardwarePopup` project the committed Fabric tags and list registrations into a Robolectric API 35 Activity. The window dispatches arrows through `ViewRootImpl` while stock React Native 0.88.1 Views hold input focus. Each key reaches the registered source once and leaves the source focused until the command. The window applies the command with the shipped manager, asserts the destination after release, and returns its native key, blur and focus events for Fabric to verify. Native Enter emits one stock click on release. The single pointer opening starts with the original style of renderer click before the Android ArrowDown. The window applies `display: none` from the projected Fabric View to the Android host so the hidden item stays out of focus.
+
+The line 183 control restores the generated list hook from base `169966cf` in the repaired pack. An imperative focus command from Fabric leaves Android focus on the reference when Android's stock View focus flag is disabled. The same command focuses the first row when the flag is enabled. Registered rows now use the existing scope focus command. The hook preserves the host-specific focus method used by `RnbaseDisabledFocusRegistration` for the accessibility-disabled row on line 266. The public Menu keeps its existing focus scheduler. The window uses the scoped key route with generic key events at their default disabled setting and enables React Native's imperative focus events to observe accepted focus transitions.
+
+The exchange passed all 194 arrow presses and 16 Enter presses. The React archive SHA-256 for the restored hook control was `c5263ff6863fc5868a77af6c9c54aa162c77e08190fc68e74988d93447c6c5da`. The repaired React archive was `f389f2b49f9948eea17ba64120f79a042d35a0c6e44bf382f6de60b218a35eb6`. Both used Utils archive `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
+
+Forcing LTR in the packed hook failed lines 552, 578, and the RTL variants of 1210 and 1250. The other 28 cases passed. The LTR control archive was `ad00cb6710683d4544b7aca4802d93bd5bd2b9d9cf50d515fc449817b523c771`. On line 214, removing the open list's arrow bindings let Android move to the next row before React issued its command. Repeat that control with only `214-tree.json` in a fresh exchange and `-PlistNavigationUnbound=true` on the Gradle command.
+
+Installed Fabric transport, physical keyboard and pointer delivery, iOS focus and CSS `visibility: hidden` remain open. Virtualized grid declarations assert active index and already have separate renderer coverage. Nested lists, hover, text entry and click-only declarations keep their existing mappings.
+
+Stage matching React and Utils archives with the [packed resolver](../README.md#native-useclick-phases) and use the Android dependency paths above. Use a fresh exchange folder for the projection and the resulting Android events.
+
+```sh
+export SELECT_PACKAGE_STAGE="$packed"
+export SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui"
+export SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson"
+export RNBASE_LIST_WINDOW_EXCHANGE="$exchange"
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
+run_list() {
+  node "$fixture/__run.cjs" --testPathPattern='private-list-navigation(-window)?\.native\.test' \
+    --resolver "$fixture/select-aligned-packed-resolver.cjs"
+}
+RNBASE_LIST_WINDOW_PHASE=capture run_list
+gradle --offline --no-daemon -p "$fixture/android-focus-scope" test \
+  --tests '*MenuOpeningFocusTest.privateListNavigation' -PlistNavigationExchange="$exchange" \
+  -PrnbaseTarball="$react_tarball" -PandroidJar="$android_sdk/platforms/android-35/android.jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir"
+RNBASE_LIST_WINDOW_PHASE=verify run_list
+```
+
 ## Dialog with a display contents ancestor
 
 `DialogContentsTabTest` exercises the sequence pinned in `DialogPopup.test.tsx` at line 193. The packed renderer observes the first editor focus request and the trap registration with a stock `View` styled `display: contents`. The JVM fixture mounts the flattened hierarchy with a stock `ReactEditText` and React View button. It applies the editor focus request, dispatches Tab, Tab and Shift+Tab, and checks that the sequence stays inside the popup. Its ordinary modal control confirms that Android's unbounded focus search can reach both outside buttons. Use `--tests '*DialogContentsTabTest'` with the Gradle command above and the editor dependencies below. Fabric flattening, hardware delivery and browser form layout still require their native or browser runtime.

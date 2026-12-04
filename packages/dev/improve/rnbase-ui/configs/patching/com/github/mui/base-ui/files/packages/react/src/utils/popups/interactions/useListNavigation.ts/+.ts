@@ -152,6 +152,15 @@ const cancelInitialFocus = useStableCallback(() => {
     if (pending?.frame != null) cancelAnimationFrame(pending.frame);
   });
 
+const focusListItem = useStableCallback((item: HTMLElement | null | undefined) => {
+    if (!item) return;
+    // Preserve the menu scheduler and host-specific focus methods, including
+    // the disabled-focus registration. Stock Android View.focus() is optional.
+    if (nativeInitialItem || Object.hasOwn(item, "focus") || !focusNativeHardwareMenuTarget(item)) {
+      item.focus?.();
+    }
+  });
+
 const navigableDisabledIndices = navigateUnmounted
     ? Object.assign(
         (index: number) =>
@@ -253,7 +262,7 @@ React.useLayoutEffect(() => {
     const pending = pendingInitialFocus.current;
     if (pending?.index !== activeIndex) {
       cancelInitialFocus();
-      item?.focus?.();
+      focusListItem(item);
       return undefined;
     }
     pending.frame = requestAnimationFrame(() => {
@@ -261,11 +270,11 @@ React.useLayoutEffect(() => {
       pendingInitialFocus.current = null;
       if (store.select("open") && item && item.isConnected !== false &&
           listRef.current[activeIndex] === item) {
-        item.focus?.();
+        focusListItem(item);
       }
     });
     return cancelInitialFocus;
-  }, [activeIndex, cancelInitialFocus, enabled, listRef, open, store, virtual]);`,
+  }, [activeIndex, cancelInitialFocus, enabled, focusListItem, listRef, open, store, virtual]);`,
         );
         body.remove(
           "const anchorElement",
@@ -395,7 +404,7 @@ React.useLayoutEffect(() => {
             }).index;
     stopEvent(event);
     if (pendingIndex === next && activeIndex === next) {
-      items[next]?.focus?.();
+      focusListItem(items[next]);
     }
     navigate(hasNavigableIndex(next) ? next : null, event);
   });

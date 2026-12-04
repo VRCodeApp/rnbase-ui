@@ -1,12 +1,14 @@
 /* eslint-disable flatcap/no-workspace-import-bypass, flatcap/no-relative-imports -- Exercise the shipped private interaction hooks. */
 import * as React from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { findNodeHandle, Pressable, Text, TextInput, View } from "react-native";
 import { useClick } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/useClick.native.js";
 import { useDismiss } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/useDismiss.native.js";
 import { useListNavigation } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/useListNavigation.native.js";
 import { gridNavigation } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/gridNavigation.js";
 import { nativePopupItemMetadata } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/nativePopupItemMetadata.native.js";
 import { host } from "../../../../../../npm/@rnbase-ui/react/dist/native/rn-host.native.js";
+import { NativeHardwarePopup } from "../../../../../../npm/@rnbase-ui/react/dist/native/internals/NativeHardwareKeyScope.native.js";
+import { nativeKeyboardEvent } from "../../../../../../npm/@rnbase-ui/react/dist/native/internals/nativeKeyboardEvent.native.js";
 import { createPrivateListStore } from "#private-list-store";
 
 const NavigationButton = host("button");
@@ -263,5 +265,120 @@ export function NavigationFixture({
       <Text testID="active-index">{activeIndex ?? "none"}</Text>
       {selectOnPress && <Text testID="selected-index">{selectedOnPress ?? "none"}</Text>}
     </>
+  );
+}
+
+const verticalKeys = ["ArrowDown", "ArrowUp"];
+const horizontalKeys = ["ArrowRight", "ArrowLeft"];
+const gridKeys = [...verticalKeys, ...horizontalKeys];
+
+// The same hook and list metadata as the Test Renderer fixture, with the shipped
+// popup key transport and unmodified Fabric View refs for imperative focus.
+export function WindowNavigationFixture({
+  labels = defaultLabels,
+  columns,
+  disableFirstItem,
+  hiddenIndices,
+  onNavigate,
+  ...options
+}) {
+  const [store] = React.useState(() => createPrivateListStore(false));
+  const open = store.useState("open");
+  const [activeIndex, setActiveIndex] = React.useState(null);
+  const [targets, setTargets] = React.useState([]);
+  const reference = React.useRef(null);
+  const floating = React.useRef(null);
+  const listRef = React.useRef([]);
+  const click = useClick(store);
+  const navigation = useListNavigation(store, {
+    ...options,
+    activeIndex,
+    listRef,
+    grid: columns == null ? undefined : (...args) => gridNavigation(...args, columns),
+    onNavigate(index, event) {
+      setActiveIndex(index);
+      onNavigate?.(index, event);
+    },
+  });
+  const navigationKeys =
+    columns != null || options.orientation === "both"
+      ? gridKeys
+      : options.orientation === "horizontal"
+        ? horizontalKeys
+        : verticalKeys;
+  const referenceCanNavigate = open || options.openOnArrowKeyDown !== false;
+  React.useLayoutEffect(() => {
+    setTargets(
+      [reference.current, floating.current, ...listRef.current].flatMap((element) =>
+        element
+          ? [
+              {
+                element,
+                tag: findNodeHandle(element),
+                keys: element === reference.current && !referenceCanNavigate ? [] : navigationKeys,
+              },
+            ]
+          : [],
+      ),
+    );
+  }, [open, navigationKeys, referenceCanNavigate]);
+
+  return (
+    <NativeHardwarePopup
+      open
+      menuTargets={targets}
+      onKeyDown={(event, tag) => {
+        const source = targets.find((target) => target.tag === tag)?.element;
+        if (!source) return;
+        if (source === reference.current) {
+          navigation.reference.onKeyDown(nativeKeyboardEvent(event, event.key, source, source));
+        } else {
+          navigation.floating.onKeyDown(
+            nativeKeyboardEvent(event, event.key, source, floating.current),
+          );
+        }
+      }}
+    >
+      <View
+        ref={reference}
+        testID="reference"
+        role="button"
+        focusable
+        onFocus={navigation.reference.onFocus}
+        onClick={(event) => {
+          const native = event.nativeEvent;
+          click.reference.onClick({
+            ...event,
+            currentTarget: reference.current,
+            // A native View click from Enter is emitted on release with an empty payload.
+            nativeEvent: native.pointerType ? native : { ...native, key: "Enter", type: "keydown" },
+          });
+        }}
+      />
+      {open && (
+        <View {...navigation.floating} ref={floating} testID="floating" role="menu">
+          {labels.map((label, index) => {
+            const focusableDisabled = Boolean(disableFirstItem && index === 0);
+            const disabled = focusableDisabled || options.disabledIndices?.includes(index);
+            return (
+              <NavigationButton
+                key={label}
+                testID={`item-${index}`}
+                role={columns == null ? undefined : "option"}
+                accessibilityLabel={label}
+                accessibilityState={{ selected: activeIndex === index, disabled }}
+                focusable={!disabled || focusableDisabled}
+                style={hiddenIndices?.includes(index) ? { display: "none" } : undefined}
+                ref={(element) => {
+                  listRef.current[index] = element;
+                  if (element) nativePopupItemMetadata.set(element, { disabled });
+                }}
+                onFocus={navigation.item.onFocus}
+              />
+            );
+          })}
+        </View>
+      )}
+    </NativeHardwarePopup>
   );
 }

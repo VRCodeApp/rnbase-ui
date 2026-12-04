@@ -112,6 +112,42 @@ const scrollTitle = listNavigationTitle(
   "prop: selectedIndex › scrolls the selected item into view on open",
 );
 
+// Exact declarations exercised by the mounted Android exchange in android-focus-scope.
+const windowNavigationLines = {
+  183: "does not add role-dependent aria-orientation",
+  194: "opens on ArrowDown and focuses first item",
+  204: "opens on ArrowUp and focuses last item",
+  214: "navigates down on ArrowDown",
+  240: "navigates up on ArrowUp",
+  266: "skips disabled item on initial navigation",
+  291: "skips items hidden with CSS in navigation",
+  444: "prop: loopFocus › ArrowDown looping",
+  470: "prop: loopFocus › ArrowUp looping",
+  498: "prop: orientation › navigates down on ArrowRight",
+  524: "prop: orientation › navigates up on ArrowLeft",
+  552: "prop: rtl › navigates down on ArrowLeft",
+  578: "prop: rtl › navigates up on ArrowRight",
+  686: "reference focus › clears ordinary item focus when the open reference receives focus",
+  732: "prop: disabledIndices › indices are skipped in focus order",
+  898: "grid navigation › ArrowDown focuses first item",
+  909: "grid navigation › focuses first non-disabled item in grid",
+  918: "grid navigation › focuses next item using ArrowRight key, skipping disabled items",
+  935: "grid navigation › focuses previous item using ArrowLeft key, skipping disabled items",
+  953: "grid navigation › skips row and remains on same column when pressing ArrowDown",
+  968: "grid navigation › skips row and remains on same column when pressing ArrowUp",
+  986: "grid navigation › loops on the same column with ArrowDown",
+  1004: "grid navigation › loops on the same column with ArrowUp",
+  1024: 'grid navigation › does not leave row with "both" orientation while looping',
+  1049: "grid navigation › looping works on last row",
+  1197: "grid navigation in a multi-column grid with disabled items › focuses first non-disabled item in grid",
+  1210: "grid navigation in a multi-column grid with disabled items › with rtl $rtl › focuses next item using $arrowToEnd key, skipping disabled items",
+  1250: "grid navigation in a multi-column grid with disabled items › with rtl $rtl › focuses previous item using $arrowToStart key, skipping disabled items",
+  1296: "grid navigation in a multi-column grid with disabled items › with rtl $rtl › looping works on last row",
+};
+const windowNavigationTitles = new Set(
+  Object.values(windowNavigationLines).map(listNavigationTitle),
+);
+
 const stationaryPointerSuite = "private-list-stationary-pointer.native.test.tsx";
 const stationaryPointerTitles = [
   "ignores stationary mousemove events fired when the list scrolls beneath the pointer",
@@ -161,12 +197,6 @@ const nestedFocus =
   "Replays the JSDOM-guarded key sequence against real nested native interaction stores. The renderer observes focus requests and dispatches through their requested hosts. Native bubbling, focus ownership and restoration require a device.";
 const navigationResiduals = new Map(
   [
-    ["does not add role-dependent aria-orientation", focusRequests],
-    [
-      "skips items hidden with CSS in navigation",
-      focusRequests +
-        " The packed button gets its hidden state from display:none on the actual host.",
-    ],
     [
       "skips visibility:hidden items in navigation",
       focusRequests +
@@ -211,7 +241,7 @@ const sparseStateOnlyTitles = new Set(
 );
 
 for (const title of listNavigationTitles) {
-  if (navigationResiduals.has(title)) continue;
+  if (navigationResiduals.has(title) || windowNavigationTitles.has(title)) continue;
   if (
     / › (resets indexRef|allowEscape \+ virtual|prop: openOnArrowKeyDown)/.test(title) ||
     sparseStateOnlyTitles.has(title)
@@ -278,6 +308,14 @@ module.exports = {
   privateListApiImport,
   privateListDisposition,
   nativeContracts: {
+    "private-list-navigation-window.native.test.tsx": Object.fromEntries(
+      Object.entries(windowNavigationLines).flatMap(([line, title]) =>
+        (title.includes("$rtl") ? [`${line}-false`, `${line}-true`] : [line]).map((id) => [
+          `Android list navigation window: ${id}`,
+          1,
+        ]),
+      ),
+    ),
     [stationaryPointerSuite]: {
       "lets a mouse with no previous sample take focus on its first item move": 1,
       "keeps different mouse pointer IDs independent at the same coordinates": 1,
