@@ -173,4 +173,4 @@ gradle --offline -p android-focus-scope test --tests '*RadioArrowKeyTest' \
 RNBASE_RADIO_ARROW_PHASE=verify node __run.cjs --testPathPattern=radio-hardware-arrows
 ```
 
-The exchange joins two mounted runtimes. The Android Activity receives the keyboard events and applies the renderer’s focus commands. The mouse payloads come from the separate React Native dispatcher replay. Installed Android hardware delivery remains unverified. [Android mouse payloads](../android-drawer-text-selection/choice-click.md)
+The exchange joins two mounted runtimes. The Android Activity receives the keyboard events and applies the renderer’s focus commands. For the click case the Activity first focuses the radio with requestFocusFromTouch. The renderer delivers the recorded mouse stream separately. Installed Android hardware delivery remains unverified. [Android mouse payloads](../android-drawer-text-selection/choice-click.md)

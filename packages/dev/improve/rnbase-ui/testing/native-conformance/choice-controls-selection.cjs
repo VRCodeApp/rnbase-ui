@@ -106,7 +106,7 @@ const originalCases = [
     [
       [
         "prop: onClick › does not propagate a click to ancestors when selecting with arrow keys",
-        "The Android mouse click reaches the parent once. A mounted ArrowDown focuses and selects the second radio with zero child or parent clicks in the paired Fabric replay. Installed keyboard delivery and iOS traversal remain open.",
+        "The Android mouse click reaches the parent once. A mounted ArrowDown focuses and selects the second radio with zero child or parent clicks in the paired Fabric replay. On iPhone the tap activated the first radio and ArrowDown left it checked. Installed Android keyboard delivery remains open.",
       ],
     ],
   ],
@@ -117,7 +117,7 @@ const originalCases = [
     [
       [
         "should manage arrow key navigation › direction: $direction › modifier keys › when Shift is pressed arrow keys move focus normally",
-        "The Android Activity receives Tab, then Shift+horizontal and Shift+Down. The packed group moves focus to the second and third stock radios in LTR and RTL. Installed keyboard delivery and iOS traversal remain open.",
+        "The Android Activity receives Tab, then Shift+horizontal and Shift+Down. The packed group moves focus to the second and third stock radios in LTR and RTL. The iPhone group had no focused radio after these keys in either direction. Installed Android keyboard delivery remains open.",
       ],
     ],
   ],

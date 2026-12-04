@@ -1,0 +1,7 @@
+thread select 1
+expression -l objc++ -- @import UIKit;
+expression -l objc++ -- UIWindowScene *$scene = nil; for (UIScene *s in UIApplication.sharedApplication.connectedScenes) { if ([s isKindOfClass:UIWindowScene.class] && [(UIWindowScene *)s keyWindow]) { $scene=(UIWindowScene *)s; break; } }
+expression -l objc++ -- UIView *$res = nil; NSMutableArray *$q = [NSMutableArray arrayWithObject:$scene.keyWindow]; while ($q.count) {UIView *v=$q.lastObject; [$q removeLastObject]; if(v.isFirstResponder) {$res=v;break;} [$q addObjectsFromArray:v.subviews];}
+expression -l objc++ -- NSObject *$item = (NSObject *)$scene.focusSystem.focusedItem; UIView *$f = [$item isKindOfClass:UIView.class] ? (UIView *)$item : nil; UIView *$r = $res; while($f && !$f.accessibilityIdentifier.length) $f = $f.superview; while($r && !$r.accessibilityIdentifier.length) $r = $r.superview;
+expression -l objc++ -O -- [NSString stringWithFormat:@"RADIO_FOCUS|%d|%@|%@|%@|%@", (int)($scene != nil), $res ? NSStringFromClass($res.class) : @"none", $r.accessibilityIdentifier ?: @"none", $item ? NSStringFromClass([$item class]) : @"none", $f.accessibilityIdentifier ?: @"none"]
+process detach

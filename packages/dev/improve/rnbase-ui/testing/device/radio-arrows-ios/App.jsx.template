@@ -1,0 +1,50 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
+import { Radio } from "@rnbase-ui/react/radio";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const modes = ["click", "ltr", "rtl", "editor"];
+const style = { width: 180, height: 46, borderWidth: 1 };
+const log = (event, data) => console.log("RADIO_ARROWS " + JSON.stringify({ event, ...data }));
+
+function Sample({ step, next }) {
+  const mode = modes[step];
+  const samples = React.useRef({ checked: {}, focused: null, clicks: 0, parentClicks: 0, keys: [], changes: [], caret: null });
+  const state = samples.current;
+  const editor = React.useRef(null);
+  React.useEffect(() => {
+    log("ready", { step, mode, fabric: !!globalThis.nativeFabricUIManager, scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+    const timer = setInterval(() => log("sample", { step, ...state }), 300);
+    return () => clearInterval(timer);
+  }, [step, mode, state]);
+
+  const ids = mode === "click" ? ["a", "b"] : ["a", "b", "c"];
+  return <View style={{ flex: 1, paddingLeft: 32, paddingTop: 96, gap: 8, backgroundColor: "white" }}>
+    <Text>{mode}</Text>
+    {mode === "editor" ? <>
+      <TextInput testID="editor" ref={editor} defaultValue="abcd" style={style}
+        onSelectionChange={e => { state.caret = e.nativeEvent.selection; }} />
+      <Pressable testID="caret" style={style} onPress={() => editor.current?.setSelection(1, 1)}><Text>Place caret</Text></Pressable>
+    </> : <DirectionProvider direction={mode === "rtl" ? "rtl" : "ltr"}>
+      <View onClick={() => { state.parentClicks++; }}>
+        <RadioGroup defaultValue={mode === "click" ? "a" : undefined} onValueChange={v => state.changes.push(v)}>
+          {ids.map(id => <Radio.Root key={id} value={id} testID={id} accessibilityLabel={id}
+            onClick={() => { state.clicks++; }}
+            onFocus={() => { state.focused = id; }} onBlur={() => { if (state.focused === id) state.focused = null; }}
+            onKeyDown={e => state.keys.push([id, e.key, e.shiftKey])}
+            style={props => { state.checked[id] = props.checked; return style; }}>
+            <Text>{id}</Text>
+          </Radio.Root>)}
+        </RadioGroup>
+      </View>
+    </DirectionProvider>}
+    <Pressable testID="next" style={style} onPress={next}><Text>Next</Text></Pressable>
+  </View>;
+}
+
+export default function App() {
+  const [step, setStep] = React.useState(0);
+  return <PortalHost><Sample key={step} step={step} next={() => setStep(n => n + 1)} /></PortalHost>;
+}
