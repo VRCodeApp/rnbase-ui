@@ -25,7 +25,7 @@ import { useSelectFilterImpl } from "../filter-root/SelectFilterContext";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
-import { selectContains, selectItemDisabled, selectPopupContains, useNativeSelectTabOptions } from "../utils/nativeSelect.native";
+import { selectContains, selectItemDisabled, selectPopupContains, useNativeSelectBlurTarget, useNativeSelectTabOptions } from "../utils/nativeSelect.native";
 
 import { COMPOSITE_KEYS } from "../../internals/composite/composite";
 import { CompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
@@ -152,6 +152,7 @@ const popupId = resolveRenderedId(componentProps, id ? id + (listElement ? "-pop
 const insideToolbar = useToolbarRootContext(true) != null;
 const focusLeftPopup = React.useRef(false);
 useNativeSelectTabOptions(store, finalFocus == null, elementProps.onKeyDown);
+const resolveBlurTarget = useNativeSelectBlurTarget();
 const blurCloseEvent = React.useRef<Event | null>(null);
 React.useLayoutEffect(() => {
   if (open) focusLeftPopup.current = false;
@@ -184,11 +185,13 @@ const focusList = () => {
 
 const interactionRouting = {
   onBlur(event: React.FocusEvent) {
-    const target = event.relatedTarget ?? event.nativeEvent.relatedTarget;
-    if (!open || !target || target === store.state.triggerElement || selectPopupContains(store, target)) return;
-    blurCloseEvent.current = event.nativeEvent;
-    store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent));
-    blurCloseEvent.current = null;
+    const nativeEvent = event.nativeEvent;
+    resolveBlurTarget(event, (target) => {
+      if (!store.select("open") || !target || target === store.state.triggerElement || selectPopupContains(store, target)) return;
+      blurCloseEvent.current = nativeEvent;
+      store.setOpen(false, createChangeEventDetails(REASONS.focusOut, nativeEvent));
+      blurCloseEvent.current = null;
+    });
   },
   onKeyDown(event: BaseUIEvent<React.KeyboardEvent>) {
     const key = event.key ?? event.nativeEvent.key;

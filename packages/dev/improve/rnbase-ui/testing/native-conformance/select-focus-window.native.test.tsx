@@ -139,6 +139,7 @@ const cases = [
     "control-refresh-hover",
     "a fresh hover before each mouse press keeps the controlled row highlighted",
   ],
+  ["control-field-closed-blur", "a closed Select validates once when focus leaves its trigger"],
   [
     "control-withhold-focus",
     "withholding Fabric focus commands leaves the opening trigger focused",
@@ -211,7 +212,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
   const hoverDisabled = id === "root-7195" || listViewport;
   const disabledItem = id === "item-220" || id === "item-281";
   const itemCase = id.startsWith("item-");
-  const fieldFocus = id === "root-4247" || id === "root-4288";
+  const fieldFocus = id === "root-4247" || id === "root-4288" || id === "control-field-closed-blur";
   const validation = id === "root-4399" || id === "root-4447" || id === "root-4533";
   const nested = id === "root-2906";
   const multiple = id === "root-6198" || id === "control-refresh-hover";
@@ -277,7 +278,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
     </Select.Positioner>
   );
   const select = (
-    <Select.Root
+    <Select.Root<string, boolean>
       defaultValue={
         inToolbar || boundary || id === "trigger-29"
           ? "a"
@@ -298,7 +299,8 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
           : {})}
       onValueChange={(value, details) => {
         calls.value(value, details);
-        if (id === "root-7419") setControlled(value as string);
+        if (id === "root-7419" && (value == null || typeof value === "string"))
+          setControlled(value);
       }}
       onOpenChange={calls.open}
       onItemHighlighted={calls.highlight}
@@ -399,6 +401,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
           "control-refresh-hover",
           "root-4247",
           "root-4288",
+          "control-field-closed-blur",
           "root-4533",
         ].includes(id) && (
           <Pressable testID="outside" onPress={calls.neighbor}>
@@ -414,12 +417,18 @@ const exchange = process.env.RNBASE_SELECT_FOCUS_EXCHANGE!;
 const filter = new RegExp(process.env.RNBASE_SELECT_FOCUS_FILTER ?? ".");
 const selected = cases.filter(([id]) => filter.test(id));
 const knownResiduals: Record<string, string[]> = {
-  "root-4247": ["popup-focus", "validation-on-entry", "focused-on-entry", "touched-on-entry"],
-  "root-4288": ["popup-focus", "validation-on-entry", "focused-on-entry", "touched-on-entry"],
+  "root-4247": ["popup-focus"],
+  "root-4288": ["popup-focus"],
 };
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 type Node = NonNullable<ReturnType<typeof find>>;
+type Projection = {
+  tag: number;
+  name: string;
+  props: Record<string, unknown>;
+  children: Projection[];
+};
 type NativeEvent = {
   tag: number;
   type: string;
@@ -547,7 +556,7 @@ afterEach(async () => {
     const prefix = id + "-" + step++;
     const previous = nodes;
     nodes = new Map();
-    function project(node: Node) {
+    function project(node: Node): Projection {
       nodes.set(node.tag, node);
       return {
         tag: node.tag,
@@ -638,8 +647,11 @@ afterEach(async () => {
     Boolean(find(value) && calls.itemState.get(value)?.highlighted);
   const opened = () => calls.open.mock.calls.map(([open, details]) => [open, details.reason]);
   const values = () => calls.value.mock.calls.map(([value]) => value);
-  const invalid = () =>
-    find("trigger")?.props?.accessibilityState?.invalid ?? calls.triggerState.valid === false;
+  const invalid = () => {
+    const state = find("trigger")?.props?.accessibilityState;
+    const reported = state && "invalid" in state ? state.invalid : undefined;
+    return reported ?? calls.triggerState.valid === false;
+  };
   const expectFocus = (frame: { focus: unknown }, name: string, residual?: string) =>
     check(() => expect(frame.focus).toBe(name), residual);
 
@@ -760,13 +772,26 @@ afterEach(async () => {
       check(() => expect(calls.triggerState.readOnly).toBe(true));
       expectFocus(await packet("focus", "before"), "before");
       expectFocus((await key("Tab")).after, "trigger");
+    } else if (id === "control-field-closed-blur") {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      check(() => expect(calls.validate).not.toHaveBeenCalled());
+      expectFocus(await packet("focus", "outside"), "outside");
+      await packet();
+      check(() => expect(calls.validate).toHaveBeenCalledTimes(1));
+      check(() => expect(calls.triggerState.touched).toBe(true));
+      check(() => expect(calls.triggerState.focused).toBe(false));
+      check(() => expect(invalid()).toBe(true));
+      check(() => expect(opened()).toEqual([]));
     } else if (id === "root-4247" || id === "root-4288") {
       expectFocus(await packet("focus", "trigger"), "trigger");
       await click("trigger");
-      expectFocus(await packet("focus", "popup"), "popup", "popup-focus");
-      check(() => expect(calls.validate).not.toHaveBeenCalled(), "validation-on-entry");
-      check(() => expect(calls.triggerState.focused).toBe(true), "focused-on-entry");
-      check(() => expect(calls.triggerState.touched).toBe(false), "touched-on-entry");
+      const destination = await packet("focus", "popup");
+      check(() => expect(["popup", "1"]).toContain(destination.focus));
+      expectFocus(destination, "popup", "popup-focus");
+      check(() => expect(calls.validate).not.toHaveBeenCalled());
+      check(() => expect(calls.triggerState.focused).toBe(true));
+      check(() => expect(calls.triggerState.touched).toBe(false));
+      check(() => expect(invalid()).toBe(false));
       if (id === "root-4288") {
         expectFocus(await packet("focus", "outside"), "outside");
         await packet();

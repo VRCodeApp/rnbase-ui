@@ -516,7 +516,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     fieldFocus,
-    "Replays native focus and blur with a delivered related target, preserving the validation count and public field state. Platform focus and events that omit their related target remain unverified.",
+    "On mounted Android, focus moves from the trigger into the popup without touching or validating the Field. Moving focus to the outside button validates once and closes the popup. A direct stock ScrollView focus request resolves to its option. The exact listbox focus destination, installed Fabric delivery and original DOM attributes remain open.",
   ),
   ...residual(
     screenReaderPath,

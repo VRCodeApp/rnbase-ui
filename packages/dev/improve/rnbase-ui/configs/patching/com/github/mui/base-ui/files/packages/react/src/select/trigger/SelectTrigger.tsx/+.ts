@@ -101,7 +101,7 @@ import { hasNativeFilterTrigger, hasNativeMenuTab, NativeHardwareViewTarget } fr
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
-import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, resetNativeSelectMouse, startNativeSelectMouse, useNativeSelectTouchScrollLock } from '../utils/nativeSelect.native';`,
+import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, useNativeSelectBlurTarget, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, resetNativeSelectMouse, startNativeSelectMouse, useNativeSelectTouchScrollLock } from '../utils/nativeSelect.native';`,
     );
     replace("const SELECTED_DELAY = 400;");
     replace(
@@ -128,6 +128,7 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
     after(
       find("const setFocused = useSetFieldFocused(disabled, triggerRef);"),
       `
+  const resolveBlurTarget = useNativeSelectBlurTarget();
   const touchScrollLockProps = useNativeSelectTouchScrollLock(store);
   const fieldLabel = useNativeLabelAction(id, !disabled, () => triggerRef.current?.focus?.(), triggerRef);
   const destination = React.useContext(NativePortalDestinationContext);
@@ -165,9 +166,16 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
         store.set('forceMounted', true);
       }`),
     );
-    replace(
-      "contains(positionerElement, event.relatedTarget)",
-      "selectPopupContains(store, event.relatedTarget ?? event.nativeEvent.relatedTarget)",
+    edits.push(
+      method("onBlur").replace(`onBlur(event) {
+        resolveBlurTarget(event, (target) => {
+          if ((target != null && target === triggerRef.current) || selectPopupContains(store, target)) return;
+          if (target == null && isNativeSelectOpeningMouse(store)) return;
+          setTouched(true);
+          setFocused(false);
+          if (validationMode === 'onBlur') validation.commit(value);
+        });
+      }`),
     );
     edits.push(
       method("onMouseDown").replace(`onPointerDown(event) {

@@ -460,7 +460,7 @@
       "file": "src/select/root/SelectRoot.test.tsx",
       "line": 4247,
       "title": "<Select.Root /> › Field › does not mark as touched when focus moves into the popup",
-      "remaining": "The API 35 window blurs the trigger on mouse down without a related target and validates before entering the popup. Option 1 eventually holds focus and the field is touched. Preserving the untouched state when entering from the trigger remains open.",
+      "remaining": "The mounted Field stayed focused and untouched as the popup and its option received focus. A direct request to focus the popup ScrollView resolved to Option 1. Installed Fabric delivery, iOS and the original browser assertions remain open.",
       "mounted": {
         "focusAfterAction": [null, "1"],
         "opens": [[true, "trigger-press"]],
@@ -474,14 +474,27 @@
         "validation-on-entry",
         "focused-on-entry",
         "touched-on-entry"
-      ]
+      ],
+      "followUp": {
+        "parent": "8a5ecd5a",
+        "reactSha256": "9a3588151016efabfd6b890bf10b101dcced5ad7aa0ce3923a50611dfcb15b4d",
+        "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "focusAfterOpeningRelease": "1",
+        "focusAfterDirectPopupRequest": "1",
+        "focusedOnEntry": true,
+        "touchedOnEntry": false,
+        "validationsOnEntry": 0,
+        "opens": [[true, "trigger-press"]],
+        "validation": [],
+        "unverifiedWindowAssertions": ["popup-focus"]
+      }
     },
     {
       "id": "root-4288",
       "file": "src/select/root/SelectRoot.test.tsx",
       "line": 4288,
       "title": "<Select.Root /> › Field › validates when the popup is blurred",
-      "remaining": "The API 35 window moves focus from Option 1 to the outside button, but the single validation runs during the earlier trigger blur with no related target. Validation at popup exit remains open.",
+      "remaining": "The mounted Field stayed focused and untouched as the popup and its option received focus. A direct request to focus the popup ScrollView resolved to Option 1. Installed Fabric delivery, iOS and the original browser assertions remain open.",
       "mounted": {
         "focusAfterAction": [null, "1", "outside"],
         "opens": [[true, "trigger-press"]],
@@ -495,7 +508,24 @@
         "validation-on-entry",
         "focused-on-entry",
         "touched-on-entry"
-      ]
+      ],
+      "followUp": {
+        "parent": "8a5ecd5a",
+        "reactSha256": "9a3588151016efabfd6b890bf10b101dcced5ad7aa0ce3923a50611dfcb15b4d",
+        "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "focusAfterOpeningRelease": "1",
+        "focusAfterDirectPopupRequest": "1",
+        "focusedOnEntry": true,
+        "touchedOnEntry": false,
+        "validationsOnEntry": 0,
+        "opens": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "validation": [[null]],
+        "unverifiedWindowAssertions": ["popup-focus"],
+        "focusOnDeparture": "outside"
+      }
     }
   ],
   "controls": {

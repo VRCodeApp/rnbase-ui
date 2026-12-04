@@ -23,6 +23,12 @@ The audit leaves installed Fabric transport and platform behavior outside the mo
 
 On `d247279b` the required empty Select became invalid, but the plain focus command left the Android window without a focused View. The Form now uses the registered Select trigger's focus command when available. The mounted window focused the trigger after submission. The original click and key sequence then selected 1, 2 and 1 and exposed the expected invalid, valid, invalid and valid states. The on-change and on-blur controls also passed on this archive. Each previously failing line 4399 assertion is enforced in the default exchange. [Archive hashes and window results](select-focus-observations.json)
 
+## Field validation while focus moves through a Select
+
+On Android API 35, pressing the trigger sends a blur without a related target before the opening pointer event. In the packed parent, this marked the Field as touched and validated it while the popup was opening. The repaired Select resolves the destination after the native events for that interaction arrive. On lines 4247 and 4288 the popup and then Option 1 received window focus, and the Field stayed focused, untouched and valid. Moving focus to the outside button on line 4288 validated once and closed the popup with the reason `focus-out`. Moving directly from a closed trigger to the outside button also validated once.
+
+A direct Android focus request on the popup ScrollView still resolved to Option 1. The exchange records that difference for both originals. All 26 window cases passed their recorded expectations. Removing the opening-press guard broke both Field cases. Removing the outside-blur close broke only line 4288. The closed-trigger control passed in both modified archives. [Per-declaration results and archive hashes](select-focus-observations.json)
+
 ## Reproduce
 
 Build and pack the pristine and candidate React and Utils in separate staging directories as in the [archive recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). Set `app` to the extracted consumer and `react_archive` to the same React archive. Use a fresh `exchange` directory for each run. Set the API 35 SDK and dependency paths described in the [Gradle setup](README.md).

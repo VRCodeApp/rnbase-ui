@@ -18,6 +18,7 @@ import { hasAndroidViewClickPayload, isNativeKeyboardActivation, nativeKeyboardE
 import { REASONS } from "../../internals/reasons";
 import type { HTMLProps } from "../../internals/types";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
+import { NativeOverlayFocusContext } from "../../utils/popups/focus/NativeOverlayFocusContext.native";
 import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { useNativePortalTouchScrollLock, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import { SelectItemIndicator } from "../item-indicator/SelectItemIndicator";
@@ -502,6 +503,24 @@ export function selectItemDisabled(item: HTMLElement | null | undefined) {
 
 export function selectContains(parent: HTMLElement | null, child: unknown) {
   return child != null && (parent === child || parent?.contains?.(child as Node) === true);
+}
+
+export function useNativeSelectBlurTarget() {
+  const scope = React.useContext(NativeOverlayFocusContext);
+  const generation = React.useRef(0);
+  React.useLayoutEffect(() => () => { generation.current += 1; }, [scope]);
+  return (event: React.FocusEvent, resolve: (target: unknown) => void) => {
+    const related = event.relatedTarget ?? event.nativeEvent.relatedTarget;
+    const request = ++generation.current;
+    if (related != null || !scope) {
+      resolve(related);
+      return;
+    }
+    // Android sends blur before the focus or pointer-down event for the same interaction.
+    queueMicrotask(() => {
+      if (request === generation.current) resolve(scope.current.focused);
+    });
+  };
 }
 
 export function selectPopupContains(store: SelectStore, target: unknown) {
