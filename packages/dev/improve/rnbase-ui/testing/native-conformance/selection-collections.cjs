@@ -2726,6 +2726,7 @@ const nativeContracts = {
       "replays small movement before the delay",
       "replays small movement after the delay",
       "replays selection without hover highlighting",
+      "replays highlighting enabled on the same option crossing",
       "replays slow input dispatched in the same JS turn",
       "replays quick input dispatched late in JS",
       "preserves the measured trigger tolerance for slip",

@@ -127,6 +127,14 @@ describe("Select Android mouse transport", () => {
       hover: false,
     },
     {
+      replay: "hover-disabled",
+      name: "highlighting enabled on the same option crossing",
+      dispatch: 500,
+      initial: "one",
+      value: "two",
+      hover: true,
+    },
+    {
       replay: "delay",
       name: "slow input dispatched in the same JS turn",
       dispatch: 0,
@@ -183,6 +191,7 @@ describe("Select Android mouse transport", () => {
                         key={option}
                         value={option}
                         testID={option}
+                        style={({ highlighted }) => ({ opacity: highlighted ? 1 : 0.5 })}
                         disabled={disabled && option === "one"}
                         onClick={onClick}
                       >
@@ -196,16 +205,16 @@ describe("Select Android mouse transport", () => {
           </View>
         </PortalHost>,
       );
-      expect(find("trigger")!.props.accessibilityState).toMatchObject({ expanded: false });
+      expect(find("trigger")?.props?.accessibilityState).toMatchObject({ expanded: false });
       const [start, rest] = opening(recorded[replay]!);
       await send(start);
-      expect(find("trigger")!.props.accessibilityState).toMatchObject({ expanded: true });
+      expect(find("trigger")?.props?.accessibilityState).toMatchObject({ expanded: true });
       expect(find("popup")).toBeDefined();
       await advance(dispatch);
       const release = rest.findIndex(({ type }) => type === "topPointerUp");
       expect(release).toBeGreaterThanOrEqual(0);
       await send(rest.slice(0, release), options[0]);
-      if (hover === false) expect(find("two")!.props["data-highlighted"]).toBeUndefined();
+      if (hover !== undefined) expect(find("two")?.props?.opacity).toBe(hover ? 1 : 0.5);
       await send(rest.slice(release), options[0]);
       expect(onValueChange.mock.calls.map(([selected]) => selected)).toEqual(value ? [value] : []);
       expect(onClick).toHaveBeenCalledTimes(value || veto ? 1 : 0);
@@ -217,7 +226,7 @@ describe("Select Android mouse transport", () => {
             ]
           : [[true, "trigger-press"]],
       );
-      expect(find("trigger")!.props.accessibilityState).toMatchObject({ expanded: !value });
+      expect(find("trigger")?.props?.accessibilityState).toMatchObject({ expanded: !value });
       if (value) {
         expect(onClick.mock.calls[0]?.[0].nativeEvent).toMatchObject({
           pointerType: "mouse",
@@ -255,7 +264,7 @@ describe("Select Android mouse transport", () => {
     const [start, rest] = opening(recorded[replay]!);
     await send(start);
     await send(rest);
-    expect(find("trigger")!.props.accessibilityState).toMatchObject({ expanded: !closed });
+    expect(find("trigger")?.props?.accessibilityState).toMatchObject({ expanded: !closed });
     expect(onOpenChange.mock.calls.map(([open, detail]) => [open, detail.reason])).toEqual(
       closed
         ? [

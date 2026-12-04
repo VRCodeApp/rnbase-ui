@@ -3,6 +3,7 @@ import type {
   MeasureInWindowOnSuccessCallback,
   MeasureOnSuccessCallback,
   View,
+  ViewProps,
 } from "react-native";
 
 type FabricNode = {
@@ -28,6 +29,8 @@ type ShadowNode = {
     nativeID?: string;
     testID?: string;
     text?: string;
+    accessibilityState?: ViewProps["accessibilityState"];
+    opacity?: number;
     borderWidth?: number;
     borderTopWidth?: number;
     borderRightWidth?: number;
