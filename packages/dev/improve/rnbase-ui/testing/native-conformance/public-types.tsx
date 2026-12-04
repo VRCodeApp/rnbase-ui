@@ -15,6 +15,7 @@ import { Drawer } from "@rnbase-ui/react/drawer";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
 import {
+  host,
   PortalHost,
   type PortalHostHandle,
   useNativePopupAvailableSize,
@@ -327,6 +328,28 @@ export function nativeDefaultSubmitter(
   // @ts-expect-error The lookup takes a native host ref, not a numeric tag.
   getDefaultFormSubmitter(1);
   return getDefaultFormSubmitter(form);
+}
+
+const HostButton = host("button");
+const HostInput = host("input");
+
+export function NativeFormHosts() {
+  const button = React.useRef<React.ComponentRef<typeof View>>(null);
+  const editor = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  const rejected = (
+    // @ts-expect-error Submit inputs expose button props and a View ref.
+    <HostInput type="submit" onChangeText={() => {}} />
+  );
+  return (
+    <>
+      <HostButton ref={button} form="settings">
+        Save
+      </HostButton>
+      <HostInput ref={button} form="settings" type="submit" value="Save" />
+      <HostInput ref={editor} type="password" secureTextEntry onChangeText={() => {}} />
+      {rejected}
+    </>
+  );
 }
 
 export function NativeMediaQuery() {

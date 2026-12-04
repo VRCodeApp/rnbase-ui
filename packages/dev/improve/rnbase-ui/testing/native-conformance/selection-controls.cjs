@@ -1889,6 +1889,12 @@ const nativeContracts = {
     "shares the public lookup with Enter as keyed buttons reorder and unmount": 1,
     "follows a swapped Form host and ignores unrelated native Views": 1,
     "moves an external submitter between Forms and stops Enter at a disabled first button": 1,
+    "composes a bare submitter with useRender and preserves managed button defaults": 1,
+    "honors an input submitter's explicit owner, disabled state, and canceled activation": 1,
+    "routes input reset to the owning Form and preserves ordinary TextInput editing": 1,
+  },
+  "default-form-submitter-fabric.native.test.tsx": {
+    "uses Fabric host order and activation for a bare button and an associated input": 1,
   },
   "form.native.test.tsx": {
     "<Form /> › renders multiple validation errors as native list items": 1,

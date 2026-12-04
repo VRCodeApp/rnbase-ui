@@ -19,7 +19,7 @@ import { useButton } from "../internals/use-button";`,
         "import from ../internals/types",
         `import { useFieldsetRootContext } from "../fieldset/root/FieldsetRootContext";
 
-import { useNativeForm, type NativeSubmitterEvent } from "../internals/form-context/NativeFormContext.native";
+import { createNativeSubmitterClick, NativeButtonRenderContext, useNativeForm, type NativeSubmitterEvent } from "../internals/form-context/NativeFormContext.native";
 
 import { prepareHostRenderProps } from "../rn-host.native";
 
@@ -111,34 +111,7 @@ const activate = useStableCallback((sourceEvent: NativeSubmitterEvent) => {
       "button",
       element.props as Parameters<typeof prepareHostRenderProps>[1],
     ) as PressableProps;
-    // The click keeps the native payload and has its own default and propagation state.
-    let defaultPrevented = false;
-    let propagationStopped = false;
-    onPress?.({
-      type: "click",
-      target,
-      currentTarget: target,
-      nativeEvent: sourceEvent.nativeEvent,
-      bubbles: sourceEvent.bubbles,
-      cancelable: sourceEvent.cancelable,
-      eventPhase: sourceEvent.eventPhase,
-      isTrusted: sourceEvent.isTrusted,
-      timeStamp: sourceEvent.timeStamp,
-      get defaultPrevented() {
-        return defaultPrevented;
-      },
-      preventDefault() {
-        defaultPrevented = true;
-      },
-      isDefaultPrevented: () => defaultPrevented,
-      stopPropagation() {
-        propagationStopped = true;
-      },
-      isPropagationStopped: () => propagationStopped,
-      // The derived event is never pooled.
-      persist() {},
-      isPersistent: () => true,
-    } as unknown as GestureResponderEvent);
+    onPress?.(createNativeSubmitterClick(sourceEvent, target));
   });
 
 React.useLayoutEffect(() => {
@@ -146,7 +119,13 @@ React.useLayoutEffect(() => {
     return undefined;
   }, [activate, buttonRef, nativeForm, type]);`,
         );
-        body.replace("return", "return <>{element}{keyboard.registration}</>;");
+        body.replace(
+          "return",
+          `return <>
+    {render ? <NativeButtonRenderContext.Provider value>{element}</NativeButtonRenderContext.Provider> : element}
+    {keyboard.registration}
+  </>;`,
+        );
       }
       module.remove("export interface ButtonState", "export interface ButtonProps");
     });

@@ -1,13 +1,19 @@
 import * as React from "react";
-import { View } from "react-native";
-import { render } from "@testing-library/react-native";
+import { TextInput, View } from "react-native";
+import { cancellablePressEvent } from "@-/dev.improve.rnbase-ui.testing.native";
+import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { Form } from "@rnbase-ui/react/form";
+import { host } from "@rnbase-ui/react/host";
+import { Input } from "@rnbase-ui/react/input";
+import { useRender } from "@rnbase-ui/react/use-render";
 import { getDefaultFormSubmitter } from "@rnbase-ui/utils/getDefaultFormSubmitter";
 import { enterForm, trackSubmitterOrder } from "#default-form-submitter-fixture";
 
 type SubmitEvent = Parameters<NonNullable<Form.Props["onSubmit"]>>[0];
+const HostButton = host("button");
+const HostInput = host("input");
 
 function trackSubmission() {
   return jest.fn((event: SubmitEvent) => ({
@@ -172,4 +178,182 @@ it("moves an external submitter between Forms and stops Enter at a disabled firs
   expect(rightSubmit).toHaveBeenCalledTimes(1);
   expect(rightSubmit.mock.results[0]?.value.form).toBe(right.current);
   expect(rightSubmit.mock.results[0]?.value.submitter).toBe(externalHost);
+});
+
+it("composes a bare submitter with useRender and preserves managed button defaults", async () => {
+  const form = React.createRef<React.ComponentRef<typeof Form>>();
+  const track = trackSubmitterOrder();
+  const bare = track("bare");
+  const managed = track("managed");
+  const submit = trackSubmission();
+  const defaultAction = jest.fn();
+  const managedAction = jest.fn();
+  const click = jest.fn();
+
+  function BareSubmitter() {
+    return useRender({
+      render: <HostButton ref={bare.attach} testID="bare" onClick={click} />,
+      props: { children: "Bare submitter" },
+    });
+  }
+
+  function DefaultAction() {
+    return useRender({
+      defaultTagName: "button",
+      props: { children: "Default action", onPress: defaultAction },
+    });
+  }
+
+  await render(
+    <Form ref={form} onSubmit={submit}>
+      <DefaultAction />
+      <Button render={<HostButton />} onClick={managedAction}>
+        Managed action
+      </Button>
+      <Checkbox.Root testID="enter" />
+      <BareSubmitter />
+      <Button
+        ref={managed.attach}
+        testID="managed"
+        type="submit"
+        render={<HostButton type="submit" />}
+      >
+        Managed submitter
+      </Button>
+    </Form>,
+  );
+  expect(bare.ref.current).not.toBeNull();
+  expect(managed.ref.current).not.toBeNull();
+  expect(getDefaultFormSubmitter(form.current)).toBe(bare.ref.current);
+  const user = userEvent.setup();
+  await user.press(screen.getByRole("button", { name: "Default action" }));
+  await user.press(screen.getByRole("button", { name: "Managed action" }));
+  expect(defaultAction).toHaveBeenCalledTimes(1);
+  expect(managedAction).toHaveBeenCalledTimes(1);
+  expect(submit).not.toHaveBeenCalled();
+
+  await enterForm("enter");
+  expect(click).toHaveBeenCalledTimes(1);
+  expect(submit).toHaveBeenCalledTimes(1);
+  expect(submit.mock.results[0]?.value.submitter).toBe(bare.ref.current);
+  await user.press(screen.getByRole("button", { name: "Managed submitter" }));
+  expect(submit).toHaveBeenCalledTimes(2);
+  expect(submit.mock.results[1]?.value.submitter).toBe(managed.ref.current);
+});
+
+it("honors an input submitter's explicit owner, disabled state, and canceled activation", async () => {
+  const left = React.createRef<React.ComponentRef<typeof Form>>();
+  const right = React.createRef<React.ComponentRef<typeof Form>>();
+  const track = trackSubmitterOrder();
+  const external = track("external-input");
+  const fallback = track("fallback");
+  const submitLeft = trackSubmission();
+  const submitRight = trackSubmission();
+  const click = jest.fn<
+    unknown,
+    Parameters<NonNullable<React.ComponentProps<typeof HostButton>["onClick"]>>
+  >();
+  const user = userEvent.setup();
+
+  const fixture = (form: string, disabled: boolean) => (
+    <>
+      <Form id="left" ref={left} onSubmit={submitLeft}>
+        <Checkbox.Root testID="left-enter" />
+        <HostInput
+          testID="external-input"
+          ref={external.attach}
+          form={form}
+          type="submit"
+          value="Send"
+          disabled={disabled}
+          onClick={click}
+        />
+      </Form>
+      <Form id="right" ref={right} onSubmit={submitRight}>
+        <Checkbox.Root testID="right-enter" />
+        <Button testID="fallback" type="submit" ref={fallback.attach}>
+          Fallback
+        </Button>
+      </Form>
+    </>
+  );
+  const { rerender } = await render(fixture("right", true));
+  const externalHost = external.ref.current;
+  expect(externalHost).not.toBeNull();
+  expect(getDefaultFormSubmitter(left.current)).toBeNull();
+  expect(getDefaultFormSubmitter(right.current)).toBe(externalHost);
+  await enterForm("right-enter");
+  const action = screen.getByRole("button", { name: "Send" });
+  await user.press(action);
+  expect(click).not.toHaveBeenCalled();
+  expect(submitRight).not.toHaveBeenCalled();
+
+  await rerender(fixture("right", false));
+  click.mockImplementationOnce((event) => event.preventBaseUIHandler());
+  await enterForm("right-enter");
+  click.mockImplementationOnce((event) => event.preventDefault());
+  const vetoed = cancellablePressEvent();
+  await fireEvent.press(action, vetoed);
+  expect(vetoed.isDefaultPrevented()).toBe(true);
+  expect(click).toHaveBeenCalledTimes(2);
+  expect(submitRight).not.toHaveBeenCalled();
+  await enterForm("right-enter");
+  expect(submitRight).toHaveBeenCalledTimes(1);
+  expect(submitRight.mock.results[0]?.value).toEqual({
+    form: right.current,
+    submitter: externalHost,
+  });
+
+  await rerender(fixture("left", false));
+  expect(external.ref.current).toBe(externalHost);
+  expect(getDefaultFormSubmitter(left.current)).toBe(externalHost);
+  expect(getDefaultFormSubmitter(right.current)).toBe(fallback.ref.current);
+  await enterForm("left-enter");
+  expect(submitLeft.mock.results[0]?.value.submitter).toBe(externalHost);
+
+  await rerender(fixture("missing", false));
+  expect(getDefaultFormSubmitter(left.current)).toBeNull();
+  await user.press(action);
+  expect(submitLeft).toHaveBeenCalledTimes(1);
+  expect(submitRight).toHaveBeenCalledTimes(1);
+});
+
+it("routes input reset to the owning Form and preserves ordinary TextInput editing", async () => {
+  const form = React.createRef<React.ComponentRef<typeof Form>>();
+  const editor = React.createRef<React.ComponentRef<typeof TextInput>>();
+  const submit = trackSubmission();
+  const change = jest.fn();
+  type ResetEvent = Parameters<NonNullable<Form.Props["onReset"]>>[0];
+  const onReset = jest.fn<void, [ResetEvent]>();
+  onReset.mockImplementationOnce((event) => event.preventDefault());
+
+  await render(
+    <>
+      <HostInput type="reset" form="settings" />
+      <Form id="settings" ref={form} onReset={onReset} onSubmit={submit}>
+        <Input testID="registered-input" defaultValue="Original" />
+        <HostInput ref={editor} testID="raw-editor" type="password" onChangeText={change} />
+      </Form>
+    </>,
+  );
+  expect(editor.current).not.toBeNull();
+  const raw = screen.getByTestId("raw-editor");
+  expect(raw).toHaveProp("secureTextEntry", true);
+  await fireEvent.changeText(raw, "Typed password");
+  expect(change).toHaveBeenCalledWith("Typed password");
+  const input = screen.getByTestId("registered-input");
+  await fireEvent(input, "change", { nativeEvent: { text: "Edited", eventCount: 1 } });
+  await fireEvent.changeText(input, "Edited");
+  expect(input).toHaveDisplayValue("Edited");
+  expect(getDefaultFormSubmitter(form.current)).toBeNull();
+
+  const user = userEvent.setup();
+  const reset = screen.getByRole("button", { name: "Reset" });
+  await user.press(reset);
+  expect(onReset.mock.calls[0]?.[0].currentTarget).toBe(form.current);
+  expect(input).toHaveDisplayValue("Edited");
+  await user.press(reset);
+  expect(onReset).toHaveBeenCalledTimes(2);
+  expect(input).toHaveDisplayValue("Original");
+  expect(submit).not.toHaveBeenCalled();
 });

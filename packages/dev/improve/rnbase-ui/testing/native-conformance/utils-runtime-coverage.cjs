@@ -53,15 +53,6 @@ const fabricHydration =
   "Checks the server ID and a fresh native mount. Same-tree Fabric hydration remains open.";
 
 const exceptions = {
-  "getDefaultFormSubmitter.test.ts": {
-    "getDefaultFormSubmitter › supports buttons with the default submit type": {
-      open: "Asserts the implicit submit type of a bare HTML button. A native Button registers only when its type is explicitly submit.",
-    },
-    "getDefaultFormSubmitter › supports input submitters from form.elements and ignores non-submit controls":
-      {
-        open: "Asserts an HTML input[type=submit] alongside an HTML reset input. React Native TextInput has neither submit nor reset button semantics.",
-      },
-  },
   "shadowDom.test.ts": {
     "shadow DOM utilities › closest › finds an ancestor across nested shadow roots from a non-Element node":
       {

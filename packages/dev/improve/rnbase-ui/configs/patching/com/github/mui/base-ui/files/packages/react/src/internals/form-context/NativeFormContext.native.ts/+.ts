@@ -4,7 +4,7 @@ export default createModule(
   "Register native controls and default submitters without an HTML form owner.",
   `import * as React from "react";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
-import type { TextInput, TextInputSubmitEditingEvent } from "react-native";
+import type { GestureResponderEvent, TextInput, TextInputSubmitEditingEvent } from "react-native";
 import { compareNativeOrder } from "../composite/list/compareNativeOrder.native";
 import type { FormContext } from "./FormContext";
 
@@ -26,7 +26,40 @@ export interface NativeSubmitter {
   activate: (event: NativeSubmitterEvent) => void;
 }
 
+export function createNativeSubmitterClick(source: NativeSubmitterEvent, target: object) {
+  // The click keeps the native payload and has its own default and propagation state.
+  let defaultPrevented = false;
+  let propagationStopped = false;
+  return {
+    type: "click",
+    target,
+    currentTarget: target,
+    nativeEvent: source.nativeEvent,
+    bubbles: source.bubbles,
+    cancelable: source.cancelable,
+    eventPhase: source.eventPhase,
+    isTrusted: source.isTrusted,
+    timeStamp: source.timeStamp,
+    get defaultPrevented() {
+      return defaultPrevented;
+    },
+    preventDefault() {
+      defaultPrevented = true;
+    },
+    isDefaultPrevented: () => defaultPrevented,
+    stopPropagation() {
+      propagationStopped = true;
+    },
+    isPropagationStopped: () => propagationStopped,
+    // The derived event is never pooled.
+    persist() {},
+    isPersistent: () => true,
+  } as unknown as GestureResponderEvent;
+}
+
 export const NativeFormContext = React.createContext<NativeFormContext | null>(null);
+// A Button already owns the default action of its render override.
+export const NativeButtonRenderContext = React.createContext(false);
 // Form values may be numbers, option objects, or a whole OTP. Selection uses the
 // displayed text of the single editor that actually received the invalid focus.
 const displayedText = new WeakMap<object, () => string>();

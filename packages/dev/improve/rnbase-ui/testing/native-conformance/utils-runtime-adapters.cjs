@@ -456,6 +456,8 @@ function defaultSubmitterSource(text) {
   for (const title of [
     "returns the first submit button associated with the form",
     "returns a disabled submit button when it is first in form.elements",
+    "supports buttons with the default submit type",
+    "supports input submitters from form.elements and ignores non-submit controls",
     "returns null when there is no default submitter",
   ]) {
     text = replace(text, `it('${title}', () => {`, `it('${title}', async () => {`);
@@ -518,6 +520,87 @@ function defaultSubmitterSource(text) {
     text,
     `const form = setup(\`
       <form id="test-form">
+        <button id="default">Default</button>
+        <button id="explicit" type="submit">Explicit</button>
+      </form>
+    \`);
+
+    expect(getDefaultFormSubmitter(form)).toBe(document.querySelector('#default'));`,
+    `const form = createRef<ComponentRef<typeof Form>>();
+    const track = trackSubmitterOrder();
+    const implicit = track("default");
+    const explicit = track("explicit");
+    const submit = jest.fn(submittedHost);
+    const fixture = (type?: "button") => (
+      <Form ref={form} id="test-form" onSubmit={submit}>
+        <HostButton ref={implicit.attach} testID="default" type={type}>Default</HostButton>
+        <HostButton ref={explicit.attach} testID="explicit" type="submit">Explicit</HostButton>
+      </Form>
+    );
+    const { rerender } = await render(fixture());
+    expect(form.current).not.toBeNull();
+    expect(implicit.ref.current).not.toBeNull();
+    expect(explicit.ref.current).not.toBeNull();
+    expect(getDefaultFormSubmitter(form.current)).toBe(implicit.ref.current);
+    const user = userEvent.setup();
+    await user.press(screen.getByRole("button", { name: "Default" }));
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit.mock.results[0].value).toBe(implicit.ref.current);
+
+    const implicitHost = implicit.ref.current;
+    await rerender(fixture("button"));
+    expect(implicit.ref.current).toBe(implicitHost);
+    expect(getDefaultFormSubmitter(form.current)).toBe(explicit.ref.current);
+    await user.press(screen.getByRole("button", { name: "Default" }));
+    expect(submit).toHaveBeenCalledTimes(1);`,
+  );
+  text = replace(
+    text,
+    `const form = setup(\`
+      <form id="test-form">
+        <button id="button" type="button">Button</button>
+        <input id="reset" type="reset" />
+        <input id="submit" type="submit" />
+      </form>
+    \`);
+
+    expect(getDefaultFormSubmitter(form)).toBe(document.querySelector('#submit'));`,
+    `const form = createRef<ComponentRef<typeof Form>>();
+    const button = createRef<ComponentRef<typeof HostButton>>();
+    const reset = createRef<ComponentRef<typeof HostButton>>();
+    const submitter = createRef<ComponentRef<typeof HostButton>>();
+    const submit = jest.fn(submittedHost);
+    const onReset = jest.fn();
+    const fixture = (includeSubmitter: boolean) => (
+      <Form ref={form} id="test-form" onSubmit={submit} onReset={onReset}>
+        <HostButton ref={button} testID="button" type="button">Button</HostButton>
+        <HostInput ref={reset} testID="reset" type="reset" />
+        {includeSubmitter && <HostInput ref={submitter} testID="submit" type="submit" />}
+      </Form>
+    );
+    const { rerender } = await render(fixture(true));
+    expect(form.current).not.toBeNull();
+    expect(button.current).not.toBeNull();
+    expect(reset.current).not.toBeNull();
+    expect(submitter.current).not.toBeNull();
+    expect(getDefaultFormSubmitter(form.current)).toBe(submitter.current);
+    const user = userEvent.setup();
+    await user.press(screen.getByRole("button", { name: "Button" }));
+    await user.press(screen.getByRole("button", { name: "Reset" }));
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(submit).not.toHaveBeenCalled();
+    await user.press(screen.getByRole("button", { name: "Submit" }));
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit.mock.results[0].value).toBe(submitter.current);
+
+    await rerender(fixture(false));
+    expect(submitter.current).toBeNull();
+    expect(getDefaultFormSubmitter(form.current)).toBeNull();`,
+  );
+  text = replace(
+    text,
+    `const form = setup(\`
+      <form id="test-form">
         <input type="checkbox" />
         <button type="button">Button</button>
       </form>
@@ -535,11 +618,19 @@ function defaultSubmitterSource(text) {
     expect(getDefaultFormSubmitter(form.current)).toBe(null);`,
   );
   return `import { createRef, type ComponentRef } from "react";
-import { render } from "@testing-library/react-native";
+import { render, screen, userEvent } from "@testing-library/react-native";
 import { Button } from "@rnbase-ui/react/button";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { Form } from "@rnbase-ui/react/form";
+import { host } from "@rnbase-ui/react/host";
 import { trackSubmitterOrder } from "#default-form-submitter-fixture";
+
+const HostButton = host("button");
+const HostInput = host("input");
+type SubmitEvent = Parameters<NonNullable<Form.Props["onSubmit"]>>[0];
+function submittedHost(event: SubmitEvent) {
+  return (event.nativeEvent as Event & { submitter?: unknown }).submitter;
+}
 ${text}`;
 }
 
