@@ -752,6 +752,15 @@ module.exports = {
       "mounted Android composite focus: toggle-end": 1,
       "mounted Android composite focus: tabs-wrap-control": 1,
       "mounted Android composite focus: tabs-enabled-control": 1,
+      ...Object.fromEntries(
+        ["home", "end"].flatMap((key) =>
+          ["manual", "automatic", "disabled-manual", "disabled-automatic"].map((mode) => [
+            `mounted Android composite focus: tabs-${key}-${mode}`,
+            1,
+          ]),
+        ),
+      ),
+      "a Tabs.List with a View render override tracks only its current tabs": 1,
     },
     "disclosure-keyboard-fabric.native.test.tsx": {
       "routes the stock Android activation click to the %s disclosure or the next button": 4,
