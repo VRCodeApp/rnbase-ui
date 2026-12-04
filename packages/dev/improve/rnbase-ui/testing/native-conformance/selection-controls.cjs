@@ -1248,6 +1248,12 @@ const dedicatedCases = {
     ],
   },
   "number-field/root/useNumberFieldStepperButton.test.tsx": {
+    "number-field-pointer-hold.native.test.tsx": [
+      "useNumberFieldStepperButton › <$name /> › dirty input › steps when input is dirty but not blurred (pointerdown)",
+      "useNumberFieldStepperButton › <$name /> › press and hold › steps continuously when holding pointerdown",
+      "useNumberFieldStepperButton › <$name /> › press and hold › does not step twice with pointerdown and click",
+      "useNumberFieldStepperButton › <$name /> › press and hold › does not commit a stale value when the first hold tick is canceled after dirty input",
+    ],
     "number-field-hold.native.test.tsx": [
       "useNumberFieldStepperButton › <$name /> › dirty input › ignores non-primary pointer buttons",
       "useNumberFieldStepperButton › <$name /> › touch › treats pen pointer as touch-like",
@@ -1256,12 +1262,8 @@ const dedicatedCases = {
       "useNumberFieldStepperButton › <$name /> › press and hold › does not start stepping again after mouseleave then mouseenter after pointerup",
       "useNumberFieldStepperButton › <$name /> › press and hold › cancels an active mouse press-and-hold interaction when disabled",
       "useNumberFieldStepperButton › <$name /> › press and hold › removes the global release listener when unmounted during a hold",
-      "useNumberFieldStepperButton › <$name /> › dirty input › steps when input is dirty but not blurred (pointerdown)",
       "useNumberFieldStepperButton › <$name /> › touch › always steps on quick touch ($order, before TOUCH_TIMEOUT)",
       "useNumberFieldStepperButton › <$name /> › touch › fires onValueCommitted once on first soft tap (touch)",
-      "useNumberFieldStepperButton › <$name /> › press and hold › steps continuously when holding pointerdown",
-      "useNumberFieldStepperButton › <$name /> › press and hold › does not step twice with pointerdown and click",
-      "useNumberFieldStepperButton › <$name /> › press and hold › does not commit a stale value when the first hold tick is canceled after dirty input",
       "useNumberFieldStepperButton › <$name /> › press and hold › cancels the compatibility click from a touch press when disabled",
       "useNumberFieldStepperButton › <$name /> › disabled and read-only states › does not step when the button is disabled",
       "useNumberFieldStepperButton › <$name /> › press and hold › stops calling onValueChange once the boundary is reached",
@@ -1576,9 +1578,18 @@ const dedicatedCases = {
     ],
   },
   "number-field/root/NumberFieldRoot.test.tsx": {
+    "number-field-pointer-hold.native.test.tsx": [
+      "<NumberField /> › prop: largeStep › should not use the `largeStep` prop if no longer holding the shift key",
+      "<NumberField /> › prop: largeStep › should increment the value by the default `largeStep` prop of 10 while holding the shift key",
+      "<NumberField /> › prop: largeStep › should decrement the value by the default `largeStep` prop of 10 while holding the shift key",
+      "<NumberField /> › prop: largeStep › should use explicit `largeStep` value if provided while holding the shift key",
+      "<NumberField /> › prop: smallStep › should increment the value by the default `smallStep` prop of 0.1 while holding the alt key",
+      "<NumberField /> › prop: smallStep › should decrement the value by the default `smallStep` prop of 0.1 while holding the alt key",
+      "<NumberField /> › prop: smallStep › should use explicit `smallStep` value if provided while holding the alt key",
+      "<NumberField /> › prop: smallStep › should not use the `smallStep` prop if no longer holding the alt key",
+    ],
     "number-field-hold.native.test.tsx": [
       "<NumberField /> › prop: onValueCommitted › fires once per press-release even after mouseleave/mouseenter during a hold",
-      "<NumberField /> › prop: largeStep › should not use the `largeStep` prop if no longer holding the shift key",
     ],
     "number-field-keys.native.test.tsx": [
       "<NumberField /> › integration: exotic inputs and IME › allows composition key events (IME) without preventing default",
@@ -1589,13 +1600,6 @@ const dedicatedCases = {
       "<NumberField /> › should allow navigation keys and not prevent their default behavior",
       "<NumberField /> › does not prevent native caret movement for Home/End without min/max",
       "<NumberField /> › does not swallow non-printing keys it does not handle",
-      "<NumberField /> › prop: largeStep › should increment the value by the default `largeStep` prop of 10 while holding the shift key",
-      "<NumberField /> › prop: largeStep › should decrement the value by the default `largeStep` prop of 10 while holding the shift key",
-      "<NumberField /> › prop: largeStep › should use explicit `largeStep` value if provided while holding the shift key",
-      "<NumberField /> › prop: smallStep › should increment the value by the default `smallStep` prop of 0.1 while holding the alt key",
-      "<NumberField /> › prop: smallStep › should decrement the value by the default `smallStep` prop of 0.1 while holding the alt key",
-      "<NumberField /> › prop: smallStep › should use explicit `smallStep` value if provided while holding the alt key",
-      "<NumberField /> › prop: smallStep › should not use the `smallStep` prop if no longer holding the alt key",
     ],
     "number-field-input.native.test.tsx": [
       "<NumberField /> › typing behavior (parseable changes) › does not fire onValueChange for non-numeric composition/partial input",
@@ -1746,6 +1750,15 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "number-field-keys.native.test.tsx": {
+    "<NumberField /> › prop: largeStep › steps the editor up by the default large step on Shift+ArrowUp": 1,
+    "<NumberField /> › prop: largeStep › steps the editor down by the default large step on Shift+ArrowDown": 1,
+    "<NumberField /> › prop: largeStep › uses the configured large step on Shift+ArrowUp": 1,
+    "<NumberField /> › prop: smallStep › steps the editor up by the default small step on Alt+ArrowUp": 1,
+    "<NumberField /> › prop: smallStep › steps the editor down by the default small step on Alt+ArrowDown": 1,
+    "<NumberField /> › prop: smallStep › uses the configured small step on Alt+ArrowUp": 1,
+    "<NumberField /> › prop: smallStep › returns to the ordinary keyboard step after releasing Alt": 1,
+  },
   "scroll-area-viewport-animation.native.test.tsx": {
     "<ScrollArea.Viewport /> › subtree animations › keeps replacement measurements after changing axes and returning to horizontal": 1,
   },
@@ -1843,7 +1856,15 @@ const nativeContracts = {
   "number-field-wheel-legacy.native.test.tsx": {
     "keeps the native editor and keyboard behavior on Android without a wheel manager": 1,
   },
+  "number-field-pointer-hold.native.test.tsx": {
+    "useNumberFieldStepperButton › <$name /> › press and hold › only commits a vetoed mouse press on its matching release": 2,
+  },
   "number-field-hold.native.test.tsx": {
+    "<NumberField /> › prop: largeStep › uses the modifier on each supplied pointer press": 1,
+    "useNumberFieldStepperButton › <$name /> › dirty input › steps from dirty text when the touch hold settles": 2,
+    "useNumberFieldStepperButton › <$name /> › press and hold › repeats the settled touch hold until release": 2,
+    "useNumberFieldStepperButton › <$name /> › press and hold › steps once across touch hold release and its compatibility click": 2,
+    "useNumberFieldStepperButton › <$name /> › press and hold › keeps the dirty text and controlled value when a touch hold is vetoed": 2,
     "NumberField native responder release › commits a quick %s tap once before Pressable's delayed press-out": 2,
     "NumberField native responder release › keeps a canceled decrement hold from committing or repeating on release": 1,
   },
@@ -2187,7 +2208,7 @@ const behaviorResiduals = [
     ],
     [
       "prop: largeStep › should not use the `largeStep` prop if no longer holding the shift key",
-      "Checks two shifted pointer payloads and the next unshifted payload. Modifier delivery from a physical mouse remains unverified.",
+      "Android reports both shifted presses across the editor keyup and the next ordinary press. The browser fixture injects consecutive pointerdown events without intervening releases.",
     ],
     ...[
       "hidden input › clears the value when autofill empties the hidden input",
@@ -2256,32 +2277,12 @@ const behaviorResiduals = [
       "Checks that the delivered native keys reach the consumer without being swallowed. Physical keyboard delivery remains unverified.",
     ],
     [
-      "prop: largeStep › should increment the value by the default `largeStep` prop of 10 while holding the shift key",
-      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
-    ],
-    [
-      "prop: largeStep › should decrement the value by the default `largeStep` prop of 10 while holding the shift key",
-      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
-    ],
-    [
-      "prop: largeStep › should use explicit `largeStep` value if provided while holding the shift key",
-      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
-    ],
-    [
-      "prop: smallStep › should increment the value by the default `smallStep` prop of 0.1 while holding the alt key",
-      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
-    ],
-    [
-      "prop: smallStep › should decrement the value by the default `smallStep` prop of 0.1 while holding the alt key",
-      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
-    ],
-    [
       "prop: smallStep › should use explicit `smallStep` value if provided while holding the alt key",
-      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
+      "The field receives a native Alt keydown before a modified pointer press and increments by the configured half step. The original dispatches the keydown to document.body.",
     ],
     [
       "prop: smallStep › should not use the `smallStep` prop if no longer holding the alt key",
-      "Checks the original values and callback order through native ArrowUp and ArrowDown with the modifier payload. Modified pointer press behavior and physical keyboard delivery remain unverified.",
+      "Android reports Alt on the first press and clears it on editor keyup and the next press. The browser fixture injects consecutive pointerdown events without an intervening release.",
     ],
   ].map(([title, remaining]) => ({
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
@@ -2289,10 +2290,6 @@ const behaviorResiduals = [
     remaining,
   })),
   ...[
-    [
-      "dirty input › steps when input is dirty but not blurred (pointerdown)",
-      "Checks stepping from the original dirty value before blur through the native press delay. Browser pointerdown timing remains unverified.",
-    ],
     [
       "touch › always steps on quick touch ($order, before TOUCH_TIMEOUT)",
       "Checks both original order rows through native responder release and a touch click payload. Physical compatibility-event ordering remains unverified.",
@@ -2302,16 +2299,8 @@ const behaviorResiduals = [
       "Checks one native commit across release and a delayed compatibility touch click. Physical compatibility-event ordering remains unverified.",
     ],
     [
-      "press and hold › steps continuously when holding pointerdown",
-      "Checks all four native values and release timing. Browser pointerdown timing remains unverified.",
-    ],
-    [
       "press and hold › does not step twice with pointerdown and click",
-      "Checks one native step across a settled responder grant, release and touch click. Physical compatibility-event delivery remains unverified.",
-    ],
-    [
-      "press and hold › does not commit a stale value when the first hold tick is canceled after dirty input",
-      "Checks a canceled first tick after an external change and dirty text. Native cancellation produces no new commit, while the browser assertion expects a second callback with the external value.",
+      "The packed Android Fabric renderer steps once through the stock touch, mouse pointer and click sequence. Android emits click detail 0. Browser synthesis with detail 1 and installed mouse delivery remain open.",
     ],
     [
       "press and hold › cancels the compatibility click from a touch press when disabled",

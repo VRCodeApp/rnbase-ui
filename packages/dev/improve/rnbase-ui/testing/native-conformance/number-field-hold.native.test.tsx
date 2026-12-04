@@ -212,7 +212,7 @@ describe("<NumberField />", () => {
   });
 
   describe("prop: largeStep", () => {
-    it("should not use the `largeStep` prop if no longer holding the shift key", async () => {
+    it("uses the modifier on each supplied pointer press", async () => {
       const { button, input, onValueCommitted } = await renderStepper("Increase", false, {
         defaultValue: 5,
         largeStep: 5,
@@ -313,7 +313,7 @@ describe("useNumberFieldStepperButton", () => {
         expect(onValueCommitted).not.toHaveBeenCalled();
       });
 
-      it("steps when input is dirty but not blurred (pointerdown)", async () => {
+      it("steps from dirty text when the touch hold settles", async () => {
         const { button, input, onValueChange, onValueCommitted } = await renderStepper(role);
         await fireEvent(input, "focus", { nativeEvent: {} });
         await fireEvent(input, "change", { nativeEvent: { text: "100" } });
@@ -461,7 +461,7 @@ describe("useNumberFieldStepperButton", () => {
         expect(onValueCommitted).not.toHaveBeenCalled();
       });
 
-      it("steps continuously when holding pointerdown", async () => {
+      it("repeats the settled touch hold until release", async () => {
         const { button, input, onValueChange, onValueCommitted } = await renderStepper(role);
         await fireEvent(button, "responderGrant", touch());
         await tick(settleDelay);
@@ -482,7 +482,7 @@ describe("useNumberFieldStepperButton", () => {
         expect(onValueCommitted).toHaveBeenCalledTimes(1);
       });
 
-      it("does not step twice with pointerdown and click", async () => {
+      it("steps once across touch hold release and its compatibility click", async () => {
         const { button, input, onValueChange, onValueCommitted } = await renderStepper(role);
         await fireEvent(button, "responderGrant", touch());
         await tick(settleDelay);
@@ -524,7 +524,7 @@ describe("useNumberFieldStepperButton", () => {
         );
       });
 
-      it("does not commit a stale value when the first hold tick is canceled after dirty input", async () => {
+      it("keeps the dirty text and controlled value when a touch hold is vetoed", async () => {
         let cancelStep = false;
         const onValueCommitted = jest.fn();
         const attempted = jest.fn();

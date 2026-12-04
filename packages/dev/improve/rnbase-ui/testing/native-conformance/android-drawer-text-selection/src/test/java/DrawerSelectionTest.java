@@ -117,6 +117,10 @@ public class DrawerSelectionTest {
   }
 
   static void mouse(long down, int action, float x, float y) {
+    mouse(down, action, x, y, 0);
+  }
+
+  static void mouse(long down, int action, float x, float y, int metaState) {
     var pointer = new MotionEvent.PointerProperties();
     pointer.id = 0;
     pointer.toolType = MotionEvent.TOOL_TYPE_MOUSE;
@@ -127,7 +131,7 @@ public class DrawerSelectionTest {
     int buttons = action == MotionEvent.ACTION_UP ? 0 : MotionEvent.BUTTON_PRIMARY;
     MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 1,
         new MotionEvent.PointerProperties[] { pointer }, new MotionEvent.PointerCoords[] { coords },
-        0, buttons, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
+        metaState, buttons, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
     try {
       assertTrue(ShadowUiAutomation.injectInputEvent(event));
     } finally {

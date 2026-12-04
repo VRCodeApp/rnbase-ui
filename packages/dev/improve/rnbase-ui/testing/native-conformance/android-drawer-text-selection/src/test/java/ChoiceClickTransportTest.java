@@ -3,7 +3,9 @@ import static org.junit.Assert.assertFalse;
 
 import android.app.Activity;
 import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.View;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
@@ -11,6 +13,7 @@ import com.facebook.react.touch.JSResponderHandler;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.views.view.ReactViewManager;
+import com.facebook.react.views.textinput.ReactEditText;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -72,8 +75,67 @@ public class ChoiceClickTransportTest {
         result.put(enabled ? "enabled" : "default", events);
       }
       Files.writeString(Path.of(System.getProperty("choice.click.events")), result.toString(2));
+      String modifierFile = System.getProperty("stepper.pointer.events");
+      if (modifierFile != null) {
+        var events = stepperModifiers(root, context, view, xy);
+        Files.writeString(Path.of(modifierFile), events.toString(2));
+      }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
     }
+  }
+
+  private static JSONObject stepperModifiers(ReactInputTestRoot root, ThemedReactContext context,
+      View view, int[] xy) throws Exception {
+    JSONObject presses = new JSONObject();
+    for (int state : List.of(KeyEvent.META_SHIFT_ON, KeyEvent.META_ALT_ON, 0)) {
+      long down = SystemClock.uptimeMillis();
+      DrawerSelectionTest.mouse(down, MotionEvent.ACTION_DOWN, xy[0] + 30, xy[1] + 25, state);
+      DrawerSelectionTest.idle(40);
+      DrawerSelectionTest.mouse(down, MotionEvent.ACTION_UP, xy[0] + 30, xy[1] + 25, state);
+      DrawerSelectionTest.idle(40);
+      var events = root.takeEvents();
+      var pointer = events.getJSONObject(1);
+      assertEquals("topPointerDown", pointer.getString("type"));
+      var payload = pointer.getJSONObject("payload");
+      assertEquals(view.getId(), payload.getInt("target"));
+      assertEquals("mouse", payload.getString("pointerType"));
+      assertEquals(0, payload.getInt("button"));
+      assertEquals(state == KeyEvent.META_SHIFT_ON, payload.getBoolean("shiftKey"));
+      assertEquals(state == KeyEvent.META_ALT_ON, payload.getBoolean("altKey"));
+      String modifier = state == 0 ? "plain" : state == KeyEvent.META_ALT_ON ? "alt" : "shift";
+      presses.put(modifier, pointer);
+    }
+    view.setFocusableInTouchMode(true);
+    view.requestFocusFromTouch();
+    assertEquals(view, root.findFocus());
+    presses.put("altDown", modifierKey(root, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ALT_LEFT,
+        KeyEvent.META_ALT_ON, view.getId()));
+
+    var input = new ReactEditText(context);
+    input.setId(12);
+    root.addView(input);
+    input.layout(0, 120, 200, 190);
+    input.requestFocusFromJS();
+    assertEquals(input, root.findFocus());
+    presses.put("altUp", modifierKey(root, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ALT_LEFT, 0, input.getId()));
+    presses.put("shiftUp", modifierKey(root, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT,
+        KeyEvent.META_SHIFT_ON, input.getId()));
+    return presses;
+  }
+
+  private static JSONObject modifierKey(ReactInputTestRoot root, int action, int code, int state,
+      int target) throws Exception {
+    long now = SystemClock.uptimeMillis();
+    root.dispatchFocusedKey(new KeyEvent(now, now, action, code, 0, state));
+    var events = root.takeEvents();
+    assertEquals(1, events.length());
+    var event = events.getJSONObject(0);
+    assertEquals(action == KeyEvent.ACTION_DOWN ? "topKeyDown" : "topKeyUp", event.getString("type"));
+    var payload = event.getJSONObject("payload");
+    assertEquals(target, payload.getInt("target"));
+    assertEquals(state == KeyEvent.META_SHIFT_ON, payload.getBoolean("shiftKey"));
+    assertEquals(state == KeyEvent.META_ALT_ON, payload.getBoolean("altKey"));
+    return event;
   }
 }

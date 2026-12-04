@@ -55,9 +55,10 @@ export function commitNativeNumberFieldStep(
   root: ReturnType<typeof useNumberFieldRootContext>,
   reason: IncrementValueParameters["reason"],
   event: Event,
+  value = root.lastChangedValueRef.current,
 ) {
   root.onValueCommitted(
-    root.lastChangedValueRef.current,
+    value,
     createGenericEventDetails(
       reason,
       event as MouseEvent & KeyboardEvent & PointerEvent & WheelEvent,

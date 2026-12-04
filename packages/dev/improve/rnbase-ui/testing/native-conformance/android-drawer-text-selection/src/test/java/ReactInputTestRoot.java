@@ -74,6 +74,12 @@ public class ReactInputTestRoot extends ReactRootView {
     dispatcher.handleTouchEvent(event, transport);
   }
 
+  void dispatchFocusedKey(android.view.KeyEvent event) {
+    var keys = new com.facebook.react.uimanager.JSKeyDispatcher();
+    keys.setFocusedView(findFocus().getId());
+    keys.handleKeyEvent(event, transport, getRootViewTag());
+  }
+
   void enablePointerEvents() {
     ReactFeatureFlags.dispatchPointerEvents = true;
     pointerDispatcher = new JSPointerDispatcher(this);

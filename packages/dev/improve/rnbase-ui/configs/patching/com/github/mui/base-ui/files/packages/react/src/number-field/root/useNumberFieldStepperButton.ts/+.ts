@@ -108,14 +108,17 @@ const skipPress = React.useRef(false);
 const canceledContact = React.useRef<number | undefined>(undefined);
 const ignoredPointer = React.useRef<number | undefined>(undefined);
 
-const finish = useStableCallback((event?: Event) => {
+const finish = useStableCallback((event?: Event, mouseReleased = false) => {
     timer.clear();
     const hold = press.current;
     if (!hold) return;
     press.current = null;
     setPressed(false);
-    if (hold.changed)
-      commitNativeNumberFieldStep(root, reason, event ?? (hold.event as unknown as Event));
+    if (hold.changed || mouseReleased) {
+      // A vetoed first tick leaves the last change from an earlier interaction.
+      const value = hold.changed ? root.lastChangedValueRef.current : root.valueRef.current;
+      commitNativeNumberFieldStep(root, reason, event ?? (hold.event as unknown as Event), value);
+    }
   });
 
 const repeat: (delay?: number) => void = useStableCallback((delay = REPEAT_INTERVAL) => {
@@ -152,16 +155,16 @@ React.useEffect(() => () => {
     timer.clear();
   }, [timer]);
 
-function finishPointer(event: NativePointerEvent) {
+function finishPointer(event: NativePointerEvent, released = true) {
     const { pointerId } = event.nativeEvent;
     if (ignoredPointer.current === pointerId) ignoredPointer.current = undefined;
-    if (press.current?.pointerId === pointerId) finish(event.nativeEvent as unknown as Event);
+    if (press.current?.pointerId === pointerId) finish(event.nativeEvent as unknown as Event, released);
   }
 
-function finishPointerFromResponder(event: GestureResponderEvent) {
+function finishPointerFromResponder(event: GestureResponderEvent, released = false) {
     if (canceledContact.current !== undefined && event.nativeEvent.identifier === canceledContact.current) {
       ignoredPointer.current = undefined;
-      if (press.current?.pointerId !== undefined) finish();
+      if (press.current?.pointerId !== undefined) finish(event.nativeEvent as unknown as Event, released);
     }
   }
 
@@ -229,8 +232,12 @@ const { getButtonProps, buttonRef } = useButton({
         finishPointer(event);
       }
     },
-    onPointerCancel: finishPointer,
-    onTouchEnd: finishPointerFromResponder,
+    onPointerCancel(event: NativePointerEvent) {
+      finishPointer(event, false);
+    },
+    onTouchEnd(event: GestureResponderEvent) {
+      finishPointerFromResponder(event, true);
+    },
     onTouchCancel: finishPointerFromResponder,
     onPressIn(event: GestureResponderEvent) {
       if (press.current?.pointerId !== undefined || ignoredPointer.current !== undefined) {
@@ -268,7 +275,7 @@ const { getButtonProps, buttonRef } = useButton({
     onPressOut(event: GestureResponderEvent) {
       const hold = press.current;
       if (hold?.pointerId !== undefined || ignoredPointer.current !== undefined) {
-        if (event.nativeEvent.touches?.length === 0) finishPointerFromResponder(event);
+        if (hold?.changed && event.nativeEvent.touches?.length === 0) finishPointerFromResponder(event);
         return;
       }
       if (hold && "identifier" in hold.event && hold.event.identifier === event.nativeEvent.identifier) {

@@ -22,3 +22,5 @@ gradle --offline test --project-cache-dir "$work/cache" \
   -PchoiceClickEvents="$work/events.json"
 RNBASE_CHOICE_CLICK_EVENTS="$work/events.json" node ../__run.cjs --testPathPattern=choice-click-fabric
 ```
+
+The NumberField replay uses the same Android mouse dispatcher. Add `-PstepperPointerEvents="$work/modifiers.json"` to the Gradle invocation to capture plain, Shift and Alt mouse presses and stock keyboard events from focused Android views. Set `RNBASE_CHOICE_CLICK_EVENTS="$work/events.json"` and `RNBASE_STEPPER_POINTER_EVENTS="$work/modifiers.json"` when running `number-field-pointer-hold.native.test.tsx`. The JavaScript Fabric renderer retargets each payload to its mounted stock host. It checks the value at pointer-down, three successive hold ticks, release after a veto, and the single change produced by a complete Android mouse click. [NumberField replay](../number-field-pointer-hold.native.test.tsx)

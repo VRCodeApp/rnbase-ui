@@ -1,0 +1,143 @@
+{
+  "shift": {
+    "type": "topPointerDown",
+    "payload": {
+      "pointerType": "mouse",
+      "ctrlKey": false,
+      "offsetX": 30,
+      "button": 0,
+      "shiftKey": true,
+      "offsetY": 25,
+      "tangentialPressure": 0,
+      "isPrimary": true,
+      "altKey": false,
+      "timestamp": 366,
+      "height": 1,
+      "buttons": 1,
+      "clientY": 25,
+      "clientX": 30,
+      "tiltY": 0,
+      "metaKey": false,
+      "pressure": 0.5,
+      "target": 8,
+      "tiltX": 0,
+      "pointerId": 0,
+      "x": 30,
+      "width": 1,
+      "y": 25,
+      "detail": 0,
+      "pageY": 25,
+      "twist": 0,
+      "screenX": 30,
+      "pageX": 30,
+      "screenY": 81
+    }
+  },
+  "alt": {
+    "type": "topPointerDown",
+    "payload": {
+      "pointerType": "mouse",
+      "ctrlKey": false,
+      "offsetX": 30,
+      "button": 0,
+      "shiftKey": false,
+      "offsetY": 25,
+      "tangentialPressure": 0,
+      "isPrimary": true,
+      "altKey": true,
+      "timestamp": 446,
+      "height": 1,
+      "buttons": 1,
+      "clientY": 25,
+      "clientX": 30,
+      "tiltY": 0,
+      "metaKey": false,
+      "pressure": 0.5,
+      "target": 8,
+      "tiltX": 0,
+      "pointerId": 0,
+      "x": 30,
+      "width": 1,
+      "y": 25,
+      "detail": 0,
+      "pageY": 25,
+      "twist": 0,
+      "screenX": 30,
+      "pageX": 30,
+      "screenY": 81
+    }
+  },
+  "plain": {
+    "type": "topPointerDown",
+    "payload": {
+      "pointerType": "mouse",
+      "ctrlKey": false,
+      "offsetX": 30,
+      "button": 0,
+      "shiftKey": false,
+      "offsetY": 25,
+      "tangentialPressure": 0,
+      "isPrimary": true,
+      "altKey": false,
+      "timestamp": 526,
+      "height": 1,
+      "buttons": 1,
+      "clientY": 25,
+      "clientX": 30,
+      "tiltY": 0,
+      "metaKey": false,
+      "pressure": 0.5,
+      "target": 8,
+      "tiltX": 0,
+      "pointerId": 0,
+      "x": 30,
+      "width": 1,
+      "y": 25,
+      "detail": 0,
+      "pageY": 25,
+      "twist": 0,
+      "screenX": 30,
+      "pageX": 30,
+      "screenY": 81
+    }
+  },
+  "altDown": {
+    "type": "topKeyDown",
+    "payload": {
+      "shiftKey": false,
+      "code": "AltLeft",
+      "ctrlKey": false,
+      "metaKey": false,
+      "altKey": true,
+      "key": "Alt",
+      "target": 8,
+      "timestamp": 607
+    }
+  },
+  "altUp": {
+    "type": "topKeyUp",
+    "payload": {
+      "shiftKey": false,
+      "code": "AltLeft",
+      "ctrlKey": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Alt",
+      "target": 12,
+      "timestamp": 607
+    }
+  },
+  "shiftUp": {
+    "type": "topKeyUp",
+    "payload": {
+      "shiftKey": true,
+      "code": "ShiftLeft",
+      "ctrlKey": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Shift",
+      "target": 12,
+      "timestamp": 607
+    }
+  }
+}

@@ -338,33 +338,33 @@ describe("<NumberField />", () => {
   }
 
   describe("prop: largeStep", () => {
-    it("should increment the value by the default `largeStep` prop of 10 while holding the shift key", async () => {
+    it("steps the editor up by the default large step on Shift+ArrowUp", async () => {
       await expectStepKeys({ defaultValue: 5 }, "ArrowUp", { shiftKey: true }, 15);
     });
 
-    it("should decrement the value by the default `largeStep` prop of 10 while holding the shift key", async () => {
+    it("steps the editor down by the default large step on Shift+ArrowDown", async () => {
       await expectStepKeys({ defaultValue: 6 }, "ArrowDown", { shiftKey: true }, -4);
     });
 
-    it("should use explicit `largeStep` value if provided while holding the shift key", async () => {
+    it("uses the configured large step on Shift+ArrowUp", async () => {
       await expectStepKeys({ defaultValue: 5, largeStep: 5 }, "ArrowUp", { shiftKey: true }, 10);
     });
   });
 
   describe("prop: smallStep", () => {
-    it("should increment the value by the default `smallStep` prop of 0.1 while holding the alt key", async () => {
+    it("steps the editor up by the default small step on Alt+ArrowUp", async () => {
       await expectStepKeys({ defaultValue: 5 }, "ArrowUp", { altKey: true }, 5.1);
     });
 
-    it("should decrement the value by the default `smallStep` prop of 0.1 while holding the alt key", async () => {
+    it("steps the editor down by the default small step on Alt+ArrowDown", async () => {
       await expectStepKeys({ defaultValue: 6 }, "ArrowDown", { altKey: true }, 5.9);
     });
 
-    it("should use explicit `smallStep` value if provided while holding the alt key", async () => {
+    it("uses the configured small step on Alt+ArrowUp", async () => {
       await expectStepKeys({ defaultValue: 5, smallStep: 0.5 }, "ArrowUp", { altKey: true }, 5.5);
     });
 
-    it("should not use the `smallStep` prop if no longer holding the alt key", async () => {
+    it("returns to the ordinary keyboard step after releasing Alt", async () => {
       await expectStepKeys(
         { defaultValue: 5, smallStep: 0.5 },
         "ArrowUp",

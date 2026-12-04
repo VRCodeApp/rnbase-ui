@@ -36,6 +36,11 @@ test {
         def events = file(providers.gradleProperty('choiceClickEvents').get())
         outputs.file events
         systemProperty 'choice.click.events', events.absolutePath
+        if (project.hasProperty('stepperPointerEvents')) {
+            def modifiers = file(providers.gradleProperty('stepperPointerEvents').get())
+            outputs.file modifiers
+            systemProperty 'stepper.pointer.events', modifiers.absolutePath
+        }
     } else {
         exclude '**/SliderPenTransportTest.class'
         exclude '**/ChoiceClickTransportTest.class'
