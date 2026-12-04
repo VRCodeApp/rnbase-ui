@@ -485,7 +485,7 @@ function formButtonEdits(source) {
     const type = attributes.find(
       (attr) => ts.isJsxAttribute(attr) && attr.name.getText() === "type",
     );
-    if (type?.initializer?.getText().slice(1, -1) !== "submit") {
+    if (!["submit", "reset"].includes(type?.initializer?.getText().slice(1, -1))) {
       if (type || attributes.length > 0) continue;
       let parent = node.parent;
       while (
@@ -497,18 +497,15 @@ function formButtonEdits(source) {
       if (!parent) continue;
     }
     edits.push(
-      replace(
-        openingElement.tagName,
-        type ? "NativeSubmitButton" : 'NativeSubmitButton type="submit"',
-      ),
-      replace(closingElement.tagName, "NativeSubmitButton"),
+      replace(openingElement.tagName, type ? "NativeFormButton" : 'NativeFormButton type="submit"'),
+      replace(closingElement.tagName, "NativeFormButton"),
     );
   }
   return edits.length
     ? [
         importFixture(
           source,
-          'import { Button as NativeSubmitButton } from "@rnbase-ui/react/button";',
+          'import { Button as NativeFormButton } from "@rnbase-ui/react/button";',
         ),
         ...edits,
       ]
@@ -1049,7 +1046,7 @@ function controlFormEdits(source, file, wanted) {
         edits.push([
           tag.getEnd(),
           tag.getEnd(),
-          '\n<NativeSubmitButton type="submit" testID="layout-submit">Submit</NativeSubmitButton>\n',
+          '\n<NativeFormButton type="submit" testID="layout-submit">Submit</NativeFormButton>\n',
         ]);
       }
     }
@@ -1077,12 +1074,19 @@ function choiceRootEdits(source, file, wanted) {
     const title = test.arguments[0].text;
     if (title === "preserves Field validation props through canceled changes, submit, and reset") {
       const start = test.arguments[1].body.getStart() + 1;
-      edits.push([start, start, "const changes = vi.fn();\n"]);
-      for (const element of findAll(test, ts.isJsxElement)) {
-        if (element.openingElement.getText() === '<button type="reset">')
-          edits.push(replace(element, ""));
-      }
+      const end = test.arguments[1].body.getEnd() - 1;
+      edits.push(
+        [start, start, "const changes = vi.fn(); const onReset = vi.fn();\n"],
+        [
+          end,
+          end,
+          '\nexpect(switchElement).toHaveProp("accessibilityHint", "Choose a setting");\n',
+        ],
+      );
       for (const attribute of findAll(test, ts.isJsxAttribute)) {
+        if (attribute.name.getText() === "onSubmit") {
+          edits.push([attribute.getEnd(), attribute.getEnd(), " onReset={onReset}"]);
+        }
         if (attribute.name.getText() !== "onCheckedChange") continue;
         const callback = attribute.initializer.expression;
         edits.push(replace(callback.parameters[0], "value"));
@@ -1097,7 +1101,21 @@ function choiceRootEdits(source, file, wanted) {
         name === "user.click"
       ) {
         const target = node.arguments[0].getText();
-        if (target.includes("name: 'Reset'")) edits.push(replace(node.parent.parent, ""));
+        if (target.includes("name: 'Reset'")) {
+          const statement = node.parent.parent;
+          edits.push(
+            [
+              statement.getStart(),
+              statement.getStart(),
+              "expect(onReset).not.toHaveBeenCalled();\n",
+            ],
+            [
+              statement.getEnd(),
+              statement.getEnd(),
+              "\nexpect(onReset).toHaveBeenCalledTimes(1);\nexpect(submitSpy).toHaveBeenCalledTimes(1);\nexpect(changes).toHaveBeenCalledTimes(2);\n",
+            ],
+          );
+        }
         if (target === "switchElement") {
           const end = node.parent.parent.getEnd();
           edits.push([

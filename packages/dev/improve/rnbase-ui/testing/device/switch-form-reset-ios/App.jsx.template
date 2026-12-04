@@ -1,0 +1,38 @@
+import React from "react";
+import { NativeModules, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+import { Switch } from "@rnbase-ui/react/switch";
+
+const log = (event, fields = {}) => console.log("SWITCH_RESET " + JSON.stringify({ event, ...fields }));
+const style = { minHeight: 48, padding: 8, borderWidth: 1, marginVertical: 6 };
+
+export default function App() {
+  const cancel = React.useRef(true);
+  React.useEffect(() => log("runtime", {
+    fabric: !!global.nativeFabricUIManager, scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+  }), []);
+
+  return <View style={{ flex: 1, paddingTop: 68, paddingHorizontal: 24 }}>
+    <Form onSubmit={event => { event.preventDefault(); log("submit", { prevented: event.defaultPrevented }); }}
+      onReset={event => log("reset", { type: event.type, cancelable: event.cancelable })}>
+      <Field.Root name="notifications">
+        <Switch.Root testID="choice-switch" required aria-label="Notifications" aria-describedby="external-description"
+          style={style} onCheckedChange={(value, details) => {
+            if (cancel.current) details.cancel();
+            log("change", { value, canceled: details.isCanceled, reason: details.reason });
+          }}>
+          <Text>Notifications</Text>
+        </Switch.Root>
+        <Field.Description testID="description">Choose a setting</Field.Description>
+        <Field.Error match="valueMissing" testID="error">required</Field.Error>
+      </Field.Root>
+      <Button testID="submit" type="submit" style={style}>Submit</Button>
+      <Button testID="reset" type="reset" style={style}>Reset</Button>
+    </Form>
+    <Button testID="allow" type="button" style={style} onClick={() => { cancel.current = false; log("allow"); }}>
+      Allow changes
+    </Button>
+  </View>;
+}

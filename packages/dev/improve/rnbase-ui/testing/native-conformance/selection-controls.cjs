@@ -2854,13 +2854,6 @@ const behaviorResiduals = [
   },
   {
     file: "src/switch/root/SwitchRoot.test.tsx",
-    title:
-      "<Switch.Root /> › Form › preserves Field validation props through canceled changes, submit, and reset",
-    remaining:
-      "The native sequence retains description linkage, canceled and accepted change details, and validation on submit. The HTML reset button and browser reset event have no corresponding operation in native Form.",
-  },
-  {
-    file: "src/switch/root/SwitchRoot.test.tsx",
     title: "<Switch.Root /> › Field › Field.Description",
     remaining:
       "The native switch retains the user-provided and field description IDs on its public host. The standalone hidden checkbox description ID is specific to HTML.",

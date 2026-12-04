@@ -1,0 +1,105 @@
+{
+  "fixtureSha256": "b691fe7fc7749015293a580a987bb94530c450d09f92ac0101bd45f3e43eb72a",
+  "bundleSha256": "4d22def7b835f0e7e1e88078c0afe1ccee12704611d58c4681e8360b8ef1bae0",
+  "mapSha256": "981f0b207f9770e0241294e6db94884823d8a6885da4c3775a6fe2f83da8117b",
+  "packages": {
+    "react": {
+      "archiveSha256": "77474245c7b944d6efb0963306868e9a46e79701a1e0380f9b0a476092dcb84e",
+      "verifiedRegularFiles": 7555,
+      "metroMatchedNativeModules": 92
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 22
+    }
+  },
+  "cases": [
+    {
+      "event": "change",
+      "value": true,
+      "canceled": true,
+      "reason": "none"
+    },
+    {
+      "event": "allow"
+    },
+    {
+      "event": "change",
+      "value": true,
+      "canceled": false,
+      "reason": "none"
+    },
+    {
+      "event": "submit",
+      "prevented": true
+    },
+    {
+      "event": "reset",
+      "type": "reset",
+      "cancelable": true
+    }
+  ],
+  "trials": [
+    {
+      "step": "initial",
+      "host": "0x1047b5500",
+      "viewClass": "RCTViewComponentView",
+      "label": "Notifications",
+      "value": "0",
+      "hint": "Choose a setting",
+      "eventCount": 0
+    },
+    {
+      "step": "canceled",
+      "host": "0x1047b5500",
+      "viewClass": "RCTViewComponentView",
+      "label": "Notifications",
+      "value": "0",
+      "hint": "Choose a setting",
+      "eventCount": 1
+    },
+    {
+      "step": "invalid",
+      "host": "0x1047b5500",
+      "viewClass": "RCTViewComponentView",
+      "label": "Notifications",
+      "value": "0",
+      "hint": "Choose a setting required",
+      "eventCount": 1
+    },
+    {
+      "step": "accepted",
+      "host": "0x1047b5500",
+      "viewClass": "RCTViewComponentView",
+      "label": "Notifications",
+      "value": "1",
+      "hint": "Choose a setting",
+      "eventCount": 3
+    },
+    {
+      "step": "submitted",
+      "host": "0x1047b5500",
+      "viewClass": "RCTViewComponentView",
+      "label": "Notifications",
+      "value": "1",
+      "hint": "Choose a setting",
+      "eventCount": 4
+    },
+    {
+      "step": "reset",
+      "host": "0x1047b5500",
+      "viewClass": "RCTViewComponentView",
+      "label": "Notifications",
+      "value": "1",
+      "hint": "Choose a setting",
+      "eventCount": 5
+    }
+  ],
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  }
+}
