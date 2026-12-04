@@ -8,15 +8,18 @@ const { join, resolve } = require("node:path");
 const { attachNativeResults, inventory } = require("#inventory");
 
 const args = process.argv.slice(2);
+const popupDelay = args[0] === "--popup-delay";
+if (popupDelay) args.shift();
+const suite = popupDelay ? "shared-popup-hover-delay" : "navigation-menu-hover-hit";
 assert.equal(
   args.length,
   5,
-  "Usage: node __run-navigation-hover-hit.cjs <react.tgz> <utils.tgz> <android.jar> <dependency-jars> <instrumented-sdk-dir>",
+  "Usage: node __run-navigation-hover-hit.cjs [--popup-delay] <react.tgz> <utils.tgz> <android.jar> <dependency-jars> <instrumented-sdk-dir>",
 );
 const [reactArchive, utilsArchive, androidJar, dependencyJars, robolectricSdk] = args.map((path) =>
   resolve(path),
 );
-const run = mkdtempSync(join(tmpdir(), "rnbase-navigation-hover-hit-"));
+const run = mkdtempSync(join(tmpdir(), "rnbase-" + suite + "-"));
 const resolution = join(run, "modules.ndjson");
 const reportFile = join(run, "jest.json");
 const stdio = ["ignore", 2, 2];
@@ -52,7 +55,7 @@ async function runExchange() {
         `-PandroidJar=${androidJar}`,
         `-PdependencyJars=${dependencyJars}`,
         `-ProbolectricSdk=${robolectricSdk}`,
-        `-PnavigationHoverExchange=${run}`,
+        `-PmountedHoverExchange=${run}`,
       ],
       { cwd: join(__dirname, "android-drawer-text-selection") },
     ),
@@ -60,7 +63,7 @@ async function runExchange() {
       process.execPath,
       [
         join(__dirname, "__run.cjs"),
-        "--testPathPattern=navigation-menu-hover-hit",
+        "--testPathPattern=" + suite,
         "--resolver",
         join(__dirname, "select-aligned-packed-resolver.cjs"),
         "--json",
@@ -71,7 +74,7 @@ async function runExchange() {
         cwd: __dirname,
         env: {
           ...process.env,
-          RNBASE_NAVIGATION_HOVER_EXCHANGE: run,
+          [popupDelay ? "RNBASE_POPUP_HOVER_EXCHANGE" : "RNBASE_NAVIGATION_HOVER_EXCHANGE"]: run,
           SELECT_PACKAGE_STAGE: run,
           SELECT_PACKAGE_RESOLUTION: resolution,
           SELECT_PEER_ROOT: resolve(__dirname, "../../../../../../npm/@rnbase-ui"),
@@ -84,23 +87,54 @@ async function runExchange() {
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line).request);
-  for (const entry of ["@rnbase-ui/react/navigation-menu", "@rnbase-ui/react/host"]) {
-    assert.ok(requests.includes(entry), `Missing packed entry ${entry}`);
+  const parts = popupDelay ? ["preview-card", "tooltip"] : ["navigation-menu"];
+  for (const entry of [...parts, "host"]) {
+    const specifier = "@rnbase-ui/react/" + entry;
+    assert.ok(requests.includes(specifier), `Missing packed entry ${specifier}`);
   }
   assert.ok(requests.some((request) => request.startsWith("@rnbase-ui/utils/")));
 
   const recording = JSON.parse(readFileSync(join(run, "recording.json"), "utf8"));
   const results = JSON.parse(readFileSync(reportFile, "utf8"));
   const report = attachNativeResults(inventory(), results);
-  const cases = report.cases.filter((row) =>
-    row.file?.endsWith("/NavigationMenuRoot.webkit.test.tsx"),
+  const nativeFile = suite + ".native.test.tsx";
+  const cases = report.cases.filter(
+    (row) => row.nativeFile === nativeFile && row.status !== "native-contract",
   );
-  assert.deepEqual(
-    cases.map(({ line }) => line),
-    [104, 120],
-  );
-  assert.ok(cases.every((row) => row.status === "dedicated-partial" && row.nativeResults?.length));
-  const output = process.env.RNBASE_NAVIGATION_HOVER_RECORDING;
+  const assertions =
+    results.testResults.find((result) => result.name.endsWith("/" + nativeFile))
+      ?.assertionResults ?? [];
+  if (popupDelay) {
+    for (const family of parts) {
+      const rows = cases.filter((row) => row.family === family);
+      assert.deepEqual(rows.map((row) => row.helperLine).sort(), [294, 314, 346, 376, 396]);
+    }
+    assert.equal(cases.length, 10);
+    for (const row of cases) {
+      assert.equal(row.status, "dedicated-shared-partial");
+      assert.equal(row.nativeResults?.length, 1);
+      assert.equal(
+        assertions.filter(
+          (test) => [...test.ancestorTitles, test.title].join(" › ") === row.nativeTitle,
+        ).length,
+        1,
+        `Expected one exact result for ${row.nativeTitle}`,
+      );
+    }
+    assert.equal(assertions.length, 14);
+    assert.deepEqual(report.jest.unmatchedTests, []);
+  } else {
+    assert.deepEqual(
+      cases.map(({ line }) => line),
+      [104, 120],
+    );
+    assert.ok(
+      cases.every((row) => row.status === "dedicated-partial" && row.nativeResults?.length),
+    );
+  }
+  const output = popupDelay
+    ? process.env.RNBASE_POPUP_HOVER_RECORDING
+    : process.env.RNBASE_NAVIGATION_HOVER_RECORDING;
   if (output && jest === 0) copyFileSync(join(run, "recording.json"), output);
   process.stdout.write(
     JSON.stringify(
@@ -110,7 +144,7 @@ async function runExchange() {
         upstreamCommit: report.upstreamCommit,
         archiveSha256,
         origin: recording.origin,
-        mountedSamples: Object.values(recording.frames).reduce(
+        mountedSamples: Object.values(popupDelay ? recording.cases : recording.frames).reduce(
           (sum, frames) => sum + frames.length,
           0,
         ),

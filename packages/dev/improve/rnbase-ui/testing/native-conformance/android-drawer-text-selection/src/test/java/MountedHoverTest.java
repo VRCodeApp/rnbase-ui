@@ -33,14 +33,14 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w600dp-h720dp-mdpi",
     shadows = {ReactInputTestRoot.MapFactory.class, DrawerSelectionTest.MouseCursor.class})
-public class NavigationMenuHoverTest {
+public class MountedHoverTest {
   private ReactViewManager manager;
   private final JSResponderHandler responder = new JSResponderHandler();
   private final Map<Integer, ReactViewGroup> views = new HashMap<>();
   private ThemedReactContext context;
 
   @Test public void exchangeMountedHoverEvents() throws Exception {
-    var directory = Path.of(System.getProperty("navigation.hover.exchange"));
+    var directory = Path.of(System.getProperty("mounted.hover.exchange"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
         ReactNativeFeatureFlagsLocalAccessor::new);
     manager = new ReactViewManager();
@@ -48,7 +48,7 @@ public class NavigationMenuHoverTest {
       var activity = controller.get();
       DisplayMetricsHolder.initDisplayMetrics(activity);
       assertEquals(1f, activity.getResources().getDisplayMetrics().density, 0f);
-      context = new ThemedReactContext(new ReactInputTestRoot.Context(activity), activity, "NavigationHover", 1);
+      context = new ThemedReactContext(new ReactInputTestRoot.Context(activity), activity, "MountedHover", 1);
       var root = new ReactInputTestRoot(context, 1);
       var window = new FrameLayout(activity);
       var layout = new FrameLayout.LayoutParams(400, 400);

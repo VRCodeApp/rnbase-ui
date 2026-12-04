@@ -95,6 +95,7 @@
     "#selection-overlays": "./selection-overlays.cjs",
     "#popup-touch-scroll-fixture": "./popup-touch-scroll-fixture.tsx",
     "#popup-focus-dismiss-fixture": "./popup-focus-dismiss-fixture.ts",
+    "#popup-hover-delay-events": "./android-drawer-text-selection/popup-hover-delay-events.json",
     "#private-focus-dismiss-selection": "./private-focus-dismiss-selection.cjs",
     "#selection-popup-utilities": "./selection-popup-utilities.cjs",
     "#selection-private-list": "./selection-private-list.cjs",

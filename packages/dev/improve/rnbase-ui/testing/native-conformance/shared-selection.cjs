@@ -74,6 +74,7 @@ const popupRoles = {
 
 const newPopupEntryParts = new Set(["PreviewCard", "Select", "Tooltip"]);
 const popupCompletionFile = "shared-popup-completion.native.test.tsx";
+const popupHoverDelayFile = "shared-popup-hover-delay.native.test.tsx";
 const popupCompletionControls = {};
 const nativeContracts = {
   "shared-positioner.native.test.tsx": {
@@ -86,6 +87,14 @@ const nativeContracts = {
     "honors Select item, popup and root cancellation before moving Tab focus": 1,
   },
   [popupCompletionFile]: popupCompletionControls,
+  [popupHoverDelayFile]: Object.fromEntries(
+    ["PreviewCard", "Tooltip"].flatMap((part) =>
+      [
+        "a return to the same trigger interrupts a retained hover exit",
+        "a new trigger owns the popup after the first trigger's delay expires",
+      ].map((title) => [`${part} stock Android hover controls › ${title}`, 1]),
+    ),
+  ),
   "shared-list-pointer-fabric.native.test.tsx": {
     "preserves a Menu highlight when Fabric delivers another item's child as the leave destination": 1,
   },
@@ -265,8 +274,10 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     addCases(
       {
         ...registration,
+        nativeFile: popupHoverDelayFile,
+        implementation: "native",
         remaining:
-          "The stock native trigger receives a mouse pointer event. The original delay, cancellation and retained popup state run in the renderer. OS hover delivery and paint remain unverified.",
+          "Stock RN mouse hover in a mounted Android window is replayed into the packed public Fabric tree. Browser mouse events, keyboard Escape and DOM attributes, installed Android and iOS input delivery, and paint remain unverified.",
       },
       `${popup} › prop: onOpenChange`,
       [

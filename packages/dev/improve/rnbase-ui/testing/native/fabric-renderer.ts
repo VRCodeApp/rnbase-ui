@@ -66,12 +66,14 @@ export function createFabricHarness({
   viewFocus = false,
   imperativeEvents = false,
   getBoundingClientRect = () => [0, 0, 0, 0],
+  getMeasureRect = getBoundingClientRect,
   getInnerSize,
   onCommit,
 }: {
   viewFocus?: boolean;
   imperativeEvents?: boolean;
   getBoundingClientRect?: (node: ShadowNode) => [number, number, number, number];
+  getMeasureRect?: (node: ShadowNode) => [number, number, number, number];
   getInnerSize?: (node: ShadowNode) => [number, number];
   onCommit?: (surface: number) => void;
 } = {}) {
@@ -139,9 +141,9 @@ export function createFabricHarness({
     getInnerSize,
     getBoundingClientRect,
     measure(node: ShadowNode, callback: MeasureOnSuccessCallback) {
-      const [x = 0, y = 0, width = 0, height = 0] = getBoundingClientRect(node);
+      const [x, y, width, height] = getMeasureRect(node);
       const parent = parentNode(node);
-      const [parentX = 0, parentY = 0] = parent ? getBoundingClientRect(parent) : [];
+      const [parentX = 0, parentY = 0] = parent ? getMeasureRect(parent) : [];
       callback(x - parentX, y - parentY, width, height, x, y);
     },
     measureInWindow(node: ShadowNode, callback: MeasureInWindowOnSuccessCallback) {
