@@ -1040,7 +1040,7 @@ for (const part of ["Menu", "Popover", "PreviewCard", "Tooltip"]) {
       ...registration,
       implementation: "native",
       remaining:
-        "The renderer checks placement around a measured anchor at two sizes on each side in both directions. The separate iPhone Fabric transition replay samples only bottom-centered LTR placement. Literal DOM CSS inset serialization and the rest of the mounted side and direction matrix remain open.",
+        "The packed renderer and iPhone 17e Fabric replay verify both popup sizes for all 12 side and direction combinations. The residual is browser-only: the literal DOM Popup.style values for position, top, right, bottom and left.",
     },
     "Viewport conformance",
     ["anchors the popup for side=$side in $direction mode"],

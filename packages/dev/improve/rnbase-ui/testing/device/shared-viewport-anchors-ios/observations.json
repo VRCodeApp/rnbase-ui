@@ -1,0 +1,470 @@
+{
+  "baseline": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "16057499870760261a142c965d4c7d00a0ba028a3a50f26a2ecefc8f72fb5797",
+      "mapSha256": "58474f6e6cc5ad4029cc2af603e21b05c555ff43c1c1d0efc0ff2986b487cf37",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "364815f8e21824b6588e3598032649d633765d989314a2cd38fd315172003807",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 329
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "captureSha256": "9db52da01b3fe75083979fb4de8e20fd0fa3c6d7b8197a983a81dd9715bc561d",
+    "anchorModuleSha256": "190c05ac0e122bd727ef900512ec1585bf208af929aaec253d22b7466c8440f0",
+    "renderer": {
+      "passed": 48
+    },
+    "bounds": {
+      "samples": 96,
+      "families": ["Menu", "Popover", "PreviewCard", "Tooltip"],
+      "measurementAPIs": ["getBoundingClientRect", "measureInWindow"],
+      "triggerBounds": [140, 124, 40, 24],
+      "hostsRetainedAcrossResize": true,
+      "popupBoundsBySideDirection": {
+        "top/ltr": [
+          [120, 84, 80, 40],
+          [102, 60, 116, 64]
+        ],
+        "top/rtl": [
+          [120, 84, 80, 40],
+          [102, 60, 116, 64]
+        ],
+        "bottom/ltr": [
+          [120, 148, 80, 40],
+          [102, 148, 116, 64]
+        ],
+        "bottom/rtl": [
+          [120, 148, 80, 40],
+          [102, 148, 116, 64]
+        ],
+        "left/ltr": [
+          [60, 116, 80, 40],
+          [24, 104, 116, 64]
+        ],
+        "left/rtl": [
+          [60, 116, 80, 40],
+          [24, 104, 116, 64]
+        ],
+        "right/ltr": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "right/rtl": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "inline-start/ltr": [
+          [60, 116, 80, 40],
+          [24, 104, 116, 64]
+        ],
+        "inline-start/rtl": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "inline-end/ltr": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "inline-end/rtl": [
+          [60, 116, 80, 40],
+          [24, 104, 116, 64]
+        ]
+      },
+      "sameBoundsInBothDirections": ["top", "bottom", "left", "right"],
+      "differentBoundsByDirection": ["inline-start", "inline-end"],
+      "sameAsBaseline": 96,
+      "differentFromBaseline": 0,
+      "differentCases": [],
+      "differentSizes": []
+    }
+  },
+  "shifted-side": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "16057499870760261a142c965d4c7d00a0ba028a3a50f26a2ecefc8f72fb5797",
+      "mapSha256": "e00eb9f2bce603ec3c19deff29746bff211b29d1419dd36cedbba199ec1940a3",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "f01e93f8c4e73bc876b22e8b10796e1d6411f51595059158ce2c8edc3583d3d4",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 329
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "captureSha256": "8620e419b207ca504f26a21dee6f5e9f06cd5c9c3164c2d3bd6d0389e5d9418a",
+    "anchorModuleSha256": "ec2e74a7fb09c83675097797fcc0d8d4f29c30b63094dc8bf412ada0f4a6e684",
+    "renderer": {
+      "passed": 32,
+      "failed": 16
+    },
+    "bounds": {
+      "samples": 96,
+      "families": ["Menu", "Popover", "PreviewCard", "Tooltip"],
+      "measurementAPIs": ["getBoundingClientRect", "measureInWindow"],
+      "triggerBounds": [140, 124, 40, 24],
+      "hostsRetainedAcrossResize": true,
+      "popupBoundsBySideDirection": {
+        "top/ltr": [
+          [120, 84, 80, 40],
+          [102, 60, 116, 64]
+        ],
+        "top/rtl": [
+          [120, 84, 80, 40],
+          [102, 60, 116, 64]
+        ],
+        "bottom/ltr": [
+          [120, 148, 80, 40],
+          [102, 148, 116, 64]
+        ],
+        "bottom/rtl": [
+          [120, 148, 80, 40],
+          [102, 148, 116, 64]
+        ],
+        "left/ltr": [
+          [69, 116, 80, 40],
+          [33, 104, 116, 64]
+        ],
+        "left/rtl": [
+          [69, 116, 80, 40],
+          [33, 104, 116, 64]
+        ],
+        "right/ltr": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "right/rtl": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "inline-start/ltr": [
+          [69, 116, 80, 40],
+          [33, 104, 116, 64]
+        ],
+        "inline-start/rtl": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "inline-end/ltr": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "inline-end/rtl": [
+          [69, 116, 80, 40],
+          [33, 104, 116, 64]
+        ]
+      },
+      "sameBoundsInBothDirections": ["top", "bottom", "left", "right"],
+      "differentBoundsByDirection": ["inline-start", "inline-end"],
+      "sameAsBaseline": 64,
+      "differentFromBaseline": 32,
+      "differentCases": ["inline-end/rtl", "inline-start/ltr", "left/ltr", "left/rtl"],
+      "differentSizes": [
+        [80, 40],
+        [116, 64]
+      ]
+    }
+  },
+  "stale-size": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "16057499870760261a142c965d4c7d00a0ba028a3a50f26a2ecefc8f72fb5797",
+      "mapSha256": "b6fa35988a334b84efd29ba9b14e9ec14c203d826ad181a39af8dea25b306ac2",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "4d5608be37d5c45152363d33c54ec2237ceff7555bba72568c8e1e05f712db96",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 329
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "captureSha256": "caf51f77cc026135f991902819d64a679cb799031313b37e6e81515e5ffb57c8",
+    "anchorModuleSha256": "1a045ec58e2f54334056260c68f96e4ca2e52a81f298d962b79b8c8802a52a98",
+    "renderer": {
+      "failed": 48
+    },
+    "bounds": {
+      "samples": 96,
+      "families": ["Menu", "Popover", "PreviewCard", "Tooltip"],
+      "measurementAPIs": ["getBoundingClientRect", "measureInWindow"],
+      "triggerBounds": [140, 124, 40, 24],
+      "hostsRetainedAcrossResize": true,
+      "popupBoundsBySideDirection": {
+        "top/ltr": [
+          [120, 84, 80, 40],
+          [120, 84, 116, 64]
+        ],
+        "top/rtl": [
+          [120, 84, 80, 40],
+          [120, 84, 116, 64]
+        ],
+        "bottom/ltr": [
+          [120, 148, 80, 40],
+          [120, 148, 116, 64]
+        ],
+        "bottom/rtl": [
+          [120, 148, 80, 40],
+          [120, 148, 116, 64]
+        ],
+        "left/ltr": [
+          [60, 116, 80, 40],
+          [60, 116, 116, 64]
+        ],
+        "left/rtl": [
+          [60, 116, 80, 40],
+          [60, 116, 116, 64]
+        ],
+        "right/ltr": [
+          [180, 116, 80, 40],
+          [180, 116, 116, 64]
+        ],
+        "right/rtl": [
+          [180, 116, 80, 40],
+          [180, 116, 116, 64]
+        ],
+        "inline-start/ltr": [
+          [60, 116, 80, 40],
+          [60, 116, 116, 64]
+        ],
+        "inline-start/rtl": [
+          [180, 116, 80, 40],
+          [180, 116, 116, 64]
+        ],
+        "inline-end/ltr": [
+          [180, 116, 80, 40],
+          [180, 116, 116, 64]
+        ],
+        "inline-end/rtl": [
+          [60, 116, 80, 40],
+          [60, 116, 116, 64]
+        ]
+      },
+      "sameBoundsInBothDirections": ["top", "bottom", "left", "right"],
+      "differentBoundsByDirection": ["inline-start", "inline-end"],
+      "sameAsBaseline": 48,
+      "differentFromBaseline": 48,
+      "differentCases": [
+        "bottom/ltr",
+        "bottom/rtl",
+        "inline-end/ltr",
+        "inline-end/rtl",
+        "inline-start/ltr",
+        "inline-start/rtl",
+        "left/ltr",
+        "left/rtl",
+        "right/ltr",
+        "right/rtl",
+        "top/ltr",
+        "top/rtl"
+      ],
+      "differentSizes": [[116, 64]]
+    }
+  },
+  "ignore-direction": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "16057499870760261a142c965d4c7d00a0ba028a3a50f26a2ecefc8f72fb5797",
+      "mapSha256": "63b9b418466d4afc09ba98af09f8df20a289d45503845a08b477f0df9b6aab7d",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "5aa62aa98ea69bdb4380b22b3af7741bb996b743fb989e3798a124d0d9d27a5d",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 329
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "captureSha256": "e85dc4c1b1f45c3a488a1d50a15509e91eef24ac558371ef57f54551fdf88f14",
+    "anchorModuleSha256": "cc20ed4f92a77aa66f54c962fe82042a7d9b939e486f2dd1bd2467a8eca3e054",
+    "renderer": {
+      "passed": 40,
+      "failed": 8
+    },
+    "bounds": {
+      "samples": 96,
+      "families": ["Menu", "Popover", "PreviewCard", "Tooltip"],
+      "measurementAPIs": ["getBoundingClientRect", "measureInWindow"],
+      "triggerBounds": [140, 124, 40, 24],
+      "hostsRetainedAcrossResize": true,
+      "popupBoundsBySideDirection": {
+        "top/ltr": [
+          [120, 84, 80, 40],
+          [102, 60, 116, 64]
+        ],
+        "top/rtl": [
+          [120, 84, 80, 40],
+          [102, 60, 116, 64]
+        ],
+        "bottom/ltr": [
+          [120, 148, 80, 40],
+          [102, 148, 116, 64]
+        ],
+        "bottom/rtl": [
+          [120, 148, 80, 40],
+          [102, 148, 116, 64]
+        ],
+        "left/ltr": [
+          [60, 116, 80, 40],
+          [24, 104, 116, 64]
+        ],
+        "left/rtl": [
+          [60, 116, 80, 40],
+          [24, 104, 116, 64]
+        ],
+        "right/ltr": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "right/rtl": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "inline-start/ltr": [
+          [60, 116, 80, 40],
+          [24, 104, 116, 64]
+        ],
+        "inline-start/rtl": [
+          [60, 116, 80, 40],
+          [24, 104, 116, 64]
+        ],
+        "inline-end/ltr": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ],
+        "inline-end/rtl": [
+          [180, 116, 80, 40],
+          [180, 104, 116, 64]
+        ]
+      },
+      "sameBoundsInBothDirections": [
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "inline-start",
+        "inline-end"
+      ],
+      "differentBoundsByDirection": [],
+      "sameAsBaseline": 80,
+      "differentFromBaseline": 16,
+      "differentCases": ["inline-end/rtl", "inline-start/rtl"],
+      "differentSizes": [
+        [80, 40],
+        [116, 64]
+      ]
+    }
+  }
+}

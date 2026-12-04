@@ -1,0 +1,155 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
+
+const families = { Menu, Popover, PreviewCard, Tooltip };
+const cases = Object.keys(families).flatMap((family) =>
+  ["top", "bottom", "left", "right", "inline-start", "inline-end"].flatMap((side) =>
+    ["ltr", "rtl"].map((direction) => ({ family, side, direction })),
+  ),
+);
+const sizes = [
+  [80, 40],
+  [116, 64],
+];
+
+function log(event, value) {
+  console.log("VIEWPORT_ANCHORS " + JSON.stringify({ event, value }));
+}
+
+function measure(node) {
+  if (!node?.isConnected) return Promise.resolve(null);
+  const { x, y, width, height } = node.getBoundingClientRect();
+  return new Promise((resolve) => {
+    node.measureInWindow((wx, wy, ww, wh) =>
+      resolve({
+        rect: [x, y, width, height],
+        window: [wx, wy, ww, wh],
+      }),
+    );
+  });
+}
+
+function Trial({ test, index, onDone }) {
+  const Part = families[test.family];
+  const [phase, setPhase] = React.useState(0);
+  const trigger = React.useRef(null);
+  const positioner = React.useRef(null);
+  const popup = React.useRef(null);
+  const viewport = React.useRef(null);
+  const content = React.useRef(null);
+  const initial = React.useRef(null);
+  const placement = React.useRef(null);
+  const [width, height] = sizes[phase];
+
+  React.useEffect(() => {
+    let live = true;
+    let timer;
+    let last;
+    let attempts = 0;
+    async function observe() {
+      const hosts = [trigger, positioner, popup, viewport, content].map((ref) => ref.current);
+      const frames = await Promise.all(hosts.map(measure));
+      if (!live) return;
+      const signature = JSON.stringify(frames);
+      const actualSize = frames[4]?.rect.slice(2);
+      if (
+        (last === signature && actualSize?.[0] === width && actualSize[1] === height) ||
+        ++attempts === 20
+      ) {
+        if (phase === 0) initial.current = hosts;
+        log("sample", {
+          index,
+          ...test,
+          size: [width, height],
+          placement: placement.current,
+          frames: Object.fromEntries(
+            ["trigger", "positioner", "popup", "viewport", "content"].map((key, i) => [
+              key,
+              frames[i],
+            ]),
+          ),
+          sameHosts: hosts.every((host, i) => host != null && host === initial.current[i]),
+          stable: last === signature,
+        });
+        if (phase === 0) setPhase(1);
+        else onDone();
+      } else {
+        last = signature;
+        timer = setTimeout(observe, 55);
+      }
+    }
+    timer = setTimeout(observe, 125);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [test, index, phase, width, height, onDone]);
+
+  return (
+    <DirectionProvider direction={test.direction}>
+      <Part.Root open>
+        <Part.Trigger
+          ref={trigger}
+          {...(Part === PreviewCard && { href: "#" })}
+          style={{ position: "absolute", left: 140, top: 124, width: 40, height: 24 }}
+        >
+          Open
+        </Part.Trigger>
+        <Part.Portal>
+          <Part.Positioner
+            ref={positioner}
+            side={test.side}
+            collisionAvoidance={{ side: "none" }}
+            style={(state) => {
+              placement.current = [state.side, state.align];
+              return {};
+            }}
+          >
+            <Part.Popup ref={popup}>
+              <Part.Viewport ref={viewport} transitionDuration={0}>
+                <View
+                  ref={content}
+                  collapsable={false}
+                  style={{ width, height, backgroundColor: "#ffd4ad" }}
+                >
+                  <Text>Content</Text>
+                </View>
+              </Part.Viewport>
+            </Part.Popup>
+          </Part.Positioner>
+        </Part.Portal>
+      </Part.Root>
+    </DirectionProvider>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(-1);
+  const advance = React.useCallback(() => setIndex((current) => current + 1), []);
+  React.useEffect(() => {
+    log("ready", {
+      fabric: Boolean(global.nativeFabricUIManager),
+      hermes: Boolean(global.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  return (
+    <PortalHost style={{ flex: 1, backgroundColor: "white" }}>
+      {index < 0 ? (
+        <Pressable testID="run-anchors" onPress={advance} style={{ marginTop: 440, padding: 24 }}>
+          <Text>Run anchoring matrix</Text>
+        </Pressable>
+      ) : cases[index] ? (
+        <Trial key={index} test={cases[index]} index={index} onDone={advance} />
+      ) : (
+        <Text style={{ marginTop: 440 }}>Anchoring matrix complete</Text>
+      )}
+    </PortalHost>
+  );
+}
