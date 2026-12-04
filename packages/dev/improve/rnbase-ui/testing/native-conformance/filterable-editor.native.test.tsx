@@ -2,7 +2,8 @@ import { deliverEditorKey, editorScopes } from "#android-editor-hardware-fixture
 import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { findNodeHandle } from "react-native";
-import { nativePublicHost } from "#overlay-fixture";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { deliverPressEvent, nativePublicHost } from "#overlay-fixture";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Select } from "@rnbase-ui/react/select";
 import { registerSharedHelper } from "#shared-upstream";
@@ -34,7 +35,46 @@ for (const [name, component] of Object.entries({ Menu, Select })) {
     `src/${name.toLowerCase()}/filter-root/${name}FilterRoot.test.tsx`,
     "filterablePopupConformanceTests",
     { [name]: component, pressFilterKeys },
-    { nativeFile: "filterable-editor.native.test.tsx" },
+    {
+      nativeFile: "filterable-editor.native.test.tsx",
+      registerNative({
+        createComponent,
+      }: {
+        createComponent: (props: object) => React.ReactElement;
+      }) {
+        it.each(["Android default click", "activate action", "accessibility tap"] as const)(
+          "requests editor focus for the %s",
+          async (route) => {
+            const onOpenChange = jest.fn();
+            await render(
+              <PortalHost>{createComponent({ rootProps: { onOpenChange } })}</PortalHost>,
+            );
+            const trigger = screen.getByTestId("trigger");
+            let sample;
+            if (route === "Android default click") {
+              sample = { target: findNodeHandle(nativePublicHost(trigger)), timeStamp: 100 };
+              expect(typeof sample.target).toBe("number");
+              await deliverPressEvent(trigger, "Click", sample);
+            } else if (route === "activate action") {
+              sample = { actionName: "activate" };
+              await fireEvent(trigger, "accessibilityAction", { nativeEvent: sample });
+            } else {
+              await fireEvent(trigger, "accessibilityTap");
+            }
+            expect(onOpenChange).toHaveBeenCalledTimes(1);
+            const [[open, details]] = onOpenChange.mock.calls;
+            expect(open).toBe(true);
+            if (sample) expect(details.event).toBe(sample);
+            else expect(details.event).toMatchObject({ actionName: "activate" });
+            const input = await screen.findByLabelText("Filter");
+            const host = nativePublicHost(input);
+            await waitFor(() =>
+              expect(jest.mocked(host.focus).mock.contexts.includes(host)).toBe(true),
+            );
+          },
+        );
+      },
+    },
   );
 }
 

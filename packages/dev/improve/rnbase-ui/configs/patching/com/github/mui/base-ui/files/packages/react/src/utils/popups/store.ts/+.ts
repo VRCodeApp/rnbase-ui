@@ -3,10 +3,8 @@ import { requireNode, definePatch } from "#patch";
 import { createOverlaysEdits } from "#overlays";
 export default definePatch({
   native: (root, file) => {
-    const { edits, one, replace, findKind, addAfter, addParameter, pair } = createOverlaysEdits(
-      root,
-      file,
-    );
+    const { edits, one, replace, findKind, importFrom, addAfter, addParameter, pair } =
+      createOverlaysEdits(root, file);
     const popupElement = findKind(
       "property_signature",
       (node) => node.field("name")?.text() === "popupElement",
@@ -87,9 +85,14 @@ export default definePatch({
         return this.anchorsToActiveTrigger() ? undefined : activeTriggerElementSelector(this.state);
       }`,
     );
+    addAfter(
+      importFrom("./createEventEmitter"),
+      "\nimport { isVirtualPointerEvent } from './event';",
+    );
     replace(
       "(event as MouseEvent | undefined)?.detail === 0",
-      `((event as MouseEvent | undefined)?.detail === 0 ||
+      `((((event as MouseEvent | undefined)?.detail === 0) &&
+          (!(event as PointerEvent).pointerType || isVirtualPointerEvent(event as PointerEvent))) ||
         (event as KeyboardEvent | undefined)?.key === 'Enter' ||
         (event as KeyboardEvent | undefined)?.key === ' ')`,
     );

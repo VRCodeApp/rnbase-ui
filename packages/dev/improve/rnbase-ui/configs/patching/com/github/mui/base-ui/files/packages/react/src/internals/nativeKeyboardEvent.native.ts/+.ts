@@ -11,6 +11,17 @@ type NativeTextInputKeyEvent = TextInputKeyPressEvent | TextInputSubmitEditingEv
 
 const cancellationByEvent = new WeakMap<object, boolean | undefined>();
 
+export function hasAndroidViewClickPayload(event: Event | undefined): boolean {
+  const press = event as { target?: number; timeStamp?: number } | undefined;
+  // Android's default View click has an empty payload. Fabric adds the
+  // target and timestamp to it; pointer and responder events carry more data.
+  return (
+    typeof press?.target === "number" &&
+    typeof press.timeStamp === "number" &&
+    Object.keys(press).every((key) => key === "target" || key === "timeStamp")
+  );
+}
+
 export function isNativeKeyboardActivation(event: Event | undefined) {
   if (!event) return false;
   const { actionName, key } = event as Event & { actionName?: string; key?: string };
