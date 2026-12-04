@@ -332,9 +332,15 @@ export function createFabricHarness({
   }
 
   function dispatchNode(node: ShadowNode, type: string, payload: object = {}) {
-    return React.act(async () =>
-      dispatchEvent(node.handle, type, { target: node.tag, ...payload }),
-    );
+    return dispatchBatch([{ node, type, payload }]);
+  }
+
+  function dispatchBatch(events: { node: ShadowNode; type: string; payload: object }[]) {
+    return React.act(async () => {
+      for (const { node, type, payload } of events) {
+        dispatchEvent(node.handle, type, { target: node.tag, ...payload });
+      }
+    });
   }
 
   return {
@@ -356,6 +362,7 @@ export function createFabricHarness({
     },
     find: nodeByTestID,
     dispatchNode,
+    dispatchBatch,
     dispatch(surface: number, testID: string, type: string, payload: object = {}) {
       const node = nodeByTestID(surface, testID);
       if (!node)

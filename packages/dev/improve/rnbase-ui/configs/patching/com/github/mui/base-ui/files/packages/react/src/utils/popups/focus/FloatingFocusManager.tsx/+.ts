@@ -322,7 +322,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @floating-ui/utils/dom",
-        'import { AccessibilityInfo, TextInput } from "react-native";',
+        'import { AccessibilityInfo, findNodeHandle, TextInput } from "react-native";',
       );
       module.remove(
         "import from @base-ui/utils/addEventListener",
@@ -343,6 +343,7 @@ export default definePatch({
   hasNativeHardwareInput,
   hasNativeHardwareMenuTarget,
   NativePopoverFocusContext,
+  NativePopupViewFocusContext,
   nativeHardwareMenuTag,
   NativeRetainedEscapeTabContext,
 } from "../../../internals/NativeHardwareKeyScope.native";
@@ -589,6 +590,7 @@ const setRetainedEscapeTab = React.useContext(NativeRetainedEscapeTabContext);
 const cancelRetainedEscape = React.useRef<(() => void) | null>(null);
 const recoveryPopup = restoreFocus === "popup" ? getNativeFocusTarget(hiddenFocusPopup) : null;
 const popoverFocus = React.useContext(NativePopoverFocusContext);
+const focusPopupView = React.useContext(NativePopupViewFocusContext);
 const recoveryPopupTag = popoverFocus ? nativeHardwareMenuTag(recoveryPopup as HTMLElement | null) : null;
 
 React.useLayoutEffect(() => {
@@ -623,6 +625,7 @@ const focusCycle = React.useRef(0);
 const closeType = React.useRef<InteractionType>("touch");
 const focusOutKind = React.useRef<"outside" | "tab" | null>(null);
 const closedFromMouseLeave = React.useRef(false);
+const outsidePressTarget = React.useRef<unknown>(null);
 const closingFromEscape = React.useRef(false);
 const openedByPointer = React.useRef(false);
 
@@ -652,6 +655,7 @@ React.useLayoutEffect(() => {
         closingFromEscape.current = details.reason === REASONS.escapeKey &&
           event != null && "key" in event && event.key === "Escape";
         focusOutKind.current = tabClose ? "tab" : focusOut ? "outside" : null;
+        outsidePressTarget.current = details.reason === REASONS.outsidePress ? event?.target : null;
         const pointerType = event && "pointerType" in event ? event.pointerType : undefined;
         // React Native can omit the event type from the pointer payload.
         closedFromMouseLeave.current = details.reason === "trigger-hover" &&
@@ -692,7 +696,8 @@ const runInitialFocus = useStableCallback(() => {
         : null;
       const keyboardFocused = (!owner || owner === store) && (
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
-        focusNativeDialogTarget(store, target as HTMLElement, popup)
+        focusNativeDialogTarget(store, target as HTMLElement, popup) ||
+        (type === "mouse" && focusPopupView?.(target as HTMLElement))
       );
       focusNativeOverlayTarget(target, keyboardFocused || target === element);
     }
@@ -741,11 +746,21 @@ const restore = useStableCallback(
       if (option === undefined && closedFromMouseLeave.current) {
         return;
       }
+      const pressed = outsidePressTarget.current;
+      if (option === undefined && currentInput && pressed != null &&
+          (pressed === currentInput || pressed === findNodeHandle(currentInput))) {
+        return;
+      }
       const target = resolveFocus(option, closeType.current, fallback);
       if (target) {
+        // A real Android mouse press can leave the window in touch mode. A View
+        // focus command alone cannot return focus to a keyboard-focusable trigger.
+        const alreadyFocused = target === currentInput || target === focusScope?.current.focused;
+        const mouseFocused = !alreadyFocused && closeType.current === "mouse" &&
+          focusPopupView?.(target as HTMLElement);
         focusNativeOverlayTarget(
           target,
-          target === currentInput || target === focusScope?.current.focused,
+          alreadyFocused || mouseFocused,
         );
       } else if (option === true || option === undefined) {
         if (currentInput && element?.contains?.(currentInput)) {
@@ -888,6 +903,7 @@ React.useLayoutEffect(() => {
         closeType.current = "touch";
         focusOutKind.current = null;
         closedFromMouseLeave.current = false;
+        outsidePressTarget.current = null;
       }
       // Accessibility services may return their cursor to the trigger before the next frame.
       const openingEvent = store.context.openEvent;

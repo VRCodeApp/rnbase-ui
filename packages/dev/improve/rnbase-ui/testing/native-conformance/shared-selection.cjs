@@ -419,29 +419,49 @@ for (const [file, fixtureTitle] of focusInvocations) {
     );
   }
   addCases(registration, "prop: finalFocus", ["focuses the element of a ref"]);
-  const finalFocus = {
-    ...registration,
-    remaining:
-      "The native renderer observes the requested trigger or editor and counts finalFocus calls. Actual operating-system focus after dismissal remains unverified.",
-  };
-  addCases(finalFocus, "prop: finalFocus", [
-    "focuses the trigger by default",
-    "passes the close type to a function",
-  ]);
+  const focusTransport =
+    " Installed Android Fabric delivery and iOS focus remain open. See android-focus-scope/popup-final-focus.md.";
   addCases(
     {
-      ...finalFocus,
+      ...registration,
       remaining:
-        "The renderer observes focus requests on mounted native hosts after closing. Browser body focus and OS focus after removal remain unverified.",
+        "The packed public popup returns input focus to the trigger after a stock mouse close in the API 35 Activity." +
+        focusTransport,
+    },
+    "prop: finalFocus",
+    ["focuses the trigger by default"],
+  );
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The API 35 Activity supplies the mouse and Escape events. The callback records mouse then keyboard exactly once each, and the Activity focuses the trigger then the outside editor." +
+        focusTransport,
+    },
+    "prop: finalFocus",
+    ["passes the close type to a function"],
+  );
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The API 35 Activity has no trigger focus after dismissal. The packed popup issues no return-focus command." +
+        (file.includes("/select/")
+          ? " The stock item remains attached in a hidden ancestor."
+          : " The close control is removed. The body-focus assertion remains browser coverage.") +
+        focusTransport,
     },
     "prop: finalFocus",
     ["does not move focus when `false`"],
   );
   addCases(
     {
-      ...finalFocus,
+      ...registration,
       nativeParameter: "name",
       nativeParameterNames: ["an element", "true", "null"],
+      remaining:
+        "The callback runs once per row. The API 35 Activity focuses the outside editor for the element result and the trigger for true and null." +
+        focusTransport,
     },
     "prop: finalFocus",
     ["focuses the right element when a function returns $name"],

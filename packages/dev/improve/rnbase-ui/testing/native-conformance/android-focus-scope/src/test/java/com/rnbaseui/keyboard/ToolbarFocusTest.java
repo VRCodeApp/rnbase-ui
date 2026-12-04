@@ -31,6 +31,7 @@ import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.ViewManager;
 import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.views.scroll.ReactScrollViewManager;
 import com.facebook.react.views.textinput.ReactEditText;
 import com.facebook.react.views.textinput.ReactTextInputManager;
 import com.facebook.react.views.view.ReactViewManager;
@@ -168,7 +169,7 @@ public class ToolbarFocusTest {
     shadowOf(Looper.getMainLooper()).idle();
   }
 
-  private static JSONObject result(View window) throws Exception {
+  static JSONObject result(View window) throws Exception {
     var records = new JSONArray();
     var events = AndroidMenuTabBridgeTest.EventBridge.events;
     for (var event : events) {
@@ -191,19 +192,19 @@ public class ToolbarFocusTest {
     return read(file, 45);
   }
 
-  private static JSONObject read(Path file, int timeoutSeconds) throws Exception {
+  static JSONObject read(Path file, int timeoutSeconds) throws Exception {
     long deadline = System.nanoTime() + timeoutSeconds * 1_000_000_000L;
     while (!Files.isRegularFile(file) && System.nanoTime() < deadline) Thread.sleep(10);
     return new JSONObject(Files.readString(file));
   }
 
-  private static void write(Path file, JSONObject content) throws Exception {
+  static void write(Path file, JSONObject content) throws Exception {
     Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
     Files.writeString(temporary, content.toString());
     Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE);
   }
 
-  private static final class Projection {
+  static final class Projection {
     final ThemedReactContext context;
     final ViewGroup container;
     final boolean vertical;
@@ -211,6 +212,7 @@ public class ToolbarFocusTest {
     final Map<Integer, ViewManager<?, ?>> managers = new HashMap<>();
     final ReactViewManager views = new ReactViewManager();
     final ReactTextInputManager editors = new ReactTextInputManager();
+    final ReactScrollViewManager scrollViews = new ReactScrollViewManager();
     final RnbaseDisabledFocusManager disabledFocus = new RnbaseDisabledFocusManager();
     final RnbaseHardwareKeyScopeManager scopes = new RnbaseHardwareKeyScopeManager();
     final Map<Integer, View> mounted = new HashMap<>();
@@ -222,14 +224,21 @@ public class ToolbarFocusTest {
     }
 
     void update(JSONObject tree) throws Exception {
-      sync(container, tree, 0);
+      mount(tree);
       layout(container, 0, false);
       shadowOf(Looper.getMainLooper()).idle();
     }
 
+    void mount(JSONObject tree) throws Exception {
+      sync(container, tree, 0);
+    }
+
     void apply(JSONObject commit) throws Exception {
       update(commit.getJSONObject("tree"));
-      var commands = commit.getJSONArray("commands");
+      applyCommands(commit.getJSONArray("commands"));
+    }
+
+    void applyCommands(JSONArray commands) throws Exception {
       for (int i = 0; i < commands.length(); i++) {
         var command = commands.getJSONObject(i);
         View target = mounted.get(command.getInt("tag"));
@@ -248,6 +257,7 @@ public class ToolbarFocusTest {
     private ViewManager<?, ?> manager(String name) {
       return switch (name) {
         case "AndroidTextInput" -> editors;
+        case "RCTScrollView" -> scrollViews;
         case "RnbaseDisabledFocusRegistration" -> disabledFocus;
         case "RnbaseHardwareKeyScope" -> scopes;
         case "RnbaseToolbarFocus" -> toolbarManager();
@@ -366,7 +376,7 @@ public class ToolbarFocusTest {
     return value == JSONObject.NULL ? null : value;
   }
 
-  private static Object toJson(Object value) throws Exception {
+  static Object toJson(Object value) throws Exception {
     if (value instanceof ReadableMap map) {
       var json = new JSONObject();
       for (var entry : map.toHashMap().entrySet()) json.put(entry.getKey(), toJson(entry.getValue()));

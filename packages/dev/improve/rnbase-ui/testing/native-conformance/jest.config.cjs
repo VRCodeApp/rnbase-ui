@@ -14,6 +14,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_SCROLL_EXCHANGE
       ? []
       : ["/popup-list-scroll-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_POPUP_FINAL_FOCUS_EXCHANGE
+      ? []
+      : ["/popup-final-focus-window\\.native\\.test\\.tsx$"]),
   ],
   testMatch: [
     "<rootDir>/*.native.test.tsx",

@@ -109,6 +109,10 @@ test {
         systemProperty 'rnbase.toolbarFocusExchange', file(providers.gradleProperty('toolbarFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('popupFinalFocusExchange').isPresent()) {
+        systemProperty 'rnbase.popupFinalFocusExchange', file(providers.gradleProperty('popupFinalFocusExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'

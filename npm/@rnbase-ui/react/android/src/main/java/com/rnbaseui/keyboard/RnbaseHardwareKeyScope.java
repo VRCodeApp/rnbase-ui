@@ -1,6 +1,7 @@
 package com.rnbaseui.keyboard;
 
 import android.graphics.Rect;
+import android.os.Build;
 import android.util.SparseLongArray;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -70,6 +71,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private int inputTag;
   private boolean menuTrigger;
   boolean filterTrigger;
+  boolean popupViewFocus;
   private boolean buttonActivation;
   private boolean sliderThumb;
   private boolean skipKeyboardTab;
@@ -280,6 +282,34 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     focusMenuTarget(tag, getRootView().findFocus(), 3);
   }
 
+  void focusPopupView(int tag) {
+    if (!popupViewFocus) return;
+    View target = findViewById(tag);
+    if (target != null && target != this && target.isAttachedToWindow()
+        && target.isShown() && target.isEnabled()) {
+      requestPopupViewFocus(target);
+    }
+  }
+
+  private static boolean requestPopupViewFocus(View target) {
+    if (!target.isFocusable()) return false;
+    if (!target.isInTouchMode() || target.isFocusableInTouchMode()) {
+      return RnbaseDialogKeyboard.requestFocus(target, false);
+    }
+    // Leaving touch mode without a focused view can first focus the underlay.
+    // Establish the requested focus before asking the window to leave touch mode.
+    int focusable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+        ? target.getFocusable() : View.FOCUSABLE;
+    target.setFocusableInTouchMode(true);
+    try {
+      return RnbaseDialogKeyboard.requestFocus(target, true)
+          && RnbaseDialogKeyboard.requestFocus(target, false);
+    } finally {
+      target.setFocusableInTouchMode(false);
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) target.setFocusable(focusable);
+    }
+  }
+
   private void focusMenuTarget(int tag, View previousFocus, int frames) {
     pendingMenuFocus = null;
     if (!isAttachedToWindow() || getRootView().findFocus() != previousFocus) return;
@@ -287,7 +317,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     View target = menuTrigger && tag == inputTag ? input
         : menuBindings.containsKey(tag) ? getRootView().findViewById(tag) : null;
     if (target != null && target != this && target.isShown() && target.isFocusable()
-        && !(target instanceof EditText) && target.requestFocusFromTouch()) {
+        && !(target instanceof EditText) && requestPopupViewFocus(target)) {
       return;
     }
     // Fabric can dispatch a command one frame before the popup's target or bindings mount.

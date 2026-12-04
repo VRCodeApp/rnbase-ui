@@ -5,7 +5,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @floating-ui/utils",
-        `import { StyleSheet, TextInput, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
+        `import { Platform, StyleSheet, TextInput, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 
 import { useNativePopupEnter, type NativeAnimation } from "../../internals/useNativeAnimation.native";
 
@@ -166,8 +166,15 @@ React.useLayoutEffect(() => {
 }, [store]);
 
 const focusList = () => {
-  if (store.select("openMethod") === "touch") return true;
-  return store.state.activeIndex === null ? store.context.popupRef.current : false;
+  const method = store.select("openMethod");
+  if (method === "touch") return true;
+  const index = store.state.activeIndex;
+  if (index === null) return store.context.popupRef.current;
+  if (Platform.OS === "android" && method === "mouse" && !store.context.filterable) {
+    // A retained selection's regular View focus request can be ignored in touch mode.
+    return store.context.listRef.current[index] ?? false;
+  }
+  return false;
 };
 
 const interactionRouting = {

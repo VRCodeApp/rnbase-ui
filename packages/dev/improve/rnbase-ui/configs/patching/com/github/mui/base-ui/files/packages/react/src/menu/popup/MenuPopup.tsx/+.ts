@@ -59,7 +59,7 @@ export default definePatch({
       }
       restoreFocusOnTabClose={Platform.OS === 'android' && !virtualFocus && parent.type !== 'context-menu'}
       restoreOnUnmount={
-        (parent.type === undefined && activeTriggerElement == null) ||
+        (parent.type === undefined && (Platform.OS === 'android' || activeTriggerElement == null)) ||
         (hasNativeHardwareMenu && Boolean(store.context.virtualFocusRef))
       }`,
     );

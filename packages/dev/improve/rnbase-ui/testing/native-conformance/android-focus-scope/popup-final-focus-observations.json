@@ -1,0 +1,890 @@
+{
+  "baseUI": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "baselineRNBaseUI": "9004d288090e127d6bf198508c13b76980ef4209",
+  "pinnedBlobs": {
+    "test/popupFocusPropsTests.tsx": "e22e9b66d627c51f95f78307e1f365c595bf1ff1",
+    "src/dialog/popup/DialogPopup.test.tsx": "895cc3fe393bf71a7e0e7f7b65797e4d0682ac1f",
+    "src/popover/popup/PopoverPopup.test.tsx": "b9bfa08b7f2c455d6f6ceade1386745be0ec5210",
+    "src/menu/popup/MenuPopup.test.tsx": "b979d79519b78d2b6d4662f0f5564256fc39d9da",
+    "src/select/popup/SelectPopup.test.tsx": "0ad1a03ba2be971aaf267e53d2ec513c789966e6"
+  },
+  "archiveSha256": {
+    "reactBefore": "ce5a47b3e6c6f497063db8f69185267aed665358ca93a4d10109aebc980f0cc4",
+    "reactMountedReplay": "ac9c685e4dec3ee78f7b46b19f7f355b18a1c0207c7e95ac67991027c063441f",
+    "reactCommittedSource": "e65621a9266d894dbcc2f04bf837519cf0880a8550115b75eea57225024c2e6c",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "falseAsFallbackParentReact": "73072bfc23de326f13f598db0f9ccf494d8854b9e7dc6e983a4c36d4e4f31c8b",
+    "falseAsFallbackReact": "8a8828b9bf2dc566b2f767c9cce9071b6a865bc5eefeddc19fd167fd22566963"
+  },
+  "counts": {
+    "sharedDeclarations": 25,
+    "sharedParametersExpanded": 35,
+    "standaloneUpstreamDeclarations": 2,
+    "nativeControls": 3,
+    "dismissalCycles": 45
+  },
+  "baselineObservation": {
+    "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › focuses the trigger by default",
+    "restoreCommand": "focus",
+    "touchModeAfterMouse": true,
+    "focusAfterDismissal": null
+  },
+  "falseAsFallbackMutation": {
+    "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › does not move focus when `false`",
+    "cycles": [
+      {
+        "dismissal": "mouse",
+        "focusBeforeDismissal": "close",
+        "focusBeforeRestoreCommands": null,
+        "focusAfterDismissal": "trigger",
+        "closeHostAttached": false,
+        "closeHostShown": false,
+        "restoreCommands": [
+          {
+            "command": "focusPopupView",
+            "destination": "trigger"
+          }
+        ]
+      }
+    ],
+    "callbackArguments": [],
+    "result": "failed as expected"
+  },
+  "passingScenarios": [
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › focuses the trigger by default",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › focuses the element of a ref",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › focuses the right element when a function returns an element",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › focuses the right element when a function returns true",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › focuses the right element when a function returns null",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › does not move focus when `false`",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": null,
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": []
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › passes the close type to a function",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        },
+        {
+          "dismissal": "Escape",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"], ["keyboard"]]
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: finalFocus › focuses the trigger by default",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: finalFocus › focuses the element of a ref",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: finalFocus › focuses the right element when a function returns an element",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: finalFocus › focuses the right element when a function returns true",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: finalFocus › focuses the right element when a function returns null",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: finalFocus › does not move focus when `false`",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": null,
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": []
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: finalFocus › passes the close type to a function",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        },
+        {
+          "dismissal": "Escape",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"], ["keyboard"]]
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: finalFocus › focuses the trigger by default",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: finalFocus › focuses the element of a ref",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: finalFocus › focuses the right element when a function returns an element",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: finalFocus › focuses the right element when a function returns true",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: finalFocus › focuses the right element when a function returns null",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: finalFocus › does not move focus when `false`",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": null,
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": []
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: finalFocus › passes the close type to a function",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        },
+        {
+          "dismissal": "Escape",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"], ["keyboard"]]
+    },
+    {
+      "title": "src/menu/popup/MenuPopup.test.tsx › <Menu.Popup /> › prop: finalFocus › focuses the trigger by default",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/menu/popup/MenuPopup.test.tsx › <Menu.Popup /> › prop: finalFocus › focuses the element of a ref",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/menu/popup/MenuPopup.test.tsx › <Menu.Popup /> › prop: finalFocus › focuses the right element when a function returns an element",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/menu/popup/MenuPopup.test.tsx › <Menu.Popup /> › prop: finalFocus › focuses the right element when a function returns true",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/menu/popup/MenuPopup.test.tsx › <Menu.Popup /> › prop: finalFocus › focuses the right element when a function returns null",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/menu/popup/MenuPopup.test.tsx › <Menu.Popup /> › prop: finalFocus › does not move focus when `false`",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "outside-before",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": []
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/menu/popup/MenuPopup.test.tsx › <Menu.Popup /> › prop: finalFocus › passes the close type to a function",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        },
+        {
+          "dismissal": "Escape",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"], ["keyboard"]]
+    },
+    {
+      "title": "src/select/popup/SelectPopup.test.tsx › <Select.Popup /> › prop: finalFocus › focuses the trigger by default",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": true,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/select/popup/SelectPopup.test.tsx › <Select.Popup /> › prop: finalFocus › focuses the element of a ref",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": true,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/select/popup/SelectPopup.test.tsx › <Select.Popup /> › prop: finalFocus › focuses the right element when a function returns an element",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": true,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/select/popup/SelectPopup.test.tsx › <Select.Popup /> › prop: finalFocus › focuses the right element when a function returns true",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": true,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/select/popup/SelectPopup.test.tsx › <Select.Popup /> › prop: finalFocus › focuses the right element when a function returns null",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": true,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "src/select/popup/SelectPopup.test.tsx › <Select.Popup /> › prop: finalFocus › does not move focus when `false`",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": null,
+          "closeHostAttached": true,
+          "closeHostShown": false,
+          "restoreCommands": []
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/select/popup/SelectPopup.test.tsx › <Select.Popup /> › prop: finalFocus › passes the close type to a function",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": true,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        },
+        {
+          "dismissal": "Escape",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": true,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": [["mouse"], ["keyboard"]]
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › prop: finalFocus › respects finalFocus when initialFocus points outside the popup",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "outside-before",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › prop: finalFocus › moves final focus to trigger if initialFocus points outside the popup and finalFocus is not specified",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "outside-before",
+          "focusBeforeRestoreCommands": "outside-before",
+          "focusAfterDismissal": "trigger",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focusPopupView",
+              "destination": "trigger"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    },
+    {
+      "title": "does not restore focus when the callback returns undefined",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": null,
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": []
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "does not restore focus when the callback returns false",
+      "cycles": [
+        {
+          "dismissal": "mouse",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": null,
+          "focusAfterDismissal": null,
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": []
+        }
+      ],
+      "callbackArguments": [["mouse"]]
+    },
+    {
+      "title": "keeps focus on the outside editor used to dismiss the popover",
+      "cycles": [
+        {
+          "dismissal": "outside mouse press",
+          "focusBeforeDismissal": "close",
+          "focusBeforeRestoreCommands": "outside-target",
+          "focusAfterDismissal": "outside-target",
+          "closeHostAttached": false,
+          "closeHostShown": false,
+          "restoreCommands": [
+            {
+              "command": "focus",
+              "destination": "outside-target"
+            }
+          ]
+        }
+      ],
+      "callbackArguments": []
+    }
+  ]
+}
