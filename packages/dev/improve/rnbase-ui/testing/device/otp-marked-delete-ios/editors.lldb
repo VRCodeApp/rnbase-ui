@@ -1,0 +1,4 @@
+thread select 1
+expression -l objc++ -- @import UIKit;
+expression -l objc++ -- NSMutableArray *$views=[NSMutableArray array]; for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) { if ([scene isKindOfClass:UIWindowScene.class]) [$views addObjectsFromArray:((UIWindowScene *)scene).windows]; }
+expression -l objc++ -- NSMutableDictionary *$editors=[NSMutableDictionary dictionary]; UITextField *$active=nil; while ($views.count) { UIView *v=$views.lastObject; [$views removeLastObject]; if ([v isKindOfClass:UITextField.class]) { UITextField *ed=(UITextField *)v; for (UIView *a=v; a; a=a.superview) { NSString *name=a.accessibilityIdentifier; if ([name hasPrefix:@"slot-"] || [name isEqualToString:@"raw"]) { [$editors setObject:ed forKey:name]; if(ed.isFirstResponder) $active=ed; break; } } } [$views addObjectsFromArray:v.subviews]; }

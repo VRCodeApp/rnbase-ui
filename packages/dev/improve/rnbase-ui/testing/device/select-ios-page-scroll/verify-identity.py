@@ -49,7 +49,7 @@ DECLARATIONS = {
 }
 
 
-def verify_package(package, archives, app, mapped, component):
+def verify_package(package, archives, app, mapped, component, additional_exports=("host",)):
     archive_path, = archives.glob(f"rnbase-ui-{package}-*.tgz")
     package_path = app / "node_modules/@rnbase-ui" / package
     prefix = f"node_modules/@rnbase-ui/{package}/"
@@ -83,7 +83,7 @@ def verify_package(package, archives, app, mapped, component):
             assert path in matched, path
             resolver[item["name"]] = path
     if package == "react":
-        for export in (component, "host"):
+        for export in (component, *additional_exports):
             assert resolver[f"@rnbase-ui/react/{export}"] == f"dist/native/@exports/{export}/index.js"
 
     return {

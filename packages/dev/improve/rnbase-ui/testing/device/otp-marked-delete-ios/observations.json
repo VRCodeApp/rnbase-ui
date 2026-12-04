@@ -1,0 +1,241 @@
+{
+  "sourceCommit": "338e57fe6c8a3da9b92cb09e0d03287d417c4fab",
+  "packages": {
+    "react": {
+      "archiveSha256": "da1c66a094e92c8f3d4cd285f10db44a8dda19c68640b02687fcd1a8185fb2f1",
+      "verifiedRegularFiles": 7562,
+      "metroMatchedNativeModules": 56,
+      "publicNativeExports": {
+        "@rnbase-ui/react/otp-field": "dist/native/@exports/otp-field/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 23,
+      "publicNativeExports": {
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/safeReact": "dist/native/safeReact.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/useValueAsRef": "dist/native/useValueAsRef.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/platform": "dist/native/platform/index.js",
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+        "@rnbase-ui/utils/hydration": "dist/native/hydration.js",
+        "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js"
+      }
+    }
+  },
+  "bundleSha256": "7cdb445a5ec7e5740ebac94b7818c4f918ba36da170fd2d942d7be2b01d0c0ec",
+  "mapSha256": "24f69e1546f38651ba37533acd9e67a3787d3fb59f3f9a4c8b5347b6b73795ee",
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  },
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "sourceTest": "packages/react/src/otp-field/input/OTPFieldInput.test.tsx:235",
+  "environment": {
+    "model": "iPhone 17e simulator",
+    "system": "iOS 27.2",
+    "reactNative": "0.88.1"
+  },
+  "runtime": {
+    "fabric": true,
+    "hermes": true
+  },
+  "restoredSystemPreferencesSha256": {
+    "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+    "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+    "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+    "com.apple.keyboard.preferences.plist": "8dcf8b17f6f56bec85741ba3de4c4fd6ab7ad62298b7cd91980c2e336aa0de8c",
+    "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+    ".GlobalPreferences.plist": "9043ae9a79075c49312895a9874c997077ed39ff3ad48172ce351c2f9f06fc57",
+    "com.apple.FullKeyboardAccess.plist": null,
+    "com.apple.accessibility.api.plist": null
+  },
+  "fixtureSha256": {
+    "App.jsx.template": "2f22853b427b36b2d1b39800f95058579b91857b1ea63014cc954a59292321ee",
+    "editors.lldb": "e161cfade67e0782ae476a17f205b387b1e582a9cc4d27499ee8202437d23366",
+    "snapshot.lldb": "48cfc80912bd4b2350f62c1cfcd3d7d66b51bf6b46c5b9672f87379c63605ef8"
+  },
+  "trials": [
+    {
+      "target": "slot-2",
+      "mark": true,
+      "checkpoints": {
+        "before": {
+          "focus": "slot-2",
+          "slots": ["1", "2", "", "", "", ""],
+          "raw": "",
+          "marks": {}
+        },
+        "mark": {
+          "focus": "slot-2",
+          "slots": ["1", "2", "a", "", "", ""],
+          "raw": "",
+          "marks": {
+            "slot-2": [0, 1]
+          }
+        },
+        "afterMark": {
+          "focus": "slot-3",
+          "slots": ["1", "2", "a", "", "", ""],
+          "raw": "",
+          "marks": {
+            "slot-2": [0, 1]
+          }
+        },
+        "afterBackspace": {
+          "focus": "slot-2",
+          "slots": ["1", "2", "", "", "", ""],
+          "raw": "",
+          "marks": {}
+        }
+      },
+      "events": [
+        {
+          "event": "focus",
+          "trial": 0,
+          "slot": 2
+        },
+        {
+          "event": "edit",
+          "trial": 0,
+          "slot": 2,
+          "text": "a"
+        },
+        {
+          "event": "value",
+          "trial": 0,
+          "value": "12a",
+          "reason": "input-change"
+        },
+        {
+          "event": "focus",
+          "trial": 0,
+          "slot": 3
+        },
+        {
+          "event": "key",
+          "trial": 0,
+          "slot": 3,
+          "key": "Backspace"
+        },
+        {
+          "event": "value",
+          "trial": 0,
+          "value": "12",
+          "reason": "keyboard"
+        },
+        {
+          "event": "focus",
+          "trial": 0,
+          "slot": 2
+        }
+      ]
+    },
+    {
+      "target": "raw",
+      "mark": true,
+      "checkpoints": {
+        "before": {
+          "focus": "raw",
+          "slots": ["1", "2", "", "", "", ""],
+          "raw": "",
+          "marks": {}
+        },
+        "mark": {
+          "focus": "raw",
+          "slots": ["1", "2", "", "", "", ""],
+          "raw": "a",
+          "marks": {
+            "raw": [0, 1]
+          }
+        },
+        "afterMark": {
+          "focus": "raw",
+          "slots": ["1", "2", "", "", "", ""],
+          "raw": "a",
+          "marks": {
+            "raw": [0, 1]
+          }
+        },
+        "afterBackspace": {
+          "focus": "raw",
+          "slots": ["1", "2", "", "", "", ""],
+          "raw": "",
+          "marks": {}
+        }
+      },
+      "events": [
+        {
+          "event": "rawEdit",
+          "trial": 1,
+          "text": "a"
+        },
+        {
+          "event": "rawKey",
+          "trial": 1,
+          "key": "Backspace"
+        },
+        {
+          "event": "rawEdit",
+          "trial": 1,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "target": "slot-2",
+      "mark": false,
+      "checkpoints": {
+        "before": {
+          "focus": "slot-2",
+          "slots": ["1", "2", "", "", "", ""],
+          "raw": "",
+          "marks": {}
+        },
+        "afterBackspace": {
+          "focus": "slot-1",
+          "slots": ["1", "", "", "", "", ""],
+          "raw": "",
+          "marks": {}
+        }
+      },
+      "events": [
+        {
+          "event": "focus",
+          "trial": 2,
+          "slot": 2
+        },
+        {
+          "event": "key",
+          "trial": 2,
+          "slot": 2,
+          "key": "Backspace"
+        },
+        {
+          "event": "value",
+          "trial": 2,
+          "value": "1",
+          "reason": "keyboard"
+        },
+        {
+          "event": "focus",
+          "trial": 2,
+          "slot": 1
+        }
+      ]
+    }
+  ]
+}

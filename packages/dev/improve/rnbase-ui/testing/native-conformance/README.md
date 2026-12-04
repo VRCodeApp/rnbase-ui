@@ -248,9 +248,11 @@ On the iPhone simulator the default Accordion header previously exposed its trig
 
 ## Remaining coverage
 
-The packed runtime at `0872b49e` passed 11,874 renderer tests across 795 suites. The audit matched 11,154 upstream product executions, 712 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `338e57fe` passed 11,876 renderer tests across 795 suites. The audit matched 11,154 upstream product executions, 714 supplemental native runs and eight infrastructure checks to their expected titles.
 
 The renderer covers 9,635 upstream test declarations, including 9,058 public and 577 private. Of these, 6,730 have complete native equivalents and 2,905 have at least one outstanding assertion. The native family suite passes 229 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+On Android, deleting the last marked OTP character now preserves the preceding digit when the IME finishes the edit within the same message. A separately queued Backspace still deletes that digit exactly once. A batch that ends in a later message still reproduces the deletion error. On the iPhone simulator, the OTP committed the marked character and advanced focus before Backspace. [Android replay and batch boundary](ime-composition-coverage.md#deleting-the-last-marked-character) · [iPhone observations](../device/otp-marked-delete-ios/README.md)
 
 On Android, Shift+ArrowRight in LTR and Shift+ArrowLeft in RTL now advance to the second radio. Shift+ArrowDown advances to the third. In the mounted Activity and packed renderer, each press changes selection once with either Android key event configuration. Tab now exits the default Android group and returns to its remembered radio in both writing directions. On the iPhone simulator with Full Keyboard Access enabled, UIKit reported focus on the first radio after Tab in both writing directions. The shifted arrows kept focus there and left all three radios unchecked. [Android radio tests](android-focus-scope/README.md#radio-selection-with-arrow-keys) · [iPhone radio observations](../device/radio-arrows-ios/README.md)
 

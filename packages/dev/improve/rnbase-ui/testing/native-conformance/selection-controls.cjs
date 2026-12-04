@@ -2002,7 +2002,7 @@ const behaviorResiduals = [
     ],
     [
       "ignores keyboard commands while a composition is buffered",
-      "The stock Android editor produced a marked a and inferred Backspace when the IME deleted it. The packed OTP keeps 12 and focus on slot three through that edit. The next ordinary Backspace removes 2 and focuses slot two. Delayed batch completion, installed Fabric delivery and iOS Safari key ordering remain open.",
+      "The stock Android editor produced a marked a and inferred Backspace when the IME deleted it. The packed OTP keeps 12 and focus on slot three through that edit. The next ordinary Backspace removes 2 and focuses slot two. A later-message Android batch still deletes the preceding digit. On iPhone the mark committed 12a and moved focus to slot four before Backspace. Installed Android IME delivery and browser key ordering remain open.",
     ],
     [
       "reports characters rejected from a committed IME composition",
