@@ -4,7 +4,12 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { Select } from "@rnbase-ui/react/select";
 import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { TextInput, View } from "react-native";
-import { deliverAcceptedNativeFocus, deliverPressEvent, focusFixtureInput } from "#overlay-fixture";
+import {
+  deliverAcceptedNativeFocus,
+  deliverPressEvent,
+  focusFixtureInput,
+  nativeBubble,
+} from "#overlay-fixture";
 
 const includeHidden = { includeHiddenElements: true };
 
@@ -32,6 +37,94 @@ function observeFocus(host: InputHost) {
 function focusRefs() {
   return { input: React.createRef<InputHost>(), popup: React.createRef<PopupHost>() };
 }
+
+describe("native filter input focus", () => {
+  it.each(["Select", "Menu"] as const)(
+    "%s returns from the first item to the editor on ArrowUp",
+    async (name) => {
+      const Filter = name === "Menu" ? Menu : Select;
+      const Root: React.ComponentType<React.PropsWithChildren<{ defaultOpen: boolean }>> =
+        Filter.Root;
+      const input = React.createRef<InputHost>();
+      let requestedFocus: InputHost | PopupHost | undefined;
+      const record = (host: InputHost | PopupHost) => {
+        const focus = host.focus.bind(host);
+        host.focus = () => {
+          requestedFocus = host;
+          focus();
+        };
+      };
+      await render(
+        <PortalHost>
+          <Filter.FilterProvider>
+            <Root defaultOpen>
+              <Filter.Trigger>Actions</Filter.Trigger>
+              <Filter.Portal>
+                <Filter.Positioner testID="positioner">
+                  <Filter.Popup
+                    ref={(host) => {
+                      if (host) record(host);
+                    }}
+                  >
+                    <Filter.Input
+                      ref={(host) => {
+                        input.current = host;
+                        if (host) record(host);
+                      }}
+                      accessibilityLabel="Filter"
+                    />
+                    <Filter.List>
+                      {["Apple", "Banana"].map((label) =>
+                        name === "Menu" ? (
+                          <Menu.Item key={label} testID={label}>
+                            {label}
+                          </Menu.Item>
+                        ) : (
+                          <Select.Item key={label} testID={label} value={label.toLowerCase()}>
+                            {label}
+                          </Select.Item>
+                        ),
+                      )}
+                    </Filter.List>
+                  </Filter.Popup>
+                </Filter.Positioner>
+              </Filter.Portal>
+            </Root>
+          </Filter.FilterProvider>
+        </PortalHost>,
+      );
+      await fireEvent.layout(screen.getByTestId("positioner"), {
+        x: 0,
+        y: 0,
+        width: 180,
+        height: 120,
+      });
+      const editor = screen.getByLabelText("Filter");
+      await waitFor(() => expect(requestedFocus).toBe(input.current));
+      const blur = await focusFixtureInput(editor);
+      try {
+        await deliverAcceptedNativeFocus(editor);
+        expect(editor.props["aria-activedescendant"]).toBeUndefined();
+        const arrow = (key: string) =>
+          nativeBubble(editor, "onKeyPress", { type: "keydown", nativeEvent: { key } });
+        await arrow("ArrowDown");
+        const apple = screen.getByTestId("Apple");
+        expect(apple.props.nativeID).toEqual(expect.any(String));
+        expect(editor).toHaveProp("aria-activedescendant", apple.props.nativeID);
+        expect(apple).toHaveProp("data-highlighted", "");
+        await arrow("ArrowUp");
+        expect(editor.props["aria-activedescendant"]).toBeUndefined();
+        expect(screen.getByTestId("Apple").props["data-highlighted"]).toBeUndefined();
+        expect(requestedFocus).toBe(input.current);
+        expect(TextInput.State.currentlyFocusedInput()).toBe(input.current);
+        await fireEvent(editor, "change", { nativeEvent: { text: "b", eventCount: 1 } });
+        expect(editor).toHaveDisplayValue("b");
+      } finally {
+        await blur();
+      }
+    },
+  );
+});
 
 function FocusPopup({
   name,

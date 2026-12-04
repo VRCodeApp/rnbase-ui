@@ -955,6 +955,11 @@ const compositeAllowsDisabled =
   "Composite › prop: disabledIndices › allows navigating items disabled in the DOM when their index is excluded";
 const filterClear = "filter-dropdown/clear/FilterDropdownClear.test.tsx";
 const filterRoot = "filter-dropdown/root/FilterDropdownRoot.test.tsx";
+const filterInputWebkit = "filter-dropdown/input/FilterDropdownInput.webkit.test.tsx";
+const filterArrowTitle =
+  "FilterDropdownInput (WebKit) › $name: passes focus through the popup when an arrow key returns to the input";
+const nativeFilterArrow = (name) =>
+  `native filter input focus › ${name} returns from the first item to the editor on ArrowUp`;
 const useLabel = "internals/labelable-provider/useLabel.test.tsx";
 const useLabelDestinationCases = [
   {
@@ -1453,6 +1458,16 @@ const dedicatedCases = {
       "ignores a click on a disabled non-native button",
     ].map((title) => `<FilterDropdown.Clear /> › ${title}`),
   },
+  [filterInputWebkit]: {
+    "utility-filter-dropdown.native.test.tsx": [
+      {
+        line: 68,
+        title: filterArrowTitle,
+        nativeTitle: nativeFilterArrow("%s"),
+        parameterTitles: () => ["Select", "Menu"].map(nativeFilterArrow),
+      },
+    ],
+  },
   [filterRoot]: {
     "utility-filter-dropdown.native.test.tsx": [
       ...filterRootFocusCases,
@@ -1599,10 +1614,6 @@ dedicatedCases[liveRegionFile] = {
 
 const browserFiles = new Map([
   [
-    "src/filter-dropdown/input/FilterDropdownInput.webkit.test.tsx",
-    "WebKit-specific popup focus handoff through browser keyboard events.",
-  ],
-  [
     "src/internals/composite/composite.test.ts",
     "CSS scroll margin, DOM offsets, and HTML element scrolling.",
   ],
@@ -1719,6 +1730,7 @@ function utilityDisposition(file, title) {
     : file.startsWith("src/filter-dropdown/")
       ? { publicEntries: filterEntries }
       : {};
+  if (path === filterInputWebkit && title === filterArrowTitle) return classified;
   if (
     (path === compositeListIndex &&
       [compositeNativeDisabled, compositeVisibilityFallback].includes(title)) ||
@@ -2022,6 +2034,12 @@ const behaviorResiduals = [
 ];
 
 behaviorResiduals.push(
+  {
+    file: `src/${filterInputWebkit}`,
+    title: filterArrowTitle,
+    remaining:
+      "Both packed public inputs request editor focus, highlight the first item on ArrowDown and clear its active-descendant ID on ArrowUp. The same registered native editor accepts the next edit. Safari’s popup-to-input focusin sequence and the VoiceOver cursor require browser and assistive-technology observations.",
+  },
   ...filterRootFocusCases.map((title) => ({
     file: `src/${filterRoot}`,
     title: `<FilterDropdown.Root /> › ${title}`,
