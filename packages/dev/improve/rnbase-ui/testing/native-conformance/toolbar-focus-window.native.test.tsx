@@ -1,0 +1,753 @@
+import * as React from "react";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
+
+jest.setTimeout(180_000);
+jest.unmock("react-native/Libraries/Components/View/View");
+jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
+jest.unmock("react-native/Libraries/Components/TextInput/TextInput");
+jest.unmock("react-native/Libraries/Text/Text");
+jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
+jest.mock("react-native/Libraries/Utilities/Platform", () =>
+  jest.requireActual("react-native/Libraries/Utilities/Platform.android"),
+);
+jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
+  jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
+);
+jest.mock("react-native", () => {
+  const native = jest.requireActual<typeof import("react-native")>("react-native");
+  const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+  const attributes = {
+    RnbaseDisabledFocusRegistration: { targetTag: "number" },
+    RnbaseToolbarFocus: { toolbarFocus: "Map" },
+    RnbaseHardwareKeyScope: {
+      inputTag: "number",
+      buttonActivation: "boolean",
+      keyBindings: "Array",
+      menuBindings: "Array",
+      menuTrigger: "boolean",
+      dialogKeyboardMode: "String",
+      textInputMode: "String",
+    },
+  };
+  const managers = Object.fromEntries(
+    Object.entries(attributes).map(([name, props]) => [
+      name,
+      registry.get(name, () => {
+        const {
+          get,
+        } = require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry");
+        const base = get("RCTView");
+        return {
+          ...base,
+          uiViewClassName: name,
+          directEventTypes:
+            name === "RnbaseHardwareKeyScope"
+              ? {
+                  ...base.directEventTypes,
+                  topHardwareKey: { registrationName: "onHardwareKey" },
+                }
+              : base.directEventTypes,
+          validAttributes: {
+            ...base.validAttributes,
+            ...Object.fromEntries(Object.keys(props).map((key) => [key, true])),
+          },
+        };
+      }),
+    ]),
+  );
+  return new Proxy(native, {
+    get(target, key, receiver) {
+      if (key === "UIManager")
+        return {
+          ...native.UIManager,
+          hasViewManagerConfig: (name: keyof typeof attributes) =>
+            name in attributes || native.UIManager.hasViewManagerConfig(name),
+          getViewManagerConfig: (name: keyof typeof attributes) =>
+            name in attributes
+              ? { NativeProps: attributes[name] }
+              : native.UIManager.getViewManagerConfig(name),
+        };
+      if (key === "requireNativeComponent")
+        return (name: string) => managers[name] ?? native.requireNativeComponent(name);
+      return Reflect.get(target, key, receiver);
+    },
+  });
+});
+
+const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true });
+require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
+  () => ({ native: false, verify: false }),
+);
+const { View, Pressable } = require("react-native") as typeof import("react-native");
+const { Toolbar } =
+  require("@rnbase-ui/react/toolbar") as typeof import("@rnbase-ui/react/toolbar");
+const { DirectionProvider } =
+  require("@rnbase-ui/react/direction-provider") as typeof import("@rnbase-ui/react/direction-provider");
+const { ToggleGroup } =
+  require("@rnbase-ui/react/toggle-group") as typeof import("@rnbase-ui/react/toggle-group");
+const { Toggle } = require("@rnbase-ui/react/toggle") as typeof import("@rnbase-ui/react/toggle");
+const { NumberField } =
+  require("@rnbase-ui/react/number-field") as typeof import("@rnbase-ui/react/number-field");
+const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
+const { Select } = require("@rnbase-ui/react/select") as typeof import("@rnbase-ui/react/select");
+const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
+const { Popover } =
+  require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
+
+type Key =
+  | "Tab"
+  | "ArrowRight"
+  | "ArrowLeft"
+  | "ArrowUp"
+  | "ArrowDown"
+  | "Enter"
+  | " "
+  | "Escape"
+  | "A";
+type Step = {
+  key: Key;
+  focus?: string;
+  shift?: boolean;
+  selection?: [number, number];
+  caret?: [number, number];
+  changes?: unknown[];
+  disabledMiddle?: boolean;
+  value?: string;
+  text?: string;
+};
+type Scenario = {
+  id: string;
+  family:
+    | "mixed"
+    | "loop"
+    | "disabled"
+    | "initial"
+    | "enabled"
+    | "skip-editor"
+    | "editor"
+    | "number"
+    | "toggle"
+    | "trigger"
+    | "activation";
+  steps: Step[];
+  disabled?: boolean;
+  excluded?: boolean;
+  rtl?: boolean;
+  vertical?: boolean;
+  mode?: string;
+};
+const right = "ArrowRight";
+const left = "ArrowLeft";
+const up = "ArrowUp";
+const down = "ArrowDown";
+const tab = "Tab";
+const enter = "Enter";
+const space = " ";
+const steps = (...keys: [Key, string][]): Step[] => keys.map(([key, focus]) => ({ key, focus }));
+const route = (
+  id: string,
+  family: Scenario["family"],
+  sequence: Step[],
+  options: Partial<Scenario> = {},
+): Scenario => ({ id, family, steps: sequence, ...options });
+
+const cases: Scenario[] = [
+  ...[false, true].flatMap((rtl) =>
+    [false, true].map((vertical) => {
+      const next = vertical ? down : rtl ? left : right;
+      const previous = vertical ? up : rtl ? right : left;
+      return route(
+        `mixed-${rtl ? "rtl" : "ltr"}-${vertical ? "vertical" : "horizontal"}`,
+        "mixed",
+        steps(
+          [tab, "one"],
+          [next, "link"],
+          [next, "two"],
+          [next, "three"],
+          [next, "editor"],
+          [next, "one"],
+          [previous, "editor"],
+          [previous, "three"],
+          [tab, "outside"],
+          [tab, "three"],
+        ).map((step, index) => (index === 9 ? { ...step, shift: true } : step)),
+        { rtl, vertical },
+      );
+    }),
+  ),
+  route("no-wrap", "loop", steps([tab, "one"], [left, "one"], [right, "three"], [right, "three"])),
+  ...[false, true].map((excluded) =>
+    route(
+      excluded ? "disabled-exclusion" : "disabled-default",
+      "disabled",
+      [
+        ...steps(
+          [tab, "one"],
+          [right, "two"],
+          ...(!excluded ? [[right, "three"] as [Key, string]] : []),
+          [right, "editor"],
+          [right, "one"],
+          [left, "editor"],
+          [left, excluded ? "two" : "three"],
+        ),
+      ],
+      { excluded },
+    ),
+  ),
+  route("initial-disabled", "initial", steps([tab, "two"], [right, "three"], [right, "two"])),
+  route("enabled-opt-out", "enabled", steps([tab, "one"], [right, "two"], [right, "three"])),
+  route("disabled-editor-exclusion", "skip-editor", steps([tab, "one"], [right, "three"])),
+  ...[false, true].map((rtl) => {
+    const next = rtl ? left : right;
+    const previous = rtl ? right : left;
+    return route(
+      rtl ? "editor-rtl" : "editor-ltr",
+      "editor",
+      [
+        ...steps([tab, "one"]),
+        { key: next, focus: "editor", caret: [0, 4] },
+        { key: next, focus: "editor", selection: [1, 3] },
+        { key: next, focus: "editor", selection: [2, 2], shift: true },
+        { key: next, focus: "three", selection: [4, 4] },
+        { key: previous, focus: "editor" },
+        { key: previous, focus: "one", selection: [0, 0] },
+      ],
+      { rtl },
+    );
+  }),
+  route(
+    "disabled-editor-vertical",
+    "editor",
+    [
+      ...steps([tab, "one"], [down, "editor"]),
+      { key: "A", focus: "editor", value: "updated", text: "updated" },
+      ...steps([down, "three"], [up, "editor"], [up, "one"]),
+    ],
+    { disabled: true, vertical: true },
+  ),
+  ...[false, true].map((disabled) =>
+    route(
+      disabled ? "number-disabled" : "number-editable",
+      "number",
+      [
+        ...steps([tab, "editor"]),
+        { key: up, focus: "editor", changes: disabled ? [] : [6] },
+        { key: down, focus: "editor", changes: disabled ? [] : [5] },
+      ],
+      { disabled },
+    ),
+  ),
+  ...["menu", "select", "dialog", "popover"].map((mode) =>
+    route(
+      `${mode}-disabled`,
+      "trigger",
+      [...steps([tab, "one"], [enter, "one"], [space, "one"]), { key: up }, { key: down }],
+      { mode, disabled: true },
+    ),
+  ),
+  ...["dialog", "popover"].map((mode) =>
+    route(
+      `${mode}-enabled`,
+      "trigger",
+      [
+        ...steps([tab, "one"]),
+        { key: enter, changes: [true] },
+        { key: "Escape", focus: "one", changes: [false] },
+      ],
+      { mode },
+    ),
+  ),
+  route(
+    "toggle-rendered",
+    "toggle",
+    [
+      ...steps([tab, "one"]),
+      { key: enter, focus: "one", changes: [true] },
+      ...steps([right, "two"]),
+      { key: space, focus: "two", changes: [true] },
+      ...steps([right, "three"]),
+      { key: enter, focus: "three", changes: [true] },
+    ],
+    { mode: "rendered" },
+  ),
+  route(
+    "toggle-rendered-disabled",
+    "toggle",
+    steps(
+      [tab, "one"],
+      [enter, "one"],
+      [space, "one"],
+      [right, "two"],
+      [enter, "two"],
+      [space, "two"],
+      [right, "three"],
+      [enter, "three"],
+      [space, "three"],
+    ),
+    { mode: "rendered", disabled: true },
+  ),
+  route("toggle-exclusive", "toggle", [
+    ...steps([tab, "one"], [right, "two"], [right, "three"]),
+    { key: enter, focus: "three", changes: [["three"]] },
+  ]),
+  route("toggle-disabled-child", "toggle", steps([tab, "one"], [right, "three"]), {
+    mode: "disabled-child",
+  }),
+  route(
+    "toggle-multiple",
+    "toggle",
+    [
+      ...steps([tab, "one"], [right, "two"]),
+      { key: enter, focus: "two", changes: [["one", "two"]] },
+    ],
+    { mode: "multiple" },
+  ),
+  route(
+    "toggle-controlled",
+    "toggle",
+    [...steps([tab, "one"]), { key: enter, focus: "one", changes: [["one"]] }],
+    { mode: "controlled" },
+  ),
+  route("toggle-disabled-group", "toggle", steps([tab, "one"], [right, "three"]), {
+    mode: "disabled-group",
+  }),
+  route("toggle-runtime-disabled", "toggle", [
+    ...steps([tab, "one"]),
+    { key: right, focus: "three", disabledMiddle: true },
+  ]),
+  route("activation-controls", "activation", [
+    ...steps([tab, "one"], [right, "two"]),
+    { key: enter, focus: "two", changes: [] },
+    { key: space, focus: "two", changes: [] },
+    ...steps([right, "three"]),
+    { key: enter, focus: "three", changes: ["stock"] },
+    { key: space, focus: "three", changes: ["stock"] },
+    ...steps([tab, "outside"]),
+    { key: enter, focus: "outside", changes: ["standalone"] },
+  ]),
+];
+
+const surface = 1;
+const find = (id: string) => fabric.find(surface, id);
+type Node = NonNullable<ReturnType<typeof find>>;
+type NativeRecord = { type: string; tag: number; payload: Record<string, unknown> };
+type Android = {
+  focus: number;
+  events: NativeRecord[];
+  selection?: [number, number];
+  text?: string;
+};
+const projectedProps = [
+  "testID",
+  "accessible",
+  "focusable",
+  "role",
+  "accessibilityRole",
+  "accessibilityState",
+  "importantForAccessibility",
+  "editable",
+  "text",
+  "selectTextOnFocus",
+  "targetTag",
+  "inputTag",
+  "buttonActivation",
+  "keyBindings",
+  "menuBindings",
+  "menuTrigger",
+  "dialogKeyboardMode",
+  "textInputMode",
+  "onSelectionChange",
+  "toolbarFocus",
+] as const;
+
+function project(node: Node): {
+  tag: number;
+  name: string;
+  props: Record<string, unknown>;
+  children: ReturnType<typeof project>[];
+} {
+  const props = (node.props ?? {}) as Record<string, unknown>;
+  return {
+    tag: node.tag,
+    name: node.name,
+    props: Object.fromEntries(
+      projectedProps.filter((key) => props[key] !== undefined).map((key) => [key, props[key]]),
+    ),
+    children: node.children
+      .filter((child) =>
+        [
+          "RCTView",
+          "AndroidTextInput",
+          "RnbaseHardwareKeyScope",
+          "RnbaseDisabledFocusRegistration",
+          "RnbaseToolbarFocus",
+        ].includes(child.name),
+      )
+      .map(project),
+  };
+}
+
+function Fixture({
+  scenario,
+  changed,
+  disabledMiddle,
+  value,
+}: {
+  scenario: Scenario;
+  changed: (value: unknown) => void;
+  disabledMiddle: boolean;
+  value?: string;
+}) {
+  const [controlled, setControlled] = React.useState<string[]>([]);
+  const { disabled, excluded, family, mode } = scenario;
+  let content: React.ReactNode;
+  if (family === "mixed" || family === "disabled") {
+    content = (
+      <>
+        <Toolbar.Button testID="one" disabled={disabled || family === "disabled"} />
+        {family === "mixed" && (
+          <Toolbar.Link testID="link" href="https://base-ui.com">
+            Link
+          </Toolbar.Link>
+        )}
+        <Toolbar.Group>
+          <Toolbar.Button testID="two" disabled={family === "disabled"} />
+          <Toolbar.Button
+            testID="three"
+            disabled={family === "disabled"}
+            focusableWhenDisabled={!excluded}
+          />
+        </Toolbar.Group>
+        <Toolbar.Input testID="editor" defaultValue="" disabled={family === "disabled"} />
+      </>
+    );
+  } else if (family === "editor" || family === "skip-editor") {
+    content = (
+      <>
+        <Toolbar.Button testID="one" />
+        <Toolbar.Input
+          testID="editor"
+          defaultValue={disabled ? undefined : "abcd"}
+          value={disabled ? (value ?? "abcd") : undefined}
+          disabled={disabled || family === "skip-editor"}
+          focusableWhenDisabled={family !== "skip-editor"}
+        />
+        <Toolbar.Button testID="three" />
+      </>
+    );
+  } else if (family === "number") {
+    content = (
+      <NumberField.Root defaultValue={5} min={1} max={10} onValueChange={changed}>
+        <NumberField.Group>
+          <NumberField.Decrement testID="decrement" />
+          <Toolbar.Input testID="editor" disabled={disabled} render={<NumberField.Input />} />
+          <NumberField.Increment testID="increment" />
+        </NumberField.Group>
+      </NumberField.Root>
+    );
+  } else if (family === "toggle") {
+    if (mode === "rendered") {
+      const button = (id: string) => (
+        <Toolbar.Button
+          testID={id}
+          value={id}
+          disabled={disabled}
+          render={<Toggle onPressedChange={changed} />}
+        />
+      );
+      content = (
+        <>
+          {button("one")}
+          <ToggleGroup>
+            {button("two")}
+            {button("three")}
+          </ToggleGroup>
+        </>
+      );
+    } else if (mode === "disabled-group") {
+      content = (
+        <>
+          <Toolbar.Button testID="one" />
+          <Toolbar.Group disabled>
+            <ToggleGroup>
+              <Toggle testID="group-one" value="one" />
+              <Toggle testID="group-two" value="two" />
+            </ToggleGroup>
+          </Toolbar.Group>
+          <Toolbar.Button testID="three" />
+        </>
+      );
+    } else {
+      content = (
+        <ToggleGroup
+          defaultValue={mode === "controlled" ? undefined : ["one"]}
+          value={mode === "controlled" ? controlled : undefined}
+          multiple={mode === "multiple"}
+          onValueChange={(value) => {
+            changed(value);
+            if (mode === "controlled") setControlled(value);
+          }}
+        >
+          <Toggle value="one" testID="one" />
+          <Toggle value="two" testID="two" disabled={disabledMiddle || mode === "disabled-child"} />
+          {mode !== "controlled" && <Toggle value="three" testID="three" />}
+        </ToggleGroup>
+      );
+    }
+  } else if (family === "trigger") {
+    if (mode === "menu")
+      content = (
+        <Menu.Root onOpenChange={changed}>
+          <Toolbar.Button
+            testID="one"
+            disabled={disabled}
+            render={<Menu.Trigger />}
+            onClick={() => changed("disabled trigger click")}
+          />
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup testID="popup">
+                <Menu.Item>Item</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      );
+    if (mode === "select")
+      content = (
+        <Select.Root onOpenChange={changed}>
+          <Toolbar.Button
+            testID="one"
+            disabled={disabled}
+            render={<Select.Trigger />}
+            onClick={() => changed("disabled trigger click")}
+          />
+          <Select.Portal>
+            <Select.Positioner>
+              <Select.Popup testID="popup">
+                <Select.Item value="item">Item</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      );
+    if (mode === "dialog")
+      content = (
+        <Dialog.Root onOpenChange={changed} modal={false}>
+          <Toolbar.Button
+            testID="one"
+            disabled={disabled}
+            render={<Dialog.Trigger />}
+            onClick={disabled ? () => changed("disabled trigger click") : undefined}
+          />
+          <Dialog.Portal>
+            <Dialog.Popup testID="popup" />
+          </Dialog.Portal>
+        </Dialog.Root>
+      );
+    if (mode === "popover")
+      content = (
+        <Popover.Root onOpenChange={changed}>
+          <Toolbar.Button
+            testID="one"
+            disabled={disabled}
+            render={<Popover.Trigger />}
+            onClick={disabled ? () => changed("disabled trigger click") : undefined}
+          />
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup testID="popup" />
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      );
+  } else {
+    content = (
+      <>
+        <Toolbar.Button
+          testID="one"
+          disabled={family === "initial"}
+          focusableWhenDisabled={false}
+        />
+        {family !== "loop" && (
+          <Toolbar.Button
+            testID="two"
+            focusableWhenDisabled={false}
+            onKeyDown={
+              family === "activation"
+                ? (event) => {
+                    const { key } = event.nativeEvent;
+                    if (key === "Enter") event.preventDefault();
+                    if (key === " ") event.preventBaseUIHandler();
+                  }
+                : undefined
+            }
+            onClick={family === "activation" ? () => changed("vetoed") : undefined}
+          />
+        )}
+        <Toolbar.Button
+          testID="three"
+          onClick={family === "activation" ? () => changed("stock") : undefined}
+        />
+      </>
+    );
+  }
+  const direction = scenario.rtl ? "rtl" : "ltr";
+  return (
+    <View testID="surface">
+      <Pressable testID="outside-before" onPress={() => {}} />
+      <DirectionProvider direction={direction}>
+        <Toolbar.Root
+          testID="toolbar"
+          dir={direction}
+          orientation={scenario.vertical ? "vertical" : "horizontal"}
+          loopFocus={family === "loop" ? false : undefined}
+        >
+          {content}
+        </Toolbar.Root>
+      </DirectionProvider>
+      <Pressable testID="outside" onPress={() => changed("standalone")} />
+    </View>
+  );
+}
+
+const exchange = process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE;
+const filter = new RegExp(process.env.RNBASE_TOOLBAR_FOCUS_FILTER ?? ".");
+const selected = cases.filter(({ id }) => filter.test(id));
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+function write(name: string, value: unknown) {
+  const file = join(exchange!, name + ".json");
+  writeFileSync(file + ".tmp", JSON.stringify(value));
+  renameSync(file + ".tmp", file);
+}
+async function read(name: string, timeout = 45_000): Promise<Android> {
+  const file = join(exchange!, name + ".json");
+  const start = Date.now();
+  while (!existsSync(file) && Date.now() - start < timeout) {
+    await React.act(async () => wait(10));
+  }
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+const trackedCommands = new Set([
+  "focus",
+  "blur",
+  "focusTarget",
+  "setTextAndSelection",
+  "activateButton",
+]);
+
+beforeAll(() => {
+  if (exchange) write("scenarios", { ids: selected.map(({ id }) => id) });
+});
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+});
+
+(exchange ? test : test.skip).each(selected)("mounted Android Toolbar: $id", async (scenario) => {
+  const changed = jest.fn<void, [unknown]>();
+  const render = (disabledMiddle = false, value?: string) =>
+    React.act(async () =>
+      fabric.renderer.render(
+        <Fixture
+          scenario={scenario}
+          changed={changed}
+          disabledMiddle={disabledMiddle}
+          value={value}
+        />,
+        surface,
+        null,
+        true,
+      ),
+    );
+  await render();
+  const tree = () => project(find("surface")!);
+  write(scenario.id + "-plan", {
+    tree: tree(),
+    start: find("outside-before")!.tag,
+    vertical: scenario.vertical,
+    steps: scenario.steps,
+  });
+  const issues: unknown[] = [];
+  const records = [];
+  const nodes = () => {
+    const result = new Map<number, Node>();
+    function walk(node: Node) {
+      result.set(node.tag, node);
+      node.children.forEach(walk);
+    }
+    walk(find("surface")!);
+    return result;
+  };
+  const name = (node?: Node) => node?.props?.testID;
+  for (const [index, step] of scenario.steps.entries()) {
+    const prefix = scenario.id + "-" + index;
+    const previous = nodes();
+    changed.mockClear();
+    fabric.dispatchCommand.mockClear();
+    const frames: Android[] = [];
+    for (const phase of ["before", "down", "settled", "up"] as const) {
+      const frame = await read(
+        prefix + "-" + phase,
+        index === 0 && phase === "before" ? 150_000 : undefined,
+      );
+      frames.push(frame);
+      const current = nodes();
+      for (const event of frame.events) {
+        const target = current.get(event.tag);
+        if (target) {
+          try {
+            await fabric.dispatchNode(target, event.type, event.payload);
+          } catch (error) {
+            issues.push({ step, phase, event: event.type, error: String(error) });
+          }
+        }
+      }
+      if (phase === "before" && (step.disabledMiddle || step.value !== undefined)) {
+        await render(step.disabledMiddle, step.value);
+      }
+      const commands = fabric.dispatchCommand.mock.calls
+        .filter(([, command]) => trackedCommands.has(command))
+        .map(([node, command, args]) => ({ tag: node.tag, name: command, args }));
+      fabric.dispatchCommand.mockClear();
+      write(prefix + (phase === "before" ? "-start" : `-${phase}-commit`), {
+        tree: tree(),
+        commands,
+      });
+    }
+    const final = frames.at(-1)!;
+    const focused = name(nodes().get(final.focus));
+    const changes = changed.mock.calls.map(([value]) => value);
+    if (scenario.family === "trigger") {
+      const trigger = find("one");
+      const expanded = trigger?.props?.accessibilityState?.expanded;
+      if (
+        scenario.disabled
+          ? expanded !== false
+          : step.key === "Enter" && (!expanded || !find("popup"))
+      ) {
+        issues.push({ step, expanded, popupMounted: Boolean(find("popup")) });
+      }
+    }
+    records.push({
+      key: step.key,
+      from: name(previous.get(frames[0]!.focus)),
+      focused,
+      changes,
+      frames,
+    });
+    if (
+      (step.focus !== undefined && focused !== step.focus) ||
+      JSON.stringify(changes) !== JSON.stringify(step.changes ?? []) ||
+      (step.caret && JSON.stringify(step.caret) !== JSON.stringify(final.selection)) ||
+      (step.text !== undefined && final.text !== step.text)
+    ) {
+      issues.push({ step, focused, changes, selection: final.selection, text: final.text });
+    }
+  }
+  write(scenario.id + "-summary", records);
+  expect(issues).toEqual([]);
+});

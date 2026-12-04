@@ -116,18 +116,18 @@ React.useLayoutEffect(() => {
         }
         // A key's default action can be canceled independently of the activation it dispatches.
         // Retain the original native payload for consumers, with fresh cancellation for the press.
-        const activationEvent: BaseUIEvent<React.KeyboardEvent> = Object.assign(
-          Object.create(Object.getPrototypeOf(event)),
-          event,
+        const activationEvent: BaseUIEvent<React.KeyboardEvent> = Object.create(
+          Object.getPrototypeOf(event),
           {
-            defaultPrevented: false,
-            baseUIHandlerPrevented: false,
-            preventDefault() {
+            ...Object.getOwnPropertyDescriptors(event),
+            defaultPrevented: { value: false, writable: true, configurable: true },
+            baseUIHandlerPrevented: { value: false, writable: true, configurable: true },
+            preventDefault: { value() {
               this.defaultPrevented = true;
-            },
-            isDefaultPrevented() {
+            }, configurable: true },
+            isDefaultPrevented: { value() {
               return this.defaultPrevented;
-            },
+            }, configurable: true },
           },
         );
         makeEventPreventable(activationEvent);
@@ -217,7 +217,8 @@ React.useLayoutEffect(() => {
               !keyEvent.repeat &&
               !spaceOnly &&
               // Android's view dispatches Enter unless its linked registration handles it.
-              (Platform.OS !== "android" || activateKeyboardClick !== undefined)
+              (Platform.OS !== "android" || activateKeyboardClick !== undefined ||
+                (keyEvent as { rnbaseToolbarKey?: boolean }).rnbaseToolbarKey === true)
             ) {
               activateKey(event);
             } else if (composite) {

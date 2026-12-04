@@ -109,6 +109,7 @@
     "#swipe-dismiss-coverage": "./swipe-dismiss-coverage.cjs",
     "#tabbable-selection": "./tabbable-selection.cjs",
     "#temporal-cases": "./temporal-cases.cjs",
+    "#toolbar-focus-coverage": "./toolbar-focus-coverage.cjs",
     "#upstream": "./upstream.cjs",
     "#utility-button-fixture": "./utility-button-fixture.jsx",
     "#utility-composite-fixture": "./utility-composite-fixture.jsx",

@@ -1,0 +1,153 @@
+const transport = "Installed Fabric delivery and iOS hardware focus remain open.";
+const tabs = "Browser tabindex remains outside the mounted replay.";
+const disabled = "The intrinsic disabled and aria-disabled attributes remain browser coverage.";
+
+const root = "<Toolbar.Root />";
+const button = "<Toolbar.Button /> › rendering other Base UI components";
+const input = "<Toolbar.Input />";
+const group = `${button} › Toggle and ToggleGroup`;
+
+// The declaration line and title refer to the pinned upstream file.
+const toolbarFocus = [
+  [
+    48,
+    `${root} › keyboard navigation › $direction, orientation: $orientation`,
+    "mixed-*",
+    "Four LTR and RTL layouts enter the toolbar by Tab, traverse button, link, group items and editor, wrap, then use Tab and Shift+Tab to exit and re-enter.",
+  ],
+  [
+    105,
+    `${root} › keyboard navigation › does not wrap focus when loopFocus is false`,
+    "no-wrap",
+    "Physical Left and Right at the endpoints keep the same mounted focus and the press between them reaches the other button.",
+  ],
+  [
+    167,
+    `${root} › prop: focusableWhenDisabled › toolbar items can be focused when disabled by default`,
+    "disabled-default",
+    `Tab and both arrows visit each disabled stock control including the noneditable text host. ${disabled} ${tabs}`,
+  ],
+  [
+    210,
+    `${root} › prop: focusableWhenDisabled › toolbar items can individually disable focusableWhenDisabled`,
+    "disabled-exclusion",
+    `Both arrow directions skip the opted-out disabled group button while reaching the other disabled controls. ${disabled} ${tabs}`,
+  ],
+  [
+    254,
+    `${root} › prop: focusableWhenDisabled › moves the initial tab stop off a disabled, non-focusable first item`,
+    "initial-disabled",
+    `Native Tab starts on the second button and the forward loop skips the disabled first button. ${tabs}`,
+  ],
+  [
+    280,
+    `${root} › prop: focusableWhenDisabled › keeps an enabled item with focusableWhenDisabled={false} navigable`,
+    "enabled-opt-out",
+    `An enabled button with the opt-out receives focus between its enabled siblings. ${disabled}`,
+  ],
+  [
+    302,
+    `${root} › prop: focusableWhenDisabled › skips a disabled Toolbar.Input with focusableWhenDisabled={false}`,
+    "disabled-editor-exclusion",
+    "Forward navigation moves between buttons past the opted-out native editor.",
+  ],
+  ...[
+    [403, "Menu", "menu-disabled"],
+    [524, "Select", "select-disabled"],
+    [635, "Dialog", "dialog-disabled"],
+    [829, "Popover", "popover-disabled"],
+  ].map(([line, component, fixture]) => [
+    line,
+    `${button} › ${component} › disabled state`,
+    fixture,
+    `Native Tab reaches the disabled trigger. Enter, Space, Up and Down leave the popup closed and produce zero click and open callbacks. ${disabled}`,
+  ]),
+  ...[
+    [597, "Dialog", "dialog-enabled"],
+    [794, "Popover", "popover-enabled"],
+  ].map(([line, component, fixture]) => [
+    line,
+    `${button} › ${component} › handles interactions`,
+    fixture,
+    "Native Tab reaches the trigger. Enter opens once, Escape closes once, and the trigger has Android focus after dismissal. Popup focus transport in an installed window remains open.",
+  ]),
+  [
+    881,
+    `${group} › handles interactions`,
+    "toggle-rendered",
+    "Tab and Right reach each rendered Toggle. Enter, Space and Enter produce one pressed callback for the corresponding control.",
+  ],
+  [
+    928,
+    `${group} › disabled state`,
+    "toggle-rendered-disabled",
+    `Tab and Right reach the disabled rendered Toggles with no pressed callbacks from Enter or Space. ${disabled}`,
+  ],
+  [
+    986,
+    `${group} › navigates and selects direct ToggleGroup > Toggle children`,
+    "toggle-exclusive",
+    "Both Right presses move native focus. Enter on the third Toggle replaces the initial selection with that value.",
+  ],
+  [
+    1028,
+    `${group} › skips disabled direct ToggleGroup > Toggle children`,
+    "toggle-disabled-child",
+    `One Right press skips the disabled middle Toggle. ${tabs}`,
+  ],
+  [
+    1057,
+    `${group} › supports multiple selection for direct ToggleGroup > Toggle children`,
+    "toggle-multiple",
+    "Right focuses the second Toggle and Enter adds it to the existing selection.",
+  ],
+  [
+    1087,
+    `${group} › supports a controlled ToggleGroup value`,
+    "toggle-controlled",
+    "Tab and Enter on the first Toggle update the controlled selection with one value callback.",
+  ],
+  [
+    1114,
+    `${group} › disables direct ToggleGroup children when Toolbar.Group is disabled`,
+    "toggle-disabled-group",
+    `Right crosses the entire disabled nested group in one press. ${tabs}`,
+  ],
+  [
+    1151,
+    `${group} › skips a direct Toggle that becomes disabled at runtime`,
+    "toggle-runtime-disabled",
+    "After the middle Toggle becomes disabled on a committed update, the next Right press reaches the third Toggle.",
+  ],
+  [
+    90,
+    `${input} › keyboard navigation › respects caret and selection boundaries in horizontal %s toolbars`,
+    "editor-ltr, editor-rtl",
+    "The text host receives actual selection events. Ranged and Shift-modified keys keep focus there. A collapsed selection at either boundary yields to the toolbar.",
+  ],
+  [
+    211,
+    `${input} › disabled › does not block vertical roving focus when disabled`,
+    "disabled-editor-vertical",
+    "Up and Down visit and leave the disabled stock editor in both directions.",
+  ],
+  [
+    257,
+    `${input} › rendering NumberField › handles interactions`,
+    "number-editable",
+    `Native Tab bypasses the steppers. A hardware Up and Down produce one value callback each, 6 then 5, with focus on the editor. ${tabs}`,
+  ],
+  [
+    286,
+    `${input} › rendering NumberField › disabled state`,
+    "number-disabled",
+    `Native Tab lands on the disabled editor and Up and Down produce no value callbacks. ${tabs} ${disabled}`,
+  ],
+];
+
+module.exports = {
+  toolbarFocus,
+  toolbarFocusResiduals: Object.fromEntries(
+    toolbarFocus.map(([, title, , result]) => [title, `${result} ${transport}`]),
+  ),
+};

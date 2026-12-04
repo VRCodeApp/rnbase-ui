@@ -21,6 +21,7 @@ import java.util.Arrays;
 /** Owns the editing guards of one stock React Native input for its read-only lifetime. */
 final class RnbaseReadOnlyInput {
   private final ReactEditText input;
+  private final boolean keepDisabled;
   private final AccessibilityDelegateCompat originalAccessibility;
   private final boolean wasFocusable;
   private final boolean wasFocusableInTouchMode;
@@ -47,7 +48,7 @@ final class RnbaseReadOnlyInput {
         super.onInitializeAccessibilityNodeInfo(host, info);
       }
       // React Native's delegate also reads its original disabled accessibility prop.
-      info.setEnabled(host.isEnabled());
+      info.setEnabled(!keepDisabled && host.isEnabled());
       info.setEditable(false);
       info.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_SET_TEXT);
       info.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_PASTE);
@@ -67,7 +68,12 @@ final class RnbaseReadOnlyInput {
   };
 
   RnbaseReadOnlyInput(ReactEditText input) {
+    this(input, false);
+  }
+
+  RnbaseReadOnlyInput(ReactEditText input, boolean keepDisabled) {
     this.input = input;
+    this.keepDisabled = keepDisabled;
     wasFocusable = input.isFocusable();
     wasFocusableInTouchMode = input.isFocusableInTouchMode();
     wasClickable = input.isClickable();
@@ -85,7 +91,9 @@ final class RnbaseReadOnlyInput {
 
   private void protect() {
     InputFilter[] filters = input.getFilters();
-    if (!Arrays.asList(filters).contains(blockEdits)) {
+    // A disabled Toolbar editor receives ordinary React Native controlled text updates.
+    // Removing its KeyListener and edit accessibility actions leaves those updates intact.
+    if (!keepDisabled && !Arrays.asList(filters).contains(blockEdits)) {
       InputFilter[] protectedFilters = Arrays.copyOf(filters, filters.length + 1);
       protectedFilters[filters.length] = blockEdits;
       input.setFilters(protectedFilters);
@@ -97,7 +105,12 @@ final class RnbaseReadOnlyInput {
       originalKeyListener = keyListener;
       input.setKeyListener(null);
     }
-    input.setFocusableInTouchMode(true);
+    input.setFocusableInTouchMode(!keepDisabled);
+    input.setFocusable(true);
+    if (keepDisabled) {
+      input.setClickable(false);
+      input.setLongClickable(false);
+    }
     input.setEnabled(true);
   }
 

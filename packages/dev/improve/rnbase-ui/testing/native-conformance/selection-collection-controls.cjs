@@ -3,6 +3,7 @@ const { join } = require("node:path");
 const { callName, findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
 const { selectedNames } = require("#behavior-planning");
 const { collectionControlsEdits } = require("#collection-controls-source");
+const { toolbarFocusResiduals } = require("#toolbar-focus-coverage");
 
 const behaviorCases = {
   "toolbar/root/ToolbarRoot.test.tsx": {
@@ -275,6 +276,7 @@ function register(path, predicates, options = {}) {
       remaining.push(
         disclosureKeyboardResiduals[title] ??
           compositeWindowResiduals[title] ??
+          toolbarFocusResiduals[title] ??
           "The native renderer exercises key dispatch and the composite highlight. System focus delivery and tab traversal require a device.",
       );
     }

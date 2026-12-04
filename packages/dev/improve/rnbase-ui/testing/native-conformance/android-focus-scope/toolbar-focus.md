@@ -1,0 +1,56 @@
+# Toolbar hardware focus on mounted Android
+
+The audit covers the 25 Toolbar declarations that previously shared one renderer-only focus residual. They resolve to 14 Toolbar.Button, seven Toolbar.Root, and four Toolbar.Input declarations at Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. The two parameter tables add four runs, for 29 pinned runs plus one activation control. The catalog records each exact title, declaration line, mounted scenario, and remaining coverage. [Exact declaration catalog](../toolbar-focus-coverage.cjs)
+
+| Pinned source                                                                                                                                           | Git blob                                   | Declarations |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -----------: |
+| [Toolbar.Button](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toolbar/button/ToolbarButton.test.tsx) | `93982951e0b156b673b48d60e31b64cbab3c8cfd` |           14 |
+| [Toolbar.Root](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toolbar/root/ToolbarRoot.test.tsx)       | `0a6cf9c903c732690b45d61b8b500b8d0d032fc1` |            7 |
+| [Toolbar.Input](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toolbar/input/ToolbarInput.test.tsx)    | `154ffb79a09b5924a1df87d138c8365935beb586` |            4 |
+
+## Mounted results
+
+The API 35 Activity uses stock RN 0.88.1 View and TextInput managers. Fabric supplies the committed tags, properties, and focus and text commands. The JVM supplies physical-key actions through Android's window input pipeline, native focus search, and the dispatched RN event records. The fixture mirrors `ReactRootView`'s generic capture with the stock `JSKeyDispatcher` before child dispatch. It sends the captured events back into the same live Fabric surface. The fixture supplies layout frames and substitutes the event-dispatch boundary between processes. [Android fixture](src/test/java/com/rnbaseui/keyboard/ToolbarFocusTest.java) · [Packed Fabric fixture](../toolbar-focus-window.native.test.tsx)
+
+On the baseline, default Tab after the grouped button landed on the editor. The disabled vertical editor rejected the Fabric focus command, and Tab entered NumberField through the decrement control. A delivered imperative Space event threw because the activation event copy assigned to a read-only property inherited from RN's `Event`. The earlier retained Android Toolbar/Form proof ran with stock release clicks and observed no JS key callback. [Retained Android Toolbar/Form](../../device/toolbar-form-space/README.md)
+
+- Horizontal and vertical toolbars in LTR and RTL each traverse the button, link, grouped buttons, and editor. Tab leaves the toolbar from its current item. Shift+Tab returns to that item. Endpoint presses respect `loopFocus={false}`.
+- Disabled, focusable controls receive mounted focus. Both navigation directions skip an opted-out button. The first opted-out item gives up the initial tab stop, the enabled opt-out remains reachable, and a disabled editor with the opt-out is skipped.
+- The disabled Menu, Select, Dialog, and Popover triggers receive Tab and produce zero click or open callbacks from the keyboard sequence. Select can retain a collapsed host. The enabled Dialog and Popover open on Enter, close on Escape, and have trigger focus at the end. The replay exercises those triggers and their public callbacks. Separate popup window focus and reopening after installed transitions remain open.
+- Rendered and direct Toggles receive native focus and exercise single, multiple, and controlled selection. The disabled rendered Toggles receive focus with no pressed callbacks. A disabled Toolbar.Group and a Toggle disabled after mount are skipped in one press.
+- Stock horizontal editors receive the Activity's selection events. A range or Shift-modified arrow keeps editor focus. A collapsed caret at either boundary yields to the toolbar. The disabled vertical editor lets Up and Down travel through it and accepts a controlled text update while ignoring a hardware letter. The NumberField editor supplies the one Tab stop and reports 6 and 5 once each, with zero value callbacks when disabled.
+- The added activation control vetoes Enter with `preventDefault()` and Space with `preventBaseUIHandler()`. The adjacent Toolbar button still runs once per key, and the standalone Pressable outside the Toolbar receives a stock click on release.
+
+The fix keeps Toolbar's registered focus stop and directional handling in its own Android View manager. The toolbar relays accepted hardware keys before Android's asynchronous JS capture and default search or click can both act on the same press. The packed component retains navigation, cancellation, and its semantic actions. Stock editor selection and editable NumberField arrows retain their respective paths. The manager feature check leaves a layout-compatible View fallback for older native builds and custom render hosts that bypass the native adapter. [Toolbar manager](../../../../../../../npm/@rnbase-ui/react/android/src/main/java/com/rnbaseui/keyboard/RnbaseToolbarFocusManager.java)
+
+The final archives passed all 30 mounted Toolbar scenarios and 241 neighboring Fabric checks. The Activity and Fabric run leaves installed Android event transport and mount batching, iOS hardware focus, HTML attributes, and browser-specific selection behavior open. [Tabs and ToggleGroup endpoint coverage](composite-focus.md) · [Radio focus replay](README.md#radio-hardware-arrows) · [Toolbar default Space behavior](../composite-form-space.md)
+
+## Repeat the exchange
+
+Build and pack React and Utils as in the [packed staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Use the same React archive for Gradle and the extracted consumer. Set `fixture` to the native-conformance directory and `app` to the consumer with both archives extracted under `node_modules/@rnbase-ui`. Use a new `exchange` directory per run. Set the JDK, SDK jar, dependency jars, and Robolectric API 35 paths as described in the [Gradle setup](README.md).
+
+Start the renderer command below in one terminal. As soon as it writes `scenarios.json` into the exchange, run Gradle in another terminal.
+
+```sh
+gradle --offline -p "$fixture/android-focus-scope" test --tests '*ToolbarFocusTest' \
+  -PrnbaseTarball="$react_archive" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$robolectric_sdk" \
+  -PtoolbarFocusExchange="$exchange"
+```
+
+Renderer command.
+
+```sh
+RNBASE_TOOLBAR_FOCUS_EXCHANGE="$exchange" SELECT_PACKAGE_STAGE="$app" \
+  SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" SELECT_PACKAGE_RESOLUTION="$exchange/resolution.jsonl" \
+  node "$fixture/__run.cjs" --testPathPattern='toolbar-focus-window\.native\.test\.tsx$' \
+    --resolver "$fixture/select-aligned-packed-resolver.cjs"
+```
+
+Set `RNBASE_TOOLBAR_FOCUS_FILTER` to a case ID or regular expression for focused troubleshooting. Every scenario writes a summary with the focus and callback values for each press, plus the event records and committed commands for each phase.
+
+| Archive                  | SHA-256                                                            |
+| ------------------------ | ------------------------------------------------------------------ |
+| React at `59bd814b`      | `931e9d78776854636eb541d63a2752491ce47df1f30054c4ebccd463065d2026` |
+| React with Toolbar focus | `609e5d392132918339be866403a4647433ca62ceddecc934a4219ed0440dc1bb` |
+| Utils at both revisions  | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |

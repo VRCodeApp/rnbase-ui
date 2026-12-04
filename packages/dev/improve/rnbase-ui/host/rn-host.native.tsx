@@ -455,6 +455,13 @@ const RadioGroupView =
     : null;
 export const hasNativeRadioGroup = RadioGroupView !== null;
 
+const toolbarFocusName = "RnbaseToolbarFocus";
+const ToolbarFocusView =
+  Platform.OS === "android" && UIManager.hasViewManagerConfig?.(toolbarFocusName)
+    ? requireNativeComponent<ViewProps>(toolbarFocusName)
+    : null;
+export const hasNativeToolbarFocus = ToolbarFocusView !== null;
+
 const hardwareKeyScopeName = "RnbaseHardwareKeyScope";
 export const NativeHardwareScopeView =
   Platform.OS === "android" && UIManager.hasViewManagerConfig?.(hardwareKeyScopeName)
@@ -609,6 +616,14 @@ function renderNativeHost(
   const { children } = nativeProps;
   const wrapped = component === View || component === Pressable || component === ScrollView;
   let viewComponent = component;
+  if (nativeProps.toolbarFocus != null) {
+    if (component === View && ToolbarFocusView) {
+      viewComponent = ToolbarFocusView;
+      nativeProps.collapsable = false;
+    } else {
+      delete nativeProps.toolbarFocus;
+    }
+  }
   if (tag === "rn-radio-group" && component === View && RadioGroupView) {
     viewComponent = RadioGroupView;
   }

@@ -92,6 +92,10 @@ test {
         outputs.files(plans.files.collect { new File(exchange, it.name.replace('-tree.json', '-events.json')) })
         systemProperty 'rnbase.sliderKeyExchange', exchange.absolutePath
     }
+    if (providers.gradleProperty('toolbarFocusExchange').isPresent()) {
+        systemProperty 'rnbase.toolbarFocusExchange', file(providers.gradleProperty('toolbarFocusExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'
