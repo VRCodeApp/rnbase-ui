@@ -206,3 +206,17 @@ it("keeps the layer open for canceled, secondary and retargeted stopped presses"
   expect(close).toHaveBeenCalledTimes(1);
   expect(fabric.find(surface, "parent")).toBeUndefined();
 });
+
+it("preserves nested Dialogs for a delivered process-key Escape then dismisses the child on ordinary Escape", async () => {
+  const { close } = await mount();
+  const ordinary = { key: "Escape", code: "Escape", isComposing: false, keyCode: 27 };
+  await fabric.dispatch(surface, "child", "topKeyDown", { ...ordinary, keyCode: 229 });
+  expect(close).not.toHaveBeenCalled();
+  expect(fabric.find(surface, "child")).toBeDefined();
+  expect(fabric.find(surface, "parent")).toBeDefined();
+  await fabric.dispatch(surface, "child", "topKeyDown", ordinary);
+  expect(close.mock.calls.map(([id, reason]) => [id, reason])).toEqual([["child", "escape-key"]]);
+  expect(close.mock.calls[0]?.[2]).toMatchObject(ordinary);
+  expect(fabric.find(surface, "child")).toBeUndefined();
+  expect(fabric.find(surface, "parent")).toBeDefined();
+});

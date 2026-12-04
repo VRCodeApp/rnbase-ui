@@ -27,7 +27,9 @@ type Fixture = {
   combobox?: boolean;
 };
 
-async function escape(target: ReturnType<typeof screen.getByTestId>, isComposing?: true) {
+type ImeFields = { isComposing: boolean; keyCode: number };
+
+async function escape(target: ReturnType<typeof screen.getByTestId>, fields?: ImeFields) {
   const nativeEvent: KeyDownEvent["nativeEvent"] = {
     key: "Escape",
     code: "Escape",
@@ -35,7 +37,7 @@ async function escape(target: ReturnType<typeof screen.getByTestId>, isComposing
     ctrlKey: false,
     metaKey: false,
     shiftKey: false,
-    ...(isComposing && { isComposing }),
+    ...fields,
   };
   const { defaultPrevented } = await nativeBubble(target, "onKeyDown", { nativeEvent });
   return { defaultPrevented, nativeEvent };
@@ -50,54 +52,62 @@ function registerNative({
 }: Fixture) {
   describe("Popup conformance", () => {
     describe("IME dismissal", () => {
-      it("preserves the popup for an IME Escape identified by isComposing", async () => {
-        const onOpenChange = jest.fn();
-        await render(
-          createComponent({
-            root: { defaultOpen: true, onOpenChange },
-            trigger: {
-              "data-testid": "trigger",
-              ...(triggerMouseAction === "hover" && { delay: 0 }),
-            },
-            popup: { "data-testid": "popup" },
-          }),
-        );
-        const popup = await screen.findByTestId("popup");
-        const popupHost = nativePublicHost(popup);
-        expect(popup).toBeVisible();
-
-        // The renderer delivers the key to a mounted host. Only Combobox's pinned
-        // fixture contains an editor, and the RN preset can track its focus.
-        const target = combobox ? screen.getByTestId("trigger") : popup;
-        const blur = combobox ? await focusFixtureInput(target) : undefined;
-        try {
-          const composing = await escape(target, true);
-          expect(composing.defaultPrevented).toBe(false);
-          expect(nativePublicHost(screen.getByTestId("popup")) === popupHost).toBe(true);
+      it.each([
+        { name: "isComposing", isComposing: true, keyCode: 27 },
+        { name: "keyCode 229", isComposing: false, keyCode: 229 },
+      ])(
+        "preserves the popup for an IME Escape identified by $name",
+        async ({ isComposing, keyCode }) => {
+          const onOpenChange = jest.fn();
+          await render(
+            createComponent({
+              root: { defaultOpen: true, onOpenChange },
+              trigger: {
+                "data-testid": "trigger",
+                ...(triggerMouseAction === "hover" && { delay: 0 }),
+              },
+              popup: { "data-testid": "popup" },
+            }),
+          );
+          const popup = await screen.findByTestId("popup");
+          const popupHost = nativePublicHost(popup);
           expect(popup).toBeVisible();
-          expect(onOpenChange.mock.calls).toHaveLength(0);
-          if (combobox) {
-            expect(TextInput.State.currentlyFocusedInput() === nativePublicHost(target)).toBe(true);
-          }
 
-          // The next key has no composing marker. No composition-end event is supplied.
-          const ordinary = await escape(target);
-          expect(onOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
-            [false, "escape-key"],
-          ]);
-          expect(onOpenChange.mock.calls[0]?.[1].event === ordinary.nativeEvent).toBe(true);
-          await waitFor(() => {
-            const closed = screen.queryByTestId("popup", { includeHiddenElements: true });
-            if (alwaysMounted) {
-              expect(closed !== null && isHiddenFromAccessibility(closed)).toBe(true);
-            } else {
-              expect(closed === null).toBe(true);
+          // The renderer delivers the key to a mounted host. Only Combobox's pinned
+          // fixture contains an editor, and the RN preset can track its focus.
+          const target = combobox ? screen.getByTestId("trigger") : popup;
+          const blur = combobox ? await focusFixtureInput(target) : undefined;
+          try {
+            const composing = await escape(target, { isComposing, keyCode });
+            expect(composing.defaultPrevented).toBe(false);
+            expect(nativePublicHost(screen.getByTestId("popup")) === popupHost).toBe(true);
+            expect(popup).toBeVisible();
+            expect(onOpenChange.mock.calls).toHaveLength(0);
+            if (combobox) {
+              expect(TextInput.State.currentlyFocusedInput() === nativePublicHost(target)).toBe(
+                true,
+              );
             }
-          });
-        } finally {
-          await blur?.();
-        }
-      });
+
+            // The next key has no composing marker. No composition-end event is supplied.
+            const ordinary = await escape(target);
+            expect(
+              onOpenChange.mock.calls.map(([open, details]) => [open, details.reason]),
+            ).toEqual([[false, "escape-key"]]);
+            expect(onOpenChange.mock.calls[0]?.[1].event === ordinary.nativeEvent).toBe(true);
+            await waitFor(() => {
+              const closed = screen.queryByTestId("popup", { includeHiddenElements: true });
+              if (alwaysMounted) {
+                expect(closed !== null && isHiddenFromAccessibility(closed)).toBe(true);
+              } else {
+                expect(closed === null).toBe(true);
+              }
+            });
+          } finally {
+            await blur?.();
+          }
+        },
+      );
     });
   });
 }

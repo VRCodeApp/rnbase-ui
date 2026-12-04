@@ -284,9 +284,9 @@ for (const [part, file] of Object.entries(rootInvocations)) {
       ...registration,
       nativeFile: "shared-popup-ime.native.test.tsx",
       implementation: "native",
-      nativeParameterNames: ["isComposing"],
+      nativeParameterNames: ["isComposing", "keyCode 229"],
       remaining:
-        "The delivered React Native isComposing key leaves the default-open popup and callbacks alone, then ordinary Escape closes once. The keyCode 229 row uses DOM numeric key codes absent from React Native KeyDownEvent. Physical IME dispatch and document focus remain unverified.",
+        "Both delivered Escape payloads keep the mounted popup open. An ordinary Escape closes it once. The numeric 229 case exercises a caller-supplied compatibility field. The stock Android bridge uses a composing span, and physical delivery of the legacy field and browser focus remain unverified.",
     },
     ime,
     ["preserves the popup for an IME Escape identified by $name"],

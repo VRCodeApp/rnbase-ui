@@ -414,6 +414,7 @@ const nativeContracts = {
     "native Tooltip reference dismissal › honors the trigger pointer-down veto before accepting a primary mouse press": 1,
   },
   [captureFile]: {
+    "preserves nested Dialogs for a delivered process-key Escape then dismisses the child on ordinary Escape": 1,
     "keeps the layer open for canceled, secondary and retargeted stopped presses": 1,
   },
   [layerFile]: {
