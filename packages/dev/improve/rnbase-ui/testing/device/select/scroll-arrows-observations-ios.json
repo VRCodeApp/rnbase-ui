@@ -1,0 +1,347 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "device": "iPhone 17e, iOS 27.2, React Native 0.88.1 Fabric",
+  "reactArchiveSha256": "8d1ed98e5846e7122803a9a71d946667e4962e4d4977c453fea183f926c8faa8",
+  "utilsArchiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+  "fixtureSha256": "53522ba6cef3bdf1b19e2b52dbb1a362b5a6f40c32fca28d620a857aa3a00aee",
+  "scrollArrowModuleSha256": "f036da942122294da0eda67bf8bb4bd4615e8e78afd3396cd6004465e405bc51",
+  "simulatorAppSha256": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+  "filterEditor": {
+    "before": {
+      "focused": true,
+      "text": ""
+    },
+    "after": {
+      "focused": true,
+      "text": "jap",
+      "option": "Japan"
+    }
+  },
+  "events": [
+    {
+      "trial": "filter",
+      "event": "layout",
+      "time": 0.0,
+      "height": 40
+    },
+    {
+      "trial": "filter",
+      "event": "content",
+      "time": 0.429,
+      "height": 120
+    },
+    {
+      "trial": "filter",
+      "event": "down",
+      "time": 3.8,
+      "visible": true
+    },
+    {
+      "trial": "filter",
+      "event": "down-host",
+      "time": 6.017,
+      "mounted": true
+    },
+    {
+      "trial": "filter",
+      "event": "layout",
+      "time": 1391.631,
+      "height": 30
+    },
+    {
+      "trial": "filter",
+      "event": "content",
+      "time": 1391.756,
+      "height": 30
+    },
+    {
+      "trial": "filter",
+      "event": "down-host",
+      "time": 1393.781,
+      "mounted": false
+    },
+    {
+      "trial": "fractional",
+      "event": "up",
+      "time": 3139.258,
+      "visible": false
+    },
+    {
+      "trial": "fractional",
+      "event": "down",
+      "time": 3143.611,
+      "visible": false
+    },
+    {
+      "trial": "fractional",
+      "event": "down-host",
+      "time": 3148.198,
+      "mounted": true
+    },
+    {
+      "trial": "fractional",
+      "event": "up",
+      "time": 3156.471,
+      "visible": false
+    },
+    {
+      "trial": "fractional",
+      "event": "down",
+      "time": 3157.122,
+      "visible": false
+    },
+    {
+      "trial": "fractional",
+      "event": "up",
+      "time": 3163.357,
+      "visible": false
+    },
+    {
+      "trial": "fractional",
+      "event": "down",
+      "time": 3163.96,
+      "visible": false
+    },
+    {
+      "trial": "fractional",
+      "event": "layout",
+      "time": 3167.217,
+      "height": 60
+    },
+    {
+      "trial": "fractional",
+      "event": "content",
+      "time": 3167.317,
+      "height": 60.66666793823242
+    },
+    {
+      "trial": "fractional",
+      "event": "up",
+      "time": 3168.834,
+      "visible": false
+    },
+    {
+      "trial": "fractional",
+      "event": "down",
+      "time": 3169.382,
+      "visible": true
+    },
+    {
+      "trial": "fractional",
+      "event": "scroll",
+      "time": 4078.624,
+      "y": 0.3333333333333333,
+      "content": 60.66666793823242,
+      "viewport": 60
+    },
+    {
+      "trial": "fractional",
+      "event": "scroll",
+      "time": 5076.089,
+      "y": 0.3333333333333333,
+      "content": 60.66666793823242,
+      "viewport": 60
+    },
+    {
+      "trial": "pixels",
+      "event": "up",
+      "time": 6257.214,
+      "visible": false
+    },
+    {
+      "trial": "pixels",
+      "event": "down",
+      "time": 6261.669,
+      "visible": false
+    },
+    {
+      "trial": "fractional",
+      "event": "down-host",
+      "time": 6263.941,
+      "mounted": false
+    },
+    {
+      "trial": "pixels",
+      "event": "down-host",
+      "time": 6266.488,
+      "mounted": true
+    },
+    {
+      "trial": "pixels",
+      "event": "up",
+      "time": 6275.227,
+      "visible": false
+    },
+    {
+      "trial": "pixels",
+      "event": "down",
+      "time": 6275.941,
+      "visible": false
+    },
+    {
+      "trial": "pixels",
+      "event": "up",
+      "time": 6283.664,
+      "visible": false
+    },
+    {
+      "trial": "pixels",
+      "event": "down",
+      "time": 6284.387,
+      "visible": false
+    },
+    {
+      "trial": "pixels",
+      "event": "layout",
+      "time": 6287.227,
+      "height": 60
+    },
+    {
+      "trial": "pixels",
+      "event": "content",
+      "time": 6287.344,
+      "height": 61
+    },
+    {
+      "trial": "pixels",
+      "event": "up",
+      "time": 6289.059,
+      "visible": false
+    },
+    {
+      "trial": "pixels",
+      "event": "down",
+      "time": 6289.689,
+      "visible": true
+    },
+    {
+      "trial": "pixels",
+      "event": "scroll",
+      "time": 7259.63,
+      "y": 0.6666666666666666,
+      "content": 61,
+      "viewport": 60
+    },
+    {
+      "trial": "pixels",
+      "event": "up",
+      "time": 7260.379,
+      "visible": true
+    },
+    {
+      "trial": "pixels",
+      "event": "down",
+      "time": 7261.245,
+      "visible": false
+    },
+    {
+      "trial": "pixels",
+      "event": "scroll",
+      "time": 8209.346,
+      "y": 0.3333333333333333,
+      "content": 61,
+      "viewport": 60
+    },
+    {
+      "trial": "pixels",
+      "event": "up",
+      "time": 8210.475,
+      "visible": false
+    },
+    {
+      "trial": "pixels",
+      "event": "down",
+      "time": 8211.221,
+      "visible": true
+    },
+    {
+      "trial": "pixels",
+      "event": "down-host",
+      "time": 9157.814,
+      "mounted": false
+    },
+    {
+      "trial": "exit",
+      "event": "layout",
+      "time": 9172.867,
+      "height": 60
+    },
+    {
+      "trial": "exit",
+      "event": "content",
+      "time": 9172.985,
+      "height": 100
+    },
+    {
+      "trial": "exit",
+      "event": "down",
+      "time": 9174.611,
+      "visible": true
+    },
+    {
+      "trial": "exit",
+      "event": "down",
+      "time": 9175.754,
+      "visible": true
+    },
+    {
+      "trial": "exit",
+      "event": "down-host",
+      "time": 9179.009,
+      "mounted": true
+    },
+    {
+      "trial": "exit",
+      "event": "down",
+      "time": 9181.747,
+      "visible": true
+    },
+    {
+      "trial": "exit",
+      "event": "scroll",
+      "time": 10076.174,
+      "y": 40,
+      "content": 100,
+      "viewport": 60
+    },
+    {
+      "trial": "exit",
+      "event": "up",
+      "time": 10077.381,
+      "visible": true
+    },
+    {
+      "trial": "exit",
+      "event": "down",
+      "time": 10078.333,
+      "visible": false,
+      "transitionStatus": "ending"
+    },
+    {
+      "trial": "exit",
+      "event": "down",
+      "time": 10078.554,
+      "visible": false,
+      "transitionStatus": "ending"
+    },
+    {
+      "trial": "exit",
+      "event": "animation-start",
+      "time": 10079.743
+    },
+    {
+      "trial": "exit",
+      "event": "animation-complete",
+      "time": 10208.531,
+      "finished": true
+    },
+    {
+      "trial": "exit",
+      "event": "down-host",
+      "time": 10210.197,
+      "mounted": false
+    }
+  ],
+  "stimErrors": 0,
+  "restoredAndShutdown": true
+}

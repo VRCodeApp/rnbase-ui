@@ -26,7 +26,12 @@ dependencies {
 test {
     systemProperty 'robolectric.offline', 'true'
     systemProperty 'robolectric.dependency.dir', providers.gradleProperty('robolectricSdk').get()
-    if (project.hasProperty('sliderPenEvents')) {
+    if (project.hasProperty('selectMouseEvents')) {
+        include '**/SelectMouseTransportTest.class'
+        def events = file(providers.gradleProperty('selectMouseEvents').get())
+        outputs.file events
+        systemProperty 'select.mouse.events', events.absolutePath
+    } else if (project.hasProperty('sliderPenEvents')) {
         include '**/SliderPenTransportTest.class'
         def events = file(providers.gradleProperty('sliderPenEvents').get())
         outputs.file events
@@ -44,6 +49,7 @@ test {
     } else {
         exclude '**/SliderPenTransportTest.class'
         exclude '**/ChoiceClickTransportTest.class'
+        exclude '**/SelectMouseTransportTest.class'
         def hosts = file(providers.gradleProperty('hosts').get())
         def trials = file(providers.gradleProperty('trials').get())
         inputs.file hosts

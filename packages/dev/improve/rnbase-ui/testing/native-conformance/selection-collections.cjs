@@ -2714,6 +2714,25 @@ const nativeContracts = {
     "<Select.Item /> › quick selection › honors an item click veto on the held native mouse release": 1,
     "<Select.Trigger /> › cancels a far release delivered directly to the trigger": 1,
   },
+  "select-mouse-transport.native.test.tsx": Object.fromEntries(
+    [
+      "replays placeholder on quick release",
+      "replays aligned value on quick release",
+      "replays click callback on held drag",
+      "replays non-instant close on held drag",
+      "replays click veto on held drag",
+      "replays disabled option on held drag",
+      "replays accumulated movement across options",
+      "replays small movement before the delay",
+      "replays small movement after the delay",
+      "replays selection without hover highlighting",
+      "replays slow input dispatched in the same JS turn",
+      "replays quick input dispatched late in JS",
+      "preserves the measured trigger tolerance for slip",
+      "preserves the measured trigger tolerance for outside",
+      "applies the stock ScrollView command and stops on pointer leave (pending measurement: %s)",
+    ].map((title) => [`Select Android mouse transport › ${title}`, title.includes("%s") ? 2 : 1]),
+  ),
   ...selectFollowup.nativeContracts,
   ...selectAlignedResizing.nativeContracts,
   "select-alignment.native.test.tsx": {
@@ -3496,12 +3515,33 @@ behaviorResiduals.push(
       "The native Form submits the exact typed value once. The original also inspects the unnamed browser hidden input.",
   },
 );
+const selectScrollResiduals = {
+  $name:
+    "The generated replay checks each exact offset through the public arrow and native ScrollView command. The Android Activity confirms the stock command on the ordinary 400-by-200 geometry. The five fractional and padded viewport geometries still need mounted offset measurements.",
+  "does not start auto-scrolling for a mouse move that did not move the pointer":
+    "The renderer delivers the zero-movement sample and observes no command. Stock Android drops an unchanged hover coordinate before delivering pointer moves. Browser synthesis when content moves beneath the cursor remains open.",
+  "snaps a sub-pixel offset to the exact top edge and then stops scrolling":
+    "The renderer starts at exactly 0.4 points and checks the only command goes to 0. A mounted ScrollView has not been measured for this specific top snap and write count.",
+  "scrolls the popup itself when no Select.List is rendered":
+    "The generated replay checks the command on the popup's ScrollView. The mounted Android command round trip uses the separate Select.List, so the no-list viewport offset remains open.",
+  "reflects scrollability on the %s arrow when the popup has no registered items":
+    "Both directions check visible state with reported content at offset 100. The mounted native replay still needs the item-less popup's own geometry and hover.",
+  "hides the arrow when an item-less popup is already scrolled to its edge":
+    "The renderer observes the absent visibility marker at offset 200. The mounted native replay still needs the item-less popup at the edge.",
+  "ignores pointer interaction when the arrow has no scrollable popup":
+    "The renderer verifies an inert handler when explicitly delivered to the hidden arrow. The hidden mounted arrow offers no native pointer target for that delivery.",
+};
 for (const test of findAll(readSource(join(upstreamReact, "src", selectScrollPath)), isTest)) {
+  const title = testName(test);
+  if (
+    title.endsWith("does not let continuous pointer movement postpone the scheduled scroll") ||
+    title.endsWith("stops auto-scrolling once the pointer leaves the arrow")
+  )
+    continue;
   behaviorResiduals.push({
     file: `src/${selectScrollPath}`,
-    title: testName(test),
-    remaining:
-      "The renderer delivers pointer events and controlled geometry to native hosts and verifies the real ScrollView command or arrow state. Physical pointer delivery and the resulting scroll offset still need device verification.",
+    title,
+    remaining: selectScrollResiduals[title.split(" › ").at(-1)],
   });
 }
 for (const [path, titles] of Object.entries(selectKeyboardCases)) {

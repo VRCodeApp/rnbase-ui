@@ -479,28 +479,18 @@ const behaviorResiduals = [
   ),
   ...residual(
     itemPath,
-    heldItems,
-    "Replays the originating mouse pointer through the native trigger and option hosts using screen coordinates and the original timing and motion deltas. Checks the resulting selection, callbacks or fixture focus. Hardware hit testing, compatibility-click synthesis and keyboard delivery remain unverified.",
+    [heldItems[7]],
+    "The renderer verifies selection, focus requests and navigation from the selected item. The mounted Android mouse replay verifies related releases, while OS focus and ArrowDown delivery after this multiple-selection gesture remain open.",
   ),
   ...residual(
-    popupPath,
-    [heldDragInstant],
-    "Delivers the originating mouse pointer, four two-point moves and the release after 100 ms to the public native hosts. Asserts the committed value and absence of an instant close marker. Physical mouse hit testing and compatibility mouse event synthesis remain unverified.",
+    itemPath,
+    [heldItems[10]],
+    "The renderer replays a compatibility click delivered to the option under the opening pointer. Stock Android sends its click to the common ancestor and Pressability ends at the trigger, so the browser's option-targeted click synthesis remains open.",
   ),
   ...residual(
     triggerPath,
     [heldTrigger[0]],
     "Releases immediately on the trigger at (150,120), then delivers the stale release at (10,10) to a separate background host. Hardware and compatibility mouse event delivery remain unverified.",
-  ),
-  ...residual(
-    triggerPath,
-    [heldTrigger[1]],
-    "Delivers the (96,120) release to a separate background host and checks the measured 100-by-40 trigger tolerance and contact consumption. Hardware hit testing remains unverified.",
-  ),
-  ...residual(
-    triggerPath,
-    [heldTrigger[2]],
-    "Delivers the (94,120) release to a separate background host and checks cancel-open with the original native payload. Hardware hit testing remains unverified.",
   ),
   ...residual(
     triggerPath,
@@ -516,11 +506,6 @@ const behaviorResiduals = [
     itemPath,
     [nativeTouchRelease],
     "Checks the measured native item's touch responder handoff during a drag, followed by a release and a separate successful tap. A browser-generated mouseup following touch remains unverified.",
-  ),
-  ...residual(
-    itemPath,
-    [nativeClickCancellation],
-    "Checks the public onClick cancellation on native touch and accessibility activation and verifies that an uncanceled activation commits once. Held-mouse drag-to-select delivery remains unverified.",
   ),
   ...residual(popupPath, [toolbarKeys], rendererFocus),
   ...residual(
@@ -559,7 +544,7 @@ const behaviorResiduals = [
     [screenReader[1]],
     "Checks an unhighlighted option's native accessibility activation payload, selection callback and dismissal. Actual screen-reader cursor delivery remains unverified.",
   ),
-  ...residual(filterPath, filterViewport, viewportLayout),
+  ...residual(filterPath, [filterViewport[0]], viewportLayout),
   ...residual(
     filterPath,
     [filterListClass],
@@ -585,11 +570,10 @@ const behaviorResiduals = [
     [touchHighlight],
     "Checks a native touch press, item selection, pointer leave and highlighted selection after reopening. Platform generation of a compatibility mouseleave after touch remains unverified.",
   ),
-  ...residual(rootPath, [rootViewport[1]], viewportLayout),
   ...residual(
     rootPath,
-    [scrollArrowExit],
-    "Checks the same viewport sizes and offset, native ending style, and removal after a real 100 ms React Native Animated exit in the renderer. Browser CSS keyframe dispatch, OS scroll delivery and device painting remain unverified.",
+    [rootViewport[1]],
+    "The renderer distinguishes the literal offsets 0.4 and 0.2 in the original 0.6-point range. The iPhone rounds both offsets to one device pixel. Its separate pixel-aligned replay verifies the same opposing arrow states on either side of the midpoint.",
   ),
   ...residual(
     rootPath,

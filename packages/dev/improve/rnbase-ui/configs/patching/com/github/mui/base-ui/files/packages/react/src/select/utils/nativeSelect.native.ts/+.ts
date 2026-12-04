@@ -138,11 +138,14 @@ export function useNativeSelectTouchScrollLock(store: SelectStore) {
 }
 
 type MousePointer = React.PointerEvent<HTMLElement>;
+type NativeMouseSample = PointerEvent & { timestamp?: number };
 type Position = { pageX: number; pageY: number };
 type OpeningMouse = {
-  opening: PointerEvent;
+  opening: NativeMouseSample;
+  trigger: HTMLElement;
   openedAt: number;
   lastY: number;
+  enteredItem: boolean;
   dragY: number;
   forgetRelease?: (() => void) | undefined;
   capturedRelease?: PointerEvent | null;
@@ -169,7 +172,14 @@ export function startNativeSelectMouse(
     return;
   }
   const trigger = event.currentTarget;
-  const gesture: OpeningMouse = { opening: native, openedAt: Date.now(), lastY: native.screenY, dragY: 0 };
+  const gesture: OpeningMouse = {
+    opening: native,
+    trigger,
+    openedAt: Date.now(),
+    lastY: native.screenY,
+    enteredItem: false,
+    dragY: 0,
+  };
   openingMouse.set(store, gesture);
   gesture.forgetRelease = destination?.watchPointerRelease(native, (release, owner) => {
     const sample = release.nativeEvent as unknown as PointerEvent;
@@ -208,8 +218,16 @@ export function moveNativeSelectMouse(store: SelectStore, event: MousePointer, e
   const gesture = matchingMouse(store, native);
   if (!gesture || gesture.capturedRelease !== undefined || gesture.release ||
       native.buttons !== 1 || !Number.isFinite(native.screenY)) return;
-  if (!entering) gesture.dragY += native.screenY - gesture.lastY;
-  gesture.lastY = native.screenY;
+  if (entering) {
+    // The popup can be placed under a stationary pointer. Rebase on the first option,
+    // then let pointer moves account for travel across rows as well as within them.
+    if (!gesture.enteredItem) gesture.lastY = native.screenY;
+    gesture.enteredItem = true;
+  } else {
+    gesture.dragY += native.screenY - gesture.lastY;
+    gesture.lastY = native.screenY;
+    gesture.enteredItem = true;
+  }
 }
 
 function finishNativeSelectMouse(store: SelectStore, event: PointerEvent, target: unknown, canceled = false) {
@@ -224,8 +242,15 @@ function finishNativeSelectMouse(store: SelectStore, event: PointerEvent, target
 
 export function releaseNativeSelectMouseItem(store: SelectStore, event: MousePointer, selected: boolean, canceled = false) {
   const gesture = finishNativeSelectMouse(store, event.nativeEvent, event.currentTarget, canceled);
-  return !canceled && gesture != null && store.select("open") && !isNativeEventPrevented(event) &&
-    (Date.now() - gesture.openedAt >= SELECTED_DELAY || (!selected && Math.abs(gesture.dragY) >= DRAG_THRESHOLD));
+  if (canceled || !gesture || !store.select("open") || isNativeEventPrevented(event)) return false;
+  const start = gesture.opening.timestamp;
+  const end = (event.nativeEvent as NativeMouseSample).timestamp;
+  // Android reports input uptime. Compare samples from that clock when the JS thread
+  // received the opening and release with different amounts of dispatch latency.
+  const duration = start != null && end != null && Number.isFinite(end - start) && end >= start
+    ? end - start
+    : Date.now() - gesture.openedAt;
+  return duration >= SELECTED_DELAY || (!selected && Math.abs(gesture.dragY) >= DRAG_THRESHOLD);
 }
 
 export function releaseNativeSelectMouseTrigger(store: SelectStore, event: MousePointer, canceled = false) {
@@ -258,10 +283,13 @@ function cancelNativeSelectMouseOutside(store: SelectStore, gesture: OpeningMous
 export function suppressNativeSelectOpeningPress(store: SelectStore, event: React.MouseEvent) {
   const gesture = openingMouse.get(store);
   if (!gesture) return false;
-  const native = event.nativeEvent as PointerEvent & { actionName?: string; key?: string };
+  const native = event.nativeEvent as PointerEvent & { actionName?: string; key?: string; identifier?: number };
   // PointerUp owns this activation. Never suppress a separate keyboard or accessibility request.
   if (native.type === "pointerup" || native.actionName || native.key) return false;
   if (native.pointerType) return matchingMouse(store, native) != null;
+  // Android Pressability can activate the down target from its touch-end payload before
+  // the mouse pointer-up reaches the row or the surrounding portal surface.
+  if (native.identifier === gesture.opening.pointerId && event.currentTarget === gesture.trigger) return true;
   const release = gesture.release;
   return release?.target === event.currentTarget && Number.isFinite(native.pageX) &&
     native.pageX === release.pageX && native.pageY === release.pageY;
@@ -376,6 +404,7 @@ export function activateNativeSelectItem(item: HTMLElement, source: React.Keyboa
   let prevented = false;
   const event = {
     ...source,
+    nativeEvent: source.nativeEvent,
     type: "click",
     currentTarget: item,
     target: item,

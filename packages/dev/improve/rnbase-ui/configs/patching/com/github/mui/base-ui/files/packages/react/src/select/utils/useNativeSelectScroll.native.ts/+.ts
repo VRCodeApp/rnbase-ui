@@ -19,7 +19,7 @@ import {
 } from "./useNativeSelectAlignment.native";
 
 type Viewport = {
-  scrollBy: (direction: "up" | "down") => void;
+  scrollBy: (direction: "up" | "down", isCurrent: () => boolean) => Promise<void>;
 };
 
 type ViewportPart = "list" | "popup";
@@ -35,8 +35,9 @@ function measure(node: unknown) {
   return new Promise<NativeRect | null>((resolve) => measureNativeRect(node, resolve));
 }
 
-export function scrollNativeSelect(store: SelectStore, direction: "up" | "down") {
-  activeViewport(store)?.scrollBy(direction);
+export function scrollNativeSelect(store: SelectStore, direction: "up" | "down", isCurrent: () => boolean) {
+  const viewport = activeViewport(store);
+  return viewport?.scrollBy(direction, () => isCurrent() && activeViewport(store) === viewport);
 }
 
 export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, enabled: boolean) {
@@ -83,7 +84,7 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     viewport.scrollTo(result.offset === "end" ? getMaxScrollOffset(content, height) : result.offset);
   }
 
-  const scrollBy = useStableCallback(async (direction: "up" | "down") => {
+  const scrollBy = useStableCallback(async (direction: "up" | "down", isCurrent: () => boolean) => {
     const { offset, height, content } = viewport.metrics();
     const max = getMaxScrollOffset(content, height);
     const normalized = normalizeScrollOffset(offset, max);
@@ -101,7 +102,7 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
       return;
     }
     const [bounds, ...rects] = await Promise.all([measure(node), ...items.map(measure)]);
-    if (!store.select("open") || node !== viewport.node || offset !== viewport.metrics().offset) {
+    if (!isCurrent() || !store.select("open") || node !== viewport.node || offset !== viewport.metrics().offset) {
       return;
     }
     if (!bounds || !rects.some(Boolean)) {

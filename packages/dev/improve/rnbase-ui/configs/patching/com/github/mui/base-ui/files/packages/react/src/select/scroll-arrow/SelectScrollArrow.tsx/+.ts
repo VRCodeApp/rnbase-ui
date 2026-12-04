@@ -68,20 +68,29 @@ const method = store.useState("openMethod");`,
         );
         body.replace(
           "const scrollArrowRef",
-          `function advance() {
+          `const hoverRun = React.useRef<object | null>(null);
+const lastMove = React.useRef<{ pointerId: number; x: number; y: number } | null>(null);
+
+const stop = React.useCallback(() => {
+    hoverRun.current = null;
+    timeout.clear();
+  }, [timeout]);
+
+function advance(isCurrent: () => boolean) {
     if (ending || !store.select("open")) return;
     if (store.state[key]) store.set("activeIndex", null);
-    scrollNativeSelect(store, direction);
+    return scrollNativeSelect(store, direction, isCurrent);
   }
 
-function repeat() {
-    advance();
-    if (store.select("open") && store.state[key]) timeout.start(40, repeat);
+async function repeat(run: object) {
+    const isCurrent = () => hoverRun.current === run;
+    await advance(isCurrent);
+    if (!isCurrent()) return;
+    if (store.select("open") && store.state[key]) timeout.start(40, () => repeat(run));
+    else stop();
   }
 
-React.useEffect(() => {
-    if (!visible) timeout.clear();
-  }, [timeout, visible]);`,
+React.useLayoutEffect(() => stop, [stop, visible]);`,
         );
         body.replace(
           "const { mounted",
@@ -124,16 +133,27 @@ React.useEffect(() => {
         focusable: false,
         style: { position: "absolute", [isUp ? "top" : "bottom"]: 0, zIndex: 1 },
         children: isUp ? "▲" : "▼",
-        onClick: advance,
+        onClick() {
+          void advance(() => true);
+        },
         onPointerMove(event: React.PointerEvent) {
-          if (ending) return;
-          const { pointerType, movementX, movementY } = event.nativeEvent;
-          if (pointerType === "mouse" && !(movementX === 0 && movementY === 0) && !timeout.isStarted()) {
-            timeout.start(40, repeat);
+          const { pointerType, movementX, movementY, pointerId, screenX, screenY } = event.nativeEvent;
+          if (ending || pointerType !== "mouse") return;
+          const previous = lastMove.current;
+          if (Number.isFinite(screenX) && Number.isFinite(screenY)) {
+            lastMove.current = { pointerId, x: screenX, y: screenY };
           }
+          const moved = movementX != null || movementY != null
+            ? Boolean(movementX || movementY)
+            : previous?.pointerId !== pointerId || previous?.x !== screenX || previous?.y !== screenY;
+          if (!moved || hoverRun.current) return;
+          const run = {};
+          hoverRun.current = run;
+          timeout.start(40, () => repeat(run));
         },
         onPointerLeave() {
-          timeout.clear();
+          lastMove.current = null;
+          stop();
         },
       },
       elementProps,
