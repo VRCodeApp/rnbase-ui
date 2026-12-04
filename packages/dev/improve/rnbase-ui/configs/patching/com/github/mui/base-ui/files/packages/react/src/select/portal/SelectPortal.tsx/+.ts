@@ -7,7 +7,7 @@ export default definePatch({
     after(
       from("react"),
       `
-import { useNativeSelectPortalTab } from '../utils/nativeSelect.native';
+import { useNativeSelectPortalKeyboard } from '../utils/nativeSelect.native';
 import { useNativeSelectPortalBridge } from './useNativeSelectPortalBridge.native';
 import type { NativePortalContainer, PortalContextBridge } from '../../utils/popups/portal/NativePortalHost.native';`,
     );
@@ -16,7 +16,7 @@ import type { NativePortalContainer, PortalContextBridge } from '../../utils/pop
       `
   const modal = store.useState('modal');
   const bridge = useNativeSelectPortalBridge();
-  const hardwareMenu = useNativeSelectPortalTab(store);
+  const hardwareMenu = useNativeSelectPortalKeyboard(store);
   const { keepMounted, ...props } = portalProps;`,
     );
     replace(

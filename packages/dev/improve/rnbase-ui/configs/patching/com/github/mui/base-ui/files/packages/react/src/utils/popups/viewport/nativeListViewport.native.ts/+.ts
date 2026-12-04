@@ -3,7 +3,7 @@ import { createModule } from "#patch";
 export default createModule(
   "Locate and measure the owning ScrollView to reveal a registered native list item.",
   `import * as React from "react";
-import { findNodeHandle, StyleSheet, UIManager, type ViewStyle } from "react-native";
+import { findNodeHandle, Platform, StyleSheet, UIManager, type ViewStyle } from "react-native";
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
@@ -113,6 +113,9 @@ export function useNativeListViewport(
     publish,
     props: {
       nestedScrollEnabled: true,
+      // The list reveals keyboard highlights itself. Android's automatic focus scroll also
+      // runs on hovered rows and can move a partially visible item out from under the pointer.
+      scrollsChildToFocus: enabled && Platform.OS === "android" ? false : undefined,
       // Selecting a result should not dismiss the keyboard before its press handler runs.
       keyboardShouldPersistTaps: "handled" as const,
       scrollEventThrottle: 16,

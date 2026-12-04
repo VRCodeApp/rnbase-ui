@@ -1,0 +1,438 @@
+package com.rnbaseui.keyboard;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Activity;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.InputEvent;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import com.facebook.react.bridge.BridgeReactContext;
+import com.facebook.react.bridge.JavaOnlyArray;
+import com.facebook.react.bridge.JavaOnlyMap;
+import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.bridge.ReadableArray;
+import com.facebook.react.bridge.ReadableMap;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
+import com.facebook.react.modules.systeminfo.ReactNativeVersion;
+import com.facebook.react.touch.JSResponderHandler;
+import com.facebook.react.uimanager.DisplayMetricsHolder;
+import com.facebook.react.uimanager.JSKeyDispatcher;
+import com.facebook.react.uimanager.JSPointerDispatcher;
+import com.facebook.react.uimanager.ReactStylesDiffMap;
+import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.TouchTargetHelper;
+import com.facebook.react.uimanager.ViewManager;
+import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.uimanager.events.RCTModernEventEmitter;
+import com.facebook.react.views.scroll.ReactScrollView;
+import com.facebook.react.views.scroll.ReactScrollViewManager;
+import com.facebook.react.views.textinput.ReactEditText;
+import com.facebook.react.views.textinput.ReactTextInputManager;
+import com.facebook.react.views.view.ReactViewManager;
+import java.lang.reflect.Proxy;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Assume;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+import org.robolectric.annotation.RealObject;
+import org.robolectric.shadows.ShadowMotionEvent;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi", shadows = {
+    ToolbarFocusTest.EventBoundary.class, AndroidMenuTabBridgeTest.MapFactory.class,
+    PopupListScrollTest.MouseCursor.class,
+})
+public class PopupListScrollTest {
+  @Implements(MotionEvent.class)
+  public static class MouseCursor extends ShadowMotionEvent {
+    @RealObject private MotionEvent event;
+    @Implementation protected float getXCursorPosition() { return event.getX(); }
+    @Implementation protected float getYCursorPosition() { return event.getY(); }
+  }
+
+  @Test public void exchangePackedPopupLists() throws Exception {
+    String path = System.getProperty("rnbase.popupScrollExchange");
+    Assume.assumeNotNull(path);
+    assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
+    assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
+    ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
+    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+      @Override public boolean enableKeyEvents() { return true; }
+      @Override public boolean enableImperativeFocus() { return true; }
+      @Override public boolean enableImperativeEvents() { return true; }
+    });
+    Path directory = Path.of(path);
+    var scenarios = new JSONArray(read(directory.resolve("scenarios.json")));
+    for (int index = 0; index < scenarios.length(); index++) {
+      replay(directory, scenarios.getString(index));
+    }
+  }
+
+  private static void replay(Path directory, String id) throws Exception {
+    try (var controller = Robolectric.buildActivity(Activity.class)) {
+      Activity activity = controller.get();
+      activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+      controller.setup().visible();
+      DisplayMetricsHolder.initDisplayMetrics(activity);
+      var react = new BridgeReactContext(activity) {
+        @Override public boolean hasActiveReactInstance() { return true; }
+        @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
+      };
+      var context = new ThemedReactContext(react, activity, "PopupListScroll", 1);
+      var keys = new JSKeyDispatcher();
+      EventDispatcher transport = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
+      var root = new FrameLayout(activity) {
+        @Override public boolean dispatchKeyEvent(KeyEvent event) {
+          // Select uses the RN capture path. Menu typeahead has no scoped letter binding.
+          boolean genericKeys = id.startsWith("select-") ||
+              (id.endsWith("-typeahead") && event.getKeyCode() != KeyEvent.KEYCODE_DPAD_DOWN);
+          if (genericKeys) {
+            View focused = findFocus();
+            keys.setFocusedView(focused == null ? View.NO_ID : focused.getId());
+            keys.handleKeyEvent(event, transport, 1);
+          }
+          return super.dispatchKeyEvent(event);
+        }
+      };
+      activity.setContentView(root);
+      controller.windowFocusChanged(true);
+      var decor = activity.getWindow().getDecorView();
+      Object window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
+      ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
+      root.setId(1);
+      var pointer = new JSPointerDispatcher(root);
+      var projection = new Projection(context, root);
+      KeyEvent held = null;
+      AndroidMenuTabBridgeTest.EventBridge.events.clear();
+
+      for (int step = 0; ; step++) {
+        String prefix = id + "-" + step;
+        var request = new JSONObject(read(directory.resolve(prefix + "-request.json")));
+        var action = request.getJSONObject("action");
+        String name = action.getString("name");
+        if (name.equals("done")) break;
+        projection.layoutEvents = new JSONArray();
+        projection.rejectedCommands = new JSONArray();
+        projection.apply(request);
+        int hit = View.NO_ID;
+        switch (name) {
+          case "focus" -> assertTrue(projection.mounted.get(action.getInt("tag")).requestFocus());
+          case "user-scroll" -> projection.scroll.scrollTo(0, action.getInt("y"));
+          case "down", "up" -> {
+            if (name.equals("down")) held = key(action.getString("key"), SystemClock.uptimeMillis());
+            assertNotNull(held);
+            var event = name.equals("down") ? held : KeyEvent.changeAction(held, KeyEvent.ACTION_UP);
+            ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, event));
+            if (name.equals("up")) held = null;
+          }
+          case "hover", "mouse-down", "mouse-up" -> {
+            var event = mouse(name, action.getInt("x"), action.getInt("y"));
+            hit = TouchTargetHelper.findTargetTagForTouch(event.getX(), event.getY(), root);
+            pointer.handleMotionEvent(event, transport, false);
+            event.recycle();
+          }
+          case "settle" -> {}
+          default -> throw new AssertionError(action);
+        }
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(17));
+        write(directory.resolve(prefix + "-result.json"), projection.result(hit));
+      }
+    }
+  }
+
+  private static KeyEvent key(String key, long time) {
+    int code = switch (key) {
+      case "ArrowUp" -> KeyEvent.KEYCODE_DPAD_UP;
+      case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
+      case "End" -> KeyEvent.KEYCODE_MOVE_END;
+      case "Home" -> KeyEvent.KEYCODE_MOVE_HOME;
+      case " " -> KeyEvent.KEYCODE_SPACE;
+      case "9" -> KeyEvent.KEYCODE_9;
+      default -> KeyEvent.KEYCODE_A + Character.toUpperCase(key.charAt(0)) - 'A';
+    };
+    int modifiers = key.equals("I") ? KeyEvent.META_SHIFT_ON : 0;
+    return new KeyEvent(time, time, KeyEvent.ACTION_DOWN,
+        code, 0, modifiers, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+  }
+
+  private static MotionEvent mouse(String name, int x, int y) {
+    var properties = new MotionEvent.PointerProperties();
+    properties.id = 0;
+    properties.toolType = MotionEvent.TOOL_TYPE_MOUSE;
+    var coordinates = new MotionEvent.PointerCoords();
+    coordinates.x = x;
+    coordinates.y = y;
+    long time = SystemClock.uptimeMillis();
+    int action = switch (name) {
+      case "hover" -> MotionEvent.ACTION_HOVER_MOVE;
+      case "mouse-down" -> MotionEvent.ACTION_DOWN;
+      default -> MotionEvent.ACTION_UP;
+    };
+    return MotionEvent.obtain(time, time, action, 1,
+        new MotionEvent.PointerProperties[]{properties}, new MotionEvent.PointerCoords[]{coordinates},
+        0, name.equals("mouse-down") ? MotionEvent.BUTTON_PRIMARY : 0, 1, 1, 0, 0,
+        InputDevice.SOURCE_MOUSE, 0);
+  }
+
+  private static final class Projection {
+    final ThemedReactContext context;
+    final ViewGroup root;
+    final ReactViewManager views = new ReactViewManager();
+    final ReactScrollViewManager scrolls = new ReactScrollViewManager();
+    final ReactTextInputManager texts = new ReactTextInputManager();
+    final RnbaseHardwareKeyScopeManager scopes = new RnbaseHardwareKeyScopeManager();
+    final JSResponderHandler responder = new JSResponderHandler();
+    final Map<Integer, View> mounted = new HashMap<>();
+    final Map<Integer, JSONObject> previous = new HashMap<>();
+    final Map<Integer, ViewManager<?, ?>> managers = new HashMap<>();
+    final Set<Integer> layoutSent = new HashSet<>();
+    JSONArray layoutEvents;
+    JSONArray rejectedCommands;
+    ReactScrollView scroll;
+
+    Projection(ThemedReactContext context, ViewGroup root) {
+      this.context = context;
+      this.root = root;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void apply(JSONObject request) throws Exception {
+      scroll = null;
+      View tree = sync(root, request.getJSONObject("tree"), 0);
+      layout(tree, 0, 0, 380, 600);
+      var commands = request.getJSONArray("commands");
+      for (int i = 0; i < commands.length(); i++) {
+        var command = commands.getJSONObject(i);
+        int tag = command.getInt("tag");
+        View target = mounted.get(tag);
+        assertNotNull("Missing command destination " + command, target);
+        ViewManager manager = managers.get(tag);
+        String name = command.getString("name");
+        try {
+          manager.receiveCommand(target, name, (JavaOnlyArray) nativeValue(command.getJSONArray("args")));
+        } catch (IllegalArgumentException error) {
+          // Fabric reports a failed ScrollView focus command and continues processing mutations.
+          if (manager != scrolls || !(name.equals("focus") || name.equals("blur"))) throw error;
+          rejectedCommands.put(command);
+        }
+      }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    View sync(ViewGroup parent, JSONObject node, int index) throws Exception {
+      int tag = node.getInt("tag");
+      JSONObject props = node.getJSONObject("props");
+      JSONObject old = previous.put(tag, props);
+      ViewManager manager = switch (node.getString("name")) {
+        case "RCTScrollView" -> scrolls;
+        case "AndroidTextInput" -> texts;
+        case "RnbaseHardwareKeyScope" -> scopes;
+        default -> views;
+      };
+      View view = mounted.get(tag);
+      var changes = new JavaOnlyMap();
+      for (var keys = props.keys(); keys.hasNext();) {
+        String key = keys.next();
+        if (key.equals("height")) continue;
+        if (old == null || !String.valueOf(old.opt(key)).equals(String.valueOf(props.get(key)))) {
+          put(changes, key, nativeValue(props.get(key)));
+        }
+      }
+      if (old != null) for (var keys = old.keys(); keys.hasNext();) {
+        String key = keys.next();
+        if (!props.has(key) && !key.equals("height")) changes.putNull(key);
+      }
+      if (view == null) {
+        view = manager.createView(tag, context, new ReactStylesDiffMap(changes), null, responder);
+        if (view instanceof ReactEditText input) {
+          input.setSingleLine();
+          input.setShowSoftInputOnFocus(false);
+        }
+        mounted.put(tag, view);
+        managers.put(tag, manager);
+      } else if (!changes.toHashMap().isEmpty()) {
+        manager.updateProperties(view, new ReactStylesDiffMap(changes));
+      }
+      if (view instanceof ReactScrollView found && props.optString("testID").equals("scroller")) {
+        scroll = found;
+      }
+      if (view.getParent() == null) parent.addView(view, index);
+      if (view instanceof ViewGroup group) {
+        JSONArray children = node.getJSONArray("children");
+        var currentTags = new HashSet<Integer>();
+        for (int i = 0; i < children.length(); i++) currentTags.add(children.getJSONObject(i).getInt("tag"));
+        for (int i = group.getChildCount() - 1; i >= 0; i--) {
+          if (!currentTags.contains(group.getChildAt(i).getId())) group.removeViewAt(i);
+        }
+        for (int i = 0; i < children.length(); i++) sync(group, children.getJSONObject(i), i);
+      }
+      return view;
+    }
+
+    void layout(View view, int left, int top, int width, int height) throws Exception {
+      JSONObject props = previous.get(view.getId());
+      String id = props.optString("testID");
+      height = props.optInt("height", height);
+      if (id.equals("trigger")) height = 40;
+      if (id.equals("popup")) top = 80;
+      if (view instanceof ReactScrollView viewport && id.equals("scroller")) {
+        top = 40;
+        height = props.getInt("height");
+        ViewGroup content = (ViewGroup) viewport.getChildAt(0);
+        int contentHeight = 0;
+        for (int index = 0; index < content.getChildCount(); index++) {
+          View row = content.getChildAt(index);
+          int rowHeight = previous.get(row.getId()).getInt("height");
+          layout(row, 0, contentHeight, width, rowHeight);
+          contentHeight += rowHeight;
+        }
+        frame(content, 0, 0, width, contentHeight);
+        reportLayout(content);
+      } else if (view instanceof RnbaseHardwareKeyScope && props.optInt("height", -1) == 0) {
+        width = height = 0;
+      } else if (view instanceof ViewGroup group && !id.startsWith("row-")) {
+        for (int index = 0; index < group.getChildCount(); index++) {
+          layout(group.getChildAt(index), 0, 0, width, height);
+        }
+      }
+      frame(view, left, top, width, height);
+      if (view == scroll || id.equals("trigger")) reportLayout(view);
+    }
+
+    private static void frame(View view, int left, int top, int width, int height) {
+      view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+      view.layout(left, top, left + width, top + height);
+    }
+
+    void reportLayout(View view) throws Exception {
+      if (!layoutSent.add(view.getId())) return;
+      var layout = new JSONObject().put("x", view.getLeft()).put("y", view.getTop())
+          .put("width", view.getWidth()).put("height", view.getHeight());
+      layoutEvents.put(event(view.getId(), "topLayout", new JSONObject().put("layout", layout)));
+    }
+
+    JSONObject result(int hit) throws Exception {
+      var bounds = new JSONObject();
+      int[] origin = new int[2];
+      root.getLocationOnScreen(origin);
+      for (var entry : mounted.entrySet()) {
+        View view = entry.getValue();
+        if (!view.isAttachedToWindow()) continue;
+        int[] point = new int[2];
+        view.getLocationOnScreen(point);
+        bounds.put(entry.getKey().toString(), new JSONArray().put(point[0] - origin[0])
+            .put(point[1] - origin[1]).put(view.getWidth()).put(view.getHeight()));
+      }
+      var emitter = (RCTModernEventEmitter) Proxy.newProxyInstance(RCTModernEventEmitter.class.getClassLoader(),
+          new Class<?>[]{RCTModernEventEmitter.class}, (proxy, method, args) -> {
+            if (method.getName().equals("receiveEvent")) {
+              ReadableMap data = (ReadableMap) args[5];
+              layoutEvents.put(event((int) args[1], (String) args[2], data == null ? new JSONObject() : (JSONObject) jsonValue(data)));
+            }
+            return null;
+          });
+      var events = AndroidMenuTabBridgeTest.EventBridge.events;
+      for (var event : events) {
+        event.dispatchModern(emitter);
+        event.dispose();
+      }
+      events.clear();
+      View focus = root.findFocus();
+      return new JSONObject().put("bounds", bounds).put("offset", scroll == null ? 0 : scroll.getScrollY())
+          .put("events", layoutEvents).put("rejectedCommands", rejectedCommands)
+          .put("focus", focus == null ? View.NO_ID : focus.getId()).put("hit", hit);
+    }
+  }
+
+  private static JSONObject event(int tag, String type, JSONObject payload) throws Exception {
+    return new JSONObject().put("tag", tag).put("type", type).put("payload", payload);
+  }
+
+  private static Object jsonValue(Object value) throws Exception {
+    if (value instanceof ReadableMap map) return jsonValue(map.toHashMap());
+    if (value instanceof ReadableArray array) return jsonValue(array.toArrayList());
+    if (value instanceof Map<?, ?> map) {
+      var result = new JSONObject();
+      for (var entry : map.entrySet()) result.put((String) entry.getKey(), jsonValue(entry.getValue()));
+      return result;
+    }
+    if (value instanceof Iterable<?> array) {
+      var result = new JSONArray();
+      for (Object item : array) result.put(jsonValue(item));
+      return result;
+    }
+    return value == null ? JSONObject.NULL : value;
+  }
+
+  private static String read(Path file) throws Exception {
+    long deadline = System.nanoTime() + 120_000_000_000L;
+    while (!Files.isRegularFile(file) && System.nanoTime() < deadline) Thread.sleep(10);
+    return Files.readString(file);
+  }
+
+  private static void write(Path file, JSONObject data) throws Exception {
+    Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+    Files.writeString(temporary, data.toString());
+    Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE);
+  }
+
+  private static Object nativeValue(Object value) throws Exception {
+    if (value instanceof JSONObject json) {
+      var map = new JavaOnlyMap();
+      for (var keys = json.keys(); keys.hasNext();) {
+        String key = keys.next();
+        put(map, key, nativeValue(json.get(key)));
+      }
+      return map;
+    }
+    if (value instanceof JSONArray json) {
+      var array = new JavaOnlyArray();
+      for (int i = 0; i < json.length(); i++) {
+        Object item = nativeValue(json.get(i));
+        if (item instanceof Number number) array.pushDouble(number.doubleValue());
+        else if (item instanceof String text) array.pushString(text);
+        else if (item instanceof Boolean flag) array.pushBoolean(flag);
+        else if (item instanceof JavaOnlyMap map) array.pushMap(map);
+        else array.pushNull();
+      }
+      return array;
+    }
+    return value == JSONObject.NULL ? null : value;
+  }
+
+  private static void put(JavaOnlyMap map, String key, Object value) {
+    if (value instanceof Number number) map.putDouble(key, number.doubleValue());
+    else if (value instanceof String text) map.putString(key, text);
+    else if (value instanceof Boolean flag) map.putBoolean(key, flag);
+    else if (value instanceof JavaOnlyMap nested) map.putMap(key, nested);
+    else if (value instanceof JavaOnlyArray array) map.putArray(key, array);
+    else map.putNull(key);
+  }
+}

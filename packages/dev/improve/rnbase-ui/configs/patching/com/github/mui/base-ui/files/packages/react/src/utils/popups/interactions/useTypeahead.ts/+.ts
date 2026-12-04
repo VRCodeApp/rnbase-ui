@@ -5,6 +5,16 @@ export default definePatch({
   native: (root, file) => {
     const { edits, kind, find, replace, removeImports, after } = createMenusEdits(root, file);
     removeImports("@base-ui/utils/shadowDom", "@base-ui/utils/empty");
+    after(
+      find("import * as React from 'react';"),
+      `\nimport { useAnimationFrame } from '@base-ui/utils/useAnimationFrame';
+import { NativeOverlayFocusContext } from '../focus/NativeOverlayFocusContext.native';`,
+    );
+    after(
+      find("const timeout = useTimeout();"),
+      `\n  const focusScope = React.useContext(NativeOverlayFocusContext);
+  const checkFocus = useAnimationFrame();`,
+    );
     edits.push(
       kind(
         "import_statement",
@@ -46,9 +56,29 @@ export default definePatch({
     root
       .findAll({ rule: { pattern: "event.key" } })
       .forEach((node) => edits.push(node.replace("key")));
-    replace(
-      "contains(currentDomReferenceElement, next) || contains(currentFloatingElement, next)",
-      "next != null && typeof next === 'object' && (currentDomReferenceElement === next || currentDomReferenceElement?.contains?.(next) || currentFloatingElement?.contains?.(next))",
+    const blur = find("const onBlur = useStableCallback($CALLBACK);");
+    edits.push(
+      blur.replace(`const onBlur = useStableCallback((event: React.FocusEvent) => {
+    const next = event.relatedTarget as Element | null;
+    const resetOutside = (target: Element | null) => {
+      const anchor = store.select('anchorElement');
+      const positioner = store.select('positionerElement');
+      if (target && (anchor === target || anchor?.contains?.(target) || positioner?.contains?.(target))) {
+        return;
+      }
+      timeout.clear();
+      stringRef.current = '';
+      prevIndexRef.current = matchIndexRef.current;
+      onTyping?.(false);
+    };
+    if (next || !focusScope) {
+      checkFocus.cancel();
+      resetOutside(next);
+    } else {
+      // Android reports blur before the new row receives focus and supplies no relatedTarget.
+      checkFocus.request(() => resetOutside(focusScope.current.focused));
+    }
+  });`),
     );
     return root.commitEdits(edits);
   },

@@ -15,6 +15,7 @@ export default definePatch({
   popupNativeId: string | undefined;
   triggerId: string | undefined;
   nativeLabel: string | undefined;
+  typing: boolean;
   autoComplete: string | undefined`,
     );
     edits.push(
@@ -27,6 +28,7 @@ export default definePatch({
       "popupNativeId",
       "triggerId",
       "nativeLabel",
+      "typing",
       "autoComplete",
       "itemToStringValue",
     ]) {

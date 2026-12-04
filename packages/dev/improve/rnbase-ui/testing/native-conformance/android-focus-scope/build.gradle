@@ -46,6 +46,10 @@ dependencies {
 test {
     systemProperty 'robolectric.offline', 'true'
     systemProperty 'robolectric.dependency.dir', robolectricSdk.get()
+    if (providers.gradleProperty('popupScrollExchange').isPresent()) {
+        systemProperty 'rnbase.popupScrollExchange', file(providers.gradleProperty('popupScrollExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('triggerOrderExchange').isPresent()) {
         systemProperty 'rnbase.triggerOrderExchange', providers.gradleProperty('triggerOrderExchange').get()
     }

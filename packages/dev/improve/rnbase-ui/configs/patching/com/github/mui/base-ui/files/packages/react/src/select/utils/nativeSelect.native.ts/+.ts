@@ -308,8 +308,9 @@ export function useNativeSelectTabOptions(store: SelectStore, defaultFocus: bool
   }, [store, defaultFocus, keyDown]);
 }
 
-export function useNativeSelectPortalTab(store: SelectStore): NativePortalMenuHardware | undefined {
+export function useNativeSelectPortalKeyboard(store: SelectStore): NativePortalMenuHardware | undefined {
   const open = store.useState("open");
+  const typing = store.useState("typing");
   const anchor = store.useState("triggerElement");
   const index = store.useState("activeIndex");
   const item = index == null ? null : store.context.listRef.current[index];
@@ -318,12 +319,29 @@ export function useNativeSelectPortalTab(store: SelectStore): NativePortalMenuHa
   const anchorTag = nativeHardwareMenuTag(anchor);
   if (tag == null || anchorTag == null) return undefined;
   return {
-    targets: [{ element: item, tag, keys: ["Tab"] }],
+    targets: [{ element: item, tag, keys: typing ? ["Tab", "Home", "End", " "] : ["Tab", "Home", "End"] }],
     tabAnchor: { tag: anchorTag, backwardOnly: false },
     onKeyDown(event, focusedTag) {
-      const destination = (event.nativeEvent as KeyboardEvent & { menuTabTarget?: number }).menuTabTarget;
-      if (event.key !== "Tab" || focusedTag !== tag || destination == null) return event;
+      if (focusedTag !== tag) return event;
       const options = tabOptions.get(store);
+      if (event.key === "Home" || event.key === "End" || event.key === " ") {
+        // RN's generic Android key event loses MOVE_HOME and MOVE_END. Deliver the scoped
+        // event through the ordinary key handlers. While typing, the scope also keeps the
+        // row's default Space release from selecting it.
+        const delivered = nativeKeyboardEvent(event, event.key, item, item);
+        nativeSelectItems.get(item)?.keyDown(delivered);
+        const popup = store.state.popupElement;
+        if (popup && !isNativeEventPrevented(delivered) && !delivered.isPropagationStopped()) {
+          const popupEvent = nativeKeyboardEvent(delivered, event.key, item, popup);
+          options?.keyDown(popupEvent);
+          if (!isNativeEventPrevented(popupEvent) && !popupEvent.isPropagationStopped()) {
+            store.state.popupProps.onKeyDown?.(popupEvent);
+          }
+        }
+        return null;
+      }
+      const destination = (event.nativeEvent as KeyboardEvent & { menuTabTarget?: number }).menuTabTarget;
+      if (event.key !== "Tab" || destination == null) return event;
       const delivered = nativeKeyboardEvent(event, "Tab", item, item);
       nativeSelectItems.get(item)?.keyDown(delivered);
       if (isNativeEventPrevented(delivered) || delivered.isPropagationStopped()) return null;

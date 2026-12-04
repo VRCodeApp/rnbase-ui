@@ -459,16 +459,40 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   const scrollList = {
     ...registration,
     nativeFile: "shared-list-scroll.native.test.tsx",
-    remaining:
-      "The upstream checks run against native ScrollView commands and measured rows. Device scroll offsets, physical key and mouse delivery, and browser layout remain open.",
   };
-  addCases(scrollList, "Popup list conformance › pointer", [
-    "keeps the keyboard highlight while the list scrolls under a resting pointer",
-    "does not scroll the list when hovering a partially visible item at either edge",
-  ]);
-  addCases(scrollList, "Popup list conformance › opening", [
-    "scrolls the last item into view when opening with ArrowUp",
-  ]);
+  const measuredScroll = (observed, open) => ({
+    ...scrollList,
+    remaining: `${observed} ${open} See android-focus-scope/popup-list-scroll.md.`,
+  });
+  const keyDelivery =
+    (part === "Select"
+      ? "Select's opening and arrow navigation use RN's opt-in generic key capture. "
+      : "") +
+    "Installed hardware delivery and the browser's keyboard and DOM geometry remain open.";
+  addCases(
+    measuredScroll(
+      "A mounted stock Android ScrollView moves under the held mouse coordinates, and the packed Fabric highlight survives the resulting boundary events. An Android mouse move then changes the highlight.",
+      "Installed mouse and key delivery and the Chromium and WebKit pointer behavior remain open.",
+    ),
+    "Popup list conformance › pointer",
+    ["keeps the keyboard highlight while the list scrolls under a resting pointer"],
+  );
+  addCases(
+    measuredScroll(
+      "Mouse hit testing reaches the visible fragments on mounted Android. The packed popup highlights each row and keeps the actual offsets at 0 and 45 without sending a scroll command.",
+      "Installed mouse delivery and the original browser hover and DOM geometry remain open.",
+    ),
+    "Popup list conformance › pointer",
+    ["does not scroll the list when hovering a partially visible item at either edge"],
+  );
+  addCases(
+    measuredScroll(
+      "In the mounted Android and packed Fabric replay, ArrowUp opens the popup on the last row. The row is fully visible and the stock viewport reports 260.",
+      keyDelivery,
+    ),
+    "Popup list conformance › opening",
+    ["scrolls the last item into view when opening with ArrowUp"],
+  );
   if (part !== "Menu") {
     addCases(
       {
@@ -480,17 +504,42 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       ["reveals and highlights the selected item when opening"],
     );
   }
-  addCases(scrollList, "Popup list conformance › keyboard", [
-    "scrolls the highlighted item into view in both directions, only as far as needed",
-    ...(part === "Combobox"
-      ? []
-      : [
-          "scrolls the last and first items into view with End and Home",
-          "reveals an item reached by typing its label",
-        ]),
-  ]);
+  addCases(
+    measuredScroll(
+      "The mounted Android ScrollView reports 170 at Item 8 and stays at 170 while moving to visible Item 7. It moves to 200 at Item 9 and back to 60 at Item 2. The packed replay checks the highlighted rows and the viewport command target.",
+      keyDelivery,
+    ),
+    "Popup list conformance › keyboard",
+    ["scrolls the highlighted item into view in both directions, only as far as needed"],
+  );
+  if (part !== "Combobox") {
+    addCases(
+      measuredScroll(
+        "Scoped End and Home reach the packed popup from the mounted Android window. The last and first rows are visible at native offsets 260 and 0.",
+        keyDelivery,
+      ),
+      "Popup list conformance › keyboard",
+      ["scrolls the last and first items into view with End and Home"],
+    );
+    addCases(
+      part === "Menu"
+        ? measuredScroll(
+            "The packed renderer reveals Item 9 with delivered keys. In the mounted Android replay, typing survives the native focus transfer and the Space keydown, then the stock row click on Space release closes the Menu before 9.",
+            "Completing Item 9 through Android window input and verifying its stock scroll bounds remain open, as do installed keyboard delivery and browser layout.",
+          )
+        : measuredScroll(
+            "The mounted Android window and packed Select type Item 9, keep the popup open through Space, and reach Item 9 at native offset 200.",
+            keyDelivery,
+          ),
+      "Popup list conformance › keyboard",
+      ["reveals an item reached by typing its label"],
+    );
+  }
   addConditionalCase(
-    scrollList,
+    measuredScroll(
+      "The mounted Android window opens the packed Menu on Item 11 at offset 260. ArrowDown wraps the highlight to Item 0 and the native viewport moves to 0.",
+      keyDelivery,
+    ),
     "Popup list conformance › list boundaries",
     "scrolls the first item into view when wrapping past the last item",
     part === "Menu",

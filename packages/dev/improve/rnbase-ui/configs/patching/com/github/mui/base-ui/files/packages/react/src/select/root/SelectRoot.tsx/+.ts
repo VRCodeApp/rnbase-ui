@@ -73,6 +73,11 @@ import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, 
     replace("const ref = useMergedRefs(inputRef, validation.inputRef);");
     replace("const hiddenInputName = multiple ? undefined : name;");
     replace("const hiddenInputs = React.useMemo($FN, $DEPS);");
+    after(pair("highlightedItem", "undefined"), ",\n          typing: false");
+    replace(
+      "typingRef.current = typing;",
+      "typingRef.current = typing;\n      store.set('typing', typing);",
+    );
     replace("const handleScrollArrowVisibility = useStableCallback($FN);");
     replace(
       "store.useContextCallback('handleScrollArrowVisibility', handleScrollArrowVisibility);",
