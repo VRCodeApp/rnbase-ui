@@ -1,10 +1,19 @@
 import * as React from "react";
 import { Image } from "react-native";
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
 import { describeNativeConformance } from "#api";
 
 export function describeConformance(element, getOptions, fixture) {
   const options = getOptions();
+  if (fixture === "NavigationMenu.Content") {
+    const render = options.render;
+    options.render = async (node) => {
+      const result = await render(node);
+      // Let the mounted positioner clear its zero-delay initial transition before inspecting the host.
+      await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)));
+      return result;
+    };
+  }
   if (fixture === "Avatar.Image") {
     // The web suite primes a cached Image. RN can mount the public image while it loads.
     const testID = "api-avatar-image";

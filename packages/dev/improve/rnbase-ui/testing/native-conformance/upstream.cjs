@@ -185,10 +185,16 @@ function fixtureName(node, source) {
 }
 
 function conformanceCalls(source) {
-  return findAll(
-    source,
-    (node) => ts.isCallExpression(node) && callName(node.expression) === "describeConformance",
-  );
+  return findAll(source, (node) => {
+    if (!ts.isCallExpression(node)) return false;
+    const name = callName(node.expression);
+    if (name === "describeConformance") return true;
+    return (
+      name === "describeConformance.skip" &&
+      source.fileName.endsWith("/navigation-menu/content/NavigationMenuContent.test.tsx") &&
+      fixtureName(node, source) === "NavigationMenu.Content"
+    );
+  });
 }
 
 function conformanceOptions(node) {

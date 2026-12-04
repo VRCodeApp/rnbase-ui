@@ -31,16 +31,24 @@ function addCases(registration, suite, titles, parameterRows) {
   }
 }
 
-function addGaps({ file, helper, fixtureTitle }, suite, titles, reason) {
+function addGaps({ file, helper, fixtureTitle }, suite, titles, reason, status = "browser-only") {
   for (const title of titles) {
     sharedGaps.push({
       file,
       helper,
       fixtureTitle,
       helperTitle: `${suite} › ${title}`,
-      status: "browser-only",
+      status,
       reason,
     });
+  }
+}
+
+function addConditionalCase(registration, suite, title, enabled, skipReason) {
+  if (enabled) {
+    addCases(registration, suite, [title]);
+  } else {
+    addGaps(registration, suite, [title], skipReason, "upstream-inapplicable");
   }
 }
 
@@ -152,11 +160,13 @@ for (const [part, file] of Object.entries(detachedInvocations)) {
     "resolves a trigger still registered to the previous root during a transient overlap",
   ]);
   addCases(registration, `${detached} › reparenting`, ["keeps a detached trigger working $name"]);
-  if (part === "PreviewCard" || part === "Tooltip") {
-    addCases(registration, `${detached} › root ownership`, [
-      "drops a hover open pending when the root mounts and opens on the next hover",
-    ]);
-  }
+  addConditionalCase(
+    registration,
+    `${detached} › root ownership`,
+    "drops a hover open pending when the root mounts and opens on the next hover",
+    part === "PreviewCard" || part === "Tooltip",
+    `The ${part} fixture enables only click in openInteractions. The upstream helper skips pending hover opens for this fixture.`,
+  );
   if (part !== "AlertDialog" && part !== "Dialog") {
     addCases(
       {
@@ -473,11 +483,13 @@ for (const part of ["Combobox", "Menu", "Select"]) {
           "reveals an item reached by typing its label",
         ]),
   ]);
-  if (part === "Menu") {
-    addCases(scrollList, "Popup list conformance › list boundaries", [
-      "scrolls the first item into view when wrapping past the last item",
-    ]);
-  }
+  addConditionalCase(
+    scrollList,
+    "Popup list conformance › list boundaries",
+    "scrolls the first item into view when wrapping past the last item",
+    part === "Menu",
+    `The upstream ${part} fixture sets listEnd to ${part === "Combobox" ? "escape" : "stop"}. This test requires wrap.`,
+  );
   addCases(registration, "Popup list conformance › pointer", ["does not activate a disabled item"]);
   addCases(
     {
@@ -950,11 +962,13 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
   addCases(registration, "Positioner conformance", [
     "places the popup on the default side when it fits",
   ]);
-  if (part !== "Combobox" && part !== "Select") {
-    addCases(registration, "Positioner conformance", [
-      "passes the same state object while nothing it holds changes",
-    ]);
-  }
+  addConditionalCase(
+    registration,
+    "Positioner conformance",
+    "passes the same state object while nothing it holds changes",
+    part !== "Combobox" && part !== "Select",
+    `The upstream ${part} positioner fixture skips the state identity test with stableState: false.`,
+  );
   const collisionDefault = ["Popover", "PreviewCard", "Tooltip"].includes(part)
     ? "popup"
     : "dropdown";

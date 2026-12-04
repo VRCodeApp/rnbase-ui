@@ -335,6 +335,17 @@ function apiRows(file, source) {
                     reason: "React Native hosts have no DOM class attribute or class list.",
                   };
           }
+          if (
+            classification.upstreamRegistration === "skipped" &&
+            classification.status === "generated-api"
+          ) {
+            classification = {
+              ...classification,
+              status: "generated-api-partial",
+              remaining:
+                "The native host assertion runs with the item selected. The upstream browser fixture is skipped.",
+            };
+          }
           const generated =
             classification.status === "generated-api" ||
             classification.status === "generated-api-partial";
@@ -427,7 +438,10 @@ function mappedSharedCases(definitions, registrations) {
       }
       use[0].mappedTitles ??= [];
       use[0].mappedTitles.push(helperTitle);
-    } else if (!["browser-only", "unported-behavior"].includes(status) || !mapping.reason) {
+    } else if (
+      !["browser-only", "unported-behavior", "upstream-inapplicable"].includes(status) ||
+      !mapping.reason
+    ) {
       throw new Error(
         `Missing scope or reason for shared gap: ${file} › ${helper} › ${helperTitle}`,
       );
@@ -452,6 +466,7 @@ function mappedSharedCases(definitions, registrations) {
       parameterRows,
       status,
       ...(runsInNative ? { nativeFile, nativeTitle } : { reason: mapping.reason }),
+      ...(status === "upstream-inapplicable" && { upstreamRegistration: "skipped" }),
       ...(nativeTitleVariants && {
         nativeTitleVariants,
         exactNativeTitles: true,
