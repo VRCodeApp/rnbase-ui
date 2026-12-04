@@ -98,6 +98,7 @@ export type {
   SharedReturnValue,
   "positionerStyles" | "arrowStyles"
 > {
+  availableSize: import("../utils/popups/positioning/NativePopupAvailableSize.native").NativePopupAvailableSize | undefined;
   positionerStyles: ViewStyle;
   arrowStyles: ViewStyle;
   onLayout(event: LayoutChangeEvent): void;
@@ -123,6 +124,7 @@ export type {
   }, [interactionStore, mounted]);
 
   return {
+    availableSize: measured.availableSize,
     positionerStyles: position.floatingStyles,
     arrowStyles: measured.arrowStyle ?? {},
     arrowRef: measured.arrowRef,

@@ -3,10 +3,13 @@ import { definePatch } from "#patch";
 import { createOverlaysEdits } from "#overlays";
 export default definePatch({
   native: (root, file) => {
-    const { edits, one, findKind, importFrom, addAfter, pair } = createOverlaysEdits(root, file);
+    const { edits, one, findKind, importFrom, addAfter, pair, replace } = createOverlaysEdits(
+      root,
+      file,
+    );
     addAfter(
       importFrom("../../internals/constants"),
-      "\nimport { mergeProps } from '../../merge-props';",
+      "\nimport { mergeProps } from '../../merge-props';\nimport { NativePopupAvailableSizeContext } from './positioning/NativePopupAvailableSize.native';",
     );
     edits.push(
       pair("props", "elementProps").replace(
@@ -33,6 +36,13 @@ export default definePatch({
           ? { position: 'absolute', left: 0, top: 0 }
           : positioning.positionerStyles`,
       ),
+    );
+    replace(
+      "return { element, positioning, open, mounted };",
+      `return {
+        element: element && React.createElement(NativePopupAvailableSizeContext.Provider, { value: positioning.availableSize }, element),
+        positioning, open, mounted,
+      };`,
     );
     return root.commitEdits(edits);
   },

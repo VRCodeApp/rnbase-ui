@@ -6,7 +6,7 @@ export default createModule(
 import * as React from "react";
 import { Keyboard, useWindowDimensions } from "react-native";
 import type { LayoutChangeEvent, LayoutRectangle, View, ViewStyle } from "react-native";
-import { arrow, computePosition, flip, hide, limitShift, offset, shift } from "@floating-ui/core";
+import { arrow, computePosition, flip, hide, limitShift, offset, shift, size } from "@floating-ui/core";
 import type {
   ComputePositionReturn,
   Middleware,
@@ -21,6 +21,8 @@ import type {
   UseAnchorPositioningParameters,
   UseAnchorPositioningSharedParameters,
 } from "./useAnchorPositioning.native";
+
+import type { NativePopupAvailableSize } from "../utils/popups/positioning/NativePopupAvailableSize.native";
 
 export type NativeRect = Pick<LayoutRectangle, "x" | "y" | "width" | "height">;
 type NativePositionerRef = React.ComponentRef<typeof View>;
@@ -110,6 +112,7 @@ const layoutElement = {};
 type NativeOrigin = [x: number | string, y: number | string, z: number];
 
 interface NativeAnchoredLayout {
+  availableSize: NativePopupAvailableSize | undefined;
   ref: React.RefObject<NativePositionerRef | null>;
   onLayout: (event: LayoutChangeEvent) => void;
   setSize: (width: number, height: number) => void;
@@ -163,7 +166,7 @@ export function useNativeAnchoredLayout({
   const [floating, setFloating] = useMeasuredRect();
   const [origin, setOrigin] = useMeasuredRect();
   const [boundary, setBoundary] = useMeasuredRect();
-  const [result, setResult] = React.useState<ComputePositionReturn | null>(null);
+  const [result, setResult] = React.useState<(ComputePositionReturn & { availableSize?: NativePopupAvailableSize | undefined }) | null>(null);
   const [mountPlacement, setMountPlacement] = React.useState<Placement | null>(null);
   const generation = React.useRef(0);
   const measuringAnchor = React.useRef<NativeAnchor | null>(null);
@@ -393,6 +396,17 @@ export function useNativeAnchoredLayout({
         middleware.push(shiftMiddleware);
       }
     }
+    let availableSize: NativePopupAvailableSize | undefined;
+    // A real measurement can be zero. The provisional rectangle before layout cannot
+    // determine the final side or the space available to descendants.
+    if (floating) {
+      middleware.push(size({
+        padding: collisionPadding,
+        apply({ availableWidth, availableHeight }) {
+          availableSize = { width: Math.max(0, availableWidth), height: Math.max(0, availableHeight) };
+        },
+      }));
+    }
     if (arrowElement && arrowRect) {
       middleware.push(arrow({ element: arrowElement, padding: arrowPadding }));
     }
@@ -472,6 +486,8 @@ export function useNativeAnchoredLayout({
           previous.x === next.x &&
           previous.y === next.y &&
           previous.placement === next.placement &&
+          previous.availableSize?.width === availableSize?.width &&
+          previous.availableSize?.height === availableSize?.height &&
           prevArrow?.x === nextArrow?.x &&
           prevArrow?.y === nextArrow?.y &&
           prevArrow?.centerOffset === nextArrow?.centerOffset &&
@@ -479,7 +495,7 @@ export function useNativeAnchoredLayout({
           prevOrigin?.[0] === nextOrigin?.[0] &&
           prevOrigin?.[1] === nextOrigin?.[1]
           ? previous
-          : next;
+          : { ...next, availableSize };
       });
     });
     return () => {
@@ -538,6 +554,7 @@ export function useNativeAnchoredLayout({
     }
   }
   return {
+    availableSize: active && reference ? result?.availableSize : undefined,
     ref,
     onLayout,
     setSize,
