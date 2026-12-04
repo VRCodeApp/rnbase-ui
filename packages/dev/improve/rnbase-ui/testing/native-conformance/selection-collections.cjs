@@ -2064,11 +2064,59 @@ const clearMotionTitles = [
 ];
 
 const menuWebKitPath = "menu/filter-root/MenuFilterRoot.webkit.test.tsx";
+const menuFilterSelectionResiduals = [
+  {
+    title: "marks only the highlighted item while its input is focused in WebKit",
+    remaining:
+      "The focused stock editor identifies the highlighted native item. The selected trait moves between two items, clears on blur and returns on focus.",
+  },
+  {
+    title: "keeps selection state for an auto-focused input in Strict Mode",
+    remaining:
+      "The stock editor retains its autofocus prop under Strict Mode and the item becomes selected after delivery of focus and ArrowDown. UIKit autofocus timing across Strict Mode ref attachments remains unmeasured.",
+  },
+  {
+    title: "keeps selection state when a focused input is replaced",
+    remaining:
+      "After replacing the focused editor with an autofocus editor, the replacement points to the selected item. OS timing when the two editor refs change remains open.",
+  },
+  {
+    title: "keeps selection in sync when a focused input is replaced without autofocus",
+    remaining:
+      "The replacement editor with automatic focus disabled has selection consistent with native input focus. Delivering focus again selects the existing highlighted item.",
+  },
+  {
+    title: "clears selection when the focused input unmounts while the menu stays open",
+    remaining:
+      "Removing the focused input clears selection on the same mounted item while the popup remains open.",
+  },
+  {
+    title:
+      "does not restore selection after a focused input unmounts and the menu reopens on hover",
+    remaining:
+      "After controlled closure and a delivered mouse hover, the new input lacks focus and the highlighted item has no selected trait. Device mouse delivery remains open.",
+  },
+  {
+    title: "marks highlighted links and submenu triggers while their input is focused in WebKit",
+    remaining:
+      "The selected trait follows the highlighted link and both searchable and ordinary submenu triggers, with the editor pointing to the corresponding native ID.",
+  },
+  {
+    title: "marks items inside an opened submenu while its input is focused",
+    remaining:
+      "Opening the submenu and delivering the child editor focus moves virtual selection out of the parent. ArrowUp clears the child item selection and ArrowDown restores it.",
+  },
+].map(({ title, remaining }) => ({
+  file: `src/${menuWebKitPath}`,
+  title: `<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> (WebKit) › ${title}`,
+  remaining: `${remaining} WebKit DOM attributes and VoiceOver announcements remain separate.`,
+}));
+
 const menuAccessibilityResiduals = [
   {
     title: "preserves checked state on checkbox and radio items in WebKit",
     remaining:
-      "Both stock items remain checked through the two delivered ArrowDown keys while the input keeps focus and points at each highlighted host. The WebKit aria-selected marker and screen-reader announcements remain outside the native replay.",
+      "Both stock items remain checked through two delivered ArrowDown keys while the focused input points at each highlighted host. The iOS replay also verifies that the selected trait moves independently of checked and clears on blur. The WebKit aria-selected marker and screen-reader announcements remain outside the native replay.",
   },
   {
     title: "leaves plain menu items alone, which navigate with real focus",
@@ -2084,6 +2132,9 @@ const menuAccessibilityResiduals = [
 const dedicatedCases = {
   [menuWebKitPath]: {
     "menu-item-accessibility.native.test.tsx": menuAccessibilityResiduals.map(({ title }) => title),
+    "menu-filter-ios-selection.native.test.tsx": menuFilterSelectionResiduals.map(
+      ({ title }) => title,
+    ),
   },
   [clearMotionFile]: { "combobox-clear-motion.native.test.tsx": clearMotionTitles },
   [menuFilterFallbackPath]: {
@@ -2540,6 +2591,10 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  "menu-filter-ios-selection.native.test.tsx": {
+    "keeps checked traits as the focused iOS editor moves selection between choice items": 1,
+    "exposes the editor and results as separate iOS accessibility elements by default": 1,
+  },
   "combobox-clear-motion.native.test.tsx": {
     "<Combobox.Clear /> › animations › detaches the ordinary clear button after its exit finishes": 1,
   },
@@ -2753,6 +2808,7 @@ const behaviorGaps = [
     ({ file, title }) =>
       ![
         ...menuAccessibilityResiduals,
+        ...menuFilterSelectionResiduals,
         ...menuExitResiduals,
         ...menuDetachedHoverCloseResiduals,
         ...menuTransitionResiduals,
@@ -2801,6 +2857,7 @@ const behaviorResiduals = [
 }));
 behaviorResiduals.push(
   ...menuAccessibilityResiduals,
+  ...menuFilterSelectionResiduals,
   ...touchScrollLockTitles.Combobox.map((title) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title,

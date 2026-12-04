@@ -64,6 +64,8 @@ export default definePatch({
     return label?.owner === activeId ? (label?.id ?? activeId) : activeId;
   }`,
     );
+    // UIKit exposes virtual menu focus through the selected accessibility trait.
+    replace("platform.engine.webkit", "platform.os.ios");
     replace("state.listElement?.id || popupId", "state.listNativeId || popupId");
     after(
       prop("highlightedItemId", "$SELECTOR"),

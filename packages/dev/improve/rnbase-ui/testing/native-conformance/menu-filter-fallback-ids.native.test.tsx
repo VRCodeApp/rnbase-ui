@@ -1,14 +1,16 @@
 import * as React from "react";
-import { render, screen, waitFor } from "@testing-library/react-native";
-import { renderToStaticMarkup } from "react-dom/server";
-import { Menu } from "@rnbase-ui/react/menu";
-import { SafeReact } from "@rnbase-ui/utils/safeReact";
+// Install the Android keyboard fixture before the packed Menu reads the native platform.
 import {
   expectMenuFocus,
   observeMenuHost,
   pressMenuKeys,
   renderMenuKeyboard,
 } from "#menu-keyboard-fixture";
+import { render, screen, waitFor } from "@testing-library/react-native";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Platform } from "react-native";
+import { SafeReact } from "@rnbase-ui/utils/safeReact";
 
 jest.mock("@rnbase-ui/utils/safeReact", () => {
   const actual = jest.requireActual<typeof import("@rnbase-ui/utils/safeReact")>(
@@ -57,6 +59,7 @@ function mount(menu: React.ReactElement) {
 
 describe("<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> with the React 17 id fallback", () => {
   beforeAll(() => {
+    expect(Platform.OS).toBe("android");
     expect(SafeReact.useId).toBeUndefined();
     expect(SafeReact.captureOwnerStack).toBeUndefined();
   });

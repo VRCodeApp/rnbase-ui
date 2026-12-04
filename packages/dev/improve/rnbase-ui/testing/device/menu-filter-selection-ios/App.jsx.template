@@ -1,0 +1,53 @@
+import React from "react";
+import { NativeModules, Text, TextInput, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+
+const row = { width: 200, height: 44, justifyContent: "center", backgroundColor: "white" };
+const log = (entry) => console.log("MENU_FILTER_IOS " + JSON.stringify(entry));
+
+export default function App() {
+  const filter = React.useRef(null);
+  const other = React.useRef(null);
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      for (const [id, ref] of [["filter", filter], ["other", other]]) {
+        ref.current?.measureInWindow((x, y, width, height) => {
+          log({ id, rect: { x, y, width, height }, focused: ref.current?.isFocused() });
+        });
+      }
+    }, 600);
+    return () => clearInterval(timer);
+  }, []);
+  React.useEffect(() => {
+    log({ fabric: Boolean(global.nativeFabricUIManager), scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 80, paddingLeft: 24 }}>
+        <Menu.FilterProvider autoHighlight="always" onValueChange={(value) => log({ query: value })}>
+          <Menu.Root defaultOpen>
+            <Menu.Trigger testID="open" style={row}>Actions</Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner side="bottom" align="start">
+                <Menu.Popup style={{ backgroundColor: "white" }}>
+                  <Menu.Input ref={filter} testID="filter" aria-label="Filter actions" style={row}
+                    onFocus={() => log({ focus: "filter" })} onBlur={() => log({ blur: "filter" })} />
+                  <TextInput ref={other} testID="other" accessibilityLabel="Other editor" placeholder="Other editor" style={row}
+                    onFocus={() => log({ focus: "other" })} />
+                  <Menu.List>
+                    <Menu.Item testID="apple" style={row}>Apple</Menu.Item>
+                    <Menu.CheckboxItem testID="banana" defaultChecked style={row}>Banana</Menu.CheckboxItem>
+                  </Menu.List>
+                  <View testID="calibration" accessible accessibilityLabel="Selection control" accessibilityState={{ selected: true }} style={row}>
+                    <Text>Selection control</Text>
+                  </View>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+        </Menu.FilterProvider>
+      </View>
+    </PortalHost>
+  );
+}

@@ -53,9 +53,6 @@ function browserReason(file, title, body) {
       return "The rendered HTML anchor activates a fragment in the current document. The native anchor opens scheme-qualified URIs and has no document-fragment action.";
     }
   }
-  if (file.endsWith("/MenuFilterRoot.webkit.test.tsx")) {
-    return "WebKit and VoiceOver compatibility branch for DOM aria-selected on virtual focus";
-  }
   if (file.endsWith("/ComboboxStatus.iOS.test.tsx")) {
     return "iOS browser user-agent branch of the DOM live-region text mutation";
   }
