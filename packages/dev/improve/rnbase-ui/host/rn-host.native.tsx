@@ -455,6 +455,17 @@ const RadioGroupView =
     : null;
 export const hasNativeRadioGroup = RadioGroupView !== null;
 
+const hardwareKeyScopeName = "RnbaseHardwareKeyScope";
+export const NativeHardwareScopeView =
+  Platform.OS === "android" && UIManager.hasViewManagerConfig?.(hardwareKeyScopeName)
+    ? requireNativeComponent<ViewProps>(hardwareKeyScopeName)
+    : null;
+export const nativeHardwareScopeProps = NativeHardwareScopeView
+  ? UIManager.getViewManagerConfig(hardwareKeyScopeName)?.NativeProps
+  : null;
+export const hasNativeCompositeEndpointKeys =
+  nativeHardwareScopeProps?.compositeEndpointTags != null;
+
 const scrollAreaWheelName = "RnbaseScrollAreaWheel";
 const ScrollAreaWheel =
   Platform.OS === "android" &&
@@ -590,6 +601,13 @@ function renderNativeHost(
       delete nativeProps.wheelViewportX;
       delete nativeProps.wheelViewportY;
       delete nativeProps.onScrollAreaWheel;
+    }
+  }
+  if (nativeProps.compositeEndpointTags != null) {
+    if (component === View && NativeHardwareScopeView && hasNativeCompositeEndpointKeys) {
+      viewComponent = NativeHardwareScopeView;
+    } else {
+      delete nativeProps.compositeEndpointTags;
     }
   }
   const element =

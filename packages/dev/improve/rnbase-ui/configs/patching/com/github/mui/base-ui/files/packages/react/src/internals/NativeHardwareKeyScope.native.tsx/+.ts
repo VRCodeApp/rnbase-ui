@@ -8,17 +8,16 @@ import * as React from "react";
 import {
   codegenNativeCommands,
   findNodeHandle,
-  Platform,
-  requireNativeComponent,
   StyleSheet,
   TextInput,
-  UIManager,
   View,
+  type HostComponent,
   type KeyDownEvent,
   type NativeSyntheticEvent,
   type TextInputProps,
   type ViewProps,
 } from "react-native";
+import { NativeHardwareScopeView, nativeHardwareScopeProps as scopeProps } from "../rn-host";
 import { isNativeEventPrevented } from "./nativeEventPrevented.native";
 import { nativeKeyboardEvent } from "./nativeKeyboardEvent.native";
 
@@ -149,16 +148,8 @@ interface ScopeProps extends ViewProps {
   onHardwareKey?: ((event: HardwareKeyEvent) => void) | undefined;
 }
 
-const name = "RnbaseHardwareKeyScope";
-const HardwareScope =
-  Platform.OS === "android" && UIManager.hasViewManagerConfig?.(name)
-    ? requireNativeComponent<ScopeProps>(name)
-    : null;
-
+const HardwareScope = NativeHardwareScopeView as HostComponent<ScopeProps> | null;
 export const hasNativeHardwareInput = HardwareScope !== null;
-const scopeProps = hasNativeHardwareInput
-  ? UIManager.getViewManagerConfig(name)?.NativeProps
-  : null;
 export const hasNativeHardwareMenu = scopeProps?.menuBindings != null;
 export const hasNativeFilterTrigger = hasNativeHardwareMenu && scopeProps?.filterTrigger != null;
 const filterCommands = hasNativeFilterTrigger

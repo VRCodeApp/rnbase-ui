@@ -165,10 +165,28 @@ const compositeWindowResiduals = {
   "<Tabs.List /> › keyboard navigation › skips a natively disabled tab in a single keypress":
     "A mounted Android window reaches the last tab on Right and the first tab on Left by applying the packed Fabric focus commands. Enabling the custom middle host lets Right reach it. Installed Fabric transport and the intrinsic HTML disabled button remain open.",
   "<ToggleGroup /> › keyboard interactions › Home key moves focus to the first item":
-    "Mounted Android Tab reaches the first toggle and two Right presses reach the last. RN 0.88.1 reports KEYCODE_MOVE_HOME as Unidentified and leaves focus on the last. The Home destinations and later ArrowRight remain renderer-only after delivery of the named keys. HTML tabindex and installed Fabric transport remain open.",
+    "Mounted Android Tab enters on One and two Right presses reach Three. Hardware Home moves focus from Three and then from Two back to One, with a single named down and up per press. The packed Fabric replay checks both focus requests and callbacks. HTML tabindex and installed Fabric transport remain open.",
   "<ToggleGroup /> › keyboard interactions › End key moves focus to the last item":
-    "Mounted Android Tab reaches the first toggle. RN 0.88.1 reports KEYCODE_MOVE_END as Unidentified and leaves focus on the first. The End destinations and intervening ArrowLeft remain renderer-only after delivery of the named keys. HTML tabindex and installed Fabric transport remain open.",
+    "Mounted Android Tab enters on One. Hardware End moves focus from One and then from Two to Three, with a single named down and up per press. The packed Fabric replay checks both focus requests and callbacks. HTML tabindex and installed Fabric transport remain open.",
 };
+for (const [key, endpoint] of [
+  ["Home", "first"],
+  ["End", "last"],
+]) {
+  const suite = `<Tabs.Root /> › keyboard navigation when focus is on a tab › when focus is on a tab regardless of orientation › ${key}`;
+  compositeWindowResiduals[
+    `${suite} › when \`activateOnFocus = false\`, moves focus to the ${endpoint} tab without activating it`
+  ] =
+    `Mounted Android ${key} moves focus to the ${endpoint} tab on keydown and keeps it there on release. Packed Fabric verifies one prevented Tabs.List handler call and zero value changes. Installed Fabric transport remains open.`;
+  compositeWindowResiduals[
+    `${suite} › when \`activateOnFocus = true\`, moves focus to the ${endpoint} tab while activating it`
+  ] =
+    `Mounted Android ${key} moves focus to the ${endpoint} tab on keydown and keeps it there on release. Packed Fabric verifies one prevented Tabs.List handler call and one endpoint value change. Installed Fabric transport remains open.`;
+  compositeWindowResiduals[
+    `${suite} › when \`activateOnFocus = $activateOnFocus\`, moves focus to a disabled tab without activating it`
+  ] =
+    `Mounted Android ${key} focuses the disabled ${endpoint} tab through its registration and keeps it there on release. Packed Fabric verifies one prevented Tabs.List handler call and zero value changes in both activation modes. Installed Fabric transport and mount batching remain open.`;
+}
 
 function register(path, predicates, options = {}) {
   const source = readSource(join(upstreamReact, "src", path));

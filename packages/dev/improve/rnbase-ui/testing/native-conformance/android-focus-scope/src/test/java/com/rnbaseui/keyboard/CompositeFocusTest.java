@@ -13,10 +13,12 @@ import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
+import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.ReactContext;
 import com.facebook.react.bridge.UIManager;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
@@ -30,6 +32,7 @@ import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.events.Event;
 import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.views.textinput.ReactTextInputManager;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
 import java.lang.reflect.Proxy;
@@ -81,10 +84,18 @@ public class CompositeFocusTest {
   @Test public void lastTabDoesNotWrap() throws Exception { replay("tabs-last"); }
   @Test public void accessibilityDisabledTabTakesFocus() throws Exception { replay("tabs-disabled"); }
   @Test public void nativeDisabledTabIsSkippedBothWays() throws Exception { replay("tabs-skip"); }
-  @Test public void tabAndArrowsWorkBeforeUnmappedHome() throws Exception { replay("toggle-home"); }
-  @Test public void tabWorksBeforeUnmappedEnd() throws Exception { replay("toggle-end"); }
+  @Test public void toggleHome() throws Exception { replay("toggle-home"); }
+  @Test public void toggleEnd() throws Exception { replay("toggle-end"); }
   @Test public void wrapControl() throws Exception { replay("tabs-wrap-control"); }
   @Test public void enabledRenderControl() throws Exception { replay("tabs-enabled-control"); }
+  @Test public void tabsHomeManual() throws Exception { replay("tabs-home-manual"); }
+  @Test public void tabsHomeAutomatic() throws Exception { replay("tabs-home-automatic"); }
+  @Test public void tabsHomeDisabledManual() throws Exception { replay("tabs-home-disabled-manual"); }
+  @Test public void tabsHomeDisabledAutomatic() throws Exception { replay("tabs-home-disabled-automatic"); }
+  @Test public void tabsEndManual() throws Exception { replay("tabs-end-manual"); }
+  @Test public void tabsEndAutomatic() throws Exception { replay("tabs-end-automatic"); }
+  @Test public void tabsEndDisabledManual() throws Exception { replay("tabs-end-disabled-manual"); }
+  @Test public void tabsEndDisabledAutomatic() throws Exception { replay("tabs-end-disabled-automatic"); }
 
   private static void replay(String id) throws Exception {
     String location = System.getProperty("rnbase.compositeFocusExchange");
@@ -101,8 +112,12 @@ public class CompositeFocusTest {
     try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
       Activity activity = controller.get();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var context = new ThemedReactContext(new BridgeReactContext(activity), activity, "Composite", SURFACE);
+      var react = new BridgeReactContext(activity) {
+        @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
+      };
+      var context = new ThemedReactContext(react, activity, "Composite", SURFACE);
       var manager = new ReactViewManager();
+      var scopeManager = new RnbaseHardwareKeyScopeManager();
       var disabledFocusManager = new RnbaseDisabledFocusManager();
       var responder = new JSResponderHandler();
       var keys = new JSKeyDispatcher();
@@ -119,6 +134,17 @@ public class CompositeFocusTest {
       column.setFocusableInTouchMode(true);
       activity.setContentView(column);
       controller.windowFocusChanged(true);
+      JSONObject scopeSpec = tree.optJSONObject("scope");
+      ReactViewGroup scope = null;
+      if (scopeSpec != null) {
+        var tags = new JavaOnlyArray();
+        JSONArray targets = scopeSpec.getJSONArray("tags");
+        for (int index = 0; index < targets.length(); index++) tags.pushInt(targets.getInt(index));
+        scope = scopeManager.createView(scopeSpec.getInt("tag"), context,
+            new ReactStylesDiffMap(JavaOnlyMap.of("compositeEndpointTags", tags)), null, responder);
+        column.addView(scope, 360, 360);
+      }
+      ViewGroup parent = scope == null ? column : scope;
       JSONArray hosts = tree.getJSONArray("hosts");
       for (int index = 0; index < hosts.length(); index++) {
         JSONObject row = hosts.getJSONObject(index);
@@ -129,11 +155,16 @@ public class CompositeFocusTest {
         if (row.has("disabled")) {
           props.putMap("accessibilityState", JavaOnlyMap.of("disabled", row.getBoolean("disabled")));
         }
-        column.addView(manager.createView(row.getInt("tag"), context, new ReactStylesDiffMap(props), null, responder), 120, 48);
+        parent.addView(manager.createView(row.getInt("tag"), context, new ReactStylesDiffMap(props), null, responder), 120, 48);
       }
       int size = View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY);
       column.measure(size, size);
       column.layout(0, 0, 360, 360);
+      if (scope != null) {
+        for (int index = 0; index < hosts.length(); index++) {
+          scope.getChildAt(index).layout(0, 48 * index, 120, 48 * (index + 1));
+        }
+      }
       View decor = activity.getWindow().getDecorView();
       ReflectionHelpers.callInstanceMethod(ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl"),
           "ensureTouchMode", ClassParameter.from(boolean.class, false));
@@ -156,9 +187,10 @@ public class CompositeFocusTest {
 
       JSONArray returned = new JSONArray();
       JSONArray steps = tree.getJSONArray("steps");
-      if (id.equals("tabs-disabled")) {
+      if (tree.has("disabledTag")) {
         JSONObject bridge = steps.getJSONObject(0).getJSONObject("command");
-        int disabledTag = bridge.getInt("target");
+        int disabledTag = tree.getInt("disabledTag");
+        assertEquals(disabledTag, bridge.getInt("target"));
         ReactViewGroup disabled = column.findViewById(disabledTag);
         assertTrue(disabled.isFocusable());
         assertFalse(disabled.isEnabled());
@@ -168,7 +200,7 @@ public class CompositeFocusTest {
         assertEquals(0, takeEvents().length());
         result.put("focusWithoutRegistration", focusedTag(decor));
         var props = JavaOnlyMap.of("targetTag", disabledTag);
-        column.addView(disabledFocusManager.createView(bridge.getInt("tag"), context,
+        parent.addView(disabledFocusManager.createView(bridge.getInt("tag"), context,
             new ReactStylesDiffMap(props), null, responder), 0, 0);
         assertTrue(disabled.isEnabled());
         assertFalse(disabled.isClickable());
@@ -183,6 +215,7 @@ public class CompositeFocusTest {
         dispatch(decor, down);
         JSONArray downEvents = takeEvents();
         assertKey(downEvents, "topKeyDown", deliveredKey, source);
+        if (scope != null && isEndpoint(key)) assertEndpoint(downEvents, key, source);
         assertEquals("Ordinary Android search alone leaves focus on the source for " + key,
             source, focusedTag(decor));
         if (step.has("command")) {
@@ -198,11 +231,15 @@ public class CompositeFocusTest {
         dispatch(decor, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
         JSONArray upEvents = takeEvents();
         assertKey(upEvents, "topKeyUp", deliveredKey, destination);
+        if (scope != null && isEndpoint(key)) assertEndpoint(upEvents, key, destination);
         assertEquals("Focused View after release", destination, focusedTag(decor));
         returned.put(new JSONObject().put("before", source).put("after", destination)
             .put("down", downEvents).put("focus", focusEvents).put("up", upEvents));
       }
       result.put("steps", returned);
+      if (id.equals("toggle-home") && scope != null) {
+        result.put("controls", verifyEndpointControls(decor, scope, scopeManager, context));
+      }
       Files.writeString(exchange.resolve(id + "-events.json"), result.toString());
     }
   }
@@ -222,6 +259,97 @@ public class CompositeFocusTest {
     assertEquals(tag, event.getInt("tag"));
     assertEquals(tag, event.getJSONObject("payload").getInt("target"));
     assertEquals(key, event.getJSONObject("payload").getString("key"));
+  }
+
+  private static boolean isEndpoint(String key) {
+    return key.equals("Home") || key.equals("End");
+  }
+
+  private static void assertEndpoint(JSONArray records, String key, int tag) throws Exception {
+    JSONObject payload = records.getJSONObject(0).getJSONObject("payload");
+    assertEquals(key, payload.getString("code"));
+    assertEquals(tag, payload.getInt("focusedTag"));
+    assertFalse(payload.getBoolean("repeat"));
+  }
+
+  private static JSONObject verifyEndpointControls(View decor, ReactViewGroup scope,
+      RnbaseHardwareKeyScopeManager manager, ThemedReactContext context) throws Exception {
+    var results = new JSONObject();
+    View item = decor.findFocus();
+    int itemTag = item.getId();
+
+    KeyEvent home = down("Home");
+    dispatch(decor, KeyEvent.changeAction(home, KeyEvent.ACTION_UP));
+    JSONArray orphan = takeEvents();
+    assertKey(orphan, "topKeyUp", "Unidentified", itemTag);
+    results.put("unmatchedRelease", orphan);
+
+    var shifted = new KeyEvent(home.getDownTime(), home.getEventTime(), KeyEvent.ACTION_DOWN,
+        home.getKeyCode(), 0, KeyEvent.META_SHIFT_ON, home.getDeviceId(), 0, 0, InputDevice.SOURCE_KEYBOARD);
+    results.put("modified", assertStockPress(decor, shifted, itemTag));
+    results.put("softKeyboard", assertStockPress(decor,
+        KeyEvent.changeFlags(home, KeyEvent.FLAG_SOFT_KEYBOARD), itemTag));
+    var page = new KeyEvent(home.getDownTime(), home.getEventTime(), KeyEvent.ACTION_DOWN,
+        KeyEvent.KEYCODE_PAGE_DOWN, 0, 0, home.getDeviceId(), 0, 0, InputDevice.SOURCE_KEYBOARD);
+    results.put("otherUnidentifiedKey", assertStockPress(decor, page, itemTag));
+
+    // A repeat is delivered once with the same target and repeat metadata.
+    dispatch(decor, home);
+    JSONArray down = takeEvents();
+    assertKey(down, "topKeyDown", "Home", itemTag);
+    dispatch(decor, KeyEvent.changeTimeRepeat(home, home.getEventTime() + 1, 1));
+    JSONArray repeat = takeEvents();
+    assertKey(repeat, "topKeyDown", "Home", itemTag);
+    assertTrue(repeat.getJSONObject(0).getJSONObject("payload").getBoolean("repeat"));
+    dispatch(decor, KeyEvent.changeAction(home, KeyEvent.ACTION_UP));
+    JSONArray up = takeEvents();
+    assertKey(up, "topKeyUp", "Home", itemTag);
+    results.put("repeat", new JSONArray().put(down).put(repeat).put(up));
+
+    var unrelated = new ReactViewGroup(context);
+    unrelated.setId(996);
+    unrelated.setFocusable(true);
+    scope.addView(unrelated, 120, 48);
+    unrelated.layout(0, 144, 120, 192);
+    assertTrue(unrelated.requestFocus());
+    events.clear();
+    results.put("unregisteredControl", assertStockPress(decor, down("End"), unrelated.getId()));
+
+    var editor = new ReactTextInputManager().createViewInstance(context);
+    editor.setId(998);
+    editor.setText("abcde");
+    scope.addView(editor, 120, 48);
+    editor.layout(0, 192, 120, 240);
+    assertTrue(editor.requestFocus());
+    editor.setSelection(2);
+    manager.setCompositeEndpointTags(scope, JavaOnlyArray.of(editor.getId()));
+    events.clear();
+    JSONObject editing = new JSONObject().put("start", editor.getSelectionStart());
+    editing.put("home", assertStockPress(decor, down("Home"), editor.getId()));
+    assertEquals(0, editor.getSelectionStart());
+    editing.put("afterHome", editor.getSelectionStart());
+    editing.put("end", assertStockPress(decor, down("End"), editor.getId()));
+    assertEquals(5, editor.getSelectionStart());
+    editing.put("afterEnd", editor.getSelectionStart());
+    assertEquals("abcde", editor.getText().toString());
+    results.put("editor", editing);
+
+    manager.setCompositeEndpointTags(scope, null);
+    assertTrue(item.requestFocus());
+    events.clear();
+    results.put("removedRegistration", assertStockPress(decor, down("End"), itemTag));
+    return results;
+  }
+
+  private static JSONArray assertStockPress(View decor, KeyEvent key, int tag) throws Exception {
+    dispatch(decor, key);
+    JSONArray down = takeEvents();
+    assertKey(down, "topKeyDown", "Unidentified", tag);
+    dispatch(decor, KeyEvent.changeAction(key, KeyEvent.ACTION_UP));
+    JSONArray up = takeEvents();
+    assertKey(up, "topKeyUp", "Unidentified", tag);
+    assertEquals(tag, focusedTag(decor));
+    return new JSONArray().put(down.getJSONObject(0)).put(up.getJSONObject(0));
   }
 
   private static JSONArray takeEvents() throws Exception {

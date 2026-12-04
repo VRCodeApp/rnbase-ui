@@ -43,6 +43,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private final Set<String> bindings = new HashSet<>();
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
+  private final Set<Integer> compositeEndpointTags = new HashSet<>();
   int retainedExitTabAnchor;
   private final SparseLongArray composingEscapes = new SparseLongArray();
   private final Map<Long, Long> pressed = new HashMap<>();
@@ -92,6 +93,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setInputTag(int tag) {
     inputTag = tag;
+  }
+
+  void setCompositeEndpointTags(ReadableArray tags) {
+    compositeEndpointTags.clear();
+    if (tags != null) {
+      for (int i = 0; i < tags.size(); i++) compositeEndpointTags.add(tags.getInt(i));
+    }
   }
 
   void setMenuTrigger(boolean trigger) {
@@ -403,8 +411,42 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   @Override
   public boolean dispatchKeyEventPreIme(KeyEvent event) {
-    return comboboxKeyboard.consumeContinuation(event) || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event, true)
+    return dispatchCompositeEndpoint(event) || comboboxKeyboard.consumeContinuation(event)
+        || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event, true)
         || super.dispatchKeyEventPreIme(event);
+  }
+
+  private boolean dispatchCompositeEndpoint(KeyEvent event) {
+    int code = event.getKeyCode();
+    if (compositeEndpointTags.isEmpty()
+        || (code != KeyEvent.KEYCODE_MOVE_HOME && code != KeyEvent.KEYCODE_MOVE_END)
+        || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+        || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) {
+      return false;
+    }
+    View focused = findFocus();
+    if (focused == null || focused == this || focused instanceof EditText
+        || !focused.isFocused() || !focused.hasWindowFocus() || !focused.isEnabled()
+        || !focused.isShown() || !compositeEndpointTags.contains(focused.getId())) {
+      return false;
+    }
+
+    // RN 0.88's generic capture maps both codes to Unidentified. Consume the
+    // registered press before that capture and send one normal RN key event per phase.
+    String key = keyName(event);
+    long id = ((long) event.getDeviceId() << 32) | code;
+    boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
+    if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
+      pressed.remove(id);
+      return event.isCanceled() || emitViewKey(event, focused, key, "topKeyUp");
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || !event.hasNoModifiers() || event.isCanceled()
+        || (event.getRepeatCount() > 0 && !tracked)) {
+      return false;
+    }
+    if (!emitViewKey(event, focused, key, "topKeyDown")) return false;
+    pressed.put(id, event.getDownTime());
+    return true;
   }
 
   @Override
@@ -588,7 +630,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
       pressed.remove(id);
       if (eligible && !event.isCanceled()) {
-        emitSliderKey(event, focused, key, "topKeyUp");
+        emitViewKey(event, focused, key, "topKeyUp");
       }
       return true;
     }
@@ -600,14 +642,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     if (event.getRepeatCount() != 0
         || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))
-        || !emitSliderKey(event, focused, key, "topKeyDown")) {
+        || !emitViewKey(event, focused, key, "topKeyDown")) {
       return false;
     }
     pressed.put(id, event.getDownTime());
     return true;
   }
 
-  private boolean emitSliderKey(KeyEvent event, View focused, String key, String name) {
+  private boolean emitViewKey(KeyEvent event, View focused, String key, String name) {
     WritableMap data = keyboardPayload(event, focused, key);
     data.putInt("target", focused.getId());
     data.putString("code", key);

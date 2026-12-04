@@ -173,6 +173,7 @@ const context = React.useMemo<TabsListContext>(
         onHighlightedIndexChange={setHighlightedIndex}
         onMapChange={setTabMap}
         enableHomeAndEndKeys
+        nativeEndpointKeys
         disabledIndices={EMPTY_ARRAY}
         loopFocus={loopFocus}
         orientation={orientation}

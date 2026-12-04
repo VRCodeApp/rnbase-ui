@@ -18,10 +18,16 @@ jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
 jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
-  const name = "RnbaseDisabledFocusRegistration";
-  const Registration = registry.get(name, () => ({
-    uiViewClassName: name,
+  const disabled = "RnbaseDisabledFocusRegistration";
+  const scope = "RnbaseHardwareKeyScope";
+  const legacy = process.env.RNBASE_COMPOSITE_FOCUS_PHASE === "legacy";
+  const Registration = registry.get(disabled, () => ({
+    uiViewClassName: disabled,
     validAttributes: { targetTag: true },
+  }));
+  const Scope = registry.get(scope, () => ({
+    uiViewClassName: scope,
+    validAttributes: { compositeEndpointTags: true, testID: true },
   }));
   return new Proxy(native, {
     get(target, prop, receiver) {
@@ -29,11 +35,24 @@ jest.mock("react-native", () => {
         return {
           ...native.UIManager,
           hasViewManagerConfig: (key: string) =>
-            key === name || native.UIManager.hasViewManagerConfig(key),
+            key === disabled || key === scope || native.UIManager.hasViewManagerConfig(key),
+          getViewManagerConfig: (key: string) =>
+            key === scope
+              ? {
+                  NativeProps: legacy
+                    ? { sliderThumb: "boolean" }
+                    : { compositeEndpointTags: "Array" },
+                }
+              : native.UIManager.getViewManagerConfig(key),
         };
       }
       if (prop === "requireNativeComponent") {
-        return (key: string) => (key === name ? Registration : native.requireNativeComponent(key));
+        return (key: string) =>
+          key === disabled
+            ? Registration
+            : key === scope
+              ? Scope
+              : native.requireNativeComponent(key);
       }
       return Reflect.get(target, prop, receiver);
     },
@@ -44,6 +63,7 @@ const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
+const { View } = require("react-native") as typeof import("react-native");
 const { Tabs } = require("@rnbase-ui/react/tabs") as typeof import("@rnbase-ui/react/tabs");
 const { Toggle } = require("@rnbase-ui/react/toggle") as typeof import("@rnbase-ui/react/toggle");
 const { ToggleGroup } =
@@ -63,6 +83,7 @@ type Scenario = {
   toggle?: boolean;
   middle?: "stock-disabled" | "custom-disabled" | "custom-enabled";
   loopFocus?: boolean;
+  endpoint?: { activateOnFocus: boolean; disabled: boolean };
 };
 
 const cases: Scenario[] = [
@@ -120,6 +141,19 @@ const cases: Scenario[] = [
     middle: "custom-enabled",
     steps: [["ArrowRight", "middle"]],
   },
+  ...(["Home", "End"] as const).flatMap((key) =>
+    (["manual", "automatic", "disabled-manual", "disabled-automatic"] as const).map(
+      (mode): Scenario => ({
+        id: `tabs-${key.toLowerCase()}-${mode}`,
+        start: key === "Home" ? "last" : "first",
+        steps: [[key, key === "Home" ? "first" : "last"]],
+        endpoint: {
+          activateOnFocus: mode.endsWith("automatic"),
+          disabled: mode.startsWith("disabled"),
+        },
+      }),
+    ),
+  ),
 ];
 
 type NativeRecord = { type: string; tag: number; payload: { target: number; key?: string } };
@@ -177,10 +211,18 @@ afterEach(async () => {
 test.each(cases)("mounted Android composite focus: $id", async (scenario) => {
   const focused = jest.fn<void, [Item]>();
   const blurred = jest.fn<void, [Item]>();
+  const changed = jest.fn();
+  const listKeys = jest.fn<void, [{ defaultPrevented?: boolean | undefined }]>();
+  const endpoint = scenario.steps[0]![1];
+  const disabledItem = scenario.endpoint?.disabled
+    ? endpoint
+    : scenario.middle === "stock-disabled"
+      ? "middle"
+      : undefined;
   await React.act(async () => {
     fabric.renderer.render(
       scenario.toggle ? (
-        <ToggleGroup>
+        <ToggleGroup data-testid="composite">
           {items.map((id, index) => (
             <Toggle
               data-testid={id}
@@ -192,15 +234,23 @@ test.each(cases)("mounted Android composite focus: $id", async (scenario) => {
           ))}
         </ToggleGroup>
       ) : (
-        <Tabs.Root value={items.indexOf(scenario.start)}>
-          <Tabs.List loopFocus={scenario.loopFocus}>
+        <Tabs.Root value={items.indexOf(scenario.start)} onValueChange={changed}>
+          <Tabs.List
+            data-testid="composite"
+            loopFocus={scenario.loopFocus}
+            activateOnFocus={scenario.endpoint?.activateOnFocus}
+            onKeyDown={(event) => {
+              event.persist();
+              listKeys(event);
+            }}
+          >
             {items.map((id, value) => (
               <Tabs.Tab
                 id={id}
                 data-testid={id}
                 key={id}
                 value={value}
-                disabled={id === "middle" && scenario.middle === "stock-disabled"}
+                disabled={id === disabledItem}
                 render={
                   id === "middle" && scenario.middle?.startsWith("custom") ? (
                     <CustomButton type="button" disabled={scenario.middle === "custom-disabled"} />
@@ -218,6 +268,8 @@ test.each(cases)("mounted Android composite focus: $id", async (scenario) => {
       true,
     );
   });
+  const composite = fabric.find(root, "composite")!;
+  const { compositeEndpointTags } = composite.props as { compositeEndpointTags?: number[] };
   const hosts = items.map((id) => {
     const node = host(id);
     const { accessible, focusable, accessibilityState, role } = node.props as ViewProps;
@@ -231,6 +283,13 @@ test.each(cases)("mounted Android composite focus: $id", async (scenario) => {
       focusable: scenario.middle === "stock-disabled",
     });
   }
+  if (phase === "legacy") {
+    expect(composite.name).toBe("RCTView");
+    expect(compositeEndpointTags).toBeUndefined();
+  } else {
+    expect(composite.name).toBe("RnbaseHardwareKeyScope");
+    expect(compositeEndpointTags).toEqual(hosts.map(({ tag: hostTag }) => hostTag));
+  }
 
   const stored =
     exchange && phase === "verify"
@@ -238,7 +297,7 @@ test.each(cases)("mounted Android composite focus: $id", async (scenario) => {
           readFileSync(join(exchange, `${scenario.id}-events.json`), "utf8"),
         ) as AndroidResult)
       : observations?.[scenario.id];
-  if (phase !== "capture") expect(stored).toBeDefined();
+  if (phase !== "capture" && phase !== "legacy") expect(stored).toBeDefined();
   const recordedTags = new Map<Item, number>();
   let source = scenario.start;
   if (stored) recordedTags.set(source, stored.start);
@@ -268,39 +327,19 @@ test.each(cases)("mounted Android composite focus: $id", async (scenario) => {
     await fabric.dispatch(root, source, "topFocus");
   }
   expect(focused.mock.calls).toEqual([[source]]);
-  if (stored && scenario.middle === "stock-disabled") {
+  if (stored && disabledItem) {
     expect(stored.focusWithoutRegistration).toBe(stored.start);
   }
   const steps = [];
-  let reachedUnmappedKey = false;
+  changed.mockClear();
+  listKeys.mockClear();
   for (const [index, [key, destination]] of scenario.steps.entries()) {
     focused.mockClear();
     blurred.mockClear();
     fabric.dispatchCommand.mockClear();
     const result = stored?.steps[index];
     const move = destination !== source;
-    const unmapped = !reachedUnmappedKey && (key === "Home" || key === "End");
-    if (unmapped) {
-      reachedUnmappedKey = true;
-      steps.push({ key, deliveredKey: "Unidentified", from: tag(source), to: tag(source) });
-      if (result) {
-        expect(result.after).toBe(recordedTags.get(source));
-        expect(result.before).toBe(result.after);
-        expect(result.focus).toEqual([]);
-        expect(result.down.map(({ type, tag, payload }) => [type, tag, payload.key])).toEqual([
-          ["topKeyDown", result.before, "Unidentified"],
-        ]);
-        expect(result.up.map(({ type, tag, payload }) => [type, tag, payload.key])).toEqual([
-          ["topKeyUp", result.after, "Unidentified"],
-        ]);
-        await deliver(source, result.down[0]!);
-        await deliver(source, result.up[0]!);
-        expect(focusCommands()).toEqual([]);
-        expect(focused).not.toHaveBeenCalled();
-        expect(blurred).not.toHaveBeenCalled();
-      }
-    }
-    if (result && !unmapped) {
+    if (result) {
       if (!recordedTags.has(destination)) recordedTags.set(destination, result.after);
       expect(result.before).toBe(recordedTags.get(source));
       expect(result.after).toBe(recordedTags.get(destination));
@@ -313,16 +352,14 @@ test.each(cases)("mounted Android composite focus: $id", async (scenario) => {
       await fabric.dispatch(root, source, "topKeyDown", { key });
     }
     const commands = focusCommands();
-    const focusMethod = scenario.middle === "stock-disabled" ? "focusTarget" : "focus";
+    const focusMethod = destination === disabledItem ? "focusTarget" : "focus";
     expect(commands.map(({ target, command }) => [target, command])).toEqual(
       move ? [[tag(destination), focusMethod]] : [],
     );
     expect(focused).not.toHaveBeenCalled();
     expect(blurred).not.toHaveBeenCalled();
-    if (!reachedUnmappedKey) {
-      steps.push({ key, from: tag(source), to: tag(destination), command: commands[0] });
-    }
-    if (result && !unmapped) {
+    steps.push({ key, from: tag(source), to: tag(destination), command: commands[0] });
+    if (result) {
       expect(result.focus.map(({ type, tag }) => [type, tag])).toEqual(
         move
           ? [
@@ -345,14 +382,58 @@ test.each(cases)("mounted Android composite focus: $id", async (scenario) => {
     }
     expect(focused.mock.calls).toEqual(move ? [[destination]] : []);
     expect(blurred.mock.calls).toEqual(move ? [[source]] : []);
+    expect(focusCommands()).toEqual(commands);
     expect((host(destination).props as ViewProps).focusable).toBe(true);
+    if (scenario.endpoint) {
+      expect(listKeys).toHaveBeenCalledTimes(1);
+      expect(listKeys.mock.calls[0]![0].defaultPrevented).toBe(true);
+      expect(changed.mock.calls.map(([value]) => value)).toEqual(
+        scenario.endpoint.activateOnFocus && !scenario.endpoint.disabled
+          ? [items.indexOf(destination)]
+          : [],
+      );
+    }
     source = destination;
   }
   if (stored) expect(stored.steps).toHaveLength(steps.length);
   if (exchange && phase === "capture") {
     writeFileSync(
       join(exchange, `${scenario.id}-tree.json`),
-      JSON.stringify({ hosts, setupCommand, steps }),
+      JSON.stringify({
+        hosts,
+        scope: { tag: composite.tag, tags: compositeEndpointTags },
+        disabledTag: disabledItem ? tag(disabledItem) : undefined,
+        setupCommand,
+        steps,
+      }),
     );
   }
+});
+
+test("a Tabs.List with a View render override tracks only its current tabs", async () => {
+  const render = (showMiddle: boolean) =>
+    React.act(async () => {
+      fabric.renderer.render(
+        <Tabs.Root defaultValue={0}>
+          <Tabs.List data-testid="composite" render={<View />}>
+            <Tabs.Tab data-testid="first" value={0} />
+            <View testID="unrelated" focusable />
+            {showMiddle && <Tabs.Tab data-testid="middle" value={1} />}
+            <Tabs.Tab data-testid="last" value={2} />
+          </Tabs.List>
+        </Tabs.Root>,
+        root,
+        null,
+        true,
+      );
+    });
+  await render(true);
+  const scope = fabric.find(root, "composite")!;
+  const tags = () =>
+    (fabric.find(root, "composite")!.props as { compositeEndpointTags?: number[] })
+      .compositeEndpointTags;
+  expect(tags()).toEqual(phase === "legacy" ? undefined : items.map(tag));
+  await render(false);
+  expect(fabric.find(root, "composite")!.tag).toBe(scope.tag);
+  expect(tags()).toEqual(phase === "legacy" ? undefined : [tag("first"), tag("last")]);
 });

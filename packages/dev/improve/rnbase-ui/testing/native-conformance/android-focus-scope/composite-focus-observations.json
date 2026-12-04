@@ -26,7 +26,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 22
+              "target": 22,
+              "timestamp": 106
             }
           }
         ],
@@ -57,7 +58,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 24
+              "target": 24,
+              "timestamp": 107
             }
           }
         ]
@@ -90,7 +92,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 70
+              "target": 70,
+              "timestamp": 106
             }
           }
         ],
@@ -121,7 +124,290 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 72
+              "target": 72,
+              "timestamp": 107
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-end-automatic": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 134,
+        "payload": {
+          "target": 134
+        }
+      }
+    ],
+    "start": 134,
+    "steps": [
+      {
+        "before": 134,
+        "after": 138,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 134,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 134,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 134,
+              "timestamp": 106
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 134,
+            "payload": {
+              "target": 134
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 138,
+            "payload": {
+              "target": 138
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 138,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 138,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 138,
+              "timestamp": 106
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-end-disabled-automatic": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 156,
+        "payload": {
+          "target": 156
+        }
+      }
+    ],
+    "start": 156,
+    "focusWithoutRegistration": 156,
+    "steps": [
+      {
+        "before": 156,
+        "after": 160,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 156,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 156,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 156,
+              "timestamp": 106
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 156,
+            "payload": {
+              "target": 156
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 160,
+            "payload": {
+              "target": 160
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 160,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 160,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 160,
+              "timestamp": 106
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-end-disabled-manual": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 144,
+        "payload": {
+          "target": 144
+        }
+      }
+    ],
+    "start": 144,
+    "focusWithoutRegistration": 144,
+    "steps": [
+      {
+        "before": 144,
+        "after": 148,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 144,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 144,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 144,
+              "timestamp": 106
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 144,
+            "payload": {
+              "target": 144
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 148,
+            "payload": {
+              "target": 148
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 148,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 148,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 148,
+              "timestamp": 106
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-end-manual": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 124,
+        "payload": {
+          "target": 124
+        }
+      }
+    ],
+    "start": 124,
+    "steps": [
+      {
+        "before": 124,
+        "after": 128,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 124,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 124,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 124,
+              "timestamp": 106
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 124,
+            "payload": {
+              "target": 124
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 128,
+            "payload": {
+              "target": 128
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 128,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 128,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 128,
+              "timestamp": 106
             }
           }
         ]
@@ -154,7 +440,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowLeft",
-              "target": 2
+              "target": 2,
+              "timestamp": 106
             }
           }
         ],
@@ -170,7 +457,290 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowLeft",
-              "target": 2
+              "target": 2,
+              "timestamp": 106
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-home-automatic": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 94,
+        "payload": {
+          "target": 94
+        }
+      }
+    ],
+    "start": 94,
+    "steps": [
+      {
+        "before": 94,
+        "after": 90,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 94,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 94,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 94,
+              "timestamp": 106
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 94,
+            "payload": {
+              "target": 94
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 90,
+            "payload": {
+              "target": 90
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 90,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 90,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 90,
+              "timestamp": 106
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-home-disabled-automatic": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 116,
+        "payload": {
+          "target": 116
+        }
+      }
+    ],
+    "start": 116,
+    "focusWithoutRegistration": 116,
+    "steps": [
+      {
+        "before": 116,
+        "after": 112,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 116,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 116,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 116,
+              "timestamp": 106
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 116,
+            "payload": {
+              "target": 116
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 112,
+            "payload": {
+              "target": 112
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 112,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 112,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 112,
+              "timestamp": 106
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-home-disabled-manual": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 104,
+        "payload": {
+          "target": 104
+        }
+      }
+    ],
+    "start": 104,
+    "focusWithoutRegistration": 104,
+    "steps": [
+      {
+        "before": 104,
+        "after": 100,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 104,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 104,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 104,
+              "timestamp": 106
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 104,
+            "payload": {
+              "target": 104
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 100,
+            "payload": {
+              "target": 100
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 100,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 100,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 100,
+              "timestamp": 106
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-home-manual": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 84,
+        "payload": {
+          "target": 84
+        }
+      }
+    ],
+    "start": 84,
+    "steps": [
+      {
+        "before": 84,
+        "after": 80,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 84,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 84,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 84,
+              "timestamp": 106
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 84,
+            "payload": {
+              "target": 84
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 80,
+            "payload": {
+              "target": 80
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 80,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 80,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 80,
+              "timestamp": 106
             }
           }
         ]
@@ -203,7 +773,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 16
+              "target": 16,
+              "timestamp": 106
             }
           }
         ],
@@ -219,7 +790,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 16
+              "target": 16,
+              "timestamp": 106
             }
           }
         ]
@@ -252,7 +824,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 34
+              "target": 34,
+              "timestamp": 106
             }
           }
         ],
@@ -283,7 +856,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 38
+              "target": 38,
+              "timestamp": 107
             }
           }
         ]
@@ -302,7 +876,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowLeft",
-              "target": 38
+              "target": 38,
+              "timestamp": 107
             }
           }
         ],
@@ -333,7 +908,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowLeft",
-              "target": 34
+              "target": 34,
+              "timestamp": 108
             }
           }
         ]
@@ -366,7 +942,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowLeft",
-              "target": 60
+              "target": 60,
+              "timestamp": 106
             }
           }
         ],
@@ -397,7 +974,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowLeft",
-              "target": 64
+              "target": 64,
+              "timestamp": 107
             }
           }
         ]
@@ -416,7 +994,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 64
+              "target": 64,
+              "timestamp": 107
             }
           }
         ],
@@ -447,7 +1026,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 60
+              "target": 60,
+              "timestamp": 108
             }
           }
         ]
@@ -473,7 +1053,8 @@
           "metaKey": false,
           "altKey": false,
           "key": "Tab",
-          "target": 52
+          "target": 52,
+          "timestamp": 107
         }
       }
     ],
@@ -481,35 +1062,164 @@
     "steps": [
       {
         "before": 52,
-        "after": 52,
+        "after": 56,
         "down": [
           {
             "type": "topKeyDown",
             "tag": 52,
             "payload": {
               "shiftKey": false,
-              "code": "Unidentified",
+              "code": "End",
+              "focusedTag": 52,
               "ctrlKey": false,
+              "repeat": false,
               "metaKey": false,
               "altKey": false,
-              "key": "Unidentified",
-              "target": 52
+              "key": "End",
+              "target": 52,
+              "timestamp": 107
             }
           }
         ],
-        "focus": [],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 52,
+            "payload": {
+              "target": 52
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 56,
+            "payload": {
+              "target": 56
+            }
+          }
+        ],
         "up": [
           {
             "type": "topKeyUp",
-            "tag": 52,
+            "tag": 56,
             "payload": {
               "shiftKey": false,
-              "code": "Unidentified",
+              "code": "End",
+              "focusedTag": 56,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 56,
+              "timestamp": 107
+            }
+          }
+        ]
+      },
+      {
+        "before": 56,
+        "after": 54,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 56,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowLeft",
               "ctrlKey": false,
               "metaKey": false,
               "altKey": false,
-              "key": "Unidentified",
-              "target": 52
+              "key": "ArrowLeft",
+              "target": 56,
+              "timestamp": 108
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 56,
+            "payload": {
+              "target": 56
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 54,
+            "payload": {
+              "target": 54
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 54,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowLeft",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowLeft",
+              "target": 54,
+              "timestamp": 109
+            }
+          }
+        ]
+      },
+      {
+        "before": 54,
+        "after": 56,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 54,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 54,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 54,
+              "timestamp": 109
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 54,
+            "payload": {
+              "target": 54
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 56,
+            "payload": {
+              "target": 56
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 56,
+            "payload": {
+              "shiftKey": false,
+              "code": "End",
+              "focusedTag": 56,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "End",
+              "target": 56,
+              "timestamp": 109
             }
           }
         ]
@@ -535,7 +1245,8 @@
           "metaKey": false,
           "altKey": false,
           "key": "Tab",
-          "target": 44
+          "target": 44,
+          "timestamp": 107
         }
       }
     ],
@@ -555,7 +1266,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 44
+              "target": 44,
+              "timestamp": 107
             }
           }
         ],
@@ -586,7 +1298,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 46
+              "target": 46,
+              "timestamp": 108
             }
           }
         ]
@@ -605,7 +1318,8 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 46
+              "target": 46,
+              "timestamp": 108
             }
           }
         ],
@@ -636,34 +1350,376 @@
               "metaKey": false,
               "altKey": false,
               "key": "ArrowRight",
-              "target": 48
+              "target": 48,
+              "timestamp": 109
             }
           }
         ]
       },
       {
         "before": 48,
-        "after": 48,
+        "after": 44,
         "down": [
           {
             "type": "topKeyDown",
             "tag": 48,
             "payload": {
               "shiftKey": false,
-              "code": "Unidentified",
+              "code": "Home",
+              "focusedTag": 48,
               "ctrlKey": false,
+              "repeat": false,
               "metaKey": false,
               "altKey": false,
-              "key": "Unidentified",
-              "target": 48
+              "key": "Home",
+              "target": 48,
+              "timestamp": 109
             }
           }
         ],
-        "focus": [],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 48,
+            "payload": {
+              "target": 48
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 44,
+            "payload": {
+              "target": 44
+            }
+          }
+        ],
         "up": [
           {
             "type": "topKeyUp",
-            "tag": 48,
+            "tag": 44,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 44,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 44,
+              "timestamp": 109
+            }
+          }
+        ]
+      },
+      {
+        "before": 44,
+        "after": 46,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 44,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 44,
+              "timestamp": 110
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 44,
+            "payload": {
+              "target": 44
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 46,
+            "payload": {
+              "target": 46
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 46,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 46,
+              "timestamp": 111
+            }
+          }
+        ]
+      },
+      {
+        "before": 46,
+        "after": 44,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 46,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 46,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 46,
+              "timestamp": 111
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 46,
+            "payload": {
+              "target": 46
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 44,
+            "payload": {
+              "target": 44
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 44,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 44,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 44,
+              "timestamp": 111
+            }
+          }
+        ]
+      }
+    ],
+    "controls": {
+      "unmatchedRelease": [
+        {
+          "type": "topKeyUp",
+          "tag": 44,
+          "payload": {
+            "shiftKey": false,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 44,
+            "timestamp": 112
+          }
+        }
+      ],
+      "modified": [
+        {
+          "type": "topKeyDown",
+          "tag": 44,
+          "payload": {
+            "shiftKey": true,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 44,
+            "timestamp": 112
+          }
+        },
+        {
+          "type": "topKeyUp",
+          "tag": 44,
+          "payload": {
+            "shiftKey": true,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 44,
+            "timestamp": 112
+          }
+        }
+      ],
+      "softKeyboard": [
+        {
+          "type": "topKeyDown",
+          "tag": 44,
+          "payload": {
+            "shiftKey": false,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 44,
+            "timestamp": 112
+          }
+        },
+        {
+          "type": "topKeyUp",
+          "tag": 44,
+          "payload": {
+            "shiftKey": false,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 44,
+            "timestamp": 112
+          }
+        }
+      ],
+      "otherUnidentifiedKey": [
+        {
+          "type": "topKeyDown",
+          "tag": 44,
+          "payload": {
+            "shiftKey": false,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 44,
+            "timestamp": 112
+          }
+        },
+        {
+          "type": "topKeyUp",
+          "tag": 44,
+          "payload": {
+            "shiftKey": false,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 44,
+            "timestamp": 112
+          }
+        }
+      ],
+      "repeat": [
+        [
+          {
+            "type": "topKeyDown",
+            "tag": 44,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 44,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 44,
+              "timestamp": 112
+            }
+          }
+        ],
+        [
+          {
+            "type": "topKeyDown",
+            "tag": 44,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 44,
+              "ctrlKey": false,
+              "repeat": true,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 44,
+              "timestamp": 113
+            }
+          }
+        ],
+        [
+          {
+            "type": "topKeyUp",
+            "tag": 44,
+            "payload": {
+              "shiftKey": false,
+              "code": "Home",
+              "focusedTag": 44,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Home",
+              "target": 44,
+              "timestamp": 112
+            }
+          }
+        ]
+      ],
+      "unregisteredControl": [
+        {
+          "type": "topKeyDown",
+          "tag": 996,
+          "payload": {
+            "shiftKey": false,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 996,
+            "timestamp": 113
+          }
+        },
+        {
+          "type": "topKeyUp",
+          "tag": 996,
+          "payload": {
+            "shiftKey": false,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 996,
+            "timestamp": 113
+          }
+        }
+      ],
+      "editor": {
+        "start": 2,
+        "home": [
+          {
+            "type": "topKeyDown",
+            "tag": 998,
             "payload": {
               "shiftKey": false,
               "code": "Unidentified",
@@ -671,11 +1727,88 @@
               "metaKey": false,
               "altKey": false,
               "key": "Unidentified",
-              "target": 48
+              "target": 998,
+              "timestamp": 114
+            }
+          },
+          {
+            "type": "topKeyUp",
+            "tag": 998,
+            "payload": {
+              "shiftKey": false,
+              "code": "Unidentified",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Unidentified",
+              "target": 998,
+              "timestamp": 114
             }
           }
-        ]
-      }
-    ]
+        ],
+        "afterHome": 0,
+        "end": [
+          {
+            "type": "topKeyDown",
+            "tag": 998,
+            "payload": {
+              "shiftKey": false,
+              "code": "Unidentified",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Unidentified",
+              "target": 998,
+              "timestamp": 114
+            }
+          },
+          {
+            "type": "topKeyUp",
+            "tag": 998,
+            "payload": {
+              "shiftKey": false,
+              "code": "Unidentified",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Unidentified",
+              "target": 998,
+              "timestamp": 114
+            }
+          }
+        ],
+        "afterEnd": 5
+      },
+      "removedRegistration": [
+        {
+          "type": "topKeyDown",
+          "tag": 44,
+          "payload": {
+            "shiftKey": false,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 44,
+            "timestamp": 115
+          }
+        },
+        {
+          "type": "topKeyUp",
+          "tag": 44,
+          "payload": {
+            "shiftKey": false,
+            "code": "Unidentified",
+            "ctrlKey": false,
+            "metaKey": false,
+            "altKey": false,
+            "key": "Unidentified",
+            "target": 44,
+            "timestamp": 115
+          }
+        }
+      ]
+    }
   }
 }

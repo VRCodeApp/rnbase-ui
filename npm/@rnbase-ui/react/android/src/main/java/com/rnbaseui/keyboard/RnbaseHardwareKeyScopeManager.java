@@ -30,6 +30,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setInputTag(tag);
   }
 
+  @ReactProp(name = "compositeEndpointTags")
+  public void setCompositeEndpointTags(ReactViewGroup view, ReadableArray tags) {
+    ((RnbaseHardwareKeyScope) view).setCompositeEndpointTags(tags);
+  }
+
   @ReactProp(name = "menuBindings")
   public void setMenuBindings(ReactViewGroup view, ReadableArray targets) {
     ((RnbaseHardwareKeyScope) view).setMenuBindings(targets);
