@@ -28,7 +28,9 @@ export default definePatch({
       `
 import { useNativeValueForm } from '../../slider/root/useNativeValueForm.native';
 import { REQUIRED_CONSTRAINT, useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
-import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, useNativeSelectOpenMethod, useSettledNativeSelectHighlight } from '../utils/nativeSelect.native';`,
+import { focusNativeHardwareMenuTarget, NativePopupViewFocusContext } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
+import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, selectHighlightReason, selectPopupContains, useNativeSelectOpenMethod, useSettledNativeSelectHighlight } from '../utils/nativeSelect.native';`,
     );
     edits.push(from("../../utils/getHighlightReason").replace(""));
     // SelectTrigger owns the opening pointer and its release, including drag selection.
@@ -37,7 +39,10 @@ import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, 
     edits.push({
       startPos: popupRoot.range().start.index,
       endPos: popupRoot.range().start.index,
-      insertedText: "const popupActionsRef = React.useRef<SelectRootActions>(null);\n  ",
+      insertedText: `const popupActionsRef = React.useRef<SelectRootActions>(null);
+  const focusPopupView = React.useContext(NativePopupViewFocusContext);
+  const focusScope = React.useContext(NativeOverlayFocusContext);
+  `,
     });
     edits.push(
       one(
@@ -119,7 +124,16 @@ import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, 
     );
     after(
       pair("focusItemOnHover", "highlightItemOnHover"),
-      ",\n    closeOnTab: true,\n    deferInitialNavigation: filterable && !navigateFromSelected,\n    focusOnPointerLeave: filterable ? undefined : () => popupRef.current?.focus()",
+      `,\n    closeOnTab: true,
+    deferInitialNavigation: filterable && !navigateFromSelected,
+    focusOnPointerLeave: filterable ? undefined : () => {
+      const focused = getNativeFocusTarget(focusScope?.current.focused);
+      if (focused && !selectPopupContains(store, focused)) return;
+      const popup = popupRef.current;
+      const viewport = store.select('listElement') ?? popup;
+      if (viewport && (focusPopupView?.(viewport) || focusNativeHardwareMenuTarget(viewport))) return;
+      popup?.focus();
+    }`,
     );
     replace(
       "const openTriggerProps = React.useMemo($FN, $DEPS);",

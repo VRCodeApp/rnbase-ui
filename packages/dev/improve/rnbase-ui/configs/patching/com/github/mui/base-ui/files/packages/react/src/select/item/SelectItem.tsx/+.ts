@@ -17,6 +17,7 @@ import { removeItem } from '../../internals/itemEquality';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { mergeProps } from '../../merge-props';
 import { useNativePopupClosePressProps } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
+import { Platform } from 'react-native';
 import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemRef, moveNativeSelectMouse, releaseNativeSelectMouseItem, resetNativeSelectMouse, suppressNativeSelectOpeningPress } from '../utils/nativeSelect.native';`,
     );
     const collection = find("const listItem = useCompositeListItem($PARAMS);");
@@ -26,6 +27,7 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
       disabled,
       `
   const closePressProps = useNativePopupClosePressProps(true);
+  const mouseRelease = React.useRef<PointerEvent | null>(null);
   const open = store.useState('open');
   const id = resolveRenderedId(componentProps, componentProps.id);
   const metadata = React.useMemo(() => ({ value: itemValue, disabled }), [itemValue, disabled]);
@@ -45,7 +47,7 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
     replace("function resetDragMovement() { $$$BODY }");
     replace(
       "[itemProps, defaultProps, elementProps, getButtonProps]",
-      "[itemProps, defaultProps, closePressProps, elementProps, open ? undefined : { focusable: false }, getItemButtonProps]",
+      "[itemInteraction, defaultProps, closePressProps, elementProps, open ? undefined : { focusable: false }, getItemButtonProps]",
     );
     replace(
       "if (selectDisabled || readOnly) { return; }",
@@ -71,6 +73,7 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
       commitSelection(event.nativeEvent);
     },
     onPointerDown() {
+      mouseRelease.current = null;
       resetNativeSelectMouse(store);
     },
     onPointerCancel(event) {
@@ -83,6 +86,9 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
       moveNativeSelectMouse(store, event);
     },
     onPointerUp(event) {
+      if (Platform.OS === 'android' && event.nativeEvent.pointerType === 'mouse') {
+        mouseRelease.current = event.nativeEvent;
+      }
       if (!releaseNativeSelectMouseItem(store, event, selected) || disabled) return;
       if (!store.context.filterable) event.currentTarget.focus();
       activateNativeSelectItem(event.currentTarget, event);
@@ -92,6 +98,21 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
     after(
       find("const defaultProps: HTMLProps = $OBJECT;"),
       `
+  const itemInteraction: HTMLProps = {
+    ...itemProps,
+    onPointerLeave(event) {
+      const release = mouseRelease.current;
+      mouseRelease.current = null;
+      const pointer = event.nativeEvent;
+      // RN can emit pointerleave from the same mouse-up even if the hit target did not change.
+      if (release && pointer.pointerType === 'mouse' && pointer.buttons === 0 &&
+          pointer.button === release.button && Number.isFinite(pointer.timeStamp) &&
+          pointer.pointerId === release.pointerId && pointer.timeStamp === release.timeStamp &&
+          pointer.clientX === release.clientX && pointer.clientY === release.clientY &&
+          pointer.target === release.target) return;
+      itemProps.onPointerLeave?.(event);
+    },
+  };
   const itemRef = useNativeSelectItemRef(id, disabled, (event) => {
     const handlers = getButtonProps(mergeProps(defaultProps, closePressProps, elementProps)) as HTMLProps & {
       onPress?: (event: React.SyntheticEvent) => void;

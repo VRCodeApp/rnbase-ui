@@ -9,7 +9,8 @@ export default definePatch({
       from("react"),
       `
 import { useNativeSelectScroll } from '../utils/useNativeSelectScroll.native';
-import { resolveRenderedId } from '../../internals/resolveRenderedId';`,
+import { resolveRenderedId } from '../../internals/resolveRenderedId';
+import { useNativeSelectListKeyDown } from '../utils/nativeSelect.native';`,
     );
     replace("const { alignItemWithTriggerActive } = useSelectPositionerContext();");
     replace("const hasScrollArrows = store.useState('hasScrollArrows');");
@@ -20,6 +21,7 @@ import { resolveRenderedId } from '../../internals/resolveRenderedId';`,
   const listId = resolveRenderedId(componentProps, id ? \`\${id}-list\` : undefined);
   const setListId = store.useStateSetter('listId');
   const scroll = useNativeSelectScroll(store, "list", true);
+  useNativeSelectListKeyDown(store, elementProps.onKeyDown);
   const listRef = React.useCallback((node: HTMLDivElement | null) => {
     scroll.ref(node);
     setListId(node ? listId : undefined);

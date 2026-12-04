@@ -85,6 +85,7 @@
     "#select-autofill-events": "./android-select-autofill/select-autofill-events.json",
     "#select-followup-catalog": "./select-followup-catalog.cjs",
     "#select-focus-observations": "./android-focus-scope/select-focus-observations.json",
+    "#select-hover-focus-observations": "./android-focus-scope/select-hover-focus-observations.json",
     "#select-keyboard-source": "./select-keyboard-source.cjs",
     "#select-scroll-fixture": "./select-scroll-fixture.jsx",
     "#select-scroll-source": "./select-scroll-source.cjs",

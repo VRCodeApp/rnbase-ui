@@ -2,6 +2,10 @@ const { touchScrollLockTitles } = require("#collection-gaps");
 const ts = require("typescript-js");
 const { callName, findAll } = require("#upstream");
 const selectFocusEvidence = require("#select-focus-observations");
+const selectHoverFocusEvidence = require("#select-hover-focus-observations");
+const selectHoverResiduals = new Map(
+  selectHoverFocusEvidence.cases.map(({ id, remaining }) => [id, remaining]),
+);
 
 const popupPath = "select/popup/SelectPopup.test.tsx";
 const triggerPath = "select/trigger/SelectTrigger.test.tsx";
@@ -369,7 +373,11 @@ const labelFocus =
   "Checks the native label association and the trigger focus request. HTML label default activation and physical focus remain unverified.";
 
 const behaviorResiduals = [
-  ...selectFocusEvidence.cases.map(({ file, title, remaining }) => ({ file, title, remaining })),
+  ...selectFocusEvidence.cases.map(({ id, file, title, remaining }) => ({
+    file,
+    title,
+    remaining: selectHoverResiduals.get(id) ?? remaining,
+  })),
   ...residual(
     rootPath,
     touchScrollLock,

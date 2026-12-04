@@ -1,0 +1,1100 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blobs": {
+      "src/select/item/SelectItem.test.tsx": "3bcdfc7e2ed24603bcf7c0483a51d84967b2e506",
+      "src/select/popup/SelectPopup.test.tsx": "0ad1a03ba2be971aaf267e53d2ec513c789966e6",
+      "src/select/root/SelectRoot.test.tsx": "0f650c8a62c8bffc46c9dff288a28e0feec0c3a6",
+      "src/select/trigger/SelectTrigger.test.tsx": "cd58c74953b9fcb1297354411dfead995931e251"
+    }
+  },
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "pristineSource": "4ec89a67",
+    "pristineReact": "8c89b19623bea939e7466e2fc2a746933a1ebc4f363f3503b243ea8a4ebb1260",
+    "candidateReact": "04e274c28289d76f1cc80b2591c4325b618df1bf8047807d2f63c50b78870580",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "changedNativeRuntimeModules": [
+      "dist/native/select/item/SelectItem.native.js",
+      "dist/native/select/list/SelectList.native.js",
+      "dist/native/select/popup/SelectPopup.native.js",
+      "dist/native/select/root/SelectRoot.native.js",
+      "dist/native/select/utils/nativeSelect.native.js",
+      "dist/native/utils/popups/focus/FloatingFocusManager.native.js"
+    ]
+  },
+  "cases": [
+    {
+      "id": "root-6198",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 6198,
+      "title": "<Select.Root /> › prop: multiple › keeps the active index on a deselected item in multiple mode",
+      "remaining": "Two stock Android mouse clicks each request [a, b] with controlled value [a] and preserve the highlight on b. The same-release pointer leave is observed on the second click. A genuine exit clears the highlight in the fresh-hover control. Installed Fabric transport, iOS, and browser pointer behavior remain open.",
+      "pristine": {
+        "steps": [
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-down",
+            "target": "trigger",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-up",
+            "target": "trigger",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [
+              ["focus", "a"],
+              ["focusPopupView", "a"]
+            ],
+            "events": [
+              {
+                "target": "trigger",
+                "type": "topPointerUp",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 165,
+                "clientX": 120,
+                "clientY": 24
+              },
+              {
+                "target": "trigger",
+                "type": "topClick",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 165,
+                "clientX": 120,
+                "clientY": 24
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "b",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-down",
+            "target": "b",
+            "focusBeforeInput": "b",
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [["focus", "b"]],
+            "events": []
+          },
+          {
+            "input": "mouse-up",
+            "target": "b",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "b",
+                "type": "topPointerUp",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 167,
+                "clientX": 120,
+                "clientY": 312
+              },
+              {
+                "target": "b",
+                "type": "topClick",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 167,
+                "clientX": 120,
+                "clientY": 312
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-down",
+            "target": "b",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-up",
+            "target": "b",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": [],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "b",
+                "type": "topPointerUp",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 167,
+                "clientX": 120,
+                "clientY": 312
+              },
+              {
+                "target": "b",
+                "type": "topPointerLeave",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 167,
+                "clientX": 120,
+                "clientY": 312
+              },
+              {
+                "target": "b",
+                "type": "topClick",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 167,
+                "clientX": 120,
+                "clientY": 312
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": [],
+            "focusCommands": [["focus", "popup"]],
+            "rejected": ["Unsupported command focus received by ReactScrollViewManager."],
+            "events": []
+          }
+        ],
+        "highlights": [
+          ["a", "none", 0],
+          ["b", "pointer", 1],
+          [null, "pointer", -1]
+        ],
+        "values": [
+          [["a", "b"], "item-press"],
+          [["a", "b"], "item-press"]
+        ],
+        "opens": [[true, "trigger-press"]]
+      },
+      "candidate": {
+        "steps": [
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-down",
+            "target": "trigger",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-up",
+            "target": "trigger",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [
+              ["focus", "a"],
+              ["focusPopupView", "a"]
+            ],
+            "events": [
+              {
+                "target": "trigger",
+                "type": "topPointerUp",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 394,
+                "clientX": 120,
+                "clientY": 24
+              },
+              {
+                "target": "trigger",
+                "type": "topClick",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 394,
+                "clientX": 120,
+                "clientY": 24
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "b",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-down",
+            "target": "b",
+            "focusBeforeInput": "b",
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [["focus", "b"]],
+            "events": []
+          },
+          {
+            "input": "mouse-up",
+            "target": "b",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "b",
+                "type": "topPointerUp",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 396,
+                "clientX": 120,
+                "clientY": 312
+              },
+              {
+                "target": "b",
+                "type": "topClick",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 396,
+                "clientX": 120,
+                "clientY": 312
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-down",
+            "target": "b",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "mouse-up",
+            "target": "b",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "b",
+                "type": "topPointerUp",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 396,
+                "clientX": 120,
+                "clientY": 312
+              },
+              {
+                "target": "b",
+                "type": "topPointerLeave",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 396,
+                "clientX": 120,
+                "clientY": 312
+              },
+              {
+                "target": "b",
+                "type": "topClick",
+                "pointerType": "mouse",
+                "button": 0,
+                "pointerId": 0,
+                "timestamp": 396,
+                "clientX": 120,
+                "clientY": 312
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          }
+        ],
+        "highlights": [
+          ["a", "none", 0],
+          ["b", "pointer", 1]
+        ],
+        "values": [
+          [["a", "b"], "item-press"],
+          [["a", "b"], "item-press"]
+        ],
+        "opens": [[true, "trigger-press"]]
+      }
+    },
+    {
+      "id": "root-7019",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 7019,
+      "title": "<Select.Root /> › prop: onItemHighlighted › reports the highlighted value and index with the reason for each change",
+      "remaining": "After ArrowDown focuses a and b, mouse hover focuses c and mouse exit clears the highlight and returns input focus to the popup. The viewport receives ArrowUp once and focuses c with reason keyboard. Escape closes and clears the highlight. Installed Fabric transport and iOS remain open.",
+      "pristine": {
+        "steps": [
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "focus",
+            "target": "trigger",
+            "focusBeforeInput": null,
+            "focusAfterInput": "trigger",
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "ArrowDown",
+            "focusBeforeInput": "trigger",
+            "focusAfterInput": "outside",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "trigger",
+                "type": "topKeyDown",
+                "key": "ArrowDown",
+                "timestamp": 176
+              }
+            ]
+          },
+          {
+            "input": "key-up",
+            "key": "ArrowDown",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [["focus", "a"]],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "ArrowDown",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "a",
+                "type": "topKeyDown",
+                "key": "ArrowDown",
+                "timestamp": 178
+              }
+            ]
+          },
+          {
+            "input": "key-up",
+            "key": "ArrowDown",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [["focus", "b"]],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "c",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": ["c"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "c",
+            "highlight": ["c"],
+            "focusCommands": [["focus", "c"]],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "outside",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "c",
+            "highlight": [],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "c",
+                "type": "topPointerLeave",
+                "pointerType": "mouse",
+                "button": -1,
+                "pointerId": 0,
+                "timestamp": 180,
+                "clientX": 120,
+                "clientY": 72
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "c",
+            "highlight": [],
+            "focusCommands": [["focus", "popup"]],
+            "rejected": ["Unsupported command focus received by ReactScrollViewManager."],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "ArrowUp",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "c",
+                "type": "topKeyDown",
+                "key": "ArrowUp",
+                "timestamp": 180
+              }
+            ]
+          },
+          {
+            "input": "key-up",
+            "key": "ArrowUp",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [["focus", "b"]],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "Escape",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-up",
+            "key": "Escape",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": [],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "unlabelled host",
+                "type": "topHardwareKey",
+                "key": "Escape",
+                "focusedTarget": "b"
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "trigger",
+            "focusAfterInput": "trigger",
+            "highlight": [],
+            "focusCommands": [["focusMenuTarget", "trigger"]],
+            "events": []
+          }
+        ],
+        "highlights": [
+          ["a", "none", 0],
+          ["b", "keyboard", 1],
+          ["c", "pointer", 2],
+          [null, "pointer", -1],
+          ["b", "none", 1],
+          [null, "none", -1]
+        ],
+        "values": [],
+        "opens": [
+          [true, "list-navigation"],
+          [false, "escape-key"]
+        ]
+      },
+      "candidate": {
+        "steps": [
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "focus",
+            "target": "trigger",
+            "focusBeforeInput": null,
+            "focusAfterInput": "trigger",
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "ArrowDown",
+            "focusBeforeInput": "trigger",
+            "focusAfterInput": "outside",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "trigger",
+                "type": "topKeyDown",
+                "key": "ArrowDown",
+                "timestamp": 405
+              }
+            ]
+          },
+          {
+            "input": "key-up",
+            "key": "ArrowDown",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [["focus", "a"]],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "ArrowDown",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "a",
+                "type": "topKeyDown",
+                "key": "ArrowDown",
+                "timestamp": 407
+              }
+            ]
+          },
+          {
+            "input": "key-up",
+            "key": "ArrowDown",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [["focus", "b"]],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": ["b"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "c",
+            "focusBeforeInput": "b",
+            "focusAfterInput": "b",
+            "highlight": ["c"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "c",
+            "highlight": ["c"],
+            "focusCommands": [["focus", "c"]],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "outside",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "c",
+            "highlight": [],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "c",
+                "type": "topPointerLeave",
+                "pointerType": "mouse",
+                "button": -1,
+                "pointerId": 0,
+                "timestamp": 409,
+                "clientX": 120,
+                "clientY": 72
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "popup",
+            "focusAfterInput": "popup",
+            "highlight": [],
+            "focusCommands": [["focusPopupView", "popup"]],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "ArrowUp",
+            "focusBeforeInput": "popup",
+            "focusAfterInput": "popup",
+            "highlight": ["c"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "unlabelled host",
+                "type": "topHardwareKey",
+                "key": "ArrowUp",
+                "focusedTarget": "popup"
+              }
+            ]
+          },
+          {
+            "input": "key-up",
+            "key": "ArrowUp",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "c",
+            "highlight": ["c"],
+            "focusCommands": [["focus", "c"]],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "c",
+            "highlight": ["c"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "Escape",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "c",
+            "highlight": ["c"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-up",
+            "key": "Escape",
+            "focusBeforeInput": "c",
+            "focusAfterInput": "c",
+            "highlight": [],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "unlabelled host",
+                "type": "topHardwareKey",
+                "key": "Escape",
+                "focusedTarget": "c"
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "trigger",
+            "focusAfterInput": "trigger",
+            "highlight": [],
+            "focusCommands": [["focusMenuTarget", "trigger"]],
+            "events": []
+          }
+        ],
+        "highlights": [
+          ["a", "none", 0],
+          ["b", "keyboard", 1],
+          ["c", "pointer", 2],
+          [null, "pointer", -1],
+          ["c", "keyboard", 2],
+          [null, "none", -1]
+        ],
+        "values": [],
+        "opens": [
+          [true, "list-navigation"],
+          [false, "escape-key"]
+        ]
+      }
+    },
+    {
+      "id": "root-7195",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 7195,
+      "title": "<Select.Root /> › prop: highlightItemOnHover › does not remove highlight when mousing out of popup when disabled",
+      "remaining": "The default-open stock ScrollView takes input focus. Mouse hover leaves it there without highlighting a. One scoped ArrowDown highlights and focuses a, and a genuine exit preserves both. Installed Fabric transport and iOS remain open.",
+      "pristine": {
+        "steps": [
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": [],
+            "focusCommands": [["focus", "popup"]],
+            "rejected": ["Unsupported command focus received by ReactScrollViewManager."],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "a",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": null,
+            "focusAfterInput": null,
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "ArrowDown",
+            "focusBeforeInput": null,
+            "focusAfterInput": "trigger",
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-up",
+            "key": "ArrowDown",
+            "focusBeforeInput": "trigger",
+            "focusAfterInput": "trigger",
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "trigger",
+            "focusAfterInput": "trigger",
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "outside",
+            "focusBeforeInput": "trigger",
+            "focusAfterInput": "trigger",
+            "highlight": [],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "a",
+                "type": "topPointerLeave",
+                "pointerType": "mouse",
+                "button": -1,
+                "pointerId": 0,
+                "timestamp": 191,
+                "clientX": 120,
+                "clientY": 72
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "trigger",
+            "focusAfterInput": "trigger",
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          }
+        ],
+        "highlights": [],
+        "values": [],
+        "opens": [[false, "none"]]
+      },
+      "candidate": {
+        "steps": [
+          {
+            "input": "settle",
+            "focusBeforeInput": "popup",
+            "focusAfterInput": "popup",
+            "highlight": [],
+            "focusCommands": [["focusPopupView", "popup"]],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "a",
+            "focusBeforeInput": "popup",
+            "focusAfterInput": "popup",
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "popup",
+            "focusAfterInput": "popup",
+            "highlight": [],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "key-down",
+            "key": "ArrowDown",
+            "focusBeforeInput": "popup",
+            "focusAfterInput": "popup",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "unlabelled host",
+                "type": "topHardwareKey",
+                "key": "ArrowDown",
+                "focusedTarget": "popup"
+              }
+            ]
+          },
+          {
+            "input": "key-up",
+            "key": "ArrowDown",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [["focus", "a"]],
+            "events": []
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": []
+          },
+          {
+            "input": "hover",
+            "target": "outside",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": [
+              {
+                "target": "a",
+                "type": "topPointerLeave",
+                "pointerType": "mouse",
+                "button": -1,
+                "pointerId": 0,
+                "timestamp": 420,
+                "clientX": 120,
+                "clientY": 72
+              }
+            ]
+          },
+          {
+            "input": "settle",
+            "focusBeforeInput": "a",
+            "focusAfterInput": "a",
+            "highlight": ["a"],
+            "focusCommands": [],
+            "events": []
+          }
+        ],
+        "highlights": [["a", "keyboard", 0]],
+        "values": [],
+        "opens": []
+      }
+    }
+  ],
+  "controls": {
+    "control-outside-focus": {
+      "title": "mouse leave preserves a focused outside control",
+      "values": [],
+      "finalFocus": [],
+      "lastFocus": "outside",
+      "highlights": [
+        ["a", "none", 0],
+        ["b", "keyboard", 1],
+        ["c", "pointer", 2],
+        [null, "pointer", -1]
+      ]
+    },
+    "control-list-viewport": {
+      "title": "the explicit List handles viewport arrows before the popup",
+      "values": [],
+      "finalFocus": [],
+      "lastFocus": "a",
+      "highlights": [["a", "keyboard", 0]]
+    },
+    "control-refresh-hover": {
+      "title": "a fresh hover before each mouse press keeps the controlled row highlighted",
+      "values": [
+        [["a", "b"], "item-press"],
+        [["a", "b"], "item-press"]
+      ],
+      "finalFocus": [],
+      "lastFocus": "popup",
+      "highlights": [
+        ["a", "none", 0],
+        ["b", "pointer", 1],
+        [null, "pointer", -1]
+      ]
+    },
+    "control-withhold-focus": {
+      "title": "withholding Fabric focus commands leaves the opening trigger focused",
+      "values": [],
+      "finalFocus": [],
+      "lastFocus": "trigger",
+      "highlights": [["a", "none", 0]]
+    },
+    "control-pointer": {
+      "title": "a mouse item press reports mouse close type",
+      "values": [["a", "item-press"]],
+      "finalFocus": [["mouse"]],
+      "lastFocus": "trigger",
+      "highlights": [
+        ["a", "none", 0],
+        [null, "none", -1]
+      ]
+    },
+    "item-281": {
+      "title": "<Select.Item /> › should not select disabled item when Enter is pressed",
+      "values": [["one", "item-press"]],
+      "finalFocus": [],
+      "lastFocus": "trigger",
+      "highlights": [
+        ["one", "none", 0],
+        ["two", "keyboard", 1],
+        ["one", "keyboard", 0],
+        [null, "none", -1]
+      ]
+    },
+    "root-4533": {
+      "title": "<Select.Root /> › Field › prop: validationMode=onBlur",
+      "values": [["1", "item-press"]],
+      "finalFocus": [],
+      "lastFocus": "outside",
+      "highlights": [
+        ["1", "none", 0],
+        [null, "none", -1]
+      ]
+    }
+  }
+}

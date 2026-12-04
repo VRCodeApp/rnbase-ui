@@ -143,6 +143,8 @@ const cases = [
     "control-withhold-focus",
     "withholding Fabric focus commands leaves the opening trigger focused",
   ],
+  ["control-outside-focus", "mouse leave preserves a focused outside control"],
+  ["control-list-viewport", "the explicit List handles viewport arrows before the popup"],
   [
     "trigger-29",
     "<Select.Trigger /> › closes an aligned popup when focus lands on the trigger so it is not obscured",
@@ -190,6 +192,8 @@ const callbacks = () => ({
   value: jest.fn(),
   open: jest.fn(),
   toolbarKey: jest.fn(),
+  listKey: jest.fn<void, [React.KeyboardEvent]>(),
+  popupKey: jest.fn<void, [React.KeyboardEvent]>(),
   neighbor: jest.fn(),
   highlight: jest.fn(),
   validate: jest.fn(),
@@ -202,6 +206,9 @@ const callbacks = () => ({
 function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks> }) {
   const inToolbar = id === "popup-49";
   const boundary = id === "popup-96";
+  const listViewport = id === "control-list-viewport";
+  const hoverExit = id === "root-7019" || id === "control-outside-focus";
+  const hoverDisabled = id === "root-7195" || listViewport;
   const disabledItem = id === "item-220" || id === "item-281";
   const itemCase = id.startsWith("item-");
   const fieldFocus = id === "root-4247" || id === "root-4288";
@@ -221,7 +228,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
           ? ["1", "2"]
           : id === "trigger-72"
             ? ["a"]
-            : boundary || multiple || ["root-7019", "root-7195", "root-7419"].includes(id)
+            : boundary || multiple || hoverExit || hoverDisabled || id === "root-7419"
               ? ["a", "b", "c"]
               : ["a", "b"];
   const rows = values.map((value) => (
@@ -250,6 +257,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       <Select.Popup
         testID="popup"
         finalFocus={id === "popup-1734" || id === "control-pointer" ? calls.finalFocus : undefined}
+        onKeyDown={listViewport ? calls.popupKey : undefined}
       >
         {boundary ? (
           <>
@@ -258,6 +266,10 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
             </Pressable>
             <Select.List testID="list">{rows}</Select.List>
           </>
+        ) : listViewport ? (
+          <Select.List testID="list" onKeyDown={calls.listKey}>
+            {rows}
+          </Select.List>
         ) : (
           rows
         )}
@@ -273,12 +285,12 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
             ? "b"
             : undefined
       }
-      defaultOpen={id.startsWith("trigger-") || id === "root-7195"}
+      defaultOpen={id.startsWith("trigger-") || hoverDisabled}
       disabled={disabled}
       readOnly={id === "root-3202"}
       required={id === "root-4399"}
       modal={nested ? false : undefined}
-      highlightItemOnHover={id === "root-7195" ? false : undefined}
+      highlightItemOnHover={hoverDisabled ? false : undefined}
       {...(multiple
         ? { multiple: true, value: ["a"] }
         : id === "root-7419"
@@ -383,6 +395,8 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
           "root-3202",
           "root-7019",
           "root-7195",
+          "control-outside-focus",
+          "control-refresh-hover",
           "root-4247",
           "root-4288",
           "root-4533",
@@ -402,19 +416,24 @@ const selected = cases.filter(([id]) => filter.test(id));
 const knownResiduals: Record<string, string[]> = {
   "root-4247": ["popup-focus", "validation-on-entry", "focused-on-entry", "touched-on-entry"],
   "root-4288": ["popup-focus", "validation-on-entry", "focused-on-entry", "touched-on-entry"],
-  "root-6198": ["second-click-highlight"],
-  "root-7019": ["post-hover-highlight-sequence"],
-  "root-7195": [
-    "initial-popup-focus",
-    "first-option-focus",
-    "highlight-before-leave",
-    "highlight-after-leave",
-  ],
 };
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 type Node = NonNullable<ReturnType<typeof find>>;
-type NativeEvent = { tag: number; type: string; payload: { key?: string; pointerType?: string } };
+type NativeEvent = {
+  tag: number;
+  type: string;
+  payload: {
+    key?: string;
+    focusedTag?: number;
+    pointerType?: string;
+    button?: number;
+    pointerId?: number;
+    timestamp?: number;
+    clientX?: number;
+    clientY?: number;
+  };
+};
 type Frame = {
   focus: number;
   before: number;
@@ -584,7 +603,13 @@ afterEach(async () => {
         target: name(tag),
         type,
         key: payload.key,
+        focusedTarget: payload.focusedTag == null ? undefined : name(payload.focusedTag),
         pointerType: payload.pointerType,
+        button: payload.button,
+        pointerId: payload.pointerId,
+        timestamp: payload.timestamp,
+        clientX: payload.clientX,
+        clientY: payload.clientY,
       })),
       commands: nativeCommands.map(({ tag, name: command, args }) => ({
         target: name(tag),
@@ -605,8 +630,8 @@ afterEach(async () => {
   }
   async function click(testID: string) {
     await packet("mouse-down", testID);
-    await packet("mouse-up", testID);
-    return packet();
+    const release = await packet("mouse-up", testID);
+    return { ...(await packet()), release };
   }
   const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded;
   const highlighted = (value: string) =>
@@ -782,11 +807,21 @@ afterEach(async () => {
       await packet("hover", "b");
       for (let index = 0; index < 2; index++) {
         if (index === 1 && id === "control-refresh-hover") await packet("hover", "b");
-        await click("b");
-        check(
-          () => expect(highlighted("b")).toBe(true),
-          index === 1 && id === "root-6198" ? "second-click-highlight" : undefined,
+        const { release } = await click("b");
+        const rowEvents = release.events.filter(({ target }) => target === "b");
+        const pointerUp = rowEvents.find(({ type }) => type === "topPointerUp");
+        const leave = rowEvents.find(({ type }) => type === "topPointerLeave");
+        check(() =>
+          expect(rowEvents.filter(({ type }) => type === "topClick")).toEqual([
+            expect.objectContaining({ pointerType: "mouse" }),
+          ]),
         );
+        if (index === 1 && id === "root-6198") {
+          check(() => expect(leave).toEqual({ ...pointerUp, type: "topPointerLeave" }));
+        } else {
+          check(() => expect(leave).toBeUndefined());
+        }
+        check(() => expect(highlighted("b")).toBe(true));
         check(() => expect(calls.itemState.get("a")?.selected).toBe(true));
       }
       check(() =>
@@ -795,21 +830,65 @@ afterEach(async () => {
           ["a", "b"],
         ]),
       );
-    } else if (id === "root-7019") {
+      if (id === "control-refresh-hover") {
+        const left = await packet("hover", "outside");
+        check(() =>
+          expect(left.events).toContainEqual(
+            expect.objectContaining({
+              target: "b",
+              type: "topPointerLeave",
+              pointerType: "mouse",
+              button: -1,
+            }),
+          ),
+        );
+        await packet();
+        check(() => expect(highlighted("b")).toBe(false));
+      }
+    } else if (id === "root-7019" || id === "control-outside-focus") {
       expectFocus(await packet("focus", "trigger"), "trigger");
       expectFocus((await key("ArrowDown")).after, "a");
       expectFocus((await key("ArrowDown")).after, "b");
       await packet("hover", "c");
-      await packet();
+      expectFocus(await packet(), "c");
       check(() => expect(highlighted("c")).toBe(true));
-      await packet("hover", "outside");
-      await packet();
+      if (id === "control-outside-focus") {
+        expectFocus(await packet("focus", "outside"), "outside");
+      }
+      const left = await packet("hover", "outside");
+      check(() =>
+        expect(left.events).toContainEqual(
+          expect.objectContaining({
+            target: "c",
+            type: "topPointerLeave",
+            pointerType: "mouse",
+            button: -1,
+          }),
+        ),
+      );
+      const afterLeave = await packet();
       check(() => expect(highlighted("c")).toBe(false));
-      await key("ArrowUp");
-      await key("Escape");
-      check(() => expect(isOpen()).toBe(false));
-      check(
-        () =>
+      if (id === "control-outside-focus") {
+        expectFocus(afterLeave, "outside");
+        check(() => expect(afterLeave.commands).toEqual([]));
+      } else {
+        expectFocus(afterLeave, "popup");
+        const arrow = await key("ArrowUp");
+        expectFocus(arrow.down, "popup");
+        check(() =>
+          expect(arrow.down.events).toEqual([
+            expect.objectContaining({
+              type: "topHardwareKey",
+              key: "ArrowUp",
+              focusedTarget: "popup",
+            }),
+          ]),
+        );
+        expectFocus(arrow.up, "c");
+        expectFocus(arrow.after, "c");
+        await key("Escape");
+        check(() => expect(isOpen()).toBe(false));
+        check(() =>
           expect(
             calls.highlight.mock.calls.map(([value, details]) => [
               value,
@@ -824,16 +903,49 @@ afterEach(async () => {
             ["c", "keyboard", 2],
             [undefined, "none", -1],
           ]),
-        "post-hover-highlight-sequence",
-      );
+        );
+      }
     } else if (id === "root-7195") {
       await packet("hover", "a");
-      expectFocus(await packet(), "popup", "initial-popup-focus");
-      expectFocus((await key("ArrowDown")).after, "a", "first-option-focus");
-      check(() => expect(highlighted("a")).toBe(true), "highlight-before-leave");
-      await packet("hover", "outside");
-      await packet();
-      check(() => expect(highlighted("a")).toBe(true), "highlight-after-leave");
+      expectFocus(await packet(), "popup");
+      check(() => expect(calls.highlight).not.toHaveBeenCalled());
+      const arrow = await key("ArrowDown");
+      expectFocus(arrow.down, "popup");
+      expectFocus(arrow.up, "a");
+      expectFocus(arrow.after, "a");
+      check(() => expect(highlighted("a")).toBe(true));
+      const left = await packet("hover", "outside");
+      check(() =>
+        expect(left.events).toContainEqual(
+          expect.objectContaining({
+            target: "a",
+            type: "topPointerLeave",
+            pointerType: "mouse",
+            button: -1,
+          }),
+        ),
+      );
+      expectFocus(await packet(), "a");
+      check(() => expect(highlighted("a")).toBe(true));
+      check(() =>
+        expect(
+          calls.highlight.mock.calls.map(([value, details]) => [
+            value,
+            details.reason,
+            details.index,
+          ]),
+        ).toEqual([["a", "keyboard", 0]]),
+      );
+    } else if (id === "control-list-viewport") {
+      expectFocus(await packet(), "list");
+      calls.listKey.mockImplementationOnce((event) => event.preventDefault());
+      expectFocus((await key("ArrowDown")).after, "list");
+      check(() => expect(calls.popupKey).not.toHaveBeenCalled());
+      check(() => expect(calls.highlight).not.toHaveBeenCalled());
+      expectFocus((await key("ArrowDown")).after, "a");
+      check(() => expect(calls.listKey).toHaveBeenCalledTimes(2));
+      check(() => expect(calls.popupKey).toHaveBeenCalledTimes(1));
+      check(() => expect(highlighted("a")).toBe(true));
     } else if (id === "root-7419") {
       expectFocus(await packet("focus", "trigger"), "trigger");
       expectFocus((await key("ArrowUp")).after, "b");

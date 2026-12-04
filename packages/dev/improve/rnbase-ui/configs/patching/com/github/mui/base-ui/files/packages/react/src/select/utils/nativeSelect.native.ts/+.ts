@@ -297,6 +297,18 @@ export function suppressNativeSelectOpeningPress(store: SelectStore, event: Reac
 
 type TabHandler = React.KeyboardEventHandler<HTMLElement>;
 const tabOptions = new WeakMap<SelectStore, { defaultFocus: boolean; keyDown: TabHandler }>();
+const listKeyDown = new WeakMap<HTMLElement, TabHandler>();
+const viewportKeys = ["ArrowDown", "ArrowUp"] as const;
+
+export function useNativeSelectListKeyDown(store: SelectStore, onKeyDown?: TabHandler) {
+  const list = store.useState("listElement");
+  const deliver = useStableCallback(onKeyDown);
+  useIsoLayoutEffect(() => {
+    if (!list) return;
+    listKeyDown.set(list, deliver);
+    return () => { if (listKeyDown.get(list) === deliver) listKeyDown.delete(list); };
+  }, [deliver, list]);
+}
 
 export function useNativeSelectTabOptions(store: SelectStore, defaultFocus: boolean, onKeyDown?: TabHandler) {
   const keyDown = useStableCallback(onKeyDown);
@@ -313,17 +325,42 @@ export function useNativeSelectPortalKeyboard(store: SelectStore): NativePortalM
   const typing = store.useState("typing");
   const anchor = store.useState("triggerElement");
   const index = store.useState("activeIndex");
+  const list = store.useState("listElement");
+  const popup = store.useState("popupElement");
+  if (!hasNativeMenuTab || !open || store.context.filterable || !anchor) return undefined;
+  const viewport = Platform.OS === "android" ? list ?? popup : null;
+  const viewportTag = nativeHardwareMenuTag(viewport);
   const item = index == null ? null : store.context.listRef.current[index];
-  if (!hasNativeMenuTab || !open || store.context.filterable || !anchor || !item || selectItemDisabled(item)) return undefined;
-  const tag = nativeHardwareMenuTag(item);
+  const tag = item && !selectItemDisabled(item) ? nativeHardwareMenuTag(item) : null;
   const anchorTag = nativeHardwareMenuTag(anchor);
-  if (tag == null || anchorTag == null) return undefined;
+  if (anchorTag == null || (tag == null && viewportTag == null)) return undefined;
   return {
-    targets: [{ element: item, tag, keys: typing ? ["Tab", "Home", "End", " "] : ["Tab", "Home", "End"] }],
-    tabAnchor: { tag: anchorTag, backwardOnly: false },
+    targets: [
+      ...(viewport && viewportTag != null ? [{ element: viewport, tag: viewportTag, keys: viewportKeys }] : []),
+      ...(item && tag != null ? [{
+        element: item,
+        tag,
+        keys: typing ? ["Tab", "Home", "End", " "] as const : ["Tab", "Home", "End"] as const,
+      }] : []),
+    ],
+    tabAnchor: tag == null ? undefined : { tag: anchorTag, backwardOnly: false },
     onKeyDown(event, focusedTag) {
-      if (focusedTag !== tag) return event;
       const options = tabOptions.get(store);
+      if (viewport && popup && focusedTag === viewportTag &&
+          (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        // The ScrollView can move Android input focus before JS runs. Route the key
+        // from the viewport once through the public handlers and list navigation.
+        const delivered = nativeKeyboardEvent(event, event.key, viewport, viewport);
+        listKeyDown.get(viewport)?.(delivered);
+        if (isNativeEventPrevented(delivered) || delivered.isPropagationStopped()) return null;
+        const popupEvent = nativeKeyboardEvent(delivered, event.key, viewport, popup);
+        options?.keyDown(popupEvent);
+        if (!isNativeEventPrevented(popupEvent) && !popupEvent.isPropagationStopped()) {
+          store.state.popupProps.onKeyDown?.(popupEvent);
+        }
+        return null;
+      }
+      if (focusedTag !== tag || !item) return event;
       if (event.key === "Home" || event.key === "End" || event.key === " ") {
         // RN's generic Android key event loses MOVE_HOME and MOVE_END. Deliver the scoped
         // event through the ordinary key handlers. While typing, the scope also keeps the

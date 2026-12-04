@@ -397,6 +397,7 @@ export type FloatingFocusManagerProps = Omit<
   initialFocus?: NativeOverlayFocus | undefined;
   initialFocusCandidates?: ReadonlySet<NativeFocusTarget> | undefined;
   selectInitiallyOpenFocus?: boolean | undefined;
+  initialFocusViaScope?: boolean | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
   hiddenFocusPopup?: HTMLElement | null | undefined;
   restoreOnUnmount?: boolean | undefined;
@@ -563,6 +564,7 @@ function useNativeFocusBoundary(
   initialFocus,
   initialFocusCandidates,
   selectInitiallyOpenFocus = false,
+  initialFocusViaScope = false,
   returnFocus,
   restoreFocus,
   hiddenFocusPopup,
@@ -697,7 +699,7 @@ const runInitialFocus = useStableCallback(() => {
       const keyboardFocused = (!owner || owner === store) && (
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
         focusNativeDialogTarget(store, target as HTMLElement, popup) ||
-        (type === "mouse" && focusPopupView?.(target as HTMLElement))
+        ((type === "mouse" || initialFocusViaScope) && focusPopupView?.(target as HTMLElement))
       );
       focusNativeOverlayTarget(target, keyboardFocused || target === element);
     }
