@@ -876,6 +876,22 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
       "passes the same state object while nothing it holds changes",
     ]);
   }
+  const collisionDefault = ["Popover", "PreviewCard", "Tooltip"].includes(part)
+    ? "popup"
+    : "dropdown";
+  addCases(
+    {
+      ...registration,
+      resolveFixtureTitle: (title) => title.replace("$defaultCollisionAvoidance", collisionDefault),
+      remaining:
+        "The original side assertions use a mounted native Positioner with the anchor and popup measured against the window. Browser viewport units and layout, and device paint remain open.",
+    },
+    "Positioner conformance › prop: collisionAvoidance",
+    [
+      "uses the $defaultCollisionAvoidance default when the prop is not set",
+      "uses the prop over the default",
+    ],
+  );
   const placement = {
     ...registration,
     remaining:

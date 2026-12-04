@@ -1,6 +1,6 @@
 const { join } = require("node:path");
 const React = require("react");
-const { Image, Pressable, StyleSheet, Text, TextInput, View } = require("react-native");
+const { Dimensions, Image, Pressable, StyleSheet, Text, TextInput, View } = require("react-native");
 const testing = require("@testing-library/react-native");
 const { act, fireEvent, waitFor } = testing;
 const ts = require("typescript-js");
@@ -1044,6 +1044,13 @@ function nativeMeasuredRect(node) {
   return { left };
 }
 
+// The shared fixture positions its wrapper relative to the window. Resolve its
+// percentage anchor and viewport-height popup in the same coordinate space.
+function windowHeightValue(value, unit) {
+  if (typeof value !== "string" || !value.endsWith(unit)) return value;
+  return (Dimensions.get("window").height * Number(value.slice(0, -unit.length))) / 100;
+}
+
 // Feed window coordinates through the public anchor and local size through the RN layout event.
 function positionerConfig(config) {
   let origin = { x: 0, y: 0 };
@@ -1052,9 +1059,13 @@ function positionerConfig(config) {
     ...config,
     createComponent(options) {
       const { width, height } = options.trigger.style;
-      size = { width: options.popup.style.width, height: options.popup.style.height };
+      size = {
+        width: options.popup.style.width,
+        height: windowHeightValue(options.popup.style.height, "vh"),
+      };
       return config.createComponent({
         ...options,
+        popup: { ...options.popup, style: { ...options.popup.style, ...size } },
         positioner: {
           ...options.positioner,
           disableAnchorTracking: true,
@@ -1064,7 +1075,10 @@ function positionerConfig(config) {
     },
     async render(element) {
       const style = element.type === View ? element.props.style : undefined;
-      origin = { x: style?.left ?? 0, y: style?.top ?? 0 };
+      origin = {
+        x: style?.left ?? 0,
+        y: windowHeightValue(style?.top ?? 0, "%"),
+      };
       const result = await render(element);
       await fireEvent.layout(nativeScreen.getByTestId("positioner"), { x: 0, y: 0, ...size });
       await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)));
