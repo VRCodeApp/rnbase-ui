@@ -46,7 +46,7 @@ async function layout(testID: string) {
 function expectFocusRequest(node: Node) {
   const host = nativePublicHost(node);
   // The preset shares its focus mock across Views. Check the calling host.
-  expect(jest.mocked(host.focus).mock.contexts.at(-1) === host).toBe(true);
+  expect(jest.spyOn(host, "focus").mock.contexts.at(-1) === host).toBe(true);
 }
 
 async function keyDown(target: Node, key: string) {
