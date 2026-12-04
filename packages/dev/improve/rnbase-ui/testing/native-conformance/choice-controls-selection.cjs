@@ -604,6 +604,9 @@ const nativeContracts = {
     "Android choice click delivery › keeps a nested radio press on the inner Pressable": 1,
   },
   [choiceModifier]: {
+    "Android choice modifier delivery › reports %s at mouse release on checkbox": 6,
+    "Android choice modifier delivery › reports %s at mouse release on switch": 6,
+    "Android choice modifier delivery › reports %s at mouse release on radio": 6,
     "Android choice modifier delivery › keeps finger and Space activation separate from mouse modifiers": 1,
     "Android choice modifier delivery › preserves choice cancellation and parent propagation on the original responder event": 1,
   },

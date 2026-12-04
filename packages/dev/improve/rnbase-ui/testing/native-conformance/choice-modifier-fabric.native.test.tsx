@@ -58,6 +58,13 @@ const live = receiptFile
 const offline = require("#android-choice-modifier-events") as Record<string, Trial>;
 const hosts: Record<string, { target: number; parent: number; descendant?: number }> = {};
 
+beforeAll(async () => {
+  // The first stock Pressable mount initializes Fabric's native view and responder modules.
+  await React.act(async () => fabric.renderer.render(<Checkbox.Root />, surface, null, true));
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+}, 180_000);
+
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
@@ -235,34 +242,41 @@ async function check(choice: Choice, mode: Mode, scenario: string, mask?: number
   expect(checked()).toHaveProperty("accessibilityState.checked", !prevented && !canceled);
 }
 
-async function checkMouseModifiers(choice: Choice) {
+async function checkMouseRelease(choice: Choice, scenario: string, mask: number) {
   for (const mode of ["default", "pointer"] as const) {
-    await check(choice, mode, "shift-held", 1);
-    await check(choice, mode, "shift-released", 0);
-    await check(choice, mode, "shift-pressed", 1);
-    await check(choice, mode, "plain", 0);
-    await check(choice, mode, "control", 2);
-    await check(choice, mode, "alt", 4);
-    await check(choice, mode, "meta", 8);
+    await check(choice, mode, scenario, mask);
   }
 }
 
 describe("<Checkbox.Root /> › interactions", () => {
   it("should report keyboard modifier event properties when calling onCheckedChange", () =>
-    checkMouseModifiers("checkbox"));
+    checkMouseRelease("checkbox", "shift-held", 1));
 });
 
 describe("<Switch.Root /> › prop: onCheckedChange", () => {
   it("should report keyboard modifier event properties when calling onCheckedChange", () =>
-    checkMouseModifiers("switch"));
+    checkMouseRelease("switch", "shift-held", 1));
 });
 
 describe("<RadioGroup /> › prop: onValueChange", () => {
   it("should report keyboard modifier event properties when calling onCheckedChange", () =>
-    checkMouseModifiers("radio"));
+    checkMouseRelease("radio", "shift-held", 1));
 });
 
 describe("Android choice modifier delivery", () => {
+  for (const choice of ["checkbox", "switch", "radio"] as const) {
+    it.each([
+      ["shift-released", 0],
+      ["shift-pressed", 1],
+      ["plain", 0],
+      ["control", 2],
+      ["alt", 4],
+      ["meta", 8],
+    ] as const)(`reports %s at mouse release on ${choice}`, (scenario, mask) =>
+      checkMouseRelease(choice, scenario, mask),
+    );
+  }
+
   it("keeps finger and Space activation separate from mouse modifiers", async () => {
     for (const mode of ["default", "pointer"] as const) {
       await check("checkbox", mode, "finger", -1);
