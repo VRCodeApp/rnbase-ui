@@ -919,6 +919,9 @@ const renderElementClassCases = [
   "EMPTY_OBJECT mutation safety › does not throw when className is provided with minimal props",
 ].map((title) => `useRenderElement › ${title}`);
 const compositeRoot = "internals/composite/root/CompositeRoot.test.tsx";
+const compositeEditorTitle =
+  "Composite › list › keeps native input behavior when the native target differs from the synthetic target";
+const compositeEditorSuite = "utility-composite-editor.native.test.tsx";
 const compositeList = "internals/composite/list/CompositeList.test.tsx";
 const compositeListServer =
   "<CompositeList /> › server-side rendering › hydrates a server-rendered list without a mismatch under Strict Mode";
@@ -1404,6 +1407,7 @@ const dedicatedCases = {
     ],
   },
   [compositeRoot]: {
+    [compositeEditorSuite]: [compositeEditorTitle],
     [compositeDisabledSuite]: [compositeAllowsDisabled],
     "utility-composite-mount-focus.native.test.tsx": [
       "Composite › tab stop › keeps the tab stop on an item focused $name",
@@ -1631,17 +1635,6 @@ const compositeListBrowserGaps = new Map(
   ].map(([title, reason]) => [`<CompositeList /> › prop: elementsRef › ${title}`, reason]),
 );
 
-const compositeRootGaps = new Map([
-  [
-    "Composite › list › keeps native input behavior when the native target differs from the synthetic target",
-    {
-      status: "browser-only",
-      reason:
-        "The fixture creates HTML focus and keyboard events with a retargeted composedPath and verifies setSelectionRange on a disconnected input. The native grid contract separately exercises the item caret guard.",
-    },
-  ],
-]);
-
 function utilityDisposition(file, title) {
   const swipe = swipeDismiss.utilityDisposition(file, title);
   if (swipe) return swipe;
@@ -1726,7 +1719,7 @@ function utilityDisposition(file, title) {
       : {};
   if (
     (path === compositeListIndex && title === compositeNativeDisabled) ||
-    (path === compositeRoot && title === compositeAllowsDisabled)
+    (path === compositeRoot && [compositeAllowsDisabled, compositeEditorTitle].includes(title))
   ) {
     return { ...classified, coverageScope: "native-internal", exactNativeTitles: true };
   }
@@ -1776,9 +1769,6 @@ function utilityDisposition(file, title) {
         reason: "Exercises HTML checkVisibility and computed CSS visibility.",
       };
     }
-  }
-  if (file === `src/${compositeRoot}` && compositeRootGaps.has(title)) {
-    return { ...classified, ...compositeRootGaps.get(title) };
   }
   if (file === `src/${useButton}` && (title === buttonFormSubmit || title === buttonFormReset)) {
     return classified;
@@ -1843,6 +1833,9 @@ function utilityDisposition(file, title) {
 }
 
 const nativeContracts = {
+  [compositeEditorSuite]: {
+    "leaves arrow keys with an unregistered stock editor inside a toolbar": 1,
+  },
   [buttonFormSuite]: {
     "lets consumers cancel composite keyboard activation and the submit action": 1,
     "restores the mounted uncontrolled text fields and preserves app-owned values": 1,
@@ -1889,6 +1882,13 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: `src/${compositeRoot}`,
+    line: 158,
+    title: compositeEditorTitle,
+    remaining:
+      "The Fabric renderer delivers a wrapper key with the mounted editor’s tag. The stock input requests full selection on focus, keeps ArrowRight at offset 1, and yields at offset 4. DOM composedPath on a disconnected input and platform delivery of the retargeted key remain open.",
+  },
   ...[
     "The iOS announcement request is queued when the native Text appears. The DOM word joiner and assistive-service delivery are outside the renderer replay.",
     "The Android status label skips a trailing empty Text child. DOM TreeWalker traversal and mutation of the nonempty text node are browser assertions.",

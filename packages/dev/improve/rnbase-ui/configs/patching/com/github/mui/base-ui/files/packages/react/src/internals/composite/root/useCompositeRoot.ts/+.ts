@@ -9,7 +9,8 @@ export default definePatch({
       );
       module.replace(
         "import from @base-ui/utils/useMergedRefs",
-        `import { getNativeHostDisabledState } from "../../../rn-host.native";
+        `import { findNodeHandle, TextInput } from "react-native";
+import { getNativeHostDisabledState } from "../../../rn-host.native";
 import { isNativeEventPrevented } from "../../nativeEventPrevented.native";
 
 import type { HTMLProps } from "../../types";
@@ -179,7 +180,26 @@ const relayKeyboardEvent = useStableCallback((event: React.KeyboardEvent) => {
       return;
     }
     const elements = elementsRef.current;
-    const fromTarget = elements.indexOf(event.target as HTMLElement);
+    const nativeTarget = (keyEvent as { target?: unknown }).target;
+    const source = nativeTarget && typeof nativeTarget === "object" ? nativeTarget : event.target;
+    let fromTarget = elements.indexOf(source as HTMLElement);
+    if (typeof nativeTarget === "number" && nativeTarget > 0) {
+      const tagOf = (element: HTMLElement | null) =>
+        element && findNodeHandle(element as unknown as React.Component);
+      if (fromTarget < 0 || tagOf(elements[fromTarget]) !== nativeTarget) {
+        // A key can be delivered on a wrapper while its payload identifies the editor.
+        const origin = elements.findIndex((element) => tagOf(element) === nativeTarget);
+        if (origin >= 0) {
+          fromTarget = origin;
+        } else {
+          const editor = TextInput.State.currentlyFocusedInput();
+          if (editor && findNodeHandle(editor) === nativeTarget) return;
+        }
+      }
+    }
+    if (fromTarget < 0 && source && typeof source === "object" && "setSelection" in source) {
+      return;
+    }
     const from = fromTarget >= 0 ? fromTarget : highlightedIndex;
     const eligible = elements.flatMap((element, index) =>
       canNavigate(element, index) ? [index] : [],
