@@ -1625,12 +1625,6 @@ for (const { file, titles, remaining } of [
   }
 }
 behaviorResiduals.push({
-  file: "src/navigation-menu/positioner/NavigationMenuPositioner.test.tsx",
-  title: navigationLayoutViewport,
-  remaining:
-    "Native measures placement using the window and an overlay keyboard. The literal browser useAnchorPositioning shift argument { rootBoundary: 'layoutViewport' } remains a browser assertion.",
-});
-behaviorResiduals.push({
   file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
   title: navigationRetainedVisibilitySizing,
   remaining:
@@ -1977,12 +1971,6 @@ behaviorResiduals.push(
     title: `<Popover.Root /> › popup tree membership › ${title}`,
     remaining:
       "The browser moves DOM focus to the Inside parent button before Escape. The native fixture dispatches Escape from that control and checks which overlay closes. OS focus placement remains unverified.",
-  })),
-  ...popoverOriginTitles.map((title) => ({
-    file: `src/${popoverGeometryFile}`,
-    title,
-    remaining:
-      "The renderer verifies the mounted View's transformOrigin. The iPhone simulator verifies all 19 placements by measuring the painted popup and two markers before and after scaling. Literal CSS --transform-origin serialization remains browser coverage, and Android paint is unverified.",
   })),
   {
     file: "src/drawer/root/DrawerRoot.test.tsx",

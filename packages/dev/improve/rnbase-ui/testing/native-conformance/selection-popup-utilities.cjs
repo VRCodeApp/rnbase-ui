@@ -311,6 +311,23 @@ const behaviorCases = {
       "../floating-root/FloatingRootStore": popupModule("floating-root/FloatingRootStore.js"),
     },
   },
+  [`${pathPrefix}inlineRect.test.ts`]: {
+    sourceEdits(source) {
+      const [createTrigger] = findAll(
+        source,
+        (node) => ts.isFunctionDeclaration(node) && node.name?.text === "createTrigger",
+      );
+      const [element] = calls(createTrigger, "document.createElement");
+      // The native virtual reference supplies the trigger identity explicitly.
+      return editHostInputs(source).map(([start, end, replacement]) => [
+        start,
+        end,
+        start === element.getStart() ? "({ get contextElement() { return this; } })" : replacement,
+      ]);
+    },
+    importReplacements: { "./inlineRect": popupModule("inlineRect.native.js") },
+    exactParameterTitles: (_node, title) => [title],
+  },
   [`${pathPrefix}event.test.ts`]: {
     // Jest already uses the Node environment, so platform.env.jsdom is false.
     omitSetup: ["vi.mock"],
@@ -351,42 +368,21 @@ const browserOnlySuites = {
     "Checks document Tab guards and browser focus traversal. Native portals use native focus and host ancestry.",
 };
 
-const inlineRectPath = "inlineRect.test.ts";
-const inlineFocusCase = "inlineRect › clears stored coords on focus";
-const measuredInlineCases = [
-  "creates inline middleware rects from the hovered line",
-  "uses the edge-aligned rect for left placements",
-  "uses the edge-aligned rect for right placements",
+const nativeInlineCases = [
+  "stores undefined when the trigger does not wrap",
+  "updates stored coords on mouse move while closed",
+  "does not update stored coords on mouse move while open",
+  "does not update stored coords on mouse enter while open",
+  "updates stored coords from a native mouse event while open",
+  "reuses the captured line index if client coordinates become stale",
+  "uses the fallback rect for disjoint two-line rects when coords miss",
+  "does not create inline rects when the reference does not wrap",
+  "does not run when the reference has no client rects",
+  "does not reset when the inline rect matches the current reference rect",
+  "ignores stored coords from a different element",
+  "accepts stored coords from a virtual reference context element",
+  "converts client-space inline rects through the positioning platform",
 ].map((title) => `inlineRect › ${title}`);
-
-const nativeInlineCases = {
-  "inlineRect › stores undefined when the trigger does not wrap":
-    "After a closed trigger becomes one measured line, a pointer move clears its previous sample. If the text wraps again before opening, the original enter at (5,25) anchors the popup to line 1. DOM rectangles and physical pointer and layout delivery remain open.",
-  "inlineRect › updates stored coords on mouse move while closed":
-    "A native pointer move to (5,25) while closed is retained and selects line 1 when the pending hover opens. DOM mouse-event storage and physical text hit testing remain unverified.",
-  "inlineRect › does not update stored coords on mouse move while open":
-    "A delivered RN pointer move to (5,25) preserves the stored point (1,1) and the open popup's line 0 anchor. DOM mouse-event dispatch remains outside this fixture.",
-  "inlineRect › does not update stored coords on mouse enter while open":
-    "A delivered RN pointer enter at (5,25) preserves the stored point (1,1) and the open popup's line 0 anchor. DOM mouse-event dispatch remains outside this fixture.",
-  "inlineRect › updates stored coords from a native mouse event while open":
-    "With the public popup open, the ordinary pointer move preserves line 0. Calling the same native setter used by the trigger with that event replaces its saved point with (5,25) and index 1 on the identical stock host. Browser MouseEvent and physical pointer delivery remain outside the renderer replay.",
-  "inlineRect › reuses the captured line index if client coordinates become stale":
-    "Captures line 0 at (100,5) on pointer entry. When the lines move down 100 points before the delayed open, the popup anchors at (80,100,40,10) and follows the same line on later layout. Physical text hit testing and the DOM middleware reset remain open.",
-  "inlineRect › uses the fallback rect for disjoint two-line rects when coords miss":
-    "The native anchor uses the combined (0,0,120,30) rectangle after a delivered (200,200) miss. The renderer chooses the event recipient and supplies the line metrics. DOM getClientRects, hardware hit testing and the middleware reset remain unverified.",
-  "inlineRect › does not create inline rects when the reference does not wrap":
-    "Single-line Text metrics use the measured native host, including an inset line that differs from the host. Adding a second line selects the inset anchor. The web middleware's empty result remains outside this fixture.",
-  "inlineRect › does not run when the reference has no client rects":
-    "Absent RN Text metrics leave the measured host as the native anchor without a viewport hit test. The DOM method-existence guard remains browser-only.",
-  "inlineRect › does not reset when the inline rect matches the current reference rect":
-    "Adding a matching line rect keeps the measured anchor stable without publishing another native placement. Changing its width publishes new geometry. The browser middleware's empty reset response remains outside this fixture.",
-  "inlineRect › ignores stored coords from a different element":
-    "Switching the open native popup to a second trigger ignores the first anchor's stored (100,5) and line 0. The second trigger supplies the (0,100,60,30) fallback. The middleware's DOM identity check remains outside this fixture.",
-  "inlineRect › accepts stored coords from a virtual reference context element":
-    "The public native Positioner uses the first virtual fragment at (80,0,40,10) after hovering its context trigger at (100,5). Moving the virtual lines preserves that index. A different mounted trigger uses the placement edge, and a single fragment uses the supplied bounding rectangle. The browser middleware reset and physical pointer hit testing remain unverified.",
-  "inlineRect › converts client-space inline rects through the positioning platform":
-    "Stock Text layout is supplied in RN-local coordinates. Measuring the trigger window at +500 vertically yields the same (140,800,40,30) anchor and native popup placement. The DOM virtual rect conversion callback and its call count remain browser-only.",
-};
 
 const safePolygonPath = "interactions/safePolygon.test.ts";
 const safePolygonCases = [
@@ -530,10 +526,6 @@ const dedicatedCases = {
   [`${pathPrefix}${registryPath}`]: {
     "private-popup-tree-registry.native.test.tsx": registryHostCases,
   },
-  [`${pathPrefix}${inlineRectPath}`]: {
-    "preview-card-geometry.native.test.tsx": [inlineFocusCase, ...measuredInlineCases],
-    "preview-card-inline-rect.native.test.tsx": Object.keys(nativeInlineCases),
-  },
   [`${pathPrefix}${safePolygonPath}`]: {
     "preview-card-hover-intent.native.test.tsx": measuredSafePolygonCases,
   },
@@ -578,18 +570,6 @@ const behaviorResiduals = [
       "The packed public Menu and Popover renderer cases exercise pointer opening, focus events, and the same popup host retained by the animation-completion path. Android JVM key dispatch on stock React hosts checks the following control holds actual focus during exit and after removal. The renderer supplies the resulting native focus event. Browser focus guards and CSS animation, installed Android Fabric delivery, iOS hardware traversal, and platform animation integration remain unverified.",
   },
   {
-    file: `src/${pathPrefix}${hidePath}`,
-    title: hideThresholds,
-    remaining:
-      "All five original overflow vectors run through the packed native positioning engine and its referenceHidden result. The original compares the two browser middleware results and asserts both detectOverflow calls and their reference context argument.",
-  },
-  {
-    file: `src/${pathPrefix}${hidePath}`,
-    title: hideUnmeasured,
-    remaining:
-      "With the original all-zero window measurement and four overflows of −1, the native positioner marks the missing host anchor hidden. An explicit virtual origin remains a valid point. The direct comparison of Floating UI React DOM hide with the upstream custom middleware remains browser-specific.",
-  },
-  {
     file: `src/${pathPrefix}${delayGroupPath}`,
     title: "FloatingDelayGroup › does not re-render unrelated consumers",
     remaining:
@@ -601,17 +581,6 @@ const behaviorResiduals = [
     remaining:
       "The packed registry queries mounted View and Pressable hosts. Where a Jest ref lacks contains(), the fixture supplies ancestry from the rendered host tree. Platform containment remains a separate assertion.",
   })),
-  ...measuredInlineCases.map((title) => ({
-    file: `src/${pathPrefix}${inlineRectPath}`,
-    title,
-    remaining:
-      "Native Preview Card invokes the same line-selection geometry and verifies measured placement. The browser Floating UI middleware reset and platform rect conversion are web-specific.",
-  })),
-  ...Object.entries(nativeInlineCases).map(([title, remaining]) => ({
-    file: `src/${pathPrefix}${inlineRectPath}`,
-    title,
-    remaining,
-  })),
   ...safePolygonCases.map(([title, remaining]) => ({
     file: `src/${pathPrefix}${safePolygonPath}`,
     title: `safePolygon › ${title}`,
@@ -622,6 +591,7 @@ const behaviorResiduals = [
 const hoverIntent = "Preview Card native hover intent";
 const nativeContracts = {
   "preview-card-inline-rect.native.test.tsx": {
+    ...Object.fromEntries(nativeInlineCases.map((title) => [title, 1])),
     "inlineRect › converts a root-relative pointer to window coordinates for a virtual reference": 1,
   },
   ...focusDismiss.nativeContracts,
@@ -730,18 +700,6 @@ function popupUtilityDisposition(file, title) {
   }
   if (Object.hasOwn(browserOnlySuites, path)) {
     return { status: "browser-only", reason: browserOnlySuites[path] };
-  }
-  if (path === inlineRectPath) {
-    if (title === inlineFocusCase || measuredInlineCases.includes(title)) {
-      return { coverageScope: "native-internal" };
-    }
-    if (Object.hasOwn(nativeInlineCases, title)) {
-      return {
-        coverageScope: "native-internal",
-        exactNativeTitles: true,
-        nativeTitleVariants: [title],
-      };
-    }
   }
   return undefined;
 }

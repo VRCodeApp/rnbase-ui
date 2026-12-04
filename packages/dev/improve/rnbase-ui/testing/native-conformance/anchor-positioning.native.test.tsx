@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { dirname, join } from "node:path";
+import { Dimensions, Keyboard, StyleSheet, Text, View } from "react-native";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { ContextMenu } from "@rnbase-ui/react/context-menu";
 import { PortalHost } from "@rnbase-ui/react/host";
@@ -8,6 +9,16 @@ import {
   useFloatingRootStore,
   type UseAnchorPositioningParameters,
 } from "@rnbase-ui/react/internals/useAnchorPositioning";
+import type { Middleware, MiddlewareState, SideObject } from "@floating-ui/core";
+
+const floatingCore: typeof import("@floating-ui/core") = require("@floating-ui/core");
+
+const { hide }: { hide: Middleware } = require(
+  join(
+    dirname(require.resolve("@rnbase-ui/react/package.json")),
+    "dist/native/utils/popups/positioning/hideMiddleware.js",
+  ),
+);
 
 const boundary = { x: 0, y: 0, width: 320, height: 300 };
 const origin = { x: 0, y: 0, width: 0, height: 0 };
@@ -122,6 +133,31 @@ const measuredOrigin = {
 } as const;
 const anchorVisibility = () => screen.getByTestId("anchor-visibility");
 
+function middlewareState(rect: typeof reference, overflow: SideObject) {
+  const floating = { x: 0, y: 0, width: 5, height: 5 };
+  const detectOverflow = jest.fn(async () => overflow);
+  const state: MiddlewareState = {
+    x: 0,
+    y: 0,
+    initialPlacement: "bottom",
+    placement: "bottom",
+    strategy: "absolute",
+    middlewareData: {},
+    elements: {
+      reference: measuredAnchor(rect.x, rect.y, rect.width, rect.height),
+      floating: measuredAnchor(0, 0, 5, 5),
+    },
+    rects: { reference: rect, floating },
+    platform: {
+      detectOverflow,
+      getElementRects: jest.fn(async () => ({ reference: rect, floating })),
+      getClippingRect: jest.fn(async () => rect),
+      getDimensions: jest.fn(async () => ({ width: 5, height: 5 })),
+    },
+  };
+  return { state, detectOverflow };
+}
+
 describe("hideMiddleware", () => {
   it.each([
     [{ top: 19, right: 9, bottom: 19, left: 9 }, false],
@@ -132,6 +168,15 @@ describe("hideMiddleware", () => {
   ] as const)(
     "matches Floating UI hide() for reference overflow %#",
     async (overflow, expected) => {
+      const { state, detectOverflow } = middlewareState(reference, overflow);
+      const floatingResult = await floatingCore.hide().fn(state);
+      const result = await hide.fn(state);
+      expect(result.data?.referenceHidden).toBe(floatingResult.data?.referenceHidden);
+      expect(result.data?.referenceHidden).toBe(expected);
+      expect(detectOverflow).toHaveBeenCalledTimes(2);
+      expect(detectOverflow).toHaveBeenNthCalledWith(1, state, { elementContext: "reference" });
+      expect(detectOverflow).toHaveBeenNthCalledWith(2, state, { elementContext: "reference" });
+
       await render(
         <Positioner
           side="bottom"
@@ -150,6 +195,10 @@ describe("hideMiddleware", () => {
   );
 
   it("treats an all-zero reference rect as hidden", async () => {
+    const { state } = middlewareState(origin, { top: -1, right: -1, bottom: -1, left: -1 });
+    expect((await floatingCore.hide().fn(state)).data?.referenceHidden).toBe(false);
+    expect((await hide.fn(state)).data?.referenceHidden).toBe(true);
+
     let rect = reference;
     const anchor = {
       measureInWindow: (receive: (x: number, y: number, w: number, h: number) => void) =>
@@ -235,8 +284,31 @@ function coverWindowWithKeyboard() {
     .mockReturnValue({ screenX: 0, screenY: 210, width: 320, height: 90 });
 }
 
+async function expectShiftOptions(shift?: PositionerProps["shift"]) {
+  const shiftCalls = jest.spyOn(floatingCore, "shift");
+  const { unmount } = await render(
+    <Positioner
+      anchor={centeredAnchor}
+      collisionBoundary="clipping-ancestors"
+      side="bottom"
+      align="center"
+      shift={shift}
+    />,
+  );
+  await resize(70, 40);
+  await waitFor(() => expect(shiftCalls).toHaveBeenCalled());
+  const { width, height } = Dimensions.get("window");
+  expect(shiftCalls.mock.calls[0]?.[0]).toMatchObject({
+    rootBoundary:
+      shift?.rootBoundary === "layoutViewport" ? { x: 0, y: 0, width, height } : undefined,
+    crossAxis: shift?.crossAxis ?? false,
+  });
+  await unmount();
+}
+
 describe("useAnchorPositioning", () => {
   it("uses the visual viewport for shift by default", async () => {
+    await expectShiftOptions();
     coverWindowWithKeyboard();
     await render(<Positioner {...shiftFixture} />);
     await resize(70, 40);
@@ -252,6 +324,7 @@ describe("useAnchorPositioning", () => {
       left: 245,
     },
   ])("uses the configured shift options (crossAxis $crossAxis)", async ({ shift, left }) => {
+    await expectShiftOptions(shift);
     coverWindowWithKeyboard();
     await render(<Positioner {...shiftFixture} shift={shift} />);
     await resize(70, 40);

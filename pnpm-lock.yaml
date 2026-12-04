@@ -2917,6 +2917,9 @@ importers:
       '@babel/runtime':
         specifier: ^7.29.16
         version: 7.29.16
+      '@floating-ui/core':
+        specifier: ^1.8.0
+        version: 1.8.0
       '@jest/globals':
         specifier: 29.7.0
         version: 29.7.0(supports-color@8.1.1)

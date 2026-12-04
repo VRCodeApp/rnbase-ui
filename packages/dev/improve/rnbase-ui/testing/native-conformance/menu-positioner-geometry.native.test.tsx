@@ -5,6 +5,15 @@ import { PortalHost } from "@rnbase-ui/react/host";
 import { Menu } from "@rnbase-ui/react/menu";
 import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { Dimensions, Keyboard, Pressable, Text, View } from "react-native";
+import { dirname, join } from "node:path";
+import { nativePublicHost } from "#overlay-fixture";
+
+const nativePositioning: typeof import("@rnbase-ui/react/internals/useAnchorPositioning") = require(
+  join(
+    dirname(require.resolve("@rnbase-ui/react/package.json")),
+    "dist/native/internals/useAnchorPositioning.native.js",
+  ),
+);
 
 type NativeView = ComponentRef<typeof View>;
 type AnchorProp = Menu.Positioner.Props["anchor"];
@@ -165,16 +174,24 @@ const measureParent = measureTrigger(parentAnchor);
 const measureCollisionTrigger = measureTrigger(collisionAnchor);
 const measureResizeTrigger = measureTrigger(resizeAnchor);
 
-function ResizingMenu({ filtered = false }: { filtered?: boolean }) {
+function ResizingMenu({
+  filtered = false,
+  measured = true,
+}: {
+  filtered?: boolean;
+  measured?: boolean;
+}) {
   const menu = (
     <Menu.Root open>
       <Menu.Trigger ref={measureResizeTrigger}>Actions</Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner
           testID="resizing"
-          side={filtered ? "right" : "bottom"}
-          align={filtered ? "start" : "center"}
-          collisionBoundary={bounds}
+          {...(measured && {
+            side: filtered ? "right" : "bottom",
+            align: filtered ? "start" : "center",
+            collisionBoundary: bounds,
+          })}
         >
           <Menu.Popup>{filtered && <Menu.Input aria-label="Filter" />}</Menu.Popup>
         </Menu.Positioner>
@@ -186,7 +203,10 @@ function ResizingMenu({ filtered = false }: { filtered?: boolean }) {
   );
 }
 
-function SubmenuApp({ collisionAvoidance }: Pick<Menu.Positioner.Props, "collisionAvoidance">) {
+function SubmenuApp({
+  collisionAvoidance,
+  measured = true,
+}: Pick<Menu.Positioner.Props, "collisionAvoidance"> & { measured?: boolean }) {
   return (
     <PortalHost>
       <Menu.Root open>
@@ -199,7 +219,7 @@ function SubmenuApp({ collisionAvoidance }: Pick<Menu.Positioner.Props, "collisi
                 <Menu.Portal>
                   <Menu.Positioner
                     testID="submenu-positioner"
-                    collisionBoundary={bounds}
+                    collisionBoundary={measured ? bounds : undefined}
                     collisionAvoidance={collisionAvoidance}
                   >
                     <Menu.Popup />
@@ -219,28 +239,32 @@ function ContextPlacement({
   nested = false,
   positionerProps,
 }: {
-  rect: Parameters<typeof installMeasurement>[1];
+  rect?: Parameters<typeof installMeasurement>[1];
   nested?: boolean;
   positionerProps?: ContextMenu.Positioner.Props;
 }) {
   const anchor = useRef<NativeView | null>(null);
   const attach = useCallback(
     (host: NativeView | null) => {
-      if (host) installMeasurement(host, rect);
+      if (host && rect) installMeasurement(host, rect);
       anchor.current = host;
     },
     [rect],
   );
   const popup = (
     <ContextMenu.Portal>
-      <ContextMenu.Positioner testID="context-positioner" anchor={anchor} {...positionerProps}>
+      <ContextMenu.Positioner
+        testID="context-positioner"
+        anchor={rect ? anchor : undefined}
+        {...positionerProps}
+      >
         <ContextMenu.Popup>Popup</ContextMenu.Popup>
       </ContextMenu.Positioner>
     </ContextMenu.Portal>
   );
   return (
     <PortalHost>
-      <View ref={attach} />
+      {rect && <View ref={attach} />}
       <ContextMenu.Root open>
         {nested ? <ContextMenu.SubmenuRoot defaultOpen>{popup}</ContextMenu.SubmenuRoot> : popup}
       </ContextMenu.Root>
@@ -277,8 +301,23 @@ function overlayKeyboard() {
 }
 
 describe("<Menu.Positioner />", () => {
+  let positioning: jest.SpiedFunction<typeof nativePositioning.useAnchorPositioning>;
+
+  beforeEach(() => {
+    positioning = jest.spyOn(nativePositioning, "useAnchorPositioning");
+  });
+
+  function lastCallFor(testID: string) {
+    const host = nativePublicHost(screen.getByTestId(testID, hidden));
+    return positioning.mock.calls
+      .filter(([options]) => options.interactionStore.select("positionerElement") === host)
+      .at(-1)?.[0];
+  }
+
   it("enables lazy flipping for a filter menu", async () => {
-    await render(<ResizingMenu filtered />);
+    const { rerender } = await render(<ResizingMenu filtered measured={false} />);
+    expect(positioning.mock.lastCall?.[0].lazyFlip).toBe("placement");
+    await rerender(<ResizingMenu filtered />);
     await layoutPositioner("resizing", 100, 100);
     await expectPlacement("resizing", "right", "end", 120, 170);
     await layoutPositioner("resizing", 100, 10);
@@ -287,23 +326,29 @@ describe("<Menu.Positioner />", () => {
 
   describe("collision avoidance", () => {
     it("uses the dropdown default for a context menu", async () => {
-      await render(
-        <PortalHost>
-          <ContextMenu.Root>
-            <ContextMenu.Trigger testID="surface">Area</ContextMenu.Trigger>
-            <ContextMenu.Portal keepMounted>
-              <ContextMenu.Positioner
-                testID="context-positioner"
-                side="right"
-                collisionBoundary={bounds}
-              >
-                <ContextMenu.Popup />
-              </ContextMenu.Positioner>
-            </ContextMenu.Portal>
-          </ContextMenu.Root>
-        </PortalHost>,
-      );
+      function App({ measured = false }) {
+        return (
+          <PortalHost>
+            <ContextMenu.Root>
+              <ContextMenu.Trigger testID="surface">Area</ContextMenu.Trigger>
+              <ContextMenu.Portal keepMounted>
+                <ContextMenu.Positioner
+                  testID="context-positioner"
+                  {...(measured && { side: "right", collisionBoundary: bounds })}
+                >
+                  <ContextMenu.Popup />
+                </ContextMenu.Positioner>
+              </ContextMenu.Portal>
+            </ContextMenu.Root>
+          </PortalHost>
+        );
+      }
+      const { rerender } = await render(<App />);
+      expect(lastCallFor("context-positioner")?.collisionAvoidance).toEqual({
+        fallbackAxisSide: "none",
+      });
       expect(screen.getByTestId("context-positioner", hidden)).toHaveProp("data-closed", "");
+      await rerender(<App measured />);
       await fireEvent(screen.getByTestId("surface"), "pointerDown", {
         nativeEvent: { pointerType: "mouse", button: 2, buttons: 2, clientX: 155, clientY: 60 },
         preventDefault() {},
@@ -319,33 +364,52 @@ describe("<Menu.Positioner />", () => {
     });
 
     it("uses the dropdown default for a menubar menu", async () => {
-      await render(
-        <PortalHost>
-          <Menubar orientation="vertical">
-            <Menu.Root open>
-              <Menu.Trigger ref={measureCollisionTrigger}>File</Menu.Trigger>
-              <Menu.Portal>
-                <Menu.Positioner testID="menubar-positioner" collisionBoundary={bounds}>
-                  <Menu.Popup />
-                </Menu.Positioner>
-              </Menu.Portal>
-            </Menu.Root>
-          </Menubar>
-        </PortalHost>,
-      );
+      function App({ vertical = false }) {
+        return (
+          <PortalHost>
+            <Menubar orientation={vertical ? "vertical" : undefined}>
+              <Menu.Root open>
+                <Menu.Trigger ref={measureCollisionTrigger}>File</Menu.Trigger>
+                <Menu.Portal>
+                  <Menu.Positioner
+                    testID="menubar-positioner"
+                    collisionBoundary={vertical ? bounds : undefined}
+                  >
+                    <Menu.Popup />
+                  </Menu.Positioner>
+                </Menu.Portal>
+              </Menu.Root>
+            </Menubar>
+          </PortalHost>
+        );
+      }
+      const { rerender } = await render(<App />);
+      expect(lastCallFor("menubar-positioner")?.collisionAvoidance).toEqual({
+        fallbackAxisSide: "none",
+      });
+      await rerender(<App vertical />);
       await layoutPositioner("menubar-positioner", 155, 48);
       await expectPlacement("menubar-positioner", "inline-end", "start", 180, 60);
     });
 
     it("uses the popup default for a submenu", async () => {
-      await render(<SubmenuApp />);
+      const { rerender } = await render(<SubmenuApp measured={false} />);
+      expect(lastCallFor("submenu-positioner")?.collisionAvoidance).toEqual({
+        fallbackAxisSide: "end",
+      });
+      await rerender(<SubmenuApp />);
       await layoutPositioner("parent-positioner", 200, 130);
       await layoutPositioner("submenu-positioner", 155, 48);
       await expectPlacement("submenu-positioner", "bottom", "start", 140, 80);
     });
 
     it("uses the collisionAvoidance prop over the default", async () => {
-      await render(<SubmenuApp collisionAvoidance={{ side: "none", align: "none" }} />);
+      const collisionAvoidance = { side: "none", align: "none" } as const;
+      const { rerender } = await render(
+        <SubmenuApp collisionAvoidance={collisionAvoidance} measured={false} />,
+      );
+      expect(lastCallFor("submenu-positioner")?.collisionAvoidance).toBe(collisionAvoidance);
+      await rerender(<SubmenuApp collisionAvoidance={collisionAvoidance} />);
       await layoutPositioner("parent-positioner", 200, 130);
       await layoutPositioner("submenu-positioner", 155, 48);
       await expectPlacement("submenu-positioner", "inline-end", "start", 180, 60);
@@ -353,7 +417,9 @@ describe("<Menu.Positioner />", () => {
   });
 
   it("leaves lazy flipping off for a plain menu", async () => {
-    await render(<ResizingMenu />);
+    const { rerender } = await render(<ResizingMenu measured={false} />);
+    expect(positioning.mock.lastCall?.[0].lazyFlip).toBe(false);
+    await rerender(<ResizingMenu />);
     await layoutPositioner("resizing", 100, 100);
     await expectPlacement("resizing", "top", "center", 60, 150);
     await layoutPositioner("resizing", 100, 10);
@@ -363,9 +429,12 @@ describe("<Menu.Positioner />", () => {
   describe("layout viewport", () => {
     it("uses the layout viewport for a root context menu", async () => {
       const { anchor, height, width } = overlayKeyboard();
-      const { rerender } = await render(
-        <ContextPlacement rect={anchor} positionerProps={{ side: "bottom" }} />,
-      );
+      const { rerender } = await render(<ContextPlacement />);
+      expect(positioning.mock.lastCall?.[0].shift).toEqual({
+        crossAxis: true,
+        rootBoundary: "layoutViewport",
+      });
+      await rerender(<ContextPlacement rect={anchor} positionerProps={{ side: "bottom" }} />);
       await layoutPositioner("context-positioner", 100, 80);
       await expectPlacement("context-positioner", "bottom", "start", 100, height - 85);
 
@@ -382,13 +451,21 @@ describe("<Menu.Positioner />", () => {
     });
 
     it("disables cross-axis shifting when side collision avoidance is flip", async () => {
-      await render(
+      const collisionAvoidance = { side: "flip" } as const;
+      const { rerender } = await render(
+        <ContextPlacement positionerProps={{ collisionAvoidance }} />,
+      );
+      expect(positioning.mock.lastCall?.[0].shift).toEqual({
+        crossAxis: false,
+        rootBoundary: "layoutViewport",
+      });
+      await rerender(
         <ContextPlacement
           rect={[100, 260, 20, 20]}
           positionerProps={{
             side: "bottom",
             collisionBoundary: bounds,
-            collisionAvoidance: { side: "flip" },
+            collisionAvoidance,
           }}
         />,
       );
@@ -397,16 +474,18 @@ describe("<Menu.Positioner />", () => {
     });
 
     it("preserves explicit context-menu placement and offsets", async () => {
-      await render(
+      const placement = {
+        side: "right",
+        align: "center",
+        sideOffset: 11,
+        alignOffset: 13,
+      } as const;
+      const { rerender } = await render(<ContextPlacement positionerProps={placement} />);
+      expect(positioning.mock.lastCall?.[0]).toMatchObject(placement);
+      await rerender(
         <ContextPlacement
           rect={[60, 100, 35, 20]}
-          positionerProps={{
-            side: "right",
-            align: "center",
-            sideOffset: 11,
-            alignOffset: 13,
-            collisionBoundary: bounds,
-          }}
+          positionerProps={{ ...placement, collisionBoundary: bounds }}
         />,
       );
       await layoutPositioner("context-positioner", 100, 40);
@@ -415,7 +494,12 @@ describe("<Menu.Positioner />", () => {
 
     it("uses the visual viewport for a context menu submenu", async () => {
       const { anchor, height } = overlayKeyboard();
-      await render(<ContextPlacement rect={anchor} nested positionerProps={{ side: "bottom" }} />);
+      const { rerender } = await render(<ContextPlacement nested />);
+      expect(positioning).toHaveBeenCalled();
+      expect(positioning.mock.lastCall?.[0].shift).toBeUndefined();
+      await rerender(
+        <ContextPlacement rect={anchor} nested positionerProps={{ side: "bottom" }} />,
+      );
       await layoutPositioner("context-positioner", 100, 80);
       await expectPlacement("context-positioner", "top", "start", 100, height - 140);
     });

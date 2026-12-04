@@ -1649,28 +1649,18 @@ const comboboxRootRetainedStateCases = {
 };
 
 const menuPositionerFile = "menu/positioner/MenuPositioner.test.tsx";
-const menuPositionerPlacementResiduals = {
-  "enables lazy flipping for a filter menu":
-    "The measured filter popup retains its flipped alignment after shrinking. The original spies on the browser positioning hook option.",
-  "collision avoidance › uses the dropdown default for a context menu":
-    "A secondary pointer activation opens the retained ContextMenu. At a constrained anchor the popup stays on its requested axis. The original observes the dropdown configuration object through a browser hook spy.",
-  "collision avoidance › uses the dropdown default for a menubar menu":
-    "The measured vertical Menubar popup keeps its requested axis when neither horizontal side can fit the entire popup. The original observes the dropdown configuration object through a browser hook spy.",
-  "collision avoidance › uses the popup default for a submenu":
-    "The measured submenu takes the available perpendicular placement when neither horizontal side fits. The original observes the popup configuration object through a browser hook spy.",
-  "collision avoidance › uses the collisionAvoidance prop over the default":
-    "The same measured submenu preserves its requested side and alignment with collision avoidance disabled. The original compares the configuration object's identity.",
-  "leaves lazy flipping off for a plain menu":
-    "The measured plain Menu flips back to the preferred side after shrinking. The original spies on the browser positioning hook option.",
-  "layout viewport › uses the layout viewport for a root context menu":
-    "Native shift uses the reported app window and respects an explicit clipping boundary with simulated overlay keyboard metrics. Browser pinch-zoom and actual OS window resizing are outside the renderer.",
-  "layout viewport › disables cross-axis shifting when side collision avoidance is flip":
-    "The measured root ContextMenu flips to the top instead of shifting from the bottom. The original spies on the browser shift middleware options.",
-  "layout viewport › preserves explicit context-menu placement and offsets":
-    "The native positioner resolves side and alignment offsets to measured coordinates. The original spies on the input options passed to the browser hook.",
-  "layout viewport › uses the visual viewport for a context menu submenu":
-    "The measured submenu avoids the simulated overlay keyboard. Browser visual viewport behavior and OS keyboard routing are outside the renderer.",
-};
+const menuPositionerPlacementCases = [
+  "enables lazy flipping for a filter menu",
+  "collision avoidance › uses the dropdown default for a context menu",
+  "collision avoidance › uses the dropdown default for a menubar menu",
+  "collision avoidance › uses the popup default for a submenu",
+  "collision avoidance › uses the collisionAvoidance prop over the default",
+  "leaves lazy flipping off for a plain menu",
+  "layout viewport › uses the layout viewport for a root context menu",
+  "layout viewport › disables cross-axis shifting when side collision avoidance is flip",
+  "layout viewport › preserves explicit context-menu placement and offsets",
+  "layout viewport › uses the visual viewport for a context menu submenu",
+];
 const menuPositionerNodeCases = [
   "nodeOpenChange across popup families › fires while the positioner is mounted for a menu nested in a popover",
   "nodeOpenChange across popup families › fires while the positioner is mounted for a menu with a popover nested in it",
@@ -2324,9 +2314,7 @@ const dedicatedCases = {
       (title) => `<Menu.Positioner /> › ${title}`,
     ),
     "menu-positioner-geometry.native.test.tsx": [
-      ...Object.keys(menuPositionerPlacementResiduals).map(
-        (title) => `<Menu.Positioner /> › ${title}`,
-      ),
+      ...menuPositionerPlacementCases.map((title) => `<Menu.Positioner /> › ${title}`),
       "<Menu.Positioner /> › prop: anchor › should be placed near the specified element when a ref is passed",
       "<Menu.Positioner /> › prop: anchor › should be placed near the specified element when an element is passed",
       "<Menu.Positioner /> › prop: anchor › should be placed near the specified element when a function returning an element is passed",
@@ -3669,13 +3657,6 @@ for (const { file, suite } of menuIndicatorEntries) {
   }
 }
 
-for (const [title, remaining] of Object.entries(menuPositionerPlacementResiduals)) {
-  behaviorResiduals.push({
-    file: `src/${menuPositionerFile}`,
-    title: `<Menu.Positioner /> › ${title}`,
-    remaining,
-  });
-}
 for (const title of menuPositionerNodeCases) {
   behaviorResiduals.push({
     file: `src/${menuPositionerFile}`,

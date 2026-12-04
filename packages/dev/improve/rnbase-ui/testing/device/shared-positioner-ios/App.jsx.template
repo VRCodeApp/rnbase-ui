@@ -1,0 +1,178 @@
+import * as React from "react";
+import { Dimensions, NativeModules, Pressable, Text, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Select } from "@rnbase-ui/react/select";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
+
+const families = { Combobox, Menu, Popover, PreviewCard, Select, Tooltip };
+const dropdowns = new Set([Combobox, Menu, Select]);
+const measuredTrials = Object.entries(families).flatMap(([family, part]) => [
+  { family, mode: "collision-default", tall: true },
+  {
+    family,
+    mode: "collision-override",
+    tall: true,
+    collisionAvoidance: { fallbackAxisSide: dropdowns.has(part) ? "end" : "none" },
+  },
+  { family, mode: "no-viewport" },
+]);
+measuredTrials.push(
+  { family: "Popover", mode: "side-offset-number", sideOffset: 7 },
+  {
+    family: "Popover",
+    mode: "side-offset-function",
+    sideOffset: ({ positioner, anchor }) => positioner.width + anchor.width,
+  },
+  { family: "Popover", mode: "align-offset-number", alignOffset: 7 },
+  {
+    family: "Popover",
+    mode: "align-offset-function",
+    alignOffset: ({ positioner }) => positioner.width,
+  },
+);
+const viewportFamilies = ["Menu", "Popover", "PreviewCard", "Tooltip"];
+const log = (sample) => console.log("SHARED_POSITIONER " + JSON.stringify(sample));
+
+function measure(host) {
+  return new Promise((resolve) => {
+    if (!host) return resolve(null);
+    host.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+  });
+}
+
+function Trial({ trial, step, onMeasured }) {
+  const Part = families[trial.family];
+  const anchor = React.useRef(null);
+  const positioner = React.useRef(null);
+  const popup = React.useRef(null);
+  const viewport = React.useRef(null);
+  const positionerHosts = React.useRef([]);
+  const side = React.useRef(null);
+  const showViewport = trial.mode === "viewport" && step === 1;
+  const window = Dimensions.get("window");
+
+  React.useEffect(() => {
+    let active = true;
+    async function sample(index) {
+      const host = positioner.current;
+      const rects = await Promise.all(
+        [anchor.current, host, popup.current, viewport.current].map(measure),
+      );
+      if (!active) return;
+      if (!positionerHosts.current.includes(host)) positionerHosts.current.push(host);
+      log({
+        family: trial.family,
+        mode: trial.mode,
+        step,
+        index,
+        side: side.current,
+        window: { width: window.width, height: window.height },
+        positionerIdentity: positionerHosts.current.indexOf(host),
+        anchor: rects[0],
+        positioner: rects[1],
+        popup: rects[2],
+        viewport: rects[3],
+      });
+      if (index === 2) onMeasured();
+    }
+    const timers = [setTimeout(() => sample(1), 450), setTimeout(() => sample(2), 900)];
+    return () => {
+      active = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [trial, step, window.width, window.height, onMeasured]);
+
+  const triggerStyle = { width: 72, height: 36 };
+  return (
+    <View style={{ position: "absolute", top: trial.tall ? window.height / 2 : 0, left: trial.tall ? 16 : 0 }}>
+      <Part.Root open>
+        {Part === Combobox ? (
+          <Combobox.Input ref={anchor} style={triggerStyle} />
+        ) : (
+          <Part.Trigger ref={anchor} style={triggerStyle}>Trigger</Part.Trigger>
+        )}
+        <Part.Portal>
+          <Part.Positioner
+            ref={positioner}
+            {...(Part === Select && { align: "center", alignItemWithTrigger: false })}
+            {...(trial.tall && { side: "bottom" })}
+            collisionAvoidance={trial.collisionAvoidance}
+            sideOffset={trial.sideOffset}
+            alignOffset={trial.alignOffset}
+            style={(state) => {
+              side.current = state.side;
+              return {};
+            }}
+          >
+            <Part.Popup ref={popup} style={{ width: 52, height: trial.tall ? window.height * 0.75 : 24 }}>
+              {showViewport ? <Part.Viewport ref={viewport}>Popup</Part.Viewport> : "Popup"}
+            </Part.Popup>
+          </Part.Positioner>
+        </Part.Portal>
+      </Part.Root>
+    </View>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  const [step, setStep] = React.useState(0);
+  const [ready, setReady] = React.useState(false);
+  const trial = measuredTrials[index];
+  const viewportFamily = viewportFamilies[index - measuredTrials.length];
+  const viewportTrial = React.useMemo(
+    () => ({ family: viewportFamily, mode: "viewport" }),
+    [viewportFamily],
+  );
+  const advance = React.useCallback(() => setIndex((value) => value + 1), []);
+  const onViewportMeasured = React.useCallback(() => setReady(true), []);
+  const toggle = () => {
+    setReady(false);
+    if (step === 2) {
+      setStep(0);
+      advance();
+    } else {
+      setStep(step + 1);
+    }
+  };
+  React.useEffect(() => {
+    log({
+      event: "runtime",
+      fabric: Boolean(global.nativeFabricUIManager),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  React.useEffect(() => {
+    if (!trial && !viewportFamily) log({ event: "complete" });
+  }, [trial, viewportFamily]);
+  return (
+    <View style={{ flex: 1 }}>
+      <PortalHost style={{ flex: 1, backgroundColor: "white" }}>
+        {trial ? (
+          <Trial key={index} trial={trial} step={0} onMeasured={advance} />
+        ) : viewportFamily ? (
+          <Trial key={index} trial={viewportTrial} step={step} onMeasured={onViewportMeasured} />
+        ) : (
+          <Text style={{ marginTop: 200 }}>Complete</Text>
+        )}
+      </PortalHost>
+      {viewportFamily && (
+        <View style={{ position: "absolute", top: 260, left: 20 }}>
+          <Text>{`${viewportFamily} ${step} ${ready ? "ready" : "measuring"}`}</Text>
+          <Pressable
+            onPress={toggle}
+            disabled={!ready}
+            accessibilityRole="button"
+            style={{ padding: 10 }}
+          >
+            <Text>Toggle Viewport</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}

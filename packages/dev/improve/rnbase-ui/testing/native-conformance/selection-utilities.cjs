@@ -1962,18 +1962,6 @@ const behaviorResiduals = [
     remaining:
       "After requested and simulated focus, the stock Button rendered by Toolbar.Button delivers one cancellable reset to its native Form on Space keydown. A separate keyup leaves the reset count and vetoed field value unchanged. Browser form default actions, OS focus, and hardware key delivery remain outside this renderer replay.",
   },
-  {
-    file: `src/${anchorPositioningFile}`,
-    title: anchorShiftDefault,
-    remaining:
-      "The native positioner shifts to avoid delivered keyboard occlusion while retaining its placement. The browser visual viewport and the Floating UI React DOM shift argument spy remain browser-specific.",
-  },
-  {
-    file: `src/${anchorPositioningFile}`,
-    title: anchorShiftConfigured,
-    remaining:
-      "Both original layoutViewport option rows assert the measured native window instead of the keyboard-clipped viewport. The cross-axis row also changes the horizontal position. The original spies on React DOM middleware arguments.",
-  },
   ...renderElementClassCases.map((title) => ({
     file: `src/${useRenderElement}`,
     title,

@@ -1,0 +1,2240 @@
+{
+  "source": "7894cd33cad114af90ac1a46f84078c916133328",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "reactNative": "0.88.1",
+  "retainedAppSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+  },
+  "runtime": {
+    "event": "runtime",
+    "fabric": true,
+    "scriptURL": "http://127.0.0.1:8085/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+  },
+  "packageSha256": {
+    "react": "db8e3d282069ace6cd9f215c4c2ec55cc9dd5fb20a7a25f4fd8d88dcadb11a20",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "fixtureSha256": "a1ec2324ddfe7c5b8ce1f851d7dca15f35d4481ad801b37216e232fe4bc7f509",
+  "sourceMapSha256": "29846a8b78bdf0cfa3a67131f4022a0c47cb852c03273c3103938e8a936124fa",
+  "bundleSha256": "aa82ab46c218d3b5963486d049f831398f11be20bdb52af8495177dd0b99774a",
+  "matchedPackageModules": 506,
+  "nativeModuleSha256": {
+    "react/dist/native/@exports/combobox/index.js": "f3ee1071e17820845b8427797cf177c6cc108a322c33e7f743e0f72c8b77a7c7",
+    "react/dist/native/@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
+    "react/dist/native/@exports/popover/index.js": "af01cf361a7fb4debec469c98c5701a30a897be1eb59ef875033fe4d5b319e65",
+    "react/dist/native/@exports/preview-card/index.js": "d367de44a73095c6d63257fe19f9cf36705b9925c75eca2b5452279b5429bd11",
+    "react/dist/native/@exports/select/index.js": "0502d8b0639a38a1e0426bcc35eeeeef316e808d1254072fa5f836e979a3d6f2",
+    "react/dist/native/@exports/tooltip/index.js": "de9c0ce7e81a8245ab646c1c9f4903e7d0eb3d84d27da2988b0985234b735d4d",
+    "react/dist/native/internals/useNativeAnchoredLayout.native.js": "190c05ac0e122bd727ef900512ec1585bf208af929aaec253d22b7466c8440f0",
+    "utils/dist/native/platform/parts.native.js": "4d092aadb08ce032f87c4dd89e9447ada11e03337b77a3540f14b64504ed9fd4"
+  },
+  "stimLogErrors": 0,
+  "actions": [
+    {
+      "point": [83, 296],
+      "text": "Menu 1 ready"
+    },
+    {
+      "point": [83, 296],
+      "text": "Menu 2 ready"
+    },
+    {
+      "point": [83, 296],
+      "text": "Popover 0 ready"
+    },
+    {
+      "point": [83, 296],
+      "text": "Popover 1 ready"
+    },
+    {
+      "point": [83, 296],
+      "text": "Popover 2 ready"
+    },
+    {
+      "point": [83, 296],
+      "text": "PreviewCard 0 ready"
+    },
+    {
+      "point": [87, 296],
+      "text": "PreviewCard 1 ready"
+    },
+    {
+      "point": [86, 296],
+      "text": "PreviewCard 2 ready"
+    },
+    {
+      "point": [87, 296],
+      "text": "Tooltip 0 ready"
+    },
+    {
+      "point": [83, 296],
+      "text": "Tooltip 1 ready"
+    },
+    {
+      "point": [83, 296],
+      "text": "Tooltip 2 ready"
+    },
+    {
+      "point": [83, 296],
+      "text": "Complete"
+    }
+  ],
+  "samples": [
+    {
+      "family": "Combobox",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 1,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Combobox",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 2,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Combobox",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 1,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Combobox",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 2,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Combobox",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Combobox",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 1,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 2,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 1,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 2,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 1,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 2,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 1,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 2,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 1,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 2,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 1,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 2,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Select",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 1,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Select",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 2,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Select",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 1,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Select",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 2,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Select",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Select",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 1,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "collision-default",
+      "step": 0,
+      "index": 2,
+      "side": "right",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 88,
+        "y": 123.66666412353516,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 1,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "collision-override",
+      "step": 0,
+      "index": 2,
+      "side": "top",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 16,
+        "y": 422,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "popup": {
+        "x": 26,
+        "y": -211,
+        "width": 52,
+        "height": 633
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "no-viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "side-offset-number",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 43,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 43,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "side-offset-number",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 43,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 43,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "side-offset-function",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 160,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 160,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "side-offset-function",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 160,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 160,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "align-offset-number",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 17,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 17,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "align-offset-number",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 17,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 17,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "align-offset-function",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 62,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 62,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "align-offset-function",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 62,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 62,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "viewport",
+      "step": 1,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 17
+      }
+    },
+    {
+      "family": "Menu",
+      "mode": "viewport",
+      "step": 1,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 17
+      }
+    },
+    {
+      "family": "Menu",
+      "mode": "viewport",
+      "step": 2,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Menu",
+      "mode": "viewport",
+      "step": 2,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "viewport",
+      "step": 1,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 17
+      }
+    },
+    {
+      "family": "Popover",
+      "mode": "viewport",
+      "step": 1,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 17
+      }
+    },
+    {
+      "family": "Popover",
+      "mode": "viewport",
+      "step": 2,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Popover",
+      "mode": "viewport",
+      "step": 2,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "viewport",
+      "step": 1,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 17
+      }
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "viewport",
+      "step": 1,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 17
+      }
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "viewport",
+      "step": 2,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "PreviewCard",
+      "mode": "viewport",
+      "step": 2,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "viewport",
+      "step": 0,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "viewport",
+      "step": 0,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "viewport",
+      "step": 1,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 17
+      }
+    },
+    {
+      "family": "Tooltip",
+      "mode": "viewport",
+      "step": 1,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 17
+      }
+    },
+    {
+      "family": "Tooltip",
+      "mode": "viewport",
+      "step": 2,
+      "index": 1,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    },
+    {
+      "family": "Tooltip",
+      "mode": "viewport",
+      "step": 2,
+      "index": 2,
+      "side": "bottom",
+      "window": {
+        "width": 390,
+        "height": 844
+      },
+      "positionerIdentity": 0,
+      "anchor": {
+        "x": 0,
+        "y": 0,
+        "width": 72,
+        "height": 36
+      },
+      "positioner": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "popup": {
+        "x": 10,
+        "y": 36,
+        "width": 52,
+        "height": 24
+      },
+      "viewport": null
+    }
+  ]
+}

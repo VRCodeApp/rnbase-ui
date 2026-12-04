@@ -1,11 +1,22 @@
 import * as React from "react";
+import { dirname, join } from "node:path";
 import { Button } from "@rnbase-ui/react/button";
 import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
 import { PortalHost } from "@rnbase-ui/react/host";
+import type { UseAnchorPositioningParameters } from "@rnbase-ui/react/internals/useAnchorPositioning";
 import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { DeviceEventEmitter, Dimensions, Keyboard, StyleSheet, View } from "react-native";
 import { nativeBubble, nativePointer, nativePublicHost } from "#overlay-fixture";
+
+const nativePositioning: {
+  useNativeAnchoredLayout: (options: Pick<UseAnchorPositioningParameters, "shift">) => unknown;
+} = require(
+  join(
+    dirname(require.resolve("@rnbase-ui/react/package.json")),
+    "dist/native/internals/useNativeAnchoredLayout.native.js",
+  ),
+);
 
 type Node = ReturnType<typeof screen.getByTestId>;
 type PositionerProps = NavigationMenu.Positioner.Props;
@@ -911,6 +922,18 @@ describe("<NavigationMenu.Positioner />", () => {
   }
 
   it("uses the layout viewport", async () => {
+    const positioning = jest.spyOn(nativePositioning, "useNativeAnchoredLayout");
+    const pinned = await render(
+      <PortalHost>
+        <NavigationMenu.Root value="test">
+          <NavigationMenu.Portal>
+            <NavigationMenu.Positioner />
+          </NavigationMenu.Portal>
+        </NavigationMenu.Root>
+      </PortalHost>,
+    );
+    expect(positioning.mock.lastCall?.[0].shift).toEqual({ rootBoundary: "layoutViewport" });
+    await pinned.unmount();
     await place({ keyboard: true });
 
     // The trigger center is at 206. Shifting at the keyboard edge would move the top to 155.

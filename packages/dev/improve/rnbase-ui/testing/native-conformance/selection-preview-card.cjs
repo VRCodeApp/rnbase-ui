@@ -98,15 +98,21 @@ const behaviorResiduals = Object.entries(dedicatedCases).flatMap(([file, mapping
 );
 
 const nativeContracts = {
-  [geometry]: Object.fromEntries(
-    [
-      "falls back to the measured host when no text layout is available",
-      "falls back to the measured host for a single line",
-      "falls back to the measured host when text layout contains invalid metrics",
-      "stays closed for a delivered touch pointer over wrapped text",
-      "preserves an unrelated explicit anchor even when the trigger wraps",
-    ].map((title) => [`${positioner} › ${title}`, 1]),
-  ),
+  [geometry]: {
+    "inlineRect › clears stored coords on focus": 1,
+    "inlineRect › creates inline middleware rects from the hovered line": 1,
+    "inlineRect › uses the edge-aligned rect for left placements": 1,
+    "inlineRect › uses the edge-aligned rect for right placements": 1,
+    ...Object.fromEntries(
+      [
+        "falls back to the measured host when no text layout is available",
+        "falls back to the measured host for a single line",
+        "falls back to the measured host when text layout contains invalid metrics",
+        "stays closed for a delivered touch pointer over wrapped text",
+        "preserves an unrelated explicit anchor even when the trigger wraps",
+      ].map((title) => [`${positioner} › ${title}`, 1]),
+    ),
+  },
 };
 
 behaviorResiduals.push({

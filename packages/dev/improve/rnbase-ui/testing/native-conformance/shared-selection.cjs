@@ -982,8 +982,6 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
     {
       ...registration,
       resolveFixtureTitle: (title) => title.replace("$defaultCollisionAvoidance", collisionDefault),
-      remaining:
-        "The original side assertions use a mounted native Positioner with the anchor and popup measured against the window. Browser viewport units and layout, and device paint remain open.",
     },
     "Positioner conformance › prop: collisionAvoidance",
     [
@@ -991,33 +989,25 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
       "uses the prop over the default",
     ],
   );
-  addCases(
-    {
-      ...registration,
-      remaining:
-        "The measured native popup uses the available space on the resolved side. Browser CSS variable inheritance and layout remain browser-specific.",
-    },
-    "Positioner conformance",
-    ["rests exactly at collisionPadding from the colliding edge"],
-  );
+  addCases(registration, "Positioner conformance", [
+    "rests exactly at collisionPadding from the colliding edge",
+  ]);
   const placement = {
     ...registration,
     remaining:
-      "The native Positioner resolves the original x and y coordinates through absolute layout. Browser CSS translation and physical screen placement remain open.",
+      "iPhone Fabric measures the public Positioner at (10, 36) with a 72 by 36 anchor at the window origin. Native positions the host through absolute layout. The original asserts an inline CSS translate.",
   };
   addCases(placement, "Positioner conformance", ["uses transform positioning without Viewport"]);
   if (part !== "Combobox" && part !== "Select") {
+    addCases(registration, "Positioner conformance", ["uses top/left positioning with Viewport"]);
     addCases(
       {
         ...registration,
         remaining:
-          "The mounted native Viewport keeps the Positioner at the pinned absolute coordinates with no translation. Browser CSS positioning and measured on-device placement remain open.",
+          "Two simulator taps mount and remove the Viewport. iPhone Fabric measures the same Positioner at (10, 36) in all three commits. The original also switches its browser inline style from translate to top/left and back. Native uses absolute layout throughout.",
       },
       "Positioner conformance",
-      [
-        "uses top/left positioning with Viewport",
-        "updates positioning when Viewport mounts and unmounts",
-      ],
+      ["updates positioning when Viewport mounts and unmounts"],
     );
   }
 }
