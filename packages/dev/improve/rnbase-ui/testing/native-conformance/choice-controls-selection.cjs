@@ -116,6 +116,10 @@ const originalCases = [
     "radio-hardware-arrows.native.test.tsx",
     [
       [
+        "should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
+        "A mounted Android window receives ArrowDown with Meta, Control or Alt, or with a disabled second radio. Tab leaves for the outside button and Shift+Tab returns to the first radio without selection in the paired Fabric replay. Installed Android and iOS delivery remain open.",
+      ],
+      [
         "should manage arrow key navigation › direction: $direction › moves focus with arrow keys and Tab",
         "The packed group and mounted Android Activity replay all nine arrow moves and four Tab transitions in LTR and RTL. Android returns to the remembered radio from either side. On the iPhone simulator with Full Keyboard Access on, UIKit kept focus on the preceding button after a focus request for the first radio. The iOS cycle and installed Android delivery remain open.",
       ],

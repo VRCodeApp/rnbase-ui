@@ -58,7 +58,8 @@ test {
     if (providers.gradleProperty('radioArrowExchange').isPresent()) {
         def exchange = file(providers.gradleProperty('radioArrowExchange').get())
         inputs.files(fileTree(exchange) { include '*-tree.json' })
-        outputs.files(['click', 'ltr', 'rtl', 'generic', 'tab-ltr', 'tab-rtl'].collect { new File(exchange, it + '-events.json') })
+        outputs.files(['click', 'ltr', 'rtl', 'generic', 'tab-ltr', 'tab-rtl',
+                       'ignored-metaKey', 'ignored-ctrlKey', 'ignored-altKey', 'ignored-single'].collect { new File(exchange, it + '-events.json') })
         systemProperty 'rnbase.radioArrowExchange', exchange.absolutePath
     }
     testLogging {

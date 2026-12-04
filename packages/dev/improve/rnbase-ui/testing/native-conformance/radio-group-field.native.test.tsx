@@ -168,7 +168,7 @@ describe("<RadioGroup />", () => {
 
   describe("should manage arrow key navigation", () => {
     it.each(["metaKey", "ctrlKey", "altKey", "single"] as const)(
-      "does not select on refocus after an ignored arrow (%s)",
+      "leaves a delivered ignored arrow unprevented and issues no focus request (%s)",
       async (scenario) => {
         const onValueChange = jest.fn();
         const { arrow, firstNode, secondRequest, firstRequest, hosts } = await prepareNavigation(

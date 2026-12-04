@@ -1442,7 +1442,6 @@ const dedicatedCases = {
     "radio-group-field.native.test.tsx": [
       "<RadioGroup /> › prop: onValueChange › does not change state when canceled via arrow key navigation",
       "<RadioGroup /> › should automatically select radio upon navigation",
-      "<RadioGroup /> › should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
       "<RadioGroup /> › Field › [data-focused] without a blur event › is kept when a previously focused radio unmounts after focus moves to a sibling",
       "<RadioGroup /> › Field › [data-focused] without a blur event › is not acquired when focus lands on a disabled radio",
       "<RadioGroup /> › Field › [data-focused] without a blur event › is not reacquired when a radio disabled while focused is refocused",
@@ -1878,6 +1877,7 @@ const nativeContracts = {
     "<OTPField.Input /> › preserves explicit slot references and group-only references": 1,
   },
   "radio-group-field.native.test.tsx": {
+    "<RadioGroup /> › should manage arrow key navigation › leaves a delivered ignored arrow unprevented and issues no focus request (%s)": 4,
     "<RadioGroup /> › Field › [data-focused] without a blur event › clears the previous focus when the focused radio is replaced": 1,
     "<RadioGroup /> › Field › [data-focused] without a blur event › keeps the destination after a disabled radio blurs to the %s": 2,
   },
@@ -2379,10 +2379,6 @@ const behaviorResiduals = [
     [
       "should automatically select radio upon navigation",
       "Checks selection, touched state and the next radio's focus command. Hardware dispatch and native focus transfer are unverified.",
-    ],
-    [
-      "should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
-      "Checks ignored arrows and delivered focus transitions for all four scenarios. Actual Tab and Shift+Tab traversal needs device verification.",
     ],
     [
       "Form › omits a radio associated to another form via the `form` prop",

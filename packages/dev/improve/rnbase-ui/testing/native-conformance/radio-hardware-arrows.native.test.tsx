@@ -111,6 +111,32 @@ function keySequence(route: Route) {
   ] as const;
 }
 
+function radioRegistration(id: string) {
+  const target = host(id);
+  const props = target.props as ViewProps;
+  const scope = fabric.find(root, scopeID(id));
+  if (scope) expect(scope.props).toMatchObject({ inputTag: target.tag, menuTrigger: true });
+  else expect(props.accessibilityState?.disabled).toBe(true);
+  expect(props.role).toBe("radio");
+  return {
+    tag: target.tag,
+    scope: scope?.tag,
+    keys: (scope?.props as { keyBindings: string[] } | undefined)?.keyBindings ?? [],
+    skipTab: (scope?.props as { skipKeyboardTab?: boolean } | undefined)?.skipKeyboardTab === true,
+    focusable: props.focusable,
+    role: props.role,
+    accessible: props.accessible,
+    checked: props.accessibilityState?.checked,
+    disabled: props.accessibilityState?.disabled,
+  };
+}
+
+function groupRegistration() {
+  const group = host("group");
+  const { role, focusable, accessible } = group.props as ViewProps;
+  return { groupHost: group.name, groupProps: { role, focusable, accessible } };
+}
+
 async function run(route: Route, generic = false) {
   const tabRoute = route.startsWith("tab-");
   const focus = jest.fn();
@@ -146,22 +172,7 @@ async function run(route: Route, generic = false) {
       true,
     ),
   );
-  const initial = ids.map((id) => {
-    const target = host(id);
-    const props = target.props as ViewProps;
-    const scope = host(scopeID(id));
-    expect(scope.props).toMatchObject({ inputTag: target.tag, menuTrigger: true });
-    expect(props.role).toBe("radio");
-    return {
-      tag: target.tag,
-      scope: scope.tag,
-      keys: (scope.props as { keyBindings: string[] }).keyBindings,
-      focusable: props.focusable,
-      role: props.role,
-      accessible: props.accessible,
-      checked: props.accessibilityState?.checked,
-    };
-  });
+  const initial = ids.map(radioRegistration);
   const exclusions = () =>
     ids
       .filter((id) => (host(scopeID(id)).props as { skipKeyboardTab?: boolean }).skipKeyboardTab)
@@ -277,12 +288,7 @@ async function run(route: Route, generic = false) {
       JSON.stringify({
         initial,
         initialExcluded,
-        groupHost: host("group").name,
-        groupProps: {
-          role: (host("group").props as ViewProps).role,
-          focusable: (host("group").props as ViewProps).focusable,
-          accessible: (host("group").props as ViewProps).accessible,
-        },
+        ...groupRegistration(),
         steps,
         ...(tabRoute && {
           before: {
@@ -319,6 +325,89 @@ describe("<RadioGroup /> › should manage arrow key navigation", () => {
     ({ direction }) => {
       it("moves focus with arrow keys and Tab", () =>
         run(direction === "ltr" ? "tab-ltr" : "tab-rtl"));
+    },
+  );
+});
+
+describe("<RadioGroup /> › should manage arrow key navigation", () => {
+  it.each(["metaKey", "ctrlKey", "altKey", "single"] as const)(
+    "does not select on refocus after an ignored arrow (%s)",
+    async (scenario) => {
+      const change = jest.fn();
+      const focus = jest.fn();
+      await React.act(async () =>
+        fabric.renderer.render(
+          <View>
+            <RadioGroup testID="group" onValueChange={change}>
+              <Radio.Root value="a" testID="a" aria-label="A" onFocus={() => focus("a")} />
+              <Radio.Root value="b" testID="b" aria-label="B" disabled={scenario === "single"} />
+            </RadioGroup>
+            <Pressable
+              testID="after"
+              accessibilityRole="button"
+              focusable
+              onFocus={() => focus("after")}
+            />
+          </View>,
+          root,
+          null,
+          true,
+        ),
+      );
+      const first = radioRegistration("a");
+      const second = radioRegistration("b");
+      expect(first.checked).toBe(false);
+      expect(second.disabled === true).toBe(scenario === "single");
+      const outside = host("after");
+      const directory = process.env.RNBASE_RADIO_ARROW_EXCHANGE;
+      const basename = "ignored-" + scenario;
+      const recorded =
+        directory && process.env.RNBASE_RADIO_ARROW_PHASE === "verify"
+          ? JSON.parse(readFileSync(join(directory, basename + "-events.json"), "utf8"))
+          : undefined;
+      await fabric.dispatch(root, "a", "topFocus", { target: first.tag });
+      fabric.dispatchCommand.mockClear();
+      if (scenario === "single") {
+        const payload = recorded ? recorded.payload : { key: "ArrowDown", focusedTag: first.tag };
+        expect(payload).toMatchObject({ key: "ArrowDown", focusedTag: first.tag });
+        if (recorded) expect(recorded.eventTag).toBe(first.scope);
+        await fabric.dispatch(root, scopeID("a"), "topHardwareKey", payload);
+      } else {
+        // These modified arrows have no scope binding. The Activity checks actual delivery.
+        const modifier = scenario === "altKey" ? "Alt" : "Mod";
+        expect(first.keys).not.toContain(modifier + "+ArrowDown");
+        if (recorded) expect(recorded.payload).toBeUndefined();
+      }
+      expect(
+        fabric.dispatchCommand.mock.calls.filter(([, command]) => command === "focusMenuTarget"),
+      ).toEqual([]);
+      const expectEmpty = () => {
+        expect(host("a").props).toHaveProperty("accessibilityState.checked", false);
+        expect(host("b").props).toHaveProperty("accessibilityState.checked", false);
+        expect(change).not.toHaveBeenCalled();
+      };
+      expectEmpty();
+      const stops = recorded ? recorded.focused : [first.tag, outside.tag, first.tag];
+      expect(stops).toEqual([first.tag, outside.tag, first.tag]);
+      await fabric.dispatch(root, "a", "topBlur");
+      await fabric.dispatch(root, "after", "topFocus", { target: stops[1] });
+      expectEmpty();
+      await fabric.dispatch(root, "after", "topBlur");
+      await fabric.dispatch(root, "a", "topFocus", { target: stops[2] });
+      expectEmpty();
+      expect(focus.mock.calls).toEqual([["a"], ["after"], ["a"]]);
+      if (directory && !recorded) {
+        const initial = [first, second];
+        writeFileSync(
+          join(directory, basename + "-tree.json"),
+          JSON.stringify({
+            ...groupRegistration(),
+            initial,
+            initialExcluded: initial.filter((item) => item.skipTab).map((item) => item.tag),
+            after: { tag: outside.tag, focusable: (outside.props as ViewProps).focusable },
+          }),
+        );
+      }
     },
   );
 });

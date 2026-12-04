@@ -244,7 +244,7 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `5030c425` passed 11,838 renderer tests across 793 suites. The audit matched 11,154 upstream product executions, 676 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `326ce28c` passed 11,842 renderer tests across 793 suites. The audit matched 11,154 upstream product executions, 680 supplemental native runs and eight infrastructure checks to their expected titles.
 
 The renderer covers 9,635 upstream test declarations, including 9,058 public and 577 private. Of these, 6,714 have complete native equivalents and 2,921 have at least one outstanding assertion. The native family suite passes 228 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
 

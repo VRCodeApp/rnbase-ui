@@ -56,6 +56,11 @@ public class RadioArrowKeyTest {
   @Test public void tabAndArrowsLtr() throws Exception { replay("tab-ltr"); }
   @Test public void tabAndArrowsRtl() throws Exception { replay("tab-rtl"); }
 
+  @Test public void ignoredMetaArrow() throws Exception { replay("ignored-metaKey"); }
+  @Test public void ignoredControlArrow() throws Exception { replay("ignored-ctrlKey"); }
+  @Test public void ignoredAltArrow() throws Exception { replay("ignored-altKey"); }
+  @Test public void onlyEnabledRadio() throws Exception { replay("ignored-single"); }
+
   @Test public void genericArrows() throws Exception { replay("generic"); }
 
   private static void dispatch(View decor, KeyEvent key) {
@@ -75,6 +80,7 @@ public class RadioArrowKeyTest {
     for (int i = 0; i < excluded.length(); i++) tags.add(excluded.getInt(i));
     for (int i = 0; i < radios.length(); i++) {
       JSONObject radio = radios.getJSONObject(i);
+      if (!radio.has("scope")) continue;
       manager.updateProperties(group.findViewById(radio.getInt("scope")),
           new ReactStylesDiffMap(JavaOnlyMap.of("skipKeyboardTab", tags.contains(radio.getInt("tag")))));
     }
@@ -88,6 +94,46 @@ public class RadioArrowKeyTest {
     throw new AssertionError("Missing radio " + tag);
   }
 
+  private static JSONObject ignoredArrow(String route, View decor, View first, View outside, JSONObject registration)
+      throws Exception {
+    int modifier;
+    switch (route) {
+      case "ignored-metaKey": modifier = KeyEvent.META_META_ON; break;
+      case "ignored-ctrlKey": modifier = KeyEvent.META_CTRL_ON; break;
+      case "ignored-altKey": modifier = KeyEvent.META_ALT_ON; break;
+      case "ignored-single": modifier = 0; break;
+      default: throw new AssertionError(route);
+    }
+    var result = new JSONObject();
+    events.clear();
+    var arrow = down(KeyEvent.KEYCODE_DPAD_DOWN, modifier);
+    dispatch(decor, arrow);
+    assertSame("ArrowDown destination", first, decor.findFocus());
+    dispatch(decor, KeyEvent.changeAction(arrow, KeyEvent.ACTION_UP));
+    assertSame("ArrowDown release destination", first, decor.findFocus());
+    assertEquals("scoped deliveries", modifier == 0 ? 1 : 0, events.size());
+    if (modifier == 0) {
+      var event = events.get(0);
+      assertEquals("topHardwareKey", event.getEventName());
+      assertEquals(registration.getInt("scope"), event.getViewTag());
+      var payload = event.internal_getEventData$ReactAndroid();
+      assertEquals("ArrowDown", payload.getString("key"));
+      assertEquals(first.getId(), payload.getInt("focusedTag"));
+      result.put("eventTag", event.getViewTag()).put("payload", new JSONObject(payload.toHashMap()));
+    }
+    var focused = new JSONArray().put(decor.findFocus().getId());
+    for (boolean backward : new boolean[] {false, true}) {
+      var tab = down(KeyEvent.KEYCODE_TAB, backward ? KeyEvent.META_SHIFT_ON : 0);
+      dispatch(decor, tab);
+      View expected = backward ? first : outside;
+      assertSame("Tab direction backward=" + backward, expected, decor.findFocus());
+      dispatch(decor, KeyEvent.changeAction(tab, KeyEvent.ACTION_UP));
+      assertSame(expected, decor.findFocus());
+      focused.put(decor.findFocus().getId());
+    }
+    return result.put("focused", focused);
+  }
+
   private static void replay(String route) throws Exception {
     String path = System.getProperty("rnbase.radioArrowExchange");
     Assume.assumeTrue("Supply the packed Fabric radio tree", path != null);
@@ -96,6 +142,7 @@ public class RadioArrowKeyTest {
     JSONArray radios = tree.getJSONArray("initial");
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     boolean generic = route.equals("generic");
+    boolean ignored = route.startsWith("ignored-");
     if (generic) ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
       @Override public boolean enableKeyEvents() { return true; }
     });
@@ -112,7 +159,7 @@ public class RadioArrowKeyTest {
       var before = views.createViewInstance(context);
       before.setId(tree.has("before") ? tree.getJSONObject("before").getInt("tag") : View.generateViewId());
       views.setFocusable(before, !tree.has("before") || tree.getJSONObject("before").getBoolean("focusable"));
-      root.addView(before, 100, 40);
+      if (!ignored) root.addView(before, 100, 40);
       // Resolve the manager used by the packed JS; the pristine archive has only the stock View.
       ReactViewManager groupManager = tree.getString("groupHost").equals("RnbaseRadioGroup")
           ? (ReactViewManager) new RnbaseHardwareKeyboardPackage().createViewManagers(appContext).stream()
@@ -133,8 +180,10 @@ public class RadioArrowKeyTest {
         radio.setId(row.getInt("tag"));
         views.updateProperties(radio, new ReactStylesDiffMap(JavaOnlyMap.of(
             "accessible", row.getBoolean("accessible"), "focusable", row.getBoolean("focusable"),
-            "role", row.getString("role"), "accessibilityState", JavaOnlyMap.of("checked", row.getBoolean("checked")))));
+            "role", row.getString("role"), "accessibilityState", JavaOnlyMap.of(
+                "checked", row.getBoolean("checked"), "disabled", row.optBoolean("disabled")))));
         group.addView(radio);
+        if (!row.has("scope")) continue;
         var scope = manager.createViewInstance(context);
         scope.setId(row.getInt("scope"));
         var bindings = new JavaOnlyArray();
@@ -160,7 +209,7 @@ public class RadioArrowKeyTest {
       applyExclusions(group, manager, radios, tree.getJSONArray("initialExcluded"));
       View decor = activity.getWindow().getDecorView();
       View first = root.findViewById(radios.getJSONObject(0).getInt("tag"));
-      if (route.equals("click")) {
+      if (route.equals("click") || ignored) {
         assertTrue(first.requestFocusFromTouch());
       } else {
         assertTrue(before.requestFocusFromTouch());
@@ -169,6 +218,12 @@ public class RadioArrowKeyTest {
         dispatch(decor, KeyEvent.changeAction(tab, KeyEvent.ACTION_UP));
       }
       assertSame(first, decor.findFocus());
+      if (ignored) {
+        var result = ignoredArrow(route, decor, first, root.findViewById(tree.getJSONObject("after").getInt("tag")),
+            radios.getJSONObject(0));
+        Files.writeString(directory.resolve(route + "-events.json"), result.toString());
+        return;
+      }
       // A registration only opts in to Shift. Other modifiers and unbound keys remain available.
       for (int modifiers : new int[] {KeyEvent.META_ALT_ON, KeyEvent.META_CTRL_ON,
           KeyEvent.META_SHIFT_ON | KeyEvent.META_CTRL_ON, KeyEvent.META_META_ON}) {
