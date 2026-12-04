@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.graphics.PointF;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
@@ -29,6 +30,7 @@ import com.facebook.react.uimanager.JSKeyDispatcher;
 import com.facebook.react.uimanager.JSPointerDispatcher;
 import com.facebook.react.uimanager.JSTouchDispatcher;
 import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.uimanager.events.RCTModernEventEmitter;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.lang.reflect.Proxy;
@@ -67,25 +69,30 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void applyPublicPopupFocusCommandsInTheActivity() throws Exception {
-    runExchange("rnbase.popupFinalFocusExchange");
+    runExchange("rnbase.popupFinalFocusExchange", true);
   }
 
   @Test public void dispatchSelectFocusCasesInTheActivity() throws Exception {
-    runExchange("rnbase.selectFocusExchange");
+    runExchange("rnbase.selectFocusExchange", true);
   }
 
   @Test public void dispatchNavigationFocusCasesInTheActivity() throws Exception {
-    runExchange("rnbase.navigationFocusExchange");
+    runExchange("rnbase.navigationFocusExchange", true);
   }
 
-  private static void runExchange(String property) throws Exception {
+  @Test public void dispatchNestedMenuDialogInputInTheActivity() throws Exception {
+    runExchange("rnbase.menuDialogExchange",
+        Boolean.parseBoolean(System.getProperty("rnbase.menuDialogStockFocus", "true")));
+  }
+
+  private static void runExchange(String property, boolean stockFocus) throws Exception {
     String exchange = System.getProperty(property);
     Assume.assumeNotNull(exchange);
     Path directory = Path.of(exchange);
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
       @Override public boolean enableKeyEvents() { return true; }
-      @Override public boolean enableImperativeFocus() { return true; }
+      @Override public boolean enableImperativeFocus() { return stockFocus; }
       @Override public boolean enableImperativeEvents() { return true; }
     });
 
@@ -130,6 +137,8 @@ public class PopupFinalFocusTest {
       int packets = scenario.optInt("packets", Integer.MAX_VALUE);
       long mouseDown = 0;
       KeyEvent keyDown = null;
+      long keyDownTime = 0;
+      long shiftDown = 0;
       for (int i = 0; i < packets; i++) {
         String packet = id + "-" + i;
         var command = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 40);
@@ -162,16 +171,19 @@ public class PopupFinalFocusTest {
         }
         View before = decor.findFocus();
         View target = root.findViewById(command.optInt("target", View.NO_ID));
+        int hit = View.NO_ID;
         if (action.equals("mouse-down") || action.equals("mouse-up")) {
           if (target != null) {
             int phase = action.equals("mouse-down") ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP;
             if (phase == MotionEvent.ACTION_DOWN) mouseDown = SystemClock.uptimeMillis();
-            mouse(window, target, phase, mouseDown);
+            hit = mouse(window, root, target, phase, mouseDown);
           }
-        } else if (action.equals("hover") && target != null && target.isShown()) {
-          mouse(window, target, MotionEvent.ACTION_HOVER_MOVE, SystemClock.uptimeMillis());
-        } else if (action.equals("focus") && target != null) {
-          target.requestFocus();
+        } else if (action.equals("hover") || action.equals("mouse-hover")) {
+          if (target != null && target.isShown()) {
+            hit = mouse(window, root, target, MotionEvent.ACTION_HOVER_MOVE, SystemClock.uptimeMillis());
+          }
+        } else if (action.equals("focus")) {
+          if (target != null) target.requestFocus();
         } else if (action.equals("key-down")) {
           long time = SystemClock.uptimeMillis();
           keyDown = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode(command.getString("key")),
@@ -181,10 +193,27 @@ public class PopupFinalFocusTest {
           assertTrue(id + " key release has a matching press", keyDown != null);
           dispatch(window, KeyEvent.changeAction(keyDown, KeyEvent.ACTION_UP));
           keyDown = null;
-        } else if (action.equals("escape-down") || action.equals("escape-up")) {
-          int phase = action.equals("escape-down") ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP;
-          dispatch(window, new KeyEvent(SystemClock.uptimeMillis(), SystemClock.uptimeMillis(),
-              phase, KeyEvent.KEYCODE_ESCAPE, 0, 0, 1, 0, 0, InputDevice.SOURCE_KEYBOARD));
+        } else if (action.equals("view-click")) {
+          assertTrue(id + " stock View click", target != null && target.performClick());
+          shadowOf(Looper.getMainLooper()).idle();
+        } else if (!action.isEmpty()) {
+          int code = switch (action) {
+            case "escape-down", "escape-up" -> KeyEvent.KEYCODE_ESCAPE;
+            case "shift-down", "shift-up" -> KeyEvent.KEYCODE_SHIFT_LEFT;
+            case "shift-tab-down", "shift-tab-up" -> KeyEvent.KEYCODE_TAB;
+            default -> throw new AssertionError("Unknown window input " + action);
+          };
+          int phase = action.endsWith("-down") ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP;
+          int modifiers = action.startsWith("shift") && !action.equals("shift-up")
+              ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0;
+          long now = SystemClock.uptimeMillis();
+          if (phase == KeyEvent.ACTION_DOWN) {
+            if (code == KeyEvent.KEYCODE_SHIFT_LEFT) shiftDown = now;
+            else keyDownTime = now;
+          }
+          long down = code == KeyEvent.KEYCODE_SHIFT_LEFT ? shiftDown : keyDownTime;
+          dispatch(window, new KeyEvent(down, now, phase, code, 0,
+              modifiers, 1, 0, 0, InputDevice.SOURCE_KEYBOARD));
         }
         assertTrue(id + " window still focused", decor.hasWindowFocus());
         assertSame(id + " window/decor focus", activity.getWindow().getCurrentFocus(), decor.findFocus());
@@ -198,6 +227,9 @@ public class PopupFinalFocusTest {
             .put("closeAttached", close != null && close.isAttachedToWindow())
             .put("closeShown", close != null && close.isShown())
             .put("touchMode", decor.isInTouchMode())
+            .put("hit", hit)
+            .put("focusAncestors", focusAncestors(decor.findFocus()))
+            .put("visibleTags", visibleTags(root, command.optJSONArray("observeTags")))
             .put("beforeCommands", beforeCommands == null ? View.NO_ID : beforeCommands.getId())
             .put("before", before == null ? View.NO_ID : before.getId());
         if (recordStockPayloads) {
@@ -267,6 +299,25 @@ public class PopupFinalFocusTest {
       case "ArrowRight" -> KeyEvent.KEYCODE_DPAD_RIGHT;
       default -> throw new IllegalArgumentException(key);
     };
+  }
+
+  private static JSONArray focusAncestors(View view) {
+    var tags = new JSONArray();
+    for (View parent = view; parent != null;
+        parent = parent.getParent() instanceof View host ? host : null) {
+      tags.put(parent.getId());
+    }
+    return tags;
+  }
+
+  private static JSONArray visibleTags(View root, JSONArray observed) throws Exception {
+    var tags = new JSONArray();
+    if (observed == null) return tags;
+    for (int i = 0; i < observed.length(); i++) {
+      View host = root.findViewById(observed.getInt(i));
+      if (host != null && host.isShown()) tags.put(host.getId());
+    }
+    return tags;
   }
 
   private static int height(View view, boolean selectReplay) {
@@ -350,19 +401,32 @@ public class PopupFinalFocusTest {
     return records;
   }
 
-  private static void mouse(Object window, View target, int action, long downTime) {
-    pointer(window, target, action, downTime, MotionEvent.TOOL_TYPE_MOUSE);
+  private static int mouse(Object window, ReactRootView root, View target, int action, long downTime) {
+    PointF point = centerInWindow(target);
+    int[] origin = new int[2];
+    root.getLocationInWindow(origin);
+    int hit = TouchTargetHelper.findTargetTagForTouch(point.x - origin[0], point.y - origin[1], root);
+    pointer(window, point, action, downTime, MotionEvent.TOOL_TYPE_MOUSE);
+    return hit;
   }
 
   static void pointer(Object window, View target, int action, long downTime, int toolType) {
+    pointer(window, centerInWindow(target), action, downTime, toolType);
+  }
+
+  private static PointF centerInWindow(View target) {
     int[] location = new int[2];
     target.getLocationInWindow(location);
+    return new PointF(location[0] + target.getWidth() / 2f, location[1] + target.getHeight() / 2f);
+  }
+
+  private static void pointer(Object window, PointF point, int action, long downTime, int toolType) {
     var pointer = new MotionEvent.PointerProperties();
     pointer.id = 0;
     pointer.toolType = toolType;
     var coords = new MotionEvent.PointerCoords();
-    coords.x = location[0] + target.getWidth() / 2f;
-    coords.y = location[1] + target.getHeight() / 2f;
+    coords.x = point.x;
+    coords.y = point.y;
     coords.pressure = action == MotionEvent.ACTION_DOWN ? 1 : 0;
     boolean mouse = toolType == MotionEvent.TOOL_TYPE_MOUSE;
     int buttons = mouse && action == MotionEvent.ACTION_DOWN ? MotionEvent.BUTTON_PRIMARY : 0;

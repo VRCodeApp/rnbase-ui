@@ -8,6 +8,7 @@ const { behaviorResiduals: privateComboboxResiduals } = require("#combobox-priva
 const { behaviorResiduals: menuTransitionResiduals } = require("#menu-transition-cases");
 const menuFilterTail = require("#menu-filter-tail-catalog");
 const menuTabRows = require("#menu-tab-cases");
+const menuDialogWindowCases = require("#menu-dialog-window-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
 const selectAutofill = require("#select-autofill-cases");
@@ -1512,10 +1513,13 @@ const menuModalFocus = [
   "<Menu.Popup /> › does not move focus behind a modal dialog to $name when an item hides the menu trigger",
   "<Menu.Popup /> › keeps focus on an input that autofocuses when the trigger is hidden as the menu closes",
 ];
-const menuNestedDialogFocus = [
-  "keeps focus in a nested alert dialog popup when the pointer leaves the triggering menu item",
-  "keeps pending focus in a nested dialog when the pointer leaves the triggering menu item",
-].map((title) => `<Menu.Root /> › when using $name › nested popups › ${title}`);
+const menuNestedDialogFocus = menuDialogWindowCases
+  .filter(({ line }) => line !== 1506)
+  .map(({ line, title, remaining }) => ({
+    line,
+    title: `<Menu.Root /> › when using $name › nested popups › ${title}`,
+    remaining,
+  }));
 const menuTimedHover = [
   "reopens on hover after an impatient click closes via item press",
   "treats hover-opened menus as modal after a click",
@@ -1963,8 +1967,7 @@ const menuTabLimits = {
     "The renderer establishes popup focus, delivers one canceled Shift+Tab close and checks retained focus and expanded state. Verified Android hardware starts on the item and moves to the popup without a close request. The Android keyboard cancellation remains partial. A separate genuine outside focus move produces one canceled request and leaves the outside editor focused.",
   "nested-contained":
     "Both mounted parameter rows hover-open a portaled submenu, focus its item, and deliver the Menu bridge's backward Tab event. Only the submenu closes and its trigger receives focus. The retained APK predates the Menu Tab bridge and still focuses the open submenu popup. Physical hover, key delivery and focus return with the new bridge remain unverified.",
-  "dialog-contained":
-    "Physical Shift+Tab blurred the focused native button and left both popups open in both rows. The renderer checks mounted open state after that delivered blur without a destination. Stock button ref focus failed, so the Android replay established the button's focus with a separate keyboard setup.",
+  "dialog-contained": menuDialogWindowCases.find(({ line }) => line === 1506).remaining,
   "forward-contained":
     "Both mounted nonmodal rows deliver the bridge's first forward Tab and verify one close with focus retained by the next stock TextInput. The shipped Java scope resolves the next control from the active trigger; the retained APK predates that path and first Tab still focused the second item. Physical traversal with the new bridge remains unverified.",
   "reverse-contained":
@@ -3191,11 +3194,11 @@ behaviorResiduals.push(
     remaining:
       "The renderer applies the mounted TextInput autofocus request and verifies it keeps focus after the Menu finishes closing. Native autoFocus delivery and its timing against return focus remain device checks.",
   },
-  ...menuNestedDialogFocus.map((title) => ({
+  ...menuNestedDialogFocus.map(({ line, title, remaining }) => ({
     file: "src/menu/root/MenuRoot.test.tsx",
+    line,
     title,
-    remaining:
-      "The renderer delivers the native pointer leave and verifies focus on the real portaled dialog control, including a pending animation frame for the plain Dialog. Physical pointer and focus delivery remain device checks.",
+    remaining,
   })),
 );
 behaviorResiduals.push(

@@ -1,72 +1,18 @@
 import * as React from "react";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
+import {
+  createPopupWindowHarness,
+  projectPopupWindow,
+  takePopupFocusCommands,
+} from "#popup-window-fabric";
 
 jest.setTimeout(180_000);
 
-jest.unmock("react-native/Libraries/Components/View/View");
-jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
-jest.unmock("react-native/Libraries/Components/TextInput/TextInput");
-jest.unmock("react-native/Libraries/Components/ScrollView/ScrollView");
-jest.unmock("react-native/Libraries/Text/Text");
-jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
-jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
-jest.mock("react-native/Libraries/Utilities/Platform", () =>
-  jest.requireActual("react-native/Libraries/Utilities/Platform.android"),
-);
-jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
-  jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
-);
-jest.mock("react-native", () => {
-  const native = jest.requireActual<typeof import("react-native")>("react-native");
-  const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
-  const scope = "RnbaseHardwareKeyScope";
-  const props = {
-    inputTag: "number",
-    buttonActivation: "boolean",
-    keyBindings: "Array",
-    menuBindings: "Array",
-    menuTrigger: "boolean",
-    dialogKeyboardMode: "String",
-    menuTabAnchor: "Map",
-    popoverFocusTag: "number",
-    popupViewFocus: "boolean",
-    popoverTabBindings: "Array",
-    retainedExitTabAnchor: "number",
-    popupTabBindings: "Array",
-  };
-  const Scope = registry.get(scope, () => ({
-    uiViewClassName: scope,
-    directEventTypes: { topHardwareKey: { registrationName: "onHardwareKey" } },
-    validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),
-  }));
-  return new Proxy(native, {
-    get(target, key, receiver) {
-      if (key === "UIManager")
-        return {
-          ...native.UIManager,
-          hasViewManagerConfig: (name: string) =>
-            name === scope || native.UIManager.hasViewManagerConfig(name),
-          getViewManagerConfig: (name: string) =>
-            name === scope ? { NativeProps: props } : native.UIManager.getViewManagerConfig(name),
-        };
-      if (key === "requireNativeComponent")
-        return (name: string) => (name === scope ? Scope : native.requireNativeComponent(name));
-      return Reflect.get(target, key, receiver);
-    },
-  });
-});
-
-const fabric = createFabricHarness({
-  viewFocus: true,
-  imperativeEvents: true,
+const fabric = createPopupWindowHarness({
   getBoundingClientRect: ({ props }) =>
     props?.testID === "trigger" ? [24, 48, 144, 48] : [24, 112, 180, 48],
 });
-require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
-  () => ({ native: false, verify: false }),
-);
 const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { Popover } =
@@ -273,64 +219,9 @@ type Frame = {
   closeShown: boolean;
   events: Record[];
 };
-type Projection = {
-  tag: number;
-  name: string;
-  props: { [key: string]: unknown };
-  children: Projection[];
-};
-const projectedProps = [
-  "testID",
-  "accessible",
-  "focusable",
-  "role",
-  "accessibilityRole",
-  "accessibilityState",
-  "importantForAccessibility",
-  "display",
-  "editable",
-  "text",
-  "showSoftInputOnFocus",
-  "pointerEvents",
-  "inputTag",
-  "buttonActivation",
-  "keyBindings",
-  "menuBindings",
-  "menuTrigger",
-  "dialogKeyboardMode",
-  "menuTabAnchor",
-  "popoverFocusTag",
-  "popupViewFocus",
-  "popoverTabBindings",
-  "retainedExitTabAnchor",
-  "popupTabBindings",
-  "onClick",
-  "onPointerDown",
-  "onPointerDownCapture",
-  "onPointerUp",
-  "onPointerUpCapture",
-  "onPointerEnter",
-  "onPointerLeave",
-] as const;
-const hosts = new Set([
-  "RCTView",
-  "AndroidTextInput",
-  "RnbaseHardwareKeyScope",
-  "RCTScrollView",
-  "RCTScrollContentView",
-]);
 function contains(node: Node, tag: number | undefined): boolean {
   return node.tag === tag || node.children.some((child) => contains(child, tag));
 }
-const focusCommands = new Set([
-  "focus",
-  "blur",
-  "focusDialogTarget",
-  "focusMenuTarget",
-  "focusPopoverTarget",
-  "focusPopupView",
-]);
-
 function write(name: string, value: unknown) {
   const file = join(exchange!, name + ".json");
   writeFileSync(file + ".tmp", JSON.stringify(value));
@@ -379,23 +270,8 @@ afterEach(async () => {
     const prefix = id + "-" + step++;
     const previous = nodes;
     nodes = new Map();
-    function project(node: Node): Projection {
-      nodes.set(node.tag, node);
-      const props = (node.props ?? {}) as { [key: string]: unknown };
-      return {
-        tag: node.tag,
-        name: node.name,
-        props: Object.fromEntries(
-          projectedProps.flatMap((key) => (props[key] === undefined ? [] : [[key, props[key]]])),
-        ),
-        children: node.children.filter((child) => hosts.has(child.name)).map(project),
-      };
-    }
-    const tree = project(find("surface")!);
-    const commands = fabric.dispatchCommand.mock.calls
-      .filter(([, command]) => focusCommands.has(command))
-      .map(([node, name, args]) => ({ tag: node.tag, name, args }));
-    fabric.dispatchCommand.mockClear();
+    const tree = projectPopupWindow(find("surface")!, nodes);
+    const commands = takePopupFocusCommands(fabric);
     const target = targetId === undefined ? undefined : find(targetId)?.tag;
     write(prefix + "-send", { tree, commands, action, target, closeTag: find("close")?.tag });
     const frame = await read(prefix + "-receive", timeout);

@@ -1,0 +1,49 @@
+# Nested Menu popup focus in a mounted Android window
+
+The replay uses public packed Menu, Dialog, AlertDialog and PortalHost exports. Each pinned declaration runs under both the contained and detached trigger labels. Both rows in every pair render the inline contained Menu from the original. The Base UI pin is `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601` and the MenuRoot test blob is `deefcfd18e3ace6ec364a706ca1005a1da0b570f`. The declarations retain their existing renderer mappings and partial status. [Exact cases](../menu-dialog-window-cases.json) · [Mounted test](../menu-dialog-window.native.test.tsx)
+
+| Declaration                                                                                                                                    | Both parameter rows on the original archive                                                                                                                                                                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Line 1506](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/root/MenuRoot.test.tsx#L1506) | Stock mouse input opens Menu and Dialog. The Pressable ref's own `focus()` commands its stock host. The window moves from the Menu item to the button and emits the button's focus event. Shift+Tab down targets that button. Stock traversal then reaches the preceding focus guard in the dialog layer and delivers Tab up there. Both popup hosts stay shown.                           |
+| [Line 1575](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/root/MenuRoot.test.tsx#L1575) | The AlertDialog's actual Close host owns window focus before leave. A mouse hover move hits the outside view. Android emits leave for the alert trigger and enter for the outside view. The Close host keeps focus, with the AlertDialog popup in its native ancestry and the Menu popup outside that ancestry.                                                                            |
+| [Line 1638](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/root/MenuRoot.test.tsx#L1638) | The plain Dialog's non-native-button trigger receives a stock View click without a pointer down for that click. The mouse leaves while the Dialog animation frame is held. The window starts that action on the trigger item. After the frame runs, the recorded focus moves through the Menu popup to the Dialog Close host. The Menu popup is outside the focused Close host's ancestry. |
+
+All six runs observe one `trigger-press` open from Menu on mouse down and one `trigger-press` open from the nested root on the trigger click. Both popups stay shown and neither root emits a close callback through the final checkpoint. The hit tags, click tags, modifiers, focus events, and actual window focus are recorded separately.
+
+The original React archive was built from `f93593d1758d6011262a69b5cac33f117b132f33` and has SHA-256 `4113c195e76fcf5ee100a22035b0081142c5e71e15fc6f6dfe12f8238fc9fe5d`. The original Utils archive has SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The same Utils archive was used in the controls.
+
+React Native 0.88.1 defaults its imperative View focus flag to false. With that default, both line 1575 rows already pass on the original archive. Both line 1638 rows stay on Item 1 after the held frame runs because the plain Dialog uses the gated stock View command for non-pointer clicks. The repair reuses the Android popup focus scope for a keyboard-style opening from a registered Menu item when the requested destination is inside the Dialog. Both line 1638 rows now emit `focusPopupView` for Close after the mouse leave and move the actual window focus there with the default flag. The repaired React archive has SHA-256 `4b629da3f4f0ac449c453a1e7167b4c9ae1467d5017140eb1d73fdf16b667b29`.
+
+## Isolated controls
+
+| Control                                                                                                                                 | Mounted failure                                                                                                                                              | Other rows                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Disable RN's `enableImperativeFocus` in Fabric and the Activity using the original archives                                             | Both line 1506 rows issue no stock ref focus command. Shift+Tab starts on the Menu item, and Menu emits one `focus-out` close that removes both popup hosts. | Only line 1506 was selected.                                                               |
+| In `FloatingFocusManager.native.js`, leave the opening frame scheduled and skip `runInitialFocus` when `restoreItemTrigger` is set      | Both line 1575 rows never reach Close. Both line 1638 rows deliver the leave and release the held frame, then remain focused on the Menu popup.              | Both line 1506 rows pass.                                                                  |
+| In `MenuRoot.native.js`, replace the guarded Menu popup focus in `onPlainItemPointerLeave` with `event.currentTarget.focus()`           | Both line 1575 rows start with Close focused, then delivered leave moves focus back to the trigger. Both roots still report only their open callbacks.       | Both line 1506 rows pass. Both line 1638 rows recover focus on Close after the held frame. |
+| In the repaired `FloatingFocusManager.native.js`, restrict the popup scope call to mouse opens again and keep stock View focus disabled | Both line 1638 rows stay on Item 1 after the held frame.                                                                                                     | Both line 1575 rows pass.                                                                  |
+
+The frame control's React archive SHA-256 is `ff3063083b337c9e57d81a3b3665683b07ede00fa33c9f958b2da092c9dfd8b7`. The leave control's React archive SHA-256 is `622de76102418dd61e819572f6ac2241fd3e689ee576b7f8f3ca9a25bf5856b0`. The mouse-only scope control's React archive SHA-256 is `3cabfb5f436f9ded3049a36dfb14f4863f75660c8e813535ab97c20fea3b06b8`. Each changes one JavaScript member. The stock Pressable ref belongs to React Native, which gates its focus command before the packed components can receive it.
+
+## Reproduce
+
+Stage the matching React and Utils archives with the [packed staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Set `fixture` to the native-conformance directory, `app` to the staged app, and `exchange` to an empty directory. Use the same React archive in both processes and the [API 35 JVM dependencies](README.md). Start Fabric before Gradle.
+
+```sh
+RNBASE_MENU_DIALOG_EXCHANGE="$exchange" SELECT_PACKAGE_STAGE="$app" \
+  SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson" \
+  node "$fixture/__run.cjs" --testPathPattern='menu-dialog-window\.native\.test\.tsx$' \
+    --resolver "$fixture/select-aligned-packed-resolver.cjs"
+
+gradle --offline -p "$fixture/android-focus-scope" test \
+  --tests '*PopupFinalFocusTest.dispatchNestedMenuDialogInputInTheActivity' \
+  -PrnbaseTarball="$react_archive" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$robolectric_sdk" \
+  -PmenuDialogExchange="$exchange"
+```
+
+Set `RNBASE_MENU_DIALOG_FILTER` to select a line or case ID. Each row writes a summary and the tagged exchange packets. The harness projects committed Fabric hosts into an API 35 Activity with stock React Native 0.88.1 View managers and supplies test layout frames. Mouse motion and hardware keys use the Android window input path. The hit test uses `TouchTargetHelper`, and React receives the stock pointer, click, focus and key events through the exchange. The test gates the JS animation frame for line 1638 as the upstream test does.
+
+For the stock ref control, run the renderer with `RNBASE_MENU_DIALOG_FILTER=1506 RNBASE_MENU_DIALOG_STOCK_FOCUS=false` and add `-PmenuDialogStockFocus=false` to Gradle. Use `RNBASE_MENU_DIALOG_FILTER='1575|1638'` with the same flag settings for the default-flag comparison. Use a fresh exchange for each packed archive or flag setting.
+
+Installed Fabric scheduling and event delivery, iOS, and physical input with these archives remain open. The pointer move lands on a neutral native view. The original tests' synthetic DOM `relatedTarget` of `document.body` remains browser coverage. The older Android APK required keyboard setup to give the stock button focus. [Earlier Android emulator results](../device/menu-tab/observations.md)

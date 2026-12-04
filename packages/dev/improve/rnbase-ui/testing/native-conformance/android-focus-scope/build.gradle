@@ -124,6 +124,10 @@ test {
     }
     if (providers.gradleProperty('navigationFocusExchange').isPresent()) {
         systemProperty 'rnbase.navigationFocusExchange', file(providers.gradleProperty('navigationFocusExchange').get()).absolutePath
+    }
+    if (providers.gradleProperty('menuDialogExchange').isPresent()) {
+        systemProperty 'rnbase.menuDialogExchange', file(providers.gradleProperty('menuDialogExchange').get()).absolutePath
+        systemProperty 'rnbase.menuDialogStockFocus', providers.gradleProperty('menuDialogStockFocus').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     testLogging {

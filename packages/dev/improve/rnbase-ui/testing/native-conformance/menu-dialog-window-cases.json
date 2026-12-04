@@ -1,0 +1,17 @@
+[
+  {
+    "line": 1506,
+    "title": "keeps the menu and dialog open when pressing Shift+Tab inside a nested dialog",
+    "remaining": "With RN imperative View focus enabled, the stock Pressable ref focuses the button in the Android Activity. Shift+Tab starts on that button and both popup hosts stay shown with no close request. With the RN 0.88.1 default flag off, the stock ref issues no focus command and Shift+Tab closes Menu from the triggering item. Installed Fabric ref and hardware-key delivery and iOS remain open."
+  },
+  {
+    "line": 1575,
+    "title": "keeps focus in a nested alert dialog popup when the pointer leaves the triggering menu item",
+    "remaining": "The mounted Android window focuses the AlertDialog.Close host before and after mouse leave. The stock hit test moves from the triggering item to the outside view. Installed Fabric input and focus delivery, iOS, and the browser document-body related target remain open."
+  },
+  {
+    "line": 1638,
+    "title": "keeps pending focus in a nested dialog when the pointer leaves the triggering menu item",
+    "remaining": "A stock View click opens the Dialog. The Android window sends mouse leave while the Dialog focus frame is pending and reaches the Dialog.Close host through the packed scope with RN's stock View focus disabled. Installed Fabric scheduling, iOS, and the browser document-body related target remain open."
+  }
+]

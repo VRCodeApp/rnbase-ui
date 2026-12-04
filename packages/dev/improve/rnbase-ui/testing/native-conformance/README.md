@@ -246,6 +246,8 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 The mounted API 35 Activity verifies final focus for 35 shared popup cases and two standalone Dialog cases. Default and explicit destinations, callback results, mouse and Escape dismissal, and an intentional outside-editor press are observed after the packed commands run. The browser-body assertion and installed-device delivery remain separate coverage. [Popup final focus results](android-focus-scope/popup-final-focus.md)
 
+The same Activity replays all six rows from the nested Menu popups group. The stock Dialog button ref gains window focus before Shift+Tab. The AlertDialog Close host keeps focus through mouse leave, and the adjacent plain Dialog reaches Close when its held focus frame runs. [Nested Menu popup results](android-focus-scope/menu-dialog-window.md)
+
 ## Disclosure keyboard activation
 
 On the iPhone simulator the default Accordion header previously exposed its trigger as a text attachment. Both trigger variants now appear as hittable buttons and hold UIKit focus after Tab. Touch opens the panel. Enter and Space still produce zero changes there. In a mounted Android Activity, Tab reached each enabled trigger and skipped the disabled Collapsible. Each Enter or Space release sent one click to the focused view. Passing those clicks to the packed components opened and closed the enabled panels, with zero changes while either key was held. [iPhone checkpoints](../device/disclosure-keyboard-ios/README.md) · [Android Activity and Fabric replay](android-focus-scope/README.md#accordion-and-collapsible-activation)

@@ -19,6 +19,8 @@ The installed host moved focus through three consecutive TextInputs in this orde
 
 The fixture recorded no renderer Tab key event from the retained bridge. Stock Android traversal and the resulting direct focus events are the device evidence. The first-Tab destination differences and browser focus guard assertions remain in the inventory. No original has been marked wholly covered by these replays.
 
+A later packed API 35 window replay enabled the React Native imperative View focus flag and observed the stock Dialog button ref focus directly for both line 1506 rows. The older installed APK still supplies the separate physical Shift+Tab evidence above. [Mounted replay](../../android-focus-scope/menu-dialog-window.md)
+
 ## Renderer disposition
 
 [cases.json](cases.json) lists the exact 13 parameter rows and the checkpoint names in `verified-device/checkpoints.ndjson`. The packed renderer exercises six of those rows in part. [Focus destinations](../../menu-tab-focus.native.test.tsx) · [Delivered Shift+Tab and cancellation](../../menu-accepted-focus.native.test.tsx)

@@ -696,10 +696,14 @@ const runInitialFocus = useStableCallback(() => {
       const targetTag = selectInitial && recoveryPopupTag != null
         ? nativeHardwareMenuTag(target as HTMLElement)
         : null;
+      // A stock click from a Menu item can have no preceding pointer event.
+      // Move focus into the Dialog even when React Native's View focus flag is off.
+      const keyboardFromMenu = type === "keyboard" && restoreItemTrigger &&
+        hasNativeHardwareMenuTarget(anchor) && element?.contains?.(target as unknown as Node);
       const keyboardFocused = (!owner || owner === store) && (
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
         focusNativeDialogTarget(store, target as HTMLElement, popup) ||
-        ((type === "mouse" || initialFocusViaScope) && focusPopupView?.(target as HTMLElement))
+        ((type === "mouse" || initialFocusViaScope || keyboardFromMenu) && focusPopupView?.(target as HTMLElement))
       );
       focusNativeOverlayTarget(target, keyboardFocused || target === element);
     }
