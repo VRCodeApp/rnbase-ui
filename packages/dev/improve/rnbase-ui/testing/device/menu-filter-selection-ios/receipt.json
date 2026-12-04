@@ -1,0 +1,428 @@
+{
+  "platform": "iPhone 17e simulator, iOS 27.2, Fabric",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "baseline": {
+    "revision": "d1feaf1bc46d5d685f5228cab0cdc8ec65eac5a1",
+    "fixtureSha256": "f7ba55f7912c29e136474e90be8ba6703e6e1f134bfc6f03b10ce8145b6d00a8",
+    "bundleSha256": "bb0bf7f05f1d73372d5f96c58789a6710d49c48b4b7d354884fa6151806f9332",
+    "mapSha256": "dda447a47fe55f89de17fd471423cbe870bec05086dbeab4c2b8a6191f995878",
+    "packages": {
+      "react": {
+        "archiveSha256": "cecadfa8d6c6c786e5ffd2505ab073b588601f1d075437182a04f2b0e4246a70",
+        "verifiedRegularFiles": 7549,
+        "metroMatchedNativeModules": 236
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 37
+      }
+    },
+    "editorFrames": {
+      "filter": {
+        "x": 24,
+        "y": 124,
+        "width": 200,
+        "height": 44
+      },
+      "other": {
+        "x": 24,
+        "y": 168,
+        "width": 200,
+        "height": 44
+      }
+    },
+    "events": [
+      {
+        "focus": "filter"
+      },
+      {
+        "blur": "filter"
+      },
+      {
+        "focus": "other"
+      },
+      {
+        "focus": "filter"
+      },
+      {
+        "query": "B"
+      },
+      {
+        "query": "Ba"
+      },
+      {
+        "query": "Ban"
+      },
+      {
+        "blur": "filter"
+      },
+      {
+        "focus": "other"
+      }
+    ],
+    "observations": [
+      {
+        "step": "opened",
+        "focused": "filter",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "focused",
+        "focused": "filter",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "blurred",
+        "focused": "other",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "refocused",
+        "focused": "filter",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "filtered",
+        "focused": "filter",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "filtered-blur",
+        "focused": "other",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "revision": "d483bd4dab5ea927eb9b1881bb229d362ca922f1",
+    "fixtureSha256": "f7ba55f7912c29e136474e90be8ba6703e6e1f134bfc6f03b10ce8145b6d00a8",
+    "bundleSha256": "2fbf2f750f216a93f8de07d8572f9a50f961e2656d335ef4efc205d3450a6f8f",
+    "mapSha256": "f665287c53b75a1a14e9c190674f12c634d0f9a9934805fd432c6085d0eace56",
+    "packages": {
+      "react": {
+        "archiveSha256": "9c8dd4462605f5bfb33d4af369710383f897c40837f87832a7df945746572b4e",
+        "verifiedRegularFiles": 7552,
+        "metroMatchedNativeModules": 236
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 37
+      }
+    },
+    "editorFrames": {
+      "filter": {
+        "x": 24,
+        "y": 124,
+        "width": 200,
+        "height": 44
+      },
+      "other": {
+        "x": 24,
+        "y": 168,
+        "width": 200,
+        "height": 44
+      }
+    },
+    "events": [
+      {
+        "focus": "filter"
+      },
+      {
+        "blur": "filter"
+      },
+      {
+        "focus": "other"
+      },
+      {
+        "focus": "filter"
+      },
+      {
+        "query": "B"
+      },
+      {
+        "query": "Ba"
+      },
+      {
+        "query": "Ban"
+      },
+      {
+        "blur": "filter"
+      },
+      {
+        "focus": "other"
+      }
+    ],
+    "observations": [
+      {
+        "step": "opened",
+        "focused": "filter",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "filter": {
+            "type": "TextField",
+            "label": "Filter actions"
+          },
+          "other": {
+            "type": "TextField",
+            "label": "Other editor",
+            "value": "Other editor"
+          },
+          "apple": {
+            "type": "Other",
+            "label": "Apple",
+            "selected": true
+          },
+          "banana": {
+            "type": "Other",
+            "label": "Banana",
+            "value": "checkbox, checked"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "focused",
+        "focused": "filter",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "filter": {
+            "type": "TextField",
+            "label": "Filter actions"
+          },
+          "other": {
+            "type": "TextField",
+            "label": "Other editor",
+            "value": "Other editor"
+          },
+          "apple": {
+            "type": "Other",
+            "label": "Apple",
+            "selected": true
+          },
+          "banana": {
+            "type": "Other",
+            "label": "Banana",
+            "value": "checkbox, checked"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "blurred",
+        "focused": "other",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "filter": {
+            "type": "TextField",
+            "label": "Filter actions"
+          },
+          "other": {
+            "type": "TextField",
+            "label": "Other editor",
+            "value": "Other editor"
+          },
+          "apple": {
+            "type": "Other",
+            "label": "Apple"
+          },
+          "banana": {
+            "type": "Other",
+            "label": "Banana",
+            "value": "checkbox, checked"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "refocused",
+        "focused": "filter",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "filter": {
+            "type": "TextField",
+            "label": "Filter actions"
+          },
+          "other": {
+            "type": "TextField",
+            "label": "Other editor",
+            "value": "Other editor"
+          },
+          "apple": {
+            "type": "Other",
+            "label": "Apple",
+            "selected": true
+          },
+          "banana": {
+            "type": "Other",
+            "label": "Banana",
+            "value": "checkbox, checked"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "filtered",
+        "focused": "filter",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "filter": {
+            "type": "TextField",
+            "label": "Filter actions",
+            "value": "Ban"
+          },
+          "other": {
+            "type": "TextField",
+            "label": "Other editor",
+            "value": "Other editor"
+          },
+          "banana": {
+            "type": "Other",
+            "label": "Banana",
+            "value": "checkbox, checked",
+            "selected": true
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      },
+      {
+        "step": "filtered-blur",
+        "focused": "other",
+        "nodes": {
+          "open": {
+            "type": "Button",
+            "label": "Actions",
+            "value": "expanded"
+          },
+          "filter": {
+            "type": "TextField",
+            "label": "Filter actions",
+            "value": "Ban"
+          },
+          "other": {
+            "type": "TextField",
+            "label": "Other editor",
+            "value": "Other editor"
+          },
+          "banana": {
+            "type": "Other",
+            "label": "Banana",
+            "value": "checkbox, checked"
+          },
+          "calibration": {
+            "type": "Other",
+            "label": "Selection control",
+            "selected": true
+          }
+        }
+      }
+    ]
+  }
+}

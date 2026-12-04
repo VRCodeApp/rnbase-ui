@@ -240,9 +240,11 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 ## Remaining coverage
 
-The packed runtime at `da8875ae` passed 11,796 renderer tests across 788 suites. The audit matched 11,131 upstream product executions, 657 supplemental native runs and eight infrastructure checks to their expected titles.
+The packed runtime at `d483bd4d` passed 11,806 renderer tests across 789 suites. The audit matched 11,139 upstream product executions, 659 supplemental native runs and eight infrastructure checks to their expected titles.
 
-The inventory maps 9,612 upstream declarations, including 9,041 public and 571 private cases. Of these, 6,709 have complete native equivalents and 2,903 retain one or more assertions. The native family suite passes 228 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+The renderer maps 9,620 upstream declarations, including 9,049 public and 571 private cases. Of these, 6,709 have complete native equivalents and 2,911 retain one or more assertions. The native family suite passes 228 tests. The separate utility suite passes 176 of 183 original rows. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
+
+On the iPhone simulator, the searchable Menu exposed its editor and results individually. The highlighted result carried the selected trait while the filter held focus. Blurring the editor cleared selection and left checkbox state intact. Eight upstream declarations gained partial native coverage, including input replacement, hover reopening and nested submenu focus in the renderer. VoiceOver speech and literal WebKit attributes remain open. [iPhone replay](../device/menu-filter-selection-ios/README.md) · [Renderer cases](menu-filter-ios-selection.native.test.tsx)
 
 Tooltip and PreviewCard now respect the trigger's hover delay after Escape closes a retained popup. Re-entering during a hover-driven close still reverses that exit immediately. The ten shared upstream cases verify cancellation by an imperative close or pointer leave and the delayed open without cancellation. Restoring each component's previous trigger independently fails its retained-popup cancellation case. The renderer delivers the pointer events. OS hover delivery and painted frames remain open. [Shared popup tests](shared-popup.native.test.tsx)
 
@@ -410,7 +412,7 @@ The inventory classifies source cases and lists the operation dependencies of ev
 | ---------------------------------------- | -----------: | ----------------------: |
 | Unported public renderer behavior        |            2 |                       2 |
 | Reviewed, unported private behavior      |            0 |                       0 |
-| Browser-only                             |          271 |                     311 |
+| Browser-only                             |          263 |                     303 |
 | Upstream adapter guard excludes the case |           11 |                      11 |
 
 DrawerViewport lines 204 and 2150 have opt-in Android JVM platform gates with the exact upstream titles. Each run mounts the current package in the JS Fabric renderer and uses a fresh exchange with stock Android Text to check the held range and native handle window. The combined inventory links those platform passes to a clean revision and its archive hashes. Both rows retain their renderer gap status in the ordinary inventory. On the retained API 36 emulator at `cec2d652`, the held contact kept offsets 6–11, the selection handle extended the range to 6–38 with zero Drawer movement, and the matched surface drag moved the Drawer 65.35 points. [Executable gates and combined inventory](android-drawer-text-selection/README.md) · [Retained device replay](../device/drawer-android-selection/cec2d652.md)
