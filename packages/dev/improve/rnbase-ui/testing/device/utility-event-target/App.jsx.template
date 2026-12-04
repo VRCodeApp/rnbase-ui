@@ -1,0 +1,72 @@
+import React from "react";
+import { findNodeHandle, NativeModules, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { getTarget } from "@rnbase-ui/utils/shadowDom";
+import NativeEvent from "react-native/src/private/webapis/dom/events/Event";
+import NativeEventTarget from "react-native/src/private/webapis/dom/events/EventTarget";
+
+function record(event, value) {
+  console.log("UTILITY_EVENT_TARGET " + JSON.stringify({ event, value }));
+}
+
+function api(host, method, ...args) {
+  const implementation = host[method] ?? NativeEventTarget.prototype[method];
+  return implementation.call(host, ...args);
+}
+
+export default function App() {
+  const parent = React.useRef(null);
+  const child = React.useRef(null);
+  const sibling = React.useRef(null);
+  React.useEffect(() => record("ready", {
+    fabric: !!global.nativeFabricUIManager, hermes: !!global.HermesInternal,
+    scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+  }), []);
+
+  function label(node) {
+    if (node == null) return null;
+    for (const [name, ref] of [["child", child], ["parent", parent], ["sibling", sibling]]) {
+      if (node === ref.current || node === findNodeHandle(ref.current)) return name;
+    }
+    return node.nodeName ?? typeof node;
+  }
+
+  function dispatch() {
+    const leaf = child.current;
+    const ancestor = parent.current;
+    const evt = new NativeEvent("click", { bubbles: true });
+    function listener(event) {
+      record("during", {
+        sameEvent: event === evt, current: label(event.currentTarget),
+        target: label(getTarget(event)), path: event.composedPath().map(label),
+        differentFallback: label(getTarget({target: sibling.current, composedPath: () => event.composedPath()})),
+      });
+    }
+    api(ancestor, "addEventListener", "click", listener);
+    try {
+      api(leaf, "dispatchEvent", evt);
+      record("after", {
+        current: label(evt.currentTarget), target: label(getTarget(evt)),
+        pathLength: evt.composedPath().length,
+        hostDispatchAvailable: typeof leaf.dispatchEvent === "function",
+      });
+    } finally {
+      api(ancestor, "removeEventListener", "click", listener);
+    }
+  }
+
+  return <View style={{paddingTop: 80, paddingHorizontal: 24}}>
+    <View ref={parent} collapsable={false} onTouchStart={event => {
+      record("touch", { current: label(event.currentTarget), target: label(getTarget(event)),
+        hasComposedPath: typeof event.composedPath === "function" });
+    }}>
+      <View ref={child} collapsable={false} testID="child" accessible accessibilityLabel="Child"
+        style={{width: 100, height: 72, backgroundColor: "#3366bb"}} />
+      <View ref={sibling} collapsable={false} testID="sibling" accessible accessibilityLabel="Sibling"
+        style={{width: 100, height: 72, backgroundColor: "#218741"}} />
+    </View>
+    <Button testID="dispatch" accessibilityLabel="Dispatch" onPress={dispatch}>
+      <Text>Dispatch</Text>
+    </Button>
+  </View>;
+}

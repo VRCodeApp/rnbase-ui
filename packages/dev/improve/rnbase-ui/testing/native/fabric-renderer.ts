@@ -52,11 +52,13 @@ function findNode<Match>(
 
 export function createFabricHarness({
   viewFocus = false,
+  imperativeEvents = false,
   getBoundingClientRect = () => [0, 0, 0, 0],
   getInnerSize,
   onCommit,
 }: {
   viewFocus?: boolean;
+  imperativeEvents?: boolean;
   getBoundingClientRect?: (node: ShadowNode) => [number, number, number, number];
   getInnerSize?: (node: ShadowNode) => [number, number];
   onCommit?: (surface: number) => void;
@@ -201,7 +203,10 @@ export function createFabricHarness({
     __turboModuleProxy(name: string) {
       if (name === "NativeDOMCxx") return nativeDOM;
       if (name === "NativeReactNativeFeatureFlagsCxx")
-        return { enableImperativeFocus: () => viewFocus };
+        return {
+          enableImperativeFocus: () => viewFocus,
+          enableImperativeEvents: () => imperativeEvents,
+        };
       return null;
     },
     nativeFabricUIManager: {

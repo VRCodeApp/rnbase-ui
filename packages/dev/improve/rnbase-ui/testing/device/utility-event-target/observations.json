@@ -1,0 +1,107 @@
+{
+  "retainedSha256": {
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+  },
+  "trials": [
+    {
+      "control": "child",
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "current": "parent",
+            "target": "child",
+            "hasComposedPath": true
+          }
+        }
+      ]
+    },
+    {
+      "control": "sibling",
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "current": "parent",
+            "target": "sibling",
+            "hasComposedPath": true
+          }
+        }
+      ]
+    },
+    {
+      "control": "dispatch",
+      "events": [
+        {
+          "event": "during",
+          "value": {
+            "sameEvent": true,
+            "current": "parent",
+            "target": "child",
+            "path": [
+              "child",
+              "parent",
+              "RN:View",
+              "RN:View",
+              "RN:View",
+              "RN:RootView",
+              "#document"
+            ],
+            "differentFallback": "child"
+          }
+        },
+        {
+          "event": "after",
+          "value": {
+            "current": null,
+            "target": "child",
+            "pathLength": 0,
+            "hostDispatchAvailable": false
+          }
+        }
+      ]
+    }
+  ],
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "identity": {
+    "reactVersion": "19.3.1",
+    "reactNativeVersion": "0.88.1",
+    "fixtureSha256": "5da77efb9602942d388bc208da1521c5dc0c3e6b95dc45480e8da391b5461e6f",
+    "mapSha256": "f3b676a45a07921d11a374e3d29f060ee1c6a575417b177a18d2127a168e2bbd",
+    "runtime": {
+      "fabric": true,
+      "hermes": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    "packages": {
+      "react": {
+        "archiveSha256": "c480ff4b0dc538d844bf6914b15c53d55725af0f6f47efc1ebc3b93308daee00",
+        "verifiedRegularFiles": 7563,
+        "metroMatchedNativeModules": 23
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 11
+      }
+    }
+  },
+  "restored": {
+    "power": "Shutdown",
+    "fileHashesMatch": true,
+    "metroExit": 0
+  },
+  "utilityExport": {
+    "entry": "@rnbase-ui/utils/shadowDom",
+    "module": "dist/native/shadowDom.js",
+    "sha256": "46a35705944a0e73c11f98e7dbb6bd0f0785ab5204f4bd123263d419d33acff8"
+  }
+}

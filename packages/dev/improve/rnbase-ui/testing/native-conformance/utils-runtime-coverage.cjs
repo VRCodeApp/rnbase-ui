@@ -81,15 +81,6 @@ const exceptions = {
       {
         open: "The native event composed path has separate coverage. Pointer retargeting across a ShadowRoot and a positive outer button match require a browser.",
       },
-    "shadow DOM utilities › getTarget › returns the composed-path target while the event is being dispatched":
-      {
-        partial:
-          "Uses React Native's event dispatcher with a supplied parent relationship. Browser element dispatch remains open.",
-      },
-    "shadow DOM utilities › getTarget › falls back to `target` once dispatch has completed": {
-      partial:
-        "Uses React Native's event dispatcher and its cleared composed path. Browser element dispatch remains open.",
-    },
   },
   "useId.test.tsx": {
     "useId › returns the provided ID": { partial: fabricHydration },

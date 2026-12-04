@@ -387,35 +387,53 @@ import { focusFixtureInput, nativePublicHost } from "#overlay-fixture";`,
 }
 
 function eventTargetSource(text) {
-  text = replace(text, "afterEach(() => {\n  document.body.innerHTML = '';\n});", "");
+  text = replace(
+    text,
+    "afterEach(() => {\n  document.body.innerHTML = '';\n});",
+    "afterEach(unmountEventTree);",
+  );
   text = replace(
     text,
     "const parent = document.createElement('div');\n      const child = document.createElement('span');\n      parent.appendChild(child);\n      document.body.appendChild(parent);",
-    `const parent = new NativeEventTarget();
-      class ChildTarget extends NativeEventTarget {
-        [parentKey]() { return parent; }
-      }
-      const child = new ChildTarget();`,
+    "const { parent, child, root, document } = await mountEventTree();",
   );
   text = replace(
     text,
     "const element = document.createElement('div');\n      document.body.appendChild(element);",
-    "const element = new NativeEventTarget();",
+    "const { child: element } = await mountEventTree();",
+  );
+  text = replace(text, "being dispatched', () => {", "being dispatched', async () => {");
+  text = replace(
+    text,
+    "dispatch has completed', () => {",
+    "dispatch has completed', async () => {",
+  );
+  text = replace(
+    text,
+    "let target: EventTarget | null = null;",
+    "let target: EventTarget | null = null;\n      let delivered;",
   );
   text = replace(
     text,
     "target = getTarget(event);",
-    `expect(event.currentTarget).toBe(parent);
-        expect(event.composedPath()).toEqual([child, parent]);
-        target = getTarget(event);`,
+    `target = getTarget(event);
+        delivered = {
+          listener: event.currentTarget,
+          path: event.composedPath(),
+          pathTarget: getTarget({ target: parent, composedPath: () => event.composedPath() }),
+        };`,
+  );
+  text = replace(
+    text,
+    "expect(target).toBe(child);",
+    `expect(target).toBe(child);
+      expect(delivered.listener).toBe(parent);
+      expect(delivered.path).toEqual([child, parent, root, document]);
+      expect(delivered.pathTarget).toBe(child);`,
   );
   text = replace(text, "      parent.remove();", "");
   text = replace(text, "      element.remove();", "");
-  return `const { join, dirname } = require('node:path');
-const events = join(dirname(require.resolve('react-native/package.json')), 'src/private/webapis/dom/events');
-const { default: NativeEventTarget } = jest.requireActual(join(events, 'EventTarget.js'));
-const { default: Event } = jest.requireActual(join(events, 'Event.js'));
-const { EVENT_TARGET_GET_THE_PARENT_KEY: parentKey } = jest.requireActual(join(events, 'internals/EventTargetInternals.js'));
+  return `import { NativeEvent as Event, mountEventTree, unmountEventTree } from "#utility-fabric-events";
 ${text}`;
 }
 

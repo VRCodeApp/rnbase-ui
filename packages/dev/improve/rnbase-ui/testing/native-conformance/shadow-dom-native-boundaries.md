@@ -16,7 +16,7 @@ The five cases in pinned `packages/utils/src/shadowDom.test.ts` remain open in t
 |   24 | The installed classes expose neither slot assignment nor ShadowRoot attachment.                                                                     | The `[data-testid="shadow-ancestor"]` match along a slot-assigned composed path.             |
 |   39 | An unmounted Fabric host terminates without trying to match its owner document. Exact ID controls distinguish the retained host from mounted hosts. | A detached DOM element tested against a document root that positively matches `.match`.      |
 |   47 | The stock element lacks a selector parser.                                                                                                          | The syntax error for `[` from the browser's selector matcher.                                |
-|   53 | The separate native event tests cover the composed path with a supplied parent.                                                                     | A pointer event retargeted across a ShadowRoot and the positive match on the outer `button`. |
+|   53 | Mounted Fabric and retained iPhone event trials identify the child along its committed ancestor path.                                               | A pointer event retargeted across a ShadowRoot and the positive match on the outer `button`. |
 
 The regression fixture sits in the native renderer suite. It does not register any new upstream titles.
 

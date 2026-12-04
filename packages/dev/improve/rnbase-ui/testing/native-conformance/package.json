@@ -31,6 +31,7 @@
     "#combobox-private-selection": "./combobox-private-selection.cjs",
     "#controls-gaps": "./controls-gaps.cjs",
     "#controls-source": "./controls-source.cjs",
+    "#utility-fabric-events": "./utility-fabric-events.jsx",
     "#default-form-submitter-fixture": "./default-form-submitter-fixture.tsx",
     "#device-evidence": "./device-evidence.cjs",
     "#dismiss-talkback-evidence": "./use-dismiss-talkback-evidence.json",
