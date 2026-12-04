@@ -1,0 +1,69 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { Switch } from "@rnbase-ui/react/switch";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const cases = ["Checkbox", "Switch", "Radio"].flatMap(name =>
+  [false, true].flatMap(nativeButton =>
+    [false, true].map(stop => ({ name, nativeButton, stop }))));
+cases.push({ name: "Pressable", nativeButton: true, stop: false });
+const size = { height: 60, width: 200, backgroundColor: "#cddfea" };
+function log(event, data) {
+  console.log("CHOICE_TAP " + JSON.stringify({ event, ...data }));
+}
+
+function Sample({ step, next }) {
+  const { name, nativeButton, stop } = cases[step];
+  const events = React.useRef([]);
+  const checked = React.useRef(null);
+  const record = (type, event) => {
+    const native = event.nativeEvent;
+    events.current.push({
+      type, target: native.target, identifier: native.identifier,
+      pointerType: native.pointerType, pointerId: native.pointerId,
+    });
+  };
+  const child = event => {
+    record("child", event);
+    if (stop) event.stopPropagation();
+  };
+  const change = value => events.current.push({ type: "change", value });
+  const measure = () => log("sample", {
+    step, name, nativeButton, stop, checked: checked.current, events: events.current,
+  });
+  React.useEffect(() => {
+    log("ready", { step, fabric: globalThis.nativeFabricUIManager != null,
+      checked: checked.current, scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, [step]);
+  const props = {
+    testID: "choice", accessibilityLabel: name, nativeButton, onClick: child,
+    render: nativeButton ? <Pressable /> : undefined,
+    style: state => { checked.current = state.checked; return size; },
+  };
+  const Control = name === "Switch" ? Switch.Root : Checkbox.Root;
+  const control = name === "Radio" ? <Radio.Root {...props} value="a" />
+    : name === "Pressable" ? <Pressable testID="choice" accessibilityLabel={name} onPress={child} style={size} />
+    : <Control {...props} onCheckedChange={change} />;
+  const ancestor = <View collapsable={false} onClickCapture={event => record("clickCapture", event)}
+    onClick={event => record("parentClick", event)}
+    onTouchStartCapture={event => record("touchStart", event)}
+    onTouchEndCapture={event => record("touchEnd", event)}
+    onPointerDownCapture={event => record("pointerDown", event)}
+    onPointerUpCapture={event => record("pointerUp", event)}>
+    {control}
+  </View>;
+  return <View style={{ flex: 1, paddingTop: 120, paddingLeft: 40, backgroundColor: "white" }}>
+    <Text>{name} · {nativeButton ? "custom" : "default"} · {stop ? "stop" : "bubble"}</Text>
+    {name === "Radio" ? <RadioGroup onValueChange={change}>{ancestor}</RadioGroup> : ancestor}
+    <Pressable testID="read" onPress={measure} style={size}><Text>Read result</Text></Pressable>
+    <Pressable testID="next" onPress={next} style={size}><Text>Next</Text></Pressable>
+  </View>;
+}
+
+export default function App() {
+  const [step, setStep] = React.useState(0);
+  return <PortalHost><Sample key={step} step={step} next={() => setStep(index => index + 1)} /></PortalHost>;
+}

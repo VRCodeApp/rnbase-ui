@@ -1,0 +1,449 @@
+{
+  "sourceCommit": "0cdd8806ecc4a7d434dabc1e98bf347e9eacd690",
+  "runtime": {
+    "event": "ready",
+    "step": 0,
+    "fabric": true,
+    "checked": false,
+    "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+  },
+  "fixtureSha256": "18742de8d46a5c4d34518e1b7d450cc1a86a4aa48e020774a97d373e4c01b774",
+  "bundleSha256": "a85bc30f140b23618799c2bc4a825d022e859d8262bb78e51cc0aaecb0a5e1bf",
+  "packages": {
+    "react": {
+      "archiveSha256": "a16141d2338129a49a5dd4416dda29d3b2323fde4ea4e12037b92683393cb051",
+      "verifiedRegularFiles": 7555,
+      "metroMatchedNativeModules": 115,
+      "publicNativeExports": {
+        "@rnbase-ui/react/switch": "dist/native/@exports/switch/index.js",
+        "@rnbase-ui/react/checkbox": "dist/native/@exports/checkbox/index.js",
+        "@rnbase-ui/react/radio": "dist/native/@exports/radio/index.js",
+        "@rnbase-ui/react/radio-group": "dist/native/@exports/radio-group/index.js",
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 24,
+      "publicNativeExports": {
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/useAnimationFrame": "dist/native/useAnimationFrame.native.js",
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js",
+        "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/hydration": "dist/native/hydration.js",
+        "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+        "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+        "@rnbase-ui/utils/owner": "dist/native/owner.js",
+        "@rnbase-ui/utils/platform": "dist/native/platform/index.js"
+      }
+    }
+  },
+  "trials": [
+    {
+      "event": "sample",
+      "step": 0,
+      "name": "Checkbox",
+      "nativeButton": false,
+      "stop": false,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 14,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 14,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": true
+        },
+        {
+          "type": "touchEnd",
+          "target": 14,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 1,
+      "name": "Checkbox",
+      "nativeButton": false,
+      "stop": true,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 58,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 58,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": true
+        },
+        {
+          "type": "touchEnd",
+          "target": 58,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 2,
+      "name": "Checkbox",
+      "nativeButton": true,
+      "stop": false,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 88,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 88,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": true
+        },
+        {
+          "type": "touchEnd",
+          "target": 88,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 3,
+      "name": "Checkbox",
+      "nativeButton": true,
+      "stop": true,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 118,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 118,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": true
+        },
+        {
+          "type": "touchEnd",
+          "target": 118,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 4,
+      "name": "Switch",
+      "nativeButton": false,
+      "stop": false,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 148,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 148,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": true
+        },
+        {
+          "type": "touchEnd",
+          "target": 148,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 5,
+      "name": "Switch",
+      "nativeButton": false,
+      "stop": true,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 178,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 178,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": true
+        },
+        {
+          "type": "touchEnd",
+          "target": 178,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 6,
+      "name": "Switch",
+      "nativeButton": true,
+      "stop": false,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 208,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 208,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": true
+        },
+        {
+          "type": "touchEnd",
+          "target": 208,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 7,
+      "name": "Switch",
+      "nativeButton": true,
+      "stop": true,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 238,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 238,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": true
+        },
+        {
+          "type": "touchEnd",
+          "target": 238,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 8,
+      "name": "Radio",
+      "nativeButton": false,
+      "stop": false,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 268,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 268,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": "a"
+        },
+        {
+          "type": "touchEnd",
+          "target": 268,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 9,
+      "name": "Radio",
+      "nativeButton": false,
+      "stop": true,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 300,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 300,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": "a"
+        },
+        {
+          "type": "touchEnd",
+          "target": 300,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 10,
+      "name": "Radio",
+      "nativeButton": true,
+      "stop": false,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 332,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 332,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": "a"
+        },
+        {
+          "type": "touchEnd",
+          "target": 332,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 11,
+      "name": "Radio",
+      "nativeButton": true,
+      "stop": true,
+      "checked": true,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 364,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 364,
+          "identifier": 0
+        },
+        {
+          "type": "change",
+          "value": "a"
+        },
+        {
+          "type": "touchEnd",
+          "target": 364,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": false
+    },
+    {
+      "event": "sample",
+      "step": 12,
+      "name": "Pressable",
+      "nativeButton": true,
+      "stop": false,
+      "checked": null,
+      "events": [
+        {
+          "type": "touchStart",
+          "target": 396,
+          "identifier": 0
+        },
+        {
+          "type": "child",
+          "target": 396,
+          "identifier": 0
+        },
+        {
+          "type": "touchEnd",
+          "target": 396,
+          "identifier": 0
+        }
+      ],
+      "initialChecked": null
+    }
+  ],
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  },
+  "device": {
+    "model": "iPhone 17e",
+    "system": "iOS 27.2",
+    "transport": "agent-device simulator tap"
+  }
+}

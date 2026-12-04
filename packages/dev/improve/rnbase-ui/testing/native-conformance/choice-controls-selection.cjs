@@ -67,7 +67,7 @@ const choiceClick = "choice-click-fabric.native.test.tsx";
 const clickPropagation = [
   [
     "prop: onClick › propagates a single click event to ancestors per user click (nativeButton=%s)",
-    "The Fabric click bubbles once and checks the control for both render variants. A mounted Android mouse also bubbles once with pointer events enabled. The stock default mouse transport sends touch events only, so a plain ancestor View receives no click.",
+    "The Fabric click bubbles once and checks the control for both render variants. A mounted Android mouse also bubbles once with pointer events enabled. Default Android mouse input and taps on the iPhone simulator deliver only touch events to a plain ancestor View.",
   ],
   "prop: onClick › does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
 ];
