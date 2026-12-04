@@ -37,12 +37,16 @@ const iosMarkedText: IOSMarkedText | undefined =
     });
     const observeEditor = React.useCallback((host: HTMLInputElement | null) => {
       if (!iosMarkedText) return;
-      const tag = findNodeHandle(host as unknown as React.Component | null);
+      let tag: number | null = null;
+      if (host) {
+        // A custom render can expose an imperative handle instead of a Fabric host.
+        try { tag = findNodeHandle(host as unknown as React.Component); } catch { /* no native editor */ }
+      }
       if (observedTag.current === tag) return;
       if (observedTag.current != null) {
         iosMarkedText.unwatch(observedTag.current);
-        if (host) clearComposition();
       }
+      if (host) clearComposition();
       observedTag.current = tag != null && iosMarkedText.watch(tag) ? tag : null;
     }, [clearComposition]);
     // A consumer can change its callback ref while retaining the same editor.

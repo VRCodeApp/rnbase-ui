@@ -16,6 +16,7 @@ jest.mock("react-native", () => {
       if (property === "findNodeHandle")
         return (host: object | null) => {
           if (!host) return null;
+          if ("focusInner" in host) throw new Error("Argument appears to not be a ReactComponent");
           if (!tags.has(host)) tags.set(host, ++nextTag);
           return tags.get(host);
         };
@@ -80,6 +81,32 @@ async function mount(inputProps?: OTPField.Input.Props) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+});
+
+it("accepts ordinary edits through a custom iOS input with an imperative ref", async () => {
+  const onChange = jest.fn();
+  type Editor = React.ComponentRef<typeof TextInput>;
+  const CustomInput = React.forwardRef<Editor, React.ComponentPropsWithoutRef<typeof TextInput>>(
+    (props, ref) => {
+      const inner = React.useRef<Editor>(null);
+      React.useImperativeHandle(ref, () => {
+        const focusInner = () => inner.current?.focus();
+        return { focus: focusInner, focusInner } as unknown as Editor;
+      }, []);
+      return <TextInput {...props} ref={inner} />;
+    },
+  );
+  await render(
+    <OTPField.Root length={1} onValueChange={onChange}>
+      <OTPField.Input testID="custom" render={(props) => <CustomInput {...props} />} />
+    </OTPField.Root>,
+  );
+  expect(bridge.watch).not.toHaveBeenCalled();
+  await fireEvent(screen.getByTestId("custom"), "change", {
+    nativeEvent: { target: 1, text: "7", eventCount: 1 },
+  });
+  expect(onChange.mock.calls.map(([value]) => value)).toEqual(["7"]);
+  expect(screen.getByTestId("custom").props.value).toBe("7");
 });
 
 it("buffers iOS marked changes until the stock editor unmarks the same text", async () => {

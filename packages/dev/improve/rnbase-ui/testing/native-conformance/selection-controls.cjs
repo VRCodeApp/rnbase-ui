@@ -1894,6 +1894,7 @@ const nativeContracts = {
     "<OTPField.Root /> › Field › validates the latest complete value after focus leaves the OTP field in onBlur mode": 1,
   },
   "otp-ios-composition.native.test.tsx": {
+    "accepts ordinary edits through a custom iOS input with an imperative ref": 1,
     "buffers iOS marked changes until the stock editor unmarks the same text": 1,
     "discards an iOS finish after a read-only transition and accepts the next ordinary edit": 1,
     "preserves a vetoed marked edit and accepts a different committed replacement": 1,
