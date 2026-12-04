@@ -445,6 +445,50 @@
       "unverifiedWindowAssertions": []
     }
   ],
+  "neighborDeclarations": [
+    {
+      "id": "root-4247",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 4247,
+      "title": "<Select.Root /> › Field › does not mark as touched when focus moves into the popup",
+      "remaining": "The API 35 window blurs the trigger on mouse down without a related target and validates before entering the popup. Option 1 eventually holds focus and the field is touched. Preserving the untouched state when entering from the trigger remains open.",
+      "mounted": {
+        "focusAfterAction": [null, "1"],
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "highlights": [["1", "none", 0]],
+        "validation": [[null]],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": [
+        "popup-focus",
+        "validation-on-entry",
+        "focused-on-entry",
+        "touched-on-entry"
+      ]
+    },
+    {
+      "id": "root-4288",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 4288,
+      "title": "<Select.Root /> › Field › validates when the popup is blurred",
+      "remaining": "The API 35 window moves focus from Option 1 to the outside button, but the single validation runs during the earlier trigger blur with no related target. Validation at popup exit remains open.",
+      "mounted": {
+        "focusAfterAction": [null, "1", "outside"],
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "highlights": [["1", "none", 0]],
+        "validation": [[null]],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": [
+        "popup-focus",
+        "validation-on-entry",
+        "focused-on-entry",
+        "touched-on-entry"
+      ]
+    }
+  ],
   "controls": {
     "item-191": {
       "title": "<Select.Item /> › should select item when Enter key is pressed",
