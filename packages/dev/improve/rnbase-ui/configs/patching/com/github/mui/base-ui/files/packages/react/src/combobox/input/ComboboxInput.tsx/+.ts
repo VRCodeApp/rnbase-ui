@@ -24,7 +24,7 @@ export default definePatch({
       `
 import { Platform, type TextInputProps } from 'react-native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
-import { NativeFormContext } from '../../internals/form-context/NativeFormContext.native';
+import { NativeFormContext, useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
@@ -57,7 +57,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     );
     replace(
       "[forwardedRef, store.context.inputRef, setInputElement]",
-      "[forwardedRef, store.context.inputRef, setInputElement, enableNativeAutofill ? autofillTargetRef : null]",
+      "[forwardedRef, store.context.inputRef, setInputElement, enableNativeAutofill ? autofillTargetRef : null, selectionRef]",
     );
     after(
       find("const inputOwnsFormValue = selectionMode === 'none' && !hasPositionerParent;"),
@@ -95,6 +95,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     after(
       find("const id = useBaseUiId(idProp ?? (!isInsidePopup ? rootId : undefined));"),
       `
+  const selectionRef = useNativeFormInputSelection(() => inputValue, componentProps);
   const focusInput = useStableCallback(() => store.context.inputRef.current?.focus());
   const accessibilityLabel = useNativeLabelAction(id, !disabled && !hasPositionerParent, focusInput, store.context.inputRef);`,
     );

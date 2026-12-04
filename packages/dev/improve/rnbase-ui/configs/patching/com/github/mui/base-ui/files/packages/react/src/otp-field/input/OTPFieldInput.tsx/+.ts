@@ -6,9 +6,14 @@ export default definePatch({
     const { edits, replace, prop, inputProps, nativeRenderProps, importAfter, findMethod, method } =
       createRangesEdits(root, file);
     nativeRenderProps("TextInput");
+    replace(
+      "[forwardedRef, listItemRef, inputRef]",
+      "[forwardedRef, listItemRef, inputRef, selectionRef]",
+    );
     importAfter(
       "../utils/otp",
-      `import { findNodeHandle, NativeModules, Platform } from 'react-native';
+      `import { useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
+import { findNodeHandle, NativeModules, Platform } from 'react-native';
 import { getNativeOTPKeys, isNativeOTPSlotSelected, recordNativeOTPSelection, selectNativeOTPSlot } from '../root/nativeOTPFocus.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
@@ -56,6 +61,7 @@ const iosMarkedText: IOSMarkedText | undefined =
     replace(
       "const inputState = getOTPFieldInputState(state, slotValue, index);",
       `const inputState = getOTPFieldInputState(state, slotValue, index);
+    const selectionRef = useNativeFormInputSelection(() => composingValue ?? slotValue, componentProps);
     const hardwareInput = getNativeHardwareTextInput(slotValue, readOnly, disabled, componentProps);
     const canCompose = !hardwareInput.disabled && !hardwareInput.readOnly;
     React.useLayoutEffect(() => {

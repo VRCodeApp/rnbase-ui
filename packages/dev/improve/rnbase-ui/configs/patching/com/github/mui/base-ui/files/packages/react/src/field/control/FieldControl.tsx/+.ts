@@ -17,7 +17,7 @@ import { useControlled } from "@base-ui/utils/useControlled";`,
       module.remove("import from ../root/FieldRoot");
       module.before(
         "import from ../../internals/labelable-provider/LabelableContext",
-        `import { NativeFormContext, useNativeForm } from "../../internals/form-context/NativeFormContext.native";
+        `import { NativeFormContext, useNativeForm, useNativeFormInputSelection } from "../../internals/form-context/NativeFormContext.native";
 
 import { useNativeFieldForm } from "../../internals/form-context/NativeFieldFormProvider.native";`,
       );
@@ -168,6 +168,7 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
   const label = useNativeLabelAction(id, !disabled, focus);
 
   const enabled = !disabled;
+  const selectionRef = useNativeFormInputSelection(getValue, componentProps);
   const register = useRegisterFieldControl(inputRef, id, controlledValue, getValue, enabled, nameProp);
   const restoreDefault = useStableCallback(() => {
     enterValidationTimeout.clear();
@@ -346,7 +347,7 @@ export interface FieldControlProps extends Omit<SharedFieldControlProps, "render
   };
 
   return useRenderElement("input", componentProps, {
-    ref: [forwardedRef, inputRef, validation.inputRef],
+    ref: [forwardedRef, inputRef, validation.inputRef, selectionRef],
     state: { ...fieldState, disabled },
     props: [
       {

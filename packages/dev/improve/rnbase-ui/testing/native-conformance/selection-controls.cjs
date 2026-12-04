@@ -606,7 +606,6 @@ const behaviorCases = {
     textInputValueNames: ["input"],
     sourceEdits: formSubmitEdits,
     only: [
-      "<Form /> › blocks submit and focuses the first invalid field across custom and native validation",
       "<Form /> › keeps focusing the first invalid field after a control value changes",
       "<Form /> › focuses the first invalid field in document order when keyed fields are reordered",
       "<Form /> › prop: errors › focuses asynchronously replaced external errors and clears only the changed own property",
@@ -1433,6 +1432,9 @@ const dedicatedCases = {
     ],
   },
   "form/Form.test.tsx": {
+    "form-invalid-selection.native.test.tsx": [
+      "<Form /> › blocks submit and focuses the first invalid field across custom and native validation",
+    ],
     "form.native.test.tsx": [
       "<Form /> › keeps the registration-order focus fallback stable across disconnected trees",
       "<Form /> › unmounted fields should be removed from the form",
@@ -1750,6 +1752,12 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  "form-invalid-selection.native.test.tsx": {
+    "<Form /> › selects the current single-line text on each failed submission and leaves multiline selection alone": 1,
+    "<Form /> › selects the displayed number editor text when validation fails": 1,
+    "<Form /> › selects the displayed combobox editor text when validation fails": 1,
+    "<Form /> › selects the displayed otp editor text when validation fails": 1,
+  },
   "number-field-keys.native.test.tsx": {
     "<NumberField /> › prop: largeStep › steps the editor up by the default large step on Shift+ArrowUp": 1,
     "<NumberField /> › prop: largeStep › steps the editor down by the default large step on Shift+ArrowDown": 1,
@@ -2845,13 +2853,6 @@ const behaviorResiduals = [
     title: "<NumberField /> › Form › only validates the form specified by `form`",
     remaining:
       "The native Form retains the original value or form-owner sequence with numeric values and null for empty input. String serialization and the empty string are HTML FormData assertions.",
-  },
-  {
-    file: "src/form/Form.test.tsx",
-    title:
-      "<Form /> › blocks submit and focuses the first invalid field across custom and native validation",
-    remaining:
-      "The native Form remains blocked and requests focus on the first invalid field. The HTMLInputElement.select call is specific to the browser form focus path.",
   },
   {
     file: "src/form/Form.test.tsx",

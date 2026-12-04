@@ -939,13 +939,6 @@ function controlFormEdits(source, file, wanted) {
         edits.push(replace(node, ""));
       }
       if (
-        title ===
-          "blocks submit and focuses the first invalid field across custom and native validation" &&
-        node.getText().startsWith("const select = vi.spyOn(HTMLInputElement.prototype")
-      ) {
-        edits.push(replace(node, ""));
-      }
-      if (
         file.endsWith("radio-group/RadioGroup.test.tsx") &&
         node.getText().startsWith("const form = screen.getByTestId('form') as HTMLFormElement")
       ) {
@@ -954,14 +947,6 @@ function controlFormEdits(source, file, wanted) {
     }
     for (const node of findAll(test, ts.isCallExpression)) {
       const name = callName(node.expression);
-      if (
-        title ===
-          "blocks submit and focuses the first invalid field across custom and native validation" &&
-        (name === "select.mockRestore" ||
-          node.expression.getText() === "expect(select).toHaveBeenCalledTimes")
-      ) {
-        edits.push(replace(node.parent, ""));
-      }
       if (
         file.endsWith("radio-group/RadioGroup.test.tsx") &&
         ts.isExpressionStatement(node.parent) &&

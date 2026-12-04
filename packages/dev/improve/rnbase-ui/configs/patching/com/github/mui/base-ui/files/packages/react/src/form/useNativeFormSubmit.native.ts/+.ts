@@ -9,6 +9,7 @@ import { createGenericEventDetails } from "../internals/createBaseUIEventDetails
 import { REASONS } from "../internals/reasons";
 import { nativeKeyboardEvent } from "../internals/nativeKeyboardEvent.native";
 import {
+  selectNativeFormInput,
   useNativeFormRegistration,
   type NativeSubmitter,
   type NativeSubmitterEvent,
@@ -53,7 +54,10 @@ export function focusFirstInvalidNative(fields: Fields) {
       }
     }
   }
-  firstControl?.focus?.();
+  if (firstControl) {
+    firstControl.focus?.();
+    selectNativeFormInput(firstControl);
+  }
   return hasInvalid;
 }
 

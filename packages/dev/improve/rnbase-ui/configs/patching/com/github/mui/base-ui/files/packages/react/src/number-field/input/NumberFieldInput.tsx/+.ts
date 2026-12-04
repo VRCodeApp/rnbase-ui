@@ -9,6 +9,7 @@ export default definePatch({
     importAfter(
       "../root/NumberFieldRootContext",
       `import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
+import { useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill, type NativeTextInputAutofillEvent } from '../../internals/NativeTextInputAutofill.native';
@@ -40,7 +41,8 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     });
     replace(
       "const pendingCaretRef = React.useRef<number | null>(null);",
-      "const nativeInput = useNativeNumberFieldInput(componentProps.form, componentProps.selection);",
+      `const nativeInput = useNativeNumberFieldInput(componentProps.form, componentProps.selection);
+  const selectionRef = useNativeFormInputSelection(() => inputValue, componentProps);`,
     );
     replace("useIsoLayoutEffect(() => { if (pendingCaretRef.current != null) { $$$BODY } });");
     replace("import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';");
@@ -122,7 +124,7 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
       });
     }
     method("onPaste", "onAccessibilityAction: nativeInput.onAccessibilityAction");
-    replace("[forwardedRef, inputRef]", "[forwardedRef, nativeInput.attachInput]");
+    replace("[forwardedRef, inputRef]", "[forwardedRef, nativeInput.attachInput, selectionRef]");
     replace(
       "return element;",
       `const textInput = getNativeHardwareTextInput(inputValue, readOnly, disabled, componentProps);

@@ -3,7 +3,8 @@ import { createModule } from "#patch";
 export default createModule(
   "Register native controls and default submitters without an HTML form owner.",
   `import * as React from "react";
-import type { TextInputSubmitEditingEvent } from "react-native";
+import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import type { TextInput, TextInputSubmitEditingEvent } from "react-native";
 import { compareNativeOrder } from "../composite/list/compareNativeOrder.native";
 import type { FormContext } from "./FormContext";
 
@@ -26,6 +27,31 @@ export interface NativeSubmitter {
 }
 
 export const NativeFormContext = React.createContext<NativeFormContext | null>(null);
+// Form values may be numbers, option objects, or a whole OTP. Selection uses the
+// displayed text of the single editor that actually received the invalid focus.
+const displayedText = new WeakMap<object, () => string>();
+
+export function useNativeFormInputSelection(
+  getText: () => string,
+  props: { multiline?: boolean; render?: unknown },
+) {
+  const element = React.isValidElement<{ multiline?: boolean; value?: string }>(props.render)
+    ? props.render
+    : undefined;
+  const multiline = element?.props.multiline ?? props.multiline ?? (element?.type === "textarea");
+  const readText = useStableCallback(() => element?.props.value ?? getText());
+  return React.useCallback((host: object | null) => {
+    if (!host || multiline) return;
+    displayedText.set(host, readText);
+    return () => { displayedText.delete(host); };
+  }, [readText, multiline]);
+}
+
+export function selectNativeFormInput(host: HTMLElement) {
+  const text = displayedText.get(host);
+  if (text) (host as unknown as TextInput).setSelection?.(0, text().length);
+}
+
 const formsById = new Map<string, Map<symbol, NativeFormContext>>();
 const listeners = new Set<() => void>();
 
