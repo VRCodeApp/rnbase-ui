@@ -1,0 +1,234 @@
+{
+  "default": [
+    {
+      "type": "topTouchStart",
+      "payload": {
+        "locationY": 25,
+        "targetSurface": 1,
+        "identifier": 0,
+        "touches": [
+          {
+            "locationY": 25,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 30,
+            "pageY": 25,
+            "pageX": 30,
+            "target": 8,
+            "timestamp": 206
+          }
+        ],
+        "changedTouches": [
+          {
+            "locationY": 25,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 30,
+            "pageY": 25,
+            "pageX": 30,
+            "target": 8,
+            "timestamp": 206
+          }
+        ],
+        "locationX": 30,
+        "pageY": 25,
+        "pageX": 30,
+        "target": 8,
+        "timestamp": 206
+      }
+    },
+    {
+      "type": "topTouchEnd",
+      "payload": {
+        "locationY": 25,
+        "targetSurface": 1,
+        "identifier": 0,
+        "touches": [],
+        "changedTouches": [
+          {
+            "locationY": 25,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 30,
+            "pageY": 25,
+            "pageX": 30,
+            "target": 8,
+            "timestamp": 246
+          }
+        ],
+        "locationX": 30,
+        "pageY": 25,
+        "pageX": 30,
+        "target": 8,
+        "timestamp": 246
+      }
+    }
+  ],
+  "enabled": [
+    {
+      "type": "topTouchStart",
+      "payload": {
+        "locationY": 25,
+        "targetSurface": 1,
+        "identifier": 0,
+        "touches": [
+          {
+            "locationY": 25,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 30,
+            "pageY": 25,
+            "pageX": 30,
+            "target": 8,
+            "timestamp": 286
+          }
+        ],
+        "changedTouches": [
+          {
+            "locationY": 25,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 30,
+            "pageY": 25,
+            "pageX": 30,
+            "target": 8,
+            "timestamp": 286
+          }
+        ],
+        "locationX": 30,
+        "pageY": 25,
+        "pageX": 30,
+        "target": 8,
+        "timestamp": 286
+      }
+    },
+    {
+      "type": "topPointerDown",
+      "payload": {
+        "pointerType": "mouse",
+        "ctrlKey": false,
+        "offsetX": 30,
+        "button": 0,
+        "shiftKey": false,
+        "offsetY": 25,
+        "tangentialPressure": 0,
+        "isPrimary": true,
+        "altKey": false,
+        "timestamp": 286,
+        "height": 1,
+        "buttons": 1,
+        "clientY": 25,
+        "clientX": 30,
+        "tiltY": 0,
+        "metaKey": false,
+        "pressure": 0.5,
+        "target": 8,
+        "tiltX": 0,
+        "pointerId": 0,
+        "x": 30,
+        "width": 1,
+        "y": 25,
+        "detail": 0,
+        "pageY": 25,
+        "twist": 0,
+        "screenX": 30,
+        "pageX": 30,
+        "screenY": 81
+      }
+    },
+    {
+      "type": "topTouchEnd",
+      "payload": {
+        "locationY": 25,
+        "targetSurface": 1,
+        "identifier": 0,
+        "touches": [],
+        "changedTouches": [
+          {
+            "locationY": 25,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 30,
+            "pageY": 25,
+            "pageX": 30,
+            "target": 8,
+            "timestamp": 326
+          }
+        ],
+        "locationX": 30,
+        "pageY": 25,
+        "pageX": 30,
+        "target": 8,
+        "timestamp": 326
+      }
+    },
+    {
+      "type": "topPointerUp",
+      "payload": {
+        "pointerType": "mouse",
+        "ctrlKey": false,
+        "offsetX": 30,
+        "button": 0,
+        "shiftKey": false,
+        "offsetY": 25,
+        "tangentialPressure": 0,
+        "isPrimary": true,
+        "altKey": false,
+        "timestamp": 326,
+        "height": 1,
+        "buttons": 0,
+        "clientY": 25,
+        "clientX": 30,
+        "tiltY": 0,
+        "metaKey": false,
+        "pressure": 0,
+        "target": 8,
+        "tiltX": 0,
+        "pointerId": 0,
+        "x": 30,
+        "width": 1,
+        "y": 25,
+        "detail": 0,
+        "pageY": 25,
+        "twist": 0,
+        "screenX": 30,
+        "pageX": 30,
+        "screenY": 81
+      }
+    },
+    {
+      "type": "topClick",
+      "payload": {
+        "pointerType": "mouse",
+        "ctrlKey": false,
+        "offsetX": 30,
+        "button": 0,
+        "shiftKey": false,
+        "offsetY": 25,
+        "tangentialPressure": 0,
+        "isPrimary": false,
+        "altKey": false,
+        "timestamp": 326,
+        "height": 1,
+        "buttons": 0,
+        "clientY": 25,
+        "clientX": 30,
+        "tiltY": 0,
+        "metaKey": false,
+        "pressure": 0,
+        "target": 8,
+        "tiltX": 0,
+        "pointerId": 0,
+        "x": 30,
+        "width": 1,
+        "y": 25,
+        "detail": 0,
+        "pageY": 25,
+        "twist": 0,
+        "screenX": 30,
+        "pageX": 30,
+        "screenY": 81
+      }
+    }
+  ]
+}

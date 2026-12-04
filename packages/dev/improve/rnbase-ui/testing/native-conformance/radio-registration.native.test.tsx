@@ -371,45 +371,6 @@ describe("<Radio.Root />", () => {
     expect(radio).toBeChecked();
   });
 
-  describe("prop: onClick", () => {
-    async function performPress(nativeButton: boolean, stop: boolean) {
-      const parent = jest.fn();
-      const stopped = jest.fn();
-      const click = jest.fn((event: Parameters<NonNullable<Radio.Root.Props["onClick"]>>[0]) => {
-        if (stop) event.stopPropagation();
-      });
-      await render(
-        <RadioGroup testID="group">
-          <Pressable onPress={parent}>
-            <Radio.Root
-              value="a"
-              testID="radio"
-              nativeButton={nativeButton}
-              render={nativeButton ? <Pressable /> : undefined}
-              onClick={click}
-            />
-          </Pressable>
-        </RadioGroup>,
-      );
-      const radio = screen.getByTestId("radio");
-      await fireEvent.press(radio, { stopPropagation: stopped });
-      expect(click).toHaveBeenCalledTimes(1);
-      expect(stopped).toHaveBeenCalledTimes(stop ? 1 : 0);
-      expect(radio).toBeChecked();
-      // Native Pressability gives the gesture to the innermost press responder.
-      expect(parent).not.toHaveBeenCalled();
-    }
-
-    it.each([false, true])(
-      "propagates a single click event to ancestors per user click (nativeButton=%s)",
-      (nativeButton) => performPress(nativeButton, false),
-    );
-    it.each([false, true])(
-      "does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
-      (nativeButton) => performPress(nativeButton, true),
-    );
-  });
-
   describe("prop: disabled", () => {
     it("uses aria-disabled instead of HTML disabled", async () => {
       const change = jest.fn();

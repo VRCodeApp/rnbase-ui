@@ -22,10 +22,6 @@ const readOnly =
   "The native fixture verifies the public readOnly state and actual activation behavior. React Native accessibilityState has no readOnly field for checkbox and switch hosts.";
 const disabled =
   "The native fixture verifies accessibilityState.disabled and native activation eligibility. The HTML distinction between aria-disabled and the disabled attribute applies to the web host.";
-const ancestorClick =
-  "A native press dispatches the original root callback and changes the checked state once. DOM click bubbling through an ancestor is not represented by the React Native responder callback.";
-const stopPropagation =
-  "The native press supplies the consumer event and preserves stopPropagation plus the checked change. The DOM ancestor click assertion still needs browser event propagation.";
 const hardware =
   "The public native key handlers preserve the asserted key and resulting checked value. The browser's Tab focus traversal is not simulated.";
 const modifier =
@@ -67,15 +63,15 @@ const radioAction =
 const labelFocus =
   "The fixture presses the native label and verifies the selected TextInput receives the focus command. The renderer cannot prove the operating system transferred focus.";
 
-const activation = [
+const choiceClick = "choice-click-fabric.native.test.tsx";
+const clickPropagation = [
   [
     "prop: onClick › propagates a single click event to ancestors per user click (nativeButton=%s)",
-    ancestorClick,
+    "The Fabric click bubbles once and checks the control for both render variants. A mounted Android mouse also bubbles once with pointer events enabled. The stock default mouse transport sends touch events only, so a plain ancestor View receives no click.",
   ],
-  [
-    "prop: onClick › does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
-    stopPropagation,
-  ],
+  "prop: onClick › does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
+];
+const activation = [
   [
     "interactions › tolerates imperative interaction in its ref callback before the hidden input mounts",
     ref,
@@ -103,6 +99,9 @@ const siblingActivation =
   "A stock Pressable Field.Label activates the explicitly identified sibling through the shared Field.Item registration. The original arbitrary HTML label can target a control by htmlFor without a Field provider.";
 
 const originalCases = [
+  [checkbox, "<Checkbox.Root />", choiceClick, clickPropagation],
+  [switchRoot, "<Switch.Root />", choiceClick, clickPropagation],
+  [radio, "<Radio.Root />", choiceClick, clickPropagation],
   [
     switchRoot,
     "<Switch.Root /> › prop: inputRef",
@@ -241,14 +240,6 @@ const originalCases = [
       ["associates `id` with the native button when `nativeButton=true`", labelFor],
       ["sets `aria-labelledby` from a sibling label associated with the hidden input", labelFor],
       ["updates fallback `aria-labelledby` when the hidden input id changes", labelFor],
-      [
-        "prop: onClick › propagates a single click event to ancestors per user click (nativeButton=%s)",
-        ancestorClick,
-      ],
-      [
-        "prop: onClick › does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
-        stopPropagation,
-      ],
       ["prop: disabled › uses aria-disabled instead of HTML disabled", disabled],
     ],
   ],
@@ -559,6 +550,10 @@ const behaviorGaps = [
 }));
 
 const nativeContracts = {
+  [choiceClick]: {
+    "Android choice click delivery › consumes only the matching pointer click after a stopped release": 1,
+    "Android choice click delivery › keeps a nested radio press on the inner Pressable": 1,
+  },
   [labelActions]: {
     "Native label actions › keeps the selected checkbox action distinct from other explicit IDs": 1,
     "Native label actions › keeps the selected switch action distinct from other explicit IDs": 1,

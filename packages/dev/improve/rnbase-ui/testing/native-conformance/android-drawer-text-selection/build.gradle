@@ -31,8 +31,14 @@ test {
         def events = file(providers.gradleProperty('sliderPenEvents').get())
         outputs.file events
         systemProperty 'slider.pen.events', events.absolutePath
+    } else if (project.hasProperty('choiceClickEvents')) {
+        include '**/ChoiceClickTransportTest.class'
+        def events = file(providers.gradleProperty('choiceClickEvents').get())
+        outputs.file events
+        systemProperty 'choice.click.events', events.absolutePath
     } else {
         exclude '**/SliderPenTransportTest.class'
+        exclude '**/ChoiceClickTransportTest.class'
         def hosts = file(providers.gradleProperty('hosts').get())
         def trials = file(providers.gradleProperty('trials').get())
         inputs.file hosts

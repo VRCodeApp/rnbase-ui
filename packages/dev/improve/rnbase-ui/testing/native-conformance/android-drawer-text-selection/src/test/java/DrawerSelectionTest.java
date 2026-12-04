@@ -84,7 +84,7 @@ public class DrawerSelectionTest {
     @Implementation protected float getYCursorPosition() { return event.getY(); }
   }
 
-  private static void idle(long millis) {
+  static void idle(long millis) {
     shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis));
   }
 
@@ -116,7 +116,7 @@ public class DrawerSelectionTest {
     touch(down, action, x, y, null);
   }
 
-  private static void mouse(long down, int action, float x, float y) {
+  static void mouse(long down, int action, float x, float y) {
     var pointer = new MotionEvent.PointerProperties();
     pointer.id = 0;
     pointer.toolType = MotionEvent.TOOL_TYPE_MOUSE;

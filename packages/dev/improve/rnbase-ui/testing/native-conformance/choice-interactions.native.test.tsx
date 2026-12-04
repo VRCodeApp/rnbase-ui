@@ -34,37 +34,6 @@ function choiceCases(
   const control = () => screen.getByRole(role);
 
   return {
-    onePress: async (nativeButton: boolean) => {
-      const click = jest.fn();
-      const change = jest.fn();
-      await render(
-        <Control
-          nativeButton={nativeButton}
-          render={nativeButton ? <Pressable /> : undefined}
-          onClick={click}
-          onCheckedChange={change}
-        />,
-      );
-      await userEvent.setup().press(control());
-      expect(click).toHaveBeenCalledTimes(1);
-      expect(change).toHaveBeenCalledTimes(1);
-      expect(control()).toBeChecked();
-    },
-    stopPressPropagation: async (nativeButton: boolean) => {
-      const click = jest.fn((event: { stopPropagation(): void }) => event.stopPropagation());
-      const event = nativeEvent({});
-      await render(
-        <Control
-          nativeButton={nativeButton}
-          render={nativeButton ? <Pressable /> : undefined}
-          onClick={click}
-        />,
-      );
-      await fireEvent.press(control(), event);
-      expect(click).toHaveBeenCalledTimes(1);
-      expect(event.stopPropagation).toHaveBeenCalledTimes(1);
-      expect(control()).toBeChecked();
-    },
     attachedRefs: async () => {
       const inputRef = React.createRef<React.ComponentRef<typeof Control>>();
       const focus = jest.fn();
@@ -155,16 +124,6 @@ describe("<Checkbox.Root />", () => {
   const role = "checkbox" as const;
   const cases = choiceCases(Control, role);
   const control = () => screen.getByRole(role);
-  describe("prop: onClick", () => {
-    it.each([false, true])(
-      "propagates a single click event to ancestors per user click (nativeButton=%s)",
-      cases.onePress,
-    );
-    it.each([false, true])(
-      "does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
-      cases.stopPressPropagation,
-    );
-  });
   describe("interactions", () => {
     it(
       "tolerates imperative interaction in its ref callback before the hidden input mounts",
@@ -273,16 +232,6 @@ describe("<Switch.Root />", () => {
   const role = "switch" as const;
   const cases = choiceCases(Control, role);
   const control = () => screen.getByRole(role);
-  describe("prop: onClick", () => {
-    it.each([false, true])(
-      "propagates a single click event to ancestors per user click (nativeButton=%s)",
-      cases.onePress,
-    );
-    it.each([false, true])(
-      "does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
-      cases.stopPressPropagation,
-    );
-  });
   describe("interactions", () => {
     it(
       "tolerates imperative interaction in its ref callback before the hidden input mounts",

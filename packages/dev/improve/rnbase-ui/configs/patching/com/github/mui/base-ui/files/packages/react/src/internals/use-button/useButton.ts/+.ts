@@ -50,8 +50,12 @@ const suppressFocus = disabled && !(focusableWhenDisabled ?? (composite && !nati
 
 const spacePressed = React.useRef<{ target: React.KeyboardEvent["currentTarget"] } | null>(null);
 
+type TouchRelease = { target: number; identifier: number; timestamp: number };
+const stoppedRelease = React.useRef<TouchRelease | null>(null);
+
 React.useLayoutEffect(() => {
     spacePressed.current = null;
+    stoppedRelease.current = null;
   }, [composite, disabled]);`,
         );
         body.remove(
@@ -81,6 +85,8 @@ React.useLayoutEffect(() => {
       } = externalProps as typeof externalProps & PressableProps;
       const canActivate = !disabled && Boolean(onClick || onPress);
       const role = rest.role ?? rest.accessibilityRole;
+      const androidChoice = Platform.OS === "android" &&
+        (role === "checkbox" || role === "radio" || role === "switch");
       const spaceOnly = role === "checkbox" || role === "radio";
       const activateSpaceOnKeyDown = composite && role !== "radio";
       const isTextNavigationRole =
@@ -247,12 +253,31 @@ React.useLayoutEffect(() => {
             }
             onPointerDown?.(event as never);
           },
+          ...(androidChoice && {
+            onClickCapture(event: React.SyntheticEvent<unknown, { target: number; pointerType?: string; pointerId?: number; timestamp?: number }>) {
+              const release = stoppedRelease.current;
+              const click = event.nativeEvent;
+              if (release && click.pointerType != null && click.target === release.target &&
+                  click.pointerId === release.identifier && click.timestamp === release.timestamp) {
+                stoppedRelease.current = null;
+                event.stopPropagation();
+              }
+            },
+          }),
           onPress: disabled ? undefined : onPress,
           onClick(event: React.SyntheticEvent) {
             if (disabled) {
               event.preventDefault();
             } else if (!isNativeEventPrevented(event)) {
               onClick?.(event);
+              if (androidChoice && event.isPropagationStopped?.()) {
+                // Android sends the responder release before the compatibility click for the same MotionEvent.
+                const touch = event.nativeEvent as Partial<TouchRelease> & { changedTouches?: unknown[] };
+                if (touch.changedTouches?.length && typeof touch.target === "number" &&
+                    typeof touch.identifier === "number" && typeof touch.timestamp === "number") {
+                  stoppedRelease.current = { target: touch.target, identifier: touch.identifier, timestamp: touch.timestamp };
+                }
+              }
             }
           },
         } as typeof externalProps,
