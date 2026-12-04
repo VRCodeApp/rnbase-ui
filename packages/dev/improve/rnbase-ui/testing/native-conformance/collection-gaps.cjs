@@ -43,7 +43,7 @@ function browserReason(file, title, body) {
         "clicking a hash link inside an item does not select and closes popup (anchor with #hash)",
       )
     ) {
-      return "The rendered HTML anchor activates a fragment in the current document. The native anchor opens scheme-qualified URIs and has no document-fragment action.";
+      return "The original uses a same-document fragment and expects an empty editor after the popup closes. On Android API 36 at f851f0c4, tapping the bare fragment selected the item and closed the popup with zero URL intents. Browser fragment navigation remains open.";
     }
   }
   if (

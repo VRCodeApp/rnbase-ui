@@ -2935,7 +2935,7 @@ behaviorResiduals.push({
   title:
     "<Combobox.Item /> › link handling › clicking a link inside an item does not select or close (anchor with href)",
   remaining:
-    "The native option delegates a scheme-qualified URL to Linking.openURL. Resolution of the original relative href against a browser document and platform handling of the native URL are outside the renderer replay.",
+    "On Android API 36 at f851f0c4, tapping the item or pressing Enter in the editor opened its loopback URL once. Returning to the app left the popup open, the editor empty and the option unselected. The original relative URL requires browser document resolution. iOS URL delivery remains unverified.",
 });
 for (const [file, cases] of Object.entries(menuNativeParts)) {
   behaviorResiduals.push(
