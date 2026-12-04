@@ -169,8 +169,12 @@ const focusList = () => {
   const method = store.select("openMethod");
   if (method === "touch") return true;
   const index = store.state.activeIndex;
-  if (index === null) return store.context.popupRef.current;
-  if (Platform.OS === "android" && method === "mouse" && !store.context.filterable) {
+  const androidMouse = Platform.OS === "android" && method === "mouse" && !store.context.filterable;
+  if (index === null) {
+    // With Select.List mounted, Android makes the outer non-scrolling host unfocusable.
+    return (androidMouse ? store.select("listElement") : null) ?? store.context.popupRef.current;
+  }
+  if (androidMouse) {
     // A retained selection's regular View focus request can be ignored in touch mode.
     return store.context.listRef.current[index] ?? false;
   }

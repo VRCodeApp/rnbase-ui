@@ -35,6 +35,7 @@ import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.uimanager.ViewManager;
 import com.facebook.react.uimanager.events.EventDispatcher;
 import com.facebook.react.uimanager.events.RCTModernEventEmitter;
+import com.facebook.react.uimanager.util.ReactFindViewUtil;
 import com.facebook.react.views.scroll.ReactScrollView;
 import com.facebook.react.views.scroll.ReactScrollViewManager;
 import com.facebook.react.views.textinput.ReactEditText;
@@ -108,7 +109,15 @@ public class PopupListScrollTest {
       var context = new ThemedReactContext(react, activity, "PopupListScroll", 1);
       var keys = new JSKeyDispatcher();
       EventDispatcher transport = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
+      boolean checkOpening = id.endsWith("-pointer-opening") || id.endsWith("-disabled-first") || id.endsWith("-reopening");
       var root = new FrameLayout(activity) {
+        final JSPointerDispatcher pointer = new JSPointerDispatcher(this);
+
+        @Override public boolean dispatchTouchEvent(MotionEvent event) {
+          pointer.handleMotionEvent(event, transport, false);
+          return super.dispatchTouchEvent(event);
+        }
+
         @Override public boolean dispatchKeyEvent(KeyEvent event) {
           // The opening arrow belongs to the trigger's scope. Sending it through both
           // paths would queue competing focus commands and clear the stock View's press.
@@ -158,16 +167,24 @@ public class PopupListScrollTest {
             if (name.equals("up")) held = null;
           }
           case "hover", "mouse-down", "mouse-up" -> {
-            var event = mouse(name, action.getInt("x"), action.getInt("y"));
-            hit = TouchTargetHelper.findTargetTagForTouch(event.getX(), event.getY(), root);
-            pointer.handleMotionEvent(event, transport, false);
-            event.recycle();
+            var motion = mouse(name, action.getInt("x"), action.getInt("y"));
+            hit = TouchTargetHelper.findTargetTagForTouch(motion.getX(), motion.getY(), root);
+            if (checkOpening && !name.equals("hover")) {
+              int[] origin = new int[2];
+              root.getLocationInWindow(origin);
+              motion.offsetLocation(origin[0], origin[1]);
+              // ViewRoot owns and recycles the queued input event.
+              ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, motion));
+            } else {
+              pointer.handleMotionEvent(motion, transport, false);
+              motion.recycle();
+            }
           }
           case "settle" -> {}
           default -> throw new AssertionError(action);
         }
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(17));
-        write(directory.resolve(prefix + "-result.json"), projection.result(hit));
+        write(directory.resolve(prefix + "-result.json"), projection.result(hit, checkOpening));
       }
     }
   }
@@ -176,6 +193,7 @@ public class PopupListScrollTest {
     int code = switch (key) {
       case "ArrowUp" -> KeyEvent.KEYCODE_DPAD_UP;
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
+      case "Escape" -> KeyEvent.KEYCODE_ESCAPE;
       case "End" -> KeyEvent.KEYCODE_MOVE_END;
       case "Home" -> KeyEvent.KEYCODE_MOVE_HOME;
       case " " -> KeyEvent.KEYCODE_SPACE;
@@ -344,8 +362,9 @@ public class PopupListScrollTest {
       layoutEvents.put(event(view.getId(), "topLayout", new JSONObject().put("layout", layout)));
     }
 
-    JSONObject result(int hit) throws Exception {
+    JSONObject result(int hit, boolean checkOpening) throws Exception {
       var bounds = new JSONObject();
+      var identities = new JSONObject();
       int[] origin = new int[2];
       root.getLocationOnScreen(origin);
       for (var entry : mounted.entrySet()) {
@@ -355,6 +374,18 @@ public class PopupListScrollTest {
         view.getLocationOnScreen(point);
         bounds.put(entry.getKey().toString(), new JSONArray().put(point[0] - origin[0])
             .put(point[1] - origin[1]).put(view.getWidth()).put(view.getHeight()));
+        JSONObject props = previous.get(view.getId());
+        if (checkOpening && props.has("testID")) {
+          var node = view.createAccessibilityNodeInfo();
+          var identity = new JSONObject().put("testID", node.getViewIdResourceName())
+              .put("focused", node.isFocused()).put("enabled", node.isEnabled());
+          String nativeID = props.optString("nativeID", null);
+          if (nativeID != null && ReactFindViewUtil.findView(root, nativeID) == view) {
+            identity.put("nativeID", nativeID);
+          }
+          identities.put(entry.getKey().toString(), identity);
+          node.recycle();
+        }
       }
       var emitter = (RCTModernEventEmitter) Proxy.newProxyInstance(RCTModernEventEmitter.class.getClassLoader(),
           new Class<?>[]{RCTModernEventEmitter.class}, (proxy, method, args) -> {
@@ -371,7 +402,7 @@ public class PopupListScrollTest {
       }
       events.clear();
       View focus = root.findFocus();
-      return new JSONObject().put("bounds", bounds).put("offset", scroll == null ? 0 : scroll.getScrollY())
+      return new JSONObject().put("bounds", bounds).put("identities", identities).put("offset", scroll == null ? 0 : scroll.getScrollY())
           .put("events", layoutEvents).put("rejectedCommands", rejectedCommands)
           .put("focus", focus == null ? View.NO_ID : focus.getId()).put("hit", hit);
     }

@@ -28,6 +28,7 @@ jest.mock("react-native", () => {
       menuTabAnchor: "Map",
       menuTrigger: "boolean",
       dialogKeyboardMode: "String",
+      popupViewFocus: "boolean",
       textInputMode: "String",
     },
   };
@@ -87,6 +88,10 @@ type Reading = {
   focus: number;
   hit: number;
   rejectedCommands: { tag: number; name: string }[];
+  identities: Record<
+    number,
+    { testID: string; nativeID?: string; focused: boolean; enabled: boolean }
+  >;
 };
 let bounds: Reading["bounds"] = {};
 const fabric = createFabricHarness({
@@ -122,6 +127,7 @@ function Fixture({
   scenario: string;
   onActivate: (target: string) => void;
 }) {
+  const disabledFirst = scenario === "disabled-first";
   const content =
     family === "menu" ? (
       <Menu.Root>
@@ -143,7 +149,10 @@ function Fixture({
                     key={item}
                     style={row}
                     testID={`row-${index}`}
-                    disabled={index === 1 && scenario === "space-disabled"}
+                    disabled={
+                      (disabledFirst && index === 0) ||
+                      (index === 1 && scenario === "space-disabled")
+                    }
                     closeOnClick={scenario !== "space-no-generic"}
                     onKeyDown={(event) => {
                       if (scenario === "space-key-veto" && "key" in event && event.key === " ") {
@@ -173,7 +182,13 @@ function Fixture({
             <Select.Popup testID="popup">
               <Select.List testID="scroller" style={listStyle}>
                 {items.map((item, index) => (
-                  <Select.Item key={item} value={item} style={row} testID={`row-${index}`}>
+                  <Select.Item
+                    key={item}
+                    value={item}
+                    disabled={disabledFirst && index === 0}
+                    style={row}
+                    testID={`row-${index}`}
+                  >
                     <Select.ItemText>{item}</Select.ItemText>
                   </Select.Item>
                 ))}
@@ -193,6 +208,7 @@ function Fixture({
                   <Combobox.Item
                     key={item}
                     value={item}
+                    disabled={disabledFirst && item === items[0]}
                     style={row}
                     testID={`row-${items.indexOf(item)}`}
                   >
@@ -238,6 +254,7 @@ const nativeProps = [
   "menuTrigger",
   "textInputMode",
   "dialogKeyboardMode",
+  "popupViewFocus",
   "buttonActivation",
   "onClick",
   "onPointerEnter",
@@ -252,20 +269,23 @@ type Projection = {
   props: Record<string, unknown>;
   children: Projection[];
 };
-function project(node: Node, nodes: Map<number, Node>): Projection {
+function project(node: Node, nodes: Map<number, Node>, observeOpening = false): Projection {
   nodes.set(node.tag, node);
+  const projectedProps = observeOpening
+    ? [...nativeProps, "nativeID", "accessibilityState"]
+    : nativeProps;
   return {
     tag: node.tag,
     name: node.name,
     props: Object.fromEntries(
-      nativeProps.flatMap((key) => {
+      projectedProps.flatMap((key) => {
         const value = (node.props as Record<string, unknown> | undefined)?.[key];
         return value === undefined ? [] : [[key, value]];
       }),
     ),
     children: node.children
       .filter((child) => nativeNames.has(child.name))
-      .map((child) => project(child, nodes)),
+      .map((child) => project(child, nodes, observeOpening)),
   };
 }
 
@@ -285,6 +305,9 @@ const menuSpaceScenarios = [
 const scenarios = families
   .flatMap<Scenario>((family) => {
     const cases: [name: string, line: number][] = [
+      ["pointer-opening", 475],
+      ["disabled-first", 527],
+      ["reopening", 554],
       ["stationary", 418],
       ["edges", 444],
       ["opening", 515],
@@ -352,10 +375,13 @@ type Action = {
       highlighted: number[];
       open: boolean;
       activationCount: number;
+      activeDescendant?: string;
     }[] = [];
     const activations: string[] = [];
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
     const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
+    const checkOpening =
+      name === "pointer-opening" || name === "disabled-first" || name === "reopening";
     fabric.dispatchCommand.mockClear();
     await React.act(async () =>
       fabric.renderer.render(
@@ -366,11 +392,22 @@ type Action = {
       ),
     );
 
+    function activeDescendant() {
+      const trigger = find("trigger")!;
+      // RN keeps the ARIA relation in the committed host props, outside its native view config.
+      const handle = trigger.handle as {
+        stateNode: { canonical: { currentProps: { "aria-activedescendant"?: string } } };
+      };
+      return handle.stateNode.canonical.currentProps["aria-activedescendant"];
+    }
+
     async function request(action: Action) {
       const nodes = new Map<number, Node>();
-      const tree = project(find("surface")!, nodes);
+      const tree = project(find("surface")!, nodes, checkOpening);
       const commands = fabric.dispatchCommand.mock.calls
-        .filter(([, command]) => ["scrollTo", "focus", "focusMenuTarget", "blur"].includes(command))
+        .filter(([, command]) =>
+          ["scrollTo", "focus", "focusMenuTarget", "focusPopupView", "blur"].includes(command),
+        )
         .map(([node, command, args]) => ({ tag: node.tag, name: command, args }));
       popupCommands.push(...commands.filter(({ name }) => name === "scrollTo"));
       fabric.dispatchCommand.mockClear();
@@ -388,6 +425,7 @@ type Action = {
         highlighted: highlight(),
         open: isOpen(),
         activationCount: activations.length,
+        ...(checkOpening && family === "combobox" && { activeDescendant: activeDescendant() }),
       });
       return current;
     }
@@ -408,7 +446,8 @@ type Action = {
     }
 
     async function open(key?: string) {
-      await request({ name: "focus", tag: find("trigger")!.tag });
+      if (key || !checkOpening) await request({ name: "focus", tag: find("trigger")!.tag });
+      else await request({ name: "settle" });
       if (key) await press(key);
       else {
         const [x, y] = bounds[find("trigger")!.tag]!;
@@ -421,16 +460,47 @@ type Action = {
       expect(isOpen()).toBe(true);
     }
 
+    function nativeIdentity(node: Node) {
+      const identity = current.identities[node.tag]!;
+      expect(identity).toMatchObject({ testID: node.props!.testID });
+      if (node.props!.nativeID) expect(identity.nativeID).toBe(node.props!.nativeID);
+      return identity;
+    }
+
+    function focusOnItem(index: number) {
+      const item = find(`row-${index}`)!;
+      const identity = nativeIdentity(item);
+      expect(identity.enabled).toBe(true);
+      expect(highlight()).toEqual([index]);
+      if (family === "combobox") {
+        expect(current.focus).toBe(find("trigger")!.tag);
+        expect(nativeIdentity(find("trigger")!).focused).toBe(true);
+        expect(identity.focused).toBe(false);
+        expect(identity.nativeID).toEqual(expect.any(String));
+        expect(activeDescendant()).toBe(identity.nativeID);
+      } else {
+        expect(current.focus).toBe(item.tag);
+        expect(identity.focused).toBe(true);
+      }
+    }
+
+    function noHighlight() {
+      expect(highlight()).toEqual([]);
+      if (family === "combobox") expect(activeDescendant()).toBeUndefined();
+    }
+
     async function press(key: string) {
-      const result = await request({ name: "down", key });
+      const down = await request({ name: "down", key });
+      const up = await request({ name: "up", key });
+      // The scoped Escape route waits for release. Select also has generic key capture.
+      const events = key === "Escape" ? [...down.events, ...up.events] : down.events;
       expect(
-        result.events.some(
+        events.some(
           (event) =>
             (event.type === "topHardwareKey" || event.type === "topKeyDown") &&
             event.payload.key === key,
         ),
       ).toBe(true);
-      await request({ name: "up", key });
       await settle();
     }
 
@@ -492,7 +562,34 @@ type Action = {
     }
 
     try {
-      if (name === "opening" || name === "wrap") {
+      if (name === "pointer-opening") {
+        await open();
+        noHighlight();
+        if (family === "combobox") {
+          expect(current.focus).toBe(find("trigger")!.tag);
+          expect(nativeIdentity(find("trigger")!).focused).toBe(true);
+        } else {
+          const popupHosts = new Map<number, Node>();
+          project(find("popup")!, popupHosts);
+          expect(popupHosts.has(current.focus)).toBe(true);
+          expect(items.some((_, index) => find(`row-${index}`)?.tag === current.focus)).toBe(false);
+        }
+        await press("ArrowDown");
+        focusOnItem(0);
+      } else if (name === "disabled-first") {
+        await open("ArrowDown");
+        expect(nativeIdentity(find("row-0")!).enabled).toBe(false);
+        focusOnItem(1);
+      } else if (name === "reopening") {
+        await open("ArrowDown");
+        focusOnItem(0);
+        await navigate(0, 7);
+        focusOnItem(7);
+        await press("Escape");
+        expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(false);
+        await open();
+        noHighlight();
+      } else if (name === "opening" || name === "wrap") {
         await open("ArrowUp");
         expect(highlight()).toEqual([11]);
         expect(current.offset).toBe(260);
@@ -624,6 +721,8 @@ type Action = {
           expect(current.offset).toBe(200);
         }
       }
+      // Opening tests can mount a new viewport after Escape. The scroll cases use one viewport.
+      if (checkOpening) return;
       const viewport = find("scroller")?.tag;
       for (const command of popupCommands) {
         expect(command.tag).toBe(viewport);

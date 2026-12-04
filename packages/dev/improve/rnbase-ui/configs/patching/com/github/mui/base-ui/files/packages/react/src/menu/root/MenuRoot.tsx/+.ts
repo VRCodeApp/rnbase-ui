@@ -50,7 +50,7 @@ import { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.na
 import { nativePortalContains, useAcceptedNativePortalFocusOut } from '../../utils/popups/portal/NativePortalHost.native';
 import { getNativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
-import { isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
+import { isDisabledNativeMenuItem, isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
 import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/useNativeContextMenuTrigger.native';`,
     );
     after(
@@ -102,8 +102,13 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
   });`,
     );
     edits.push(
-      prop("disabledIndices", "EMPTY_ARRAY")
-        .replace(`disabledIndices: (index) => isUnavailableNativeMenuItem(store.context.itemDomElements.current[index]),
+      prop("disabledIndices", "EMPTY_ARRAY").replace(`disabledIndices: (index) => {
+      const item = store.context.itemDomElements.current[index];
+      // Enter on an enabled item. Once in the list, accessibility-disabled items stay reachable.
+      return store.state.activeIndex === null
+        ? isDisabledNativeMenuItem(item)
+        : isUnavailableNativeMenuItem(item);
+    },
     nativeInitialItem: hardwareMenu ? nativeMenuHardwareState(store) : undefined`),
     );
     after(

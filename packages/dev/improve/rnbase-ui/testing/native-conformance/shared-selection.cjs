@@ -624,11 +624,49 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     remaining:
       "The renderer verifies the public highlight and focus requests after input. OS delivery and focus traversal remain unverified.",
   };
-  addCases(listFocus, "Popup list conformance › opening", [
-    "starts without a highlight after a pointer opening",
-    "opens past a disabled first item",
-    "starts fresh when reopened after Escape",
-  ]);
+  const openingObservation = (observation) => ({
+    ...registration,
+    remaining: `${observation} Installed input delivery and the original browser assertions remain open. See android-focus-scope/popup-list-opening.md.`,
+  });
+  addCases(
+    openingObservation(
+      {
+        Menu: "The mounted Android mouse opens Menu without a highlight and focuses its stock list viewport. Scoped ArrowDown highlights and focuses Item 0.",
+        Select:
+          "The mounted Android mouse opens Select without a highlight and focuses its stock list viewport. RN's opt-in generic key capture sends ArrowDown, which highlights and focuses Item 0.",
+        Combobox:
+          "The mounted Android mouse opens Combobox without a highlight or active descendant. The editor keeps input focus as ArrowDown highlights Item 0. The Fabric active descendant matches the mounted option's native ID. Screen-reader delivery remains open.",
+      }[part],
+    ),
+    "Popup list conformance › opening",
+    ["starts without a highlight after a pointer opening"],
+  );
+  addCases(
+    openingObservation(
+      {
+        Menu: "The mounted Android accessibility node reports Item 0 disabled. Scoped ArrowDown highlights Item 1 and its stock View receives focus through release.",
+        Select:
+          "The mounted Android accessibility node reports Item 0 disabled. ArrowDown highlights Item 1 and its stock View takes input focus through key release.",
+        Combobox:
+          "The mounted Android accessibility node reports Item 0 disabled. ArrowDown highlights Item 1 while the stock editor keeps input focus and Fabric links to the mounted option's native ID. Screen-reader delivery remains open.",
+      }[part],
+    ),
+    "Popup list conformance › opening",
+    ["opens past a disabled first item"],
+  );
+  addCases(
+    openingObservation(
+      {
+        Menu: "Android Escape release closes the packed Menu from focused Item 7. The mouse reopens Menu without a highlight and its stock list viewport takes focus.",
+        Select:
+          "Android Escape release closes the packed Select from focused Item 7. The mouse reopens Select without a highlight and its stock list viewport takes focus.",
+        Combobox:
+          "The mounted editor keeps input focus as the highlight reaches Item 7. Android Escape release closes the popup. The mounted mouse reopens it with neither a highlight nor a Fabric active descendant. Screen-reader delivery remains open.",
+      }[part],
+    ),
+    "Popup list conformance › opening",
+    ["starts fresh when reopened after Escape"],
+  );
   addCases(listFocus, "Popup list conformance › keyboard", [
     "moves the highlight one item at a time with the arrow keys",
     "moves focus along with the highlight",
