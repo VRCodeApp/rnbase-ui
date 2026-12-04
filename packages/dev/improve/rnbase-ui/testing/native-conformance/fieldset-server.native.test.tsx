@@ -1,7 +1,38 @@
 import * as React from "react";
+import { TextInput } from "react-native";
 import { renderToStaticMarkup } from "react-dom/server";
-import { render, screen } from "@testing-library/react-native";
+import { render, screen, userEvent } from "@testing-library/react-native";
 import { Fieldset } from "@rnbase-ui/react/fieldset";
+import { Input } from "@rnbase-ui/react/input";
+
+describe("<Fieldset.Root />", () => {
+  it("sets the native disabled attribute", async () => {
+    function group(disabled: boolean) {
+      return (
+        <Fieldset.Root testID="group" disabled={disabled}>
+          <TextInput testID="raw" />
+          <Input testID="member" />
+        </Fieldset.Root>
+      );
+    }
+    const { rerender } = await render(group(true));
+    const groupHost = screen.getByTestId("group");
+    const member = screen.getByTestId("member");
+    expect(groupHost).toHaveProp("accessibilityState", expect.objectContaining({ disabled: true }));
+    expect(member).toHaveProp("editable", false);
+    await rerender(group(false));
+    expect(screen.getByTestId("group")).toBe(groupHost);
+    expect(groupHost).toHaveProp(
+      "accessibilityState",
+      expect.objectContaining({ disabled: false }),
+    );
+    expect(screen.getByTestId("member")).toBe(member);
+    expect(member.props.editable).not.toBe(false);
+    const raw = screen.getByTestId("raw");
+    await userEvent.setup().type(raw, "x");
+    expect(raw).toHaveDisplayValue("x");
+  });
+});
 
 describe("<Fieldset.Legend />", () => {
   it("does not set `aria-labelledby` during SSR when legend is absent", () => {

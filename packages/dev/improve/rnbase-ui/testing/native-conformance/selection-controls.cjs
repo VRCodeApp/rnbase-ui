@@ -1206,6 +1206,9 @@ const detachedViewportAnimation =
   "<ScrollArea.Viewport /> › subtree animations › ignores an animation finishing after its viewport unmounts";
 
 const dedicatedCases = {
+  "fieldset/root/FieldsetRoot.test.tsx": {
+    "fieldset-server.native.test.tsx": ["<Fieldset.Root /> › sets the native disabled attribute"],
+  },
   "number-field/utils/getViewportRect.test.ts": {
     "number-field-viewport-rect.native.test.tsx": [
       "pads the element rect by half the teleport distance",
@@ -1932,6 +1935,12 @@ const nativeContracts = {
 };
 
 const behaviorResiduals = [
+  {
+    file: "src/fieldset/root/FieldsetRoot.test.tsx",
+    title: "<Fieldset.Root /> › sets the native disabled attribute",
+    remaining:
+      "The stock group exposes its disabled state and the public Input switches its TextInput's editable prop when the group is re-enabled. A bare React Native TextInput does not consume the Fieldset context. The original also requires a raw HTML input to inherit the disabled state.",
+  },
   {
     file: "src/scroll-area/viewport/ScrollAreaViewport.test.tsx",
     title: subtreeOverflow,
