@@ -17,8 +17,13 @@ async function drawer(
   horizontal: boolean,
   initialOffset = 0,
   snapPoints?: Drawer.Root.Props["snapPoints"],
-  descendant = false,
+  { descendant = false, offsetFromProp = false, viewportSize = 40, contentSize = 120 } = {},
 ) {
+  const initialOffsetProp = offsetFromProp
+    ? { x: horizontal ? initialOffset : 0, y: horizontal ? 0 : initialOffset }
+    : undefined;
+  const contentWidth = horizontal ? contentSize : viewportSize;
+  const contentHeight = horizontal ? viewportSize : contentSize;
   const onOpenChange = jest.fn();
   const onSnapPointChange = jest.fn();
   const onTouchMove = jest.fn();
@@ -39,12 +44,13 @@ async function drawer(
                 <ScrollView
                   testID="scroll"
                   horizontal={horizontal}
+                  contentOffset={initialOffsetProp}
                   onTouchMove={onTouchMove}
-                  style={{ width: 40, height: 40 }}
+                  style={{ width: viewportSize, height: viewportSize }}
                 />
               }
             >
-              <View style={horizontal ? { width: 120, height: 40 } : { width: 40, height: 120 }}>
+              <View style={{ width: contentWidth, height: contentHeight }}>
                 <View testID="artwork" collapsable={false} style={{ width: 20, height: 20 }} />
               </View>
             </Drawer.Content>
@@ -64,12 +70,17 @@ async function drawer(
     await fireEvent.scroll(scroll, {
       nativeEvent: {
         contentOffset: { x: horizontal ? value : 0, y: horizontal ? 0 : value },
-        contentSize: { width: horizontal ? 120 : 40, height: horizontal ? 40 : 120 },
-        layoutMeasurement: { width: 40, height: 40 },
+        contentSize: { width: contentWidth, height: contentHeight },
+        layoutMeasurement: { width: viewportSize, height: viewportSize },
       },
     });
   }
-  await offset(initialOffset);
+  if (initialOffsetProp) {
+    await fireEvent.layout(scroll, { x: 0, y: 0, width: viewportSize, height: viewportSize });
+    await fireEvent(scroll, "contentSizeChange", contentWidth, contentHeight);
+  } else {
+    await offset(initialOffset);
+  }
 
   function start(x: number, y: number) {
     return nativeDrawerPointer(viewport, "down", { clientX: x, clientY: y });
@@ -82,7 +93,7 @@ async function drawer(
     });
   }
   async function release(x: number, y: number) {
-    await nativeDrawerPointer(viewport, "up", { clientX: x, clientY: y });
+    await nativeDrawerPointer(viewport, "up", { clientX: x, clientY: y, bubbleTouches: true });
     await flushOverlayCloseFocus();
   }
   function releaseWithoutMove(x: number, y: number) {
@@ -513,13 +524,9 @@ describe("<Drawer.Viewport />", () => {
   });
 
   it("scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content", async () => {
-    const { start, move, expectSwiping, onTouchMove } = await drawer(
-      "down",
-      false,
-      40,
-      undefined,
-      true,
-    );
+    const { start, move, expectSwiping, onTouchMove } = await drawer("down", false, 40, undefined, {
+      descendant: true,
+    });
     await start(0, 0);
     const event = await move(0, 40);
     expect(event.defaultPrevented).toBe(false);
@@ -533,7 +540,7 @@ describe("<Drawer.Viewport />", () => {
       false,
       0,
       undefined,
-      true,
+      { descendant: true },
     );
     await start(0, 0);
     await move(0, 140);
@@ -624,6 +631,8 @@ describe("<Drawer.Viewport />", () => {
       direction,
       horizontal,
       offset,
+      undefined,
+      { offsetFromProp: true },
     );
     await start(...startPoint);
     await move(...endPoint);
@@ -650,6 +659,21 @@ describe("<Drawer.Viewport />", () => {
     await assertEdgeDismissal("left", true, 80, [140, 0], [0, 0]);
   });
 
+  it("preserves the first scroll at an initial non-edge content offset", async () => {
+    const { start, move, release, expectSwiping, onOpenChange } = await drawer(
+      "down",
+      false,
+      30,
+      undefined,
+      { offsetFromProp: true },
+    );
+    await start(0, 30);
+    await move(0, 50);
+    expectSwiping(false);
+    await release(0, 50);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("allows horizontal swipe dismiss from a vertical scroll container", async () => {
     const { start, move, expectSwiping } = await drawer("right", false, 20);
     await start(0, 20);
@@ -658,23 +682,32 @@ describe("<Drawer.Viewport />", () => {
   });
 
   it("does not prevent a sub-slop first touchmove over cross-axis scrollable content", async () => {
-    const { start, move, release, expectSwiping, onOpenChange } = await drawer("right", false);
+    const { start, move, release, expectSwiping, onOpenChange, onTouchMove } = await drawer(
+      "right",
+      false,
+    );
     await start(100, 100);
-    await move(100, 97);
+    expect((await move(100, 97)).defaultPrevented).toBe(false);
     expectSwiping(false);
-    await move(100, 60);
+    expect((await move(100, 60)).defaultPrevented).toBe(false);
+    expect(onTouchMove).toHaveBeenCalledTimes(2);
     expectSwiping(false);
     await release(100, 60);
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("claims the gesture once the drawer axis passes the slop over cross-axis scrollable content", async () => {
-    const { start, move, release, expectSwiping } = await drawer("right", false);
+    const { start, move, release, expectSwiping, expectHorizontalPosition } = await drawer(
+      "right",
+      false,
+    );
     await start(100, 100);
-    await move(103, 101);
+    expect((await move(103, 101)).defaultPrevented).toBe(false);
     expectSwiping(false);
+    expectHorizontalPosition(0);
     await move(112, 101);
     expectSwiping(true);
+    expectHorizontalPosition(12);
     await release(112, 101);
     expectSwiping(false);
   });
@@ -705,12 +738,13 @@ describe("<Drawer.Viewport />", () => {
   });
 
   async function assertCrossAxisRetained(direction: Direction, horizontal: boolean) {
-    const { start, move, release, expectSwiping, onOpenChange } = await drawer(
+    const { start, move, release, expectSwiping, onOpenChange, onTouchMove } = await drawer(
       direction,
       horizontal,
     );
     await start(horizontal ? 20 : 0, horizontal ? 0 : 20);
-    await move(0, 0);
+    expect((await move(0, 0)).defaultPrevented).toBe(false);
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
     expectSwiping(false);
     await release(0, 0);
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -733,11 +767,18 @@ describe("<Drawer.Viewport />", () => {
   });
 
   it("does not claim a stationary touch in overflowing content", async () => {
-    const { start, move, release, expectSwiping, onOpenChange } = await drawer("down", false, 40);
-    await start(10, 100);
-    await move(10, 100);
+    const { start, move, release, expectSwiping, onOpenChange, onTouchMove } = await drawer(
+      "down",
+      false,
+      0,
+      undefined,
+      { viewportSize: 100, contentSize: 300 },
+    );
+    await start(0, 100);
+    expect((await move(0, 100)).defaultPrevented).toBe(false);
+    expect(onTouchMove).toHaveBeenCalledTimes(1);
     expectSwiping(false);
-    await release(10, 100);
+    await release(0, 100);
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

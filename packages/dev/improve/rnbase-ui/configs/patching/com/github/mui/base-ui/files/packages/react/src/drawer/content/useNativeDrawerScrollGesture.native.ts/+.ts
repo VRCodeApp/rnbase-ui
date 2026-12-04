@@ -22,14 +22,20 @@ import {
 
 export function useNativeDrawerScrollGesture(props: ScrollViewProps) {
   const { swipeDirection } = useDrawerRootContext();
-  const scroll = React.useRef({ offset: 0, viewportSize: 0, contentSize: 0 });
+  const horizontal = isHorizontalDrawer(swipeDirection);
+  const scrollOnDrawerAxis = Boolean(props.horizontal) === horizontal;
+  const requestedOffset = horizontal ? props.contentOffset?.x : props.contentOffset?.y;
+  const scroll = React.useRef({ offset: requestedOffset ?? 0, viewportSize: 0, contentSize: 0 });
   const scrollContact = React.useRef<NativeScrollContact | null>(null);
   const edgeTouch = React.useRef<{ primary: number; cross: number; claimed: boolean } | null>(null);
   const [reserved, setReserved] = React.useState(false);
-  const horizontal = isHorizontalDrawer(swipeDirection);
-  const scrollOnDrawerAxis = Boolean(props.horizontal) === horizontal;
   const scrollEnabled = props.scrollEnabled !== false;
   const sign = swipeDirection === "left" || swipeDirection === "up" ? -1 : 1;
+
+  React.useLayoutEffect(() => {
+    // Fabric can apply contentOffset at mount without publishing onScroll before the first touch.
+    if (requestedOffset !== undefined) scroll.current.offset = requestedOffset;
+  }, [requestedOffset]);
 
   function canSwipe(distance: number) {
     const { offset, viewportSize, contentSize } = scroll.current;
