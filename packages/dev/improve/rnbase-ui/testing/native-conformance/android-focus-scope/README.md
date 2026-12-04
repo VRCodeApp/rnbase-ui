@@ -58,6 +58,39 @@ The adjustment cases use the pinned direction and orientation table and the publ
 
 The browser `:focus-visible` assertions remain in their own coverage. Physical delivery with the candidate bridge on Fabric remains open. Builds that enable React Native's generic key delivery continue to use that route and its own key mapping. [SliderRoot line 2009](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/slider/root/SliderRoot.test.tsx#L2009)
 
+### Slider values after Android window dispatch
+
+The 125 packed Fabric cases use 124 original Slider rows and one disabled-sibling control. The test exports each mounted View tree, the Slider registrations for its exact native tags, and the original input sequence. Robolectric mounts stock React Native 0.88.1 Views and the Android scope from the same archive in an API 35 Activity. It sends forward and backward Tab and both adjustment key phases through the Activity's ViewRootImpl, and records the focused View and emitted events after each action. A second Fabric run checks the same tree and replays the captured events in order. The ordinary Jest invocation also checks the component when React Native supplies the key events directly.
+
+The replay covers the pinned arrow, Shift, Home, End and Page key rows, including the two-thumb bounds, repeated limits, fractional steps, change reason and commit counts. It also verifies focus and blur identity, range validation when Tab leaves the Slider, and the measured Indicator styles. In the vertical RTL control, Tab skips a disabled first thumb. Left and Shift+Down change only the second thumb, from 50 to 51 to 41. PageUp after Tab leaves both values unchanged.
+
+The Android samples expose three remaining differences. Enter produces a stock click and is delegated by the adjustment scope. Fabric forwards an ordinary Enter key to the public callback when React Native supplies one. A thumb with `tabIndex={-1}` projects `focusable: false` in Fabric, but the stock Android manager makes the accessible View focusable and Tab still reaches it. The stock accessibility delegate also reports an integer range value of 0 for a projected value of 0.3. CSS custom properties, the inner HTML range-input attributes, installed Fabric transport and device-level layout remain open.
+
+To repeat the replay, stage the packed React and Utils archives under `$packed/node_modules/@rnbase-ui`, with the public `package.json` and `dist` inside each package directory. Use a new `$exchange` directory for each run. From the repository root, set the existing Gradle dependency paths described above and run:
+
+```sh
+export SELECT_PACKAGE_STAGE="$packed"
+export SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui"
+export SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson"
+export RNBASE_SLIDER_KEY_EXCHANGE="$exchange"
+conformance=packages/dev/improve/rnbase-ui/testing/native-conformance
+run_slider_keys() (
+  cd "$conformance"
+  node "$(node -p 'require.resolve("jest/bin/jest")')" --config jest.config.cjs \
+    --resolver "$PWD/select-aligned-packed-resolver.cjs" --runInBand \
+    --testPathPattern='slider-keyboard\.native\.test\.tsx$'
+)
+run_slider_keys
+gradle --offline --no-daemon -p "$conformance/android-focus-scope" test \
+  --tests '*SliderKeyReplayTest' --tests '*SliderHardwareKeyTest' \
+  -PrnbaseTarball="$react_tarball" -PandroidJar="$android_sdk/platforms/android-35/android.jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir" \
+  -PsliderKeyExchange="$exchange"
+RNBASE_SLIDER_KEY_PHASE=verify run_slider_keys
+```
+
+For the negative control, keep the same plans and packed JavaScript, and run the JVM replay with an archive whose Slider event emitter overwrites `shiftKey` with `false`. The second Fabric run rejects 33 rows and still passes the 92 others. [Packed Fabric tests](../slider-keyboard.native.test.tsx) · [Android replay](src/test/java/com/rnbaseui/keyboard/SliderKeyReplayTest.java) · [Original mappings and residuals](../slider-behavior-catalog.cjs)
+
 ## Menu neighbors changed during close
 
 The forward Menu cases at line 157 of `useTriggerFocusGuards.test.tsx` change the control after the trigger while accepting Tab. `AndroidMenuTabBridgeTest.forwardTabUsesTheOrderCommittedDuringControlledClose` checks the two native phases. Key down reports the original candidate and leaves focus on the item. Before the trigger registration receives the focus command, the fixture disables, removes focusability from, hides, removes, inserts or reorders a neighboring View. The command must focus the target in the updated order and leave it focused after the popup unmounts. The trigger uses stock ReactViewManager accessibility and focusability props for an accessible button with a negative tab index. The candidate's focusability change uses Android's View setter directly.

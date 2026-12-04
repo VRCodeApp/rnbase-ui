@@ -68,6 +68,13 @@ test {
                        'ignored-metaKey', 'ignored-ctrlKey', 'ignored-altKey', 'ignored-single'].collect { new File(exchange, it + '-events.json') })
         systemProperty 'rnbase.radioArrowExchange', exchange.absolutePath
     }
+    if (providers.gradleProperty('sliderKeyExchange').isPresent()) {
+        def exchange = file(providers.gradleProperty('sliderKeyExchange').get())
+        def plans = fileTree(exchange) { include '*-tree.json' }
+        inputs.files(plans)
+        outputs.files(plans.files.collect { new File(exchange, it.name.replace('-tree.json', '-events.json')) })
+        systemProperty 'rnbase.sliderKeyExchange', exchange.absolutePath
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'

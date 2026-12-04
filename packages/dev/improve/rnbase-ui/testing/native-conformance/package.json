@@ -102,6 +102,8 @@
     "#shared-selection": "./shared-selection.cjs",
     "#shared-upstream": "./shared-upstream.cjs",
     "#slider-behavior-catalog": "./slider-behavior-catalog.cjs",
+    "#slider-keyboard-fabric": "./slider-keyboard-fabric.ts",
+    "#slider-keyboard-replay": "./slider-keyboard-replay.tsx",
     "#slider-tables": "./slider-tables.cjs",
     "#swipe-dismiss-coverage": "./swipe-dismiss-coverage.cjs",
     "#tabbable-selection": "./tabbable-selection.cjs",

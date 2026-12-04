@@ -636,23 +636,6 @@ describe("<Slider.Root />", () => {
         expect(thumb()).toHaveProp("data-invalid", "");
       });
 
-      async function validateKeyChange(range: boolean) {
-        const validate = jest.fn();
-        await render(
-          <Field.Root validationMode="onChange" validate={validate}>
-            <TestSlider range={range} defaultValue={range ? [0, 5] : 0} />
-          </Field.Root>,
-        );
-        await fireEvent(thumb(), "focus", { nativeEvent: {} });
-        await keyDown(thumb(), "ArrowRight");
-        expect(validate).toHaveBeenCalledTimes(1);
-        expect(validate.mock.lastCall?.[0]).toEqual(range ? [1, 5] : 1);
-      }
-
-      it("validates once when changed by the user", () => validateKeyChange(false));
-      it("validates once with an array value for range sliders when changed by the user", () =>
-        validateKeyChange(true));
-
       it("revalidates when the controlled value changes externally", async () => {
         const validate = jest.fn((value: unknown) => (Number(value) === 5 ? "error" : null));
         function App() {

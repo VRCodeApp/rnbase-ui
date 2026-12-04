@@ -1,76 +1,123 @@
 import * as React from "react";
-import { fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
-import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
-import { Slider } from "@rnbase-ui/react/slider";
+import type { Slider as SliderTypes } from "@rnbase-ui/react/slider";
+import type { FabricHost } from "@-/dev.improve.rnbase-ui.testing.native";
+import { fabric } from "#slider-keyboard-fabric";
+import { mount, focusThumb, tabTo, keyDown, expectValue } from "#slider-keyboard-replay";
 
-type Thumb = ReturnType<typeof screen.getByRole>;
+const { View } = require("react-native") as typeof import("react-native");
+const { Slider } = require("@rnbase-ui/react/slider") as typeof import("@rnbase-ui/react/slider");
+const { DirectionProvider } =
+  require("@rnbase-ui/react/direction-provider") as typeof import("@rnbase-ui/react/direction-provider");
+const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
+
 type Direction = React.ComponentProps<typeof DirectionProvider>["direction"];
-type KeyboardCase = {
-  direction: Direction;
-  orientation: NonNullable<Slider.Root.Props["orientation"]>;
-  decrementKeys: string[];
-  incrementKeys: string[];
-};
-
 const { keyboardCases, parityCases } = jest.requireActual<{
-  keyboardCases: KeyboardCase[];
+  keyboardCases: {
+    direction: Direction;
+    orientation: NonNullable<SliderTypes.Root.Props["orientation"]>;
+    decrementKeys: string[];
+    incrementKeys: string[];
+  }[];
   parityCases: { axis: string; alignment: string; valueShape: string }[];
 }>("#slider-tables");
 
-async function focusThumb(thumb: Thumb) {
-  expect(thumb).toHaveProp("focusable", true);
-  await fireEvent(thumb, "focus", { nativeEvent: {} });
-}
-
-async function keyDown(thumb: Thumb, key: string, shiftKey = false) {
-  const event = {
-    nativeEvent: { key, shiftKey },
-    defaultPrevented: false,
-    preventDefault: jest.fn(() => {
-      event.defaultPrevented = true;
-    }),
-    stopPropagation: jest.fn(),
-  };
-  await fireEvent(thumb, "keyDown", event);
-  return event;
-}
-
-async function layout(host: Thumb, width: number, height: number) {
-  await fireEvent(host, "layout", { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+async function layout(target: string, width: number, height: number) {
+  await fabric.dispatch(1, target, "topLayout", { layout: { x: 0, y: 0, width, height } });
 }
 
 async function renderSlider(
-  props: Slider.Root.Props,
+  props: SliderTypes.Root.Props,
   direction: Direction = "ltr",
-  thumbProps: Slider.Thumb.Props = {},
+  thumbProps: SliderTypes.Thumb.Props = {},
 ) {
-  const result = await render(
+  await mount(
     <DirectionProvider direction={direction}>
       <Slider.Root {...props}>
         <Slider.Control testID="control">
           <Slider.Track>
             <Slider.Indicator testID="indicator" />
-            <Slider.Thumb index={0} {...thumbProps} />
-            {Array.isArray(props.defaultValue) && <Slider.Thumb index={1} />}
+            <Slider.Thumb index={0} testID="first" {...thumbProps} />
+            {Array.isArray(props.defaultValue) && <Slider.Thumb index={1} testID="second" />}
           </Slider.Track>
         </Slider.Control>
       </Slider.Root>
     </DirectionProvider>,
   );
-  return { ...result, thumbs: screen.getAllByRole("adjustable") };
+  return { thumbs: ["first", "second"] };
 }
 
 describe("<Slider.Root />", () => {
-  async function expectRepeatedBound(props: Slider.Root.Props, key: string, end: number) {
+  describe("prop: onValueCommitted", () => {
+    async function expectNoChange(defaultValue: number | number[], values: number[]) {
+      const change = jest.fn();
+      const commit = jest.fn();
+      const { thumbs } = await renderSlider({
+        defaultValue,
+        onValueChange: change,
+        onValueCommitted: commit,
+      });
+      await focusThumb(thumbs[0]!);
+      await keyDown(thumbs[0]!, "ArrowRight");
+      expect(change).not.toHaveBeenCalled();
+      expect(commit).not.toHaveBeenCalled();
+      values.forEach((value, index) => expectValue(thumbs[index]!, value));
+    }
+
+    it("does not commit when keyboard interaction leaves the value unchanged", () =>
+      expectNoChange(100, [100]));
+    it("does not commit when keyboard interaction leaves a range value unchanged", () =>
+      expectNoChange([50, 50], [50, 50]));
+  });
+
+  describe("prop: onValueChange", () => {
+    it("provides the change reason for keyboard interactions", async () => {
+      const onValueChange = jest.fn();
+      await renderSlider({ defaultValue: 40, onValueChange });
+      await focusThumb("first");
+      await keyDown("first", "ArrowRight");
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(
+        41,
+        expect.objectContaining({ reason: "keyboard" }),
+      );
+    });
+  });
+
+  describe("Field", () => {
+    describe("prop: validate", () => {
+      async function validateOnce(defaultValue: number | number[], expected: number | number[]) {
+        const validate = jest.fn();
+        await mount(
+          <Field.Root validationMode="onChange" validate={validate}>
+            <Slider.Root defaultValue={defaultValue}>
+              <Slider.Control>
+                <Slider.Thumb index={0} testID="first" />
+                {Array.isArray(defaultValue) && <Slider.Thumb index={1} testID="second" />}
+              </Slider.Control>
+            </Slider.Root>
+          </Field.Root>,
+        );
+        await tabTo("first");
+        await keyDown("first", "ArrowRight");
+        expect(validate).toHaveBeenCalledTimes(1);
+        expect(validate.mock.lastCall?.[0]).toEqual(expected);
+      }
+
+      it("validates once when changed by the user", () => validateOnce(0, 1));
+      it("validates once with an array value for range sliders when changed by the user", () =>
+        validateOnce([0, 5], [1, 5]));
+    });
+  });
+
+  async function expectRepeatedBound(props: SliderTypes.Root.Props, key: string, end: number) {
     const {
       thumbs: [thumb],
     } = await renderSlider(props);
-    await focusThumb(thumb);
+    await tabTo(thumb);
     await keyDown(thumb, key);
-    expect(thumb).toHaveAccessibilityValue({ now: end });
+    expectValue(thumb, end);
     await keyDown(thumb, key);
-    expect(thumb).toHaveAccessibilityValue({ now: end });
+    expectValue(thumb, end);
   }
 
   describe("prop: max", () => {
@@ -94,14 +141,13 @@ describe("<Slider.Root />", () => {
         minStepsBetweenValues: 2,
         onValueChange,
       });
-      await focusThumb(first);
+      await tabTo(first);
       await keyDown(first, "ArrowUp");
       expect(onValueChange).toHaveBeenCalledTimes(1);
       expect(onValueChange.mock.lastCall?.[0]).toEqual([46, 50]);
       await keyDown(first, "ArrowUp");
       expect(onValueChange).toHaveBeenCalledTimes(1);
-      await fireEvent(first, "blur", { nativeEvent: {} });
-      await focusThumb(second);
+      await tabTo(second);
       await keyDown(second, "ArrowUp");
       expect(onValueChange).toHaveBeenCalledTimes(2);
       expect(onValueChange.mock.lastCall?.[0]).toEqual([46, 52]);
@@ -125,18 +171,18 @@ describe("<Slider.Root />", () => {
             { defaultValue: 20, orientation, onValueChange, onValueCommitted, ...props },
             direction,
           );
-          await focusThumb(thumb);
+          await tabTo(thumb);
           const event = await keyDown(thumb, key, shift);
           expect(onValueChange).toHaveBeenCalledTimes(1);
           expect(onValueChange).toHaveBeenCalledWith(
             expected,
             expect.objectContaining({ reason: "keyboard", activeThumbIndex: 0 }),
           );
-          expect(thumb).toHaveAccessibilityValue({ now: expected });
+          expectValue(thumb, expected);
           expect(onValueCommitted).toHaveBeenCalledTimes(1);
           expect(onValueCommitted).toHaveBeenCalledWith(
             expected,
-            expect.objectContaining({ reason: "keyboard", event: event.nativeEvent }),
+            expect.objectContaining({ reason: "keyboard", event }),
           );
         }
 
@@ -173,7 +219,8 @@ describe("<Slider.Root />", () => {
           );
           const first = thumbs[firstIndex];
           const second = thumbs[1 - firstIndex];
-          await focusThumb(first);
+          await tabTo("first");
+          if (firstIndex === 1) await tabTo(first);
           await keyDown(first, key);
           expect(onValueChange).toHaveBeenCalledTimes(1);
           expect(onValueChange).toHaveBeenNthCalledWith(
@@ -183,8 +230,7 @@ describe("<Slider.Root />", () => {
           );
           await keyDown(first, key);
           expect(onValueChange).toHaveBeenCalledTimes(1);
-          await fireEvent(first, "blur", { nativeEvent: {} });
-          await focusThumb(second);
+          await tabTo(second, firstIndex === 1);
           await keyDown(second, key);
           expect(onValueChange).toHaveBeenCalledTimes(2);
           expect(onValueChange).toHaveBeenNthCalledWith(
@@ -230,24 +276,171 @@ describe("<Slider.Root />", () => {
       function App() {
         const [value, setValue] = React.useState(5.4698);
         return (
-          <Slider.Root value={value} max={10} step={1} onValueChange={setValue}>
+          <Slider.Root value={value} min={0} max={10} step={1} onValueChange={setValue}>
             <Slider.Control>
-              <Slider.Thumb />
+              <Slider.Track>
+                <Slider.Indicator />
+                <Slider.Thumb testID="first" />
+              </Slider.Track>
             </Slider.Control>
           </Slider.Root>
         );
       }
-      await render(<App />);
-      const thumb = screen.getByRole("adjustable");
-      expect(thumb).toHaveAccessibilityValue({ now: 5.4698 });
-      await focusThumb(thumb);
+      await mount(<App />);
+      const thumb = "first";
+      expectValue(thumb, 5.4698);
+      await tabTo(thumb);
       await keyDown(thumb, "ArrowRight");
-      expect(thumb).toHaveAccessibilityValue({ now: 6 });
+      expectValue(thumb, 6);
     });
   });
 });
 
 describe("<Slider.Thumb />", () => {
+  describe("prop: tabIndex", () => {
+    it("can be removed from the tab sequence", async () => {
+      await mount(
+        <Slider.Root defaultValue={50}>
+          <Slider.Control>
+            <Slider.Thumb tabIndex={-1} testID="first" />
+          </Slider.Control>
+        </Slider.Root>,
+      );
+      expect(fabric.find(1, "first")?.props).toMatchObject({ focusable: false });
+      // The stock Android manager makes this accessible View focusable despite
+      // the Fabric opt-out. Preserve the actual destination as a counterexample.
+      await tabTo("first");
+      await tabTo("after");
+    });
+  });
+
+  describe("events", () => {
+    describe("focus and blur", () => {
+      it("single thumb", async () => {
+        const thumb = React.createRef<FabricHost>();
+        const observe = jest.fn((event: { target: unknown }) => event.target);
+        await renderSlider({ defaultValue: 50 }, "ltr", {
+          inputRef: thumb,
+          onFocus: observe,
+          onBlur: observe,
+        });
+        expect(thumb.current).not.toBeNull();
+        expect(observe).not.toHaveBeenCalled();
+        await tabTo("first");
+        expect(observe).toHaveBeenCalledTimes(1);
+        expect(observe.mock.results[0]?.value).toBe(thumb.current);
+        await tabTo("after");
+        expect(observe).toHaveBeenCalledTimes(2);
+        expect(observe.mock.results[1]?.value).toBe(thumb.current);
+      });
+
+      it("multiple thumbs", async () => {
+        const first = React.createRef<FabricHost>();
+        const second = React.createRef<FabricHost>();
+        const focus = jest.fn((event: { target: unknown }) => event.target);
+        const blur = jest.fn((event: { target: unknown }) => event.target);
+        await mount(
+          <Slider.Root defaultValue={[50, 70]}>
+            <Slider.Control>
+              <Slider.Thumb inputRef={first} testID="first" onFocus={focus} onBlur={blur} />
+              <Slider.Thumb inputRef={second} testID="second" onFocus={focus} onBlur={blur} />
+            </Slider.Control>
+          </Slider.Root>,
+        );
+        expect(first.current).not.toBeNull();
+        expect(second.current).not.toBeNull();
+        expect(first.current === second.current).toBe(false);
+        await tabTo("first");
+        expect(focus).toHaveBeenCalledTimes(1);
+        expect(focus.mock.results[0]?.value).toBe(first.current);
+        await tabTo("second");
+        expect(blur).toHaveBeenCalledTimes(1);
+        expect(blur.mock.results[0]?.value).toBe(first.current);
+        expect(focus).toHaveBeenCalledTimes(2);
+        expect(focus.mock.results[1]?.value).toBe(second.current);
+        await tabTo("after");
+        expect(blur).toHaveBeenCalledTimes(2);
+        expect(blur.mock.results[1]?.value).toBe(second.current);
+      });
+
+      it("forwards focus and blur to the input so `currentTarget` is the input", async () => {
+        const thumb = React.createRef<FabricHost>();
+        const focus = jest.fn();
+        const blur = jest.fn();
+        await renderSlider({ defaultValue: 50 }, "ltr", {
+          inputRef: thumb,
+          onFocus: (event) => focus(event.currentTarget),
+          onBlur: (event) => blur(event.currentTarget),
+        });
+        await tabTo("first");
+        expect(focus).toHaveBeenCalledTimes(1);
+        expect(focus.mock.lastCall?.[0]).toBe(thumb.current);
+        await tabTo("after");
+        expect(blur).toHaveBeenCalledTimes(1);
+        expect(blur.mock.lastCall?.[0]).toBe(thumb.current);
+      });
+
+      async function expectValidationAfterLeaving(controlChild: boolean) {
+        const validate = jest.fn((_value: unknown) => null);
+        const field = jest.fn();
+        await mount(
+          <Field.Root
+            validationMode="onBlur"
+            validate={validate}
+            style={(state) => {
+              field({ focused: state.focused, touched: state.touched });
+              return {};
+            }}
+          >
+            <Slider.Root defaultValue={[20, 50]}>
+              <Slider.Control>
+                <Slider.Thumb index={0} testID="first" />
+                <Slider.Thumb index={1} testID="second" />
+                {controlChild && <View testID="help" accessibilityRole="button" focusable />}
+              </Slider.Control>
+            </Slider.Root>
+          </Field.Root>,
+        );
+        const advanceFrame = () => React.act(async () => jest.advanceTimersByTime(16));
+        await tabTo("first");
+        expect(field).toHaveBeenLastCalledWith({ focused: true, touched: false });
+        validate.mockClear();
+        await tabTo("second");
+        await advanceFrame();
+        expect(validate).not.toHaveBeenCalled();
+        expect(field).toHaveBeenLastCalledWith({ focused: true, touched: false });
+        await tabTo(controlChild ? "help" : "after");
+        await advanceFrame();
+        expect(validate).toHaveBeenCalledTimes(1);
+        expect(validate.mock.lastCall?.[0]).toEqual([20, 50]);
+        expect(field).toHaveBeenLastCalledWith({ focused: false, touched: true });
+        if (controlChild) {
+          await tabTo("after");
+          await advanceFrame();
+          expect(validate).toHaveBeenCalledTimes(1);
+        }
+      }
+
+      it("does not commit field validation when moving focus between range thumbs", async () => {
+        jest.useFakeTimers();
+        try {
+          await expectValidationAfterLeaving(false);
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+
+      it("commits field validation when focus moves from a thumb to an arbitrary Control child", async () => {
+        jest.useFakeTimers();
+        try {
+          await expectValidationAfterLeaving(true);
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+    });
+  });
+
   describe("prop: onKeyDown", () => {
     it("forwards key events that the slider does not handle", async () => {
       const onKeyDown = jest.fn();
@@ -255,7 +448,7 @@ describe("<Slider.Thumb />", () => {
         thumbs: [thumb],
       } = await renderSlider({ defaultValue: 50 }, "ltr", { onKeyDown });
       await focusThumb(thumb);
-      await keyDown(thumb, "Enter");
+      await keyDown(thumb, "Enter", false, "generic");
       expect(onKeyDown).toHaveBeenCalledTimes(1);
     });
 
@@ -273,7 +466,7 @@ describe("<Slider.Thumb />", () => {
     );
 
     it("allows preventing the internal key handling", async () => {
-      type KeyEvent = Parameters<NonNullable<Slider.Thumb.Props["onKeyDown"]>>[0];
+      type KeyEvent = Parameters<NonNullable<SliderTypes.Thumb.Props["onKeyDown"]>>[0];
       const onKeyDown = jest.fn((event: KeyEvent) => event.preventDefault());
       const {
         thumbs: [thumb],
@@ -281,31 +474,76 @@ describe("<Slider.Thumb />", () => {
       await focusThumb(thumb);
       await keyDown(thumb, "ArrowRight");
       expect(onKeyDown).toHaveBeenCalledTimes(1);
-      expect(thumb).toHaveAccessibilityValue({ now: 50 });
+      expectValue(thumb, 50);
     });
 
     it("does not commit NaN when more thumbs are rendered than values", async () => {
       const onValueChange = jest.fn();
       const onValueCommitted = jest.fn();
-      await render(
+      await mount(
         <Slider.Root
           defaultValue={[10, 20]}
           onValueChange={onValueChange}
           onValueCommitted={onValueCommitted}
         >
           <Slider.Control>
-            <Slider.Thumb />
-            <Slider.Thumb />
-            <Slider.Thumb />
+            <Slider.Thumb testID="first" />
+            <Slider.Thumb testID="second" />
+            <Slider.Thumb testID="extra" />
           </Slider.Control>
         </Slider.Root>,
       );
-      const extraThumb = screen.getAllByRole("adjustable")[2];
+      const extraThumb = "extra";
       await focusThumb(extraThumb);
-      await keyDown(extraThumb, "ArrowRight");
+      await keyDown(extraThumb, "ArrowRight", false, "unregistered");
       expect(onValueChange).not.toHaveBeenCalled();
       expect(onValueCommitted).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("Android Slider keyboard ownership", () => {
+  it("skips a disabled range thumb and leaves the outside View's PageUp outside", async () => {
+    const onValueChange = jest.fn();
+    const onValueCommitted = jest.fn();
+    await mount(
+      <DirectionProvider direction="rtl">
+        <Slider.Root
+          defaultValue={[20, 50]}
+          orientation="vertical"
+          onValueChange={onValueChange}
+          onValueCommitted={onValueCommitted}
+        >
+          <Slider.Control>
+            <Slider.Thumb index={0} testID="first" disabled />
+            <Slider.Thumb index={1} testID="second" />
+          </Slider.Control>
+        </Slider.Root>
+      </DirectionProvider>,
+    );
+    const disabled = fabric.find(1, "first")!;
+    expect(disabled.props).toMatchObject({
+      focusable: false,
+      accessibilityState: { disabled: true },
+    });
+    expect(fabric.find(1, `slider-keys-${disabled.tag}`)).toBeUndefined();
+    await tabTo("second");
+    await keyDown("second", "ArrowLeft");
+    await keyDown("second", "ArrowDown", true);
+    expectValue("first", 20);
+    expectValue("second", 41);
+    await tabTo("after");
+    await keyDown("after", "PageUp", false, "outside");
+    expect(
+      onValueChange.mock.calls.map(([value, details]) => [value, details.activeThumbIndex]),
+    ).toEqual([
+      [[20, 51], 1],
+      [[20, 41], 1],
+    ]);
+    expect(onValueCommitted.mock.calls.map(([value]) => value)).toEqual([
+      [20, 51],
+      [20, 41],
+    ]);
   });
 });
 
@@ -325,11 +563,13 @@ describe("<Slider.Indicator />", () => {
         },
         direction,
       );
-      await layout(screen.getByTestId("control"), vertical ? 20 : 100, vertical ? 100 : 20);
-      for (const thumb of thumbs) await layout(thumb, 10, 10);
-      const indicator = screen.getByTestId("indicator");
-      expect(indicator).toBeVisible();
-      const style = StyleSheet.flatten(indicator.props.style);
+      await layout("control", vertical ? 20 : 100, vertical ? 100 : 20);
+      await layout("first", 10, 10);
+      if (range) await layout("second", 10, 10);
+      const indicator = fabric.find(1, "indicator");
+      expect(indicator).toBeDefined();
+      const style = indicator!.props as Record<string, string>;
+      expect(style.display).not.toBe("none");
       expect(Number.parseFloat(style[vertical ? "bottom" : "start"])).toBe(
         range ? (edge ? 32 : 30) : 0,
       );
@@ -338,14 +578,14 @@ describe("<Slider.Indicator />", () => {
       );
 
       const [thumb] = thumbs;
-      await focusThumb(thumb);
+      await tabTo(thumb);
       await keyDown(thumb, vertical ? "ArrowUp" : direction === "rtl" ? "ArrowLeft" : "ArrowRight");
       await keyDown(thumb, "PageUp");
       await keyDown(thumb, "PageDown");
       await keyDown(thumb, "End");
-      expect(thumb).toHaveAccessibilityValue({ now: range ? 70 : 100 });
+      expectValue(thumb, range ? 70 : 100);
       await keyDown(thumb, "Home");
-      expect(thumb).toHaveAccessibilityValue({ now: 0 });
+      expectValue(thumb, 0);
     },
   );
 });

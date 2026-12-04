@@ -72,6 +72,11 @@ public class SliderHardwareKeyTest {
     }
 
     @Implementation
+    protected static EventDispatcher getEventDispatcher(ReactContext context) {
+      return available ? dispatcher : null;
+    }
+
+    @Implementation
     protected static UIManager getUIManager(ReactContext context, int type) {
       return (UIManager) Proxy.newProxyInstance(UIManager.class.getClassLoader(),
           new Class<?>[] { UIManager.class }, (proxy, method, args) ->
@@ -369,5 +374,15 @@ public class SliderHardwareKeyTest {
       assertEquals(i == 0 ? "increment" : "decrement",
           event.internal_getEventData$ReactAndroid().getString("actionName"));
     }
+  }
+
+  @Test public void stockAdjustableRangeExposesIntegersForFractionalValues() {
+    mount(false);
+    views.updateProperties(first, new ReactStylesDiffMap(JavaOnlyMap.of(
+        "accessibilityValue", JavaOnlyMap.of("min", 0, "max", 1, "now", 0.3))));
+    var info = first.createAccessibilityNodeInfo();
+    assertEquals("android.widget.SeekBar", info.getClassName().toString());
+    assertEquals(1f, info.getRangeInfo().getMax(), 0f);
+    assertEquals(0f, info.getRangeInfo().getCurrent(), 0f);
   }
 }

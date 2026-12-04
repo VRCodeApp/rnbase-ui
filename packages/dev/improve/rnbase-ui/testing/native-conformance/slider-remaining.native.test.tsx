@@ -208,29 +208,6 @@ describe("<Slider.Thumb />", () => {
         expect(blur).not.toHaveBeenCalled();
         expect(requestFocus).toHaveBeenCalledTimes(1);
       });
-
-      it("forwards focus and blur to the input so `currentTarget` is the input", async () => {
-        const ref = React.createRef<ViewRef>();
-        const focus = jest.fn((event: { currentTarget: unknown }) => event.currentTarget);
-        const blur = jest.fn((event: { currentTarget: unknown }) => event.currentTarget);
-        await render(
-          <Slider.Root defaultValue={50}>
-            <Slider.Control>
-              <Slider.Thumb testID="thumb-0" inputRef={ref} onFocus={focus} onBlur={blur} />
-            </Slider.Control>
-          </Slider.Root>,
-        );
-        const host = ref.current!;
-        expect(host).not.toBeNull();
-        for (const [name, observer] of [
-          ["focus", focus],
-          ["blur", blur],
-        ] as const) {
-          await fireEvent(thumb(), name, { target: host, currentTarget: host, nativeEvent: {} });
-          expect(observer).toHaveBeenCalledTimes(1);
-          expect(observer.mock.results[0]?.value === host).toBe(true);
-        }
-      });
     });
   });
 
@@ -241,17 +218,6 @@ describe("<Slider.Thumb />", () => {
       expect(adjustable).not.toHaveProp("tabIndex");
       expect(adjustable).toHaveProp("focusable", true);
       expect(adjustable).toHaveProp("testID", "thumb-0");
-    });
-
-    it("can be removed from the tab sequence", async () => {
-      await render(
-        <Slider.Root defaultValue={50}>
-          <Slider.Control>
-            <Slider.Thumb tabIndex={-1} />
-          </Slider.Control>
-        </Slider.Root>,
-      );
-      expect(screen.getByRole("adjustable")).toHaveProp("focusable", false);
     });
   });
 

@@ -1100,9 +1100,7 @@ const behaviorCases = {
       "<Slider.Root /> › prop: min › sets the min attribute on the input",
       "<Slider.Root /> › prop: min › clamps range values that fall outside the min and max bounds",
       "<Slider.Root /> › prop: onValueCommitted › array value",
-      "<Slider.Root /> › prop: onValueCommitted › does not commit when keyboard interaction leaves a range value unchanged",
       "<Slider.Root /> › prop: onValueChange › provides the change reason for input events",
-      "<Slider.Root /> › prop: onValueChange › provides the change reason for keyboard interactions",
 
       "<Slider.Root /> › prop: disabled › does not change a single disabled thumb when pressing the track",
       "<Slider.Root /> › prop: disabled › does not select a disabled thumb when pressing the track",
@@ -1120,7 +1118,6 @@ const behaviorCases = {
       "<Slider.Root /> › prop: step › supports non-integer values",
       "<Slider.Root /> › prop: min › should use min as the step origin",
       "<Slider.Root /> › prop: onValueCommitted › does not commit a canceled change",
-      "<Slider.Root /> › prop: onValueCommitted › does not commit when keyboard interaction leaves the value unchanged",
       "<Slider.Root /> › prop: format › formats the value",
       "<Slider.Root /> › prop: format › recomputes the thumb aria text when the format option changes",
       "<Slider.Root /> › prop: format › formats range values",

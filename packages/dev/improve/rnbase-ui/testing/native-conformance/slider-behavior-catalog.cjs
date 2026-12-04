@@ -72,9 +72,6 @@ const keyboardGroups = [
   ],
   ["PageDown", null, ["decrements the value by largeStep", "does not go below min"]],
 ];
-const keyboardTitles = keyboardGroups.flatMap(([key, , names]) =>
-  inSuite(path(directionSuite, `key: ${key}`), names),
-);
 const fixedKeyTitles = [
   path(root, "keyboard interactions", "keypresses should correct invalid values"),
   path(root, "prop: min", "should not go less than the min"),
@@ -196,10 +193,23 @@ const [restoresFocus, focusTarget] = inSuite(path(thumb, "events", "focus and bl
   "does not emit extra blur and focus events when restoring focus-visible",
   "forwards focus and blur to the input so `currentTarget` is the input",
 ]);
-const thumbTraversal = inSuite(path(thumb, "prop: tabIndex"), [
+const defaultTabIndex = path(
+  thumb,
+  "prop: tabIndex",
   "does not apply tabIndex to the thumb element by default",
-  "can be removed from the tab sequence",
-]);
+);
+const skipsTab = path(thumb, "prop: tabIndex", "can be removed from the tab sequence");
+const unhandledKey = path(
+  thumb,
+  "prop: onKeyDown",
+  "forwards key events that the slider does not handle",
+);
+const keyCorrection = fixedKeyTitles[0];
+const fractionalIncrement = path(
+  directionSuite,
+  "key: $key",
+  "rounds fractional values to the configured step",
+);
 const inputRef = path(thumb, "prop: inputRef", "can focus the input element");
 const children = inSuite(path(thumb, "prop: children"), [
   "renders the nested input as a sibling to children",
@@ -256,7 +266,16 @@ const dedicatedCases = {
       path(change, "should not react to right clicks"),
     ],
     [focusFixture]: rootFocus,
-    [keyboardFixture]: [...keyboardMappings, ...fixedKeyTitles],
+    [keyboardFixture]: [
+      ...keyboardMappings,
+      ...fixedKeyTitles,
+      path(change, "provides the change reason for keyboard interactions"),
+      ...inSuite(commit, [
+        "does not commit when keyboard interaction leaves the value unchanged",
+        "does not commit when keyboard interaction leaves a range value unchanged",
+      ]),
+      ...inSuite(fieldValidation, validationFromRendererFocus),
+    ],
     [labelDestinations]: [keyboardInDestination],
     [behaviorFixture]: [
       path(root, "warns when max is not greater than min"),
@@ -296,7 +315,6 @@ const dedicatedCases = {
       ]),
       ...inSuite(fieldValidation, [
         ...validationProjection,
-        ...validationFromRendererFocus,
         "does not call validate on change when validationMode is omitted",
       ]),
     ],
@@ -304,8 +322,7 @@ const dedicatedCases = {
   [thumbPath]: {
     [gestureAndLayoutFixture]: [
       restoresFocus,
-      focusTarget,
-      ...thumbTraversal,
+      defaultTabIndex,
       inputRef,
       ...children,
       ...inSuite(alignment, [
@@ -315,13 +332,19 @@ const dedicatedCases = {
       ]),
       ...beforePaint,
     ],
-    [focusFixture]: [...thumbFocus, ...thumbFocusCallbacks, thumbStacking],
-    [keyboardFixture]: inSuite(path(thumb, "prop: onKeyDown"), [
-      "forwards key events that the slider does not handle",
-      "forwards handled $key key events",
-      "allows preventing the internal key handling",
-      "does not commit NaN when more thumbs are rendered than values",
-    ]),
+    [focusFixture]: [thumbStacking],
+    [keyboardFixture]: [
+      ...thumbFocus,
+      ...thumbFocusCallbacks,
+      focusTarget,
+      skipsTab,
+      unhandledKey,
+      ...inSuite(path(thumb, "prop: onKeyDown"), [
+        "forwards handled $key key events",
+        "allows preventing the internal key handling",
+        "does not commit NaN when more thumbs are rendered than values",
+      ]),
+    ],
     [behaviorFixture]: [
       ...inSuite(thumbChange, [
         "does not change the value beyond min and max",
@@ -395,8 +418,6 @@ function residual(file, titles, remaining) {
   return titles.map((title) => ({ file: `src/${file}`, title, remaining }));
 }
 
-const renderKeyFocus =
-  "The adjustable host receives native focus notifications and the original key with its modifier, values, and callback counts. The original browser Tab and Shift+Tab focus order remains browser-only. Device keyboard delivery was not exercised.";
 const inputDispatch =
   "React Native exposes relative accessibility actions. The fixture preserves the reported reasons and callback counts. The original absolute HTML range-input assignment to 23 has no native host event.";
 const validationState =
@@ -471,13 +492,23 @@ const behaviorResiduals = [
   ),
   ...residual(
     thumbPath,
-    [focusTarget],
-    "Checks currentTarget on the adjustable host for delivered focus and blur. The inner HTML range input and browser Tab delivery are browser-specific.",
+    [focusTarget, ...thumbFocusCallbacks],
+    "Android Tab moves focus through the stock adjustable hosts and out of the Slider. Packed Fabric callbacks identify the mounted adjustable hosts. The HTML input tag and type are browser-specific. Installed Android Fabric focus-event transport remains open.",
   ),
   ...residual(
     thumbPath,
-    thumbTraversal,
-    "Checks default focus eligibility and the explicit tabIndex opt-out on the native adjustable host. Actual hardware traversal remains unverified.",
+    [defaultTabIndex],
+    "The stock adjustable View is focusable by default, and the Android Tab routes reach it. The separate outer thumb and inner range input tabindex attributes are browser-specific.",
+  ),
+  ...residual(
+    thumbPath,
+    [skipsTab],
+    "Packed Fabric supplies focusable=false. The mounted Android 35 View still receives Tab focus because the stock React Native manager also makes accessible Views focusable. The original Tab exclusion is open on Android.",
+  ),
+  ...residual(
+    thumbPath,
+    [unhandledKey],
+    "Packed Fabric forwards a delivered Enter to the consumer. The stock Android adjustment relay delegates Enter and the mounted View emits a click on key release. Enter delivery to onKeyDown on an installed host remains open.",
   ),
   ...residual(
     thumbPath,
@@ -516,24 +547,18 @@ const behaviorResiduals = [
   ),
   ...residual(
     thumbPath,
-    thumbFocus,
-    "Native focus notifications preserve the Field focus, touched, and validation assertions across a thumb handoff and exit. The original browser Tab order and physical focus navigation remain platform checks.",
-  ),
-  ...residual(
-    thumbPath,
-    thumbFocusCallbacks,
-    "Native focus notifications exercise the adjustable hosts and their callbacks. Browser Tab order and physical focus navigation remain platform checks.",
-  ),
-  ...residual(
-    thumbPath,
     [thumbStacking],
     "Checks relative native stacking during focus and the retained zIndex after blur. Browser-specific z-index values and Tab traversal remain platform checks.",
   ),
-  ...residual(rootPath, [...keyboardTitles, ...fixedKeyTitles], renderKeyFocus),
+  ...residual(
+    rootPath,
+    [fractionalIncrement, keyCorrection],
+    "Android dispatches the original key to the focused stock View and Fabric preserves the exact decimal value and transition. Android 35's stock React Native accessibility delegate exposes integer RangeInfo, so the exact fractional value is missing from the native accessibility node.",
+  ),
   ...residual(
     indicatorPath,
     [indicatorTitle],
-    "The measured native indicator offsets and extents match the visual values, and native key handlers preserve the value transitions. CSS custom properties and browser Tab navigation remain specific to the original page.",
+    "A stock Android window supplies Tab, the adjustment keys and the focused thumb. The packed Fabric indicator offsets, extents and value transitions match the originals after measured layout. CSS custom properties and installed Fabric geometry and keyboard transport remain open.",
   ),
   ...residual(
     rootPath,
@@ -581,7 +606,6 @@ const behaviorResiduals = [
     ],
     validationState,
   ),
-  ...residual(rootPath, inSuite(fieldValidation, validationFromRendererFocus), renderKeyFocus),
   ...residual(
     thumbPath,
     [path(thumbChange, "does not change the value beyond min and max")],
@@ -600,6 +624,9 @@ const behaviorResiduals = [
 ];
 
 const nativeContracts = {
+  [keyboardFixture]: {
+    "Android Slider keyboard ownership › skips a disabled range thumb and leaves the outside View's PageUp outside": 1,
+  },
   "slider-hardware-key.native.test.tsx": {
     "uses the same host, callbacks and event identity with or without the Slider manager prop": 1,
     ...Object.fromEntries(
