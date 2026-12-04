@@ -1,0 +1,49 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
+
+const style = { width: 180, height: 46, borderWidth: 1 };
+function log(event, data) {
+  console.log("RADIO_ARROWS " + JSON.stringify({ event, ...data }));
+}
+
+function Trial({ direction, next }) {
+  const observations = React.useRef({ checked: {}, focused: null, keys: [], changes: [] }).current;
+  const step = direction === "ltr" ? 0 : 1;
+  React.useEffect(() => {
+    log("ready", { step, direction, fabric: !!globalThis.nativeFabricUIManager, scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+    const timer = setInterval(() => log("sample", { step, direction, ...observations }), 300);
+    return () => clearInterval(timer);
+  }, [step, direction, observations]);
+
+  return <DirectionProvider direction={direction}>
+    <View style={{ flex: 1, paddingTop: 90, paddingLeft: 30, gap: 8, backgroundColor: "white" }}>
+      <Pressable accessibilityRole="button" testID="before" style={style}><Text>Before</Text></Pressable>
+      <RadioGroup onValueChange={value => observations.changes.push(value)}>
+        {["a", "b", "c"].map(id => <Radio.Root key={id} value={id} testID={id} accessibilityLabel={id}
+          onFocus={() => { observations.focused = id; }}
+          onBlur={() => { if (observations.focused === id) observations.focused = null; }}
+          onKeyDown={e => observations.keys.push([id, e.key, e.shiftKey])}
+          style={state => { observations.checked[id] = state.checked; return style; }}>
+          <Text>{id}</Text>
+        </Radio.Root>)}
+      </RadioGroup>
+      <Pressable accessibilityRole="button" testID="after" style={style} onPress={next}><Text>After</Text></Pressable>
+    </View>
+  </DirectionProvider>;
+}
+
+export default function App() {
+  const [direction, setDirection] = React.useState(null);
+  React.useEffect(() => {
+    if (direction == null) {
+      log("start", { fabric: !!globalThis.nativeFabricUIManager });
+    }
+  }, [direction]);
+  if (direction == null) return <Pressable testID="start" accessibilityRole="button"
+    style={{ ...style, marginTop: 100 }} onPress={() => setDirection("ltr")}><Text>Start</Text></Pressable>;
+  return <PortalHost><Trial key={direction} direction={direction} next={() => setDirection("rtl")} /></PortalHost>;
+}

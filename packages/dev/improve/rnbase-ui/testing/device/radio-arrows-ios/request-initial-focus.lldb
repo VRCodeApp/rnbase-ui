@@ -1,0 +1,8 @@
+thread select 1
+expression -l objc++ -- @import UIKit;
+expression -l objc++ -- UIWindowScene *$scene = nil; for (UIScene *s in UIApplication.sharedApplication.connectedScenes) { if ([s isKindOfClass:UIWindowScene.class] && [(UIWindowScene *)s keyWindow]) { $scene=(UIWindowScene *)s; break; } }
+expression -l objc++ -- UIView *$radio = nil; NSMutableArray *$queue = [NSMutableArray arrayWithObject:$scene.keyWindow]; while ($queue.count) { UIView *v=$queue.lastObject; [$queue removeLastObject]; if ([v.accessibilityIdentifier isEqualToString:@"a"]) { $radio=v; break; } [$queue addObjectsFromArray:v.subviews]; }
+expression -l objc++ -- UIFocusSystem *$system=$scene.focusSystem; UIView *$before=(UIView *)$system.focusedItem;
+expression -l objc++ -- if ($radio && $system) { [$system requestFocusUpdateToEnvironment:$radio]; [$system updateFocusIfNeeded]; }
+expression -l objc++ -O -- [NSString stringWithFormat:@"RADIO_SEED|%d|%@|%@|%@", (int)($system != nil), $radio ? NSStringFromClass($radio.class) : @"none", $before.accessibilityIdentifier ?: @"none", ((UIView *)$system.focusedItem).accessibilityIdentifier ?: @"none"]
+process detach

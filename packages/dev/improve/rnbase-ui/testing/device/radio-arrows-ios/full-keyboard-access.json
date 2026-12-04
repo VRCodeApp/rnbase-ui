@@ -1,0 +1,340 @@
+{
+  "sourceCommit": "3ac9de8238a450258d356b4fd58eae4bf2d747ad",
+  "runtime": {
+    "event": "ready",
+    "step": 0,
+    "mode": "click",
+    "fabric": true,
+    "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+  },
+  "fixtureSha256": "6589c0b098933a670573d72a79088a5fe1fc2c00721450b8bf7e74d542c9c2f6",
+  "bundleSha256": "304245faa0676791de3ff5b13758610a36ea0a1cb718f712c6faff91816a10d7",
+  "packages": {
+    "react": {
+      "archiveSha256": "f197656aa5ae6e29ec98b70d75145f0988725b73c89bd84c7c3750df618eb044",
+      "verifiedRegularFiles": 7556,
+      "metroMatchedNativeModules": 99,
+      "publicNativeExports": {
+        "@rnbase-ui/react/direction-provider": "dist/native/@exports/direction-provider/index.js",
+        "@rnbase-ui/react/radio-group": "dist/native/@exports/radio-group/index.js",
+        "@rnbase-ui/react/radio": "dist/native/@exports/radio/index.js",
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 24,
+      "publicNativeExports": {
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/useAnimationFrame": "dist/native/useAnimationFrame.native.js",
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js",
+        "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+        "@rnbase-ui/utils/hydration": "dist/native/hydration.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+        "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+        "@rnbase-ui/utils/owner": "dist/native/owner.js",
+        "@rnbase-ui/utils/platform": "dist/native/platform/index.js"
+      }
+    }
+  },
+  "trials": [
+    {
+      "label": "after-click",
+      "observed": {
+        "event": "sample",
+        "step": 0,
+        "checked": {
+          "a": true,
+          "b": false
+        },
+        "focused": null,
+        "clicks": 1,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "none",
+        "firstResponderID": "none",
+        "focusedItemClass": "none",
+        "focusedItemID": "none"
+      }
+    },
+    {
+      "label": "after-down",
+      "observed": {
+        "event": "sample",
+        "step": 0,
+        "checked": {
+          "a": true,
+          "b": false
+        },
+        "focused": null,
+        "clicks": 1,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "none",
+        "firstResponderID": "none",
+        "focusedItemClass": "none",
+        "focusedItemID": "none"
+      }
+    },
+    {
+      "label": "tab",
+      "observed": {
+        "event": "sample",
+        "step": 1,
+        "checked": {
+          "a": false,
+          "b": false,
+          "c": false
+        },
+        "focused": null,
+        "clicks": 0,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "none",
+        "firstResponderID": "none",
+        "focusedItemClass": "RCTViewComponentView",
+        "focusedItemID": "a"
+      }
+    },
+    {
+      "label": "shift-horizontal",
+      "observed": {
+        "event": "sample",
+        "step": 1,
+        "checked": {
+          "a": false,
+          "b": false,
+          "c": false
+        },
+        "focused": null,
+        "clicks": 0,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "none",
+        "firstResponderID": "none",
+        "focusedItemClass": "RCTViewComponentView",
+        "focusedItemID": "a"
+      }
+    },
+    {
+      "label": "shift-down",
+      "observed": {
+        "event": "sample",
+        "step": 1,
+        "checked": {
+          "a": false,
+          "b": false,
+          "c": false
+        },
+        "focused": null,
+        "clicks": 0,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "none",
+        "firstResponderID": "none",
+        "focusedItemClass": "RCTViewComponentView",
+        "focusedItemID": "a"
+      }
+    },
+    {
+      "label": "tab",
+      "observed": {
+        "event": "sample",
+        "step": 2,
+        "checked": {
+          "a": false,
+          "b": false,
+          "c": false
+        },
+        "focused": null,
+        "clicks": 0,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "none",
+        "firstResponderID": "none",
+        "focusedItemClass": "RCTViewComponentView",
+        "focusedItemID": "a"
+      }
+    },
+    {
+      "label": "shift-horizontal",
+      "observed": {
+        "event": "sample",
+        "step": 2,
+        "checked": {
+          "a": false,
+          "b": false,
+          "c": false
+        },
+        "focused": null,
+        "clicks": 0,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "none",
+        "firstResponderID": "none",
+        "focusedItemClass": "RCTViewComponentView",
+        "focusedItemID": "a"
+      }
+    },
+    {
+      "label": "shift-down",
+      "observed": {
+        "event": "sample",
+        "step": 2,
+        "checked": {
+          "a": false,
+          "b": false,
+          "c": false
+        },
+        "focused": null,
+        "clicks": 0,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "none",
+        "firstResponderID": "none",
+        "focusedItemClass": "RCTViewComponentView",
+        "focusedItemID": "a"
+      }
+    },
+    {
+      "label": "caret",
+      "observed": {
+        "event": "sample",
+        "step": 3,
+        "checked": {},
+        "focused": null,
+        "clicks": 0,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "RCTUITextField",
+        "firstResponderID": "editor",
+        "focusedItemClass": "RCTUITextField",
+        "focusedItemID": "editor"
+      }
+    },
+    {
+      "label": "right",
+      "observed": {
+        "event": "sample",
+        "step": 3,
+        "checked": {},
+        "focused": null,
+        "clicks": 0,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": null
+      },
+      "uikit": {
+        "firstResponderClass": "RCTUITextField",
+        "firstResponderID": "editor",
+        "focusedItemClass": "RCTUITextField",
+        "focusedItemID": "editor"
+      }
+    },
+    {
+      "label": "shift-right",
+      "observed": {
+        "event": "sample",
+        "step": 3,
+        "checked": {},
+        "focused": null,
+        "clicks": 0,
+        "parentClicks": 0,
+        "keys": [],
+        "changes": [],
+        "caret": {
+          "start": 1,
+          "end": 2
+        }
+      },
+      "uikit": {
+        "firstResponderClass": "RCTUITextField",
+        "firstResponderID": "editor",
+        "focusedItemClass": "RCTUITextField",
+        "focusedItemID": "editor"
+      }
+    }
+  ],
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  },
+  "fullKeyboardAccess": {
+    "switch": {
+      "identifier": "FKAEnabledSwitch",
+      "originalValue": "0",
+      "testedValue": "1"
+    },
+    "commands": {
+      "Move forward": "⇥",
+      "Move backward": "⇧ ⇥",
+      "Move up": "↑",
+      "Move down": "↓",
+      "Move left": "←",
+      "Move right": "→"
+    }
+  },
+  "restoredSystemPreferences": {
+    "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+    "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+    "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+    "com.apple.keyboard.preferences.plist": "3827c72a35ade509d4f002cb9618281e869ebff57f7bdfea731f90609bb4c874",
+    "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+    ".GlobalPreferences.plist": "bedf8f4d561db07b354786cfbb2d0d41f652f369e282a73be7ae0ad6d564deed",
+    "com.apple.FullKeyboardAccess.plist": null,
+    "com.apple.accessibility.api.plist": null
+  },
+  "simulator": {
+    "name": "iPhone 17e",
+    "os": "iOS 27.2",
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0"
+  }
+}

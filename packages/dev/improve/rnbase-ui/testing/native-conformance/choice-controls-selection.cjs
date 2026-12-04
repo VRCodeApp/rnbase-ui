@@ -117,11 +117,11 @@ const originalCases = [
     [
       [
         "should manage arrow key navigation › direction: $direction › moves focus with arrow keys and Tab",
-        "The packed group and mounted Android Activity replay all nine arrow moves and four Tab transitions in LTR and RTL. Android returns to the remembered radio from either side. Installed Android delivery and iOS traversal remain open.",
+        "The packed group and mounted Android Activity replay all nine arrow moves and four Tab transitions in LTR and RTL. Android returns to the remembered radio from either side. On the iPhone simulator with Full Keyboard Access on, UIKit kept focus on the preceding button after a focus request for the first radio. The iOS cycle and installed Android delivery remain open.",
       ],
       [
         "should manage arrow key navigation › direction: $direction › modifier keys › when Shift is pressed arrow keys move focus normally",
-        "The Android Activity receives Tab, then Shift+horizontal and Shift+Down. The packed group moves focus to the second and third stock radios in LTR and RTL. The iPhone group had no focused radio after these keys in either direction. Installed Android keyboard delivery remains open.",
+        "The Android Activity receives Tab, then Shift+horizontal and Shift+Down. The packed group moves focus to the second and third stock radios in LTR and RTL. With iOS Full Keyboard Access enabled, UIKit reported the first radio focused after Tab and after both shifted arrows in LTR and RTL. All radios stayed unchecked. Installed Android keyboard delivery remains open.",
       ],
     ],
   ],
