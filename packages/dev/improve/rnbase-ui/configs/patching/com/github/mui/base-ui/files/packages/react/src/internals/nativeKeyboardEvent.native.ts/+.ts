@@ -3,7 +3,6 @@ import { createModule } from "#patch";
 export default createModule(
   "Expose a normalized key and independent cancellation on frozen React Native keyboard events.",
   `import type * as React from "react";
-import { Platform } from "react-native";
 import type { TextInputKeyPressEvent, TextInputSubmitEditingEvent } from "react-native";
 import { makeEventPreventable } from "../merge-props/mergeProps";
 import type { BaseUIEvent } from "./types";
@@ -12,12 +11,11 @@ type NativeTextInputKeyEvent = TextInputKeyPressEvent | TextInputSubmitEditingEv
 
 const cancellationByEvent = new WeakMap<object, boolean | undefined>();
 
-export function isAndroidDefaultViewClick(event: Event | undefined): boolean {
+export function hasAndroidViewClickPayload(event: Event | undefined): boolean {
   const press = event as { target?: number; timeStamp?: number } | undefined;
   // Android's default View click has an empty payload. Fabric adds the
   // target and timestamp to it; pointer and responder events carry more data.
   return (
-    Platform.OS === "android" &&
     typeof press?.target === "number" &&
     typeof press.timeStamp === "number" &&
     Object.keys(press).every((key) => key === "target" || key === "timeStamp")

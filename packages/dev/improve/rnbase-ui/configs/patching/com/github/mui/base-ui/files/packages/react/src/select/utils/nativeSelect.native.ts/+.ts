@@ -14,7 +14,7 @@ import { compareItemEquality, findItemIndex, findSelectionIndex } from "../../in
 import { flattenLeafItems, stringifyAsLabel, stringifyAsValue } from "../../internals/resolveValueLabel";
 import { focusNativeMenuTabTarget, nativeHardwareMenuTag, hasNativeMenuTab } from "../../internals/NativeHardwareKeyScope.native";
 import type { NativePortalMenuHardware } from "../../utils/popups/portal/FloatingPortal.native";
-import { isAndroidDefaultViewClick, isNativeKeyboardActivation, nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
+import { hasAndroidViewClickPayload, isNativeKeyboardActivation, nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
 import { REASONS } from "../../internals/reasons";
 import type { HTMLProps } from "../../internals/types";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
@@ -500,7 +500,7 @@ export function useNativeSelectOpenMethod(store: SelectStore, open: boolean) {
     if (open) return;
     const native = event.nativeEvent as PointerEvent;
     const pointer = native.pointerType || recorded;
-    const type = "key" in native || isNativeKeyboardActivation(native) || isAndroidDefaultViewClick(native) ? "keyboard" : pointer;
+    const type = "key" in native || isNativeKeyboardActivation(native) || (Platform.OS === "android" && hasAndroidViewClickPayload(native)) ? "keyboard" : pointer;
     setOpenMethod(type === "mouse" || type === "pen" || type === "keyboard" ? type : "touch");
   });
   return React.useMemo(() => ({ openMethod, triggerProps: { onClick, onPointerDown } }), [onClick, onPointerDown, openMethod]);

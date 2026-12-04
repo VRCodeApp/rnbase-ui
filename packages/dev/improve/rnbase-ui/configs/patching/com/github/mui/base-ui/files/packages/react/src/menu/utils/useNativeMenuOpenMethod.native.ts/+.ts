@@ -3,10 +3,11 @@ import { createModule } from "#patch";
 export default createModule(
   "Track native Menu press modality and held primary mouse activation.",
   `import * as React from "react";
+import { Platform } from "react-native";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
-import { isAndroidDefaultViewClick, isNativeKeyboardActivation } from "../../internals/nativeKeyboardEvent.native";
+import { hasAndroidViewClickPayload, isNativeKeyboardActivation } from "../../internals/nativeKeyboardEvent.native";
 import { REASONS } from "../../internals/reasons";
 import { useValueChanged } from "../../internals/useValueChanged";
 import { measureNativeRect } from "../../internals/useNativeAnchoredLayout.native";
@@ -169,7 +170,7 @@ export function isNativeMenuKeyboardPress(event: Event | undefined): boolean {
       nativePopupItemPressType.get(event) === "keyboard" || isNativeKeyboardActivation(event))) {
     return true;
   }
-  return isAndroidDefaultViewClick(event);
+  return Platform.OS === "android" && hasAndroidViewClickPayload(event);
 }
 
 export function isNativeMenuKeyboardClick(reason: string | null, event: Event | undefined): boolean {
