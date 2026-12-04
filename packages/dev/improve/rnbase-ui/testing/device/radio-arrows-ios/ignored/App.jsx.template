@@ -1,0 +1,60 @@
+import * as React from "react";
+import { Dimensions, NativeModules, PixelRatio, Pressable, Text, TextInput, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
+
+const scenarios = ["metaKey", "ctrlKey", "altKey", "single", "buttons", "editors"];
+const style = { width: 190, height: 44, borderColor: "black", borderWidth: 1, marginBottom: 12 };
+function log(event, data) {
+  console.log("RADIO_ARROWS " + JSON.stringify({ event, ...data }));
+}
+
+function Trial({ step, next }) {
+  const scenario = scenarios[step];
+  const observations = React.useRef({ checked: {}, focused: null, keys: [], changes: [], presses: [], rects: {}, text: {} }).current;
+  const refs = React.useRef({});
+  React.useEffect(() => {
+    log("ready", { step, scenario, fabric: !!globalThis.nativeFabricUIManager,
+      scale: PixelRatio.get(), screen: Dimensions.get("screen"),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+    const timer = setInterval(() => log("sample", { step, scenario, ...observations }), 300);
+    return () => clearInterval(timer);
+  }, [scenario, step, observations]);
+  const props = id => ({
+    testID: id, accessibilityLabel: id,
+    ref: ref => { refs.current[id] = ref; },
+    onLayout: () => refs.current[id]?.measureInWindow((x, y, width, height) => {
+      observations.rects[id] = [x, y, width, height];
+    }),
+    onFocus: () => { observations.focused = id; },
+    onBlur: () => { if (observations.focused === id) observations.focused = null; },
+  });
+  return <View style={{ flex: 1, paddingTop: 110, paddingLeft: 50, backgroundColor: "white" }}>
+    {scenario === "editors" ? ["a", "outside"].map(id => <TextInput key={id} {...props(id)} style={style}
+      placeholder={id} onChangeText={value => { observations.text[id] = value; }} />) :
+      <>{scenario === "buttons" ? <Pressable {...props("a")} accessibilityRole="button" style={style}
+      onPress={() => observations.presses.push("a")}><Text>A</Text></Pressable> :
+      <RadioGroup onValueChange={value => observations.changes.push(value)}>
+        {["a", "b"].map(id => <Radio.Root key={id} {...props(id)} value={id}
+          disabled={id === "b" && scenario === "single"}
+          onKeyDown={event => observations.keys.push([id, event.key])}
+          style={state => { observations.checked[id] = state.checked; return style; }}>
+          <Text>{id.toUpperCase()}</Text>
+        </Radio.Root>)}
+      </RadioGroup>}
+    <Pressable {...props("outside")} accessibilityRole="button" style={style}
+      onLongPress={scenario === "buttons" ? next : undefined} onPress={() => {
+      observations.presses.push("outside");
+      if (scenario !== "buttons") next();
+    }}><Text>Outside</Text></Pressable></>}
+  </View>;
+}
+
+export default function App() {
+  const [step, setStep] = React.useState(-1);
+  React.useEffect(() => { log("start", {}); }, []);
+  if (step < 0) return <Pressable testID="start" accessibilityRole="button"
+    style={{ ...style, marginTop: 110 }} onPress={() => setStep(0)}><Text>Start</Text></Pressable>;
+  return <PortalHost><Trial key={step} step={step} next={() => setStep(step + 1)} /></PortalHost>;
+}

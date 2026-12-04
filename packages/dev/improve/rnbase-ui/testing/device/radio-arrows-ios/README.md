@@ -1,5 +1,7 @@
 # RadioGroup keyboard selection on iPhone
 
+Four additional cases cover leaving an unchecked radio after an ignored arrow. With Full Keyboard Access enabled, forward Tab kept the first radio focused in every case at both key durations. [Ignored-arrow replay and screenshots](ignored/README.md)
+
 The pinned Base UI RadioRoot test clicks the selected radio, clears the ancestor click count, and presses ArrowDown. The second radio should become checked without another click. The RadioGroup test starts with no selection, uses Tab to reach the first radio, and holds Shift while moving to the second and third radios. It runs in both writing directions. [RadioRoot line 226](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/radio/root/RadioRoot.test.tsx#L226) · [RadioGroup line 941](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/radio-group/RadioGroup.test.tsx#L941)
 
 On the retained iPhone 17e simulator running iOS 27.2, the public RadioGroup at `4311f888` stayed on its initial selection after keyboard input. The same keyboard transport moved and extended the selection in a stock TextInput on the same screen. Metro resolved 99 React and 24 Utils modules whose contents matched the packed packages. The receipt records the archive, fixture and bundle hashes. [Fixture](App.jsx.template) · [Recorded observations](observations.json)

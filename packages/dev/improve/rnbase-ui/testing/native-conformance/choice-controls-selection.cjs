@@ -117,7 +117,7 @@ const originalCases = [
     [
       [
         "should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
-        "A mounted Android window receives ArrowDown with Meta, Control or Alt, or with a disabled second radio. Tab leaves for the outside button and Shift+Tab returns to the first radio without selection in the paired Fabric replay. Installed Android and iOS delivery remain open.",
+        "A mounted Android window receives ArrowDown with Meta, Control or Alt, or with a disabled second radio. Tab leaves for the outside button and Shift+Tab returns to the first radio without selection in the paired Fabric replay. On the iPhone simulator, UIKit focus and the visible outline stayed on the first radio after both Tab directions. Installed Android delivery and physical keyboards remain open.",
       ],
       [
         "should manage arrow key navigation › direction: $direction › moves focus with arrow keys and Tab",
