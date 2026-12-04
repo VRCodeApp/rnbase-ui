@@ -9,6 +9,7 @@ import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -20,6 +21,7 @@ import com.facebook.react.bridge.ReactContext;
 import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.UIManager;
+import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
@@ -55,7 +57,8 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, shadows = {
-    ToolbarFocusTest.EventBoundary.class, AndroidMenuTabBridgeTest.MapFactory.class,
+    ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
+    PopupFinalFocusTest.MouseCursor.class,
 })
 public class ToolbarFocusTest {
   private static final int SURFACE = 1;
@@ -99,6 +102,9 @@ public class ToolbarFocusTest {
 
   private static void replay(Path directory, String id) throws Exception {
     JSONObject plan = read(directory.resolve(id + "-plan.json"));
+    boolean pointerInput = plan.optBoolean("pointerInput");
+    boolean previousPointerEvents = ReactFeatureFlags.dispatchPointerEvents;
+    if (pointerInput) ReactFeatureFlags.dispatchPointerEvents = true;
     try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
       Activity activity = controller.get();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
@@ -107,7 +113,7 @@ public class ToolbarFocusTest {
       };
       var context = new ThemedReactContext(react, activity, "Toolbar", SURFACE);
       var keys = new JSKeyDispatcher();
-      var container = new FrameLayout(activity) {
+      ViewGroup container = pointerInput ? PopupFinalFocusTest.inputRoot(context) : new FrameLayout(activity) {
         @Override public boolean dispatchKeyEvent(KeyEvent event) {
           View source = findFocus();
           keys.setFocusedView(source == null ? View.NO_ID : source.getId());
@@ -134,20 +140,43 @@ public class ToolbarFocusTest {
           editor.setSelection(selection.getInt(0), selection.getInt(1));
         }
         String prefix = id + "-" + index;
-        write(directory.resolve(prefix + "-before.json"), result(view, button));
+        write(directory.resolve(prefix + "-before.json"), frame(view, button, pointerInput));
         var commit = read(directory.resolve(prefix + "-start.json"));
         projection.apply(commit);
-        var down = key(step);
-        dispatch(window, down);
-        write(directory.resolve(prefix + "-down.json"), result(view, button));
+        String pointer = step.optString("pointer");
+        boolean click = !pointer.isEmpty();
+        int toolType = "touch".equals(pointer)
+            ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
+        long downTime = SystemClock.uptimeMillis();
+        var down = click ? null : key(step);
+        if (click) {
+          PopupFinalFocusTest.pointer(window, container.findViewById(button),
+              MotionEvent.ACTION_DOWN, downTime, toolType);
+        } else {
+          dispatch(window, down);
+        }
+        write(directory.resolve(prefix + "-down.json"), frame(view, button, pointerInput));
         projection.apply(read(directory.resolve(prefix + "-down-commit.json")));
-        write(directory.resolve(prefix + "-settled.json"), result(view, button));
+        write(directory.resolve(prefix + "-settled.json"), frame(view, button, pointerInput));
         projection.apply(read(directory.resolve(prefix + "-settled-commit.json")));
-        dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
-        write(directory.resolve(prefix + "-up.json"), result(view, button));
+        if (click) {
+          PopupFinalFocusTest.pointer(window, container.findViewById(button),
+              MotionEvent.ACTION_UP, downTime, toolType);
+        } else {
+          dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
+        }
+        write(directory.resolve(prefix + "-up.json"), frame(view, button, pointerInput));
         projection.apply(read(directory.resolve(prefix + "-up-commit.json")));
       }
+    } finally {
+      if (pointerInput) ReactFeatureFlags.dispatchPointerEvents = previousPointerEvents;
     }
+  }
+
+  private static JSONObject frame(View window, int button, boolean pointerInput) throws Exception {
+    if (!pointerInput) return result(window, button);
+    var events = PopupFinalFocusTest.collectEvents(false);
+    return result(window, button).put("events", events);
   }
 
   private static KeyEvent key(JSONObject step) throws Exception {
@@ -191,7 +220,9 @@ public class ToolbarFocusTest {
     JSONObject result = new JSONObject().put("focus", focused == null ? View.NO_ID : focused.getId())
         .put("events", records);
     if (button != View.NO_ID && focused != null && focused.getId() == button) {
-      result.put("accessibilityEnabled", focused.createAccessibilityNodeInfo().isEnabled());
+      var info = focused.createAccessibilityNodeInfo();
+      result.put("accessibilityEnabled", info.isEnabled());
+      result.put("accessibilityLabel", info.getContentDescription());
     }
     if (focused instanceof ReactEditText editor) {
       result.put("selection", new JSONArray().put(editor.getSelectionStart()).put(editor.getSelectionEnd()));

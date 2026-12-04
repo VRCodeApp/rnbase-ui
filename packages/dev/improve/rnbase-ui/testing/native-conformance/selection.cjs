@@ -98,7 +98,7 @@ const buttonResiduals = {
   "prop: focusableWhenDisabled › custom element: prevents interactions but remains focusable":
     "The Android device replay covers Tab entry and suppressed presses. In the mounted Activity the disabled custom host also holds focus through Enter and Space, then Tab advances. Exact HTML attributes remain browser coverage.",
   "prop: focusableWhenDisabled › keeps focus and suppresses interactions after becoming disabled":
-    "The packed renderer covers a delivered press. On mounted Android an Enter release disables the Button and Android briefly moves focus. The repaired registration returns focus to the same native tag before the next Space or Enter, both of which leave the disabled Button focused with zero activations. The installed candidate and browser click and attribute sequence remain open.",
+    "In the mounted Android window, Tab focuses the public Button and a primary mouse click disables it. The disabled accessibility node keeps the same focus tag through another click, Enter and Space, with one activation overall. The Enter-to-disable route also passes. Android can blur briefly during the transition. Installed Fabric input and the literal HTML aria-disabled attribute remain open.",
   "prop: nativeButton › custom element: keyboard activation clicks carry modifier key state":
     "The Android replay verifies actual Button focus and Shift+Enter produces one click with nativeEvent.shiftKey true through capture, render, Button, and ancestor callbacks. The DOM MouseEvent accessor belongs to the browser.",
 };

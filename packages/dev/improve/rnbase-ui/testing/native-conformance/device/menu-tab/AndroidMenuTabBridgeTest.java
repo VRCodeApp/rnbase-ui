@@ -24,11 +24,13 @@ import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.events.Event;
 import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.uimanager.events.EventDispatcherListener;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -48,12 +50,21 @@ public class AndroidMenuTabBridgeTest {
   @Implements(value = UIManagerHelper.class, isInAndroidSdk = false)
   public static class EventBridge {
     static final List<Event<?>> events = new ArrayList<>();
+    static final List<EventDispatcherListener> listeners = new CopyOnWriteArrayList<>();
 
     @Implementation
     protected static EventDispatcher getEventDispatcherForReactTag(ReactContext context, int tag) {
       return (EventDispatcher) Proxy.newProxyInstance(EventDispatcher.class.getClassLoader(),
           new Class<?>[] { EventDispatcher.class }, (proxy, method, args) -> {
-            if (method.getName().equals("dispatchEvent")) events.add((Event<?>) args[0]);
+            switch (method.getName()) {
+              case "addListener" -> listeners.add((EventDispatcherListener) args[0]);
+              case "removeListener" -> listeners.remove((EventDispatcherListener) args[0]);
+              case "dispatchEvent" -> {
+                Event<?> event = (Event<?>) args[0];
+                for (EventDispatcherListener listener : listeners) listener.onEventDispatch(event);
+                events.add(event);
+              }
+            }
             return null;
           });
     }

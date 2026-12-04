@@ -111,29 +111,7 @@ public class PopupFinalFocusTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "PopupFinalFocus", 1);
-      var events = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
-      var root = new ReactRootView(context) {
-        private final JSKeyDispatcher keys = new JSKeyDispatcher();
-        private final JSPointerDispatcher pointers = new JSPointerDispatcher(this);
-        private final JSTouchDispatcher touches = new JSTouchDispatcher(this);
-
-        @Override public boolean dispatchKeyEvent(KeyEvent event) {
-          View focused = findFocus();
-          keys.setFocusedView(focused == null ? View.NO_ID : focused.getId());
-          keys.handleKeyEvent(event, events, 1);
-          return super.dispatchKeyEvent(event);
-        }
-
-        @Override protected void dispatchJSTouchEvent(MotionEvent event) {
-          touches.handleTouchEvent(event, events);
-        }
-
-        @Override protected void dispatchJSPointerEvent(MotionEvent event, boolean capture) {
-          pointers.handleMotionEvent(event, events, capture);
-        }
-      };
-      root.setIsFabric(true);
-      root.setRootViewTag(1);
+      var root = inputRoot(context);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -240,6 +218,33 @@ public class PopupFinalFocusTest {
     }
   }
 
+  static ReactRootView inputRoot(ThemedReactContext context) {
+    var events = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
+    var root = new ReactRootView(context) {
+      private final JSKeyDispatcher keys = new JSKeyDispatcher();
+      private final JSPointerDispatcher pointers = new JSPointerDispatcher(this);
+      private final JSTouchDispatcher touches = new JSTouchDispatcher(this);
+
+      @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        View focused = findFocus();
+        keys.setFocusedView(focused == null ? View.NO_ID : focused.getId());
+        keys.handleKeyEvent(event, events, 1);
+        return super.dispatchKeyEvent(event);
+      }
+
+      @Override protected void dispatchJSTouchEvent(MotionEvent event) {
+        touches.handleTouchEvent(event, events);
+      }
+
+      @Override protected void dispatchJSPointerEvent(MotionEvent event, boolean capture) {
+        pointers.handleMotionEvent(event, events, capture);
+      }
+    };
+    root.setIsFabric(true);
+    root.setRootViewTag(1);
+    return root;
+  }
+
   private static int keyCode(String key) {
     return switch (key) {
       case "Tab" -> KeyEvent.KEYCODE_TAB;
@@ -296,7 +301,7 @@ public class PopupFinalFocusTest {
     view.layout(left, top, left + width, top + height);
   }
 
-  private static JSONArray collectEvents(boolean fabricTimestamp) {
+  static JSONArray collectEvents(boolean fabricTimestamp) {
     var records = new JSONArray();
     long[] timestamp = new long[1];
     var emitter = (RCTModernEventEmitter) Proxy.newProxyInstance(
@@ -322,20 +327,25 @@ public class PopupFinalFocusTest {
   }
 
   private static void mouse(Object window, View target, int action, long downTime) {
+    pointer(window, target, action, downTime, MotionEvent.TOOL_TYPE_MOUSE);
+  }
+
+  static void pointer(Object window, View target, int action, long downTime, int toolType) {
     int[] location = new int[2];
     target.getLocationInWindow(location);
     var pointer = new MotionEvent.PointerProperties();
     pointer.id = 0;
-    pointer.toolType = MotionEvent.TOOL_TYPE_MOUSE;
+    pointer.toolType = toolType;
     var coords = new MotionEvent.PointerCoords();
     coords.x = location[0] + target.getWidth() / 2f;
     coords.y = location[1] + target.getHeight() / 2f;
     coords.pressure = action == MotionEvent.ACTION_DOWN ? 1 : 0;
-    int buttons = action == MotionEvent.ACTION_DOWN ? MotionEvent.BUTTON_PRIMARY : 0;
+    boolean mouse = toolType == MotionEvent.TOOL_TYPE_MOUSE;
+    int buttons = mouse && action == MotionEvent.ACTION_DOWN ? MotionEvent.BUTTON_PRIMARY : 0;
     long time = SystemClock.uptimeMillis();
     MotionEvent event = MotionEvent.obtain(downTime, time, action, 1,
         new MotionEvent.PointerProperties[]{pointer}, new MotionEvent.PointerCoords[]{coords},
-        0, buttons, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
+        0, buttons, 1, 1, 0, 0, mouse ? InputDevice.SOURCE_MOUSE : InputDevice.SOURCE_TOUCHSCREEN, 0);
     dispatch(window, event);
   }
 

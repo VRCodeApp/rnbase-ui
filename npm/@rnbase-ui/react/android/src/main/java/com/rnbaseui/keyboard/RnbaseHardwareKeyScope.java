@@ -287,11 +287,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     View target = findViewById(tag);
     if (target != null && target != this && target.isAttachedToWindow()
         && target.isShown() && target.isEnabled()) {
-      requestPopupViewFocus(target);
+      requestMouseFocus(target);
     }
   }
 
-  private static boolean requestPopupViewFocus(View target) {
+  static boolean requestMouseFocus(View target) {
     if (!target.isFocusable()) return false;
     if (!target.isInTouchMode() || target.isFocusableInTouchMode()) {
       return RnbaseDialogKeyboard.requestFocus(target, false);
@@ -317,7 +317,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     View target = menuTrigger && tag == inputTag ? input
         : menuBindings.containsKey(tag) ? getRootView().findViewById(tag) : null;
     if (target != null && target != this && target.isShown() && target.isFocusable()
-        && !(target instanceof EditText) && requestPopupViewFocus(target)) {
+        && !(target instanceof EditText) && requestMouseFocus(target)) {
       return;
     }
     // Fabric can dispatch a command one frame before the popup's target or bindings mount.

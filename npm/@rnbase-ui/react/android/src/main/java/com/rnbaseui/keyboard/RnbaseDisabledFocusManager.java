@@ -11,6 +11,11 @@ import com.facebook.react.uimanager.IllegalViewOperationException;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.annotations.ReactProp;
+import com.facebook.react.uimanager.events.Event;
+import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.uimanager.events.EventDispatcherListener;
+import com.facebook.react.uimanager.events.TouchEvent;
+import com.facebook.react.uimanager.events.TouchEventType;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
 import java.util.IdentityHashMap;
@@ -36,6 +41,11 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
   @ReactProp(name = "targetDisabled")
   public void setTargetDisabled(ReactViewGroup view, Boolean disabled) {
     ((Registration) view).setTargetDisabled(disabled);
+  }
+
+  @ReactProp(name = "mouseFocusTimestamp", defaultDouble = -1)
+  public void setMouseFocusTimestamp(ReactViewGroup view, double timestamp) {
+    ((Registration) view).recoverMouseFocus(timestamp);
   }
 
   @Override
@@ -88,7 +98,8 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
   }
 
   private static final class Registration extends ReactViewGroup
-      implements View.OnAttachStateChangeListener, ViewTreeObserver.OnGlobalFocusChangeListener {
+      implements View.OnAttachStateChangeListener, ViewTreeObserver.OnGlobalFocusChangeListener,
+          EventDispatcherListener {
     private final Runnable settle = this::settleMount;
     private int targetTag;
     private ReactViewGroup target;
@@ -98,6 +109,9 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     private boolean pendingFocus;
     private boolean retainFocusOnDisable;
     private boolean targetHadFocus;
+    private final Runnable stopListening = this::stopObservingInput;
+    private EventDispatcher inputDispatcher;
+    private long focusLossInputTime = -1;
     private boolean restoringDisabledFocus;
     private View fallbackFocus;
 
@@ -110,6 +124,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
       if (retainFocusOnDisable == retain) return;
       retainFocusOnDisable = retain;
       targetHadFocus = retain && target != null && target.isFocused();
+      clearInput();
       if (isAttachedToWindow()) {
         if (retain) getViewTreeObserver().addOnGlobalFocusChangeListener(this);
         else getViewTreeObserver().removeOnGlobalFocusChangeListener(this);
@@ -124,6 +139,17 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
       // Android can clear the old focus before reporting the automatic move to a neighbor.
       boolean lostTarget = target != null && (previous == target || (previous == null && targetHadFocus));
       targetHadFocus = target != null && next == target;
+      clearInput();
+      if (lostTarget && next == null && target.isInTouchMode()) {
+        // The window switches input mode before RN dispatches this contact. Listen for this
+        // dispatch only, so an unrelated later click cannot reclaim the old keyboard focus.
+        inputDispatcher = UIManagerHelper.getEventDispatcherForReactTag(
+            (ThemedReactContext) getContext(), targetTag);
+        if (inputDispatcher != null) {
+          inputDispatcher.addListener(this);
+          post(stopListening);
+        }
+      }
       if (lostTarget && !enabledForFocus && !target.isEnabled()) {
         restoringDisabledFocus = true;
         fallbackFocus = next;
@@ -131,6 +157,34 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
       } else if (restoringDisabledFocus) {
         restoringDisabledFocus = false;
         fallbackFocus = null;
+      }
+    }
+
+    @Override public void onEventDispatch(Event<?> event) {
+      if (!(event instanceof TouchEvent touch) || touch.getTouchEventType() != TouchEventType.START) return;
+      focusLossInputTime = touch.getTimestampMs();
+      stopObservingInput();
+    }
+
+    private void stopObservingInput() {
+      if (inputDispatcher == null) return;
+      inputDispatcher.removeListener(this);
+      inputDispatcher = null;
+      removeCallbacks(stopListening);
+    }
+
+    private void clearInput() {
+      stopObservingInput();
+      focusLossInputTime = -1;
+    }
+
+    void recoverMouseFocus(double timestamp) {
+      if (focusLossInputTime < 0 || focusLossInputTime != timestamp) return;
+      clearInput();
+      if (retainFocusOnDisable && isAttachedToWindow() && hasWindowFocus()
+          && target != null && target.isAttachedToWindow() && target.isShown()
+          && getRootView().findFocus() == null) {
+        RnbaseHardwareKeyScope.requestMouseFocus(target);
       }
     }
 
@@ -192,6 +246,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     @Override
     public void onViewDetachedFromWindow(View view) {
       targetHadFocus = false;
+      clearInput();
       restoringDisabledFocus = false;
       fallbackFocus = null;
       restoreTarget();
@@ -261,6 +316,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
 
     private void releaseTarget() {
       targetHadFocus = false;
+      clearInput();
       restoringDisabledFocus = false;
       fallbackFocus = null;
       restoreTarget();

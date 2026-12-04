@@ -445,14 +445,19 @@ export function prepareHostRenderProps(tag: string | undefined, props: HostProps
 const disabledFocusRegistrationName = "RnbaseDisabledFocusRegistration";
 const DisabledFocusRegistration =
   Platform.OS === "android" && UIManager.hasViewManagerConfig?.(disabledFocusRegistrationName)
-    ? requireNativeComponent<ViewProps & { targetTag: number; targetDisabled?: boolean }>(
-        disabledFocusRegistrationName,
-      )
+    ? requireNativeComponent<
+        ViewProps & { targetTag: number; targetDisabled?: boolean; mouseFocusTimestamp?: number }
+      >(disabledFocusRegistrationName)
     : null;
 
 const supportsDisabledFocusRetention = Boolean(
   DisabledFocusRegistration &&
   UIManager.getViewManagerConfig?.(disabledFocusRegistrationName)?.NativeProps?.targetDisabled,
+);
+
+const supportsMouseFocusRecovery = Boolean(
+  DisabledFocusRegistration &&
+  UIManager.getViewManagerConfig?.(disabledFocusRegistrationName)?.NativeProps?.mouseFocusTimestamp,
 );
 
 const radioGroupName = "RnbaseRadioGroup";
@@ -529,6 +534,7 @@ function RegisterDisabledFocus({
   element: React.ReactElement<{
     accessibilityActions?: ViewProps["accessibilityActions"];
     disabled?: boolean;
+    onPointerDown?: ViewProps["onPointerDown"];
     onAccessibilityAction?: ViewProps["onAccessibilityAction"];
     ref?: React.Ref<React.ComponentRef<typeof View>>;
   }>;
@@ -540,6 +546,7 @@ function RegisterDisabledFocus({
   const hostRef = React.useRef<React.ComponentRef<typeof View>>(null);
   const registrationRef = React.useRef<RegistrationRef>(null);
   const pendingFocus = React.useRef(false);
+  const [mouseFocusTimestamp, setMouseFocusTimestamp] = React.useState<number>();
   const [tag, setTag] = React.useState<number | null>(null);
 
   React.useLayoutEffect(() => {
@@ -586,6 +593,27 @@ function RegisterDisabledFocus({
     <>
       {React.cloneElement(element, {
         ref: hostRef,
+        ...(retainFocusOnDisable &&
+          supportsMouseFocusRecovery && {
+            onPointerDown(event: Parameters<NonNullable<ViewProps["onPointerDown"]>>[0]) {
+              const preventedOnEntry = event.isDefaultPrevented();
+              element.props.onPointerDown?.(event);
+              const pointer = event.nativeEvent as typeof event.nativeEvent & {
+                timestamp?: number;
+              };
+              if (
+                pointer.pointerType === "mouse" &&
+                typeof pointer.timestamp === "number" &&
+                pointer.button === 0 &&
+                pointer.isPrimary !== false &&
+                !preventedOnEntry &&
+                (focusableDisabled || !event.isDefaultPrevented())
+              ) {
+                // A disabled Button cancels pointer activation internally but can still keep focus.
+                setMouseFocusTimestamp(pointer.timestamp);
+              }
+            },
+          }),
         ...(focusableDisabled && {
           ...(element.type === Pressable && { disabled: true }),
           accessibilityActions:
@@ -605,6 +633,9 @@ function RegisterDisabledFocus({
           ref={setRegistrationRef}
           targetTag={tag}
           {...(retainFocusOnDisable && { targetDisabled: focusableDisabled })}
+          {...(retainFocusOnDisable &&
+            supportsMouseFocusRecovery &&
+            mouseFocusTimestamp !== undefined && { mouseFocusTimestamp })}
           style={disabledFocusStyle.registration}
           pointerEvents="none"
           importantForAccessibility="no-hide-descendants"
