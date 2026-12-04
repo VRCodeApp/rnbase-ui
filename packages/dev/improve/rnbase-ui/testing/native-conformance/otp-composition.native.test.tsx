@@ -1,4 +1,6 @@
 import * as React from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { findNodeHandle, TextInput } from "react-native";
 import { OTPField } from "@rnbase-ui/react/otp-field";
@@ -108,6 +110,72 @@ async function renderField(props: RootProps = {}, inputProps?: OTPField.Input.Pr
 }
 
 describe("<OTPField.Input />", () => {
+  it("ignores keyboard commands while a composition is buffered", async () => {
+    const onValueChange = jest.fn();
+    const field = await renderField({ defaultValue: "12", onValueChange });
+    await field.focus(2);
+    const third = field.host(2);
+    const capture =
+      process.env.RNBASE_OTP_EMPTY_CAPTURE ??
+      join(__dirname, "android-focus-scope/otp-empty-composition.json");
+    const events: string[] = JSON.parse(readFileSync(capture, "utf8"));
+
+    // Replay the native editor through completion, then deliver a separate ordinary Backspace.
+    expect(events.slice(0, 3)).toEqual(["start:", "change:a", "key:a"]);
+    expect(events.slice(3, -1).sort()).toEqual(["change:", "finish:", "key:Backspace"]);
+    expect(events.at(-1)).toBe("key:Backspace");
+    for (const event of events.slice(0, -1)) {
+      const [kind, text] = event.split(":");
+      switch (kind) {
+        case "start":
+        case "finish":
+          await field.phase(2, kind, text);
+          break;
+        case "key":
+          await fireEvent(field.node(2), "keyPress", { nativeEvent: { key: text } });
+          break;
+        case "change":
+          await field.change(2, text);
+          break;
+        default:
+          throw new Error("Unknown OTP input event " + event);
+      }
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(TextInput.State.currentlyFocusedInput() === third).toBe(true);
+      if (event === "change:a" || event === "key:a") {
+        expect(field.values()).toEqual(["1", "2", "a", "", "", ""]);
+      }
+    }
+    expect(field.values()).toEqual(["1", "2", "", "", "", ""]);
+    await fireEvent(field.node(2), "keyPress", { nativeEvent: { key: "Backspace" } });
+    expect(onValueChange.mock.calls.map(([v, detail]) => [v, detail.reason])).toEqual([
+      ["1", "keyboard"],
+    ]);
+    expect(field.values()).toEqual(["1", "", "", "", "", ""]);
+    expect(TextInput.State.currentlyFocusedInput() === field.host(1)).toBe(true);
+  });
+
+  it("reports characters rejected from a committed IME composition", async () => {
+    const onValueInvalid = jest.fn();
+    const onValueChange = jest.fn();
+    const field = await renderField({ validationType: "numeric", onValueInvalid, onValueChange });
+    await field.focus(0);
+    await field.phase(0, "start");
+    await field.change(0, "1a");
+    expect(field.values()).toEqual(["1a", "", "", "", "", ""]);
+    expect(onValueInvalid).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    await field.phase(0, "finish", "1a");
+    expect(onValueInvalid.mock.calls).toEqual([
+      ["1a", expect.objectContaining({ reason: "input-change" })],
+    ]);
+    expect(onValueChange.mock.calls).toEqual([
+      ["1", expect.objectContaining({ reason: "input-change" })],
+    ]);
+    expect(field.values()).toEqual(["1", "", "", "", "", ""]);
+    expect(TextInput.State.currentlyFocusedInput() === field.host(1)).toBe(true);
+  });
+
   it("commits an IME composition once on compositionend instead of per intermediate change", async () => {
     const onValueChange = jest.fn();
     const field = await renderField({ onValueChange });
@@ -133,6 +201,31 @@ describe("<OTPField.Input />", () => {
     await field.phase(0, "finish", "ddd");
     expect(onValueChange).toHaveBeenCalledTimes(1);
   });
+
+  it.each([{ prop: "disabled" }, { prop: "readOnly" }] as const)(
+    "does not commit a composition that ends after the field becomes $prop",
+    async ({ prop }) => {
+      const onValueChange = jest.fn();
+      const field = await renderField({ onValueChange });
+      await field.focus(0);
+      const editor = field.host(0);
+      const finish = field.scope(0).props.onOtpComposition;
+      await field.phase(0, "start");
+      await field.change(0, "abc");
+      expect(field.values()).toEqual(["abc", "", "", "", "", ""]);
+      expect(onValueChange).not.toHaveBeenCalled();
+      await field.rerender({ [prop]: true });
+      expect(field.scope(0)).not.toHaveProp("otpComposition");
+      await act(() =>
+        finish({
+          nativeEvent: { phase: "finish", text: "abc", focusedTag: findNodeHandle(editor) },
+        }),
+      );
+      expect(field.host(0) === editor).toBe(true);
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(field.values()).toEqual(["", "", "", "", "", ""]);
+    },
+  );
 });
 
 describe("native OTP composition bridge", () => {
@@ -193,25 +286,4 @@ describe("native OTP composition bridge", () => {
     expect(field.values()).toEqual(["", "", "", "", "", ""]);
     expect(TextInput.State.currentlyFocusedInput() === field.host(0)).toBe(true);
   });
-
-  it.each(["disabled", "readOnly"] as const)(
-    "discards pending text when the field becomes %s",
-    async (prop) => {
-      const onValueChange = jest.fn();
-      const field = await renderField({ onValueChange });
-      await field.focus(0);
-      const editor = field.host(0);
-      const finish = field.scope(0).props.onOtpComposition;
-      await field.phase(0, "start");
-      await field.change(0, "d");
-      await field.rerender({ [prop]: true });
-      expect(field.scope(0)).not.toHaveProp("otpComposition");
-      await act(() =>
-        finish({ nativeEvent: { phase: "finish", text: "d", focusedTag: findNodeHandle(editor) } }),
-      );
-      expect(field.host(0) === editor).toBe(true);
-      expect(onValueChange).not.toHaveBeenCalled();
-      expect(field.values()).toEqual(["", "", "", "", "", ""]);
-    },
-  );
 });

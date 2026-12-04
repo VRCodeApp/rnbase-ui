@@ -25,9 +25,15 @@ import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.events.Event;
+import com.facebook.react.uimanager.events.EventDispatcher;
 import com.facebook.react.views.textinput.ReactEditText;
+import java.lang.reflect.Proxy;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import org.json.JSONArray;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -160,6 +166,88 @@ public class OtpCompositionTest {
     shadowOf(Looper.getMainLooper()).idle();
     assertEquals(3, events.size());
     assertSame(input, root.findFocus());
+  }
+
+  private void enableStockKeyPress() {
+    input.setId(73);
+    input.setOnKeyPress(true);
+    input.setEventDispatcher((EventDispatcher) Proxy.newProxyInstance(
+        EventDispatcher.class.getClassLoader(), new Class<?>[] {EventDispatcher.class},
+        (proxy, method, args) -> {
+          if (method.getName().equals("dispatchEvent")) {
+            var event = (Event<?>) args[0];
+            assertEquals("topKeyPress", event.getEventName());
+            assertEquals(input.getId(), event.getViewTag());
+            events.add("key:" + event.internal_getEventData$ReactAndroid().getString("key"));
+          }
+          return null;
+        }));
+    connection = input.onCreateInputConnection(new EditorInfo());
+    assertNotNull(connection);
+  }
+
+  @Test
+  @Config(shadows = {AndroidMenuTabBridgeTest.MapFactory.class})
+  public void markedDeletionAndNextOrdinaryBackspace() throws Exception {
+    enableStockKeyPress();
+    assertTrue(connection.setComposingText("a", 1));
+    assertTrue(observer.hasActiveMark());
+    assertEquals("a", input.getText().toString());
+    assertEquals(List.of("start:", "change:a", "key:a"), events);
+    boolean splitBatch = "split".equals(System.getenv("RNBASE_OTP_EMPTY_BATCH"));
+    if (splitBatch) {
+      assertTrue(connection.beginBatchEdit());
+    } else {
+      // The next independent key can already be queued when the IME clears its marked text.
+      input.post(() -> connection.deleteSurroundingText(1, 0));
+    }
+    assertTrue(connection.setComposingText("", 1));
+    assertTrue(connection.finishComposingText());
+    shadowOf(Looper.getMainLooper()).idle();
+    assertSame(input, root.findFocus());
+    assertFalse(observer.hasActiveMark());
+    assertEquals("", input.getText().toString());
+    if (splitBatch) {
+      connection.endBatchEdit();
+      assertTrue(connection.deleteSurroundingText(1, 0));
+    }
+    var capture = System.getenv("RNBASE_OTP_EMPTY_CAPTURE");
+    var actual = new JSONArray(events);
+    if (capture != null) Files.writeString(Path.of(capture), actual.toString(2) + "\n");
+    else assertEquals(new JSONArray(Files.readString(Path.of("otp-empty-composition.json"))).toString(),
+        actual.toString());
+  }
+
+  @Test
+  @Config(shadows = {AndroidMenuTabBridgeTest.MapFactory.class})
+  public void emptyCommitRetainsItsKeyboardOrder() {
+    enableStockKeyPress();
+    assertTrue(connection.setComposingText("a", 1));
+    assertTrue(connection.commitText("", 1));
+    shadowOf(Looper.getMainLooper()).idle();
+    assertEquals(List.of("start:", "change:a", "key:a", "key:Backspace", "change:", "finish:"), events);
+  }
+
+  @Test
+  @Config(shadows = {AndroidMenuTabBridgeTest.MapFactory.class})
+  public void emptyEditWithinOneImeBatchKeepsItsInferredKey() {
+    enableStockKeyPress();
+    assertTrue(connection.setComposingText("a", 1));
+    assertTrue(connection.beginBatchEdit());
+    assertTrue(connection.setComposingText("", 1));
+    connection.endBatchEdit();
+    shadowOf(Looper.getMainLooper()).idle();
+    assertEquals(List.of("start:", "change:a", "key:a", "change:", "key:Backspace", "finish:"), events);
+  }
+
+  @Test
+  public void newMarkedInputAfterEmptyEditGetsItsOwnComposition() {
+    assertTrue(connection.setComposingText("a", 1));
+    assertTrue(connection.setComposingText("", 1));
+    assertTrue(connection.setComposingText("b", 1));
+    assertTrue(connection.finishComposingText());
+    shadowOf(Looper.getMainLooper()).idle();
+    assertEquals(List.of("start:", "change:a", "change:", "finish:", "start:", "change:b", "finish:b"), events);
   }
 
   @Test

@@ -46,6 +46,8 @@ final class RnbaseOtpComposition implements InputFilter, TextWatcher, SpanWatche
   @Override
   public CharSequence filter(CharSequence source, int start, int end, Spanned dest,
       int destStart, int destEnd) {
+    // A second edit can start inside the same platform batch, before the empty finish runs.
+    if (start < end && dest.length() == 0) finishIfUnmarked();
     // BaseInputConnection marks the replacement before Editable.replace. Announce ownership
     // before the stock TextWatcher publishes onChange for the same mutation.
     if (source instanceof Spanned && start < end) {
@@ -68,7 +70,11 @@ final class RnbaseOtpComposition implements InputFilter, TextWatcher, SpanWatche
     watch(text);
     // commitText can replace the composing text before it settles. The RN listener
     // registered ahead of us has already sent that final onChange by this point.
-    finishIfUnmarked();
+    if (composing && text.length() == 0) {
+      scheduleFinish(text);
+    } else {
+      finishIfUnmarked();
+    }
   }
 
   @Override public void onSpanAdded(Spannable text, Object what, int start, int end) {
@@ -102,7 +108,17 @@ final class RnbaseOtpComposition implements InputFilter, TextWatcher, SpanWatche
     } else if (composing) {
       // setComposingText temporarily removes its old mark before copying the new one.
       // An unchanged finishComposingText, however, has no TextWatcher notification.
-      input.removeCallbacks(checkEnd);
+      scheduleFinish(text);
+    }
+  }
+
+  private void scheduleFinish(Spannable text) {
+    input.removeCallbacks(checkEnd);
+    if (text.length() == 0 && input.getHandler() != null) {
+      // ReactEditText emits the Backspace inferred from setComposingText("") after its text
+      // watchers return. Finish after that key and ahead of the next queued IME operation.
+      input.getHandler().postAtFrontOfQueue(checkEnd);
+    } else {
       input.post(checkEnd);
     }
   }

@@ -1471,15 +1471,15 @@ const dedicatedCases = {
   },
   "otp-field/input/OTPFieldInput.test.tsx": {
     "otp-composition.native.test.tsx": [
+      "<OTPField.Input /> › does not commit a composition that ends after the field becomes $prop",
+      "<OTPField.Input /> › reports characters rejected from a committed IME composition",
+      "<OTPField.Input /> › ignores keyboard commands while a composition is buffered",
       "<OTPField.Input /> › commits an IME composition once on compositionend instead of per intermediate change",
     ],
     "otp-slot-names.native.test.tsx": [
       "<OTPField.Input /> › keeps the shared label on the first slot even if an aria-label is provided",
     ],
     "otp-input.native.test.tsx": [
-      "<OTPField.Input /> › ignores keyboard commands while a composition is buffered",
-      "<OTPField.Input /> › reports characters rejected from a committed IME composition",
-      "<OTPField.Input /> › does not commit a composition that ends after the field becomes $prop",
       "<OTPField.Input /> › selects the slot value on mousedown",
       "<OTPField.Input /> › allows a composed mousedown handler to prevent focus",
       "<OTPField.Input /> › allows a composed focus handler to prevent internal focus state",
@@ -1886,6 +1886,9 @@ const nativeContracts = {
     "<Form /> › renders multiple validation errors as native list items": 1,
   },
   "otp-input.native.test.tsx": {
+    "<OTPField.Input /> › reports rejected characters in an ordinary native text change": 1,
+    "<OTPField.Input /> › ignores a final native text change after the field becomes $prop": 2,
+    "<OTPField.Input /> › respects the composing flag on a delivered native Backspace": 1,
     "<OTPField.Input /> › keeps a collapsed caret in place when a matching key does not replace a selection": 1,
     "<OTPField.Input /> › keeps readonly slots non-editable when hardware input is available": 1,
     "<OTPField.Root /> › Field › validates the latest complete value after focus leaves the OTP field in onBlur mode": 1,
@@ -1894,7 +1897,6 @@ const nativeContracts = {
     "native OTP composition bridge › keeps unmarked typing, paste, and deletion immediate": 1,
     "native OTP composition bridge › preserves a canceled final OTP request and editor focus": 1,
     "native OTP composition bridge › discards a composition whose final text change was prevented": 1,
-    "native OTP composition bridge › discards pending text when the field becomes %s": 2,
   },
   "otp-slot-names.native.test.tsx": {
     "<OTPField.Input /> › preserves explicit slot references and group-only references": 1,
@@ -2000,15 +2002,15 @@ const behaviorResiduals = [
     ],
     [
       "ignores keyboard commands while a composition is buffered",
-      "A delivered React Native Backspace marked as composing leaves the original 12, callbacks, and third-slot focus alone. An ordinary Backspace deletes and moves focus. Stock TextInput does not supply the original marked a, empty composition end, or the composing key flag on its soft-key path.",
+      "The stock Android editor produced a marked a and inferred Backspace when the IME deleted it. The packed OTP keeps 12 and focus on slot three through that edit. The next ordinary Backspace removes 2 and focuses slot two. Delayed batch completion, installed Fabric delivery and iOS Safari key ordering remain open.",
     ],
     [
       "reports characters rejected from a committed IME composition",
-      "Checks rejected text, callback reason and focus after delivery. The native TextInput event does not expose the composition-end boundary.",
+      "The packed Android OTP buffers 1a without callbacks until the composition observer delivers finish. It reports 1a as invalid once, commits 1 once and focuses slot two. Installed IME delivery and Safari composition events remain open.",
     ],
     [
       "does not commit a composition that ends after the field becomes $prop",
-      "Both lock states reject the final delivered text. Native TextInput does not expose the intermediate composition phase.",
+      "After buffering abc in slot one, switching to disabled or readOnly drops the buffer. A late finish leaves six empty slots and calls no value listener. Installed IME delivery and browser composition events remain open.",
     ],
     [
       "selects the slot value on mousedown",

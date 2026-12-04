@@ -239,7 +239,7 @@ const modifierKeys = [
 ] as const;
 
 describe("<OTPField.Input />", () => {
-  it("ignores keyboard commands while a composition is buffered", async () => {
+  it("respects the composing flag on a delivered native Backspace", async () => {
     const onValueChange = jest.fn();
     const otp = await renderOTP({
       validationType: "alphanumeric",
@@ -283,7 +283,7 @@ describe("<OTPField.Input />", () => {
     otp.expectFocus(1);
   });
 
-  it("reports characters rejected from a committed IME composition", async () => {
+  it("reports rejected characters in an ordinary native text change", async () => {
     const onValueChange = jest.fn();
     const onValueInvalid = jest.fn();
     const otp = await renderOTP({ onValueChange, onValueInvalid });
@@ -305,7 +305,7 @@ describe("<OTPField.Input />", () => {
   });
 
   it.each([{ prop: "disabled" }, { prop: "readOnly" }] as const)(
-    "does not commit a composition that ends after the field becomes $prop",
+    "ignores a final native text change after the field becomes $prop",
     async ({ prop }) => {
       const onValueChange = jest.fn();
       const otp = await renderOTP({ validationType: "alphanumeric", onValueChange });
