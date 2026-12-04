@@ -1883,6 +1883,8 @@ const nativeContracts = {
   },
   "radio-group.native.test.tsx": {
     "<RadioGroup /> › focuses the remaining radio for required validation after the public ref detaches": 1,
+    "<RadioGroup /> › Form › updates an externally owned radio field when the name, owner or mounted control changes": 1,
+    "<RadioGroup /> › Form › keeps required radio validation with the explicit owner": 1,
   },
 };
 
@@ -2384,7 +2386,7 @@ const behaviorResiduals = [
     ],
     [
       "Form › omits a radio associated to another form via the `form` prop",
-      "The selected radio is submitted only by the external native Form. The parent returns an empty payload instead of an HTML Form callback containing choice: null.",
+      "The parent onFormSubmit callback includes choice: null and the external native Form receives the selected value. The original HTML FormData membership assertion remains browser-specific.",
     ],
     [
       "Form › focuses the first enabled radio when all radios start disabled",

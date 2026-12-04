@@ -17,11 +17,13 @@ export default definePatch({
         "import from ../internals/types",
       );
       module.remove("import from ../internals/composite/composite");
-      module.before(
+      module.replace(
         "import from ../internals/field-root-context/FieldRootContext",
         `import type { CompositeMetadata } from "../internals/composite/list/CompositeList";
 
-import { nativeCompositeOrder } from "../internals/composite/list/compareNativeOrder.native";`,
+import { nativeCompositeOrder } from "../internals/composite/list/compareNativeOrder.native";
+
+import { DEFAULT_FIELD_ROOT_CONTEXT, useFieldRootContext } from "../internals/field-root-context/FieldRootContext";`,
       );
       module.remove(
         "import from ../field/root/FieldRoot",
@@ -29,7 +31,8 @@ import { nativeCompositeOrder } from "../internals/composite/list/compareNativeO
       );
       module.before(
         "import from ../internals/labelable-provider/LabelableContext",
-        `import { useNativeFieldForm } from "../internals/form-context/NativeFieldFormProvider.native";
+        `import { NativeFormContext } from "../internals/form-context/NativeFormContext.native";
+import { useNativeValueForm } from "../slider/root/useNativeValueForm.native";
 
 import { NativeStandaloneField } from "../field/root/NativeStandaloneField.native";`,
       );
@@ -123,9 +126,10 @@ export interface RadioGroupProps<Value = any> extends Omit<
         );
         body.replace(
           "return",
-          `return (
+          `const insideField = useFieldRootContext() !== DEFAULT_FIELD_ROOT_CONTEXT;
+  return (
     <NativeStandaloneField enabled>
-      <RadioGroupInner {...props} ref={ref} />
+      <RadioGroupInner {...props} insideField={insideField} ref={ref} />
     </NativeStandaloneField>
   );`,
         );
@@ -133,10 +137,11 @@ export interface RadioGroupProps<Value = any> extends Omit<
       module.replace(
         "export interface RadioGroupState",
         `const RadioGroupInner = React.forwardRef(function RadioGroupInner<Value>(
-  componentProps: RadioGroupProps<Value>,
+  componentProps: RadioGroupProps<Value> & { insideField: boolean },
   forwardedRef: React.ForwardedRef<HTMLDivElement>,
 ) {
   const {
+    insideField,
     render,
     className,
     style,
@@ -158,7 +163,8 @@ export interface RadioGroupProps<Value = any> extends Omit<
   const fieldset = useFieldsetRootContext(true);
   const { clearErrors } = useFormContext();
   const groupRef = React.useRef<HTMLDivElement>(null);
-  useNativeFieldForm(form, groupRef);
+  const enclosingForm = React.useContext(NativeFormContext);
+  const enclosingFieldKey = React.useId();
   const { labelId, registerControlId } = useLabelableContext();
   useLabelableId({ id: null });
   const label = React.useContext(NativeLabelContext)?.label;
@@ -303,6 +309,17 @@ export interface RadioGroupProps<Value = any> extends Omit<
 
   const getFormValue = useStableCallback(() => (getSelectedControl() ? (value ?? null) : null));
   const enabled = !disabled;
+  // An explicit Field with an externally owned radio still contributes its named, empty
+  // selection to the enclosing Form. Its selected value and constraints belong to the owner.
+  useNativeValueForm({
+    controlRef: groupRef,
+    id: enclosingFieldKey,
+    form,
+    nativeOwner: enclosingForm ?? undefined,
+    name: field.name ?? nameProp,
+    value: null,
+    disabled: disabled || !insideField || !enclosingForm || form === undefined,
+  });
   useRegisterFieldControl(representativeRef, id, value ?? null, getFormValue, enabled, nameProp);
   useNativeFieldConstraint(field.validation, representativeRef, enabled, () => {
     const visible = Array.from(options.current.values()).filter((option) => !option.hidden);

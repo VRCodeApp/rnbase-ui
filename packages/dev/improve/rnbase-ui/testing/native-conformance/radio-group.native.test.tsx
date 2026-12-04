@@ -174,8 +174,91 @@ describe("<RadioGroup />", () => {
       );
       await fireEvent.press(screen.getByRole("button", { name: "Submit" }));
       expect(submit).toHaveBeenCalledTimes(1);
-      expect(submit.mock.lastCall?.[0]).toEqual({});
+      expect(submit.mock.lastCall?.[0]).toEqual({ choice: null });
       await fireEvent.press(screen.getByRole("button", { name: "External" }));
+      expect(external).toHaveBeenCalledWith({ choice: "a" }, expect.anything());
+    });
+
+    it("updates an externally owned radio field when the name, owner or mounted control changes", async () => {
+      const parent = jest.fn();
+      const external = jest.fn();
+      function Example({
+        name = "choice",
+        owner = "external",
+        disabled = false,
+        mounted = true,
+        standalone = false,
+      }) {
+        const group = (
+          <RadioGroup name="group" form={owner} id="reused-id" disabled={disabled} defaultValue="a">
+            <Radio.Root value="a" />
+            <Radio.Root value="b" />
+          </RadioGroup>
+        );
+        return (
+          <>
+            <Form id="external" onFormSubmit={external}>
+              <Button type="submit">External</Button>
+            </Form>
+            <Form id="parent" onFormSubmit={parent}>
+              {mounted && (standalone ? group : <Field.Root name={name}>{group}</Field.Root>)}
+              <Button type="submit">Parent</Button>
+            </Form>
+          </>
+        );
+      }
+      const ui = await render(<Example />);
+      async function submitBoth(parentValues: object, externalValues: object) {
+        parent.mockClear();
+        external.mockClear();
+        await fireEvent.press(screen.getByRole("button", { name: "Parent" }));
+        expect(parent).toHaveBeenCalledTimes(1);
+        expect(parent.mock.lastCall?.[0]).toEqual(parentValues);
+        expect(external).not.toHaveBeenCalled();
+        await fireEvent.press(screen.getByRole("button", { name: "External" }));
+        expect(external).toHaveBeenCalledTimes(1);
+        expect(external.mock.lastCall?.[0]).toEqual(externalValues);
+      }
+      await submitBoth({ choice: null }, { choice: "a" });
+      await ui.rerender(<Example name="renamed" />);
+      await submitBoth({ renamed: null }, { renamed: "a" });
+      await ui.rerender(<Example owner="parent" />);
+      await submitBoth({ choice: "a" }, {});
+      await ui.rerender(<Example disabled />);
+      await submitBoth({}, {});
+      await ui.rerender(<Example owner="missing" />);
+      await submitBoth({ choice: null }, {});
+      await ui.rerender(<Example standalone />);
+      await submitBoth({}, { group: "a" });
+      await ui.rerender(<Example mounted={false} />);
+      await submitBoth({}, {});
+    });
+
+    it("keeps required radio validation with the explicit owner", async () => {
+      const parent = jest.fn();
+      const external = jest.fn();
+      await render(
+        <>
+          <Form id="other" onFormSubmit={external}>
+            <Button type="submit">External</Button>
+          </Form>
+          <Form onFormSubmit={parent}>
+            <Field.Root name="choice">
+              <RadioGroup required form="other">
+                <Radio.Root value="a" aria-label="Alpha" />
+              </RadioGroup>
+            </Field.Root>
+            <Button type="submit">Parent</Button>
+          </Form>
+        </>,
+      );
+      await fireEvent.press(screen.getByRole("button", { name: "External" }));
+      expect(external).not.toHaveBeenCalled();
+      await fireEvent.press(screen.getByRole("button", { name: "Parent" }));
+      expect(parent).toHaveBeenCalledWith({ choice: null }, expect.anything());
+      await fireEvent.press(screen.getByRole("radio", { name: "Alpha" }));
+      await fireEvent.press(screen.getByRole("button", { name: "External" }));
+      expect(external).toHaveBeenCalledTimes(1);
       expect(external).toHaveBeenCalledWith({ choice: "a" }, expect.anything());
     });
 
