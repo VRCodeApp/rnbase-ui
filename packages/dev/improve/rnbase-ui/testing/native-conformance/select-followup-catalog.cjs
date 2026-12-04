@@ -1,6 +1,7 @@
 const { touchScrollLockTitles } = require("#collection-gaps");
 const ts = require("typescript-js");
 const { callName, findAll } = require("#upstream");
+const selectFocusEvidence = require("#select-focus-observations");
 
 const popupPath = "select/popup/SelectPopup.test.tsx";
 const triggerPath = "select/trigger/SelectTrigger.test.tsx";
@@ -358,8 +359,6 @@ const dedicatedCases = {
 
 const residual = (file, titles, remaining) =>
   titles.map((title) => ({ file: `src/${file}`, title, remaining }));
-const rendererFocus =
-  "Checks focus commands and delivered notifications at the native host. Physical focus, keyboard delivery and actual Tab traversal remain unverified.";
 const viewportLayout =
   "Checks native ScrollView layout and scroll events and the resulting scroll command or arrow state. Physical offsets and native scroll delivery remain unverified.";
 const formData =
@@ -370,6 +369,7 @@ const labelFocus =
   "Checks the native label association and the trigger focus request. HTML label default activation and physical focus remain unverified.";
 
 const behaviorResiduals = [
+  ...selectFocusEvidence.cases.map(({ file, title, remaining }) => ({ file, title, remaining })),
   ...residual(
     rootPath,
     touchScrollLock,
@@ -445,7 +445,6 @@ const behaviorResiduals = [
     [triggerSides[1]],
     "Checks the fallback side and overlapping alignment against delivered native measurements. Native layout and physical mouse delivery remain unverified.",
   ),
-  ...residual(triggerPath, triggerFocus, rendererFocus),
   ...residual(
     triggerPath,
     [disabledTrigger],
@@ -471,7 +470,6 @@ const behaviorResiduals = [
     [inputDuringExit],
     "Focus returns to the native trigger during retained exit. The replay delivers a queued text edit to the mounted editor, verifies that the query and selection stay unchanged, and selects successfully after reopening. Browser exit-time focus and physical keyboard delivery remain unverified.",
   ),
-  ...residual(itemPath, itemFocus, rendererFocus),
   ...residual(
     itemPath,
     [genericVirtualClick],
@@ -507,7 +505,6 @@ const behaviorResiduals = [
     [nativeTouchRelease],
     "Checks the measured native item's touch responder handoff during a drag, followed by a release and a separate successful tap. A browser-generated mouseup following touch remains unverified.",
   ),
-  ...residual(popupPath, [toolbarKeys], rendererFocus),
   ...residual(
     rootPath,
     fieldFocus,
@@ -528,7 +525,6 @@ const behaviorResiduals = [
     [filteredTab],
     "Checks both original modal values, the filter input's requested focus, and dismissal after forwarding Tab and replaying the input's blur at the native popup. The following editor receives a fixture focus command and retains it. Physical Tab traversal and focus-event bubbling remain unverified.",
   ),
-  ...residual(rootPath, rootHighlight.slice(0, 4), rendererFocus),
   ...residual(
     rootPath,
     [rootHighlight[4]],
@@ -602,14 +598,11 @@ const behaviorResiduals = [
     [rootEmbedded[1]],
     "Checks the original value and close callback sequence in nested native popovers. Physical item overlap and hit testing remain unverified.",
   ),
-  ...residual(rootPath, rootEmbedded.slice(2), rendererFocus),
   ...residual(
     rootPath,
     heldNested,
     "Checks measured native alignment, the held release or trigger cancellation, and dismissal of the remaining Popover after one delivered backdrop press. Physical pointer routing and dismissal via the browser document remain unverified.",
   ),
-  ...residual(popupPath, popupEmbedded, rendererFocus),
-  ...residual(rootPath, rootForm.slice(0, 3), rendererFocus),
   ...residual(rootPath, rootForm.slice(2, 5), readOnly).slice(1),
   ...residual(rootPath, [rootForm[5], rootForm[6], rootForm[14]], formData),
   ...residual(
@@ -618,7 +611,6 @@ const behaviorResiduals = [
     "Checks the root's native ID and the label-to-trigger relationship. The HTML label for attribute remains browser-specific.",
   ),
   ...residual(rootPath, rootForm.slice(11, 14), labelFocus),
-  ...residual(rootPath, fieldValidation, rendererFocus),
   ...residual(
     rootPath,
     [serializeEmptyMultiple],

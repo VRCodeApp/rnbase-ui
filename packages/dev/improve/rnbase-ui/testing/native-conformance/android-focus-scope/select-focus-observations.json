@@ -1,0 +1,513 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blobs": {
+      "src/select/item/SelectItem.test.tsx": "3bcdfc7e2ed24603bcf7c0483a51d84967b2e506",
+      "src/select/popup/SelectPopup.test.tsx": "0ad1a03ba2be971aaf267e53d2ec513c789966e6",
+      "src/select/root/SelectRoot.test.tsx": "0f650c8a62c8bffc46c9dff288a28e0feec0c3a6",
+      "src/select/trigger/SelectTrigger.test.tsx": "cd58c74953b9fcb1297354411dfead995931e251"
+    }
+  },
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "source": "a8321d0d",
+    "pristineReact": "4113c195e76fcf5ee100a22035b0081142c5e71e15fc6f6dfe12f8238fc9fe5d",
+    "candidateReact": "8c89b19623bea939e7466e2fc2a746933a1ebc4f363f3503b243ea8a4ebb1260",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "changedRuntimeModules": [
+      "dist/native/select/item/SelectItem.native.js",
+      "dist/native/utils/popups/interactions/nativePopupItemMetadata.native.js"
+    ]
+  },
+  "comparison": {
+    "changed": "popup-1734",
+    "pristineFinalFocus": [["touch"]],
+    "candidateFinalFocus": [["keyboard"]]
+  },
+  "cases": [
+    {
+      "id": "item-152",
+      "file": "src/select/item/SelectItem.test.tsx",
+      "line": 152,
+      "title": "<Select.Item /> › navigating with keyboard should focus item",
+      "remaining": "In the API 35 window, stock Enter opens on one, followed by ArrowDown to two and three. Installed Fabric key and focus delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "one", "two", "three"],
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "highlights": [
+          ["one", "none", 0],
+          ["two", "keyboard", 1],
+          ["three", "keyboard", 2]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "item-220",
+      "file": "src/select/item/SelectItem.test.tsx",
+      "line": 220,
+      "title": "<Select.Item /> › should focus disabled items",
+      "remaining": "In the API 35 window, ArrowDown moves from the trigger to one and then to the accessibility-disabled two. Installed Fabric key and focus delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "one", "two"],
+        "opens": [[true, "list-navigation"]],
+        "values": [],
+        "highlights": [
+          ["one", "none", 0],
+          ["two", "keyboard", 1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "item-281",
+      "file": "src/select/item/SelectItem.test.tsx",
+      "line": 281,
+      "title": "<Select.Item /> › should not select disabled item when Enter is pressed",
+      "remaining": "In the API 35 window, Enter on the focused disabled two emits no click and does not change the value. Enter on the enabled neighbor emits one click and commits one. Installed Fabric key and focus delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "one", "two", "two", "one", "trigger"],
+        "opens": [
+          [true, "list-navigation"],
+          [false, "item-press"]
+        ],
+        "values": [["one", "item-press"]],
+        "highlights": [
+          ["one", "none", 0],
+          ["two", "keyboard", 1],
+          ["one", "keyboard", 0],
+          [null, "none", -1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "popup-49",
+      "file": "src/select/popup/SelectPopup.test.tsx",
+      "line": 49,
+      "title": "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar",
+      "remaining": "In the API 35 window, Enter focuses a and ArrowRight stays there without calling the Toolbar listener. After Escape, ArrowRight on the trigger focuses Next. Installed Fabric key and focus delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "a", "a", "trigger", "next"],
+        "opens": [
+          [true, "trigger-press"],
+          [false, "escape-key"]
+        ],
+        "values": [],
+        "highlights": [
+          ["a", "none", 0],
+          [null, "none", -1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "popup-96",
+      "file": "src/select/popup/SelectPopup.test.tsx",
+      "line": 96,
+      "title": "<Select.Popup /> › moves focus into the items when the boundary item is already highlighted",
+      "remaining": "The API 35 window focuses a on Enter, then the embedded Select all button. The existing highlight stays on a. Two ArrowDown presses focus a and b in order. Installed Fabric key and focus delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "a", "a", "b"],
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "highlights": [
+          ["a", "none", 0],
+          ["b", "keyboard", 1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "popup-1734",
+      "file": "src/select/popup/SelectPopup.test.tsx",
+      "line": 1734,
+      "title": "<Select.Popup /> › passes the keyboard close type of an item press to a finalFocus function",
+      "remaining": "Stock Android Enter on the focused item emits one click on release and closes once with item-press. The candidate finalFocus callback receives keyboard and the mouse control receives mouse. Installed Fabric key and focus delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "a", "trigger"],
+        "opens": [
+          [true, "list-navigation"],
+          [false, "item-press"]
+        ],
+        "values": [["a", "item-press"]],
+        "highlights": [
+          ["a", "none", 0],
+          [null, "none", -1]
+        ],
+        "validation": [],
+        "finalFocus": [["keyboard"]]
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "root-2906",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 2906,
+      "title": "<Select.Root /> › select inside popover › does not bubble Escape from a non-modal select to the popover",
+      "remaining": "In the API 35 window, one Escape closes the non-modal Select and keeps its parent Popover. The second Escape closes the parent after focus has returned to its Select trigger. Installed Fabric key and focus delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": ["trigger", "one", "trigger", "unlabelled host"],
+        "opens": [
+          [true, "trigger-press"],
+          [false, "escape-key"]
+        ],
+        "values": [],
+        "highlights": [
+          ["one", "none", 0],
+          [null, "none", -1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "root-3120",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 3120,
+      "title": "<Select.Root /> › prop: disabled › sets the disabled state",
+      "remaining": "Window Tab skips the disabled trigger and Enter activates the following control. A mouse press at the disabled trigger issues no opening callback. HTML disabled attributes and installed device delivery remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "outside", "outside", null],
+        "opens": [],
+        "values": [],
+        "highlights": [],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "root-3150",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 3150,
+      "title": "<Select.Root /> › prop: disabled › updates the disabled state when the disabled prop changes",
+      "remaining": "Window Tab skips the disabled trigger. After a mouse toggle, keyboard traversal reaches the enabled trigger and one mouse press opens it. HTML disabled attributes, the single Tab immediately after a browser mouse click, and installed device delivery remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "outside", "outside", null, null, "toggle", "trigger", "b"],
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "highlights": [["b", "none", 1]],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "root-3202",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 3202,
+      "title": "<Select.Root /> › prop: readOnly › sets the readOnly state",
+      "remaining": "Window Tab reaches the read-only trigger and its public native state remains readOnly. The original aria-readonly attribute has no React Native projection. Installed Fabric and iOS traversal remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "trigger"],
+        "opens": [],
+        "values": [],
+        "highlights": [],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "root-4399",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 4399,
+      "title": "<Select.Root /> › Field › prop: validateMode=onSubmit",
+      "remaining": "Native submit marks the required empty Select invalid. The window has no focused trigger after submit. The original subsequent keyboard sequence commits only value 1 and does not reproduce all validity transitions. Native submit autofocus and the full validation sequence remain open.",
+      "mounted": {
+        "focusAfterAction": [
+          null,
+          null,
+          null,
+          "trigger",
+          "1",
+          "trigger",
+          "1",
+          "trigger",
+          "1",
+          "unlabelled host",
+          "trigger"
+        ],
+        "opens": [
+          [true, "trigger-press"],
+          [false, "trigger-press"],
+          [true, "list-navigation"],
+          [false, "item-press"],
+          [true, "trigger-press"],
+          [false, "outside-press"]
+        ],
+        "values": [["1", "item-press"]],
+        "highlights": [
+          ["1", "none", 0],
+          [null, "none", -1],
+          ["1", "none", 0],
+          [null, "none", -1],
+          ["1", "none", 0],
+          [null, "none", -1]
+        ],
+        "validation": [[null], ["1"]],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": [
+        "submit-focus",
+        "first-valid-value",
+        "second-invalid-value",
+        "full-value-sequence"
+      ]
+    },
+    {
+      "id": "root-4447",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 4447,
+      "title": "<Select.Root /> › Field › prop: validationMode=onChange",
+      "remaining": "The API 35 window delivers the mouse opening, ArrowDown and Enter. Selecting 1 runs onChange validation once and marks the field invalid. Installed Fabric delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "1", "1", "trigger"],
+        "opens": [
+          [true, "trigger-press"],
+          [false, "item-press"]
+        ],
+        "values": [["1", "item-press"]],
+        "highlights": [
+          ["1", "none", 0],
+          [null, "none", -1]
+        ],
+        "validation": [["1"]],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "root-4533",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 4533,
+      "title": "<Select.Root /> › Field › prop: validationMode=onBlur",
+      "remaining": "The API 35 window selects 1, returns focus to the trigger, and sends Tab to the outside control. The delivered blur validates 1 and marks the field invalid. Installed Fabric delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "1", "1", "trigger", "outside"],
+        "opens": [
+          [true, "trigger-press"],
+          [false, "item-press"]
+        ],
+        "values": [["1", "item-press"]],
+        "highlights": [
+          ["1", "none", 0],
+          [null, "none", -1]
+        ],
+        "validation": [["1"]],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "root-6198",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 6198,
+      "title": "<Select.Root /> › prop: multiple › keeps the active index on a deselected item in multiple mode",
+      "remaining": "Both stock mouse clicks request [a, b] with controlled value [a]. The first keeps b highlighted. Stock Android emits pointer leave on the second release without a fresh hover and clears the highlight. A fresh-hover control preserves it. The original repeated-click behavior remains open.",
+      "mounted": {
+        "focusAfterAction": [null, "a", null, null],
+        "opens": [[true, "trigger-press"]],
+        "values": [
+          [["a", "b"], "item-press"],
+          [["a", "b"], "item-press"]
+        ],
+        "highlights": [
+          ["a", "none", 0],
+          ["b", "pointer", 1],
+          [null, "pointer", -1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": ["second-click-highlight"]
+    },
+    {
+      "id": "root-7019",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 7019,
+      "title": "<Select.Root /> › prop: onItemHighlighted › reports the highlighted value and index with the reason for each change",
+      "remaining": "The API 35 window matches the first four highlight reports and the final clear. After mouse leave, focus stays on c and Android ArrowUp moves to b, reported with reason none. The original c / keyboard report remains open.",
+      "mounted": {
+        "focusAfterAction": [null, "a", "b", "c", "c", "b", "trigger"],
+        "opens": [
+          [true, "list-navigation"],
+          [false, "escape-key"]
+        ],
+        "values": [],
+        "highlights": [
+          ["a", "none", 0],
+          ["b", "keyboard", 1],
+          ["c", "pointer", 2],
+          [null, "pointer", -1],
+          ["b", "none", 1],
+          [null, "none", -1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": ["post-hover-highlight-sequence"]
+    },
+    {
+      "id": "root-7195",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 7195,
+      "title": "<Select.Root /> › prop: highlightItemOnHover › does not remove highlight when mousing out of popup when disabled",
+      "remaining": "Stock ReactScrollViewManager rejects the initial plain focus command for the default-open popup, leaving the window without an input target. The original ArrowDown and mouse-leave retention sequence remains open.",
+      "mounted": {
+        "focusAfterAction": [null, null, "trigger", "trigger"],
+        "opens": [[false, "none"]],
+        "values": [],
+        "highlights": [],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": [
+        "initial-popup-focus",
+        "first-option-focus",
+        "highlight-before-leave",
+        "highlight-after-leave"
+      ]
+    },
+    {
+      "id": "root-7419",
+      "file": "src/select/root/SelectRoot.test.tsx",
+      "line": 7419,
+      "title": "<Select.Root /> › opening › does not carry an ArrowUp opening over to a later pointer opening",
+      "remaining": "The API 35 window focuses b on the first ArrowUp, closes on Escape, clears the value by mouse, and reopens with focus on the popup and no trailing highlight. Installed Fabric key and focus delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "b", "trigger", null, "popup"],
+        "opens": [
+          [true, "list-navigation"],
+          [false, "escape-key"],
+          [true, "trigger-press"]
+        ],
+        "values": [],
+        "highlights": [
+          ["b", "none", 1],
+          [null, "none", -1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "trigger-29",
+      "file": "src/select/trigger/SelectTrigger.test.tsx",
+      "line": 29,
+      "title": "<Select.Trigger /> › closes an aligned popup when focus lands on the trigger so it is not obscured",
+      "remaining": "The API 35 window starts with focus on a. Directly focusing the trigger closes the aligned Select with reason none. Browser overlap geometry, installed Fabric focus delivery, and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": ["a", "trigger"],
+        "opens": [[false, "none"]],
+        "values": [],
+        "highlights": [
+          ["a", "none", 0],
+          [null, "none", -1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    },
+    {
+      "id": "trigger-72",
+      "file": "src/select/trigger/SelectTrigger.test.tsx",
+      "line": 72,
+      "title": "<Select.Trigger /> › keeps a non-aligned popup open when focus lands on the trigger",
+      "remaining": "Direct native focus on the trigger leaves the non-aligned Select expanded in the API 35 window. Installed Fabric key and focus delivery and iOS remain open.",
+      "mounted": {
+        "focusAfterAction": [null, "trigger"],
+        "opens": [],
+        "values": [],
+        "highlights": [],
+        "validation": [],
+        "finalFocus": []
+      },
+      "unverifiedWindowAssertions": []
+    }
+  ],
+  "controls": {
+    "item-191": {
+      "title": "<Select.Item /> › should select item when Enter key is pressed",
+      "mounted": {
+        "focusAfterAction": [null, "one", "two", "two", "trigger"],
+        "opens": [
+          [true, "trigger-press"],
+          [false, "item-press"]
+        ],
+        "values": [["two", "item-press"]],
+        "highlights": [
+          ["one", "none", 0],
+          ["two", "keyboard", 1],
+          [null, "none", -1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      }
+    },
+    "control-pointer": {
+      "title": "a mouse item press reports mouse close type",
+      "mounted": {
+        "focusAfterAction": [null, "a", "trigger"],
+        "opens": [
+          [true, "trigger-press"],
+          [false, "item-press"]
+        ],
+        "values": [["a", "item-press"]],
+        "highlights": [
+          ["a", "none", 0],
+          [null, "none", -1]
+        ],
+        "validation": [],
+        "finalFocus": [["mouse"]]
+      }
+    },
+    "control-refresh-hover": {
+      "title": "a fresh hover before each mouse press keeps the controlled row highlighted",
+      "mounted": {
+        "focusAfterAction": [null, "a", null, null],
+        "opens": [[true, "trigger-press"]],
+        "values": [
+          [["a", "b"], "item-press"],
+          [["a", "b"], "item-press"]
+        ],
+        "highlights": [
+          ["a", "none", 0],
+          ["b", "pointer", 1]
+        ],
+        "validation": [],
+        "finalFocus": []
+      }
+    },
+    "control-withhold-focus": {
+      "title": "withholding Fabric focus commands leaves the opening trigger focused",
+      "mounted": {
+        "focusAfterAction": [null, "trigger"],
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "highlights": [["a", "none", 0]],
+        "validation": [],
+        "finalFocus": []
+      }
+    }
+  }
+}

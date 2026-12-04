@@ -25,7 +25,7 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
     after(
       disabled,
       `
-  const closePressProps = useNativePopupClosePressProps();
+  const closePressProps = useNativePopupClosePressProps(true);
   const open = store.useState('open');
   const id = resolveRenderedId(componentProps, componentProps.id);
   const metadata = React.useMemo(() => ({ value: itemValue, disabled }), [itemValue, disabled]);

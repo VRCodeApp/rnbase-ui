@@ -1,0 +1,870 @@
+import * as React from "react";
+import type { Select as SelectTypes } from "@rnbase-ui/react/select";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
+
+jest.setTimeout(180_000);
+jest.unmock("react-native/Libraries/Components/View/View");
+jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
+jest.unmock("react-native/Libraries/Components/TextInput/TextInput");
+jest.unmock("react-native/Libraries/Text/Text");
+jest.unmock("react-native/Libraries/Components/ScrollView/ScrollView");
+jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
+jest.mock("react-native/Libraries/Utilities/Platform", () =>
+  jest.requireActual("react-native/Libraries/Utilities/Platform.android"),
+);
+jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
+  jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
+);
+jest.mock("react-native", () => {
+  const native = jest.requireActual<typeof import("react-native")>("react-native");
+  const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+  const attributes = {
+    RnbaseDisabledFocusRegistration: { targetTag: "number", targetDisabled: "boolean" },
+    RnbaseToolbarFocus: { toolbarFocus: "Map" },
+    RnbaseHardwareKeyScope: {
+      inputTag: "number",
+      buttonActivation: "boolean",
+      keyBindings: "Array",
+      menuBindings: "Array",
+      menuTrigger: "boolean",
+      dialogKeyboardMode: "String",
+      menuTabAnchor: "Map",
+      popoverFocusTag: "number",
+      popupViewFocus: "boolean",
+      popoverTabBindings: "Array",
+      retainedExitTabAnchor: "number",
+      popupTabBindings: "Array",
+    },
+  };
+  const managers = Object.fromEntries(
+    Object.entries(attributes).map(([name, props]) => [
+      name,
+      registry.get(name, () => {
+        const {
+          get,
+        } = require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry");
+        const base = get("RCTView");
+        return {
+          ...base,
+          uiViewClassName: name,
+          directEventTypes:
+            name === "RnbaseHardwareKeyScope"
+              ? {
+                  ...base.directEventTypes,
+                  topHardwareKey: { registrationName: "onHardwareKey" },
+                }
+              : base.directEventTypes,
+          validAttributes: {
+            ...base.validAttributes,
+            ...Object.fromEntries(Object.keys(props).map((key) => [key, true])),
+          },
+        };
+      }),
+    ]),
+  );
+  return new Proxy(native, {
+    get(target, key, receiver) {
+      if (key === "UIManager")
+        return {
+          ...native.UIManager,
+          hasViewManagerConfig: (name: keyof typeof attributes) =>
+            name in attributes || native.UIManager.hasViewManagerConfig(name),
+          getViewManagerConfig: (name: keyof typeof attributes) =>
+            name in attributes
+              ? { NativeProps: attributes[name] }
+              : native.UIManager.getViewManagerConfig(name),
+        };
+      if (key === "requireNativeComponent")
+        return (name: string) => managers[name] ?? native.requireNativeComponent(name);
+      return Reflect.get(target, key, receiver);
+    },
+  });
+});
+
+let triggerBounds: [number, number, number, number] | undefined;
+const fabric = createFabricHarness({
+  viewFocus: true,
+  imperativeEvents: true,
+  getBoundingClientRect: ({ props }) => {
+    switch (props?.testID) {
+      case "trigger":
+        return triggerBounds ?? [24, 80, 144, 40];
+      case "value":
+        return [28, 88, 28, 16];
+      case "positioner":
+      case "popup":
+      case "list":
+        return [24, 128, 180, 144];
+      default:
+        return [24, 128, 180, 48];
+    }
+  },
+});
+require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
+  () => ({ native: false, verify: false }),
+);
+const { Text, View, Pressable } = require("react-native") as typeof import("react-native");
+const { Select } = require("@rnbase-ui/react/select") as typeof import("@rnbase-ui/react/select");
+const { Toolbar } =
+  require("@rnbase-ui/react/toolbar") as typeof import("@rnbase-ui/react/toolbar");
+const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
+const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
+const { Popover } =
+  require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
+
+const cases = [
+  ["item-152", "<Select.Item /> › navigating with keyboard should focus item"],
+  ["item-191", "<Select.Item /> › should select item when Enter key is pressed"],
+  ["item-220", "<Select.Item /> › should focus disabled items"],
+  ["item-281", "<Select.Item /> › should not select disabled item when Enter is pressed"],
+  [
+    "popup-49",
+    "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar",
+  ],
+  [
+    "popup-96",
+    "<Select.Popup /> › moves focus into the items when the boundary item is already highlighted",
+  ],
+  [
+    "popup-1734",
+    "<Select.Popup /> › passes the keyboard close type of an item press to a finalFocus function",
+  ],
+  ["control-pointer", "a mouse item press reports mouse close type"],
+  [
+    "control-refresh-hover",
+    "a fresh hover before each mouse press keeps the controlled row highlighted",
+  ],
+  [
+    "control-withhold-focus",
+    "withholding Fabric focus commands leaves the opening trigger focused",
+  ],
+  [
+    "trigger-29",
+    "<Select.Trigger /> › closes an aligned popup when focus lands on the trigger so it is not obscured",
+  ],
+  [
+    "trigger-72",
+    "<Select.Trigger /> › keeps a non-aligned popup open when focus lands on the trigger",
+  ],
+  [
+    "root-2906",
+    "<Select.Root /> › select inside popover › does not bubble Escape from a non-modal select to the popover",
+  ],
+  ["root-3120", "<Select.Root /> › prop: disabled › sets the disabled state"],
+  [
+    "root-3150",
+    "<Select.Root /> › prop: disabled › updates the disabled state when the disabled prop changes",
+  ],
+  ["root-3202", "<Select.Root /> › prop: readOnly › sets the readOnly state"],
+  [
+    "root-4247",
+    "<Select.Root /> › Field › does not mark as touched when focus moves into the popup",
+  ],
+  ["root-4288", "<Select.Root /> › Field › validates when the popup is blurred"],
+  ["root-4399", "<Select.Root /> › Field › prop: validateMode=onSubmit"],
+  ["root-4447", "<Select.Root /> › Field › prop: validationMode=onChange"],
+  ["root-4533", "<Select.Root /> › Field › prop: validationMode=onBlur"],
+  [
+    "root-6198",
+    "<Select.Root /> › prop: multiple › keeps the active index on a deselected item in multiple mode",
+  ],
+  [
+    "root-7019",
+    "<Select.Root /> › prop: onItemHighlighted › reports the highlighted value and index with the reason for each change",
+  ],
+  [
+    "root-7195",
+    "<Select.Root /> › prop: highlightItemOnHover › does not remove highlight when mousing out of popup when disabled",
+  ],
+  [
+    "root-7419",
+    "<Select.Root /> › opening › does not carry an ArrowUp opening over to a later pointer opening",
+  ],
+] as const;
+const callbacks = () => ({
+  value: jest.fn(),
+  open: jest.fn(),
+  toolbarKey: jest.fn(),
+  neighbor: jest.fn(),
+  highlight: jest.fn(),
+  validate: jest.fn(),
+  itemState: new Map<string, SelectTypes.Item.State>(),
+  triggerState: {} as Partial<SelectTypes.Trigger.State>,
+  positionerSide: undefined as SelectTypes.Positioner.State["side"] | undefined,
+  finalFocus: jest.fn(() => true as const),
+});
+
+function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks> }) {
+  const inToolbar = id === "popup-49";
+  const boundary = id === "popup-96";
+  const disabledItem = id === "item-220" || id === "item-281";
+  const itemCase = id.startsWith("item-");
+  const fieldFocus = id === "root-4247" || id === "root-4288";
+  const validation = id === "root-4399" || id === "root-4447" || id === "root-4533";
+  const nested = id === "root-2906";
+  const multiple = id === "root-6198" || id === "control-refresh-hover";
+  const [disabled, setDisabled] = React.useState(id === "root-3120" || id === "root-3150");
+  const [controlled, setControlled] = React.useState<string | null>("b");
+  const values =
+    itemCase || nested
+      ? id === "item-152"
+        ? ["one", "two", "three"]
+        : ["one", "two"]
+      : fieldFocus || id === "root-4447" || id === "root-4533"
+        ? ["1"]
+        : validation
+          ? ["1", "2"]
+          : id === "trigger-72"
+            ? ["a"]
+            : boundary || multiple || ["root-7019", "root-7195", "root-7419"].includes(id)
+              ? ["a", "b", "c"]
+              : ["a", "b"];
+  const rows = values.map((value) => (
+    <Select.Item
+      testID={value}
+      key={value}
+      value={value}
+      disabled={disabledItem && value === "two"}
+      className={(state) => {
+        calls.itemState.set(value, state);
+        return undefined;
+      }}
+    >
+      {validation || fieldFocus ? `Option ${value}` : value}
+    </Select.Item>
+  ));
+  const positioner = (
+    <Select.Positioner
+      testID="positioner"
+      className={(state) => {
+        calls.positionerSide = state.side;
+        return undefined;
+      }}
+      alignItemWithTrigger={id === "trigger-72" || id === "root-7419" ? false : undefined}
+    >
+      <Select.Popup
+        testID="popup"
+        finalFocus={id === "popup-1734" || id === "control-pointer" ? calls.finalFocus : undefined}
+      >
+        {boundary ? (
+          <>
+            <Pressable testID="select-all" onPress={calls.neighbor}>
+              <Text>Select all</Text>
+            </Pressable>
+            <Select.List testID="list">{rows}</Select.List>
+          </>
+        ) : (
+          rows
+        )}
+      </Select.Popup>
+    </Select.Positioner>
+  );
+  const select = (
+    <Select.Root
+      defaultValue={
+        inToolbar || boundary || id === "trigger-29"
+          ? "a"
+          : id === "root-3120" || id === "root-3150" || id === "root-3202"
+            ? "b"
+            : undefined
+      }
+      defaultOpen={id.startsWith("trigger-") || id === "root-7195"}
+      disabled={disabled}
+      readOnly={id === "root-3202"}
+      required={id === "root-4399"}
+      modal={nested ? false : undefined}
+      highlightItemOnHover={id === "root-7195" ? false : undefined}
+      {...(multiple
+        ? { multiple: true, value: ["a"] }
+        : id === "root-7419"
+          ? { value: controlled }
+          : {})}
+      onValueChange={(value, details) => {
+        calls.value(value, details);
+        if (id === "root-7419") setControlled(value as string);
+      }}
+      onOpenChange={calls.open}
+      onItemHighlighted={calls.highlight}
+    >
+      {inToolbar ? (
+        <Toolbar.Button render={<Select.Trigger testID="trigger" />}>
+          <Select.Value testID="value" />
+        </Toolbar.Button>
+      ) : (
+        <Select.Trigger
+          testID="trigger"
+          className={(state) => {
+            calls.triggerState = state;
+            return undefined;
+          }}
+        >
+          {id === "popup-1734"
+            ? "Open"
+            : !fieldFocus && (
+                <Select.Value testID="value" placeholder={nested ? "Pick one" : undefined} />
+              )}
+        </Select.Trigger>
+      )}
+      {inToolbar ? positioner : <Select.Portal>{positioner}</Select.Portal>}
+    </Select.Root>
+  );
+  const field = (
+    <Field.Root
+      validationMode={id === "root-4399" ? "onSubmit" : id === "root-4447" ? "onChange" : "onBlur"}
+      validate={(value) => {
+        calls.validate(value);
+        return fieldFocus || value === (id === "root-4399" ? "2" : "1") ? "error" : null;
+      }}
+    >
+      {select}
+      {id === "root-4533" && <Field.Error testID="error" />}
+    </Field.Root>
+  );
+  let content = select;
+  if (id === "root-4399") {
+    content = (
+      <Form>
+        {field}
+        <Button type="submit" testID="submit">
+          submit
+        </Button>
+      </Form>
+    );
+  } else if (validation || fieldFocus) {
+    content = field;
+  } else if (nested) {
+    content = (
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Open popover</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup testID="parent-popup">{select}</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    );
+  } else if (inToolbar) {
+    content = (
+      <Toolbar.Root testID="toolbar" onKeyDown={calls.toolbarKey}>
+        {select}
+        <Toolbar.Button testID="next" onPress={calls.neighbor}>
+          Next
+        </Toolbar.Button>
+      </Toolbar.Root>
+    );
+  }
+  return (
+    <View testID="surface">
+      <PortalHost>
+        {["root-3120", "root-3202"].includes(id) && (
+          <Pressable testID="before" onPress={calls.neighbor}>
+            <Text>Before</Text>
+          </Pressable>
+        )}
+        {id === "root-3150" && (
+          <Button testID="toggle" onPress={() => setDisabled(!disabled)}>
+            toggle
+          </Button>
+        )}
+        {id === "root-7419" && (
+          <Button testID="clear" onPress={() => setControlled(null)}>
+            Clear
+          </Button>
+        )}
+        {content}
+        {[
+          "root-3120",
+          "root-3150",
+          "root-3202",
+          "root-7019",
+          "root-7195",
+          "root-4247",
+          "root-4288",
+          "root-4533",
+        ].includes(id) && (
+          <Pressable testID="outside" onPress={calls.neighbor}>
+            <Text>Outside</Text>
+          </Pressable>
+        )}
+      </PortalHost>
+    </View>
+  );
+}
+
+const exchange = process.env.RNBASE_SELECT_FOCUS_EXCHANGE!;
+const filter = new RegExp(process.env.RNBASE_SELECT_FOCUS_FILTER ?? ".");
+const selected = cases.filter(([id]) => filter.test(id));
+const knownResiduals: Record<string, string[]> = {
+  "root-4247": ["popup-focus", "validation-on-entry", "focused-on-entry", "touched-on-entry"],
+  "root-4288": ["popup-focus", "validation-on-entry", "focused-on-entry", "touched-on-entry"],
+  "root-4399": ["submit-focus", "first-valid-value", "second-invalid-value", "full-value-sequence"],
+  "root-6198": ["second-click-highlight"],
+  "root-7019": ["post-hover-highlight-sequence"],
+  "root-7195": [
+    "initial-popup-focus",
+    "first-option-focus",
+    "highlight-before-leave",
+    "highlight-after-leave",
+  ],
+};
+const surface = 1;
+const find = (id: string) => fabric.find(surface, id);
+type Node = NonNullable<ReturnType<typeof find>>;
+type NativeEvent = { tag: number; type: string; payload: { key?: string; pointerType?: string } };
+type Frame = {
+  focus: number;
+  before: number;
+  beforeCommands: number;
+  targetEnabled?: boolean;
+  targetFocusable?: boolean;
+  rejectedCommands: { tag: number; name: string; error: string }[];
+  focusClickable?: boolean;
+  focusRole?: string;
+  triggerBounds?: [number, number, number, number];
+  events: NativeEvent[];
+};
+const hosts = new Set([
+  "RCTView",
+  "AndroidTextInput",
+  "RCTScrollView",
+  "RCTScrollContentView",
+  "RnbaseHardwareKeyScope",
+  "RnbaseDisabledFocusRegistration",
+  "RnbaseToolbarFocus",
+]);
+const props = new Set([
+  "testID",
+  "nativeID",
+  "focusable",
+  "accessible",
+  "accessibilityRole",
+  "role",
+  "accessibilityState",
+  "importantForAccessibility",
+  "display",
+  "pointerEvents",
+  "toolbarFocus",
+  "targetTag",
+  "targetDisabled",
+  "inputTag",
+  "buttonActivation",
+  "keyBindings",
+  "menuBindings",
+  "menuTrigger",
+  "dialogKeyboardMode",
+  "menuTabAnchor",
+  "popoverFocusTag",
+  "popupViewFocus",
+  "popoverTabBindings",
+  "retainedExitTabAnchor",
+  "popupTabBindings",
+  "onClick",
+  "onPointerDown",
+  "onPointerDownCapture",
+  "onPointerUp",
+  "onPointerUpCapture",
+  "onPointerEnter",
+  "onPointerLeave",
+  "onPointerMove",
+]);
+const commands = new Set([
+  "focus",
+  "blur",
+  "focusTarget",
+  "focusMenuTarget",
+  "focusPopupView",
+  "focusPopoverTarget",
+  "focusDialogTarget",
+  "focusToolbarTarget",
+]);
+
+function write(name: string, value: unknown) {
+  const file = join(exchange, name + ".json");
+  writeFileSync(file + ".tmp", JSON.stringify(value));
+  renameSync(file + ".tmp", file);
+}
+async function settle(ms = 20) {
+  await React.act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+}
+async function read(name: string, timeout: number): Promise<Frame> {
+  const file = join(exchange, name + ".json");
+  const deadline = Date.now() + timeout;
+  while (!existsSync(file) && Date.now() < deadline) await settle(10);
+  if (!existsSync(file)) throw new Error(`Android did not respond to ${name}`);
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+beforeAll(() => {
+  if (exchange) write("scenarios", { ids: selected.map(([id]) => id) });
+});
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+  triggerBounds = undefined;
+});
+
+(exchange ? test : test.skip).each(selected)("%s %s", async (id, title) => {
+  const calls = callbacks();
+  let step = 0;
+  let nodes = new Map<number, Node>();
+  const trace: unknown[] = [];
+  const failures: string[] = [];
+  const residuals: Record<string, string> = {};
+  const check = (assertion: () => void, residual?: string) => {
+    try {
+      assertion();
+    } catch (error) {
+      const result = `After packet ${step - 1}: ${String(error)}`;
+      if (residual) residuals[residual] = result;
+      else failures.push(result);
+    }
+  };
+  async function packet(action?: string, testID?: string, key?: string) {
+    const timeout = step === 0 ? 150_000 : 40_000;
+    const prefix = id + "-" + step++;
+    const previous = nodes;
+    nodes = new Map();
+    function project(node: Node) {
+      nodes.set(node.tag, node);
+      return {
+        tag: node.tag,
+        name: node.name,
+        props: Object.fromEntries(
+          Object.entries(node.props ?? {}).filter(([prop]) => props.has(prop)),
+        ),
+        children: node.children.filter((child) => hosts.has(child.name)).map(project),
+      };
+    }
+    const tree = project(find("surface")!);
+    const nativeCommands = fabric.dispatchCommand.mock.calls
+      .filter(([, command]) => commands.has(command))
+      .map(([node, name, args]) => ({ tag: node.tag, name, args }));
+    fabric.dispatchCommand.mockClear();
+    const target = testID ? find(testID)?.tag : undefined;
+    const applied = id === "control-withhold-focus" ? [] : nativeCommands;
+    write(prefix + "-send", {
+      tree,
+      commands: applied,
+      action,
+      target,
+      key,
+      trigger: find("trigger")?.tag,
+    });
+    const frame = await read(prefix + "-receive", timeout);
+    if (!id.startsWith("trigger-")) triggerBounds = frame.triggerBounds ?? triggerBounds;
+    await fabric.dispatchBatch(
+      frame.events.flatMap(({ tag, type, payload }) => {
+        const node = nodes.get(tag) ?? previous.get(tag);
+        return node ? [{ node, type, payload }] : [];
+      }),
+    );
+    await settle();
+    const name = (tag: number) =>
+      nodes.get(tag)?.props?.testID ?? previous.get(tag)?.props?.testID ?? tag;
+    const result = {
+      action,
+      testID,
+      key,
+      beforeCommands: name(frame.beforeCommands),
+      before: name(frame.before),
+      focus: name(frame.focus),
+      targetEnabled: frame.targetEnabled,
+      targetFocusable: frame.targetFocusable,
+      focusClickable: frame.focusClickable,
+      focusRole: frame.focusRole,
+      rejectedCommands: frame.rejectedCommands.map(({ tag, ...entry }) => ({
+        ...entry,
+        target: name(tag),
+      })),
+      events: frame.events.map(({ tag, type, payload }) => ({
+        target: name(tag),
+        type,
+        key: payload.key,
+        pointerType: payload.pointerType,
+      })),
+      commands: nativeCommands.map(({ tag, name: command, args }) => ({
+        target: name(tag),
+        command,
+        destination: typeof args[0] === "number" ? name(args[0]) : name(tag),
+      })),
+      highlighted: [...calls.itemState].flatMap(([value, state]) =>
+        find(value) && state.highlighted ? [value] : [],
+      ),
+    };
+    trace.push(result);
+    return result;
+  }
+  async function key(value: string) {
+    const down = await packet("key-down", undefined, value);
+    const up = await packet("key-up", undefined, value);
+    return { down, up, after: await packet() };
+  }
+  async function click(testID: string) {
+    await packet("mouse-down", testID);
+    await packet("mouse-up", testID);
+    return packet();
+  }
+  const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded;
+  const highlighted = (value: string) =>
+    Boolean(find(value) && calls.itemState.get(value)?.highlighted);
+  const opened = () => calls.open.mock.calls.map(([open, details]) => [open, details.reason]);
+  const values = () => calls.value.mock.calls.map(([value]) => value);
+  const invalid = () =>
+    find("trigger")?.props?.accessibilityState?.invalid ?? calls.triggerState.valid === false;
+  const expectFocus = (frame: { focus: unknown }, name: string, residual?: string) =>
+    check(() => expect(frame.focus).toBe(name), residual);
+
+  write(id + "-plan", {
+    horizontal: id === "popup-49",
+    selectReplay: true,
+  });
+  try {
+    await React.act(async () =>
+      fabric.renderer.render(<Fixture id={id} calls={calls} />, surface, null, true),
+    );
+    await packet();
+
+    if (id === "item-152" || id === "item-191") {
+      // fireEvent.click without a pointer sequence represents an activation with keyboard origin.
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      expectFocus((await key("Enter")).after, "one");
+      expectFocus((await key("ArrowDown")).after, "two");
+      if (id === "item-152") {
+        expectFocus((await key("ArrowDown")).after, "three");
+      } else {
+        await key("ArrowDown");
+        await key("Enter");
+        check(() => expect(calls.value.mock.calls.map(([value]) => value)).toEqual(["two"]));
+      }
+    } else if (id === "item-220" || id === "item-281") {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      expectFocus((await key("ArrowDown")).after, "one");
+      expectFocus((await key("ArrowDown")).after, "two");
+      check(() => expect(find("two")?.props?.accessibilityState?.disabled).toBe(true));
+      if (id === "item-281") {
+        const entered = await key("Enter");
+        expectFocus(entered.after, "two");
+        check(() => expect(entered.up.events.some(({ type }) => type === "topClick")).toBe(false));
+        check(() => expect(calls.value).not.toHaveBeenCalled());
+        check(() => expect(isOpen()).toBe(true));
+        expectFocus((await key("ArrowUp")).after, "one");
+        const enabled = await key("Enter");
+        check(() =>
+          expect(enabled.up.events.filter(({ type }) => type === "topClick")).toEqual([
+            expect.objectContaining({ target: "one" }),
+          ]),
+        );
+        check(() => expect(calls.value.mock.calls.map(([value]) => value)).toEqual(["one"]));
+      }
+    } else if (id === "popup-49") {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      expectFocus((await key("Enter")).after, "a");
+      calls.toolbarKey.mockClear();
+      expectFocus((await key("ArrowRight")).after, "a");
+      check(() => expect(calls.toolbarKey).not.toHaveBeenCalled());
+      await key("Escape");
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      expectFocus((await key("ArrowRight")).after, "next");
+    } else if (id === "popup-96") {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      expectFocus((await key("Enter")).after, "a");
+      check(() => expect(highlighted("a")).toBe(true));
+      expectFocus(await packet("focus", "select-all"), "select-all");
+      check(() => expect(highlighted("a")).toBe(true));
+      expectFocus((await key("ArrowDown")).after, "a");
+      expectFocus((await key("ArrowDown")).after, "b");
+    } else if (id === "popup-1734") {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      expectFocus((await key("ArrowDown")).after, "a");
+      const activated = await key("Enter");
+      expectFocus(activated.after, "trigger");
+      check(() => expect(isOpen()).toBe(false));
+      check(() => expect(calls.finalFocus.mock.calls).toEqual([["keyboard"]]));
+      check(() => expect(calls.open.mock.lastCall?.[1]).toMatchObject({ reason: "item-press" }));
+    } else if (id === "control-pointer") {
+      await click("trigger");
+      check(() => expect(isOpen()).toBe(true));
+      await click("a");
+      check(() => expect(values()).toEqual(["a"]));
+      check(() => expect(calls.finalFocus.mock.calls).toEqual([["mouse"]]));
+    } else if (id === "control-withhold-focus") {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      const activation = await key("Enter");
+      expectFocus(activation.after, "trigger");
+      check(() => expect(highlighted("a")).toBe(true));
+      check(() =>
+        expect(activation.after.commands.map(({ destination }) => destination)).toContain("a"),
+      );
+    } else if (id.startsWith("trigger-")) {
+      check(() => expect(isOpen()).toBe(true));
+      check(() => expect(calls.positionerSide).toBe(id === "trigger-29" ? "none" : "bottom"));
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      await packet();
+      check(() => expect(isOpen()).toBe(id === "trigger-72"));
+      check(() => expect(opened()).toEqual(id === "trigger-29" ? [[false, "none"]] : []));
+    } else if (id === "root-2906") {
+      await click("trigger");
+      check(() => expect(isOpen()).toBe(true));
+      await key("Escape");
+      check(() => expect(isOpen()).toBe(false));
+      check(() => expect(find("parent-popup")).toBeDefined());
+      await key("Escape");
+      check(() => expect(find("parent-popup")).toBeUndefined());
+    } else if (id === "root-3120" || id === "root-3150") {
+      check(() => expect(calls.triggerState.disabled).toBe(true));
+      const preceding = id === "root-3150" ? "toggle" : "before";
+      expectFocus(await packet("focus", preceding), preceding);
+      expectFocus((await key("Tab")).after, "outside");
+      await key("Enter");
+      check(() => expect(calls.neighbor).toHaveBeenCalledTimes(1));
+      await click("trigger");
+      check(() => expect(opened()).toEqual([]));
+      if (id === "root-3150") {
+        const togglePress = await click("toggle");
+        check(() => expect(calls.triggerState.disabled).toBe(false));
+        if (togglePress.focus !== "toggle") expectFocus((await key("Tab")).after, "toggle");
+        expectFocus((await key("Tab")).after, "trigger");
+        await click("trigger");
+        check(() => expect(opened()).toEqual([[true, "trigger-press"]]));
+      }
+    } else if (id === "root-3202") {
+      check(() => expect(calls.triggerState.readOnly).toBe(true));
+      expectFocus(await packet("focus", "before"), "before");
+      expectFocus((await key("Tab")).after, "trigger");
+    } else if (id === "root-4247" || id === "root-4288") {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      await click("trigger");
+      expectFocus(await packet("focus", "popup"), "popup", "popup-focus");
+      check(() => expect(calls.validate).not.toHaveBeenCalled(), "validation-on-entry");
+      check(() => expect(calls.triggerState.focused).toBe(true), "focused-on-entry");
+      check(() => expect(calls.triggerState.touched).toBe(false), "touched-on-entry");
+      if (id === "root-4288") {
+        expectFocus(await packet("focus", "outside"), "outside");
+        await packet();
+        check(() => expect(calls.validate).toHaveBeenCalledTimes(1));
+        check(() => expect(calls.triggerState.touched).toBe(true));
+        check(() => expect(calls.triggerState.focused).toBe(false));
+        check(() => expect(invalid()).toBe(true));
+      }
+    } else if (id === "root-4399") {
+      check(() => expect(invalid()).toBe(false));
+      await click("submit");
+      check(() => expect(invalid()).toBe(true));
+      expectFocus(await packet(), "trigger", "submit-focus");
+      await key("ArrowDown");
+      await key("Enter");
+      check(() => expect(invalid()).toBe(false), "first-valid-value");
+      await click("trigger");
+      await key("ArrowDown");
+      await key("Enter");
+      check(() => expect(invalid()).toBe(true), "second-invalid-value");
+      await click("trigger");
+      await key("ArrowUp");
+      await key("Enter");
+      check(() => expect(invalid()).toBe(false));
+      check(() => expect(values()).toEqual(["1", "2", "1"]), "full-value-sequence");
+    } else if (id === "root-4447" || id === "root-4533") {
+      check(() => expect(invalid()).toBe(false));
+      await click("trigger");
+      expectFocus((await key("ArrowDown")).after, "1");
+      await key("Enter");
+      check(() => expect(values()).toEqual(["1"]));
+      if (id === "root-4533") {
+        expectFocus((await key("Tab")).after, "outside");
+      }
+      check(() => expect(invalid()).toBe(true));
+    } else if (id === "root-6198" || id === "control-refresh-hover") {
+      await click("trigger");
+      await packet("hover", "b");
+      for (let index = 0; index < 2; index++) {
+        if (index === 1 && id === "control-refresh-hover") await packet("hover", "b");
+        await click("b");
+        check(
+          () => expect(highlighted("b")).toBe(true),
+          index === 1 && id === "root-6198" ? "second-click-highlight" : undefined,
+        );
+        check(() => expect(calls.itemState.get("a")?.selected).toBe(true));
+      }
+      check(() =>
+        expect(values()).toEqual([
+          ["a", "b"],
+          ["a", "b"],
+        ]),
+      );
+    } else if (id === "root-7019") {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      expectFocus((await key("ArrowDown")).after, "a");
+      expectFocus((await key("ArrowDown")).after, "b");
+      await packet("hover", "c");
+      await packet();
+      check(() => expect(highlighted("c")).toBe(true));
+      await packet("hover", "outside");
+      await packet();
+      check(() => expect(highlighted("c")).toBe(false));
+      await key("ArrowUp");
+      await key("Escape");
+      check(() => expect(isOpen()).toBe(false));
+      check(
+        () =>
+          expect(
+            calls.highlight.mock.calls.map(([value, details]) => [
+              value,
+              details.reason,
+              details.index,
+            ]),
+          ).toEqual([
+            ["a", "none", 0],
+            ["b", "keyboard", 1],
+            ["c", "pointer", 2],
+            [undefined, "pointer", -1],
+            ["c", "keyboard", 2],
+            [undefined, "none", -1],
+          ]),
+        "post-hover-highlight-sequence",
+      );
+    } else if (id === "root-7195") {
+      await packet("hover", "a");
+      expectFocus(await packet(), "popup", "initial-popup-focus");
+      expectFocus((await key("ArrowDown")).after, "a", "first-option-focus");
+      check(() => expect(highlighted("a")).toBe(true), "highlight-before-leave");
+      await packet("hover", "outside");
+      await packet();
+      check(() => expect(highlighted("a")).toBe(true), "highlight-after-leave");
+    } else if (id === "root-7419") {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      expectFocus((await key("ArrowUp")).after, "b");
+      await key("Escape");
+      check(() => expect(isOpen()).toBe(false));
+      await click("clear");
+      expectFocus(await click("trigger"), "popup");
+      await settle(50);
+      check(() => expect(highlighted("c")).toBe(false));
+    }
+  } finally {
+    write(id + "-" + step + "-send", { action: "done" });
+    write(id + "-summary", {
+      title,
+      trace,
+      failures,
+      residuals,
+      opens: opened(),
+      values: calls.value.mock.calls.map(([value, details]) => [value, details.reason]),
+      finalFocus: calls.finalFocus.mock.calls,
+      highlights: calls.highlight.mock.calls.map(([value, details]) => [
+        value,
+        details.reason,
+        details.index,
+      ]),
+      validation: calls.validate.mock.calls,
+    });
+  }
+  expect(failures).toEqual([]);
+  expect(Object.keys(residuals)).toEqual(
+    process.env.RNBASE_SELECT_FOCUS_ASSERT_ORIGINALS ? [] : (knownResiduals[id] ?? []),
+  );
+});

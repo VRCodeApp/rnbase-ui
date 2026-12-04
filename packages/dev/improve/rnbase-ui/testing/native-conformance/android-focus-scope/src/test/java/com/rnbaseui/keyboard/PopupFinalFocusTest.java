@@ -13,6 +13,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import com.facebook.react.R;
 import com.facebook.react.ReactRootView;
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.BridgeReactContext;
@@ -66,7 +67,15 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void applyPublicPopupFocusCommandsInTheActivity() throws Exception {
-    String exchange = System.getProperty("rnbase.popupFinalFocusExchange");
+    runExchange("rnbase.popupFinalFocusExchange");
+  }
+
+  @Test public void dispatchSelectFocusCasesInTheActivity() throws Exception {
+    runExchange("rnbase.selectFocusExchange");
+  }
+
+  private static void runExchange(String property) throws Exception {
+    String exchange = System.getProperty(property);
     Assume.assumeNotNull(exchange);
     Path directory = Path.of(exchange);
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
@@ -90,8 +99,13 @@ public class PopupFinalFocusTest {
 
   private static void exchange(Path directory, String id) throws Exception {
     var scenario = ToolbarFocusTest.read(directory.resolve(id + "-plan.json"), 60);
-    try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+    boolean selectReplay = scenario.optBoolean("selectReplay");
+    try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
+      if (selectReplay) {
+        activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+      }
+      controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
       var react = new BridgeReactContext(activity) {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
@@ -129,11 +143,14 @@ public class PopupFinalFocusTest {
 
       var projection = new ToolbarFocusTest.Projection(context, root, true);
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
-      int packets = scenario.getInt("packets");
+      int packets = scenario.optInt("packets", Integer.MAX_VALUE);
       long mouseDown = 0;
+      KeyEvent keyDown = null;
       for (int i = 0; i < packets; i++) {
         String packet = id + "-" + i;
         var command = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 40);
+        var action = command.optString("action");
+        if (action.equals("done")) break;
         projection.mount(command.getJSONObject("tree"));
         shadowOf(Looper.getMainLooper()).idle();
         for (var entry : projection.previous.entrySet()) {
@@ -142,18 +159,44 @@ public class PopupFinalFocusTest {
             host.setVisibility(entry.getValue().optString("display").equals("none") ? View.GONE : View.VISIBLE);
           }
         }
-        layoutColumn(root, 0, height(root));
+        layoutColumn(root, 0, height(root, selectReplay), projection, selectReplay,
+            scenario.optBoolean("horizontal"));
         View beforeCommands = decor.findFocus();
-        projection.applyCommands(command.getJSONArray("commands"));
+        var rejectedCommands = new JSONArray();
+        var commands = command.getJSONArray("commands");
+        if (selectReplay) {
+          for (int index = 0; index < commands.length(); index++) {
+            var entry = commands.getJSONObject(index);
+            try {
+              projection.applyCommands(new JSONArray().put(entry));
+            } catch (IllegalArgumentException exception) {
+              rejectedCommands.put(entry.put("error", exception.getMessage()));
+            }
+          }
+        } else {
+          projection.applyCommands(commands);
+        }
         View before = decor.findFocus();
-        var action = command.optString("action");
+        View target = root.findViewById(command.optInt("target", View.NO_ID));
         if (action.equals("mouse-down") || action.equals("mouse-up")) {
-          View target = root.findViewById(command.optInt("target", View.NO_ID));
           if (target != null) {
             int phase = action.equals("mouse-down") ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP;
             if (phase == MotionEvent.ACTION_DOWN) mouseDown = SystemClock.uptimeMillis();
             mouse(window, target, phase, mouseDown);
           }
+        } else if (action.equals("hover") && target != null && target.isShown()) {
+          mouse(window, target, MotionEvent.ACTION_HOVER_MOVE, SystemClock.uptimeMillis());
+        } else if (action.equals("focus") && target != null) {
+          target.requestFocus();
+        } else if (action.equals("key-down")) {
+          long time = SystemClock.uptimeMillis();
+          keyDown = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode(command.getString("key")),
+              0, 0, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+          dispatch(window, keyDown);
+        } else if (action.equals("key-up")) {
+          assertTrue(id + " key release has a matching press", keyDown != null);
+          dispatch(window, KeyEvent.changeAction(keyDown, KeyEvent.ACTION_UP));
+          keyDown = null;
         } else if (action.equals("escape-down") || action.equals("escape-up")) {
           int phase = action.equals("escape-down") ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP;
           dispatch(window, new KeyEvent(SystemClock.uptimeMillis(), SystemClock.uptimeMillis(),
@@ -161,7 +204,7 @@ public class PopupFinalFocusTest {
         }
         assertTrue(id + " window still focused", decor.hasWindowFocus());
         assertSame(id + " window/decor focus", activity.getWindow().getCurrentFocus(), decor.findFocus());
-        var records = collectEvents();
+        var records = collectEvents(selectReplay);
         View close = root.findViewById(command.optInt("closeTag", View.NO_ID));
         var result = ToolbarFocusTest.result(decor).put("events", records)
             .put("closeAttached", close != null && close.isAttachedToWindow())
@@ -169,49 +212,108 @@ public class PopupFinalFocusTest {
             .put("touchMode", decor.isInTouchMode())
             .put("beforeCommands", beforeCommands == null ? View.NO_ID : beforeCommands.getId())
             .put("before", before == null ? View.NO_ID : before.getId());
+        if (selectReplay) {
+          result.put("rejectedCommands", rejectedCommands);
+          View focused = decor.findFocus();
+          if (focused != null) {
+            result.put("focusClickable", focused.isClickable())
+                .put("focusRole", String.valueOf(focused.getTag(R.id.role)));
+          }
+          int triggerTag = command.optInt("trigger", View.NO_ID);
+          View trigger = root.findViewById(triggerTag);
+          if (trigger != null) {
+            int[] origin = new int[2];
+            int[] location = new int[2];
+            root.getLocationInWindow(origin);
+            trigger.getLocationInWindow(location);
+            result.put("triggerBounds", new JSONArray().put(location[0] - origin[0])
+                .put(location[1] - origin[1]).put(trigger.getWidth()).put(trigger.getHeight()));
+          }
+        }
+        if (target != null) {
+          result.put("targetEnabled", target.isEnabled())
+              .put("targetFocusable", target.isFocusable())
+              .put("targetShown", target.isShown());
+        }
         ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
       }
     }
   }
 
-  private static int height(View view) {
+  private static int keyCode(String key) {
+    return switch (key) {
+      case "Tab" -> KeyEvent.KEYCODE_TAB;
+      case "Enter" -> KeyEvent.KEYCODE_ENTER;
+      case "Escape" -> KeyEvent.KEYCODE_ESCAPE;
+      case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
+      case "ArrowUp" -> KeyEvent.KEYCODE_DPAD_UP;
+      case "ArrowLeft" -> KeyEvent.KEYCODE_DPAD_LEFT;
+      case "ArrowRight" -> KeyEvent.KEYCODE_DPAD_RIGHT;
+      default -> throw new IllegalArgumentException(key);
+    };
+  }
+
+  private static int height(View view, boolean selectReplay) {
     if (view.getVisibility() == View.GONE) return 0;
+    if (selectReplay && view instanceof ViewGroup scope && scope.getChildCount() == 0
+        && (view instanceof RnbaseHardwareKeyScope
+          || view.getClass().getEnclosingClass() == RnbaseDisabledFocusManager.class)) return 0;
     if (!(view instanceof ViewGroup group) || view instanceof ReactEditText) return 48;
     int result = 0;
-    for (int i = 0; i < group.getChildCount(); i++) result += height(group.getChildAt(i));
+    for (int i = 0; i < group.getChildCount(); i++) result += height(group.getChildAt(i), selectReplay);
     return Math.max(48, result);
   }
 
-  private static void layoutColumn(View view, int top, int height) {
+  private static void layoutColumn(View view, int top, int height,
+      ToolbarFocusTest.Projection projection, boolean selectReplay, boolean horizontal) {
     if (!(view instanceof ReactRootView)) {
-      view.measure(View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.EXACTLY),
-          View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
-      view.layout(0, top, 240, top + height);
+      layoutAt(view, 0, top, 240, height);
     }
     if (view instanceof ViewGroup group && !(view instanceof ReactEditText)) {
       int offset = 0;
       for (int i = 0; i < group.getChildCount(); i++) {
         View child = group.getChildAt(i);
-        int size = height(child);
-        layoutColumn(child, offset, size);
+        int size = height(child, selectReplay);
+        layoutColumn(child, offset, size, projection, selectReplay, horizontal);
         offset += size;
+      }
+      JSONObject props = projection.previous.get(view.getId());
+      if (horizontal && props != null && props.optString("testID").equals("toolbar")) {
+        View next = null;
+        for (int i = 0; i < group.getChildCount(); i++) {
+          View child = group.getChildAt(i);
+          JSONObject childProps = projection.previous.get(child.getId());
+          if (childProps != null && childProps.optString("testID").equals("next")) next = child;
+        }
+        if (next != null) layoutAt(next, 120, 0, 120, 48);
       }
     }
   }
 
-  private static JSONArray collectEvents() {
+  private static void layoutAt(View view, int left, int top, int width, int height) {
+    view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+    view.layout(left, top, left + width, top + height);
+  }
+
+  private static JSONArray collectEvents(boolean fabricTimestamp) {
     var records = new JSONArray();
+    long[] timestamp = new long[1];
     var emitter = (RCTModernEventEmitter) Proxy.newProxyInstance(
         RCTModernEventEmitter.class.getClassLoader(), new Class<?>[] {RCTModernEventEmitter.class},
         (proxy, method, args) -> {
           if (method.getName().equals("receiveEvent")) {
+            var payload = args[5] == null ? new JSONObject() : (JSONObject) ToolbarFocusTest.toJson(args[5]);
+            // Replicate the field added by Fabric's UIManagerBinding before dispatch to React.
+            if (fabricTimestamp && !payload.has("timeStamp")) payload.put("timeStamp", timestamp[0]);
             records.put(new JSONObject().put("type", args[2]).put("tag", args[1])
-                .put("payload", args[5] == null ? new JSONObject() : ToolbarFocusTest.toJson(args[5])));
+                .put("payload", payload));
           }
           return null;
         });
     var events = AndroidMenuTabBridgeTest.EventBridge.events;
     for (var event : events) {
+      timestamp[0] = event.getTimestampMs();
       event.dispatchModern(emitter);
       event.dispose();
     }

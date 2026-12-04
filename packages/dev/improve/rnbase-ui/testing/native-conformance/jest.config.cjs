@@ -20,6 +20,9 @@ module.exports = {
     ...(process.env.RNBASE_USE_BUTTON_EXCHANGE
       ? []
       : ["/use-button-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_SELECT_FOCUS_EXCHANGE
+      ? []
+      : ["/select-focus-window\\.native\\.test\\.tsx$"]),
   ],
   testMatch: [
     "<rootDir>/*.native.test.tsx",
