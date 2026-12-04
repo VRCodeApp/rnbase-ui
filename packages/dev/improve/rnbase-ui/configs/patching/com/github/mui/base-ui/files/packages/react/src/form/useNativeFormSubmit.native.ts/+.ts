@@ -5,6 +5,7 @@ export default createModule(
   `import * as React from "react";
 import { registerNativeDefaultFormSubmitter } from "@base-ui/utils/getDefaultFormSubmitter";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { focusNativeHardwareMenuTarget } from "../internals/NativeHardwareKeyScope.native";
 import { createGenericEventDetails } from "../internals/createBaseUIEventDetails";
 import { REASONS } from "../internals/reasons";
 import { nativeKeyboardEvent } from "../internals/nativeKeyboardEvent.native";
@@ -55,7 +56,7 @@ export function focusFirstInvalidNative(fields: Fields) {
     }
   }
   if (firstControl) {
-    firstControl.focus?.();
+    if (!focusNativeHardwareMenuTarget(firstControl)) firstControl.focus?.();
     selectNativeFormInput(firstControl);
   }
   return hasInvalid;

@@ -402,7 +402,6 @@ const selected = cases.filter(([id]) => filter.test(id));
 const knownResiduals: Record<string, string[]> = {
   "root-4247": ["popup-focus", "validation-on-entry", "focused-on-entry", "touched-on-entry"],
   "root-4288": ["popup-focus", "validation-on-entry", "focused-on-entry", "touched-on-entry"],
-  "root-4399": ["submit-focus", "first-valid-value", "second-invalid-value", "full-value-sequence"],
   "root-6198": ["second-click-highlight"],
   "root-7019": ["post-hover-highlight-sequence"],
   "root-7195": [
@@ -755,19 +754,19 @@ afterEach(async () => {
       check(() => expect(invalid()).toBe(false));
       await click("submit");
       check(() => expect(invalid()).toBe(true));
-      expectFocus(await packet(), "trigger", "submit-focus");
+      expectFocus(await packet(), "trigger");
       await key("ArrowDown");
       await key("Enter");
-      check(() => expect(invalid()).toBe(false), "first-valid-value");
+      check(() => expect(invalid()).toBe(false));
       await click("trigger");
       await key("ArrowDown");
       await key("Enter");
-      check(() => expect(invalid()).toBe(true), "second-invalid-value");
+      check(() => expect(invalid()).toBe(true));
       await click("trigger");
       await key("ArrowUp");
       await key("Enter");
       check(() => expect(invalid()).toBe(false));
-      check(() => expect(values()).toEqual(["1", "2", "1"]), "full-value-sequence");
+      check(() => expect(values()).toEqual(["1", "2", "1"]));
     } else if (id === "root-4447" || id === "root-4533") {
       check(() => expect(invalid()).toBe(false));
       await click("trigger");

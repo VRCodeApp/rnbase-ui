@@ -230,7 +230,7 @@
       "file": "src/select/root/SelectRoot.test.tsx",
       "line": 4399,
       "title": "<Select.Root /> › Field › prop: validateMode=onSubmit",
-      "remaining": "Native submit marks the required empty Select invalid. The window has no focused trigger after submit. The original subsequent keyboard sequence commits only value 1 and does not reproduce all validity transitions. Native submit autofocus and the full validation sequence remain open.",
+      "remaining": "After invalid submit the mounted Android window focuses the registered Select trigger. The original key sequence selects 1, 2 and 1 and the trigger exposes each expected validity state. The literal HTML aria-invalid attribute and installed-platform delivery remain open.",
       "mounted": {
         "focusAfterAction": [
           null,
@@ -270,7 +270,16 @@
         "first-valid-value",
         "second-invalid-value",
         "full-value-sequence"
-      ]
+      ],
+      "followUp": {
+        "parent": "d247279b",
+        "reactSha256": "936911cd3ff26879824e3a61d8f0d8da60207224b11386f0811d42c5272c4544",
+        "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "focusAfterInvalidSubmit": "trigger",
+        "selectedValues": ["1", "2", "1"],
+        "invalidAfterSubmitAndEachChoice": [true, false, true, false],
+        "unverifiedWindowAssertions": []
+      }
     },
     {
       "id": "root-4447",
