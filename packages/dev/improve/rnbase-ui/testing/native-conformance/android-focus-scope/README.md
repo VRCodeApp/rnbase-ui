@@ -141,3 +141,16 @@ Run the Gradle replay above with `--tests '*ComboboxSpaceTest'`. It dispatches k
 Menu and Select return focus to the filter when the open trigger receives an arrow or a printable character. The Android hardware scope registers the active trigger and sends an accepted character to the stock editor through its input connection. The editor replaces the current selection and applies its length limit. The registration ignores stale trigger tags and preserves an ongoing composition or focus that moved to a third control.
 
 `FilterTriggerKeyTest` compares the change events from typing `b` directly in a mounted Android editor with those from typing it on the trigger. Both paths produce the single-character value `b`. Robolectric and the stock RN text watcher report that same value twice with successive event counts. The renderer replays both events on the registered editor and verifies that only Beta remains. It also verifies that ArrowDown highlights Alpha. The tests cover Android API 35 in the JVM and the packed renderer. Installed keyboard delivery and iOS text transfer remain open.
+
+## Tab dismissal from a highlighted popup list
+
+The shared Base UI declarations at lines 974 and 988 of `packages/react/test/popupListConformanceTests.tsx` open each list, move the highlight, and press Tab or Shift+Tab. The packed renderer runs the original close, focus and selection assertions for Menu, Select and Combobox. Its ordinary Jest run uses the six routes in `popup-list-tab-routes.json`.
+
+For a live exchange, create an empty directory with `open`, `key`, `command` and `final` subdirectories. Set `RNBASE_LIST_TAB_EXCHANGE` to its absolute path for the renderer runs. Use the same packed archive for the renderer and the Gradle command above.
+
+1. Run `popup-list-tab.native.test.tsx` with `RNBASE_LIST_TAB_PHASE=open` to write the mounted hosts, registrations and current focus.
+2. Run the Gradle test with `-PlistTabExchange="$RNBASE_LIST_TAB_EXCHANGE" --tests '*PopupListTabTest' --rerun-tasks`. The API 35 Activity mounts the host hierarchy and dispatches both key phases through Android’s window input path.
+3. Run the renderer with `RNBASE_LIST_TAB_PHASE=command`. It checks the emitted event and writes the four focus commands issued by Menu and Select. Combobox uses ordinary Android traversal.
+4. Repeat the Gradle test to execute the commands on their registered trigger scopes. Run the renderer again with `RNBASE_LIST_TAB_PHASE` unset to verify every observed destination against the original assertion.
+
+The Android fixture projects the app-hosted portal and places its controls in a column using the renderer's ordering and sizes. It assigns no next-focus IDs. Its commands run while the source row is mounted. Native commit ordering during removal, a separate modal window, iOS traversal and installed Fabric hardware input remain open.

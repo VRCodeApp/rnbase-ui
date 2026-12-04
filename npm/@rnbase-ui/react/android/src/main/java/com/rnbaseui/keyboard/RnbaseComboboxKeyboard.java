@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import com.facebook.react.uimanager.ReactAccessibilityDelegate.Role;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -82,16 +83,24 @@ final class RnbaseComboboxKeyboard {
     for (View next = finder.findNextFocus(popup, null, direction);
         next != null && visited.add(next);
         next = finder.findNextFocus(popup, next, direction)) {
-      if (next != popup && next.isFocusable() && next.isEnabled() && next.isShown()) return next;
+      if (eligibleControl(popup, next)) return next;
     }
     // FocusFinder can stop at a disabled native child. Keep searching the mounted group.
     ArrayList<View> candidates = new ArrayList<>();
     popup.addFocusables(candidates, View.FOCUS_FORWARD, View.FOCUSABLES_ALL);
     if (direction == View.FOCUS_BACKWARD) Collections.reverse(candidates);
     for (View next : candidates) {
-      if (next != popup && next.isFocusable() && next.isEnabled() && next.isShown()) return next;
+      if (eligibleControl(popup, next)) return next;
     }
     return null;
+  }
+
+  private static boolean eligibleControl(ViewGroup popup, View view) {
+    // Stock RN makes accessible virtual options focusable on Android. The editor
+    // owns their keyboard highlight. Other controls inside the popup still take Tab.
+    Object role = view.getTag(com.facebook.react.R.id.role);
+    return view != popup && role != Role.OPTION && role != Role.LIST
+        && view.isFocusable() && view.isEnabled() && view.isShown();
   }
 
   private static boolean inside(ViewGroup parent, View child) {

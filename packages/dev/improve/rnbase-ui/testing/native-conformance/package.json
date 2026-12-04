@@ -51,6 +51,7 @@
     "#menu-keyboard-source": "./menu-keyboard-source.cjs",
     "#menu-tab-cases": "./device/menu-tab/cases.json",
     "#menu-transition-cases": "./menu-transition-cases.cjs",
+    "#popup-list-tab-routes": "./android-focus-scope/popup-list-tab-routes.json",
     "#navigation-menu-tab-routes": "./navigation-menu-tab-routes.json",
     "#number-field-source": "./number-field-source.cjs",
     "#number-field-autofill-events": "./android-number-field-autofill/autofill-events.json",

@@ -1,0 +1,62 @@
+{
+  "Combobox-back": {
+    "source": "trigger",
+    "focus": "before"
+  },
+  "Combobox-forward": {
+    "source": "trigger",
+    "focus": "after"
+  },
+  "Menu-back": {
+    "source": "menuitem[1]",
+    "key": {
+      "shiftKey": true,
+      "menuTabTarget": "trigger",
+      "ctrlKey": false,
+      "repeat": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Tab"
+    },
+    "focus": "trigger"
+  },
+  "Menu-forward": {
+    "source": "menuitem[1]",
+    "key": {
+      "shiftKey": false,
+      "menuTabTarget": "after",
+      "ctrlKey": false,
+      "repeat": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Tab"
+    },
+    "focus": "after"
+  },
+  "Select-back": {
+    "source": "option[1]",
+    "key": {
+      "shiftKey": true,
+      "menuTabTarget": "trigger",
+      "ctrlKey": false,
+      "repeat": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Tab"
+    },
+    "focus": "trigger"
+  },
+  "Select-forward": {
+    "source": "option[1]",
+    "key": {
+      "shiftKey": false,
+      "menuTabTarget": "after",
+      "ctrlKey": false,
+      "repeat": false,
+      "metaKey": false,
+      "altKey": false,
+      "key": "Tab"
+    },
+    "focus": "after"
+  }
+}

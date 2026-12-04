@@ -96,6 +96,7 @@ function focusedPopupListHost(listRefs, required = true) {
   const focused = latestFocusedHost(
     candidates,
     (node) => listRefs.get(node.props.testID) ?? hostInstance(node),
+    listRefs.focusCalls,
   );
   if (!focused && required) throw new Error("No native popup list host received focus");
   return focused;
@@ -325,6 +326,7 @@ async function render(
     strict,
     selectFixture,
     listRefs,
+    pressListTab,
     focusPropsFixture,
     pressEditorSpace,
     pressFilterKeys,
@@ -407,6 +409,8 @@ async function render(
         });
       },
       async keyboard(sequence) {
+        if (pressListTab && (sequence === "{Tab}" || sequence === "{Shift>}{Tab}{/Shift}"))
+          return pressListTab(focusedPopupListHost(listRefs), sequence !== "{Tab}");
         if (pressFilterKeys) return pressFilterKeys(sequence);
         if (listRefs && sequence.length === 1)
           return pressPopupListKey(listRefs, sequence, pressEditorSpace);
@@ -1131,6 +1135,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
   const selected = new Set(mappings.map(({ helperTitle }) => helperTitle));
   const clock = retainedCloseClock(helper);
   const listRefs = helper === "popupListConformanceTests" ? new Map() : undefined;
+  if (listRefs) listRefs.focusCalls = components.listFocusCalls;
   const focusPropsFixture = helper === "popupFocusPropsTests" ? { current: null } : undefined;
   const bindings = {
     React,
@@ -1189,6 +1194,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
         pressFilterKeys: components.pressFilterKeys,
         focusPropsFixture,
         listRefs,
+        pressListTab: components.pressListTab,
       });
     },
     REASONS,

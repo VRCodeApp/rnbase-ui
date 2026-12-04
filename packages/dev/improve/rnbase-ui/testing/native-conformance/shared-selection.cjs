@@ -68,6 +68,9 @@ const newPopupEntryParts = new Set(["PreviewCard", "Select", "Tooltip"]);
 const popupCompletionFile = "shared-popup-completion.native.test.tsx";
 const popupCompletionControls = {};
 const nativeContracts = {
+  "popup-list-tab.native.test.tsx": {
+    "honors Select item, popup and root cancellation before moving Tab focus": 1,
+  },
   [popupCompletionFile]: popupCompletionControls,
   "shared-list-pointer-fabric.native.test.tsx": {
     "preserves a Menu highlight when Fabric delivers another item's child as the leave destination": 1,
@@ -442,6 +445,19 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     nativeFile: "shared-list.native.test.tsx",
   };
   addCases(registration, "Popup list conformance › pointer", ["does not activate a disabled item"]);
+  addCases(
+    {
+      ...registration,
+      nativeFile: "popup-list-tab.native.test.tsx",
+      remaining:
+        "A mounted Android Activity replays Tab and Shift+Tab against the renderer’s registered hosts. The original checks popup closure, focus and selection. Installed Fabric keyboard delivery, iOS traversal and browser focus guards remain open.",
+    },
+    "Popup list conformance › dismissal",
+    [
+      "closes on Tab without committing, and moves focus past the trigger",
+      "closes on Shift+Tab without committing, and moves focus to the element before the popup",
+    ],
+  );
   addCases(
     {
       ...registration,

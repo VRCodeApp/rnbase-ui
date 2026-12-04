@@ -4,6 +4,8 @@ import type { ComponentRef, ReactElement, RefCallback } from "react";
 import type { TextInput } from "react-native";
 
 type Node = ReturnType<typeof screen.getByTestId>;
+export const mockListTabCommand: jest.Mock;
+export function acceptListTabFocus(host: object): void;
 export const mockCommitFilterKey: jest.Mock;
 export function filterFocusCalls(
   host: ComponentRef<typeof Menu.Trigger>,
