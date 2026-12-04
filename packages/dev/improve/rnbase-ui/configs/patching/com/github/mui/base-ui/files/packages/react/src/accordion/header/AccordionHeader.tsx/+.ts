@@ -3,7 +3,7 @@ import { definePatch, editStatements } from "#patch";
 export default definePatch({
   native(root) {
     return editStatements(root, (module) => {
-      module.after("import from react", 'import { Text } from "react-native";');
+      module.after("import from react", 'import { Platform, Text } from "react-native";');
       module.before(
         "export const AccordionHeader",
         `function hasLayoutChild(children: React.ReactNode): boolean {
@@ -21,7 +21,10 @@ export default definePatch({
   const element = useRenderElement(group ? "div" : "h3", componentProps, {
     state,
     ref: forwardedRef,
-    props: group ? { role: "heading", ...elementProps } : elementProps,
+    // On Android, "accessible" also makes a View a keyboard focus stop.
+    props: group
+      ? { role: "heading", accessible: Platform.OS !== "android", importantForAccessibility: "yes", ...elementProps }
+      : elementProps,
     stateAttributesMapping: accordionStateAttributesMapping,
   });`,
       );
