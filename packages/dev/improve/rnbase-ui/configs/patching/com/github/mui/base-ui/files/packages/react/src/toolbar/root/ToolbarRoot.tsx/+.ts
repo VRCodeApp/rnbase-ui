@@ -44,8 +44,6 @@ const toolbarFocus = React.useMemo(() => {
         state={state}
         refs={[forwardedRef]}
         props={[defaultProps, elementProps, { toolbarFocus }]}
-        highlightedIndex={hasNativeToolbarFocus ? highlightedIndex : undefined}
-        onHighlightedIndexChange={hasNativeToolbarFocus ? setHighlightedIndex : undefined}
         disabledIndices={disabledIndices}
         loopFocus={loopFocus}
         onMapChange={setItemMap}
