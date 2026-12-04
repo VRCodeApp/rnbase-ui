@@ -1,0 +1,27 @@
+import React from "react";
+import { NativeModules, TextInput, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Field } from "@rnbase-ui/react/field";
+import { Form } from "@rnbase-ui/react/form";
+
+const box = { padding: 6, minHeight: 40, borderWidth: 1, margin: 2 };
+function record(event, value) { console.log("FORM_SELECTION " + JSON.stringify({ event, value })); }
+export default function App() {
+  React.useEffect(() => {
+    record("ready", { fabric: !!global.nativeFabricUIManager, hermes: !!global.HermesInternal,
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  return <View style={{paddingHorizontal: 14, paddingTop: 48}}>
+    <Form onFormSubmit={v => record("submit", v)}>
+      <Field.Root name="custom" validate={value => value === "7" ? null : "Custom error"}>
+        <Field.Control testID="number" style={box} defaultValue="A😀BC" autoCapitalize="none" autoCorrect={false}
+          onValueChange={v => record("custom", v)} />
+      </Field.Root>
+      <Field.Root name="native">
+        <Field.Control testID="required" style={box} required autoCorrect={false} onValueChange={v => record("required", v)} />
+      </Field.Root>
+      <Button testID="submit" type="submit" style={box}>Submit</Button>
+    </Form>
+    <TextInput testID="outside" style={box} accessibilityLabel="Outside" />
+  </View>;
+}

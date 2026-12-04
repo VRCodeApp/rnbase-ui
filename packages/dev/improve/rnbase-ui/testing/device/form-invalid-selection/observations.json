@@ -1,0 +1,327 @@
+{
+  "baseline": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "trials": [
+      {
+        "phase": "invalid",
+        "editors": {
+          "number": {
+            "kind": "RCTUITextField",
+            "focused": true,
+            "text": "A😀BC",
+            "selection": [5, 5]
+          },
+          "required": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          },
+          "outside": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          }
+        },
+        "events": []
+      },
+      {
+        "phase": "replacement",
+        "editors": {
+          "number": {
+            "kind": "RCTUITextField",
+            "focused": true,
+            "text": "A😀BC7",
+            "selection": [6, 6]
+          },
+          "required": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          },
+          "outside": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          }
+        },
+        "events": [
+          {
+            "event": "custom",
+            "value": "A😀BC7"
+          }
+        ]
+      },
+      {
+        "phase": "next-invalid",
+        "editors": {
+          "number": {
+            "kind": "RCTUITextField",
+            "focused": true,
+            "text": "A😀BC7",
+            "selection": [6, 6]
+          },
+          "required": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          },
+          "outside": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          }
+        },
+        "events": [
+          {
+            "event": "custom",
+            "value": "A😀BC7"
+          }
+        ]
+      },
+      {
+        "phase": "accepted",
+        "editors": {
+          "number": {
+            "kind": "RCTUITextField",
+            "focused": true,
+            "text": "A😀BC78",
+            "selection": [7, 7]
+          },
+          "required": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          },
+          "outside": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          }
+        },
+        "events": [
+          {
+            "event": "custom",
+            "value": "A😀BC7"
+          },
+          {
+            "event": "custom",
+            "value": "A😀BC78"
+          }
+        ]
+      }
+    ],
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "d2b3d5e00fad7a72456c27a51c69081b5c6fdbb0c323b77941f7ea7728f45236",
+      "mapSha256": "16d193dc270f4cf23d3a67e18e3dbe3f0029d050800f05783b82a18f96d5b1bc",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "f807dd5dbc58d3e958a9cb95079bc364ddaa1ae7db94f03e6cd296f4b2d6abb6",
+          "verifiedRegularFiles": 7563,
+          "metroMatchedNativeModules": 80
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 22
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    }
+  },
+  "candidate": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "trials": [
+      {
+        "phase": "invalid",
+        "editors": {
+          "number": {
+            "kind": "RCTUITextField",
+            "focused": true,
+            "text": "A😀BC",
+            "selection": [0, 5]
+          },
+          "required": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          },
+          "outside": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          }
+        },
+        "events": []
+      },
+      {
+        "phase": "replacement",
+        "editors": {
+          "number": {
+            "kind": "RCTUITextField",
+            "focused": true,
+            "text": "7",
+            "selection": [1, 1]
+          },
+          "required": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          },
+          "outside": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          }
+        },
+        "events": [
+          {
+            "event": "custom",
+            "value": "7"
+          }
+        ]
+      },
+      {
+        "phase": "next-invalid",
+        "editors": {
+          "number": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "7",
+            "selection": [1, 1]
+          },
+          "required": {
+            "kind": "RCTUITextField",
+            "focused": true,
+            "text": "",
+            "selection": [0, 0]
+          },
+          "outside": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          }
+        },
+        "events": [
+          {
+            "event": "custom",
+            "value": "7"
+          }
+        ]
+      },
+      {
+        "phase": "accepted",
+        "editors": {
+          "number": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "7",
+            "selection": [1, 1]
+          },
+          "required": {
+            "kind": "RCTUITextField",
+            "focused": true,
+            "text": "8",
+            "selection": [1, 1]
+          },
+          "outside": {
+            "kind": "RCTUITextField",
+            "focused": false,
+            "text": "",
+            "selection": [0, 0]
+          }
+        },
+        "events": [
+          {
+            "event": "custom",
+            "value": "7"
+          },
+          {
+            "event": "required",
+            "value": "8"
+          },
+          {
+            "event": "submit",
+            "value": {
+              "custom": "7",
+              "native": "8"
+            }
+          }
+        ]
+      }
+    ],
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "d2b3d5e00fad7a72456c27a51c69081b5c6fdbb0c323b77941f7ea7728f45236",
+      "mapSha256": "21ba16db4178d9e44a29b975dd7243d4ad12286c321650bb6c727ed0a85a12fa",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "7beae99b82b866c3416c1396aa88de5acaf6f879dc00bc4fa7a246effaf5e705",
+          "verifiedRegularFiles": 7563,
+          "metroMatchedNativeModules": 80
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 22
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    }
+  }
+}
