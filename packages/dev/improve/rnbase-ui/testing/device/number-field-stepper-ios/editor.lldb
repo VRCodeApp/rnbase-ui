@@ -1,0 +1,6 @@
+thread select 1
+expression -l objc++ -- @import UIKit;
+expression -l objc++ -- UIWindow *$window = nil; for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) { if ([scene isKindOfClass:UIWindowScene.class] && [(UIWindowScene *)scene keyWindow]) { $window = [(UIWindowScene *)scene keyWindow]; break; } }
+expression -l objc++ -- UITextField *$editor = nil; NSMutableArray *$queue = [NSMutableArray arrayWithObject:$window]; while ($queue.count) { UIView *v = $queue.lastObject; [$queue removeLastObject]; if ([v isKindOfClass:UITextField.class]) { UIView *host=v; while (host && ![host.accessibilityIdentifier isEqualToString:@"number"]) host=host.superview; if (host) { $editor=(UITextField *)v; break; } } [$queue addObjectsFromArray:v.subviews]; }
+expression -l objc++ -O -- [NSString stringWithFormat:@"FIELD|%@|%d|%@|%ld|%ld", $editor ? NSStringFromClass($editor.class) : @"missing", (int)$editor.isFirstResponder, $editor.text ?: @"", $editor.selectedTextRange ? (long)[$editor offsetFromPosition:$editor.beginningOfDocument toPosition:$editor.selectedTextRange.start] : -1L, $editor.selectedTextRange ? (long)[$editor offsetFromPosition:$editor.beginningOfDocument toPosition:$editor.selectedTextRange.end] : -1L]
+process detach

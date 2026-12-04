@@ -1,0 +1,195 @@
+{
+  "ready": {
+    "name": "decimal",
+    "event": "ready",
+    "hermes": true,
+    "fabric": true,
+    "formatToParts": "undefined",
+    "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+  },
+  "simulator": "iPhone 17e, iOS 27.2",
+  "fabric": true,
+  "fixtureSha256": "056c729ae1b2852db9bf51f2d3644208317224006090b050200d448a2892178e",
+  "bundleSha256": "13f403e8df523327b864a9d713e256e3650b56c7320709937acfecf78b18cd56",
+  "mapSha256": "4d9ac891ad09f333afcf1af4aa807f50be7a55e7dfa0d82cc59d53bdc661ea79",
+  "packages": {
+    "react": {
+      "archiveSha256": "bf8088bf4642b296a4a672dd66f2d9c992be14e9c7ed5ae4addec792ab196049",
+      "verifiedRegularFiles": 7559,
+      "metroMatchedNativeModules": 84,
+      "publicNativeExports": {
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js",
+        "@rnbase-ui/react/number-field": "dist/native/@exports/number-field/index.js",
+        "@rnbase-ui/react/button": "dist/native/@exports/button/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 24,
+      "publicNativeExports": {
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/formatNumber": "dist/native/formatNumber.js",
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/useValueAsRef": "dist/native/useValueAsRef.js",
+        "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+        "@rnbase-ui/utils/owner": "dist/native/owner.js",
+        "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js",
+        "@rnbase-ui/utils/hydration": "dist/native/hydration.js"
+      }
+    }
+  },
+  "trials": [
+    {
+      "name": "decimal",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "12.3",
+        "selection": [1, 4]
+      },
+      "keys": [
+        {
+          "usage": 55,
+          "editor": {
+            "editor": "RCTUITextField",
+            "focused": true,
+            "text": "1.",
+            "selection": [2, 2]
+          },
+          "events": [
+            {
+              "name": "decimal",
+              "event": "keypress",
+              "key": "."
+            },
+            {
+              "name": "decimal",
+              "event": "change",
+              "value": 1,
+              "reason": "input-change"
+            },
+            {
+              "name": "decimal",
+              "event": "text",
+              "text": "1."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "backspace",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "12,34\u00a0\u20ac",
+        "selection": [7, 7]
+      },
+      "keys": [
+        {
+          "usage": 42,
+          "editor": {
+            "editor": "RCTUITextField",
+            "focused": true,
+            "text": "12,34\u00a0",
+            "selection": [6, 6]
+          },
+          "events": [
+            {
+              "name": "backspace",
+              "event": "keypress",
+              "key": "Backspace"
+            },
+            {
+              "name": "backspace",
+              "event": "change",
+              "value": 12.34,
+              "reason": "input-change"
+            },
+            {
+              "name": "backspace",
+              "event": "text",
+              "text": "12,34\u00a0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "negative",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "",
+        "selection": [0, 0]
+      },
+      "keys": [
+        {
+          "usage": 45,
+          "editor": {
+            "editor": "RCTUITextField",
+            "focused": true,
+            "text": "-",
+            "selection": [1, 1]
+          },
+          "events": [
+            {
+              "name": "negative",
+              "event": "keypress",
+              "key": "-"
+            },
+            {
+              "name": "negative",
+              "event": "text",
+              "text": "-"
+            }
+          ]
+        },
+        {
+          "usage": 30,
+          "editor": {
+            "editor": "RCTUITextField",
+            "focused": true,
+            "text": "-1",
+            "selection": [2, 2]
+          },
+          "events": [
+            {
+              "name": "negative",
+              "event": "keypress",
+              "key": "1"
+            },
+            {
+              "name": "negative",
+              "event": "change",
+              "value": -1,
+              "reason": "input-change"
+            },
+            {
+              "name": "negative",
+              "event": "text",
+              "text": "-1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  }
+}

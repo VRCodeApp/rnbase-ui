@@ -2245,26 +2245,11 @@ const behaviorResiduals = [
       "<NumberField.ScrubArea /> › pointerdown guards › keeps a selection the consumer sets in onFocus when a mouse press focuses the input",
       "Checks command order and a delivered focus event. Physical focus and caret behavior remain unverified.",
     ],
-    ...["accepts a digit from every supported numeral system", "rejects non-digit characters"].map(
-      (title) => [
-        "utils/parse.test.ts",
-        "NumberField parse › isNumeralChar › " + title,
-        "Checks each original vector through the public TextInput's numeric result. The private classifier's direct return value lies outside that interface.",
-      ],
-    ),
   ].map(([path, title, remaining]) => ({ file: "src/number-field/" + path, title, remaining })),
   ...[
     [
-      "typing behavior (parseable changes) › allows typing a decimal while replacing a selection",
-      "Checks the edit for the original selection and decimal character at the TextInput boundary. Physical selection replacement remains unverified.",
-    ],
-    [
-      "typing behavior (parseable changes) › allows backspace to remove trailing currency symbol that follows a locale literal",
-      "Checks the exact locale text after Backspace and its change callback before blur. Physical keyboard deletion remains unverified.",
-    ],
-    [
       "prop: readOnly › keeps focus state in sync on a readOnly field",
-      "Checks NumberField state after focus and blur are delivered to the non-editable host. RNTL filters those events and device focus delivery remains unverified.",
+      "The renderer checks NumberField state after focus and blur are delivered. On iPhone the stock read-only UITextField remained unfocused after a tap and Command+A.",
     ],
     [
       "should allow navigation keys and not prevent their default behavior",
@@ -2339,23 +2324,11 @@ const behaviorResiduals = [
     ],
     [
       "integration: exotic inputs and IME › pastes %s numerals through the input contract",
-      "Checks the original text while focused and all four parsed results. React Native supplies input-change without clipboard provenance.",
-    ],
-    [
-      "pasting › should allow pasting a valid number",
-      "Checks acceptance at the TextInput edit boundary. Physical clipboard delivery needs device verification.",
-    ],
-    [
-      "pasting › should not allow pasting an invalid number",
-      "Checks rejection at the TextInput edit boundary and on blur. Physical clipboard delivery needs device verification.",
-    ],
-    [
-      "pasting at the caret › ignores a paste that does not parse to a number",
-      "Checks invalid replacement text through the native edit event. Physical selection and clipboard delivery need device verification.",
+      "Four iPhone system pastes kept the original numerals while focused and parsed to 123 once each. The stock change event reported input-change for every paste. The upstream callback expects input-paste.",
     ],
     [
       "pasting at the caret › does not paste into a readOnly field",
-      "Checks editability and rejected paste in the native renderer. Physical focus and clipboard interactions with the read-only TextInput need device verification.",
+      "On iPhone a paste left the read-only editor at 1 with no change callback. The stock read-only UITextField did not acquire focus or select the text.",
     ],
   ].map(([title, remaining]) => ({
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
@@ -2423,13 +2396,6 @@ const behaviorResiduals = [
     title: "<NumberField /> › Form › focuses the input when the field receives an error from Form",
     remaining:
       "The TextInput focus command is observed. Physical focus after a server error needs device verification.",
-  },
-  {
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    title:
-      "<NumberField /> › prop: allowOutOfRange › allows typing a negative value via keyboard when min is 0",
-    remaining:
-      "The native text edit accepts a minus sign and a negative value. Physical keyboard entry is unverified.",
   },
   ...[
     [

@@ -1,0 +1,31 @@
+import React from "react";
+import { NativeModules, View } from "react-native";
+import { NumberField } from "@rnbase-ui/react/number-field";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const scenarios = [
+  ["decimal", { locale: "en-US", defaultValue: 12.3 }],
+  ["backspace", { locale: "de-DE", defaultValue: 12.34,
+    format: { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 } }],
+  ["negative", { min: 0, allowOutOfRange: true }],
+];
+const box = { padding: 10, borderWidth: 1, minHeight: 50, margin: 8 };
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  const [name, props] = scenarios[index];
+  const log = (event, details) => console.log("INPUT_KEY " + JSON.stringify({ name, event, ...details }));
+  React.useEffect(() => {
+    log("ready", { hermes: !!global.HermesInternal, fabric: !!global.nativeFabricUIManager,
+      formatToParts: typeof Intl.NumberFormat.prototype.formatToParts,
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, [index]);
+  return <PortalHost><View style={{paddingTop: 70}}>
+    <NumberField.Root key={name} {...props} onValueChange={(value, details) => log("change", { value, reason: details.reason })}>
+      <NumberField.Input testID="number" style={box} onChangeText={text => log("text", {text})}
+        onKeyPress={event => log("keypress", {key: event.nativeEvent.key})}/>
+    </NumberField.Root>
+    <Button testID="next" onClick={() => setIndex((index + 1) % scenarios.length)} style={box}>Next case</Button>
+  </View></PortalHost>;
+}

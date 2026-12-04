@@ -163,6 +163,12 @@ function numberParseEdits(source, file, wanted) {
   );
   for (const test of tests) {
     if (isCallOf(test.expression, "it.skipIf")) edits.push(replace(test.expression, "it"));
+    // Run the pinned private predicate assertion alongside the mounted input check for each digit.
+    for (const assertion of findAll(test.arguments[1], ts.isExpressionStatement)) {
+      if (findAll(assertion, (node) => isCallOf(node, "isNumeralChar")).length) {
+        edits.push([assertion.getStart(), assertion.getStart(), assertion.getText() + "\n"]);
+      }
+    }
   }
   if (arabic) {
     const callback = arabic.arguments[1];

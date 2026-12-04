@@ -45,6 +45,51 @@ def verify_stepper(data):
     assert values(trials["edit-number"], "change") == [None, 2, 23]
 
 
+def verify_edits(stepper):
+    for file, fixture in (("paste", "Paste"), ("keyboard", "Keyboard")):
+        receipt = json.loads((HERE / (file + ".json")).read_text())
+        assert receipt["fixtureSha256"] == hashlib.sha256((HERE / (fixture + ".jsx.template")).read_bytes()).hexdigest()
+        assert receipt["ready"]["hermes"] and receipt["ready"]["fabric"]
+        for name in ("react", "utils"):
+            assert receipt["packages"][name]["archiveSha256"] == stepper["packages"][name]["archiveSha256"]
+        assert receipt["restoredSha256"] == stepper["restoredSha256"]
+        if file == "paste":
+            expected = [
+                ("valid", "123", "", "123", "123", [123]),
+                ("invalid", "abc", "", "", "", []),
+                ("selected", "abc", "1", "1", "1", []),
+                ("read-only", "9", "1", "1", "1", []),
+                *[(name, text, "0", text, "123", [123]) for name, text in
+                  (("Persian", "۱۲۳"), ("Arabic-Indic", "١٢٣"), ("fullwidth", "１２３"), ("Han", "一二三"))],
+            ]
+            for row, (name, clip, initial, pasted, blurred, numbers) in zip(receipt["trials"], expected, strict=True):
+                assert row["name"] == name and row["clipboard"] == clip
+                assert all(row[phase]["editor"] == "RCTUITextField" for phase in ("before", "after", "blur"))
+                editable = name != "read-only"
+                assert row["before"]["focused"] == row["after"]["focused"] == editable
+                assert row["before"]["selection"] == [0 if editable else 1, len(initial)]
+                assert [row[phase]["text"] for phase in ("before", "after", "blur")] == [initial, pasted, blurred]
+                assert not row["blur"]["focused"]
+                assert values(row["events"], "change") == numbers
+                assert all(e["reason"] == "input-change" for e in row["events"] if e["event"] == "change")
+        else:
+            expected = [
+                ("decimal", "12.3", [1, 4], [(55, ".", "1.", [1])]),
+                ("backspace", "12,34\u00a0€", [7, 7], [(42, "Backspace", "12,34\u00a0", [12.34])]),
+                ("negative", "", [0, 0], [(45, "-", "-", []), (30, "1", "-1", [-1])]),
+            ]
+            for row, (name, initial, selection, edits) in zip(receipt["trials"], expected, strict=True):
+                assert row["name"] == name and row["before"]["text"] == initial
+                assert row["before"]["focused"] and row["before"]["selection"] == selection
+                for key, (usage, pressed, text, numbers) in zip(row["keys"], edits, strict=True):
+                    assert key["usage"] == usage and key["editor"]["text"] == text
+                    assert key["editor"]["focused"] and key["editor"]["selection"] == [len(text), len(text)]
+                    assert [e["key"] for e in key["events"] if e["event"] == "keypress"] == [pressed]
+                    assert values(key["events"], "change") == numbers
+
+
 if __name__ == "__main__":
-    verify_stepper(json.loads((HERE / "stepper.json").read_text()))
-    print("Verified the Hermes editing regression, both held directions, veto, and fresh tap.")
+    data = json.loads((HERE / "stepper.json").read_text())
+    verify_stepper(data)
+    verify_edits(data["repair"])
+    print("Verified the Hermes regression, touch steps, eight system pastes and three keyboard trials.")

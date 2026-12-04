@@ -1,0 +1,352 @@
+{
+  "ready": {
+    "name": "valid",
+    "event": "ready",
+    "fabric": true,
+    "hermes": true,
+    "formatToParts": "undefined",
+    "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+  },
+  "simulator": "iPhone 17e, iOS 27.2",
+  "fabric": true,
+  "fixtureSha256": "f0ed0a23d507cfa60a2d7bbd6d549bace841bd4215b8680e2c1159543f5017cc",
+  "bundleSha256": "651cb11f2cce1fb0891586a4aa8a10e076af475c6a6b727239086b526d701949",
+  "mapSha256": "5de2df189da314d4686d555d8f66f367863a9811e0ed76a5a61d90603d366f3c",
+  "packages": {
+    "react": {
+      "archiveSha256": "bf8088bf4642b296a4a672dd66f2d9c992be14e9c7ed5ae4addec792ab196049",
+      "verifiedRegularFiles": 7559,
+      "metroMatchedNativeModules": 84,
+      "publicNativeExports": {
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js",
+        "@rnbase-ui/react/number-field": "dist/native/@exports/number-field/index.js",
+        "@rnbase-ui/react/button": "dist/native/@exports/button/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 24,
+      "publicNativeExports": {
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/formatNumber": "dist/native/formatNumber.js",
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/useValueAsRef": "dist/native/useValueAsRef.js",
+        "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+        "@rnbase-ui/utils/owner": "dist/native/owner.js",
+        "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js",
+        "@rnbase-ui/utils/hydration": "dist/native/hydration.js"
+      }
+    }
+  },
+  "trials": [
+    {
+      "name": "valid",
+      "clipboard": "123",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "",
+        "selection": [0, 0]
+      },
+      "after": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "123",
+        "selection": [3, 3]
+      },
+      "blur": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "123",
+        "selection": [3, 3]
+      },
+      "events": [
+        {
+          "name": "valid",
+          "event": "change",
+          "value": 123,
+          "reason": "input-change"
+        },
+        {
+          "name": "valid",
+          "event": "text",
+          "text": "123"
+        },
+        {
+          "name": "valid",
+          "event": "selection",
+          "start": 3,
+          "end": 3
+        }
+      ]
+    },
+    {
+      "name": "invalid",
+      "clipboard": "abc",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "",
+        "selection": [0, 0]
+      },
+      "after": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "",
+        "selection": [0, 0]
+      },
+      "blur": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "",
+        "selection": [0, 0]
+      },
+      "events": [
+        {
+          "name": "invalid",
+          "event": "text",
+          "text": "abc"
+        }
+      ]
+    },
+    {
+      "name": "selected",
+      "clipboard": "abc",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "1",
+        "selection": [0, 1]
+      },
+      "after": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "1",
+        "selection": [1, 1]
+      },
+      "blur": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "1",
+        "selection": [1, 1]
+      },
+      "events": [
+        {
+          "name": "selected",
+          "event": "text",
+          "text": "abc"
+        },
+        {
+          "name": "selected",
+          "event": "selection",
+          "start": 3,
+          "end": 3
+        }
+      ]
+    },
+    {
+      "name": "read-only",
+      "clipboard": "9",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "1",
+        "selection": [1, 1]
+      },
+      "after": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "1",
+        "selection": [1, 1]
+      },
+      "blur": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "1",
+        "selection": [1, 1]
+      },
+      "events": []
+    },
+    {
+      "name": "Persian",
+      "clipboard": "\u06f1\u06f2\u06f3",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "0",
+        "selection": [0, 1]
+      },
+      "after": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "\u06f1\u06f2\u06f3",
+        "selection": [3, 3]
+      },
+      "blur": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "123",
+        "selection": [3, 3]
+      },
+      "events": [
+        {
+          "name": "Persian",
+          "event": "change",
+          "value": 123,
+          "reason": "input-change"
+        },
+        {
+          "name": "Persian",
+          "event": "text",
+          "text": "\u06f1\u06f2\u06f3"
+        },
+        {
+          "name": "Persian",
+          "event": "selection",
+          "start": 3,
+          "end": 3
+        }
+      ]
+    },
+    {
+      "name": "Arabic-Indic",
+      "clipboard": "\u0661\u0662\u0663",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "0",
+        "selection": [0, 1]
+      },
+      "after": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "\u0661\u0662\u0663",
+        "selection": [3, 3]
+      },
+      "blur": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "123",
+        "selection": [3, 3]
+      },
+      "events": [
+        {
+          "name": "Arabic-Indic",
+          "event": "change",
+          "value": 123,
+          "reason": "input-change"
+        },
+        {
+          "name": "Arabic-Indic",
+          "event": "text",
+          "text": "\u0661\u0662\u0663"
+        },
+        {
+          "name": "Arabic-Indic",
+          "event": "selection",
+          "start": 3,
+          "end": 3
+        }
+      ]
+    },
+    {
+      "name": "fullwidth",
+      "clipboard": "\uff11\uff12\uff13",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "0",
+        "selection": [0, 1]
+      },
+      "after": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "\uff11\uff12\uff13",
+        "selection": [3, 3]
+      },
+      "blur": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "123",
+        "selection": [3, 3]
+      },
+      "events": [
+        {
+          "name": "fullwidth",
+          "event": "change",
+          "value": 123,
+          "reason": "input-change"
+        },
+        {
+          "name": "fullwidth",
+          "event": "text",
+          "text": "\uff11\uff12\uff13"
+        },
+        {
+          "name": "fullwidth",
+          "event": "selection",
+          "start": 3,
+          "end": 3
+        }
+      ]
+    },
+    {
+      "name": "Han",
+      "clipboard": "\u4e00\u4e8c\u4e09",
+      "before": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "0",
+        "selection": [0, 1]
+      },
+      "after": {
+        "editor": "RCTUITextField",
+        "focused": true,
+        "text": "\u4e00\u4e8c\u4e09",
+        "selection": [3, 3]
+      },
+      "blur": {
+        "editor": "RCTUITextField",
+        "focused": false,
+        "text": "123",
+        "selection": [3, 3]
+      },
+      "events": [
+        {
+          "name": "Han",
+          "event": "change",
+          "value": 123,
+          "reason": "input-change"
+        },
+        {
+          "name": "Han",
+          "event": "text",
+          "text": "\u4e00\u4e8c\u4e09"
+        },
+        {
+          "name": "Han",
+          "event": "selection",
+          "start": 3,
+          "end": 3
+        }
+      ]
+    }
+  ],
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  }
+}

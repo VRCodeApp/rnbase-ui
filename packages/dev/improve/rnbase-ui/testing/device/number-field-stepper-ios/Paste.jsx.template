@@ -1,0 +1,33 @@
+import React from "react";
+import { NativeModules, TextInput, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { NumberField } from "@rnbase-ui/react/number-field";
+
+const cases = [
+  ["valid", null], ["invalid", null], ["selected", 1], ["read-only", 1],
+  ["Persian", 0], ["Arabic-Indic", 0], ["fullwidth", 0], ["Han", 0],
+];
+const box = { minHeight: 50, borderWidth: 1, marginBottom: 8, padding: 8 };
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  const [name, initial] = cases[index];
+  const record = (event, details) =>
+    console.log("PASTE " + JSON.stringify({ name, event, ...details }));
+  React.useEffect(() => {
+    record("ready", { fabric: !!global.nativeFabricUIManager, hermes: !!global.HermesInternal,
+      formatToParts: typeof Intl.NumberFormat.prototype.formatToParts,
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, [index]);
+  return <PortalHost><View style={{ paddingTop: 70, paddingHorizontal: 20 }}>
+    <NumberField.Root key={name} defaultValue={initial} readOnly={name === "read-only"}
+      onValueChange={(value, details) => record("change", { value, reason: details.reason })}
+      onValueCommitted={(value, details) => record("commit", { value, reason: details.reason })}>
+      <NumberField.Input testID="number" style={box} onChangeText={text => record("text", {text})}
+        onSelectionChange={event => record("selection", event.nativeEvent.selection)} />
+    </NumberField.Root>
+    <TextInput testID="outside" style={box} placeholder="Outside" />
+    <Button testID="next" style={box} onClick={() => setIndex((index + 1) % cases.length)}>Next case</Button>
+  </View></PortalHost>;
+}
