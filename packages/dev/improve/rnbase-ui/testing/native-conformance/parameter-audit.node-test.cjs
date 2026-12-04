@@ -85,3 +85,42 @@ void test("audits exact Slider and Menu parameter rows from the pinned declarati
   assert.equal(repeatedMenu.mappingMismatches, 1);
   assert.equal(repeatedMenu.passed, correct.passed);
 });
+
+void test("opening-order variants must run in their assigned renderer suites", () => {
+  const row = inventory().cases.find(
+    ({ file, title }) =>
+      file.endsWith("/useDismiss.test.tsx") && title.includes("respects opening order"),
+  );
+  assert.ok(row?.nativeFilesByTitle);
+  const suites = new Map();
+  for (const name of row.nativeTitleVariants) {
+    const file = row.nativeFilesByTitle[name] ?? row.nativeFile;
+    if (!suites.has(file)) suites.set(file, []);
+    const parts = name.split(" › ");
+    suites.get(file).push({
+      ancestorTitles: parts.slice(0, -1),
+      title: parts.at(-1),
+      fullName: parts.join(" "),
+      status: "passed",
+    });
+  }
+  function check() {
+    return attachNativeResults(
+      { cases: [structuredClone(row)] },
+      {
+        numPassedTests: 10,
+        numFailedTests: 0,
+        numPendingTests: 0,
+        testResults: [...suites].map(([name, assertionResults]) => ({ name, assertionResults })),
+      },
+    ).jest;
+  }
+  assert.equal(check().mappedRuns, 10);
+  const [fabricFile] = Object.values(row.nativeFilesByTitle);
+  const mouse = suites.get(fabricFile).pop();
+  suites.get(row.nativeFile).push(mouse);
+  const wrongSuite = check();
+  assert.equal(wrongSuite.mappedRuns, 9);
+  assert.equal(wrongSuite.mappingMismatches, 1);
+  assert.equal(wrongSuite.unmatchedTests.length, 1);
+});

@@ -10,10 +10,17 @@ const layerFile = "utility-popup-layer-ownership.native.test.tsx";
 const interactionsFile = "utility-dismiss-interactions.native.test.tsx";
 const strictOwnerTitle =
   "useDismiss › default options › clears the inside marker when the interaction owner unmounts (strict: %s)";
+const standaloneMouseFile = "utility-dismiss-mouse-fabric.native.test.tsx";
 const openingOrderTitle =
   "press ownership across independent non-modal layers › $name layer › $name respects opening order";
 const openingOrderVariants = ["later-opened", "earlier-opened"].flatMap((owner) =>
-  ["intentional mouse click", "sloppy pointerdown", "sloppy touchend", "sloppy touchmove"].map(
+  [
+    "intentional mouse click",
+    "sloppy pointerdown",
+    "sloppy mousedown",
+    "sloppy touchend",
+    "sloppy touchmove",
+  ].map(
     (mode) =>
       "press ownership across independent non-modal layers › " +
       owner +
@@ -353,7 +360,7 @@ const dismissInteractionCases = new Map([
   ],
   [
     openingOrderTitle,
-    "Eight pinned cases run with both source opening orders, stock mouse pointer-down and click phases, exact 6-point touch-end and 12-point touch-move samples, and callback identities. The two compatibility mousedown rows remain browser-only. Physical event delivery remains separate.",
+    "All ten parameter cases run. Both opening orders receive an independently dispatched primary mousedown through an imperative Fabric surface. Pointer, click and touch paths run on the native portal. Stock Android hardware compatibility-event generation and browser event ordering remain separate.",
   ],
 ]);
 
@@ -392,6 +399,11 @@ const behaviorResiduals = [
 
 const nativeContracts = {
   ...focusReplay.nativeContracts,
+  [standaloneMouseFile]: {
+    "standalone Fabric mouse events › honors cancellation, secondary buttons and the intentional phase": 1,
+    "standalone Fabric mouse events › keeps a separate PortalHost outside the mouse dismissal scope": 1,
+    "standalone Fabric mouse events › ignores the paired mouse event through release or cancellation": 1,
+  },
   [interactionsFile]: {
     "public native outside pointer dismissal › honors the Dialog outside phase and consumes a vetoed gesture": 1,
     "public native outside pointer dismissal › honors the Popover outside phase and consumes a vetoed gesture": 1,
@@ -482,6 +494,11 @@ function disposition(file, title) {
         coverageScope: "native-internal",
         exactNativeTitles: true,
         nativeTitleVariants: openingOrderVariants,
+        nativeFilesByTitle: Object.fromEntries(
+          openingOrderVariants
+            .filter((title) => title.includes("sloppy mousedown"))
+            .map((title) => [title, standaloneMouseFile]),
+        ),
         nativeParameterRows: openingOrderVariants.length,
       };
     }

@@ -19,6 +19,7 @@ import { REASONS } from "../../../internals/reasons";
 import {
   dismissNativeKeyboardEscape,
   NativeOverlayContext,
+  registerNativeMouseDocument,
   registerNativeOverlay,
   requestNativeDismiss,
 } from "../portal/NativeOverlayLayer.native";`,
@@ -79,6 +80,14 @@ type NativeDismissProps = UseDismissProps & {
         body.replace(
           "const positionerElement",
           `const { store: parent } = React.useContext(NativeOverlayContext);
+
+const positioner = store.useState("positionerElement");
+const mouseDocument = positioner && typeof positioner.dispatchEvent === "function"
+  ? positioner.ownerDocument : null;
+React.useEffect(() => {
+    if (enabled && open && mouseDocument) return registerNativeMouseDocument(mouseDocument);
+    return undefined;
+  }, [enabled, open, mouseDocument]);
 
 const { escapeKey: escapeBubbles, outsidePress: outsideBubbles } = normalizeProp(bubbles);
 

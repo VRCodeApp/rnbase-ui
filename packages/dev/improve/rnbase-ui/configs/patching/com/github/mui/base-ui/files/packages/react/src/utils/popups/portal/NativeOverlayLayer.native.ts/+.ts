@@ -37,6 +37,88 @@ function getTopLayer() {
   return openLayers.findLast((layer) => !parents.has(layer.store));
 }
 
+// Fabric surfaces with imperative events enabled can dispatch a standalone mouse
+// event. Stock pointer and responder delivery continues through the portal host.
+const mouseScopes = new WeakMap<object, object>();
+
+export function registerNativeMouseScope(view: object | null, scope: object) {
+  if (!view || typeof Reflect.get(view, "dispatchEvent") !== "function") return undefined;
+  mouseScopes.set(view, scope);
+  return () => { mouseScopes.delete(view); };
+}
+
+function mouseScopeOf(node: Node | null) {
+  for (let current = node; current; current = current.parentNode) {
+    const scope = mouseScopes.get(current);
+    if (scope) return scope;
+  }
+  return undefined;
+}
+
+const mouseDocuments = new WeakMap<Document, { listeners: number; remove(): void }>();
+
+export function registerNativeMouseDocument(doc: Document) {
+  let registration = mouseDocuments.get(doc);
+  if (!registration) {
+    const pending = new WeakMap<MouseEvent, Layer>();
+    let pointer: { id: number; target: EventTarget | null } | undefined;
+    type FabricPointer = PointerEvent & { nativeEvent?: PointerEvent };
+    function pointerDown(event: FabricPointer) {
+      const sample = event.nativeEvent ?? event;
+      if (sample.isPrimary !== false && sample.button === 0) {
+        pointer = { id: sample.pointerId, target: event.target };
+      }
+    }
+    function pointerEnd(event: FabricPointer) {
+      if (pointer?.id === (event.nativeEvent ?? event).pointerId) pointer = undefined;
+    }
+    function capture(event: MouseEvent) {
+      if (event.button !== 0 || (pointer && pointer.target === event.target)) return;
+      const layer = getTopLayer();
+      const positioner = layer?.store.select("positionerElement");
+      if (!layer || positioner?.ownerDocument !== doc || layer.outsideMousePhase?.() !== "pointerdown") return;
+      const scope = mouseScopeOf(positioner);
+      if (!scope || event.composedPath().some((node) => mouseScopes.get(node) === scope)) {
+        pending.set(event, layer);
+      }
+    }
+    function bubble(event: MouseEvent) {
+      const layer = pending.get(event);
+      pending.delete(event);
+      if (!layer || layer !== getTopLayer() || event.defaultPrevented) return;
+      for (const node of event.composedPath()) {
+        for (const { store } of layers.values()) {
+          if (node === store.select("anchorElement") || node === store.select("positionerElement")) {
+            dismissNativeOutside(layer.store, event, undefined, store);
+            return;
+          }
+        }
+      }
+      dismissNativeOutside(layer.store, event);
+    }
+    doc.addEventListener("pointerdown", pointerDown, true);
+    doc.addEventListener("pointerup", pointerEnd, true);
+    doc.addEventListener("pointercancel", pointerEnd, true);
+    doc.addEventListener("mousedown", capture, true);
+    doc.addEventListener("mousedown", bubble);
+    registration = { listeners: 0, remove() {
+      doc.removeEventListener("pointerdown", pointerDown, true);
+      doc.removeEventListener("pointerup", pointerEnd, true);
+      doc.removeEventListener("pointercancel", pointerEnd, true);
+      doc.removeEventListener("mousedown", capture, true);
+      doc.removeEventListener("mousedown", bubble);
+    } };
+    mouseDocuments.set(doc, registration);
+  }
+  registration.listeners += 1;
+  return () => {
+    if (--registration.listeners === 0) {
+      registration.remove();
+      mouseDocuments.delete(doc);
+    }
+  };
+}
+
 export function getNativeDismissalLayer(isHosted?: (store: PopupInteractionStore) => boolean) {
   const top = getTopLayer();
   if (!isHosted) {

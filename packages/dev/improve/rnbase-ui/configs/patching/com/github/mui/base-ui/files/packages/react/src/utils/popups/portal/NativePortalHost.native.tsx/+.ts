@@ -39,6 +39,7 @@ import {
   getNativeDismissalStore,
   nativeOverlayDescendantContains,
   nativeOverlayOwnsStore,
+  registerNativeMouseScope,
 } from "./NativeOverlayLayer.native";
 
 const TAP_DISTANCE = 8;
@@ -433,6 +434,14 @@ export const PortalHost = React.forwardRef(function PortalHost(
     () => parentDestination?.attachChild(destination.containsStore),
     [parentDestination, destination],
   );
+  const registerSurface = React.useCallback(
+    (view: React.ComponentRef<typeof View> | null) => registerNativeMouseScope(view, destination),
+    [destination],
+  );
+  const registerUnderlay = React.useCallback((view: React.ComponentRef<typeof View> | null) => {
+    if (Platform.OS === "ios") registerScrollBoundary(view);
+    return registerSurface(view);
+  }, [registerSurface]);
   const entries = React.useSyncExternalStore(destination.subscribe, destination.snapshot);
   const openModal = entries.findLastIndex((entry) => entry.modal);
   const focusScope = React.useRef<NativeOverlayFocusScope>({
@@ -761,7 +770,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
         }}
       >
         <View
-          {...scrollBoundaryProps}
+          collapsable={scrollBoundaryProps?.collapsable}
+          ref={registerUnderlay}
           style={styles.root}
           onFocusCapture={(event: PortalFocusEvent) => {
             destination.notifyAcceptedFocus(event);
@@ -774,7 +784,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
             <NativeAccessibilityBoundary hidden={openModal >= 0}>{children}</NativeAccessibilityBoundary>
           </NativeOverlayFocusContext.Provider>
         </View>
-        <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.surface]}>
+        <View ref={registerSurface} pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.surface]}>
           {entries.map(({ key, node, store }, index) => (
             <View
               key={key}

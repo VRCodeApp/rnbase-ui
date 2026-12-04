@@ -684,12 +684,21 @@ function attachNativeResults(report, results) {
     const suite = byFile.get(row.nativeFile);
     const variants = row.nativeTitleVariants ?? [row.nativeTitle];
     const patterns = row.exactNativeTitles ? [] : variants.map(titlePattern);
-    const titles = (suite?.assertionResults ?? []).filter((test) => {
-      const name = [...test.ancestorTitles, test.title].join(" › ");
-      return row.exactNativeTitles
-        ? variants.includes(name)
-        : patterns.some((pattern) => pattern.test(name));
-    });
+    const filesByTitle = row.nativeFilesByTitle ?? {};
+    if (
+      Object.keys(filesByTitle).some((name) => !row.exactNativeTitles || !variants.includes(name))
+    ) {
+      throw new Error(`Invalid suite override for ${row.file} › ${row.title}`);
+    }
+    const files = new Set([row.nativeFile, ...Object.values(filesByTitle)]);
+    const titles = [...files].flatMap((file) =>
+      (byFile.get(file)?.assertionResults ?? []).filter((test) => {
+        const name = [...test.ancestorTitles, test.title].join(" › ");
+        return row.exactNativeTitles
+          ? variants.includes(name) && (filesByTitle[name] ?? row.nativeFile) === file
+          : patterns.some((pattern) => pattern.test(name));
+      }),
+    );
     for (const test of titles) {
       if (matchedTests.has(test)) duplicateMappings++;
       matchedTests.add(test);
