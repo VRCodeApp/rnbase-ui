@@ -8,6 +8,7 @@
     "#android-editor-hardware-fixture": "./android-editor-hardware-fixture.ts",
     "#anchored-touch-scroll-catalog": "./anchored-touch-scroll-catalog.cjs",
     "#api": "./api.jsx",
+    "#api-fabric": "./api-fabric.jsx",
     "#api-fixture": "./api-fixture.jsx",
     "#api-fixture-source": "./api-fixture-source.cjs",
     "#api-registration": "./api-registration.cjs",

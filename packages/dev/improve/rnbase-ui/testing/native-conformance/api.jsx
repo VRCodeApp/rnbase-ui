@@ -1,6 +1,8 @@
 import * as React from "react";
+import { appendFileSync } from "node:fs";
 import { Image, Pressable, Text, TextInput, View } from "react-native";
 import { act, screen } from "@testing-library/react-native";
+import { closest } from "@rnbase-ui/utils/shadowDom";
 
 const hostByTag = {
   a: Pressable,
@@ -28,8 +30,25 @@ function expectClassTokens(host, present, absent = []) {
   for (const token of absent) expect(tokens).not.toContain(token);
 }
 
+function expectFabricClassTokens(host, present, absent) {
+  expect(host).not.toBeNull();
+  expect(host.nodeType).toBe(1);
+  expect(host.isConnected).toBe(true);
+  for (const token of present) expect(closest(host, `.${token}`)).toBe(host);
+  for (const token of absent) expect(closest(host, `.${token}`)).toBeNull();
+}
+
+function recordClassRoot(type) {
+  const path = process.env.RNBASE_CLASS_CENSUS;
+  if (path) {
+    const test = expect.getState().currentTestName;
+    appendFileSync(path, JSON.stringify({ test, type }) + "\n");
+  }
+}
+
 export function describeNativeConformance(element, options) {
   const { render, refKind, renderTag, button, wrappingAllowed, assertDefaultRef } = options;
+  const fabric = Boolean(process.env.RNBASE_API_FABRIC);
 
   async function mountClassFixture(initialProps) {
     let setProps;
@@ -159,14 +178,17 @@ export function describeNativeConformance(element, options) {
           );
         }
 
-        for (const Target of [Host, StyledWrapper]) {
+        for (const Target of fabric ? [Host] : [Host, StyledWrapper]) {
           let componentToken = initialComponentToken;
           const resolve = jest.fn(() => componentToken);
+          const componentRef = React.createRef();
+          const renderRef = React.createRef();
           function propsFor(renderToken) {
             return {
               ...override,
               className: fromState ? resolve : componentToken,
-              render: <Target className={renderToken} />,
+              ref: componentRef,
+              render: <Target ref={renderRef} className={renderToken} />,
               testID: "test-component",
               style: probeStyle,
             };
@@ -176,30 +198,46 @@ export function describeNativeConformance(element, options) {
             Target === Host
               ? screen.getByTestId("test-component", { includeHiddenElements: true })
               : checkRenderedRoot();
-          expectClassTokens(root(), [initialComponentToken, initialRenderToken]);
-          expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 64, height: 16 });
+          const mountedRef = componentRef.current;
+          function checkTokens(present, absent = []) {
+            if (fabric) {
+              expect(componentRef.current).toBe(mountedRef);
+              expect(renderRef.current).toBe(mountedRef);
+              expectFabricClassTokens(mountedRef, present, absent);
+              return;
+            }
+            expectClassTokens(root(), present, absent);
+            expect(componentRef.current).not.toBeNull();
+            expect(renderRef.current).toBe(componentRef.current);
+          }
+          checkTokens([initialComponentToken, initialRenderToken]);
+          if (fabric) recordClassRoot(mountedRef.tagName);
+          if (!fabric)
+            expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 64, height: 16 });
           if (fromState) expect(resolve).toHaveBeenLastCalledWith(expect.any(Object));
 
           resolve.mockClear();
           componentToken = nextComponentToken;
           await update(propsFor(nextRenderToken));
-          expectClassTokens(
-            root(),
+          checkTokens(
             [nextComponentToken, nextRenderToken],
             [initialComponentToken, initialRenderToken],
           );
-          expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 32, height: 12 });
+          if (!fabric)
+            expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 32, height: 12 });
           if (fromState) expect(resolve).toHaveBeenLastCalledWith(expect.any(Object));
 
           componentToken = undefined;
           await update(propsFor(nextRenderToken));
-          expectClassTokens(root(), [nextRenderToken], [nextComponentToken]);
-          expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 18, height: 12 });
+          checkTokens([nextRenderToken], [nextComponentToken]);
+          if (!fabric)
+            expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 18, height: 12 });
 
           componentToken = nextComponentToken;
           await update(propsFor(undefined));
-          expectClassTokens(root(), [nextComponentToken], [nextRenderToken]);
-          expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 32, height: 8 });
+          checkTokens([nextComponentToken], [nextRenderToken]);
+          if (!fabric)
+            expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 32, height: 8 });
           await unmount();
         }
       }
@@ -263,16 +301,27 @@ export function describeNativeConformance(element, options) {
     if (primary) {
       describe("prop: className", () => {
         it("should apply the className to the root element when passed as a string", async () => {
-          const props = { className: "test-class", testID: "root" };
+          const ref = React.createRef();
+          const props = { className: "test-class", testID: "root", ref };
           const { update, unmount } = await mountClassFixture(props);
           const root = () => screen.getByTestId("root", { includeHiddenElements: true });
-          expectClassTokens(root(), ["test-class"]);
+          const mountedRef = ref.current;
+          function checkTokens(present, absent = []) {
+            if (fabric) {
+              expect(ref.current).toBe(mountedRef);
+              expectFabricClassTokens(mountedRef, present, absent);
+              return;
+            }
+            expectClassTokens(root(), present, absent);
+          }
+          checkTokens(["test-class"]);
+          recordClassRoot(fabric ? mountedRef.tagName : root().type);
 
           await update({ ...props, className: "not-test-class\tsecond-class" });
-          expectClassTokens(root(), ["not-test-class", "second-class"], ["test-class"]);
+          checkTokens(["not-test-class", "second-class"], ["test-class"]);
 
           await update({ ...props, className: undefined });
-          expectClassTokens(root(), [], ["not-test-class", "second-class"]);
+          checkTokens([], ["not-test-class", "second-class"]);
           await unmount();
         });
       });

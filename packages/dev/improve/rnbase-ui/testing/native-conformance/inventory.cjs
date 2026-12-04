@@ -277,15 +277,15 @@ function behaviorRows(file, source) {
 const apiClassNameResiduals = new Map([
   [
     "renderProp:prop: render › should merge the rendering element className with the custom component className",
-    "Both tokens reach the stock React host and drive native style in an explicit consumer, including after replacement and removal. The original classList.contains checks require a DOM class attribute on the stock host.",
+    "The packed Fabric replay checks both tokens with closest(ref, selector) returning the stock render ref. The React props also drive native style in an explicit consumer. The original classList.contains assertions still require the browser stock host's class list.",
   ],
   [
     "renderProp:prop: render › should merge the rendering element resolved className with the custom component className",
-    "The callback receives component state and its result reaches the stock React host alongside the render token, including after replacement and removal. An explicit consumer applies both through native style. The original classList.contains checks require a DOM class attribute on the stock host.",
+    "The stable callback receives component state and the packed Fabric replay checks its resolved token and the render token with closest(ref, selector). An explicit consumer applies both through native style. The original classList.contains assertions still require the browser stock host's class list.",
   ],
   [
     "className:prop: className › should apply the className to the root element when passed as a string",
-    "The default stock React host receives the original token and reflects replacement and removal in its React props. The original toHaveClass check requires a DOM class attribute on the default host.",
+    "The packed Fabric replay checks the original token, replacement, and removal with closest(ref, selector) on the default root. The original toHaveClass assertion still requires the browser default host's class attribute.",
   ],
 ]);
 

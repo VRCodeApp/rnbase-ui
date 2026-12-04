@@ -1,5 +1,7 @@
 # Shared className conformance on React Native
 
+The follow-up Fabric replay checks the same tokens through the public selector on committed refs. [Class selector audit](../shared-class-selectors-ios/README.md)
+
 Base UI `ecd391a1` registers these cases through `describeConformance`, which runs the render cases again with a `div` when the fixture enables a native `button` variant. Both merge cases render a stock element through the `render` prop and query `classList.contains` twice on that element. The standalone case uses `toHaveClass` on the default element. The three tests register no stylesheet and perform no computed-style, rerender, or custom wrapper assertions. [Registration](../../../../../../../repos/com/github/mui/base-ui/packages/react/test/describeConformance.tsx) · [Render assertions](../../../../../../../repos/com/github/mui/base-ui/packages/react/test/conformanceTests/renderProp.tsx#L127) · [Standalone assertion](../../../../../../../repos/com/github/mui/base-ui/packages/react/test/conformanceTests/className.tsx#L21)
 
 | Original title                                                                              | Public primary | Public alternate | Private | Upstream skipped | Native tests |

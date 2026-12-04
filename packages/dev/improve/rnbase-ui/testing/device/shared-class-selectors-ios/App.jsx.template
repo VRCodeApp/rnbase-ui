@@ -1,0 +1,225 @@
+import React from "react";
+import { Image, NativeModules, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Avatar } from "@rnbase-ui/react/avatar";
+import { Button } from "@rnbase-ui/react/button";
+import { Input } from "@rnbase-ui/react/input";
+import { Progress } from "@rnbase-ui/react/progress";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+import { Separator } from "@rnbase-ui/react/separator";
+import { closest } from "@rnbase-ui/utils/shadowDom";
+
+const image =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6SxIAAAAASUVORK5CYII=";
+const subjects = [
+  ["view", <Separator />, View, React.Fragment],
+  ["pressable", <Button />, Pressable, React.Fragment],
+  ["input", <Input />, TextInput, React.Fragment],
+  ["text", <Progress.Label />, Text, Progress.Root],
+  ["image", <Avatar.Image keepMounted src={image} />, Image, Avatar.Root],
+  ["scroll", <ScrollArea.Viewport />, ScrollView, ScrollArea.Root],
+];
+const modes = ["default", "element", "resolved"];
+const defaultClasses = ["test-class", "not-test-class\tsecond-class", undefined];
+const componentClasses = [
+  "component-classname",
+  "not-component-classname",
+  undefined,
+  "not-component-classname",
+];
+const resolvedClasses = [
+  "conditional-component-classname",
+  "not-conditional-component-classname",
+  undefined,
+  "not-conditional-component-classname",
+];
+const renderClasses = [
+  "render-prop-classname",
+  "not-render-prop-classname",
+  "not-render-prop-classname",
+  undefined,
+];
+const tokens = [
+  ...new Set(
+    [
+      ...defaultClasses.slice(0, 1),
+      "not-test-class",
+      "second-class",
+      ...componentClasses,
+      ...resolvedClasses,
+      ...renderClasses,
+      "classname",
+      "missing",
+    ].filter(Boolean),
+  ),
+];
+const style = { width: 18, height: 8, flexGrow: 0, flexShrink: 0, backgroundColor: "#2266aa" };
+
+function record(event, value) {
+  console.log("CLASS_SELECTORS " + JSON.stringify({ event, value }));
+}
+
+function CustomView({ className, recordProps, ...props }) {
+  recordProps(className);
+  return <View {...props} accessibilityLabel="Supplied custom View" />;
+}
+
+function retainRefs(refs) {
+  const callbacks = new Map();
+  return (id) => {
+    if (!callbacks.has(id)) {
+      callbacks.set(id, (ref) => {
+        if (ref) refs.set(id, ref);
+        else refs.delete(id);
+      });
+    }
+    return callbacks.get(id);
+  };
+}
+
+export default function App() {
+  const [phase, setPhase] = React.useState(0);
+  const componentRefs = React.useRef(new Map());
+  const renderedRefs = React.useRef(new Map());
+  const componentRefFor = React.useMemo(() => retainRefs(componentRefs.current), []);
+  const renderRefFor = React.useMemo(() => retainRefs(renderedRefs.current), []);
+  const initialRefs = React.useRef(new Map());
+  const customClasses = React.useRef(new Map());
+  const stateSeen = React.useRef(false);
+  const currentPhase = React.useRef(phase);
+  const resolve = React.useCallback((state) => {
+    stateSeen.current = typeof state === "object" && state !== null;
+    return resolvedClasses[currentPhase.current];
+  }, []);
+  const sibling = React.useRef(null);
+  const bare = React.useRef(null);
+  const callbackRef = React.useRef(null);
+  const elementRef = React.useRef(null);
+
+  React.useEffect(() => {
+    record("ready", {
+      fabric: Boolean(global.nativeFabricUIManager),
+      hermes: Boolean(global.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+
+  function measure() {
+    const rows = [...componentRefs.current].map(([id, host]) => {
+      if (phase === 0) initialRefs.current.set(id, host);
+      return {
+        id,
+        tag: host.tagName,
+        connected: host.isConnected,
+        sameRef: host === initialRefs.current.get(id),
+        fromRender: host === renderedRefs.current.get(id),
+        matches: tokens.filter((token) => closest(host, `.${token}`) === host),
+        none: tokens.filter((token) => closest(host, `.${token}`) === null),
+        classList: typeof host.classList?.contains === "function",
+        className: host.className ?? null,
+        classAttribute: host.getAttribute?.("class") ?? null,
+      };
+    });
+    const defaultHost = componentRefs.current.get("view/default");
+    const probeToken = phase === 0 ? ".test-class" : ".not-test-class";
+    record("phase", {
+      phase,
+      rows,
+      stateSeen: stateSeen.current,
+      bareClassAbsent: closest(bare.current, ".test-class") === null,
+      bareIdMatches: closest(bare.current, "#bare") === bare.current,
+      isSibling: sibling.current?.previousElementSibling === defaultHost,
+      siblingClassAbsent: closest(sibling.current, probeToken) === null,
+      siblingCombinator: closest(sibling.current, `${probeToken} + rn\\:view`) === sibling.current,
+      customJsxRef: elementRef.current === componentRefs.current.get("custom/element"),
+      customCallbackRef: callbackRef.current === componentRefs.current.get("custom/callback"),
+      customClasses: Object.fromEntries(customClasses.current),
+    });
+  }
+
+  const renderCustom = React.useCallback(function renderCustom(props) {
+    return (
+      <CustomView
+        {...props}
+        ref={(host) => {
+          callbackRef.current = host;
+          if (typeof props.ref === "function") return props.ref(host);
+          props.ref.current = host;
+        }}
+        recordProps={(value) => customClasses.current.set("callback", value)}
+      />
+    );
+  }, []);
+
+  return (
+    <View style={{ paddingTop: 65, paddingHorizontal: 12 }}>
+      {subjects.map(([name, element, Host, Parent]) => (
+        <View key={name} style={{ minHeight: 50 }}>
+          <Text>{name}</Text>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", columnGap: 20 }}>
+            {modes.map((mode) => {
+              const id = `${name}/${mode}`;
+              const render =
+                mode === "default" ? undefined : (
+                  <Host ref={renderRefFor(id)} className={renderClasses[phase]} />
+                );
+              return (
+                <Parent key={mode}>
+                  {React.cloneElement(element, {
+                    className:
+                      mode === "default"
+                        ? defaultClasses[phase]
+                        : mode === "resolved"
+                          ? resolve
+                          : componentClasses[phase],
+                    render,
+                    testID: id,
+                    collapsable: false,
+                    style,
+                    ref: componentRefFor(id),
+                  })}
+                  {name === "view" && mode === "default" && (
+                    <View ref={sibling} nativeID="sibling" collapsable={false} />
+                  )}
+                </Parent>
+              );
+            })}
+          </View>
+        </View>
+      ))}
+      <View ref={bare} nativeID="bare" className="test-class" collapsable={false} />
+      <Separator
+        className={componentClasses[phase]}
+        ref={componentRefFor("custom/element")}
+        render={
+          <CustomView
+            ref={elementRef}
+            className={renderClasses[phase]}
+            recordProps={(value) => customClasses.current.set("element", value)}
+          />
+        }
+        testID="custom-element"
+        style={style}
+      />
+      <Separator
+        className={resolve}
+        ref={componentRefFor("custom/callback")}
+        render={renderCustom}
+        testID="custom-callback"
+        style={style}
+      />
+      <Pressable testID="measure" onPress={measure} style={{ padding: 16 }}>
+        <Text>Measure selectors</Text>
+      </Pressable>
+      <Pressable
+        testID="next"
+        onPress={() => {
+          currentPhase.current = phase + 1;
+          setPhase(phase + 1);
+        }}
+        style={{ padding: 16 }}
+      >
+        <Text>Next phase ({phase})</Text>
+      </Pressable>
+    </View>
+  );
+}

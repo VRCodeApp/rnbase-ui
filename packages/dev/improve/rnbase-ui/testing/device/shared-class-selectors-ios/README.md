@@ -1,0 +1,56 @@
+# Class selectors on committed Fabric refs
+
+The three pinned className helpers query the default root once with `toHaveClass`, the literal-plus-render tokens twice with `classList.contains`, and the callback-plus-render tokens twice with `classList.contains`. The narrow native counterpart checks each original token with `closest(ref, ".token") === ref`. Self-matching matters because `closest` can also return an ancestor. The pinned helpers make no stylesheet or computed-style assertions. [Default assertion](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/conformanceTests/className.tsx#L21-L24) · [Merge assertions](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/conformanceTests/renderProp.tsx#L127-L159)
+
+| Pinned helper                                   | Public primary | Public alternate | Private | Upstream skipped | Membership assertions |
+| ----------------------------------------------- | -------------: | ---------------: | ------: | ---------------: | --------------------: |
+| Apply the string className to the default root  |            216 |                0 |       1 |                1 |                   218 |
+| Merge the component and stock render classNames |            216 |               15 |       1 |                1 |                   466 |
+| Merge the resolved and stock render classNames  |            216 |               15 |       1 |                1 |                   466 |
+| Total                                           |            648 |               30 |       3 |                3 |                 1,150 |
+
+The packed Fabric run passed all 684 rows across 196 suites. All 1,150 original membership checks have a selector counterpart in that run. The 678 active public rows account for 1,140 checks. The three private `ListboxSeparator` rows account for five checks. The three `NavigationMenu.Content` rows account for five checks on the adapted fixture, which selects the item to mount its content. The inventory retains their upstream skip and matches all 684 rows to one passing result each. [Generated registrations](../../native-conformance/api-registration.cjs) · [Native assertions](../../native-conformance/api.jsx) · [Inventory](../../native-conformance/inventory.cjs)
+
+| Fabric public tag | Default root | Literal render override | Callback className with render override |
+| ----------------- | -----------: | ----------------------: | --------------------------------------: |
+| `RN:View`         |          177 |                     231 |                                     231 |
+| `RN:Paragraph`    |           27 |                       1 |                                       1 |
+| `RN:TextInput`    |            8 |                       1 |                                       1 |
+| `RN:Image`        |            1 |                       0 |                                       0 |
+| `RN:ScrollView`   |            5 |                       0 |                                       0 |
+| Total             |          218 |                     233 |                                     233 |
+
+React Native Pressable delivers a View ref. The stock render cases use the pinned primary override and the 15 non-native-button registrations through their native element mappings. The simulator exercises stock Image and ScrollView as additional override probes. The raw iOS ScrollView ref matched directly without an unwrap. The probe found the class registration path intact for every stock root and override tested. No production changes were needed.
+
+The generated Fabric pass uses the installed React Native renderer and its public element instances with a test implementation of the native DOM and geometry responses. The iPhone simulator replay independently uses the installed app's native Fabric implementation. The separate packed API run passed all 2,999 tests, including the React prop and custom style assertions. The inventory retains the browser `toHaveClass` and `classList.contains` residuals on all 684 rows. [Earlier React props and style evidence](../shared-class-membership-ios/README.md)
+
+## iPhone Fabric replay
+
+An iPhone 17e simulator running RN 0.88.1 and Hermes loaded the compiled packages from branch base `66c4905c5b42172a51c03e1c92e8a592a1196d6a`, which contains `367f6767`. Metro matched 116 React and 25 utils native modules by byte content to each archive pair. The app exercised Separator, Button, Input, Progress.Label, Avatar.Image and ScrollArea.Viewport, with six default roots, six literal render overrides and six resolved render overrides. Two custom render paths supplied a component as JSX and as a callback. Each archive ran four phases on the same refs, totaling 80 observations per archive. [Compiled fixture](App.jsx.template) · [Saved device observations](observations.json)
+
+- Default hosts self-match `.test-class`. The update to `not-test-class\tsecond-class` matches both new tokens and leaves the old token absent. Removing the prop clears both. The stock render cases preserve both refs and verify exact tokens, replacement, and each input's independent removal. The selected stock refs expose their actual Fabric tags.
+- A plain sibling returns null for the host's class query. The adjacent-sibling combinator finds the sibling in the two phases with a matching predecessor. A bare React Native View with a `className` prop matches by native ID and has no class selector match.
+- Both custom render paths run the supplied implementation, pass it the current resolved or merged className, and preserve the supplied ref. The custom implementation forwards to a bare View. Each measured stock and bare ref reports absent `className`, `classList.contains`, and the `class` attribute. The earlier native style measurements use an explicit token-to-style implementation.
+- The stale control keeps the first selector entry for each ref. Initially all 30 original positive checks pass. Later lookups retain the original classes when React props change. The no-registration control fails all 30 original positive checks even on the initial phase. The native ID and both custom ref controls still pass. Each run restores the simulator to Shutdown and matches the original app and preferences hashes.
+
+## Reproduce
+
+Build the packages with `vp run pack:rn`. For the registration-wide Fabric pass, use the existing packed resolver with `RNBASE_API_FABRIC=1`. Set `RNBASE_CLASS_CENSUS` to a fresh output file to record each committed Fabric tag with its exact Jest title. Use the same command with the two filters removed and without `RNBASE_API_FABRIC` for the ordinary React prop, style and API pass.
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
+RNBASE_API_FABRIC=1 RNBASE_CLASS_CENSUS="$run/census.jsonl" \
+  SELECT_PACKAGE_STAGE="$run/app" SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" \
+  SELECT_PACKAGE_RESOLUTION="$run/resolution.jsonl" \
+  node "$fixture/__run.cjs" --testPathPattern api-- --testNamePattern className \
+    --resolver "$fixture/select-aligned-packed-resolver.cjs" --json --outputFile "$run/jest.json"
+node "$fixture/__inventory.cjs" --results "$run/jest.json" > "$run/inventory.json"
+```
+
+Use `python3 verify.py` to check the three saved simulator captures. Use `python3 make-controls.py "$cohort/current/archives" "$cohort"` to create the two mutated archive pairs. Stage each pair using the same RN 0.88.1 consumer dependency tree, then run the capture with the retained app in Shutdown. The capture changes the Metro URL for the retained app, uses agent-device to advance the four phases, verifies archive identity, restores the preferences and stops its own Metro.
+
+```sh
+python3 ../select-ios-page-scroll/stage.py "$consumer_modules" "$run/archives" "$run/app" "$PWD/App.jsx.template"
+(cd "$run/app" && STIM_METRO_CACHE="$run/metro-cache" stim start --json > "$run/metro.json")
+python3 capture.py "$run" --udid "$udid"
+```

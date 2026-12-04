@@ -1104,7 +1104,7 @@ function generateApi(directory, filename) {
     "api",
     path,
     `
-    import { renderFixture } from "#fixture";
+    import { renderFixture } from "${process.env.RNBASE_API_FABRIC ? "#api-fabric" : "#fixture"}";
     import { describeConformance } from "#api-fixture";
     ${[...imports].join("\n")}
     ${suites.join("\n")}

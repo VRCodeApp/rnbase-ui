@@ -90,6 +90,13 @@ export function createFabricHarness({
     return root && findNode(root, (node) => (node.tag === reference.tag ? node : undefined));
   }
 
+  function parentNode(reference: ShadowNode) {
+    const root = roots.get(reference.surface);
+    return (
+      root && findNode(root, (node, parent) => (node.tag === reference.tag ? parent : undefined))
+    );
+  }
+
   // The document has an empty path. Its root element is child zero.
   function documentPath(reference: ShadowNode | number): number[] | undefined {
     const surface = typeof reference === "number" ? reference : reference.surface;
@@ -121,14 +128,56 @@ export function createFabricHarness({
     getBoundingClientRect,
     measure(node: ShadowNode, callback: MeasureOnSuccessCallback) {
       const [x = 0, y = 0, width = 0, height = 0] = getBoundingClientRect(node);
-      const root = roots.get(node.surface);
-      const parent =
-        root && findNode(root, (child, owner) => (child.tag === node.tag ? owner : undefined));
+      const parent = parentNode(node);
       const [parentX = 0, parentY = 0] = parent ? getBoundingClientRect(parent) : [];
       callback(x - parentX, y - parentY, width, height, x, y);
     },
     measureInWindow(node: ShadowNode, callback: MeasureInWindowOnSuccessCallback) {
       callback(...getBoundingClientRect(node));
+    },
+    getOffset(node: ShadowNode) {
+      const [x, y] = getBoundingClientRect(node);
+      const parent = parentNode(node);
+      const [originX = 0, originY = 0] = parent ? getBoundingClientRect(parent) : [];
+      return [parent?.handle ?? null, y - originY, x - originX];
+    },
+    getBorderWidth(node: ShadowNode) {
+      const {
+        borderWidth = 0,
+        borderTopWidth,
+        borderRightWidth,
+        borderBottomWidth,
+        borderLeftWidth,
+      } = node.props;
+      return [
+        borderTopWidth ?? borderWidth,
+        borderRightWidth ?? borderWidth,
+        borderBottomWidth ?? borderWidth,
+        borderLeftWidth ?? borderWidth,
+      ];
+    },
+    getScrollSize(node: ShadowNode) {
+      const [, , width, height] = getBoundingClientRect(node);
+      return [width, height];
+    },
+    getScrollPosition() {
+      return [0, 0];
+    },
+    measureLayout(
+      node: ShadowNode,
+      relativeTo: ShadowNode,
+      onFail: () => void,
+      onSuccess: MeasureInWindowOnSuccessCallback,
+    ) {
+      const path = documentPath(node);
+      const ancestor = documentPath(relativeTo);
+      if (!path || !ancestor || !ancestor.every((index, depth) => path[depth] === index)) {
+        onFail();
+        return;
+      }
+      const [x, y, width, height] = getBoundingClientRect(node);
+      const [originX, originY] = getBoundingClientRect(relativeTo);
+      onSuccess(x - originX, y - originY, width, height);
     },
     setPointerCapture: jest.fn((node: ShadowNode, pointerId: number) => {
       capturedPointers.set(pointerId, node.tag);
@@ -149,9 +198,7 @@ export function createFabricHarness({
       const root = roots.get(reference.surface);
       if (!root) return undefined;
       if (root.tag === reference.tag) return root.surface;
-      return findNode(root, (node, parent) =>
-        node.tag === reference.tag ? parent?.handle : undefined,
-      );
+      return parentNode(reference)?.handle;
     },
     getChildNodes(reference: ShadowNode | number) {
       if (typeof reference === "number") {
@@ -267,6 +314,12 @@ export function createFabricHarness({
     return root && findNode(root, (node) => (node.props?.testID === testID ? node : undefined));
   }
 
+  function dispatchNode(node: ShadowNode, type: string, payload: object = {}) {
+    return React.act(async () =>
+      dispatchEvent(node.handle, type, { target: node.tag, ...payload }),
+    );
+  }
+
   return {
     renderer,
     dispatchCommand,
@@ -285,13 +338,12 @@ export function createFabricHarness({
       nativeDOM.releasePointerCapture.mockClear();
     },
     find: nodeByTestID,
+    dispatchNode,
     dispatch(surface: number, testID: string, type: string, payload: object = {}) {
       const node = nodeByTestID(surface, testID);
       if (!node)
         throw new Error(`No mounted Fabric node with testID ${testID} on surface ${surface}`);
-      return React.act(async () =>
-        dispatchEvent(node.handle, type, { target: node.tag, ...payload }),
-      );
+      return dispatchNode(node, type, payload);
     },
   };
 }

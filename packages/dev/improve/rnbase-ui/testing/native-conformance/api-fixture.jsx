@@ -5,6 +5,7 @@ import { describeNativeConformance } from "#api";
 
 export function describeConformance(element, getOptions, fixture) {
   const options = getOptions();
+  const native = process.env.RNBASE_API_FABRIC ? require("#api-fabric") : null;
   if (fixture === "NavigationMenu.Content") {
     const render = options.render;
     options.render = async (node) => {
@@ -31,13 +32,6 @@ export function describeConformance(element, getOptions, fixture) {
     const render = options.render;
     options.render = async (node) => {
       const result = await render(node);
-      const viewport = screen.getByTestId("api-scroll-area-viewport", {
-        includeHiddenElements: true,
-      });
-      const horizontal = viewport.queryAll(
-        (view) => view.props.horizontal === true && typeof view.props.onScroll === "function",
-      );
-      expect(horizontal).toHaveLength(1);
       const metrics = {
         nativeEvent: {
           contentOffset: { x: 0, y: 0 },
@@ -45,8 +39,19 @@ export function describeConformance(element, getOptions, fixture) {
           layoutMeasurement: { width: 100, height: 100 },
         },
       };
-      await fireEvent.scroll(viewport, metrics);
-      await fireEvent.scroll(horizontal[0], metrics);
+      if (native) {
+        await native.setScrollAreaMetrics(metrics.nativeEvent);
+      } else {
+        const viewport = screen.getByTestId("api-scroll-area-viewport", {
+          includeHiddenElements: true,
+        });
+        const horizontal = viewport.queryAll(
+          (view) => view.props.horizontal === true && typeof view.props.onScroll === "function",
+        );
+        expect(horizontal).toHaveLength(1);
+        await fireEvent.scroll(viewport, metrics);
+        await fireEvent.scroll(horizontal[0], metrics);
+      }
       return result;
     };
   }
@@ -54,21 +59,31 @@ export function describeConformance(element, getOptions, fixture) {
     const render = options.render;
     options.render = async (node) => {
       const result = await render(node);
-      await fireEvent(screen.getByTestId("api-number-field-scrub"), "pointerDown", {
-        nativeEvent: {
-          pointerId: 7,
-          pointerType: "mouse",
-          button: 0,
-          buttons: 1,
-          isPrimary: true,
-          clientX: 10,
-          clientY: 10,
-          pageX: 10,
-          pageY: 10,
-          offsetX: 10,
-          offsetY: 10,
-        },
-      });
+      const event = {
+        pointerId: 7,
+        pointerType: "mouse",
+        button: 0,
+        buttons: 1,
+        isPrimary: true,
+        clientX: 10,
+        clientY: 10,
+        pageX: 10,
+        pageY: 10,
+        offsetX: 10,
+        offsetY: 10,
+      };
+      if (native) {
+        await native.fabric.dispatch(
+          native.surface,
+          "api-number-field-scrub",
+          "topPointerDown",
+          event,
+        );
+      } else {
+        await fireEvent(screen.getByTestId("api-number-field-scrub"), "pointerDown", {
+          nativeEvent: event,
+        });
+      }
       return result;
     };
   }

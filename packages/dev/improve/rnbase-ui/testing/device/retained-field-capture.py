@@ -79,12 +79,14 @@ def capture(
     original = prefs.read_bytes()
     (run / "preferences.original").write_bytes(original)
     report = {"retainedSha256": before, "trials": []}
-    log = Path(metro["logsDir"]) / "client.ndjson"
-
     def records():
-        if not log.is_file():
-            return []
-        messages = (json.loads(line).get("msg", "") for line in log.read_text().splitlines() if line)
+        result = subprocess.run(
+            ["stim", "logs", "--source", "client", "--grep", "^" + prefix, "--json"],
+            cwd=app, capture_output=True, text=True,
+        )
+        if result.returncode != 0 and "STIM_NO_PROJECT" not in result.stderr:
+            raise RuntimeError(result.stderr)
+        messages = (json.loads(line).get("msg", "") for line in result.stdout.splitlines())
         return [json.loads(row.removeprefix(prefix)) for row in messages if row.startswith(prefix)]
 
     start = len(records())
