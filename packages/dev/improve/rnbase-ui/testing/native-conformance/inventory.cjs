@@ -277,11 +277,11 @@ function behaviorRows(file, source) {
 const apiClassNameResiduals = new Map([
   [
     "renderProp:prop: render › should merge the rendering element className with the custom component className",
-    "The consumer-supplied native render component receives both original tokens in its JavaScript className prop. DOM class-list membership and CSS application are outside this assertion.",
+    "The rendered stock host receives both original tokens, directly and through a custom component. DOM class-list membership and CSS application are outside this assertion.",
   ],
   [
     "renderProp:prop: render › should merge the rendering element resolved className with the custom component className",
-    "The className callback receives component state, and the consumer-supplied native render component receives both resolved tokens. DOM class-list membership and CSS application are outside this assertion.",
+    "The className callback receives component state. The rendered stock host receives both tokens, directly and through a custom component. DOM class-list membership and CSS application are outside this assertion.",
   ],
   [
     "className:prop: className › should apply the className to the root element when passed as a string",
@@ -309,7 +309,7 @@ function apiRows(file, source) {
   const family = path.split("/")[0];
   return conformanceCalls(source).flatMap((node) => {
     const fixture = fixtureName(node, source);
-    const { observeClassName, ...registration } = apiFixtureDisposition(file, source, node);
+    const registration = apiFixtureDisposition(file, source, node);
     const disposition =
       fixture === "FilterDropdown.Clear" && registration.status !== "generated-api"
         ? { ...registration, ...utilityDisposition(file, fixture), status: "unported-api" }
@@ -324,7 +324,7 @@ function apiRows(file, source) {
           let classification = disposition;
           if (test.browser) {
             classification =
-              observeClassName && test.classNameRemaining
+              disposition.status === "generated-api" && test.classNameRemaining
                 ? {
                     ...disposition,
                     status: "generated-api-partial",

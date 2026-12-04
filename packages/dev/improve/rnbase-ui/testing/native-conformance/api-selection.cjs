@@ -18,13 +18,11 @@ function apiFixtureDisposition(file, source, node) {
     return {
       status: "generated-api",
       publicEntry: "@rnbase-ui/react/menu",
-      observeClassName: true,
     };
   }
   if (callName(node.expression) === "describeConformance.skip") {
     return {
       status: "generated-api",
-      observeClassName: true,
       upstreamRegistration: "skipped",
       nativeFixture:
         "The controlled NavigationMenu.Item uses the root's selected value so its Content mounts.",
@@ -33,7 +31,7 @@ function apiFixtureDisposition(file, source, node) {
   const [, family] = /^src\/([^/]+)\//.exec(file) ?? [];
   if (!publicExports[`./${family}`]?.["react-native"]) return { status: "internal" };
 
-  return { status: "generated-api", observeClassName: true };
+  return { status: "generated-api" };
 }
 
 module.exports = { apiFixtureDisposition };
