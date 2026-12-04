@@ -1,0 +1,350 @@
+{
+  "platform": "iPhone 17e simulator, iOS 27.2, Fabric",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "baseline": {
+    "fixtureSha256": "6d577a3110402fc5ba3077813f544912eb6cfba741dc4b712dd3a5f7605e0386",
+    "bundleSha256": "6f43ca4464bf7f425df8340bd671d7c0b253ebe18a7390c0d15fbdf4a2b61259",
+    "mapSha256": "b16ceec42bfd5668c290054a4d04e1ffea3f33ad48794c95801dbf724716f829",
+    "packages": {
+      "react": {
+        "archiveSha256": "9c8dd4462605f5bfb33d4af369710383f897c40837f87832a7df945746572b4e",
+        "verifiedRegularFiles": 7552,
+        "metroMatchedNativeModules": 194
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 38
+      }
+    },
+    "observations": [
+      {
+        "event": "announcement",
+        "phase": "original",
+        "message": "Searching…",
+        "queue": true
+      },
+      {
+        "event": "sample",
+        "phase": "original",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 40,
+        "connected": true,
+        "text": "Searching…",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "original",
+        "checkpoint": "after-delay",
+        "elapsed": 212,
+        "tag": 40,
+        "connected": true,
+        "text": "Searching…",
+        "control": "Control⁠"
+      },
+      {
+        "event": "announcement",
+        "phase": "hidden",
+        "message": "Draft",
+        "queue": true
+      },
+      {
+        "event": "sample",
+        "phase": "hidden",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "hidden",
+        "checkpoint": "after-delay",
+        "elapsed": 202,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "revealed",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "revealed",
+        "checkpoint": "after-delay",
+        "elapsed": 202,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "closed",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "closed",
+        "checkpoint": "after-delay",
+        "elapsed": 203,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "announcement",
+        "phase": "hidden-update",
+        "message": "Finished",
+        "queue": true
+      },
+      {
+        "event": "sample",
+        "phase": "hidden-update",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Finished",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "hidden-update",
+        "checkpoint": "after-delay",
+        "elapsed": 217,
+        "tag": 80,
+        "connected": true,
+        "text": "Finished",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "reopened",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Finished",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "reopened",
+        "checkpoint": "after-delay",
+        "elapsed": 216,
+        "tag": 80,
+        "connected": true,
+        "text": "Finished",
+        "control": "Control⁠"
+      }
+    ],
+    "restoredSha256": {
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+    },
+    "sourceRevision": "cccdb97fc312ab6123c3a5fb4312ab1f14d5945f",
+    "exposedStatusHosts": {
+      "original": 1,
+      "hidden": 0,
+      "revealed": 1,
+      "closed": 0,
+      "hidden-update": 0,
+      "reopened": 1
+    },
+    "fabric": true
+  },
+  "candidate": {
+    "fixtureSha256": "6d577a3110402fc5ba3077813f544912eb6cfba741dc4b712dd3a5f7605e0386",
+    "bundleSha256": "49f2318503333e8f04f50ca69cd70d0b18afdad368e8c6b0691cd062ed1d924f",
+    "mapSha256": "61d57a39ba98f1107b473eca97b3f8668e1ace3e1075cc92950e24c2889faffe",
+    "packages": {
+      "react": {
+        "archiveSha256": "417ddb54d86da9b1f84f63d621d08f0f0cc5b72dd664a52ab64c4adffa594e32",
+        "verifiedRegularFiles": 7555,
+        "metroMatchedNativeModules": 195
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 38
+      }
+    },
+    "observations": [
+      {
+        "event": "announcement",
+        "phase": "original",
+        "message": "Searching…",
+        "queue": true
+      },
+      {
+        "event": "sample",
+        "phase": "original",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 40,
+        "connected": true,
+        "text": "Searching…",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "original",
+        "checkpoint": "after-delay",
+        "elapsed": 206,
+        "tag": 40,
+        "connected": true,
+        "text": "Searching…",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "hidden",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "hidden",
+        "checkpoint": "after-delay",
+        "elapsed": 206,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "announcement",
+        "phase": "revealed",
+        "message": "Draft",
+        "queue": true
+      },
+      {
+        "event": "sample",
+        "phase": "revealed",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "revealed",
+        "checkpoint": "after-delay",
+        "elapsed": 204,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "closed",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "closed",
+        "checkpoint": "after-delay",
+        "elapsed": 208,
+        "tag": 80,
+        "connected": true,
+        "text": "Draft",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "hidden-update",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Finished",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "hidden-update",
+        "checkpoint": "after-delay",
+        "elapsed": 201,
+        "tag": 80,
+        "connected": true,
+        "text": "Finished",
+        "control": "Control⁠"
+      },
+      {
+        "event": "announcement",
+        "phase": "reopened",
+        "message": "Finished",
+        "queue": true
+      },
+      {
+        "event": "sample",
+        "phase": "reopened",
+        "checkpoint": "mounted",
+        "elapsed": 0,
+        "tag": 80,
+        "connected": true,
+        "text": "Finished",
+        "control": "Control⁠"
+      },
+      {
+        "event": "sample",
+        "phase": "reopened",
+        "checkpoint": "after-delay",
+        "elapsed": 205,
+        "tag": 80,
+        "connected": true,
+        "text": "Finished",
+        "control": "Control⁠"
+      }
+    ],
+    "restoredSha256": {
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+    },
+    "sourceRevision": "ba9891bea59876902c7ef29d0d977b356276107b",
+    "exposedStatusHosts": {
+      "original": 1,
+      "hidden": 0,
+      "revealed": 1,
+      "closed": 0,
+      "hidden-update": 0,
+      "reopened": 1
+    },
+    "fabric": true
+  }
+}
