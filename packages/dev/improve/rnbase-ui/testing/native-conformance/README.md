@@ -250,7 +250,9 @@ On the iPhone simulator the default Accordion header previously exposed its trig
 
 An upstream declaration is a test defined by the pinned Base UI source. One declaration can run several times with different inputs. At this pin the original browser suite registers 11,475 cases. [Browser case counts](../web/ordinary-case-populations.json)
 
-The packed runtime at `91841e80` passed 11,881 renderer tests across 796 suites. The audit matched 11,154 upstream product executions, 719 supplemental native runs and eight infrastructure checks to their expected titles. The two Android Drawer platform checks passed against the same archives.
+The packed runtime at `5fad62f5` passed 11,882 renderer tests across 796 suites. The audit matched 11,154 upstream product executions, 720 supplemental native runs and eight infrastructure checks to their expected titles. The two Android Drawer platform checks passed against the same archives.
+
+All 19 Popover transform-origin cases now have iPhone simulator measurements before and after scaling. The measurements exposed a clamped arrow whose pivot moved from 10 points to 8. Measuring the arrow in local layout coordinates keeps the painted pivot at 10. The cases retain partial status for browser CSS serialization. [iPhone measurements and captures](../device/popover-origin/placements/README.md)
 
 The renderer covers 9,635 upstream test declarations, including 9,058 public and 577 private. Of these, 6,730 have complete native equivalents and 2,905 have at least one outstanding assertion. The native family suite passes 229 tests. The separate utility suite passes 176 of 183 original rows, including 16 with partial coverage. Its seven open rows cover five browser selector cases and two HTML submitter cases. All ten end-to-end renderer scenarios pass. Seven have exact device replays and the other three have partial device evidence. Android delivered all 24 NavigationMenu hover steps to the app window, but the retained Fabric binary emitted no JavaScript hover callbacks. [Per-scenario device evidence](upstream-e2e.md)
 

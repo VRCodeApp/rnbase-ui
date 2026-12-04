@@ -1,5 +1,7 @@
 # Popover Positioner origin on iPhone
 
+A subsequent replay measures all 19 pinned placements plus a clamped horizontal arrow and a caller override. It reproduces and verifies the scaled-arrow measurement repair across three builds. [All placements and screenshots](placements/README.md)
+
 On the iPhone 17e simulator running iOS 27.2, the retained React Native 0.88.1 Fabric app rendered the candidate with local RTL placement, two pivots outside the Positioner, and the caller’s explicit pivot. The app stayed globally LTR. The fixture imports the public `Popover` and `DirectionProvider` exports and places an unscaled control next to each scaled sample. [Baseline screenshot](baseline.png) · [Candidate screenshot](candidate.png) · [Capture receipts](observations.json)
 
 | Case                                      | Baseline placement | Candidate placement | Baseline painted pivot | Candidate painted pivot |

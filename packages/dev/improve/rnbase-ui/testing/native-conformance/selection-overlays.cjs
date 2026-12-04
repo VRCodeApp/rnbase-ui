@@ -1982,7 +1982,7 @@ behaviorResiduals.push(
     file: `src/${popoverGeometryFile}`,
     title,
     remaining:
-      "Literal CSS --transform-origin serialization remains browser coverage. The native renderer supplies measured rectangles and checks the projected scale about the mounted View's transformOrigin. Fabric paint remains unverified.",
+      "The renderer verifies the mounted View's transformOrigin. The iPhone simulator verifies all 19 placements by measuring the painted popup and two markers before and after scaling. Literal CSS --transform-origin serialization remains browser coverage, and Android paint is unverified.",
   })),
   {
     file: "src/drawer/root/DrawerRoot.test.tsx",

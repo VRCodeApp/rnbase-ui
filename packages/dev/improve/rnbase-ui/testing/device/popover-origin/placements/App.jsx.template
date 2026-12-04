@@ -1,0 +1,75 @@
+import * as React from "react";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Popover } from "@rnbase-ui/react/popover";
+import { I18nManager, NativeModules, Platform, Pressable, Text, View } from "react-native";
+
+const start = { align: "start" };
+const end = { align: "end" };
+const shift = { collisionAvoidance: { align: "shift" } };
+const scenarios = [
+  { line: 301 },
+  { line: 316, positioner: start },
+  { line: 331, direction: "rtl", positioner: { ...start, dir: "rtl" } },
+  { line: 350, positioner: { ...start, dir: "rtl" } },
+  { line: 365, positioner: end },
+  { line: 380, direction: "rtl", positioner: { ...end, dir: "rtl" } },
+  { line: 399, positioner: { ...start, side: "right" } },
+  { line: 414, anchor: { left: 200 }, positioner: { ...end, side: "left", sideOffset: 7 } },
+  { line: 431, positioner: { ...start, sideOffset: 7 } },
+  { line: 446, anchor: { top: 200 }, positioner: { ...start, side: "top", sideOffset: 7 } },
+  { line: 463, positioner: { ...start, alignOffset: 7 } },
+  { line: 485, anchor: { width: 2, height: 20 }, positioner: { ...start, arrowPadding: 20 } },
+  { line: 507, anchor: { right: 4 }, size: { width: 240 }, positioner: { ...start, collisionAvoidance: { align: "flip" } } },
+  { line: 531, anchor: { right: -21 }, positioner: { ...start, ...shift, collisionPadding: 0 } },
+  { line: 566, anchor: { right: 10 }, size: { width: 240 }, positioner: { ...start, ...shift } },
+  { line: 598, anchor: { left: 10 }, size: { width: 240 }, positioner: { ...end, ...shift } },
+  { line: 630, anchor: { bottom: 10 }, size: { height: 120 }, positioner: { ...start, side: "right", ...shift } },
+  { line: 663, arrow: { width: 10, height: 10 }, positioner: start },
+  { line: 683, anchor: { bottom: 10 }, positioner: { collisionAvoidance: { side: "shift" } } },
+  { line: "clamped", arrow: { width: 12, height: 8 }, positioner: { ...end, side: "right", arrowPadding: 6 } },
+  { line: "override", origin: [13, 10, 0], positioner: start },
+];
+const scale = [{ scaleX: 0.5 }, { scaleY: 0.5 }];
+
+export default function App() {
+  const [step, advance] = React.useReducer((n) => (n + 1) % (scenarios.length * 2), 0);
+  const { line, direction, positioner, anchor = {}, size, arrow, origin } = scenarios[Math.floor(step / 2)];
+  const scaled = step % 2 === 1;
+  const identity = JSON.stringify({
+    bundle: NativeModules.SourceCode.getConstants().scriptURL,
+    fabric: !!globalThis.nativeFabricUIManager,
+    version: Platform.constants.reactNativeVersion,
+    globalRTL: I18nManager.isRTL,
+  });
+  return (
+    <View style={{ flex: 1, backgroundColor: "white" }}>
+      <Text testID="origin-receipt" accessibilityLabel={identity} style={{ position: "absolute", top: 70, left: 20 }}>
+        Popover origin
+      </Text>
+      <Pressable testID={`stage-${line}-${scaled ? "scaled" : "plain"}`} accessibilityRole="button" onPress={advance}
+        style={{ position: "absolute", top: 300, alignSelf: "center", padding: 16 }}>
+        <Text>{line} {scaled ? "scaled" : "plain"} · Next</Text>
+      </Pressable>
+      <DirectionProvider direction={direction ?? "ltr"}>
+        <Popover.Root open key={line}>
+          <Popover.Trigger accessibilityLabel="Anchor" style={{
+            position: "absolute", left: anchor.right == null ? 50 : undefined,
+            top: anchor.bottom == null ? 140 : undefined, width: 72, height: 36,
+            ...anchor, backgroundColor: "#ff8800",
+          }} />
+          <Popover.Portal>
+            <Popover.Positioner {...positioner} style={{
+              ...(scaled && { transform: scale }), ...(origin && { transformOrigin: origin }),
+            }}>
+              <Popover.Popup style={{ width: 52, height: 24, ...size, backgroundColor: "#11aa22" }}>
+                <View style={{ position: "absolute", left: 6, top: 4, width: 6, height: 6, backgroundColor: "#ff00ff" }} />
+                <View style={{ position: "absolute", left: 32, top: 13, width: 10, height: 6, backgroundColor: "#00ddff" }} />
+                {arrow && <Popover.Arrow style={{ ...arrow, backgroundColor: "#ee1144" }} />}
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      </DirectionProvider>
+    </View>
+  );
+}
