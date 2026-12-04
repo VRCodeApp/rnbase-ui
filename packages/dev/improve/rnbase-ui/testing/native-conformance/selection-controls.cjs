@@ -840,7 +840,7 @@ const behaviorCases = {
   "number-field/utils/parse.test.ts": {
     nativeInternalTitles: privateControlTitles["number-field/utils/parse.test.ts"],
     sourceEdits: numberParseEdits,
-    importReplacements: { "./parse": nativeControlModule("number-field/utils/parse.js") },
+    importReplacements: { "./parse": nativeControlModule("number-field/utils/parse.native.js") },
     lowerBrowserGuards: true,
     only: [
       ...privateControlTitles["number-field/utils/parse.test.ts"],
@@ -1869,6 +1869,8 @@ const nativeContracts = {
     "NumberField native responder release › keeps a canceled decrement hold from committing or repeating on release": 1,
   },
   "number-field-input.native.test.tsx": {
+    "NumberField native input without formatToParts › accepts and commits the localized edit for %s": 9,
+    "NumberField native input without formatToParts › keeps an incomplete sign and rejects an irreversible compact suffix": 1,
     "NumberField native localized input › commits edits in pt-BR accounting currency and cancels the next edit": 1,
     "NumberField native localized input › commits a fullwidth percentage with a Unicode sign": 1,
   },

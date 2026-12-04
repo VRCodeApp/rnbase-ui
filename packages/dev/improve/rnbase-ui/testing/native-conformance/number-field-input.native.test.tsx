@@ -350,3 +350,64 @@ describe("NumberField native localized input", () => {
     expect(commit).toHaveBeenCalledWith(-0.125, expect.objectContaining({ reason: "input-blur" }));
   });
 });
+
+describe("NumberField native input without formatToParts", () => {
+  const formats: Array<[string, Intl.NumberFormatOptions, number]> = [
+    ["en-US", {}, -1234.5],
+    ["de-DE", {}, 1234.5],
+    ["ar-EG", { numberingSystem: "arab" }, 1234.5],
+    ["zh-CN-u-nu-hanidec", {}, 1234.5],
+    ["pt-BR", { style: "currency", currency: "BRL", currencySign: "accounting" }, -1234.5],
+    ["de-AT", { style: "currency", currency: "EUR" }, 1234.5],
+    ["ru-RU", { style: "unit", unit: "day", unitDisplay: "long" }, 5],
+    ["tr-TR", { style: "percent", maximumFractionDigits: 1 }, 0.125],
+    ["fa-IR", { notation: "scientific" }, 0.0015],
+  ];
+  const prototype = Intl.NumberFormat.prototype;
+  const original = Object.getOwnPropertyDescriptor(prototype, "formatToParts")!;
+  beforeEach(() =>
+    Object.defineProperty(prototype, "formatToParts", { ...original, value: undefined }),
+  );
+  afterEach(() => Object.defineProperty(prototype, "formatToParts", original));
+
+  it.each(formats)(
+    "accepts and commits the localized edit for %s",
+    async (locale, format, value) => {
+      const text = new Intl.NumberFormat(locale, format).format(value);
+      const change = jest.fn();
+      const commit = jest.fn();
+      await render(
+        <NumberField.Root
+          locale={locale}
+          format={format}
+          onValueChange={change}
+          onValueCommitted={commit}
+        >
+          <NumberField.Input testID="input" />
+        </NumberField.Root>,
+      );
+      const input = screen.getByTestId("input");
+      await fireEvent(input, "focus", textEdit(""));
+      await fireEvent(input, "change", textEdit(text));
+      expect(change.mock.calls.map(([next]) => next)).toEqual([value]);
+      await fireEvent(input, "blur", textEdit(text));
+      expect(commit.mock.calls.map(([next]) => next)).toEqual([value]);
+    },
+  );
+
+  it("keeps an incomplete sign and rejects an irreversible compact suffix", async () => {
+    const change = jest.fn();
+    await render(
+      <NumberField.Root locale="en" format={{ notation: "compact" }} onValueChange={change}>
+        <NumberField.Input testID="input" />
+      </NumberField.Root>,
+    );
+    const input = screen.getByTestId("input");
+    await fireEvent(input, "focus", textEdit(""));
+    await fireEvent(input, "change", textEdit("-"));
+    expect(input).toHaveDisplayValue("-");
+    await fireEvent(input, "change", textEdit("2K"));
+    expect(input).toHaveDisplayValue("-");
+    expect(change).not.toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,607 @@
+{
+  "baseline": {
+    "ready": {
+      "event": "ready",
+      "hermes": true,
+      "formatToParts": "undefined",
+      "format": "function",
+      "fabric": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    "stack": [
+      {
+        "file": "@rnbase-ui/react/dist/native/number-field/utils/parse.js",
+        "line": 61,
+        "column": 60,
+        "fn": "values.flatMap$argument_0"
+      },
+      {
+        "file": "@rnbase-ui/react/dist/native/number-field/utils/parse.js",
+        "line": 61,
+        "column": 25,
+        "fn": "formatPartsOf"
+      },
+      {
+        "file": "@rnbase-ui/react/dist/native/number-field/utils/parse.js",
+        "line": 75,
+        "column": 24,
+        "fn": "getAllFormatParts"
+      },
+      {
+        "file": "@rnbase-ui/react/dist/native/number-field/root/NumberFieldRoot.native.js",
+        "line": 70,
+        "column": 39,
+        "fn": "useStableCallback$argument_0"
+      }
+    ],
+    "simulator": "iPhone 17e, iOS 27.2",
+    "fabric": true,
+    "fixtureSha256": "560965b30c1ccd58f79f3850e5d9239b36756ae887a952f79675178353312798",
+    "bundleSha256": "a03965144ccca8d8557a7c891e83ec81e1093e4c8a2c63deedff95002989f823",
+    "mapSha256": "855d986ef194dee9b7d1700d9238749ffdb3235becffbb1fb08151088e11179b",
+    "packages": {
+      "react": {
+        "archiveSha256": "362a1860db99ad5016d73077c9f187faefa71fdb2b430c94d0ccce6d7e03451e",
+        "verifiedRegularFiles": 7556,
+        "metroMatchedNativeModules": 84,
+        "publicNativeExports": {
+          "@rnbase-ui/react/host": "dist/native/@exports/host/index.js",
+          "@rnbase-ui/react/number-field": "dist/native/@exports/number-field/index.js",
+          "@rnbase-ui/react/button": "dist/native/@exports/button/index.js"
+        }
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 24,
+        "publicNativeExports": {
+          "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+          "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+          "@rnbase-ui/utils/empty": "dist/native/empty.js",
+          "@rnbase-ui/utils/formatNumber": "dist/native/formatNumber.js",
+          "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+          "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+          "@rnbase-ui/utils/useValueAsRef": "dist/native/useValueAsRef.js",
+          "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+          "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+          "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+          "@rnbase-ui/utils/warn": "dist/native/warn.js",
+          "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+          "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+          "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+          "@rnbase-ui/utils/owner": "dist/native/owner.js",
+          "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+          "@rnbase-ui/utils/useId": "dist/native/useId.js",
+          "@rnbase-ui/utils/hydration": "dist/native/hydration.js"
+        }
+      }
+    },
+    "trials": [
+      {
+        "action": "arm",
+        "events": [
+          {
+            "event": "veto-armed"
+          },
+          {
+            "event": "value",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "action": "enter-minus",
+        "events": [
+          {
+            "event": "change",
+            "value": null,
+            "reason": "input-clear",
+            "canceled": false
+          },
+          {
+            "event": "edit",
+            "text": ""
+          },
+          {
+            "event": "value",
+            "value": null
+          },
+          {
+            "event": "commit",
+            "value": null,
+            "reason": "input-clear"
+          }
+        ]
+      }
+    ],
+    "restoredSha256": {
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+    }
+  },
+  "repair": {
+    "ready": {
+      "event": "ready",
+      "hermes": true,
+      "formatToParts": "undefined",
+      "format": "function",
+      "fabric": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    "simulator": "iPhone 17e, iOS 27.2",
+    "fabric": true,
+    "fixtureSha256": "560965b30c1ccd58f79f3850e5d9239b36756ae887a952f79675178353312798",
+    "bundleSha256": "c2611bc459a725c0e64018b973f6486b5421ba46b9be925e70b73c3b2bb6f21d",
+    "mapSha256": "a018db5914447b70fcbaf4cfc3793afddd171716ac612b10572f00bd6c05608e",
+    "packages": {
+      "react": {
+        "archiveSha256": "bf8088bf4642b296a4a672dd66f2d9c992be14e9c7ed5ae4addec792ab196049",
+        "verifiedRegularFiles": 7559,
+        "metroMatchedNativeModules": 84,
+        "publicNativeExports": {
+          "@rnbase-ui/react/host": "dist/native/@exports/host/index.js",
+          "@rnbase-ui/react/number-field": "dist/native/@exports/number-field/index.js",
+          "@rnbase-ui/react/button": "dist/native/@exports/button/index.js"
+        }
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 24,
+        "publicNativeExports": {
+          "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+          "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+          "@rnbase-ui/utils/empty": "dist/native/empty.js",
+          "@rnbase-ui/utils/formatNumber": "dist/native/formatNumber.js",
+          "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+          "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+          "@rnbase-ui/utils/useValueAsRef": "dist/native/useValueAsRef.js",
+          "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+          "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+          "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+          "@rnbase-ui/utils/warn": "dist/native/warn.js",
+          "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+          "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+          "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+          "@rnbase-ui/utils/owner": "dist/native/owner.js",
+          "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+          "@rnbase-ui/utils/useId": "dist/native/useId.js",
+          "@rnbase-ui/utils/hydration": "dist/native/hydration.js"
+        }
+      }
+    },
+    "trials": [
+      {
+        "action": "tap-increase",
+        "events": [
+          {
+            "event": "down",
+            "name": "Increase",
+            "identifier": 0,
+            "timestamp": 18742341.379708,
+            "contacts": 1
+          },
+          {
+            "event": "change",
+            "value": 1,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "commit",
+            "value": 1,
+            "reason": "increment-press"
+          },
+          {
+            "event": "up",
+            "name": "Increase",
+            "identifier": 0,
+            "timestamp": 18742408.046375,
+            "contacts": 0
+          },
+          {
+            "event": "value",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "action": "hold-increase",
+        "events": [
+          {
+            "event": "down",
+            "name": "Increase",
+            "identifier": 0,
+            "timestamp": 18744228.0895,
+            "contacts": 1
+          },
+          {
+            "event": "change",
+            "value": 2,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 2
+          },
+          {
+            "event": "change",
+            "value": 3,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 3
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 4
+          },
+          {
+            "event": "change",
+            "value": 5,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 5
+          },
+          {
+            "event": "change",
+            "value": 6,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 6
+          },
+          {
+            "event": "change",
+            "value": 7,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 7
+          },
+          {
+            "event": "change",
+            "value": 8,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 8
+          },
+          {
+            "event": "change",
+            "value": 9,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 9
+          },
+          {
+            "event": "change",
+            "value": 10,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 10
+          },
+          {
+            "event": "change",
+            "value": 11,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 11
+          },
+          {
+            "event": "commit",
+            "value": 11,
+            "reason": "increment-press"
+          },
+          {
+            "event": "up",
+            "name": "Increase",
+            "identifier": 0,
+            "timestamp": 18745278.0895,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "action": "hold-decrease",
+        "events": [
+          {
+            "event": "down",
+            "name": "Decrease",
+            "identifier": 0,
+            "timestamp": 18747095.652667,
+            "contacts": 1
+          },
+          {
+            "event": "change",
+            "value": 10,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 10
+          },
+          {
+            "event": "change",
+            "value": 9,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 9
+          },
+          {
+            "event": "change",
+            "value": 8,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 8
+          },
+          {
+            "event": "change",
+            "value": 7,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 7
+          },
+          {
+            "event": "change",
+            "value": 6,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 6
+          },
+          {
+            "event": "change",
+            "value": 5,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 5
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 4
+          },
+          {
+            "event": "change",
+            "value": 3,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 3
+          },
+          {
+            "event": "change",
+            "value": 2,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 2
+          },
+          {
+            "event": "change",
+            "value": 1,
+            "reason": "decrement-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 1
+          },
+          {
+            "event": "commit",
+            "value": 1,
+            "reason": "decrement-press"
+          },
+          {
+            "event": "up",
+            "name": "Decrease",
+            "identifier": 0,
+            "timestamp": 18748145.652667,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "action": "arm",
+        "events": [
+          {
+            "event": "veto-armed"
+          },
+          {
+            "event": "value",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "action": "dirty",
+        "events": [
+          {
+            "event": "change",
+            "value": null,
+            "reason": "input-clear",
+            "canceled": false
+          },
+          {
+            "event": "edit",
+            "text": ""
+          },
+          {
+            "event": "value",
+            "value": null
+          },
+          {
+            "event": "edit",
+            "text": "-"
+          }
+        ]
+      },
+      {
+        "action": "vetoed-hold",
+        "events": [
+          {
+            "event": "down",
+            "name": "Increase",
+            "identifier": 0,
+            "timestamp": 18757083.885917,
+            "contacts": 1
+          },
+          {
+            "event": "change",
+            "value": 0,
+            "reason": "increment-press",
+            "canceled": true
+          },
+          {
+            "event": "up",
+            "name": "Increase",
+            "identifier": 0,
+            "timestamp": 18757867.21925,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "action": "fresh-tap",
+        "events": [
+          {
+            "event": "down",
+            "name": "Increase",
+            "identifier": 0,
+            "timestamp": 18759706.444375,
+            "contacts": 1
+          },
+          {
+            "event": "change",
+            "value": 0,
+            "reason": "increment-press",
+            "canceled": false
+          },
+          {
+            "event": "value",
+            "value": 0
+          },
+          {
+            "event": "commit",
+            "value": 0,
+            "reason": "increment-press"
+          },
+          {
+            "event": "up",
+            "name": "Increase",
+            "identifier": 0,
+            "timestamp": 18759773.111042,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "action": "edit-number",
+        "events": [
+          {
+            "event": "change",
+            "value": null,
+            "reason": "input-clear",
+            "canceled": false
+          },
+          {
+            "event": "edit",
+            "text": ""
+          },
+          {
+            "event": "value",
+            "value": null
+          },
+          {
+            "event": "change",
+            "value": 2,
+            "reason": "input-change",
+            "canceled": false
+          },
+          {
+            "event": "edit",
+            "text": "2"
+          },
+          {
+            "event": "value",
+            "value": 2
+          },
+          {
+            "event": "change",
+            "value": 23,
+            "reason": "input-change",
+            "canceled": false
+          },
+          {
+            "event": "edit",
+            "text": "23"
+          },
+          {
+            "event": "value",
+            "value": 23
+          }
+        ]
+      }
+    ],
+    "restoredSha256": {
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+    }
+  }
+}

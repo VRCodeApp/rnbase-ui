@@ -1,0 +1,52 @@
+import React from "react";
+import { NativeModules, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { NumberField } from "@rnbase-ui/react/number-field";
+
+const log = (event, data = {}) => console.log("STEPPER " + JSON.stringify({ event, ...data }));
+const box = { minHeight: 50, borderWidth: 1, padding: 10, marginBottom: 8 };
+
+function Control({ name, Stepper }) {
+  function touch(phase, event) {
+    const { identifier, timestamp, touches } = event.nativeEvent;
+    log(phase, { name, identifier, timestamp, contacts: touches.length });
+  }
+  return (
+    <View onTouchStartCapture={event => touch("down", event)} onTouchEndCapture={event => touch("up", event)}>
+      <Stepper testID={name} style={box}><Text>{name}</Text></Stepper>
+    </View>
+  );
+}
+
+export default function App() {
+  const [value, setValue] = React.useState(0);
+  const veto = React.useRef(false);
+  React.useEffect(() => log("ready", {
+    hermes: !!global.HermesInternal, formatToParts: typeof Intl.NumberFormat.prototype.formatToParts,
+    format: typeof new Intl.NumberFormat().format,
+    fabric: !!global.nativeFabricUIManager, scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+  }), []);
+  React.useEffect(() => log("value", {value}), [value]);
+  return (
+    <PortalHost>
+      <View style={{ paddingTop: 65, paddingHorizontal: 24 }}>
+        <NumberField.Root value={value} onValueChange={(next, details) => {
+          if (veto.current && ["increment-press", "decrement-press"].includes(details.reason)) {
+            veto.current = false;
+            details.cancel();
+          }
+          log("change", { value: next, reason: details.reason, canceled: details.isCanceled });
+          if (!details.isCanceled) setValue(next);
+        }} onValueCommitted={(next, details) => log("commit", { value: next, reason: details.reason })}>
+          <NumberField.Input testID="editor" style={box} onChangeText={text => log("edit", {text})} />
+          <Control name="Increase" Stepper={NumberField.Increment} />
+          <Control name="Decrease" Stepper={NumberField.Decrement} />
+        </NumberField.Root>
+        <Button testID="reset-veto" style={box} onClick={() => {
+          veto.current = true; setValue(10); log("veto-armed");
+        }}>Set to ten and veto the next step</Button>
+      </View>
+    </PortalHost>
+  );
+}
