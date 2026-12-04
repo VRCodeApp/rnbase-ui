@@ -1,0 +1,32 @@
+import React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Toolbar } from "@rnbase-ui/react/toolbar";
+
+const log = (event, data = {}) => console.log("CARET_IOS " + JSON.stringify({ event, ...data }));
+const style = { minHeight: 44, borderWidth: 1, padding: 6 };
+
+export default function App() {
+  const editor = React.useRef(null);
+  const other = React.useRef(null);
+  React.useEffect(() => {
+    log("runtime", { fabric: !!global.nativeFabricUIManager, scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  const observers = (id, ref) => ({
+    onFocus: () => log("focus", { id }),
+    onBlur: () => log("blur", { id }),
+    onSelectionChange: e => log("selection", { id, ...e.nativeEvent.selection, focused: ref.current?.isFocused() }),
+    onChangeText: text => log("change", { id, text }),
+  });
+  return <PortalHost><View style={{ padding: 24, paddingTop: 90, gap: 10 }}>
+    <Pressable style={style} testID="focus-editor" onPress={() => editor.current?.focus()}><Text>Focus toolbar editor</Text></Pressable>
+    <Pressable style={style} testID="place-caret" onPress={() => editor.current?.setSelection(1, 1)}><Text>Place caret at one</Text></Pressable>
+    <Pressable style={style} testID="focus-plain" onPress={() => other.current?.focus()}><Text>Focus plain editor</Text></Pressable>
+    <Toolbar.Root orientation="horizontal">
+      <Toolbar.Button testID="first">First</Toolbar.Button>
+      <View onKeyDownCapture={e => log("key", { key: e.nativeEvent.key, target: e.nativeEvent.target })}><Toolbar.Input testID="editor" style={style} ref={editor} defaultValue="abcd" autoCapitalize="none" autoCorrect={false} {...observers("editor", editor)} /></View>
+      <TextInput testID="plain" style={style} ref={other} defaultValue="abcd" autoCapitalize="none" autoCorrect={false} {...observers("plain", other)} />
+      <Toolbar.Button testID="second">Second</Toolbar.Button>
+    </Toolbar.Root>
+  </View></PortalHost>;
+}

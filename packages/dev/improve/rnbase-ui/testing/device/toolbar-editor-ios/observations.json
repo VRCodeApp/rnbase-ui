@@ -1,0 +1,337 @@
+{
+  "device": "iPhone 17e simulator",
+  "os": "iOS 27.2",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "runs": {
+    "base": {
+      "revision": "c2076829",
+      "fixtureSha256": "08a922f8e8da5a5ef987d99e022cb1983b7d28f8060cccec4e143e0bbf03e9e8",
+      "bundleSha256": "ad7d811af375adc1338815e08bd5dd5aa202e7908426b7c92e20c3f5d92252f3",
+      "mapSha256": "9521e3283dc2e8ac5c6c6c3f14a6e40859494b3c61c39f79370d8a8ef6bad3a3",
+      "packages": {
+        "react": {
+          "archiveSha256": "3f584e76ec3e10cbfdd8f8594f4ccca997a2798f14c62c995718f32e246d9ec8",
+          "verifiedRegularFiles": 7555,
+          "metroMatchedNativeModules": 135
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 34
+        }
+      },
+      "cases": [
+        {
+          "event": "focus",
+          "id": "editor"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 0,
+          "end": 4,
+          "focused": true
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 0,
+          "end": 4,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "X"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 1,
+          "end": 1,
+          "focused": true
+        },
+        {
+          "event": "blur",
+          "id": "editor"
+        },
+        {
+          "event": "focus",
+          "id": "plain"
+        },
+        {
+          "event": "change",
+          "id": "plain",
+          "text": "abcdY"
+        },
+        {
+          "event": "selection",
+          "id": "plain",
+          "start": 5,
+          "end": 5,
+          "focused": true
+        },
+        {
+          "event": "blur",
+          "id": "plain"
+        },
+        {
+          "event": "focus",
+          "id": "editor"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 0,
+          "end": 1,
+          "focused": true
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 0,
+          "end": 1,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "a"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 1,
+          "end": 1,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "ab"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 2,
+          "end": 2,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "abc"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 3,
+          "end": 3,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "abcd"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 4,
+          "end": 4,
+          "focused": true
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 2,
+          "end": 2,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "abZcd"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 3,
+          "end": 3,
+          "focused": true
+        }
+      ],
+      "restoredSha256": {
+        "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+        "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+        "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+        "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+      }
+    },
+    "fixed": {
+      "revision": "9e5b301d",
+      "fixtureSha256": "08a922f8e8da5a5ef987d99e022cb1983b7d28f8060cccec4e143e0bbf03e9e8",
+      "bundleSha256": "0a1a1059f98a613a28f7641444497dcb7dc7ae661e40582fb2717c3fd70f5dd1",
+      "mapSha256": "97d37368a3eb3f1a128b2a1ae76335ec53a2b7686a069359e6a02bfd17aa4077",
+      "packages": {
+        "react": {
+          "archiveSha256": "77474245c7b944d6efb0963306868e9a46e79701a1e0380f9b0a476092dcb84e",
+          "verifiedRegularFiles": 7555,
+          "metroMatchedNativeModules": 135
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 34
+        }
+      },
+      "cases": [
+        {
+          "event": "focus",
+          "id": "editor"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 0,
+          "end": 4,
+          "focused": true
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 0,
+          "end": 4,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "X"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 1,
+          "end": 1,
+          "focused": true
+        },
+        {
+          "event": "blur",
+          "id": "editor"
+        },
+        {
+          "event": "focus",
+          "id": "plain"
+        },
+        {
+          "event": "change",
+          "id": "plain",
+          "text": "abcdY"
+        },
+        {
+          "event": "selection",
+          "id": "plain",
+          "start": 5,
+          "end": 5,
+          "focused": true
+        },
+        {
+          "event": "blur",
+          "id": "plain"
+        },
+        {
+          "event": "focus",
+          "id": "editor"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 0,
+          "end": 1,
+          "focused": true
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 0,
+          "end": 1,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "a"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 1,
+          "end": 1,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "ab"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 2,
+          "end": 2,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "abc"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 3,
+          "end": 3,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "abcd"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 4,
+          "end": 4,
+          "focused": true
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 2,
+          "end": 2,
+          "focused": true
+        },
+        {
+          "event": "change",
+          "id": "editor",
+          "text": "abZcd"
+        },
+        {
+          "event": "selection",
+          "id": "editor",
+          "start": 3,
+          "end": 3,
+          "focused": true
+        }
+      ],
+      "restoredSha256": {
+        "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+        "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+        "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+        "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+      }
+    }
+  }
+}
