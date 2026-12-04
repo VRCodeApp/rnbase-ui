@@ -155,6 +155,7 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
       "<Avatar.Image /> › passes responsive image props to the loading probe",
       "<Avatar.Image /> › prop: onLoadingStatusChange › fires when the image loads",
       "<Avatar.Image /> › prop: onLoadingStatusChange › fires when the image errors",
+      "<Avatar.Image /> › prop: onLoadingStatusChange › fires for cached image errors without emitting idle",
       "<Avatar.Image /> › prop: keepMounted › resets the status when a rendered image changes source",
       "<Avatar.Image /> › prop: keepMounted › preserves loaded status when the render element changes",
       "<Avatar.Image /> › prop: keepMounted › keeps the status reported by an element that does not forward a ref",
@@ -282,6 +283,8 @@ const nativeContracts = mergeCatalog("nativeContracts", {
 
 const avatarResiduals = {
   "image/AvatarImage.test.tsx": {
+    "prop: onLoadingStatusChange › fires for cached image errors without emitting idle":
+      "A stock iOS Image cached an undecodable HTTP response. The cache-only Avatar on the same URI reported loading then error with no idle or new request. The browser synchronously checks complete and naturalWidth; Android cached-error delivery remains unverified.",
     "shows the image immediately for a cached src":
       "React Native 0.88.1 iOS Fabric presents an exact fixed-size decoded cache hit with its image label before load. The windowed XCTest observes Fabric transactions and sampled display frames. Intermediate display frames, external accessibility-service delivery, other iOS request shapes, Android raw-cache warming, and browser HTMLImageElement.complete remain outside this replay.",
     "prop: keepMounted › renders the image in the server HTML and resolves cached images on hydration":
@@ -360,13 +363,6 @@ module.exports = {
     ...lanes.flatMap((lane) => lane.behaviorResiduals ?? []),
   ],
   behaviorGaps: [
-    {
-      file: "src/avatar/image/AvatarImage.test.tsx",
-      title:
-        "<Avatar.Image /> › prop: onLoadingStatusChange › fires for cached image errors without emitting idle",
-      status: "browser-only",
-      reason: "The fixture relies on a synchronously complete HTML image with zero natural width.",
-    },
     {
       file: "src/avatar/image/AvatarImage.test.tsx",
       title:

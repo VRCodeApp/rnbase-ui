@@ -1,0 +1,56 @@
+import React from "react";
+import { Image, NativeModules, Pressable, Text, View } from "react-native";
+import { Avatar } from "@rnbase-ui/react/avatar";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const session = String(Date.now());
+const phases = ["seed", "warm", "miss", "reload", "valid-warm"];
+const base = "http://127.0.0.1:18944/" + session;
+const file = base + "/avatar.png";
+function trace(event, details) {
+  console.log("CACHED_ERROR " + JSON.stringify({ session, event, ...details }));
+}
+
+function Trial({ phase }) {
+  const uri = phase === "miss" ? base + "/never-requested.png" : file;
+  const cache = phase === "seed" ? "default" : phase === "reload" ? "reload" : "only-if-cached";
+  const source = React.useMemo(() => ({ uri, cache }), [uri, cache]);
+  function finished(event, reason) {
+    trace(event, { phase, error: reason ?? null });
+    Image.queryCache([uri]).then((result) => {
+      trace("cache", { phase, cached: result[uri] ?? null });
+    });
+  }
+  if (phase === "seed") {
+    return <Image source={source} style={{ width: 32, height: 32 }}
+      onError={e => finished("image-error", e.nativeEvent.error)}
+      onLoad={() => finished("image-load")} />;
+  }
+  return <Avatar.Root>
+    <Avatar.Image testID="avatar" source={source} style={{ width: 32, height: 32 }}
+      onLoadingStatusChange={status => {
+        trace("status", { phase, status });
+        if (status === "error" || status === "loaded") {
+          Image.queryCache([uri]).then(result => trace("cache", { phase, cached: result[uri] ?? null }));
+        }
+      }}
+      onError={e => trace("image-error", { phase, error: e.nativeEvent.error })}
+      onLoad={() => trace("image-load", { phase })} />
+    <Avatar.Fallback testID="fallback"><Text>Fallback</Text></Avatar.Fallback>
+  </Avatar.Root>;
+}
+
+export default function App() {
+  const [step, setStep] = React.useState(0);
+  React.useEffect(() => {
+    trace("runtime", { fabric: Boolean(global.nativeFabricUIManager), scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  const phase = phases[step];
+  return <View style={{ flex: 1, paddingTop: 80 }}>
+    <Pressable testID="advance" accessibilityRole="button" accessibilityLabel={phase}
+      style={{ height: 60 }} onPress={() => setStep(Math.min(step + 1, phases.length - 1))}>
+      <Text>{phase}</Text>
+    </Pressable>
+    <PortalHost><Trial key={phase} phase={phase} /></PortalHost>
+  </View>;
+}

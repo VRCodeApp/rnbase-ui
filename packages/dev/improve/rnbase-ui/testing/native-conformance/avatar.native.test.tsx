@@ -115,6 +115,32 @@ describe("<Avatar.Image />", () => {
     it("fires when the image errors", async () => {
       await expectStatusAfterEvent("error", "error");
     });
+
+    it("fires for cached image errors without emitting idle", async () => {
+      const status = jest.fn();
+      const onError = jest.fn();
+      const cacheOnly = { ...source, cache: "only-if-cached" as const };
+      await render(
+        <Avatar.Root>
+          <Avatar.Image
+            testID="image"
+            source={cacheOnly}
+            onLoadingStatusChange={status}
+            onError={onError}
+          />
+          <Avatar.Fallback>JD</Avatar.Fallback>
+        </Avatar.Root>,
+      );
+      const probe = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(probe).toHaveProp("source", cacheOnly);
+      expect(status.mock.calls).toEqual([["loading"]]);
+      const nativeEvent = { error: "Error decoding image data" };
+      await fireEvent(probe, "error", { nativeEvent });
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0].nativeEvent).toBe(nativeEvent);
+      expect(status.mock.calls).toEqual([["loading"], ["error"]]);
+      expect(screen.getByText("JD")).toBeVisible();
+    });
   });
 
   describe("prop: keepMounted", () => {

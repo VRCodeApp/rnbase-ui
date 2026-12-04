@@ -1,0 +1,155 @@
+{
+  "platform": "iPhone 17e simulator, iOS 27.2, Fabric",
+  "sourceRevision": "59509de1",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "fixtureSha256": "484c487ad323952398033028518a5cd862c8caf39a866147f53db2fd8ab74442",
+  "bundleSha256": "90cf00f45f9688202d124b2dc5ed2d45f94f13bdb19ac75ca869f046cf718e14",
+  "mapSha256": "205ced46c7c3e0bceed8ea7fa5b95ddb9cfd2984ad23c130577c336591e55dc8",
+  "packages": {
+    "react": {
+      "archiveSha256": "417ddb54d86da9b1f84f63d621d08f0f0cc5b72dd664a52ab64c4adffa594e32",
+      "verifiedRegularFiles": 7555,
+      "metroMatchedNativeModules": 36
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 14
+    }
+  },
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  },
+  "checkpoints": {
+    "seed": {
+      "requests": 1,
+      "hosts": []
+    },
+    "warm": {
+      "requests": 1,
+      "hosts": ["fallback"]
+    },
+    "miss": {
+      "requests": 1,
+      "hosts": ["fallback"]
+    },
+    "reload": {
+      "requests": 2,
+      "hosts": ["avatar"]
+    },
+    "valid-warm": {
+      "requests": 2,
+      "hosts": ["avatar"]
+    }
+  },
+  "requests": [
+    {
+      "path": "/1796356540623/avatar.png",
+      "ordinal": 1,
+      "corrupt": true
+    },
+    {
+      "path": "/1796356540623/avatar.png",
+      "ordinal": 2,
+      "corrupt": false
+    }
+  ],
+  "events": [
+    {
+      "event": "runtime",
+      "fabric": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    {
+      "event": "image-error",
+      "phase": "seed",
+      "error": "Error decoding image data (32 bytes)"
+    },
+    {
+      "event": "cache",
+      "phase": "seed",
+      "cached": "disk/memory"
+    },
+    {
+      "event": "status",
+      "phase": "warm",
+      "status": "loading"
+    },
+    {
+      "event": "image-error",
+      "phase": "warm",
+      "error": "Error decoding image data (32 bytes)"
+    },
+    {
+      "event": "status",
+      "phase": "warm",
+      "status": "error"
+    },
+    {
+      "event": "cache",
+      "phase": "warm",
+      "cached": "disk/memory"
+    },
+    {
+      "event": "status",
+      "phase": "miss",
+      "status": "loading"
+    },
+    {
+      "event": "image-error",
+      "phase": "miss",
+      "error": "resource unavailable"
+    },
+    {
+      "event": "status",
+      "phase": "miss",
+      "status": "error"
+    },
+    {
+      "event": "cache",
+      "phase": "miss",
+      "cached": null
+    },
+    {
+      "event": "status",
+      "phase": "reload",
+      "status": "loading"
+    },
+    {
+      "event": "image-load",
+      "phase": "reload"
+    },
+    {
+      "event": "status",
+      "phase": "reload",
+      "status": "loaded"
+    },
+    {
+      "event": "cache",
+      "phase": "reload",
+      "cached": "disk/memory"
+    },
+    {
+      "event": "status",
+      "phase": "valid-warm",
+      "status": "loading"
+    },
+    {
+      "event": "image-load",
+      "phase": "valid-warm"
+    },
+    {
+      "event": "status",
+      "phase": "valid-warm",
+      "status": "loaded"
+    },
+    {
+      "event": "cache",
+      "phase": "valid-warm",
+      "cached": "disk/memory"
+    }
+  ]
+}
