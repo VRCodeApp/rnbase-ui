@@ -15,7 +15,7 @@ import { FieldRootContext } from "../../../internals/field-root-context/FieldRoo
 import { FormContext } from "../../../internals/form-context/FormContext";
 import { NativeFormContext } from "../../../internals/form-context/NativeFormContext.native";
 import { LabelableContext } from "../../../internals/labelable-provider/LabelableContext";
-import { RadioGroupContext } from "../../../radio-group/RadioGroupContext.native";
+import { RadioGroupContext, RadioPortalContext } from "../../../radio-group/RadioGroupContext.native";
 import { SliderRootContext } from "../../../slider/root/SliderRootContext";
 import { DialogRootContext } from "../../../dialog/root/DialogRootContext";
 import { DialogPortalContext } from "../../../dialog/portal/DialogPortalContext";
@@ -33,8 +33,6 @@ import { PopupTreeContext, PopupTreeNode, usePopupParentNodeId } from "../tree/P
 
 const portalContexts = [
   CheckboxGroupContext,
-  CompositeListContext,
-  CompositeRootContext,
   DirectionContext,
   FieldItemContext,
   FieldRootContext,
@@ -61,10 +59,22 @@ const portalContexts = [
 
 export function useNativePortalBridge() {
   const values = portalContexts.map((context) => React.use(context));
+  const group = React.use(RadioGroupContext);
+  const inherited = React.use(RadioPortalContext);
+  const list = React.use(CompositeListContext);
+  const root = React.use(CompositeRootContext);
+  const radio = React.useMemo(() => {
+    if (!group) return undefined;
+    return inherited?.group === group ? inherited : { group, list, root };
+  }, [group, inherited, list, root]);
   const parentId = usePopupParentNodeId() ?? undefined;
   return React.useCallback(
     (children: React.ReactNode) => {
-      const node = <PopupTreeNode id={parentId}>{children}</PopupTreeNode>;
+      const node = (
+        <RadioPortalContext.Provider value={radio}>
+          <PopupTreeNode id={parentId}>{children}</PopupTreeNode>
+        </RadioPortalContext.Provider>
+      );
       return portalContexts.reduceRight<React.ReactNode>(
         (nested, Context, index) => (
           <Context.Provider value={values[index]}>{nested}</Context.Provider>
@@ -72,7 +82,7 @@ export function useNativePortalBridge() {
         node,
       );
     },
-    [parentId, ...values],
+    [parentId, radio, ...values],
   );
 }
 `,

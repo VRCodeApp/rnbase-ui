@@ -39,13 +39,14 @@ export default definePatch({
 
 import { resolveNativeChoiceLabel } from "../../internals/labelable-provider/resolveNativeChoiceLabel.native";
 
-import { useRadioGroupContext } from "../../radio-group/RadioGroupContext.native";
+import { RadioPortalContext, useRadioGroupContext } from "../../radio-group/RadioGroupContext.native";
 
 import type { NativeRadioInput } from "../../radio-group/RadioGroupContext.native";
 
 import { useCompositeItem } from "../../internals/composite/item/useCompositeItem";
 
-import { useCompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
+import { CompositeListContext } from "../../internals/composite/list/CompositeListContext";
+import { CompositeRootContext, useCompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
 
 import { hasNativeRadioGroup } from "../../rn-host";
 
@@ -81,7 +82,7 @@ export interface RadioRootProps<Value = any> extends Omit<SharedRadioRootProps<V
       );
       module.signature(
         "export const RadioRoot",
-        `export const RadioRoot = React.forwardRef(function RadioRoot<Value>(
+        `const RadioRootImpl = React.forwardRef(function RadioRootImpl<Value>(
   componentProps: RadioRootProps<Value>,
   forwardedRef: React.ForwardedRef<HTMLElement>,
 ) `,
@@ -90,7 +91,22 @@ export interface RadioRootProps<Value = any> extends Omit<SharedRadioRootProps<V
         "export const RadioRoot",
         `) as {
   <Value>(props: RadioRootProps<Value> & React.RefAttributes<HTMLElement>): React.JSX.Element;
-};`,
+};
+
+export const RadioRoot = React.forwardRef(function RadioRoot<Value>(
+  props: RadioRootProps<Value>, ref: React.ForwardedRef<HTMLElement>,
+) {
+  const portal = React.use(RadioPortalContext);
+  const group = useRadioGroupContext();
+  const radio = <RadioRootImpl {...props} ref={ref} />;
+  if (!portal || portal.group !== group) return radio;
+  // Menu items sharing this portal must retain their own keyboard navigation.
+  return (
+    <CompositeRootContext.Provider value={portal.root}>
+      <CompositeListContext.Provider value={portal.list}>{radio}</CompositeListContext.Provider>
+    </CompositeRootContext.Provider>
+  );
+}) as typeof RadioRootImpl;`,
       );
       {
         const body = module.body("export const RadioRoot");

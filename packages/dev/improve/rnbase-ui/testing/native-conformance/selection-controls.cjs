@@ -1928,7 +1928,7 @@ const nativeContracts = {
     "<RadioGroup /> › Field › [data-focused] without a blur event › keeps the destination after a disabled radio blurs to the %s": 2,
   },
   "radio-group.native.test.tsx": {
-    "<RadioGroup /> › submits the source Form's current choice when the %s is hosted in a popup": 2,
+    "<RadioGroup /> › submits the source Form's current choice when the %s is hosted in a popup": 3,
     "<RadioGroup /> › focuses the remaining radio for required validation after the public ref detaches": 1,
     "<RadioGroup /> › Form › updates an externally owned radio field when the name, owner or mounted control changes": 1,
     "<RadioGroup /> › Form › keeps required radio validation with the explicit owner": 1,

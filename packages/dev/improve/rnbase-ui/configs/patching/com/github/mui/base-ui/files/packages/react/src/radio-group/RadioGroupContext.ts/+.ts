@@ -9,6 +9,8 @@ export default definePatch({
         `import type { LabelableContext } from "../internals/labelable-provider/LabelableContext";
 
 import type { NativeCompositeItemMetadata } from "../internals/composite/root/useCompositeRoot.native";
+import type { CompositeListContext } from "../internals/composite/list/CompositeListContext";
+import type { CompositeRootContext } from "../internals/composite/root/CompositeRootContext";
 
 import type { RadioGroupChangeEventDetails } from "./RadioGroup.tsx";
 
@@ -43,7 +45,13 @@ export interface NativeRadioInput {
       );
       module.replace(
         "export const RadioGroupContext",
-        "export const RadioGroupContext = React.createContext<RadioGroupContext | undefined>(undefined);",
+        `export const RadioGroupContext = React.createContext<RadioGroupContext | undefined>(undefined);
+
+export const RadioPortalContext = React.createContext<{
+  group: RadioGroupContext;
+  list: React.ContextType<typeof CompositeListContext>;
+  root: React.ContextType<typeof CompositeRootContext>;
+} | undefined>(undefined);`,
       );
     });
   },

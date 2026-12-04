@@ -17,29 +17,33 @@ type RadioHost =
     : never;
 
 describe("<RadioGroup />", () => {
-  it.each(["radio", "group"] as const)(
+  it.each(["radio", "group", "nested radio"] as const)(
     "submits the source Form's current choice when the %s is hosted in a popup",
     async (hosted) => {
       const destination = React.createRef<React.ComponentRef<typeof PortalHost>>();
+      const nestedDestination = React.createRef<React.ComponentRef<typeof PortalHost>>();
       const outsideChange = jest.fn();
       const host = await render(
         <RadioGroup defaultValue="outside" onValueChange={outsideChange}>
+          <Radio.Root value="unselected" />
           <Radio.Root value="outside" testID="outside" />
           <PortalHost ref={destination} />
+          <PortalHost ref={nestedDestination} />
         </RadioGroup>,
       );
       const submitted = jest.fn();
       const selected = jest.fn();
-      const popup = (child: React.ReactNode) => (
+      const popup = (child: React.ReactNode, container = destination) => (
         <Popover.Root defaultOpen modal={false}>
-          <Popover.Portal container={destination}>{child}</Popover.Portal>
+          <Popover.Portal container={container}>{child}</Popover.Portal>
         </Popover.Root>
       );
       const first = <Radio.Root value="a" testID="a" />;
+      const item = hosted === "nested radio" ? popup(first, nestedDestination) : first;
       const group = (
         <Field.Root name="choice">
           <RadioGroup defaultValue="a" onValueChange={selected}>
-            {hosted === "radio" ? popup(first) : first}
+            {hosted === "group" ? first : popup(item)}
             <Radio.Root value="b" testID="b" />
           </RadioGroup>
         </Field.Root>
