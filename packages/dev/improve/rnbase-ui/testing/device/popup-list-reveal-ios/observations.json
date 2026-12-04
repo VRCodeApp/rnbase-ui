@@ -1,0 +1,349 @@
+{
+  "sourceCommit": "605dd0396f18249f059afd2d6afeddeeccf16bb8",
+  "runtime": {
+    "event": "ready",
+    "step": 0,
+    "fabric": true,
+    "window": {
+      "fontScale": 1,
+      "width": 390,
+      "height": 844,
+      "scale": 3
+    },
+    "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+  },
+  "fixtureSha256": "0cd77eecafbda5a716034db1428c07ffeceb494480d65cfdfae5cdc8f42b5eec",
+  "bundleSha256": "7324bf38d52ceb1cedd3243a1cf3ef4cc6ba3f367f73236f8628b748c84fe711",
+  "packages": {
+    "react": {
+      "archiveSha256": "e10cacf0360ca86d6664accd849b4c45a137e7acfd768a385c9a335daea256ae",
+      "verifiedRegularFiles": 7555,
+      "metroMatchedNativeModules": 277,
+      "publicNativeExports": {
+        "@rnbase-ui/react/select": "dist/native/@exports/select/index.js",
+        "@rnbase-ui/react/combobox": "dist/native/@exports/combobox/index.js",
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 39
+    }
+  },
+  "trials": [
+    {
+      "event": "geometry",
+      "step": 0,
+      "name": "Select",
+      "selected": 8,
+      "viewport": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 100
+      },
+      "first": {
+        "x": 45,
+        "y": 40,
+        "width": 160,
+        "height": 30
+      },
+      "row": {
+        "x": 45,
+        "y": 280,
+        "width": 160,
+        "height": 30
+      },
+      "content": 360,
+      "offset": 170,
+      "highlighted": [8]
+    },
+    {
+      "event": "geometry",
+      "step": 1,
+      "name": "Combobox",
+      "selected": 8,
+      "viewport": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 100
+      },
+      "first": {
+        "x": 45,
+        "y": 40,
+        "width": 160,
+        "height": 30
+      },
+      "row": {
+        "x": 45,
+        "y": 280,
+        "width": 160,
+        "height": 30
+      },
+      "content": 360,
+      "offset": 170,
+      "highlighted": [8]
+    },
+    {
+      "event": "geometry",
+      "step": 2,
+      "name": "Select",
+      "selected": 0,
+      "viewport": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 100
+      },
+      "first": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 30
+      },
+      "row": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 30
+      },
+      "content": 360,
+      "offset": 0,
+      "highlighted": [0]
+    },
+    {
+      "event": "geometry",
+      "step": 3,
+      "name": "Combobox",
+      "selected": 0,
+      "viewport": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 100
+      },
+      "first": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 30
+      },
+      "row": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 30
+      },
+      "content": 360,
+      "offset": 0,
+      "highlighted": [0]
+    },
+    {
+      "event": "geometry",
+      "step": 4,
+      "name": "Select",
+      "selected": 8,
+      "viewport": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 100
+      },
+      "first": {
+        "x": 45,
+        "y": 40,
+        "width": 160,
+        "height": 30
+      },
+      "row": {
+        "x": 45,
+        "y": 280,
+        "width": 160,
+        "height": 30
+      },
+      "content": 360,
+      "offset": 170,
+      "highlighted": [8]
+    },
+    {
+      "event": "geometry",
+      "step": 5,
+      "name": "Combobox",
+      "selected": 8,
+      "viewport": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 100
+      },
+      "first": {
+        "x": 45,
+        "y": 40,
+        "width": 160,
+        "height": 30
+      },
+      "row": {
+        "x": 45,
+        "y": 280,
+        "width": 160,
+        "height": 30
+      },
+      "content": 360,
+      "offset": 170,
+      "highlighted": [8]
+    },
+    {
+      "event": "geometry",
+      "step": 6,
+      "name": "Select",
+      "selected": 0,
+      "viewport": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 100
+      },
+      "first": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 30
+      },
+      "row": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 30
+      },
+      "content": 360,
+      "offset": 0,
+      "highlighted": [0]
+    },
+    {
+      "event": "geometry",
+      "step": 7,
+      "name": "Combobox",
+      "selected": 0,
+      "viewport": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 100
+      },
+      "first": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 30
+      },
+      "row": {
+        "x": 45,
+        "y": 210,
+        "width": 160,
+        "height": 30
+      },
+      "content": 360,
+      "offset": 0,
+      "highlighted": [0]
+    }
+  ],
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  },
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "device": "iPhone 17e simulator",
+  "os": "iOS 27.2",
+  "negativeControl": {
+    "changedFile": "dist/native/utils/popups/viewport/nativeListViewport.native.js",
+    "replacement": "viewport.scrollTo(0);",
+    "reactArchiveSha256": "b5b5f48e4f109aba03960defb8160d7882785afece6b505ade6255d76c52b827",
+    "bundleSha256": "a0e48ce90760543c6c78b1a8b6c647865adc1a5916ad6ed4c06c7ba5515dce5c",
+    "trials": [
+      {
+        "step": 0,
+        "name": "Select",
+        "selected": 8,
+        "offset": 0,
+        "highlighted": [8],
+        "viewportY": 210,
+        "rowY": 450,
+        "topRowColor": [221, 221, 221]
+      },
+      {
+        "step": 1,
+        "name": "Combobox",
+        "selected": 8,
+        "offset": 0,
+        "highlighted": [8],
+        "viewportY": 210,
+        "rowY": 450,
+        "topRowColor": [221, 221, 221]
+      },
+      {
+        "step": 2,
+        "name": "Select",
+        "selected": 0,
+        "offset": 0,
+        "highlighted": [0],
+        "viewportY": 210,
+        "rowY": 210,
+        "topRowColor": [0, 160, 96]
+      },
+      {
+        "step": 3,
+        "name": "Combobox",
+        "selected": 0,
+        "offset": 0,
+        "highlighted": [0],
+        "viewportY": 210,
+        "rowY": 210,
+        "topRowColor": [0, 160, 96]
+      },
+      {
+        "step": 4,
+        "name": "Select",
+        "selected": 8,
+        "offset": 0,
+        "highlighted": [8],
+        "viewportY": 210,
+        "rowY": 450,
+        "topRowColor": [221, 221, 221]
+      },
+      {
+        "step": 5,
+        "name": "Combobox",
+        "selected": 8,
+        "offset": 0,
+        "highlighted": [8],
+        "viewportY": 210,
+        "rowY": 450,
+        "topRowColor": [221, 221, 221]
+      },
+      {
+        "step": 6,
+        "name": "Select",
+        "selected": 0,
+        "offset": 0,
+        "highlighted": [0],
+        "viewportY": 210,
+        "rowY": 210,
+        "topRowColor": [0, 160, 96]
+      },
+      {
+        "step": 7,
+        "name": "Combobox",
+        "selected": 0,
+        "offset": 0,
+        "highlighted": [0],
+        "viewportY": 210,
+        "rowY": 210,
+        "topRowColor": [0, 160, 96]
+      }
+    ]
+  }
+}

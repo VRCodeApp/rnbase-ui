@@ -1,0 +1,77 @@
+import * as React from "react";
+import { Dimensions, NativeModules, Pressable, Text, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Select } from "@rnbase-ui/react/select";
+
+const items = Array.from({ length: 12 }, (_, i) => `Item ${i}`);
+const triggerStyle = { width: 160, height: 42, backgroundColor: "#eeeeee" };
+const listStyle = { width: 160, height: 100, padding: 0 };
+const samples = [
+  ["Select", 8], ["Combobox", 8], ["Select", 0], ["Combobox", 0],
+];
+function log(event, data) {
+  console.log("POPUP_REVEAL " + JSON.stringify({ event, ...data }));
+}
+function rect(node) {
+  const host = node?.getNativeScrollRef?.() ?? node;
+  return new Promise(resolve => {
+    if (host) host.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+    else resolve(null);
+  });
+}
+function Sample({ step }) {
+  const [name, selected] = samples[step % samples.length];
+  const [open, setOpen] = React.useState(false);
+  const trigger = React.useRef(null);
+  const list = React.useRef(null);
+  const rows = React.useRef([]);
+  const content = React.useRef(0);
+  const offset = React.useRef(0);
+  const highlighted = React.useRef([]);
+  React.useEffect(() => {
+    if (!open) return;
+    let active = true;
+    async function measure() {
+      const [viewport, first, row] = await Promise.all([
+        rect(list.current), rect(rows.current[0]), rect(rows.current[selected]),
+      ]);
+      if (active) log("geometry", { step, name, selected, viewport, first, row,
+        content: content.current, offset: offset.current, highlighted: [...highlighted.current.entries()].filter(([, value]) => value).map(([index]) => index) });
+    }
+    const timers = [200, 500, 1000, 1800].map(ms => setTimeout(measure, ms));
+    return () => { active = false; timers.forEach(clearTimeout); };
+  }, [open, name, selected, step]);
+  const Component = name === "Select" ? Select : Combobox;
+  const row = value => {
+    const i = items.indexOf(value);
+    return <Component.Item key={value} value={value} ref={node => { rows.current[i] = node; }}
+      style={state => {
+        highlighted.current[i] = state.highlighted;
+        return { width: 160, height: 30, backgroundColor: state.highlighted ? "#00a060" : "#dddddd" };
+      }}>
+      {name === "Select" ? <Select.ItemText>{value}</Select.ItemText> : <Text>{value}</Text>}
+    </Component.Item>;
+  };
+  return <Component.Root {...(name === "Combobox" ? { items } : {})} defaultValue={items[selected]}
+    onOpenChange={(next, details) => { log("open", { step, next, reason: details.reason }); setOpen(next); }}>
+    {name === "Select" ? <Select.Trigger ref={trigger} testID="trigger" style={triggerStyle}><Select.Value /></Select.Trigger>
+      : <Combobox.Input ref={trigger} testID="trigger" style={triggerStyle} />}
+    <Component.Portal><Component.Positioner {...(name === "Select" ? { alignItemWithTrigger: false } : {})}>
+      <Component.Popup><Component.List ref={list} style={listStyle}
+        onContentSizeChange={(_width, height) => { content.current = height; }}
+        onScroll={event => { offset.current = event.nativeEvent.contentOffset.y; }}>
+        {name === "Select" ? items.map(row) : row}
+      </Component.List></Component.Popup>
+    </Component.Positioner></Component.Portal>
+  </Component.Root>;
+}
+export default function App() {
+  const [step, setStep] = React.useState(0);
+  React.useEffect(() => { log("ready", { step, fabric: globalThis.nativeFabricUIManager != null,
+    window: Dimensions.get("window"), scriptURL: NativeModules.SourceCode.getConstants().scriptURL }); }, [step]);
+  return <PortalHost><View style={{ flex: 1, paddingTop: 120, paddingLeft: 45, backgroundColor: "white" }}>
+    <Pressable testID="next" onPress={() => setStep(n => n + 1)} style={{ width: 160, height: 48 }}><Text>Next sample</Text></Pressable>
+    <Sample key={step} step={step} />
+  </View></PortalHost>;
+}
