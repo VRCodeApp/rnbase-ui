@@ -862,6 +862,9 @@ function nativeSyntax(selected, helper) {
         if (name.text === "getAttribute")
           return call("attribute", [ts.visitNode(receiver, visit), ...node.arguments]);
         if (name.text === "getBoundingClientRect" && helper === "positionerConformanceTests") {
+          if (ts.isPropertyAccessExpression(node.parent) && node.parent.name.text === "top") {
+            return call("nativePositionEdges", [ts.visitNode(receiver, visit)]);
+          }
           return call("nativePosition", [ts.visitNode(receiver, visit)]);
         }
         if (
@@ -1112,21 +1115,60 @@ function windowHeightValue(value, unit) {
   return (Dimensions.get("window").height * Number(value.slice(0, -unit.length))) / 100;
 }
 
+function AvailableHeightPopup({ style, ...props }) {
+  const { host, useNativePopupAvailableSize } = require("@rnbase-ui/react/host");
+  const available = useNativePopupAvailableSize?.();
+  return React.createElement(host("div"), {
+    ...props,
+    testID: "available-height-popup",
+    style: [style, { maxHeight: available?.height }],
+  });
+}
+
+// Deliver the intrinsic measurement, then the size Yoga would report for the actual
+// maxHeight rendered by the consumer. The anchor, padding and expected edge do not
+// participate in this measurement.
+async function actWithPopupLayout(callback) {
+  await act(callback);
+  const popup = nativeScreen.queryByTestId("available-height-popup");
+  if (!popup) return;
+  const positioner = nativeScreen.getByTestId("positioner");
+  const { width, height } = StyleSheet.flatten(popup.props.style);
+  await fireEvent.layout(positioner, { x: 0, y: 0, width, height });
+  await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)));
+  const { maxHeight } = StyleSheet.flatten(popup.props.style);
+  await fireEvent.layout(positioner, {
+    x: 0,
+    y: 0,
+    width,
+    height: Math.min(height, maxHeight ?? height),
+  });
+}
+
 // Feed window coordinates through the public anchor and local size through the RN layout event.
 function positionerConfig(config) {
   let origin = { x: 0, y: 0 };
   let size;
+  let anchorHeight;
+  let constrained;
   return {
     ...config,
     createComponent(options) {
       const { width, height } = options.trigger.style;
+      anchorHeight = height;
+      constrained = options.popup.style.maxHeight === "var(--available-height)";
       size = {
         width: options.popup.style.width,
         height: windowHeightValue(options.popup.style.height, "vh"),
       };
       return config.createComponent({
         ...options,
-        popup: { ...options.popup, style: { ...options.popup.style, ...size } },
+        trigger: constrained ? { ...options.trigger, testID: "collision-anchor" } : options.trigger,
+        popup: {
+          ...options.popup,
+          style: { ...options.popup.style, ...size, ...(constrained && { maxHeight: undefined }) },
+          ...(constrained && { render: React.createElement(AvailableHeightPopup) }),
+        },
         positioner: {
           ...options.positioner,
           disableAnchorTracking: true,
@@ -1141,6 +1183,20 @@ function positionerConfig(config) {
         y: windowHeightValue(style?.top ?? 0, "%"),
       };
       const result = await render(element);
+      if (constrained) {
+        // The preset window is 1,334 points tall. Use a phone-sized window in which
+        // the pinned 1,000-point popup must actually collide.
+        const dimensions = Dimensions.get("window");
+        jest.spyOn(Dimensions, "get").mockReturnValue({ ...dimensions, width: 390, height: 844 });
+        let wrapper = nativeScreen.getByTestId("collision-anchor");
+        while (wrapper && typeof StyleSheet.flatten(wrapper.props.style)?.bottom !== "number") {
+          wrapper = wrapper.parent;
+        }
+        if (!wrapper) throw new Error("Expected the bottom-pinned anchor wrapper");
+        const { bottom, left } = StyleSheet.flatten(wrapper.props.style);
+        origin = { x: left, y: Dimensions.get("window").height - bottom - anchorHeight };
+        return result;
+      }
       await fireEvent.layout(nativeScreen.getByTestId("positioner"), { x: 0, y: 0, ...size });
       await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)));
       await waitFor(() =>
@@ -1237,7 +1293,7 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     TextInput,
     Image,
     Pressable,
-    act: clock.act,
+    act: helper === "positionerConformanceTests" ? actWithPopupLayout : clock.act,
     fireEvent,
     screen:
       helper === "popupFocusPropsTests"
@@ -1249,6 +1305,9 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     waitFor,
     flushMicrotasks,
     nativePosition,
+    nativePositionEdges(node) {
+      return { top: nativePosition(node).y };
+    },
     expectPositionWithoutViewport(node, x, y) {
       expect(nativeScreen.queryByTestId("positioner-viewport")).toBeNull();
       expect(nativePosition(node)).toEqual({ x, y });

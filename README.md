@@ -90,6 +90,20 @@ export function Screen() {
 
 Pass a `React.RefObject<PortalHostHandle | null>` from another mounted `PortalHost` as the native portal's `container` to choose an explicit destination. Base UI popup context travels with the portal, and providers above the destination remain available. Use `portalContextBridge` for application contexts introduced between the source and its destination. React DOM already preserves source context through its portals.
 
+### Sizing a native popup to the available space
+
+Inside an anchored Positioner, `useNativePopupAvailableSize` from `@rnbase-ui/react/host` returns the available width and height in layout points after measurement. A popup can use these values as React Native style limits. The hook returns `undefined` before measurement, outside the Positioner, and while Select aligns the selected item with its trigger.
+
+```tsx
+import { useNativePopupAvailableSize } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+
+function MenuPopup({ children }: Menu.Popup.Props) {
+  const space = useNativePopupAvailableSize();
+  return <Menu.Popup style={{ maxHeight: space?.height }}>{children}</Menu.Popup>;
+}
+```
+
 ### Native popup viewport transitions
 
 `Menu.Viewport`, `Popover.Viewport`, `Tooltip.Viewport`, and `PreviewCard.Viewport` switch content immediately by default. Set `transitionDuration` in milliseconds to enable a native crossfade when switching between triggers while the popup is open. For example, use `<Popover.Viewport transitionDuration={300}>{content}</Popover.Viewport>`. A duration of `0` or the system reduced-motion preference makes the switch immediate.

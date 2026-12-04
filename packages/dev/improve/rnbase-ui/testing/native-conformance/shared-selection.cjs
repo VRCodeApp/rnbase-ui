@@ -68,6 +68,9 @@ const newPopupEntryParts = new Set(["PreviewCard", "Select", "Tooltip"]);
 const popupCompletionFile = "shared-popup-completion.native.test.tsx";
 const popupCompletionControls = {};
 const nativeContracts = {
+  "shared-positioner.native.test.tsx": {
+    "updates the available popup dimensions when its clipping boundary changes": 1,
+  },
   "filterable-exit-keys.native.test.tsx": {
     "opens a prefiltered Select on the last matching option with ArrowUp": 1,
   },
@@ -967,6 +970,15 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
       "uses the $defaultCollisionAvoidance default when the prop is not set",
       "uses the prop over the default",
     ],
+  );
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "The measured native popup uses the available space on the resolved side. Browser CSS variable inheritance and layout remain browser-specific.",
+    },
+    "Positioner conformance",
+    ["rests exactly at collisionPadding from the colliding edge"],
   );
   const placement = {
     ...registration,

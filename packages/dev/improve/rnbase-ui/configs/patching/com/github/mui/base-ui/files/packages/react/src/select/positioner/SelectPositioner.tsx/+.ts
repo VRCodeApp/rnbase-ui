@@ -19,6 +19,7 @@ export default definePatch({
       from("react"),
       `
 import { mergeProps } from '../../merge-props';
+import { NativePopupAvailableSizeContext } from '../../utils/popups/positioning/NativePopupAvailableSize.native';
 import { useNativeSelectCollection } from '../utils/nativeSelect.native';
 import { NativeSelectPopupOriginContext, useNativeSelectAlignment } from '../utils/useNativeSelectAlignment.native';`,
     );
@@ -64,7 +65,7 @@ import { NativeSelectPopupOriginContext, useNativeSelectAlignment } from '../uti
     );
     edits.push(
       content.replace(
-        "<NativeSelectPopupOriginContext.Provider value={nativeAlignment?.popupOrigin}>{element}</NativeSelectPopupOriginContext.Provider>",
+        "<NativeSelectPopupOriginContext.Provider value={nativeAlignment?.popupOrigin}><NativePopupAvailableSizeContext.Provider value={nativeAlignment ? undefined : positioning.availableSize}>{element}</NativePopupAvailableSizeContext.Provider></NativeSelectPopupOriginContext.Provider>",
       ),
     );
     return root.commitEdits(edits);

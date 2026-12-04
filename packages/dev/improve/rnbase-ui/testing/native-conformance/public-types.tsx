@@ -14,7 +14,11 @@ import { Dialog } from "@rnbase-ui/react/dialog";
 import { Drawer } from "@rnbase-ui/react/drawer";
 import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
-import { PortalHost, type PortalHostHandle } from "@rnbase-ui/react/host";
+import {
+  PortalHost,
+  type PortalHostHandle,
+  useNativePopupAvailableSize,
+} from "@rnbase-ui/react/host";
 import { Input } from "@rnbase-ui/react/input";
 import { Menu } from "@rnbase-ui/react/menu";
 import { Meter } from "@rnbase-ui/react/meter";
@@ -39,6 +43,11 @@ import {
 
 function recordPoint(event: { nativeEvent: { pageX: number; pageY: number } }) {
   return [event.nativeEvent.pageX, event.nativeEvent.pageY];
+}
+
+export function AvailableHeightMenuPopup() {
+  const space = useNativePopupAvailableSize();
+  return <Menu.Popup style={{ maxWidth: space?.width, maxHeight: space?.height }} />;
 }
 
 export function NativeVisuallyHiddenStyles() {

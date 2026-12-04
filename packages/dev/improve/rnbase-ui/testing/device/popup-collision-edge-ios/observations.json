@@ -1,0 +1,1160 @@
+{
+  "simulator": "iPhone 17e, iOS 27.2",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "baseline": {
+    "commit": "fc496ff8b8954ccefb15c9ee75ae3290c29ddaac",
+    "fixtureSha256": "532b5ccd9e7d598c67c370c9becebcbca76716558c41e69487cce886c53bfd63",
+    "bundleSha256": "781b221ae694f7c2f9d8c92e9f1e29fdec3477d3508939a37550cd5fb1d4110e",
+    "mapSha256": "b881ad5617f942b4044800e02042c6e2679688888040e27caaddc0e52257f293",
+    "packages": {
+      "react": {
+        "archiveSha256": "02a7f0b5e61c3cfc8e2d99837f1e6e56192226bc966e7e6725bcd67aa410f708",
+        "verifiedRegularFiles": 7546,
+        "metroMatchedNativeModules": 461
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 41
+      }
+    },
+    "samples": [
+      {
+        "name": "Combobox",
+        "index": 1,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "Combobox",
+        "index": 2,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "Menu",
+        "index": 1,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "Menu",
+        "index": 2,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "Popover",
+        "index": 1,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "Popover",
+        "index": 2,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "PreviewCard",
+        "index": 1,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "PreviewCard",
+        "index": 2,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "Select",
+        "index": 1,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "Select",
+        "index": 2,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "Tooltip",
+        "index": 1,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "Tooltip",
+        "index": 2,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "padding20",
+        "index": 1,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 20,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 20,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "padding20",
+        "index": 2,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 20,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 20,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "short",
+        "index": 1,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 696,
+          "width": 200,
+          "height": 96
+        },
+        "popup": {
+          "x": 12,
+          "y": 696,
+          "width": 200,
+          "height": 96
+        }
+      },
+      {
+        "name": "short",
+        "index": 2,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 696,
+          "width": 200,
+          "height": 96
+        },
+        "popup": {
+          "x": 12,
+          "y": 696,
+          "width": 200,
+          "height": 96
+        }
+      },
+      {
+        "name": "unconstrained",
+        "index": 1,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "unconstrained",
+        "index": 2,
+        "side": "top",
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "cee480d8f794942f6c596355c6ac8aea4b219ab2",
+    "fixtureSha256": "532b5ccd9e7d598c67c370c9becebcbca76716558c41e69487cce886c53bfd63",
+    "bundleSha256": "a5161b3d59ca06006f9298a751d9f2d2535f445dccd7b17c6b27be3b470d3fea",
+    "mapSha256": "9ecdcff498c26817184e906ad9ca6508d1c6f05b565bed8f5b1b58df32ff943d",
+    "packages": {
+      "react": {
+        "archiveSha256": "cecadfa8d6c6c786e5ffd2505ab073b588601f1d075437182a04f2b0e4246a70",
+        "verifiedRegularFiles": 7549,
+        "metroMatchedNativeModules": 462
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 41
+      }
+    },
+    "samples": [
+      {
+        "name": "Combobox",
+        "index": 1,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "Combobox",
+        "index": 2,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "Menu",
+        "index": 1,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "Menu",
+        "index": 2,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "Popover",
+        "index": 1,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "Popover",
+        "index": 2,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "PreviewCard",
+        "index": 1,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "PreviewCard",
+        "index": 2,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "Select",
+        "index": 1,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "Select",
+        "index": 2,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "Tooltip",
+        "index": 1,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "Tooltip",
+        "index": 2,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        },
+        "popup": {
+          "x": 12,
+          "y": 12,
+          "width": 200,
+          "height": 780
+        }
+      },
+      {
+        "name": "padding20",
+        "index": 1,
+        "side": "top",
+        "available": {
+          "width": 350,
+          "height": 772
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 20,
+          "y": 20,
+          "width": 200,
+          "height": 772
+        },
+        "popup": {
+          "x": 20,
+          "y": 20,
+          "width": 200,
+          "height": 772
+        }
+      },
+      {
+        "name": "padding20",
+        "index": 2,
+        "side": "top",
+        "available": {
+          "width": 350,
+          "height": 772
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 20,
+          "y": 20,
+          "width": 200,
+          "height": 772
+        },
+        "popup": {
+          "x": 20,
+          "y": 20,
+          "width": 200,
+          "height": 772
+        }
+      },
+      {
+        "name": "short",
+        "index": 1,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 696,
+          "width": 200,
+          "height": 96
+        },
+        "popup": {
+          "x": 12,
+          "y": 696,
+          "width": 200,
+          "height": 96
+        }
+      },
+      {
+        "name": "short",
+        "index": 2,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": 696,
+          "width": 200,
+          "height": 96
+        },
+        "popup": {
+          "x": 12,
+          "y": 696,
+          "width": 200,
+          "height": 96
+        }
+      },
+      {
+        "name": "unconstrained",
+        "index": 1,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      },
+      {
+        "name": "unconstrained",
+        "index": 2,
+        "side": "top",
+        "available": {
+          "width": 366,
+          "height": 780
+        },
+        "window": {
+          "fontScale": 1,
+          "width": 390,
+          "height": 844,
+          "scale": 3
+        },
+        "anchor": {
+          "x": 16,
+          "y": 800,
+          "width": 72,
+          "height": 36
+        },
+        "positioner": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        },
+        "popup": {
+          "x": 12,
+          "y": -208,
+          "width": 200,
+          "height": 1000
+        }
+      }
+    ]
+  }
+}
