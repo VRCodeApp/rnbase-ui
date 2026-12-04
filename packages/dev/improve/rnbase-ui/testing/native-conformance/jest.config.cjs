@@ -23,6 +23,9 @@ module.exports = {
     ...(process.env.RNBASE_SELECT_FOCUS_EXCHANGE
       ? []
       : ["/select-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_NAVIGATION_FOCUS_EXCHANGE
+      ? []
+      : ["/navigation-menu-focus-window\\.native\\.test\\.tsx$"]),
   ],
   testMatch: [
     "<rootDir>/*.native.test.tsx",

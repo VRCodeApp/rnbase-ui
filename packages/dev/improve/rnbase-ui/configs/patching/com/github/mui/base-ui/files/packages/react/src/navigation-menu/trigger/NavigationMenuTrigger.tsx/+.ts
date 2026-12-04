@@ -82,7 +82,7 @@ export type {
           "const { render",
           `const {
     className: _className,
-    render: _render,
+    render,
     style: _style,
     disabled = false,
     nativeButton = true,
@@ -134,6 +134,7 @@ const { buttonRef, getButtonProps } = useButton({
     disabled,
     native: nativeButton,
     focusableWhenDisabled: true,
+    androidStockSpaceClick: nativeButton && !render ? "always" : undefined,
   });
 
 const register = React.useCallback(

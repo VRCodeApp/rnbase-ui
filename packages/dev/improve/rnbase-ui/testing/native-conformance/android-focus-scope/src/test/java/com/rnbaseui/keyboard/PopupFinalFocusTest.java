@@ -74,6 +74,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.selectFocusExchange");
   }
 
+  @Test public void dispatchNavigationFocusCasesInTheActivity() throws Exception {
+    runExchange("rnbase.navigationFocusExchange");
+  }
+
   private static void runExchange(String property) throws Exception {
     String exchange = System.getProperty(property);
     Assume.assumeNotNull(exchange);
@@ -100,9 +104,11 @@ public class PopupFinalFocusTest {
   private static void exchange(Path directory, String id) throws Exception {
     var scenario = ToolbarFocusTest.read(directory.resolve(id + "-plan.json"), 60);
     boolean selectReplay = scenario.optBoolean("selectReplay");
+    boolean navigationReplay = scenario.optBoolean("navigationReplay");
+    boolean recordStockPayloads = selectReplay || navigationReplay;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
-      if (selectReplay) {
+      if (recordStockPayloads) {
         activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       }
       controller.setup().visible();
@@ -137,12 +143,12 @@ public class PopupFinalFocusTest {
             host.setVisibility(entry.getValue().optString("display").equals("none") ? View.GONE : View.VISIBLE);
           }
         }
-        layoutColumn(root, 0, height(root, selectReplay), projection, selectReplay,
-            scenario.optBoolean("horizontal"));
+        layoutColumn(root, 0, height(root, recordStockPayloads), projection, recordStockPayloads,
+            scenario.optBoolean("horizontal"), scenario.optBoolean("reverseNavigationList"));
         View beforeCommands = decor.findFocus();
         var rejectedCommands = new JSONArray();
         var commands = command.getJSONArray("commands");
-        if (selectReplay) {
+        if (recordStockPayloads) {
           for (int index = 0; index < commands.length(); index++) {
             var entry = commands.getJSONObject(index);
             try {
@@ -182,7 +188,11 @@ public class PopupFinalFocusTest {
         }
         assertTrue(id + " window still focused", decor.hasWindowFocus());
         assertSame(id + " window/decor focus", activity.getWindow().getCurrentFocus(), decor.findFocus());
-        var records = collectEvents(selectReplay);
+        View focused = decor.findFocus();
+        if (navigationReplay && focused != null && projection.mounted.containsKey(focused.getId())) {
+          assertSame(id + " projected host holds native focus", projection.mounted.get(focused.getId()), focused);
+        }
+        var records = collectEvents(recordStockPayloads);
         View close = root.findViewById(command.optInt("closeTag", View.NO_ID));
         var result = ToolbarFocusTest.result(decor).put("events", records)
             .put("closeAttached", close != null && close.isAttachedToWindow())
@@ -190,9 +200,8 @@ public class PopupFinalFocusTest {
             .put("touchMode", decor.isInTouchMode())
             .put("beforeCommands", beforeCommands == null ? View.NO_ID : beforeCommands.getId())
             .put("before", before == null ? View.NO_ID : before.getId());
-        if (selectReplay) {
+        if (recordStockPayloads) {
           result.put("rejectedCommands", rejectedCommands);
-          View focused = decor.findFocus();
           if (focused != null) {
             result.put("focusClickable", focused.isClickable())
                 .put("focusRole", String.valueOf(focused.getTag(R.id.role)));
@@ -249,6 +258,8 @@ public class PopupFinalFocusTest {
     return switch (key) {
       case "Tab" -> KeyEvent.KEYCODE_TAB;
       case "Enter" -> KeyEvent.KEYCODE_ENTER;
+      case " " -> KeyEvent.KEYCODE_SPACE;
+      case "PageDown" -> KeyEvent.KEYCODE_PAGE_DOWN;
       case "Escape" -> KeyEvent.KEYCODE_ESCAPE;
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
       case "ArrowUp" -> KeyEvent.KEYCODE_DPAD_UP;
@@ -270,7 +281,8 @@ public class PopupFinalFocusTest {
   }
 
   private static void layoutColumn(View view, int top, int height,
-      ToolbarFocusTest.Projection projection, boolean selectReplay, boolean horizontal) {
+      ToolbarFocusTest.Projection projection, boolean compact, boolean horizontal,
+      boolean reverseNavigationList) {
     if (!(view instanceof ReactRootView)) {
       layoutAt(view, 0, top, 240, height);
     }
@@ -278,11 +290,23 @@ public class PopupFinalFocusTest {
       int offset = 0;
       for (int i = 0; i < group.getChildCount(); i++) {
         View child = group.getChildAt(i);
-        int size = height(child, selectReplay);
-        layoutColumn(child, offset, size, projection, selectReplay, horizontal);
+        int size = height(child, compact);
+        layoutColumn(child, offset, size, projection, compact, horizontal, reverseNavigationList);
         offset += size;
       }
       JSONObject props = projection.previous.get(view.getId());
+      if (props != null && props.optString("testID").equals("horizontal-list")) {
+        int count = group.getChildCount();
+        for (int index = 0; index < count; index++) {
+          View child = group.getChildAt(index);
+          int width = 240 / count;
+          int column = reverseNavigationList ? count - 1 - index : index;
+          layoutAt(child, column * width, 0, width, 48);
+          if (child instanceof ViewGroup item && item.getChildCount() > 0) {
+            layoutAt(item.getChildAt(0), 0, 0, width, 48);
+          }
+        }
+      }
       if (horizontal && props != null && props.optString("testID").equals("toolbar")) {
         View next = null;
         for (int i = 0; i < group.getChildCount(); i++) {

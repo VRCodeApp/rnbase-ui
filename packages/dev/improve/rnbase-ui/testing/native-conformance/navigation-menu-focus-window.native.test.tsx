@@ -1,0 +1,674 @@
+import * as React from "react";
+import type { NavigationMenu as NavigationMenuTypes } from "@rnbase-ui/react/navigation-menu";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
+
+jest.setTimeout(180_000);
+jest.unmock("react-native/Libraries/Components/View/View");
+jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
+jest.unmock("react-native/Libraries/Text/Text");
+jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
+jest.mock("react-native/Libraries/Utilities/Platform", () =>
+  jest.requireActual("react-native/Libraries/Utilities/Platform.android"),
+);
+jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
+  jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
+);
+jest.mock("react-native", () => {
+  const native = jest.requireActual<typeof import("react-native")>("react-native");
+  const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+  const attributes = {
+    RnbaseDisabledFocusRegistration: { targetTag: "number", targetDisabled: "boolean" },
+    RnbaseHardwareKeyScope: {
+      inputTag: "number",
+      buttonActivation: "boolean",
+      keyBindings: "Array",
+      menuBindings: "Array",
+      menuTrigger: "boolean",
+    },
+  };
+  const managers = Object.fromEntries(
+    Object.entries(attributes).map(([name, props]) => [
+      name,
+      registry.get(name, () => ({
+        uiViewClassName: name,
+        directEventTypes: { topHardwareKey: { registrationName: "onHardwareKey" } },
+        validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),
+      })),
+    ]),
+  );
+  return new Proxy(native, {
+    get(target, key, receiver) {
+      if (key === "UIManager")
+        return {
+          ...native.UIManager,
+          hasViewManagerConfig: (name: keyof typeof attributes) =>
+            name in attributes || native.UIManager.hasViewManagerConfig(name),
+          getViewManagerConfig: (name: keyof typeof attributes) =>
+            name in attributes
+              ? { NativeProps: attributes[name] }
+              : native.UIManager.getViewManagerConfig(name),
+        };
+      if (key === "requireNativeComponent")
+        return (name: string) => managers[name] ?? native.requireNativeComponent(name);
+      return Reflect.get(target, key, receiver);
+    },
+  });
+});
+
+let anchor: [number, number, number, number] = [0, 48, 240, 48];
+const fabric = createFabricHarness({
+  viewFocus: true,
+  imperativeEvents: true,
+  getBoundingClientRect: ({ props }) =>
+    props?.testID?.startsWith("trigger") ? anchor : [0, 144, 240, 96],
+});
+require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
+  () => ({ native: false, verify: false }),
+);
+const { View, findNodeHandle } = require("react-native") as typeof import("react-native");
+const { NavigationMenu } =
+  require("@rnbase-ui/react/navigation-menu") as typeof import("@rnbase-ui/react/navigation-menu");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { DirectionProvider } =
+  require("@rnbase-ui/react/direction-provider") as typeof import("@rnbase-ui/react/direction-provider");
+
+const cases = [
+  "list-29",
+  "list-77",
+  "root-1492",
+  "root-1520",
+  "root-1545",
+  "root-1567",
+  "root-1725",
+  "root-2031",
+  "root-2184",
+  "root-2436",
+  "root-3295",
+  "root-3329",
+  "trigger-167",
+  "trigger-200-ArrowDown",
+  "trigger-200-Enter",
+  "trigger-200-Space",
+  "control-ltr",
+  "control-geometric",
+  "control-no-outside-dismiss",
+  "control-keyboard-escape",
+  "control-keyboard-switch",
+];
+type Id = (typeof cases)[number];
+type PublicHost = React.ComponentRef<typeof View>;
+
+function observations() {
+  return {
+    refs: new Map<string, PublicHost>(),
+    values: jest.fn<void, [unknown, NavigationMenuTypes.Root.ChangeEventDetails]>(),
+    complete: jest.fn<void, [boolean]>(),
+    parentKey: jest.fn<void, [string]>(),
+    outside: jest.fn(),
+    actions: React.createRef<NavigationMenuTypes.Root.Actions>(),
+  };
+}
+type Observations = ReturnType<typeof observations>;
+
+function hostProps(calls: Observations, testID: string) {
+  return {
+    testID,
+    ref: (view: unknown) => {
+      if (view) calls.refs.set(testID, view as PublicHost);
+      else calls.refs.delete(testID);
+    },
+  };
+}
+
+function Inline({ calls, level, deep }: { calls: Observations; level: number; deep: boolean }) {
+  return (
+    <NavigationMenu.Root defaultValue="first">
+      <NavigationMenu.List>
+        {["first", "second"].map((value, index) => (
+          <NavigationMenu.Item key={value} value={value}>
+            <NavigationMenu.Trigger {...hostProps(calls, "level" + level + "-trigger-" + index)}>
+              Nested trigger {index + 1}
+            </NavigationMenu.Trigger>
+            <NavigationMenu.Content testID={"level" + level + "-content-" + index}>
+              <NavigationMenu.Link
+                href="#nested"
+                {...hostProps(calls, "level" + level + "-link-" + index)}
+              >
+                Nested link {index + 1}
+              </NavigationMenu.Link>
+              {index === 0 && level === 2 && deep && (
+                <Inline calls={calls} level={3} deep={false} />
+              )}
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        ))}
+      </NavigationMenu.List>
+      <NavigationMenu.Viewport />
+    </NavigationMenu.Root>
+  );
+}
+
+function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFirst: boolean }) {
+  const removal = id === "list-77" || id === "control-geometric";
+  const vertical = id === "list-29" || id === "trigger-167" || id === "control-ltr";
+  const single = vertical || id.startsWith("trigger-") || ["root-2031", "root-2436"].includes(id);
+  const nested = id === "root-3295" || id === "root-3329";
+  const holdExit = id === "root-2184";
+  const items = removal
+    ? showFirst
+      ? ["first", "middle", "last"]
+      : ["middle", "last"]
+    : single
+      ? ["1"]
+      : ["1", "2"];
+  const outsideBefore = ["root-1492", "root-1520", "root-1545", "root-1567", "root-2031"].includes(
+    id,
+  );
+  const outsideAfter =
+    outsideBefore || ["root-2184", "root-2436", "control-no-outside-dismiss"].includes(id);
+  // Keep the hover-open timer from racing the mounted mouse-down/up exchange.
+  const hoverDelay = id === "root-1545" ? undefined : 5000;
+  return (
+    <PortalHost testID="surface">
+      <DirectionProvider direction={id === "trigger-167" ? "rtl" : "ltr"}>
+        <View onKeyDown={(event) => calls.parentKey(event.nativeEvent.key)} collapsable={false}>
+          {outsideBefore && <Button {...hostProps(calls, "before")}>Before</Button>}
+          <NavigationMenu.Root
+            orientation={vertical ? "vertical" : "horizontal"}
+            defaultValue={holdExit ? "1" : undefined}
+            delay={hoverDelay}
+            actionsRef={holdExit ? calls.actions : undefined}
+            onOpenChangeComplete={calls.complete}
+            onValueChange={(value, details) => {
+              calls.values(value, details);
+              if (holdExit && value === null) details.preventUnmountOnClose();
+            }}
+          >
+            <NavigationMenu.List
+              testID={
+                removal || id === "root-1725" || id === "control-keyboard-switch"
+                  ? "horizontal-list"
+                  : "list"
+              }
+            >
+              {items.map((value) => (
+                <NavigationMenu.Item key={value} value={value}>
+                  <NavigationMenu.Trigger
+                    {...hostProps(calls, "trigger-" + value)}
+                    disabled={id === "root-2031"}
+                  >
+                    Item {value}
+                  </NavigationMenu.Trigger>
+                  {!removal && id !== "list-29" && (
+                    <NavigationMenu.Content testID={"content-" + value}>
+                      {id === "root-2436" ? (
+                        <Button {...hostProps(calls, "action")}>Action</Button>
+                      ) : (
+                        <>
+                          <NavigationMenu.Link
+                            href="#one"
+                            {...hostProps(calls, "link-" + value + "-1")}
+                          >
+                            Link one
+                          </NavigationMenu.Link>
+                          {nested && value === "1" ? (
+                            <Inline calls={calls} level={2} deep={id === "root-3329"} />
+                          ) : (
+                            <NavigationMenu.Link
+                              href="#two"
+                              {...hostProps(calls, "link-" + value + "-2")}
+                            >
+                              Link two
+                            </NavigationMenu.Link>
+                          )}
+                        </>
+                      )}
+                    </NavigationMenu.Content>
+                  )}
+                </NavigationMenu.Item>
+              ))}
+            </NavigationMenu.List>
+            {!removal && id !== "list-29" && (
+              <NavigationMenu.Portal>
+                <NavigationMenu.Positioner testID="positioner">
+                  <NavigationMenu.Popup testID="popup">
+                    <NavigationMenu.Viewport />
+                  </NavigationMenu.Popup>
+                </NavigationMenu.Positioner>
+              </NavigationMenu.Portal>
+            )}
+          </NavigationMenu.Root>
+          {outsideAfter && (
+            <Button {...hostProps(calls, "outside")} onClick={calls.outside}>
+              Outside
+            </Button>
+          )}
+        </View>
+      </DirectionProvider>
+    </PortalHost>
+  );
+}
+
+const exchange = process.env.RNBASE_NAVIGATION_FOCUS_EXCHANGE!;
+const selected = cases.filter((id) =>
+  new RegExp(process.env.RNBASE_NAVIGATION_FOCUS_FILTER ?? ".").test(id),
+);
+const surface = 1;
+const find = (id: string) => fabric.find(surface, id);
+type Node = NonNullable<ReturnType<typeof find>>;
+type ProjectedNode = {
+  tag: number;
+  name: string;
+  props: Record<string, unknown>;
+  children: ProjectedNode[];
+};
+type NativeEvent = { tag: number; type: string; payload: { key?: string; pointerType?: string } };
+type Frame = {
+  focus: number;
+  before: number;
+  beforeCommands: number;
+  targetEnabled?: boolean;
+  targetFocusable?: boolean;
+  rejectedCommands: { tag: number; name: string; error: string }[];
+  triggerBounds?: [number, number, number, number];
+  closeShown: boolean;
+  events: NativeEvent[];
+};
+
+const hosts = new Set(["RCTView", "RnbaseHardwareKeyScope", "RnbaseDisabledFocusRegistration"]);
+const properties = new Set([
+  "testID",
+  "nativeID",
+  "focusable",
+  "accessible",
+  "accessibilityRole",
+  "role",
+  "accessibilityState",
+  "importantForAccessibility",
+  "display",
+  "pointerEvents",
+  "targetTag",
+  "targetDisabled",
+  "inputTag",
+  "buttonActivation",
+  "keyBindings",
+  "menuBindings",
+  "menuTrigger",
+  "onClick",
+  "onPointerDown",
+  "onPointerDownCapture",
+  "onPointerUp",
+  "onPointerUpCapture",
+  "onPointerEnter",
+  "onPointerLeave",
+  "onPointerMove",
+]);
+const focusCommands = new Set(["focus", "blur", "focusTarget", "focusMenuTarget"]);
+
+function write(name: string, value: unknown) {
+  const file = join(exchange, name + ".json");
+  writeFileSync(file + ".tmp", JSON.stringify(value));
+  renameSync(file + ".tmp", file);
+}
+async function settle(ms = 20) {
+  await React.act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+}
+async function read(name: string, timeout: number): Promise<Frame> {
+  const file = join(exchange, name + ".json");
+  const deadline = Date.now() + timeout;
+  while (!existsSync(file) && Date.now() < deadline) await settle(10);
+  if (!existsSync(file)) throw new Error("Android did not respond to " + name);
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+const knownResiduals: Record<string, string[]> = {
+  "root-1492": ["click-opens"],
+  "root-1520": ["click-opens", "click-keeps-trigger-focus", "outside-click-focuses-outside"],
+  "root-1567": ["click-opens", "tab-1", "tab-2"],
+  "root-1725": [
+    "click-opens",
+    "first-opens-once",
+    "right-focuses-second-trigger",
+    "second-opens-once",
+  ],
+  "root-2184": ["outside-focus-during-exit"],
+  "root-2436": ["tab-1", "tab-2"],
+  "control-no-outside-dismiss": ["focus-outside-on-closed-menu"],
+};
+
+beforeAll(() => write("scenarios", { ids: selected }));
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+  anchor = [0, 48, 240, 48];
+});
+
+test.each(selected)("%s", async (id) => {
+  const calls = observations();
+  let step = 0;
+  let nodes = new Map<number, Node>();
+  const trace: unknown[] = [];
+  const results: Record<string, { passed: boolean; detail?: string }> = {};
+  const check = (name: string, assertion: () => void) => {
+    try {
+      assertion();
+      results[name] = { passed: true };
+    } catch (error) {
+      results[name] = { passed: false, detail: String(error) };
+    }
+  };
+  const render = (showFirst = true) =>
+    React.act(async () =>
+      fabric.renderer.render(
+        <Fixture id={id} calls={calls} showFirst={showFirst} />,
+        surface,
+        null,
+        true,
+      ),
+    );
+  async function packet(action?: string, testID?: string, key?: string) {
+    const timeout = step === 0 ? 150_000 : 40_000;
+    const prefix = id + "-" + step++;
+    const previous = nodes;
+    nodes = new Map();
+    function project(node: Node): ProjectedNode {
+      nodes.set(node.tag, node);
+      return {
+        tag: node.tag,
+        name: node.name,
+        props: Object.fromEntries(
+          Object.entries(node.props ?? {}).filter(([prop]) => properties.has(prop)),
+        ),
+        children: node.children.filter((child) => hosts.has(child.name)).map(project),
+      };
+    }
+    const tree = project(find("surface")!);
+    const commands = fabric.dispatchCommand.mock.calls
+      .filter(([, command]) => focusCommands.has(command))
+      .map(([node, name, args]) => ({ tag: node.tag, name, args }));
+    fabric.dispatchCommand.mockClear();
+    write(prefix + "-send", {
+      tree,
+      commands: id === "control-geometric" && step > 2 ? [] : commands,
+      action,
+      target: testID ? find(testID)?.tag : undefined,
+      key,
+      trigger: find("trigger-1")?.tag,
+      closeTag: find("content-1")?.tag,
+    });
+    const frame = await read(prefix + "-receive", timeout);
+    anchor = frame.triggerBounds ?? anchor;
+    await fabric.dispatchBatch(
+      frame.events.flatMap(({ tag, type, payload }) => {
+        const node = nodes.get(tag) ?? previous.get(tag);
+        return node ? [{ node, type, payload }] : [];
+      }),
+    );
+    await settle();
+    const name = (tag: number) =>
+      nodes.get(tag)?.props?.testID ?? previous.get(tag)?.props?.testID ?? tag;
+    const result = {
+      action,
+      testID,
+      key,
+      focus: name(frame.focus),
+      focusTag: frame.focus,
+      before: name(frame.before),
+      beforeCommands: name(frame.beforeCommands),
+      targetEnabled: frame.targetEnabled,
+      targetFocusable: frame.targetFocusable,
+      contentShown: frame.closeShown,
+      events: frame.events.map(({ tag, type, payload }) => ({ target: name(tag), type, payload })),
+      commands: commands.map(({ tag, name: command, args }) => ({
+        target: name(tag),
+        command,
+        destination: typeof args[0] === "number" ? name(args[0]) : name(tag),
+      })),
+      rejected: frame.rejectedCommands,
+      expanded: find("trigger-1")?.props?.accessibilityState?.expanded,
+      values: calls.values.mock.calls.map(([value, details]) => [value, details.reason]),
+    };
+    trace.push(result);
+    return result;
+  }
+  const expectFocus = (
+    label: string,
+    frame: { focus: unknown; focusTag: number },
+    expected: string,
+  ) =>
+    check(label, () => {
+      const ref = calls.refs.get(expected);
+      expect(ref).toBeDefined();
+      expect(frame.focus).toBe(expected);
+      expect(frame.focusTag).toBe(findNodeHandle(ref!));
+    });
+  async function focus(testID: string) {
+    await React.act(async () => calls.refs.get(testID)!.focus());
+    return packet();
+  }
+  async function key(value: string) {
+    const down = await packet("key-down", undefined, value);
+    const up = await packet("key-up", undefined, value);
+    return { down, up, after: await packet() };
+  }
+  async function click(testID: string) {
+    await packet("mouse-down", testID);
+    const up = await packet("mouse-up", testID);
+    return { up, after: await packet() };
+  }
+  const expanded = (item = "1") => find("trigger-" + item)?.props?.accessibilityState?.expanded;
+  const open = (label: string, visible: boolean) =>
+    check(label, () => {
+      expect(expanded()).toBe(visible);
+      expect(Boolean(find("content-1") && find("content-1")?.props?.opacity !== 0)).toBe(visible);
+    });
+
+  write(id + "-plan", {
+    navigationReplay: true,
+    reverseNavigationList: id === "control-geometric",
+  });
+  try {
+    await render();
+    await packet();
+
+    if (id === "list-29") {
+      expectFocus("initial-focus", await focus("trigger-1"), "trigger-1");
+      calls.parentKey.mockClear();
+      await key("ArrowUp");
+      await key("ArrowDown");
+      check("list-axis-contained", () => expect(calls.parentKey).not.toHaveBeenCalled());
+      const page = await key("PageDown");
+      check("page-down-bubbles", () => {
+        expect(page.down.events).toContainEqual(
+          expect.objectContaining({ target: "trigger-1", type: "topKeyDown" }),
+        );
+        expect(calls.parentKey).toHaveBeenCalledTimes(1);
+      });
+    } else if (id === "list-77" || id === "control-geometric") {
+      const first = await focus("trigger-first");
+      expectFocus("initial-focus", first, "trigger-first");
+      const right = await key("ArrowRight");
+      if (id === "control-geometric") {
+        expectFocus("focus-stays-without-command", right.after, "trigger-first");
+        check("command-targeted-middle", () =>
+          expect([...right.up.commands, ...right.after.commands]).toContainEqual(
+            expect.objectContaining({ destination: "trigger-middle" }),
+          ),
+        );
+      } else {
+        expectFocus("first-to-middle", right.after, "trigger-middle");
+        expectFocus("middle-to-last", (await key("ArrowRight")).after, "trigger-last");
+        const middle = calls.refs.get("trigger-middle");
+        await render(false);
+        expectFocus("removal-preserves-last", await packet(), "trigger-last");
+        expectFocus("last-to-original-middle", (await key("ArrowLeft")).after, "trigger-middle");
+        check("middle-ref-survives-removal", () =>
+          expect(calls.refs.get("trigger-middle")).toBe(middle),
+        );
+      }
+    } else if (id.startsWith("trigger-") || id === "control-ltr") {
+      expectFocus("initial-focus", await focus("trigger-1"), "trigger-1");
+      const rtl = id === "trigger-167";
+      const suffix = id.split("-").at(-1);
+      if (rtl || id === "control-ltr") {
+        await key(rtl ? "ArrowRight" : "ArrowLeft");
+        open("wrong-direction-stays-closed", false);
+      }
+      const openingKey = rtl
+        ? "ArrowLeft"
+        : id === "control-ltr"
+          ? "ArrowRight"
+          : suffix === "Space"
+            ? " "
+            : suffix!;
+      const entered = await key(openingKey);
+      open("opens-panel", true);
+      check("native-panel-shown", () => expect(entered.after.contentShown).toBe(true));
+      check("opening-reaches-stock-window", () =>
+        expect([...entered.down.events, ...entered.up.events]).toContainEqual(
+          expect.objectContaining({ target: "trigger-1", type: "topKeyDown" }),
+        ),
+      );
+      expectFocus("trigger-keeps-focus", entered.after, "trigger-1");
+      check("opens-once", () =>
+        expect(calls.values.mock.calls.map(([value]) => value)).toEqual(["1"]),
+      );
+    } else if (id === "root-2031") {
+      const disabled = await focus("trigger-1");
+      expectFocus("disabled-ref-is-focusable", disabled, "trigger-1");
+      const attempted = await key("ArrowDown");
+      check("arrow-delivered-to-disabled-trigger", () =>
+        expect(attempted.down.events).toContainEqual(
+          expect.objectContaining({ target: "trigger-1", type: "topKeyDown" }),
+        ),
+      );
+      open("disabled-arrow-does-not-open", false);
+      await key("Enter");
+      open("disabled-enter-does-not-open", false);
+      check("disabled-emits-no-value", () => expect(calls.values).not.toHaveBeenCalled());
+    } else if (id === "root-1545") {
+      expectFocus("initial-outside-focus", await focus("before"), "before");
+      await packet("hover", "trigger-1");
+      await settle(75);
+      await packet();
+      open("hover-opens", true);
+      await packet("hover", "outside");
+      await settle(75);
+      const outside = await packet();
+      open("hover-leave-closes", false);
+      expectFocus("hover-keeps-outside-focus", outside, "before");
+      check("hover-open-and-close-once", () =>
+        expect(calls.values.mock.calls.map(([value]) => value)).toEqual(["1", null]),
+      );
+    } else if (id === "root-2184") {
+      expectFocus("initial-trigger-focus", await focus("trigger-1"), "trigger-1");
+      await React.act(async () => calls.actions.current?.close());
+      await packet();
+      check("close-retains-popup", () => {
+        expect(expanded()).toBe(false);
+        expect(find("popup")).toBeDefined();
+      });
+      expectFocus("outside-focus-during-exit", (await click("outside")).after, "outside");
+      check("outside-press-preserves-retention", () => {
+        expect(find("popup")).toBeDefined();
+        expect(calls.complete).not.toHaveBeenCalledWith(false);
+      });
+      await React.act(async () => calls.actions.current?.unmount());
+      await packet();
+      check("manual-unmount-completes-once", () => {
+        expect(find("popup")).toBeUndefined();
+        expect(calls.complete.mock.calls.filter(([value]) => !value)).toEqual([[false]]);
+      });
+    } else if (id === "control-no-outside-dismiss") {
+      expectFocus("focus-outside-on-closed-menu", (await click("outside")).after, "outside");
+      check("closed-menu-emits-no-dismissal", () => {
+        expect(calls.outside).toHaveBeenCalledTimes(1);
+        expect(calls.values).not.toHaveBeenCalled();
+      });
+    } else {
+      expectFocus("initial-trigger-focus", await focus("trigger-1"), "trigger-1");
+      const clicked = [
+        "root-2436",
+        "root-3295",
+        "root-3329",
+        "control-keyboard-escape",
+        "control-keyboard-switch",
+      ].includes(id)
+        ? await key("Enter")
+        : await click("trigger-1");
+      open("click-opens", true);
+      check("stock-click-on-trigger", () =>
+        expect(clicked.up.events).toContainEqual(
+          expect.objectContaining({ target: "trigger-1", type: "topClick" }),
+        ),
+      );
+      if (id === "root-1492" || id === "control-keyboard-escape") {
+        if (find("link-1-1")) {
+          expectFocus("link-holds-focus", await focus("link-1-1"), "link-1-1");
+          expectFocus("escape-restores-trigger", (await key("Escape")).after, "trigger-1");
+          open("escape-closes", false);
+        }
+      } else if (id === "root-1520") {
+        expectFocus("click-keeps-trigger-focus", clicked.after, "trigger-1");
+        expectFocus("outside-click-focuses-outside", (await click("outside")).after, "outside");
+        open("outside-click-closes", false);
+        check("outside-activated-once", () => expect(calls.outside).toHaveBeenCalledTimes(1));
+      } else if (id === "root-1567" || id === "root-2436") {
+        const order =
+          id === "root-1567"
+            ? ["link-1-1", "link-1-2", "trigger-2", "outside"]
+            : ["action", "outside"];
+        for (const [index, destination] of order.entries()) {
+          expectFocus("tab-" + (index + 1), (await key("Tab")).after, destination);
+        }
+        open("tab-out-closes", false);
+      } else if (id === "root-1725" || id === "control-keyboard-switch") {
+        check("first-opens-once", () =>
+          expect(calls.values.mock.calls.map(([value]) => value)).toEqual(["1"]),
+        );
+        expectFocus("right-focuses-second-trigger", (await key("ArrowRight")).after, "trigger-2");
+        check("right-does-not-open-second", () =>
+          expect(calls.values.mock.calls.filter(([value]) => value === "2")).toHaveLength(0),
+        );
+        await key("ArrowDown");
+        check("second-opens-once", () => {
+          expect(calls.values.mock.calls.filter(([value]) => value === "2")).toHaveLength(1);
+          expect(expanded("2")).toBe(true);
+          expect(find("content-2")).toBeDefined();
+        });
+      } else {
+        for (const level of id === "root-3329" ? [2, 3] : [2]) {
+          const source = level === 2 ? "link-1-1" : "level2-link-0";
+          expectFocus("level-" + level + "-source-focus", await focus(source), source);
+          const first = "level" + level + "-trigger-0";
+          const second = "level" + level + "-trigger-1";
+          for (const [index, [arrow, destination]] of [
+            ["ArrowDown", first],
+            ["ArrowDown", second],
+            ["ArrowUp", first],
+            ["ArrowUp", source],
+          ].entries()) {
+            expectFocus(
+              "level-" + level + "-arrow-" + (index + 1),
+              (await key(arrow)).after,
+              destination,
+            );
+          }
+        }
+        check("navigation-keeps-ancestor-open", () => expect(expanded()).toBe(true));
+      }
+    }
+  } finally {
+    write(id + "-" + step + "-send", { action: "done" });
+    write(id + "-result", { results, trace });
+  }
+
+  const failing = Object.keys(results).filter((name) => !results[name]!.passed);
+  const expected =
+    process.env.RNBASE_NAVIGATION_ASSERT_ORIGINALS === "1" ? [] : (knownResiduals[id] ?? []);
+  expect(failing).toEqual(expected);
+});

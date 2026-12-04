@@ -30,6 +30,7 @@ const {
 const { behaviorGaps } = require("#overlay-gaps");
 const anchoredTouchScroll = require("#anchored-touch-scroll-catalog");
 const { drawerPlatformGaps } = require("#drawer-platform-gaps");
+const navigationFocusObservations = require("#navigation-focus-observations");
 const { arrayLiteralOf, callName } = require("#upstream");
 const ts = require("typescript-js");
 
@@ -1552,45 +1553,8 @@ behaviorResiduals.push(
   })),
 );
 
-const navigationFocusResiduals = {
-  "list/NavigationMenuList.test.tsx": cases(
-    "<NavigationMenu.List />",
-    "stops vertical navigation keys from escaping the list",
-    "item removal › navigates from the focused trigger after an earlier item is removed",
-  ),
-  "trigger/NavigationMenuTrigger.test.tsx": cases(
-    "<NavigationMenu.Trigger />",
-    "opens a vertical menu with the mirrored arrow key in RTL mode",
-    "keeps focus on the trigger when opened with %s",
-  ),
-  "root/NavigationMenuRoot.test.tsx": [
-    ...cases(
-      "<NavigationMenu.Root /> › interactions",
-      "returns focus to trigger when closing menu",
-      "respects focus outside when clicking menu",
-      "does not restore focus to the trigger when closed via hover",
-      "does not restore focus to the trigger when focus moves outside",
-    ),
-    "<NavigationMenu.Root /> › prop: onValueChange › does not emit a duplicate onValueChange when switching items via keyboard",
-    "<NavigationMenu.Root /> › prop: disabled › does not open via keyboard when the trigger is disabled",
-    "<NavigationMenu.Root /> › prop: actionsRef › keeps the opt-out when focus leaves the trigger during a manual exit",
-    "<NavigationMenu.Root /> › tabbing › closes after tabbing out of arbitrary tabbable content",
-    ...cases(
-      "<NavigationMenu.Root /> › nested menus › inline nested viewport",
-      "allows arrow key navigation to submenu triggers",
-      "allows arrow key navigation with 3+ levels of nesting",
-    ),
-  ],
-};
-for (const [file, titles] of Object.entries(navigationFocusResiduals)) {
-  for (const title of titles) {
-    behaviorResiduals.push({
-      file: `src/navigation-menu/${file}`,
-      title,
-      remaining:
-        "The renderer delivers native focus and key events and observes component focus commands. Stock-host focus and physical key delivery still need device verification.",
-    });
-  }
+for (const { file, line, title, remaining } of navigationFocusObservations.declarations) {
+  behaviorResiduals.push({ file, line, title, remaining });
 }
 for (const { file, titles, remaining } of [
   {

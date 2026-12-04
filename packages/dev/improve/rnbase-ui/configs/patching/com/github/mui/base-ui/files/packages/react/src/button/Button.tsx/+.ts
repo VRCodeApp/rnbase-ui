@@ -79,7 +79,7 @@ const { getButtonProps, buttonRef } = useButton({
     focusableWhenDisabled,
     native: nativeButton,
     activateKeyboardClick: keyboard.activate,
-    androidButtonSpaceClick: nativeButton && !render,
+    androidStockSpaceClick: nativeButton && !render ? "non-composite" : undefined,
   });`,
         );
         body.replace(

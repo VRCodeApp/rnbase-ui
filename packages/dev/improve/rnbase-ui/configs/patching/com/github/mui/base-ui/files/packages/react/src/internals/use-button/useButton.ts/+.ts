@@ -33,9 +33,9 @@ export type { UseButtonParameters, UseButtonReturnValue, UseButtonState } from "
   native = true,
   composite: compositeProp,
   activateKeyboardClick,
-  androidButtonSpaceClick = false,
+  androidStockSpaceClick,
 }: UseButtonParameters & {
-  androidButtonSpaceClick?: boolean;
+  androidStockSpaceClick?: "non-composite" | "always";
   activateKeyboardClick?: ((event: React.KeyboardEvent) => void) | undefined;
 } = {}): UseButtonReturnValue `,
       );
@@ -93,7 +93,10 @@ React.useLayoutEffect(() => {
       // Start listening before the native host can receive its first press, including with Metro inline requires.
       const mouseModifiers = androidChoice ? getNativeMouseModifiers() : null;
       const spaceOnly = role === "checkbox" || role === "radio";
-      const activateSpaceOnKeyDown = composite && role !== "radio";
+      // Android sends its stock click on Space release after the generic key-up.
+      const stockSpaceClick = Platform.OS === "android" &&
+        (androidStockSpaceClick === "always" || (androidStockSpaceClick === "non-composite" && !composite));
+      const activateSpaceOnKeyDown = composite && role !== "radio" && !stockSpaceClick;
       const isTextNavigationRole =
         role?.startsWith("menuitem") || role === "option" || role === "gridcell" || role === "cell";
       const keepCompositeFocus =
@@ -212,8 +215,7 @@ React.useLayoutEffect(() => {
               return;
             }
             if (canActivate && key === " ") {
-              // Android sends its stock click on Space release after the generic key-up.
-              if (androidButtonSpaceClick && !composite && Platform.OS === "android") return;
+              if (stockSpaceClick) return;
               event.preventDefault();
               if (!keyEvent.repeat) {
                 spacePressed.current = { target: event.currentTarget };
@@ -294,7 +296,7 @@ React.useLayoutEffect(() => {
     },
     [
       activateKeyboardClick,
-      androidButtonSpaceClick,
+      androidStockSpaceClick,
       composite,
       disabled,
       focusableWhenDisabled,

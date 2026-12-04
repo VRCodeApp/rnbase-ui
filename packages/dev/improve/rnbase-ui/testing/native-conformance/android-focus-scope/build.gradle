@@ -122,6 +122,10 @@ test {
         systemProperty 'rnbase.selectFocusExchange', file(providers.gradleProperty('selectFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('navigationFocusExchange').isPresent()) {
+        systemProperty 'rnbase.navigationFocusExchange', file(providers.gradleProperty('navigationFocusExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'

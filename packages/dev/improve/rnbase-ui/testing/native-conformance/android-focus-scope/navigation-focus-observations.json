@@ -1,0 +1,900 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blobs": {
+      "src/navigation-menu/list/NavigationMenuList.test.tsx": "c807a23d30bb4651306a1f556f73818944813ab7",
+      "src/navigation-menu/root/NavigationMenuRoot.test.tsx": "ac9d785476bac24c567ccadf452963bf3a1a2c9b",
+      "src/navigation-menu/trigger/NavigationMenuTrigger.test.tsx": "51cd0cf6ea7b4b0d01badaa62aec9c06a929485c"
+    }
+  },
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "pristineSource": "d247279b58a74d52d1e21251919d9a4b0e203f8f",
+    "pristineReact": "45f47ec3128768d85c58514f0bb0ca916b1592152f07b0cff61b5bba71b2bc59",
+    "candidateReact": "cbde050a85ecbe611dfbdfdf6e9d1a99f703626d0d99306e789a875a4b9bec8b",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "changedFiles": [
+      "dist/native/button/Button.native.js",
+      "dist/native/navigation-menu/trigger/NavigationMenuTrigger.native.js",
+      "dist/native/internals/use-button/useButton.native.js",
+      "dist/types/native/internals/use-button/useButton.native.d.ts",
+      "dist/internals/use-button/useButton.native.ts",
+      "dist/button/Button.native.tsx",
+      "dist/navigation-menu/trigger/NavigationMenuTrigger.native.tsx"
+    ],
+    "verifiedResolutions": {
+      "pristine": 20,
+      "candidate": 20
+    },
+    "candidatePublicExports": {
+      "@rnbase-ui/react/navigation-menu": {
+        "file": "dist/native/@exports/navigation-menu/index.js",
+        "sha256": "612a82d5c5c9c237187e384a36f1d06ac6966acc15e6f47bc7004f6bdcb2b001"
+      },
+      "@rnbase-ui/react/button": {
+        "file": "dist/native/@exports/button/index.js",
+        "sha256": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524"
+      },
+      "@rnbase-ui/react/host": {
+        "file": "dist/native/@exports/host/index.js",
+        "sha256": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a"
+      },
+      "@rnbase-ui/react/direction-provider": {
+        "file": "dist/native/@exports/direction-provider/index.js",
+        "sha256": "d1c6511a805d0860633307a5f42f125563dda036edbecbb955a7baed4fbb2f9a"
+      }
+    }
+  },
+  "declarations": [
+    {
+      "file": "src/navigation-menu/list/NavigationMenuList.test.tsx",
+      "line": 29,
+      "title": "<NavigationMenu.List /> › stops vertical navigation keys from escaping the list",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "list-29"
+        }
+      ],
+      "remaining": "The API 35 window delivered both vertical arrows to the focused trigger without bubbling to the outer View. Android PageDown bubbled once with React Native's Unidentified key name. The browser PageDown string and installed key transport remain open."
+    },
+    {
+      "file": "src/navigation-menu/list/NavigationMenuList.test.tsx",
+      "line": 77,
+      "title": "<NavigationMenu.List /> › item removal › navigates from the focused trigger after an earlier item is removed",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "list-77"
+        }
+      ],
+      "remaining": "Android focused the same registered middle and last hosts before removal and returned to the original middle ref afterward. Installed key transport, browser focus, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 1492,
+      "title": "<NavigationMenu.Root /> › interactions › returns focus to trigger when closing menu",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-1492"
+        }
+      ],
+      "remaining": "The mounted mouse activation opened and then closed on a hover-leave notification before the link could receive focus. The Enter-opening control exercises the Escape and return-focus sequence separately. Browser mouse focus, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 1520,
+      "title": "<NavigationMenu.Root /> › interactions › respects focus outside when clicking menu",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-1520"
+        }
+      ],
+      "remaining": "The stock mouse release activated the outside Button, but the trigger had already closed on a hover-leave notification. Neither default stock Button retained native input focus through that mouse gesture. Browser focus, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 1545,
+      "title": "<NavigationMenu.Root /> › interactions › does not restore focus to the trigger when closed via hover",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-1545"
+        }
+      ],
+      "remaining": "Mounted button-free mouse motion opened and closed the panel while the original outside View retained focus. Browser mouse event ordering, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 1567,
+      "title": "<NavigationMenu.Root /> › interactions › does not restore focus to the trigger when focus moves outside",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-1567"
+        }
+      ],
+      "remaining": "The mounted mouse opening closed on hover leave before Tab. Stock Tab reached the outside control without taking the browser's two link stops. Browser portal focus guards, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 1725,
+      "title": "<NavigationMenu.Root /> › prop: onValueChange › does not emit a duplicate onValueChange when switching items via keyboard",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-1725"
+        }
+      ],
+      "remaining": "The mouse opening closed on hover leave before the prescribed arrow sequence. An Enter-opening control isolates keyboard transfer and value reporting. Browser mouse focus, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 2031,
+      "title": "<NavigationMenu.Root /> › prop: disabled › does not open via keyboard when the trigger is disabled",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-2031"
+        }
+      ],
+      "remaining": "The disabled trigger received the native ArrowDown and Enter attempts after explicit focus. The panel stayed closed and emitted no value change. Installed key and focus transport, browser behavior, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 2184,
+      "title": "<NavigationMenu.Root /> › prop: actionsRef › keeps the opt-out when focus leaves the trigger during a manual exit",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-2184"
+        }
+      ],
+      "remaining": "The mounted outside click preserved the retained exit and manual unmount completed once. The stock outside Button did not acquire native input focus from the mouse click. Browser blur, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 2436,
+      "title": "<NavigationMenu.Root /> › tabbing › closes after tabbing out of arbitrary tabbable content",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-2436"
+        }
+      ],
+      "remaining": "From the open popup's trigger, stock forward Tab reached the outside Button directly and closed once with focus-out. The first Tab skipped the portal Action. Browser focus guards, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 3295,
+      "title": "<NavigationMenu.Root /> › nested menus › inline nested viewport › allows arrow key navigation to submenu triggers",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-3295"
+        }
+      ],
+      "remaining": "The mounted window delivered all four arrows through the two-level inline menu and focused each expected public ref. Browser focus, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+      "line": 3329,
+      "title": "<NavigationMenu.Root /> › nested menus › inline nested viewport › allows arrow key navigation with 3+ levels of nesting",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "root-3329"
+        }
+      ],
+      "remaining": "The mounted window delivered both four-arrow sequences in the three-level inline tree and returned to the same link host at each level. Browser focus, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/trigger/NavigationMenuTrigger.test.tsx",
+      "line": 167,
+      "title": "<NavigationMenu.Trigger /> › opens a vertical menu with the mirrored arrow key in RTL mode",
+      "parameterRows": 1,
+      "variants": [
+        {
+          "case": "trigger-167"
+        }
+      ],
+      "remaining": "The correct RTL arrow opened exactly once on the mounted trigger and the opposite arrow left it closed. The mirrored LTR control confirmed the reverse key choice. Browser, installed transport, and iOS remain open."
+    },
+    {
+      "file": "src/navigation-menu/trigger/NavigationMenuTrigger.test.tsx",
+      "line": 200,
+      "title": "<NavigationMenu.Trigger /> › keeps focus on the trigger when opened with %s",
+      "parameterRows": 3,
+      "variants": [
+        {
+          "case": "trigger-200-ArrowDown",
+          "title": "<NavigationMenu.Trigger /> › keeps focus on the trigger when opened with ArrowDown",
+          "upstreamKeys": "{ArrowDown}"
+        },
+        {
+          "case": "trigger-200-Enter",
+          "title": "<NavigationMenu.Trigger /> › keeps focus on the trigger when opened with Enter",
+          "upstreamKeys": "{Enter}"
+        },
+        {
+          "case": "trigger-200-Space",
+          "title": "<NavigationMenu.Trigger /> › keeps focus on the trigger when opened with Space",
+          "upstreamKeys": " "
+        }
+      ],
+      "remaining": "ArrowDown, Enter, and Space each opened once and kept the same focused trigger on the candidate Android archive. The pristine Space run toggled twice. The original browser-only guard, installed transport, and iOS remain open."
+    }
+  ],
+  "mounted": {
+    "list-29": {
+      "pristine": {
+        "assertions": 3,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["ArrowUp", null, "trigger-1"],
+          ["ArrowDown", null, "trigger-1"],
+          ["PageDown", null, "trigger-1"]
+        ],
+        "values": []
+      },
+      "candidate": {
+        "assertions": 3,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["ArrowUp", null, "trigger-1"],
+          ["ArrowDown", null, "trigger-1"],
+          ["PageDown", null, "trigger-1"]
+        ],
+        "values": []
+      }
+    },
+    "list-77": {
+      "pristine": {
+        "assertions": 6,
+        "mismatches": [],
+        "focusHosts": ["trigger-first", "trigger-middle", "trigger-last"],
+        "afterInput": [
+          ["ArrowRight", null, "trigger-middle"],
+          ["ArrowRight", null, "trigger-last"],
+          ["ArrowLeft", null, "trigger-middle"]
+        ],
+        "values": []
+      },
+      "candidate": {
+        "assertions": 6,
+        "mismatches": [],
+        "focusHosts": ["trigger-first", "trigger-middle", "trigger-last"],
+        "afterInput": [
+          ["ArrowRight", null, "trigger-middle"],
+          ["ArrowRight", null, "trigger-last"],
+          ["ArrowLeft", null, "trigger-middle"]
+        ],
+        "values": []
+      }
+    },
+    "root-1492": {
+      "pristine": {
+        "assertions": 3,
+        "mismatches": ["click-opens"],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [["mouse-up", "trigger-1", -1]],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "trigger-hover"]
+        ]
+      },
+      "candidate": {
+        "assertions": 3,
+        "mismatches": ["click-opens"],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [["mouse-up", "trigger-1", -1]],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "trigger-hover"]
+        ]
+      }
+    },
+    "root-1520": {
+      "pristine": {
+        "assertions": 7,
+        "mismatches": ["click-opens", "click-keeps-trigger-focus", "outside-click-focuses-outside"],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["mouse-up", "trigger-1", -1],
+          ["mouse-up", "outside", -1]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "trigger-hover"]
+        ]
+      },
+      "candidate": {
+        "assertions": 7,
+        "mismatches": ["click-opens", "click-keeps-trigger-focus", "outside-click-focuses-outside"],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["mouse-up", "trigger-1", -1],
+          ["mouse-up", "outside", -1]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "trigger-hover"]
+        ]
+      }
+    },
+    "root-1545": {
+      "pristine": {
+        "assertions": 5,
+        "mismatches": [],
+        "focusHosts": ["before"],
+        "afterInput": [
+          ["hover", "trigger-1", "before"],
+          ["hover", "outside", "before"]
+        ],
+        "values": [
+          ["1", "trigger-hover"],
+          [null, "trigger-hover"]
+        ]
+      },
+      "candidate": {
+        "assertions": 5,
+        "mismatches": [],
+        "focusHosts": ["before"],
+        "afterInput": [
+          ["hover", "trigger-1", "before"],
+          ["hover", "outside", "before"]
+        ],
+        "values": [
+          ["1", "trigger-hover"],
+          [null, "trigger-hover"]
+        ]
+      }
+    },
+    "root-1567": {
+      "pristine": {
+        "assertions": 8,
+        "mismatches": ["click-opens", "tab-1", "tab-2"],
+        "focusHosts": ["trigger-1", "before", "trigger-2", "outside"],
+        "afterInput": [
+          ["mouse-up", "trigger-1", -1],
+          ["Tab", null, "before"],
+          ["Tab", null, "trigger-1"],
+          ["Tab", null, "trigger-2"],
+          ["Tab", null, "outside"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "trigger-hover"]
+        ]
+      },
+      "candidate": {
+        "assertions": 8,
+        "mismatches": ["click-opens", "tab-1", "tab-2"],
+        "focusHosts": ["trigger-1", "before", "trigger-2", "outside"],
+        "afterInput": [
+          ["mouse-up", "trigger-1", -1],
+          ["Tab", null, "before"],
+          ["Tab", null, "trigger-1"],
+          ["Tab", null, "trigger-2"],
+          ["Tab", null, "outside"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "trigger-hover"]
+        ]
+      }
+    },
+    "root-1725": {
+      "pristine": {
+        "assertions": 7,
+        "mismatches": [
+          "click-opens",
+          "first-opens-once",
+          "right-focuses-second-trigger",
+          "second-opens-once"
+        ],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["mouse-up", "trigger-1", -1],
+          ["ArrowRight", null, "trigger-1"],
+          ["ArrowDown", null, "trigger-1"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "trigger-hover"],
+          ["1", "list-navigation"]
+        ]
+      },
+      "candidate": {
+        "assertions": 7,
+        "mismatches": [
+          "click-opens",
+          "first-opens-once",
+          "right-focuses-second-trigger",
+          "second-opens-once"
+        ],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["mouse-up", "trigger-1", -1],
+          ["ArrowRight", null, "trigger-1"],
+          ["ArrowDown", null, "trigger-1"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "trigger-hover"],
+          ["1", "list-navigation"]
+        ]
+      }
+    },
+    "root-2031": {
+      "pristine": {
+        "assertions": 5,
+        "mismatches": [],
+        "focusHosts": ["trigger-1", "outside"],
+        "afterInput": [
+          ["ArrowDown", null, "outside"],
+          ["Enter", null, "outside"]
+        ],
+        "values": []
+      },
+      "candidate": {
+        "assertions": 5,
+        "mismatches": [],
+        "focusHosts": ["trigger-1", "outside"],
+        "afterInput": [
+          ["ArrowDown", null, "outside"],
+          ["Enter", null, "outside"]
+        ],
+        "values": []
+      }
+    },
+    "root-2184": {
+      "pristine": {
+        "assertions": 5,
+        "mismatches": ["outside-focus-during-exit"],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [["mouse-up", "outside", -1]],
+        "values": [[null, "imperative-action"]]
+      },
+      "candidate": {
+        "assertions": 5,
+        "mismatches": ["outside-focus-during-exit"],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [["mouse-up", "outside", -1]],
+        "values": [[null, "imperative-action"]]
+      }
+    },
+    "root-2436": {
+      "pristine": {
+        "assertions": 6,
+        "mismatches": ["tab-1", "tab-2"],
+        "focusHosts": ["trigger-1", "outside"],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["Tab", null, "outside"],
+          ["Tab", null, "trigger-1"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "focus-out"]
+        ]
+      },
+      "candidate": {
+        "assertions": 6,
+        "mismatches": ["tab-1", "tab-2"],
+        "focusHosts": ["trigger-1", "outside"],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["Tab", null, "outside"],
+          ["Tab", null, "trigger-1"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "focus-out"]
+        ]
+      }
+    },
+    "root-3295": {
+      "pristine": {
+        "assertions": 9,
+        "mismatches": [],
+        "focusHosts": ["trigger-1", "link-1-1", "level2-trigger-0", "level2-trigger-1"],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["ArrowDown", null, "level2-trigger-0"],
+          ["ArrowDown", null, "level2-trigger-1"],
+          ["ArrowUp", null, "level2-trigger-0"],
+          ["ArrowUp", null, "link-1-1"]
+        ],
+        "values": [["1", "trigger-press"]]
+      },
+      "candidate": {
+        "assertions": 9,
+        "mismatches": [],
+        "focusHosts": ["trigger-1", "link-1-1", "level2-trigger-0", "level2-trigger-1"],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["ArrowDown", null, "level2-trigger-0"],
+          ["ArrowDown", null, "level2-trigger-1"],
+          ["ArrowUp", null, "level2-trigger-0"],
+          ["ArrowUp", null, "link-1-1"]
+        ],
+        "values": [["1", "trigger-press"]]
+      }
+    },
+    "root-3329": {
+      "pristine": {
+        "assertions": 14,
+        "mismatches": [],
+        "focusHosts": [
+          "trigger-1",
+          "link-1-1",
+          "level2-trigger-0",
+          "level2-trigger-1",
+          "level2-link-0",
+          "level3-trigger-0",
+          "level3-trigger-1"
+        ],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["ArrowDown", null, "level2-trigger-0"],
+          ["ArrowDown", null, "level2-trigger-1"],
+          ["ArrowUp", null, "level2-trigger-0"],
+          ["ArrowUp", null, "link-1-1"],
+          ["ArrowDown", null, "level3-trigger-0"],
+          ["ArrowDown", null, "level3-trigger-1"],
+          ["ArrowUp", null, "level3-trigger-0"],
+          ["ArrowUp", null, "level2-link-0"]
+        ],
+        "values": [["1", "trigger-press"]]
+      },
+      "candidate": {
+        "assertions": 14,
+        "mismatches": [],
+        "focusHosts": [
+          "trigger-1",
+          "link-1-1",
+          "level2-trigger-0",
+          "level2-trigger-1",
+          "level2-link-0",
+          "level3-trigger-0",
+          "level3-trigger-1"
+        ],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["ArrowDown", null, "level2-trigger-0"],
+          ["ArrowDown", null, "level2-trigger-1"],
+          ["ArrowUp", null, "level2-trigger-0"],
+          ["ArrowUp", null, "link-1-1"],
+          ["ArrowDown", null, "level3-trigger-0"],
+          ["ArrowDown", null, "level3-trigger-1"],
+          ["ArrowUp", null, "level3-trigger-0"],
+          ["ArrowUp", null, "level2-link-0"]
+        ],
+        "values": [["1", "trigger-press"]]
+      }
+    },
+    "trigger-167": {
+      "pristine": {
+        "assertions": 7,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["ArrowRight", null, "trigger-1"],
+          ["ArrowLeft", null, "trigger-1"]
+        ],
+        "values": [["1", "list-navigation"]]
+      },
+      "candidate": {
+        "assertions": 7,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["ArrowRight", null, "trigger-1"],
+          ["ArrowLeft", null, "trigger-1"]
+        ],
+        "values": [["1", "list-navigation"]]
+      }
+    },
+    "trigger-200-ArrowDown": {
+      "pristine": {
+        "assertions": 6,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [["ArrowDown", null, "trigger-1"]],
+        "values": [["1", "list-navigation"]]
+      },
+      "candidate": {
+        "assertions": 6,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [["ArrowDown", null, "trigger-1"]],
+        "values": [["1", "list-navigation"]]
+      }
+    },
+    "trigger-200-Enter": {
+      "pristine": {
+        "assertions": 6,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [["Enter", null, "trigger-1"]],
+        "values": [["1", "trigger-press"]]
+      },
+      "candidate": {
+        "assertions": 6,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [["Enter", null, "trigger-1"]],
+        "values": [["1", "trigger-press"]]
+      }
+    },
+    "trigger-200-Space": {
+      "pristine": {
+        "assertions": 6,
+        "mismatches": ["opens-panel", "native-panel-shown", "opens-once"],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [[" ", null, "trigger-1"]],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "trigger-press"]
+        ],
+        "phases": [
+          {
+            "phase": "key-down",
+            "focus": "trigger-1",
+            "shown": false,
+            "expanded": true,
+            "values": [["1", "trigger-press"]],
+            "events": [
+              {
+                "target": "trigger-1",
+                "type": "topKeyDown",
+                "payload": {
+                  "shiftKey": false,
+                  "code": "Space",
+                  "ctrlKey": false,
+                  "metaKey": false,
+                  "altKey": false,
+                  "key": " ",
+                  "target": 1210,
+                  "timestamp": 285,
+                  "timeStamp": 285
+                }
+              }
+            ]
+          },
+          {
+            "phase": "key-up",
+            "focus": "trigger-1",
+            "shown": true,
+            "expanded": false,
+            "values": [
+              ["1", "trigger-press"],
+              [null, "trigger-press"]
+            ],
+            "events": [
+              {
+                "target": "trigger-1",
+                "type": "topKeyUp",
+                "payload": {
+                  "shiftKey": false,
+                  "code": "Space",
+                  "ctrlKey": false,
+                  "metaKey": false,
+                  "altKey": false,
+                  "key": " ",
+                  "target": 1210,
+                  "timestamp": 286,
+                  "timeStamp": 286
+                }
+              },
+              {
+                "target": "trigger-1",
+                "type": "topClick",
+                "payload": {
+                  "timeStamp": 286
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "assertions": 6,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [[" ", null, "trigger-1"]],
+        "values": [["1", "trigger-press"]],
+        "phases": [
+          {
+            "phase": "key-down",
+            "focus": "trigger-1",
+            "shown": false,
+            "expanded": false,
+            "values": [],
+            "events": [
+              {
+                "target": "trigger-1",
+                "type": "topKeyDown",
+                "payload": {
+                  "shiftKey": false,
+                  "code": "Space",
+                  "ctrlKey": false,
+                  "metaKey": false,
+                  "altKey": false,
+                  "key": " ",
+                  "target": 1210,
+                  "timestamp": 285,
+                  "timeStamp": 285
+                }
+              }
+            ]
+          },
+          {
+            "phase": "key-up",
+            "focus": "trigger-1",
+            "shown": false,
+            "expanded": true,
+            "values": [["1", "trigger-press"]],
+            "events": [
+              {
+                "target": "trigger-1",
+                "type": "topKeyUp",
+                "payload": {
+                  "shiftKey": false,
+                  "code": "Space",
+                  "ctrlKey": false,
+                  "metaKey": false,
+                  "altKey": false,
+                  "key": " ",
+                  "target": 1210,
+                  "timestamp": 285,
+                  "timeStamp": 285
+                }
+              },
+              {
+                "target": "trigger-1",
+                "type": "topClick",
+                "payload": {
+                  "timeStamp": 285
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "control-ltr": {
+      "pristine": {
+        "assertions": 7,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["ArrowLeft", null, "trigger-1"],
+          ["ArrowRight", null, "trigger-1"]
+        ],
+        "values": [["1", "list-navigation"]]
+      },
+      "candidate": {
+        "assertions": 7,
+        "mismatches": [],
+        "focusHosts": ["trigger-1"],
+        "afterInput": [
+          ["ArrowLeft", null, "trigger-1"],
+          ["ArrowRight", null, "trigger-1"]
+        ],
+        "values": [["1", "list-navigation"]]
+      }
+    },
+    "control-geometric": {
+      "pristine": {
+        "assertions": 3,
+        "mismatches": [],
+        "focusHosts": ["trigger-first"],
+        "afterInput": [["ArrowRight", null, "trigger-first"]],
+        "values": []
+      },
+      "candidate": {
+        "assertions": 3,
+        "mismatches": [],
+        "focusHosts": ["trigger-first"],
+        "afterInput": [["ArrowRight", null, "trigger-first"]],
+        "values": []
+      }
+    },
+    "control-no-outside-dismiss": {
+      "pristine": {
+        "assertions": 2,
+        "mismatches": ["focus-outside-on-closed-menu"],
+        "focusHosts": [],
+        "afterInput": [["mouse-up", "outside", -1]],
+        "values": []
+      },
+      "candidate": {
+        "assertions": 2,
+        "mismatches": ["focus-outside-on-closed-menu"],
+        "focusHosts": [],
+        "afterInput": [["mouse-up", "outside", -1]],
+        "values": []
+      }
+    },
+    "control-keyboard-escape": {
+      "pristine": {
+        "assertions": 6,
+        "mismatches": [],
+        "focusHosts": ["trigger-1", "link-1-1"],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["Escape", null, "link-1-1"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "escape-key"]
+        ]
+      },
+      "candidate": {
+        "assertions": 6,
+        "mismatches": [],
+        "focusHosts": ["trigger-1", "link-1-1"],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["Escape", null, "link-1-1"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          [null, "escape-key"]
+        ]
+      }
+    },
+    "control-keyboard-switch": {
+      "pristine": {
+        "assertions": 7,
+        "mismatches": [],
+        "focusHosts": ["trigger-1", "trigger-2", "link-1-1"],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["ArrowRight", null, "trigger-2"],
+          ["ArrowDown", null, "trigger-1"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          ["2", "list-navigation"]
+        ]
+      },
+      "candidate": {
+        "assertions": 7,
+        "mismatches": [],
+        "focusHosts": ["trigger-1", "trigger-2", "link-1-1"],
+        "afterInput": [
+          ["Enter", null, "trigger-1"],
+          ["ArrowRight", null, "trigger-2"],
+          ["ArrowDown", null, "trigger-1"]
+        ],
+        "values": [
+          ["1", "trigger-press"],
+          ["2", "list-navigation"]
+        ]
+      }
+    }
+  },
+  "candidateNeighbors": {
+    "passedSuites": 18,
+    "failedSuites": 1,
+    "passedTests": 217,
+    "failedTests": 1
+  },
+  "candidatePlacementRetry": {
+    "passedSuites": 1,
+    "failedSuites": 0,
+    "passedTests": 28,
+    "failedTests": 0
+  }
+}
