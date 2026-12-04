@@ -28,6 +28,12 @@ export type NativeRect = Pick<LayoutRectangle, "x" | "y" | "width" | "height">;
 type NativePositionerRef = React.ComponentRef<typeof View>;
 type NativeAnchor = {
   getBoundingClientRect?: () => NativeRect;
+  /** Optional Preview Card fragments in the same window coordinates as the bounding rect. */
+  getClientRects?: () => ArrayLike<{
+    left: number; top: number; right: number; bottom: number; width: number; height: number;
+  }>;
+  /** Mounted trigger whose hover selected a fragment of this virtual reference. */
+  contextElement?: NativePositionerRef | null;
   measureInWindow?: (
     onMeasure: (x: number, y: number, width: number, height: number) => void,
   ) => void;

@@ -264,6 +264,16 @@ export function NativeOverlays() {
       </Tooltip.Root>
       <PreviewCard.Root>
         <PreviewCard.Trigger ref={host} render={(props) => <Pressable {...props} />} />
+        <PreviewCard.Positioner
+          anchor={{
+            contextElement: host.current,
+            getBoundingClientRect: () => ({ x: 0, y: 0, width: 120, height: 30 }),
+            getClientRects: () => [
+              { left: 80, top: 0, right: 120, bottom: 10, width: 40, height: 10 },
+              { left: 0, top: 20, right: 60, bottom: 30, width: 60, height: 10 },
+            ],
+          }}
+        />
         <PreviewCard.Viewport ref={host} transitionDuration={10_000} />
       </PreviewCard.Root>
       <Menu.Root>

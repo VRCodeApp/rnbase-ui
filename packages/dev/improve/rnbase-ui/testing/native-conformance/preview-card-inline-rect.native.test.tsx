@@ -1,7 +1,7 @@
 import { createRef, type ComponentRef } from "react";
 import { PreviewCard } from "@rnbase-ui/react/preview-card";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import type { LayoutRectangle, PointerEvent, View } from "react-native";
+import { Text, type LayoutRectangle, type PointerEvent, type View } from "react-native";
 
 type Host = ComponentRef<typeof View>;
 type Rect = Readonly<LayoutRectangle>;
@@ -20,20 +20,39 @@ const floating = rect(0, 0, 20, 10);
 const noCollision = { side: "none", align: "none" } as const;
 const labels = { first: "First preview link", second: "Second preview link" };
 
+function virtualAnchor(bounds: Rect, lines: readonly Rect[], contextElement: Host | null) {
+  return {
+    getBoundingClientRect: () => bounds,
+    getClientRects: () =>
+      lines.map(({ x, y, width, height }) => ({
+        left: x,
+        top: y,
+        right: x + width,
+        bottom: y + height,
+        width,
+        height,
+      })),
+    contextElement,
+  };
+}
+
 function geometry({
   delay = 0,
   first = rect(0, 0, 10, 30),
   windowRect = first,
   second,
+  firstLabel = labels.first,
   side = "bottom",
 }: {
   delay?: number;
   first?: Rect;
   windowRect?: Rect;
   second?: Rect;
+  firstLabel?: React.ReactNode;
   side?: "top" | "bottom";
 } = {}) {
   const trigger = createRef<Host>();
+  const secondTrigger = createRef<Host>();
   const onOpenChange = jest.fn();
   const measureWindow = jest.fn();
   const measureViewport = jest.fn();
@@ -71,14 +90,18 @@ function geometry({
     if (host) install(host, first, windowRect);
   };
   const secondRef = (host: Host | null) => {
+    secondTrigger.current = host;
     if (host && second) install(host, second, second);
   };
 
-  function scene(props: { open?: boolean; triggerId?: TriggerId } = {}) {
+  function scene(
+    props: { open?: boolean; triggerId?: TriggerId } = {},
+    anchor?: PreviewCard.Positioner.Props["anchor"],
+  ) {
     return (
       <PreviewCard.Root {...props} onOpenChange={onOpenChange}>
         <PreviewCard.Trigger ref={firstRef} id="first" testID="first" delay={delay}>
-          {labels.first}
+          {firstLabel}
         </PreviewCard.Trigger>
         {second && (
           <PreviewCard.Trigger ref={secondRef} id="second" testID="second" delay={delay}>
@@ -88,6 +111,7 @@ function geometry({
         <PreviewCard.Portal>
           <PreviewCard.Positioner
             testID="positioner"
+            anchor={anchor}
             side={side}
             sideOffset={offset}
             align="start"
@@ -134,6 +158,7 @@ function geometry({
 
   return {
     trigger,
+    secondTrigger,
     scene,
     textLines,
     expectAnchor,
@@ -164,21 +189,29 @@ async function pointer(
   return nativeEvent;
 }
 
-function rememberedPoint(trigger: Host | null) {
+function inlineAdapter() {
   // The already-bundled private adapter is also used by PreviewCardStore on hover open.
-  const { captureNativeInlineSelection } = jest.requireActual<{
+  return jest.requireActual<{
+    updateNativeInlineRectCoords: (trigger: Host, pointer: unknown) => void;
     captureNativeInlineSelection: (
       trigger: object | null,
       pointer: { pointerType: string; clientX: number; clientY: number },
-    ) => { point: { x: number; y: number } } | undefined;
+    ) => { trigger: object; point: { x: number; y: number }; lineIndex?: number } | undefined;
   }>(
     "../../../../../../npm/@rnbase-ui/react/dist/native/preview-card/utils/nativeInlineAnchor.native.js",
   );
-  return captureNativeInlineSelection(trigger, {
+}
+
+function rememberedSelection(trigger: Host | null) {
+  return inlineAdapter().captureNativeInlineSelection(trigger, {
     pointerType: "mouse",
     clientX: 200,
     clientY: 200,
-  })?.point;
+  });
+}
+
+function rememberedPoint(trigger: Host | null) {
+  return rememberedSelection(trigger)?.point;
 }
 
 describe("inlineRect", () => {
@@ -249,6 +282,27 @@ describe("inlineRect", () => {
 
   it("does not update stored coords on mouse enter while open", async () => {
     await checkPreservedPoint("pointerEnter");
+  });
+
+  it("updates stored coords from a native mouse event while open", async () => {
+    const fixture = geometry();
+    await render(fixture.scene());
+    await fixture.textLines(shortLines);
+    await pointer("pointerEnter", 1, 1);
+    await fixture.expectAnchor(shortLines[0]);
+    const trigger = fixture.trigger.current!;
+
+    const move = await pointer("pointerMove", 5, 25);
+    expect(rememberedSelection(trigger)).toMatchObject({ point: { x: 1, y: 1 }, lineIndex: 0 });
+    // The pinned unit invokes its setter directly on the open trigger. The ordinary
+    // hover handler above deliberately preserves the selection while that trigger is open.
+    inlineAdapter().updateNativeInlineRectCoords(trigger, move);
+    const updated = rememberedSelection(trigger);
+    expect(updated?.trigger).toBe(trigger);
+    expect(updated?.point).toEqual({ x: 5, y: 25 });
+    expect(updated?.lineIndex).toBe(1);
+    expect(screen.getByTestId("popup")).toBeVisible();
+    expect(fixture.onOpenChange).toHaveBeenCalledTimes(1);
   });
 
   it("reuses the captured line index if client coordinates become stale", async () => {
@@ -339,6 +393,55 @@ describe("inlineRect", () => {
     await view.rerender(fixture.scene({ open: true, triggerId: "second" }));
     expect(screen.getByTestId("second")).toHaveProp("data-popup-open", "");
     await fixture.expectAnchor(rect(0, 100, 60, 30));
+  });
+
+  it("accepts stored coords from a virtual reference context element", async () => {
+    const bounds = rect(0, 0, 120, 30);
+    const fixture = geometry({ first: bounds, second: rect(0, 100, 120, 30) });
+    const anchor = (lines: readonly Rect[], contextElement: Host | null) =>
+      virtualAnchor(bounds, lines, contextElement);
+    const view = await render(
+      fixture.scene({}, () => anchor(disjointLines, fixture.trigger.current)),
+    );
+    await fixture.textLines(disjointLines);
+    await pointer("pointerEnter", 100, 5);
+    await fixture.expectAnchor(disjointLines[0]);
+
+    // The saved index follows the virtual lines when they move independently of the trigger.
+    const reference = createRef<ReturnType<typeof anchor>>();
+    reference.current = anchor(shiftedLines, fixture.trigger.current);
+    await view.rerender(fixture.scene({}, reference));
+    await fixture.expectAnchor(shiftedLines[0]);
+
+    // A reference without the original trigger uses the placement edge.
+    expect(fixture.secondTrigger.current).toBeTruthy();
+    reference.current = anchor(shiftedLines, fixture.secondTrigger.current);
+    await fixture.expectAnchor(rect(0, 100, 60, 30));
+    reference.current = anchor([shortLines[0]], fixture.trigger.current);
+    await fixture.expectAnchor(bounds);
+  });
+
+  it("converts a root-relative pointer to window coordinates for a virtual reference", async () => {
+    jest.useFakeTimers();
+    const bounds = rect(0, 100, 120, 30);
+    const fixture = geometry({
+      delay: 100,
+      first: rect(0, 0, 120, 30),
+      windowRect: bounds,
+      firstLabel: <Text>Custom text layout</Text>,
+    });
+    await render(
+      fixture.scene({}, () => virtualAnchor(bounds, shiftedLines, fixture.trigger.current)),
+    );
+    // Only the virtual reference supplies fragments, so the trigger has no saved line index.
+    await pointer("pointerEnter", 5, 25);
+    await pointer("pointerMove", 100, 5);
+    expect(screen.queryByTestId("popup")).toBeNull();
+    await act(() => jest.advanceTimersByTime(100));
+    await fixture.expectAnchor(shiftedLines[0]);
+    fixture.measureWindow.mockClear();
+    await fixture.expectAnchor(shiftedLines[0]);
+    expect(fixture.measureWindow).not.toHaveBeenCalled();
   });
 
   it("converts client-space inline rects through the positioning platform", async () => {

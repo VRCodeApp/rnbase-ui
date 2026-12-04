@@ -7,9 +7,9 @@ import * as React from "react";
 import { Text } from "react-native";
 import type { LayoutChangeEvent, LayoutRectangle, PointerEvent, TextLayoutEvent } from "react-native";
 import { useDirection } from "../../direction-provider";
-import { findLineIndex, getInlineReferenceRect } from "../../utils/popups/inlineRect";
+import { findLineIndex, getInlineReferenceRect, getLineRects } from "../../utils/popups/inlineRect";
 import type { Side } from "../../internals/useAnchorPositioning";
-import type { NativePositionerAnchor } from "../../internals/useNativeAnchoredLayout.native";
+import type { NativeAnchorTarget, NativePositionerAnchor } from "../../internals/useNativeAnchoredLayout.native";
 
 type Point = Readonly<{ x: number; y: number }>;
 type Line = Readonly<LayoutRectangle>;
@@ -70,6 +70,16 @@ function getPoint(event: unknown): Point | undefined {
   return { x: clientX, y: clientY };
 }
 
+export function updateNativeInlineRectCoords(trigger: object, event: unknown) {
+  const contents = contentsByTrigger.get(trigger);
+  if (!contents) return;
+  const point = getPoint(event);
+  // A pointer move on an unwrapped label cannot identify a line for a later hover open.
+  contents.pointer = point && contents.lines.length !== 1
+    ? capturePoint(trigger, contents, point)
+    : undefined;
+}
+
 export function useNativeInlineTrigger(
   triggerRef: React.RefObject<object | null>,
   render: unknown,
@@ -78,18 +88,16 @@ export function useNativeInlineTrigger(
 ) {
   // The default host already wraps bare text. A render override or arbitrary child tree
   // can have its own layout, so leave those children and their measurements alone.
-  const enabled = render == null && typeof children === "string";
-  const contents = React.useMemo<Contents>(() => ({ lines: [] }), [children]);
+  const label = render == null && typeof children === "string" ? children : null;
+  const contents = React.useMemo<Contents>(() => ({ lines: [] }), [label]);
   React.useLayoutEffect(() => {
     const trigger = triggerRef.current;
-    if (enabled && trigger) {
+    if (trigger) {
       contentsByTrigger.set(trigger, contents);
       return () => { contentsByTrigger.delete(trigger); };
     }
     return undefined;
-  }, [contents, enabled, triggerRef]);
-
-  if (!enabled) return { children };
+  }, [contents, triggerRef, render]);
 
   function onLayout(event: LayoutChangeEvent) {
     const { x, y } = event.nativeEvent.layout;
@@ -104,13 +112,8 @@ export function useNativeInlineTrigger(
   }
 
   function rememberPointer(event: PointerEvent) {
-    if (open) return;
     const trigger = triggerRef.current;
-    const point = getPoint(event.nativeEvent);
-    // A pointer move on an unwrapped label cannot identify a line for a later hover open.
-    contents.pointer = trigger && point && contents.lines.length !== 1
-      ? capturePoint(trigger, contents, point)
-      : undefined;
+    if (!open && trigger) updateNativeInlineRectCoords(trigger, event.nativeEvent);
   }
 
   function clearPointer() {
@@ -118,7 +121,7 @@ export function useNativeInlineTrigger(
   }
 
   return {
-    children: <Text onLayout={onLayout} onTextLayout={onTextLayout}>{children}</Text>,
+    children: label === null ? children : <Text onLayout={onLayout} onTextLayout={onTextLayout}>{label}</Text>,
     onPointerEnter: rememberPointer,
     onPointerMove: rememberPointer,
     onPointerLeave: clearPointer,
@@ -130,6 +133,7 @@ export interface NativeInlineSelection {
   trigger: object;
   point: Point;
   localPoint?: Point | null;
+  windowPoint?: Point;
   lineIndex?: number;
 }
 
@@ -174,7 +178,7 @@ export function useNativeInlineAnchor(
             // Select in the React viewport coordinate system once. Scroll and portal layout
             // updates use the new window origin without selecting a different text line.
             const rect = getInlineReferenceRect({ getClientRects: () => rects }, physicalSide,
-              captured?.localPoint ? { ...captured.localPoint, lineIndex: captured.lineIndex, element: trigger as Element } : undefined);
+              captured?.localPoint ? { ...captured.localPoint, lineIndex: captured.lineIndex } : undefined);
             if (rect) publish(x + rect.x, y + rect.y, rect.width, rect.height);
             else publish(x, y, width, height);
           }
@@ -197,9 +201,51 @@ export function useNativeInlineAnchor(
     if (explicitAnchor == null) return measured;
     return () => {
       const target = readAnchor(explicitAnchor);
-      return target === nativeAnchor ? readAnchor(measured) : target;
+      if (target === nativeAnchor) return readAnchor(measured);
+      return virtualInlineAnchor(target, physicalSide, selection.current);
     };
-  }, [explicitAnchor, measured, nativeAnchor]);
+  }, [explicitAnchor, measured, nativeAnchor, physicalSide, selection]);
+}
+
+function virtualInlineAnchor(
+  target: NativeAnchorTarget | null,
+  side: string,
+  captured: NativeInlineSelection | undefined,
+): NativeAnchorTarget | null {
+  if (!target || target.measureInWindow || !("getClientRects" in target) ||
+      !target.getClientRects || !target.getBoundingClientRect) return target;
+  const fragments = target.getClientRects();
+  const { lines } = getLineRects(fragments);
+  if (lines.length < 2) return target;
+
+  const reference = { getClientRects: () => fragments };
+  const context = "contextElement" in target ? target.contextElement : null;
+  const matches = context != null && captured?.trigger === context;
+  const savedLine = matches && captured.lineIndex != null ? lines[captured.lineIndex] : undefined;
+  const windowPoint = matches ? captured.windowPoint : undefined;
+  const line = savedLine ?? (!matches || windowPoint ? getInlineReferenceRect(reference, side, windowPoint) : null);
+  if (line) {
+    const { left: x, top: y, width, height } = line;
+    return { getBoundingClientRect: () => ({ x, y, width, height }) };
+  }
+
+  if (!matches) return target;
+  const bounding = target.getBoundingClientRect.bind(target);
+  return {
+    measureInWindow(publish) {
+      // The pointer is relative to the React root. Virtual fragments use window coordinates.
+      context.measure((_x, _y, _w, _h, pageX, pageY) => {
+        context.measureInWindow((windowX, windowY) => {
+          captured.windowPoint ??= {
+            x: captured.point.x + windowX - pageX,
+            y: captured.point.y + windowY - pageY,
+          };
+          const rect = getInlineReferenceRect(reference, side, captured.windowPoint) ?? bounding();
+          publish(rect.x, rect.y, rect.width, rect.height);
+        });
+      });
+    },
+  };
 }
 
 function readAnchor(anchor: NativePositionerAnchor) {

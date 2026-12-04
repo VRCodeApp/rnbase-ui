@@ -368,6 +368,8 @@ const nativeInlineCases = {
     "A delivered RN pointer move to (5,25) preserves the stored point (1,1) and the open popup's line 0 anchor. DOM mouse-event dispatch remains outside this fixture.",
   "inlineRect › does not update stored coords on mouse enter while open":
     "A delivered RN pointer enter at (5,25) preserves the stored point (1,1) and the open popup's line 0 anchor. DOM mouse-event dispatch remains outside this fixture.",
+  "inlineRect › updates stored coords from a native mouse event while open":
+    "With the public popup open, the ordinary pointer move preserves line 0. Calling the same native setter used by the trigger with that event replaces its saved point with (5,25) and index 1 on the identical stock host. Browser MouseEvent and physical pointer delivery remain outside the renderer replay.",
   "inlineRect › reuses the captured line index if client coordinates become stale":
     "Captures line 0 at (100,5) on pointer entry. When the lines move down 100 points before the delayed open, the popup anchors at (80,100,40,10) and follows the same line on later layout. Physical text hit testing and the DOM middleware reset remain open.",
   "inlineRect › uses the fallback rect for disjoint two-line rects when coords miss":
@@ -380,15 +382,10 @@ const nativeInlineCases = {
     "Adding a matching line rect keeps the measured anchor stable without publishing another native placement. Changing its width publishes new geometry. The browser middleware's empty reset response remains outside this fixture.",
   "inlineRect › ignores stored coords from a different element":
     "Switching the open native popup to a second trigger ignores the first anchor's stored (100,5) and line 0. The second trigger supplies the (0,100,60,30) fallback. The middleware's DOM identity check remains outside this fixture.",
+  "inlineRect › accepts stored coords from a virtual reference context element":
+    "The public native Positioner uses the first virtual fragment at (80,0,40,10) after hovering its context trigger at (100,5). Moving the virtual lines preserves that index. A different mounted trigger uses the placement edge, and a single fragment uses the supplied bounding rectangle. The browser middleware reset and physical pointer hit testing remain unverified.",
   "inlineRect › converts client-space inline rects through the positioning platform":
     "Stock Text layout is supplied in RN-local coordinates. Measuring the trigger window at +500 vertically yields the same (140,800,40,30) anchor and native popup placement. The DOM virtual rect conversion callback and its call count remain browser-only.",
-};
-
-const browserInlineCases = {
-  "inlineRect › updates stored coords from a native mouse event while open":
-    "Directly invokes the web updateInlineRectCoords setter on the already-open trigger. Native captures the selection when the trigger opens and preserves it while that trigger stays open.",
-  "inlineRect › accepts stored coords from a virtual reference context element":
-    "Uses a virtual DOM reference with contextElement and getClientRects. A native explicit anchor resolving to the same host keeps its RN line selection, while another anchor supplies its own measurement. Native anchors have no contextElement routing contract.",
 };
 
 const safePolygonPath = "interactions/safePolygon.test.ts";
@@ -624,6 +621,9 @@ const behaviorResiduals = [
 
 const hoverIntent = "Preview Card native hover intent";
 const nativeContracts = {
+  "preview-card-inline-rect.native.test.tsx": {
+    "inlineRect › converts a root-relative pointer to window coordinates for a virtual reference": 1,
+  },
   ...focusDismiss.nativeContracts,
   ...tabbable.nativeContracts,
   "menu-tab-no-neighbor.native.test.tsx": {
@@ -741,9 +741,6 @@ function popupUtilityDisposition(file, title) {
         exactNativeTitles: true,
         nativeTitleVariants: [title],
       };
-    }
-    if (Object.hasOwn(browserInlineCases, title)) {
-      return { status: "browser-only", reason: browserInlineCases[title] };
     }
   }
   return undefined;
