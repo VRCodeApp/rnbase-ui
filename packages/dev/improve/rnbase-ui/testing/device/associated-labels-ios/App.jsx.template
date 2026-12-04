@@ -1,0 +1,187 @@
+import * as React from "react";
+import { findNodeHandle, NativeModules, Pressable, Text, View } from "react-native";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
+import { Field } from "@rnbase-ui/react/field";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
+import { Switch } from "@rnbase-ui/react/switch";
+
+const modes = [
+  "checkbox-wrapping", "checkbox-direct", "checkbox-sibling", "checkbox-button", "checkbox-empty",
+  "switch-wrapping", "switch-sibling", "switch-button", "switch-custom-control", "switch-custom-label",
+  "radio-wrapping", "radio-sibling", "radio-button",
+  "checkbox-names", "switch-names", "radio-names",
+  "dynamic-name", "dynamic-label", "group-wrapping", "group-sibling", "group-ids", "group-button-ids",
+  "unassociated",
+];
+
+const row = { minHeight: 38, marginVertical: 2, padding: 6, justifyContent: "center", borderWidth: 1 };
+const controlStyle = { ...row, width: 84 };
+
+function record(mode, event, value) {
+  console.log("ASSOCIATED_LABEL " + JSON.stringify({ mode, event, value }));
+}
+
+function Action({ id, onPress, children }) {
+  return <Pressable testID={id} accessibilityRole="button" style={row} onPress={onPress}>
+    <Text>{children}</Text>
+  </Pressable>;
+}
+
+function Trial({ mode, next }) {
+  const [phase, setPhase] = React.useState(0);
+  const [kind, variant] = mode.split("-");
+  const nodes = React.useRef({});
+  const refs = React.useRef({});
+  function ref(id) {
+    refs.current[id] ??= (node) => { nodes.current[id] = node; };
+    return refs.current[id];
+  }
+
+  React.useEffect(() => {
+    record(mode, "ready", {
+      fabric: !!global.nativeFabricUIManager,
+      hermes: !!global.HermesInternal,
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, [mode]);
+
+  function read() {
+    const result = {};
+    for (const [key, node] of Object.entries(nodes.current)) {
+      if (!node || key.endsWith("-input")) continue;
+      const props = node.__internalInstanceHandle.stateNode.canonical.currentProps;
+      const { x, y, width, height } = node.getBoundingClientRect();
+      result[key] = {
+        tag: findNodeHandle(node),
+        mounted: node.isConnected && height > 0,
+        bounds: [x, y, width, height],
+        id: props.nativeID ?? null,
+        label: props.accessibilityLabel ?? null,
+        labelledBy: props.accessibilityLabelledBy ?? null,
+        controls: props["aria-controls"] ?? null,
+        hint: props.accessibilityHint ?? null,
+        checked: props.accessibilityState?.checked ?? null,
+        inputAlias: nodes.current[key + "-input"] === node,
+      };
+    }
+    record(mode, "sample", { phase, hosts: result });
+  }
+
+  const choice = (Control, key, props) => (
+    <Control {...props} ref={ref(key)} testID={key} style={controlStyle}
+      inputRef={ref(key + "-input")}
+      onCheckedChange={(value) => record(mode, "checked:" + key, value)}
+      onPress={() => record(mode, "press:" + key, null)} />
+  );
+  const label = (key, name, props, child) => (
+    <Field.Label {...props} ref={ref(key)} testID={key} style={row}
+      onPress={() => record(mode, "press:" + key, null)}>
+      {child}
+      {name && <Text testID={key + "-text"}>{name}</Text>}
+    </Field.Label>
+  );
+
+  let content;
+  if ((kind === "checkbox" || kind === "switch" || kind === "radio") && variant === "names") {
+    const Control = { checkbox: Checkbox.Root, switch: Switch.Root, radio: Radio.Root }[kind];
+    const names = <>
+      <Field.Item>{label("direct-label", "Associated direct", {}, choice(Control, "direct", {
+        value: "direct", "aria-label": kind === "checkbox" ? "notes.txt" : kind === "switch" ? "Bluetooth" : "Apple",
+      }))}</Field.Item>
+      <Field.Item>{label("render-label", "Associated render", {}, choice(Control, "rendered", {
+        value: "rendered", render: <Pressable aria-label={kind === "checkbox" ? "notes.txt" : kind === "switch" ? "Bluetooth" : "Apple"} />,
+      }))}</Field.Item>
+    </>;
+    content = kind === "radio" ? <RadioGroup>{names}</RadioGroup> : <Field.Root>{names}</Field.Root>;
+  } else if (mode === "checkbox-direct") {
+    content = <Text>{choice(Checkbox.Root, "choice", {})}Toggle</Text>;
+  } else if (kind === "checkbox" || kind === "switch") {
+    const Control = kind === "checkbox" ? Checkbox.Root : Switch.Root;
+    const customLabel = mode === "switch-custom-label";
+    const wrapping = variant === "wrapping" || customLabel;
+    const control = choice(Control, "choice", {
+      id: variant === "empty" ? "" : ["button", "sibling"].includes(variant) ? (kind === "checkbox" ? "myCheckbox" : "mySwitch") : undefined,
+      nativeButton: variant === "button",
+      render: variant === "button" || mode === "switch-custom-control" ? <Pressable /> : undefined,
+    });
+    content = <Field.Root>
+      {label("label", customLabel ? null : variant === "empty" ? "Label" : wrapping ? "OK" : "Toggle",
+        customLabel ? { nativeLabel: false, render: <Pressable /> } : {}, wrapping ? control : null)}
+      {!wrapping && control}
+    </Field.Root>;
+  } else if (kind === "radio") {
+    const isButton = variant === "button";
+    const isWrapping = variant === "wrapping";
+    content = <RadioGroup defaultValue={isButton ? "banana" : undefined}
+      onValueChange={(value) => record(mode, "value", value)}>
+      {["apple", "banana"].map((value, index) => {
+        const control = choice(Radio.Root, value, {
+          value, id: isButton && index === 0 ? "myRadio" : !isWrapping ? (index ? "RadioB" : "RadioA") : undefined,
+          nativeButton: isButton && index === 0,
+          render: isButton && index === 0 ? <Pressable /> : undefined,
+        });
+        return <Field.Item key={value}>
+          {label(value + "-label", index ? "Banana" : "Apple", {}, isWrapping ? control : null)}
+          {!isWrapping && control}
+        </Field.Item>;
+      })}
+    </RadioGroup>;
+  } else if (kind === "dynamic") {
+    const name = variant === "name" ? [undefined, "Custom name", " \n\t ", "Custom name", undefined][phase]
+      : [undefined, undefined, undefined, "Custom name", "Custom name", "Custom name", undefined][phase];
+    const show = variant === "name" || [false, true, false, false, true, false, true][phase];
+    content = <Field.Root>
+      {show && label("label", "Associated label", {})}
+      {choice(Checkbox.Root, "choice", { id: "dynamic-label", "aria-label": name })}
+      <Action id="advance" onPress={() => setPhase(phase + 1)}>Advance</Action>
+    </Field.Root>;
+  } else if (kind === "group") {
+    const idsOnly = mode.endsWith("ids");
+    const nativeButton = variant === "button";
+    const wrapping = variant === "wrapping";
+    const entries = wrapping ? [["fuji", "Fuji"], ["gala", "Gala"], ["granny-smith", "Granny Smith"]]
+      : [["fuji", "Fuji"], ["gala", "Gala"]];
+    const groupProps = idsOnly && phase === 0 ? { allValues: ["fuji", "gala"] } : {};
+    const childProps = nativeButton ? { nativeButton, render: <Pressable /> } : {};
+    content = <Field.Root name="apples">
+      {idsOnly && label("label", "Apples", {})}
+      <CheckboxGroup {...groupProps} defaultValue={idsOnly ? undefined : ["fuji-apple", "gala-apple"]}
+        testID="group" ref={ref("group")}>
+        {groupProps.allValues && choice(Checkbox.Root, "parent", { parent: true, ...childProps })}
+        {entries.map(([key, name]) => {
+          const control = choice(Checkbox.Root, key, { value: idsOnly ? key : key + "-apple", ...childProps });
+          return idsOnly ? <React.Fragment key={key}>{control}</React.Fragment> : <Field.Item key={key}>
+            {!wrapping && control}
+            {label(key + "-label", name, {}, wrapping ? control : null)}
+            {!wrapping && <Field.Description ref={ref(key + "-description")}>
+              A {key} apple is the round, edible fruit of an apple tree
+            </Field.Description>}
+          </Field.Item>;
+        })}
+      </CheckboxGroup>
+      {idsOnly && <Action id="advance" onPress={() => setPhase(1)}>Remove parent and allValues</Action>}
+    </Field.Root>;
+  } else {
+    content = <>
+      <Field.Root>{label("label", "Unassociated label", {})}</Field.Root>
+      <Field.Root>{choice(Checkbox.Root, "choice", { id: "unassociated" })}</Field.Root>
+    </>;
+  }
+
+  return <>
+    <Text testID="mode">{mode}</Text>
+    {content}
+    <Action id="read" onPress={read}>Read hosts</Action>
+    {next && <Action id="next" onPress={next}>Next case</Action>}
+  </>;
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  return <View style={{ paddingHorizontal: 18, paddingTop: 52 }}>
+    <Trial key={modes[index]} mode={modes[index]}
+      next={index < modes.length - 1 ? () => setIndex(index + 1) : null} />
+  </View>;
+}

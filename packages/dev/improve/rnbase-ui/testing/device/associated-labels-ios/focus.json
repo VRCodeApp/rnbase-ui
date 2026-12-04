@@ -1,0 +1,138 @@
+{
+  "retainedSha256": {
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+  },
+  "trials": [
+    {
+      "prevented": false,
+      "digit": "1",
+      "before": {
+        "name": {
+          "focused": false,
+          "text": ""
+        },
+        "outside": {
+          "focused": true,
+          "text": ""
+        }
+      },
+      "afterPress": {
+        "name": {
+          "focused": true,
+          "text": ""
+        },
+        "outside": {
+          "focused": false,
+          "text": ""
+        }
+      },
+      "afterType": {
+        "name": {
+          "focused": true,
+          "text": "1"
+        },
+        "outside": {
+          "focused": false,
+          "text": ""
+        }
+      },
+      "events": [
+        {
+          "event": "press",
+          "value": false
+        },
+        {
+          "event": "focus",
+          "value": 30
+        },
+        {
+          "event": "name",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "prevented": true,
+      "digit": "2",
+      "before": {
+        "name": {
+          "focused": false,
+          "text": "1"
+        },
+        "outside": {
+          "focused": true,
+          "text": ""
+        }
+      },
+      "afterPress": {
+        "name": {
+          "focused": false,
+          "text": "1"
+        },
+        "outside": {
+          "focused": true,
+          "text": ""
+        }
+      },
+      "afterType": {
+        "name": {
+          "focused": false,
+          "text": "1"
+        },
+        "outside": {
+          "focused": true,
+          "text": "2"
+        }
+      },
+      "events": [
+        {
+          "event": "press",
+          "value": true
+        },
+        {
+          "event": "outside",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "identity": {
+    "reactVersion": "19.3.1",
+    "reactNativeVersion": "0.88.1",
+    "fixtureSha256": "d805eded69dd8127b219d97c5b2fb029eea9b0e7f9cbd0e03f6474202aca3d05",
+    "mapSha256": "554ea13be088d854c2cf9e3b3da331abbe1a175c8664493b62c1b2739f8f96e7",
+    "runtime": {
+      "fabric": true,
+      "hermes": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    "packages": {
+      "react": {
+        "archiveSha256": "73aa763fac51d5f21f18a9e39c28aeaece53c325b14fdb39d4996286927be71b",
+        "verifiedRegularFiles": 7571,
+        "metroMatchedNativeModules": 177
+      },
+      "utils": {
+        "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "verifiedRegularFiles": 478,
+        "metroMatchedNativeModules": 35
+      }
+    }
+  },
+  "restored": {
+    "power": "Shutdown",
+    "fileHashesMatch": true,
+    "metroExit": 0
+  },
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "sourceCommit": "e53668b350d436bda8be03566040bafbd2aea644"
+}

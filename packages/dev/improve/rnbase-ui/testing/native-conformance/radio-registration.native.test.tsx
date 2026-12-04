@@ -300,23 +300,38 @@ describe("<RadioGroup />", () => {
 
 describe("<Radio.Root />", () => {
   it("associates `id` with the native button when `nativeButton=true`", async () => {
+    const rootRef = React.createRef<React.ComponentRef<typeof Radio.Root>>();
+    const inputRef = React.createRef<React.ComponentRef<typeof Radio.Root>>();
+    const change = jest.fn();
     await render(
-      <RadioGroup defaultValue="b">
+      <RadioGroup defaultValue="b" onValueChange={change}>
         <Field.Item>
           <Field.Label testID="label">A</Field.Label>
-          <Radio.Root value="a" id="myRadio" nativeButton render={<Pressable />} testID="a" />
+          <Radio.Root
+            value="a"
+            id="myRadio"
+            nativeButton
+            ref={rootRef}
+            inputRef={inputRef}
+            render={<Pressable />}
+            testID="a"
+          />
         </Field.Item>
         <Radio.Root value="b" testID="b" />
       </RadioGroup>,
     );
     const label = screen.getByTestId("label");
     const radio = screen.getByTestId("a");
+    expect(rootRef.current).not.toBeNull();
+    expect(inputRef.current).toBe(rootRef.current);
     expect(radio).toHaveProp("nativeID", "myRadio");
     expect(radio).toHaveProp("accessibilityLabelledBy", [label.props.nativeID]);
     expect(radio).not.toBeChecked();
     await fireEvent.press(label);
     expect(radio).toBeChecked();
     expect(screen.getByTestId("b")).not.toBeChecked();
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(change).toHaveBeenCalledWith("a", expect.anything());
   });
 
   it("sets `aria-labelledby` from a sibling label associated with the hidden input", async () => {

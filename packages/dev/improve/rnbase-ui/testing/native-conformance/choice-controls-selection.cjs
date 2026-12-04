@@ -37,7 +37,7 @@ const ssr =
 const namePriority =
   "The native fixture verifies explicit-name precedence over the actual Field.Label association, including render element labels. The paired wrapping HTML label row uses the browser's implicit label association.";
 const changingName =
-  "The original native and Field.Label rows preserve all name/registration transitions using a custom-rendered and default native Field.Label. Browser automatic association through HTML label for is separate.";
+  "The same committed iPhone Checkbox reflects each name transition through Field.Label. Packed renderer cases exercise both default and custom-rendered labels. Automatic association with an arbitrary HTML label remains browser coverage.";
 const wrapped =
   "The native fixture preserves control press and label activation behavior through Field.Label. A wrapping or sibling HTML label and its native input lookup are browser-specific.";
 const groupValidity =
@@ -52,6 +52,8 @@ const implicitEnterAncestor =
   " The Android bridge relays the same cancellation state to the actual enclosing Form. Generic View ancestors are outside this transport.";
 const radioLabel =
   "Native Field.Item and Field.Label provide the associated name. The browser's wrapping HTML label and its implicit association are platform-specific.";
+const radioLabelDelivery =
+  "On iPhone, tapping the two Field.Item labels changes the RadioGroup selection to apple and banana in that order, once each. The original plain wrapping or sibling HTML label routes through the browser.";
 const radioName =
   "Native Form submits the selected option under the registered name and separates it from the visible host. The per-radio HTML input name and value attributes are browser-specific.";
 const radioFocus =
@@ -97,6 +99,12 @@ const inlineActivation =
   "The wrapping stock native Text hosts the choice and dispatches the label press once. HTML label default activation and hidden-input lookup remain browser behavior.";
 const siblingActivation =
   "A stock Pressable Field.Label activates the explicitly identified sibling through the shared Field.Item registration. The original arbitrary HTML label can target a control by htmlFor without a Field provider.";
+const buttonLabelActivation =
+  "On iPhone the explicit ID belongs to the committed Pressable host, inputRef aliases it, and a registered label tap activates it once. The original checks a separate hidden input's ID and arbitrary HTML label routing.";
+const fieldChoiceActivation =
+  "On iPhone the control links to the mounted Field.Label and changes checked state once on touch. The HTML for attribute and hidden input identity remain browser assertions.";
+const groupIds =
+  "Mounted iPhone Fabric controls and the label have distinct, nonempty IDs in both render variants. The allValues parent points to the committed children. Document-wide ID counts including hidden HTML inputs remain browser assertions.";
 
 const originalCases = [
   [
@@ -245,8 +253,8 @@ const originalCases = [
       ["prop: readOnly › should not have the aria attribute when `readOnly` is not set", readOnly],
       ["should update its state if the underlying input is toggled", radioAction],
       ["should set the name attribute on each radio input", radioName],
-      ["with native <label> › associates implicitly", radioLabel],
-      ["with native <label> › associates explicitly", radioLabel],
+      ["with native <label> › associates implicitly", radioLabelDelivery],
+      ["with native <label> › associates explicitly", radioLabelDelivery],
       ["Field › passes the `name` prop to the radio input", radioName],
       ["Field › Field.Root › should receive name prop from Field.Root", radioName],
       "Field › Field.Label › associates implicitly",
@@ -262,7 +270,7 @@ const originalCases = [
     "<Radio.Root />",
     "radio-registration.native.test.tsx",
     [
-      ["associates `id` with the native button when `nativeButton=true`", labelFor],
+      ["associates `id` with the native button when `nativeButton=true`", buttonLabelActivation],
       ["sets `aria-labelledby` from a sibling label associated with the hidden input", labelFor],
       ["updates fallback `aria-labelledby` when the hidden input id changes", labelFor],
       ["prop: disabled › uses aria-disabled instead of HTML disabled", disabled],
@@ -350,16 +358,22 @@ const originalCases = [
       ],
       [
         "with native <label> › should associate `id` with the native button when `nativeButton=true`",
-        labelFor,
+        buttonLabelActivation,
       ],
-      ["with native <label> › falls back to the Field control id when id is empty", labelFor],
+      [
+        "with native <label> › falls back to the Field control id when id is empty",
+        fieldChoiceActivation,
+      ],
       [
         "Field › Field.Label › explicit association › when label and checkbox are siblings",
-        labelFor,
+        fieldChoiceActivation,
       ],
-      ["Field › Field.Label › implicit association › sets `for` on the label", labelFor],
+      [
+        "Field › Field.Label › implicit association › sets `for` on the label",
+        fieldChoiceActivation,
+      ],
       "Field › Field.Description",
-      ["should change state when clicking the checkbox if it has a wrapping label", wrapped],
+      "should change state when clicking the checkbox if it has a wrapping label",
       ["ignores a blank `aria-label` (%j)", namePriority],
       [
         "dynamic %s label › updates the accessible name when `aria-label` is added, cleared, or removed",
@@ -379,15 +393,15 @@ const originalCases = [
       ...associations.map(([title, remaining]) => ["extra props › " + title, remaining]),
       [
         "with native <label> › should associate `id` with the native button when `nativeButton=true`",
-        labelFor,
+        buttonLabelActivation,
       ],
-      ["Field › Field.Label › implicit › sets `for` on the label", labelFor],
+      ["Field › Field.Label › implicit › sets `for` on the label", fieldChoiceActivation],
       [
         "Field › Field.Label › explicit association › when the label is sibling to the switch",
-        labelFor,
+        fieldChoiceActivation,
       ],
       ["Field › Field.Label › explicit association › when rendering a non-native button", labelFor],
-      ["Field › Field.Label › explicit association › when rendering a non-native label", labelFor],
+      "Field › Field.Label › explicit association › when rendering a non-native label",
     ],
   ],
   [
@@ -397,11 +411,11 @@ const originalCases = [
     [
       [
         "Field.Label › keeps checkbox ids unique when the group shares one Field.Root (nativeButton=%s)",
-        labelFor,
+        groupIds,
       ],
       [
         "Field.Label › keeps ids unique without allValues in a shared Field.Root (nativeButton=%s)",
-        labelFor,
+        groupIds,
       ],
       [
         "Field.Label › labels the group rather than pointing Field.Label at one checkbox inside it",
@@ -419,8 +433,11 @@ const originalCases = [
         "Field.Label › points parent aria-controls at the children once they register (nativeButton=%s)",
         ssr,
       ],
-      ["Field.Label › implicit association", labelFor],
-      ["Field.Label › explicit association", labelFor],
+      ["Field.Label › implicit association", fieldChoiceActivation],
+      [
+        "Field.Label › explicit association",
+        "On iPhone each mounted sibling label names its own checkbox and Gala changes once. The packed renderer verifies the description IDs. The original checks the label's HTML for target and DOM aria-describedby relationship.",
+      ],
     ],
   ],
   [

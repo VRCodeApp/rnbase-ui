@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Pressable } from "react-native";
+import { Pressable, Text } from "react-native";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
@@ -98,13 +98,12 @@ describe("<Checkbox.Root />", () => {
   });
 
   it("should change state when clicking the checkbox if it has a wrapping label", async () => {
+    const change = jest.fn();
     await render(
-      <Field.Root>
-        <Field.Label>
-          <Checkbox.Root />
-          Toggle
-        </Field.Label>
-      </Field.Root>,
+      <Text>
+        <Checkbox.Root onCheckedChange={change} />
+        Toggle
+      </Text>,
     );
     const checkbox = screen.getByRole("checkbox");
     const user = userEvent.setup();
@@ -113,6 +112,7 @@ describe("<Checkbox.Root />", () => {
     expect(checkbox).toBeChecked();
     await user.press(checkbox);
     expect(checkbox).not.toBeChecked();
+    expect(change.mock.calls.map(([checked]) => checked)).toEqual([true, false]);
   });
 
   it.each(["", " ", "\n\t "])("ignores a blank `aria-label` (%j)", async (label) => {
@@ -192,17 +192,30 @@ function choiceCases(
   const label = () => screen.getByTestId("label");
   return {
     nativeButtonId: async () => {
+      const rootRef = React.createRef<React.ComponentRef<typeof Control>>();
+      const inputRef = React.createRef<React.ComponentRef<typeof Control>>();
+      const change = jest.fn();
       await render(
         <Field.Root>
           <Field.Label testID="label">Toggle</Field.Label>
-          <Control id={nativeId} nativeButton render={<Pressable />} />
+          <Control
+            id={nativeId}
+            nativeButton
+            ref={rootRef}
+            inputRef={inputRef}
+            render={<Pressable />}
+            onCheckedChange={change}
+          />
         </Field.Root>,
       );
+      expect(rootRef.current).not.toBeNull();
+      expect(inputRef.current).toBe(rootRef.current);
       expect(control()).toHaveProp("nativeID", nativeId);
       expectAssociated(control(), label(), "Toggle");
       expect(control()).not.toBeChecked();
       await userEvent.setup().press(label());
       expect(control()).toBeChecked();
+      expect(change).toHaveBeenCalledTimes(1);
     },
     wrappingFieldLabel: async () => {
       await render(
@@ -414,18 +427,26 @@ describe("<Switch.Root />", () => {
           expectAssociated(control(), label(), "OK");
         });
         it("when rendering a non-native label", async () => {
+          const change = jest.fn();
           await render(
             <Field.Root>
               <Field.Label testID="label" nativeLabel={false} render={<Pressable />}>
-                <Switch.Root />
-                OK
+                <Switch.Root onCheckedChange={change} />
               </Field.Label>
             </Field.Root>,
           );
-          expectAssociated(control(), label(), "OK");
+          expect(label().props.nativeID).toEqual(expect.stringMatching(/\S/));
+          expect(label()).not.toHaveProp("for");
+          expect(label()).not.toHaveProp("htmlFor");
+          expect(control()).toHaveProp("accessibilityLabelledBy", [label().props.nativeID]);
           expect(control()).not.toBeChecked();
-          await userEvent.setup().press(label());
+          const user = userEvent.setup();
+          await user.press(label());
           expect(control()).not.toBeChecked();
+          expect(change).not.toHaveBeenCalled();
+          await user.press(control());
+          expect(control()).toBeChecked();
+          expect(change).toHaveBeenCalledTimes(1);
         });
       });
     });

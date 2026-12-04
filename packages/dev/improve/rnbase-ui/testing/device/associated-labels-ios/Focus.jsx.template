@@ -1,0 +1,40 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { Field } from "@rnbase-ui/react/field";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
+
+const row = { minHeight: 44, marginVertical: 3, padding: 6, borderWidth: 1 };
+const record = (event, value) => console.log("ASSOCIATED_FOCUS " + JSON.stringify({ event, value }));
+
+export default function App() {
+  const destination = React.useRef(null);
+  const [prevent, setPrevent] = React.useState(false);
+  React.useEffect(() => record("ready", {
+    fabric: !!global.nativeFabricUIManager,
+    hermes: !!global.HermesInternal,
+    scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+  }), []);
+
+  return <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 52 }}>
+    <PortalHost ref={destination} testID="destination" style={{ height: 110 }} />
+    <Popover.Root open modal={false}>
+      <Popover.Portal container={destination}>
+        <Field.Root>
+          <Field.Label testID="name-label" style={row} onPress={event => {
+            record("press", prevent);
+            if (prevent) event.preventDefault();
+          }}>Name</Field.Label>
+          <Field.Control testID="name" style={row} autoCorrect={false}
+            onFocus={e => record("focus", e.nativeEvent.target)}
+            onValueChange={text => record("name", text)} />
+        </Field.Root>
+      </Popover.Portal>
+    </Popover.Root>
+    <TextInput accessibilityLabel="Outside" testID="outside" style={row} autoCorrect={false}
+      onChangeText={text => record("outside", text)} />
+    <Pressable testID="prevent" accessibilityRole="button" onPress={() => setPrevent(true)} style={row}>
+      <Text>Prevent label press</Text>
+    </Pressable>
+  </View>;
+}

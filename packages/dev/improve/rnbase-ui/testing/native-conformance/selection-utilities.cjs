@@ -981,7 +981,7 @@ const useLabelDestinationCases = [
       "native useLabel › focuses the stock text editor from its default Field.Label in a mounted destination",
     components: ["field"],
     remaining:
-      "The default Field.Label requests focus on the mounted native editor. The browser's automatic HTML label activation and ShadowRoot.activeElement still require the original fixture.",
+      "On iPhone, the default Field.Label in a mounted portal focuses the stock TextInput, which receives the next character. Canceling the label press keeps the outside editor focused. HTML label default activation and ShadowRoot.activeElement remain browser assertions.",
   },
   {
     line: 138,
