@@ -1,0 +1,4374 @@
+{
+  "retainedSha256": {
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+  },
+  "trials": [
+    {
+      "name": "percent",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "",
+                "eventCount": 0,
+                "target": 8
+              }
+            }
+          ]
+        },
+        {
+          "step": "unicode-minus",
+          "action": {
+            "uikit": "insert",
+            "text": "−",
+            "target": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "−"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "text": "−",
+                "eventCount": 1,
+                "target": 8,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "−",
+                "eventCount": 1,
+                "target": 8,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ],
+          "immediate": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "−"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          }
+        },
+        {
+          "step": "select-minus",
+          "action": {
+            "hid": [
+              {
+                "usage": 4,
+                "modifier": "meta"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 1],
+              "text": "−"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "text": "−",
+                "eventCount": 1,
+                "target": 8,
+                "selection": {
+                  "start": 0,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "fullwidth-plus",
+          "action": {
+            "uikit": "insert",
+            "text": "＋",
+            "target": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "＋"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "text": "＋",
+                "eventCount": 2,
+                "target": 8,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "＋",
+                "eventCount": 2,
+                "target": 8,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ],
+          "immediate": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "＋"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          }
+        },
+        {
+          "step": "fullwidth-digit",
+          "action": {
+            "uikit": "insert",
+            "text": "１",
+            "target": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "＋１"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "text": "＋１",
+                "eventCount": 3,
+                "target": 8,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "change",
+              "value": {
+                "number": 0.01,
+                "reason": "input-change",
+                "id": 7,
+                "text": "＋１",
+                "eventCount": 3,
+                "target": 8,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "text": "＋１",
+                "eventCount": 3,
+                "target": 8,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ],
+          "immediate": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "＋１"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          }
+        },
+        {
+          "step": "permille",
+          "action": {
+            "uikit": "insert",
+            "text": "‰",
+            "target": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [3, 3],
+              "text": "＋１‰"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "text": "＋１‰",
+                "eventCount": 4,
+                "target": 8,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "change",
+              "value": {
+                "number": 0.001,
+                "reason": "input-change",
+                "id": 9,
+                "text": "＋１‰",
+                "eventCount": 4,
+                "target": 8,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "text": "＋１‰",
+                "eventCount": 4,
+                "target": 8,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            }
+          ],
+          "immediate": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [3, 3],
+              "text": "＋１‰"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          }
+        },
+        {
+          "step": "blur-permille",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "0%"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 11,
+                "text": "＋１‰",
+                "eventCount": 4,
+                "target": 8
+              }
+            },
+            {
+              "name": "percent",
+              "event": "commit",
+              "value": {
+                "number": 0.001,
+                "reason": "input-blur",
+                "id": 11,
+                "text": "＋１‰",
+                "eventCount": 4,
+                "target": 8
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 12,
+                "text": "",
+                "eventCount": 0,
+                "target": 6
+              }
+            }
+          ]
+        },
+        {
+          "step": "refocus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "0%"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "onBlur",
+              "value": {
+                "editor": "outside",
+                "id": 13,
+                "text": "",
+                "eventCount": 0,
+                "target": 6
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 14,
+                "text": "0%",
+                "eventCount": 4,
+                "target": 8
+              }
+            }
+          ]
+        },
+        {
+          "step": "ascii-percent",
+          "action": {
+            "hid": [
+              {
+                "usage": 4,
+                "modifier": "meta"
+              },
+              {
+                "usage": 30,
+                "modifier": null
+              },
+              {
+                "usage": 34,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "1%"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 15,
+                "text": "0%",
+                "eventCount": 4,
+                "target": 8,
+                "selection": {
+                  "start": 0,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 16,
+                "eventCount": 4,
+                "target": 8,
+                "key": "1"
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 17,
+                "text": "1",
+                "eventCount": 5,
+                "target": 8,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "change",
+              "value": {
+                "number": 0.01,
+                "reason": "input-change",
+                "id": 17,
+                "text": "1",
+                "eventCount": 5,
+                "target": 8,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 18,
+                "text": "1",
+                "eventCount": 5,
+                "target": 8,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 19,
+                "eventCount": 5,
+                "target": 8,
+                "key": "%"
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 20,
+                "text": "1%",
+                "eventCount": 6,
+                "target": 8,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "change",
+              "value": {
+                "number": 0.01,
+                "reason": "input-change",
+                "id": 20,
+                "text": "1%",
+                "eventCount": 6,
+                "target": 8,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 21,
+                "text": "1%",
+                "eventCount": 6,
+                "target": 8,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "blur-percent",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "1%"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "percent",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 22,
+                "text": "1%",
+                "eventCount": 6,
+                "target": 8
+              }
+            },
+            {
+              "name": "percent",
+              "event": "commit",
+              "value": {
+                "number": 0.01,
+                "reason": "input-blur",
+                "id": 22,
+                "text": "1%",
+                "eventCount": 6,
+                "target": 8
+              }
+            },
+            {
+              "name": "percent",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 23,
+                "text": "",
+                "eventCount": 0,
+                "target": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "decimal-scale",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "12"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "decimal-scale",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "decimal-scale",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "12",
+                "eventCount": 0,
+                "target": 34
+              }
+            }
+          ]
+        },
+        {
+          "step": "middle",
+          "action": {
+            "hid": [
+              {
+                "usage": 4,
+                "modifier": "meta"
+              },
+              {
+                "usage": 80,
+                "modifier": null
+              },
+              {
+                "usage": 79,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "12"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "decimal-scale",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "text": "12",
+                "eventCount": 0,
+                "target": 34,
+                "selection": {
+                  "start": 0,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "decimal-scale",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "12",
+                "eventCount": 0,
+                "target": 34,
+                "selection": {
+                  "start": 0,
+                  "end": 0
+                }
+              }
+            },
+            {
+              "name": "decimal-scale",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "text": "12",
+                "eventCount": 0,
+                "target": 34,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "rejected-percent",
+          "action": {
+            "hid": [
+              {
+                "usage": 34,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "12"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "decimal-scale",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "eventCount": 0,
+                "target": 34,
+                "key": "%"
+              }
+            },
+            {
+              "name": "decimal-scale",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "1%2",
+                "eventCount": 1,
+                "target": 34,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "decimal-scale",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "text": "1%2",
+                "eventCount": 1,
+                "target": 34,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "rejected-permille",
+          "action": {
+            "uikit": "insert",
+            "text": "‰",
+            "target": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "12"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "decimal-scale",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "text": "1‰2",
+                "eventCount": 2,
+                "target": 34,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ],
+          "immediate": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "1‰2"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          }
+        },
+        {
+          "step": "middle-digit",
+          "action": {
+            "hid": [
+              {
+                "usage": 38,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "192"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "decimal-scale",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "eventCount": 2,
+                "target": 34,
+                "key": "9"
+              }
+            },
+            {
+              "name": "decimal-scale",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "text": "192",
+                "eventCount": 3,
+                "target": 34,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "decimal-scale",
+              "event": "change",
+              "value": {
+                "number": 192,
+                "reason": "input-change",
+                "id": 10,
+                "text": "192",
+                "eventCount": 3,
+                "target": 34,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "blur",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "192"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "decimal-scale",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 11,
+                "text": "192",
+                "eventCount": 3,
+                "target": 34
+              }
+            },
+            {
+              "name": "decimal-scale",
+              "event": "commit",
+              "value": {
+                "number": 192,
+                "reason": "input-blur",
+                "id": 11,
+                "text": "192",
+                "eventCount": 3,
+                "target": 34
+              }
+            },
+            {
+              "name": "decimal-scale",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 12,
+                "text": "",
+                "eventCount": 0,
+                "target": 32
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "accounting-negative",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-negative",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "",
+                "eventCount": 0,
+                "target": 44
+              }
+            }
+          ]
+        },
+        {
+          "step": "open",
+          "action": {
+            "hid": [
+              {
+                "usage": 38,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "("
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-negative",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "eventCount": 0,
+                "target": 44,
+                "key": "("
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "(",
+                "eventCount": 1,
+                "target": 44,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "text": "(",
+                "eventCount": 1,
+                "target": 44,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "digit",
+          "action": {
+            "hid": [
+              {
+                "usage": 34,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "(5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-negative",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "eventCount": 1,
+                "target": 44,
+                "key": "5"
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "(5",
+                "eventCount": 2,
+                "target": 44,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "change",
+              "value": {
+                "number": -5,
+                "reason": "input-change",
+                "id": 6,
+                "text": "(5",
+                "eventCount": 2,
+                "target": 44,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "text": "(5",
+                "eventCount": 2,
+                "target": 44,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "close",
+          "action": {
+            "hid": [
+              {
+                "usage": 39,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [3, 3],
+              "text": "(5)"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-negative",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "eventCount": 2,
+                "target": 44,
+                "key": ")"
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 44,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "change",
+              "value": {
+                "number": -5,
+                "reason": "input-change",
+                "id": 9,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 44,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 44,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "blur",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [7, 7],
+              "text": "($5.00)"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-negative",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 11,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 44
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "commit",
+              "value": {
+                "number": -5,
+                "reason": "input-blur",
+                "id": 11,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 44
+              }
+            },
+            {
+              "name": "accounting-negative",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 12,
+                "text": "",
+                "eventCount": 0,
+                "target": 42
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "accounting-out-of-range",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-out-of-range",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "",
+                "eventCount": 0,
+                "target": 54
+              }
+            }
+          ]
+        },
+        {
+          "step": "open",
+          "action": {
+            "hid": [
+              {
+                "usage": 38,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "("
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-out-of-range",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "eventCount": 0,
+                "target": 54,
+                "key": "("
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "(",
+                "eventCount": 1,
+                "target": 54,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "text": "(",
+                "eventCount": 1,
+                "target": 54,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "digit",
+          "action": {
+            "hid": [
+              {
+                "usage": 34,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "(5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-out-of-range",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "eventCount": 1,
+                "target": 54,
+                "key": "5"
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "(5",
+                "eventCount": 2,
+                "target": 54,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "change",
+              "value": {
+                "number": -5,
+                "reason": "input-change",
+                "id": 6,
+                "text": "(5",
+                "eventCount": 2,
+                "target": 54,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "text": "(5",
+                "eventCount": 2,
+                "target": 54,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "close",
+          "action": {
+            "hid": [
+              {
+                "usage": 39,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [3, 3],
+              "text": "(5)"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-out-of-range",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "eventCount": 2,
+                "target": 54,
+                "key": ")"
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 54,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "change",
+              "value": {
+                "number": -5,
+                "reason": "input-change",
+                "id": 9,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 54,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 54,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "blur",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [7, 7],
+              "text": "($5.00)"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-out-of-range",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 11,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 54
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "commit",
+              "value": {
+                "number": -5,
+                "reason": "input-blur",
+                "id": 11,
+                "text": "(5)",
+                "eventCount": 3,
+                "target": 54
+              }
+            },
+            {
+              "name": "accounting-out-of-range",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 12,
+                "text": "",
+                "eventCount": 0,
+                "target": 52
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "accounting-nonnegative",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-nonnegative",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "accounting-nonnegative",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "",
+                "eventCount": 0,
+                "target": 64
+              }
+            }
+          ]
+        },
+        {
+          "step": "open",
+          "action": {
+            "hid": [
+              {
+                "usage": 38,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-nonnegative",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "eventCount": 0,
+                "target": 64,
+                "key": "("
+              }
+            },
+            {
+              "name": "accounting-nonnegative",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "(",
+                "eventCount": 1,
+                "target": 64,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "accounting-nonnegative",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "text": "(",
+                "eventCount": 1,
+                "target": 64,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "digit",
+          "action": {
+            "hid": [
+              {
+                "usage": 34,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-nonnegative",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "eventCount": 1,
+                "target": 64,
+                "key": "5"
+              }
+            },
+            {
+              "name": "accounting-nonnegative",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "5",
+                "eventCount": 2,
+                "target": 64,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "accounting-nonnegative",
+              "event": "change",
+              "value": {
+                "number": 5,
+                "reason": "input-change",
+                "id": 6,
+                "text": "5",
+                "eventCount": 2,
+                "target": 64,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "close",
+          "action": {
+            "hid": [
+              {
+                "usage": 39,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-nonnegative",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "eventCount": 2,
+                "target": 64,
+                "key": ")"
+              }
+            },
+            {
+              "name": "accounting-nonnegative",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "text": "5)",
+                "eventCount": 3,
+                "target": 64,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "accounting-nonnegative",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "text": "5)",
+                "eventCount": 3,
+                "target": 64,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "blur",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [5, 5],
+              "text": "$5.00"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "accounting-nonnegative",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "text": "5",
+                "eventCount": 3,
+                "target": 64
+              }
+            },
+            {
+              "name": "accounting-nonnegative",
+              "event": "commit",
+              "value": {
+                "number": 5,
+                "reason": "input-blur",
+                "id": 10,
+                "text": "5",
+                "eventCount": 3,
+                "target": 64
+              }
+            },
+            {
+              "name": "accounting-nonnegative",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 11,
+                "text": "",
+                "eventCount": 0,
+                "target": 62
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "currency-standard",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "currency-standard",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "currency-standard",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "",
+                "eventCount": 0,
+                "target": 74
+              }
+            }
+          ]
+        },
+        {
+          "step": "open",
+          "action": {
+            "hid": [
+              {
+                "usage": 38,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "currency-standard",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "eventCount": 0,
+                "target": 74,
+                "key": "("
+              }
+            },
+            {
+              "name": "currency-standard",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "(",
+                "eventCount": 1,
+                "target": 74,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "currency-standard",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "text": "(",
+                "eventCount": 1,
+                "target": 74,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "digit",
+          "action": {
+            "hid": [
+              {
+                "usage": 34,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "currency-standard",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "eventCount": 1,
+                "target": 74,
+                "key": "5"
+              }
+            },
+            {
+              "name": "currency-standard",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "5",
+                "eventCount": 2,
+                "target": 74,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "currency-standard",
+              "event": "change",
+              "value": {
+                "number": 5,
+                "reason": "input-change",
+                "id": 6,
+                "text": "5",
+                "eventCount": 2,
+                "target": 74,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "close",
+          "action": {
+            "hid": [
+              {
+                "usage": 39,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "currency-standard",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "eventCount": 2,
+                "target": 74,
+                "key": ")"
+              }
+            },
+            {
+              "name": "currency-standard",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "text": "5)",
+                "eventCount": 3,
+                "target": 74,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "currency-standard",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "text": "5)",
+                "eventCount": 3,
+                "target": 74,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "blur",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [5, 5],
+              "text": "$5.00"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "currency-standard",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "text": "5",
+                "eventCount": 3,
+                "target": 74
+              }
+            },
+            {
+              "name": "currency-standard",
+              "event": "commit",
+              "value": {
+                "number": 5,
+                "reason": "input-blur",
+                "id": 10,
+                "text": "5",
+                "eventCount": 3,
+                "target": 74
+              }
+            },
+            {
+              "name": "currency-standard",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 11,
+                "text": "",
+                "eventCount": 0,
+                "target": 72
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "german",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "1"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "german",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "german",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "1",
+                "eventCount": 0,
+                "target": 84
+              }
+            }
+          ]
+        },
+        {
+          "step": "comma",
+          "action": {
+            "hid": [
+              {
+                "usage": 4,
+                "modifier": "meta"
+              },
+              {
+                "usage": 79,
+                "modifier": null
+              },
+              {
+                "usage": 54,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "1,"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "german",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "text": "1",
+                "eventCount": 0,
+                "target": 84,
+                "selection": {
+                  "start": 0,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "1",
+                "eventCount": 0,
+                "target": 84,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "eventCount": 0,
+                "target": 84,
+                "key": ","
+              }
+            },
+            {
+              "name": "german",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "text": "1,",
+                "eventCount": 1,
+                "target": 84,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "change",
+              "value": {
+                "number": 1,
+                "reason": "input-change",
+                "id": 5,
+                "text": "1,",
+                "eventCount": 1,
+                "target": 84,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "1,",
+                "eventCount": 1,
+                "target": 84,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "repeated-comma",
+          "action": {
+            "hid": [
+              {
+                "usage": 54,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "1,"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "german",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "eventCount": 1,
+                "target": 84,
+                "key": ","
+              }
+            },
+            {
+              "name": "german",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "text": "1,,",
+                "eventCount": 2,
+                "target": 84,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "text": "1,,",
+                "eventCount": 2,
+                "target": 84,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "first-group",
+          "action": {
+            "hid": [
+              {
+                "usage": 80,
+                "modifier": null
+              },
+              {
+                "usage": 55,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "1.,"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "german",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "text": "1,",
+                "eventCount": 2,
+                "target": 84,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 11,
+                "eventCount": 2,
+                "target": 84,
+                "key": "."
+              }
+            },
+            {
+              "name": "german",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 12,
+                "text": "1.,",
+                "eventCount": 3,
+                "target": 84,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "change",
+              "value": {
+                "number": 1,
+                "reason": "input-change",
+                "id": 12,
+                "text": "1.,",
+                "eventCount": 3,
+                "target": 84,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 13,
+                "text": "1.,",
+                "eventCount": 3,
+                "target": 84,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "second-group",
+          "action": {
+            "hid": [
+              {
+                "usage": 55,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [3, 3],
+              "text": "1..,"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "german",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 14,
+                "eventCount": 3,
+                "target": 84,
+                "key": "."
+              }
+            },
+            {
+              "name": "german",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 15,
+                "text": "1..,",
+                "eventCount": 4,
+                "target": 84,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "change",
+              "value": {
+                "number": 1,
+                "reason": "input-change",
+                "id": 15,
+                "text": "1..,",
+                "eventCount": 4,
+                "target": 84,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 16,
+                "text": "1..,",
+                "eventCount": 4,
+                "target": 84,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "fraction",
+          "action": {
+            "hid": [
+              {
+                "usage": 79,
+                "modifier": null
+              },
+              {
+                "usage": 31,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [5, 5],
+              "text": "1..,2"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "german",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 17,
+                "text": "1..,",
+                "eventCount": 4,
+                "target": 84,
+                "selection": {
+                  "start": 4,
+                  "end": 4
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 18,
+                "eventCount": 4,
+                "target": 84,
+                "key": "2"
+              }
+            },
+            {
+              "name": "german",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 19,
+                "text": "1..,2",
+                "eventCount": 5,
+                "target": 84,
+                "selection": {
+                  "start": 5,
+                  "end": 5
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "change",
+              "value": {
+                "number": 1.2,
+                "reason": "input-change",
+                "id": 19,
+                "text": "1..,2",
+                "eventCount": 5,
+                "target": 84,
+                "selection": {
+                  "start": 5,
+                  "end": 5
+                }
+              }
+            },
+            {
+              "name": "german",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 20,
+                "text": "1..,2",
+                "eventCount": 5,
+                "target": 84,
+                "selection": {
+                  "start": 5,
+                  "end": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "blur",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [3, 3],
+              "text": "1,2"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "german",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 21,
+                "text": "1..,2",
+                "eventCount": 5,
+                "target": 84
+              }
+            },
+            {
+              "name": "german",
+              "event": "commit",
+              "value": {
+                "number": 1.2,
+                "reason": "input-blur",
+                "id": 21,
+                "text": "1..,2",
+                "eventCount": 5,
+                "target": 84
+              }
+            },
+            {
+              "name": "german",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 22,
+                "text": "",
+                "eventCount": 0,
+                "target": 82
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "polish",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "polish",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "",
+                "eventCount": 0,
+                "target": 94
+              }
+            }
+          ]
+        },
+        {
+          "step": "group-space",
+          "action": {
+            "hid": [
+              {
+                "usage": 30,
+                "modifier": null
+              },
+              {
+                "usage": 44,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "1 "
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "polish",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "eventCount": 0,
+                "target": 94,
+                "key": "1"
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "1",
+                "eventCount": 1,
+                "target": 94,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "change",
+              "value": {
+                "number": 1,
+                "reason": "input-change",
+                "id": 3,
+                "text": "1",
+                "eventCount": 1,
+                "target": 94,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "text": "1",
+                "eventCount": 1,
+                "target": 94,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "eventCount": 1,
+                "target": 94,
+                "key": " "
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "1 ",
+                "eventCount": 2,
+                "target": 94,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "change",
+              "value": {
+                "number": 1,
+                "reason": "input-change",
+                "id": 6,
+                "text": "1 ",
+                "eventCount": 2,
+                "target": 94,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "text": "1 ",
+                "eventCount": 2,
+                "target": 94,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "group-digits",
+          "action": {
+            "hid": [
+              {
+                "usage": 31,
+                "modifier": null
+              },
+              {
+                "usage": 32,
+                "modifier": null
+              },
+              {
+                "usage": 33,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [5, 5],
+              "text": "1 234"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "polish",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "eventCount": 2,
+                "target": 94,
+                "key": "2"
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "text": "1 2",
+                "eventCount": 3,
+                "target": 94,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "change",
+              "value": {
+                "number": 12,
+                "reason": "input-change",
+                "id": 9,
+                "text": "1 2",
+                "eventCount": 3,
+                "target": 94,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "text": "1 2",
+                "eventCount": 3,
+                "target": 94,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 11,
+                "eventCount": 3,
+                "target": 94,
+                "key": "3"
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 12,
+                "text": "1 23",
+                "eventCount": 4,
+                "target": 94,
+                "selection": {
+                  "start": 4,
+                  "end": 4
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "change",
+              "value": {
+                "number": 123,
+                "reason": "input-change",
+                "id": 12,
+                "text": "1 23",
+                "eventCount": 4,
+                "target": 94,
+                "selection": {
+                  "start": 4,
+                  "end": 4
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 13,
+                "text": "1 23",
+                "eventCount": 4,
+                "target": 94,
+                "selection": {
+                  "start": 4,
+                  "end": 4
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 14,
+                "eventCount": 4,
+                "target": 94,
+                "key": "4"
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 15,
+                "text": "1 234",
+                "eventCount": 5,
+                "target": 94,
+                "selection": {
+                  "start": 5,
+                  "end": 5
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "change",
+              "value": {
+                "number": 1234,
+                "reason": "input-change",
+                "id": 15,
+                "text": "1 234",
+                "eventCount": 5,
+                "target": 94,
+                "selection": {
+                  "start": 5,
+                  "end": 5
+                }
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 16,
+                "text": "1 234",
+                "eventCount": 5,
+                "target": 94,
+                "selection": {
+                  "start": 5,
+                  "end": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "blur",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [4, 4],
+              "text": "1234"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "polish",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 17,
+                "text": "1 234",
+                "eventCount": 5,
+                "target": 94
+              }
+            },
+            {
+              "name": "polish",
+              "event": "commit",
+              "value": {
+                "number": 1234,
+                "reason": "input-blur",
+                "id": 17,
+                "text": "1 234",
+                "eventCount": 5,
+                "target": 94
+              }
+            },
+            {
+              "name": "polish",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 18,
+                "text": "",
+                "eventCount": 0,
+                "target": 92
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nan",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [3, 3],
+              "text": "NaN"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "nan",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "nan",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "NaN",
+                "eventCount": 0,
+                "target": 104
+              }
+            }
+          ]
+        },
+        {
+          "step": "blur",
+          "action": {
+            "tap": "outside"
+          },
+          "editors": {
+            "number": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [3, 3],
+              "text": "NaN"
+            },
+            "outside": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "nan",
+              "event": "onBlur",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "text": "NaN",
+                "eventCount": 0,
+                "target": 104
+              }
+            },
+            {
+              "name": "nan",
+              "event": "onFocus",
+              "value": {
+                "editor": "outside",
+                "id": 3,
+                "text": "",
+                "eventCount": 0,
+                "target": 102
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sign-repeat",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "-5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-repeat",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "sign-repeat",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "-5",
+                "eventCount": 0,
+                "target": 114
+              }
+            }
+          ]
+        },
+        {
+          "step": "end",
+          "action": {
+            "hid": [
+              {
+                "usage": 4,
+                "modifier": "meta"
+              },
+              {
+                "usage": 79,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "-5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-repeat",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "text": "-5",
+                "eventCount": 0,
+                "target": 114,
+                "selection": {
+                  "start": 0,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "sign-repeat",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "-5",
+                "eventCount": 0,
+                "target": 114,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "rejected-sign",
+          "action": {
+            "hid": [
+              {
+                "usage": 45,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "-5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-repeat",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "eventCount": 0,
+                "target": 114,
+                "key": "-"
+              }
+            },
+            {
+              "name": "sign-repeat",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "text": "-5-",
+                "eventCount": 1,
+                "target": 114,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            },
+            {
+              "name": "sign-repeat",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "-5-",
+                "eventCount": 1,
+                "target": 114,
+                "selection": {
+                  "start": 3,
+                  "end": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "middle",
+          "action": {
+            "hid": [
+              {
+                "usage": 80,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "-5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-repeat",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "text": "-5",
+                "eventCount": 1,
+                "target": 114,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "rejected-middle-sign",
+          "action": {
+            "hid": [
+              {
+                "usage": 45,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "—5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-repeat",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "eventCount": 1,
+                "target": 114,
+                "key": "-"
+              }
+            },
+            {
+              "name": "sign-repeat",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "text": "—5",
+                "eventCount": 2,
+                "target": 114,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "sign-repeat",
+              "event": "change",
+              "value": {
+                "number": -5,
+                "reason": "input-change",
+                "id": 9,
+                "text": "—5",
+                "eventCount": 2,
+                "target": 114,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "ordinary-digit",
+          "action": {
+            "hid": [
+              {
+                "usage": 37,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "—85"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-repeat",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "eventCount": 2,
+                "target": 114,
+                "key": "8"
+              }
+            },
+            {
+              "name": "sign-repeat",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 11,
+                "text": "—85",
+                "eventCount": 3,
+                "target": 114,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "sign-repeat",
+              "event": "change",
+              "value": {
+                "number": -10,
+                "reason": "input-change",
+                "id": 11,
+                "text": "—85",
+                "eventCount": 3,
+                "target": 114,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "sign-repeat",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 12,
+                "text": "—85",
+                "eventCount": 3,
+                "target": 114,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sign-replace",
+      "steps": [
+        {
+          "step": "focus",
+          "action": {
+            "tap": "number"
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "-5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-replace",
+              "event": "ready",
+              "value": {
+                "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+                "hermes": true,
+                "fabric": true,
+                "formatToParts": "undefined",
+                "react": "19.3.1"
+              }
+            },
+            {
+              "name": "sign-replace",
+              "event": "onFocus",
+              "value": {
+                "editor": "number",
+                "id": 1,
+                "text": "-5",
+                "eventCount": 0,
+                "target": 124
+              }
+            }
+          ]
+        },
+        {
+          "step": "selected-sign",
+          "action": {
+            "hid": [
+              {
+                "usage": 4,
+                "modifier": "meta"
+              },
+              {
+                "usage": 80,
+                "modifier": null
+              },
+              {
+                "usage": 79,
+                "modifier": "shift"
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 1],
+              "text": "-5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-replace",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 2,
+                "text": "-5",
+                "eventCount": 0,
+                "target": 124,
+                "selection": {
+                  "start": 0,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "sign-replace",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 3,
+                "text": "-5",
+                "eventCount": 0,
+                "target": 124,
+                "selection": {
+                  "start": 0,
+                  "end": 0
+                }
+              }
+            },
+            {
+              "name": "sign-replace",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 4,
+                "text": "-5",
+                "eventCount": 0,
+                "target": 124,
+                "selection": {
+                  "start": 0,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "replacement-sign",
+          "action": {
+            "hid": [
+              {
+                "usage": 45,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [1, 1],
+              "text": "-5"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-replace",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 5,
+                "eventCount": 0,
+                "target": 124,
+                "key": "-"
+              }
+            },
+            {
+              "name": "sign-replace",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 6,
+                "text": "-5",
+                "eventCount": 1,
+                "target": 124,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "sign-replace",
+              "event": "change",
+              "value": {
+                "number": -5,
+                "reason": "input-change",
+                "id": 6,
+                "text": "-5",
+                "eventCount": 1,
+                "target": 124,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            },
+            {
+              "name": "sign-replace",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 7,
+                "text": "-5",
+                "eventCount": 1,
+                "target": 124,
+                "selection": {
+                  "start": 1,
+                  "end": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "step": "ordinary-digit",
+          "action": {
+            "hid": [
+              {
+                "usage": 37,
+                "modifier": null
+              }
+            ]
+          },
+          "editors": {
+            "number": {
+              "focused": true,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [2, 2],
+              "text": "-85"
+            },
+            "outside": {
+              "focused": false,
+              "kind": "RCTUITextField",
+              "marked": null,
+              "selection": [0, 0],
+              "text": ""
+            }
+          },
+          "events": [
+            {
+              "name": "sign-replace",
+              "event": "onKeyPress",
+              "value": {
+                "editor": "number",
+                "id": 8,
+                "eventCount": 1,
+                "target": 124,
+                "key": "8"
+              }
+            },
+            {
+              "name": "sign-replace",
+              "event": "onChange",
+              "value": {
+                "editor": "number",
+                "id": 9,
+                "text": "-85",
+                "eventCount": 2,
+                "target": 124,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "sign-replace",
+              "event": "change",
+              "value": {
+                "number": -10,
+                "reason": "input-change",
+                "id": 9,
+                "text": "-85",
+                "eventCount": 2,
+                "target": 124,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            },
+            {
+              "name": "sign-replace",
+              "event": "onSelectionChange",
+              "value": {
+                "editor": "number",
+                "id": 10,
+                "text": "-85",
+                "eventCount": 2,
+                "target": 124,
+                "selection": {
+                  "start": 2,
+                  "end": 2
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sign-replace-all",
+      "steps": []
+    }
+  ],
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "restored": {
+    "power": "Shutdown",
+    "fileHashesMatch": true,
+    "metroExit": 0
+  },
+  "identity": {
+    "reactVersion": "19.3.1",
+    "reactNativeVersion": "0.88.1",
+    "fixtureSha256": "d563c477b011a27d893cc6bcf4ed6601c5e7118d0b45ebfc3b1b6626ef4a37d2",
+    "mapSha256": "15b13235247353a541c277b374bfcd18f60aed03609c2ef10aae6c9ff40724d6",
+    "runtime": {
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "hermes": true,
+      "fabric": true,
+      "formatToParts": "undefined",
+      "react": "19.3.1"
+    },
+    "packages": {
+      "react": {
+        "archiveSha256": "931e9d78776854636eb541d63a2752491ce47df1f30054c4ebccd463065d2026",
+        "verifiedRegularFiles": 7571,
+        "metroMatchedNativeModules": 71
+      },
+      "utils": {
+        "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "verifiedRegularFiles": 478,
+        "metroMatchedNativeModules": 25
+      }
+    }
+  }
+}

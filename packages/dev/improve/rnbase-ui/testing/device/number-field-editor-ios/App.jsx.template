@@ -1,0 +1,80 @@
+import React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { NumberField } from "@rnbase-ui/react/number-field";
+
+const currency = { style: "currency", currency: "USD", currencySign: "accounting" };
+const signed = { min: -10, max: 10, defaultValue: -5 };
+const cases = [
+  ["percent", { format: { style: "percent" } }],
+  ["decimal-scale", { defaultValue: 12 }],
+  ["accounting-negative", { min: -10, format: currency }],
+  ["accounting-out-of-range", { min: 0, allowOutOfRange: true, format: currency }],
+  ["accounting-nonnegative", { min: 0, format: currency }],
+  ["currency-standard", { min: -10, format: { ...currency, currencySign: "standard" } }],
+  ["german", { locale: "de-DE", defaultValue: 1 }],
+  ["polish", { locale: "pl-PL" }],
+  ["nan", { value: NaN }],
+  ["sign-repeat", signed],
+  ["sign-replace", signed],
+  ["sign-replace-all", signed],
+  ["focus-selection", { defaultValue: 100 }],
+  ["mark-number", {}],
+  ["raw-control", {}],
+  ["decimal-bulk", { defaultValue: 12 }],
+  ["english-space", {}],
+];
+const box = { borderWidth: 1, minHeight: 47, padding: 8, marginVertical: 6, marginHorizontal: 20 };
+
+function Trial({ name, root }) {
+  const input = React.useRef(null);
+  const ids = React.useRef(new WeakMap());
+  const nextId = React.useRef(0);
+  const log = (event, value) => console.log("NUMBER_EDITOR " + JSON.stringify({ name, event, value }));
+  function record(payload) {
+    if (!ids.current.has(payload)) ids.current.set(payload, ++nextId.current);
+    return { id: ids.current.get(payload), text: payload.text, eventCount: payload.eventCount,
+      target: payload.target, selection: payload.selection, key: payload.key };
+  }
+  function valueEvent(event, number, details) {
+    log(event, { number, reason: details.reason, ...record(details.event) });
+  }
+  function events(editor) {
+    return Object.fromEntries(["onFocus", "onBlur", "onChange", "onKeyPress", "onSelectionChange"].map(
+      (event) => [event, (e) => log(event, { editor, ...record(e.nativeEvent) })],
+    ));
+  }
+  React.useEffect(() => {
+    log("ready", {
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+      hermes: !!global.HermesInternal,
+      fabric: !!global.nativeFabricUIManager,
+      formatToParts: typeof Intl.NumberFormat.prototype.formatToParts,
+      react: React.version,
+    });
+  }, []);
+  return <>
+    <Text testID={name} style={box}>{name}</Text>
+    <TextInput testID="outside" accessibilityLabel="Outside editor" style={box}
+      autoCorrect={false} spellCheck={false} {...events("outside")} />
+    <NumberField.Root locale="en-US" {...root}
+      onValueChange={(number, details) => valueEvent("change", number, details)}
+      onValueCommitted={(number, details) => valueEvent("commit", number, details)}>
+      <NumberField.Input ref={input} testID="number" accessibilityLabel="Number editor" style={box}
+        selectTextOnFocus={name === "focus-selection"} {...events("number")} />
+    </NumberField.Root>
+    {name === "focus-selection" && <Pressable testID="focus-number" accessibilityRole="button"
+      style={box} onPress={() => input.current.focus()}><Text>Focus Number editor</Text></Pressable>}
+  </>;
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  const [name, root] = cases[index];
+  return <View style={{ paddingTop: 70 }}>
+    <Trial key={name} name={name} root={root} />
+    <Pressable testID="next" accessibilityRole="button" style={box}
+      onPress={() => setIndex((current) => (current + 1) % cases.length)}>
+      <Text>Next case</Text>
+    </Pressable>
+  </View>;
+}

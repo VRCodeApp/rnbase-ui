@@ -1,5 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Platform } from "react-native";
 import { Field } from "@rnbase-ui/react/field";
 import { NumberField } from "@rnbase-ui/react/number-field";
 
@@ -188,6 +189,41 @@ describe("<NumberField.Input />", () => {
       await fireEvent(input, "change", { nativeEvent: { text: "-" } });
       expect(input).toHaveDisplayValue("-");
     });
+
+    it.each([
+      [
+        "matching editor change",
+        { eventCount: 2, target: 5, selection: { start: 1, end: 1 } },
+        true,
+      ],
+      ["later edit", { eventCount: 3, target: 5, selection: { start: 1, end: 1 } }, false],
+      ["different target", { eventCount: 2, target: 7, selection: { start: 1, end: 1 } }, false],
+      ["missing selection", { eventCount: 2, target: 5 }, false],
+      ["legacy edit", {}, false],
+    ] as const)(
+      "checks the iOS smart dash from a rejected minus for a %s",
+      async (_, edit, reject) => {
+        const platform = jest.replaceProperty(Platform, "OS", "ios");
+        try {
+          const { input, onValueChange } = await renderSigned();
+          await select(input, 1, 1);
+          await fireEvent(input, "keyPress", {
+            nativeEvent: { key: "-", eventCount: 1, target: 5 },
+          });
+          const change = { nativeEvent: { text: "—5", ...edit } };
+          await fireEvent(input, "change", change);
+          expect(input).toHaveDisplayValue(reject ? "-5" : "—5");
+          if (reject) {
+            expect(onValueChange).not.toHaveBeenCalled();
+          } else {
+            expect(onValueChange.mock.lastCall?.[0]).toBe(-5);
+            expect(onValueChange.mock.lastCall?.[1].event).toBe(change.nativeEvent);
+          }
+        } finally {
+          platform.restore();
+        }
+      },
+    );
   });
 
   describe("focus selection", () => {

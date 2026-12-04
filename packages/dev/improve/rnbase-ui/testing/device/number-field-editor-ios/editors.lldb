@@ -1,0 +1,5 @@
+thread select 1
+expression -l objc++ -- @import UIKit;
+expression -l objc++ -- UIWindow *$window = nil; for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) { if ([scene isKindOfClass:UIWindowScene.class] && [(UIWindowScene *)scene keyWindow]) { $window = [(UIWindowScene *)scene keyWindow]; break; } }
+expression -l objc++ -- NSMutableDictionary *$editors = [NSMutableDictionary dictionary]; NSMutableArray *$queue = [NSMutableArray arrayWithObject:$window]; while ($queue.count) { UIView *view = $queue.lastObject; [$queue removeLastObject]; if ([view isKindOfClass:UITextField.class]) { for (UIView *host = view; host != nil; host = host.superview) { NSString *identifier = host.accessibilityIdentifier; if ([identifier isEqualToString:@"number"] || [identifier isEqualToString:@"outside"]) { $editors[identifier] = view; break; } } } [$queue addObjectsFromArray:view.subviews]; }
+expression -l objc++ -- UITextField *$number = $editors[@"number"]; UITextField *$outside = $editors[@"outside"];

@@ -1,0 +1,149 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "blob": "b77f47745df8ff1e4cfcfe8462ba70b18c52a707",
+  "file": "src/number-field/input/NumberFieldInput.test.tsx",
+  "declarations": [
+    {
+      "line": 408,
+      "title": "<NumberField.Input /> › allows unicode plus/minus, permille and fullwidth digits on keydown when formatted as percent",
+      "nativeFile": "number-field-keys.native.test.tsx",
+      "rows": [
+        {
+          "trial": "percent",
+          "steps": [
+            "unicode-minus",
+            "fullwidth-plus",
+            "fullwidth-digit",
+            "permille",
+            "blur-permille",
+            "ascii-percent"
+          ],
+          "rendererTitle": "<NumberField.Input /> allows unicode plus/minus, permille and fullwidth digits on keydown when formatted as percent"
+        }
+      ]
+    },
+    {
+      "line": 429,
+      "title": "<NumberField.Input /> › blocks percent and permille symbols on keydown when not formatted as percent",
+      "nativeFile": "number-field-keys.native.test.tsx",
+      "rows": [
+        {
+          "trial": "decimal-scale",
+          "steps": ["middle", "rejected-percent", "rejected-permille", "middle-digit"],
+          "rendererTitle": "<NumberField.Input /> blocks percent and permille symbols on keydown when not formatted as percent"
+        }
+      ]
+    },
+    {
+      "line": 448,
+      "title": "<NumberField.Input /> › allows parentheses on keydown only for accounting formats that accept negatives ($name)",
+      "nativeFile": "number-field-keys.native.test.tsx",
+      "rows": [
+        {
+          "trial": "accounting-negative",
+          "steps": ["open", "digit", "close", "blur"],
+          "rendererTitle": "<NumberField.Input /> allows parentheses on keydown only for accounting formats that accept negatives (accounting with negatives)"
+        },
+        {
+          "trial": "accounting-out-of-range",
+          "steps": ["open", "digit", "close", "blur"],
+          "rendererTitle": "<NumberField.Input /> allows parentheses on keydown only for accounting formats that accept negatives (accounting with out-of-range entry)"
+        },
+        {
+          "trial": "accounting-nonnegative",
+          "steps": ["open", "digit", "close", "blur"],
+          "rendererTitle": "<NumberField.Input /> allows parentheses on keydown only for accounting formats that accept negatives (accounting without negatives)"
+        },
+        {
+          "trial": "currency-standard",
+          "steps": ["open", "digit", "close", "blur"],
+          "rendererTitle": "<NumberField.Input /> allows parentheses on keydown only for accounting formats that accept negatives (standard currency sign)"
+        }
+      ]
+    },
+    {
+      "line": 533,
+      "title": "<NumberField.Input /> › applies locale-aware decimal/group gating (de-DE)",
+      "nativeFile": "number-field-keys.native.test.tsx",
+      "rows": [
+        {
+          "trial": "german",
+          "steps": ["comma", "repeated-comma", "first-group", "second-group", "fraction", "blur"],
+          "rendererTitle": "<NumberField.Input /> applies locale-aware decimal/group gating (de-DE)"
+        }
+      ]
+    },
+    {
+      "line": 564,
+      "title": "<NumberField.Input /> › allows space key when locale uses space-like grouping (pl-PL)",
+      "nativeFile": "number-field-keys.native.test.tsx",
+      "rows": [
+        {
+          "trial": "polish",
+          "steps": ["group-space", "group-digits", "blur"],
+          "rendererTitle": "<NumberField.Input /> allows space key when locale uses space-like grouping (pl-PL)"
+        }
+      ]
+    },
+    {
+      "line": 1829,
+      "title": "<NumberField.Input /> › does not report a change when blurring a NaN value",
+      "nativeFile": "number-field-input.native.test.tsx",
+      "rows": [
+        {
+          "trial": "nan",
+          "steps": ["focus", "blur"],
+          "rendererTitle": "<NumberField.Input /> does not report a change when blurring a NaN value"
+        }
+      ]
+    },
+    {
+      "line": 2053,
+      "title": "<NumberField.Input /> › single sign character › blocks a second minus sign when the existing one is not selected",
+      "nativeFile": "number-field-keys.native.test.tsx",
+      "rows": [
+        {
+          "trial": "sign-repeat",
+          "steps": ["end", "rejected-sign", "middle", "rejected-middle-sign", "ordinary-digit"],
+          "rendererTitle": "<NumberField.Input /> single sign character blocks a second minus sign when the existing one is not selected"
+        }
+      ]
+    },
+    {
+      "line": 2059,
+      "title": "<NumberField.Input /> › single sign character › allows a minus sign that replaces the selected existing sign",
+      "nativeFile": "number-field-keys.native.test.tsx",
+      "rows": [
+        {
+          "trial": "sign-replace",
+          "steps": ["selected-sign", "replacement-sign", "ordinary-digit"],
+          "rendererTitle": "<NumberField.Input /> single sign character allows a minus sign that replaces the selected existing sign"
+        }
+      ]
+    },
+    {
+      "line": 2065,
+      "title": "<NumberField.Input /> › single sign character › allows a minus sign when the whole value is selected",
+      "nativeFile": "number-field-keys.native.test.tsx",
+      "rows": [
+        {
+          "trial": "sign-replace-all",
+          "steps": ["selected-value", "replacement-sign", "typed-negative", "blur"],
+          "rendererTitle": "<NumberField.Input /> single sign character allows a minus sign when the whole value is selected"
+        }
+      ]
+    },
+    {
+      "line": 2073,
+      "title": "<NumberField.Input /> › focus selection › keeps the selection the browser set when focus moves into the input",
+      "nativeFile": "number-field-keys.native.test.tsx",
+      "rows": [
+        {
+          "trial": "focus-selection",
+          "steps": ["outside-digit", "focus-with-stock-selection", "replace-selected-value"],
+          "rendererTitle": "<NumberField.Input /> focus selection keeps the selection the browser set when focus moves into the input"
+        }
+      ]
+    }
+  ]
+}

@@ -58,7 +58,7 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     );
     replace(
       "if (event.nativeEvent.defaultPrevented) { return; }",
-      `const rejectedEdit = nativeInput.consumeRejectedEdit(inputValue, event.nativeEvent.text);
+      `const rejectedEdit = nativeInput.consumeRejectedEdit(inputValue, event.nativeEvent);
       if (rejectedEdit || event.nativeEvent.defaultPrevented || isNativeEventPrevented(event) || disabled || readOnly) { return; }`,
     );
     replace(
@@ -93,7 +93,7 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     replace(
       "let changed = false;",
       `if (!isStepKey && boundaryValue === null) {
-        nativeInput.rejectKeyEdit(inputValue, event.key);
+        nativeInput.rejectKeyEdit(inputValue, keyEvent.nativeEvent);
         return;
       }
 

@@ -11,6 +11,8 @@ import {
   UIManager,
   type AccessibilityActionEvent,
   type NativeSyntheticEvent,
+  type TextInputChangeEvent,
+  type TextInputKeyPressEvent,
   type TextInputProps,
   type ViewProps,
 } from "react-native";
@@ -46,6 +48,12 @@ const WheelRegistration =
 const styles = StyleSheet.create({
   registration: { position: "absolute", width: 0, height: 0 },
 });
+
+interface RejectedEdit {
+  before: string;
+  after: string;
+  smartDash?: { text: string; caret: number; target: number; eventCount: number };
+}
 
 export function NativeNumberFieldWheel() {
   const { inputRef, onNativeWheel } = useNumberFieldRootContext();
@@ -83,7 +91,7 @@ export function useNativeNumberFieldInput(
   const label = useNativeLabelAction(root.id, !disabled, root.focusInput);
   const hint = React.useContext(NativeLabelContext)?.hint;
   const selection = React.useRef<{ start: number; end: number } | undefined>(undefined);
-  const rejectedEdit = React.useRef<{ before: string; after: string } | undefined>(undefined);
+  const rejectedEdit = React.useRef<RejectedEdit | undefined>(undefined);
 
   function getSelection() {
     return controlledSelection ?? selection.current;
@@ -93,19 +101,39 @@ export function useNativeNumberFieldInput(
     rejectedEdit.current = undefined;
   }
 
-  function rejectKeyEdit(text: string, key: string) {
+  function rejectKeyEdit(text: string, { key, eventCount, target }: TextInputKeyPressEvent["nativeEvent"]) {
     const range = getSelection();
     const start = range?.start ?? text.length;
     const end = range?.end ?? start;
-    rejectedEdit.current = { before: text, after: text.slice(0, start) + key + text.slice(end) };
+    const pending: RejectedEdit = { before: text, after: text.slice(0, start) + key + text.slice(end) };
+    // UIKit may replace two adjacent hyphens with an em dash and leave the caret
+    // in place. Match that rewrite only when Fabric identifies the same editor and edit.
+    if (
+      Platform.OS === "ios" && key === "-" && range && start === end &&
+      typeof eventCount === "number" && typeof target === "number" && text[start - 1] === "-"
+    ) {
+      pending.smartDash = {
+        text: text.slice(0, start - 1) + "—" + text.slice(end),
+        caret: start,
+        target,
+        eventCount: eventCount + 1,
+      };
+    }
+    rejectedEdit.current = pending;
   }
 
-  function consumeRejectedEdit(before: string, after: string) {
+  function consumeRejectedEdit(before: string, edit: TextInputChangeEvent["nativeEvent"]) {
     // TextInput key notifications cannot veto the native edit. Discard only the matching
     // change payload so separate edits, paste, and composition still use the normal change path.
     const pending = rejectedEdit.current;
     clearRejectedEdit();
-    return pending?.before === before && pending.after === after;
+    if (pending?.before !== before) return false;
+    const dash = pending.smartDash;
+    return pending.after === edit.text || (
+      dash !== undefined && dash.text === edit.text && dash.target === edit.target &&
+      dash.eventCount === edit.eventCount && edit.selection?.start === dash.caret &&
+      edit.selection.end === dash.caret
+    );
   }
 
   function getBulkNumberKeys(before: string, after: string) {
