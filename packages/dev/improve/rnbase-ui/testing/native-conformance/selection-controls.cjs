@@ -2333,7 +2333,7 @@ const behaviorResiduals = [
     ],
     [
       "integration: exotic inputs and IME › pastes %s numerals through the input contract",
-      "Four iPhone system pastes kept the original numerals while focused and parsed to 123 once each. The stock change event reported input-change for every paste. The upstream callback expects input-paste.",
+      "Four iPhone system pastes kept the original numerals while focused and parsed to 123 once each. Every callback reported input-change. After a paste hit maxLength, the next ordinary keystroke also carried the stock iOS paste flag. The upstream callback expects input-paste.",
     ],
     [
       "pasting at the caret › does not paste into a readOnly field",

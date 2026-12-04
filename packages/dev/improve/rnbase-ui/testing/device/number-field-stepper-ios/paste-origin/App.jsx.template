@@ -1,0 +1,52 @@
+import React from "react";
+import { findNodeHandle, NativeModules, TextInput, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { NumberField } from "@rnbase-ui/react/number-field";
+
+const trials = [
+  "Persian", "Arabic-Indic", "fullwidth", "Han", "single", "at-limit",
+  "empty-text", "after-direct", "same", "bulk-type",
+];
+const box = { minHeight: 50, borderWidth: 1, marginBottom: 8, padding: 8 };
+const probe = NativeModules.RnbaseNumberFieldPasteProbe;
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  const ref = React.useRef(null);
+  const name = trials[index];
+  function record(event, details) {
+    console.log("PASTE " + JSON.stringify({ name, event, ...details }));
+  }
+
+  React.useLayoutEffect(() => {
+    const tag = findNodeHandle(ref.current);
+    record("ready", {
+      tag, watching: probe.watch(tag), fabric: !!global.nativeFabricUIManager,
+      hermes: !!global.HermesInternal, scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+    return () => probe.unwatch(tag);
+  }, [name]);
+
+  return (
+    <PortalHost>
+      <View style={{ paddingTop: 70, paddingHorizontal: 20 }}>
+        <NumberField.Root
+          key={name}
+          defaultValue={0}
+          onValueChange={(value, details) => record("change", { value, reason: details.reason })}
+        >
+          <NumberField.Input
+            ref={ref} testID="number" style={box} maxLength={name === "at-limit" ? 1 : undefined}
+            onChange={(event) => {
+              const { target, eventCount, text } = event.nativeEvent;
+              record("flag", { target, eventCount, text, textWasPasted: probe.takePhase(target, eventCount) });
+            }}
+          />
+        </NumberField.Root>
+        <TextInput testID="outside" placeholder="Outside" style={box} />
+        <Button testID="next" style={box} onClick={() => setIndex((index + 1) % trials.length)}>Next case</Button>
+      </View>
+    </PortalHost>
+  );
+}

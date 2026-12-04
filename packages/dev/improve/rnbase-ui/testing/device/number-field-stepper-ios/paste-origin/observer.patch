@@ -1,0 +1,51 @@
+--- a/ios/RnbaseOtpMarkedText.mm
++++ b/ios/RnbaseOtpMarkedText.mm
+@@ -19 +19 @@
+-@interface RCTTextInputComponentView (RnbaseOtpEventCount)
++@interface RCTTextInputComponentView (RnbaseNumberFieldProbeEventCount)
+@@ -23 +23 @@
+-@interface RnbaseOtpEditorMarks : NSObject
++@interface RnbaseNumberFieldProbeState : NSObject
+@@ -29 +29 @@
+-@implementation RnbaseOtpEditorMarks
++@implementation RnbaseNumberFieldProbeState
+@@ -40 +40 @@
+-@interface RnbaseOtpMarkedText : NSObject <RCTBridgeModule>
++@interface RnbaseNumberFieldPasteProbe : NSObject <RCTBridgeModule>
+@@ -43 +43 @@
+-@implementation RnbaseOtpMarkedText {
++@implementation RnbaseNumberFieldPasteProbe {
+@@ -47 +47 @@
+-  NSMutableDictionary<NSNumber *, RnbaseOtpEditorMarks *> *_editors;
++  NSMutableDictionary<NSNumber *, RnbaseNumberFieldProbeState *> *_editors;
+@@ -71 +71 @@
+-  RnbaseOtpEditorMarks *editor;
++  RnbaseNumberFieldProbeState *editor;
+@@ -85,6 +85,2 @@
+-    UITextRange *range = field.markedTextRange;
+-    BOOL marked = range != nil && !range.empty;
+-    if (!marked && !editor.composing) return;
+-    editor.composing = marked;
+-    // UIKit can finish, replace or start a mark again before JS handles the first change.
+-    // Capture its state while Fabric is dispatching the original non-coalesced event.
++    if (![field respondsToSelector:@selector(textWasPasted)]) return;
++    BOOL pasted = [[field valueForKey:@"textWasPasted"] boolValue];
+@@ -93 +89 @@
+-      [(marked ? editor.marked : editor.finished) addIndex:count];
++      [(pasted ? editor.marked : editor.finished) addIndex:count];
+@@ -106 +102 @@
+-      __weak RnbaseOtpMarkedText *weakSelf = self;
++      __weak RnbaseNumberFieldPasteProbe *weakSelf = self;
+@@ -114 +110 @@
+-    @synchronized (_editors) { _editors[tag] = [RnbaseOtpEditorMarks new]; }
++    @synchronized (_editors) { _editors[tag] = [RnbaseNumberFieldProbeState new]; }
+@@ -135 +131 @@
+-  RnbaseOtpEditorMarks *editor;
++  RnbaseNumberFieldProbeState *editor;
+@@ -140,3 +136,3 @@
+-    NSString *phase = nil;
+-    if ([editor.marked containsIndex:index]) phase = @"marked";
+-    else if ([editor.finished containsIndex:index]) phase = @"finish";
++    NSNumber *phase = nil;
++    if ([editor.marked containsIndex:index]) phase = @YES;
++    else if ([editor.finished containsIndex:index]) phase = @NO;

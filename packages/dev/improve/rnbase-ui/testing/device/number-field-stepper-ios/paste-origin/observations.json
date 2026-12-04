@@ -1,0 +1,865 @@
+{
+  "simulator": "iPhone 17e",
+  "iOS": "27.2",
+  "react": "19.3.1",
+  "reactNative": "0.88.1",
+  "stock": {
+    "sourceCommit": "4f19410fe9d36a35c9114ccf73afde2a4f5152f2",
+    "fabric": true,
+    "hermes": true,
+    "packages": {
+      "react": {
+        "archiveSha256": "f807dd5dbc58d3e958a9cb95079bc364ddaa1ae7db94f03e6cd296f4b2d6abb6",
+        "verifiedRegularFiles": 7563,
+        "metroMatchedNativeModules": 84,
+        "publicNativeExports": [
+          "@rnbase-ui/react/button",
+          "@rnbase-ui/react/host",
+          "@rnbase-ui/react/number-field"
+        ]
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 24,
+        "publicNativeExports": [
+          "@rnbase-ui/utils/clamp",
+          "@rnbase-ui/utils/empty",
+          "@rnbase-ui/utils/formatNumber",
+          "@rnbase-ui/utils/getReactElementRef",
+          "@rnbase-ui/utils/hydration",
+          "@rnbase-ui/utils/mergeObjects",
+          "@rnbase-ui/utils/owner",
+          "@rnbase-ui/utils/shadowDom",
+          "@rnbase-ui/utils/useControlled",
+          "@rnbase-ui/utils/useForcedRerendering",
+          "@rnbase-ui/utils/useId",
+          "@rnbase-ui/utils/useIsoLayoutEffect",
+          "@rnbase-ui/utils/useMergedRefs",
+          "@rnbase-ui/utils/useRefWithInit",
+          "@rnbase-ui/utils/useStableCallback",
+          "@rnbase-ui/utils/useTimeout",
+          "@rnbase-ui/utils/useValueAsRef",
+          "@rnbase-ui/utils/warn"
+        ]
+      }
+    },
+    "bundleSha256": "51b395caf488b552e28f4ca30625b4811129f6c1af582e1995b1a81a17063c57",
+    "mapSha256": "224b8bd8a2fe4b4ee69c5558eea35a3c0575f390683b082da6c83e84883959d9",
+    "fixtureSha256": "39f317ad0ea1c17f70e93adf4dff65441590f298c82bfdca36a7e7b73fddfd62",
+    "probeSourceSha256": "79e061cf9cbd85c8bbf75a77c6bc41b51e7e24bad5705ac32c2d2dc2652fd8e8",
+    "probeDylibSha256": "22e085aa9065dadcbf84d85319f015af9aaabae60ac2d7ff01bee63dc2ad3ec3",
+    "restoredSha256": {
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+    },
+    "trials": [
+      {
+        "name": "Persian",
+        "tag": 18,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 0,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "۱۲۳",
+          "start": 3,
+          "end": 3
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "۱۲۳",
+          "start": 3,
+          "end": 3
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "123",
+          "start": 3,
+          "end": 3
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 18,
+            "eventCount": 1,
+            "text": "۱۲۳",
+            "textWasPasted": true
+          },
+          {
+            "event": "change",
+            "value": 123,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "Arabic-Indic",
+        "tag": 38,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 0,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "١٢٣",
+          "start": 3,
+          "end": 3
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "١٢٣",
+          "start": 3,
+          "end": 3
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "123",
+          "start": 3,
+          "end": 3
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 38,
+            "eventCount": 1,
+            "text": "١٢٣",
+            "textWasPasted": true
+          },
+          {
+            "event": "change",
+            "value": 123,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "fullwidth",
+        "tag": 42,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 0,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "１２３",
+          "start": 3,
+          "end": 3
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "１２３",
+          "start": 3,
+          "end": 3
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "123",
+          "start": 3,
+          "end": 3
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 42,
+            "eventCount": 1,
+            "text": "１２３",
+            "textWasPasted": true
+          },
+          {
+            "event": "change",
+            "value": 123,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "Han",
+        "tag": 46,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 0,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "一二三",
+          "start": 3,
+          "end": 3
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "一二三",
+          "start": 3,
+          "end": 3
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "123",
+          "start": 3,
+          "end": 3
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 46,
+            "eventCount": 1,
+            "text": "一二三",
+            "textWasPasted": true
+          },
+          {
+            "event": "change",
+            "value": 123,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "single",
+        "tag": 50,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 0,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "7",
+          "start": 1,
+          "end": 1
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 50,
+            "eventCount": 1,
+            "text": "7",
+            "textWasPasted": true
+          },
+          {
+            "event": "change",
+            "value": 7,
+            "reason": "input-change"
+          },
+          {
+            "event": "flag",
+            "target": 50,
+            "eventCount": 2,
+            "text": "4",
+            "textWasPasted": false
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "at-limit",
+        "tag": 54,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 54,
+            "eventCount": 1,
+            "text": "4",
+            "textWasPasted": true
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "empty-text",
+        "tag": 58,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 58,
+            "eventCount": 1,
+            "text": "0 ",
+            "textWasPasted": true
+          },
+          {
+            "event": "flag",
+            "target": 58,
+            "eventCount": 2,
+            "text": "4",
+            "textWasPasted": false
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "after-direct",
+        "tag": 62,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 62,
+            "eventCount": 1,
+            "text": "4",
+            "textWasPasted": true
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "same",
+        "tag": 66,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 0,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "4",
+          "start": 1,
+          "end": 1
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 66,
+            "eventCount": 1,
+            "text": "0",
+            "textWasPasted": true
+          },
+          {
+            "event": "change",
+            "value": 0,
+            "reason": "input-change"
+          },
+          {
+            "event": "flag",
+            "target": 66,
+            "eventCount": 2,
+            "text": "4",
+            "textWasPasted": false
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "bulk-type",
+        "tag": 70,
+        "before": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 0,
+          "end": 1
+        },
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "１２３",
+          "start": 3,
+          "end": 3
+        },
+        "after": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "１２３",
+          "start": 3,
+          "end": 3
+        },
+        "blurred": {
+          "kind": "RCTUITextField",
+          "focused": false,
+          "text": "123",
+          "start": 3,
+          "end": 3
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 70,
+            "eventCount": 1,
+            "text": "１２３",
+            "textWasPasted": false
+          },
+          {
+            "event": "change",
+            "value": 123,
+            "reason": "input-change"
+          }
+        ]
+      }
+    ]
+  },
+  "insertDelegate": {
+    "sourceCommit": "4f19410fe9d36a35c9114ccf73afde2a4f5152f2",
+    "fabric": true,
+    "hermes": true,
+    "packages": {
+      "react": {
+        "archiveSha256": "f807dd5dbc58d3e958a9cb95079bc364ddaa1ae7db94f03e6cd296f4b2d6abb6",
+        "verifiedRegularFiles": 7563,
+        "metroMatchedNativeModules": 84,
+        "publicNativeExports": [
+          "@rnbase-ui/react/button",
+          "@rnbase-ui/react/host",
+          "@rnbase-ui/react/number-field"
+        ]
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 24,
+        "publicNativeExports": [
+          "@rnbase-ui/utils/clamp",
+          "@rnbase-ui/utils/empty",
+          "@rnbase-ui/utils/formatNumber",
+          "@rnbase-ui/utils/getReactElementRef",
+          "@rnbase-ui/utils/hydration",
+          "@rnbase-ui/utils/mergeObjects",
+          "@rnbase-ui/utils/owner",
+          "@rnbase-ui/utils/shadowDom",
+          "@rnbase-ui/utils/useControlled",
+          "@rnbase-ui/utils/useForcedRerendering",
+          "@rnbase-ui/utils/useId",
+          "@rnbase-ui/utils/useIsoLayoutEffect",
+          "@rnbase-ui/utils/useMergedRefs",
+          "@rnbase-ui/utils/useRefWithInit",
+          "@rnbase-ui/utils/useStableCallback",
+          "@rnbase-ui/utils/useTimeout",
+          "@rnbase-ui/utils/useValueAsRef",
+          "@rnbase-ui/utils/warn"
+        ]
+      }
+    },
+    "bundleSha256": "08360a148ac1fe4dfbfb423e5ff239bc1a1f426460c11841fe788cd80aab4a58",
+    "mapSha256": "22ef014635e4603ccf4c5dfcd6569831d94a4d6d55cc8179dc3d4eb12beeca3d",
+    "fixtureSha256": "806f1f64909b2123504561d40fbf85ec16dcb1ebc173ac9ab460a144d8b7b62c",
+    "probeSourceSha256": "1e2d3f586e377ddf8aef5abed9b31edf21d7928df5e3d6af2c5fee0dc0c88e84",
+    "probeDylibSha256": "463c6238a45b4714167a6435c3597a65fc6055a082950400c17c3a0b2dbd045b",
+    "restoredSha256": {
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+    },
+    "trials": [
+      {
+        "name": "valid",
+        "tag": 18,
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "۱۲۳",
+          "start": 3,
+          "end": 3
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 18,
+            "eventCount": 1,
+            "text": "۱۲۳",
+            "flag": {
+              "fresh": true,
+              "pasted": true,
+              "combined": "۱۲۳",
+              "serial": 1,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 123,
+            "reason": "input-change"
+          },
+          {
+            "event": "flag",
+            "target": 18,
+            "eventCount": 2,
+            "text": "4",
+            "flag": {
+              "fresh": false,
+              "pasted": false,
+              "combined": "۱۲۳",
+              "serial": 1,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "at-limit",
+        "tag": 38,
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "07",
+          "start": 2,
+          "end": 2
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 38,
+            "eventCount": 1,
+            "text": "07",
+            "flag": {
+              "fresh": true,
+              "pasted": true,
+              "combined": "7",
+              "serial": 1,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 7,
+            "reason": "input-change"
+          },
+          {
+            "event": "flag",
+            "target": 38,
+            "eventCount": 2,
+            "text": "4",
+            "flag": {
+              "fresh": false,
+              "pasted": false,
+              "combined": "7",
+              "serial": 1,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "empty-text",
+        "tag": 42,
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 42,
+            "eventCount": 1,
+            "text": "0",
+            "flag": {
+              "fresh": true,
+              "pasted": true,
+              "combined": "",
+              "serial": 1,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 0,
+            "reason": "input-change"
+          },
+          {
+            "event": "flag",
+            "target": 42,
+            "eventCount": 2,
+            "text": "4",
+            "flag": {
+              "fresh": false,
+              "pasted": false,
+              "combined": "",
+              "serial": 1,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "after-direct",
+        "tag": 46,
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 46,
+            "eventCount": 1,
+            "text": "4",
+            "flag": {
+              "fresh": false,
+              "pasted": true,
+              "combined": null,
+              "serial": 0,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "same",
+        "tag": 50,
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "0",
+          "start": 1,
+          "end": 1
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 50,
+            "eventCount": 1,
+            "text": "0",
+            "flag": {
+              "fresh": true,
+              "pasted": true,
+              "combined": "0",
+              "serial": 1,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 0,
+            "reason": "input-change"
+          },
+          {
+            "event": "flag",
+            "target": 50,
+            "eventCount": 2,
+            "text": "4",
+            "flag": {
+              "fresh": false,
+              "pasted": false,
+              "combined": "0",
+              "serial": 1,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 4,
+            "reason": "input-change"
+          }
+        ]
+      },
+      {
+        "name": "bulk-type",
+        "tag": 54,
+        "pasted": {
+          "kind": "RCTUITextField",
+          "focused": true,
+          "text": "１２３",
+          "start": 3,
+          "end": 3
+        },
+        "events": [
+          {
+            "event": "flag",
+            "target": 54,
+            "eventCount": 1,
+            "text": "１２３",
+            "flag": {
+              "fresh": false,
+              "pasted": false,
+              "combined": null,
+              "serial": 0,
+              "installed": true
+            }
+          },
+          {
+            "event": "change",
+            "value": 123,
+            "reason": "input-change"
+          }
+        ]
+      }
+    ]
+  }
+}
