@@ -114,7 +114,7 @@ import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, 
     );
     after(
       pair("focusItemOnHover", "highlightItemOnHover"),
-      ",\n    closeOnTab: true,\n    focusOnPointerLeave: filterable ? undefined : () => popupRef.current?.focus()",
+      ",\n    closeOnTab: true,\n    deferInitialNavigation: filterable && !navigateFromSelected,\n    focusOnPointerLeave: filterable ? undefined : () => popupRef.current?.focus()",
     );
     replace(
       "const openTriggerProps = React.useMemo($FN, $DEPS);",

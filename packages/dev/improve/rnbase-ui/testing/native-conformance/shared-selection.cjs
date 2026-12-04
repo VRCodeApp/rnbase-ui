@@ -68,6 +68,9 @@ const newPopupEntryParts = new Set(["PreviewCard", "Select", "Tooltip"]);
 const popupCompletionFile = "shared-popup-completion.native.test.tsx";
 const popupCompletionControls = {};
 const nativeContracts = {
+  "filterable-exit-keys.native.test.tsx": {
+    "opens a prefiltered Select on the last matching option with ArrowUp": 1,
+  },
   "popup-list-tab.native.test.tsx": {
     "honors Select item, popup and root cancellation before moving Tab focus": 1,
   },
@@ -659,6 +662,27 @@ for (const part of ["Menu", "Select"]) {
     helper: "filterablePopupConformanceTests",
     nativeFile: "shared-filterable.native.test.tsx",
   };
+  const retainedEditor = {
+    ...registration,
+    nativeFile: "filterable-exit-keys.native.test.tsx",
+    remaining:
+      "The native renderer holds the popup during exit. Android and iOS keyboard delivery and browser CSS animation timing remain open.",
+  };
+  addCases(
+    retainedEditor,
+    "filterable popup conformance › while the popup animates out",
+    ["ignores %s in the input"],
+    4,
+  );
+  addCases(
+    {
+      ...retainedEditor,
+      nativeParameterNames: ["an empty query", "a query"],
+    },
+    "filterable popup conformance › while the popup animates out",
+    ["ignores text typed in the input with $name"],
+    2,
+  );
   addCases(
     {
       ...registration,
