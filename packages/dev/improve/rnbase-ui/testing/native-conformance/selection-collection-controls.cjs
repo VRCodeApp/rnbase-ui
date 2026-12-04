@@ -154,6 +154,22 @@ const disclosureKeyboardResiduals = {
     disclosureKeyResult,
 };
 
+// Mounted Android results and packed Fabric replay in android-focus-scope/composite-focus.md.
+const compositeWindowResiduals = {
+  "<Tabs.List /> › prop: loopFocus › does not wrap focus past the first tab when `loopFocus` is false":
+    "A mounted Android window keeps focus on the first tab through Left down and up. The packed Fabric replay issues no focus command, and enabling loopFocus reaches the last tab. Installed Fabric key and focus transport remains open.",
+  "<Tabs.List /> › prop: loopFocus › does not wrap focus past the last tab when `loopFocus` is false":
+    "A mounted Android window keeps focus on the last tab through Right down and up. The packed Fabric replay issues no focus command, and enabling loopFocus reaches the first tab. Installed Fabric key and focus transport remains open.",
+  "<Tabs.List /> › keyboard navigation › moves focus to a tab disabled with the `disabled` prop":
+    "The packed Fabric replay requests focus through the shipped disabled-focus registration. The mounted Android window focuses the disabled tab, emits its stock RN focus event and keeps that focus on release. Without the registration the stock View refuses focus. Installed Fabric transport and mount batching remain open.",
+  "<Tabs.List /> › keyboard navigation › skips a natively disabled tab in a single keypress":
+    "A mounted Android window reaches the last tab on Right and the first tab on Left by applying the packed Fabric focus commands. Enabling the custom middle host lets Right reach it. Installed Fabric transport and the intrinsic HTML disabled button remain open.",
+  "<ToggleGroup /> › keyboard interactions › Home key moves focus to the first item":
+    "Mounted Android Tab reaches the first toggle and two Right presses reach the last. RN 0.88.1 reports KEYCODE_MOVE_HOME as Unidentified and leaves focus on the last. The Home destinations and later ArrowRight remain renderer-only after delivery of the named keys. HTML tabindex and installed Fabric transport remain open.",
+  "<ToggleGroup /> › keyboard interactions › End key moves focus to the last item":
+    "Mounted Android Tab reaches the first toggle. RN 0.88.1 reports KEYCODE_MOVE_END as Unidentified and leaves focus on the first. The End destinations and intervening ArrowLeft remain renderer-only after delivery of the named keys. HTML tabindex and installed Fabric transport remain open.",
+};
+
 function register(path, predicates, options = {}) {
   const source = readSource(join(upstreamReact, "src", path));
   const tests = findAll(source, isTest);
@@ -194,6 +210,7 @@ function register(path, predicates, options = {}) {
     ) {
       remaining.push(
         disclosureKeyboardResiduals[title] ??
+          compositeWindowResiduals[title] ??
           "The native renderer exercises key dispatch and the composite highlight. System focus delivery and tab traversal require a device.",
       );
     }

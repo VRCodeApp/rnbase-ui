@@ -1,0 +1,681 @@
+{
+  "tabs-disabled": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 22,
+        "payload": {
+          "target": 22
+        }
+      }
+    ],
+    "start": 22,
+    "focusWithoutRegistration": 22,
+    "steps": [
+      {
+        "before": 22,
+        "after": 24,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 22,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 22
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 22,
+            "payload": {
+              "target": 22
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 24,
+            "payload": {
+              "target": 24
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 24,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 24
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-enabled-control": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 70,
+        "payload": {
+          "target": 70
+        }
+      }
+    ],
+    "start": 70,
+    "steps": [
+      {
+        "before": 70,
+        "after": 72,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 70,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 70
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 70,
+            "payload": {
+              "target": 70
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 72,
+            "payload": {
+              "target": 72
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 72,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 72
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-first": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 2,
+        "payload": {
+          "target": 2
+        }
+      }
+    ],
+    "start": 2,
+    "steps": [
+      {
+        "before": 2,
+        "after": 2,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 2,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowLeft",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowLeft",
+              "target": 2
+            }
+          }
+        ],
+        "focus": [],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 2,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowLeft",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowLeft",
+              "target": 2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-last": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 16,
+        "payload": {
+          "target": 16
+        }
+      }
+    ],
+    "start": 16,
+    "steps": [
+      {
+        "before": 16,
+        "after": 16,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 16,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 16
+            }
+          }
+        ],
+        "focus": [],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 16,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 16
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-skip": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 34,
+        "payload": {
+          "target": 34
+        }
+      }
+    ],
+    "start": 34,
+    "steps": [
+      {
+        "before": 34,
+        "after": 38,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 34,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 34
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 34,
+            "payload": {
+              "target": 34
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 38,
+            "payload": {
+              "target": 38
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 38,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 38
+            }
+          }
+        ]
+      },
+      {
+        "before": 38,
+        "after": 34,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 38,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowLeft",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowLeft",
+              "target": 38
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 38,
+            "payload": {
+              "target": 38
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 34,
+            "payload": {
+              "target": 34
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 34,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowLeft",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowLeft",
+              "target": 34
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tabs-wrap-control": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 60,
+        "payload": {
+          "target": 60
+        }
+      }
+    ],
+    "start": 60,
+    "steps": [
+      {
+        "before": 60,
+        "after": 64,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 60,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowLeft",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowLeft",
+              "target": 60
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 60,
+            "payload": {
+              "target": 60
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 64,
+            "payload": {
+              "target": 64
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 64,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowLeft",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowLeft",
+              "target": 64
+            }
+          }
+        ]
+      },
+      {
+        "before": 64,
+        "after": 60,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 64,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 64
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 64,
+            "payload": {
+              "target": 64
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 60,
+            "payload": {
+              "target": 60
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 60,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 60
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "toggle-end": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 52,
+        "payload": {
+          "target": 52
+        }
+      },
+      {
+        "type": "topKeyUp",
+        "tag": 52,
+        "payload": {
+          "shiftKey": false,
+          "code": "Tab",
+          "ctrlKey": false,
+          "metaKey": false,
+          "altKey": false,
+          "key": "Tab",
+          "target": 52
+        }
+      }
+    ],
+    "start": 52,
+    "steps": [
+      {
+        "before": 52,
+        "after": 52,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 52,
+            "payload": {
+              "shiftKey": false,
+              "code": "Unidentified",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Unidentified",
+              "target": 52
+            }
+          }
+        ],
+        "focus": [],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 52,
+            "payload": {
+              "shiftKey": false,
+              "code": "Unidentified",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Unidentified",
+              "target": 52
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "toggle-home": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 44,
+        "payload": {
+          "target": 44
+        }
+      },
+      {
+        "type": "topKeyUp",
+        "tag": 44,
+        "payload": {
+          "shiftKey": false,
+          "code": "Tab",
+          "ctrlKey": false,
+          "metaKey": false,
+          "altKey": false,
+          "key": "Tab",
+          "target": 44
+        }
+      }
+    ],
+    "start": 44,
+    "steps": [
+      {
+        "before": 44,
+        "after": 46,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 44,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 44
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 44,
+            "payload": {
+              "target": 44
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 46,
+            "payload": {
+              "target": 46
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 46,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 46
+            }
+          }
+        ]
+      },
+      {
+        "before": 46,
+        "after": 48,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 46,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 46
+            }
+          }
+        ],
+        "focus": [
+          {
+            "type": "topBlur",
+            "tag": 46,
+            "payload": {
+              "target": 46
+            }
+          },
+          {
+            "type": "topFocus",
+            "tag": 48,
+            "payload": {
+              "target": 48
+            }
+          }
+        ],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 48,
+            "payload": {
+              "shiftKey": false,
+              "code": "ArrowRight",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowRight",
+              "target": 48
+            }
+          }
+        ]
+      },
+      {
+        "before": 48,
+        "after": 48,
+        "down": [
+          {
+            "type": "topKeyDown",
+            "tag": 48,
+            "payload": {
+              "shiftKey": false,
+              "code": "Unidentified",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Unidentified",
+              "target": 48
+            }
+          }
+        ],
+        "focus": [],
+        "up": [
+          {
+            "type": "topKeyUp",
+            "tag": 48,
+            "payload": {
+              "shiftKey": false,
+              "code": "Unidentified",
+              "ctrlKey": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "Unidentified",
+              "target": 48
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

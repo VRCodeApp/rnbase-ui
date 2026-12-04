@@ -55,6 +55,11 @@ test {
     if (providers.gradleProperty('navigationTabExchange').isPresent()) {
         systemProperty 'rnbase.navigationTabExchange', providers.gradleProperty('navigationTabExchange').get()
     }
+    if (providers.gradleProperty('compositeFocusExchange').isPresent()) {
+        def exchange = file(providers.gradleProperty('compositeFocusExchange').get())
+        inputs.files(fileTree(exchange) { include '*-tree.json' })
+        systemProperty 'rnbase.compositeFocusExchange', exchange.absolutePath
+    }
     if (providers.gradleProperty('disclosureExchange').isPresent()) {
         def exchange = file(providers.gradleProperty('disclosureExchange').get())
         inputs.files(fileTree(exchange) { include '*-tree.json' })
