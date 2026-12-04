@@ -57,32 +57,31 @@ async function keyDown(target: Node, key: string) {
   });
 }
 
+async function openWithKey(key: "ArrowRight" | "Enter") {
+  expect(Platform.OS).toBe("ios");
+  expect(platform.screenReader.voiceOver).toBe(true);
+  await renderUnderPortalHost(<TestMenu />);
+  const opener = screen.getByRole("button", { name: "Open menu" });
+  await deliverAcceptedNativeFocus(opener);
+  await keyDown(opener, "Enter");
+  await layout("parent-positioner");
+  const trigger = await screen.findByRole("menuitem", { name: "More" });
+  await waitFor(() => expectFocusRequest(trigger));
+  expect(trigger.props.accessibilityState?.expanded).toBe(false);
+  await deliverAcceptedNativeFocus(trigger);
+  await keyDown(trigger, key);
+  await layout("child-positioner");
+  const first = await screen.findByRole("menuitem", { name: "Alpha" });
+  await waitFor(() => expectFocusRequest(first));
+  expect(screen.getByTestId("submenu")).toBeOnTheScreen();
+  expect(screen.getByRole("menuitem", { name: "More", includeHiddenElements: true })).toBe(trigger);
+  expect(trigger.props.accessibilityState?.expanded).toBeUndefined();
+}
+
 describe("<Menu.SubmenuTrigger /> with VoiceOver", () => {
-  it.each(["ArrowRight", "Enter"])(
-    "omits the expanded state when the submenu is opened with %s",
-    async (key) => {
-      expect(Platform.OS).toBe("ios");
-      expect(platform.screenReader.voiceOver).toBe(true);
-      await renderUnderPortalHost(<TestMenu />);
-      const opener = screen.getByRole("button", { name: "Open menu" });
-      await deliverAcceptedNativeFocus(opener);
-      await keyDown(opener, "Enter");
-      await layout("parent-positioner");
-      const trigger = await screen.findByRole("menuitem", { name: "More" });
-      await waitFor(() => expectFocusRequest(trigger));
-      expect(trigger.props.accessibilityState?.expanded).toBe(false);
-      await deliverAcceptedNativeFocus(trigger);
-      await keyDown(trigger, key);
-      await layout("child-positioner");
-      const first = await screen.findByRole("menuitem", { name: "Alpha" });
-      await waitFor(() => expectFocusRequest(first));
-      expect(screen.getByTestId("submenu")).toBeOnTheScreen();
-      expect(screen.getByRole("menuitem", { name: "More", includeHiddenElements: true })).toBe(
-        trigger,
-      );
-      expect(trigger.props.accessibilityState?.expanded).toBeUndefined();
-    },
-  );
+  it("omits the expanded state when the submenu is opened with ArrowRight", () =>
+    openWithKey("ArrowRight"));
+  it("omits the expanded state when the submenu is opened with Enter", () => openWithKey("Enter"));
 
   it("keeps the expanded state when the submenu is opened with a pointer", async () => {
     await renderUnderPortalHost(<TestMenu />);
