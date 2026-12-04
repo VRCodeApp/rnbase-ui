@@ -1,0 +1,310 @@
+{
+  "density": 1,
+  "tag": 8,
+  "default": [
+    {
+      "type": "topTouchStart",
+      "payload": {
+        "locationY": 10,
+        "targetSurface": 1,
+        "identifier": 7,
+        "touches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 40,
+            "pageY": 10,
+            "pageX": 40,
+            "target": 8,
+            "timestamp": 206
+          }
+        ],
+        "changedTouches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 40,
+            "pageY": 10,
+            "pageX": 40,
+            "target": 8,
+            "timestamp": 206
+          }
+        ],
+        "locationX": 40,
+        "pageY": 10,
+        "pageX": 40,
+        "target": 8,
+        "timestamp": 206
+      }
+    },
+    {
+      "type": "topTouchMove",
+      "payload": {
+        "locationY": 10,
+        "targetSurface": 1,
+        "identifier": 7,
+        "touches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 70,
+            "pageY": 10,
+            "pageX": 70,
+            "target": 8,
+            "timestamp": 246
+          }
+        ],
+        "changedTouches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 70,
+            "pageY": 10,
+            "pageX": 70,
+            "target": 8,
+            "timestamp": 246
+          }
+        ],
+        "locationX": 70,
+        "pageY": 10,
+        "pageX": 70,
+        "target": 8,
+        "timestamp": 246
+      }
+    },
+    {
+      "type": "topTouchCancel",
+      "payload": {
+        "locationY": 10,
+        "targetSurface": 1,
+        "identifier": 7,
+        "touches": [],
+        "changedTouches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 70,
+            "pageY": 66,
+            "pageX": 70,
+            "target": 8,
+            "timestamp": 286
+          }
+        ],
+        "locationX": 70,
+        "pageY": 66,
+        "pageX": 70,
+        "target": 8,
+        "timestamp": 286
+      }
+    }
+  ],
+  "enabled": [
+    {
+      "type": "topTouchStart",
+      "payload": {
+        "locationY": 10,
+        "targetSurface": 1,
+        "identifier": 7,
+        "touches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 40,
+            "pageY": 10,
+            "pageX": 40,
+            "target": 8,
+            "timestamp": 326
+          }
+        ],
+        "changedTouches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 40,
+            "pageY": 10,
+            "pageX": 40,
+            "target": 8,
+            "timestamp": 326
+          }
+        ],
+        "locationX": 40,
+        "pageY": 10,
+        "pageX": 40,
+        "target": 8,
+        "timestamp": 326
+      }
+    },
+    {
+      "type": "topPointerDown",
+      "payload": {
+        "pointerType": "pen",
+        "ctrlKey": false,
+        "offsetX": 40,
+        "button": -1,
+        "shiftKey": false,
+        "offsetY": 10,
+        "tangentialPressure": 0,
+        "isPrimary": true,
+        "altKey": false,
+        "timestamp": 326,
+        "height": 0,
+        "buttons": 0,
+        "clientY": 10,
+        "clientX": 40,
+        "tiltY": 0,
+        "metaKey": false,
+        "pressure": 0,
+        "target": 8,
+        "tiltX": 0,
+        "pointerId": 7,
+        "x": 40,
+        "width": 0,
+        "y": 10,
+        "detail": 0,
+        "pageY": 10,
+        "twist": 0,
+        "screenX": 40,
+        "pageX": 40,
+        "screenY": 66
+      }
+    },
+    {
+      "type": "topTouchMove",
+      "payload": {
+        "locationY": 10,
+        "targetSurface": 1,
+        "identifier": 7,
+        "touches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 70,
+            "pageY": 10,
+            "pageX": 70,
+            "target": 8,
+            "timestamp": 366
+          }
+        ],
+        "changedTouches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 70,
+            "pageY": 10,
+            "pageX": 70,
+            "target": 8,
+            "timestamp": 366
+          }
+        ],
+        "locationX": 70,
+        "pageY": 10,
+        "pageX": 70,
+        "target": 8,
+        "timestamp": 366
+      }
+    },
+    {
+      "type": "topPointerMove",
+      "payload": {
+        "pointerType": "pen",
+        "ctrlKey": false,
+        "offsetX": 70,
+        "button": -1,
+        "shiftKey": false,
+        "offsetY": 10,
+        "tangentialPressure": 0,
+        "isPrimary": true,
+        "altKey": false,
+        "timestamp": 366,
+        "height": 0,
+        "buttons": 0,
+        "clientY": 10,
+        "clientX": 70,
+        "tiltY": 0,
+        "metaKey": false,
+        "pressure": 0,
+        "target": 8,
+        "tiltX": 0,
+        "pointerId": 7,
+        "x": 70,
+        "width": 0,
+        "y": 10,
+        "detail": 0,
+        "pageY": 10,
+        "twist": 0,
+        "screenX": 70,
+        "pageX": 70,
+        "screenY": 66
+      }
+    },
+    {
+      "type": "topTouchCancel",
+      "payload": {
+        "locationY": 10,
+        "targetSurface": 1,
+        "identifier": 7,
+        "touches": [],
+        "changedTouches": [
+          {
+            "locationY": 10,
+            "targetSurface": 1,
+            "identifier": 7,
+            "locationX": 70,
+            "pageY": 66,
+            "pageX": 70,
+            "target": 8,
+            "timestamp": 406
+          }
+        ],
+        "locationX": 70,
+        "pageY": 66,
+        "pageX": 70,
+        "target": 8,
+        "timestamp": 406
+      }
+    },
+    {
+      "type": "topPointerCancel",
+      "payload": {
+        "pointerType": "pen",
+        "ctrlKey": false,
+        "offsetX": 0,
+        "button": -1,
+        "shiftKey": false,
+        "offsetY": 0,
+        "tangentialPressure": 0,
+        "isPrimary": true,
+        "altKey": false,
+        "timestamp": 406,
+        "height": 0,
+        "buttons": 0,
+        "clientY": 0,
+        "clientX": 0,
+        "tiltY": 0,
+        "metaKey": false,
+        "pressure": 0,
+        "target": 8,
+        "tiltX": 0,
+        "pointerId": 7,
+        "x": 0,
+        "width": 0,
+        "y": 0,
+        "detail": 0,
+        "pageY": 0,
+        "twist": 0,
+        "screenX": 0,
+        "pageX": 0,
+        "screenY": 56
+      }
+    }
+  ]
+}

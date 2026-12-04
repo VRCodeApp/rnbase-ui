@@ -21,36 +21,20 @@ import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.widget.Magnifier;
 import android.widget.PopupWindow;
-import com.facebook.react.ReactRootView;
-import com.facebook.react.bridge.Arguments;
-import com.facebook.react.bridge.BridgeReactContext;
-import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
-import com.facebook.react.bridge.ReadableArray;
-import com.facebook.react.bridge.ReadableMap;
-import com.facebook.react.bridge.WritableArray;
-import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.modules.systeminfo.ReactNativeVersion;
 import com.facebook.react.touch.JSResponderHandler;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
-import com.facebook.react.uimanager.JSPointerDispatcher;
-import com.facebook.react.uimanager.JSTouchDispatcher;
 import com.facebook.react.uimanager.ReactStylesDiffMap;
 import com.facebook.react.uimanager.ThemedReactContext;
-import com.facebook.react.uimanager.events.BlackHoleEventDispatcher;
-import com.facebook.react.uimanager.events.Event;
-import com.facebook.react.uimanager.events.EventDispatcher;
-import com.facebook.react.uimanager.events.EventDispatcherProvider;
-import com.facebook.react.uimanager.events.RCTModernEventEmitter;
 import com.facebook.react.views.text.ReactTextUpdate;
 import com.facebook.react.views.text.ReactTextView;
 import com.facebook.react.views.text.ReactTextViewManager;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
-import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -74,7 +58,7 @@ import org.robolectric.util.ReflectionHelpers;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp", shadows = {
-    DrawerSelectionTest.MapFactory.class, DrawerSelectionTest.MagnifierSurface.class,
+    ReactInputTestRoot.MapFactory.class, DrawerSelectionTest.MagnifierSurface.class,
     DrawerSelectionTest.MouseCursor.class
 })
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -82,13 +66,6 @@ public class DrawerSelectionTest {
   private static final List<String> HOST_IDS =
       List.of("portal-host", "portal", "viewport", "popup", "content", "paragraph", "surface",
           "outside-paragraph", "outside-surface");
-
-  // Keep TouchesHelper and its payload construction. Only the JNI allocations are replaced.
-  @Implements(value = Arguments.class, isInAndroidSdk = false)
-  public static class MapFactory {
-    @Implementation protected static WritableMap createMap() { return new JavaOnlyMap(); }
-    @Implementation protected static WritableArray createArray() { return new JavaOnlyArray(); }
-  }
 
   // The JVM lacks the surface that Android uses for magnifier pixel copies.
   @Implements(Magnifier.class)
@@ -105,75 +82,6 @@ public class DrawerSelectionTest {
     // Fill Robolectric's missing cursor coordinates, including ViewGroup's coordinate offsets.
     @Implementation protected float getXCursorPosition() { return event.getX(); }
     @Implementation protected float getYCursorPosition() { return event.getY(); }
-  }
-
-  private static class LocalReactContext extends BridgeReactContext implements EventDispatcherProvider {
-    LocalReactContext(Activity activity) { super(activity); }
-    @Override public boolean isBridgeless() { return true; }
-    @Override public EventDispatcher getEventDispatcher() { return BlackHoleEventDispatcher.INSTANCE; }
-  }
-
-  private static class Root extends ReactRootView {
-    private final JSTouchDispatcher dispatcher = new JSTouchDispatcher(this);
-    private final EventDispatcher transport;
-    private JSPointerDispatcher pointerDispatcher;
-    private JSONArray events = new JSONArray();
-
-    Root(ThemedReactContext context, int surface) {
-      super(context);
-      setRootViewTag(surface);
-      setIsFabric(true);
-      var emitter = (RCTModernEventEmitter) Proxy.newProxyInstance(
-          RCTModernEventEmitter.class.getClassLoader(), new Class<?>[] { RCTModernEventEmitter.class },
-          (proxy, method, args) -> {
-            assertEquals("receiveEvent", method.getName());
-            assertEquals(surface, args[0]);
-            var payload = (ReadableMap) args[5];
-            events.put(new JSONObject().put("type", args[2]).put("payload", jsonMap(payload)));
-            return null;
-          });
-      transport = (EventDispatcher) Proxy.newProxyInstance(
-          EventDispatcher.class.getClassLoader(), new Class<?>[] { EventDispatcher.class },
-          (proxy, method, args) -> {
-            assertEquals("dispatchEvent", method.getName());
-            Event<?> event = (Event<?>) args[0];
-            event.dispatchModern(emitter);
-            event.dispose();
-            return null;
-          });
-    }
-
-    @Override protected void dispatchJSTouchEvent(MotionEvent event) {
-      dispatcher.handleTouchEvent(event, transport);
-    }
-
-    void enablePointerEvents() {
-      ReactFeatureFlags.dispatchPointerEvents = true;
-      pointerDispatcher = new JSPointerDispatcher(this);
-    }
-
-    @Override protected void dispatchJSPointerEvent(MotionEvent event, boolean isCapture) {
-      if (pointerDispatcher != null) {
-        pointerDispatcher.handleMotionEvent(event, transport, isCapture);
-      }
-    }
-
-    JSONArray takeEvents() {
-      JSONArray result = events;
-      events = new JSONArray();
-      return result;
-    }
-  }
-
-  private static JSONObject jsonMap(ReadableMap map) {
-    // The stock single-contact transport contains only scalar values and arrays of touch maps.
-    var fields = map.toHashMap();
-    for (String key : List.of("touches", "changedTouches")) {
-      if (fields.get(key) instanceof ReadableArray contacts) {
-        fields.put(key, contacts.toArrayList().stream().map(contact -> ((ReadableMap) contact).toHashMap()).toList());
-      }
-    }
-    return new JSONObject(fields);
   }
 
   private static void idle(long millis) {
@@ -261,7 +169,7 @@ public class DrawerSelectionTest {
   private static final List<Integer> MOUSE_DRAG =
       List.of(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP);
 
-  private static JSONArray selectByMouse(Root root, ReactTextView text) {
+  private static JSONArray selectByMouse(ReactInputTestRoot root, ReactTextView text) {
     var actions = new ArrayList<Integer>();
     trackMouse(text, actions);
     float y = firstLineY(text);
@@ -282,7 +190,7 @@ public class DrawerSelectionTest {
     return root.takeEvents();
   }
 
-  private static JSONObject clickSelectedText(Root root, ReactTextView text) throws Exception {
+  private static JSONObject clickSelectedText(ReactInputTestRoot root, ReactTextView text) throws Exception {
     assertWord(text);
     var actions = new ArrayList<Integer>();
     trackMouse(text, actions);
@@ -301,7 +209,7 @@ public class DrawerSelectionTest {
         .put("events", root.takeEvents());
   }
 
-  private static JSONObject mouseTrial(Root root, ReactTextView selected, View target, float x, float y)
+  private static JSONObject mouseTrial(ReactInputTestRoot root, ReactTextView selected, View target, float x, float y)
       throws Exception {
     var result = new JSONObject().put("before", range(selected));
     var actions = new ArrayList<Integer>();
@@ -319,7 +227,7 @@ public class DrawerSelectionTest {
     return result.put("target", target.getId()).put("phases", phases).put("settled", range(selected));
   }
 
-  private static JSONObject mouseTrials(Root root, ReactTextView inside, ReactTextView outside,
+  private static JSONObject mouseTrials(ReactInputTestRoot root, ReactTextView inside, ReactTextView outside,
       View popup, View outsideSurface) throws Exception {
     int[] popupLocation = screenLocation(popup);
     int[] outsideLocation = screenLocation(outsideSurface);
@@ -343,7 +251,7 @@ public class DrawerSelectionTest {
     assertEquals("bravo", text.getText().subSequence(6, 11).toString());
   }
 
-  private static JSONObject heldContact(Root root, ReactTextView text, float x, float y,
+  private static JSONObject heldContact(ReactInputTestRoot root, ReactTextView text, float x, float y,
       ActionMode clearSelection) throws Exception {
     JSONObject before = range(text);
     long down = SystemClock.uptimeMillis();
@@ -380,9 +288,9 @@ public class DrawerSelectionTest {
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetrics(activity);
-      var app = new LocalReactContext(activity);
+      var app = new ReactInputTestRoot.Context(activity);
       var context = new ThemedReactContext(app, activity, "DrawerSelection", surface);
-      var root = new Root(context, surface);
+      var root = new ReactInputTestRoot(context, surface);
       var mounted = new HashMap<String, View>();
       var views = new ReactViewManager();
       var paragraphs = new ReactTextViewManager();

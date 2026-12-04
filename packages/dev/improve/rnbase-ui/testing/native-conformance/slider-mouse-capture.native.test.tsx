@@ -297,19 +297,63 @@ describe("Slider native pointer ownership", () => {
   });
 
   it("tracks an Android pen tip when the native button mask stays zero", async () => {
-    const slider = await mount();
-    const pen = { pointerType: "pen", button: -1 };
-    await pointer("topPointerMove", 35, 0, pen);
-    expect(slider.changes()).toEqual([]);
-    await pointer("topPointerDown", 40, 0, pen);
-    await pointer("topPointerMove", 70, 0, pen);
-    expect(slider.changes()).toEqual([40, 70]);
-    expect(slider.commits()).toEqual([]);
-    await pointer("topPointerCancel", 70, 0, pen);
-    await pointer("topPointerMove", 90, 0, pen);
-    expect(slider.changes()).toEqual([40, 70]);
-    expect(slider.commits()).toEqual([70]);
-    expect(pointerCapture.release).toHaveBeenCalledTimes(1);
+    type Contact = { target: number; identifier: number };
+    type Sample = {
+      type: string;
+      payload: {
+        target: number;
+        touches?: Contact[];
+        changedTouches?: Contact[];
+        pointerType?: string;
+        buttons?: number;
+        button?: number;
+      };
+    };
+    const { env } = require("node:process") as { env: Record<string, string | undefined> };
+    const recording: { tag: number; enabled: Sample[]; default: Sample[] } = require(
+      env.RNBASE_SLIDER_PEN_EVENTS ?? "./android-drawer-text-selection/slider-pen-events.json",
+    );
+    for (const mode of ["default", "enabled"] as const) {
+      const slider = await mount();
+      const tag = fabric.find(surface, "control")!.tag;
+      const phases =
+        mode === "default"
+          ? ["topTouchStart", "topTouchMove", "topTouchCancel"]
+          : [
+              "topTouchStart",
+              "topPointerDown",
+              "topTouchMove",
+              "topPointerMove",
+              "topTouchCancel",
+              "topPointerCancel",
+            ];
+      const samples = recording[mode];
+      expect(samples.map((sample) => sample.type)).toEqual(phases);
+      const hover = { pointerType: "pen", button: -1 };
+      await pointer("topPointerMove", 35, 0, hover);
+      expect(slider.changes()).toEqual([]);
+      for (const { type, payload } of samples) {
+        expect(payload.target).toBe(recording.tag);
+        const event = { ...payload, target: tag };
+        for (const key of ["touches", "changedTouches"] as const) {
+          if (payload[key])
+            event[key] = payload[key].map((contact) => {
+              expect(contact.target).toBe(recording.tag);
+              return { ...contact, target: tag };
+            });
+        }
+        if (type.startsWith("topPointer")) {
+          expect(payload).toMatchObject({ pointerType: "pen", buttons: 0, button: -1 });
+        }
+        await fabric.dispatch(surface, "control", type, event);
+        expect(slider.commits()).toEqual(type === phases.at(-1) ? [70] : []);
+      }
+      await pointer("topPointerMove", 90, 0, hover);
+      expect(slider.changes()).toEqual([40, 70]);
+      expect(slider.commits()).toEqual([70]);
+      expect(pointerCapture.release).toHaveBeenCalledTimes(mode === "enabled" ? 1 : 0);
+      await slider.unmount();
+    }
   });
 
   it("keeps the owning pen through unrelated contacts and compatibility touches", async () => {

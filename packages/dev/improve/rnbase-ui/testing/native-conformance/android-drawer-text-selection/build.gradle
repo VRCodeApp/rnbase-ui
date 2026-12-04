@@ -26,12 +26,20 @@ dependencies {
 test {
     systemProperty 'robolectric.offline', 'true'
     systemProperty 'robolectric.dependency.dir', providers.gradleProperty('robolectricSdk').get()
-    def hosts = file(providers.gradleProperty('hosts').get())
-    def trials = file(providers.gradleProperty('trials').get())
-    inputs.file hosts
-    outputs.file trials
-    systemProperty 'drawer.hosts', hosts.absolutePath
-    systemProperty 'drawer.trials', trials.absolutePath
+    if (project.hasProperty('sliderPenEvents')) {
+        include '**/SliderPenTransportTest.class'
+        def events = file(providers.gradleProperty('sliderPenEvents').get())
+        outputs.file events
+        systemProperty 'slider.pen.events', events.absolutePath
+    } else {
+        exclude '**/SliderPenTransportTest.class'
+        def hosts = file(providers.gradleProperty('hosts').get())
+        def trials = file(providers.gradleProperty('trials').get())
+        inputs.file hosts
+        outputs.file trials
+        systemProperty 'drawer.hosts', hosts.absolutePath
+        systemProperty 'drawer.trials', trials.absolutePath
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'
