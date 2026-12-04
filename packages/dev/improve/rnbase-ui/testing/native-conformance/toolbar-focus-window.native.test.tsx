@@ -20,7 +20,7 @@ jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
   const attributes = {
-    RnbaseDisabledFocusRegistration: { targetTag: "number" },
+    RnbaseDisabledFocusRegistration: { targetTag: "number", targetDisabled: "boolean" },
     RnbaseToolbarFocus: { toolbarFocus: "Map" },
     RnbaseHardwareKeyScope: {
       inputTag: "number",
@@ -82,6 +82,7 @@ require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRun
   () => ({ native: false, verify: false }),
 );
 const { View, Pressable } = require("react-native") as typeof import("react-native");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Toolbar } =
   require("@rnbase-ui/react/toolbar") as typeof import("@rnbase-ui/react/toolbar");
 const { DirectionProvider } =
@@ -109,6 +110,7 @@ type Key =
   | "A";
 type Step = {
   key: Key;
+  from?: string;
   focus?: string;
   shift?: boolean;
   selection?: [number, number];
@@ -121,6 +123,7 @@ type Step = {
 type Scenario = {
   id: string;
   family:
+    | "standalone-button"
     | "mixed"
     | "loop"
     | "disabled"
@@ -155,6 +158,73 @@ const route = (
 ): Scenario => ({ id, family, steps: sequence, ...options });
 
 const cases: Scenario[] = [
+  ...["stock", "custom"].flatMap((mode) =>
+    [true, false].map((excluded) =>
+      route(
+        `standalone-button-${mode}-${excluded ? "disabled" : "focusable-disabled"}`,
+        "standalone-button",
+        excluded
+          ? [
+              { key: tab, focus: "outside" },
+              { key: enter, focus: "outside", changes: ["neighbor"] },
+            ]
+          : steps([tab, "one"], [enter, "one"], [space, "one"], [tab, "outside"]),
+        { mode, disabled: true, excluded },
+      ),
+    ),
+  ),
+  route(
+    "standalone-button-disable-on-click",
+    "standalone-button",
+    [
+      { key: tab, focus: "one" },
+      { key: enter, focus: "one", changes: ["button"] },
+      { key: space, from: "one", focus: "one" },
+      ...steps([enter, "one"], [tab, "outside"]),
+    ],
+    { mode: "disable-on-click" },
+  ),
+  route(
+    "standalone-button-disable-from-neighbor",
+    "standalone-button",
+    [
+      ...steps([tab, "one"], [tab, "outside"]),
+      { key: enter, focus: "outside", changes: ["neighbor"] },
+      { key: space, from: "outside", focus: "outside", changes: ["neighbor"] },
+      { key: tab, shift: true, focus: "one" },
+      { key: enter, focus: "one" },
+    ],
+    { mode: "disable-from-neighbor" },
+  ),
+  route(
+    "standalone-button-disable-and-focus-neighbor",
+    "standalone-button",
+    [
+      { key: tab, focus: "one" },
+      { key: enter, changes: ["button"] },
+      { key: space, from: "outside", focus: "outside", changes: ["neighbor"] },
+      { key: tab, shift: true, focus: "one" },
+      { key: enter, focus: "one" },
+    ],
+    { mode: "disable-and-focus-neighbor" },
+  ),
+  route(
+    "standalone-button-reenable",
+    "standalone-button",
+    [
+      ...steps([tab, "one"], [enter, "one"], [tab, "outside"]),
+      { key: enter, focus: "outside", changes: ["neighbor"] },
+      { key: tab, shift: true, focus: "one" },
+      { key: enter, focus: "one", changes: ["button"] },
+      { key: space, focus: "one", changes: ["button"] },
+    ],
+    { mode: "reenable" },
+  ),
+  route("standalone-button-enabled", "standalone-button", [
+    { key: tab, focus: "one" },
+    { key: enter, focus: "one", changes: ["button"] },
+    { key: space, focus: "one", changes: ["button"] },
+  ]),
   ...[false, true].flatMap((rtl) =>
     [false, true].map((vertical) => {
       const next = vertical ? down : rtl ? left : right;
@@ -336,6 +406,7 @@ type Node = NonNullable<ReturnType<typeof find>>;
 type NativeRecord = { type: string; tag: number; payload: Record<string, unknown> };
 type Android = {
   focus: number;
+  accessibilityEnabled?: boolean;
   events: NativeRecord[];
   selection?: [number, number];
   text?: string;
@@ -352,6 +423,7 @@ const projectedProps = [
   "text",
   "selectTextOnFocus",
   "targetTag",
+  "targetDisabled",
   "inputTag",
   "buttonActivation",
   "keyBindings",
@@ -390,6 +462,43 @@ function project(node: Node): {
   };
 }
 
+function StandaloneButton({
+  scenario: { disabled, excluded, mode },
+  changed,
+}: {
+  scenario: Scenario;
+  changed: (value: unknown) => void;
+}) {
+  const [clicked, setClicked] = React.useState(false);
+  const neighbor = React.useRef<React.ComponentRef<typeof View>>(null);
+  return (
+    <View testID="surface">
+      <Pressable testID="outside-before" onPress={() => {}} />
+      <Button
+        testID="one"
+        disabled={disabled || (mode === "reenable" ? !clicked : clicked)}
+        focusableWhenDisabled={!excluded}
+        nativeButton={mode !== "custom"}
+        render={mode === "custom" ? <View /> : undefined}
+        onClick={() => {
+          changed("button");
+          if (mode === "disable-and-focus-neighbor") neighbor.current?.focus();
+          if (mode === "disable-on-click" || mode === "disable-and-focus-neighbor")
+            setClicked(true);
+        }}
+      />
+      <Pressable
+        ref={neighbor}
+        testID="outside"
+        onPress={() => {
+          changed("neighbor");
+          if (mode === "disable-from-neighbor" || mode === "reenable") setClicked(true);
+        }}
+      />
+    </View>
+  );
+}
+
 function Fixture({
   scenario,
   changed,
@@ -403,6 +512,8 @@ function Fixture({
 }) {
   const [controlled, setControlled] = React.useState<string[]>([]);
   const { disabled, excluded, family, mode } = scenario;
+  if (family === "standalone-button")
+    return <StandaloneButton scenario={scenario} changed={changed} />;
   let content: React.ReactNode;
   if (family === "mixed" || family === "disabled") {
     content = (
@@ -639,9 +750,14 @@ const trackedCommands = new Set([
   "activateButton",
 ]);
 
-beforeAll(() => {
-  if (exchange) write("scenarios", { ids: selected.map(({ id }) => id) });
-});
+beforeAll(async () => {
+  if (!exchange) return;
+  await React.act(async () => fabric.renderer.render(<View />, surface, null, true));
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+  write("scenarios", { ids: selected.map(({ id }) => id) });
+  await read("android-ready", 300_000);
+}, 360_000);
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
@@ -664,10 +780,12 @@ afterEach(async () => {
       ),
     );
   await render();
+  const standaloneTag = scenario.family === "standalone-button" ? find("one")!.tag : undefined;
   const tree = () => project(find("surface")!);
   write(scenario.id + "-plan", {
     tree: tree(),
     start: find("outside-before")!.tag,
+    button: standaloneTag,
     vertical: scenario.vertical,
     steps: scenario.steps,
   });
@@ -689,12 +807,17 @@ afterEach(async () => {
     changed.mockClear();
     fabric.dispatchCommand.mockClear();
     const frames: Android[] = [];
+    let expectedEnabled = true;
     for (const phase of ["before", "down", "settled", "up"] as const) {
       const frame = await read(
         prefix + "-" + phase,
         index === 0 && phase === "before" ? 150_000 : undefined,
       );
       frames.push(frame);
+      if (standaloneTag !== undefined && phase === "up") {
+        const state = find("one")?.props?.accessibilityState as { disabled?: boolean } | undefined;
+        expectedEnabled = state?.disabled !== true;
+      }
       const current = nodes();
       for (const event of frame.events) {
         const target = current.get(event.tag);
@@ -720,7 +843,16 @@ afterEach(async () => {
     }
     const final = frames.at(-1)!;
     const focused = name(nodes().get(final.focus));
+    const from = name(previous.get(frames[0]!.focus));
     const changes = changed.mock.calls.map(([value]) => value);
+    if (standaloneTag !== undefined && find("one")?.tag !== standaloneTag) {
+      issues.push({ step, initialTag: standaloneTag, mountedTag: find("one")?.tag });
+    }
+    if (scenario.family === "standalone-button" && focused === "one") {
+      if (final.accessibilityEnabled !== expectedEnabled) {
+        issues.push({ step, expectedEnabled, accessibilityEnabled: final.accessibilityEnabled });
+      }
+    }
     if (scenario.family === "trigger") {
       const trigger = find("one");
       const expanded = trigger?.props?.accessibilityState?.expanded;
@@ -734,18 +866,19 @@ afterEach(async () => {
     }
     records.push({
       key: step.key,
-      from: name(previous.get(frames[0]!.focus)),
+      from,
       focused,
       changes,
       frames,
     });
     if (
+      (step.from !== undefined && from !== step.from) ||
       (step.focus !== undefined && focused !== step.focus) ||
       JSON.stringify(changes) !== JSON.stringify(step.changes ?? []) ||
       (step.caret && JSON.stringify(step.caret) !== JSON.stringify(final.selection)) ||
       (step.text !== undefined && final.text !== step.text)
     ) {
-      issues.push({ step, focused, changes, selection: final.selection, text: final.text });
+      issues.push({ step, from, focused, changes, selection: final.selection, text: final.text });
     }
   }
   write(scenario.id + "-summary", records);

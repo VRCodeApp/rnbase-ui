@@ -33,7 +33,9 @@ export type { UseButtonParameters, UseButtonReturnValue, UseButtonState } from "
   native = true,
   composite: compositeProp,
   activateKeyboardClick,
+  androidButtonSpaceClick = false,
 }: UseButtonParameters & {
+  androidButtonSpaceClick?: boolean;
   activateKeyboardClick?: ((event: React.KeyboardEvent) => void) | undefined;
 } = {}): UseButtonReturnValue `,
       );
@@ -210,6 +212,8 @@ React.useLayoutEffect(() => {
               return;
             }
             if (canActivate && key === " ") {
+              // Android sends its stock click on Space release after the generic key-up.
+              if (androidButtonSpaceClick && !composite && Platform.OS === "android") return;
               event.preventDefault();
               if (!keyEvent.repeat) {
                 spacePressed.current = { target: event.currentTarget };
@@ -290,6 +294,7 @@ React.useLayoutEffect(() => {
     },
     [
       activateKeyboardClick,
+      androidButtonSpaceClick,
       composite,
       disabled,
       focusableWhenDisabled,

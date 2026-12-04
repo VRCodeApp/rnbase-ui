@@ -90,15 +90,15 @@ const behaviorCases = mergeCatalog("behaviorCases", {
 
 const buttonResiduals = {
   "prop: disabled › native button: uses the disabled attribute and is not focusable":
-    "The native host reports disabled accessibility state, disallows focus, and suppresses delivered presses and keys. System Tab traversal and the HTML disabled attribute are outside the renderer.",
+    "In a mounted Android Activity, Tab skips the disabled stock Button and Enter activates the next control once. The renderer covers disabled press and key suppression. The disabled HTML attribute remains browser coverage.",
   "prop: disabled › custom element: applies aria-disabled and is not focusable":
     "The custom native host exposes disabled accessibility. The Android replay verifies Tab skips the Button and tapping it produces no public press.",
   "prop: focusableWhenDisabled › native button: prevents interactions but remains focusable":
-    "The fixture checks native focus eligibility, focus-event delivery, and suppressed input. Physical focus retention and platform keyboard delivery remain device checks.",
+    "In a mounted Android Activity, Tab focuses the disabled stock Button. Space and Enter keep focus there with no activation, and Tab advances to the neighbor. The renderer also checks delivered presses. HTML attributes and installed delivery remain open.",
   "prop: focusableWhenDisabled › custom element: prevents interactions but remains focusable":
-    "The Android replay verifies that the disabled custom host receives focus through Tab and blocks touch and keyboard activation. Android can move focus away after input.",
+    "The Android device replay covers Tab entry and suppressed presses. In the mounted Activity the disabled custom host also holds focus through Enter and Space, then Tab advances. Exact HTML attributes remain browser coverage.",
   "prop: focusableWhenDisabled › keeps focus and suppresses interactions after becoming disabled":
-    "The renderer sees stable focus eligibility and suppressed activation. Android blurs the stock host when it becomes disabled. The replay records the transition and verifies later disabled presses are suppressed.",
+    "The packed renderer covers a delivered press. On mounted Android an Enter release disables the Button and Android briefly moves focus. The repaired registration returns focus to the same native tag before the next Space or Enter, both of which leave the disabled Button focused with zero activations. The installed candidate and browser click and attribute sequence remain open.",
   "prop: nativeButton › custom element: keyboard activation clicks carry modifier key state":
     "The Android replay verifies actual Button focus and Shift+Enter produces one click with nativeEvent.shiftKey true through capture, render, Button, and ancestor callbacks. The DOM MouseEvent accessor belongs to the browser.",
 };

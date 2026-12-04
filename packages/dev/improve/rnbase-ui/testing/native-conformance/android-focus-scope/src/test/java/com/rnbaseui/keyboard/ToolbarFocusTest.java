@@ -82,11 +82,15 @@ public class ToolbarFocusTest {
     Path directory = Path.of(path);
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableKeyEvents() { return true; }
+      @Override public boolean enableKeyEvents() { return Boolean.parseBoolean(System.getProperty("rnbase.toolbarGenericKeys", "true")); }
       @Override public boolean enableImperativeFocus() { return true; }
       @Override public boolean enableImperativeEvents() { return true; }
     });
-    JSONArray scenarios = read(directory.resolve("scenarios.json"), 150).getJSONArray("ids");
+    try (var startup = Robolectric.buildActivity(Activity.class).setup().visible()) {
+      DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(startup.get());
+    }
+    write(directory.resolve("android-ready.json"), new JSONObject());
+    JSONArray scenarios = read(directory.resolve("scenarios.json"), 300).getJSONArray("ids");
     for (int index = 0; index < scenarios.length(); index++) {
       String id = scenarios.getString(index);
       replay(directory, id);
@@ -121,6 +125,7 @@ public class ToolbarFocusTest {
       assertTrue(id + " starting view", container.findViewById(plan.getInt("start")).requestFocus());
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
       JSONArray steps = plan.getJSONArray("steps");
+      int button = plan.optInt("button", View.NO_ID);
       for (int index = 0; index < steps.length(); index++) {
         var step = steps.getJSONObject(index);
         View source = view.findFocus();
@@ -129,17 +134,17 @@ public class ToolbarFocusTest {
           editor.setSelection(selection.getInt(0), selection.getInt(1));
         }
         String prefix = id + "-" + index;
-        write(directory.resolve(prefix + "-before.json"), result(view));
+        write(directory.resolve(prefix + "-before.json"), result(view, button));
         var commit = read(directory.resolve(prefix + "-start.json"));
         projection.apply(commit);
         var down = key(step);
         dispatch(window, down);
-        write(directory.resolve(prefix + "-down.json"), result(view));
+        write(directory.resolve(prefix + "-down.json"), result(view, button));
         projection.apply(read(directory.resolve(prefix + "-down-commit.json")));
-        write(directory.resolve(prefix + "-settled.json"), result(view));
+        write(directory.resolve(prefix + "-settled.json"), result(view, button));
         projection.apply(read(directory.resolve(prefix + "-settled-commit.json")));
         dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
-        write(directory.resolve(prefix + "-up.json"), result(view));
+        write(directory.resolve(prefix + "-up.json"), result(view, button));
         projection.apply(read(directory.resolve(prefix + "-up-commit.json")));
       }
     }
@@ -170,6 +175,10 @@ public class ToolbarFocusTest {
   }
 
   static JSONObject result(View window) throws Exception {
+    return result(window, View.NO_ID);
+  }
+
+  private static JSONObject result(View window, int button) throws Exception {
     var records = new JSONArray();
     var events = AndroidMenuTabBridgeTest.EventBridge.events;
     for (var event : events) {
@@ -181,6 +190,9 @@ public class ToolbarFocusTest {
     View focused = window.findFocus();
     JSONObject result = new JSONObject().put("focus", focused == null ? View.NO_ID : focused.getId())
         .put("events", records);
+    if (button != View.NO_ID && focused != null && focused.getId() == button) {
+      result.put("accessibilityEnabled", focused.createAccessibilityNodeInfo().isEnabled());
+    }
     if (focused instanceof ReactEditText editor) {
       result.put("selection", new JSONArray().put(editor.getSelectionStart()).put(editor.getSelectionEnd()));
       result.put("text", editor.getText().toString());

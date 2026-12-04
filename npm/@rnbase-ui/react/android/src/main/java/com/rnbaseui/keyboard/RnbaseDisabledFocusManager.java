@@ -2,6 +2,7 @@ package com.rnbaseui.keyboard;
 
 import android.view.View;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import com.facebook.react.R;
 import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.UIManager;
@@ -30,6 +31,11 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
   @ReactProp(name = "targetTag")
   public void setTargetTag(ReactViewGroup view, int tag) {
     ((Registration) view).setTargetTag(tag);
+  }
+
+  @ReactProp(name = "targetDisabled")
+  public void setTargetDisabled(ReactViewGroup view, Boolean disabled) {
+    ((Registration) view).setTargetDisabled(disabled);
   }
 
   @Override
@@ -82,7 +88,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
   }
 
   private static final class Registration extends ReactViewGroup
-      implements View.OnAttachStateChangeListener {
+      implements View.OnAttachStateChangeListener, ViewTreeObserver.OnGlobalFocusChangeListener {
     private final Runnable settle = this::settleMount;
     private int targetTag;
     private ReactViewGroup target;
@@ -90,6 +96,43 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     private boolean enabledForFocus;
     private boolean suppressedClick;
     private boolean pendingFocus;
+    private boolean retainFocusOnDisable;
+    private boolean targetHadFocus;
+    private boolean restoringDisabledFocus;
+    private View fallbackFocus;
+
+    void setTargetDisabled(Boolean disabled) {
+      boolean retain = disabled != null;
+      if (retain && isAttachedToWindow() && uiManager == null) {
+        removeCallbacks(settle);
+        post(settle);
+      }
+      if (retainFocusOnDisable == retain) return;
+      retainFocusOnDisable = retain;
+      targetHadFocus = retain && target != null && target.isFocused();
+      if (isAttachedToWindow()) {
+        if (retain) getViewTreeObserver().addOnGlobalFocusChangeListener(this);
+        else getViewTreeObserver().removeOnGlobalFocusChangeListener(this);
+      }
+      restoringDisabledFocus = false;
+      fallbackFocus = null;
+    }
+
+    @Override
+    public void onGlobalFocusChanged(View previous, View next) {
+      // ReactViewManager disables the stock View before setting its accessibility tag.
+      // Android can clear the old focus before reporting the automatic move to a neighbor.
+      boolean lostTarget = target != null && (previous == target || (previous == null && targetHadFocus));
+      targetHadFocus = target != null && next == target;
+      if (lostTarget && !enabledForFocus && !target.isEnabled()) {
+        restoringDisabledFocus = true;
+        fallbackFocus = next;
+        if (uiManager == null) post(settle);
+      } else if (restoringDisabledFocus) {
+        restoringDisabledFocus = false;
+        fallbackFocus = null;
+      }
+    }
 
     Registration(ThemedReactContext context) {
       super(context);
@@ -107,6 +150,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     @Override
     protected void onAttachedToWindow() {
       super.onAttachedToWindow();
+      if (retainFocusOnDisable) getViewTreeObserver().addOnGlobalFocusChangeListener(this);
       uiManager = UIManagerHelper.getUIManagerForReactTag((ThemedReactContext) getContext(), getId());
       if (uiManager != null) {
         MountObserver.add(uiManager, this);
@@ -116,6 +160,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
 
     @Override
     protected void onDetachedFromWindow() {
+      if (retainFocusOnDisable) getViewTreeObserver().removeOnGlobalFocusChangeListener(this);
       if (uiManager != null) {
         MountObserver.remove(uiManager, this);
         uiManager = null;
@@ -146,12 +191,18 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
 
     @Override
     public void onViewDetachedFromWindow(View view) {
+      targetHadFocus = false;
+      restoringDisabledFocus = false;
+      fallbackFocus = null;
       restoreTarget();
     }
 
     private void settleMount() {
       ReactViewGroup view = syncTarget();
-      boolean focus = pendingFocus;
+      boolean focus = pendingFocus || (restoringDisabledFocus && hasWindowFocus()
+          && getRootView().findFocus() == fallbackFocus);
+      restoringDisabledFocus = false;
+      fallbackFocus = null;
       pendingFocus = false;
       if (focus && view != null && view.isShown()) {
         view.requestFocusFromTouch();
@@ -172,6 +223,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
         if (view instanceof ReactViewGroup && view.getId() == targetTag
             && (!view.isAttachedToWindow() || view.getParent() == parent)) {
           target = (ReactViewGroup) view;
+          targetHadFocus = target.isFocused();
           // Fabric retains clipped children whose Android parent is temporarily absent.
           target.addOnAttachStateChangeListener(this);
         }
@@ -208,6 +260,9 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     }
 
     private void releaseTarget() {
+      targetHadFocus = false;
+      restoringDisabledFocus = false;
+      fallbackFocus = null;
       restoreTarget();
       if (target != null) {
         target.removeOnAttachStateChangeListener(this);

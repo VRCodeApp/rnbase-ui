@@ -107,6 +107,7 @@ test {
     }
     if (providers.gradleProperty('toolbarFocusExchange').isPresent()) {
         systemProperty 'rnbase.toolbarFocusExchange', file(providers.gradleProperty('toolbarFocusExchange').get()).absolutePath
+        systemProperty 'rnbase.toolbarGenericKeys', providers.gradleProperty('toolbarGenericKeys').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('popupFinalFocusExchange').isPresent()) {

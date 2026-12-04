@@ -445,8 +445,15 @@ export function prepareHostRenderProps(tag: string | undefined, props: HostProps
 const disabledFocusRegistrationName = "RnbaseDisabledFocusRegistration";
 const DisabledFocusRegistration =
   Platform.OS === "android" && UIManager.hasViewManagerConfig?.(disabledFocusRegistrationName)
-    ? requireNativeComponent<ViewProps & { targetTag: number }>(disabledFocusRegistrationName)
+    ? requireNativeComponent<ViewProps & { targetTag: number; targetDisabled?: boolean }>(
+        disabledFocusRegistrationName,
+      )
     : null;
+
+const supportsDisabledFocusRetention = Boolean(
+  DisabledFocusRegistration &&
+  UIManager.getViewManagerConfig?.(disabledFocusRegistrationName)?.NativeProps?.targetDisabled,
+);
 
 const radioGroupName = "RnbaseRadioGroup";
 const RadioGroupView =
@@ -516,6 +523,7 @@ function RegisterDisabledFocus({
   element,
   forwardedRef,
   focusableDisabled,
+  retainFocusOnDisable,
   registration: Registration,
 }: {
   element: React.ReactElement<{
@@ -526,6 +534,7 @@ function RegisterDisabledFocus({
   }>;
   forwardedRef: React.ForwardedRef<React.ComponentRef<typeof View>>;
   focusableDisabled: boolean;
+  retainFocusOnDisable: boolean;
   registration: NonNullable<typeof DisabledFocusRegistration>;
 }) {
   const hostRef = React.useRef<React.ComponentRef<typeof View>>(null);
@@ -535,10 +544,11 @@ function RegisterDisabledFocus({
 
   React.useLayoutEffect(() => {
     const host = hostRef.current;
-    if (!focusableDisabled || !host) {
+    if ((!focusableDisabled && !retainFocusOnDisable) || !host) {
       return;
     }
     setTag(findNodeHandle(host) ?? null);
+    if (!focusableDisabled) return;
     const ownFocus = Object.getOwnPropertyDescriptor(host, "focus");
     const focus = () => {
       if (registrationRef.current) {
@@ -558,7 +568,7 @@ function RegisterDisabledFocus({
         }
       }
     };
-  }, [element.type, focusableDisabled]);
+  }, [element.type, focusableDisabled, retainFocusOnDisable]);
 
   // The public ref still points to the actual RN host.
   React.useImperativeHandle(forwardedRef, () => hostRef.current!, [element.type]);
@@ -590,10 +600,11 @@ function RegisterDisabledFocus({
             : undefined,
         }),
       })}
-      {focusableDisabled && tag != null && (
+      {(focusableDisabled || retainFocusOnDisable) && tag != null && (
         <Registration
           ref={setRegistrationRef}
           targetTag={tag}
+          {...(retainFocusOnDisable && { targetDisabled: focusableDisabled })}
           style={disabledFocusStyle.registration}
           pointerEvents="none"
           importantForAccessibility="no-hide-descendants"
@@ -613,6 +624,9 @@ function renderNativeHost(
     return null;
   }
   const { component, props: nativeProps } = resolveNativeHost(tag, props);
+  const retainFocusOnDisable =
+    supportsDisabledFocusRetention && props.rnbaseRetainFocusOnDisable === true;
+  if (props.rnbaseRetainFocusOnDisable !== undefined) delete nativeProps.rnbaseRetainFocusOnDisable;
   const { children } = nativeProps;
   const wrapped = component === View || component === Pressable || component === ScrollView;
   let viewComponent = component;
@@ -668,6 +682,7 @@ function renderNativeHost(
     DisabledFocusRegistration && (component === Pressable || component === View) ? (
       <RegisterDisabledFocus
         element={element}
+        retainFocusOnDisable={retainFocusOnDisable}
         forwardedRef={ref}
         focusableDisabled={
           nativeProps.disabled !== true &&

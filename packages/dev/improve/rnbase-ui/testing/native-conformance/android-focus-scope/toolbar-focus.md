@@ -25,6 +25,14 @@ The fix keeps Toolbar's registered focus stop and directional handling in its ow
 
 The final archives passed all 30 mounted Toolbar scenarios and 241 neighboring Fabric checks. The Activity and Fabric run leaves installed Android event transport and mount batching, iOS hardware focus, HTML attributes, and browser-specific selection behavior open. [Tabs and ToggleGroup endpoint coverage](composite-focus.md) · [Radio focus replay](README.md#radio-hardware-arrows) · [Toolbar default Space behavior](../composite-form-space.md)
 
+## Standalone Button
+
+Nine additional scenarios use the public Button and the same API 35 Activity. With generic React Native key events enabled and disabled, Tab skipped a disabled stock or custom Button and reached either Button when `focusableWhenDisabled` was set. The focused disabled accessibility node stayed disabled through Space and Enter. Each key activated an enabled stock Button once.
+
+When an Enter click disabled its own Button, Android briefly moved focus to the preceding control. The registration restored the same stock View before the next key. Space and Enter each left it focused and produced zero clicks. Disabling the Button from its neighbor or explicitly focusing the neighbor during the click kept focus on that neighbor. Re-enabling the Button restored activation. With the focus-retention capability removed from the packed consumer, only the self-disable trial failed among those three focus routes. Removing the stock Space guard produced two callbacks in the enabled trial.
+
+The React archive had SHA-256 `78d3aafa58afd2f2fcb60d01f52acfd509593c9a5bb3dc53c8897ce614d02889`. Utils matched the digest in the table below. To repeat these nine cases, set `RNBASE_TOOLBAR_FOCUS_FILTER='^standalone-button-'` for Jest and run Gradle once each with `-PtoolbarGenericKeys=true` and `-PtoolbarGenericKeys=false`, using a fresh exchange directory for each pair. The historical installed app required a second Tab to reacquire the disabled Button. Testing the updated registration in an installed Fabric app remains open. [Installed Button replay](../../device/button/README.md)
+
 ## Repeat the exchange
 
 Build and pack React and Utils as in the [packed staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Use the same React archive for Gradle and the extracted consumer. Set `fixture` to the native-conformance directory and `app` to the consumer with both archives extracted under `node_modules/@rnbase-ui`. Use a new `exchange` directory per run. Set the JDK, SDK jar, dependency jars, and Robolectric API 35 paths as described in the [Gradle setup](README.md).

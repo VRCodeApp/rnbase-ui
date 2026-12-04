@@ -79,6 +79,7 @@ const { getButtonProps, buttonRef } = useButton({
     focusableWhenDisabled,
     native: nativeButton,
     activateKeyboardClick: keyboard.activate,
+    androidButtonSpaceClick: nativeButton && !render,
   });`,
         );
         body.replace(
@@ -90,6 +91,7 @@ const element = useRenderElement("button", componentProps, {
     ref: [forwardedRef, buttonRef, keyboardTarget],
     props: [
       {
+        ...(focusableWhenDisabled && !render ? { rnbaseRetainFocusOnDisable: true } : {}),
         onClick(event) {
           if (isNativeEventPrevented(event)) return;
           if (type === "submit") {
