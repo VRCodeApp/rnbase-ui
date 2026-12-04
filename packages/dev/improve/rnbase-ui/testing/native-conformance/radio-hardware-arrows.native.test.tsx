@@ -314,10 +314,13 @@ it("uses one selection per shifted arrow with generic Android key events enabled
   run("ltr", true));
 
 describe("<RadioGroup /> › should manage arrow key navigation", () => {
-  describe.each(["ltr", "rtl"] as const)("direction: %s", (direction) => {
-    it("moves focus with arrow keys and Tab", () =>
-      run(direction === "ltr" ? "tab-ltr" : "tab-rtl"));
-  });
+  describe.each([{ direction: "ltr" }, { direction: "rtl" }] as const)(
+    "direction: $direction",
+    ({ direction }) => {
+      it("moves focus with arrow keys and Tab", () =>
+        run(direction === "ltr" ? "tab-ltr" : "tab-rtl"));
+    },
+  );
 });
 
 it("updates Android tab eligibility when a highlighted radio unmounts or the caller overrides it", async () => {
