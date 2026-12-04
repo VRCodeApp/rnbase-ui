@@ -662,6 +662,12 @@ for (const part of ["Menu", "Select"]) {
     helper: "filterablePopupConformanceTests",
     nativeFile: "shared-filterable.native.test.tsx",
   };
+  for (const route of ["Android default click", "activate action", "accessibility tap"]) {
+    nativeContracts["filterable-editor.native.test.tsx"][
+      `${registration.file} › ${registration.fixtureTitle} › requests editor focus for the ${route}`
+    ] = 1;
+  }
+
   const retainedEditor = {
     ...registration,
     nativeFile: "filterable-exit-keys.native.test.tsx",
@@ -762,6 +768,16 @@ for (const part of ["Menu", "Select"]) {
     "filterable popup conformance › input focus on open",
     ["focuses the input only for a mouse open: $pointerType"],
     3,
+  );
+  addCases(
+    {
+      ...registration,
+      nativeFile: "filterable-editor.native.test.tsx",
+      remaining:
+        "The native trigger receives the original subpixel, zero-pressure touch and the editor receives focus. VoiceOver activation on an installed app and browser compatibility mouse dispatch remain open.",
+    },
+    "filterable popup conformance › input focus on open",
+    ["focuses the input when a screen reader touch press opens"],
   );
   addCases({ ...registration, implementation: "native" }, "filterable popup conformance", [
     "does not submit a surrounding form with Enter while nothing is highlighted",

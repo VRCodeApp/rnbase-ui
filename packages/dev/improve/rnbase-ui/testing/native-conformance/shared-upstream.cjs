@@ -283,7 +283,7 @@ function releasePopupFocusPress(node) {
   );
 }
 
-async function clickPopupListTrigger(node, pointerType = "mouse") {
+async function clickPopupListTrigger(node, pointerType = "mouse", contactSize = {}) {
   const host = hostInstance(node);
   const [x, y] = await new Promise((resolve) => {
     host.measureInWindow((left, top, width, height) =>
@@ -291,13 +291,25 @@ async function clickPopupListTrigger(node, pointerType = "mouse") {
     );
   });
   const point = { pageX: x, pageY: y, screenX: x, screenY: y, clientX: x, clientY: y };
-  const contact = { ...point, pointerType, pointerId: 1, isPrimary: true, button: 0 };
+  const contact = {
+    ...point,
+    ...contactSize,
+    pointerType,
+    pointerId: 1,
+    isPrimary: true,
+    button: 0,
+  };
   await deliverPressEvent(node, "PointerDown", { ...contact, type: "pointerdown", buttons: 1 });
   if (node.type === "TextInput") {
     await pressNativeTarget(node, "pressIn");
     await nativeFocusEvent(node, "focus");
   }
-  await deliverPressEvent(node, "PointerUp", { ...contact, type: "pointerup", buttons: 0 });
+  await deliverPressEvent(node, "PointerUp", {
+    ...contact,
+    type: "pointerup",
+    buttons: 0,
+    pressure: 0,
+  });
   if (node.type === "TextInput") return pressNativeTarget(node, "pressOut");
   const touch = { ...point, identifier: 0, target: host._nativeTag, timestamp: Date.now() };
   // The responder release and pointer up share a position and retain the same public host.
@@ -309,8 +321,16 @@ async function clickPopupListTrigger(node, pointerType = "mouse") {
   );
 }
 
-async function openFilterWithPointer(trigger, { pointerType }, filterListFocus) {
-  await clickPopupListTrigger(trigger, pointerType);
+async function openFilterWithPointer(trigger, { pointerType, ...contact }, filterListFocus) {
+  // Fabric initializes detail to zero for contact events and includes the dimensions and pressure.
+  const size = pointerType === "touch" ? 8 : 1;
+  await clickPopupListTrigger(trigger, pointerType, {
+    detail: 0,
+    width: size,
+    height: size,
+    pressure: 0.5,
+    ...contact,
+  });
   const input = await nativeScreen.findByRole("searchbox", { name: "Filter" });
   await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
   // RNTL records the focus command without dispatching its native acknowledgement.
