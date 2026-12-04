@@ -125,20 +125,16 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     if (!enabled || !store.select("open")) return;
     const activePart = viewports.get(store)?.list ? "list" : "popup";
     if (part !== activePart) return;
-    // Hovering a partially visible row must leave it under the pointer in an aligned popup.
-    if (
-      store.context.alignItemWithTriggerActiveRef.current &&
-      nativeSelectPointerIndex.get(store) === store.state.activeIndex
-    ) {
+    // Keep the hovered row under the pointer, including in an unaligned list.
+    if (nativeSelectPointerIndex.get(store) === store.state.activeIndex) {
       needsReveal.current = false;
       return;
     }
-    const currentItem = () => {
-      const index = store.state.activeIndex ?? (initialReveal.current ? null : store.state.selectedIndex);
-      return store.context.listRef.current[index ?? -1];
-    };
+    const currentIndex = () => store.state.activeIndex ?? (initialReveal.current ? null : store.state.selectedIndex);
+    const currentItem = () => store.context.listRef.current[currentIndex() ?? -1];
     const item = currentItem();
-    needsReveal.current = Boolean(item);
+    // The opening key can set the index before the row registers its host.
+    needsReveal.current = currentIndex() != null;
     const { height, content } = viewport.metrics();
     if (!item || !height || !content) return;
     const node = viewport.node;

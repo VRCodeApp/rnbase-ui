@@ -437,8 +437,10 @@ async function render(
             latestFocusedHost(popupFocusHosts(), hostInstance, filterListFocus.focusCalls);
           return pressFilterKeys(sequence, focused);
         }
-        if (listRefs && sequence.length === 1)
-          return pressPopupListKey(listRefs, sequence, pressEditorSpace);
+        if (listRefs && sequence && !/[{}\[\]]/.test(sequence)) {
+          for (const key of sequence) await pressPopupListKey(listRefs, key, pressEditorSpace);
+          return;
+        }
         if (listRefs && /^(?:\{\w+\}|\[\w+\])+$/.test(sequence)) {
           for (const match of sequence.matchAll(/\{(\w+)\}|\[(\w+)\]/g)) {
             await pressPopupListKey(listRefs, match[1] ?? match[2]);
@@ -476,6 +478,45 @@ function nativeSyntax(selected, helper) {
     const call = (name, args) =>
       factory.createCallExpression(factory.createIdentifier(name), undefined, args);
     function visit(node) {
+      if (helper === "popupListConformanceTests") {
+        if (
+          ts.isArrowFunction(node) &&
+          node.parameters[0]?.name.getText() === "{ onTestFinished }"
+        ) {
+          return call("withListPointer", [ts.visitEachChild(node, visit, context)]);
+        }
+        if (
+          ts.isCallExpression(node) &&
+          node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+          node.arguments[0]?.text === "vitest/browser"
+        ) {
+          return factory.createObjectLiteralExpression([
+            factory.createPropertyAssignment("userEvent", factory.createIdentifier("listPointer")),
+          ]);
+        }
+
+        if (
+          ts.isBinaryExpression(node) &&
+          node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+          ts.isPropertyAccessExpression(node.left) &&
+          node.left.name.text === "scrollTop"
+        ) {
+          return call("setListScrollOffset", [
+            ts.visitNode(node.left.expression, visit),
+            ts.visitNode(node.right, visit),
+          ]);
+        }
+        if (ts.isPropertyAccessExpression(node) && node.name.text === "scrollTop") {
+          return call("listScrollOffset", [ts.visitNode(node.expression, visit)]);
+        }
+        if (
+          ts.isCallExpression(node) &&
+          ts.isPropertyAccessExpression(node.expression) &&
+          node.expression.name.text === "getBoundingClientRect"
+        ) {
+          return call("listWindowRect", [ts.visitNode(node.expression.expression, visit)]);
+        }
+      }
       if (helper === "filterablePopupConformanceTests" && ts.isCallExpression(node)) {
         if (callName(node.expression) === "slowExitAnimation") return call("holdFilterExit", []);
         if (callName(node.expression) === "openWithPointer") {

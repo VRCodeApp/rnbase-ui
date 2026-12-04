@@ -447,6 +447,34 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     helper: "popupListConformanceTests",
     nativeFile: "shared-list.native.test.tsx",
   };
+  const scrollList = {
+    ...registration,
+    nativeFile: "shared-list-scroll.native.test.tsx",
+    remaining:
+      "The upstream checks run against native ScrollView commands and measured rows. Device scroll offsets, physical key and mouse delivery, and browser layout remain open.",
+  };
+  addCases(scrollList, "Popup list conformance › pointer", [
+    "keeps the keyboard highlight while the list scrolls under a resting pointer",
+    "does not scroll the list when hovering a partially visible item at either edge",
+  ]);
+  addCases(scrollList, "Popup list conformance › opening", [
+    "scrolls the last item into view when opening with ArrowUp",
+    ...(part === "Menu" ? [] : ["reveals and highlights the selected item when opening"]),
+  ]);
+  addCases(scrollList, "Popup list conformance › keyboard", [
+    "scrolls the highlighted item into view in both directions, only as far as needed",
+    ...(part === "Combobox"
+      ? []
+      : [
+          "scrolls the last and first items into view with End and Home",
+          "reveals an item reached by typing its label",
+        ]),
+  ]);
+  if (part === "Menu") {
+    addCases(scrollList, "Popup list conformance › list boundaries", [
+      "scrolls the first item into view when wrapping past the last item",
+    ]);
+  }
   addCases(registration, "Popup list conformance › pointer", ["does not activate a disabled item"]);
   addCases(
     {
