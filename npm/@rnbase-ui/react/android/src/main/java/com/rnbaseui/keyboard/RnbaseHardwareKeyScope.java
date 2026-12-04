@@ -62,6 +62,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   final RnbaseComboboxKeyboard comboboxKeyboard = new RnbaseComboboxKeyboard();
   private int inputTag;
   private boolean menuTrigger;
+  boolean filterTrigger;
   private boolean buttonActivation;
   private boolean sliderThumb;
   private boolean skipKeyboardTab;
@@ -484,6 +485,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (!focused.isFocused() || !focused.hasWindowFocus()) {
       return false;
     }
+    if (filterTrigger && focused == input && menuTrigger) {
+      String key = RnbaseFilterKeyboard.key(event);
+      if (key != null) {
+        if (preIme) return false;
+        // With generic RN key events the root already dispatched this down to the trigger.
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+          return ReactNativeFeatureFlags.enableKeyEvents() || emit(event, focused, key);
+        }
+        return false;
+      }
+    }
     String key = sliderThumb ? sliderKeyName(event) : keyName(event);
     if (key == null) {
       return false;
@@ -549,6 +561,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     pressed.put(id, event.getDownTime());
     return true;
+  }
+
+  void commitFilterKey(int triggerTag, int editorTag, String key) {
+    if (filterTrigger && menuTrigger && triggerTag == inputTag && input != null) {
+      RnbaseFilterKeyboard.commit(input, editorTag, key);
+    }
   }
 
   private boolean handleSliderKey(KeyEvent event, View focused, String key, long id, boolean tracked) {

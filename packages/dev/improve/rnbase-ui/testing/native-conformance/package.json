@@ -46,6 +46,7 @@
     "#jest-config": "./jest.config.cjs",
     "#jest-results": "./jest-results.cjs",
     "#menu-keyboard-fixture": "./menu-keyboard-fixture.jsx",
+    "#filter-trigger-keys": "./android-focus-scope/filter-trigger-keys.json",
     "#menu-filter-tail-catalog": "./menu-filter-tail-catalog.cjs",
     "#menu-keyboard-source": "./menu-keyboard-source.cjs",
     "#menu-tab-cases": "./device/menu-tab/cases.json",

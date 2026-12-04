@@ -101,7 +101,11 @@ function focusedPopupListHost(listRefs, required = true) {
   return focused;
 }
 
-function latestFocusedHost(candidates, resolveHost = hostInstance) {
+function latestFocusedHost(
+  candidates,
+  resolveHost = hostInstance,
+  focusCalls = (host) => host.focus.mock,
+) {
   const input = TextInput.State.currentlyFocusedInput();
   let focused;
   let latest = -1;
@@ -109,7 +113,7 @@ function latestFocusedHost(candidates, resolveHost = hostInstance) {
     if (!node) continue;
     const host = resolveHost(node);
     if (input === host) return node;
-    const calls = host.focus.mock;
+    const calls = focusCalls(host);
     if (!calls) continue;
     const index = calls.contexts.lastIndexOf(host);
     if (index >= 0 && calls.invocationCallOrder[index] > latest) {
@@ -1243,7 +1247,13 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
     },
     expectNativeFocus: (node, expected) => {
       if (components.filterListFocus) {
-        expect(latestFocusedHost(popupFocusHosts()) === node).toBe(expected);
+        expect(
+          latestFocusedHost(
+            popupFocusHosts(),
+            hostInstance,
+            components.filterListFocus.focusCalls,
+          ) === node,
+        ).toBe(expected);
         return;
       }
       if (listRefs) {

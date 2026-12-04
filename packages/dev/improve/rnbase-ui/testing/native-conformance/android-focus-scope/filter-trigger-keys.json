@@ -1,0 +1,9 @@
+{
+  "triggerKey": "b",
+  "command": "commitFilterKey",
+  "initialText": "",
+  "changes": [
+    { "text": "b", "eventCount": 1, "selection": { "start": 1, "end": 1 } },
+    { "text": "b", "eventCount": 2, "selection": { "start": 1, "end": 1 } }
+  ]
+}

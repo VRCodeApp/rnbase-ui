@@ -12,6 +12,7 @@ export default definePatch({
       importFrom("../root/MenuRootContext"),
       `
 import { Platform } from 'react-native';
+import { relayNativeFilterTyping } from '../../internals/NativeHardwareKeyScope.native';
 import { getNativeFocusTarget, getPreviousNativeOverlayFocus, useNativeOverlayFocusOwner } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';`,
@@ -68,6 +69,10 @@ import { createChangeEventDetails } from '../../internals/createBaseUIEventDetai
       "const triggerId = activeTriggerId;",
     );
     const keyDown = method("onKeyDown", "const focusOwner = $VALUE;");
+    replace(
+      "if (isTypingKey(event)) { focusOwner.focus({ preventScroll: true }); }",
+      "if (isTypingKey(event)) { relayNativeFilterTyping(event, focusOwner); }",
+    );
     after(
       keyDown
         .field("body")

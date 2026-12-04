@@ -20,7 +20,11 @@ export default definePatch({
     );
     after(
       from("react"),
-      "\nimport { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';",
+      "\nimport { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';\nimport { relayNativeFilterTyping } from '../../internals/NativeHardwareKeyScope.native';",
+    );
+    replace(
+      "if (isTypingKey(event)) { focusOwner.focus({ preventScroll: true }); }",
+      "if (isTypingKey(event)) { relayNativeFilterTyping(event, focusOwner); }",
     );
     return root.commitEdits(edits);
   },
