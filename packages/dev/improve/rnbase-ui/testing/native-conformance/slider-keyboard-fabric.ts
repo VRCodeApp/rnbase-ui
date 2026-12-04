@@ -13,6 +13,20 @@ jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
   const react = jest.requireActual<typeof React>("react");
   const scope = "RnbaseHardwareKeyScope";
+  const control = "RnbaseSliderControl";
+  const manager = process.env.RNBASE_SLIDER_KEY_MANAGER;
+  const hasTabExclusion = manager !== "legacy" && manager !== "stock";
+  const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+  const Scope = registry.get(scope, () => ({
+    uiViewClassName: scope,
+    validAttributes: { inputTag: true, sliderThumb: true, skipKeyboardTab: true },
+  }));
+  const Control = registry.get(control, () => ({
+    ...require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(
+      "RCTView",
+    ),
+    uiViewClassName: control,
+  }));
   return new Proxy(native, {
     get(target, name, receiver) {
       if (name === "Platform") return { ...native.Platform, OS: "android" };
@@ -20,14 +34,20 @@ jest.mock("react-native", () => {
         return {
           ...native.UIManager,
           hasViewManagerConfig: (viewName: string) =>
-            viewName === scope || native.UIManager.hasViewManagerConfig(viewName),
+            viewName === scope ||
+            (viewName === control && hasTabExclusion) ||
+            native.UIManager.hasViewManagerConfig(viewName),
           getViewManagerConfig: (viewName: string) =>
             viewName === scope
               ? {
                   NativeProps:
-                    process.env.RNBASE_SLIDER_KEY_MANAGER === "legacy"
+                    manager === "legacy"
                       ? { menuBindings: "Array" }
-                      : { menuBindings: "Array", sliderThumb: "boolean" },
+                      : {
+                          menuBindings: "Array",
+                          sliderThumb: "boolean",
+                          skipKeyboardTab: "boolean",
+                        },
                 }
               : native.UIManager.getViewManagerConfig(viewName),
         };
@@ -40,11 +60,15 @@ jest.mock("react-native", () => {
                 sliderThumb,
                 ...props
               }: import("react-native").ViewProps & { inputTag: number; sliderThumb: boolean }) =>
-                react.createElement(native.View, {
+                react.createElement(Scope, {
                   ...props,
+                  inputTag,
+                  sliderThumb,
                   testID: sliderThumb ? `slider-keys-${inputTag}` : "other-key-scope",
                 })
-            : native.requireNativeComponent(viewName);
+            : viewName === control
+              ? Control
+              : native.requireNativeComponent(viewName);
       }
       return Reflect.get(target, name, receiver);
     },
@@ -52,6 +76,9 @@ jest.mock("react-native", () => {
 });
 
 export const fabric = createFabricHarness({ viewFocus: true });
+export const sliderTabExclusion = !["legacy", "stock"].includes(
+  process.env.RNBASE_SLIDER_KEY_MANAGER ?? "",
+);
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );

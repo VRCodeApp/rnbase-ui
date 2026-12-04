@@ -118,9 +118,28 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   static boolean skipsKeyboardTab(View target) {
+    return skipsKeyboardTab(target, false);
+  }
+
+  static boolean skipsSliderTab(View target) {
+    return skipsKeyboardTab(target, true);
+  }
+
+  private static boolean skipsKeyboardTab(View target, boolean sliderThumb) {
     View root = target.getRootView();
     for (RnbaseHardwareKeyScope registration : excludedFromTab) {
-      if (registration.inputTag == target.getId() && registration.getRootView() == root) return true;
+      if (registration.sliderThumb == sliderThumb && registration.inputTag == target.getId()
+          && registration.getRootView() == root) return true;
+    }
+    return false;
+  }
+
+  static boolean hasSliderTabExclusion(View container) {
+    View root = container.getRootView();
+    for (RnbaseHardwareKeyScope registration : excludedFromTab) {
+      if (registration.sliderThumb && registration.inputTag > 0
+          && registration.getRootView() == root
+          && container.findViewById(registration.inputTag) != null) return true;
     }
     return false;
   }

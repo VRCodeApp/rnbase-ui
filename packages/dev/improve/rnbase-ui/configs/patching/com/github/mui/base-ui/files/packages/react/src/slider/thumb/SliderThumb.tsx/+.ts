@@ -24,6 +24,8 @@ import { useLabelableId } from "../../internals/labelable-provider/useLabelableI
 
 import { useNativeSliderThumbKeyboard } from "../../internals/NativeHardwareKeyScope.native";
 
+import { hasNativeSliderControl } from "../../rn-host";
+
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";`,
       );
       module.remove("import from ../../internals/types", "import from ../../merge-props");
@@ -363,6 +365,7 @@ const state: SliderThumbState = {
           `const keyboardRegistration = useNativeSliderThumbKeyboard(
     view,
     !disabled && value != null,
+    hasNativeSliderControl && elementProps.tabIndex != null && elementProps.tabIndex < 0,
   );
 
 const element = useRenderElement("div", componentProps, {

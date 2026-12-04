@@ -1,7 +1,6 @@
 package com.rnbaseui.keyboard;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -12,10 +11,13 @@ import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import com.facebook.react.bridge.BridgeReactContext;
+import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ReactStylesDiffMap;
@@ -43,7 +45,6 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
     SliderHardwareKeyTest.EventBridge.class, AndroidMenuTabBridgeTest.MapFactory.class,
 })
 public class SliderKeyReplayTest {
-  private static final String REGISTRATION = "slider-keys-";
   private static final Map<String, Integer> KEYS = Map.of(
       "ArrowLeft", KeyEvent.KEYCODE_DPAD_LEFT, "ArrowRight", KeyEvent.KEYCODE_DPAD_RIGHT,
       "ArrowUp", KeyEvent.KEYCODE_DPAD_UP, "ArrowDown", KeyEvent.KEYCODE_DPAD_DOWN,
@@ -52,8 +53,10 @@ public class SliderKeyReplayTest {
       "Tab", KeyEvent.KEYCODE_TAB, "Enter", KeyEvent.KEYCODE_ENTER);
 
   private ReactViewManager views;
+  private ReactViewManager controls;
   private RnbaseHardwareKeyScopeManager scopes;
   private final Map<String, View> named = new HashMap<>();
+  private final Map<Integer, JSONObject> appliedProps = new HashMap<>();
 
   @Test public void replaysMountedSliderCases() throws Exception {
     String directory = System.getProperty("rnbase.sliderKeyExchange");
@@ -66,6 +69,9 @@ public class SliderKeyReplayTest {
     assertTrue("Missing Fabric case plans", !plans.isEmpty());
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
         ReactNativeFeatureFlagsLocalAccessor::new);
+    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+      @Override public boolean enableImperativeFocus() { return true; }
+    });
     views = new ReactViewManager();
     scopes = new RnbaseHardwareKeyScopeManager();
     SliderHardwareKeyTest.EventBridge.available = true;
@@ -81,23 +87,38 @@ public class SliderKeyReplayTest {
 
   private JSONArray replay(JSONObject fixture) throws Exception {
     named.clear();
+    appliedProps.clear();
     var results = new JSONArray();
     try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
       Activity activity = controller.get();
+      var decor = activity.getWindow().getDecorView();
+      Object window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
+      if (fixture.isNull("initialFocus")) {
+        ReflectionHelpers.callInstanceMethod(window, "ensureTouchModeLocally",
+            ClassParameter.from(boolean.class, true));
+      }
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
       var app = new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(app, activity, "SliderReplay", 1);
-      var root = mount(context, fixture.getJSONObject("tree"));
+      // Resolve the manager from the packed package so the same fixture can mount
+      // the original archive as well as a build with the control manager.
+      controls = new RnbaseHardwareKeyboardPackage().createViewManagers(app)
+          .stream().filter(manager -> manager.getName().equals("RnbaseSliderControl"))
+          .map(ReactViewManager.class::cast).findFirst().orElse(null);
+      var root = commit(context, fixture.getJSONObject("tree"), null);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       layout(root, 0);
       shadowOf(Looper.getMainLooper()).idle();
-      assertTrue("Initial outside focus", named.get("before").requestFocusFromTouch());
-      var decor = activity.getWindow().getDecorView();
-      Object window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
+      if (fixture.isNull("initialFocus")) {
+        assertEquals("No initial input focus", null, decor.findFocus());
+      } else {
+        assertTrue("Initial outside focus",
+            named.get(fixture.getString("initialFocus")).requestFocusFromTouch());
+      }
       var actions = fixture.getJSONArray("actions");
       for (int i = 0; i < actions.length(); i++) {
         var action = actions.getJSONObject(i);
@@ -105,10 +126,10 @@ public class SliderKeyReplayTest {
         var events = SliderHardwareKeyTest.EventBridge.events;
         events.clear();
         String kind = action.getString("kind");
-        String target = action.getString("target");
+        String target = action.isNull("target") ? null : action.getString("target");
         switch (kind) {
           case "focus":
-            assertTrue(fixture.getString("title"), named.get(target).requestFocusFromTouch());
+            views.receiveCommand((ReactViewGroup) named.get(target), "focus", null);
             break;
           case "tab":
             press(window, "Tab", action.optBoolean("shiftKey"));
@@ -116,6 +137,25 @@ public class SliderKeyReplayTest {
           case "key":
             assertEquals(fixture.getString("title"), target, before);
             press(window, action.getString("key"), action.optBoolean("shiftKey"));
+            break;
+          case "adjust":
+            var thumb = named.get(target);
+            var info = thumb.createAccessibilityNodeInfo();
+            assertEquals("android.widget.SeekBar", info.getClassName().toString());
+            assertEquals(action.getInt("value"), info.getRangeInfo().getCurrent(), 0);
+            int id = switch (action.getString("actionName")) {
+              case "increment" -> AccessibilityNodeInfo.ACTION_SCROLL_FORWARD;
+              case "decrement" -> AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD;
+              default -> throw new AssertionError(action);
+            };
+            thumb.performAccessibilityAction(id, null);
+            target = before;
+            break;
+          case "render":
+            named.clear();
+            assertEquals(root, commit(context, action.getJSONObject("tree"), root));
+            layout(root, 0);
+            shadowOf(Looper.getMainLooper()).idle();
             break;
           default:
             throw new AssertionError(action);
@@ -130,8 +170,9 @@ public class SliderKeyReplayTest {
               .put("tag", event.getViewTag())
               .put("payload", data == null ? new JSONObject() : new JSONObject(data.toHashMap())));
         }
-        results.put(new JSONObject().put("action", action).put("before", before)
-            .put("after", after).put("events", serialized));
+        results.put(new JSONObject().put("action", action)
+            .put("before", before == null ? JSONObject.NULL : before)
+            .put("after", after == null ? JSONObject.NULL : after).put("events", serialized));
       }
     }
     return results;
@@ -139,24 +180,71 @@ public class SliderKeyReplayTest {
 
   private String focused(View decor) {
     View focus = decor.findFocus();
-    assertNotNull("Native input focus", focus);
+    if (focus == null) return null;
     return named.entrySet().stream().filter(entry -> entry.getValue() == focus)
         .map(Map.Entry::getKey).findFirst().orElseThrow();
   }
 
-  private ReactViewGroup mount(ThemedReactContext context, JSONObject node) throws Exception {
+  private ReactViewGroup commit(ThemedReactContext context, JSONObject node, ReactViewGroup host)
+      throws Exception {
     var props = node.getJSONObject("props");
-    String name = props.optString("testID");
-    if (name.startsWith(REGISTRATION)) {
-      var scope = (ReactViewGroup) scopes.createViewInstance(context);
-      scope.setId(node.getInt("tag"));
-      scopes.updateProperties(scope, new ReactStylesDiffMap(JavaOnlyMap.of(
-          "inputTag", Integer.parseInt(name.substring(REGISTRATION.length())), "sliderThumb", true)));
-      scope.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-      return scope;
+    int tag = node.getInt("tag");
+    String component = node.getString("name");
+    if (component.equals("RnbaseHardwareKeyScope")) {
+      if (host == null) {
+        host = (ReactViewGroup) scopes.createViewInstance(context);
+        host.setId(tag);
+        host.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+      }
+      if (changed(tag, props)) {
+        var registration = JavaOnlyMap.of("inputTag", props.getInt("inputTag"),
+            "sliderThumb", props.getBoolean("sliderThumb"));
+        if (scopes.getNativeProps().containsKey("skipKeyboardTab")) {
+          registration.putBoolean("skipKeyboardTab", props.optBoolean("skipKeyboardTab"));
+        }
+        scopes.updateProperties(host, new ReactStylesDiffMap(registration));
+      }
+      return host;
     }
-    var host = views.createViewInstance(context);
-    host.setId(node.getInt("tag"));
+    ReactViewManager manager = switch (component) {
+      case "RCTView" -> views;
+      case "RnbaseSliderControl" -> controls;
+      default -> throw new AssertionError(component);
+    };
+    assertTrue("Missing manager for " + component, manager != null);
+    if (host == null) {
+      host = manager.createViewInstance(context);
+      host.setId(tag);
+    }
+    if (changed(tag, props)) updateHost(manager, host, props);
+    String name = props.optString("testID");
+    if (!name.isEmpty()) named.put(name, host);
+    var children = node.getJSONArray("children");
+    for (int i = host.getChildCount() - 1; i >= 0; i--) {
+      int childTag = host.getChildAt(i).getId();
+      boolean present = false;
+      for (int j = 0; j < children.length(); j++) {
+        if (children.getJSONObject(j).getInt("tag") == childTag) present = true;
+      }
+      if (!present) host.removeViewAt(i);
+    }
+    for (int i = 0; i < children.length(); i++) {
+      var childNode = children.getJSONObject(i);
+      var current = (ReactViewGroup) host.getChildAt(i);
+      if (current != null) assertEquals("Existing Fabric child", childNode.getInt("tag"), current.getId());
+      var child = commit(context, childNode, current);
+      if (current == null) host.addView(child, i);
+    }
+    return host;
+  }
+
+  private boolean changed(int tag, JSONObject props) {
+    var previous = appliedProps.put(tag, props);
+    return previous == null || !previous.toString().equals(props.toString());
+  }
+
+  private static void updateHost(ReactViewManager manager, ReactViewGroup host, JSONObject props)
+      throws Exception {
     var update = JavaOnlyMap.of("focusable", props.optBoolean("focusable"),
         "accessible", props.optBoolean("accessible"));
     if (props.has("accessibilityRole")) {
@@ -166,6 +254,14 @@ public class SliderKeyReplayTest {
       update.putMap("accessibilityState", JavaOnlyMap.of("disabled",
           props.getJSONObject("accessibilityState").optBoolean("disabled")));
     }
+    var actions = props.optJSONArray("accessibilityActions");
+    if (actions != null) {
+      var nativeActions = new JavaOnlyArray();
+      for (int i = 0; i < actions.length(); i++) {
+        nativeActions.pushMap(JavaOnlyMap.of("name", actions.getJSONObject(i).getString("name")));
+      }
+      update.putArray("accessibilityActions", nativeActions);
+    }
     var value = props.optJSONObject("accessibilityValue");
     if (value != null) {
       var range = new JavaOnlyMap();
@@ -174,13 +270,7 @@ public class SliderKeyReplayTest {
       }
       update.putMap("accessibilityValue", range);
     }
-    views.updateProperties(host, new ReactStylesDiffMap(update));
-    if (!name.isEmpty()) named.put(name, host);
-    var children = node.getJSONArray("children");
-    for (int i = 0; i < children.length(); i++) {
-      host.addView(mount(context, children.getJSONObject(i)));
-    }
-    return host;
+    manager.updateProperties(host, new ReactStylesDiffMap(update));
   }
 
   // Give stock FocusFinder deterministic visible siblings for the committed Fabric tree.

@@ -19,6 +19,7 @@ public final class RnbaseHardwareKeyboardPackage implements ReactPackage {
     return Arrays.asList(
         new RnbaseHardwareKeyScopeManager(), new RnbaseDisabledFocusManager(),
         new RnbaseNumberFieldWheelManager(), new RnbaseNumberFieldAutofillManager(),
-        new RnbaseRadioGroupManager(), new RnbaseScrollAreaWheelManager(), new RnbaseSelectAutofillManager());
+        new RnbaseRadioGroupManager(), new RnbaseSliderControlManager(),
+        new RnbaseScrollAreaWheelManager(), new RnbaseSelectAutofillManager());
   }
 }

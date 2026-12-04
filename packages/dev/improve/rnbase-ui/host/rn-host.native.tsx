@@ -466,6 +466,13 @@ export const nativeHardwareScopeProps = NativeHardwareScopeView
 export const hasNativeCompositeEndpointKeys =
   nativeHardwareScopeProps?.compositeEndpointTags != null;
 
+const sliderControlName = "RnbaseSliderControl";
+const SliderControlView =
+  Platform.OS === "android" && UIManager.hasViewManagerConfig?.(sliderControlName)
+    ? requireNativeComponent<ViewProps>(sliderControlName)
+    : null;
+export const hasNativeSliderControl = SliderControlView !== null;
+
 const scrollAreaWheelName = "RnbaseScrollAreaWheel";
 const ScrollAreaWheel =
   Platform.OS === "android" &&
@@ -591,6 +598,11 @@ function renderNativeHost(
   let viewComponent = component;
   if (tag === "rn-radio-group" && component === View && RadioGroupView) {
     viewComponent = RadioGroupView;
+  }
+  if (tag === "rn-slider-control" && component === View && SliderControlView) {
+    viewComponent = SliderControlView;
+    // The control participates in focus search even with layout-only props.
+    nativeProps.collapsable = false;
   }
   if (tag === "rn-scroll-area-wheel") {
     if (component === View && ScrollAreaWheel) {

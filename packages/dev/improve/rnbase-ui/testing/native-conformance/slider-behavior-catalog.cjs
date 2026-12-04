@@ -503,7 +503,7 @@ const behaviorResiduals = [
   ...residual(
     thumbPath,
     [skipsTab],
-    "Packed Fabric supplies focusable=false. The mounted Android 35 View still receives Tab focus because the stock React Native manager also makes accessible Views focusable. The original Tab exclusion is open on Android.",
+    "The packed Android 35 default Slider.Control leaves input focus empty after Tab in the original sole-thumb fixture. The public adjustable View still reports focusable=false in Fabric and accepts explicit focus on Android. The older stock bridge focuses the same thumb on Tab. The HTML range input, custom Control hosts, installed Android transport, and iOS traversal remain outside this replay.",
   ),
   ...residual(
     thumbPath,
@@ -626,6 +626,9 @@ const behaviorResiduals = [
 const nativeContracts = {
   [keyboardFixture]: {
     "Android Slider keyboard ownership › skips a disabled range thumb and leaves the outside View's PageUp outside": 1,
+    "<Slider.Thumb /> › Android sequential focus controls › reaches the ordinary sole thumb when Tab starts with no input focus": 1,
+    "<Slider.Thumb /> › Android sequential focus controls › skips only the opted-out thumb and preserves its explicit focus and adjustment": 1,
+    "<Slider.Thumb /> › Android sequential focus controls › updates exclusion in place and removes it when the thumb unmounts": 1,
   },
   "slider-hardware-key.native.test.tsx": {
     "uses the same host, callbacks and event identity with or without the Slider manager prop": 1,

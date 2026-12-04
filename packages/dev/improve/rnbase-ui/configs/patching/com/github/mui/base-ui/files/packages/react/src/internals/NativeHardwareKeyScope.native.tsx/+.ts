@@ -471,6 +471,7 @@ const buttonActivationKeys: readonly NativeHardwareKey[] = ["Enter", " "];
 export function useNativeSliderThumbKeyboard(
   targetRef: React.RefObject<HTMLElement | null>,
   enabled: boolean,
+  excludeFromTab: boolean,
 ) {
   const [tag, setTag] = React.useState<number | null>(null);
   const active = hasNativeSliderThumb && enabled;
@@ -482,6 +483,7 @@ export function useNativeSliderThumbKeyboard(
     <HardwareScope
       inputTag={tag}
       sliderThumb
+      skipKeyboardTab={(hasNativeKeyboardTabExclusion && excludeFromTab) || undefined}
       keyBindings={none}
       style={styles.registration}
       pointerEvents="none"

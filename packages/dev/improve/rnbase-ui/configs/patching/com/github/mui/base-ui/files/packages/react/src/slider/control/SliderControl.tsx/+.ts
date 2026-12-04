@@ -34,6 +34,8 @@ import { clamp } from "@base-ui/utils/clamp";`,
 
 import { useDirection } from "../../internals/direction-context/DirectionContext";
 
+import { hasNativeSliderControl } from "../../rn-host";
+
 import { useFieldRootContext } from "../../internals/field-root-context/FieldRootContext";`,
       );
       module.remove(
@@ -483,7 +485,7 @@ const props: React.ComponentProps<typeof View> = {
         );
         body.replace(
           "return",
-          `return useRenderElement("div", componentProps, {
+          `return useRenderElement(hasNativeSliderControl ? "rn-slider-control" as "div" : "div", componentProps, {
     ref: [forwardedRef, view, root.registerFieldControlRef],
     state: root.state,
     props: [props, elementProps],

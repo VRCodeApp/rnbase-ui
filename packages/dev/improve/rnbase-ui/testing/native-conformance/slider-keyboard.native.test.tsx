@@ -1,8 +1,16 @@
 import * as React from "react";
 import type { Slider as SliderTypes } from "@rnbase-ui/react/slider";
 import type { FabricHost } from "@-/dev.improve.rnbase-ui.testing.native";
-import { fabric } from "#slider-keyboard-fabric";
-import { mount, focusThumb, tabTo, keyDown, expectValue } from "#slider-keyboard-replay";
+import { fabric, sliderTabExclusion } from "#slider-keyboard-fabric";
+import {
+  adjustThumb,
+  expectValue,
+  focusThumb,
+  keyDown,
+  mount,
+  tabTo,
+  updateSlider,
+} from "#slider-keyboard-replay";
 
 const { View } = require("react-native") as typeof import("react-native");
 const { Slider } = require("@rnbase-ui/react/slider") as typeof import("@rnbase-ui/react/slider");
@@ -299,18 +307,140 @@ describe("<Slider.Root />", () => {
 describe("<Slider.Thumb />", () => {
   describe("prop: tabIndex", () => {
     it("can be removed from the tab sequence", async () => {
+      const focus = jest.fn();
+      await mount(
+        <Slider.Root defaultValue={50}>
+          <Slider.Control testID="control">
+            <Slider.Thumb tabIndex={-1} testID="first" onFocus={focus} />
+          </Slider.Control>
+        </Slider.Root>,
+        { neighbors: false },
+      );
+      const host = fabric.find(1, "first")!;
+      expect(host.name).toBe("RCTView");
+      expect(host.props).toMatchObject({
+        accessible: true,
+        focusable: false,
+        accessibilityRole: "adjustable",
+      });
+      expect(fabric.find(1, "control")?.name).toBe(
+        sliderTabExclusion ? "RnbaseSliderControl" : "RCTView",
+      );
+      expect(focus).not.toHaveBeenCalled();
+      await tabTo(sliderTabExclusion ? null : "first");
+      expect(focus).toHaveBeenCalledTimes(sliderTabExclusion ? 0 : 1);
+    });
+  });
+
+  describe("Android sequential focus controls", () => {
+    it("reaches the ordinary sole thumb when Tab starts with no input focus", async () => {
       await mount(
         <Slider.Root defaultValue={50}>
           <Slider.Control>
-            <Slider.Thumb tabIndex={-1} testID="first" />
+            <Slider.Thumb testID="first" />
           </Slider.Control>
         </Slider.Root>,
+        { neighbors: false },
       );
-      expect(fabric.find(1, "first")?.props).toMatchObject({ focusable: false });
-      // The stock Android manager makes this accessible View focusable despite
-      // the Fabric opt-out. Preserve the actual destination as a counterexample.
       await tabTo("first");
+    });
+
+    it("skips only the opted-out thumb and preserves its explicit focus and adjustment", async () => {
+      const thumb = React.createRef<FabricHost>();
+      const focus = jest.fn();
+      const tree = (
+        <Slider.Root defaultValue={[40, 70]}>
+          <Slider.Control>
+            <Slider.Track>
+              <Slider.Thumb tabIndex={-1} inputRef={thumb} testID="first" onFocus={focus} />
+              <Slider.Thumb testID="second" />
+            </Slider.Track>
+            <View focusable testID="help" />
+          </Slider.Control>
+        </Slider.Root>
+      );
+      await mount(tree);
+      const host = fabric.find(1, "first")!;
+      expect(host.name).toBe("RCTView");
+      const registration = fabric.find(1, `slider-keys-${host.tag}`);
+      if (sliderTabExclusion) {
+        expect(registration?.props).toMatchObject({
+          inputTag: host.tag,
+          sliderThumb: true,
+          skipKeyboardTab: true,
+        });
+      } else {
+        expect(registration?.props).not.toEqual(expect.objectContaining({ skipKeyboardTab: true }));
+      }
+      if (!sliderTabExclusion) await tabTo("first");
+      await tabTo("second");
+      await tabTo("help");
       await tabTo("after");
+      await tabTo("help", true);
+      await tabTo("second", true);
+      if (!sliderTabExclusion) await tabTo("first", true);
+      await tabTo("before", true);
+      focus.mockClear();
+
+      expect(thumb.current).not.toBeNull();
+      thumb.current!.focus();
+      expect(fabric.dispatchCommand).toHaveBeenLastCalledWith(
+        expect.objectContaining({ name: "RCTView", tag: host.tag }),
+        "focus",
+        [],
+      );
+      await focusThumb("first");
+      expect(focus).toHaveBeenCalledTimes(1);
+      expect(focus.mock.calls[0]?.[0].target).toBe(thumb.current);
+      await adjustThumb("first", "increment", 40);
+      expectValue("first", 41);
+      await updateSlider(tree);
+      await adjustThumb("first", "decrement", 41);
+      expectValue("first", 40);
+      await tabTo("second");
+      await focusThumb("first");
+      await tabTo("before", true);
+    });
+
+    it("updates exclusion in place and removes it when the thumb unmounts", async () => {
+      function slider(tabIndex?: number, show = true) {
+        return (
+          <Slider.Root defaultValue={[40, 70]}>
+            <Slider.Control>
+              {show && <Slider.Thumb index={0} tabIndex={tabIndex} testID="first" />}
+              <Slider.Thumb index={1} testID="second" />
+            </Slider.Control>
+          </Slider.Root>
+        );
+      }
+
+      await mount(slider(-1));
+      const tag = fabric.find(1, "first")!.tag;
+      const scope = `slider-keys-${tag}`;
+      if (!sliderTabExclusion) await tabTo("first");
+      await tabTo("second");
+      if (!sliderTabExclusion) await tabTo("first", true);
+      await tabTo("before", true);
+
+      await updateSlider(slider(0));
+      expect(fabric.find(1, "first")?.tag).toBe(tag);
+      expect(fabric.find(1, scope)?.props).not.toEqual(
+        expect.objectContaining({ skipKeyboardTab: true }),
+      );
+      await tabTo("first");
+      await updateSlider(slider(-1));
+      expect(fabric.find(1, "first")?.tag).toBe(tag);
+      await tabTo("second");
+      if (!sliderTabExclusion) await tabTo("first", true);
+      await tabTo("before", true);
+
+      await updateSlider(slider(-1, false));
+      expect(fabric.find(1, "first")).toBeUndefined();
+      expect(fabric.find(1, scope)).toBeUndefined();
+      await tabTo("second");
+      await tabTo("after");
+      await tabTo("second", true);
+      await tabTo("before", true);
     });
   });
 

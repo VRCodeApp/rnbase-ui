@@ -18,13 +18,16 @@ type HostProps = Pick<
   | "focusable"
   | "accessible"
   | "accessibilityRole"
+  | "accessibilityActions"
   | "accessibilityState"
   | "accessibilityValue"
->;
-type Tree = { tag: number; props: HostProps; children: Tree[] };
+> & { inputTag?: number; sliderThumb?: boolean; skipKeyboardTab?: boolean };
+type Tree = { name: string; tag: number; props: HostProps; children: Tree[] };
 type Action =
   | { kind: "focus"; target: string }
-  | { kind: "tab"; target: string; shiftKey: boolean }
+  | { kind: "tab"; target: string | null; shiftKey: boolean }
+  | { kind: "adjust"; target: string; actionName: "increment" | "decrement"; value: number }
+  | { kind: "render"; target: string | null; tree: Tree }
   | {
       kind: "key";
       target: string;
@@ -43,56 +46,71 @@ type KeyPayload = {
 };
 type Trial = {
   action: Action;
-  before: string;
-  after: string;
-  events: { tag: number; type: string; payload: KeyPayload }[];
+  before: string | null;
+  after: string | null;
+  events: { tag: number; type: string; payload: KeyPayload | { actionName: string } }[];
 };
 
-let plan: { title: string; tree: Tree; actions: Action[] } | undefined;
+let plan: { title: string; tree: Tree; initialFocus: string | null; actions: Action[] } | undefined;
 let path: string;
 let trials: Trial[] | undefined;
-let focused: string;
+let focused: string | null;
+let hasNeighbors: boolean;
 
 function readTree(host: Host): Tree {
-  expect(host.name).toBe("RCTView");
+  expect(["RCTView", "RnbaseSliderControl", "RnbaseHardwareKeyScope"]).toContain(host.name);
   const {
     testID,
     focusable,
     accessible,
     accessibilityRole,
+    accessibilityActions,
     accessibilityState,
     accessibilityValue,
-  } = host.props as ViewProps;
+    inputTag,
+    sliderThumb,
+    skipKeyboardTab,
+  } = host.props as HostProps;
   return {
+    name: host.name,
     tag: host.tag,
     props: {
       testID,
       focusable,
       accessible,
       accessibilityRole,
+      accessibilityActions,
       accessibilityState,
       accessibilityValue,
+      inputTag,
+      sliderThumb,
+      skipKeyboardTab,
     },
     children: host.children.map(readTree),
   };
 }
 
-export async function mount(tree: React.ReactNode) {
+async function render(tree: React.ReactNode) {
   await React.act(async () =>
     fabric.renderer.render(
       <View testID="surface">
-        <View testID="before" focusable />
+        {hasNeighbors && <View testID="before" focusable />}
         {tree}
-        <View testID="after" focusable />
+        {hasNeighbors && <View testID="after" focusable />}
       </View>,
       surface,
       null,
       true,
     ),
   );
-  focused = "before";
+}
+
+export async function mount(tree: React.ReactNode, { neighbors = true } = {}) {
+  hasNeighbors = neighbors;
+  await render(tree);
+  focused = hasNeighbors ? "before" : null;
   const title = expect.getState().currentTestName!;
-  plan = { title, tree: readTree(find("surface")), actions: [] };
+  plan = { title, tree: readTree(find("surface")), initialFocus: focused, actions: [] };
   if (directory) {
     path = join(directory, createHash("sha256").update(title).digest("hex").slice(0, 20));
     if (verify) {
@@ -111,6 +129,7 @@ afterEach(async () => {
   } finally {
     await React.act(async () => fabric.renderer.stopSurface(surface));
     fabric.reset();
+    fabric.dispatchCommand.mockClear();
     plan = undefined;
     trials = undefined;
   }
@@ -121,7 +140,7 @@ function observe(action: Action) {
   plan!.actions.push(action);
   if (verify) {
     expect(trial).toBeDefined();
-    expect(trial?.action).toEqual(action);
+    expect(trial?.action).toEqual(JSON.parse(JSON.stringify(action)));
     expect(trial?.before).toBe(focused);
   }
   return trial;
@@ -135,17 +154,54 @@ async function moveFocus(action: Extract<Action, { kind: "tab" | "focus" }>) {
   }
   const next = trial?.after ?? action.target;
   if (next === focused) return;
-  await fabric.dispatch(surface, focused, "topBlur", { relatedTarget: find(next).tag });
-  await fabric.dispatch(surface, next, "topFocus", { relatedTarget: find(focused).tag });
+  if (focused) {
+    await fabric.dispatch(surface, focused, "topBlur", { relatedTarget: next && find(next).tag });
+  }
+  if (next) {
+    await fabric.dispatch(surface, next, "topFocus", {
+      relatedTarget: focused && find(focused).tag,
+    });
+  }
   focused = next;
 }
 
-export function tabTo(target: string, shiftKey = false) {
+export function tabTo(target: string | null, shiftKey = false) {
   return moveFocus({ kind: "tab", target, shiftKey });
 }
 
 export function focusThumb(target: string) {
   return moveFocus({ kind: "focus", target });
+}
+
+export async function updateSlider(tree: React.ReactNode) {
+  await render(tree);
+  const trial = observe({ kind: "render", target: focused, tree: readTree(find("surface")) });
+  if (trial) {
+    expect(trial.events).toEqual([]);
+    expect(trial.after).toBe(focused);
+  }
+}
+
+export async function adjustThumb(
+  target: string,
+  actionName: "increment" | "decrement",
+  value: number,
+) {
+  const trial = observe({ kind: "adjust", target, actionName, value });
+  if (trial) {
+    expect(trial.after).toBe(focused);
+    expect(trial.events).toEqual([
+      { tag: find(target).tag, type: "topAccessibilityAction", payload: { actionName } },
+    ]);
+  }
+  await fabric.dispatch(
+    surface,
+    target,
+    "topAccessibilityAction",
+    trial?.events[0]?.payload ?? {
+      actionName,
+    },
+  );
 }
 
 export async function keyDown(
