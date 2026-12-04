@@ -239,12 +239,13 @@ describe("<Slider.Control />", () => {
     }
 
     it.each(["mouse", "pen"])(
-      "ends a cancelled %s drag after disabling and re-enabling during a touch drag",
+      "commits responder cancellation for a %s fallback after disable and re-enable",
       async (pointerType) => cancelPointerDrag(pointerType, true),
     );
 
-    it.each(["mouse", "pen"])("commits and ends a %s drag on pointercancel", async (pointerType) =>
-      cancelPointerDrag(pointerType, false),
+    it.each(["mouse", "pen"])(
+      "commits responder cancellation for a %s fallback without pointer coordinates",
+      async (pointerType) => cancelPointerDrag(pointerType, false),
     );
 
     it("keeps a touch drag going after pointercancel and commits and ends it on touchcancel", async () => {

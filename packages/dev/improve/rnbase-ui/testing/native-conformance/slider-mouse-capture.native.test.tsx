@@ -75,12 +75,13 @@ async function mount({
     control: expect.objectContaining({ tag: fabric.find(surface, "control")?.tag }),
     changes: () => onValueChange.mock.calls.map(([value]) => value),
     commits: () => onValueCommitted.mock.calls.map(([value]) => value),
+    onValueCommitted,
     setDisabled: (disabled: boolean) => render({ ...rootProps, disabled }),
     unmount: () => React.act(async () => fabric.renderer.stopSurface(surface)),
   };
 }
 
-function mouse(type: string, x: number, buttons: number, props?: object, target = "control") {
+function pointer(type: string, x: number, buttons: number, props?: object, target = "control") {
   return fabric.dispatch(surface, target, type, {
     pointerId: 7,
     pointerType: "mouse",
@@ -119,15 +120,15 @@ function responder(type: string, x: number, identifier: number, timestamp: numbe
 describe("<Slider.Root /> › events", () => {
   it("should hedge against a dropped mouseup event", async () => {
     const slider = await mount({ rootProps: { value: 0 } });
-    await mouse("topPointerDown", 1, 1);
+    await pointer("topPointerDown", 1, 1);
     expect(slider.changes()).toEqual([1]);
-    await mouse("topPointerMove", 10, 1);
+    await pointer("topPointerMove", 10, 1);
     expect(slider.changes()).toEqual([1, 10]);
-    await mouse("topPointerMove", 11, 0);
+    await pointer("topPointerMove", 11, 0);
     expect(slider.changes()).toEqual([1, 10]);
     expect(slider.commits()).toEqual([10]);
-    await mouse("topPointerMove", 12, 1);
-    await mouse("topPointerUp", 12, 0);
+    await pointer("topPointerMove", 12, 1);
+    await pointer("topPointerUp", 12, 0);
     expect(slider.changes()).toEqual([1, 10]);
     expect(slider.commits()).toEqual([10]);
   });
@@ -136,9 +137,9 @@ describe("<Slider.Root /> › events", () => {
 describe("<Slider.Control />", () => {
   it("releases pointer capture when the interaction ends", async () => {
     const slider = await mount();
-    await mouse("topPointerDown", 40, 1);
+    await pointer("topPointerDown", 40, 1);
     expect(pointerCapture.release).not.toHaveBeenCalled();
-    await mouse("topPointerUp", 40, 0);
+    await pointer("topPointerUp", 40, 0);
     expect(pointerCapture.release).toHaveBeenCalledWith(slider.control, 7);
     expect(pointerCapture.release).toHaveBeenCalledTimes(1);
     expect(pointerCapture.set).toHaveBeenCalledWith(slider.control, 7);
@@ -146,21 +147,67 @@ describe("<Slider.Control />", () => {
   });
 });
 
-describe("Slider native mouse ownership", () => {
+describe("<Slider.Control /> › cancelled gestures", () => {
+  async function cancelPointerDrag(pointerType: string, disableDuringTouch: boolean) {
+    const slider = await mount({
+      controlProps: {
+        render: (props, state) => (
+          <View {...props} accessibilityHint={state.dragging ? "dragging" : "idle"} />
+        ),
+      },
+    });
+    const controlProps = () => fabric.find(surface, "control")?.props;
+    if (disableDuringTouch) {
+      await pointer("topPointerDown", 40, 1, { pointerId: 1, pointerType: "touch" });
+      await responder("topTouchStart", 40, 1, 100);
+      await slider.setDisabled(true);
+      await responder("topTouchCancel", 40, 1, 110);
+      expect(slider.commits()).toEqual([]);
+      await slider.setDisabled(false);
+    }
+
+    await pointer("topPointerDown", disableDuringTouch ? 50 : 40, 1, { pointerType });
+    await pointer("topPointerMove", 70, 1, { pointerType });
+    expect(controlProps()).toMatchObject({ accessibilityHint: "dragging" });
+    await pointer("topPointerCancel", 70, 0, { pointerType });
+    expect(slider.commits()).toEqual([70]);
+    expect(slider.onValueCommitted).toHaveBeenCalledWith(
+      70,
+      expect.objectContaining({ reason: "drag" }),
+    );
+    expect(controlProps()).toMatchObject({ accessibilityHint: "idle" });
+    const changes = slider.changes();
+    if (!disableDuringTouch) await pointer("topPointerDown", 90, 1, { pointerType }, "outside");
+    await pointer("topPointerMove", 90, 1, { pointerType }, "outside");
+    await pointer("topPointerUp", 90, 0, { pointerType }, "outside");
+    expect(slider.changes()).toEqual(changes);
+    expect(slider.commits()).toEqual([70]);
+  }
+
+  it.each(["mouse", "pen"])(
+    "ends a cancelled %s drag after disabling and re-enabling during a touch drag",
+    (pointerType) => cancelPointerDrag(pointerType, true),
+  );
+  it.each(["mouse", "pen"])("commits and ends a %s drag on pointercancel", (pointerType) =>
+    cancelPointerDrag(pointerType, false),
+  );
+});
+
+describe("Slider native pointer ownership", () => {
   it("ignores other pointers and events delivered outside the control", async () => {
     const slider = await mount();
-    await mouse("topPointerDown", 40, 1, { offsetX: 0 }, "thumb");
-    await mouse("topPointerDown", 90, 1, { pointerId: 8 });
-    await mouse("topPointerMove", 90, 1, { pointerId: 8 });
-    await mouse("topPointerUp", 90, 0, { pointerId: 8 });
-    await mouse("topPointerCancel", 90, 0, { pointerType: "pen" });
-    await mouse("topPointerUp", 90, 0, {}, "outside");
+    await pointer("topPointerDown", 40, 1, { offsetX: 0 }, "thumb");
+    await pointer("topPointerDown", 90, 1, { pointerId: 8 });
+    await pointer("topPointerMove", 90, 1, { pointerId: 8 });
+    await pointer("topPointerUp", 90, 0, { pointerId: 8 });
+    await pointer("topPointerCancel", 90, 0, { pointerType: "pen" });
+    await pointer("topPointerUp", 90, 0, {}, "outside");
     expect(slider.changes()).toEqual([40]);
     expect(slider.commits()).toEqual([]);
     expect(pointerCapture.set).toHaveBeenCalledTimes(1);
     expect(pointerCapture.release).not.toHaveBeenCalled();
-    await mouse("topPointerMove", 60, 1);
-    await mouse("topPointerUp", 60, 0);
+    await pointer("topPointerMove", 60, 1);
+    await pointer("topPointerUp", 60, 0);
     expect(slider.changes()).toEqual([40, 60]);
     expect(slider.commits()).toEqual([60]);
     expect(pointerCapture.release).toHaveBeenCalledTimes(1);
@@ -175,7 +222,7 @@ describe("Slider native mouse ownership", () => {
     "commits once with compatibility events arriving %s",
     async (_, pointerFirst, id, timestamp) => {
       const slider = await mount();
-      const mouseDown = () => mouse("topPointerDown", 40, 1, { timestamp });
+      const mouseDown = () => pointer("topPointerDown", 40, 1, { timestamp });
       const touchStart = () => responder("topTouchStart", 40, id, 100);
       await (pointerFirst ? mouseDown() : touchStart());
       expect(slider.changes()).toEqual([40]);
@@ -185,10 +232,10 @@ describe("Slider native mouse ownership", () => {
       expect(slider.changes()).toEqual([40]);
       await responder("topTouchMove", 60, id, 110);
       expect(slider.changes()).toEqual([40]);
-      await mouse("topPointerMove", 60, 1);
+      await pointer("topPointerMove", 60, 1);
       await responder("topTouchMove", 61, id, 115);
 
-      const mouseEnd = () => mouse("topPointerUp", 60, 0);
+      const mouseEnd = () => pointer("topPointerUp", 60, 0);
       const touchEnd = () => responder("topTouchEnd", 60, id, 120);
       await (pointerFirst ? mouseEnd() : touchEnd());
       expect(slider.commits()).toEqual(pointerFirst ? [60] : []);
@@ -212,9 +259,9 @@ describe("Slider native mouse ownership", () => {
     );
     const slider = await mount({ onValueChange });
     await responder("topTouchStart", 40, 7, 100);
-    await mouse("topPointerDown", 40, 1, { timestamp: 100 });
+    await pointer("topPointerDown", 40, 1, { timestamp: 100 });
     await responder("topTouchEnd", 40, 7, 120);
-    await mouse("topPointerUp", 40, 0);
+    await pointer("topPointerUp", 40, 0);
     expect(slider.changes()).toEqual([40]);
     expect(slider.commits()).toEqual([]);
     expect(pointerCapture.release).toHaveBeenCalledWith(slider.control, 7);
@@ -223,8 +270,8 @@ describe("Slider native mouse ownership", () => {
   it("preserves a responder press when a separate mouse presses at the same position", async () => {
     const slider = await mount();
     await responder("topTouchStart", 40, 7, 100);
-    await mouse("topPointerDown", 40, 1, { timestamp: 110 });
-    await mouse("topPointerUp", 40, 0);
+    await pointer("topPointerDown", 40, 1, { timestamp: 110 });
+    await pointer("topPointerUp", 40, 0);
     expect(slider.changes()).toEqual([40]);
     expect(slider.commits()).toEqual([]);
     expect(pointerCapture.set).not.toHaveBeenCalled();
@@ -234,33 +281,64 @@ describe("Slider native mouse ownership", () => {
     expect(slider.commits()).toEqual([60]);
   });
 
-  it.each(["touch", "pen"])(
-    "leaves %s presses and cancellation to the responder",
-    async (pointerType) => {
-      const slider = await mount();
-      await mouse("topPointerDown", 40, 1, { pointerType });
-      expect(slider.changes()).toEqual([]);
-      await responder("topTouchStart", 40, 7, 100);
-      await mouse("topPointerCancel", 50, 0, { pointerType });
-      expect(slider.commits()).toEqual([]);
-      await responder("topTouchMove", 60, 7, 110);
-      await responder("topTouchCancel", 60, 7, 120);
-      expect(slider.changes()).toEqual([40, 60]);
-      expect(slider.commits()).toEqual([60]);
-      expect(pointerCapture.set).not.toHaveBeenCalled();
-      expect(pointerCapture.release).not.toHaveBeenCalled();
-    },
-  );
+  it("leaves touch presses and pointer cancellation to the responder", async () => {
+    const slider = await mount();
+    await pointer("topPointerDown", 40, 1, { pointerType: "touch" });
+    expect(slider.changes()).toEqual([]);
+    await responder("topTouchStart", 40, 7, 100);
+    await pointer("topPointerCancel", 50, 0, { pointerType: "touch" });
+    expect(slider.commits()).toEqual([]);
+    await responder("topTouchMove", 60, 7, 110);
+    await responder("topTouchCancel", 60, 7, 120);
+    expect(slider.changes()).toEqual([40, 60]);
+    expect(slider.commits()).toEqual([60]);
+    expect(pointerCapture.set).not.toHaveBeenCalled();
+    expect(pointerCapture.release).not.toHaveBeenCalled();
+  });
+
+  it("tracks an Android pen tip when the native button mask stays zero", async () => {
+    const slider = await mount();
+    const pen = { pointerType: "pen", button: -1 };
+    await pointer("topPointerMove", 35, 0, pen);
+    expect(slider.changes()).toEqual([]);
+    await pointer("topPointerDown", 40, 0, pen);
+    await pointer("topPointerMove", 70, 0, pen);
+    expect(slider.changes()).toEqual([40, 70]);
+    expect(slider.commits()).toEqual([]);
+    await pointer("topPointerCancel", 70, 0, pen);
+    await pointer("topPointerMove", 90, 0, pen);
+    expect(slider.changes()).toEqual([40, 70]);
+    expect(slider.commits()).toEqual([70]);
+    expect(pointerCapture.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the owning pen through unrelated contacts and compatibility touches", async () => {
+    const slider = await mount();
+    await pointer("topPointerDown", 40, 2, { pointerType: "pen", button: 2 });
+    await pointer("topPointerDown", 40, 1, { pointerType: "pen", isPrimary: false });
+    expect(slider.changes()).toEqual([]);
+    await responder("topTouchStart", 40, 7, 100);
+    await pointer("topPointerDown", 40, 1, { pointerType: "pen", timestamp: 100 });
+    await pointer("topPointerCancel", 60, 0, { pointerType: "mouse" });
+    await pointer("topPointerCancel", 60, 0, { pointerType: "pen", pointerId: 8 });
+    await responder("topTouchEnd", 40, 7, 110);
+    expect(slider.commits()).toEqual([]);
+    await pointer("topPointerMove", 70, 1, { pointerType: "pen" });
+    await pointer("topPointerCancel", 70, 0, { pointerType: "pen" });
+    expect(slider.changes()).toEqual([40, 70]);
+    expect(slider.commits()).toEqual([70]);
+    expect(pointerCapture.release).toHaveBeenCalledTimes(1);
+  });
 
   it("ignores secondary and prevented mouse presses", async () => {
     type PointerDown = NonNullable<PublicSlider.Control.Props["onPointerDown"]>;
     const onPointerDown = jest.fn<void, Parameters<PointerDown>>();
     const slider = await mount({ controlProps: { onPointerDown } });
-    await mouse("topPointerDown", 40, 2, { button: 2 });
-    await mouse("topPointerUp", 40, 0, { button: 2 });
+    await pointer("topPointerDown", 40, 2, { button: 2 });
+    await pointer("topPointerUp", 40, 0, { button: 2 });
     onPointerDown.mockImplementationOnce((event) => event.preventDefault());
-    await mouse("topPointerDown", 40, 1);
-    await mouse("topPointerUp", 40, 0);
+    await pointer("topPointerDown", 40, 1);
+    await pointer("topPointerUp", 40, 0);
     expect(onPointerDown).toHaveBeenCalledTimes(2);
     expect(slider.changes()).toEqual([]);
     expect(slider.commits()).toEqual([]);
@@ -269,15 +347,15 @@ describe("Slider native mouse ownership", () => {
 
   it("releases on disable and unmount without committing the active gesture", async () => {
     const slider = await mount();
-    await mouse("topPointerDown", 40, 1, { pointerId: 0 });
+    await pointer("topPointerDown", 40, 1, { pointerId: 0 });
     await slider.setDisabled(true);
-    await mouse("topPointerDown", 50, 1);
-    await mouse("topPointerUp", 50, 0);
+    await pointer("topPointerDown", 50, 1);
+    await pointer("topPointerUp", 50, 0);
     expect(slider.changes()).toEqual([40]);
     expect(slider.commits()).toEqual([]);
     expect(pointerCapture.release).toHaveBeenCalledWith(slider.control, 0);
     await slider.setDisabled(false);
-    await mouse("topPointerDown", 60, 1);
+    await pointer("topPointerDown", 60, 1);
     await slider.unmount();
     expect(slider.changes()).toEqual([40, 60]);
     expect(slider.commits()).toEqual([]);
@@ -289,11 +367,11 @@ describe("Slider native mouse ownership", () => {
     "ends the owning mouse on %s",
     async (end) => {
       const slider = await mount();
-      await mouse("topPointerDown", 40, 1);
-      await mouse("topPointerMove", 60, 1);
-      await mouse(end, 60, 0);
-      await mouse("topPointerMove", 80, 1);
-      await mouse("topPointerUp", 80, 0);
+      await pointer("topPointerDown", 40, 1);
+      await pointer("topPointerMove", 60, 1);
+      await pointer(end, 60, 0);
+      await pointer("topPointerMove", 80, 1);
+      await pointer("topPointerUp", 80, 0);
       expect(slider.changes()).toEqual([40, 60]);
       expect(slider.commits()).toEqual([60]);
       expect(pointerCapture.release).toHaveBeenCalledTimes(1);
@@ -305,9 +383,9 @@ describe("Slider native mouse ownership", () => {
       throw Object.assign(new Error("Pointer unavailable"), { name: "NotFoundError" });
     });
     const slider = await mount();
-    await mouse("topPointerDown", 40, 1);
-    await mouse("topPointerMove", 60, 1);
-    await mouse("topPointerUp", 60, 0);
+    await pointer("topPointerDown", 40, 1);
+    await pointer("topPointerMove", 60, 1);
+    await pointer("topPointerUp", 60, 0);
     expect(slider.changes()).toEqual([40, 60]);
     expect(slider.commits()).toEqual([60]);
     expect(pointerCapture.has).toHaveBeenCalledWith(slider.control, 7);

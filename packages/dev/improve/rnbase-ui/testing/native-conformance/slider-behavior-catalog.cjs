@@ -370,7 +370,15 @@ const dedicatedCases = {
     ]),
   },
   [controlPath]: {
-    [mouseCaptureFixture]: [path(control, "releases pointer capture when the interaction ends")],
+    [mouseCaptureFixture]: [
+      path(control, "releases pointer capture when the interaction ends"),
+      path(
+        control,
+        "cancelled gestures",
+        "ends a cancelled %s drag after disabling and re-enabling during a touch drag",
+      ),
+      path(control, "cancelled gestures", "commits and ends a %s drag on pointercancel"),
+    ],
     [behaviorFixture]: [
       path(control, "degrades safely when a custom render function drops the control ref"),
     ],
@@ -598,15 +606,17 @@ const nativeContracts = {
     "keeps normal accessibility actions and the public key cancellation path": 1,
   },
   [mouseCaptureFixture]: {
-    "Slider native mouse ownership › ignores other pointers and events delivered outside the control": 1,
-    "Slider native mouse ownership › commits once with compatibility events arriving %s": 4,
-    "Slider native mouse ownership › keeps a canceled track change out of the compatibility commit": 1,
-    "Slider native mouse ownership › preserves a responder press when a separate mouse presses at the same position": 1,
-    "Slider native mouse ownership › leaves %s presses and cancellation to the responder": 2,
-    "Slider native mouse ownership › ignores secondary and prevented mouse presses": 1,
-    "Slider native mouse ownership › releases on disable and unmount without committing the active gesture": 1,
-    "Slider native mouse ownership › ends the owning mouse on %s": 2,
-    "Slider native mouse ownership › completes a gesture when the native bridge reports capture is unavailable": 1,
+    "Slider native pointer ownership › ignores other pointers and events delivered outside the control": 1,
+    "Slider native pointer ownership › commits once with compatibility events arriving %s": 4,
+    "Slider native pointer ownership › keeps a canceled track change out of the compatibility commit": 1,
+    "Slider native pointer ownership › preserves a responder press when a separate mouse presses at the same position": 1,
+    "Slider native pointer ownership › leaves touch presses and pointer cancellation to the responder": 1,
+    "Slider native pointer ownership › tracks an Android pen tip when the native button mask stays zero": 1,
+    "Slider native pointer ownership › keeps the owning pen through unrelated contacts and compatibility touches": 1,
+    "Slider native pointer ownership › ignores secondary and prevented mouse presses": 1,
+    "Slider native pointer ownership › releases on disable and unmount without committing the active gesture": 1,
+    "Slider native pointer ownership › ends the owning mouse on %s": 2,
+    "Slider native pointer ownership › completes a gesture when the native bridge reports capture is unavailable": 1,
   },
   "slider-drag.native.test.tsx": {
     "<Slider.Root /> › keeps the focused thumb styled when a track contact ends": 1,

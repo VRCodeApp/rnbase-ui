@@ -78,7 +78,7 @@ export interface SliderControlProps extends Omit<WebProps, "render"> {
 }
 
 type Touch = GestureResponderEvent["nativeEvent"];
-type Mouse = NativePointerEvent["nativeEvent"] & { timestamp?: number };
+type PointerSample = NativePointerEvent["nativeEvent"] & { timestamp?: number };
 
 type ResponderInput = {
   type: "responder";
@@ -86,9 +86,9 @@ type ResponderInput = {
   target: GestureResponderEvent["target"];
 };
 
-type MouseInput = { type: "mouse"; event: Mouse; host: View };
+type PointerInput = { type: "pointer"; event: PointerSample; host: View };
 
-type Input = ResponderInput | MouseInput;
+type Input = ResponderInput | PointerInput;
 
 type Gesture = {
   index: number;
@@ -111,15 +111,15 @@ function getChangedContact(event: Touch, identifier: number) {
 
 function isCompatibilityPress(responder: ResponderInput, pointer: NativePointerEvent) {
   const touch = responder.event;
-  const mouse: Mouse = pointer.nativeEvent;
+  const sample: PointerSample = pointer.nativeEvent;
   // Android's streams share a MotionEvent ID and timestamp. iOS allocates
   // the IDs separately and omits the timestamp from the pointer payload.
   return (
     responder.target === pointer.target &&
-    touch.pageX === mouse.pageX &&
-    touch.pageY === mouse.pageY &&
-    (mouse.timestamp == null ||
-      (touch.identifier === mouse.pointerId && touch.timestamp === mouse.timestamp))
+    touch.pageX === sample.pageX &&
+    touch.pageY === sample.pageY &&
+    (sample.timestamp == null ||
+      (touch.identifier === sample.pointerId && touch.timestamp === sample.timestamp))
   );
 }`,
       );
@@ -161,17 +161,17 @@ const view = React.useRef<View>(null);
 
 const gestureRef = React.useRef<Gesture | null>(null);
 
-const page = (event: Touch | Mouse) => (vertical ? event.pageY : event.pageX);
+const page = (event: Touch | PointerSample) => (vertical ? event.pageY : event.pageX);
 
 const position = (coordinate: number) => (reversed ? size - coordinate : coordinate);
 
-const finish = useStableCallback((event?: Touch | Mouse) => {
+const finish = useStableCallback((event?: Touch | PointerSample) => {
     const gesture = gestureRef.current;
     if (!gesture) return;
     gestureRef.current = null;
     root.setActive(-1);
     root.setDragging(false);
-    if (gesture.input.type === "mouse") {
+    if (gesture.input.type === "pointer") {
       const { host, event: { pointerId } } = gesture.input;
       tryPointerCapture(() => {
         if (host.hasPointerCapture?.(pointerId)) host.releasePointerCapture?.(pointerId);
@@ -196,7 +196,7 @@ React.useEffect(() => {
   }, [root.disabled, finish]);
 
 const updateValue = useStableCallback(
-    (gesture: Gesture, pageCoordinate: number, event: Touch | Mouse, reason: Gesture["reason"]) => {
+    (gesture: Gesture, pageCoordinate: number, event: Touch | PointerSample, reason: Gesture["reason"]) => {
       if (root.disabled || gesture.index < 0 || gesture.previous.length !== root.values.length) {
         return;
       }
@@ -327,7 +327,7 @@ const begin = (input: Input, localCoordinate: number) => {
     return gesture;
   };
 
-const move = (gesture: Gesture, coordinate: number, event: Touch | Mouse) => {
+const move = (gesture: Gesture, coordinate: number, event: Touch | PointerSample) => {
     if (coordinate === gesture.lastCoordinate) return;
     gesture.lastCoordinate = coordinate;
     if (gesture.index >= 0) {
@@ -337,18 +337,18 @@ const move = (gesture: Gesture, coordinate: number, event: Touch | Mouse) => {
     }
   };
 
-const mouseGesture = (event: Mouse) => {
+const pointerGesture = (event: PointerSample) => {
     const gesture = gestureRef.current;
     if (
-      gesture?.input.type === "mouse" &&
-      event.pointerType === "mouse" &&
+      gesture?.input.type === "pointer" &&
+      event.pointerType === gesture.input.event.pointerType &&
       event.pointerId === gesture.input.event.pointerId
     ) return gesture;
     return null;
   };
 
-const finishMouse = (event: NativePointerEvent) => {
-    if (mouseGesture(event.nativeEvent)) finish(event.nativeEvent);
+const finishPointer = (event: NativePointerEvent) => {
+    if (pointerGesture(event.nativeEvent)) finish(event.nativeEvent);
   };
 
 const finishContact = useStableCallback((event: GestureResponderEvent) => {
@@ -367,53 +367,57 @@ const props: React.ComponentProps<typeof View> = {
       setLayout(event.nativeEvent.layout);
     },
     onPointerDown(event) {
-      const mouse: Mouse = event.nativeEvent;
+      const pointer: PointerSample = event.nativeEvent;
       const host = view.current;
+      // Android reports a contacting stylus tip with no pressed hardware button.
+      const unbuttonedPen = pointer.pointerType === "pen" && pointer.button === -1 && pointer.buttons === 0;
       if (
         !host || root.disabled || size <= 0 || isNativeEventPrevented(event) ||
-        mouse.pointerType !== "mouse" || mouse.button !== 0 || !(mouse.buttons & 1) ||
-        !Number.isFinite(mouse.pointerId) || !Number.isFinite(page(mouse))
+        (pointer.pointerType !== "mouse" && pointer.pointerType !== "pen") || pointer.isPrimary === false ||
+        (!unbuttonedPen && (pointer.button !== 0 || !(pointer.buttons & 1))) ||
+        !Number.isFinite(pointer.pointerId) || !Number.isFinite(page(pointer))
       ) return;
 
       let gesture = gestureRef.current;
-      if (gesture?.input.type === "mouse") {
-        if (!mouseGesture(mouse)) return;
-        // A fresh press from the same mouse can follow an undelivered release.
+      if (gesture?.input.type === "pointer") {
+        if (!pointerGesture(pointer)) return;
+        // A fresh press from the same pointer can follow an undelivered release.
         finish();
         gesture = null;
       }
-      const input: MouseInput = { type: "mouse", event: mouse, host };
+      const input: PointerInput = { type: "pointer", event: pointer, host };
       if (gesture?.input.type === "responder") {
         if (!isCompatibilityPress(gesture.input, event)) return;
         // The responder already applied this press. Preserve its geometry and value history.
         gesture.input = input;
       } else {
-        gesture = begin(input, vertical ? mouse.offsetY : mouse.offsetX);
+        gesture = begin(input, vertical ? pointer.offsetY : pointer.offsetX);
       }
       if (gesture.index < 0 || thumbs.get(gesture.index)?.disabled) {
         finish();
         return;
       }
-      tryPointerCapture(() => host.setPointerCapture?.(mouse.pointerId));
+      tryPointerCapture(() => host.setPointerCapture?.(pointer.pointerId));
     },
     onPointerMove(event) {
-      const mouse: Mouse = event.nativeEvent;
-      const gesture = mouseGesture(mouse);
+      const pointer: PointerSample = event.nativeEvent;
+      const gesture = pointerGesture(pointer);
       if (!gesture) return;
-      if (!(mouse.buttons & 1)) {
-        finish(mouse);
+      // Only infer a dropped release if this pointer reported a pressed button at grant.
+      if (!(pointer.buttons & 1) && gesture.input.type === "pointer" && (gesture.input.event.buttons & 1)) {
+        finish(pointer);
         return;
       }
-      const coordinate = page(mouse);
+      const coordinate = page(pointer);
       if (!root.disabled && !isNativeEventPrevented(event) && Number.isFinite(coordinate)) {
-        move(gesture, coordinate, mouse);
+        move(gesture, coordinate, pointer);
       }
     },
     onPointerUp(event) {
-      if (!(event.nativeEvent.buttons & 1)) finishMouse(event);
+      if (!(event.nativeEvent.buttons & 1)) finishPointer(event);
     },
-    onPointerCancel: finishMouse,
-    onLostPointerCapture: finishMouse,
+    onPointerCancel: finishPointer,
+    onLostPointerCapture: finishPointer,
     onStartShouldSetResponder(event) {
       return (
         !root.disabled && (!event || (size > 0 && (event.nativeEvent.touches?.length ?? 1) === 1))
@@ -421,9 +425,9 @@ const props: React.ComponentProps<typeof View> = {
     },
     onResponderGrant(event) {
       if (isNativeEventPrevented(event) || root.disabled || size <= 0) return;
-      // Compatibility responder callbacks can precede their mouse counterparts.
-      // Once the mouse owns the slider, only its pointer stream supplies samples and ends it.
-      if (gestureRef.current?.input.type === "mouse") return true;
+      // Compatibility responder callbacks can precede their pointer counterparts.
+      // Once the pointer owns the slider, only its pointer stream supplies samples and ends it.
+      if (gestureRef.current?.input.type === "pointer") return true;
       const touch = event.nativeEvent;
       const gesture = begin(
         { type: "responder", event: touch, target: event.target },

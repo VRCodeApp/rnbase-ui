@@ -1674,8 +1674,6 @@ const dedicatedCases = {
       "<Slider.Control /> › handles touch interactions that originate on a text node",
       "<Slider.Control /> › ignores touch interactions when no thumbs are composed",
       "<Slider.Control /> › cancelled gestures › ignores %s from another finger during a touch drag",
-      "<Slider.Control /> › cancelled gestures › ends a cancelled %s drag after disabling and re-enabling during a touch drag",
-      "<Slider.Control /> › cancelled gestures › commits and ends a %s drag on pointercancel",
       "<Slider.Control /> › cancelled gestures › keeps a touch drag going after pointercancel and commits and ends it on touchcancel",
     ],
   },
@@ -1799,6 +1797,8 @@ const nativeContracts = {
     "<Field.Root /> › prop: validate › async validation pending state › reads the current native constraint when asynchronous validation settles": 1,
   },
   "slider-contacts.native.test.tsx": {
+    "<Slider.Control /> › cancelled gestures › commits responder cancellation for a %s fallback after disable and re-enable": 2,
+    "<Slider.Control /> › cancelled gestures › commits responder cancellation for a %s fallback without pointer coordinates": 2,
     "Slider native touch ownership › updates from the owning member of a batched move and ignores unrelated movement": 1,
     "Slider native touch ownership › commits on owner lift while another touch keeps the native responder active": 1,
     "Slider native touch ownership › preserves responder transfer to an ancestor after a second contact": 1,
@@ -2988,13 +2988,13 @@ const behaviorResiduals = [
     title:
       "<Slider.Control /> › cancelled gestures › ends a cancelled %s drag after disabling and re-enabling during a touch drag",
     remaining:
-      "The mouse and pen rows preserve disable cleanup, the new drag, and the original commit and reset assertions using the native touch responder. React Native pointercancel alone leaves that responder active. Actual mouse and pen input and the browser-only pointercancel cancellation remain outside this port.",
+      "After a disabled touch is canceled and the Slider re-enabled, the mounted Fabric control commits the next delivered mouse or pen drag once at 70 on pointer cancellation. Browser document routing and platform delivery remain open.",
   },
   {
     file: "src/slider/control/SliderControl.test.tsx",
     title: "<Slider.Control /> › cancelled gestures › commits and ends a %s drag on pointercancel",
     remaining:
-      "For the mouse and pen rows, a React Native responder cancel supplies the cancellation and preserves the original value, commit count, and drag reset. The original pointercancel-only trigger and actual mouse and pen input remain unverified on native.",
+      "The mounted Fabric control commits 70 once and clears dragging on the owning mouse or pen pointer cancellation. The subsequent outside press and move leave the slider untouched. OS capture, hit testing and browser document routing remain open.",
   },
   {
     file: "src/slider/control/SliderControl.test.tsx",
