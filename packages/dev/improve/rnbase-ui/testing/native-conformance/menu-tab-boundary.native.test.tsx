@@ -1,6 +1,7 @@
 import {
   expectMenuFocus,
   focusMenuHost,
+  hasMenuKeyBinding,
   hoverMenuPointer,
   observeMenuHost,
   pressBoundMenuTab,
@@ -128,6 +129,54 @@ function expectFocusOut(change: jest.Mock) {
 }
 
 describe("<Menu.Root />", () => {
+  it("updates Android key bindings when a mounted item's group changes display", async () => {
+    function GroupMenu({ hidden }: { hidden: boolean }) {
+      return (
+        <Menu.Root defaultOpen modal={false}>
+          <Menu.Trigger
+            testID="trigger"
+            data-test-menu-host="trigger"
+            ref={observeMenuHost("trigger")}
+          >
+            Open
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup>
+                <Menu.Item
+                  testID="shown"
+                  data-test-menu-host="shown"
+                  ref={observeMenuHost("shown")}
+                >
+                  Always shown
+                </Menu.Item>
+                <Menu.Group style={{ display: hidden ? "none" : "flex" }}>
+                  <Menu.Item
+                    testID="grouped"
+                    data-test-menu-host="grouped"
+                    ref={observeMenuHost("grouped")}
+                  >
+                    Changes display
+                  </Menu.Item>
+                </Menu.Group>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      );
+    }
+    const group = () => screen.getByTestId("grouped", { includeHiddenElements: true });
+    const view = await renderMenuKeyboard(render, <GroupMenu hidden />, focusDelivery);
+    await waitFor(() =>
+      expect(hasMenuKeyBinding(screen.getByTestId("shown"), "ArrowDown")).toBe(true),
+    );
+    expect(hasMenuKeyBinding(group(), "ArrowDown")).toBe(false);
+    await view.rerender(<GroupMenu hidden={false} />);
+    await waitFor(() => expect(hasMenuKeyBinding(group(), "ArrowDown")).toBe(true));
+    await view.rerender(<GroupMenu hidden />);
+    expect(hasMenuKeyBinding(group(), "ArrowDown")).toBe(false);
+    expect(hasMenuKeyBinding(screen.getByTestId("shown"), "ArrowDown")).toBe(true);
+  });
   describe.each(triggerVariants)("when using $name", ({ name }) => {
     const detached = name === "detached triggers";
     describe("nested menus", () => {

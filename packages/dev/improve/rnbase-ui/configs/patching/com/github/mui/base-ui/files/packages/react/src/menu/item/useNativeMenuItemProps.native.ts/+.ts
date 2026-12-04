@@ -8,7 +8,9 @@ import {
   cancelNativeContextMenuSecondaryGesture,
   takeNativeContextMenuSecondaryRelease,
 } from "../../context-menu/trigger/useNativeContextMenuTrigger.native";
-import { focusNativeHardwareMenuTarget } from "../../internals/NativeHardwareKeyScope.native";
+import { isNativeHostLayoutHidden } from "../../rn-host.native";
+import { nativeMenuItems, nativeMenuHardwareState } from "../utils/nativeMenuHardware.native";
+import { focusNativeHardwareMenuTarget, hasNativeHardwareMenu } from "../../internals/NativeHardwareKeyScope.native";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
 import type { HTMLProps } from "../../internals/types";
@@ -23,14 +25,7 @@ import {
   takeNativeMenuHeldRelease,
 } from "../utils/useNativeMenuOpenMethod.native";
 
-interface MenuItemRegistration {
-  nativeDisabled: boolean;
-  opensSubmenu: boolean;
-  activate(event: React.KeyboardEvent): void;
-  keyDown(event: React.KeyboardEvent): boolean;
-}
-
-export const nativeMenuItems = new WeakMap<Element, MenuItemRegistration>();
+export { nativeMenuItems } from "../utils/nativeMenuHardware.native";
 
 export function normalizeMenuKeyEvent<T extends Element>(event: React.KeyboardEvent<T>) {
   return nativeKeyboardEvent(event, event.key ?? event.nativeEvent.key);
@@ -64,6 +59,7 @@ export function useNativeMenuItemProps(
   opensSubmenu = false,
 ) {
   const { store, parent, virtualFocus } = useMenuRootContext();
+  const previousLayoutHidden = React.useRef(false);
   const scope = useNativeMenuHoverBoundary(opensSubmenu && parent.type === "menu" ? parent.store : store);
   const pointerExcluded = scope != null && scope.trigger !== ref.current;
   const releaseKey = store.context.allowMouseUpTriggerRef;
@@ -151,6 +147,11 @@ export function useNativeMenuItemProps(
     const node = ref.current;
     if (!node) {
       return undefined;
+    }
+    const layoutHidden = isNativeHostLayoutHidden(node);
+    if (hasNativeHardwareMenu && previousLayoutHidden.current !== layoutHidden) {
+      previousLayoutHidden.current = layoutHidden;
+      nativeMenuHardwareState(store).refresh();
     }
     nativePopupItemMetadata.set(node, { id, disabled });
     nativeMenuItems.set(node, {

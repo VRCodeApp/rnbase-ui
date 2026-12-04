@@ -20,6 +20,7 @@ export default definePatch({
   getMaxListIndex,
   getMinListIndex,
   getNextListIndex,
+  isElementVisible,
 } from "../../../internals/composite/listIndex";
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
@@ -184,7 +185,7 @@ const initialize = useStableCallback(() => {
     const keyboard = event != null || eventType === "keydown" || eventType === "keyup";
     const hasItems = navigateUnmounted
       ? listRef.current.length > 0
-      : listRef.current.some((item) => item && item.isConnected !== false);
+      : listRef.current.some((item) => isElementVisible(item));
     if (!hasItems) {
       return;
     }

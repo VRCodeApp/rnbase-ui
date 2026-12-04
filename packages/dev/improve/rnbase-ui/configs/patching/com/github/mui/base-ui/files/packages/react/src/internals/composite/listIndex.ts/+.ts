@@ -6,7 +6,7 @@ export default definePatch({
     const { edits, kind, replace, importFrom, removeImports, after } = createMenusEdits(root, file);
     after(
       importFrom("../../utils/popups/event"),
-      `\nimport { getNativeHostDisabledState } from '../../rn-host.native';
+      `\nimport { getNativeHostDisabledState, isNativeHostLayoutHidden } from '../../rn-host.native';
 import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';`,
     );
     replace(
@@ -29,7 +29,7 @@ import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativeP
         "item visibility helper",
       ).replace(`function isElementVisible(element: Element | null) {
   return element != null && element.isConnected !== false &&
-    !nativePopupItemMetadata.get(element)?.hidden;
+    !isNativeHostLayoutHidden(element) && !nativePopupItemMetadata.get(element)?.hidden;
 }`),
     );
     removeImports(

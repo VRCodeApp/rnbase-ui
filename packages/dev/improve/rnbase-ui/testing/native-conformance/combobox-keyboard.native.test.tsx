@@ -1,6 +1,7 @@
 import * as React from "react";
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { StyleSheet, View } from "react-native";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { Form } from "@rnbase-ui/react/form";
 
@@ -111,6 +112,69 @@ async function renderCombobox({
 }
 
 describe("native Fabric keyboard events", () => {
+  it("skips a hidden grid cell and restores its eligibility when the rendered style changes", async () => {
+    const inputRef = React.createRef<React.ComponentRef<typeof Combobox.Input>>();
+    const lastRef = React.createRef<React.ComponentRef<typeof Combobox.Item>>();
+    const highlighted = jest.fn();
+    const rows = Array.from({ length: 3 }, (_, row) =>
+      Array.from({ length: 5 }, (_, col) => row * 5 + col),
+    );
+    const styles = StyleSheet.create({
+      hidden: { display: "none" },
+      transparent: { display: "flex", opacity: 0 },
+    });
+    function Grid({ hide }: { hide: boolean }) {
+      return (
+        <Combobox.Root defaultOpen inline grid onItemHighlighted={highlighted}>
+          <Combobox.Input ref={inputRef} testID="editor" />
+          <Combobox.List>
+            {rows.map((row, index) => (
+              <Combobox.Row key={index}>
+                {row.map((i) => (
+                  <Combobox.Item
+                    key={i}
+                    value={String(i)}
+                    testID={`cell-${i}`}
+                    ref={i === 14 ? lastRef : undefined}
+                    render={<View />}
+                    style={i === 14 ? [styles.hidden, !hide && styles.transparent] : undefined}
+                  >
+                    {i}
+                  </Combobox.Item>
+                ))}
+              </Combobox.Row>
+            ))}
+          </Combobox.List>
+        </Combobox.Root>
+      );
+    }
+    const view = await render(<Grid hide />);
+    const input = screen.getByTestId("editor");
+    const press = (key: string) =>
+      fireEvent(input, "keyPress", new FabricEvent("keypress", { key }, inputRef.current!));
+    const expectHighlight = (index: number) => {
+      const cell = screen.getByTestId(`cell-${index}`);
+      expect(cell).toHaveProp("data-highlighted", "");
+      expect(input).toHaveProp("aria-activedescendant", cell.props.nativeID);
+      expect(highlighted.mock.lastCall?.[0]).toBe(String(index));
+    };
+    const last = lastRef.current;
+    expect(last).toBeTruthy();
+    await press("ArrowDown");
+    for (let i = 0; i < 4; i++) await press("ArrowRight");
+    await press("ArrowDown");
+    expectHighlight(9);
+    await press("ArrowDown");
+    expectHighlight(13);
+    await view.rerender(<Grid hide={false} />);
+    expect(lastRef.current).toBe(last);
+    await press("ArrowUp");
+    await press("ArrowRight");
+    expectHighlight(9);
+    await press("ArrowDown");
+    expectHighlight(14);
+  });
+
   it("selects the highlighted Combobox option with Enter", async () => {
     const onKeyDown = jest.fn<void, Parameters<NonNullable<InputProps["onKeyDown"]>>>();
     const { input, host, change, submit } = await renderCombobox({

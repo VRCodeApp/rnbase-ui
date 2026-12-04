@@ -146,6 +146,12 @@ describe("useTypeahead", () => {
         hiddenIndices={[0]}
       />,
     );
+    const editor = screen.getByRole("combobox");
+    await fireEvent.press(editor);
+    await fireEvent(editor, "focus", { nativeEvent: {} });
+    expect(screen.getByTestId("option-0", { includeHiddenElements: true })).toHaveStyle({
+      display: "none",
+    });
     await typeKeys("a");
     expect(onMatch.mock.lastCall?.[0]).toBe(1);
   });
@@ -159,6 +165,12 @@ describe("useTypeahead", () => {
         hiddenIndices={[0]}
       />,
     );
+    const editor = screen.getByRole("combobox");
+    await fireEvent.press(editor);
+    await fireEvent(editor, "focus", { nativeEvent: {} });
+    expect(screen.getByTestId("option-0", { includeHiddenElements: true })).toHaveStyle({
+      display: "none",
+    });
     await typeKeys("a");
     expect(onMatch.mock.lastCall?.[0]).toBe(1);
     await typeKeys("a");

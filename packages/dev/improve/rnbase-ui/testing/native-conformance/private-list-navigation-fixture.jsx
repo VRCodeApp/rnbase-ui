@@ -6,8 +6,10 @@ import { useDismiss } from "../../../../../../npm/@rnbase-ui/react/dist/native/u
 import { useListNavigation } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/useListNavigation.native.js";
 import { gridNavigation } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/gridNavigation.js";
 import { nativePopupItemMetadata } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/nativePopupItemMetadata.native.js";
+import { host } from "../../../../../../npm/@rnbase-ui/react/dist/native/rn-host.native.js";
 import { createPrivateListStore } from "#private-list-store";
 
+const NavigationButton = host("button");
 const defaultLabels = ["one", "two", "three"];
 
 export function registerFocusRequest(host, id, onFocusRequest) {
@@ -43,7 +45,12 @@ function NavigationItem({
     (host) => {
       if (!host) return undefined;
       listRef.current[index] = host;
-      nativePopupItemMetadata.set(host, { disabled, hidden, id, row });
+      nativePopupItemMetadata.set(host, {
+        disabled,
+        ...(hiddenButLaidOut && hidden ? { hidden: true } : {}),
+        id,
+        row,
+      });
       const restoreFocus = registerFocusRequest(host, id, onFocusRequest);
       return () => {
         restoreFocus();
@@ -51,7 +58,7 @@ function NavigationItem({
         nativePopupItemMetadata.delete(host);
       };
     },
-    [disabled, hidden, id, index, listRef, onFocusRequest, row],
+    [disabled, hidden, hiddenButLaidOut, id, index, listRef, onFocusRequest, row],
   );
   const send = (handler) =>
     handler &&
@@ -66,11 +73,11 @@ function NavigationItem({
       );
     });
   return (
-    <View
+    <NavigationButton
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active, disabled }}
-      accessibilityElementsHidden={hidden || undefined}
+      accessibilityElementsHidden={(hiddenButLaidOut && hidden) || undefined}
       nativeID={id}
       testID={id}
       style={hidden ? (hiddenButLaidOut ? { opacity: 0 } : { display: "none" }) : undefined}
@@ -80,7 +87,7 @@ function NavigationItem({
       onPointerLeave={send(itemProps.onPointerLeave)}
     >
       <Text>{label}</Text>
-    </View>
+    </NavigationButton>
   );
 }
 

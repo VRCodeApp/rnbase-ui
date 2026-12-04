@@ -22,10 +22,19 @@ import {
   isMainOrientationKey,
   type UseListNavigationProps,
 } from "../../utils/popups/interactions/useListNavigation";
+import { isElementVisible } from "../../internals/composite/listIndex";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import type { NativePortalMenuHardware } from "../../utils/popups/portal/FloatingPortal.native";
-import { nativeMenuItems } from "../item/useNativeMenuItemProps.native";
 import type { MenuStore } from "../store/MenuStore";
+
+interface MenuItemRegistration {
+  nativeDisabled: boolean;
+  opensSubmenu: boolean;
+  activate(event: React.KeyboardEvent): void;
+  keyDown(event: React.KeyboardEvent): boolean;
+}
+
+export const nativeMenuItems = new WeakMap<Element, MenuItemRegistration>();
 
 const directions = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"] as const;
 type Orientation = UseListNavigationProps["orientation"];
@@ -86,12 +95,12 @@ export function isDisabledNativeMenuItem(item: HTMLElement | null | undefined) {
     return true;
   }
   const metadata = nativePopupItemMetadata.get(item);
-  return metadata?.disabled === true || metadata?.hidden === true;
+  return metadata?.disabled === true || !isElementVisible(item);
 }
 
 export function isUnavailableNativeMenuItem(item: HTMLElement | null | undefined) {
   return !item || nativeMenuItems.get(item)?.nativeDisabled === true ||
-    nativePopupItemMetadata.get(item)?.hidden === true;
+    !isElementVisible(item);
 }
 
 export function requestNativeMenuItemFocus(

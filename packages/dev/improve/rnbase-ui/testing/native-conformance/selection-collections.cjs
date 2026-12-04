@@ -2613,6 +2613,7 @@ const nativeContracts = {
   ...comboboxAutofill.nativeContracts,
   ...selectAutofill.nativeContracts,
   "menu-tab-boundary.native.test.tsx": {
+    "<Menu.Root /> › updates Android key bindings when a mounted item's group changes display": 1,
     "retains the focused item when the Menu owner cancels the hardware Tab close": 1,
     "leaves the editor selected by the consumer during a hardware Tab dismissal focused": 1,
   },
@@ -2769,6 +2770,7 @@ const nativeContracts = {
     "<Autocomplete.Root /> › submits the committed suggestion to the named native form": 1,
   },
   "combobox-keyboard.native.test.tsx": {
+    "native Fabric keyboard events › skips a hidden grid cell and restores its eligibility when the rendered style changes": 1,
     "native Fabric keyboard events › selects the highlighted Combobox option with Enter": 1,
     "native Fabric keyboard events › submits the form when Enter has no highlighted suggestion": 1,
     "native Fabric keyboard events › honors native default prevention before adapting Enter": 1,

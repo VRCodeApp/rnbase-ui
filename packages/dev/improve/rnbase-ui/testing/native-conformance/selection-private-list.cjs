@@ -137,14 +137,6 @@ const behaviorResiduals = [
   ["matches when focus is within reference", typeaheadFocus],
   ["matches when focus is within floating", typeaheadFocus],
   [
-    "skips hidden items when matching with elementsRef",
-    "Checks native hidden item metadata with a display:none host. This private fixture registers the hidden flag directly. The public Menu.Item tests cover deriving it from a display:none style.",
-  ],
-  [
-    "does not let hidden double-letter items block rapid cycling with elementsRef",
-    "Checks a hidden item's effect on cycling through native registration. This private fixture registers the hidden flag directly. The public Menu.Item tests cover deriving it from a display:none style.",
-  ],
-  [
     "skips visibility:hidden items when matching with elementsRef",
     "Checks a registered hidden native item that still has a layout slot. React Native styles do not have CSS visibility semantics.",
   ],
@@ -173,16 +165,12 @@ const navigationResiduals = new Map(
     [
       "skips items hidden with CSS in navigation",
       focusRequests +
-        " The fixture supplies hidden item metadata alongside display:none; the public paths do not infer this metadata from the host style.",
+        " The packed button gets its hidden state from display:none on the actual host.",
     ],
     [
       "skips visibility:hidden items in navigation",
       focusRequests +
         " Native has no CSS visibility property. The fixture registers a hidden but laid-out host.",
-    ],
-    [
-      "grid navigation › falls back left when the preferred candidate is hidden",
-      "Checks the active index using native hidden item metadata. The public grid item does not automatically infer hidden metadata from the host style.",
     ],
     [
       "prop: focusItemOnHover › cancels pending item focus when the pointer leaves before focus lands",
@@ -218,6 +206,7 @@ const sparseStateOnlyTitles = new Set(
     "does not wrap ArrowUp when loopFocus is false for virtualized rows",
     "still clamps ArrowDown into a partial last row when loopFocus is false",
     "falls back left in a partial last row when the preferred candidate is disabled",
+    "falls back left when the preferred candidate is hidden",
   ].map((title) => listNavigationTitle(`grid navigation › ${title}`)),
 );
 

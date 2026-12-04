@@ -947,6 +947,8 @@ const compositeListMountedCases = new Map(
 );
 const compositeListIndex = "internals/composite/listIndex.test.ts";
 const compositeDisabledSuite = "utility-composite-disabled-indices.native.test.tsx";
+const compositeVisibilityFallback =
+  "uses CSS visibility fallbacks when checkVisibility is unavailable";
 const compositeNativeDisabled =
   "always treats natively disabled elements as disabled, unlike aria-disabled ones";
 const compositeAllowsDisabled =
@@ -1415,7 +1417,7 @@ const dedicatedCases = {
     ],
   },
   [compositeListIndex]: {
-    [compositeDisabledSuite]: [compositeNativeDisabled],
+    [compositeDisabledSuite]: [compositeNativeDisabled, compositeVisibilityFallback],
     "utility-composite-list-index.native.test.tsx": [
       "steps to the adjacent index",
       "wraps at either end when looping",
@@ -1718,7 +1720,8 @@ function utilityDisposition(file, title) {
       ? { publicEntries: filterEntries }
       : {};
   if (
-    (path === compositeListIndex && title === compositeNativeDisabled) ||
+    (path === compositeListIndex &&
+      [compositeNativeDisabled, compositeVisibilityFallback].includes(title)) ||
     (path === compositeRoot && [compositeAllowsDisabled, compositeEditorTitle].includes(title))
   ) {
     return { ...classified, coverageScope: "native-internal", exactNativeTitles: true };
@@ -1866,6 +1869,7 @@ const nativeContracts = {
     "useAnchorPositioning › uses the new host layout after unmounting a flipped positioner": 1,
   },
   "utility-composite-grid.native.test.tsx": {
+    "native CompositeRoot grid › reads the containing host display when deciding whether a grid item can take focus": 1,
     "native CompositeRoot grid › advances from index 0 to index 3 on a native ArrowDown payload": 1,
     "native CompositeRoot grid › skips hidden and disabled metadata while allowing focusable disabled items": 1,
     "native CompositeRoot grid › advances down from the bottom edge of a multi-row and multi-column item": 1,
@@ -1993,6 +1997,12 @@ const behaviorResiduals = [
           ? "The fixture verifies the delivered keydown and keyup sequence. Native default click synthesis and real system focus require a hardware run."
           : "The fixture exercises delivered key events using native host refs and simulated focus. Actual system focus and hardware key delivery remain unverified.",
   })),
+  {
+    file: `src/${compositeListIndex}`,
+    title: compositeVisibilityFallback,
+    remaining:
+      "Mounted Fabric hosts cover the visible, display:none and display:contents fallback checks. Browser CSS content-visibility and the browser visibility API remain specific to the original implementation.",
+  },
   ...["steps to the adjacent index", "wraps at either end when looping"].map((title) => ({
     file: `src/${compositeListIndex}`,
     title: `getNextListIndex › ${title}`,

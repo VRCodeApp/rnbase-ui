@@ -10,7 +10,7 @@ export default definePatch({
       module.replace(
         "import from @base-ui/utils/useMergedRefs",
         `import { findNodeHandle, TextInput } from "react-native";
-import { getNativeHostDisabledState } from "../../../rn-host.native";
+import { getNativeHostDisabledState, isNativeHostLayoutHidden } from "../../../rn-host.native";
 import { isNativeEventPrevented } from "../../nativeEventPrevented.native";
 
 import type { HTMLProps } from "../../types";
@@ -111,7 +111,7 @@ const ref = useMergedRefs(rootRef);`,
     return Boolean(
       element &&
       hostDisabled !== "native" &&
-      !item?.hidden &&
+      !item?.hidden && !isNativeHostLayoutHidden(element) &&
       !disabledIndices?.includes(index) &&
       (item?.disabled
         ? (entering && item.active && item.focusableWhenActive) ||

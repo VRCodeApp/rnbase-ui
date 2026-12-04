@@ -28,6 +28,7 @@ export function observeMenuHost(
   input: true,
 ): RefCallback<ComponentRef<typeof TextInput>>;
 export function expectMenuFocus(element: Node, negated?: boolean): void;
+export function hasMenuKeyBinding(node: Node, key: string): boolean;
 export function pressBoundMenuTab(
   source: Node,
   destination: Node | null,

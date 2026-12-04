@@ -44,6 +44,48 @@ function committedHost(ref: React.RefObject<FabricHost | null>, id: string) {
   return host;
 }
 
+it("uses CSS visibility fallbacks when checkVisibility is unavailable", async () => {
+  const isElementVisible = jest.requireActual<{
+    isElementVisible(host: FabricHost): boolean;
+  }>(
+    join(
+      dirname(require.resolve("@rnbase-ui/react/package.json")),
+      "dist/native/internals/composite/listIndex.native.js",
+    ),
+  ).isElementVisible;
+  const visible = React.createRef<FabricHost>();
+  const hidden = React.createRef<FabricHost>();
+  const contents = React.createRef<FabricHost>();
+  const child = React.createRef<FabricHost>();
+  const update = (reveal: boolean) =>
+    mount(
+      <Toolbar.Root>
+        <Toolbar.Button ref={visible} nativeID="visible" />
+        <Toolbar.Button
+          ref={hidden}
+          nativeID="hidden"
+          style={{ display: reveal ? "flex" : "none" }}
+        />
+        <Toolbar.Group ref={contents} nativeID="contents" style={{ display: "contents" }}>
+          <Toolbar.Button ref={child} nativeID="child" />
+        </Toolbar.Group>
+      </Toolbar.Root>,
+    );
+
+  await update(false);
+  const regular = committedHost(visible, "visible");
+  const toggled = committedHost(hidden, "hidden");
+  expect(regular).not.toHaveProperty("checkVisibility");
+  expect(isElementVisible(regular)).toBe(true);
+  expect(isElementVisible(toggled)).toBe(false);
+  expect(isElementVisible(committedHost(contents, "contents"))).toBe(false);
+  expect(isElementVisible(committedHost(child, "child"))).toBe(true);
+
+  await update(true);
+  expect(hidden.current === toggled).toBe(true);
+  expect(isElementVisible(toggled)).toBe(true);
+});
+
 it("always treats natively disabled elements as disabled, unlike aria-disabled ones", async () => {
   const native = React.createRef<FabricHost>();
   const accessibility = React.createRef<FabricHost>();

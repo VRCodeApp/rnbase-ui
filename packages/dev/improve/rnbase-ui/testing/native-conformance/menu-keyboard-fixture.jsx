@@ -653,6 +653,10 @@ function findScope(tag, key, node) {
   return undefined;
 }
 
+export function hasMenuKeyBinding(node, key) {
+  return Boolean(findScope(findNodeHandle(hostOf(node)), key, node));
+}
+
 export async function pressBoundMenuTab(source, destination, anchor, backward = false) {
   await deliverFocus();
   expectMenuFocus(source);

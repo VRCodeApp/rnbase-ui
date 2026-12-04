@@ -538,7 +538,7 @@ function renderNativeHost(
   tag: string,
   props: HostProps,
   ref: React.ForwardedRef<any>,
-  ancestorHidden: boolean,
+  layoutHidden: boolean,
 ) {
   if (tag === "style" || tag === "script" || (tag === "input" && props.type === "hidden")) {
     return null;
@@ -588,9 +588,8 @@ function renderNativeHost(
     ) : (
       element
     );
-  const focusHidden = ancestorHidden || StyleSheet.flatten(nativeProps.style)?.display === "none";
   return (
-    <NativeFocusHiddenContext.Provider value={focusHidden}>
+    <NativeFocusHiddenContext.Provider value={layoutHidden}>
       {rendered}
     </NativeFocusHiddenContext.Provider>
   );
@@ -598,10 +597,15 @@ function renderNativeHost(
 
 const hosts = new Map<string, React.ForwardRefExoticComponent<any>>();
 interface NativeHostState {
+  hasLayoutBox: boolean;
   popupTrigger: boolean;
   disabled: "native" | "accessibility" | undefined;
 }
 const hostStates = new WeakMap<object, NativeHostState>();
+
+export function isNativeHostLayoutHidden(host: object) {
+  return hostStates.get(host)?.hasLayoutBox === false;
+}
 
 export function getNativeHostDisabledState(host: object) {
   return hostStates.get(host)?.disabled;
@@ -625,6 +629,10 @@ export function host<Tag extends string>(
   if (!component) {
     component = React.forwardRef(function NativeHost(props: HostProps, ref) {
       const ancestorHidden = React.useContext(NativeFocusHiddenContext);
+      const display = StyleSheet.flatten(props.style)?.display;
+      const layoutHidden = ancestorHidden || Boolean(props.hidden) || display === "none";
+      // A contents host has no box of its own, but its descendants still participate in layout.
+      const hasLayoutBox = !layoutHidden && display !== "contents";
       const hasPopup = props["aria-haspopup"];
       const popupTrigger = Boolean(hasPopup && hasPopup !== "false");
       // Fabric exposes both forms through accessibilityState, so keep the
@@ -638,11 +646,16 @@ export function host<Tag extends string>(
         props.disabled === true ? "native" : isDisabled ? "accessibility" : undefined;
       // A prop change must not detach the public ref. Slider uses that detach
       // to forget a removed thumb, and still needs the focused host to blur it.
-      const state = React.useRef<NativeHostState>({ disabled: disabledState, popupTrigger });
+      const state = React.useRef<NativeHostState>({
+        disabled: disabledState,
+        popupTrigger,
+        hasLayoutBox,
+      });
       React.useInsertionEffect(() => {
         state.current.disabled = disabledState;
         state.current.popupTrigger = popupTrigger;
-      }, [disabledState, popupTrigger]);
+        state.current.hasLayoutBox = hasLayoutBox;
+      }, [disabledState, popupTrigger, hasLayoutBox]);
       const trackHost = React.useCallback(
         (node: React.ComponentRef<typeof View> | null) => {
           if (!node) return;
@@ -658,7 +671,7 @@ export function host<Tag extends string>(
         },
         [ref],
       );
-      return renderNativeHost(tag, props, trackHost, ancestorHidden);
+      return renderNativeHost(tag, props, trackHost, layoutHidden);
     });
     component.displayName = `BaseUIHost(${tag})`;
     hosts.set(tag, component);

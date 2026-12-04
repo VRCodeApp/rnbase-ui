@@ -4,6 +4,7 @@ import {
   gridNavigation,
   type CompositeGridNavigator,
 } from "@rnbase-ui/react/internals/composite";
+import { useRender } from "@rnbase-ui/react/use-render";
 import { act, render, screen } from "@testing-library/react-native";
 import {
   NativeCompositeItem,
@@ -11,6 +12,10 @@ import {
   hasCompositeFocus,
   nativeCompositeRef,
 } from "#utility-composite-fixture";
+
+function Group(props: React.PropsWithChildren<{ style: { display: "none" | "flex" } }>) {
+  return useRender({ props });
+}
 
 const threeColumns = gridNavigation({ cols: 3 });
 
@@ -74,6 +79,37 @@ describe("native CompositeRoot grid", () => {
     await act(() => nativeCompositeRef(start).focus());
     await compositeKeyDown(start, { key: "ArrowDown" });
     expect(hasCompositeFocus(screen.getByTestId("target"))).toBe(true);
+  });
+
+  it("reads the containing host display when deciding whether a grid item can take focus", async () => {
+    function Grid({ hidden }: { hidden: boolean }) {
+      return (
+        <CompositeRoot grid={gridNavigation({ cols: 2 })}>
+          <NativeCompositeItem testID="first" />
+          <NativeCompositeItem />
+          <Group style={{ display: hidden ? "none" : "flex" }}>
+            <NativeCompositeItem testID="nested" />
+          </Group>
+          <NativeCompositeItem testID="target" />
+        </CompositeRoot>
+      );
+    }
+    const view = await render(<Grid hidden />);
+    const first = screen.getByTestId("first");
+    const nested = nativeCompositeRef(
+      screen.getByTestId("nested", { includeHiddenElements: true }),
+    );
+    await act(() => nativeCompositeRef(first).focus());
+    await compositeKeyDown(first, { key: "End" });
+    await compositeKeyDown(screen.getByTestId("target"), { key: "ArrowLeft" });
+    expect(hasCompositeFocus(screen.getByTestId("nested", { includeHiddenElements: true }))).toBe(
+      false,
+    );
+    await view.rerender(<Grid hidden={false} />);
+    expect(nativeCompositeRef(screen.getByTestId("nested"))).toBe(nested);
+    await act(() => nativeCompositeRef(first).focus());
+    await compositeKeyDown(first, { key: "ArrowDown" });
+    expect(hasCompositeFocus(screen.getByTestId("nested"))).toBe(true);
   });
 
   it("advances down from the bottom edge of a multi-row and multi-column item", async () => {
